@@ -137,6 +137,7 @@ class RefundController extends Controller
         $data['refund_amount'] = $refundDetailsSummery['total_refundable_amount'];
         $data['refund_request'] = $refund_request;
         $data['referral_discount'] = $refundDetailsSummery['referral_discount'];
+        $data['cashier_discount'] = $refundDetailsSummery['cashier_discount'];
         $data['deliveryman_details'] = DeliveryMan::find($order->delivery_man_id);
 
         return response()->json($data, 200);

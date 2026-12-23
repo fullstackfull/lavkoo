@@ -53,10 +53,15 @@ class RefundReversalService
      * The worst outcome of a failure here is a reversal that reconciliation surfaces, which is far
      * better than a customer who was not refunded.
      *
+     * @param float $paidForByThePlatform how much of the line's price the platform paid the shop itself: it stays with the shop, so the debit leaves it out
      * @return array{refund_debit: float, commission_credit: float}|null
      */
-    public function reverseForOrderLine(int|string $orderDetailsId, float $refundedAmount, int|string|null $refundReference = null): ?array
-    {
+    public function reverseForOrderLine(
+        int|string $orderDetailsId,
+        float $refundedAmount,
+        int|string|null $refundReference = null,
+        float $paidForByThePlatform = 0,
+    ): ?array {
         if (!Schema::hasTable('order_item_commissions') || !Schema::hasTable('vendor_ledger_entries')) {
             return null;
         }
@@ -67,7 +72,7 @@ class RefundReversalService
         }
 
         try {
-            return DB::transaction(function () use ($orderDetailsId, $refundedAmount, $refundReference) {
+            return DB::transaction(function () use ($orderDetailsId, $refundedAmount, $refundReference, $paidForByThePlatform) {
                 $snapshot = OrderItemCommission::where('order_details_id', $orderDetailsId)->lockForUpdate()->first();
 
                 if (!$snapshot || $snapshot->seller_is !== 'seller' || !$snapshot->seller_id) {
@@ -84,7 +89,7 @@ class RefundReversalService
                 // One `$share` drives both sides, so the net movement is always -(base - commission)·share
                 // = -seller_net·share, and it is capped by how much of the line is still un-reversed so
                 // repeated partial refunds can never reverse more than the whole line.
-                $base = (float) $snapshot->commissionable_amount;
+                $base = max(0.0, (float) $snapshot->commissionable_amount - $paidForByThePlatform);
                 $commission = (float) $snapshot->commission_amount;
                 $alreadyReversed = (float) $snapshot->reversed_amount;
 
@@ -104,6 +109,7 @@ class RefundReversalService
                 if ($this->money->isKeptInWholeCoins($moneyOfTheLine)) {
                     [$refundDebit, $commissionCredit] = $this->reversalInWholeCoins(
                         snapshot: $snapshot,
+                        base: $base,
                         refundedAmount: $refundedAmount,
                         currency: $moneyOfTheLine,
                     );
@@ -168,9 +174,8 @@ class RefundReversalService
      *
      * @return array{0: float, 1: float} the debit of the earning and the credit of the commission
      */
-    private function reversalInWholeCoins(OrderItemCommission $snapshot, float $refundedAmount, string $currency): array
+    private function reversalInWholeCoins(OrderItemCommission $snapshot, float $base, float $refundedAmount, string $currency): array
     {
-        $base = (float) $snapshot->commissionable_amount;
         $commission = (float) $snapshot->commission_amount;
         $earningLeft = $this->money->kept(amount: max(0, $base - $this->earningAlreadyTakenBack($snapshot)), currency: $currency);
         $commissionLeft = $this->money->kept(amount: max(0, $commission - (float) $snapshot->reversed_amount), currency: $currency);

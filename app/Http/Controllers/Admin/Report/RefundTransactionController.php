@@ -59,11 +59,8 @@ class RefundTransactionController extends BaseController
         $companyEmail = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'company_email'])->value;
         $companyName = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'company_name'])->value;
         $companyWebLogo = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'company_web_logo'])->value;
-        $refundTransactions = $this->getRefundTransactionData($request);
-        $dateType = $request['date_type'] ?? 'this_year';
-        $duration = $dateType === 'custom_date'
-            ? 'From ' . $request['from'] . ' To ' . $request['to']
-            : str_replace('_', ' ', $dateType);
+        // Every refund the screen's search and payment method answer, and not the page of them the screen is on: the paper prints their sum.
+        $refundTransactions = $this->getRefundTransactionData($request, dataLimit: 'all');
         // `compact('data')`, with a string, as both expense summaries do it: `compact()` takes an array of NAMES, and this line used to
         // hand it the array of DATA, which returns an empty array and one warning per value -- so the document was handed nothing at all.
         // The file was named with `data('Y')`, a function PHP does not have, and arguments are evaluated before the call, so this route
@@ -73,21 +70,21 @@ class RefundTransactionController extends BaseController
             companyEmail: $companyEmail,
             companyName: $companyName,
             companyWebLogo: $companyWebLogo,
-            duration: $duration,
+            duration: $this->refundTransactionService->periodOf(refundTransactions: $refundTransactions),
             refundTransactions: $refundTransactions,
         );
         $mpdfView = PdfView::make('admin-views.refund-transaction.refund_transaction_summary_report_pdf', compact('data'));
         $this->generatePdf(view: $mpdfView, filePrefix: 'refund_transaction_summary_report_', filePostfix: date('Y'));
     }
 
-    protected function getRefundTransactionData($request): Collection|LengthAwarePaginator
+    protected function getRefundTransactionData($request, int|string|null $dataLimit = null): Collection|LengthAwarePaginator
     {
         return $this->refundTransactionRepo->getListWhere(
             orderBy: ['id' => 'desc'],
             searchValue: requestString('searchValue') ?: null,
             filters: ['payment_method' => $request['payment_method'] == 'all' ? null : $request['payment_method']],
             relations: ['order.seller.shop', 'orderDetails.product'],
-            dataLimit: PagedList::sizeOrTheShopsDefault(),
+            dataLimit: $dataLimit ?? PagedList::sizeOrTheShopsDefault(),
         );
     }
 

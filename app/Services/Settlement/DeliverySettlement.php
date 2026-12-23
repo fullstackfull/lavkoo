@@ -47,7 +47,8 @@ final class DeliverySettlement
         $paid = $order['order_amount'];
         if ($order->isACounterSale()) {
             $total = CounterSaleTotal::of(order: $order, summary: $summary);
-            [$paid, $summary['total_tax']] = [$total->paid, $total->tax];
+            $paid = min($total->paid, $this->whatTheWalletGave(order: $order) ?? $total->paid);
+            $summary['total_tax'] = $total->tax;
         }
         $orderAmount = $this->whatTheGoodsWereSoldFor(order: $order, summary: $summary, paid: $paid);
         $commission = $order['admin_commission'];
@@ -104,6 +105,19 @@ final class DeliverySettlement
         }
 
         return $summary['subtotal'] - $summary['total_discount_on_product'] - $order['discount_amount'];
+    }
+
+    /**
+     * What came out of the customer's wallet for a sale at a shop's till, where the till recorded it as owed to the shop. A panel's till can take a part of a
+     * coin less than the sale is stored at, and the platform can pay out no more than it holds.
+     */
+    private function whatTheWalletGave(Order $order): ?float
+    {
+        if ($order['seller_is'] !== 'seller' || $order['payment_method'] !== 'wallet') {
+            return null;
+        }
+
+        return OrderTransaction::query()->where('order_id', $order['id'])->first()?->order_amount;
     }
 
     /**
@@ -281,7 +295,8 @@ final class DeliverySettlement
      * A gateway or wallet payment: the money is already with the platform, so settling moves it out of the pending pile.
      *
      * No transaction row means no money ever entered that pile -- a card or wallet sale taken at a counter -- and settling it would
-     * drive the pile negative, so only what was gathered before this point is applied.
+     * drive the pile negative, so only what was gathered before this point is applied. Neither does a row that a cancellation closed: its money
+     * went back to the customer, and an order opened again afterwards has none to pay out.
      */
     private function bookTheMoneyAlreadyTaken(
         Order $order,
@@ -294,7 +309,7 @@ final class DeliverySettlement
     ): void {
         $transaction = OrderTransaction::query()->where(['order_id' => $order['id']])->first();
 
-        if (!$transaction) {
+        if (!$transaction || $transaction['status'] === AWalletSaleAtAShopsTill::CLOSED) {
             return;
         }
 
@@ -302,7 +317,7 @@ final class DeliverySettlement
 
         $platform->add('commission_earned', $commission);
 
-        $stillPending = $order['order_amount'];
+        $stillPending = $this->whatTheWalletGave(order: $order) ?? $order['order_amount'];
         if (
             $order?->latestEditHistory &&
             $order?->latestEditHistory?->order_due_payment_status == 'paid' &&

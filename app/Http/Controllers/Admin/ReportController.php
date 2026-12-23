@@ -839,7 +839,7 @@ class ReportController extends Controller
             ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at)'))
             ->orderByRaw('YEAR(created_at) DESC, MONTH(created_at) DESC')->get();
 
-        $deliverymanIncentive = $this->earningReportsService->getCommissionFromOrderForEarningReport(
+        $deliverymanIncentive = $this->earningReportsService->getDeliverymanIncentiveFromOrderForEarningReport(
             query: $deliverymanIncentives,
             userType: $type,
             dataType: 'this_year',
@@ -988,14 +988,14 @@ class ReportController extends Controller
                 $query->where('seller_id', '!=', '0');
             });
         })
-            ->where(['order_type' => 'default_type', 'order_status' => 'delivered', 'is_shipping_free' => '0'])
+            ->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->selectRaw("sum(CASE WHEN delivery_type='self_delivery' AND shipping_responsibility=" . ($type == 'seller' ? "'sellerwise_shipping' AND seller_is='seller'" : "'inhouse_shipping' OR seller_is='admin'") . ' THEN deliveryman_charge ELSE 0 END) as deliveryman_incentive, YEAR(created_at) year')
             ->groupBy(DB::raw('YEAR(created_at)'))
             ->orderByRaw('YEAR(created_at) DESC')->get();
 
-        $deliverymanIncentive = $this->earningReportsService->getCommissionFromOrderForEarningReport(
+        $deliverymanIncentive = $this->earningReportsService->getDeliverymanIncentiveFromOrderForEarningReport(
             query: $deliverymanIncentives,
             userType: $type,
             dataType: 'custom_date',

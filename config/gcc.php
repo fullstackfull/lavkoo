@@ -1166,6 +1166,14 @@ return [
         // have to carry the currency of the `order_details` earning of the same line, and be relabelled where they do not.
         'keyed_by_entity_and_currency' => filter_var(env('GCC_LEDGER_KEYED_BY_ENTITY_AND_CURRENCY', false), FILTER_VALIDATE_BOOLEAN),
 
+        // Whether the seller's ledger follows an order that is edited. Off by default, and off means the platform of today: the ledger, the statement, the
+        // reconciliation and the commission of the breakdown state a sale as it was placed, while the order, its payment and the shop's wallet state it as it was
+        // edited. When it is on, an edit that is saved writes the difference as entries of its own (the earning and the commission, a credit or a debit each), in the
+        // edit's own transaction and once per edit, and the commission recorded for the line moves with it (App\Services\Marketplace\TheLedgerFollowsAnEdit). No entry
+        // is rewritten, and an order edited while it was off is left as it stands until it is edited again. It needs the table `order_item_commission_edits`; until its
+        // migration has run it does nothing. To reverse: GCC_LEDGER_FOLLOWS_AN_EDIT=false. Entries already written stay, because the wallet was paid by them.
+        'follows_an_edit' => filter_var(env('GCC_LEDGER_FOLLOWS_AN_EDIT', false), FILTER_VALIDATE_BOOLEAN),
+
         // The same question about the PLATFORM's own wallet (E-17.3). `admin_wallets` has held one row since the platform was built -- `admin_id` 1 -- and
         // every figure on it is a running total: commission earned, inhouse earning, delivery charge earned, tax collected, pending amount and withdrawn.
         // With a second market selling, riyals and dirhams are added into each of those six totals and NOTHING on the table records which was which, so
@@ -1414,6 +1422,15 @@ return [
             'GCC_HOW_A_TILL_COUNTS_A_SALE',
             App\Services\Pos\HowATillCountsASale::AS_EACH_TILL_DOES_TODAY,
         ),
+
+        // Whether a sale at a shop's till that the customer paid from their wallet is owed to the shop. Off by default, and off means the platform of today: the
+        // wallet is debited, the platform keeps the money and nothing records that the shop is owed it. When it is on, the till writes what a website order paid in
+        // advance writes: a transaction row on hold and the same amount in the platform's pending money. It is settled at delivery, or at once where the goods were
+        // handed over at the counter; a cancellation closes the row and a refund charges the shop (App\Services\Settlement\AWalletSaleAtAShopsTill). No commission is
+        // taken, because no till charges one. The setting is asked only when a sale is written. Sales made before are never paid out by it:
+        // `php artisan pos:wallet-sales-owed` lists what is owed for them and changes nothing.
+        // To reverse: GCC_POS_WALLET_SALE_IS_OWED_TO_THE_SHOP=false. Rows already written still settle.
+        'a_wallet_sale_is_owed_to_the_shop' => filter_var(env('GCC_POS_WALLET_SALE_IS_OWED_TO_THE_SHOP', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'refunds' => [
@@ -1457,6 +1474,15 @@ return [
             'GCC_CANCELLATION_REFUNDS_THE_WALLET',
             App\Services\Refund\WhenACancellationRefundsTheWallet::MANUAL_AS_TODAY,
         ),
+
+        // Whether a refund gives the shop's wallet back the commission of what was refunded. Off by default, and off means the platform of today: the wallet is
+        // charged everything the customer gets back and is left paying commission on goods it took back, while its ledger is given that commission. When it is on, the
+        // wallet gets back what the ledger does, never more than the order was charged, and the platform's own commission goes down by the same amount
+        // (App\Services\Refund\TheCommissionOfARefund). The refund of a line sold with a coupon the shop bears then takes the whole line off the ledger, coupon and
+        // all, because the shop never had that money. Refunds paid before are not touched, and no later refund makes up for them. It needs the column
+        // `refund_transactions.commission_given_back`; until its migration has run it does nothing. To reverse: GCC_REFUND_GIVES_THE_COMMISSION_BACK=false. What was
+        // given back stays given.
+        'the_shop_gets_the_commission_back' => filter_var(env('GCC_REFUND_GIVES_THE_COMMISSION_BACK', false), FILTER_VALIDATE_BOOLEAN),
 
         // Whether a gateway refund is counted in the smallest coin its currency actually has (D2-10). The rule is the decision "An amount is stored
         // and compared in its own currency's minor unit (d:614)" in docs/gcc/DECISIONS.md, which covers this row and the two payment rows below.

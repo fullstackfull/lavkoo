@@ -706,8 +706,9 @@ class OrderController extends Controller
             return response()->json(['errors' => [['code' => 'order-details', 'message' => translate('not_found')]]], 404);
         }
 
+        // Points against points: a line also records the coupon it earned, and that is an amount of money.
         $orderDetailsReward = OrderDetailsRewards::where('order_details_id', $request->order_details_id)
-            ->where('reward_type', '!=', 'loyalty_point')
+            ->where('reward_type', 'loyalty_point')
             ->first();
 
         if ($orderDetailsReward && $user->loyalty_point < $orderDetailsReward['reward_amount']) {

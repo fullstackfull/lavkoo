@@ -231,6 +231,38 @@ trait FollowsASaleThroughTheSellersAccounts
         ])->assertOk()->assertJsonPath('status', 'success');
     }
 
+    /** Another product of the same shop and shelf, at a price of its own. */
+    protected function anotherProductLike(int $productId, float $price): int
+    {
+        $product = (array) DB::table('products')->where('id', $productId)->first();
+        unset($product['id']);
+        foreach (['slug', 'code'] as $unique) {
+            if (array_key_exists($unique, $product)) {
+                $product[$unique] = "another-{$unique}";
+            }
+        }
+
+        return DB::table('products')->insertGetId(['unit_price' => $price, 'discount' => 0] + $product);
+    }
+
+    /**
+     * The order saved by its seller with other lines than it had.
+     *
+     * @param array<int, float> $prices the products the seller saves the order with, one of each
+     */
+    protected function saveTheOrderAs(object $order, array $prices): void
+    {
+        DB::table('orders')->where('id', $order->id)->update(['order_status' => 'confirmed']);
+        $sold = DB::table('order_details')->where('order_id', $order->id)->pluck('product_id')->all();
+        $products = array_map(static fn (int $id, float $price): array => [
+            'id' => $id, 'price' => $price, 'discount_amount' => 0, 'quantity' => 1, 'tax_amount' => 0, 'variant' => null, 'tax_model' => 'exclude',
+            'is_order_product' => in_array($id, $sold), 'color' => null, 'choice' => [],
+        ], array_keys($prices), $prices);
+
+        $this->sellerApp(method: 'post', uri: 'orders/edit-order-submit', data: ['order_id' => (string) $order->id, 'products' => json_encode($products)])
+            ->assertOk()->assertJsonPath('status', 'success');
+    }
+
     /** The goods sent back and the money returned, as the returns desk does it: the refund is asked for, approved, which opens its return, and then paid. */
     protected function returnTheGoodsOf(object $order): void
     {

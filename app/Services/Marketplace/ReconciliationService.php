@@ -215,7 +215,8 @@ class ReconciliationService
             $recorded = $this->sumsPerSeller(query: OrderItemCommission::query(), amount: 'commission_amount');
             $charged = $this->sumsPerSeller(
                 query: VendorLedgerEntry::where('entry_type', VendorLedgerEntry::TYPE_COMMISSION_CHARGE),
-                amount: 'debit',
+                // Net: an edit that makes a sale smaller gives commission back as a credit of the same type.
+                amount: 'debit - credit',
             );
             $snapshots = $this->totalsByCurrency(perSeller: $recorded, soldIn: $recorded);
             $charges = $this->totalsByCurrency(perSeller: $charged, soldIn: $recorded);

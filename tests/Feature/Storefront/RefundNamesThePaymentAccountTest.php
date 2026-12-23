@@ -48,6 +48,10 @@ class RefundNamesThePaymentAccountTest extends ApiAddressTestCase
      * so a guest's order can no longer be refunded by whoever quotes its line. `refund_request` differs from the base of this branch by that one line
      * and nothing else. Anything beyond it reddens these digests again, which is what they are for.
      *
+     * They were recorded a second time on 2026-12-23, again for one statement's text and with the count, the writes and the values as they were: the
+     * route asks for the points a line earned, where it asked for everything the line earned except points. With that one sign put back the digests
+     * are 11c1054c on SQLite and d5b85894 on MariaDB again.
+     *
      * The figures are per engine because the two write the same work differently: MariaDB qualifies the column of an update with its table and gives a
      * decimal(20,8) back as 1.00000000 where SQLite gives 1. Both were measured on the base, and both are what the base did.
      *
@@ -55,7 +59,7 @@ class RefundNamesThePaymentAccountTest extends ApiAddressTestCase
      */
     private const BASE_ON_SQLITE = [
         'work' => 20,
-        'digest' => '11c1054c0ae8eef40b36318c17ed990d78ba0a2f8f66b4d713c9b8332e040ec1',
+        'digest' => '79da99f44483a40003541a3889c65ef60f4c3a14d68d9ff3ec07cc69fe06e047',
         'writes' => [
             'insert into refund_requests (order_details_id, customer_id, status, amount, product_id, order_id, refund_reason, storefront_country, currency_code, currency_rate, updated_at, created_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             'update order_details set refund_request = ?, updated_at = ? where id = ?',
@@ -66,7 +70,7 @@ class RefundNamesThePaymentAccountTest extends ApiAddressTestCase
     /** @var array{work: int, digest: string, writes: list<string>, insert: string} */
     private const BASE_ON_MYSQL = [
         'work' => 20,
-        'digest' => 'd5b858941e0b13e3f63ed462f9e3d0fff70f6ad8576f85ba12b16676537e90e7',
+        'digest' => '27dbab16ee3854e4fbcee8f3af5118301aeaf4a96ef5fbf292a547ae9a091539',
         'writes' => [
             'insert into refund_requests (order_details_id, customer_id, status, amount, product_id, order_id, refund_reason, storefront_country, currency_code, currency_rate, updated_at, created_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             'update order_details set refund_request = ?, order_details.updated_at = ? where id = ?',

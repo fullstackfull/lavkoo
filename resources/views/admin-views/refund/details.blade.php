@@ -186,6 +186,18 @@
                                 </span>
                                 </li>
 
+                                @if($refundDetailsSummery['cashier_discount'] != 0)
+                                <li>
+                                    <span class="left">{{ translate('discount_given_at_the_till') }} </span>
+                                    <span>:</span>
+                                    <span class="right">
+                                    <strong class="fw-medium">
+                                        {{ orderMoney(order: $refund->orderDetails, amount: $refundDetailsSummery['cashier_discount']) }}
+                                    </strong>
+                                </span>
+                                </li>
+                                @endif
+
                                 <li>
                                     <span class="left">{{ translate('total_tax') }} </span>
                                     <span>:</span>
@@ -201,7 +213,7 @@
                                     <span>:</span>
                                     <span class="right">
                                     <strong class="fw-medium">
-                                        {{ orderMoney(order: $refund->orderDetails, amount: $refundDetailsSummery['total_refundable_amount']) }}
+                                        {{ orderMoney(order: $refund->orderDetails, amount: $refundDetailsSummery['sub_total']) }}
                                     </strong>
                                 </span>
                                 </li>

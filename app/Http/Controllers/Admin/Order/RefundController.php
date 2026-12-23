@@ -24,11 +24,14 @@ use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Services\Approvals\RefundApproval;
 use App\Services\AuditLogger;
 use App\Services\Marketplace\PlatformWalletChain;
+use App\Services\Marketplace\RefundReversalService;
 use App\Services\Marketplace\ReturnLogisticsService;
 use App\Services\Refund\MarkingARefundRequestPaid;
+use App\Services\Refund\TheCommissionOfARefund;
 use App\Services\Refund\ThePaymentsCannotGiveThisBack;
 use App\Services\RefundStatusService;
 use App\Services\RefundTransactionService;
+use App\Services\Settlement\AWalletSaleAtAShopsTill;
 use App\Services\Staff\SensitiveAdminAction;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\OrderStorefrontSnapshot;
@@ -64,6 +67,9 @@ class RefundController extends BaseController
         private readonly SensitiveAdminAction                       $sensitive,
         private readonly AuditLogger                                $audit,
         private readonly ReturnLogisticsService                     $returnLogistics,
+        private readonly RefundReversalService                      $refundReversal,
+        private readonly TheCommissionOfARefund                     $commissionOfARefund,
+        private readonly AWalletSaleAtAShopsTill                    $walletSales,
     ) {
         $this->middleware(ScopeOrdersToStaffCountries::class);
     }
@@ -105,8 +111,8 @@ class RefundController extends BaseController
         $refundSummary = OrderManager::getRefundDetailsForSingleOrderDetails(orderDetailsId: $refund->orderDetails->id);
         $subtotal = $refundSummary['sub_total'];
         $couponDiscount = $refundSummary['coupon_discount'];
-        $referralDiscount = $order?->refer_and_earn_discount ?? 0;
-        $refundAmount = $subtotal - $couponDiscount - $referralDiscount;
+        $referralDiscount = $refundSummary['referral_discount'];
+        $refundAmount = $refundSummary['total_refundable_amount'];
 
         $walletStatus = getWebConfig(name: 'wallet_status');
         $walletAddRefund = getWebConfig(name: 'wallet_add_refund');
@@ -294,23 +300,27 @@ class RefundController extends BaseController
                     data: ['inhouse_earning' => $adminWallet['inhouse_earning'] - $refund['amount']],
                 );
             } else {
+                $charged = $this->walletSales->whatTheShopPaysOfARefund(order: $order, refunded: $refund['amount']);
                 $sellerWallet = $this->vendorWalletRepo->getFirstWhere(params: ['seller_id' => $order['seller_id']]);
-                $this->vendorWalletRepo->updateWhere(params: ['seller_id' => $order['seller_id']], data: ['total_earning' => $sellerWallet['total_earning'] - $refund['amount']]);
+                $this->vendorWalletRepo->updateWhere(params: ['seller_id' => $order['seller_id']], data: ['total_earning' => $sellerWallet['total_earning'] - $charged]);
             }
-            $this->refundTransactionRepo->add(data: $refundTransactionService->getData(request: $request, refund: $refund, order: $order));
+            $refundTransaction = $this->refundTransactionRepo->add(data: $refundTransactionService->getData(request: $request, refund: $refund, order: $order));
 
             // Reverse the marketplace's side of the refund on the vendor ledger.
             //
             // The wallet update just above subtracts the refunded amount from the seller's earnings
-            // and says nothing about the commission — so the marketplace kept its cut of a sale it
-            // gave back. This posts the refund as a debit and credits the commission on the
-            // refunded portion back, proportionally, as new ledger entries. Nothing is edited: the
-            // original earning and commission stay as they were.
-            app(\App\Services\Marketplace\RefundReversalService::class)->reverseForOrderLine(
+            // and says nothing about the commission. This posts the refund as a debit and credits the
+            // commission on the refunded portion back, proportionally, as new ledger entries. Nothing is
+            // edited: the original earning and commission stay as they were. The wallet gets its
+            // commission back right after, behind a setting.
+            $onTheLedger = $this->commissionOfARefund->onTheLedger(order: $order, refund: $refund);
+            $this->refundReversal->reverseForOrderLine(
                 orderDetailsId: $refund['order_details_id'],
-                refundedAmount: (float) $refund['amount'],
+                refundedAmount: $onTheLedger['refundedAmount'],
                 refundReference: $refund['id'],
+                paidForByThePlatform: $onTheLedger['paidForByThePlatform'],
             );
+            $this->commissionOfARefund->giveBack(order: $order, refund: $refundTransaction);
         }
 
         if ($refund['status'] == 'refunded') {

@@ -613,4 +613,11 @@ return [
 	'the_rest_was_paid_from_the_wallet_so_choose_the_wallet_or_cash' => 'बाकी राशि वॉलेट से चुकाई गई थी, इसलिए वॉलेट या नकद चुनें',
 	'the_gateway_has_sent_back_money_that_no_refund_was_recorded_for' => 'गेटवे ने ऐसी राशि वापस भेजी है जिसके लिए कोई रिफंड दर्ज नहीं हुआ',
 	'record_what_it_was_sent_for_first_as_digitally_paid_or_as_manually_for_the_return_of_an_edit' => 'पहले दर्ज करें कि राशि किसलिए भेजी गई थी: डिजिटल भुगतान के रूप में, या ऑर्डर संपादन की वापसी के लिए मैन्युअल रूप में',
+	'the_gateway_account_that_took_this_payment_no_longer_exists' => 'जिस गेटवे खाते ने यह भुगतान लिया था वह अब मौजूद नहीं है, और कोई दूसरा खाता इस्तेमाल नहीं किया जा सकता',
+	'the_gateway_account_that_took_this_payment_holds_no_api_key' => 'जिस गेटवे खाते ने यह भुगतान लिया था उसमें कोई API कुंजी नहीं है, और कोई दूसरा खाता इस्तेमाल नहीं किया जा सकता',
+	'this_payment_belongs_to_an_account_of_another_gateway' => 'यह भुगतान किसी दूसरे भुगतान गेटवे के खाते का है',
+	'no_myfatoorah_host_is_listed_for_the_country_of_this_gateway_account' => 'इस गेटवे खाते के देश और परिवेश के लिए MyFatoorah का कोई पता सूचीबद्ध नहीं है, इसलिए इसके लिए कुछ भी नहीं भेजा जाता',
+	'switch_on_exact_gateway_refunds_before_refunding_a_currency_with_three_decimals' => 'इस मुद्रा में तीन दशमलव स्थान हैं: रिफ़ंड करने से पहले गेटवे के सटीक रिफ़ंड (GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT) चालू करें',
+	'this_payment_method_is_not_available_for_this_order' => 'यह भुगतान विधि इस ऑर्डर के लिए उपलब्ध नहीं है',
+	'discount_given_at_the_till' => 'काउंटर पर दी गई छूट',
 ];

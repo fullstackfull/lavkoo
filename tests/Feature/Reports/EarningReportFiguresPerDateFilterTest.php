@@ -5,8 +5,10 @@ namespace Tests\Feature\Reports;
 use App\Http\Controllers\Admin\ReportController;
 use Illuminate\Http\Request;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\TeachesSqliteTheDateFunctionsOfMysql;
 use Tests\TestCase;
 
@@ -228,6 +230,42 @@ class EarningReportFiguresPerDateFilterTest extends TestCase
             (float) $report['statistics']['total_deliveryman_incentive'],
             'and the incentive total is the incentive column -- it was being added up out of the shipping one',
         );
+    }
+
+    /**
+     * The table read over months and over years: the courier's pay stands in its own column and comes off the total of its row, as it does for a day. An order
+     * whose customer was not charged for the carrying was carried all the same.
+     *
+     * @param array{0: string, 1: ?string, 2: ?string} $period
+     */
+    #[DataProvider('longPeriods')]
+    public function test_the_couriers_pay_is_a_figure_of_its_own_over_a_longer_period(array $period): void
+    {
+        $this->travelTo(Carbon::parse('2026-06-15 12:00:00'));
+        $this->anInHouseSaleCarriedByThePlatformsOwnCourier(shippingCost: 20, deliverymanCharge: 7);
+        $this->anInHouseSaleCarriedByThePlatformsOwnCourier(shippingCost: 0, deliverymanCharge: 3);
+        DB::table('orders')->where('shipping_cost', 0)->update(['is_shipping_free' => 1]);
+
+        $controller = app(ReportController::class);
+        $report = $controller->getInhouseEarningFormattedData(
+            new Request(['date_type' => $period[0]]),
+            $controller->earningReportCommonFilter(self::ADMIN_SOLD, ...$period),
+        );
+        $row = collect($report['formatted_data'])->sole(static fn (array $row): bool => (float) $row['in_house_earning'] !== 0.0);
+
+        $this->assertSame([20.0, 10.0], [(float) $row['earn_from_shipping'], (float) $row['deliveryman_incentive']]);
+        $this->assertSame(10.0, (float) $report['statistics']['total_deliveryman_incentive']);
+        $this->assertSame((float) $row['in_house_earning'] + 20.0 - 10.0, (float) $row['total_earning'], 'the courier is paid out of what the row earned');
+    }
+
+    /** @return array<string, array{array{0: string, 1: ?string, 2: ?string}}> */
+    public static function longPeriods(): array
+    {
+        return [
+            'the year' => [['this_year', null, null]],
+            'months of one year' => [['custom_date', '2026-03-01', '2026-08-31']],
+            'two years' => [['custom_date', '2025-11-01', '2026-08-31']],
+        ];
     }
 
     /** Both figures at zero still have to come out as zero, so the repair cannot be a constant. */

@@ -146,6 +146,9 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
         '2027_02_21_100000_add_secret_hash_to_guest_users_table' => [
             ['table' => 'guest_users', 'column' => 'secret_hash', 'value' => 'a-digest'],
         ],
+        '2027_03_02_101600_add_commission_given_back_to_refund_transactions_table' => [
+            ['table' => 'refund_transactions', 'column' => 'commission_given_back', 'value' => 1],
+        ],
         '2027_03_08_100200_add_currency_code_to_withdraw_requests_table' => [
             ['table' => 'withdraw_requests', 'column' => 'currency_code', 'value' => 'KWD'],
         ],

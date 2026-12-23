@@ -2,6 +2,7 @@
 
 namespace App\Services\Marketplace;
 
+use App\Models\OrderItemCommissionEdit;
 use App\Models\VendorLedgerEntry;
 use App\Services\Platform\Policy;
 use Illuminate\Database\Query\Builder as QueryBuilder;
@@ -39,6 +40,9 @@ class SellerReconciliationService
 {
     /** Enough to open, not so many that the answer becomes a report nobody reads. */
     private const SAMPLE_SIZE = 20;
+
+    /** One per line sold. What an edit added to a sale or took off it is an amount of that line's and not another line. */
+    private const IS_AN_EARNING = 'entry_type = ? AND COALESCE(reference_type, \'\') <> ?';
 
     /** The column an order records its currency in, written by the storefront snapshot. */
     private const ORDER_CURRENCY = SellerRevenueCurrency::CURRENCY_COLUMN;
@@ -174,8 +178,8 @@ class SellerReconciliationService
             ->groupBy('currency')
             ->selectRaw(
                 'currency as code, COALESCE(SUM(credit - debit), 0) as amount, '
-                . 'COALESCE(SUM(CASE WHEN entry_type = ? THEN 1 ELSE 0 END), 0) as entries',
-                [VendorLedgerEntry::TYPE_ORDER_EARNING],
+                . 'COALESCE(SUM(CASE WHEN ' . self::IS_AN_EARNING . ' THEN 1 ELSE 0 END), 0) as entries',
+                [VendorLedgerEntry::TYPE_ORDER_EARNING, OrderItemCommissionEdit::LEDGER_REFERENCE],
             )
             ->get();
 
@@ -276,12 +280,50 @@ class SellerReconciliationService
                     . "COALESCE(SUM({$table}.{$commissionColumn}), 0) as commission, COALESCE(SUM({$table}.{$netColumn}), 0) as net")
                 ->get();
 
+            if ($source === SellerOrderBreakdownService::SOURCE_COMMISSION_LEDGER) {
+                $rows = $rows->concat($this->whatEditsMovedAcrossTheWindow($sellerId, $start, $end));
+            }
+
             if ($rows->isNotEmpty()) {
                 return ['source' => $source, 'figures' => $this->figuresByCurrency($rows)];
             }
         }
 
         return ['source' => SellerOrderBreakdownService::SOURCE_NOT_RECORDED, 'figures' => []];
+    }
+
+    /**
+     * What stands between the commission recorded for the lines of the window and what the ledger wrote in it, where an order was edited.
+     *
+     * The commission of a line says what the line is worth now, and the ledger wrote the sale on one day and its edit on another. A window that holds one of the
+     * two days and not the other would find money missing that is not: so an edit is taken off the lines recorded in the window, and added in the window it
+     * was made in, where both fall in one window that is nothing.
+     *
+     * @return Collection<int, object> rows as the recorded lines are, counting no line
+     */
+    private function whatEditsMovedAcrossTheWindow(int|string $sellerId, Carbon $start, Carbon $end): Collection
+    {
+        if (!Schema::hasTable('order_item_commission_edits')) {
+            return collect();
+        }
+
+        $table = 'order_item_commission_edits';
+        $edits = fn (): QueryBuilder => $this->narrowToGrantedOrders(DB::table($table)
+            ->leftJoin('orders', 'orders.id', '=', $table . '.order_id')
+            ->where([$table . '.seller_is' => 'seller', $table . '.seller_id' => $sellerId]), $table . '.order_id')
+            ->groupByRaw($this->currencyOfTheOrder());
+        $moved = fn (string $sign): string => $this->currencyOfTheOrder() . ' as code, 0 as line_count, '
+            . "{$sign}COALESCE(SUM({$table}.commission_after - {$table}.commission_before), 0) as commission, "
+            . "{$sign}COALESCE(SUM({$table}.commissionable_after - {$table}.commissionable_before "
+            . "- {$table}.commission_after + {$table}.commission_before), 0) as net";
+
+        $madeInTheWindow = $edits()->whereBetween($table . '.created_at', [$start, $end])->selectRaw($moved(''))->get();
+        $ofItsLines = $edits()
+            ->whereIn($table . '.order_details_id', DB::table('order_item_commissions')->whereBetween('created_at', [$start, $end])->select('order_details_id'))
+            ->selectRaw($moved('-'))
+            ->get();
+
+        return $madeInTheWindow->concat($ofItsLines);
     }
 
     /** What was recorded for this seller in the window, each row beside its order, held to the orders the request was granted. */
@@ -355,8 +397,8 @@ class SellerReconciliationService
             ->whereBetween('created_at', [$start, $end])
             ->selectRaw(
                 'COALESCE(SUM(credit - debit), 0) as amount, '
-                . "COALESCE(SUM(CASE WHEN entry_type = ? THEN 1 ELSE 0 END), 0) as entries",
-                [VendorLedgerEntry::TYPE_ORDER_EARNING],
+                . 'COALESCE(SUM(CASE WHEN ' . self::IS_AN_EARNING . ' THEN 1 ELSE 0 END), 0) as entries',
+                [VendorLedgerEntry::TYPE_ORDER_EARNING, OrderItemCommissionEdit::LEDGER_REFERENCE],
             )
             ->first();
 

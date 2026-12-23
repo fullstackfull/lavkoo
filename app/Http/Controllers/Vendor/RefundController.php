@@ -121,11 +121,15 @@ class RefundController extends BaseController
         $subtotal = $refundSummary['sub_total'];
         $couponDiscount = $refundSummary['coupon_discount'];
 
-        $referralDiscount = $order?->refer_and_earn_discount ?? 0;
-        $refundAmount = $subtotal - $couponDiscount - $referralDiscount;
+        // The line's own share of what the referral took off, as the refund itself takes it, and not the whole order's.
+        $referralDiscount = $refundSummary['referral_discount'];
+        $cashierDiscount = $refundSummary['cashier_discount'];
+        $refundAmount = $refundSummary['total_refundable_amount'];
 
-
-        return view(Refund::DETAILS[VIEW], compact('refund', 'order', 'refundAmount', 'subtotal', 'couponDiscount', 'refundAmount', 'referralDiscount'));
+        return view(
+            Refund::DETAILS[VIEW],
+            compact('refund', 'order', 'refundAmount', 'subtotal', 'couponDiscount', 'referralDiscount', 'cashierDiscount'),
+        );
     }
 
     /**

@@ -196,6 +196,18 @@
                                     </span>
                                 </li>
 
+                                @if($cashierDiscount != 0)
+                                <li>
+                                    <span class="left text-dark">{{translate('discount_given_at_the_till')}} </span>
+                                    <span class="text-dark">:</span>
+                                    <span class="right fw-medium">
+                                        <strong class="fw-medium text-dark">
+                                            {{ orderMoney(order: $refund->orderDetails, amount: $cashierDiscount)}}
+                                        </strong>
+                                    </span>
+                                </li>
+                                @endif
+
                                 <li>
                                     <span class="left text-dark">{{translate('total_tax')}} </span>
                                     <span class="text-dark">:</span>

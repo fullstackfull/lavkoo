@@ -187,18 +187,22 @@ class RefundGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
      * by the number of their role and no longer reads the role's row first ({@see \App\Services\Staff\StaffModuleAccess}). An employee whose
      * role is not that one is still judged on the row. With that one read put back at its place the digests are the ones before it.
      *
+     * The ask route asks for one row in other words since 2026-12-23, on both engines: `ask` stays 21, and the read of a line's reward says
+     * `reward_type = ?` with the points where it said `reward_type != ?`, because what it is compared with is the customer's points and a reward
+     * in money is not one of them. With that one sign put back the digests are af2926e0 on SQLite and db43a9cb on MariaDB again.
+     *
      * @var array<string, array{ask: int, ask_digest: string, pay: int, pay_digest: string}>
      */
     private const BASE = [
         'sqlite' => [
             'ask' => 21,
-            'ask_digest' => 'af2926e03efb701f955f82466088c21a2d7ae079ac51bf247c483c7f921e37f6',
+            'ask_digest' => 'b0ac873ef649af6190466c68054841d9424a1ea128ead4e611a3eddb8d1279eb',
             'pay' => 31,
             'pay_digest' => '49331e3c094c2c25383411d9c3f15718922e60ea77fd09121900d7632f691393',
         ],
         'mysql' => [
             'ask' => 21,
-            'ask_digest' => 'db43a9cb1b24259716fe9fe8cbbacb5360b60b36f1f4a8e30c243cecac4ebc7d',
+            'ask_digest' => 'd1b0c8e88a686b639a9aa26721d751a39d6ce81f64e60c23ed2d63ae25ee78d1',
             'pay' => 31,
             'pay_digest' => '4849db84dceebe85e3277923bd57a023a36de69d0d776abb2110802020d26327',
         ],

@@ -4,8 +4,10 @@ namespace App\Services\Marketplace;
 
 use App\Models\Order;
 use App\Models\OrderDetail;
+use App\Models\OrderItemCommissionEdit;
 use App\Models\OrderTransaction;
 use App\Models\VendorLedgerEntry;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -218,10 +220,17 @@ class SellerOrderBreakdownService
             return [];
         }
 
+        $edits = Schema::hasTable('order_item_commission_edits')
+            ? OrderItemCommissionEdit::whereIn('order_id', $details->pluck('order_id')->unique())->pluck('id')
+            : collect();
+
         return VendorLedgerEntry::query()
             ->where('seller_id', $sellerId)
-            ->where('reference_type', 'order_details')
-            ->whereIn('reference_id', $details->pluck('id')->all())
+            ->where(fn (Builder $entries) => $entries
+                ->where(fn (Builder $sale) => $sale->where('reference_type', 'order_details')->whereIn('reference_id', $details->pluck('id')->all()))
+                ->when($edits->isNotEmpty(), fn (Builder $either) => $either->orWhere(
+                    fn (Builder $edit) => $edit->where('reference_type', OrderItemCommissionEdit::LEDGER_REFERENCE)->whereIn('reference_id', $edits->all()),
+                )))
             ->orderBy('id')
             ->get()
             ->map(fn (VendorLedgerEntry $entry) => [

@@ -98,6 +98,10 @@ class ACompanyIsWrittenFromItsCountryTest extends TestCase
             '$legalEntityId === null ? null : (int) $legalEntityId' => 'int|string|null $legalEntityId',
         ],
         'app/Services/Marketplace/RefundReversalService.php' => ['$company' => '$this->companyOfTheEarning(earning: $earning)'],
+        // The correction of an edited sale stands in the books of the sale it corrects.
+        'app/Services/Marketplace/TheLedgerFollowsAnEdit.php' => [
+            '$this->ledger->companyOfEntry($sale->id)' => [self::LEDGER, '->value(LedgerChain::ENTITY_COLUMN)'],
+        ],
         'app/Services/Marketplace/PayoutService.php' => [
             '$this->ledger->companyOfSeller(sellerId: $sellerId, sellerIs: $sellerIs)' => [self::LEDGER, '->pluck(LedgerChain::ENTITY_COLUMN)'],
             '$this->ledger->companyOfEntry(entryId: $locked->reserve_entry_id)' => [self::LEDGER, '->value(LedgerChain::ENTITY_COLUMN)'],

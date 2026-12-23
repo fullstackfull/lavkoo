@@ -866,6 +866,10 @@
             "scope": "derived",
             "by": "order_id -> orders.storefront_country, with legal_entity_id beside it"
         },
+        "order_item_commission_edits": {
+            "scope": "derived",
+            "by": "order_id -> orders.storefront_country, with legal_entity_id beside it"
+        },
         "order_payment_returns": {
             "scope": "derived",
             "by": "order_id -> orders.storefront_country, with legal_entity_id beside it"

@@ -10,6 +10,7 @@ use App\Services\Customer\WalletPosting;
 use App\Services\Fulfillment\OrderEligibility;
 use App\Services\OperationalCosts\Support\Money;
 use App\Services\Pos\HowATillCountsASale;
+use App\Services\Settlement\AWalletSaleAtAShopsTill;
 use App\Services\Staff\SensitiveAdminAction;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\OrderStorefrontSnapshot;
@@ -65,6 +66,7 @@ final class CancellationRefund
         private readonly HowAReturnReachesTheWallet $wallet,
         private readonly SensitiveAdminAction $sensitive,
         private readonly AuditLogger $audit,
+        private readonly AWalletSaleAtAShopsTill $walletSales,
     ) {
     }
 
@@ -95,9 +97,11 @@ final class CancellationRefund
                     return new CancellationRefundOutcome(claimed: true);
                 }
 
+                $canceled = $order->fresh();
+                $this->walletSales->closeForACancellation(canceled: $canceled);
                 $this->payout->hold($order['id']);
 
-                return $this->payBack(canceled: $order->fresh(), statusBefore: $order['order_status'], channel: $channel, by: $by, courierId: $courierId);
+                return $this->payBack(canceled: $canceled, statusBefore: $order['order_status'], channel: $channel, by: $by, courierId: $courierId);
             },
         ));
     }

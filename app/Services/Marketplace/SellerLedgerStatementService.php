@@ -2,6 +2,7 @@
 
 namespace App\Services\Marketplace;
 
+use App\Models\OrderItemCommissionEdit;
 use App\Models\RefundRequest;
 use App\Models\ReturnShipment;
 use App\Models\VendorLedgerEntry;
@@ -216,6 +217,7 @@ class SellerLedgerStatementService
         $entries = collect($entries);
 
         $orderIds = $this->orderIdsFor($entries);
+        $editedOrderIds = $this->editedOrderIdsFor($entries);
         $payouts = $this->payoutsFor($entries);
         $settlements = $this->settlementsFor($entries);
         $currencies = $this->currenciesOf($entries);
@@ -235,9 +237,11 @@ class SellerLedgerStatementService
             'reference_type' => $entry->reference_type,
             'reference_id' => $entry->reference_id,
             // Backwards: the order that earned it.
-            'order_id' => $entry->reference_type === 'order_details'
-                ? ($orderIds[(int) $entry->reference_id] ?? null)
-                : null,
+            'order_id' => match ($entry->reference_type) {
+                'order_details' => $orderIds[(int) $entry->reference_id] ?? null,
+                OrderItemCommissionEdit::LEDGER_REFERENCE => $editedOrderIds[(int) $entry->reference_id] ?? null,
+                default => null,
+            },
             // Forwards: the payout or settlement that took it out.
             'payout_reference' => $payouts[$entry->id] ?? null,
             'settlement_reference' => $entry->settlement_id ? ($settlements[(int) $entry->settlement_id] ?? null) : null,
@@ -394,6 +398,21 @@ class SellerLedgerStatementService
 
         return DB::table('order_details')->whereIn('id', $lineIds)->pluck('order_id', 'id')
             ->map(fn ($orderId) => (int) $orderId)->all();
+    }
+
+    /**
+     * The order each entry of an edit belongs to, asked only of a page that has one.
+     *
+     * @param  Collection<int, VendorLedgerEntry>  $entries
+     * @return array<int, int>
+     */
+    private function editedOrderIdsFor(Collection $entries): array
+    {
+        $edits = $entries->where('reference_type', OrderItemCommissionEdit::LEDGER_REFERENCE)->pluck('reference_id');
+
+        return $edits->isEmpty() || !Schema::hasTable('order_item_commission_edits')
+            ? []
+            : OrderItemCommissionEdit::whereIn('id', $edits)->pluck('order_id', 'id')->all();
     }
 
     /**

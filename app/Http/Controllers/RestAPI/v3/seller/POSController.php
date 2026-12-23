@@ -39,6 +39,7 @@ use App\Services\Pos\TillCart;
 use App\Services\Pos\TillCustomers;
 use App\Services\Pos\TillPricingRelations;
 use App\Services\Pos\TillTaxRows;
+use App\Services\Settlement\AWalletSaleAtAShopsTill;
 use App\Services\Storefront\InvoiceNumberAllocator;
 use App\Services\Storefront\LedgerAttribution;
 use App\Services\Storefront\LedgerOrigin;
@@ -626,6 +627,7 @@ class POSController extends Controller
                         origin: LedgerOrigin::order(id: $generateOrderID),
                     );
                     app(WhatAPaymentCovered::class)->ofTheOrders(orderIds: [$generateOrderID], paidBy: WhatAPaymentCovered::WALLET, paymentId: $walletDebit->getKey());
+                    app(AWalletSaleAtAShopsTill::class)->record(orderId: $generateOrderID, debit: $walletDebit);
                 }
                 if ($idempotencyKey !== null) {
                     $this->recordIdempotencyKeyOrder(sellerId: $seller->id, key: $idempotencyKey, orderId: $generateOrderID);

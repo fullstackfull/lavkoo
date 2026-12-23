@@ -2698,3 +2698,41 @@ Bahraini dinars and Omani rials, and the answers of real gateways, are not exerc
 
 **Proof.** `ARefundReturnsExactlyTheAmountPaidTest`, `WhatAPaymentCoveredIsRecordedOnceTest`, `RefundGivesBackTheOriginalPaymentTest` and
 `RefundConcurrencyTest`, on SQLite and on MariaDB 10.11.
+
+### A shop's books follow an edited order, a refund gives the commission back, and a till sale paid from a wallet is owed to its shop (`e:257`, `e:395`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. Three rules, each behind a setting of its own.
+
+**What is decided.**
+
+1. `gcc.ledgers.follows_an_edit`: an edit that is saved writes the difference between what a line is worth now and what is recorded of it, as an earning
+   entry and a commission entry of its own, in the currency and company of the sale, inside the edit's transaction and once per edit. The recorded
+   commission moves with it, and `order_item_commission_edits` keeps the figure before and after. The entries mature with their sale.
+2. `gcc.refunds.the_shop_gets_the_commission_back`: a refund paid at the admin desk gives the shop's wallet back its own line's part of the commission
+   the order was charged, and takes the same off the platform's. The refund that returns the last of the money gives back all that is left, so a sale
+   refunded whole leaves the wallet where it was. The refund of a line sold with a coupon the shop bears takes the whole line off the ledger; a discount
+   the platform bears was paid to the shop and stays with it.
+3. `gcc.pos.a_wallet_sale_is_owed_to_the_shop`: the till writes what a website order paid in advance writes, a transaction on hold and the same amount in
+   the platform's pending money. It is settled at delivery, or at once for an instant sale in the seller app. A cancellation closes the row and takes
+   back from the shop what it was paid. The shop is credited no more than left the customer's wallet.
+
+**Refused, and why.** Rewriting entries already written, because the ledger only grows. A second commission record for a line, because every reader
+expects one. Restating past orders the day a setting is turned on. Making up for refunds paid while the second setting was off: their part stays with the
+platform. Paying commission on cash the shop collected itself: it is only counted back. Paying past till sales automatically:
+`php artisan pos:wallet-sales-owed` lists them and writes nothing. A commission on a till sale: no till charges one.
+
+**What changes.** With all three off, no row of a sale, a refund or a wallet sale at a till differs from the rows of before, which fixtures recorded before
+the change hold. Corrected without a setting, because they are arithmetic: the refund of a till sale that never paid its shop is
+the platform's to bear and is recorded so; a line of a counter sale with a cashier's discount gives back its share of
+what was paid; the refund paper adds all its refunds and not its first page; points are compared with points; a courier's pay is its own figure over long
+periods; the vendor's refund page takes the line's share of the referral discount.
+
+**How to reverse it.** `GCC_LEDGER_FOLLOWS_AN_EDIT`, `GCC_REFUND_GIVES_THE_COMMISSION_BACK` and `GCC_POS_WALLET_SALE_IS_OWED_TO_THE_SHOP`, each `false`.
+What was written stays and is settled. The two migrations refuse to be rolled back while they hold anything.
+
+**What stays open.** All three are switched off. What becomes of the till sales already made and never paid to their shops is the owner's to say, and so is
+whether such a sale should carry a commission. Between a sale and its last refund, the wallet and the ledger of a sale with a coupon still differ by the
+coupon's effect on the lines still sold; they meet when it is refunded whole.
+
+**Proof.** `TheLedgerFollowsAnEditTest`, `TheShopGetsTheCommissionOfARefundBackTest`, `AWalletSaleAtAShopsTillIsOwedToTheShopTest`,
+`ACounterSaleGivesBackWhatItsCashierChargedTest`, `TheRefundDeskReadsItsOwnLineTest` and `TheBooksOfAnEditedSaleRaceTest`, on SQLite and on MariaDB 10.11.

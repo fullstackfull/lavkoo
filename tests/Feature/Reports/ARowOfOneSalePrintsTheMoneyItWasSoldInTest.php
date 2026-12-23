@@ -130,18 +130,17 @@ class ARowOfOneSalePrintsTheMoneyItWasSoldInTest extends ApiAddressTestCase
     public function test_a_claim_is_decided_on_the_figures_the_buyer_paid(): void
     {
         $page = ['admin' => '/admin/refund-section/refund/details/', 'vendor' => '/vendor/refund/details/'];
-        $subtotal = ['admin' => ['36.408KD', '136.53SAR'], 'vendor' => ['39.208KD', '147.03SAR']];
 
         foreach ($page as $panel => $url) {
             $this->openThePanel(of: $panel);
 
             $this->assertSame(
-                ['40.008KD', '1.600KD', '2.400KD', '0.400KD', '0.800KD', $subtotal[$panel][0], '36.408KD'],
+                ['40.008KD', '1.600KD', '2.400KD', '0.400KD', '0.800KD', '39.208KD', '36.408KD'],
                 $this->amountsIn($this->servedAt($url . self::KUWAITS)),
                 "{$panel}: a claim on a sale of 39.608 dinars",
             );
             $this->assertSame(
-                ['150.03SAR', '6.00SAR', '9.00SAR', '1.50SAR', '3.00SAR', $subtotal[$panel][1], '136.53SAR'],
+                ['150.03SAR', '6.00SAR', '9.00SAR', '1.50SAR', '3.00SAR', '147.03SAR', '136.53SAR'],
                 $this->amountsIn($this->servedAt($url . self::PLATFORMS)),
                 "{$panel}: the same claim where nothing was recorded, at the operator's rate as before",
             );

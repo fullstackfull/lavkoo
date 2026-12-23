@@ -136,6 +136,29 @@ class TheRefundPaperTotalsEachCurrencyOnItsOwnTest extends ApiAddressTestCase
         return ['decided' => [true], 'not decided' => [false]];
     }
 
+    /** The screen shows twenty-five to a page, and the paper is the sum of them all. */
+    public function test_the_paper_adds_every_refund_and_not_the_first_page_of_them(): void
+    {
+        foreach (range(1, 30) as $ignored) {
+            $this->refundOf(amount: 10, record: self::RIYALS);
+        }
+
+        $this->assertSame(['1 Total refund amount 300.00SAR'], $this->theTableOfThePaper());
+    }
+
+    /** The list is searched and not dated, so the paper names the days its own refunds stand between, and none when it has none. */
+    public function test_the_paper_names_the_days_of_its_own_refunds(): void
+    {
+        $this->assertStringNotContainsString('this year', $this->thePaper());
+
+        foreach (['2025-12-30 10:00:00', '2026-02-01 10:00:00', '2026-01-05 10:00:00'] as $day) {
+            $this->refundOf(amount: 10, record: self::RIYALS);
+            DB::table('refund_transactions')->latest('id')->limit(1)->update(['created_at' => $day]);
+        }
+
+        $this->assertStringContainsString('2025-12-30 - 2026-02-01', $this->thePaper(['date_type' => 'custom_date', 'from' => '2020-01-01', 'to' => '2020-01-31']));
+    }
+
     private function refundsOfTwoMarkets(): void
     {
         $this->refundOf(amount: 100.1, record: self::RECORDS_NOTHING);
@@ -171,10 +194,16 @@ class TheRefundPaperTotalsEachCurrencyOnItsOwnTest extends ApiAddressTestCase
     /** @return list<string> the text of each row of the paper's table, below its headings */
     private function theTableOfThePaper(): array
     {
-        $paper = $this->captureRender(self::PAPER, fn () => $this->get(route('admin.report.transaction.refund-transaction-summary-pdf'))->assertOk());
+        $paper = $this->thePaper();
         $this->assertSame(1, preg_match('/__product-table.*?<tbody>(.*?)<\/tbody>/s', $paper, $table), 'the paper has the one table');
         preg_match_all('/<tr>(.*?)<\/tr>/s', $table[1], $rows);
 
         return array_map(static fn (string $row): string => trim((string) preg_replace('/[\s—]+/u', ' ', html_entity_decode(strip_tags($row)))), $rows[1]);
+    }
+
+    /** @param array<string, string> $query */
+    private function thePaper(array $query = []): string
+    {
+        return $this->captureRender(self::PAPER, fn () => $this->get(route('admin.report.transaction.refund-transaction-summary-pdf', $query))->assertOk());
     }
 }

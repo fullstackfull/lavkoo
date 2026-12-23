@@ -18817,4 +18817,10 @@ return [
 	'the_rest_was_paid_from_the_wallet_so_choose_the_wallet_or_cash' => 'دُفع الباقي من المحفظة، فاختر المحفظة أو النقد',
 	'the_gateway_has_sent_back_money_that_no_refund_was_recorded_for' => 'أعادت بوابة الدفع مبلغًا لم يُسجَّل له أي استرداد',
 	'record_what_it_was_sent_for_first_as_digitally_paid_or_as_manually_for_the_return_of_an_edit' => 'سجّل أولًا ما أُعيد المبلغ من أجله: «مدفوع رقميًا» للاسترداد، أو «يدويًا» لإرجاع مبلغ تعديل الطلب',
+	'the_gateway_account_that_took_this_payment_no_longer_exists' => 'حساب البوابة الذي استلم هذه الدفعة لم يعد موجودًا، ولا يجوز استخدام حساب آخر',
+	'the_gateway_account_that_took_this_payment_holds_no_api_key' => 'حساب البوابة الذي استلم هذه الدفعة لا يحتوي على مفتاح API، ولا يجوز استخدام حساب آخر',
+	'this_payment_belongs_to_an_account_of_another_gateway' => 'هذه الدفعة تخص حسابًا لدى بوابة دفع أخرى',
+	'no_myfatoorah_host_is_listed_for_the_country_of_this_gateway_account' => 'لا يوجد عنوان لماي فاتورة مدرج لدولة حساب البوابة هذا وبيئته، لذلك لا يُرسل أي طلب باسمه',
+	'switch_on_exact_gateway_refunds_before_refunding_a_currency_with_three_decimals' => 'لهذه العملة ثلاث خانات عشرية: فعّل الاسترداد الدقيق عبر البوابة (GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT) قبل رد المبلغ',
+	'discount_given_at_the_till' => 'خصم الكاشير عند البيع',
 ];

@@ -3,6 +3,7 @@
 namespace App\Utils;
 
 use App\Services\Referral\WhatAReferralRewardPays;
+use App\Services\Refund\TheCashiersDiscountOfALine;
 use App\Services\Platform\Policy;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Identity\GuestIdentifier;
@@ -3260,6 +3261,11 @@ Log::warning('Delivery Syria: parcel saved successfully', [
 
         $couponDiscount = $totalProductPrice > 0 ? (($order->discount_amount * $subtotal) / $totalProductPrice) : 0;
         $referAndEarnDiscount = OrderManager::getReferDiscountAmountForSingleOrderDetails(orderDetailsId: $orderDetailsId);
+        $cashierDiscount = app(TheCashiersDiscountOfALine::class)->shareOf(
+            order: $order,
+            orderDetailsId: $orderDetails->id,
+            refundableBeforeIt: $subtotal - $couponDiscount - $referAndEarnDiscount,
+        );
 
         return [
             'product_price' => $orderDetails->price,
@@ -3268,7 +3274,8 @@ Log::warning('Delivery Syria: parcel saved successfully', [
             'sub_total' => $subtotal,
             'coupon_discount' => $couponDiscount,
             'referral_discount' => $referAndEarnDiscount,
-            'total_refundable_amount' => $subtotal - $couponDiscount - $referAndEarnDiscount,
+            'cashier_discount' => $cashierDiscount,
+            'total_refundable_amount' => $subtotal - $couponDiscount - $referAndEarnDiscount - $cashierDiscount,
         ];
     }
 

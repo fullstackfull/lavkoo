@@ -81,7 +81,7 @@ class RefundController extends Controller
         if (!$order_details) {
             return $this->recordNotFound(code: 'order-details', message: 'not_found');
         }
-        $refund_request = RefundRequest::with('refund_status')->where('order_details_id',$request->order_details_id)->get();
+        $refund_request = RefundRequest::with('refundStatus')->where('order_details_id',$request->order_details_id)->get();
 
             $order = Order::find($order_details->order_id);
 
@@ -98,11 +98,9 @@ class RefundController extends Controller
             $data['product_total_tax'] = $order_details->tax;
             $data['subtotal'] = $subtotal;
             $data['coupon_discount'] = $coupon_discount;
-            $data['refund_amount'] = $subtotal - $coupon_discount;
-            $data['refund_request']=$refund_request->map(function($data){
-                $data['images']=json_decode($data['images']);
-                return $data;
-            });
+            $data['cashier_discount'] = $refundDetailsSummery['cashier_discount'];
+            $data['refund_amount'] = $subtotal - $coupon_discount - $refundDetailsSummery['cashier_discount'];
+            $data['refund_request'] = $refund_request;
             $data['deliveryman_details']= DeliveryMan::find($order->delivery_man_id);
 
             return response()->json($data, 200);

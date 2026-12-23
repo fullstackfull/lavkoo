@@ -12108,4 +12108,10 @@ return [
 	'the_rest_was_paid_from_the_wallet_so_choose_the_wallet_or_cash' => 'The rest was paid from the wallet, so choose the wallet or cash',
 	'the_gateway_has_sent_back_money_that_no_refund_was_recorded_for' => 'The gateway has sent back money that no refund was recorded for',
 	'record_what_it_was_sent_for_first_as_digitally_paid_or_as_manually_for_the_return_of_an_edit' => 'Record what it was sent for first: as digitally paid, or as manually for the return of an order edit',
+	'the_gateway_account_that_took_this_payment_no_longer_exists' => 'The gateway account that took this payment no longer exists, and no other account may be used',
+	'the_gateway_account_that_took_this_payment_holds_no_api_key' => 'The gateway account that took this payment holds no API key, and no other account may be used',
+	'this_payment_belongs_to_an_account_of_another_gateway' => 'This payment belongs to an account of another payment gateway',
+	'no_myfatoorah_host_is_listed_for_the_country_of_this_gateway_account' => 'No MyFatoorah address is listed for the country and environment of this gateway account, so nothing is sent for it',
+	'switch_on_exact_gateway_refunds_before_refunding_a_currency_with_three_decimals' => 'This currency has three decimals: switch on exact gateway refunds (GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT) before refunding it',
+	'discount_given_at_the_till' => 'Discount given at the till',
 ];

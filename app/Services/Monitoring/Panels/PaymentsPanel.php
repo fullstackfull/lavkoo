@@ -9,6 +9,7 @@ use App\Services\Monitoring\Support\Clock;
 use App\Services\Monitoring\Support\Redactor;
 use App\Services\Monitoring\Support\SeriesReader;
 use App\Services\Payments\AuctionCommissionRegister;
+use App\Services\Settlement\AWalletSaleAtAShopsTill;
 use App\Services\Storefront\SmallestUnit;
 use Illuminate\Database\Connection;
 use Illuminate\Http\Request;
@@ -140,8 +141,8 @@ class PaymentsPanel implements Panel
     /** The order statuses that mean the goods reached the customer. */
     private const DELIVERED_STATUSES = ['delivered'];
 
-    /** order_transactions.status only ever holds one of these two. */
-    private const SETTLEMENT_STATUSES = ['hold', 'disburse'];
+    /** What order_transactions.status holds: a sale's money is held, paid out, or went back to its customer. */
+    private const SETTLEMENT_STATUSES = ['hold', 'disburse', AWalletSaleAtAShopsTill::CLOSED];
 
     /** PayTabs calls this approved. Everything else it returns is a decline or an error. */
     private const PAYTABS_APPROVED = 100;
@@ -263,7 +264,7 @@ class PaymentsPanel implements Panel
                 ->limit(self::MAX_ORDERS + 1)
                 ->get([
                     'id', 'payment_status', 'order_status', 'payment_method', 'transaction_ref',
-                    'order_amount', 'paid_amount', 'admin_commission', 'created_at', 'updated_at',
+                    'order_amount', 'paid_amount', 'admin_commission', 'created_at', 'updated_at', 'order_type', 'seller_is',
                     ...(Schema::hasColumn('orders', SellerRevenueCurrency::CURRENCY_COLUMN) ? [SellerRevenueCurrency::CURRENCY_COLUMN] : []),
                 ]);
         } catch (\Throwable $exception) {
@@ -299,6 +300,7 @@ class PaymentsPanel implements Panel
                 'payment_status' => (string) $row->payment_status,
                 'order_status' => (string) $row->order_status,
                 'payment_method' => $method === '' ? null : mb_substr($method, 0, 100),
+                'held_for_a_shop' => mb_strtolower($method) === 'wallet' && $row->order_type === 'POS' && $row->seller_is === 'seller',
                 'reference' => $reference === '' ? null : mb_substr($reference, 0, self::REFERENCE_WIDTH),
                 'order_amount' => (float) $row->order_amount,
                 'paid_amount' => (float) $row->paid_amount,
@@ -1657,7 +1659,9 @@ class PaymentsPanel implements Panel
         $withoutARow = $this->methodsWithoutASettlementRowAtPlacing();
         $rows = [];
         foreach ($sample['rows'] as $order) {
-            if ($order['payment_status'] !== 'paid' || isset($settled[$order['id']]) || $this->isPaidBy(order: $order, methods: $withoutARow)) {
+            // A sale at a shop's till paid from a customer's wallet puts money in the platform's hands that is the shop's.
+            $needsNoRow = !$order['held_for_a_shop'] && $this->isPaidBy(order: $order, methods: $withoutARow);
+            if ($order['payment_status'] !== 'paid' || isset($settled[$order['id']]) || $needsNoRow) {
                 continue;
             }
 
