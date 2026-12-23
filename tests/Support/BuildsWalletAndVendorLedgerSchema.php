@@ -181,6 +181,8 @@ trait BuildsWalletAndVendorLedgerSchema
     protected function buildVendorSettlementTables(bool $balancesAcceptNull = true): void
     {
         $this->buildVendorLedgerTables();
+        // A settlement waits on the row of its shop before it reads the ledger (VendorLedger::holdWhileThisSellerIsPaid).
+        Schema::create('sellers', static fn (Blueprint $table) => $table->id());
         $this->createTheSettlementsTable(balancesAcceptNull: $balancesAcceptNull);
     }
 
