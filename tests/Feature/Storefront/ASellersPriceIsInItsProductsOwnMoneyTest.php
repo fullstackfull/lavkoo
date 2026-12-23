@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\FindsNoMoneyOfAnotherMarket;
 use Tests\Support\SellsOneProductInTwoMarkets;
 use Tests\TestCase;
 
@@ -24,6 +25,7 @@ use Tests\TestCase;
  */
 class ASellersPriceIsInItsProductsOwnMoneyTest extends TestCase
 {
+    use FindsNoMoneyOfAnotherMarket;
     use SellsOneProductInTwoMarkets;
 
     protected function setUp(): void
@@ -536,7 +538,7 @@ class ASellersPriceIsInItsProductsOwnMoneyTest extends TestCase
         $this->assertStringContainsString('KD7.500', $ofKuwait);
         $this->assertStringNotContainsString('SAR', $ofKuwait);
         $this->assertStringContainsString('SAR75.00', $ofSaudiArabia);
-        $this->assertStringNotContainsString('KD', $ofSaudiArabia);
+        $this->assertPrintsNoMoneyIn('KD', $ofSaudiArabia);
     }
 
     /** @return array<string, array{string, string, array<string, mixed>}> */
