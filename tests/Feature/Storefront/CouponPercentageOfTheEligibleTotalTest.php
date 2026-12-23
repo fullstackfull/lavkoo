@@ -382,7 +382,7 @@ class CouponPercentageOfTheEligibleTotalTest extends ApiAddressTestCase
 
     private function switchTheLimitsOn(): void
     {
-        config(['gcc.coupons.limits.enabled' => true, 'gcc.coupons.limits.per_store' => false]);
+        config(['gcc.coupons.limits.enabled' => true]);
         CouponAllowance::forget();
     }
 

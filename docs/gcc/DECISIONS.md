@@ -2913,3 +2913,84 @@ market's currency: a market whose currency switch is off has not adopted a progr
 **What stays open.** Which markets run a programme, and at what figures, is the owner's.
 
 **Proof.** `MarketLoyaltyProgrammeTest`, `LoyaltyRateOnTheConfigAnswerTest`, `AnOrdersPointsFromItsCheckoutToItsRefundTest`.
+
+### Each store counts its own coupon uses and its own first order (Q-04, `i:332`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. It carries out GCC-17, whose words are "each store has its own amounts, currency, limits, eligible
+items and redemption", and decides how the count is taken.
+
+**What is decided.** Where the coupon limits are on (`gcc.coupons.limits.enabled`), a customer's uses of a coupon and their first order are counted in the store
+they buy in. The setting that chose between that and a count over every store is gone. A sale at a till is a use too, in the store of its goods. Uses from
+before the switch are read from the orders themselves.
+
+**Refused, and why.** Keeping a second setting for the count: GCC-17 has answered the question, and a setting would leave the refused answer one line away.
+Counting one customer over the six stores: a coupon of one store would then be spent by a purchase in another, in another currency.
+
+**What changes.** As the limits ship, off, nothing. On, a customer may use a welcome coupon once in each country, which is the price of a rule of each store's own.
+
+**How to reverse it.** `GCC_COUPON_LIMITS=false`: no cap, no budget and no count per store is read.
+
+**What stays open.** It is switched off. A total cap or a budget counts the uses of before only after an operator runs
+`php artisan coupons:record-past-uses --write`. An order that recorded no country is read as the default store's, which is right only while that store is Saudi
+Arabia's: run `gcc:storefront:backfill-saudi` before ever changing it.
+
+**Proof.** `CouponCapAndBudgetTest`, `CouponGrantIsAtomicTest`, `TheTwoTillsTakeACouponAlikeTest`, `TheSellerAppsTillTakesTheShopsOwnCouponTest` and, with several
+processes, `CouponGrantConcurrencyTest`.
+
+### A campaign names the coupons of its markets and owns no money (`i:357`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. It answers what a campaign's budget caps and who may raise it.
+
+**What is decided.** A campaign has no budget and no figure of its own. For each market it runs in it names coupons that exist, and the amounts, the currency, the
+limits, the items and the budget are the coupon's, paid by whoever that coupon says pays. Whoever may edit the coupon may raise its budget. A coupon a campaign
+names redeems only while such a campaign is live in that coupon's market: on the website, in the app and at the three tills. Naming one needs the permission of
+the campaigns and that of the coupons, in that market. A campaign that is deleted leaves its coupons closed until another campaign names them.
+
+**Refused, and why.** A budget of the whole campaign: it would add six currencies into one number, which the owner forbids. A second set of amounts on the
+campaign: one coupon would then have two figures. Opening the coupons of a deleted campaign: a discount meant for a week would outlive it, unseen.
+
+**What changes.** As the setting ships, nothing: no campaign has a coupon and no coupon asks for a campaign.
+
+**How to reverse it.** `GCC_CAMPAIGN_COUPONS=false`. Each linked coupon is then an ordinary coupon again and redeems by its own dates, so pause first those
+that should not.
+
+**What stays open.** It is switched off, and needs its migration. The one active flash deal for the platform is not touched.
+
+**Proof.** `CampaignCouponPerMarketTest`, through the real screen, apply route and checkout of two markets, and the tests of the three tills.
+
+### A shop's coupon screens hold the coupons it made and pays for (`i:261`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. It answers whether the platform's coupon for every shop is a shop's "own".
+
+**What is decided.** No. A coupon is a shop's own when the shop made it, it still names the shop, and the shop pays for it. Under
+`gcc.seller.sees_only_its_own_coupons` the panel and the seller app list, search, export, open, edit, switch and delete those and no other. The platform's coupons
+that apply to the shop stand apart, to be read, each with who pays for its discount.
+
+**Refused, and why.** Hiding the platform's coupons: the shop pays for some of them and has to be able to see it. Leaving a shop able to delete one an
+administrator sent to every shop: one shop would end it for all.
+
+**What changes.** As the setting ships, nothing.
+
+**How to reverse it.** `GCC_SELLER_OWN_COUPONS_ONLY=false`.
+
+**What stays open.** It is switched off, and stays so until the seller app that knows the second list is released: an older build shows its shop no platform coupon.
+
+**Proof.** `AShopsCouponScreensHoldItsOwnCouponsTest`, for the owner of a shop and for a member of its staff; in the seller app `platform_coupons_test.dart`.
+
+### A shop makes no first-order coupon (`i:282`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+
+**What is decided.** The vendor panel and the seller API accept from a shop the two types their forms offer, a discount on a purchase and free delivery, and
+refuse any other.
+
+**Refused, and why.** Teaching the two surfaces to store a first-order coupon: a first order is one in the whole store, so a shop would be paying for a customer
+who is new to the platform and not to it. Leaving it as it was: a request made by hand stored one with no discount, or with the figure of the type before it.
+
+**What changes.** Nothing on any screen. It is a correction of what a hand-made request stored, so it has no setting.
+
+**How to reverse it.** Add the type to `CouponService::TYPES_A_SHOP_MAY_MAKE`, and store its discount on both surfaces.
+
+**What stays open.** First-order coupons that shops already hold are read, redeemed, switched and deleted as before.
+
+**Proof.** `EveryCouponWriterJudgesItsFiguresTest`, `AFirstOrderCouponIsEveryonesOnEverySurfaceTest`.

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\Coupon;
+use App\Services\CouponService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,7 +19,7 @@ class CouponUpdateRequest extends FormRequest
     public function rules(): array
     {
         $data = [
-            'coupon_type' => 'required',
+            'coupon_type' => ['required', Rule::in(CouponService::TYPES)],
             'title' => 'required',
             'code' => [
                 'required',

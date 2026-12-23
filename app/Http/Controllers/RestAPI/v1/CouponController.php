@@ -56,9 +56,6 @@ class CouponController extends Controller
                 ->forStorefront()
                 ->with('seller.shop')
                 ->select('coupons.*', DB::raw('DATE(expire_date) as plain_expire_date'))
-                ->withCount(['order' => function ($query) use ($customer_id) {
-                    $query->ownedByCustomer(customerId: $customer_id);
-                }])
                 ->whereIn('customer_id', [$customer_id, '0'])
                 ->whereDate('start_date', '<=', now())
                 ->whereDate('expire_date', '>=', now())
@@ -85,6 +82,10 @@ class CouponController extends Controller
             if ($vendorCoupon) {
                 $coupons = $coupons->merge($vendorCoupon);
             }
+
+            // The count the apply route makes: a coupon is used once by a checkout, however many sellers it was split between.
+            $uses = OrderManager::couponUsesOfEach(customerId: $customer_id, couponCodes: $coupons->pluck('code'));
+            $coupons->each(static fn (Coupon $coupon) => $coupon->setAttribute('order_count', $uses[strtolower($coupon->code)] ?? 0));
 
             $coupons = $coupons->filter(function ($data) {
                 return (($data->order_count < $data->limit) || empty($data->limit)) && ($data->start_date <= now() && $data->expire_date >= now());

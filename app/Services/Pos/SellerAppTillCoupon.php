@@ -3,7 +3,9 @@
 namespace App\Services\Pos;
 
 use App\Models\Coupon;
+use App\Services\Commerce\CampaignCoupons;
 use App\Services\Coupon\CouponDiscount;
+use App\Services\Storefront\CouponCountry;
 use App\Utils\OrderManager;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
@@ -51,10 +53,11 @@ final readonly class SellerAppTillCoupon
      *
      * @param mixed $customerId the customer being served, 0 or nothing for a walk-in, whose uses nobody counts
      * @param float|int|string $goodsTotal the goods after their own discounts and before tax, in the unit prices are stored in
+     * @param string|null $soldIn the store of the goods; the app's check names none of them, and is answered for the coupon's own store
      */
-    public static function atTheCounter(mixed $code, int|string $sellerId, mixed $customerId, float|int|string $goodsTotal): self
+    public static function atTheCounter(mixed $code, int|string $sellerId, mixed $customerId, float|int|string $goodsTotal, ?string $soldIn = null): self
     {
-        $coupon = self::validToday(code: $code, customerId: $customerId);
+        $coupon = self::validToday(code: $code, customerId: $customerId, soldIn: $soldIn);
 
         if ($coupon === null
             || !self::isOneThisShopTakes(coupon: $coupon, sellerId: $sellerId)
@@ -82,12 +85,13 @@ final readonly class SellerAppTillCoupon
         int|string $sellerId,
         mixed $customerId,
         float|int|string $goodsTotal,
+        ?string $soldIn = null,
     ): self {
         if (blank($code) || !((float) $discountOnTheScreen > 0)) {
             return new self();
         }
 
-        $answer = self::atTheCounter(code: $code, sellerId: $sellerId, customerId: $customerId, goodsTotal: $goodsTotal);
+        $answer = self::atTheCounter(code: $code, sellerId: $sellerId, customerId: $customerId, goodsTotal: $goodsTotal, soldIn: $soldIn);
         if ($answer->refusal === null) {
             return $answer;
         }
@@ -117,24 +121,34 @@ final readonly class SellerAppTillCoupon
     }
 
     /** The coupon of this code that is switched on, within its dates and, for a customer who is known, not used up. */
-    private static function validToday(mixed $code, mixed $customerId): ?Coupon
+    private static function validToday(mixed $code, mixed $customerId, ?string $soldIn): ?Coupon
     {
         $coupons = self::theSellersCoupon(code: $code)
             ->where('status', '=', 1)
             ->where('expire_date', '>=', Carbon::today())
             ->where('start_date', '<=', Carbon::today());
 
-        if ($customerId != 0) {
-            // The one usage count (I1-14): this customer's OWN orders, one use per checkout rather than one per order row, and the
-            // redemption ledger's own figure where that is in use. The query it replaces counted by `customer_id` alone -- a guest id
-            // comes from `guest_users`' own counter and starts at 1 as the customers' does, so a stranger's guest order spent this
-            // customer's allowance -- and counted order ROWS, so one multi-vendor checkout spent three of them. Its
-            // `customer_type = 'customer'` looked like the guest filter and was not one: every writer of that column
-            // (OrderManager, OrderService, ChannelOrderMaterializer, the seller's own POS) writes that same word for a guest order too.
-            $coupons->where('limit', '>', OrderManager::countCouponUses(customerId: $customerId, couponCode: $code));
+        $coupon = $coupons->first();
+        if ($coupon === null || !CampaignCoupons::mayRedeem(couponId: $coupon->id, soldIn: $soldIn)) {
+            return null;
+        }
+        if ($customerId == 0) {
+            return $coupon;
         }
 
-        return $coupons->first();
+        // The one usage count (I1-14): this customer's OWN orders, one use per checkout rather than one per order row, and the redemption
+        // ledger's own figure where that is in use. The query it replaced counted by `customer_id` alone -- a guest id comes from
+        // `guest_users`' own counter and starts at 1 as the customers' does, so a stranger's guest order spent this customer's allowance
+        // -- and counted order ROWS, so one multi-vendor checkout spent three of them. Its `customer_type = 'customer'` looked like the
+        // guest filter and was not one: every writer of that column (OrderManager, OrderService, ChannelOrderMaterializer, the seller's
+        // own POS) writes that same word for a guest order too.
+        $uses = OrderManager::countCouponUses(
+            customerId: $customerId,
+            couponCode: $code,
+            soldIn: $soldIn ?? CouponCountry::storeOf(couponId: $coupon->id),
+        );
+
+        return $coupon->limit > $uses ? $coupon : null;
     }
 
     /** @return Builder<Coupon> the coupons of this code whose cost the shop bears, which is every coupon a seller-app counter may look at */

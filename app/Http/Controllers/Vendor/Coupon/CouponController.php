@@ -11,6 +11,7 @@ use App\Exports\CouponListExport;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Vendor\CouponRequest;
 use App\Http\Requests\Vendor\CouponUpdateRequest;
+use App\Services\Coupon\CouponsOfAShop;
 use App\Services\CouponService;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Marketplace\SellerMarketScope;
@@ -66,7 +67,8 @@ class CouponController extends BaseController
             dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         $customers = $this->customersOfTheForm();
-        return view(Coupon::INDEX[VIEW], compact('coupons', 'customers', 'searchValue'));
+        $platformCoupons = CouponsOfAShop::ofThePlatform(sellerId: $vendorId);
+        return view(Coupon::INDEX[VIEW], compact('coupons', 'customers', 'searchValue', 'platformCoupons'));
     }
 
     /**
@@ -142,7 +144,7 @@ class CouponController extends BaseController
     public function updateStatus(string|int $id, string|int $status): JsonResponse
     {
         // Scope to the owning seller — an unscoped lookup let a seller toggle another vendor's coupon.
-        $coupon = $this->couponRepo->getFirstWhere(['added_by' => 'seller', 'coupon_bearer' => 'seller', 'id' => $id, 'seller_id' => auth('seller')->id()]);
+        $coupon = $this->couponRepo->getFirstWhere(['id' => $id] + CouponsOfAShop::whatMakesOneItsOwn(sellerId: auth('seller')->id()));
         if (!$coupon) {
             return response()->json(['status' => 0, 'message' => translate('coupon_not_found')], 404);
         }
@@ -161,7 +163,7 @@ class CouponController extends BaseController
     public function delete(string|int $id): RedirectResponse
     {
         $coupon = $this->couponRepo->getFirstWhere(['added_by' => 'seller', 'coupon_bearer' => 'seller', 'id' => $id]);
-        if ($coupon && in_array(needle: $coupon['seller_id'], haystack: [auth('seller')->id(), 0], strict: true)) {
+        if ($coupon && in_array(needle: $coupon['seller_id'], haystack: CouponsOfAShop::areKeptApart() ? [auth('seller')->id()] : [auth('seller')->id(), 0], strict: true)) {
             $this->couponRepo->delete(params: ['id' => $id]);
             ToastMagic::success(translate('Coupon_deleted_successfully'));
         } else {
@@ -178,7 +180,7 @@ class CouponController extends BaseController
      */
     public function getQuickView(Request $request): JsonResponse
     {
-        $coupon = $this->getOwnOrPlatformCoupon(id: $request['id']);
+        $coupon = $this->getListedCoupon(id: $request['id']);
         if (!$coupon) {
             return response()->json(data: ['status' => 0, 'message' => translate('coupon_not_found')], status: 404);
         }
@@ -217,14 +219,22 @@ class CouponController extends BaseController
         return $chosen === null ? $customers : $customers->push($mayServe->withOnlyAMaskedName(customer: $chosen));
     }
 
-    /** A coupon this vendor may EDIT: its own alone. seller_id 0 addresses every vendor, so a platform coupon is never one vendor's to change. */
+    /**
+     * A coupon this vendor may EDIT: its own alone. seller_id 0 addresses every vendor, so a platform coupon is never one vendor's to change.
+     * One the vendor added and the platform pays for is edited here only while the two are not kept apart ({@see CouponsOfAShop}).
+     */
     private function getOwnCoupon(string|int|null $id): ?Model
     {
-        return $this->couponRepo->getFirstWhere(['id' => $id, 'added_by' => 'seller', 'seller_id' => auth('seller')->id()]);
+        $own = CouponsOfAShop::whatMakesOneItsOwn(sellerId: auth('seller')->id());
+        if (!CouponsOfAShop::areKeptApart()) {
+            unset($own['coupon_bearer']);
+        }
+
+        return $this->couponRepo->getFirstWhere(['id' => $id] + $own);
     }
 
-    /** A coupon this vendor may READ: its own and the platform's, which is the set the list and the export already show, so that a listed coupon opens instead of answering 404. */
-    private function getOwnOrPlatformCoupon(string|int|null $id): ?Model
+    /** A coupon this vendor may READ: the set the list and the export show, so that a listed coupon opens instead of answering 404. */
+    private function getListedCoupon(string|int|null $id): ?Model
     {
         return $this->couponRepo->getListWhere(
             filters: ['added_by' => 'seller', 'vendorId' => auth('seller')->id(), 'id' => $id],

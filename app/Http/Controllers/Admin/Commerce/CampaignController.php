@@ -6,6 +6,7 @@ use App\Http\Controllers\BaseController;
 use App\Models\ExperienceCampaign;
 use App\Models\ExperiencePage;
 use App\Services\AuditLogger;
+use App\Services\Commerce\CampaignCoupons;
 use App\Services\Commerce\CampaignMarkets;
 use App\Services\Commerce\CampaignRules;
 use App\Services\Theme\Channel;
@@ -38,6 +39,7 @@ class CampaignController extends BaseController
         private readonly ThemeDelivery $delivery,
         private readonly StorefrontThemeRenderer $renderer,
         private readonly StorefrontThemeResolver $themes,
+        private readonly CampaignCoupons $coupons,
     ) {
     }
 
@@ -64,6 +66,7 @@ class CampaignController extends BaseController
                 : ExperiencePage::SYSTEM_SLUGS,
             'slots'     => CampaignRules::SLOTS,
             'types'     => CampaignRules::OVERRIDE_TYPES,
+            'mayLinkCoupons' => $this->coupons->mayLink(),
             'editable'  => $this->permissions->canEdit(countries: $this->markets->choices()) && $this->markets->mayCreate(),
         ]);
     }
@@ -295,6 +298,7 @@ class CampaignController extends BaseController
         // The mapping is keyed by the campaign's id, so leaving it behind would hand the next campaign to
         // take that id somebody else's markets.
         $this->markets->apply($campaign, []);
+        $this->coupons->closeThoseOf(campaign: $campaign);
         $campaign->delete();
         $this->flushServing();
 
@@ -317,6 +321,7 @@ class CampaignController extends BaseController
         \App\Services\Commerce\CampaignResolver::forget();
         $this->delivery->flush();
         $this->renderer->flush();
+        CampaignCoupons::forgetTheCachedLists();
     }
 
     /** @return array<int, string> every slug either channel can be served */

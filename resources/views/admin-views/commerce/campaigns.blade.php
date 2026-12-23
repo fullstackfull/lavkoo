@@ -76,6 +76,10 @@
                                                 @endif
                                             </td>
                                             <td class="text-center">
+                                                @if ($mayLinkCoupons)
+                                                    <a href="{{ route('admin.commerce.campaigns.coupons.index', ['id' => $campaign->id]) }}"
+                                                       class="btn btn-sm btn-outline-primary mb-1">{{ translate('coupons') }}</a>
+                                                @endif
                                                 @if ($editable)
                                                     <div class="d-flex flex-wrap gap-1 justify-content-center">
                                                         <button type="button" class="btn btn-sm btn-outline-secondary cp-edit"

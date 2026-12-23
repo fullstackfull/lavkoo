@@ -244,11 +244,11 @@ class EveryCouponWriterJudgesItsFiguresTest extends TestCase
     }
 
     /**
-     * A coupon of a type whose form asks for no customer stores 0, on all four screens that write one.
+     * A coupon of a type whose form asks for no customer stores 0, and only the platform makes one.
      *
-     * `customer_id` is `required_if:coupon_type,discount_on_purchase,free_delivery`, so a `first_order` coupon posts none. The admin
-     * panel's two writers put 0 for that type; the vendor panel's one writer and the seller API's store wrote the unposted field
-     * through, which is NULL. The column is cast to `integer` and its migration comment reads `0 = all customer`.
+     * `customer_id` is `required_if:coupon_type,discount_on_purchase,free_delivery`, so a `first_order` coupon posts none. The column is
+     * cast to `integer` and its migration comment reads `0 = all customer`. No form of a shop offers this type, and a hand-made request for
+     * one was accepted and stored a discount of 0, or kept the figure of the type before it: the four ways a shop has now refuse it (i:282).
      *
      * An absent field and an explicitly null one are the same value here (`$request['customer_id']` is null for both, and
      * ConvertEmptyStringsToNull makes an empty box null as well), so the forms below post it as null rather than omitting it, which the
@@ -257,26 +257,22 @@ class EveryCouponWriterJudgesItsFiguresTest extends TestCase
      * What existing NULL rows MEAN, and whether the three list reads should widen to accept them, is the owner's open question and is not
      * touched: both pins of that reading insert NULL through the fixture rather than through a writer, so they are unaffected by this.
      */
-    public function test_a_first_order_coupon_names_no_customer_on_any_of_the_four_screens_that_write_one(): void
+    public function test_a_first_order_coupon_names_no_customer_and_is_the_platforms_alone_to_make(): void
     {
         $firstOrder = [
             'coupon_type' => 'first_order', 'customer_id' => null,
             'discount_type' => 'amount', 'discount' => 10, 'min_purchase' => 100, 'max_discount' => 10,
         ];
 
-        $this->vendorAdds($firstOrder, code: 'VENDORFIRST')->assertRedirect();
         $this->adminAdds($firstOrder, code: 'ADMINFIRST')->assertOk()->assertJsonPath('status', 1);
-        $this->appStores($firstOrder, code: 'APPFIRST')->assertOk();
-        $this->vendorEdits(self::VENDORS_COUPON, $firstOrder)->assertRedirect();
+        $this->assertSame(0, $this->customerOf('ADMINFIRST'), "a first-order coupon's customer is the platform's 0");
 
-        foreach (['VENDORFIRST', 'ADMINFIRST', 'APPFIRST', self::VENDORS_COUPON] as $code) {
-            $this->assertSame(1, DB::table('coupons')->where('code', $code)->count(), "{$code} was not written at all");
-            $this->assertSame(
-                0,
-                $this->customerOf($code),
-                "{$code} is a first-order coupon whose customer is not the platform's 0",
-            );
-        }
+        $before = DB::table('coupons')->get()->toArray();
+        $this->vendorAdds($firstOrder, code: 'VENDORFIRST')->assertSessionHasErrors('coupon_type');
+        $this->vendorEdits(self::VENDORS_COUPON, $firstOrder)->assertSessionHasErrors('coupon_type');
+        $this->appStores($firstOrder, code: 'APPFIRST')->assertStatus(403);
+        $this->appEdits(self::VENDORS_COUPON, $firstOrder)->assertStatus(422);
+        $this->assertEquals($before, DB::table('coupons')->get()->toArray(), 'a shop made or changed a coupon of a type its forms do not offer');
     }
 
     /**

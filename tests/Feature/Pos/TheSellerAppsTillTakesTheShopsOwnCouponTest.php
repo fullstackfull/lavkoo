@@ -2,9 +2,17 @@
 
 namespace Tests\Feature\Pos;
 
+use App\Models\ExperienceCampaign;
+use App\Services\Coupon\CouponAllowance;
+use App\Services\Coupon\CouponRedemption;
+use App\Services\Storefront\CouponCountry;
+use App\Utils\OrderManager;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\BuildsCampaignCoupons;
 
 /**
  * Whose word a coupon is at the seller app's till: the shop's own row, found by its code, and nothing the body says about it.
@@ -19,6 +27,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 class TheSellerAppsTillTakesTheShopsOwnCouponTest extends SellerAppTillTestCase
 {
+    use BuildsCampaignCoupons;
+
     /** What the order of one unit at 100.00 says of the shop's coupon, which takes 10.00 off. */
     private const TEN_OFF_AT_THE_SHOPS_COST = [
         'order_amount' => 90.0, 'discount_amount' => 10.0, 'coupon_code' => self::COUPON, 'discount_type' => 'coupon_discount', 'bearer' => 'seller',
@@ -317,5 +327,55 @@ class TheSellerAppsTillTakesTheShopsOwnCouponTest extends SellerAppTillTestCase
         $this->assertTrue($answer->json('product_not_available'));
         $this->assertNull($answer->json('order_id'));
         $this->assertNothingWasSold();
+    }
+
+    // ---- the limits, once they are on ----------------------------------------------------------------------------------
+
+    /**
+     * The sale is a use of the coupon in the store of its goods. The counter's check names no goods, so it answers for the coupon's own
+     * store, and a use in another store is not one there.
+     */
+    public function test_a_sale_is_a_use_of_the_coupon_in_the_store_of_its_goods(): void
+    {
+        $this->sellTheShelfInKuwaitsOwnMoney();
+        (require database_path('migrations/2027_01_08_100000_create_coupon_redemptions_table.php'))->up();
+        if (!Schema::hasColumn('coupons', 'storefront_country')) {
+            Schema::table('coupons', static fn (Blueprint $table) => $table->string('storefront_country', 2)->nullable());
+        }
+        CouponCountry::flush();
+        config(['gcc.coupons.limits.enabled' => true]);
+        CouponAllowance::forget();
+        $this->makeTheShopsCoupon(['limit' => 1, 'storefront_country' => 'KW']);
+
+        $this->assertSame(200, $this->theCountersAnswer(goods: 100.0)['status']);
+        $this->sellWithTheCoupon(discountOnTheScreen: 10)->assertOk();
+
+        $use = DB::table('coupon_redemptions')->sole();
+        $this->assertSame(
+            [self::COUPON, self::CUSTOMER, 'KW', 'KWD', 10.0],
+            [$use->coupon_code, (int) $use->customer_id, $use->storefront_country, $use->currency_code, (float) $use->discount],
+        );
+        $this->assertSame('Coupon invalid', $this->theCountersAnswer(goods: 100.0)['message']);
+        $usesIn = static fn (string $store): int => OrderManager::countCouponUses(customerId: self::CUSTOMER, couponCode: self::COUPON, soldIn: $store);
+        $this->assertSame([1, 0], [$usesIn('KW'), $usesIn('SA')]);
+        Schema::dropIfExists(CouponRedemption::TABLE);
+        CouponAllowance::forget();
+        CouponCountry::flush();
+    }
+
+    /** The platform's coupon that the shop bears is taken at the counter while its campaign is live and at no other time (i:357). */
+    public function test_a_coupon_of_a_campaign_is_taken_at_the_counter_only_while_the_campaign_is_live(): void
+    {
+        $this->buildTheCampaignTables();
+        $this->makeTheShopsCoupon(['added_by' => 'admin', 'seller_id' => 0]);
+        $campaign = $this->giveTheCouponToACampaign(code: self::COUPON, status: ExperienceCampaign::STATUS_PAUSED);
+
+        $paused = $this->theCountersAnswer(goods: 100.0);
+        $campaign->update(['status' => ExperienceCampaign::STATUS_ACTIVE]);
+        $live = $this->theCountersAnswer(goods: 100.0);
+        $this->dropTheCampaignTables();
+
+        $this->assertSame([202, 'Coupon invalid'], [$paused['status'], $paused['message']]);
+        $this->assertSame([200, 10], [$live['status'], (int) $live['discount']]);
     }
 }

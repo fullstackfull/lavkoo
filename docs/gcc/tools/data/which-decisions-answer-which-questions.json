@@ -38,7 +38,9 @@
     "Q-04": {
       "extent": "whole",
       "records": [
-        "GCC-17 | Central campaigns, local coupon rules"
+        "GCC-17 | Central campaigns, local coupon rules",
+        "Each store counts its own coupon uses and its own first order (Q-04, `i:332`)",
+        "A campaign names the coupons of its markets and owns no money (`i:357`)"
       ],
       "what_is_answered": "Per store: each store has its own amounts, currency, limits, eligible items and redemption, so a use and a first order are counted inside it."
     },
@@ -488,6 +490,8 @@
     "Each person of a shop is alerted on a device of their own, and only of what they may read (`k:391`)": "It answers the question beside k:391 of OWNER_DECISION_REGISTER.md section 1, which these lists do not number: whether a shop's staff get push tokens of their own.",
     "An order paid later is refunded and cancelled through its provider, by the platform's refund desk, and never into a wallet (`d:467`, `d:468`)": "Q-09 and Q-33 are the closest and ask which provider, which markets and which merchant account. The record answers none of them: it settles which door of the platform asks the provider once there is one.",
     "A payout is drawn from one company's balance, and a settlement takes off what a payout already took (`e:415`)": "It answers the question beside e:415, from which balance a payout is drawn, which these lists do not number.",
-    "A shop is paid into the account of the market it earned in, and whoever holds that market looks after it (`k:451`)": "It answers the payout half of G1-13, which the owner's register asks (section 0) and which has no Q-, D- or R- number in these lists."
+    "A shop is paid into the account of the market it earned in, and whoever holds that market looks after it (`k:451`)": "It answers the payout half of G1-13, which the owner's register asks (section 0) and which has no Q-, D- or R- number in these lists.",
+    "A shop's coupon screens hold the coupons it made and pays for (`i:261`)": "Whether the platform's coupon for every shop is a shop's own is asked in the owner's register and in no numbered list.",
+    "A shop makes no first-order coupon (`i:282`)": "Which coupon types a shop may make is asked by a tracker row and by no numbered list."
   }
 }

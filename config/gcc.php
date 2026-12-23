@@ -418,6 +418,14 @@ return [
         // is marked as the one in use before you do, because a shop may then have one of each country.
         'accounts_per_market' => filter_var(env('GCC_SELLER_ACCOUNTS_PER_MARKET', false), FILTER_VALIDATE_BOOLEAN),
 
+        // Whether a shop's coupon screens hold only the coupons it made and pays for, with the platform's apart from them, to be read.
+        //
+        // Off by default, and off both the panel and the seller app list the platform's coupons for every shop among the shop's own, one shop
+        // may delete a coupon an administrator sent to all of them, and the panel edits a coupon the platform pays for. On, one rule answers
+        // both ({@see \App\Services\Coupon\CouponsOfAShop}), and the app is answered the platform's under a key of their own: a build that
+        // does not know the key shows its shop no platform coupon at all, so release the new one first. `false` gives today's lists back.
+        'sees_only_its_own_coupons' => filter_var(env('GCC_SELLER_OWN_COUPONS_ONLY', false), FILTER_VALIDATE_BOOLEAN),
+
         // Whether a seller's customer lookups answer only with the customers that shop has SERVED or ADDED (A2-10).
         //
         // Off by default, and off is today's platform exactly: the order filter, the review filter, the coupon picker, the transaction
@@ -1617,6 +1625,21 @@ return [
         'cash_is_kept_per_currency' => filter_var(env('GCC_COURIERS_CASH_IS_KEPT_PER_CURRENCY', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
+    // Whether a campaign offers coupons of the markets it runs in (i:357; `App\Services\Commerce\CampaignCoupons`).
+    //
+    // Off by default, and off no campaign has a coupon and no coupon asks for one. On, the campaign screen links coupons that exist, for an
+    // employee who holds the coupon permission as well and in the markets they work in, and a linked coupon redeems, on the website, in the
+    // app and at the three tills, only while a campaign that names it is live in that coupon's market. Its amounts, currency, limits, items
+    // and budget stay its own; a campaign has no budget. It needs `2027_03_16_100000_create_experience_campaign_coupons_table`.
+    //
+    // To reverse it, first pause the coupons that are linked and should not redeem without their campaign: switched off, no link is read and
+    // each of them is an ordinary coupon again.
+    'campaigns' => [
+        'coupons' => [
+            'enabled' => filter_var(env('GCC_CAMPAIGN_COUPONS', false), FILTER_VALIDATE_BOOLEAN),
+        ],
+    ],
+
     'coupons' => [
         'limits' => [
             // I1-14. OFF by default and the whole feature is dormant behind it: no ledger row is written, no cap and no budget is read,
@@ -1626,12 +1649,11 @@ return [
             // columns of `coupons` are honoured: `total_uses_limit`, how many times the coupon may be redeemed in total, and `budget`,
             // how much discount it may give away in the money of its own storefront. Both are NULL on every coupon that exists, and null
             // means no limit -- an administrator who has typed no cap has capped nothing.
+            //
+            // The per-customer limit and the first-order rule are then counted in ONE STORE (GCC-17), so a customer may use a welcome coupon
+            // once in each. Uses from before the switch are read from the orders themselves; a total cap or a budget counts them only after
+            // `php artisan coupons:record-past-uses --write`.
             'enabled' => filter_var(env('GCC_COUPON_LIMITS', false), FILTER_VALIDATE_BOOLEAN),
-
-            // Whether the per-customer limit and the first-order rule are counted WITHIN ONE MARKET rather than over every order of the
-            // customer. With six markets those are different coupons, and which one the owner wants is Q-04 (its own proposal is per
-            // store). OFF, so the count is what this platform has always counted; it needs the switch above as well.
-            'per_store' => filter_var(env('GCC_COUPON_LIMITS_PER_STORE', false), FILTER_VALIDATE_BOOLEAN),
         ],
 
         // WHAT A COUPON APPLIES TO, beyond the seller it already names (I1-13, GCC-17;

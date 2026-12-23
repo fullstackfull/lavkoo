@@ -39,6 +39,9 @@ use Tests\TestCase;
  * `CouponService::getUpdateData()` builds its array with `+=`, which does not overwrite a key already set, and then ends with a direct
  * `customer_id = 0` for `first_order` -- so the apparent triple assignment in that method is correct and is not to be "tidied".
  *
+ * SINCE i:282 the platform alone makes such a coupon: the four ways a shop has to write one refuse the type, so what follows about the
+ * seller API's writers is the history of the decision, and the reader they share still answers for every type.
+ *
  * THE EXISTING NULL ROWS ARE NOT TOUCHED BY ANY OF THIS. Nothing in this repository back-fills them; the decision writes that step out and
  * forbids running it, because it is a write to production data. The only way one changes under this commit is the last case below: a seller
  * edits the coupon, and the write path that used to leave the column alone now answers it.
@@ -72,44 +75,31 @@ class AFirstOrderCouponIsEveryonesOnEverySurfaceTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_the_seller_app_stores_a_first_order_coupon_as_everybodys(): void
-    {
-        $this->asTheVendor()
-            ->postJson('/api/v3/seller/coupon/store', $this->fieldsOfAFirstOrderCoupon(code: 'APPFIRST'))
-            ->assertOk();
-
-        $this->assertSame(
-            '0',
-            (string) DB::table('coupons')->where('code', 'APPFIRST')->value('customer_id'),
-            'the seller app wrote a first-order coupon whose customer is not 0, which is the state no list offers and the checkout gives '
-            . 'to everybody',
-        );
-    }
-
     /**
-     * THE ONE PATH THIS COMMIT CHANGES.
-     *
-     * The coupon starts as a `discount_on_purchase` scoped to one customer -- which is a legitimate coupon, written through this same
-     * route -- and the seller then changes its type to `first_order`. Before this commit the route's two type branches were the only
-     * writers of the column, neither of them covered the new type, and the customer id of the OLD type survived the edit.
+     * A shop makes no first-order coupon. Neither of its forms offers the type; a hand-made request was accepted until the figures typed in
+     * it were found to be lost -- the panel stored a discount of 0, and the app's edit kept the discount of the type before it (i:282).
      */
-    public function test_changing_a_coupon_to_first_order_through_the_seller_app_does_not_leave_the_previous_customer_behind(): void
+    public function test_a_shop_can_neither_make_a_first_order_coupon_nor_turn_one_of_its_own_into_one(): void
     {
         $couponId = $this->couponId('MINE');
-        DB::table('coupons')->where('id', $couponId)->update(['customer_id' => self::A_CUSTOMER]);
+        $before = DB::table('coupons')->get()->toArray();
+        $refusal = translate('a_shop_makes_a_coupon_for_a_purchase_or_for_free_delivery_only');
 
-        $this->editThroughTheApp($couponId, ['coupon_type' => 'first_order']);
+        $this->asTheVendor()
+            ->postJson('/api/v3/seller/coupon/store', $this->fieldsOfAFirstOrderCoupon(code: 'APPFIRST'))
+            ->assertStatus(403)->assertJsonPath('message.0.message', $refusal);
+        $this->asTheVendor()
+            ->putJson('/api/v3/seller/coupon/update/' . $couponId, $this->fieldsOfAFirstOrderCoupon(code: 'MINE'))
+            ->assertJsonValidationErrors(['coupon_type' => $refusal]);
+        $this->actAsTheVendorInThePanel();
+        $this->post(route('vendor.coupon.add'), $this->fieldsOfAFirstOrderCoupon(code: 'PANELFIRST'))->assertSessionHasErrors(['coupon_type' => $refusal]);
+        $this->post(route('vendor.coupon.update', ['id' => $couponId]), $this->fieldsOfAFirstOrderCoupon(code: 'MINE'))->assertSessionHasErrors(['coupon_type' => $refusal]);
 
-        $this->assertSame(
-            '0',
-            (string) DB::table('coupons')->where('id', $couponId)->value('customer_id'),
-            'the seller changed the type to first_order and customer ' . self::A_CUSTOMER . ' stayed on the row, so the coupon claims to '
-            . 'be everybody\'s and is in fact one person\'s -- which is the asymmetry Owner-register decision §3.19 closes',
-        );
+        $this->assertEquals($before, DB::table('coupons')->get()->toArray());
     }
 
     /**
-     * The teeth of the case above. Answering the column unconditionally would be wrong if it answered it with 0 for every type: a
+     * Answering the column unconditionally would be wrong if it answered it with 0 for every type: a
      * `discount_on_purchase` or `free_delivery` coupon is the seller's to scope, and the customer they chose has to reach the row.
      */
     #[DataProvider('theTypesThatNameACustomer')]
@@ -131,35 +121,6 @@ class AFirstOrderCouponIsEveryonesOnEverySurfaceTest extends TestCase
     public static function theTypesThatNameACustomer(): array
     {
         return ['discount_on_purchase' => ['discount_on_purchase'], 'free_delivery' => ['free_delivery']];
-    }
-
-    /** The vendor panel's own add, which offers no first-order option in its form -- so this is the hand-made POST the register names. */
-    public function test_the_vendor_panel_stores_a_first_order_coupon_as_everybodys(): void
-    {
-        $this->actAsTheVendorInThePanel();
-        $this->post(route('vendor.coupon.add'), $this->fieldsOfAFirstOrderCoupon(code: 'PANELFIRST'));
-
-        $this->assertSame(
-            '0',
-            (string) DB::table('coupons')->where('code', 'PANELFIRST')->value('customer_id'),
-            'the vendor panel wrote a first-order coupon whose customer is not 0',
-        );
-    }
-
-    /** The vendor panel's edit goes through the same builder as its add, so this proves the pair and not one of them twice. */
-    public function test_the_vendor_panels_edit_to_first_order_stores_everybodys_answer(): void
-    {
-        $couponId = $this->couponId('MINE');
-        DB::table('coupons')->where('id', $couponId)->update(['customer_id' => self::A_CUSTOMER]);
-
-        $this->actAsTheVendorInThePanel();
-        $this->post(route('vendor.coupon.update', ['id' => $couponId]), $this->fieldsOfAFirstOrderCoupon(code: 'MINE'));
-
-        $this->assertSame(
-            '0',
-            (string) DB::table('coupons')->where('id', $couponId)->value('customer_id'),
-            'the vendor panel changed the type to first_order and left customer ' . self::A_CUSTOMER . ' on the row',
-        );
     }
 
     public function test_the_admin_panel_stores_a_first_order_coupon_as_everybodys(): void
@@ -198,7 +159,7 @@ class AFirstOrderCouponIsEveryonesOnEverySurfaceTest extends TestCase
     }
 
     /**
-     * An existing row holding NULL is changed by one thing only: its own seller editing it. No back-fill runs anywhere in this repository
+     * An existing row holding NULL is changed by one thing only: its own seller editing it, into a type a shop may make. No back-fill runs anywhere in this repository
      * and none is authorised, so this is the whole of the migration path for the rows already written, and it is worth stating as such.
      */
     public function test_an_existing_unset_customer_is_answered_the_next_time_its_seller_edits_the_coupon(): void
@@ -210,7 +171,7 @@ class AFirstOrderCouponIsEveryonesOnEverySurfaceTest extends TestCase
             'the row really holds an unset customer, so what follows is about NULL and not about a 0 written in its place',
         );
 
-        $this->editThroughTheApp($couponId, ['coupon_type' => 'first_order']);
+        $this->editThroughTheApp($couponId, ['coupon_type' => 'free_delivery', 'customer_id' => 0]);
 
         $this->assertSame(
             '0',

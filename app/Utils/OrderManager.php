@@ -60,6 +60,7 @@ use App\Services\Marketplace\RestockBudget;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\CheckoutLegalAcceptance;
 use App\Services\Settlement\DeliverySettlement;
+use App\Services\Storefront\OrderStorefront;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\SalesChannels\Dispatch\ChannelOrderMarker;
 use App\Enums\Address\AddressChannel;
@@ -345,16 +346,17 @@ class OrderManager
     /**
      * How many times this customer has redeemed this code.
      *
-     * The ledger answers it when it is in use (I1-14): it records one row per coupon and order group, so it counts the same thing this
-     * query counts -- and it can also count within ONE MARKET, which an order-group count over `orders` cannot without re-reading every
-     * order's storefront. While the ledger is off, which is how the platform ships, this is the query it has always been, to the row.
+     * While the coupon limits are on, {@see CouponRedemption::usesByCustomer()} answers it, in one store. While they are off, which is how
+     * the platform ships, this is the query it has always been, to the row.
+     *
+     * @param string|null $soldIn the store of the goods, which only a till has to say: see {@see CouponAllowance::marketOfTheCount()}
      */
-    public static function countCouponUses(int|string $customerId, mixed $couponCode): int
+    public static function countCouponUses(int|string $customerId, mixed $couponCode, ?string $soldIn = null): int
     {
         $recorded = CouponRedemption::usesByCustomer(
             customerId: $customerId,
             couponCode: is_string($couponCode) ? $couponCode : null,
-            market: CouponAllowance::marketOfTheCount(),
+            market: CouponAllowance::marketOfTheCount(soldIn: $soldIn),
         );
 
         if ($recorded !== null) {
@@ -370,9 +372,35 @@ class OrderManager
     }
 
     /**
+     * The same count for every coupon of a list: how many times this customer has redeemed each of these codes.
+     *
+     * @param iterable<string> $couponCodes
+     * @return array<string, int> uses by the code in small letters, and nothing for a code that was never used
+     */
+    public static function couponUsesOfEach(int|string $customerId, iterable $couponCodes): array
+    {
+        $codes = collect($couponCodes);
+
+        if (CouponAllowance::isOn()) {
+            return $codes->mapWithKeys(static fn (string $code): array => [
+                strtolower($code) => self::countCouponUses(customerId: $customerId, couponCode: $code),
+            ])->all();
+        }
+
+        return Order::ownedByCustomer(customerId: $customerId)
+            ->whereIn('coupon_code', $codes->all())
+            ->select('coupon_code', 'order_group_id')
+            ->groupBy('coupon_code', 'order_group_id')
+            ->get()
+            ->countBy(static fn (Order $order): string => strtolower($order->coupon_code))
+            ->all();
+    }
+
+    /**
      * Whether this customer has ordered before, which is what a `first_order` coupon asks (I1-14).
      *
-     * Counted within one market when the counting is per store (Q-04) and over every order otherwise, which is what it has always been.
+     * Counted in one store while the coupon limits are on (GCC-17) and over every order otherwise, which is what it has always been. An
+     * order that records no store is the default storefront's ({@see OrderStorefront::narrow()}).
      * The market is the order's own record and not the request's: a customer's first order in Kuwait is a first order there whichever
      * storefront they are looking at now.
      *
@@ -388,8 +416,8 @@ class OrderManager
         $orders = Order::ownedByCustomer(customerId: $customerId);
         $market = CouponAllowance::marketOfTheCount();
 
-        if ($market !== null && Schema::hasColumn('orders', 'storefront_country')) {
-            $orders->where('storefront_country', $market);
+        if ($market !== null) {
+            app(OrderStorefront::class)->narrow(orders: $orders, country: $market);
         }
 
         return $orders->count() > 0;
@@ -685,7 +713,7 @@ class OrderManager
         // I1-14: a coupon whose cap or budget is spent gives this group nothing, which is the answer this function already gives for a
         // coupon that does not apply -- discount 0 and coupon code 0 on the order. Asked here as well as in getTotalCouponAmount because
         // this is the function whose answer is WRITTEN onto the order, and the two are called from the same request a moment apart.
-        if (CouponAllowance::refusalFor(coupon: $coupon, discount: $discountAmount) !== null) {
+        if ($coupon === null || CouponAllowance::refusalFor(coupon: $coupon, discount: $discountAmount) !== null) {
             return [
                 'discount' => 0,
                 'coupon_bearer' => 'inhouse',

@@ -221,6 +221,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/Catalogue/ProductMoneyUnit.php' => 'a price is typed in the money of the shop the product is sold in',
         'app/Services/Checkout/OrderCurrencyBackfill.php' => 'the money of an order is the money of the shop that sold it',
         'app/Services/Checkout/PointOfSaleSaleRule.php' => 'whether a counter sale is allowed is asked of the shop whose products are in it',
+        'app/Services/Commerce/CampaignCoupons.php' => 'The shop a customer buys in, to say whether a campaign that names the coupon is live there. A coupon belongs to one shop (CouponCountry), and a second shop of the country has coupons and campaigns of its own.',
         'app/Services/Coupon/CouponAllowance.php' => 'what a customer has used of a coupon is counted in the shop that gives it',
         'app/Services/Coupon/CouponRedemption.php' => 'a use of a coupon is recorded for the shop of the order',
         'app/Services/Coupon/CouponsThatNameNobody.php' => 'the audit line of a coupon names the shop that gives it',

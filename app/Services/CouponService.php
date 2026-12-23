@@ -17,6 +17,12 @@ class CouponService
      */
     public const TYPES_THAT_NAME_A_CUSTOMER = ['discount_on_purchase', 'free_delivery'];
 
+    /** Every type there is: what the two forms of the administration offer. */
+    public const TYPES = ['discount_on_purchase', 'free_delivery', 'first_order'];
+
+    /** The types a shop may make: what its two forms offer. A first order is the platform's to reward, being one in the whole store. */
+    public const TYPES_A_SHOP_MAY_MAKE = ['discount_on_purchase', 'free_delivery'];
+
     /**
      * Whose coupon it is, or the platform's answer for "anyone".
      *

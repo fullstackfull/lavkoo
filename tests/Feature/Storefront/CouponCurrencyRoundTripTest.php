@@ -262,4 +262,47 @@ class CouponCurrencyRoundTripTest extends ApiAddressTestCase
         $this->assertCouponApplied(discount: $platform['stored']['discount'], response: $this->applyTheCoupon(customer: $customer, code: 'EQUAL'));
         $this->assertCouponRefused(message: translate('minimum_purchase_amount_not_reached_for_this_coupon.'), response: $this->applyTheCoupon(customer: $customer, code: 'ABOVE'));
     }
+
+    /** @return array<string, array{array<string, mixed>}> the two platforms with one unit of money, where a coupon is worth what was typed */
+    public static function platformsOfOneCurrency(): array
+    {
+        return array_filter(self::platforms(), static fn (array $case): bool => $case[0]['model'] === 'single_currency');
+    }
+
+    /** @param array<string, mixed> $platform */
+    #[DataProvider('platformsOfOneCurrency')]
+    public function test_a_first_order_coupon_is_stored_and_redeemed_at_the_figure_typed(array $platform): void
+    {
+        $this->runThePlatformAs($platform);
+        ['min' => $min, 'discount' => $discount] = $platform['typed'];
+
+        $this->typeTheCouponInTheAdminForm(['coupon_type' => 'first_order', 'code' => 'FIRST', 'min_purchase' => $min, 'discount' => $discount]);
+
+        $stored = $this->storedRow('FIRST');
+        $this->assertSame([$min, $discount, $discount], [(float) $stored->min_purchase, (float) $stored->discount, (float) $stored->max_discount]);
+        ['discount' => $taken, 'listed' => $listed, 'order' => $order, 'withoutCoupon' => $withoutCoupon] = $this->redeem('FIRST');
+        $this->assertSame([$discount, $discount, $discount], [$taken, $listed, (float) $order->discount_amount]);
+        $this->assertEqualsWithDelta($discount, (float) $withoutCoupon->order_amount - (float) $order->order_amount, 0.000000001);
+    }
+
+    /**
+     * A free-delivery coupon has one figure, its minimum purchase, and takes off what the delivery costs. The website's checkout does not
+     * compare the minimum for this type ({@see CouponBehaviourPinsTest}); the tills do.
+     *
+     * @param array<string, mixed> $platform
+     */
+    #[DataProvider('platformsOfOneCurrency')]
+    public function test_a_free_delivery_coupon_stores_its_minimum_as_typed_and_takes_off_nothing_but_the_delivery(array $platform): void
+    {
+        $this->runThePlatformAs($platform);
+        $min = $platform['typed']['min'];
+
+        $this->typeTheCouponInTheAdminForm(['coupon_type' => 'free_delivery', 'code' => 'CARRIED', 'min_purchase' => $min]);
+
+        $stored = $this->storedRow('CARRIED');
+        $this->assertSame([$min, 0.0], [(float) $stored->min_purchase, (float) $stored->discount]);
+        ['discount' => $taken, 'order' => $order, 'withoutCoupon' => $withoutCoupon] = $this->redeem('CARRIED');
+        $this->assertSame((float) $withoutCoupon->shipping_cost, $taken, 'the coupon is worth the delivery of the same cart');
+        $this->assertEqualsWithDelta($taken, (float) $withoutCoupon->order_amount - (float) $order->order_amount, 0.000000001);
+    }
 }

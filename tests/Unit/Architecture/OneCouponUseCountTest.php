@@ -46,11 +46,11 @@ class OneCouponUseCountTest extends TestCase
     /** The one file that may count a customer's coupon uses or ask whether they have ordered before. */
     private const THE_ONE_RULE = 'app/Utils/OrderManager.php';
 
-    /** The customer API's coupon controller, whose applicable list counts the uses of every coupon it lists. */
+    /** The customer API's coupon controller, whose applicable list leaves out every coupon the customer has used up. */
     private const THE_APPS_COUPONS = 'app/Http/Controllers/RestAPI/v1/CouponController.php';
 
-    /** The two rules it holds, and the scope each must ask so that a guest's order is not read as the customer's. */
-    private const THE_RULES = ['countCouponUses', 'customerHasOrderedBefore'];
+    /** The rules it holds, and the scope each must ask so that a guest's order is not read as the customer's. */
+    private const THE_RULES = ['countCouponUses', 'couponUsesOfEach', 'customerHasOrderedBefore'];
 
     /**
      * The screens that held a copy of the count, and the method in each that now asks for it.
@@ -181,23 +181,23 @@ class OneCouponUseCountTest extends TestCase
     }
 
     /**
-     * The customer API's applicable list counts the uses of every coupon it lists through the same scope, and asks the one first-order
-     * rule rather than counting the customer's orders itself.
+     * The customer API's applicable list asks the one rule how often each coupon it lists was used, and whether the customer has ordered
+     * before.
      *
-     * Its count is a `withCount` on the coupon's own relation rather than a call to the rule, because it is counted for every row of one
-     * query; the scope is what it shares with the rule. The list drops a coupon whose uses have reached its limit, so an unscoped count
-     * here took a coupon away from a customer whose id a guest's order shared.
+     * It drops a coupon whose uses have reached its limit. It used to count the coupon's order ROWS over every store, so one checkout of
+     * several sellers, or one in another country, took a coupon off the list that the apply route would still have accepted.
      */
-    public function test_the_applicable_list_counts_the_customers_own_checkouts_and_asks_the_one_first_order_rule(): void
+    public function test_the_applicable_list_asks_the_one_rule_for_its_counts(): void
     {
         $body = MethodSource::withoutComments(MethodSource::bodyOf(self::THE_APPS_COUPONS, 'applicable_list'));
 
         $this->assertNotSame('', trim($body), self::THE_APPS_COUPONS . ' has no applicable_list() to read: the list has been renamed or removed.');
         $this->assertStringContainsString(
-            'ownedByCustomer(',
+            'OrderManager::couponUsesOfEach(',
             $body,
-            self::THE_APPS_COUPONS . "::applicable_list() counts a coupon's orders without the scope that leaves a guest's order out.",
+            self::THE_APPS_COUPONS . "::applicable_list() does not ask the one rule how often the customer has used each coupon.",
         );
+        $this->assertStringNotContainsString("withCount(['order'", $body, self::THE_APPS_COUPONS . '::applicable_list() counts order rows itself.');
         $this->assertStringContainsString(
             'OrderManager::customerHasOrderedBefore(',
             $body,

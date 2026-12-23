@@ -10,6 +10,8 @@ use App\Contracts\Repositories\PublishingHouseRepositoryInterface;
 use App\Enums\LedgerActor;
 use App\Enums\SessionKey;
 use App\Services\CartService;
+use App\Services\Commerce\CampaignCoupons;
+use App\Services\Coupon\CouponAllowance;
 use App\Services\POSService;
 use App\Services\ProductService;
 use App\Services\Storefront\StorefrontCatalog;
@@ -362,11 +364,17 @@ final class TillCart
             'status' => 1,
         ] + TillCouponScope::filtersOf(panel: $panel);
 
+        $soldIn = CouponAllowance::isOn() || CampaignCoupons::isOn() ? $this->storeOfTheGoods(cart: session($cartId), panel: $panel) : null;
+
         if ($userId != 0) {
             // The one usage count (I1-14); see OrderManager::countCouponUses. The filters it replaces counted a stranger's guest
             // order as this customer's, counted order ROWS rather than checkouts, and read `customer_type` as a guest filter,
             // which it is not.
-            $filters['limit'] = OrderManager::countCouponUses(customerId: $userId, couponCode: $request['coupon_code']);
+            $filters['limit'] = OrderManager::countCouponUses(
+                customerId: $userId,
+                couponCode: $request['coupon_code'],
+                soldIn: $soldIn,
+            );
         }
 
         $coupon = $this->couponRepo->getFirstWhereFilters(filters: $filters);
@@ -380,7 +388,8 @@ final class TillCart
             ]);
         }
 
-        if (!$coupon || $coupon['coupon_type'] == 'free_delivery' || $coupon['coupon_type'] == 'first_order') {
+        if (!$coupon || $coupon['coupon_type'] == 'free_delivery' || $coupon['coupon_type'] == 'first_order'
+            || !CampaignCoupons::mayRedeem(couponId: $coupon['id'], soldIn: $soldIn)) {
             $cartItems = $this->counter(cartId: $cartId, panel: $panel);
             return response()->json([
                 'coupon' => 'coupon_invalid',
@@ -909,6 +918,18 @@ final class TillCart
     private function counter(string $cartId, LedgerActor $panel): array
     {
         return $this->tillCounter->cart(cartName: $cartId, panel: $panel);
+    }
+
+    /** The store of the goods on the counter, read as the sale itself reads it, or null when they name none or several. */
+    private function storeOfTheGoods(mixed $cart, LedgerActor $panel): ?string
+    {
+        $ids = collect($cart)->filter(static fn (mixed $line): bool => is_array($line))->pluck('id')->unique()->values()->all();
+
+        return StorefrontCatalog::soleMarketOf(products: $this->productRepo->getListWithScope(
+            filters: TillProductScope::of(panel: $panel),
+            whereIn: ['id' => $ids],
+            dataLimit: 'all',
+        ));
     }
 
     /** Whose counter it is, from the one customer reader. */

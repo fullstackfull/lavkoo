@@ -3,8 +3,13 @@
 namespace Tests\Feature\Pos;
 
 use App\Enums\SessionKey;
+use App\Models\ExperienceCampaign;
+use App\Services\Coupon\CouponAllowance;
+use App\Services\Coupon\CouponRedemption;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\BuildsCampaignCoupons;
 
 /**
  * Both panels put a coupon on the counter with the same 109-line method, and this is what the two of them answer for it.
@@ -31,6 +36,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 class TheTwoTillsTakeACouponAlikeTest extends PosTillTestCase
 {
+    use BuildsCampaignCoupons;
+
     private const PRODUCT = 881;
 
     private const ADMIN_CODE = 'TILLADMIN';
@@ -226,5 +233,48 @@ class TheTwoTillsTakeACouponAlikeTest extends PosTillTestCase
 
         $response->assertOk();
         $this->assertSame('coupon_invalid', $response->json('coupon'));
+    }
+
+    /** A coupon spent at a counter is a use of it: the ledger holds the sale, and the counter then refuses a coupon of one use. */
+    #[DataProvider('tills')]
+    public function test_a_sale_with_a_coupon_is_a_use_of_it_once_the_limits_are_on(string $till): void
+    {
+        (require database_path('migrations/2027_01_08_100000_create_coupon_redemptions_table.php'))->up();
+        config(['gcc.coupons.limits.enabled' => true]);
+        CouponAllowance::forget();
+        $code = $this->codeOf($till);
+        DB::table('coupons')->where('code', $code)->update(['limit' => 1]);
+        $this->shelfProduct(id: self::PRODUCT, stock: 10, till: $till, price: 100.0);
+        $this->walletCustomer(id: 5, balance: 0);
+        $twoUnits = [self::PRODUCT => ['quantity' => 2, 'price' => 100.0]];
+
+        $this->givenCartAtTill($till, $twoUnits, customerId: 5);
+        $first = $this->actingAtTill($till)->postJson($this->couponUrl($till), ['coupon_code' => $code]);
+        $this->withSession(session()->all())->placeSaleAtTill($till, amount: 175.0);
+        $this->givenCartAtTill($till, $twoUnits, customerId: 5);
+        $second = $this->actingAtTill($till)->postJson($this->couponUrl($till), ['coupon_code' => $code]);
+
+        $this->assertSame(['success', 'coupon_invalid'], [$first->json('coupon'), $second->json('coupon')]);
+        $use = DB::table('coupon_redemptions')->sole();
+        $this->assertSame([$code, 5, 25.0], [$use->coupon_code, (int) $use->customer_id, (float) $use->discount]);
+        Schema::dropIfExists(CouponRedemption::TABLE);
+        CouponAllowance::forget();
+    }
+
+    /** A coupon a campaign names is taken while that campaign is live and at no other time, with the coupon limits off as they ship (i:357). */
+    #[DataProvider('tills')]
+    public function test_a_coupon_of_a_campaign_is_taken_only_while_the_campaign_is_live(string $till): void
+    {
+        $this->buildTheCampaignTables();
+        $this->counterOf($till);
+        $campaign = $this->giveTheCouponToACampaign(code: $this->codeOf($till), status: ExperienceCampaign::STATUS_PAUSED);
+        $answer = fn (): string => $this->actingAtTill($till)->postJson($this->couponUrl($till), ['coupon_code' => $this->codeOf($till)])->assertOk()->json('coupon');
+
+        $paused = $answer();
+        $campaign->update(['status' => ExperienceCampaign::STATUS_ACTIVE]);
+        $live = $answer();
+        $this->dropTheCampaignTables();
+
+        $this->assertSame(['coupon_invalid', 'success'], [$paused, $live]);
     }
 }

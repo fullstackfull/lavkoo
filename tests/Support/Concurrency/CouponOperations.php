@@ -26,7 +26,7 @@ final class CouponOperations
     public static function placeAnOrderTakingACoupon(array $args): array
     {
         // Configuration is per PROCESS: the test's own `config()` call does not reach a worker, and the ledger and its limits ship off.
-        config(['gcc.coupons.limits.enabled' => true, 'gcc.coupons.limits.per_store' => false]);
+        config(['gcc.coupons.limits.enabled' => true]);
         CouponAllowance::forget();
 
         self::holdInsideTheOrderTransaction($args);

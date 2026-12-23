@@ -111,6 +111,12 @@ final class CouponCountry
         return is_string($country) && $country !== '' ? $country : null;
     }
 
+    /** The store a coupon is given in: its own, the default one for a coupon that names none, and null while coupons are not tracked. */
+    public static function storeOf(int|string $couponId): ?string
+    {
+        return self::isTracked() ? self::countryOf(couponId: $couponId) ?? StorefrontResolver::fromConfig()->defaultCountry() : null;
+    }
+
     /**
      * What a coupon that is created now records of its storefront: nothing while untracked, NULL for the default storefront and for a country that is not a
      * configured one (the coupon is then the default storefront's), the country otherwise.

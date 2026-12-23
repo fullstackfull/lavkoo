@@ -3,8 +3,10 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\Coupon;
+use App\Services\CouponService;
 use App\Services\Storefront\CouponCountry;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class CouponAddRequest extends FormRequest
 {
@@ -26,7 +28,7 @@ class CouponAddRequest extends FormRequest
     public function rules():array
     {
         $data = [
-            'coupon_type' => 'required',
+            'coupon_type' => ['required', Rule::in(CouponService::TYPES)],
             'title' => 'required',
             'code' => 'required|unique:coupons',
             'coupon_bearer' => 'required_if:coupon_type,discount_on_purchase,free_delivery',
