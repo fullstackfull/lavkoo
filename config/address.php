@@ -53,6 +53,14 @@ return [
     */
     'other_markets_places' => filter_var(env('ADDRESS_OTHER_MARKETS_PLACES', false), FILTER_VALIDATE_BOOLEAN),
 
+    /*
+    | Where an address of one of those five markets MUST name its region and city, as a comma-separated list of `web` (the website), `panel`
+    | (the staff panels) and `api` (the mobile app and other clients). Empty, as it ships: an address that names none is kept as free text.
+    | It needs `other_markets_places`, and it asks nothing where no list is offered: a storefront lists the places of its own country only.
+    | `api` refuses every installed app that sends free text, so it is the last one to be named.
+    */
+    'other_markets_places_required_on' => array_values(array_filter(array_map('trim', explode(',', (string) env('ADDRESS_OTHER_MARKETS_PLACES_REQUIRED_ON', ''))))),
+
     'seed' => [
         'regions' => database_path('data/address/regions.json'),
         'cities' => database_path('data/address/cities.json'),

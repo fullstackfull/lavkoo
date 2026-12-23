@@ -513,6 +513,9 @@ class CustomerController extends Controller
                 if ($request->has('phone')) {
                     $this->shippingAddressService->assertPhone(phone: $request->input('phone'), country: $existing->country, channel: AddressChannel::Api);
                 }
+                if ($request->has('zip')) {
+                    $this->shippingAddressService->assertPostalCode(zip: $request->input('zip'), country: $existing->country);
+                }
 
                 return [[], null];
             }

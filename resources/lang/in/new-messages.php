@@ -421,6 +421,7 @@ return [
 	'dispatch_reason_market_has_no_selling_company' => 'इस खाते के बाज़ार के लिए कोई सक्रिय कंपनी पंजीकृत नहीं है',
 	'dispatch_reason_order_mixes_selling_companies' => 'ऑर्डर में दो बाज़ार या दो विक्रेता कंपनियाँ मिल जाएँगी',
 	'dispatch_problem_phone_not_of_the_market' => 'यह नंबर उस देश का मोबाइल नंबर नहीं है जहाँ ऑर्डर की डिलीवरी होती है',
+	'address_phone_invalid_for_country' => 'Enter a valid mobile number of the selected country',
 	'address_postal_code_invalid' => 'This postal code is not valid for the selected country',
 	'no_exchange_rate_is_recorded_for_this_store' => 'No exchange rate is recorded for this store, so an amount cannot be converted',
 	'customers_with_points_below_zero' => 'शून्य से नीचे पॉइंट वाले ग्राहक',

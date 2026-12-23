@@ -7848,6 +7848,7 @@ return [
 	'dispatch_reason_market_has_no_selling_company' => 'No hay ninguna empresa activa registrada para el mercado de esta cuenta',
 	'dispatch_reason_order_mixes_selling_companies' => 'El pedido mezclaría dos mercados o dos empresas vendedoras',
 	'dispatch_problem_phone_not_of_the_market' => 'el número no es un móvil del país en el que se entrega el pedido',
+	'address_phone_invalid_for_country' => 'Enter a valid mobile number of the selected country',
 	'address_postal_code_invalid' => 'This postal code is not valid for the selected country',
 	'shipping_method_is_unavailable' => 'This shipping method is not available',
 	'this_order_has_no_due_payment_to_pay' => 'This order has no due payment to pay',

@@ -194,6 +194,9 @@ class SaudiLiteralsAllowListTest extends TestCase
         'app/Services/Approvals/SecondApprover.php' => [
             'SAR' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'G-14 (a second approver of a refund)', 'why' => 'one row of REFUND_AMOUNTS, beside AED, KWD, QAR, BHD and OMR: the setting that holds each currency\'s own amount, because one figure is not the same money in six currencies'],
         ],
+        'app/Services/ShippingAddressService.php' => [
+            'SA' => ['count' => 3, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'the address system (docs/address/README.md); h:105', 'why' => 'the market whose rules an address always had: its places are listed whatever the switch of the other five says, a region of another market is refused while that switch is off, and its refusal of a phone keeps its own words'],
+        ],
         'app/Services/Address/AddressImporter.php' => [
             'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'the address system (docs/address/README.md); M2-19', 'why' => 'the code the importer answers with for a Saudi region it seeds'],
         ],

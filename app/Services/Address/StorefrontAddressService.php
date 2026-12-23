@@ -59,6 +59,14 @@ class StorefrontAddressService
         return $addresses->filter(fn (ShippingAddress $address): bool => $this->needsCompletion($address))->modelKeys();
     }
 
+    /** Whether the city of this address is the one it picked from the list, so the free-text city is not asked for: always so in Saudi Arabia. */
+    public function takesItsCityFromTheList(mixed $country, mixed $cityId): bool
+    {
+        $country = $this->text($country);
+
+        return $this->requiresStructured($country) || ($this->filled($cityId) && $this->addresses->offersPlacesOf($country));
+    }
+
     /**
      * Whether this storefront may send a parcel to this saved address at all (A2-12).
      *
@@ -243,7 +251,7 @@ class StorefrontAddressService
     {
         $prefix = $billing ? 'billing_' : '';
         $required = ['contact_person_name', 'address_type', 'address', 'country', 'phone'];
-        if (!$this->requiresStructured($this->text($posted[$prefix . 'country'] ?? null))) {
+        if (!$this->takesItsCityFromTheList(country: $this->text($posted[$prefix . 'country'] ?? null), cityId: $posted[$prefix . 'city_id'] ?? null)) {
             $required[] = 'city';
         }
 

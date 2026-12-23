@@ -6586,6 +6586,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'the_website_and_the_apps' => 'الموقع والتطبيقات',
 	'the_website_only' => 'الموقع فقط',
 	'the_apps_only' => 'التطبيقات فقط',
+	'address_phone_invalid_for_country' => 'أدخل رقم جوال صحيحًا من أرقام الدولة المختارة',
 	'address_postal_code_invalid' => 'الرمز البريدي غير صحيح للدولة المختارة',
 	'shipping_method_is_unavailable' => 'طريقة الشحن هذه غير متاحة',
 	'this_order_has_no_due_payment_to_pay' => 'لا يوجد مبلغ مستحق للدفع على هذا الطلب',

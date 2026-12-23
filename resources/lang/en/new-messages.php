@@ -11930,6 +11930,7 @@ return [
 	'the_website_and_the_apps' => 'The website and the apps',
 	'the_website_only' => 'The website only',
 	'the_apps_only' => 'The apps only',
+	'address_phone_invalid_for_country' => 'Enter a valid mobile number of the selected country',
 	'address_postal_code_invalid' => 'This postal code is not valid for the selected country',
 	'shipping_method_is_unavailable' => 'This shipping method is not available',
 	'this_order_has_no_due_payment_to_pay' => 'This order has no due payment to pay',

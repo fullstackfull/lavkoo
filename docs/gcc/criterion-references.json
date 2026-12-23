@@ -38,6 +38,7 @@
             "g:297": "A critical admin action (role or module change, staff-scope ",
             "g:341": "Legacy gateway and SMS credentials are masked in the admin f",
             "g:342": "A restricted employee reaches only the gateway, channel, pro",
+            "h:105": "An address in each of the other five countries is checked ag",
             "i:113": "The topics Saudi apps already hold keep receiving messages (",
             "i:181": "A marketing send is skipped for a customer with no consent f",
             "i:184": "Withdrawing consent stops the next send of the same schedule",
@@ -444,7 +445,8 @@
             "g:342": "A restricted employee reaches only the gateway, channel, pro"
         },
         "docs/gcc/tracker/axis-h-shipping-and-integrations.md": {
-            "c:350": "The currency stamped on a provider fulfillment is the order'"
+            "c:350": "The currency stamped on a provider fulfillment is the order'",
+            "h:105": "An address in each of the other five countries is checked ag"
         },
         "docs/gcc/tracker/axis-i-marketing-policies-and-operations.md": {
             "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar",

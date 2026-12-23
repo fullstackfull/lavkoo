@@ -13,6 +13,7 @@ use App\Models\ShippingAddress;
 use App\Services\Fulfillment\Support\MarketPhone;
 use App\Services\Fulfillment\Support\MarketPostalCode;
 use App\Services\Fulfillment\Support\SaudiPhone;
+use App\Services\Storefront\StorefrontCatalog;
 use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -116,7 +117,11 @@ class ShippingAddressService
         $this->assertPostalCode(zip: $input['zip'] ?? null, country: is_scalar($country) ? (string) $country : null);
 
         if (!AddressCountry::isSaudi($country)) {
-            return $this->placeOfAnotherMarket(input: $input, existing: $existing, country: $country);
+            if (array_key_exists('phone', $input)) {
+                $this->assertPhone(phone: $input['phone'], country: is_scalar($country) ? (string) $country : null, channel: $channel);
+            }
+
+            return $this->placeOfAnotherMarket(input: $input, existing: $existing, country: $country, channel: $channel);
         }
 
         if (!$this->sentStructuredFields($input) && $this->mayStayLegacy($channel)) {
@@ -136,8 +141,8 @@ class ShippingAddressService
      *
      * So, when a place is named for one of those markets, it is CHECKED: the region must exist, be active and belong to **that country**,
      * and the city must be an active city of that region. A region of another market is refused precisely because it exists -- which is
-     * what makes two markets' lists safe to hold in one table. What is not done here is to REQUIRE a place: an address of those markets
-     * may still be free text, as every one of them is today, so nothing a customer has saved stops being saveable.
+     * what makes two markets' lists safe to hold in one table. An address that names NO place is kept as free text, as every one of them
+     * is today, unless its channel is one of `address.other_markets_places_required_on` and could have named one ({@see offersPlacesOf()}).
      *
      * **Dormant.** `address.other_markets_places` ships off, and with it off this does exactly what it did before: the ids are dropped and
      * a structured place an address used to hold is cleared. It is inert as well while the unified address is off or the market has no
@@ -149,23 +154,19 @@ class ShippingAddressService
      *
      * @throws ValidationException
      */
-    private function placeOfAnotherMarket(array $input, ?object $existing, mixed $country): array
+    private function placeOfAnotherMarket(array $input, ?object $existing, mixed $country, AddressChannel $channel): array
     {
         $dropped = $existing !== null && $this->isStructured($existing) ? $this->clearedPlace() : [];
         $code = AddressCountry::isoCode(is_scalar($country) ? (string) $country : null);
 
-        if (!(bool) config('address.other_markets_places', false) || $code === null) {
+        if (!$this->checksPlacesOf($code)) {
             return $dropped;
         }
 
         $regionId = $this->integer($input['region_id'] ?? null);
         $cityId = $this->integer($input['city_id'] ?? null);
 
-        if ($regionId === null && $cityId === null) {
-            return $dropped;
-        }
-
-        if (!AddressRegion::query()->where('country_code', $code)->where('is_active', true)->exists()) {
+        if ($regionId === null && $cityId === null && !$this->mustNameAPlace(market: $code, channel: $channel)) {
             return $dropped;
         }
 
@@ -191,6 +192,41 @@ class ShippingAddressService
     }
 
     /**
+     * Whether the region and city of an address in this country can be picked from a list by whoever is typing it now.
+     *
+     * A storefront lists the places of its own country and of no other ({@see AddressCatalog}), and a panel lists every market's, so an address
+     * abroad typed on a storefront has no list to pick from and is never asked for one.
+     */
+    public function offersPlacesOf(?string $country): bool
+    {
+        if (!AddressSchema::enabled()) {
+            return false;
+        }
+
+        $market = AddressCountry::isoCode($country);
+
+        return $market === 'SA' || ($this->checksPlacesOf($market) && $this->listsThePlacesOf($market));
+    }
+
+    /** Whether an address of another market is held to that market's lists: the switch is on and the market has places. */
+    private function checksPlacesOf(?string $market): bool
+    {
+        return $market !== null
+            && (bool) config('address.other_markets_places', false)
+            && AddressRegion::query()->where('country_code', $market)->where('is_active', true)->exists();
+    }
+
+    private function listsThePlacesOf(string $market): bool
+    {
+        return in_array(StorefrontCatalog::country(), [null, $market], true);
+    }
+
+    private function mustNameAPlace(string $market, AddressChannel $channel): bool
+    {
+        return in_array($channel->value, (array) config('address.other_markets_places_required_on', []), true) && $this->listsThePlacesOf($market);
+    }
+
+    /**
      * The postal code of an address, judged by the numbering plan of the market the address is in (H1-05).
      *
      * This is the fourth of the four checks that criterion names, and it was the one no market had: `zip` was carried as the customer
@@ -201,12 +237,12 @@ class ShippingAddressService
      * **It still never derives a postal code**, which is the address system's own rule (`docs/address/README.md`): `zip` is read here
      * and written nowhere, the National Address is not consulted, and the attributes this service returns do not name `zip` either
      * way. An EMPTY code is never refused -- it is optional on every path that writes an address, and the Emirates and Qatar operate
-     * no postal code to give.
+     * no postal code to give. It is asked of an edit that changes the postal code alone as well.
      *
      * **Dormant.** `gcc.storefronts.postal_code.enforced` ships off and with it off nothing is judged, which is today's behaviour in
-     * every market including Saudi Arabia; it is also unreachable while the unified address is off, because this is called after that
-     * guard. Switched on, a Saudi address whose `zip` holds free text is refused -- which is exactly why it is a switch and not a
-     * default, and why it is adopted after an operator has read what their stored codes actually hold.
+     * every market including Saudi Arabia, and it judges nothing while the unified address is off. Switched on, a Saudi address whose
+     * `zip` holds free text is refused -- which is exactly why it is a switch and not a default, and why it is adopted after an operator
+     * has read what their stored codes actually hold.
      *
      * **A country is resolved the way the phone rule resolves one**, through {@see AddressCountry::isoCode()}: the address book holds
      * the English NAME ("Kuwait"), an older client may send a code, and an operator may have typed Arabic, so a rule keyed by ISO code
@@ -220,7 +256,7 @@ class ShippingAddressService
     {
         $market = AddressCountry::isoCode($country);
 
-        if ($market === null || MarketPostalCode::answersItsMarket(country: $market, zip: $zip)) {
+        if ($market === null || !AddressSchema::enabled() || MarketPostalCode::answersItsMarket(country: $market, zip: $zip)) {
             return;
         }
 
@@ -228,7 +264,7 @@ class ShippingAddressService
     }
 
     /**
-     * The phone of an edit that carries no location, judged by the rule a full edit of the same address meets: a mobile number of the
+     * The phone of an address outside Saudi Arabia, and of an edit that carries no location, judged by one rule: a mobile number of the
      * address's OWN market, on a channel that has to give the structured address. A client that may still send the old fields is not
      * asked for more than it ever was.
      *
@@ -251,7 +287,7 @@ class ShippingAddressService
             return;
         }
 
-        throw ValidationException::withMessages(['phone' => [translate('address_phone_invalid')]]);
+        throw ValidationException::withMessages(['phone' => [$market === 'SA' ? translate('address_phone_invalid') : translate('address_phone_invalid_for_country')]]);
     }
 
     /**
@@ -338,7 +374,8 @@ class ShippingAddressService
         $keepsPlace = $mayKeepSwitchedOffPlace && $this->holdsPlace(existing: $existing, regionId: $regionId, cityId: $cityId);
 
         $region = $regionId === null ? null : $this->catalog->region($regionId, onlyActive: !$keepsPlace);
-        if ($region === null) {
+        if ($region === null || (!$keepsPlace && strtoupper((string) $region->country_code) !== 'SA')) {
+            $region = null;
             $errors['region_id'] = [translate('address_region_invalid')];
         }
 

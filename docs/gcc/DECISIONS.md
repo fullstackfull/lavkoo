@@ -1618,7 +1618,7 @@ reading production data.
 the phone format (`MarketPhone`, round 10), regions and cities for the other five markets (`ShippingAddressService::placeOfAnotherMarket()`,
 round 10, dormant), and the postal code (`MarketPostalCode` + `assertPostalCode()`, round 15, dormant). The register's own note,
 *«No market has a postal-code rule at all, Saudi included»*, was the state at Discovery and has been out of date since round 15.
-**So there was no missing check to write, and I wrote none.**
+**So there was no missing check to write, and I wrote none.** *(Corrected on 2026-12-22: the checks were written and three of them were not reached by a real save. See "An address in one of the five other markets is judged where it is saved".)*
 
 **THE PATTERNS ARE NOT MINE TO CHANGE, and (ج) "narrow them to allocated ranges" is refused.** Five digits in Saudi Arabia and
 Kuwait, three in Oman, three or four in Bahrain, and **no postal code at all in the Emirates and Qatar** are the Universal Postal
@@ -2410,3 +2410,25 @@ Decided under the delegation on 2026-12-22, and not by the owner. GCC-14 asks fo
 **What stays open.** The panel has no screen that gives an employee countries or roles; the console does.
 
 **Proof.** `AnEmployeeWorksWithTheRoleOfEachCountryTest`, `ARoleOfACountryNeverWidensWhatAnEmployeeMayDoTest`, `ACountryOfAnEmployeeNamesItsRoleTest`, `AFilterNamesTheCustomersOfTheRolesThatOpenItTest`, `AStaffCountryGrantWaitsForASecondPersonTest`, `AnApprovalIsAnsweredByItsOwnModuleAndCountryTest`, `AnEmployeeIsScopedByTheCompanyOfTheirCountryTest`, `ACompanyIsWrittenFromItsCountryTest`.
+
+### An address in one of the five other markets is judged where it is saved, and may be made to name its place (`h:105`)
+
+Decided under the delegation on 2026-12-22, and not by the owner. The country formats are the ones already recorded and none of them changes here.
+
+**What was wrong.** The four checks of `h:105` were written and tested by calling them. Three did not reach a real save: a new address outside Saudi Arabia was never asked for its country's mobile number, the account page and a staff edit of an order dropped the postal code before the check, and every form hid the region and city from any country but Saudi Arabia, so none was named and nothing was judged.
+
+**The option taken.** Every address that is saved is judged by the rule of its own country, on the website, in the app and in both panels. The forms show the region and city of the address's country from that country's own list. A second setting, `address.other_markets_places_required_on`, names the channels (`web`, `panel`, `api`) on which an address must pick a place.
+
+- A storefront lists the places of its own country only, so an address abroad typed there stays free text and is not refused.
+- A saved address is judged when it is saved or edited. Choosing an old one at checkout does not judge it again.
+- The Emirates and Qatar have no postal code, so none is judged there.
+
+**The options refused, and why.** Requiring a place as soon as the lists are on: every installed app sends free text, and its customers could not save an address. Keeping the free-text city beside the list: two answers to one question, and the courier is matched on the wrong one.
+
+**What changes in behaviour.** Nothing while the unified address is off. With it on, a phone that is not a mobile number of the address's country is refused in the five markets, as it is in Saudi Arabia, and the refusal names the country and no longer Saudi Arabia. The lists ship switched off (`ADDRESS_OTHER_MARKETS_PLACES`) and so does the requirement (`ADDRESS_OTHER_MARKETS_PLACES_REQUIRED_ON`). A Saudi address is judged and shown as before.
+
+**How to reverse it.** Empty the second setting, then set the first to false. Nothing is stored and there is no migration.
+
+**What stays open.** An operator imports each country's lists (`address:import`) before switching them on, and names `api` only when the oldest supported app sends a place.
+
+**Proof.** `AnAddressOfEachMarketIsJudgedOnTheWebsiteTest`, `AnAddressOfEachMarketIsJudgedInTheAppTest`, `AnAddressOfEachMarketIsJudgedInThePanelsTest`: the real routes, the shipped lists, each of the five countries.

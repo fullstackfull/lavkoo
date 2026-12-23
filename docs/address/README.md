@@ -51,6 +51,19 @@ Everything that depends on the structured address is dormant, and the pages, API
 | 20 | the Seller Center order list and order page print the city of the order's own address copy (the saved address only when the copy names no city), not the city of the saved address as it is today | a customer who moves their saved address no longer changes the city printed on a past order |
 | 21 | in the `ae` language file, 23 generic words that held the English placeholder `translate()` had written (*yes*, *no*, *cancel*, *save*, *name*, *city*, *edit*, *status*, *search*, *filter*, …) are Arabic now, on every page that uses them; the overlay's language merge replaces only a value that is still the placeholder, never one someone translated | the address pages reuse those words and showed English in Arabic |
 
+## The five other markets
+
+An address in the Emirates, Kuwait, Qatar, Bahrain or Oman is judged where it is saved, on the website, in the app and in both panels, while the mode is `soft` or `strict`:
+
+| Check | Switch |
+|---|---|
+| the phone is a mobile number of the address's country | the mode |
+| the postal code has the country's format (none in the Emirates and Qatar) | `gcc.storefronts.postal_code.enforced` or `enforced_in` |
+| a region and city it names are active places of that country, and the forms offer that country's list | `address.other_markets_places` |
+| it names a region and a city at all | `address.other_markets_places_required_on`: a list of `web`, `panel`, `api`; empty as shipped |
+
+Import the country's lists first (`address:import` with `database/data/address/gcc/`); without them the last two judge nothing. A storefront lists the places of its own country only, so an address abroad typed there stays free text.
+
 ## What needs a decision from the owner or from LogesTechs / Torod
 
 | # | Decision / confirmation | Why it matters | Where |

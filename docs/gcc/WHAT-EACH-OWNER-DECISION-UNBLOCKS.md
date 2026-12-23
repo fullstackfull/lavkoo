@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**68 criteria hang off a decision: 61 filed under the owner class and 7 filed elsewhere while waiting on one first. They are answered by 41 questions, and every one of those is in the register today.**
+**67 criteria hang off a decision: 60 filed under the owner class and 7 filed elsewhere while waiting on one first. They are answered by 40 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -45,7 +45,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 2 | The shape of an invoice number, and the moment it is issued | 1 |
 | 2 | One role plus a set of countries, or a role per country and company | 0 |
 | 2 | Which actions may not proceed without their audit line | 0 |
-| 2 | Which postal-code pattern to enforce per country | 1 |
+| 2 | Which postal-code pattern to enforce per country | 0 |
 | 2 | K-06 and K-12: how long an unsent offline sale may sit, and who may remove a failed one | 2 |
 | 2 | POS and marketplace sales: the same storefront rule, or declared out of scope | 2 |
 | 2 | Q-04: are a coupon's limits and "first order" counted per store or per customer | 2 |
@@ -69,7 +69,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | The order in which the security set and the GCC chain are merged | 1 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 1 |
-| | **total** | **68** |
+| | **total** | **67** |
 
 ## Criteria this page maps to no question — 0
 
@@ -234,12 +234,6 @@ Register section 2.
 Register section 2.
 
 - `d:77` — The invoice is numbered per entity, with Saudi order numbers unchanged
-
-## Which postal-code pattern to enforce per country — 1
-
-Register section 2.
-
-- `h:105` — An address in each of the other five countries is checked against that country's regions, cities, postal code ...
 
 ## K-06 and K-12: how long an unsent offline sale may sit, and who may remove a failed one — 2
 

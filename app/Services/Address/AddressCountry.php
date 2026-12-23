@@ -111,6 +111,18 @@ final class AddressCountry
         return null;
     }
 
+    /**
+     * How each of these markets may be written in a country field, for a form that has to tell them apart in the browser. Saudi Arabia is not in the
+     * answer: its forms have a list of their own.
+     *
+     * @param list<string> $markets ISO codes
+     * @return array<string, list<string>>
+     */
+    public static function spellingsOf(array $markets): array
+    {
+        return array_intersect_key(self::GCC_SPELLINGS, array_flip($markets));
+    }
+
     /** Do two country values name the same country? False when either names none that can be recognised. */
     public static function sameCountry(?string $one, ?string $other): bool
     {

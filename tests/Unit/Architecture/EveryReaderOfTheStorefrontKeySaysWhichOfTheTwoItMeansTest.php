@@ -114,6 +114,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/Shipping/CrossBorderRouteRateBook.php' => 'the book of routes is kept from a country to a country',
         'app/Services/Shipping/DestinationCountryCode.php' => 'the one place the shipping rules read a code: what they compare is always a country',
         'app/Services/Shipping/ShippingEligibility.php' => 'a line may be sent where the country of its shop may send, and that is read out of the row by `DestinationCountryCode`',
+        'app/Services/ShippingAddressService.php' => 'the places an address may name are listed by country, so every shop of a country lists the same',
         'app/Services/Staff/StaffCountryScope.php' => 'an employee is given countries, and sees every shop of each',
         'app/Services/Storefront/InvoiceNumberAllocator.php' => 'the series is the company\'s, so its numbers read the same whichever shop of the country sold',
         'app/Services/Storefront/LegalEntityRegistry.php' => 'one company sells for every shop of a country',

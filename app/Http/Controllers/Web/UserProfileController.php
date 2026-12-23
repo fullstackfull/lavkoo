@@ -265,7 +265,7 @@ class UserProfileController extends Controller
 
     /**
      * Checks the address form the way the page always has and says why it was refused, or null when it may go on. A Saudi address
-     * gives its place as region, city and National Address, so the free-text city is only asked of the other countries; the
+     * gives its place as region, city and National Address, so the free-text city is only asked of an address that picked none from a list; the
      * structured fields themselves are checked when the address is saved.
      */
     private function addressFormRefusal(Request $request): ?string
@@ -273,7 +273,7 @@ class UserProfileController extends Controller
         $request->validate([
             'name' => 'required',
             'phone' => 'required|max:20',
-            'city' => $this->storefrontAddresses->requiresStructured(country: $request['country']) ? 'nullable' : 'required',
+            'city' => $this->storefrontAddresses->takesItsCityFromTheList(country: $request['country'], cityId: $request['city_id']) ? 'nullable' : 'required',
             // Required only when deliveries are limited to an allow-list of postcodes; markets
             // without postcodes should never be blocked by an empty field.
             'zip' => getWebConfig(name: 'delivery_zip_code_area_restriction') ? 'required' : 'nullable',
@@ -322,7 +322,7 @@ class UserProfileController extends Controller
     /** @return array<string, mixed> */
     private function structuredAddressInput(Request $request): array
     {
-        return $request->only(['country', 'phone', 'region_id', 'city_id', 'district', 'national_address']);
+        return $request->only(['country', 'phone', 'zip', 'region_id', 'city_id', 'district', 'national_address']);
     }
 
     public function account_payment()

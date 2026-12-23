@@ -2956,6 +2956,7 @@ return [
 	'dispatch_reason_market_has_no_selling_company' => 'لا توجد شركة نشطة مسجّلة لسوق هذا الحساب',
 	'dispatch_reason_order_mixes_selling_companies' => 'سيجمع الطلب بين سوقين أو شركتين بائعتين',
 	'dispatch_problem_phone_not_of_the_market' => 'الرقم ليس رقم جوال في البلد الذي يُسلَّم إليه الطلب',
+	'address_phone_invalid_for_country' => 'أدخل رقم جوال صحيحًا من أرقام الدولة المختارة',
 	'address_postal_code_invalid' => 'الرمز البريدي غير صحيح للدولة المختارة',
 	'no_exchange_rate_is_recorded_for_this_store' => 'لا يوجد سعر صرف مسجّل لهذا المتجر، فلا يمكن تحويل المبالغ',
 	'customers_with_points_below_zero' => 'عملاء رصيد نقاطهم أقل من الصفر',

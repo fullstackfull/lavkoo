@@ -582,6 +582,7 @@ return [
 	'dispatch_reason_market_has_no_selling_company' => 'এই অ্যাকাউন্টের বাজারের জন্য কোনো সক্রিয় কোম্পানি নিবন্ধিত নেই',
 	'dispatch_reason_order_mixes_selling_companies' => 'অর্ডারটিতে দুটি বাজার বা দুটি বিক্রেতা কোম্পানি মিশে যাবে',
 	'dispatch_problem_phone_not_of_the_market' => 'অর্ডারটি যে দেশে ডেলিভারি হয়, নম্বরটি সেই দেশের মোবাইল নম্বর নয়',
+	'address_phone_invalid_for_country' => 'Enter a valid mobile number of the selected country',
 	'address_postal_code_invalid' => 'This postal code is not valid for the selected country',
 	'no_exchange_rate_is_recorded_for_this_store' => 'No exchange rate is recorded for this store, so an amount cannot be converted',
 	'customers_with_points_below_zero' => 'যেসব গ্রাহকের পয়েন্ট শূন্যের নিচে',

@@ -143,7 +143,6 @@ const ANSWERED_BY = [
     // that is MET waits on nobody, so leaving it here would say somebody still owes an answer for a row that is not waiting.
     'e:438' => 'list-a-market',
     'h:484' => 'marketplace-listing-row',
-    'h:105' => 'postal-pattern',
     'h:189' => 'tax-regime',
     'h:365' => 'noon-listings',
     'i:113' => 'push-topics',
