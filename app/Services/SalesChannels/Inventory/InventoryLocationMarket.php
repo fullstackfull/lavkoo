@@ -8,6 +8,7 @@ use App\Services\SalesChannels\Support\ChannelAccountCountry;
 use App\Services\Storefront\StorefrontMarketRows;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as TableQuery;
 
 /**
  * Which market and which selling company a place stock lives in belongs to (G1-05, E11-F19).
@@ -32,6 +33,8 @@ final class InventoryLocationMarket
     public const COMPANY_COLUMN = 'legal_entity_id';
 
     private const TABLE = 'inventory_locations';
+
+    private const PRODUCTS = 'products';
 
     public function __construct(
         private readonly StorefrontMarketRows $rows,
@@ -85,6 +88,47 @@ final class InventoryLocationMarket
     public function isServedIn(?InventoryLocation $location, ?string $country = null): bool
     {
         return $this->rows->rowIsServedIn(self::TABLE, $location?->storefront_country, $country);
+    }
+
+    /**
+     * Keeps the products of this shelf's own market: a warehouse in Kuwait holds what the Kuwaiti store sells. A shelf and a product that name no market
+     * are the default storefront's, and nothing is narrowed while a shelf or a product cannot carry a market.
+     */
+    public function onlyProductsOf(InventoryLocation $location, TableQuery $products): TableQuery
+    {
+        if (!$this->sortsProducts()) {
+            return $products;
+        }
+        $market = $this->marketNamed($location->getAttribute(self::COLUMN));
+
+        return $products->where(fn (TableQuery $own): TableQuery => $own->where(self::COLUMN, $market)
+            ->when($market === $this->rows->defaultCountry(), static fn (TableQuery $unmarked): TableQuery => $unmarked->orWhereNull(self::COLUMN)->orWhere(self::COLUMN, '')));
+    }
+
+    /** Whether a product of this market is one this shelf holds, asked of one product in hand. */
+    public function holdsProductOf(InventoryLocation $location, ?string $productsMarket): bool
+    {
+        return !$this->sortsProducts() || $this->marketNamed($location->getAttribute(self::COLUMN)) === $this->marketNamed($productsMarket);
+    }
+
+    /** Whether shelves and products both say which market they are of, so that one can be asked about the other. */
+    public function sortsProducts(): bool
+    {
+        return $this->applies() && $this->rows->applies(self::PRODUCTS);
+    }
+
+    /** The market a stored value names, an empty one being the default storefront's. */
+    public function marketNamed(mixed $stored): string
+    {
+        $market = strtoupper(trim((string) $stored));
+
+        return $market === '' ? $this->rows->defaultCountry() : $market;
+    }
+
+    /** The market whose shelf a product is on, and the default storefront's for a product that is gone or names none. */
+    public function marketOfProduct(?int $productId): string
+    {
+        return $this->marketNamed($this->rows->marketKeyOf(self::PRODUCTS, $productId)[self::COLUMN] ?? null);
     }
 
     /**

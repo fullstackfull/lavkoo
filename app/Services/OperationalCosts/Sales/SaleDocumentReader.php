@@ -181,7 +181,7 @@ class SaleDocumentReader
                 quantity: (int) $detail->qty,
                 revenue: $revenue,
                 refunded: isset($refunds[$detail->id]) ? $this->withoutTax($convert($refunds[$detail->id]), $revenue, $lineTax) : Money::zero(),
-                inventoryLocationId: $this->stockLocations->forProvider($provider),
+                inventoryLocationId: $this->stockLocations->forProvider(provider: $provider, productId: $detail->product_id === null ? null : (int) $detail->product_id),
                 costBasis: $basis,
                 provider: $provider,
                 weightKg: isset($providerItem->weight_kg) ? Money::of($providerItem->weight_kg) : null,
@@ -266,7 +266,7 @@ class SaleDocumentReader
                 : Money::of($line->refunded_total)->min($revenue->plus(Money::of($line->shipping_total ?? 0)->times($active)->dividedBy($ordered)))->max(Money::zero());
 
             $location = $line->inventory_location_id
-                ?? ($mode === FulfillmentMode::Fba ? $this->stockLocations->forAmazonFba($mapping->account_id) : $this->stockLocations->forProvider($line->provider));
+                ?? ($mode === FulfillmentMode::Fba ? $this->stockLocations->forAmazonFba($mapping->account_id) : $this->stockLocations->forProvider(provider: $line->provider, productId: $line->product_id));
 
             return new SaleLine(
                 targetType: 'channel_order_line',

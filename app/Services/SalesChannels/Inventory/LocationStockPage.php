@@ -89,7 +89,7 @@ class LocationStockPage
     /** The store's own products, a page of them at a time and read where they are kept: a product sold per variant is one row for each variant. */
     private function platformRows(InventoryLocation $location, ?string $sku, int $perPage): LengthAwarePaginator
     {
-        $page = $this->reader->storeOwnedProducts()
+        $page = $this->reader->storeOwnedProducts($location)
             ->when($sku, static fn ($query, string $term) => $query->where(static fn ($inner) => $inner->where('code', 'like', '%' . $term . '%')->orWhere('name', 'like', '%' . $term . '%')))
             ->orderBy('id')->select(['id', 'code', 'added_by', 'product_type', 'current_stock', 'variation'])
             ->paginate($perPage)->withQueryString();

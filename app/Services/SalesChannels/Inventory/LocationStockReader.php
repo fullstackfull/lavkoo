@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\DB;
  *  - A location whose source is the PLATFORM (the own warehouse, once `sales_channels.inventory.own_warehouse_source` is `platform` and the location was switched by the audited
  *    command) is read through from the storefront's own stock, one product at a time and never copied: a product without variants is its `current_stock` (a negative one reads as 0),
  *    a variant is its own quantity, and what the store does not count in units (a digital product, unlimited stock, a product a provider holds, a variant that is not there, the
- *    whole of a product sold per variant) is unknown. The figure is confirmed as of the moment it was read.
+ *    whole of a product sold per variant, a product of another market) is unknown. The figure is confirmed as of the moment it was read.
  *
  * Nothing here ever writes anything: not the provider's figures, not the storefront's stock, and reading a channel's quantity never changes ours.
  */
@@ -30,8 +30,10 @@ class LocationStockReader
     /** The storefront's figure for stock it does not count in units (digital products). */
     private const UNLIMITED_STOCK = 999999999;
 
-    public function __construct(private readonly ReservationService $reservations)
-    {
+    public function __construct(
+        private readonly ReservationService $reservations,
+        private readonly InventoryLocationMarket $market,
+    ) {
     }
 
     /** Is this location's figure the storefront's own stock, read through? Both the location's source and the switch say so: neither alone changes what is read. */
@@ -48,25 +50,21 @@ class LocationStockReader
      * A market's own answer comes from `own_warehouse_source_by_market`, and a market with no entry of its own -- which is every market as
      * this ships, because that list is empty -- reads the platform-wide value, so nothing moves until an operator adds one.
      */
-    private function ownWarehouseSourceOf(InventoryLocation $location): string
+    public function ownWarehouseSourceOf(InventoryLocation $location): string
     {
         $platformWide = (string) config('sales_channels.inventory.own_warehouse_source', 'manual');
-        $market = strtoupper(trim((string) ($location->getAttribute(InventoryLocationMarket::COLUMN) ?? '')));
-
-        if ($market === '') {
-            return $platformWide;
-        }
-
         $perMarket = (array) config('sales_channels.inventory.own_warehouse_source_by_market', []);
-        $own = $perMarket[$market] ?? null;
+        $own = $perMarket[$this->market->marketNamed($location->getAttribute(InventoryLocationMarket::COLUMN))] ?? null;
 
         return in_array($own, ['manual', 'platform'], true) ? $own : $platformWide;
     }
 
-    /** The products of the store that the own warehouse can hold: the platform's own physical products that no provider holds. */
-    public function storeOwnedProducts(): Builder
+    /** The products of the store that this own warehouse can hold: the platform's own physical products of the warehouse's market that no provider holds. */
+    public function storeOwnedProducts(InventoryLocation $location): Builder
     {
-        return DB::table('products')->where('added_by', 'admin')->where('product_type', 'physical')->when(FulfillmentSchema::productColumnReady(), static fn ($query) => $query->whereNull('fulfillment_provider'));
+        $products = DB::table('products')->where('added_by', 'admin')->where('product_type', 'physical')->when(FulfillmentSchema::productColumnReady(), static fn ($query) => $query->whereNull('fulfillment_provider'));
+
+        return $this->market->onlyProductsOf(location: $location, products: $products);
     }
 
     /** @param string|null $exceptReservation a reservation not to count against the figure (the order that is asking whether the shelf can cover it) */
@@ -74,7 +72,7 @@ class LocationStockReader
     {
         $found = match (true) {
             $location->provider !== null => $this->fromProviderMapping($location, $productId, $variantKey),
-            $this->readsPlatform($location) => $this->fromPlatformStock($productId, $variantKey),
+            $this->readsPlatform($location) => $this->fromPlatformStock($location, $productId, $variantKey),
             default => $this->fromBalance($location, $productId, $variantKey),
         };
 
@@ -124,7 +122,7 @@ class LocationStockReader
     {
         $rows = [];
         if ($this->readsPlatform($location)) {
-            $this->storeOwnedProducts()->orderBy('id')->chunkById(500, function ($products) use ($location, &$rows): void {
+            $this->storeOwnedProducts($location)->orderBy('id')->chunkById(500, function ($products) use ($location, &$rows): void {
                 foreach ($products as $product) {
                     foreach ($this->variantKeysOf($product) as $variantKey) {
                         $rows[] = ['product_id' => (int) $product->id, 'variant_key' => $variantKey, 'sku' => $product->code, 'availability' => $this->ofProduct($location, $product, $variantKey)];
@@ -178,17 +176,20 @@ class LocationStockReader
         return new StockAvailability((int) $mapping->provider_stock, $quality, $mapping->provider_stock_synced_at, 'provider_mapping', forTheWholeProduct: $forTheWholeProduct);
     }
 
-    private function fromPlatformStock(int $productId, string $variantKey): StockAvailability
+    /** A product of another market is not on this shelf, so its figure is not this shelf's to give: unknown, and never zero. */
+    private function fromPlatformStock(InventoryLocation $location, int $productId, string $variantKey): StockAvailability
     {
         $product = DB::table('products')->where('id', $productId)->first($this->productColumns());
 
-        return $product === null ? StockAvailability::unknown('platform_stock') : $this->readProduct($product, $variantKey);
+        return $product === null || !$this->market->holdsProductOf(location: $location, productsMarket: $product->{InventoryLocationMarket::COLUMN} ?? null)
+            ? StockAvailability::unknown('platform_stock')
+            : $this->readProduct($product, $variantKey);
     }
 
     /** @return list<string> */
     private function productColumns(): array
     {
-        return array_values(array_filter(['id', 'code', 'added_by', 'product_type', 'current_stock', 'variation', FulfillmentSchema::productColumnReady() ? 'fulfillment_provider' : null]));
+        return array_values(array_filter(['id', 'code', 'added_by', 'product_type', 'current_stock', 'variation', FulfillmentSchema::productColumnReady() ? 'fulfillment_provider' : null, $this->market->sortsProducts() ? InventoryLocationMarket::COLUMN : null]));
     }
 
     private function readProduct(object $product, string $variantKey): StockAvailability

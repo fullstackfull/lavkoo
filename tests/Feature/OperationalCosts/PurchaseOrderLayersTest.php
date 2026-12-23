@@ -21,6 +21,7 @@ use App\Services\OperationalCosts\PurchaseOrders\PurchaseOrderSourceMode;
 use App\Services\OperationalCosts\PurchaseOrders\Tranche;
 use App\Services\OperationalCosts\PurchaseOrders\TrancheOutcome;
 use App\Services\OperationalCosts\Support\Money;
+use App\Services\SalesChannels\Inventory\InventoryLocationMarket;
 use App\Services\SalesChannels\Inventory\InventoryLocationService;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
@@ -275,6 +276,21 @@ class PurchaseOrderLayersTest extends TestCase
         $this->assertSame(['m5azn_assigned' => 1], $run->refused);
         $this->assertSame($this->torod->id, InventoryCostLayer::where('product_id', $atTorod)->sole()->inventory_location_id, 'Where a sale of it would take the units from.');
         $this->assertSame($this->own->id, InventoryCostLayer::where('product_id', $inHouse)->sole()->inventory_location_id);
+    }
+
+    public function test_goods_received_for_a_market_are_a_layer_of_that_markets_warehouse_and_wait_until_it_has_one(): void
+    {
+        (require database_path('migrations/2026_11_25_100000_add_storefront_country_to_products.php'))->up();
+        config(['gcc.storefronts.enabled' => true, 'sales_channels.inventory.own_warehouse_per_market' => true]);
+        [$saudi] = $this->receivedLine(4);
+        [$kuwaiti] = $this->receivedLine(6);
+        DB::table('products')->where('id', $kuwaiti)->update([InventoryLocationMarket::COLUMN => 'KW']);
+
+        $this->assertSame(['no_location' => 1], $this->apply()->refused, 'Kuwaiti goods were put on the default storefront\'s shelf');
+
+        $shelf = app(InventoryLocationService::class)->ensureOwnWarehouseFor('KW');
+        $this->assertSame([], $this->apply()->refused);
+        $this->assertEquals([$saudi => $this->own->id, $kuwaiti => $shelf->id], InventoryCostLayer::pluck('inventory_location_id', 'product_id')->all());
     }
 
     public function test_a_line_with_no_location_to_put_the_goods_at_is_refused(): void

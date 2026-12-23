@@ -681,7 +681,7 @@
   {
    "row": "m:686",
    "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
-   "outcome": "Waits outside the repositories for a courier for each of the five countries, with its city list."
+   "outcome": "The file loader is built (ownstock). Waits outside the repositories for a courier for each of the five countries, with its city list."
   },
   {
    "row": "m:688",
@@ -696,7 +696,7 @@
   {
    "row": "m:757",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: ownstock."
+   "outcome": "Built, waiting for a CI run: ownstock."
   },
   {
    "row": "m:758",

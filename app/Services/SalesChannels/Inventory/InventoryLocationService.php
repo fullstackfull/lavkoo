@@ -69,7 +69,7 @@ class InventoryLocationService
         }
 
         return $this->ensure(
-            self::OWN_CODE . '-' . strtolower($country),
+            $this->ownWarehouseCodeOf($country),
             'Own warehouse (' . $country . ')',
             InventoryLocation::TYPE_OWN,
             null,
@@ -78,6 +78,17 @@ class InventoryLocationService
             ['storefront', 'trendyol', 'amazon_fbm'],
             market: $country,
         );
+    }
+
+    /** The own warehouse made for one market beside the default storefront's, or null when nobody has made one. */
+    public function ownWarehouseOf(string $market): ?InventoryLocation
+    {
+        return InventoryLocation::where('code', $this->ownWarehouseCodeOf($market))->first();
+    }
+
+    private function ownWarehouseCodeOf(string $market): string
+    {
+        return self::OWN_CODE . '-' . strtolower($market);
     }
 
     /** Amazon's fulfilment centres for one account. Their stock is Amazon's: it can be seen and costed, never sold from the storefront and never published as ours. */

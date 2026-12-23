@@ -268,6 +268,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/Notification/NotificationProfiles.php' => 'a shop sends under its own name',
         'app/Services/Notification/OperatorMarkets.php' => 'an operator writes for a shop',
         'app/Services/Notification/SellerPhones.php' => 'a person is told of the orders and the products of the shops they are let into',
+        'app/Services/OperationalCosts/Support/StockLocationResolver.php' => 'goods are received on the shelf of the shop they are bought for',
         'app/Services/Orders/Reconciliation/OrderJudge.php' => 'a payment is held against its order, and both record the shop',
         'app/Services/Orders/Reconciliation/OrderMoney.php' => 'the money of orders is counted by the shop each was placed in',
         'app/Services/Orders/Reconciliation/OrderMoneyReader.php' => 'reads the shop an order, a payment and a refund record',
