@@ -166,6 +166,7 @@ class TheWebsitesCheckoutSendsTheLegalTextsItShowsTest extends ApiAddressTestCas
     {
         $customer = $this->aCustomerWithABasketOf($country);
         $address = $this->makeLegacyAddress($customer->id);
+        DB::table('offline_payment_methods')->where('id', self::OFFLINE_METHOD)->update(['storefront_country' => $country]);
         $this->flushHeaders();
 
         return (string) $this->actingAs(User::query()->findOrFail($customer->id), 'customer')

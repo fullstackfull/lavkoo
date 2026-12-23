@@ -78,6 +78,7 @@ trait SellsWithLegalTextsAtTheCheckout
             }
             $table->timestamps();
         });
+        Schema::table('offline_payment_methods', fn (Blueprint $table) => $table->string('storefront_country', 2)->nullable());
         DB::table('offline_payment_methods')->insert([
             'id' => self::OFFLINE_METHOD, 'method_name' => 'Bank transfer', 'status' => 1,
             'method_informations' => json_encode([['customer_input' => 'transaction_number', 'customer_placeholder' => 'Number', 'is_required' => 1]]),

@@ -16,7 +16,9 @@ use App\Models\User;
 use App\Exceptions\StorefrontPaymentMethodNotOfferedException;
 use App\Services\Storefront\StorefrontPaymentMethods;
 use App\Traits\Payment;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Address\ApiAddressTestCase;
@@ -55,6 +57,7 @@ class StorefrontPaymentMethodCheckoutTest extends ApiAddressTestCase
         foreach (StorefrontPaymentMethods::METHODS as $method) {
             $this->setSetting($method, '{"status":1}');
         }
+        Schema::table('offline_payment_methods', fn (Blueprint $table) => $table->string('storefront_country', 2)->nullable());
         DB::table('offline_payment_methods')->insert([
             'id' => self::OFFLINE_METHOD, 'method_name' => 'Bank transfer', 'status' => 1,
             'method_informations' => json_encode([['customer_input' => 'transaction_number', 'customer_placeholder' => 'Number', 'is_required' => 1]]),
@@ -72,6 +75,7 @@ class StorefrontPaymentMethodCheckoutTest extends ApiAddressTestCase
 
     private function aCustomerWithACartIn(string $country): User
     {
+        DB::table('offline_payment_methods')->where('id', self::OFFLINE_METHOD)->update(['storefront_country' => $country]);
         $customer = $this->makeCustomer();
         $this->fillTheCartFrom(customer: $customer, country: $country, productId: self::PRODUCT_OF[$country]);
 

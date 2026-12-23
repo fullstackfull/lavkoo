@@ -609,13 +609,20 @@ class StorefrontStopContinuityTest extends ApiAddressTestCase
             ->assertJsonPath('is_digital_order', false);
     }
 
+    /** The market's own bank account: each market's customers are asked to pay into its own. */
+    private function takeTransfersIn(string $country): void
+    {
+        Schema::table('offline_payment_methods', fn (Blueprint $table) => $table->string('storefront_country', 2)->nullable());
+        DB::table('offline_payment_methods')->insert(['id' => 1, 'method_name' => 'Bank transfer', 'method_informations' => json_encode([['customer_input' => 'transaction_id', 'customer_placeholder' => 'Transaction id']]), 'status' => 1, 'storefront_country' => $country]);
+    }
+
     #[DataProvider('everyWayAMarketStopsBeingConfigured')]
     public function test_the_due_amount_of_an_order_of_a_market_that_is_no_longer_configured_is_still_chosen_and_stored(string $how): void
     {
         $this->skipInStrictModeUntilTheCouponCountIsFixed();
         [$customer, $orderId] = $this->placeAnOrder(country: 'KW');
         OrderEditHistory::create(['order_id' => $orderId, 'order_amount' => self::PRODUCTS['KW']['price'], 'order_due_amount' => 10, 'order_due_payment_status' => 'unpaid']);
-        DB::table('offline_payment_methods')->insert(['id' => 1, 'method_name' => 'Bank transfer', 'method_informations' => json_encode([['customer_input' => 'transaction_id', 'customer_placeholder' => 'Transaction id']]), 'status' => 1]);
+        $this->takeTransfersIn(country: 'KW');
         $this->stopConfiguringKuwait($how);
 
         $this->asTheApp(customer: $customer, country: 'KW')->postJson(self::DUE_BY_COD, ['order_id' => $orderId, 'payment_method' => 'cash_on_delivery'])->assertOk();
@@ -797,7 +804,7 @@ class StorefrontStopContinuityTest extends ApiAddressTestCase
         $this->skipInStrictModeUntilTheCouponCountIsFixed();
         [$customer, $orderId] = $this->placeAnOrder(country: $country);
         OrderEditHistory::create(['order_id' => $orderId, 'order_amount' => self::PRODUCTS[$country]['price'], 'order_due_amount' => 10, 'order_due_payment_status' => 'unpaid']);
-        DB::table('offline_payment_methods')->insert(['id' => 1, 'method_name' => 'Bank transfer', 'method_informations' => json_encode([['customer_input' => 'transaction_id', 'customer_placeholder' => 'Transaction id']]), 'status' => 1]);
+        $this->takeTransfersIn(country: $country);
         $shopper = $this->stopWithANewSaleWaiting(country: $country, mode: $mode);
 
         $byCod = $this->asTheApp(customer: $customer, country: $country)->postJson(self::DUE_BY_COD, ['order_id' => $orderId, 'payment_method' => 'cash_on_delivery'])->assertOk();

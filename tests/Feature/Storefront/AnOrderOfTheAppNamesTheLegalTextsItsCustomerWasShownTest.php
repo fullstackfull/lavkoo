@@ -284,6 +284,7 @@ class AnOrderOfTheAppNamesTheLegalTextsItsCustomerWasShownTest extends ApiAddres
 
     private function offline(User $customer, string $country, array|string $accepted): void
     {
+        DB::table('offline_payment_methods')->where('id', self::OFFLINE_METHOD)->update(['storefront_country' => $country]);
         $this->orderOfTheApp($customer, $country)->postJson('/api/v1/customer/order/place-by-offline-payment', $this->bodyWith($accepted) + [
             'method_id' => self::OFFLINE_METHOD, 'method_informations' => base64_encode('{}'),
         ])->assertOk();
