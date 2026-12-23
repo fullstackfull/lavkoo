@@ -23,6 +23,10 @@ class TransactionReportService
                 $adminShippingDiscount = $this->getAdminShippingDiscount($transaction);
                 $sellerCouponDiscount = $this->getSellerCouponDiscount($transaction);
                 $sellerShippingDiscount = $this->getSellerShippingDiscount($transaction);
+                // Whoever sold at the till bears what the cashier took off there, as the settlement books it.
+                $tillDiscount = $transaction->order->whatTheCashierTookOff(goodsAfterTheirDiscounts: $orderDetailsSumPrice - $orderDetailsSumDiscount);
+                $adminTillDiscount = $transaction['seller_is'] == 'admin' ? $tillDiscount : 0;
+                $sellerTillDiscount = $transaction['seller_is'] == 'seller' ? $tillDiscount : 0;
 
                 $firstItem = $this->getFirstItem($transactions);
 
@@ -41,7 +45,9 @@ class TransactionReportService
                     'product_discount' => $orderDetailsSumDiscount,
                     'coupon_discount' => $transaction?->order?->discount_amount ?? 0,
                     'referral_discount' => $referAndEarnDiscount,
-                    'discounted_amount' => $this->getDiscountAmount($orderDetailsSumPrice, $orderDetailsSumDiscount, $couponDiscount, $referAndEarnDiscount),
+                    'discounted_amount' => $this->getDiscountAmount(
+                        $orderDetailsSumPrice, $orderDetailsSumDiscount, $couponDiscount, $referAndEarnDiscount, $tillDiscount,
+                    ),
                     'tax' => $transaction?->tax ?? 0,
                     'shipping_charge' => $transaction?->order?->shipping_cost ?? 0,
                     'order_amount' => $transaction?->order?->order_amount ?? 0,
@@ -49,8 +55,8 @@ class TransactionReportService
                     'edit_return_amount' => $transaction?->order?->edit_return_amount ?? 0,
                     'delivered_by' => $transaction?->delivered_by ?? '',
                     'deliveryman_incentive' =>  $this->getDeliveryManIncentive($transaction),
-                    'admin_discount' => $this->getAdminDiscount($adminCouponDiscount, $adminShippingDiscount, $referAndEarnDiscount),
-                    'vendor_discount' => $this->getVendorDiscount($sellerCouponDiscount, $sellerShippingDiscount),
+                    'admin_discount' => $this->getAdminDiscount($adminCouponDiscount, $adminShippingDiscount, $referAndEarnDiscount, $adminTillDiscount),
+                    'vendor_discount' => $this->getVendorDiscount($sellerCouponDiscount, $sellerShippingDiscount, $sellerTillDiscount),
                     'admin_commission' => $transaction?->admin_commission ?? 0,
                     'admin_net_income' => $this->getAdminNetIncome($transaction, $adminCouponDiscount, $adminShippingDiscount, $sellerCouponDiscount),
                     'vendor_net_income' => $this->getVendorNetIncome($transaction, $adminCouponDiscount),
@@ -86,9 +92,9 @@ class TransactionReportService
         return isset($transaction->order->coupon) && $transaction->order->coupon->coupon_type != 'free_delivery' ? $transaction->order->discount_amount : 0;
     }
 
-    private function getDiscountAmount($orderDetailsSumPrice, $orderDetailsSumDiscount, $couponDiscount, $referAndEarnDiscount): float
+    private function getDiscountAmount($orderDetailsSumPrice, $orderDetailsSumDiscount, $couponDiscount, $referAndEarnDiscount, $tillDiscount): float
     {
-        return $orderDetailsSumPrice - $orderDetailsSumDiscount - $couponDiscount - $referAndEarnDiscount;
+        return $orderDetailsSumPrice - $orderDetailsSumDiscount - $couponDiscount - $referAndEarnDiscount - $tillDiscount;
     }
 
     private function getDeliveryManIncentive($transaction): float
@@ -106,9 +112,9 @@ class TransactionReportService
         return ($transaction->order->free_delivery_bearer == 'admin' && $transaction->order->is_shipping_free) ? $transaction->order->extra_discount : 0;
     }
 
-    private function getAdminDiscount($adminCouponDiscount, $adminShippingDiscount, $referAndEarnDiscount): float
+    private function getAdminDiscount($adminCouponDiscount, $adminShippingDiscount, $referAndEarnDiscount, $adminTillDiscount): float
     {
-        return $adminCouponDiscount + $adminShippingDiscount + $referAndEarnDiscount;
+        return $adminCouponDiscount + $adminShippingDiscount + $referAndEarnDiscount + $adminTillDiscount;
     }
 
     private function getSellerCouponDiscount($transaction): float
@@ -121,9 +127,9 @@ class TransactionReportService
         return ($transaction->order->free_delivery_bearer == 'seller' && $transaction->order->is_shipping_free) ? $transaction->order->extra_discount : 0;
     }
 
-    private function getVendorDiscount($sellerCouponDiscount, $sellerShippingDiscount): float
+    private function getVendorDiscount($sellerCouponDiscount, $sellerShippingDiscount, $sellerTillDiscount): float
     {
-        return $sellerCouponDiscount + $sellerShippingDiscount;
+        return $sellerCouponDiscount + $sellerShippingDiscount + $sellerTillDiscount;
     }
 
     private function getAdminNetIncome($transaction, $adminCouponDiscount, $adminShippingDiscount, $sellerCouponDiscount): float

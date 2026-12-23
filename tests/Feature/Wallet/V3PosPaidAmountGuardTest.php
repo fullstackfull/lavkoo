@@ -218,6 +218,32 @@ class V3PosPaidAmountGuardTest extends ApiAddressTestCase
         }
     }
 
+    /**
+     * `offline_payment` and `cash_on_delivery` are the website's words. A counter sale stored under either was settled on its delivery as
+     * money the platform had been given, and the shop could withdraw it: both are paid for at a checkout this till has nothing to do with.
+     */
+    public function test_a_payment_method_the_till_does_not_offer_is_refused_before_anything_is_written(): void
+    {
+        foreach (['offline_payment', 'cash_on_delivery', ' Offline_Payment ', 'mada'] as $paymentMethod) {
+            $response = $this->placeOrder(paymentMethod: $paymentMethod, paidAmount: 40);
+
+            $response->assertStatus(422);
+            $this->assertSame('payment_method', $response->json('errors.0.code'));
+            $this->assertNotEmpty($response->json('errors.0.message'));
+            $this->assertNothingWasWritten();
+        }
+    }
+
+    public function test_every_payment_method_the_sellers_app_offers_is_taken(): void
+    {
+        foreach (['cash', 'card', 'wallet'] as $sale => $paymentMethod) {
+            $this->placeOrder(paymentMethod: $paymentMethod, paidAmount: 40)->assertOk();
+
+            $this->assertSame($sale + 1, DB::table('orders')->count());
+            $this->assertSame($paymentMethod, DB::table('orders')->latest('id')->value('payment_method'));
+        }
+    }
+
     public function test_a_wallet_payment_for_a_walk_in_customer_is_refused_before_anything_is_written(): void
     {
         $this->assertNothingWasWritten();

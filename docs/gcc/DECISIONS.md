@@ -2617,3 +2617,19 @@ Taken on 2026-12-23 under the owner's delegation of 2026-12-20. It closes what t
 **What stays open beside it.** A refund of a Paymob payment is made by a person in Paymob's dashboard; the refund record names the account to make it from.
 
 **Proof.** `AnotherMerchantTakesOnlyTheNewPaymentsTest`, `AnotherPaymobMerchantTakesOnlyTheNewPaymentsTest`, `ARefundNamesTheMerchantThatWasReplacedTest`, `WhoseTheNewCredentialsAreIsSaidTest`, `OneGatewayAccountIsInUsePerMarketTest`, `OneGatewayAccountIsInUseConcurrencyTest`, `TheGatewayAccountsOfTheCompaniesTest`.
+
+### A counter sale is settled at what was paid for it, and whoever sold at the till bears what was taken off there (`e:257`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. Both corrections are of wrong arithmetic and have no setting.
+
+**What is decided.** A counter sale that is delivered later is worth what was paid for it, less the tax and the delivery in it, so goods, commission, tax and delivery add up to the money there is to share out. A cashier's discount is borne by whoever sold at the till: the shop at its own two tills, the platform at the admin's. A coupon of a shop's counter sale is the shop's, because a shop's till finds no other kind, and the platform pays nothing for it. A total the lines of the sale cannot have come to is settled at no more than the lines, their tax and the delivery, and never below nothing; the log keeps both figures for a person. The tax is the order's own where it is the same money as its lines' tax, and the lines' where it is not.
+
+**Refused, and why.** Taking the discount off a second time in the settlement: the column holds money at one sale and a percentage at the next, and a second reckoning can differ from the till's. Converting the order's tax by a rate: the rate of the delivery is not the rate of the sale. Refusing the delivery of a sale whose total cannot be right: the parcel has been handed over. Correcting the coupon's expense and leaving the bearer on the order: about twenty readers ask the order.
+
+**What changes.** Goods of 100 sold for 80 and collected by the platform let the shop withdraw 100, and now 80. The transaction report, its spreadsheet, its summary and the paper of one order take the cashier's discount off the goods and name it under whoever sold. An order that is not a counter sale is settled as before: 10,368 website orders were settled by the old code and by the new, and no column of the seven tables compared differs.
+
+**How to reverse it.** Revert the change. No column was added, and rows already written stay as written.
+
+**What stays open.** Sales settled before this are not repaired; taking money back from a shop is the owner's word, and the read-only queries that find them are given privately. A sale paid from a customer's wallet at a shop's till pays the shop nothing today, which has its own record and a setting that ships off. A refund of a discounted counter sale gives back the price before the discount.
+
+**Proof.** `TheSettlementOfADeliveryTest`, `AShopWithdrawsWhatItsCounterSaleWasPaidTest`, `ASummaryOfTheTransactionReportTotalsItsOwnColumnsTest` and `V3PosPaidAmountGuardTest`, on SQLite and on MariaDB 10.11.

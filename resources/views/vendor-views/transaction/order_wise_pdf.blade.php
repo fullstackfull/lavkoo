@@ -171,7 +171,8 @@
                     <td class="text-center">4</td>
                     <td>{{translate('discounted_Amount')}}</td>
                     <td class="text-right">
-                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: ($transaction->order_details_sum_price * $transaction->order_details_sum_qty) - $transaction->order_details_sum_discount - (isset($transaction->order->coupon) && $transaction->order->coupon->coupon_type != 'free_delivery'?$transaction->order->discount_amount:0)), currencyCode: getCurrencyCode()) }}
+                        @php($till_discount = $transaction->order->whatTheCashierTookOff(goodsAfterTheirDiscounts: $transaction->orderDetails->sum(fn ($line) => $line->price * $line->qty - $line->discount)))
+                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: ($transaction->order_details_sum_price * $transaction->order_details_sum_qty) - $transaction->order_details_sum_discount - (isset($transaction->order->coupon) && $transaction->order->coupon->coupon_type != 'free_delivery'?$transaction->order->discount_amount:0) - $till_discount), currencyCode: getCurrencyCode()) }}
                     </td>
                 </tr>
                 <tr>
@@ -232,7 +233,7 @@
         <td class="text-right">
             @php($seller_coupon_discount = ($transaction->order->coupon_discount_bearer == 'seller' && $transaction->order->discount_type == 'coupon_discount') ? $transaction->order->discount_amount : 0)
             @php($seller_shipping_discount = ($transaction->order->free_delivery_bearer=='seller' && $transaction->order->is_shipping_free) ? $transaction->order->extra_discount : 0)
-            {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $seller_coupon_discount+$seller_shipping_discount), currencyCode: getCurrencyCode()) }}
+            {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $seller_coupon_discount+$seller_shipping_discount+$till_discount), currencyCode: getCurrencyCode()) }}
         </td>
     </tr>
     <tr>

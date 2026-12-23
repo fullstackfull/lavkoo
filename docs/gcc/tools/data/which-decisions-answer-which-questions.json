@@ -477,6 +477,7 @@
     "One amount of money stays itself from the price of a product to the refund (`d:812`, `d:146`)": "Three defects of the criteria axis-d:812 and axis-d:146. Q-07 asks how many decimals each currency SHOWS, which this leaves as it is.",
     "A feature's class comes before its code, and git says so (`m:949`)": "A rule about pull requests, of the criterion axis-m:949. No question of these lists asks in which order a class is written.",
     "A backup is put back to the state it was taken in, and every migration has a tested way back (`m:883`, `m:1014`)": "An engineering rule about backups and migrations, of the criteria axis-m:883 and axis-m:1014. No question of these lists asks how a database is put back.",
-    "A company that changes its merchant at a gateway keeps the old account for the payments it took (`d:553`)": "An engineering rule of the criterion axis-d:553, for the day a company has a gateway account of its own. No question of these lists asks what becomes of an account when its merchant changes."
+    "A company that changes its merchant at a gateway keeps the old account for the payments it took (`d:553`)": "An engineering rule of the criterion axis-d:553, for the day a company has a gateway account of its own. No question of these lists asks what becomes of an account when its merchant changes.",
+    "A counter sale is settled at what was paid for it, and whoever sold at the till bears what was taken off there (`e:257`)": "A correction of arithmetic beside the criterion axis-e:257. No question of these lists asks what a delivered counter sale is worth."
   }
 }
