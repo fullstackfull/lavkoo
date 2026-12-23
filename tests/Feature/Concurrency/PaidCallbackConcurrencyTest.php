@@ -67,6 +67,27 @@ class PaidCallbackConcurrencyTest extends ApiAddressTestCase
     }
 
     /**
+     * The delivery that waited sees the order of the one it waited for. On MySQL 8 a question about the schema is a read that fixes what a transaction
+     * sees, and one asked before the wait hid that order from the delivery, whatever the lock did.
+     */
+    public function test_the_delivery_that_waited_for_the_payment_sees_the_order_the_other_one_wrote(): void
+    {
+        DB::table('payment_requests')->insert([
+            'id' => self::PAYMENT_ROW, 'payment_method' => 'ssl_commerz', 'transaction_id' => self::REFERENCE, 'payment_amount' => 100,
+            'currency_code' => 'SAR', 'is_paid' => 1, 'additional_data' => '{}', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $reports = ConcurrentRunner::run('paid_settlement.claim_and_write_late', array_fill(0, 2, ['reference' => self::REFERENCE, 'payment' => self::PAYMENT_ROW]));
+
+        $this->assertTrue(ConcurrentRunner::ranAtTheSameTime($reports), 'the deliveries ran at the same time');
+        foreach ($reports as $index => $report) {
+            $this->assertTrue($report['ok'], "delivery {$index}: " . ($report['error'] ?? '') . ' ' . ($report['message'] ?? ''));
+        }
+        $this->assertCount(1, array_filter(array_column($reports, 'result')), 'one of the two may build');
+        $this->assertSame(1, DB::table('orders')->where('transaction_ref', self::REFERENCE)->count());
+    }
+
+    /**
      * The other half of the same callback: the guest who asked to be registered while paying.
      *
      * `digital_payment_place_orders` creates that customer with
