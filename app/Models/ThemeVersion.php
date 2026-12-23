@@ -18,7 +18,7 @@ class ThemeVersion extends Model
 
     protected $fillable = [
         'theme_id', 'label', 'change_note', 'status', 'published_channel', 'settings', 'based_on_version_id', 'published_at',
-        'publish_at', 'revision', 'checksum',
+        'publish_at', 'scheduled_channel', 'revision', 'checksum',
     ];
 
     protected $casts = [

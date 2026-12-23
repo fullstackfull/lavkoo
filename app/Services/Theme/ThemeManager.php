@@ -50,12 +50,12 @@ class ThemeManager
 
     /**
      * Effective settings for a version: the defaults, the shared identity a theme of another storefront inherits (the settings of the default storefront's published theme, F-12) and the
-     * version's own overrides, each laid over the one before.
+     * version's own overrides, each laid over the one before. `$channel` is the surface the settings are for, the website or the apps.
      */
-    public function resolveSettings(?ThemeVersion $version): array
+    public function resolveSettings(?ThemeVersion $version, string $channel = ThemeVersion::CHANNEL_WEB): array
     {
         $overrides = $version?->settings ?? [];
-        $shared = app(StorefrontThemeResolver::class)->sharedIdentityBeneath(version: $version);
+        $shared = app(StorefrontThemeResolver::class)->sharedIdentityBeneath(version: $version, channel: $channel);
 
         return $this->deepMerge($this->deepMerge($this->defaultSettings(), $shared), is_array($overrides) ? $overrides : []);
     }
@@ -208,10 +208,9 @@ class ThemeManager
         $storefronts = $theme === null ? null : $themes->storefrontsAffectedBy(theme: $theme);
 
         // A publish for ONE channel flushes that channel's cache and leaves the other's alone: an app still serving the previous design
-        // must not be told to refetch, and a website still serving it must not be emptied. With no channel both are flushed, as always.
-        if ($channel !== ThemeVersion::CHANNEL_APP) {
-            app(StorefrontThemeRenderer::class)->flush(storefronts: $storefronts);
-        }
+        // must not be told to refetch, and a website still serving it must not be emptied. With no channel both are flushed, as always. The
+        // renderer is asked either way, because it holds a copy of a page for each surface and drops the one that is named.
+        app(StorefrontThemeRenderer::class)->flush(storefronts: $storefronts, channel: $channel);
 
         if ($channel !== ThemeVersion::CHANNEL_WEB) {
             app(ThemeDelivery::class)->flush(storefronts: $storefronts);
@@ -248,7 +247,7 @@ class ThemeManager
     /** Whether a version may be published for one channel at a time (F-02). Off as it ships, and then every publish is for both. */
     private function publishesPerChannel(): bool
     {
-        return (bool) config('gcc.theme.publish_per_channel', false);
+        return app(StorefrontThemeResolver::class)->publishesEachSurfaceApart();
     }
 
     private function theOtherChannel(string $channel): string
@@ -331,10 +330,12 @@ class ThemeManager
             ->get(['id', 'label', 'status', 'based_on_version_id', 'published_at', 'created_at']);
     }
 
-    /** The published version of the currently active theme, if any. */
+    /** The published version of the currently active theme a draft is started from, if any. */
     public function activeThemePublishedVersion(): ?ThemeVersion
     {
-        return app(StorefrontThemeResolver::class)->publishedVersion();
+        $themes = app(StorefrontThemeResolver::class);
+
+        return $themes->versionToEditFrom(theme: $themes->activeTheme());
     }
 
     /** Deep-merge $override into $base; associative sub-arrays merge, everything else overrides. */

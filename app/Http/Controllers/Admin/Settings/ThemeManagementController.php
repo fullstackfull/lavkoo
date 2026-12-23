@@ -353,13 +353,29 @@ class ThemeManagementController extends BaseController
             // Written now so the note travels with the version the command later publishes: at
             // fire time there is nobody to ask what this publish was for.
             'change_note' => $note !== '' ? mb_substr($note, 0, 300) : $version->change_note,
-        ])->save();
+        ] + $this->surfaceOfTheSchedule(request: $request, version: $version))->save();
 
         $this->recordScheduleChange(action: 'theme.scheduled_publish_set', version: $version, before: $previousMoment, after: $moment);
 
         ToastMagic::success(translate('this_version_will_publish_on') . ' ' . $moment->toDayDateTimeString());
 
         return $this->backToIndex();
+    }
+
+    /**
+     * The surface a scheduled publish is for, kept beside its moment (f:71): the same three answers a publish now takes, and both where none is named.
+     *
+     * @return array<string, string|null> nothing before the column exists, because a deploy is not atomic with its migrations
+     */
+    private function surfaceOfTheSchedule(Request $request, ThemeVersion $version): array
+    {
+        if (!Schema::hasColumn($version->getTable(), 'scheduled_channel')) {
+            return [];
+        }
+
+        $named = $this->storefrontThemes->publishesEachSurfaceApart() && in_array($request['publish_channel'] ?? null, ThemeVersion::CHANNELS, true);
+
+        return ['scheduled_channel' => $named ? $request['publish_channel'] : null];
     }
 
     /**
@@ -381,7 +397,7 @@ class ThemeManagementController extends BaseController
             action: $action,
             subject: $version,
             before: ['publish_at' => $before?->toIso8601String()],
-            after: ['publish_at' => $after?->toIso8601String()],
+            after: ['publish_at' => $after?->toIso8601String()] + array_filter(['channel' => $after === null ? null : $version->scheduled_channel]),
             context: ['theme_id' => $version->theme_id] + $storefront,
         );
     }

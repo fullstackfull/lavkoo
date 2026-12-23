@@ -76,7 +76,7 @@ class ThemePublishDue extends Command
             }
 
             try {
-                $manager->publish($version->refresh(), $version->change_note);
+                $manager->publish($version->refresh(), $version->change_note, $version->scheduled_channel);
                 $this->info("Published version #{$version->id} of theme #{$version->theme_id}.");
             } catch (\Throwable $publishError) {
                 // The merchant promised shoppers a launch time; a silent failure breaks that

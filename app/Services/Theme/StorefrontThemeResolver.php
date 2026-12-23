@@ -79,10 +79,45 @@ final class StorefrontThemeResolver
         return $this->activeThemeOf(storefront: $storefront) ?? ($storefront === $default ? null : $this->activeThemeOf(storefront: $default));
     }
 
-    /** The published version a named storefront would serve, which is what its customers would be shown. */
-    public function publishedVersionServedBy(string $storefront): ?ThemeVersion
+    /** Whether a named storefront has a published version for each surface its customers use, the website and the apps. */
+    public function isServedOnEverySurfaceBy(string $storefront): bool
     {
-        return $this->publishedVersionOf(theme: $this->activeThemeServedBy(storefront: $storefront));
+        $theme = $this->activeThemeServedBy(storefront: $storefront);
+
+        return !in_array(null, $this->versionPerSurface(theme: $theme), true);
+    }
+
+    /**
+     * The versions of the request's storefront that customers are being shown: one while a publish is for both surfaces, up to two where the
+     * website and the apps were published apart. For a reader that asks about what is live and not about one surface of it.
+     *
+     * @return list<ThemeVersion>
+     */
+    public function versionsServedToCustomers(): array
+    {
+        return array_values(collect($this->versionPerSurface(theme: $this->activeTheme()))->filter()->unique('id')->all());
+    }
+
+    /** The version of a theme a new draft of it starts from: the website's, and the apps' where the website has none of its own. */
+    public function versionToEditFrom(?Theme $theme): ?ThemeVersion
+    {
+        return collect($this->versionPerSurface(theme: $theme))->filter()->first();
+    }
+
+    /** @return array<string, ThemeVersion|null> one entry, asked once, while a publish is for both surfaces */
+    private function versionPerSurface(?Theme $theme): array
+    {
+        if (!$this->publishesEachSurfaceApart()) {
+            return ['both' => $this->publishedVersionOf(theme: $theme)];
+        }
+
+        return array_map(fn (string $channel): ?ThemeVersion => $this->versionLiveFor($channel, $theme), array_combine(ThemeVersion::CHANNELS, ThemeVersion::CHANNELS));
+    }
+
+    /** Whether a publish may name the website or the apps alone (F-02, f:71). Off as it ships, and then every publish is for both. */
+    public function publishesEachSurfaceApart(): bool
+    {
+        return (bool) config('gcc.theme.publish_per_channel', false);
     }
 
     /**
@@ -90,9 +125,11 @@ final class StorefrontThemeResolver
      * overrides the keys it sets and inherits the rest. Empty for a theme of the default storefront, which is the identity, for a version that belongs to no theme, for every theme while themes are not
      * kept by storefront, and while the default storefront has nothing published.
      *
+     * The website lays its version over the website's identity and the apps over theirs, so the caller says which of the two it speaks for.
+     *
      * @return array<string, mixed>
      */
-    public function sharedIdentityBeneath(?ThemeVersion $version): array
+    public function sharedIdentityBeneath(?ThemeVersion $version, string $channel = ThemeVersion::CHANNEL_WEB): array
     {
         if ($version === null || !$this->keepsThemesByStorefront()) {
             return [];
@@ -103,7 +140,7 @@ final class StorefrontThemeResolver
             return [];
         }
 
-        $shared = $this->publishedVersionOf(theme: $this->activeThemeOf(storefront: $this->defaultStorefront()))?->settings;
+        $shared = $this->versionLiveFor($channel, $this->activeThemeOf(storefront: $this->defaultStorefront()))?->settings;
 
         return is_array($shared) ? $shared : [];
     }
@@ -236,7 +273,7 @@ final class StorefrontThemeResolver
             return null;
         }
 
-        if (!(bool) config('gcc.theme.publish_per_channel', false)) {
+        if (!$this->publishesEachSurfaceApart()) {
             return $this->publishedVersionOf(theme: $theme);
         }
 

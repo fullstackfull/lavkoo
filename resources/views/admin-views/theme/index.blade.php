@@ -220,6 +220,9 @@
                                                         {{ translate('publishes') }}
                                                         {{ $clock->onTheMarketsClock($theme, $latestDraft->publish_at)?->toDayDateTimeString() }}
                                                         ({{ $clock->labelOf($theme) }})
+                                                        @if($publishesPerChannel && $latestDraft->scheduled_channel)
+                                                            · {{ $latestDraft->scheduled_channel === \App\Models\ThemeVersion::CHANNEL_WEB ? translate('the_website_only') : translate('the_apps_only') }}
+                                                        @endif
                                                     </span>
                                                 @endif
                                                 @php $report = $compatibility[$theme->id] ?? null; @endphp
@@ -273,14 +276,7 @@
                                                                  it when their release goes out, so a publish says which surface it is
                                                                  for. Offered only while `gcc.theme.publish_per_channel` is on; with it
                                                                  off this form is the one it always was and a publish is for both. --}}
-                                                            @if($publishesPerChannel)
-                                                                <select name="publish_channel" class="form-control form-control-sm"
-                                                                        aria-label="{{ translate('what_this_publish_is_for') }}">
-                                                                    <option value="">{{ translate('the_website_and_the_apps') }}</option>
-                                                                    <option value="{{ \App\Models\ThemeVersion::CHANNEL_WEB }}">{{ translate('the_website_only') }}</option>
-                                                                    <option value="{{ \App\Models\ThemeVersion::CHANNEL_APP }}">{{ translate('the_apps_only') }}</option>
-                                                                </select>
-                                                            @endif
+                                                            @include('admin-views.theme.partials._publish-channel', ['fieldClass' => 'form-control form-control-sm'])
                                                             <button type="submit" class="btn btn-sm btn-outline-success">{{ translate('publish_draft') }}</button>
                                                         </form>
 
@@ -301,6 +297,7 @@
                                                                 @csrf
                                                                 <input type="hidden" name="version_id" value="{{ $latestDraft->id }}">
                                                                 <input type="datetime-local" name="publish_at" class="form-control form-control-sm">
+                                                                @include('admin-views.theme.partials._publish-channel', ['fieldClass' => 'form-control form-control-sm'])
                                                                 <small class="text-muted">{{ app(\App\Services\Theme\ThemeScheduleClock::class)->labelOf($theme) }}</small>
                                                                 <button type="submit" class="btn btn-sm btn-outline-info">{{ translate('publish_later') }}</button>
                                                             </form>

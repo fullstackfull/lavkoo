@@ -10,6 +10,7 @@ use App\Models\ThemeVersion;
 use App\Services\Storefront\BannerMarkets;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Storefront\StorefrontVisibility;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -283,9 +284,60 @@ class ThemeBannerLink
             }
         }
 
-        if ($banner->isDirty()) {
-            $banner->save();
+        if (!$banner->isDirty()) {
+            return;
         }
+
+        if ($this->anotherVersionDraws(banner: $banner, block: $block)) {
+            $this->giveTheDraftABannerOfItsOwn(edited: $banner, block: $block);
+
+            return;
+        }
+
+        $banner->save();
+    }
+
+    /**
+     * Whether a version other than the one being edited draws this row, so that saving it would change that version too.
+     *
+     * Asked only where the website and the apps are published apart (f:71): there an edit waits for the publish of its draft and reaches the
+     * surface that publish names. With the setting off the row is saved at once, as it always was. An archived version is served to nobody.
+     */
+    private function anotherVersionDraws(Banner $banner, ThemeBlock $block): bool
+    {
+        if (!app(StorefrontThemeResolver::class)->publishesEachSurfaceApart()) {
+            return false;
+        }
+
+        $ownVersion = ThemeSection::query()->where('id', $block->theme_section_id)->value('theme_version_id');
+
+        return ThemeBlock::query()
+            ->whereIn('type', SectionRegistry::BANNER_BACKED_BLOCK_TYPES)
+            ->whereIn('settings->banner_id', [$banner->id, (string) $banner->id])
+            ->whereIn('theme_section_id', ThemeSection::query()
+                ->whereIn('theme_version_id', ThemeVersion::query()
+                    ->where('id', '!=', $ownVersion)
+                    ->where('status', '!=', ThemeVersion::STATUS_ARCHIVED)
+                    ->select('id'))
+                ->select('id'))
+            ->exists();
+    }
+
+    /** Saves the edited row as a new one, in the markets of the row it came from, and links the draft's block to it. The old row is left as it was. */
+    private function giveTheDraftABannerOfItsOwn(Banner $edited, ThemeBlock $block): void
+    {
+        DB::transaction(static function () use ($edited, $block): void {
+            $copy = $edited->replicate();
+            $copy->save();
+
+            $markets = StorefrontVisibility::storefrontsOf(entityType: StorefrontVisibility::BANNER, entityId: $edited->id);
+            if ($markets !== []) {
+                StorefrontVisibility::set(entityType: StorefrontVisibility::BANNER, entityId: $copy->id, countries: $markets);
+            }
+
+            $block->settings = ['banner_id' => $copy->id] + ($block->settings ?? []);
+            $block->save();
+        });
     }
 
     /**

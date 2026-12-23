@@ -173,8 +173,8 @@ class AMarketIsNotReadyWithoutACatalogueOrAThemeTest extends TestCase
         $this->serveRequestFromStorefront(country: self::MARKET);
 
         self::assertSame(
-            app(\App\Services\Theme\StorefrontThemeResolver::class)->publishedVersion()?->id,
-            app(\App\Services\Theme\StorefrontThemeResolver::class)->publishedVersionServedBy(storefront: self::MARKET)?->id,
+            app(\App\Services\Theme\StorefrontThemeResolver::class)->publishedVersion() !== null,
+            app(\App\Services\Theme\StorefrontThemeResolver::class)->isServedOnEverySurfaceBy(storefront: self::MARKET),
             'the check asks the same question the renderer answers, so it cannot call a market ready that renders nothing',
         );
     }

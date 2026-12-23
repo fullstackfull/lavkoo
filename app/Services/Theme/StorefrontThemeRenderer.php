@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Schema;
 class StorefrontThemeRenderer
 {
     public const CACHE_KEY_PREFIX = 'storefront_theme_page_';
+    private const APPS_KEY_PART = 'apps_';
     public const GLOBAL_SETTINGS_CACHE_KEY = 'storefront_theme_global_settings';
     private const CACHE_TTL = 600; // seconds
 
@@ -63,7 +64,11 @@ class StorefrontThemeRenderer
      */
     public const PREVIEW_TOKEN_KEY = 'theme_preview';
 
-    public function sectionsFor(string $page): ?array
+    /**
+     * The page as a surface is served it. The website asks for its own; the apps' older address `theme/sections` asks for the apps' (f:71), which
+     * is the same page, from the same cache entry, unless the two were published apart.
+     */
+    public function sectionsFor(string $page, string $channel = ThemeVersion::CHANNEL_WEB): ?array
     {
         if (!$this->tablesReady()) {
             return null;
@@ -85,8 +90,9 @@ class StorefrontThemeRenderer
             // too: Cache::remember treats a bare null as a miss, and this runs several
             // times per storefront render (once per page area, plus the banner
             // hand-off), each miss costing a version lookup.
-            $cached = Cache::remember(StorefrontContext::current()->scopedCacheKey(self::CACHE_KEY_PREFIX . $page), self::CACHE_TTL, function () use ($page) {
-                $version = $this->versionServedToTheWeb();
+            $cached = Cache::remember(StorefrontContext::current()->scopedCacheKey($this->cacheKeyOf(page: $page, channel: $channel)), self::CACHE_TTL, function () use ($page, $channel) {
+                $themes = app(StorefrontThemeResolver::class);
+                $version = $channel === ThemeVersion::CHANNEL_APP ? $themes->versionServedToTheApps() : $themes->versionServedToTheWeb();
 
                 return ['sections' => $version ? $this->buildSections($version->id, $page) : null];
             });
@@ -365,7 +371,7 @@ class StorefrontThemeRenderer
      *
      * @param list<string>|null $storefronts
      */
-    public function flush(array $pages = ['home', 'header', 'footer'], ?array $storefronts = null): void
+    public function flush(array $pages = ['home', 'header', 'footer'], ?array $storefronts = null, ?string $channel = null): void
     {
         // Custom pages are cached under the same prefix by their own slugs; a publish that only
         // flushed the three built-ins left every composed page stale for a full TTL.
@@ -379,14 +385,28 @@ class StorefrontThemeRenderer
 
         $keysOf = static fn (string $key): array => $storefronts === null ? StorefrontContext::keysForEveryStorefront($key) : StorefrontContext::keysForStorefronts(countries: $storefronts, key: $key);
 
+        $surfaces = $channel === null ? ThemeVersion::CHANNELS : [$channel];
         foreach ($pages as $page) {
-            foreach ($keysOf(self::CACHE_KEY_PREFIX . $page) as $key) {
-                Cache::forget($key);
+            foreach (array_unique(array_map(fn (string $surface): string => $this->cacheKeyOf(page: $page, channel: $surface), $surfaces)) as $pageKey) {
+                foreach ($keysOf($pageKey) as $key) {
+                    Cache::forget($key);
+                }
             }
+        }
+        if ($channel === ThemeVersion::CHANNEL_APP) {
+            return;
         }
         foreach ($keysOf(self::GLOBAL_SETTINGS_CACHE_KEY) as $key) {
             Cache::forget($key);
         }
+    }
+
+    /** The apps' copy of a page has a key of its own only while the two surfaces may be published apart. */
+    private function cacheKeyOf(string $page, string $channel): string
+    {
+        $appsAlone = $channel === ThemeVersion::CHANNEL_APP && app(StorefrontThemeResolver::class)->publishesEachSurfaceApart();
+
+        return self::CACHE_KEY_PREFIX . ($appsAlone ? self::APPS_KEY_PART : '') . $page;
     }
 
     /** Shared section builder used by both the published path and draft preview. */

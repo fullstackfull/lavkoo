@@ -2432,3 +2432,21 @@ Decided under the delegation on 2026-12-22, and not by the owner. The country fo
 **What stays open.** An operator imports each country's lists (`address:import`) before switching them on, and names `api` only when the oldest supported app sends a place.
 
 **Proof.** `AnAddressOfEachMarketIsJudgedOnTheWebsiteTest`, `AnAddressOfEachMarketIsJudgedInTheAppTest`, `AnAddressOfEachMarketIsJudgedInThePanelsTest`: the real routes, the shipped lists, each of the five countries.
+
+### A design prepared for the website or for the apps reaches that surface alone (`f:71`)
+
+Decided under the delegation on 2026-12-23, and not by the owner. It settles whether a separate web and app publish is needed, which finding F-03 had left open: it is offered, and it ships switched off.
+
+**What was wrong.** With `gcc.theme.publish_per_channel` on, a publish now could already name its surface. Three other ways reached both surfaces: a publish set for a later hour, an edit of a banner in a draft (it changed the live banner at once, with no publish), and the older address of the apps, `theme/sections`, which was answered with the website's design.
+
+**The option taken.** A publish names the website, the apps or both, now or at a later hour, and both is what it means when nothing is named. An edit of a banner in a draft gives the draft a banner of its own, so it is seen when that draft is published and only on the surface it is published for. Each reader of the live design names the surface it reads.
+
+**The options refused, and why.** Two themes for each market, one for each surface: a second copy of every page to keep in step. Publishing apart always: an operator who publishes today reaches both, and would stop reaching the apps without being told.
+
+**What changes in behaviour.** Nothing while the setting is off: a schedule is for both surfaces and a banner edited in a draft changes the banner at once, as today. With it on, Banner Setup lists one more banner for each published banner that a draft edits. One defect is corrected without a setting: while the builder's form stayed open, every save of a tile whose picture was uploaded there unlinked its banner and registered another one.
+
+**How to reverse it.** Set `GCC_THEME_PUBLISH_PER_CHANNEL` to false. The two columns are nullable and are ignored then. The next publish is for both surfaces.
+
+**What stays open.** Publishing apart is switched off until an operator turns it on, after its two migrations have run.
+
+**Proof.** `WhatIsPreparedForOneSurfaceReachesThatSurfaceAloneTest`: the panel's routes, the scheduled command and the addresses of the apps, in both directions, with the setting off, and for a second market.

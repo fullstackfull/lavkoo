@@ -587,7 +587,7 @@ $blocks = $row->blocks
      */
     private function tokens(ThemeVersion $version): array
     {
-        $settings = $this->manager->resolveSettings($version);
+        $settings = $this->manager->resolveSettings($version, ThemeVersion::CHANNEL_APP);
 
         return [
             'colors'     => $settings['colors'] ?? [],
@@ -669,7 +669,7 @@ $blocks = $row->blocks
      */
     private function sharedIdentityStamp(ThemeVersion $version): ?string
     {
-        $shared = app(StorefrontThemeResolver::class)->sharedIdentityBeneath(version: $version);
+        $shared = app(StorefrontThemeResolver::class)->sharedIdentityBeneath(version: $version, channel: ThemeVersion::CHANNEL_APP);
 
         return $shared === [] ? null : 'i' . substr(hash('crc32b', json_encode($shared)), 0, 8);
     }

@@ -467,6 +467,7 @@
     "An amount is stored and compared in its own currency's minor unit (d:614)": "It answers the criterion axis-d:614, and replaces a citation of an owner's answer that was only a recommendation. Q-07 asks what each currency shows, which it leaves as it was.",
     "Seven more gateways settle a payment only on their provider's own confirmation of it (D2-11)": "It applies the owner's rule for Paymob (R-071, D2-11) to seven more gateways. No question in these lists asked for it.",
     "An employee's role may differ by country and only ever takes away, and the country is the company (`g:254`, `g:255`)": "It answers question 45 of OWNER_DECISIONS_AR.md and the row of the owner's register for g:254, g:255 and k:208, neither of which has a number in these lists.",
-    "An address in one of the five other markets is judged where it is saved, and may be made to name its place (`h:105`)": "It carries out the recorded rule of h:105 where an address is saved and adds one switch; the pattern question of that row was answered on 2026-12-21, and neither has a number in these lists."
+    "An address in one of the five other markets is judged where it is saved, and may be made to name its place (`h:105`)": "It carries out the recorded rule of h:105 where an address is saved and adds one switch; the pattern question of that row was answered on 2026-12-21, and neither has a number in these lists.",
+    "A design prepared for the website or for the apps reaches that surface alone (`f:71`)": "It settles finding F-03, which asks whether the website and the apps are published apart and has no number in these lists; Q-19 asks about sharing banners and assets between markets and is untouched."
   }
 }

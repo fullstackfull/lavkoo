@@ -94,17 +94,19 @@ class ExperimentRules
 
     /**
      * The section an experiment targets, looked up on the LIVE published arrangement — because
-     * that is what shoppers see and what control means.
+     * that is what shoppers see and what control means. Two arrangements are live where the website and the apps were published apart.
+     *
+     * @param list<int> $liveVersionIds
      */
-    public function publishedSection(string $uuid, ?int $publishedVersionId): ?ThemeSection
+    public function publishedSection(string $uuid, array $liveVersionIds): ?ThemeSection
     {
-        if ($publishedVersionId === null || trim($uuid) === '') {
+        if ($liveVersionIds === [] || trim($uuid) === '') {
             return null;
         }
 
         try {
             return ThemeSection::query()
-                ->where('theme_version_id', $publishedVersionId)
+                ->whereIn('theme_version_id', $liveVersionIds)
                 ->where('uuid', $uuid)
                 ->first();
         } catch (\Throwable) {

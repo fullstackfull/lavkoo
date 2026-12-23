@@ -40,6 +40,7 @@ class TheAdminThemeEditorIsTheOnlyOneTest extends TestCase
     private const EDITOR_VIEWS = [
         'builder.blade.php',
         'index.blade.php',
+        'partials/_publish-channel.blade.php',
         'partials/_storefront-field.blade.php',
         'partials/_storefronts-served.blade.php',
         'settings.blade.php',

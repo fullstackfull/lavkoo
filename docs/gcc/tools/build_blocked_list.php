@@ -278,6 +278,7 @@ const READ_RATHER_THAN_MATCHED = [
     'd:241' => ["a decision that is the owner's", "the question it raises is new and the owner's"],
     'g:297' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'd:614' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'f:71' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'g:254' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'h:105' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'g:255' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],

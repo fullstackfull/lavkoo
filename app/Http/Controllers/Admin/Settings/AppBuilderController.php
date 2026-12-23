@@ -130,11 +130,7 @@ class AppBuilderController extends BaseController
 
         if ($theme !== null) {
             try {
-                $exportable = ThemeVersion::query()
-                    ->where('theme_id', $theme->id)
-                    ->where('status', ThemeVersion::STATUS_PUBLISHED)
-                    ->orderByDesc('id')
-                    ->first() ?? $this->latestDraft($theme);
+                $exportable = $this->themes->versionLiveFor(ThemeVersion::CHANNEL_APP, $theme) ?? $this->latestDraft($theme);
             } catch (\Throwable) {
                 $exportable = null;
             }
@@ -219,10 +215,7 @@ class AppBuilderController extends BaseController
     {
         try {
             $theme = $this->activeTheme();
-            $versionId = $theme === null ? null : ThemeVersion::query()
-                ->where('theme_id', $theme->id)
-                ->where('status', ThemeVersion::STATUS_PUBLISHED)
-                ->value('id');
+            $versionId = $this->themes->versionLiveFor(ThemeVersion::CHANNEL_APP, $theme)?->id;
 
             if ($versionId === null) {
                 return [];

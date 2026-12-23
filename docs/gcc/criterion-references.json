@@ -33,6 +33,7 @@
             "e:48": "Points earned on a KW order leave the SA points balance unch",
             "e:49": "Converting KW points credits only the KW wallet at the KW ex",
             "f:47": "A publish in AE does not clear SA's cached theme, and does n",
+            "f:71": "Web and app can be published separately for one storefront (",
             "g:254": "The same employee holds module permissions per country (role",
             "g:255": "An employee is scoped by legal entity as well as by country ",
             "g:297": "A critical admin action (role or module change, staff-scope ",
@@ -88,6 +89,9 @@
             "m:353": "The register says no document or PR claims safety while a ri",
             "m:407": "The behaviour changes the release does make are listed for t",
             "m:949": "A feature is classified BEFORE it is designed (The order hel"
+        },
+        "docs/gcc/F-03-THEME-CHANNELS.md": {
+            "f:71": "Web and app can be published separately for one storefront ("
         },
         "docs/gcc/GCC-14C-STAFF-COUNTRY-SCOPES.md": {
             "g:255": "An employee is scoped by legal entity as well as by country "
@@ -435,7 +439,8 @@
             "e:377": "The reward is credited to the wallet of the market where the"
         },
         "docs/gcc/tracker/axis-f-themes-and-brand.md": {
-            "f:47": "A publish in AE does not clear SA's cached theme, and does n"
+            "f:47": "A publish in AE does not clear SA's cached theme, and does n",
+            "f:71": "Web and app can be published separately for one storefront ("
         },
         "docs/gcc/tracker/axis-g-admin-panel-and-staff-permissions.md": {
             "g:254": "The same employee holds module permissions per country (role",
@@ -491,6 +496,7 @@
         "docs/gcc/tracker/owner-decisions.md": {
             "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar",
             "d:812": "Amounts and fixed decimals follow the storefront's currency ",
+            "f:71": "Web and app can be published separately for one storefront (",
             "g:254": "The same employee holds module permissions per country (role",
             "i:656": "A storefront the server marks sellable may sell; a non-Saudi",
             "j:426": "Points are earned in the storefront the order was placed in,"
