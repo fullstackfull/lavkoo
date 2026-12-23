@@ -1,0 +1,110 @@
+<?php
+
+namespace Tests\Feature\Storefront;
+
+use App\Services\Theme\LocalisedSettings;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Tests\Support\BuildsSellerMarketWorld;
+use Tests\Support\BuildsStorefrontLegalDocuments;
+use Tests\Support\GrantsSellerMarkets;
+use Tests\TestCase;
+
+/**
+ * A market the shop opens by configuration alone is told to both apps, whole (axis A, "the apps learn their markets from the backend").
+ *
+ * The platform has six markets and no build of either app was made for a seventh, so whether an app can work in one is a question about what
+ * the server SAYS. Jordan is configured here, asked for over the real routes, and the answers are kept in `docs/gcc/a-seventh-market/`. Each
+ * app holds a copy of the file it reads and puts it through its own client, so the two halves are proved over the same bytes.
+ *
+ * `SEVENTH_MARKET_UPDATE=1` writes the files. Without it the test compares, and a difference is a change to what the apps are told.
+ */
+class ASeventhMarketIsToldToBothAppsTest extends TestCase
+{
+    use BuildsSellerMarketWorld;
+    use BuildsStorefrontLegalDocuments;
+    use GrantsSellerMarkets;
+
+    private const DIRECTORY = 'docs/gcc/a-seventh-market';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->buildSellerMarketWorld();
+        $this->createTheMarketGrantTable();
+        $this->buildStorefrontLegalDocumentsTable();
+
+        config([
+            'app.url' => 'https://shop.test',
+            'gcc.storefronts.enabled' => true,
+            'gcc.storefronts.paths.enabled' => true,
+            'gcc.storefronts.countries.KW.active' => true,
+            'gcc.storefronts.countries.JO' => ['path' => 'jo', 'currency' => 'JOD', 'active' => true, 'name' => 'Jordan', 'timezone' => 'Asia/Amman'],
+            'gcc.storefronts.currency.decimals.JOD' => 3,
+            'gcc.storefronts.language.by_country.JO' => 'ar',
+        ]);
+        DB::table('business_settings')->updateOrInsert(['type' => 'language'], ['value' => json_encode([
+            ['id' => 1, 'name' => 'English', 'direction' => 'ltr', 'code' => 'en', 'status' => 1, 'default' => true],
+            ['id' => 2, 'name' => 'Arabic', 'direction' => 'rtl', 'code' => 'ar', 'status' => 1, 'default' => false],
+        ])]);
+        Cache::flush();
+        LocalisedSettings::forget();
+    }
+
+    protected function tearDown(): void
+    {
+        $this->dropTheMarketGrantTable();
+        $this->tearDownSellerMarketWorld();
+
+        parent::tearDown();
+    }
+
+    public function test_the_customer_app_is_told_the_market_its_money_its_path_and_its_language(): void
+    {
+        $answer = $this->getJson('/api/v1/storefronts')->assertOk();
+
+        $jordan = collect($answer->json('storefronts'))->firstWhere('country', 'JO');
+        $this->assertSame(['jo', 'JOD', 'ar', 'rtl'], [$jordan['path'], $jordan['currency'], $jordan['default_language'], $jordan['direction']]);
+
+        $this->isTheRecorded('storefronts', $answer->json());
+    }
+
+    public function test_a_link_under_the_markets_path_names_it(): void
+    {
+        $answer = $this->getJson('/api/v1/deep-link/resolve?url=' . urlencode('https://shop.test/jo/products'))->assertOk();
+
+        $this->assertSame('JO', $answer->json('storefront'));
+        $this->isTheRecorded('deep-link', $answer->json());
+    }
+
+    public function test_the_seller_app_is_told_the_market_with_the_decimals_of_its_money(): void
+    {
+        $this->switchMarketScopesOn();
+        foreach (['SA', 'KW', 'JO'] as $market) {
+            $this->grantMarket(sellerId: self::SELLER, market: $market);
+        }
+
+        $answer = $this->sellerApi('GET', 'seller-center/markets')->assertOk();
+
+        $this->assertContains(
+            ['country' => 'JO', 'currency' => 'JOD', 'currency_decimals' => 3, 'active' => true, 'is_default' => false],
+            $answer->json('markets'),
+        );
+        $this->isTheRecorded('seller-markets', $answer->json());
+    }
+
+    /** @param array<string, mixed> $answer */
+    private function isTheRecorded(string $name, array $answer): void
+    {
+        $path = base_path(self::DIRECTORY . "/{$name}.json");
+        $rendered = json_encode($answer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . "\n";
+
+        if (getenv('SEVENTH_MARKET_UPDATE') === '1') {
+            is_dir(dirname($path)) || mkdir(dirname($path), recursive: true);
+            file_put_contents($path, $rendered);
+        }
+
+        $this->assertStringEqualsFile($path, $rendered, 'both apps read this file: write it with SEVENTH_MARKET_UPDATE=1 and carry it to them');
+    }
+}

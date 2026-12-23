@@ -7,7 +7,7 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-79 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+80 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
@@ -18,12 +18,12 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 70 |
+| a CI run reading a test already written | 71 |
 | the source of an add-on this repository does not hold | 1 |
 | production data, or a schema only the deployed install has | 12 |
 | a decision that is the owner's | 18 |
 | a human reviewer (legal, accounting, translation) | 9 |
-| a device, an app store or a signed build | 4 |
+| a device, an app store or a signed build | 3 |
 | a staging or pilot environment | 5 |
 | a set of open pull requests that no longer exists | 0 |
 | one of the two app repositories | 0 |
@@ -62,10 +62,11 @@ its date.
 - names a criterion now MET: `a:211` `a:234` `a:576` `a:734` `a:779` `a:780` `b:29` `b:363` `b:404` `b:52` `c:353` `d:144` `d:360` `d:383` `d:424` `d:614` `e:375` `e:397` `e:437` `f:47` `g:254` `g:255` `g:299` `g:341` `g:342` `h:105` `i:113` `i:137` `i:285` `i:589` `i:660` `i:683` `l:332` `m:1172` `m:1193` `m:1259` `m:1303` `m:1412` `m:24` `m:308` `m:427` `m:541` `m:618` `m:780` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
-## a CI run reading a test already written — 70
+## a CI run reading a test already written — 71
 
 - `axis-a-six-country-base-and-customer-identity.md:62` — An operator opens or closes one market without editing code and without touching the others -- **closing** is met outright: `gcc:storefront:state ...
 - `axis-a-six-country-base-and-customer-identity.md:430` — An operator can switch each market on and off separately
+- `axis-a-six-country-base-and-customer-identity.md:431` — The apps learn their markets FROM the backend, not from a list inside themselves
 - `axis-a-six-country-base-and-customer-identity.md:466` — A duplicate e-mail or phone cannot be stored: a unique key exists, or a duplicate report proves none
 - `axis-a-six-country-base-and-customer-identity.md:737` — Registration and the account page show and store the choices in the website and the app
 - `axis-b-catalogue-and-products.md:75` — The customer app shows the chosen storefront's currency with that currency's decimals
@@ -187,9 +188,8 @@ its date.
 - `axis-m-security-tests-and-deployment.md:1015` — All of it is audited for SIX markets, not one
 - `axis-m-security-tests-and-deployment.md:1090` — Each finding names a file, a line and VERIFIED or INFERRED
 
-## a device, an app store or a signed build — 4
+## a device, an app store or a signed build — 3
 
-- `axis-a-six-country-base-and-customer-identity.md:431` — The apps learn their markets FROM the backend, not from a list inside themselves
 - `axis-f-themes-and-brand.md:144` — After a switch the app renders the page the real server serves for the new storefront (two themes, a device)
 - `axis-j-flutter-customer-app.md:393` — Cart, checkout, chooser, RTL and payment return are run on a device or emulator against the backend integration tree
 - `axis-m-security-tests-and-deployment.md:712` — Seller app GCC context passes its CI; a device run confirms caches and chooser

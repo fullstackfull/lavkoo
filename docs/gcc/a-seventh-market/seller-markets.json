@@ -1,0 +1,31 @@
+{
+    "enabled": true,
+    "default_market": "SA",
+    "working_market": null,
+    "markets": [
+        {
+            "country": "JO",
+            "currency": "JOD",
+            "currency_decimals": 3,
+            "active": true,
+            "is_default": false
+        },
+        {
+            "country": "KW",
+            "currency": "KWD",
+            "currency_decimals": 3,
+            "active": true,
+            "is_default": false
+        },
+        {
+            "country": "SA",
+            "currency": "SAR",
+            "currency_decimals": 2,
+            "active": true,
+            "is_default": true
+        }
+    ],
+    "may_create": false,
+    "refusal": "name_the_market_this_product_belongs_to_your_account_works_in_more_than_one",
+    "refusal_message": "Name the market this product belongs to: your account works in more than one"
+}

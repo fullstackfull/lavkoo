@@ -1,0 +1,12 @@
+{
+    "resolved": true,
+    "target": "product_list",
+    "parameter": null,
+    "subject": null,
+    "path": "/jo/products",
+    "web_url": "https://shop.test/jo/products",
+    "attribution": [],
+    "campaign": null,
+    "storefront": "JO",
+    "reason": null
+}

@@ -1,0 +1,48 @@
+{
+    "enabled": true,
+    "default_country": "SA",
+    "storefronts": [
+        {
+            "country": "SA",
+            "path": "sa",
+            "currency": "SAR",
+            "is_default": true,
+            "sellable": true,
+            "languages": [
+                "en",
+                "ar"
+            ],
+            "default_language": "en",
+            "direction": "ltr",
+            "state": "active"
+        },
+        {
+            "country": "KW",
+            "path": "kw",
+            "currency": "KWD",
+            "is_default": false,
+            "sellable": false,
+            "languages": [
+                "en",
+                "ar"
+            ],
+            "default_language": "en",
+            "direction": "ltr",
+            "state": "draft"
+        },
+        {
+            "country": "JO",
+            "path": "jo",
+            "currency": "JOD",
+            "is_default": false,
+            "sellable": false,
+            "languages": [
+                "en",
+                "ar"
+            ],
+            "default_language": "ar",
+            "direction": "rtl",
+            "state": "draft"
+        }
+    ]
+}
