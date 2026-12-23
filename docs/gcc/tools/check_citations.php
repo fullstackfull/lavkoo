@@ -42,6 +42,14 @@
  * refuses unless every citation it would record was followed in that run from a real checkout -- so the record is only ever the result of
  * a check that passed, never a way of declaring one.
  *
+ * ## A document that was read at a commit of its own
+ *
+ * An audit written later reads a later tree, and judged at the first commit its folder names its citations would be wrong in both directions.
+ * Such a document says so in one line that begins `Citations of this document are read at` and names a commit for each repository it cites
+ * (`lavkoo@<sha>`), and each of its citations of those repositories is judged there, by the same rule and as strictly: the path in the tree
+ * of that commit, the line inside the file as it was then. It lends its commit to no other document, and a repository its line does not name
+ * is judged at the first commit the others name. The record holds the reading of an app at such a commit under `at`.
+ *
  * ## What it does NOT follow, so that its own count is not read wider than it is
  *
  * A citation here is `<repo>:<path>:<line>`. A tracker criterion that names its evidence as a CLASS -- `ATopUpCreditsWhatWasPaidTest
@@ -77,6 +85,9 @@ const OWN_REPOSITORY = 'lavkoo';
  */
 const DOCUMENT_PATHS = ['docs/', 'CLAUDE.md', '.claude/'];
 
+/** The line by which a document names the commits its own citations are judged at. */
+const OWN_COMMITS_LINE = '/^\W*Citations of this document are read at\b.*$/m';
+
 $options = getopt('', ['dir::', 'base::', 'json', 'repo-root::', 'record::', 'write-record::']) ?: [];
 $root = dirname(__DIR__, 3);
 $directory = $options['dir'] ?? 'docs/gcc';
@@ -88,8 +99,9 @@ $bases = basesNamed($read);
 $bases[OWN_REPOSITORY] = $options['base'] ?? $bases[OWN_REPOSITORY] ?? null;
 
 $citations = citationsIn($read);
-$resolvers = resolvers(roots: repositoryRoots($root, $options), bases: $bases);
-$resolvers += recordedResolvers(record: isset($options['record']) ? readRecord((string) $options['record']) : []);
+$roots = repositoryRoots($root, $options);
+$resolvers = resolvers(roots: $roots, bases: $bases) + resolversOfOwnCommits(citations: $citations, roots: $roots);
+$resolvers += recordedResolvers(record: isset($options['record']) ? readRecord((string) $options['record']) : [], citations: $citations);
 $faults = unresolved($resolvers, $citations);
 
 if (isset($options['write-record'])) {
@@ -138,6 +150,10 @@ function basesNamed(string $read): array
     foreach (markdownFiles($read) as $file) {
         $text = (string) file_get_contents($file);
 
+        if (commitsOf($text) !== []) {
+            continue;
+        }
+
         foreach (REPOSITORIES as $repository) {
             if (!isset($bases[$repository]) && preg_match('/' . $repository . '@([0-9a-f]{7,40})/', $text, $match) === 1) {
                 $bases[$repository] = $match[1];
@@ -150,6 +166,50 @@ function basesNamed(string $read): array
     }
 
     return $bases;
+}
+
+/**
+ * The commits a document names for its own citations.
+ *
+ * @return array<string, string> repository => SHA, empty for a document that names none
+ */
+function commitsOf(string $text): array
+{
+    if (preg_match(OWN_COMMITS_LINE, $text, $line) !== 1) {
+        return [];
+    }
+
+    preg_match_all('/\b(' . implode('|', REPOSITORIES) . ')@([0-9a-f]{7,40})\b/', $line[0], $named, PREG_SET_ORDER);
+
+    return array_column($named, 2, 1);
+}
+
+/**
+ * The resolvers of the commits that single documents name, one for each repository and commit.
+ *
+ * @param list<array<string, mixed>> $citations
+ * @param array<string, string> $roots
+ * @return array<string, array{root: string, sha: string|null, how: string}>
+ */
+function resolversOfOwnCommits(array $citations, array $roots): array
+{
+    $rootsOfThem = [];
+    $commits = [];
+
+    foreach ($citations as $citation) {
+        if ($citation['sha'] !== null && isset($roots[$citation['repository']])) {
+            $rootsOfThem[resolverOf($citation)] = $roots[$citation['repository']];
+            $commits[resolverOf($citation)] = $citation['sha'];
+        }
+    }
+
+    return resolvers(roots: $rootsOfThem, bases: $commits);
+}
+
+/** @param array<string, mixed> $citation the name of the resolver that judges it: its repository, at a commit of its document if the document names one */
+function resolverOf(array $citation): string
+{
+    return $citation['repository'] . ($citation['sha'] === null ? '' : '@' . $citation['sha']);
 }
 
 /**
@@ -210,17 +270,20 @@ function commitIsHere(string $root, string $sha): bool
     return $status === 0;
 }
 
-/** @return list<array{repository: string, path: string, from: int, to: int, document: string}> */
+/** @return list<array{repository: string, sha: string|null, path: string, from: int, to: int, document: string}> */
 function citationsIn(string $directory): array
 {
     $pattern = '/\b(' . implode('|', REPOSITORIES) . '):([A-Za-z0-9_][A-Za-z0-9_.\/-]*\.[A-Za-z0-9]+):(\d+)(?:-(\d+))?/';
     $citations = [];
 
     foreach (markdownFiles($directory) as $file) {
-        preg_match_all($pattern, (string) file_get_contents($file), $found, PREG_SET_ORDER);
+        $text = (string) file_get_contents($file);
+        $commits = commitsOf($text);
+        preg_match_all($pattern, $text, $found, PREG_SET_ORDER);
         foreach ($found as $citation) {
             $citations[] = [
                 'repository' => $citation[1],
+                'sha' => $commits[$citation[1]] ?? null,
                 'path' => $citation[2],
                 'from' => (int) $citation[3],
                 'to' => (int) ($citation[4] ?? $citation[3]),
@@ -250,7 +313,7 @@ function unresolved(array $resolvers, array $citations): array
     $lines = [];
 
     foreach ($citations as $citation) {
-        $resolver = $resolvers[$citation['repository']] ?? null;
+        $resolver = $resolvers[resolverOf($citation)] ?? null;
 
         if ($resolver === null) {
             continue;
@@ -274,19 +337,20 @@ function unresolved(array $resolvers, array $citations): array
             continue;
         }
 
-        $trees[$citation['repository']] ??= treeAt($resolver['root'], $resolver['sha']);
+        $trees[resolverOf($citation)] ??= treeAt($resolver['root'], $resolver['sha']);
 
-        if (!isset($trees[$citation['repository']][$citation['path']])) {
+        if (!isset($trees[resolverOf($citation)][$citation['path']])) {
             $faults[] = "{$citation['document']}: {$citation['repository']}:{$citation['path']} is not in the tree of {$resolver['sha']}";
 
             continue;
         }
 
         $file = $citation['repository'] . ':' . $citation['path'];
-        $lines[$file] ??= linesAt($resolver['root'], $resolver['sha'], $citation['path']);
+        $readAt = resolverOf($citation) . ':' . $citation['path'];
+        $lines[$readAt] ??= linesAt($resolver['root'], $resolver['sha'], $citation['path']);
 
-        if ($citation['to'] > $lines[$file]) {
-            $faults[] = "{$citation['document']}: {$file}:{$citation['from']}-{$citation['to']} is past the end of the file at {$resolver['sha']} ({$lines[$file]} lines)";
+        if ($citation['to'] > $lines[$readAt]) {
+            $faults[] = "{$citation['document']}: {$file}:{$citation['from']}-{$citation['to']} is past the end of the file at {$resolver['sha']} ({$lines[$readAt]} lines)";
         }
     }
 
@@ -304,7 +368,7 @@ function notResolved(array $resolvers, array $citations): int
     $unfollowed = 0;
 
     foreach ($citations as $citation) {
-        $unfollowed += isset($resolvers[$citation['repository']]) ? 0 : 1;
+        $unfollowed += isset($resolvers[resolverOf($citation)]) ? 0 : 1;
     }
 
     return $unfollowed;
@@ -321,7 +385,7 @@ function treeAt(string $root, string $sha): array
 /**
  * The record of a repository this clone has not got: what its cited paths were, at the SHA its citations are pinned to.
  *
- * @return array<string, array{sha: string, files: array<string, int>, documents: array<string, true>}>
+ * @return array<string, array{sha: string, files: array<string, int>, documents: array<string, true>}> by repository, and by `<repository>@<sha>` for a commit a document names
  */
 function readRecord(string $path): array
 {
@@ -347,11 +411,18 @@ function readRecord(string $path): array
             exit(2);
         }
 
-        $record[$repository] = [
-            'sha' => $recorded['sha'],
-            'files' => array_map(static fn ($lines): int => (int) $lines, (array) ($recorded['files'] ?? [])),
-            'documents' => array_fill_keys((array) ($recorded['documents'] ?? []), true),
-        ];
+        $readings = [$repository => $recorded];
+        foreach ((array) ($recorded['at'] ?? []) as $sha => $reading) {
+            $readings[$repository . '@' . $sha] = ['sha' => (string) $sha] + (array) $reading;
+        }
+
+        foreach ($readings as $name => $reading) {
+            $record[$name] = [
+                'sha' => $reading['sha'],
+                'files' => array_map(static fn ($lines): int => (int) $lines, (array) ($reading['files'] ?? [])),
+                'documents' => array_fill_keys((array) ($reading['documents'] ?? []), true),
+            ];
+        }
     }
 
     return $record;
@@ -359,14 +430,22 @@ function readRecord(string $path): array
 
 /**
  * The resolvers the record stands in for. A repository with a checkout is not one of them: `+=` at the call site keeps the checkout, which
- * is the stronger reading and the one that can contradict the record.
+ * is the stronger reading and the one that can contradict the record. A commit a document names and the record does not hold is a reading
+ * with nothing in it, so each citation at that commit is a fault and none is passed over in silence.
  *
  * @param array<string, array{sha: string, files: array<string, int>, documents: array<string, true>}> $record
+ * @param list<array<string, mixed>> $citations
  * @return array<string, array{root: string, sha: string|null, how: string, recorded: array<string, mixed>}>
  */
-function recordedResolvers(array $record): array
+function recordedResolvers(array $record, array $citations): array
 {
     $resolvers = [];
+
+    foreach ($citations as $citation) {
+        if ($citation['sha'] !== null && isset($record[$citation['repository']])) {
+            $record[resolverOf($citation)] ??= ['sha' => $citation['sha'], 'files' => [], 'documents' => []];
+        }
+    }
 
     foreach ($record as $repository => $recorded) {
         $resolvers[$repository] = [
@@ -424,6 +503,7 @@ function writeRecord(string $path, array $resolvers, array $citations, array $fa
         exit(2);
     }
 
+    $readings = [];
     $record = [];
 
     foreach ($citations as $citation) {
@@ -433,30 +513,37 @@ function writeRecord(string $path, array $resolvers, array $citations, array $fa
             continue;
         }
 
-        $resolver = $resolvers[$repository] ?? null;
+        $resolver = $resolvers[resolverOf($citation)] ?? null;
 
         if ($resolver === null || isset($resolver['recorded']) || $resolver['sha'] === null) {
             fwrite(STDERR, "--write-record: {$repository} is cited and was not followed from a checkout pinned to the sha the documents name\n");
             exit(2);
         }
 
-        $record[$repository]['sha'] = $resolver['sha'];
+        $reading = $readings[$repository][$citation['sha'] ?? ''] ?? ['sha' => $resolver['sha'], 'files' => [], 'documents' => []];
 
         if (citesADocument($citation['path'])) {
-            $record[$repository]['documents'][$citation['path']] = true;
-
-            continue;
+            $reading['documents'][$citation['path']] = true;
+        } else {
+            $reading['files'][$citation['path']] ??= linesAt($resolver['root'], $resolver['sha'], $citation['path']);
         }
 
-        $record[$repository]['files'][$citation['path']] ??= linesAt($resolver['root'], $resolver['sha'], $citation['path']);
+        $readings[$repository][$citation['sha'] ?? ''] = $reading;
     }
 
-    foreach ($record as $repository => $recorded) {
-        $files = $recorded['files'] ?? [];
-        ksort($files);
-        $documents = array_keys($recorded['documents'] ?? []);
-        sort($documents);
-        $record[$repository] = ['sha' => $recorded['sha'], 'documents' => $documents, 'files' => $files];
+    foreach ($readings as $repository => $commits) {
+        foreach ($commits as $commit => $reading) {
+            ksort($reading['files']);
+            $documents = array_keys($reading['documents']);
+            sort($documents);
+            $written = ['documents' => $documents, 'files' => $reading['files']];
+
+            if ($commit === '') {
+                $record[$repository] = ['sha' => $reading['sha']] + $written + ($record[$repository] ?? []);
+            } else {
+                $record[$repository]['at'][$commit] = $written;
+            }
+        }
     }
 
     ksort($record);
@@ -465,6 +552,7 @@ function writeRecord(string $path, array $resolvers, array $citations, array $fa
         'why' => 'What the citations of the app repositories pointed at, so a job holding this repository alone can follow them. Written by '
             . 'docs/gcc/tools/check_citations.php --write-record from a run that followed every one of them against a real checkout; never by hand.',
         'files' => 'path => the number of lines the file had at `sha`, as `git cat-file blob <sha>:<path> | wc -l` counts them.',
+        'at' => 'The same reading at a commit that one document names for its own citations, by that commit.',
         'documents' => 'Paths this programme itself wrote, resolved against the working tree rather than the commit the CODE was read at.',
         'repositories' => $record,
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");

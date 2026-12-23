@@ -7,39 +7,41 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-77 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+83 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
 6 more are filed under a class that IS right and wait first on a decision of the owner's all the same -- `e:28`, `e:48`, `e:49`, `e:438`, `j:426`, `k:318`. Each says so in
 its own words, carries that sentence in the tool, and belongs in the one consolidated owner-decision report as well as here.
 
-**153 criteria are not MET.**
+**157 criteria are not MET.**
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 66 |
+| a CI run reading a test already written | 71 |
 | the source of an add-on this repository does not hold | 2 |
 | production data, or a schema only the deployed install has | 21 |
-| a decision that is the owner's | 38 |
+| a decision that is the owner's | 36 |
 | a human reviewer (legal, accounting, translation) | 10 |
 | a device, an app store or a signed build | 4 |
 | a staging or pilot environment | 5 |
 | a set of open pull requests that no longer exists | 0 |
 | one of the two app repositories | 0 |
-| a switch that ships off, or a migration not run | 7 |
+| a switch that ships off, or a migration not run | 8 |
 | nothing of the kinds above | 0 |
-| **total** | **153** |
+| **total** | **157** |
 
-## Of those, closable by code — 0
+## Of those, closable by code — 1
 
 Read one by one rather than matched by a pattern. `nothing of the kinds above` is now EMPTY: the last four rows were read on 2026-12-19 and each named a ruling of the
 owner's, so each is filed under that class and none is offered here as code.
 
+- `axis-i-marketing-policies-and-operations.md:859` — (no longer unclassified)
+  - needs: a credit note for a refund on an invoiced order, numbered in the series of the company that sold it
 
 ## The owner's register, measured against the tracker
 
-`OWNER_DECISION_REGISTER.md` cites **129** criterion ids. **97** name a criterion that is still open, **21** name one that is now
+`OWNER_DECISION_REGISTER.md` cites **130** criterion ids. **98** name a criterion that is still open, **21** name one that is now
 MET, and **11** name no criterion line at all.
 
 This measurement used to read 130 ids, 56 open, 37 MET and 37 naming no criterion, and the note beside it said the last two groups
@@ -62,7 +64,7 @@ its date.
 - names a criterion now MET: `a:779` `d:360` `d:383` `d:424` `e:375` `e:437` `f:47` `g:299` `i:137` `i:285` `i:589` `i:660` `i:683` `l:332` `m:1412` `m:24` `m:308` `m:541` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
-## a CI run reading a test already written — 66
+## a CI run reading a test already written — 71
 
 - `axis-a-six-country-base-and-customer-identity.md:211` — A Storefront has an identity distinct from its Country
 - `axis-a-six-country-base-and-customer-identity.md:234` — Ledgers, coupons, banners, shipping methods, flash deals and theme versions carry an owner scope
@@ -108,8 +110,13 @@ its date.
 - `axis-i-marketing-policies-and-operations.md:332` — Limits and first order are counted per store, as the owner decides in Q-04
 - `axis-i-marketing-policies-and-operations.md:357` — Each selected market has its own coupon amounts, currency, limits, eligible products and budget
 - `axis-i-marketing-policies-and-operations.md:386` — Arabic shows right-to-left and English left-to-right on the website and in the customer app
+- `axis-i-marketing-policies-and-operations.md:588` — No customer-visible string or API field says a country is legally compliant; refusals and alerts say not open for checkout or not approved
 - `axis-i-marketing-policies-and-operations.md:659` — The list is refreshed at start and on storefront change, and the last answer survives a cold start offline
+- `axis-i-marketing-policies-and-operations.md:856` — The axis-J legal audit exists, with file evidence
 - `axis-i-marketing-policies-and-operations.md:857` — It is where the people who need it can find it
+- `axis-i-marketing-policies-and-operations.md:858` — The audit's findings are carried into requirements that can be checked
+- `axis-i-marketing-policies-and-operations.md:860` — The customer app ships no legal, licence or company text of the old brand or of a country outside the six, in its language files or in its code
+- `axis-i-marketing-policies-and-operations.md:862` — Both apps look an address up only through the platform's own server and read no feed of the old brand, and no screen opens the health records of the ...
 - `axis-k-flutter-seller-app.md:206` — A seller or staff token carries the markets and entities it may use; a request for a market outside the grant is refused by the server whatever the ...
 - `axis-k-flutter-seller-app.md:207` — Choosing a market in the app never grants access: X-Storefront outside the grant gets 403 and no data
 - `axis-k-flutter-seller-app.md:208` — A staff member can hold different permissions in different markets
@@ -160,7 +167,7 @@ its date.
 - `axis-m-security-tests-and-deployment.md:998` — No migration is created and run on live data
 - `axis-m-security-tests-and-deployment.md:1152` — No migration has run on a real database
 
-## a decision that is the owner's — 38
+## a decision that is the owner's — 36
 
 - `axis-a-six-country-base-and-customer-identity.md:576` — A second account for the same canonical number is refused in every creation path -- **the five self-service paths are built and proven and every other ...
 - `axis-a-six-country-base-and-customer-identity.md:734` — Abandoned-cart reminders, newsletters and cart-marketing sends skip a customer without consent for that storefront and carry an unsubscribe link
@@ -177,9 +184,7 @@ its date.
 - `axis-h-shipping-and-integrations.md:484` — An Amazon account with several marketplaces writes price, stock and shipment confirmation to the marketplace of the listing
 - `axis-i-marketing-policies-and-operations.md:113` — The topics Saudi apps already hold keep receiving messages
 - `axis-i-marketing-policies-and-operations.md:455` — The Saudi baseline pages exist as SA version 1 with their dates
-- `axis-i-marketing-policies-and-operations.md:588` — No customer-visible string or API field says a country is legally compliant; refusals and alerts say not open for checkout or not approved
-- `axis-i-marketing-policies-and-operations.md:856` — The axis-J legal audit exists, with file evidence
-- `axis-i-marketing-policies-and-operations.md:858` — The audit's findings are carried into requirements that can be checked
+- `axis-i-marketing-policies-and-operations.md:861` — Each historical table (the audit trail, the ledgers, the stock movements and the orders) has a recorded period for which it is kept, and no job ...
 - `axis-j-flutter-customer-app.md:109` — SA, AE and QA prices print with two decimals and their own symbol
 - `axis-j-flutter-customer-app.md:329` — An order carries the accepted document type, version and storefront so the server can record it
 - `axis-j-flutter-customer-app.md:427` — Point-to-wallet conversion credits the wallet of the same storefront, at that storefront's rate
@@ -206,7 +211,7 @@ its date.
 - `axis-e-wallets-loyalty-and-financial-records.md:119` — Each row carries storefront, legal entity and currency
 - `axis-h-shipping-and-integrations.md:483` — The markets each channel serves are data verified against vendor documentation; QA, BH, OM accepted where the vendor serves them ...
 - `axis-i-marketing-policies-and-operations.md:412` — The Arabic wording of the GCC strings is approved by a native reader
-- `axis-i-marketing-policies-and-operations.md:590` — Each non-default country has a recorded independent legal review (reviewer, reference, date)
+- `axis-i-marketing-policies-and-operations.md:590` — Each non-default country has a recorded independent legal review
 - `axis-k-flutter-seller-app.md:298` — A native Arabic reader has approved the 11 scan strings, including المسح versus المسح الضوئي
 - `axis-k-flutter-seller-app.md:299` — A native Arabic reader has approved the two server messages the scan can show (sa and ae files)
 - `axis-m-security-tests-and-deployment.md:311` — Every Arabic string a pull request of lavkoo adds is on a native-reader list (docs/gcc/ARABIC_TEXT_FOR_REVIEW.md, generated by ...
@@ -229,7 +234,7 @@ its date.
 - `axis-m-security-tests-and-deployment.md:860` — Migrations are rehearsed on a structure-only snapshot of the real Saudi schema and fail closed when it differs
 - `axis-m-security-tests-and-deployment.md:927` — The existing database stays compatible: new code runs against the pilot server's real schema
 
-## a switch that ships off, or a migration not run — 7
+## a switch that ships off, or a migration not run — 8
 
 - `axis-a-six-country-base-and-customer-identity.md:62` — An operator opens or closes one market without editing code and without touching the others -- **closing** is met outright: `gcc:storefront:state ...
 - `axis-a-six-country-base-and-customer-identity.md:430` — An operator can switch each market on and off separately (PR 111 (gcc/p1-storefront-lifecycle, 7e19d284) keeps a state for each storefront in ...
@@ -237,4 +242,5 @@ its date.
 - `axis-h-shipping-and-integrations.md:751` — The store's categories map to each channel's categories per
 - `axis-h-shipping-and-integrations.md:752` — The store's brands map to each channel's brand ids per
 - `axis-h-shipping-and-integrations.md:753` — Product type is chosen from the channel's own list, not typed per draft
+- `axis-i-marketing-policies-and-operations.md:859` — A refund on an invoiced order is given a credit note numbered in the selling company's own series, and electronic invoicing is built for a country ...
 - `axis-m-security-tests-and-deployment.md:758` — Channel orders land in the right country's inventory and follow the sale rule

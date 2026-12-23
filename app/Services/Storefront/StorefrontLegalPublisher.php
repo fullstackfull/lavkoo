@@ -25,10 +25,13 @@ use RuntimeException;
  *   superseded one) and carries the hash of that text as its template hash, so that a copy nobody edited is no more approved than an unedited template.
  * - The approver is **not the author**. The author of a text is the last person who changed it, so an edit by the approver makes the approver the author and voids the approval.
  * - An approval or a publication is bound to the words the person read: when they name the hash of those words, the step is refused if the locked text is not that any more.
+ * - While `gcc.storefronts.legal.review_names_the_texts` is on, a text waits for an independent review that names its words before it is published, and the text it replaces stays
+ *   in force until then: nothing goes live under an opinion about other words.
  * - A text takes effect on a day the publisher names (now, or later), never in the past, and never before another text of the same type and locale that is already scheduled: the
  *   newest text by effective day is the one in force, and a newer version must not lose to an older one that was scheduled for later.
  * - Revoking keeps the row, and a revoked text in force keeps the storefront closed until a replacement takes effect. Nothing is deleted: a draft that is not wanted is discarded.
- * - The default storefront keeps the documents it has always had (GCC-19) and has no text here.
+ * - The default storefront keeps the documents it has always had (GCC-19) and has no text here but the ones it served before the store existed, which are recorded once as version 1
+ *   (recordTextServedBeforeTheStore): the workflow above is not open to it.
  *
  * Who the person is: the id of the admin, which is what the columns of the table hold. Whether that admin may do it is the business of the entry point (a command today, an admin
  * screen with its permission later), not of this service.
@@ -48,8 +51,10 @@ final class StorefrontLegalPublisher
     /** `effective_from` is a TIMESTAMP column, which MySQL keeps until 2038-01-19 03:14:07 UTC: a day after the end of 2037 is refused here, in words, instead of failing in the database. The admin screen's form refuses the same day with this constant. */
     public const LATEST_EFFECTIVE_MOMENT_UTC = '2037-12-31 23:59:59';
 
-    public function __construct(private readonly StorefrontLegalReadiness $readiness)
-    {
+    public function __construct(
+        private readonly StorefrontLegalReadiness $readiness,
+        private readonly StorefrontLegalReview $review,
+    ) {
     }
 
     /** A draft that is a copy of a template: the text is the template, and its hash says so, so that the template unedited can be told from a text. */
@@ -207,6 +212,10 @@ final class StorefrontLegalPublisher
                 throw new RuntimeException("Text {$textId} is {$text->status}: only an approved text is published.");
             }
 
+            if ($this->review->namesTheTexts() && !$this->review->covers($text)) {
+                throw new RuntimeException("Text {$textId} has not been read by an independent reviewer as it stands (hash {$text->body_hash}): record the review that names it with gcc:storefront:legal-review. The text in force stays in force until then.");
+            }
+
             $scheduled = StorefrontLegalDocument::query()
                 ->where('country_code', $text->country_code)
                 ->where('document_type', $text->document_type)
@@ -273,6 +282,62 @@ final class StorefrontLegalPublisher
             $text->forceFill(['status' => StorefrontLegalDocument::STATUS_ARCHIVED])->save();
 
             $this->audit(action: 'storefront.legal_text.discarded', text: $text, before: $before, after: $text, admin: $admin, context: ['reason' => trim($reason)]);
+
+            return $text;
+        });
+    }
+
+    /**
+     * Records, as version 1, a text that a storefront which keeps its old documents was already serving before this store existed: published from the day it came into force, by the two
+     * people named for it. Null, and nothing written, when the storefront already has a version of that type and locale: a history is recorded once.
+     */
+    public function recordTextServedBeforeTheStore(
+        string $country,
+        string $documentType,
+        string $locale,
+        string $body,
+        int $author,
+        int $approver,
+        DateTimeInterface $inForceSince,
+        string $source,
+    ): ?StorefrontLegalDocument {
+        $country = strtoupper(trim($country));
+        $documentType = $this->documentType($documentType);
+        $locale = $this->locale($locale);
+        $since = CarbonImmutable::instance($inForceSince)->setTimezone(date_default_timezone_get());
+        $this->nonBlank(text: $body, what: 'The text');
+        $this->knownPerson($author);
+        $this->knownPerson($approver);
+
+        if (!$this->readiness->isGrandfathered($country)) {
+            throw new InvalidArgumentException("{$country} served no text before this store existed: its texts are drafted, approved and published.");
+        }
+
+        if ($author === $approver) {
+            throw new InvalidArgumentException("Admin {$author} is named as author and as approver, and a text is approved by someone other than its author.");
+        }
+
+        if ($since->isFuture()) {
+            throw new InvalidArgumentException('A text that was already served came into force on a day that has come.');
+        }
+
+        return DB::transaction(function () use ($country, $documentType, $locale, $body, $author, $approver, $since, $source): ?StorefrontLegalDocument {
+            $ofTheSameKind = StorefrontLegalDocument::query()->where('country_code', $country)->where('document_type', $documentType)->where('locale', $locale);
+
+            if ($ofTheSameKind->lockForUpdate()->first() !== null) {
+                return null;
+            }
+
+            $text = $this->insertDraft(country: $country, documentType: $documentType, locale: $locale, body: $body, templateHash: null, author: $author);
+            $text->forceFill([
+                'status' => StorefrontLegalDocument::STATUS_PUBLISHED,
+                'approved_by' => $approver,
+                'approved_at' => $since,
+                'published_at' => $since,
+                'effective_from' => $since,
+            ])->save();
+
+            $this->audit(action: 'storefront.legal_text.baseline_recorded', text: $text, before: null, after: $text, admin: $approver, context: ['author' => $author, 'source' => $source]);
 
             return $text;
         });

@@ -1,6 +1,6 @@
 # R6: Legal and finance, the GCC money and the selling companies
 
-As of 2026-11-18; the pull requests read again on 2026-12-22. **Not requested. No reviewer is named. No outcome is recorded.** The work is on `main` all the same: it was merged with this gate open, and the reading is still owed. The register is [REVIEW_GATES.md](../REVIEW_GATES.md). These are decisions of the owner and rules of each country, not code: no pull request here chooses a tax rate, a company, a refund policy or a contract term, and none changes a live financial setting. What a storefront other than the Saudi one does below is off by default. Two are not behind a switch, because they repair what every order records: #98 and #102 write the tax rows of a new order. **An actual change in a financial obligation or in a historical report waits for this review: no storefront is switched on and no recorded order is restated before it.**
+As of 2026-12-23; the pull requests were last read on 2026-12-22. **Not requested. No reviewer is named. No outcome is recorded.** The work is on `main` all the same: it was merged with this gate open, and the reading is still owed. The register is [REVIEW_GATES.md](../REVIEW_GATES.md). These are decisions of the owner and rules of each country, not code: no pull request here chooses a tax rate, a company, a refund policy or a contract term, and none changes a live financial setting. What a storefront other than the Saudi one does below is off by default. Two are not behind a switch, because they repair what every order records: #98 and #102 write the tax rows of a new order. **An actual change in a financial obligation or in a historical report waits for this review: no storefront is switched on and no recorded order is restated before it.**
 
 ## What the reviewers decide
 
@@ -15,6 +15,26 @@ The audit of the platform's legal pages as they stood on 2026-11-12, in Arabic, 
 - [The question put to the owner](../audits/2026-11-12-1240-discovery-02-followup/04-owner-questions-q01-q50.md): Q-16, legal pages for each storefront, and whether a seller's terms are apart from a customer's.
 
 What was built since, and what each part still leaves open: [how a legal text is written, approved and published](../I2-03-LEGAL-TEXT-PUBLISHER.md), [what a storefront shows as its legal text](../I2-04-STOREFRONT-LEGAL-PAGES.md), and [the record of a lawyer's reading, without which a market does not sell](../I2-07-LEGAL-REVIEW.md).
+
+`php artisan gcc:storefront:legal-pack <country>` prints what one lawyer is handed for one country: the company registered there, each required document in each language with its state and its hash (`--words` adds the texts), the decision on its tax and the questions below. It reads and writes nothing, and it gives no opinion.
+
+## Questions for the lawyer of one country
+
+None is answered here, and nothing in the platform's behaviour is an answer. The command prints this list, so a question is added or changed here and nowhere else.
+
+1. Which documents must a shop that sells online in this country show, and in which languages? The platform asks for six (terms, privacy, refund, return, cancellation, shipping) in Arabic and in English, as a default of its engineers.
+2. Does each text handed over say what this country requires, and which words have to change?
+3. May the English text stand in when the Arabic one is missing? Today neither stands in for the other.
+4. Is the company named above the one that may sell here, with what registration or licence, and what must the shop and the invoice show of it?
+5. Which products or services of the catalogue need a permission of their own here, or may not be sold online?
+6. Must the customer accept a text at checkout, which one, and must an order be refused without it? Today no document type asks for it (`explicit_acceptance` is empty), and an order placed on the website keeps no receipt of what was shown.
+7. How long must a legal text, an acceptance, an order and the log of who changed what be kept, and may any of them be deleted before that?
+8. Which tax does an order carry here, at which rate, on shipping too, and does the price shown include it?
+9. What must an invoice hold here, must it be sent electronically and to whom, and is a credit note due when money is given back?
+10. Within how long, for which goods and with which costs must a purchase be taken back, and may the money return as a wallet balance?
+11. Are the terms a shop owner accepts a document apart from the terms a customer reads?
+12. Which wording and which record make a consent to marketing valid here, for e-mail, SMS, WhatsApp and notifications?
+13. Which personal data may leave the country or be handed to another company (couriers, payment, messaging, maps), and what must the customer be told?
 
 ## The words beside the marketing boxes
 
@@ -49,7 +69,7 @@ All thirteen went in on 2026-11-23, with the integration branch as `ebe35e87`; #
 - **Tax follows the storefront and never falls back to the Saudi setup (#99).** A storefront with no setup of its own is taxed with nothing, and cannot sell until a person with the authority records, in the business setting `storefront_tax_approval_<country>`, either the approval of its setup (it goes stale when the rates, type, included flag or shipping tax change) or a documented decision that it charges none (who, where it is written, when; an audit line; a tool or assistant as approver is refused). Command: `gcc:storefront:tax-approve`. **The review decides who may approve and on what document.**
 - **The tax reports under-reported multi-line orders (#102).** The rows of `order_taxes` kept half of each line's tax (and a third of the shipping tax in the test): the order, its lines and its invoice were right. New orders now write rows that add up. Orders already placed keep their rows; `orders:tax-rows-reconcile` lists them and writes nothing. **The review decides whether to restate them, to leave them and note the period, or to read the reports from the order's own tax.**
 - **Refunds (#101, #103).** #101 records the order's currency, rate and selling company on a refund row. #103 computes what a refund gives back as its share of the original payment in the currency it was paid in (so a rate change does not move it) and previews it next to today's conversion (a wallet refund converts the stored amount at the rate of the refund day). No refund calls it: **the review decides the policy.**
-- **A market needs an independent legal review of its texts before it sells (#105).** `gcc:storefront:legal-review` records who reviewed (a lawyer or a firm of that country), where the opinion is written and the day, with an audit line; a tool or an assistant is refused, and nothing here reviews anything. An empty configuration of required documents no longer reads as ready. A recorded review stays until it is withdrawn: **whether a new effective version of a text needs a new review is the decision to take** (if it did, correcting a comma would close a market).
+- **A market needs an independent legal review of its texts before it sells (#105).** `gcc:storefront:legal-review` records who reviewed (a lawyer or a firm of that country), where the opinion is written and the day, with an audit line; a tool or an assistant is refused, and nothing here reviews anything. An empty configuration of required documents no longer reads as ready. A recorded review stays until it is withdrawn, so a corrected comma closes no market. Decided on 2026-12-23 under the owner's delegation of 2026-12-20, behind a switch that ships off (`GCC_STOREFRONT_LEGAL_REVIEW_NAMES_THE_TEXTS`): a review names the exact versions that were read, a new version waits for a review that names it before it is published, and the text in force stays in force until then.
 - **A wallet or loyalty ledger row now says what stands behind it (#109).** Thirteen nullable columns on `wallet_transactions` and `loyalty_point_transactions`: the order, order group, refund or payment, the administrator or seller who made a manual movement, and the storefront, currency and selling company of the market. Nothing is back-filled, no amount, balance or `reference` changes, and nothing is written until the migration has run; both models hide the columns so a customer's statement keeps its keys. The finance review should read: whether a customer may ever see who credited their wallet, the unit of the ledger amounts against the currency column (E04-F02 is open), and the idempotency key (E-05.3) that the columns make possible and this does not add.
 - **A person must open a country (#111).** Before this, a storefront sold as soon as its texts, review, currency and tax decision were in place. Now it sells only when a person has also marked it ready and approved it with a reference, and it can be stopped (browse only, maintenance, redirect) with a reason and a customer message; every change is audited. This is a legal and commercial control, not an accounting one: who may press it (and whether two people are needed) is the owner's.
 - **What a storefront shows as its legal text (#110).** In a storefront other than the Saudi one, the page that stands for a document type shows only that storefront's current approved text in the visitor's language: never another country's text and never the Saudi text as a stand-in. The legal reviewer should see that the texts exist (nothing writes them yet) and decide whether English may stand in for a missing Arabic text.
@@ -64,7 +84,7 @@ All thirteen went in on 2026-11-23, with the integration branch as `ebe35e87`; #
 3. The refund policy across currency movements; credit notes; whether a refund may return only to the original merchant account; whether the shipping and its tax are refunded.
 4. What happens to the orders already placed (their `order_taxes` rows; their refunds).
 5. The selling company of each storefront, the invoice numbering and the invoice currency.
-6. Who may record the independent legal review of a market, and whether a new version of a legal text withdraws it.
+6. Who may record the independent legal review of a market. Whether a new version of a legal text needs a review of its own is settled above.
 7. Who may mark a storefront ready, activate it and pause it, and whether activation needs two people (#111).
 8. Whether a customer may see who credited their wallet, and the idempotency key of a ledger row (#109).
 9. Whether a storefront may fall back to its English text when the Arabic one is missing (#110).

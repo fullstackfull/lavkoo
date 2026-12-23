@@ -7933,7 +7933,6 @@ return [
 	'you_are_receiving_this_because_you_left_items_in_your_cart_on_our_store' => 'You are receiving this because you left items in your cart on our store',
 	'you_are_up_to_date' => 'You\'re up to date',
 	'You_can_also_select_one_or_multiple_VAT_rates_that_you_have_previously_created._The_selected_VAT/Tax_rates_will_be_automatically_applied_to_the_corresponding_order_product_or_category_during_calculation.' => 'You can also select one or multiple VAT rates that you have previously created. The selected VAT/Tax rates will be automatically applied to the corresponding order product or category during calculation.',
-	'You_can_apply_VAT/Taxes_order-wise,_product-wise,_category-wise,_ensuring_accurate_and_compliant_billing_across_all_operations.' => 'You can apply VAT/Taxes order-wise, product-wise, category-wise, ensuring accurate and compliant billing across all operations.',
 	'you_can_change_refund_status_maximum_2_times' => 'You can change refund status maximum 2 times',
 	'You_can_choose_whether_VAT/Tax_should_be_added_to_additional_fees_such_as_delivery_or_packaging_charges_associated_with_an_order.' => 'You can choose whether VAT/Tax should be added to additional fees such as delivery or packaging charges associated with an order.',
 	'You_Can_Claim_Now!' => 'You Can Claim Now!',
@@ -12136,4 +12135,7 @@ return [
 	'discount_on_purchase' => 'Discount on purchase',
 	'name_the_market_this_belongs_to_your_account_works_in_more_than_one' => 'Name the market this belongs to: your account works in more than one',
 	'this_rule_works_in_markets_your_account_does_not' => 'This rule works in markets your account does not',
+	'the_rates_you_set_here_are_used_to_work_out_the_tax_on_orders' => 'The rates you set here are used to work out the tax on orders.',
+	'add_your_tin_upload_the_certificate_and_set_its_expiry_date' => 'Add your TIN, upload the certificate and set its expiry date',
+	'you_can_apply_vat_or_taxes_by_order_by_product_or_by_category' => 'You can apply VAT or taxes by order, by product or by category.',
 ];

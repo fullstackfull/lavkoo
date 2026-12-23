@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Storefront;
 
+use App\Services\PlatformAdmin\PlatformAlertService;
 use App\Services\Storefront\StorefrontAdminBoard;
 use App\Services\Storefront\StorefrontLifecycle;
 use Illuminate\Routing\Route as RoutingRoute;
@@ -24,8 +25,9 @@ use Tests\TestCase;
  * storefront that may not sell (a payment started through the real route, behind the sale gate), the refusal of a request that browses the storefront in maintenance (503) and what the admin screen reads
  * of each (StorefrontAdminBoard) are scanned, names and texts.
  *
- * Covered: those four answers, in English (the language of the API without a header). Not covered: the same answers in another language (the Arabic strings are read, and pinned for what the refusals say,
- * in the language files by ComplianceClaimScanTest), the messages the console commands print, and any answer that is not about the readiness of a storefront.
+ * Covered: those four answers in English (the language of the API without a header), the refusals and the list again in Arabic, as a shop that files its Arabic under `sa` answers them, and the alert the
+ * platform owner reads about a storefront whose texts are not approved. What the console commands print and what any other PHP code builds is read in the source by ComplianceClaimScanTest. Not covered: what
+ * an operator types into the database (the message of a paused storefront, a page, a legal text): those are the words of the person who wrote them, which the platform repeats and does not say.
  */
 class ComplianceClaimPayloadsTest extends TestCase
 {
@@ -50,7 +52,7 @@ class ComplianceClaimPayloadsTest extends TestCase
         $this->buildStorefrontLegalDocumentsTable();
         $this->buildTheTablesOfAStorefrontDecision(settingPrefix: 'storefront_lifecycle_');
         DB::table('audit_logs')->delete();
-        DB::table('business_settings')->where('type', 'like', 'storefront_lifecycle_%')->delete();
+        DB::table('business_settings')->where('type', 'like', 'storefront_lifecycle_%')->orWhere('type', 'language')->delete();
         clearWebConfigCacheKeys();
 
         Schema::dropIfExists('guest_users');
@@ -71,6 +73,7 @@ class ComplianceClaimPayloadsTest extends TestCase
                 DB::table($table)->delete();
             }
         }
+        DB::table('business_settings')->where('type', 'language')->delete();
         $this->restoreLanguageFiles();
 
         parent::tearDown();
@@ -97,12 +100,22 @@ class ComplianceClaimPayloadsTest extends TestCase
         app(StorefrontLifecycle::class)->pause(country: 'OM', mode: StorefrontLifecycle::BROWSE_ONLY, by: self::PERSON, reason: self::REASON);
     }
 
-    private function startAPayment(string $country)
+    /** The shop's own list of languages, which files Arabic under the flag of Saudi Arabia, as the platform's language screen does. */
+    private function listTheLanguagesOfTheShop(): void
+    {
+        DB::table('business_settings')->insert(['type' => 'language', 'value' => json_encode([
+            ['id' => 1, 'name' => 'english', 'code' => 'en', 'status' => 1, 'default' => true, 'direction' => 'ltr'],
+            ['id' => 2, 'name' => 'Arabic', 'code' => 'sa', 'status' => 1, 'default' => false, 'direction' => 'rtl'],
+        ])]);
+        clearWebConfigCacheKeys();
+    }
+
+    private function startAPayment(string $country, array $headers = [])
     {
         $route = collect(Route::getRoutes()->getRoutes())->first(fn (RoutingRoute $candidate) => str_ends_with((string) $candidate->getActionName(), self::PAY));
         $this->assertNotNull($route);
 
-        return $this->postJson('/' . $route->uri(), ['guest_id' => self::GUEST_ID], ['X-Storefront' => $country]);
+        return $this->postJson('/' . $route->uri(), ['guest_id' => self::GUEST_ID], ['X-Storefront' => $country] + $headers);
     }
 
     /** @param list<array<string, mixed>> $findings */
@@ -139,6 +152,41 @@ class ComplianceClaimPayloadsTest extends TestCase
 
         $this->assertStringContainsStringIgnoringCase('not open for checkout', $refusal['message']);
         $this->assertClaimsNothing(findings: (new ComplianceClaimScanner())->inPayload(label: "the refusal of a payment in {$country}", payload: $refusal), answer: "The refusal of a sale in {$country}");
+    }
+
+    #[DataProvider('storefrontsThatMayNotSell')]
+    public function test_the_same_refusal_in_arabic_says_the_storefront_is_not_open_and_claims_no_compliance(string $country): void
+    {
+        $this->listTheLanguagesOfTheShop();
+
+        $refusal = $this->startAPayment(country: $country, headers: ['lang' => 'ar'])->assertStatus(422)->assertJsonPath('code', 'storefront_not_sellable')->json();
+
+        $this->assertStringContainsString('غير متاح للشراء', $refusal['message']);
+        $this->assertClaimsNothing(findings: (new ComplianceClaimScanner())->inPayload(label: "the Arabic refusal of a payment in {$country}", payload: $refusal), answer: "The Arabic refusal of a sale in {$country}");
+    }
+
+    public function test_the_list_and_the_maintenance_refusal_in_arabic_claim_no_compliance(): void
+    {
+        $this->listTheLanguagesOfTheShop();
+        Route::middleware(['api_lang', 'storefront', 'storefront.available'])->get('/api/v1/__browse-probe', fn () => response()->json(['ok' => true]));
+
+        $listed = $this->getJson('/api/v1/storefronts', ['lang' => 'ar'])->assertOk()->json();
+        $refusal = $this->getJson('/api/v1/__browse-probe', ['X-Storefront' => 'BH', 'lang' => 'ar'])->assertStatus(503)->json();
+
+        $this->assertStringContainsString('تحت الصيانة', collect($listed['storefronts'])->firstWhere('country', 'BH')['stop_message']);
+        $this->assertStringContainsString('غير متاح للشراء', collect($listed['storefronts'])->firstWhere('country', 'OM')['stop_message']);
+        $this->assertStringContainsString('تحت الصيانة', $refusal['message']);
+        $this->assertClaimsNothing(findings: (new ComplianceClaimScanner())->inPayload(label: 'GET /api/v1/storefronts in Arabic', payload: $listed), answer: 'The list of storefronts in Arabic');
+        $this->assertClaimsNothing(findings: (new ComplianceClaimScanner())->inPayload(label: 'the Arabic refusal of a request that browses BH', payload: $refusal), answer: 'The Arabic refusal of a request that browses a storefront in maintenance');
+    }
+
+    public function test_the_alert_about_a_storefront_whose_texts_are_not_approved_says_so_and_claims_no_compliance(): void
+    {
+        $alerts = app(PlatformAlertService::class)->forMarkets(selected: ['AE', 'KW'], stock: [], backlog: []);
+
+        $this->assertSame([['KW', 'legal_not_ready']], array_map(static fn (array $alert): array => [$alert['market'], $alert['code']], $alerts));
+        $this->assertStringContainsString('legal documents are not approved', $alerts[0]['message']);
+        $this->assertClaimsNothing(findings: (new ComplianceClaimScanner())->inPayload(label: 'the alerts of the platform', payload: json_decode((string) json_encode($alerts), true)), answer: 'An alert of the platform');
     }
 
     public static function storefrontsThatMayNotSell(): array

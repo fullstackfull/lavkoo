@@ -43,8 +43,10 @@ Nothing is deleted. The default storefront keeps the documents it has always had
 - **The command has no permission gate.** The person is the admin id typed by whoever runs the command (an id that exists, not a name). The screen has its permissions and takes the person from the session (`docs/gcc/I2-STOREFRONT-ADMIN-SCREENS.md`); a step-up or a dual approval for publishing and revoking (I2-03 criterion 5, GCC-20 level 3) is still not built.
 - **No template source.** A template is a file the operator names. The Saudi business pages are not read as templates yet.
 - **No retention rule** for texts and acceptance rows (I2-01 criterion 2): nothing here deletes a row, and no rule says how long they are kept.
-- **No Saudi baseline** (I2-01 criterion 1): the default storefront keeps its pages as they are.
-- A new version does not withdraw the independent legal review of PR 105; whether it needs another one is the owner's decision.
+- **The Saudi baseline is a command and no data** (I2-01 criterion 1): `gcc:storefront:saudi-legal-baseline` records the pages served as version 1, and the default
+  storefront keeps its pages until the owner has it run.
+- A new version does not withdraw the independent legal review. With `gcc.storefronts.legal.review_names_the_texts` on, which ships off, a review names the versions it
+  read and a version none names is not published.
 
 ## Tests
 

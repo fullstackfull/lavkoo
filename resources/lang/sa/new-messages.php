@@ -6789,4 +6789,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'discount_on_purchase' => 'خصم على الشراء',
 	'name_the_market_this_belongs_to_your_account_works_in_more_than_one' => 'حدّد السوق الذي ينتمي إليه هذا: حسابك يعمل في أكثر من سوق',
 	'this_rule_works_in_markets_your_account_does_not' => 'هذه القاعدة تعمل في أسواق لا يعمل فيها حسابك',
+	'the_rates_you_set_here_are_used_to_work_out_the_tax_on_orders' => 'النسب التي تحددها هنا هي التي تُحسب بها ضريبة الطلبات.',
+	'add_your_tin_upload_the_certificate_and_set_its_expiry_date' => 'أضف رقمك الضريبي وارفع الشهادة وحدد تاريخ انتهائها',
+	'you_can_apply_vat_or_taxes_by_order_by_product_or_by_category' => 'يمكنك تطبيق ضريبة القيمة المضافة أو الضرائب حسب الطلب أو المنتج أو الفئة.',
 ];

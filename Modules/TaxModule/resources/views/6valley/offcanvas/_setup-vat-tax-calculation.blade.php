@@ -34,7 +34,7 @@
                         {{ translate('From_enabling_VAT/GST_to_choosing_whether_VAT/TAX_is_included_in_or_added_to_prices,_you_have_full_control.') }}
                     </p>
                     <p class="fs-12">
-                        {{ translate('You_can_apply_VAT/Taxes_order-wise,_product-wise,_category-wise,_ensuring_accurate_and_compliant_billing_across_all_operations.') }}
+                        {{ translate('you_can_apply_vat_or_taxes_by_order_by_product_or_by_category') }}
                     </p>
                 </div>
             </div>

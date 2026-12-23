@@ -643,4 +643,7 @@ return [
 	'discount_on_purchase' => 'खरीद पर छूट',
 	'name_the_market_this_belongs_to_your_account_works_in_more_than_one' => 'यह किस बाज़ार का है, बताएँ: आपका खाता एक से अधिक बाज़ारों में काम करता है',
 	'this_rule_works_in_markets_your_account_does_not' => 'यह नियम उन बाज़ारों में काम करता है जहाँ आपका खाता काम नहीं करता',
+	'the_rates_you_set_here_are_used_to_work_out_the_tax_on_orders' => 'यहाँ तय की गई दरों से ही ऑर्डर पर कर की गणना होती है।',
+	'add_your_tin_upload_the_certificate_and_set_its_expiry_date' => 'अपना टीआईएन जोड़ें, प्रमाणपत्र अपलोड करें और उसकी समाप्ति तिथि दर्ज करें',
+	'you_can_apply_vat_or_taxes_by_order_by_product_or_by_category' => 'आप ऑर्डर, उत्पाद या श्रेणी के अनुसार वैट या कर लगा सकते हैं।',
 ];

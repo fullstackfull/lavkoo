@@ -426,12 +426,12 @@
   {
    "row": "i:455",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: legal. Waits outside the repositories for the owner's permission to run it on the authorised copy, with the pages' dates, author and approver."
+   "outcome": "Built: legal. Waits outside the repositories for the owner's permission to run it on the authorised copy, with the pages' dates, author and approver."
   },
   {
    "row": "i:588",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: legal."
+   "outcome": "Built, waiting for a CI run: legal."
   },
   {
    "row": "i:590",
@@ -451,7 +451,7 @@
   {
    "row": "i:856",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: legal."
+   "outcome": "Built, waiting for a CI run: legal."
   },
   {
    "row": "i:857",
@@ -461,7 +461,7 @@
   {
    "row": "i:858",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: legal."
+   "outcome": "Built, waiting for a CI run: legal."
   },
   {
    "row": "j:109",

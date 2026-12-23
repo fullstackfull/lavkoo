@@ -87,11 +87,11 @@ const QUESTIONS = [
     'coupon-limits' => ['2', 'Q-04: are a coupon\'s limits and "first order" counted per store or per customer', 'Q-04 | Are a coupon'],
     'consent-model' => ['2', 'Q-15: the marketing consent model per channel and per market', 'Q-15 | What the marketing consent model is'],
     'legal-versions' => ['2', 'Q-16: which legal-document versions are approved, by whom and from what date', 'Q-16 | Which legal-document versions are approved'],
+    'retention' => ['2', 'R-105: how long each historical table is kept', 'How long each historical table is kept'],
     'push-topics' => ['2', 'Q-32 and Q-44: which Firebase project, and whether the one seller topic is retired', 'Q-32, Q-44 | Which Firebase project each app sends through'],
     'alert-personal-data' => ['2', 'L-13: what personal data an alert body and a platform-admin list may show', 'L-13 | What personal data an alert body'],
     'seller-vat-surface' => ['2', "Whether the seller app's VAT and tax surface is bound to the granted markets, or retired", "Whether the seller app's VAT and tax surface is BOUND"],
     'staff-push-tokens' => ['2', "Whether a shop's staff get push tokens of their own", "Whether a shop's staff get push tokens of their own"],
-    'tolerated-claims' => ['2', 'Whether the four tax-template help sentences that claim compliance may stand', 'Whether the four tax-template help sentences'],
     'gcc-17' => ['2', "GCC-17: who owns a promotion's market", "Who owns a promotion's market"],
     'marketplace-listing-row' => ['2', 'Does an Amazon listing get a row per marketplace, or stay one row per account', 'Does an Amazon listing get a row per MARKETPLACE'],
     'digital-stock-writer' => ['2', 'Does a global digital-stock write count as a price writer', 'Does a GLOBAL digital-stock write count as a price writer'],
@@ -133,10 +133,8 @@ const ANSWERED_BY = [
     'h:365' => 'noon-listings',
     'i:113' => 'push-topics',
     'i:455' => 'legal-versions',
-    'i:588' => 'tolerated-claims',
-    'i:856' => 'legal-versions',
-    'i:858' => 'legal-versions',
     'j:109' => 'd18',
+    'i:861' => 'retention',
     'j:329' => 'legal-versions',
     'j:426' => 'e-01',
     'j:427' => 'd18',
@@ -168,7 +166,6 @@ const ANSWERED_BY = [
  * these have code or coverage in them that no answer from the owner would supply.
  */
 const THE_DECISION_IS_NOT_THE_WHOLE_OF_IT = [
-    'i:588' => 'the claim scan reads English and Arabic phrase lists over source files only, so a claim in another language under a neutral key, the JavaScript assets, text held in the database and the two Flutter apps are all outside it',
     'k:318' => 'reading the live `seller_app_version_control`, and the store build numbers, are production reads',
 ];
 

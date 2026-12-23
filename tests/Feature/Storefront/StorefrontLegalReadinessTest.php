@@ -522,16 +522,21 @@ class StorefrontLegalReadinessTest extends TestCase
             'app/Services/Platform/PolicyRegistry.php',
             'app/Services/Storefront/StorefrontLegalPublisher.php',
             'app/Services/Storefront/StorefrontLegalReadiness.php',
+            'app/Services/Storefront/StorefrontLegalReviewPack.php',
             'app/Services/Storefront/StorefrontLegalTextBoard.php',
         ];
         $readsTheConfiguration = [
+            'app/Console/Commands/StorefrontLegalReviewCommand.php',
             'app/Console/Commands/StorefrontSaudiLegalBaselineCommand.php',
             'app/Services/PlatformAdmin/PlatformLegalEntities.php',
             'app/Services/PlatformAdmin/PlatformMarketDirectory.php',
             'app/Services/Storefront/CheckoutLegalAcceptance.php',
             'app/Services/Storefront/StorefrontLegalAcceptanceRecorder.php',
+            'app/Services/Storefront/StorefrontLegalLocale.php',
             'app/Services/Storefront/StorefrontLegalPages.php',
+            'app/Services/Storefront/StorefrontLegalPublisher.php',
             'app/Services/Storefront/StorefrontLegalReadiness.php',
+            'app/Services/Storefront/StorefrontLegalReview.php',
             'app/Services/Wallet/CustomerMarketBalances.php',
         ];
 

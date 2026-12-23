@@ -33,7 +33,9 @@ use Throwable;
  * two cannot disagree about what is required.
  *
  * **The locale is the one the API served in**, not a second claim from the client: `/api/v1` sets the application locale from the request's
- * own language header, and that is the language the text was answered in.
+ * own language header, and that is the language the text was answered in. It is a code of the SHOP's list of languages, which may file Arabic
+ * under a country's flag, so it is read as the language the storefront keeps its texts in by the rule the page itself was shown by
+ * (`StorefrontLegalLocale`): a receipt that looked for `sa` found no text and was never written.
  *
  * **The market is the ORDER's**, read from the order row rather than from the request, because the row is the record that outlives the
  * request and a receipt must never name a market its own order does not. At these three endpoints the two agree by construction -- the
@@ -50,8 +52,10 @@ final class CheckoutLegalAcceptance
 {
     use DetectsConcurrencyErrors;
 
-    public function __construct(private readonly StorefrontLegalAcceptanceRecorder $recorder)
-    {
+    public function __construct(
+        private readonly StorefrontLegalAcceptanceRecorder $recorder,
+        private readonly StorefrontLegalLocale $legalLocale,
+    ) {
     }
 
     /**
@@ -70,14 +74,17 @@ final class CheckoutLegalAcceptance
             return 0;
         }
 
-        $locale = strtolower(app()->getLocale());
+        $servedIn = strtolower(app()->getLocale());
         $markets = $this->marketOfEachOrder($orderIds);
         $written = 0;
 
         foreach ($orderIds as $orderId) {
+            $country = $markets[(string) $orderId] ?? $this->marketBeingServed();
+            $locale = $this->legalLocale->of(languageCode: $servedIn, country: $country) ?? $servedIn;
+
             foreach ($confirmed as $documentType) {
                 $written += $this->recordOne(
-                    country: $markets[(string) $orderId] ?? $this->marketBeingServed(),
+                    country: $country,
                     documentType: $documentType,
                     locale: $locale,
                     customerId: $customerId,

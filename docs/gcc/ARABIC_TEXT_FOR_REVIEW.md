@@ -1293,6 +1293,21 @@ No reader has been given them. **When 241 is merged, delete this part and extend
 | `resources/lang/sa/new-messages.php` | `no_coupon_of_a_market_of_this_campaign_can_be_chosen_yet` | لا توجد بعد قسيمة لأي من أسواق هذه الحملة يمكن اختيارها. أضف قسيمة من شاشة القسائم أولًا. |
 | `resources/lang/sa/new-messages.php` | `discount_on_purchase` | خصم على الشراء |
 
+## Held by pull request 242, a base this branch stands on
+
+These 6 lines are not on `main`. They are the lines of pull request 242, which is open, and this branch is stacked on it. They stand above the
+open-pull-requests heading because the gate of a stacked pull request asks where the lines its BASE holds are filed.
+No reader has been given them. **When 242 is merged, delete this part and extend the merged part's range over it.**
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `name_the_market_this_belongs_to_your_account_works_in_more_than_one` | حدّد السوق الذي ينتمي إليه هذا: حسابك يعمل في أكثر من سوق |
+| `resources/lang/ae/new-messages.php` | `this_rule_works_in_markets_your_account_does_not` | هذه القاعدة تعمل في أسواق لا يعمل فيها حسابك |
+| `resources/lang/ks/new-messages.php` | `name_the_market_this_belongs_to_your_account_works_in_more_than_one` | حدّد السوق الذي ينتمي إليه هذا: حسابك يعمل في أكثر من سوق |
+| `resources/lang/ks/new-messages.php` | `this_rule_works_in_markets_your_account_does_not` | هذه القاعدة تعمل في أسواق لا يعمل فيها حسابك |
+| `resources/lang/sa/new-messages.php` | `name_the_market_this_belongs_to_your_account_works_in_more_than_one` | حدّد السوق الذي ينتمي إليه هذا: حسابك يعمل في أكثر من سوق |
+| `resources/lang/sa/new-messages.php` | `this_rule_works_in_markets_your_account_does_not` | هذه القاعدة تعمل في أسواق لا يعمل فيها حسابك |
+
 ## Open pull requests
 
 Generated on 2026-12-14 by `docs/gcc/tools/list_arabic_strings.py <checkout of lavkoo>` against `main` at `1a47e320`, from the pull request refs of `lavkoo`
@@ -1308,12 +1323,12 @@ head `gcc/r15-bnpl-platform-core`), and GitHub reports no open pull request on t
 those 71 lines are not on `main`, no reader has been given them, and a branch reopened or cherry-picked would bring them in with
 nothing having asked. Read the heading as "text that unmerged pull request branches add", open or not.
 
-77 lines in 2 pull requests.
+80 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 71 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 242 | 6 | stacked on 241: a seller, a member of the staff and a key work only in the markets given to them, and see the figures of those markets |
+| 243 | 9 | stacked on 242: the legal pages in force are recorded as versions, a review names the texts it read, and no text promises compliance |
 
 ## PR 220
 
@@ -1391,16 +1406,19 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/sa/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
 | `resources/lang/sa/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
 
-## PR 242
+## PR 243
 
 | File | Key | Text |
 |---|---|---|
-| `resources/lang/ae/new-messages.php` | `name_the_market_this_belongs_to_your_account_works_in_more_than_one` | حدّد السوق الذي ينتمي إليه هذا: حسابك يعمل في أكثر من سوق |
-| `resources/lang/ae/new-messages.php` | `this_rule_works_in_markets_your_account_does_not` | هذه القاعدة تعمل في أسواق لا يعمل فيها حسابك |
-| `resources/lang/ks/new-messages.php` | `name_the_market_this_belongs_to_your_account_works_in_more_than_one` | حدّد السوق الذي ينتمي إليه هذا: حسابك يعمل في أكثر من سوق |
-| `resources/lang/ks/new-messages.php` | `this_rule_works_in_markets_your_account_does_not` | هذه القاعدة تعمل في أسواق لا يعمل فيها حسابك |
-| `resources/lang/sa/new-messages.php` | `name_the_market_this_belongs_to_your_account_works_in_more_than_one` | حدّد السوق الذي ينتمي إليه هذا: حسابك يعمل في أكثر من سوق |
-| `resources/lang/sa/new-messages.php` | `this_rule_works_in_markets_your_account_does_not` | هذه القاعدة تعمل في أسواق لا يعمل فيها حسابك |
+| `resources/lang/ae/new-messages.php` | `the_rates_you_set_here_are_used_to_work_out_the_tax_on_orders` | النسب التي تحددها هنا هي التي تُحسب بها ضريبة الطلبات. |
+| `resources/lang/ae/new-messages.php` | `add_your_tin_upload_the_certificate_and_set_its_expiry_date` | أضف رقمك الضريبي وارفع الشهادة وحدد تاريخ انتهائها |
+| `resources/lang/ae/new-messages.php` | `you_can_apply_vat_or_taxes_by_order_by_product_or_by_category` | يمكنك تطبيق ضريبة القيمة المضافة أو الضرائب حسب الطلب أو المنتج أو الفئة. |
+| `resources/lang/ks/new-messages.php` | `the_rates_you_set_here_are_used_to_work_out_the_tax_on_orders` | النسب التي تحددها هنا هي التي تُحسب بها ضريبة الطلبات. |
+| `resources/lang/ks/new-messages.php` | `add_your_tin_upload_the_certificate_and_set_its_expiry_date` | أضف رقمك الضريبي وارفع الشهادة وحدد تاريخ انتهائها |
+| `resources/lang/ks/new-messages.php` | `you_can_apply_vat_or_taxes_by_order_by_product_or_by_category` | يمكنك تطبيق ضريبة القيمة المضافة أو الضرائب حسب الطلب أو المنتج أو الفئة. |
+| `resources/lang/sa/new-messages.php` | `the_rates_you_set_here_are_used_to_work_out_the_tax_on_orders` | النسب التي تحددها هنا هي التي تُحسب بها ضريبة الطلبات. |
+| `resources/lang/sa/new-messages.php` | `add_your_tin_upload_the_certificate_and_set_its_expiry_date` | أضف رقمك الضريبي وارفع الشهادة وحدد تاريخ انتهائها |
+| `resources/lang/sa/new-messages.php` | `you_can_apply_vat_or_taxes_by_order_by_product_or_by_category` | يمكنك تطبيق ضريبة القيمة المضافة أو الضرائب حسب الطلب أو المنتج أو الفئة. |
 
 ## The Flutter apps
 

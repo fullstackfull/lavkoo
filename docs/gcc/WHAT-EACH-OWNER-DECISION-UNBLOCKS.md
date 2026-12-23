@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**44 criteria hang off a decision: 38 filed under the owner class and 6 filed elsewhere while waiting on one first. They are answered by 26 questions, and every one of those is in the register today.**
+**42 criteria hang off a decision: 36 filed under the owner class and 6 filed elsewhere while waiting on one first. They are answered by 26 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -50,12 +50,12 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 2 | POS and marketplace sales: the same storefront rule, or declared out of scope | 0 |
 | 2 | Q-04: are a coupon's limits and "first order" counted per store or per customer | 0 |
 | 2 | Q-15: the marketing consent model per channel and per market | 1 |
-| 2 | Q-16: which legal-document versions are approved, by whom and from what date | 4 |
+| 2 | Q-16: which legal-document versions are approved, by whom and from what date | 2 |
+| 2 | R-105: how long each historical table is kept | 1 |
 | 2 | Q-32 and Q-44: which Firebase project, and whether the one seller topic is retired | 2 |
 | 2 | L-13: what personal data an alert body and a platform-admin list may show | 0 |
 | 2 | Whether the seller app's VAT and tax surface is bound to the granted markets, or retired | 0 |
 | 2 | Whether a shop's staff get push tokens of their own | 0 |
-| 2 | Whether the four tax-template help sentences that claim compliance may stand | 1 |
 | 2 | GCC-17: who owns a promotion's market | 0 |
 | 2 | Does an Amazon listing get a row per marketplace, or stay one row per account | 1 |
 | 2 | Does a global digital-stock write count as a price writer | 0 |
@@ -69,7 +69,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | The order in which the security set and the GCC chain are merged | 1 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 1 |
-| | **total** | **44** |
+| | **total** | **42** |
 
 ## Criteria this page maps to no question — 0
 
@@ -89,12 +89,11 @@ be removed rather than left standing as a question somebody still owes an answer
 
 _None._
 
-## Where the decision is only part of what the row waits on — 2
+## Where the decision is only part of what the row waits on — 1
 
 Read these before reading the rest as "nothing to do until an answer comes". A class name answers "what has to move FIRST", and on
 these rows something else has to move as well.
 
-- `i:588` — the claim scan reads English and Arabic phrase lists over source files only, so a claim in another language under a neutral key, the JavaScript assets, text held in the database and the two Flutter apps are all outside it
 - `k:318` — reading the live `seller_app_version_control`, and the store build numbers, are production reads
 
 ## E-01: which balance is the authority, the customer row or the per-market account — 1
@@ -185,14 +184,18 @@ Register section 2.
 
 - `a:734` — Abandoned-cart reminders, newsletters and cart-marketing sends skip a customer without consent for that storef ...
 
-## Q-16: which legal-document versions are approved, by whom and from what date — 4
+## Q-16: which legal-document versions are approved, by whom and from what date — 2
 
 Register section 2.
 
 - `i:455` — The Saudi baseline pages exist as SA version 1 with their dates
-- `i:856` — The axis-J legal audit exists, with file evidence
-- `i:858` — The audit's findings are carried into requirements that can be checked
 - `j:329` — An order carries the accepted document type, version and storefront so the server can record it
+
+## R-105: how long each historical table is kept — 1
+
+Register section 2.
+
+- `i:861` — Each historical table (the audit trail, the ledgers, the stock movements and the orders) has a recorded period ...
 
 ## Q-32 and Q-44: which Firebase project, and whether the one seller topic is retired — 2
 
@@ -200,12 +203,6 @@ Register section 2.
 
 - `i:113` — The topics Saudi apps already hold keep receiving messages
 - `m:780` — A queued e-mail, SMS, WhatsApp or push message uses its storefront's sender, language, currency and audience; ...
-
-## Whether the four tax-template help sentences that claim compliance may stand — 1
-
-Register section 2.
-
-- `i:588` — No customer-visible string or API field says a country is legally compliant; refusals and alerts say not open ...
 
 ## Does an Amazon listing get a row per marketplace, or stay one row per account — 1
 

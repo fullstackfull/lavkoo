@@ -804,4 +804,7 @@ return [
 	'discount_on_purchase' => 'কেনাকাটায় ছাড়',
 	'name_the_market_this_belongs_to_your_account_works_in_more_than_one' => 'এটি কোন বাজারের তা উল্লেখ করুন: আপনার অ্যাকাউন্ট একাধিক বাজারে কাজ করে',
 	'this_rule_works_in_markets_your_account_does_not' => 'এই নিয়মটি এমন বাজারে কাজ করে যেখানে আপনার অ্যাকাউন্ট কাজ করে না',
+	'the_rates_you_set_here_are_used_to_work_out_the_tax_on_orders' => 'আপনি এখানে যে হার নির্ধারণ করেন, তা দিয়েই অর্ডারের কর হিসাব করা হয়।',
+	'add_your_tin_upload_the_certificate_and_set_its_expiry_date' => 'আপনার টিআইএন যোগ করুন, সনদ আপলোড করুন এবং তার মেয়াদ শেষের তারিখ দিন',
+	'you_can_apply_vat_or_taxes_by_order_by_product_or_by_category' => 'আপনি অর্ডার, পণ্য বা বিভাগ অনুসারে ভ্যাট বা কর প্রয়োগ করতে পারেন।',
 ];

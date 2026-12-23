@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\BuildsSixStorefrontCheckoutWorld;
 use Tests\Support\BuildsStorefrontCart;
@@ -322,6 +323,30 @@ class CheckoutLegalAcceptanceTest extends ApiAddressTestCase
         $this->placeAnOrderOn('KW', showed: ['terms'], locale: 'ar');
 
         $this->assertSame('ar', (string) StorefrontLegalAcceptance::query()->value('locale'));
+    }
+
+    /** A shop may file its Arabic under a country's flag. The page such a customer reads is the Arabic text, so the receipt is the receipt of that text. */
+    #[DataProvider('codesAShopFilesItsArabicUnder')]
+    public function test_an_arabic_order_leaves_its_receipt_whatever_code_the_shop_files_arabic_under(string $code): void
+    {
+        DB::table('business_settings')->updateOrInsert(['type' => 'language'], ['value' => json_encode([
+            ['id' => 1, 'name' => 'english', 'code' => 'en', 'status' => 1, 'default' => true, 'direction' => 'ltr'],
+            ['id' => 2, 'name' => 'Arabic', 'code' => $code, 'status' => 1, 'default' => false, 'direction' => 'rtl'],
+        ])]);
+        clearWebConfigCacheKeys();
+        $this->requireAcceptanceOf('terms');
+        $this->publishRequiredLegalDocuments(country: 'KW', reviewed: false);
+
+        [, $orderId] = $this->placeAnOrderOn('KW', showed: ['terms'], locale: 'ar');
+
+        $this->assertSame($code, app()->getLocale(), 'the world of this test is not the one it describes');
+        $this->assertSame([['ar', $orderId]], array_map(static fn (array $receipt): array => [$receipt['locale'], $receipt['order_id']], $this->receipts()));
+    }
+
+    /** @return array<string, array{string}> */
+    public static function codesAShopFilesItsArabicUnder(): array
+    {
+        return ['its language' => ['ar'], 'the flag of Saudi Arabia' => ['sa'], 'the flag of the Emirates' => ['ae']];
     }
 
     /**
