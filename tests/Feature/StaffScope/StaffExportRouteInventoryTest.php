@@ -199,17 +199,17 @@ class StaffExportRouteInventoryTest extends TestCase
 
         $counts = StaffExportInventory::countsByStatus();
         $this->assertSame(count(StaffExportInventory::CONTROLLERS), array_sum($counts));
-        // What the guard is for, in one number: THREE of the panel's thirty-nine export controllers still hand a restricted employee every
-        // market's rows, and each of the three says which slice or decision settles it -- a delivery man's withdrawals and the VAT rates
-        // (both the owner's), and the file manager, which serves a file by NAME and is the one export a country scope cannot reach even in
+        // What the guard is for, in one number: TWO of the panel's thirty-nine export controllers still hand a restricted employee every
+        // market's rows, and each of the two says which slice or decision settles it -- the VAT rates (the owner's), and the file manager, which serves a file by NAME and is the one export a country scope cannot reach even in
         // principle. It was ten until the guard above gained the two slice-6 registries and found the profitability export already settled,
         // then nine, then four: the cost reports and the courier verification log joined the refusals of slice 6, the theme library joined
         // slice 4, and the employee and role exports turned out to be behind EnsureMasterAdmin, so no restricted employee can ask for
         // either. Three of those five were a STALE `out` read off the file's contents without reading the route group in front of it. The
         // fourth went when the COUPON export stopped being every market's: `StaffCountryCouponScope` narrows the rows it reads, which was
-        // the last of the three gaps the coupon rule table had named in writing.
+        // the last of the three gaps the coupon rule table had named in writing. The fifth went when a rider's withdrawal came to name its
+        // currency, which is what tells whose market's money it is.
         $this->assertSame(
-            ['scoped' => 27, 'not_needed' => 9, 'out' => 3],
+            ['scoped' => 28, 'not_needed' => 9, 'out' => 2],
             $counts,
             'the figures of the export survey moved: say so in G-10 and in the handoff rather than only here',
         );

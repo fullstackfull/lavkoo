@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\Wallet\CourierCashCollection;
 use App\Models\DeliveryMan;
 use App\Models\DeliveryManTransaction;
+use App\Models\DeliverymanBalance;
 use App\Models\DeliverymanWallet;
 use App\Traits\PreciseNumber;
 use Illuminate\Support\Facades\DB;
@@ -12,6 +13,10 @@ use Illuminate\Support\Facades\DB;
 class DeliveryManWalletService
 {
     use PreciseNumber;
+
+    public function __construct(private readonly DeliveryManBalanceService $balances)
+    {
+    }
 
     public function getDeliveryManData(string|int $id, float $deliverymanCharge, float $cashInHand): array
     {
@@ -39,13 +44,16 @@ class DeliveryManWalletService
      * The wallet's row is the gate here as it is for a collection: read under its own lock inside the transaction that writes both the
      * balances and the row, so a second credit waits and then adds to what the first one wrote.
      *
-     * Both figures arrive in the base money and are added as they stand. `deliveryman_charge` is converted into base by the admin write
-     * and `order_amount` is computed at checkout from base-money prices, so a surface that converts either of them again credits a rider
-     * 100 for a 375 collection.
+     * Both figures are the ORDER'S money as the order stores it, and are added as they stand: a surface that converts either of them credits
+     * a rider 100 for a 375 collection. Which balance they are added to is the order's to say as well. While a rider's money is kept in each
+     * currency ({@see DeliveryManBalanceService}), an order sold in dinars is added to the dinars and every other order to the wallet; until
+     * then everything is added to the wallet. The one figure that is not added as it stands is of an order recorded in the platform's own
+     * currency by a store that converts, whose wallet is counted in another unit ({@see DeliveryManBalanceService::asItIsKept()}).
      *
      * @param mixed $chargeInBaseMoney what the delivery earned the courier; a charge of nothing files no ledger row, as before
      * @param mixed $cashInHandInBaseMoney what the courier took at the door, which each surface decides for itself
      * @param string $creditedBy what the ledger row records as the sort of user the credit came through: 'admin', 'seller', 'delivery_man'
+     * @param object|array<string, mixed>|null $order the order delivered, whose record names the currency of both figures
      */
     public function creditTheDelivery(
         int|string $deliveryManId,
@@ -53,6 +61,7 @@ class DeliveryManWalletService
         mixed $cashInHandInBaseMoney,
         string $creditedBy,
         int|string|null $creditorId = null,
+        object|array|null $order = null,
     ): void {
         // A charge of zero or less pays nothing: the balance does not move and no row is filed. Before this, a negative charge was ADDED to
         // the balance -- a debit -- and the `<= 0` return below then skipped the ledger ROW and not the money, so a courier lost what a
@@ -62,16 +71,15 @@ class DeliveryManWalletService
         $charge = is_numeric($chargeInBaseMoney) && self::compare((string) $chargeInBaseMoney, '0') > 0 ? (string) $chargeInBaseMoney : '0';
         $cashInHand = is_numeric($cashInHandInBaseMoney) ? (string) $cashInHandInBaseMoney : '0';
 
-        DeliverymanWallet::query()->firstOrCreate(
-            ['delivery_man_id' => $deliveryManId],
-            $this->getDeliveryManData(id: $deliveryManId, deliverymanCharge: 0, cashInHand: 0),
-        );
+        $currency = $this->balances->currencyOfOrder(order: $order);
+        $charge = $this->balances->asItIsKept(amount: $charge, order: $order);
+        $cashInHand = $this->balances->asItIsKept(amount: $cashInHand, order: $order);
 
-        DB::transaction(function () use ($deliveryManId, $charge, $cashInHand, $creditedBy, $creditorId): void {
-            $wallet = DeliverymanWallet::query()
-                ->where('delivery_man_id', $deliveryManId)
-                ->lockForUpdate()
-                ->first();
+        $this->balances->open(deliveryManId: $deliveryManId, currencyCode: $currency);
+
+        DB::transaction(function () use ($deliveryManId, $charge, $cashInHand, $creditedBy, $creditorId, $currency): void {
+            /** @var DeliverymanWallet|DeliverymanBalance|null $wallet */
+            $wallet = $this->balances->rowOf(deliveryManId: $deliveryManId, currencyCode: $currency)->lockForUpdate()->first();
 
             $wallet->forceFill([
                 'current_balance' => self::add($wallet->current_balance, $charge),
@@ -88,6 +96,7 @@ class DeliveryManWalletService
                 id: $deliveryManId,
                 transactionType: 'deliveryman_charge',
                 userId: $creditorId,
+                currencyCode: $currency,
             ));
         });
     }
@@ -106,9 +115,15 @@ class DeliveryManWalletService
      * The wallet row is the gate: it is read under its own lock inside the transaction that writes it, so a second collection waits and
      * then sees the cash the first took. Whose courier it is, is asked under that same lock when a shop is doing the collecting.
      *
+     * A hand-over is of ONE currency. It is checked against what the rider holds in that currency and taken off that and nothing else: riyals
+     * never cover dinars. One that names no currency is of the platform's own money, as every hand-over was before a rider's money was kept
+     * apart, and a rider who holds none of it is refused with the reason that the currency has to be named.
+     *
      * @param string $collectedBy 'seller' or 'admin', which is what the ledger row records as the sort of user who collected
      * @param int|string|null $forSellerId the shop that must own the delivery man, or null when the platform collects
-     * @param mixed $amountInBaseMoney the amount already converted into the money `cash_in_hand` is kept in, by the screen's own converter
+     * @param mixed $amountInBaseMoney the amount already converted into the money `cash_in_hand` is kept in, by the screen's own converter; an
+     *     amount of another currency is that currency's own, as typed
+     * @param string|null $currencyCode the currency handed over, or null for the platform's own money
      * @return CourierCashCollection `Collected`, or the refusal to answer with; anything but `Collected` wrote nothing
      */
     public function collect(
@@ -117,24 +132,49 @@ class DeliveryManWalletService
         int|string|null $collectorId,
         int|string|null $forSellerId,
         mixed $amountInBaseMoney,
+        ?string $currencyCode = null,
     ): CourierCashCollection {
         if (!is_numeric($amountInBaseMoney) || self::compare((string) $amountInBaseMoney, '0') <= 0) {
             return CourierCashCollection::NotAnAmount;
         }
 
-        $amount = (string) $amountInBaseMoney;
+        // Written the way the delivery wrote it, so that all of what one order left can be handed over where the store converts.
+        $amount = $this->balances->isKeptPerCurrency() ? self::normalize((float) $amountInBaseMoney) : (string) $amountInBaseMoney;
+        $currency = $this->balances->otherThanThePlatforms(currencyCode: $currencyCode);
 
-        return DB::transaction(function () use ($deliveryManId, $collectedBy, $collectorId, $forSellerId, $amount): CourierCashCollection {
-            $wallet = DeliverymanWallet::query()
-                ->where('delivery_man_id', $deliveryManId)
-                ->lockForUpdate()
-                ->first();
+        if ($currency !== null) {
+            if (!$this->balances->isKeptPerCurrency()) {
+                return CourierCashCollection::MoreThanCashInHand;
+            }
+
+            $amount = $this->balances->amountInCoins(amount: $amount, currencyCode: $currency);
+
+            if ($amount === null) {
+                return CourierCashCollection::NotAnAmount;
+            }
+        }
+
+        return DB::transaction(function () use (
+            $deliveryManId,
+            $collectedBy,
+            $collectorId,
+            $forSellerId,
+            $amount,
+            $currency,
+            $currencyCode,
+        ): CourierCashCollection {
+            /** @var DeliverymanWallet|DeliverymanBalance|null $wallet */
+            $wallet = $this->balances->rowOf(deliveryManId: $deliveryManId, currencyCode: $currency)->lockForUpdate()->first();
 
             if ($forSellerId !== null && !$this->courierWorksForTheShop(deliveryManId: $deliveryManId, sellerId: $forSellerId)) {
                 return CourierCashCollection::NotThisSellersCourier;
             }
 
             if ($wallet === null || self::compare($wallet->cash_in_hand ?? 0, $amount) < 0) {
+                if (blank($currencyCode) && self::compare($wallet?->cash_in_hand ?? 0, '0') <= 0 && $this->balances->holdsOtherMoney($deliveryManId)) {
+                    return CourierCashCollection::NameTheCurrency;
+                }
+
                 return CourierCashCollection::MoreThanCashInHand;
             }
 
@@ -144,6 +184,7 @@ class DeliveryManWalletService
                 id: $deliveryManId,
                 transactionType: 'cash_in_hand',
                 userId: $collectorId,
+                currencyCode: $currency,
             ));
 
             $wallet->forceFill(['cash_in_hand' => self::sub($wallet->cash_in_hand, $amount)])->save();

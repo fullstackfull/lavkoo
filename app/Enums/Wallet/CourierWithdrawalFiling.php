@@ -24,6 +24,9 @@ enum CourierWithdrawalFiling: string
      */
     case NotAnAmount = 'not_an_amount';
 
+    /** No currency was named and there is nothing to withdraw in the platform's own money, only in another currency, which has to be named. */
+    case NameTheCurrency = 'name_the_currency';
+
     public function wasFiled(): bool
     {
         return $this === self::Filed;

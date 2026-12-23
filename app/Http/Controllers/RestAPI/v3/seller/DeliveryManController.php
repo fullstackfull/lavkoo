@@ -4,6 +4,7 @@ namespace App\Http\Controllers\RestAPI\v3\seller;
 
 use App\Enums\PagedList;
 use App\Http\Controllers\Controller;
+use App\Services\DeliveryManBalanceService;
 use App\Services\Platform\PasswordPolicy;
 use App\Http\Requests\API\v3\DeliveryManAddRequest;
 use App\Models\DeliveryMan;
@@ -200,6 +201,7 @@ class DeliveryManController extends Controller
         $data = array();
         $data['delivery_man'] = $delivery_man;
         $data['withdrawbale_balance'] = $withdrawbale_balance;
+        $data += app(DeliveryManBalanceService::class)->forAnApp(deliveryManId: $delivery_man?->id);
         return response()->json($data, 200);
     }
 
@@ -322,8 +324,10 @@ class DeliveryManController extends Controller
             return response()->json(['message' => translate('invalid_deliveryman!')], 403);
         }
 
+        $balances = app(DeliveryManBalanceService::class);
         $orders = $this->ordersOfTheShopsDeliveryMan(deliveryManId: $id, sellerId: $seller->id)
             ->select('id', 'deliveryman_charge', 'order_status', 'delivery_man_id', 'updated_at')
+            ->when($balances->isKeptPerCurrency(), static fn ($query) => $query->addSelect('currency_code', 'currency_rate'))
             ->latest('updated_at')
             ->paginate($request['limit'], ['*'], 'page', $request['offset']);
 
@@ -335,6 +339,7 @@ class DeliveryManController extends Controller
         $data['withdrawable_balance'] = $withdrawable_balance;
         $data['delivery_man'] = $delivery_man;
         $data['orders'] = $orders->items();
+        $data += $balances->forAnApp(deliveryManId: $id);
 
         return response()->json($data, 200);
     }

@@ -124,6 +124,7 @@ class DeliveryManService
             'orders' => $orders,
             'total_earn' => $this->delivery_man_total_earn($deliveryMan['id']),
             'withdrawable_balance' => $this->delivery_man_withdrawable_balance($deliveryMan['id']),
+            'rider_account' => app(DeliveryManBalanceService::class)->accountOf(deliveryManId: $deliveryMan['id']),
             'search' => $request['searchValue'],
             'type' => $request['type'],
         ];

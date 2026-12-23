@@ -121,7 +121,7 @@
   {
    "row": "d:145",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built and on the branches under review: d145, taxreports. Built and reviewed, under repair: tills."
+   "outcome": "Built, waiting for a CI run: couriercash, d145, taxreports, tills."
   },
   {
    "row": "d:146",
@@ -311,7 +311,7 @@
   {
    "row": "g:298",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: couriercash."
+   "outcome": "Built, waiting for a CI run: couriercash."
   },
   {
    "row": "g:341",
@@ -381,7 +381,7 @@
   {
    "row": "i:140",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: couriercash."
+   "outcome": "Built, waiting for a CI run: couriercash."
   },
   {
    "row": "i:181",

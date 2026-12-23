@@ -305,6 +305,8 @@ changed.
   cash across many orders, so by construction the figure is the collecting operator's money and not one market's.
   **The recommendation is today's behaviour**, which the card already pins with tests: leave it as the operator's,
   because giving it another owner would be asserting that a rider's float belongs to a market.
+  **Decided on 2026-12-23 under the owner's delegation of 2026-12-20:** the cash is kept in each currency of the orders it came from, behind a
+  setting that ships off. It names a currency and no market, so nothing is asserted about the float. See `DECISIONS.md`.
 
 ---
 

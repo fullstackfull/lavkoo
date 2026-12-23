@@ -308,6 +308,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/Seo/StorefrontSitemap.php' => 'a sitemap lists one shop\'s catalogue',
         'app/Services/Shipping/DestinationShippingCost.php' => 'a cart is filled in one shop; the book of routes reads its country out of it',
         'app/Services/ShippingMethodService.php' => 'a way to ship is offered by a shop',
+        'app/Services/Staff/StaffCountryScope.php' => 'the money of a rider is of the shops that sell in its currency',
         'app/Services/Staff/StaffOrderVisibility.php' => 'the orders are the shops\' the scope has already read out of the employee\'s countries',
         'app/Services/Staff/StaffSearchHits.php' => 'the products are the shops\' the scope has already read out of the employee\'s countries',
         'app/Services/StockClearanceProductService.php' => 'a discount is typed in the money of the shop the product is sold in',

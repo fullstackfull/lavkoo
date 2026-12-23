@@ -7,6 +7,7 @@ use App\Models\DeliveryMan;
 use App\Models\Order;
 use App\Models\OrderTransaction;
 use App\Models\Seller;
+use App\Services\DeliveryManBalanceService;
 use App\Utils\ImageManager;
 
 /**
@@ -93,7 +94,8 @@ trait ClosesASellerAccountOnlyWhenNothingIsOutstanding
     {
         return DeliveryMan::whereHas('wallet', function ($query) {
             return $query->where('current_balance', '!=', 0)->where('cash_in_hand', '!=', 0);
-        })->where('seller_id', $sellerId)->count();
+        })->where('seller_id', $sellerId)->count()
+            + app(DeliveryManBalanceService::class)->countOfRidersNotClearInAnotherCurrency(sellerId: $sellerId);
     }
 
     /** An order of this seller's that is still on its way to a customer. */

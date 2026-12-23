@@ -357,6 +357,9 @@ class OrderStorefrontSnapshotTest extends TestCase
             // Reads the rate into the GROUP BY of the per-vendor product-sale totals, for the same reason and with the same guard: without
             // it two currencies of one vendor would be summed into a single figure. Writes nothing.
             'app/Http/Controllers/Admin/VendorProductSaleReportController.php',
+            // Asks for the column beside the currency, on the courier's list of deliveries, so that the service below can say whose money each of
+            // them is; and only while a courier's money is kept in each currency (d:145). Writes nothing.
+            'app/Http/Controllers/RestAPI/v3/seller/DeliveryManController.php',
             // `app/Http/Controllers/Vendor/TransactionReportController.php` was here: it carried the order's rate onto the seller's copy
             // of the settlement row itself. It stopped naming the column at 67c9da8c, which collapsed its forty inline lines into the one
             // row builder its own SCREEN already asked -- `TransactionReportService`, listed below, which reads the rate for it now. The
@@ -401,6 +404,9 @@ class OrderStorefrontSnapshotTest extends TestCase
             // proving that by comparing the sum of order_amount before and after. Those four properties are why a backfill does not make the
             // record stop meaning what it says -- it fills rows that said nothing, and says so where it cannot know.
             'app/Services/Checkout/OrderCurrencyBackfill.php',
+            // READS it to decide which of a courier's balances an order's cash goes to: at a rate of one the order's own currency, and at any other
+            // the wallet, which is the platform's own money (d:145). Writes nothing.
+            'app/Services/DeliveryManBalanceService.php',
             // READS it to decide whether an order's amounts are stated to a courier in the currency the order names: at a rate of one they are,
             // and at any other the shipment is held, because what such a rate means is not for a courier's request to guess. Writes nothing.
             'app/Services/Fulfillment/Support/ProviderCurrency.php',

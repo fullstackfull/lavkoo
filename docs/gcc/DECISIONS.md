@@ -2633,3 +2633,19 @@ Taken on 2026-12-23 under the owner's delegation of 2026-12-20. Both corrections
 **What stays open.** Sales settled before this are not repaired; taking money back from a shop is the owner's word, and the read-only queries that find them are given privately. A sale paid from a customer's wallet at a shop's till pays the shop nothing today, which has its own record and a setting that ships off. A refund of a discounted counter sale gives back the price before the discount.
 
 **Proof.** `TheSettlementOfADeliveryTest`, `AShopWithdrawsWhatItsCounterSaleWasPaidTest`, `ASummaryOfTheTransactionReportTotalsItsOwnColumnsTest` and `V3PosPaidAmountGuardTest`, on SQLite and on MariaDB 10.11.
+
+### A rider's money is kept in each currency of the orders it came from, and an employee reaches it by that currency (`i:140`, `g:298`, `d:145`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+
+**What is decided.** What a rider earned, the cash they hold, what they asked for and what they were paid are kept per currency, under GCC-15 of the numbered table (balances and ledgers separate by store, company and currency) and section 3.7. The wallet row stays the platform's own money; `deliveryman_balances` holds every other currency, one row for a rider and a currency. `delivery_man_transactions` gains a nullable `currency_code`; a row that names none is the platform's own money. A hand-over and a withdrawal name one currency and move that one only. A rider belongs to no market, so an employee restricted to some markets is judged by the currency a request names: they need every market that sells in it, and a request that names none is refused.
+
+**Refused, and why.** One figure in the operator's money, which adds dinars to riyals. Converting a dinar into a riyal to keep one wallet: the rider carries dinars. Guessing the market of a rider from an address or a last order: one rider serves several markets. Rewriting the balances of before: their split was never recorded.
+
+**What changes.** No balance moves as it ships: `gcc.couriers.cash_is_kept_per_currency` and `gcc.staff.money_actions.scoped` are both off, and a test compares a rider's whole day (rows, answers, screens, files, pushes and statements) with a record made on the commit before. With the first on, screens, exports and answers show a line for each currency held; answers keep every field they had, which is the platform's own money, and gain `balances_by_currency`. With the second on, the rider and shop withdrawal lists, their exports, the views, the decisions and the hand-over follow the employee's markets, and the wallet's bonus rules are written only by an employee who is not restricted. An amount of ONE order on a rider's screen or file is always in that order's currency, whatever the settings.
+
+**How to reverse it.** Settle first and switch after: collect the cash and decide the withdrawals of every balance in another currency, then set `GCC_COURIERS_CASH_IS_KEPT_PER_CURRENCY=false`. A balance left behind stays on its row and is shown nowhere until the setting is on again. The table and the column stay; the migration refuses to be rolled back while either names a currency.
+
+**What stays open.** Both settings are switched off. The rider's own app is not in the three repositories: until it names a currency, a request it sends means the platform's own money. Changing the platform's default currency later changes which currency the old wallet row is read as, and no tool converts it.
+
+**Proof.** `ARidersMoneyIsKeptInEachCurrencyTest`, `ARidersOneWalletIsWhatItWasTest`, `ARidersDinarsConcurrencyTest`, `ARidersMoneyInEachCurrencyMigrationTest`, `StaffMoneyActionsTest` and, in the seller app, `a_riders_money_in_each_currency_test.dart`.

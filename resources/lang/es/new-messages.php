@@ -8033,4 +8033,7 @@ return [
 	'the_same_merchants_so_they_replace_the_saved_ones' => 'Del mismo comercio: sustituyen a las guardadas',
 	'another_merchants_so_it_gets_an_account_of_its_own_and_this_one_only_finishes_the_payments_it_took' => 'De otro comercio: recibe una cuenta propia para los pagos nuevos, y esta solo termina los pagos que cobró',
 	'merchant' => 'Comercio',
+	'which_money_is_handed_over' => '¿Qué moneda se entrega?',
+	'this_delivery_man_holds_cash_of_another_currency_choose_which_one_is_handed_over' => 'Este repartidor solo tiene efectivo en otra moneda. Elija la moneda que se entrega.',
+	'your_earnings_are_in_another_currency_choose_which_one_to_withdraw' => 'Sus ganancias están en otra moneda. Elija la moneda que desea retirar.',
 ];

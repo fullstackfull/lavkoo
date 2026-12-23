@@ -9,6 +9,7 @@ use App\Enums\PagedList;
 use App\Events\WithdrawStatusUpdateEvent;
 use App\Exports\DeliveryManWithdrawRequestExport;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Http\Requests\Vendor\DeliveryManWithdrawRequest;
 use App\Services\DeliveryManWalletService;
 use App\Services\DeliveryManWithdrawService;
@@ -30,6 +31,7 @@ class DeliverymanWithdrawController extends Controller
         private readonly DeliveryManWalletRepositoryInterface $deliveryManWalletRepo,
     )
     {
+        $this->middleware(ScopeOrdersToStaffCountries::class);
     }
 
     /**

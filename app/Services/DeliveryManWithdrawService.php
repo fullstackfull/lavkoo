@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\Wallet\CourierWithdrawalFiling;
+use App\Models\DeliverymanBalance;
 use App\Models\DeliverymanWallet;
 use App\Models\WithdrawRequest;
 use App\Traits\PreciseNumber;
@@ -17,6 +18,9 @@ class DeliveryManWithdrawService
 
     private const DENIED = 2;
 
+    public function __construct(private readonly DeliveryManBalanceService $balances)
+    {
+    }
 
     /**
      * What a delivery man may ask to be paid out of this wallet: the balance, less the cash they are still holding and what earlier
@@ -60,23 +64,55 @@ class DeliveryManWithdrawService
      * reading the wallet a second time outside the lock, and calling `Convert::usd()` there was a division by zero on a store whose USD
      * rate is unusable -- a 500 before this method could refuse.
      *
+     * A request is for ONE currency: its amount is reserved against what the courier earned in that currency, and the row names it. One that
+     * names none asks for the platform's own money, which is what every request asked for before a courier's money was kept in each currency.
+     * An amount of another currency is that currency's own, and is not converted.
+     *
+     * @param string|null $currencyCode the currency asked for, or null for the platform's own money
+     *
      * @return CourierWithdrawalFiling `Filed`, or the refusal to answer with; anything but `Filed` wrote nothing
      */
-    public function file(int|string $deliveryManId, int|string|null $parentId, mixed $amount, mixed $note): CourierWithdrawalFiling
-    {
-        $amountInWalletCurrency = app(WithdrawRequestService::class)->getWithdrawAmountInWalletCurrency(requestedAmount: $amount);
+    public function file(
+        int|string $deliveryManId,
+        int|string|null $parentId,
+        mixed $amount,
+        mixed $note,
+        ?string $currencyCode = null,
+    ): CourierWithdrawalFiling {
+        $currency = $this->balances->otherThanThePlatforms(currencyCode: $currencyCode);
+
+        if ($currency !== null && !$this->balances->isKeptPerCurrency()) {
+            return CourierWithdrawalFiling::BalanceDoesNotCover;
+        }
+
+        $amountInWalletCurrency = $currency === null
+            ? app(WithdrawRequestService::class)->getWithdrawAmountInWalletCurrency(requestedAmount: $amount)
+            : $this->balances->amountInCoins(amount: $amount, currencyCode: $currency);
 
         if ($amountInWalletCurrency === null || self::compare($amountInWalletCurrency, '0') <= 0) {
             return CourierWithdrawalFiling::NotAnAmount;
         }
 
-        return DB::transaction(function () use ($deliveryManId, $parentId, $note, $amountInWalletCurrency): CourierWithdrawalFiling {
-            $wallet = DeliverymanWallet::query()
-                ->where('delivery_man_id', $deliveryManId)
-                ->lockForUpdate()
-                ->first();
+        return DB::transaction(function () use (
+            $deliveryManId,
+            $parentId,
+            $note,
+            $amountInWalletCurrency,
+            $currency,
+            $currencyCode,
+        ): CourierWithdrawalFiling {
+            /** @var DeliverymanWallet|DeliverymanBalance|null $wallet */
+            $wallet = $this->balances->rowOf(deliveryManId: $deliveryManId, currencyCode: $currency)->lockForUpdate()->first();
+            $withdrawable = $this->withdrawableOf($wallet);
 
-            if ($wallet === null || self::compare($this->withdrawableOf($wallet), $amountInWalletCurrency) < 0) {
+            if ($wallet === null || self::compare($withdrawable, $amountInWalletCurrency) < 0) {
+                if (
+                    blank($currencyCode) && self::compare($withdrawable, '0') <= 0
+                    && $this->balances->holdsOtherMoney(deliveryManId: $deliveryManId, figure: 'withdrawable_balance')
+                ) {
+                    return CourierWithdrawalFiling::NameTheCurrency;
+                }
+
                 return CourierWithdrawalFiling::BalanceDoesNotCover;
             }
 
@@ -88,6 +124,7 @@ class DeliveryManWithdrawService
                 'approved' => 0,
                 'created_at' => now(),
                 'updated_at' => now(),
+                ...$this->balances->recordedAs(currencyCode: $currency),
             ]);
 
             $wallet->forceFill([
@@ -155,6 +192,9 @@ class DeliveryManWithdrawService
      * claimed exactly one row, so a repeat decides nothing. The wallet is read under its row lock inside the same transaction that writes
      * it, so a second decision waits and then reads what the first committed.
      *
+     * The money moves on the balance of the currency the request names, whatever the setting says by the day it is decided: what was reserved in
+     * dinars is paid or released in dinars.
+     *
      * @return bool false when the request was no longer pending, and nothing was written
      */
     public function settle(object $request, object $withdraw): bool
@@ -165,11 +205,15 @@ class DeliveryManWithdrawService
             return false;
         }
 
-        return DB::transaction(function () use ($request, $withdraw): bool {
-            $wallet = DeliverymanWallet::query()
-                ->where('delivery_man_id', $withdraw['delivery_man_id'])
-                ->lockForUpdate()
-                ->first();
+        $currency = $this->balances->otherThanThePlatforms(currencyCode: $withdraw['currency_code'] ?? null);
+
+        return DB::transaction(function () use ($request, $withdraw, $currency): bool {
+            /** @var DeliverymanWallet|DeliverymanBalance|null $wallet */
+            $wallet = $this->balances->rowOf(deliveryManId: $withdraw['delivery_man_id'], currencyCode: $currency)->lockForUpdate()->first();
+
+            if ($wallet === null && $currency !== null) {
+                return false;
+            }
 
             $claimed = WithdrawRequest::query()
                 ->where(['id' => $withdraw['id'], 'approved' => 0])
@@ -179,7 +223,9 @@ class DeliveryManWithdrawService
                 return false;
             }
 
-            $movement = $this->getUpdateData(request: $request, wallet: $wallet, withdraw: $withdraw)['wallet'];
+            $movement = $currency === null
+                ? $this->getUpdateData(request: $request, wallet: $wallet, withdraw: $withdraw)['wallet']
+                : $this->movementOf(balance: $wallet, amount: $withdraw['amount'], isApproved: (int) $request['approved'] === self::APPROVED);
 
             if ($wallet !== null && $movement !== []) {
                 $wallet->forceFill($movement)->save();
@@ -187,5 +233,23 @@ class DeliveryManWithdrawService
 
             return true;
         });
+    }
+
+    /**
+     * What a decision moves on a balance kept in exact decimals, where {@see getUpdateData()} adds the figures of the wallet as floats.
+     *
+     * @return array<string, string>
+     */
+    private function movementOf(object $balance, mixed $amount, bool $isApproved): array
+    {
+        $released = ['pending_withdraw' => self::sub($balance->pending_withdraw, $amount)];
+
+        return $isApproved
+            ? [
+                ...$released,
+                'total_withdraw' => self::add($balance->total_withdraw, $amount),
+                'current_balance' => self::sub($balance->current_balance, $amount),
+            ]
+            : $released;
     }
 }

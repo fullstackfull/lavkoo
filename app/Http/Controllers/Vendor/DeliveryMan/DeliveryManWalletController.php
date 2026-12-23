@@ -13,6 +13,7 @@ use App\Events\CashCollectEvent;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Vendor\DeliveryManWalletRequest;
 use App\Repositories\OrderStatusHistoryRepository;
+use App\Services\DeliveryManBalanceService;
 use App\Services\DeliveryManService;
 use App\Services\DeliveryManWalletService;
 use App\Traits\CommonTrait;
@@ -36,6 +37,7 @@ class DeliveryManWalletController extends BaseController
      * @param OrderRepositoryInterface $orderRepo
      * @param OrderStatusHistoryRepository $orderStatusHistoryRepo
      * @param DeliveryManService $deliveryManService
+     * @param DeliveryManBalanceService $balances
      */
     public function __construct(
         private readonly DeliveryManRepositoryInterface $deliveryManRepo,
@@ -44,6 +46,7 @@ class DeliveryManWalletController extends BaseController
         private readonly OrderRepositoryInterface       $orderRepo,
         private readonly OrderStatusHistoryRepository   $orderStatusHistoryRepo,
         private readonly DeliveryManService             $deliveryManService,
+        private readonly DeliveryManBalanceService      $balances,
     )
     {
     }
@@ -71,7 +74,8 @@ class DeliveryManWalletController extends BaseController
         } else {
             $withdrawAbleBalance = null;
         }
-        return view(DeliveryManWallet::INDEX[VIEW], compact('deliveryMan', 'withdrawAbleBalance'));
+        $riderAccount = $this->balances->accountOf(deliveryManId: $deliveryMan['id'] ?? null);
+        return view(DeliveryManWallet::INDEX[VIEW], compact('deliveryMan', 'withdrawAbleBalance', 'riderAccount'));
     }
 
     /**
@@ -119,7 +123,8 @@ class DeliveryManWalletController extends BaseController
         );
         $totalEarn = self::delivery_man_total_earn($id);
         $withdrawableBalance = self::delivery_man_withdrawable_balance($id);
-        return view(DeliveryManWallet::EARNING[VIEW], compact('deliveryMan', 'orders', 'totalEarn', 'withdrawableBalance', 'searchValue'));
+        $riderAccount = $this->balances->accountOf(deliveryManId: $deliveryMan['id'] ?? null);
+        return view(DeliveryManWallet::EARNING[VIEW], compact('deliveryMan', 'orders', 'totalEarn', 'withdrawableBalance', 'searchValue', 'riderAccount'));
     }
 
     /**
@@ -139,7 +144,8 @@ class DeliveryManWalletController extends BaseController
             filters: ['delivery_man_id' => $deliveryMan['id'], 'transaction_type' => 'cash_in_hand'],
             dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
-        return view(DeliveryManWallet::CASH_COLLECT[VIEW], compact('deliveryMan', 'transactions'));
+        $riderAccount = $this->balances->accountOf(deliveryManId: $deliveryMan['id']);
+        return view(DeliveryManWallet::CASH_COLLECT[VIEW], compact('deliveryMan', 'transactions', 'riderAccount'));
     }
 
     /**
@@ -159,17 +165,24 @@ class DeliveryManWalletController extends BaseController
      */
     public function collectCash(DeliveryManWalletRequest $request, string|int $id): RedirectResponse
     {
-        $amount = currencyConverter(amount: $request['amount'] ?? 0);
+        $currencyCode = $request['currency_code'];
+        $amount = withinTheCurrencyOf(currencyCode: $currencyCode, callback: static fn (): float|int => currencyConverter(amount: $request['amount'] ?? 0));
         $collection = $this->deliveryManWalletService->collect(
             deliveryManId: $id,
             collectedBy: 'seller',
             collectorId: auth('seller')->id(),
             forSellerId: auth('seller')->id(),
             amountInBaseMoney: $amount,
+            currencyCode: $currencyCode,
         );
 
         if ($collection === CourierCashCollection::NotThisSellersCourier) {
             ToastMagic::warning(translate('access_Denied') . '!');
+            return redirect()->back();
+        }
+
+        if ($collection === CourierCashCollection::NameTheCurrency) {
+            ToastMagic::warning(translate('this_delivery_man_holds_cash_of_another_currency_choose_which_one_is_handed_over'));
             return redirect()->back();
         }
 
@@ -180,7 +193,14 @@ class DeliveryManWalletController extends BaseController
 
         $deliveryMan = $this->deliveryManRepo->getFirstWhere(params: ['id' => $id]);
         if (!empty($deliveryMan['fcm_token'])) {
-            CashCollectEvent::dispatch('cash_collect_by_seller_message', 'delivery_man', $deliveryMan['app_language'] ?? getDefaultLanguage(), $amount, $deliveryMan['fcm_token']);
+            CashCollectEvent::dispatch(
+                'cash_collect_by_seller_message',
+                'delivery_man',
+                $deliveryMan['app_language'] ?? getDefaultLanguage(),
+                $amount,
+                $deliveryMan['fcm_token'],
+                $currencyCode,
+            );
         }
 
         ToastMagic::success(translate('amount_receive_successfully') . '!');

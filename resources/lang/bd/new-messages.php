@@ -764,4 +764,7 @@ return [
 	'the_same_merchants_so_they_replace_the_saved_ones' => 'একই মার্চেন্টের: সেগুলো সংরক্ষিতগুলোর জায়গা নেয়',
 	'another_merchants_so_it_gets_an_account_of_its_own_and_this_one_only_finishes_the_payments_it_took' => 'অন্য মার্চেন্টের: নতুন পেমেন্টের জন্য তার নিজের একটি অ্যাকাউন্ট হয়, আর এটি শুধু নিজের নেওয়া পেমেন্টগুলো সম্পন্ন করে',
 	'merchant' => 'মার্চেন্ট',
+	'which_money_is_handed_over' => 'কোন মুদ্রা হস্তান্তর করা হচ্ছে?',
+	'this_delivery_man_holds_cash_of_another_currency_choose_which_one_is_handed_over' => 'এই ডেলিভারি ম্যানের কাছে শুধু অন্য মুদ্রার নগদ আছে। কোন মুদ্রা হস্তান্তর করা হচ্ছে তা বেছে নিন।',
+	'your_earnings_are_in_another_currency_choose_which_one_to_withdraw' => 'আপনার আয় অন্য মুদ্রায় আছে। কোন মুদ্রা তুলতে চান তা বেছে নিন।',
 ];

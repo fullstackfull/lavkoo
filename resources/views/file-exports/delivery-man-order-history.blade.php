@@ -22,11 +22,11 @@
         @if ($data['type'] == 'earn')
             <th>{{translate('earning_Analytics')}}-</th>
             <th></th>
-            <th> {{translate('total_Earning').' '.'-'.' '.setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['total_earn'] ?? 0)) }} </th>
+            <th> {{translate('total_Earning').' '.'-'.' '}}{{ riderMoneyOfEach(account: $data['rider_account'] ?? null, figure: 'total_earn') ?? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['total_earn'] ?? 0)) }} </th>
             <th></th>
-            <th> {{translate('withdrawable_balance').' '.'-'.' '. setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['withdrawable_balance'] ?? 0)) }}</th>
+            <th> {{translate('withdrawable_balance').' '.'-'.' '}}{{ riderMoneyOfEach(account: $data['rider_account'] ?? null, figure: 'withdrawable_balance') ?? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['withdrawable_balance'] ?? 0)) }}</th>
             <th></th>
-            <th> {{translate('already_Withdrawn').' '.'-'.' '. setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['delivery_man']?->wallet?->total_withdraw ?? 0)) }}</th>
+            <th> {{translate('already_Withdrawn').' '.'-'.' '}}{{ riderMoneyOfEach(account: $data['rider_account'] ?? null, figure: 'total_withdraw') ?? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['delivery_man']?->wallet?->total_withdraw ?? 0)) }}</th>
         @else
             <th>{{translate('Search_Criteria').' '.'-'}}</th>
             <th></th>

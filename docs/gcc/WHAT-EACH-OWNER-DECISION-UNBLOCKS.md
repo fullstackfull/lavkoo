@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**59 criteria hang off a decision: 52 filed under the owner class and 7 filed elsewhere while waiting on one first. They are answered by 35 questions, and every one of those is in the register today.**
+**57 criteria hang off a decision: 50 filed under the owner class and 7 filed elsewhere while waiting on one first. They are answered by 33 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -31,13 +31,13 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 1 | Financial decision 3: whether an admin-cancelled wallet-paid order refunds itself | 1 |
 | 1 | Financial decision 4: what a payment a gateway took is worth in the stored unit (E-V1) | 0 |
 | 1 | Financial decision 5: what happens when a refund takes back more points than are held | 1 |
-| 1 | Financial decision 9: how a figure summed over SIX currencies is displayed | 1 |
+| 1 | Financial decision 9: how a figure summed over SIX currencies is displayed | 0 |
 | 1 | The three measured arithmetic defects, which all sit behind financial decision 1 | 1 |
 | 1 | The reserved money rules of D18 and its family | 6 |
 | 1 | Item 11: what a return naming no order line means | 0 |
 | 1 | Item 19: which currencies this MyFatoorah account is contracted to settle | 1 |
 | 1 | Is an order edit's RETURN a share of the original payment | 2 |
-| 1 | Whose money is a rider's cash-in-hand figure | 1 |
+| 1 | Whose money is a rider's cash-in-hand figure | 0 |
 | 2 | Does a storefront need an identity distinct from its country | 0 |
 | 2 | The canonical phone column, or a suffix scan | 1 |
 | 2 | The chosen canonical URL form, and whether the Saudi root stays at `/` | 0 |
@@ -69,7 +69,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | The order in which the security set and the GCC chain are merged | 1 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 1 |
-| | **total** | **59** |
+| | **total** | **57** |
 
 ## Criteria this page maps to no question — 0
 
@@ -159,12 +159,6 @@ Register section 1.
 
 - `e:351` — A refund cannot take points below zero (refuse, clamp or allow and report: owner choice)
 
-## Financial decision 9: how a figure summed over SIX currencies is displayed — 1
-
-Register section 1.
-
-- `d:145` — Invoice, e-mail, export and courier-cash figures use the order's own currency, not the session or default
-
 ## The three measured arithmetic defects, which all sit behind financial decision 1 — 1
 
 Register section 1.
@@ -194,12 +188,6 @@ Register section 1.
 
 - `d:238` — The refund flow uses it, so that a refund is not re-converted at the refund-time rate
 - `d:241` — A refund made through the flow after an exchange-rate or settings change returns exactly the amount paid
-
-## Whose money is a rider's cash-in-hand figure — 1
-
-Register section 1.
-
-- `i:140` — Amounts shown in a push
 
 ## The canonical phone column, or a suffix scan — 1
 

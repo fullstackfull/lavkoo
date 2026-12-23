@@ -842,6 +842,7 @@ class OrderController extends BaseController
                 cashInHandInBaseMoney: $order['payment_method'] == 'cash_on_delivery' ? $order['order_amount'] : 0,
                 creditedBy: 'seller',
                 creditorId: auth('seller')->id(),
+                order: $order,
             );
         }
 

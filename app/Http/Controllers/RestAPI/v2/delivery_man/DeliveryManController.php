@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\RestAPI\v2\delivery_man;
 
+use App\Services\DeliveryManBalanceService;
 use App\Services\DeliveryManWalletService;
 use App\Enums\PagedList;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
@@ -83,7 +84,8 @@ class DeliveryManController extends Controller
         $completed_delivery = $order->where('order_status', 'delivered')->count();
         $pause_delivery = $order->where('is_pause', 1)->count();
         $pending_delivery = $order->where('order_status', 'pending')->count();
-        $total_deposit = DeliveryManTransaction::where(['delivery_man_id' => $request['delivery_man']['id'], 'transaction_type' => 'cash_in_hand'])->sum('credit');
+        $balances = app(DeliveryManBalanceService::class);
+        $total_deposit = $balances->depositedBy(deliveryManId: $request['delivery_man']['id']);
 
         $request['delivery_man']['withdrawable_balance'] = $withdrawable_balance;
         $request['delivery_man']['current_balance'] = $wallet->current_balance ?? 0;
@@ -97,6 +99,10 @@ class DeliveryManController extends Controller
         $request['delivery_man']['pause_delivery'] = $pause_delivery;
         $request['delivery_man']['total_deposit'] = $total_deposit;
         $request['delivery_man']['average_rating'] = count($delivery_man->rating) > 0 ? number_format($delivery_man->rating[0]->average, 2, '.', ' ') : 0;
+
+        foreach ($balances->forAnApp(deliveryManId: $request['delivery_man']['id']) as $field => $perCurrency) {
+            $request['delivery_man'][$field] = $perCurrency;
+        }
 
         return response()->json($request['delivery_man'], 200);
     }
@@ -247,6 +253,7 @@ class DeliveryManController extends Controller
                 cashInHandInBaseMoney: $cashInHand,
                 creditedBy: 'delivery_man',
                 creditorId: $deliveryMan['id'],
+                order: $order,
             );
         }
         if ($this->statusesThatTellTheBuyer->tellsTheBuyer((string) $request['status'])) {
@@ -587,6 +594,11 @@ class DeliveryManController extends Controller
 
         $data['total_delivery_count'] = $orders->count();
         $data['delivered_orders'] = $orders->where('order_status', 'delivered')->count();
+
+        foreach (app(DeliveryManBalanceService::class)->forAnApp(deliveryManId: $delivery_man->id) as $field => $perCurrency) {
+            $data[$field] = $perCurrency;
+        }
+
         return response()->json($data);
     }
 
@@ -694,6 +706,7 @@ class DeliveryManController extends Controller
         $data['limit'] = $request['limit'];
         $data['offset'] = $request['offset'];
         $data['deposit'] = $collect_cash_history->items();
+        $data += app(DeliveryManBalanceService::class)->forAnApp(deliveryManId: $delivery_man_id);
 
         return response()->json($data, 200);
     }

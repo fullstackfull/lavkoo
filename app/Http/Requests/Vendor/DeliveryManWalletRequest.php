@@ -25,6 +25,7 @@ class DeliveryManWalletRequest extends FormRequest
     {
         return [
             'amount' => 'required|numeric|gt:0',
+            'currency_code' => 'nullable|string|max:8',
         ];
     }
 }

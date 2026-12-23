@@ -113,7 +113,6 @@ const ANSWERED_BY = [
     'a:734' => 'consent-model',
     'a:780' => 'seller-customer-search',
     'd:77' => 'invoice-number',
-    'd:145' => 'six-currency-layout',
     'd:238' => 'order-edit-return',
     'd:241' => 'order-edit-return',
     // `d:360` left on 2026-12-22: PERM-05 is decided and built, and the row is MET. What is left of it is an operator's.
@@ -140,7 +139,6 @@ const ANSWERED_BY = [
     'h:189' => 'tax-regime',
     'h:365' => 'noon-listings',
     'i:113' => 'push-topics',
-    'i:140' => 'cash-in-hand',
     'i:332' => 'coupon-limits',
     'i:357' => 'coupon-limits',
     'i:455' => 'legal-versions',

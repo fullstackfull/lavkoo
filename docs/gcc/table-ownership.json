@@ -565,6 +565,10 @@
             "scope": "derived",
             "by": "delivery_man_id -> delivery_men.seller_id"
         },
+        "deliveryman_balances": {
+            "scope": "derived",
+            "by": "delivery_man_id -> delivery_men.seller_id"
+        },
         "deliveryman_wallets": {
             "scope": "derived",
             "by": "delivery_man_id -> delivery_men.seller_id"

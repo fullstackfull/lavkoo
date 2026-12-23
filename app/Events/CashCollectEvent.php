@@ -13,10 +13,16 @@ class CashCollectEvent
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
     /**
-     * Create a new event instance.
+     * @param string|null $currencyCode the currency handed over, or null for the platform's own money
      */
-    public function __construct(public string $key, public string $type, public string $lang, public float $amount, public string $fcmToken)
-    {
+    public function __construct(
+        public string $key,
+        public string $type,
+        public string $lang,
+        public float $amount,
+        public string $fcmToken,
+        public ?string $currencyCode = null,
+    ) {
         //
     }
 

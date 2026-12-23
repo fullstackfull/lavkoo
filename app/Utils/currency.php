@@ -8,7 +8,9 @@ use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Wallet\WalletRowMoney;
 use Brick\Math\BigDecimal;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\HtmlString;
 
 if (!function_exists('getActiveCurrencies')) {
     /**
@@ -645,6 +647,36 @@ if (!function_exists('accountMoneyOfEach')) {
             static fn (string|int $code): string => accountMoney(currencyCode: (string) $code, amount: $account[$code][$figure] ?? 0),
             array_keys($account ?: ['' => []]),
         ));
+    }
+}
+
+if (!function_exists('riderMoney')) {
+    /**
+     * One amount of a rider's: a hand-over of cash, a withdrawal, a figure of a balance, in the currency its row names. A row that names none is the
+     * platform's own money, and prints what it always printed.
+     */
+    function riderMoney(?string $currencyCode, string|int|float|null $amount = 0): string
+    {
+        return withinTheCurrencyOf(
+            currencyCode: $currencyCode,
+            callback: static fn (): string => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $amount), currencyCode: getCurrencyCode()),
+        );
+    }
+}
+
+if (!function_exists('riderMoneyOfEach')) {
+    /**
+     * One figure of what a rider holds, a line for each currency and never added: null while a rider's money is not kept apart, for the screen to print the
+     * one balance it has.
+     *
+     * @param Collection<int, array<string, mixed>>|null $account what `DeliveryManBalanceService::accountOf()` answers
+     */
+    function riderMoneyOfEach(?Collection $account, string $figure): ?HtmlString
+    {
+        return $account === null ? null : new HtmlString($account->map(static fn (array $line): string => e(riderMoney(
+            currencyCode: $line['is_platform_money'] ? null : $line['currency_code'],
+            amount: $line[$figure],
+        )))->implode('<br>'));
     }
 }
 

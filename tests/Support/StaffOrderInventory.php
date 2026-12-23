@@ -186,12 +186,12 @@ final class StaffOrderInventory
             'reason' => 'Purchase orders to suppliers are not customer orders: they have no order, no order line and no country of their own.',
         ],
         DeliveryManCashCollectController::class => [
-            'class' => self::OUT, 'slice' => 'owner',
-            'reason' => 'The platform takes the cash a courier is holding, and the figure it acts on is the courier\'s wallet balance: the cash of every market\'s orders they delivered, in one column, with no market of its own. A courier belongs to no market in this schema either, so there is nothing to narrow the screen BY, and narrowing it by the orders behind the balance would show a restricted employee a share of a total the balance cannot be split into. StaffOrderRoutes names this family in its own note on the money switch; what a restricted employee may see or collect of a courier\'s cash is the owner\'s to say, and until then no scope middleware runs on this screen.',
+            'class' => self::SCOPED, 'slice' => 'slice 3',
+            'reason' => 'The platform takes the cash a rider is holding. A rider belongs to no market, so what is judged is the currency of the cash: with the money switch on an employee sees and collects a rider\'s cash in the currencies whose every market is theirs, and nothing of it while a rider has one wallet for the money of every market. With that switch off the screen names no order and is not narrowed. Every action has a rule in StaffOrderRoutes.',
         ],
         DeliverymanWithdrawController::class => [
-            'class' => self::OUT, 'slice' => 'owner',
-            'reason' => 'Deciding a courier\'s withdrawal request moves the same wallet balance, and is out for the same reason: StaffOrderRoutes\' note on the money switch already names this controller as outside that regime, with no scope middleware on it at all, because a courier belongs to no market.',
+            'class' => self::SCOPED, 'slice' => 'slice 3',
+            'reason' => 'The withdrawal requests of riders: with the money switch on the list, its export, the details and the decision follow the currency the request names, and a request that names none is refused to a restricted employee. With that switch off they are not narrowed. Every action has a rule in StaffOrderRoutes.',
         ],
         InhouseShopController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 4', 'by' => 'the promotion screens',

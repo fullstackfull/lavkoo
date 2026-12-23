@@ -183,6 +183,31 @@ class TheTwoVendorMessagesBehindTheSwitchTest extends OrderNotificationTestCase
         $this->assertSame($expectedKey, $this->theKeyOfTheVendorsPush());
     }
 
+    // ---- no message of the two prints an amount ----------------------------------------------------------------------------------
+
+    /**
+     * A push about a due payment or a refund says that it happened and which order it is about, and leaves the figure to the screen it opens, which prints it in
+     * the order's own currency (i:140). So there is no amount in it that could be in the wrong one: neither in the words nor in the data beside them.
+     */
+    public function test_neither_a_due_payment_nor_a_refund_carries_an_amount(): void
+    {
+        config([self::SWITCH => true]);
+        $this->aVendorOrder();
+        Order::query()->whereKey(self::ORDER)->update(['order_amount' => 4321.987, 'currency_code' => 'KWD', 'currency_rate' => 1]);
+
+        $this->theCustomerPaysTheDueAmount();
+        foreach (['refund_request', 'approved', 'rejected', 'refunded'] as $status) {
+            $this->aRefundIs(status: $status, amount: 1234.567);
+        }
+
+        $pushes = $this->pushesSent();
+        $this->assertCount(7, $pushes, 'the due payment, and each state of the refund: the last two tell the customer as well');
+        foreach ($pushes as $push) {
+            $said = (string) json_encode($push->data()['message']);
+            $this->assertDoesNotMatchRegularExpression('/4[,.]?321|1[,.]?234|KWD|SAR/', $said);
+        }
+    }
+
     // ---- the world ---------------------------------------------------------------------------------------------------------------
 
     /** An order of a vendor, sold in the default storefront, whose seller has a device. */
@@ -203,12 +228,12 @@ class TheTwoVendorMessagesBehindTheSwitchTest extends OrderNotificationTestCase
     }
 
     /** The refund as its four raisers pass it: the event carries the row itself, and the only field the push reads is its id. */
-    private function aRefundIs(string $status): void
+    private function aRefundIs(string $status, float $amount = 0): void
     {
         event(new RefundEvent(
             status: $status,
             order: Order::findOrFail(self::ORDER),
-            refund: ['id' => self::REFUND_ID],
+            refund: ['id' => self::REFUND_ID, 'amount' => $amount],
             orderDetails: null,
         ));
     }

@@ -272,7 +272,7 @@ class StaffOrderRouteInventoryTest extends TestCase
      */
     public function test_a_route_whose_service_reads_the_money_of_the_orders_is_found_though_its_own_body_reads_none(): void
     {
-        $this->assertSame(['POST admin/delivery-man/cash-receive/{id}'], $this->scanner->controllers()[DeliveryManCashCollectController::class]['orderRoutes']);
+        $this->assertSame(['GET admin/delivery-man/collect-cash/{id}', 'POST admin/delivery-man/cash-receive/{id}'], $this->scanner->controllers()[DeliveryManCashCollectController::class]['orderRoutes']);
     }
 
     /**

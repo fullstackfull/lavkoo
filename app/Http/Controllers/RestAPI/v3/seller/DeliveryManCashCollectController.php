@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\RestAPI\v3\seller;
 
 use App\Enums\PagedList;
+use App\Enums\Wallet\CourierCashCollection;
+use App\Events\CashCollectEvent;
 use App\Http\Controllers\Controller;
 use App\Models\DeliveryMan;
 use App\Models\DeliveryManTransaction;
+use App\Services\DeliveryManBalanceService;
 use App\Services\DeliveryManWalletService;
 use App\Services\Money\TheStoresExchangeRate;
 use App\Utils\BackEndHelper;
@@ -17,7 +20,7 @@ use Illuminate\Support\Facades\Validator;
 class DeliveryManCashCollectController extends Controller
 {
 
-    public function list(Request $request, $id): JsonResponse
+    public function list(Request $request, $id, DeliveryManBalanceService $balances): JsonResponse
     {
         $validator = Validator::make($request->all(), [
             // How many rows and which page. `nullable` and not `required`: this route has never asked for either field, and
@@ -47,6 +50,7 @@ class DeliveryManCashCollectController extends Controller
         $data['limit'] = $request['limit'];
         $data['offset'] = $request['offset'];
         $data['collected_cash'] = $transactions->items();
+        $data += $balances->forAnApp(deliveryManId: $deliveryMan['id']);
 
         return response()->json($data, 200);
     }
@@ -62,12 +66,14 @@ class DeliveryManCashCollectController extends Controller
      *
      * The seller types the figure in the money they see; `cash_in_hand` is kept in the base money, which is what every credit of it adds
      * (the order's stored `order_amount`). Converted once here so that the guard, the ledger row and the debit cannot drift into different
-     * units, which is how the debit came to move the typed figure against a base-money balance.
+     * units, which is how the debit came to move the typed figure against a base-money balance. An amount of another currency is that currency's
+     * own and is not converted.
      */
     public function cash_receive(Request $request, DeliveryManWalletService $walletService): JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'amount' => 'required|numeric|gt:0',
+            'currency_code' => 'nullable|string|max:8',
         ]);
 
         if ($validator->fails()) {
@@ -79,20 +85,42 @@ class DeliveryManCashCollectController extends Controller
         }
 
         $deliveryManId = $request->deliveryman_id;
-        $received = BackEndHelper::currency_to_usd($request->input('amount'));
+        $currencyCode = $request->input('currency_code');
+        $received = withinTheCurrencyOf(
+            currencyCode: $currencyCode,
+            callback: static fn (): float|int => BackEndHelper::currency_to_usd($request->input('amount')),
+        );
 
-        if (!$walletService->collect(
+        $collection = $walletService->collect(
             deliveryManId: $deliveryManId,
             collectedBy: 'seller',
             collectorId: $request->seller->id,
             forSellerId: $request->seller->id,
             amountInBaseMoney: $received,
-        )->wasCollected()) {
+            currencyCode: $currencyCode,
+        );
+
+        if ($collection === CourierCashCollection::NameTheCurrency) {
+            return response()->json([
+                'message' => translate('this_delivery_man_holds_cash_of_another_currency_choose_which_one_is_handed_over'),
+            ], 403);
+        }
+
+        if (!$collection->wasCollected()) {
             return response()->json(['message' => translate('receive_amount_can_not_be_more_than_cash_in_hand!')], 403);
         }
 
         $deliveryMan = DeliveryMan::query()->find($deliveryManId);
-        if (!empty($deliveryMan?->fcm_token)) {
+        if (!empty($deliveryMan?->fcm_token) && app(DeliveryManBalanceService::class)->isKeptPerCurrency()) {
+            CashCollectEvent::dispatch(
+                'cash_collect_by_seller_message',
+                'delivery_man',
+                $deliveryMan->app_language ?? getDefaultLanguage(),
+                $received,
+                $deliveryMan->fcm_token,
+                $currencyCode,
+            );
+        } elseif (!empty($deliveryMan?->fcm_token)) {
             $message = Helpers::push_notificatoin_message('cash_collect_by_seller_message', 'delivery_man', $deliveryMan->app_language ?? Helpers::default_lang());
             if ($message != null) {
                 Helpers::send_push_notif_to_device($deliveryMan->fcm_token, [

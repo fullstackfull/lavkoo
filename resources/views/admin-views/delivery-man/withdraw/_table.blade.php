@@ -14,7 +14,7 @@
             @foreach($withdrawRequests as $key=>$withdraw)
             <tr>
                 <td><span class="k-num">{{$withdrawRequests->firstItem()+$key}}</span></td>
-                <td class="k-table__num"><span class="k-num">{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $withdraw['amount']), currencyCode: getCurrencyCode())}}</span></td>
+                <td class="k-table__num"><span class="k-num">{{ riderMoney(currencyCode: $withdraw['currency_code'], amount: $withdraw['amount']) }}</span></td>
                 <td>
                     @if ($withdraw->deliveryMan)
                         <span class="title-color text-wrap d-block max-w-400">

@@ -243,13 +243,19 @@ trait PushNotificationTrait
         }
     }
 
-    protected function cashCollectNotification(string $key, string $type, string $lang, float $amount, string $fcmToken): void
-    {
+    /** What a rider reads when cash is taken off them: the sign and the decimals of the currency they handed over. */
+    protected function cashCollectNotification(
+        string $key,
+        string $type,
+        string $lang,
+        float $amount,
+        string $fcmToken,
+        ?string $currencyCode = null,
+    ): void {
         $value = $this->pushNotificationMessage($key, $type, $lang);
         if ($value) {
-            $formattedAmount = setCurrencySymbol(amount: usdToDefaultCurrency(amount: $amount), currencyCode: getCurrencyCode());
             $data = [
-                'title' => $formattedAmount . ' ' . translate('_cash_deposit'),
+                'title' => riderMoney(currencyCode: $currencyCode, amount: $amount) . ' ' . translate('_cash_deposit'),
                 'description' => $value,
                 'image' => '',
                 'type' => 'wallet',

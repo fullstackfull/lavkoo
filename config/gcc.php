@@ -83,6 +83,12 @@ return [
         |   - a seller's withdrawal request may be opened and decided only when the shop's market is one of the employee's. Which market a
         |     shop's money belongs to is `SellerMarketScope`'s rule, read and not restated; while the seller market grants are off -- every
         |     installation today -- a shop's money is the DEFAULT storefront's, so a one-market platform keeps working;
+        |   - a rider's withdrawal request, and a hand-over of the cash a rider holds, belong to the market whose currency they name: the lists,
+        |     the export, the screens and the decision answer the employee of that market, and where two markets share a currency, the
+        |     employee who has every one of them. A request that names no currency belongs to no market and is refused, which is every one
+        |     filed while `gcc.couriers.cash_is_kept_per_currency` is off;
+        |   - the list and the export of the sellers' withdrawal requests hold the requests the employee may decide;
+        |   - the rules of a wallet bonus are refused: a bonus is one rule for every market's customers;
         |   - a hand-made wallet credit is refused. `users.wallet_balance` is ONE global balance and a customer belongs to no market in this
         |     schema, so there is no market such a credit could be checked against, and a platform-wide money write is not an act of one
         |     market. The per-market accounts of GCC-15 are what would change that answer, and they are dormant.
@@ -1523,6 +1529,22 @@ return [
             'GCC_WHAT_A_REFERRAL_REWARD_PAYS',
             App\Services\Referral\WhatAReferralRewardPays::ONE_FIGURE_FOR_EVERY_WRITER,
         ),
+    ],
+
+    'couriers' => [
+        // Whether what a rider earned and the cash they hold are kept in EACH CURRENCY the orders were in (i:140, GCC-15). Off by default, and off means the
+        // platform of today: one wallet, to which every delivery adds, so 10.500 dinars and 100 riyals make 110.500 of nothing. When it is on, an order
+        // sold in another currency is added to the rider's balance in that currency (`deliveryman_balances`), and the wallet row every rider has goes on
+        // being the platform's own money, with every balance already on it left as it stands. A hand-over of cash and a withdrawal name ONE currency and are
+        // checked against, and taken off, that one; the push to the rider prints its sign and its decimals; the panels, the exports and the apps show a
+        // line for each currency held, and no figure is the sum of two.
+        //
+        // It is dormant until `2027_03_11_100000_keep_a_riders_money_in_each_currency` has run. Anything but true reads as off.
+        //
+        // To reverse it, settle first and switch after: collect the cash and decide the withdrawals of every balance in another currency, then turn it
+        // off. The screens read the wallet alone again, so a balance left behind is kept on its row but shown nowhere. A withdrawal already filed in
+        // another currency is still settled in it.
+        'cash_is_kept_per_currency' => filter_var(env('GCC_COURIERS_CASH_IS_KEPT_PER_CURRENCY', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'coupons' => [

@@ -7,7 +7,9 @@ use App\Http\Controllers\Admin\Marketplace\PayoutController;
 use App\Http\Controllers\Admin\Vendor\VendorController;
 use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
+use App\Models\DeliveryManTransaction;
 use App\Models\VendorPayoutRequest;
+use App\Models\WithdrawRequest;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffMarketplaceRoutes;
@@ -36,7 +38,7 @@ use Tests\TestCase;
  * scopes do not restrict reaching the same URL.
  *
  * The world: seller 1's shop is granted Kuwait, seller 2's Saudi Arabia, seller 3's both. Withdrawal 501 is seller 1's, 502 is seller 2's,
- * 503 is seller 3's and 504 is a delivery man's, which names no seller at all.
+ * 503 is seller 3's and 504 is a delivery man's, which names no seller and no currency. 505 and 506 are delivery men's too, of dinars and of riyals.
  */
 class StaffMoneyActionsTest extends TestCase
 {
@@ -44,14 +46,15 @@ class StaffMoneyActionsTest extends TestCase
     use RestoresLanguageFiles;
 
     /**
-     * The admin screens whose actions move money and which this requirement is about. Only the two that are OUTSIDE the staff-scope regime
-     * are listed, because the test below asks the route table which of their routes no scope middleware covers.
+     * The admin screens whose every action is about money, which the test below asks the route table about: which of their routes does no scope
+     * middleware cover?
      *
      * @var list<class-string>
      */
     private const MONEY_SCREENS = [
         'App\\Http\\Controllers\\Admin\\Marketplace\\PayoutController',
         'App\\Http\\Controllers\\Admin\\Deliveryman\\DeliverymanWithdrawController',
+        'App\\Http\\Controllers\\Admin\\Deliveryman\\DeliveryManCashCollectController',
     ];
 
     /** Payout 601 is the Kuwaiti shop's, 602 the Saudi shop's, 603 the shop granted both markets', and 604 names no shop at all. */
@@ -80,6 +83,22 @@ class StaffMoneyActionsTest extends TestCase
 
     private const UNRESTRICTED_STAFF = 6;
 
+    /** Withdrawals of riders: 505 of dinars, 506 of riyals, and 504, filed before a request named its money. */
+    private const DINARS_OF_A_RIDER = '505';
+
+    private const RIYALS_OF_A_RIDER = '506';
+
+    private const RIDERS_MONEY_OF_NO_CURRENCY = '504';
+
+    /** Every route of a rider's withdrawals that names one, by name: its verb and the parameter that carries the id. */
+    private const RIDER_WITHDRAWAL_ACTIONS = [
+        'admin.delivery-man.withdraw-view' => ['GET', 'withdraw_id'],
+        'admin.delivery-man.withdraw-update-status' => ['POST', 'id'],
+    ];
+
+    /** The four rules a wallet top-up is topped up by: every market's at once, so writing one is a platform act. */
+    private const BONUS_ACTIONS = ['addBonusSetup', 'updateStatus', 'deleteBonus', 'update'];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -94,6 +113,7 @@ class StaffMoneyActionsTest extends TestCase
         $this->switchStaffScopesOn();
         config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.default_country' => 'SA']);
         config([StaffOrderRoutes::MONEY_ACTIONS_SWITCH => false, SellerMarketScope::SWITCH => false]);
+        config(['gcc.couriers.cash_is_kept_per_currency' => false]);
     }
 
     protected function tearDown(): void
@@ -101,6 +121,8 @@ class StaffMoneyActionsTest extends TestCase
         $this->restoreLanguageFiles();
         Schema::dropIfExists('withdraw_requests');
         Schema::dropIfExists('vendor_payout_requests');
+        Schema::dropIfExists('delivery_man_transactions');
+        Schema::dropIfExists('deliveryman_balances');
         Schema::dropIfExists(SellerMarketScope::TABLE);
 
         parent::tearDown();
@@ -374,20 +396,188 @@ class StaffMoneyActionsTest extends TestCase
         $this->assertTrue($this->reachesAddFund());
     }
 
+    // ---- the list of the shops' withdrawals ------------------------------------------------------------------------------
+
+    /** The list and the file hold the requests the same employee may decide, whichever side of the grants the platform is on. */
+    public function test_the_list_and_the_file_of_the_shops_withdrawals_hold_the_ones_the_employee_may_decide(): void
+    {
+        config([StaffOrderRoutes::MONEY_ACTIONS_SWITCH => true, SellerMarketScope::SWITCH => true]);
+
+        foreach ([self::KUWAITI_STAFF => ['KW', [501]], self::SAUDI_STAFF => ['SA', [502]]] as $staff => [$country, $theirs]) {
+            $this->signInFrom(adminId: $staff, countries: [$country]);
+
+            foreach (['admin.vendors.withdraw_list', 'admin.vendors.withdraw-list-export-excel'] as $screen) {
+                $this->assertSame($theirs, $this->withdrawalsOnTheScreen(routeName: $screen), $screen . ' for ' . $country);
+            }
+            foreach ([501, 502, 503] as $withdrawal) {
+                $this->assertSame(in_array($withdrawal, $theirs, true), $this->reachesWithdrawStatus(withdrawId: (string) $withdrawal), 'the decision on ' . $withdrawal);
+            }
+        }
+
+        config([SellerMarketScope::SWITCH => false]);
+        $this->assertSame([501, 502, 503], $this->withdrawalsOnTheScreen(routeName: 'admin.vendors.withdraw_list'), 'with no grants every shop is the default market\'s');
+
+        $this->signInAsStaff(adminId: self::UNRESTRICTED_STAFF);
+        $this->assertSame([501, 502, 503], $this->withdrawalsOnTheScreen(routeName: 'admin.vendors.withdraw_list'));
+    }
+
+    // ---- the money of riders ---------------------------------------------------------------------------------------------
+
+    public function test_with_the_money_switch_off_a_restricted_employee_reaches_the_money_of_every_rider(): void
+    {
+        $this->signInFrom(adminId: self::KUWAITI_STAFF, countries: ['KW']);
+
+        foreach (self::RIDER_WITHDRAWAL_ACTIONS as $routeName => [$method, $parameter]) {
+            foreach ([self::DINARS_OF_A_RIDER, self::RIYALS_OF_A_RIDER, self::RIDERS_MONEY_OF_NO_CURRENCY] as $withdrawal) {
+                $this->assertTrue($this->reaches(routeName: $routeName, method: $method, path: [$parameter => $withdrawal]), $routeName . ' on ' . $withdrawal);
+            }
+        }
+        $this->assertSame([504, 505, 506], $this->withdrawalsOnTheScreen(routeName: 'admin.delivery-man.withdraw-list'));
+        $this->assertTrue($this->reachesTheCashScreen());
+        $this->assertTrue($this->reachesTheCashHandOver(currencyCode: 'SAR'));
+
+        foreach (self::BONUS_ACTIONS as $action) {
+            $this->assertSame(['none'], StaffOrderRoutes::ruleOf(controller: CustomerWalletController::class, method: $action), $action);
+        }
+    }
+
+    /** The details and the decision ask for every market of the currency the request names, and a request that names none is nobody's. */
+    public function test_a_riders_withdrawal_is_seen_and_decided_by_the_market_of_the_currency_it_names(): void
+    {
+        config([StaffOrderRoutes::MONEY_ACTIONS_SWITCH => true]);
+
+        foreach (self::RIDER_WITHDRAWAL_ACTIONS as $routeName => [$method, $parameter]) {
+            foreach ([
+                self::KUWAITI_STAFF => ['KW', self::DINARS_OF_A_RIDER, self::RIYALS_OF_A_RIDER],
+                self::SAUDI_STAFF => ['SA', self::RIYALS_OF_A_RIDER, self::DINARS_OF_A_RIDER],
+            ] as $staff => [$country, $theirs, $anothers]) {
+                $this->signInFrom(adminId: $staff, countries: [$country]);
+
+                $this->assertTrue($this->reaches(routeName: $routeName, method: $method, path: [$parameter => $theirs]), $routeName . ' of ' . $country);
+                // 501 is a shop's own request: its money is judged by the shop, at the shop's screen.
+                foreach ([$anothers, self::RIDERS_MONEY_OF_NO_CURRENCY, '501', '999999', '0' . $theirs] as $refused) {
+                    $this->assertFalse($this->reaches(routeName: $routeName, method: $method, path: [$parameter => $refused]), $routeName . ' of ' . $refused . ' to ' . $country);
+                }
+            }
+
+            $this->signInAsStaff(adminId: self::UNRESTRICTED_STAFF);
+            foreach ([self::DINARS_OF_A_RIDER, self::RIYALS_OF_A_RIDER, self::RIDERS_MONEY_OF_NO_CURRENCY] as $withdrawal) {
+                $this->assertTrue($this->reaches(routeName: $routeName, method: $method, path: [$parameter => $withdrawal]), $routeName . ' of ' . $withdrawal . ' to an unrestricted employee');
+            }
+        }
+    }
+
+    public function test_the_list_and_the_file_of_the_riders_withdrawals_hold_the_currencies_of_the_employees_markets(): void
+    {
+        config([StaffOrderRoutes::MONEY_ACTIONS_SWITCH => true]);
+
+        foreach ([['admin.delivery-man.withdraw-list', 'GET'], ['admin.delivery-man.withdraw-list', 'POST'], ['admin.delivery-man.withdraw-list-export', 'GET']] as [$screen, $method]) {
+            foreach ([self::KUWAITI_STAFF => ['KW', [505]], self::SAUDI_STAFF => ['SA', [506]]] as $staff => [$country, $theirs]) {
+                $this->signInFrom(adminId: $staff, countries: [$country]);
+                $this->assertSame($theirs, $this->withdrawalsOnTheScreen(routeName: $screen, method: $method), $method . ' ' . $screen . ' for ' . $country);
+            }
+
+            $this->signInAsStaff(adminId: self::UNRESTRICTED_STAFF);
+            $this->assertSame([504, 505, 506], $this->withdrawalsOnTheScreen(routeName: $screen, method: $method), $method . ' ' . $screen);
+        }
+    }
+
+    /** Two markets that sell in one currency cannot be told apart by it, so the employee of one of them is refused and the employee of both is not. */
+    public function test_a_currency_of_two_markets_asks_for_both(): void
+    {
+        config([StaffOrderRoutes::MONEY_ACTIONS_SWITCH => true]);
+        config(['gcc.storefronts.countries.AE.currency' => 'KWD']);
+        $view = fn (): bool => $this->reaches(routeName: 'admin.delivery-man.withdraw-view', method: 'GET', path: ['withdraw_id' => self::DINARS_OF_A_RIDER]);
+
+        $this->signInFrom(adminId: self::KUWAITI_STAFF, countries: ['KW']);
+        $this->assertFalse($view());
+        $this->assertSame([], $this->withdrawalsOnTheScreen(routeName: 'admin.delivery-man.withdraw-list'));
+
+        $this->signInFrom(adminId: self::KUWAITI_STAFF, countries: ['AE', 'KW']);
+        $this->assertTrue($view());
+        $this->assertSame([505], $this->withdrawalsOnTheScreen(routeName: 'admin.delivery-man.withdraw-list'));
+    }
+
+    /** While a rider has one wallet for the money of every market, no part of the cash is one market's: the screen and the hand-over are refused. */
+    public function test_a_riders_cash_is_refused_to_a_restricted_employee_until_it_is_kept_per_currency(): void
+    {
+        config([StaffOrderRoutes::MONEY_ACTIONS_SWITCH => true]);
+
+        $this->signInFrom(adminId: self::SAUDI_STAFF, countries: ['SA']);
+        $this->assertFalse($this->reachesTheCashScreen());
+        $this->assertFalse($this->reachesTheCashHandOver(currencyCode: 'SAR'));
+
+        $this->signInAsStaff(adminId: self::UNRESTRICTED_STAFF);
+        $this->assertTrue($this->reachesTheCashScreen());
+        $this->assertTrue($this->reachesTheCashHandOver(currencyCode: null));
+    }
+
+    public function test_a_riders_cash_is_collected_by_the_market_of_the_currency_handed_over(): void
+    {
+        config([StaffOrderRoutes::MONEY_ACTIONS_SWITCH => true]);
+        $this->keepARidersMoneyInEachCurrency();
+
+        foreach ([self::KUWAITI_STAFF => ['KW', 'KWD', 'SAR', [2]], self::SAUDI_STAFF => ['SA', 'SAR', 'KWD', [1]]] as $staff => [$country, $theirs, $anothers, $rows]) {
+            $this->signInFrom(adminId: $staff, countries: [$country]);
+
+            $this->assertTrue($this->reachesTheCashHandOver(currencyCode: $theirs), $country . ' collects ' . $theirs);
+            foreach ([$anothers, null, '', 'XXX'] as $refused) {
+                $this->assertFalse($this->reachesTheCashHandOver(currencyCode: $refused), $country . ' is refused ' . json_encode($refused));
+            }
+
+            $this->assertTrue($this->reachesTheCashScreen());
+            $this->assertSame($rows, DeliveryManTransaction::query()->orderBy('id')->pluck('id')->all(), 'the hand-overs listed to ' . $country);
+            $this->assertSame([$theirs], app(StaffCountryScope::class)->currenciesOfRiderMoneyOfTheRequest(), 'and the balances shown beside them');
+        }
+
+        $this->signInAsStaff(adminId: self::UNRESTRICTED_STAFF);
+        foreach (['KWD', 'SAR', null] as $currencyCode) {
+            $this->assertTrue($this->reachesTheCashHandOver(currencyCode: $currencyCode));
+        }
+        $this->assertTrue($this->reachesTheCashScreen());
+        $this->assertSame([1, 2, 3], DeliveryManTransaction::query()->orderBy('id')->pluck('id')->all());
+        $this->assertNull(app(StaffCountryScope::class)->currenciesOfRiderMoneyOfTheRequest());
+    }
+
+    /** A decision runs on the real row: nothing but the guard refuses it. */
+    public function test_a_decision_about_a_rider_is_never_narrowed_by_the_model(): void
+    {
+        config([StaffOrderRoutes::MONEY_ACTIONS_SWITCH => true]);
+        $this->signInFrom(adminId: self::KUWAITI_STAFF, countries: ['KW']);
+
+        $this->assertTrue($this->reaches(routeName: 'admin.delivery-man.withdraw-update-status', method: 'POST', path: ['id' => self::DINARS_OF_A_RIDER]));
+        $this->assertSame(6, WithdrawRequest::query()->count());
+    }
+
+    /** A bonus rule tops up the wallets of every market's customers, so writing one is refused to a restricted employee like a credit made by hand. */
+    public function test_the_rules_that_top_up_a_wallet_are_written_by_an_employee_who_is_not_restricted(): void
+    {
+        config([StaffOrderRoutes::MONEY_ACTIONS_SWITCH => true]);
+        $bonusRoutes = array_values(array_filter(
+            Route::getRoutes()->getRoutes(),
+            static fn ($route): bool => ltrim((string) $route->getControllerClass(), '\\') === CustomerWalletController::class
+                && in_array($route->getActionMethod(), self::BONUS_ACTIONS, true),
+        ));
+        $this->assertCount(count(self::BONUS_ACTIONS), array_unique(array_map(static fn ($route): string => $route->getActionMethod(), $bonusRoutes)));
+
+        foreach ([[self::KUWAITI_STAFF, false], [self::UNRESTRICTED_STAFF, true]] as [$staff, $isReached]) {
+            $isReached ? $this->signInAsStaff(adminId: $staff) : $this->signInFrom(adminId: $staff, countries: ['KW']);
+
+            foreach ($bonusRoutes as $route) {
+                $method = array_values(array_diff($route->methods(), ['HEAD']))[0];
+                $this->assertSame($isReached, $this->reaches(routeName: (string) $route->getName(), method: $method, path: []), $route->getActionMethod());
+            }
+        }
+    }
+
     // ---- the rest of the criterion, measured rather than claimed ------------------------------------------------------
 
     /**
-     * **What criterion 2 still does not cover, as a list the route table itself produces.**
+     * The money screens no staff country scope covers, as a list the route table itself produces: none.
      *
-     * The three actions above are the money actions of controllers the staff country scope already covers. Two whole screens are outside
-     * the regime: no `Scope...ToStaffCountries` middleware is on any of their routes, so a restricted employee reaches every one of them
-     * with the module permission alone -- five money-moving POSTs of the ledger payouts among them.
-     *
-     * This is evidence and not a fix, and it is a RATCHET in both directions: a money screen that gains a scope must be taken off this
-     * list, and one that loses it must be put on, so neither can happen silently. What closing `PayoutController` costs, measured while
-     * writing this: `StaffMarketplaceRoutes::isCovered()` resolves EVERY rule to product ids, and a payout names a seller and no product,
-     * so it needs that function restructured; and the slice-5 inventory, the document's six new rows and its pinned count of 54 marketplace
-     * actions all move with it. A delivery man belongs to no market in this schema at all, so that one needs a rule somebody decides.
+     * The payouts, the withdrawals of riders and the cash they hand over were each outside the regime once, with no `Scope...ToStaffCountries`
+     * middleware on any of their routes, so that the module permission alone reached them. A money screen that loses its scope is put on this
+     * list by the route table, so it cannot happen silently.
      */
     public function test_the_money_screens_that_no_staff_country_scope_covers_are_exactly_these(): void
     {
@@ -414,13 +604,7 @@ class StaffMoneyActionsTest extends TestCase
 
         sort($uncovered);
 
-        $this->assertSame([
-            'GET admin/delivery-man/withdraw-list',
-            'GET admin/delivery-man/withdraw-list-export',
-            'GET admin/delivery-man/withdraw-view/{withdraw_id}',
-            'POST admin/delivery-man/withdraw-list',
-            'POST admin/delivery-man/withdraw-update-status/{id}',
-        ], $uncovered);
+        $this->assertSame([], $uncovered);
     }
 
     /** And the twin of it: the screens this round DID bring inside the regime really are inside it. */
@@ -455,6 +639,63 @@ class StaffMoneyActionsTest extends TestCase
     private function reachesWithdrawView(string $withdrawId): bool
     {
         return $this->reaches(routeName: 'admin.vendors.withdraw_view', method: 'GET', path: ['withdrawId' => $withdrawId, 'vendorId' => '1']);
+    }
+
+    /** @param list<string> $countries the markets of the employee, in place of the ones a case gave them before */
+    private function signInFrom(int $adminId, array $countries): void
+    {
+        DB::table('admin_country_scopes')->where('admin_id', $adminId)->delete();
+        $this->giveCountries(adminId: $adminId, countries: $countries);
+        $this->signInAsStaff(adminId: $adminId);
+    }
+
+    /** @return list<int> the ids the screen reads through the model once its own middleware has run: a shop's screen the rows of no rider, a rider's the others */
+    private function withdrawalsOnTheScreen(string $routeName, string $method = 'GET'): array
+    {
+        $this->assertTrue($this->reaches(routeName: $routeName, method: $method, path: []), 'the list is reached: it is the rows that are narrowed');
+
+        return WithdrawRequest::query()
+            ->{str_starts_with($routeName, 'admin.vendors.') ? 'whereNull' : 'whereNotNull'}('delivery_man_id')
+            ->orderBy('id')
+            ->pluck('id')->map(static fn ($id): int => (int) $id)->all();
+    }
+
+    private function reachesTheCashScreen(): bool
+    {
+        return $this->reaches(routeName: 'admin.delivery-man.collect-cash', method: 'GET', path: ['id' => '9']);
+    }
+
+    private function reachesTheCashHandOver(?string $currencyCode): bool
+    {
+        return $this->reaches(
+            routeName: 'admin.delivery-man.cash-receive',
+            method: 'POST',
+            path: ['id' => '9'],
+            input: ['amount' => '1'] + ($currencyCode === null ? [] : ['currency_code' => $currencyCode]),
+        );
+    }
+
+    /** The migration on the ledger as it is today, with a hand-over of riyals, one of dinars and one filed before a row named its money. */
+    private function keepARidersMoneyInEachCurrency(): void
+    {
+        Schema::dropIfExists('deliveryman_balances');
+        Schema::dropIfExists('delivery_man_transactions');
+        Schema::create('delivery_man_transactions', static function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('delivery_man_id');
+            $table->decimal('credit', 40, 20)->default(0);
+            $table->string('transaction_type');
+            $table->timestamps();
+        });
+        (require database_path('migrations/2027_03_11_100000_keep_a_riders_money_in_each_currency.php'))->up();
+
+        foreach ([1 => 'SAR', 2 => 'KWD', 3 => null] as $id => $currencyCode) {
+            DB::table('delivery_man_transactions')->insert([
+                'id' => $id, 'delivery_man_id' => 9, 'credit' => 5, 'transaction_type' => 'cash_in_hand', 'currency_code' => $currencyCode,
+            ]);
+        }
+
+        config(['gcc.couriers.cash_is_kept_per_currency' => true]);
     }
 
     private function reachesPayout(string $routeName, string $method, string $payoutId): bool
@@ -500,19 +741,25 @@ class StaffMoneyActionsTest extends TestCase
      * Drives the real middleware on the real route, with the id where the action's own rule looks for it.
      *
      * @param array<string, string> $path
+     * @param array<string, string> $input
      */
-    private function reaches(string $routeName, string $method, array $path, string $middleware = ScopeOrdersToStaffCountries::class): bool
-    {
+    private function reaches(
+        string $routeName,
+        string $method,
+        array $path,
+        string $middleware = ScopeOrdersToStaffCountries::class,
+        array $input = [],
+    ): bool {
         $declared = Route::getRoutes()->getByName($routeName);
         $this->assertNotNull($declared, 'the route ' . $routeName . ' is declared');
 
         $uri = preg_replace_callback('/\{(\w+)\??\}/', static fn (array $match): string => rawurlencode($path[$match[1]] ?? '1'), '/' . $declared->uri());
-        $request = Request::create($uri, $method);
+        $request = Request::create($uri, $method, $input);
 
         $route = Route::getRoutes()->match($request);
         // A refusal is only evidence about the guard when the URL really is the action's own. A value that sends the request to another
         // route fails here rather than reading as a refusal.
-        $this->assertSame($routeName, $route->getName(), 'the URL built for ' . $routeName . ' resolves to ' . (string) $route->getName());
+        $this->assertSame($declared->uri(), $route->uri(), 'the URL built for ' . $routeName . ' resolves to ' . (string) $route->getName());
 
         $request->setRouteResolver(static fn () => $route);
         $route->bind($request);
@@ -535,6 +782,7 @@ class StaffMoneyActionsTest extends TestCase
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->unsignedBigInteger('delivery_man_id')->nullable();
             $table->decimal('amount', 16, 2)->default(0);
+            $table->string('currency_code', 8)->nullable();
             $table->unsignedTinyInteger('approved')->default(0);
             $table->timestamps();
         });
@@ -544,6 +792,14 @@ class StaffMoneyActionsTest extends TestCase
         }
 
         DB::table('withdraw_requests')->insert(['id' => 504, 'seller_id' => null, 'delivery_man_id' => 9, 'amount' => 10, 'created_at' => now(), 'updated_at' => now()]);
+
+        // The seller of a rider who works for a shop is on the row too: 505 is a rider of the SAUDI shop who earned dinars.
+        foreach ([505 => ['KWD', 2], 506 => ['SAR', 1]] as $id => [$currencyCode, $sellerId]) {
+            DB::table('withdraw_requests')->insert([
+                'id' => $id, 'seller_id' => $sellerId, 'delivery_man_id' => 9, 'amount' => 10, 'currency_code' => $currencyCode,
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
     }
 
     private function buildThePayoutRequests(): void

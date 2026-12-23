@@ -12098,4 +12098,7 @@ return [
 	'the_same_merchants_so_they_replace_the_saved_ones' => 'The same merchant\'s: they replace the saved ones',
 	'another_merchants_so_it_gets_an_account_of_its_own_and_this_one_only_finishes_the_payments_it_took' => 'Another merchant\'s: it gets an account of its own for new payments, and this one only finishes the payments it took',
 	'merchant' => 'Merchant',
+	'which_money_is_handed_over' => 'Which currency is being handed over?',
+	'this_delivery_man_holds_cash_of_another_currency_choose_which_one_is_handed_over' => 'This delivery man holds cash in another currency only. Choose the currency being handed over.',
+	'your_earnings_are_in_another_currency_choose_which_one_to_withdraw' => 'Your earnings are in another currency. Choose the currency you want to withdraw.',
 ];

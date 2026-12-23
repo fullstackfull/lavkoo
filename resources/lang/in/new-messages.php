@@ -603,4 +603,7 @@ return [
 	'the_same_merchants_so_they_replace_the_saved_ones' => 'उसी व्यापारी के: वे सहेजे गए क्रेडेंशियल की जगह लेते हैं',
 	'another_merchants_so_it_gets_an_account_of_its_own_and_this_one_only_finishes_the_payments_it_took' => 'किसी दूसरे व्यापारी के: नए भुगतानों के लिए उसका अपना खाता बनता है, और यह खाता केवल अपने लिए हुए भुगतान पूरे करता है',
 	'merchant' => 'व्यापारी',
+	'which_money_is_handed_over' => 'कौन-सी मुद्रा सौंपी जा रही है?',
+	'this_delivery_man_holds_cash_of_another_currency_choose_which_one_is_handed_over' => 'इस डिलीवरी मैन के पास केवल दूसरी मुद्रा का नकद है। सौंपी जा रही मुद्रा चुनें।',
+	'your_earnings_are_in_another_currency_choose_which_one_to_withdraw' => 'आपकी कमाई दूसरी मुद्रा में है। जिस मुद्रा को निकालना चाहते हैं उसे चुनें।',
 ];

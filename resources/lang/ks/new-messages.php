@@ -3116,4 +3116,7 @@ return [
 	'the_same_merchants_so_they_replace_the_saved_ones' => 'للتاجر نفسه: تحل محل المحفوظة',
 	'another_merchants_so_it_gets_an_account_of_its_own_and_this_one_only_finishes_the_payments_it_took' => 'لتاجر آخر: يُنشأ له حساب خاص به للمدفوعات الجديدة، ويقتصر هذا الحساب على إتمام المدفوعات التي استلمها',
 	'merchant' => 'التاجر',
+	'which_money_is_handed_over' => 'ما عملة النقد المُسلَّم؟',
+	'this_delivery_man_holds_cash_of_another_currency_choose_which_one_is_handed_over' => 'لا يحمل مندوب التوصيل هذا نقدًا إلا بعملة أخرى. اختر العملة التي يسلّمها.',
+	'your_earnings_are_in_another_currency_choose_which_one_to_withdraw' => 'أرباحك بعملة أخرى. اختر العملة التي تريد سحبها.',
 ];
