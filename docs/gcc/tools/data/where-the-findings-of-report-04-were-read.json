@@ -1,0 +1,981 @@
+{
+ "what_this_is": "For each finding of report 04 whose own row names no file and line, or no tag: the line it was read from, and how sure that reading is. The report is another session's and is not rewritten, so what its rows leave out is supplied here and printed in the reuse register.",
+ "written": "2026-12-23",
+ "read_at": {
+  "lavkoo": "7f42777",
+  "lavkooapp": "eedbbb8",
+  "lavkooappseller": "8ea0092"
+ },
+ "what_the_tags_mean": "VERIFIED: the line was opened at that commit and shows what the finding says. INFERRED: the line is the nearest one, and the finding rests on more than it shows; `shows` says on what. UNKNOWN: the code cannot answer at all, and the report's own row says so too.",
+ "how_it_is_kept_honest": "docs/gcc/tools/build_reuse_classification.php refuses a finding without an entry, an entry for a row that needs none, a name that is not the row's and an unknown tag. docs/gcc/tools/check_citations.php follows every place, and AuditCitationsResolveTest finds the words on the line at the commit.",
+ "rows": [
+  {
+   "row": "04:47",
+   "names": "`currencies` و`decimal_point_settings` و",
+   "at": "lavkoo:app/Utils/currency.php:101",
+   "words": "decimal_point_settings",
+   "state": "VERIFIED",
+   "shows": "One setting gives the number of decimals for every currency, two where it is empty."
+  },
+  {
+   "row": "04:50",
+   "names": "middleware `Localization` (يقرأ مفتاحاً",
+   "at": "lavkoo:app/Http/Controllers/SharedController.php:32",
+   "words": "session()->put('local'",
+   "state": "VERIFIED",
+   "shows": "The language is written under `local`. The middleware asks for `locale` (app/Http/Middleware/Localization.php), which no line of the application writes."
+  },
+  {
+   "row": "04:53",
+   "names": "`app.timezone`",
+   "at": "lavkoo:config/app.php:69",
+   "words": "'timezone'",
+   "state": "VERIFIED",
+   "shows": "One time zone for the whole process."
+  },
+  {
+   "row": "04:67",
+   "names": "أعمدة الخانتين وdouble (`myfatoorah_*`،",
+   "at": "lavkoo:database/migrations/2026_11_05_100000_create_provider_fulfillment_tables.php:56",
+   "words": "cod_amount",
+   "state": "VERIFIED",
+   "shows": "The amount to collect holds two decimals; the other narrow columns are created the same way."
+  },
+  {
+   "row": "04:71",
+   "names": "المخطط الأساسي غير المتتبَّع (dump والتر",
+   "at": "lavkoo:.gitignore:53",
+   "words": "*.sql",
+   "state": "VERIFIED",
+   "shows": "A database dump is left out of the repository, so the base schema cannot be read in it. What production holds stays unknown."
+  },
+  {
+   "row": "04:72",
+   "names": "المرتكزات المقترحة `Country` و`Storefron",
+   "at": "lavkoo:app/Models/Order.php:112",
+   "words": "'seller_is'",
+   "state": "VERIFIED",
+   "shows": "An order knows a seller and no company, country or storefront. A search of app and database for a legal entity or a storefront reference finds nothing."
+  },
+  {
+   "row": "04:73",
+   "names": "Models ميتة وجداول الإرث السوري",
+   "at": "lavkoo:app/Models/DeliverySyriaGovernorateRate.php:11",
+   "words": "class DeliverySyriaGovernorateRate",
+   "state": "INFERRED",
+   "shows": "One of the models of the Syrian integration. That the tables hold nothing the plan needs is a reading, not something the line shows."
+  },
+  {
+   "row": "04:84",
+   "names": "فهرس البحث والتطبيع العربي",
+   "at": "lavkoo:app/Services/Search/ArabicTextNormalizer.php:34",
+   "words": "class ArabicTextNormalizer",
+   "state": "VERIFIED",
+   "shows": "The Arabic normaliser of the search is there."
+  },
+  {
+   "row": "04:89",
+   "names": "القسائم (`coupons` و`getTotalCouponAmoun",
+   "at": "lavkoo:app/Utils/OrderManager.php:502",
+   "words": "getTotalCouponAmount",
+   "state": "VERIFIED",
+   "shows": "The one function that decides what a coupon takes off."
+  },
+  {
+   "row": "04:90",
+   "names": "Flash / Featured / Deal of the day",
+   "at": "lavkoo:app/Http/Controllers/Admin/Promotion/FlashDealController.php:114",
+   "words": "updateWhere(params: ['status' => 1, 'deal_type' => 'flash_deal']",
+   "state": "VERIFIED",
+   "shows": "Publishing one flash deal switches every other one off, for the whole system."
+  },
+  {
+   "row": "04:92",
+   "names": "SEO (`product_seos`، `seo_meta_info`، ال",
+   "at": "lavkoo:app/Models/ProductSeo.php:34",
+   "words": "class ProductSeo",
+   "state": "VERIFIED",
+   "shows": "A product's search texts have a table of their own."
+  },
+  {
+   "row": "04:93",
+   "names": "سجل الأسعار وسياسات التسعير",
+   "at": "lavkoo:app/Models/ProductPriceChange.php:14",
+   "words": "class ProductPriceChange",
+   "state": "VERIFIED",
+   "shows": "The record of price changes."
+  },
+  {
+   "row": "04:94",
+   "names": "Product Gallery (نسخ الملفات بين الدول)",
+   "at": "lavkoo:app/Http/Controllers/Admin/Product/ProductController.php:1081",
+   "words": "getProductGalleryView",
+   "state": "VERIFIED",
+   "shows": "The gallery a product is copied from."
+  },
+  {
+   "row": "04:95",
+   "names": "اختبارات انحدار للكتالوج",
+   "at": "lavkoo:phpunit.xml:8",
+   "words": "./tests/Unit",
+   "state": "INFERRED",
+   "shows": "The suite's directories. Annex E08 searched them for sixteen catalogue names and found none; the absence was not searched for again name by name."
+  },
+  {
+   "row": "04:106",
+   "names": "حارس `is_stock_decreased` لاسترجاع المخز",
+   "at": "lavkoo:app/Utils/OrderManager.php:118",
+   "words": "'is_stock_decreased' => $fromFlag",
+   "state": "VERIFIED",
+   "shows": "The mark is turned by a conditional update, so stock is given back once only."
+  },
+  {
+   "row": "04:109",
+   "names": "ترقيم الطلبات (ثلاث خوارزميات على تسلسل",
+   "at": "lavkoo:app/Http/Controllers/Admin/POS/POSOrderController.php:135",
+   "words": "100000 +",
+   "state": "VERIFIED",
+   "shows": "The panel's till counts the orders to number the next one; checkout reads the last number under a lock instead (app/Utils/OrderManager.php)."
+  },
+  {
+   "row": "04:110",
+   "names": "توليد الفاتورة من إعدادات حية",
+   "at": "lavkoo:app/Http/Controllers/Admin/Order/OrderController.php:613",
+   "words": "invoice_settings",
+   "state": "VERIFIED",
+   "shows": "The invoice is built from the settings of the moment it is printed."
+  },
+  {
+   "row": "04:113",
+   "names": "سياق المتجر والكيان في الدفع",
+   "at": "lavkoo:app/Traits/Payment.php:22",
+   "words": "new PaymentRequest",
+   "state": "VERIFIED",
+   "shows": "A payment request is written here and names neither a storefront nor a company."
+  },
+  {
+   "row": "04:114",
+   "names": "خطّاف `DeliverySyria` وكتابات التصحيح في",
+   "at": "lavkoo:app/Utils/OrderManager.php:1850",
+   "words": "DeliverySyriaClient",
+   "state": "VERIFIED",
+   "shows": "The Syrian courier is called while an order is being made. The diagnostic write the row speaks of is in app/Utils/module-helper.php."
+  },
+  {
+   "row": "04:124",
+   "names": "`Money` (MyFatoorah)",
+   "at": "lavkoo:app/Services/MyFatoorah/Money.php:49",
+   "words": "* 100",
+   "state": "VERIFIED",
+   "shows": "Every amount is counted in hundredths."
+  },
+  {
+   "row": "04:129",
+   "names": "`PaymentRoutingService` و`PaymentRouting",
+   "at": "lavkoo:app/Services/Marketplace/PaymentRoutingService.php:28",
+   "words": "hasTable('payment_routing_rules')",
+   "state": "VERIFIED",
+   "shows": "The service stands aside while the table is absent, and no migration of the repository creates it."
+  },
+  {
+   "row": "04:130",
+   "names": "`RefundService` (MyFatoorah)",
+   "at": "lavkoo:app/Services/MyFatoorah/RefundService.php:184",
+   "words": "$paid - $alreadyAsked",
+   "state": "VERIFIED",
+   "shows": "A refund may take no more than what was paid and not yet asked back."
+  },
+  {
+   "row": "04:132",
+   "names": "COD guard و`FULFILLMENT_ALLOW_MIXED_COD`",
+   "at": "lavkoo:app/Services/Fulfillment/CodAllocator.php:21",
+   "words": "$amountOwed * 100",
+   "state": "VERIFIED",
+   "shows": "The cash to collect is split in hundredths."
+  },
+  {
+   "row": "04:133",
+   "names": "البوابات الموروثة غير الخليجية و23 stub",
+   "at": "lavkoo:app/Traits/Payment.php:40",
+   "words": "'ssl_commerz'",
+   "state": "VERIFIED",
+   "shows": "The list of gateways a payment can be sent to starts here; annex E10 says which of them are stubs."
+  },
+  {
+   "row": "04:146",
+   "names": "`CodPolicy` و`CodAllocator` و`CheckoutCo",
+   "at": "lavkoo:app/Services/Fulfillment/FulfillmentMoney.php:37",
+   "words": ", 2)",
+   "state": "VERIFIED",
+   "shows": "Totals are rounded to two decimals."
+  },
+  {
+   "row": "04:147",
+   "names": "`CurrencyCode` و`ProviderCurrency` و`FUL",
+   "at": "lavkoo:config/fulfillment.php:59",
+   "words": "FULFILLMENT_CURRENCY",
+   "state": "VERIFIED",
+   "shows": "One currency for all fulfilment, the riyal unless told otherwise."
+  },
+  {
+   "row": "04:150",
+   "names": "`SaudiPhone` وبادئة `00966` وافتراضات `S",
+   "at": "lavkoo:app/Services/Fulfillment/Support/SaudiPhone.php:31",
+   "words": "'966'",
+   "state": "VERIFIED",
+   "shows": "A phone is normalised as a Saudi one."
+  },
+  {
+   "row": "04:152",
+   "names": "الشحن: `ShippingMethod` وقيد الدول و`Shi",
+   "at": "lavkoo:app/Models/ShippingZone.php:16",
+   "words": "'countries'",
+   "state": "VERIFIED",
+   "shows": "A zone lists countries and names no storefront."
+  },
+  {
+   "row": "04:154",
+   "names": "أدوات الجاهزية (`FulfillmentPreflight`،",
+   "at": "lavkoo:app/Console/Commands/FulfillmentPreflightCommand.php:16",
+   "words": "fulfillment:preflight",
+   "state": "VERIFIED",
+   "shows": "The readiness command."
+  },
+  {
+   "row": "04:155",
+   "names": "Fulfillment Account (لكل دولة أو كيان)",
+   "at": "lavkoo:config/fulfillment.php:124",
+   "words": "'providers'",
+   "state": "VERIFIED",
+   "shows": "Carriers are configured once for the platform. A search of app and database for an account of a carrier finds nothing."
+  },
+  {
+   "row": "04:156",
+   "names": "Delivery Syria",
+   "at": "lavkoo:app/Services/DeliverySyria/DeliverySyriaClient.php:46",
+   "words": "isEnabled()",
+   "state": "VERIFIED",
+   "shows": "The integration answers nothing unless it is switched on. Whether it stays is the owner's."
+  },
+  {
+   "row": "04:168",
+   "names": "Amazon: استكمال PR-C وفرع `amazon-feeds`",
+   "at": "lavkoo:app/Services/SalesChannels/Amazon/AmazonConnector.php:50",
+   "words": "class AmazonConnector",
+   "state": "VERIFIED",
+   "shows": "The Amazon connector is in the tree the report was read at. The state of the old pull request is not something the code can say."
+  },
+  {
+   "row": "04:169",
+   "names": "Trendyol (PR-D #13) وNoon (PR-E #14)",
+   "at": "lavkoo:app/Services/SalesChannels/Noon/NoonConnector.php:66",
+   "words": "class NoonConnector",
+   "state": "VERIFIED",
+   "shows": "The Noon connector is in the tree, and Trendyol's beside it."
+  },
+  {
+   "row": "04:170",
+   "names": "`ListingSyncService` و`ProductMatcher`",
+   "at": "lavkoo:app/Services/SalesChannels/Sync/ProductMatcher.php:24",
+   "words": "DB::table('products')",
+   "state": "VERIFIED",
+   "shows": "Candidates are looked for among all the platform's own products."
+  },
+  {
+   "row": "04:175",
+   "names": "`BuyerDataPurger` و`BuyerEchoScrubber`",
+   "at": "lavkoo:app/Services/SalesChannels/Dispatch/BuyerDataPurger.php:30",
+   "words": "class BuyerDataPurger",
+   "state": "VERIFIED",
+   "shows": "The buyer's details are taken out again by this class."
+  },
+  {
+   "row": "04:176",
+   "names": "شاشات الإدارة ومساراتها",
+   "at": "lavkoo:routes/admin/sales-channels.php:28",
+   "words": "module:sales_channels",
+   "state": "VERIFIED",
+   "shows": "The screens ask for the module and for nothing narrower."
+  },
+  {
+   "row": "04:177",
+   "names": "`App\\Services\\Marketplace`",
+   "at": "lavkoo:app/Services/Marketplace/SettlementEngine.php:32",
+   "words": "class SettlementEngine",
+   "state": "VERIFIED",
+   "shows": "The namespace serves the shops' settlements, not the sales channels."
+  },
+  {
+   "row": "04:186",
+   "names": "`CostLedger` و`operational_cost_entries`",
+   "at": "lavkoo:app/Services/OperationalCosts/CostLedger.php:16",
+   "words": "only writer",
+   "state": "VERIFIED",
+   "shows": "The class states that it alone writes the ledger, records a document once and deletes nothing."
+  },
+  {
+   "row": "04:188",
+   "names": "`InventoryCostLayerService` (FIFO)",
+   "at": "lavkoo:app/Services/OperationalCosts/InventoryCostLayerService.php:182",
+   "words": "lockForUpdate",
+   "state": "VERIFIED",
+   "shows": "Cost layers are taken under a lock."
+  },
+  {
+   "row": "04:191",
+   "names": "Odoo: الكود المدموج وحالة PR #15",
+   "at": "lavkoo:app/Services/Accounting/Odoo/OdooClient.php:37",
+   "words": "class OdooClient",
+   "state": "VERIFIED",
+   "shows": "The Odoo module is in the tree. Whether its migrations ran on production is not something the code can say."
+  },
+  {
+   "row": "04:192",
+   "names": "`OdooMoney`",
+   "at": "lavkoo:app/Services/Accounting/Odoo/OdooMoney.php:34",
+   "words": "DEFAULT_DECIMALS = 2",
+   "state": "VERIFIED",
+   "shows": "Two decimals unless the caller says otherwise."
+  },
+  {
+   "row": "04:196",
+   "names": "مسار السحب الموروث `withdraw_requests`",
+   "at": "lavkoo:app/Services/Marketplace/PayoutService.php:17",
+   "words": "withdraw_requests",
+   "state": "VERIFIED",
+   "shows": "The newer service describes the old flow beside it."
+  },
+  {
+   "row": "04:198",
+   "names": "لقطة الكيان القانوني على الفاتورة",
+   "at": "lavkoo:app/Http/Controllers/Admin/Order/OrderController.php:609",
+   "words": "company_name",
+   "state": "VERIFIED",
+   "shows": "The invoice names the company of the settings, read when it is printed."
+  },
+  {
+   "row": "04:200",
+   "names": "`Helpers::seller_sales_commission`",
+   "at": "lavkoo:app/Utils/Helpers.php:649",
+   "words": "number_format(",
+   "state": "VERIFIED",
+   "shows": "The commission is made into a text of two decimals."
+  },
+  {
+   "row": "04:218",
+   "names": "`banners.theme` و`/api/v1/theme/sections",
+   "at": "lavkoo:routes/rest_api/v1/api.php:477",
+   "words": "'sections'",
+   "state": "VERIFIED",
+   "shows": "The older theme address the published apps call."
+  },
+  {
+   "row": "04:219",
+   "names": "`SectionDataResolver`",
+   "at": "lavkoo:app/Services/Theme/SectionDataResolver.php:192",
+   "words": "Product::active()",
+   "state": "VERIFIED",
+   "shows": "A section reads the whole active catalogue."
+  },
+  {
+   "row": "04:220",
+   "names": "`AppCarouselSetting` و`newcontroller`",
+   "at": "lavkoo:app/Http/Controllers/Admin/AppCarouselController.php:15",
+   "words": "AppCarouselSetting::first()",
+   "state": "VERIFIED",
+   "shows": "One row for everybody. No route names `newcontroller`."
+  },
+  {
+   "row": "04:221",
+   "names": "مخطط جداول الثيم واختبارات الثيم",
+   "at": "lavkoo:app/Models/Theme.php:14",
+   "words": "class Theme",
+   "state": "VERIFIED",
+   "shows": "The model is there; no migration creates its table and no test names its services."
+  },
+  {
+   "row": "04:233",
+   "names": "منطق مكافأة الإحالة وقواعد كسب النقاط",
+   "at": "lavkoo:app/Http/Controllers/Admin/Order/OrderController.php:772",
+   "words": "ReferralCustomer::where",
+   "state": "VERIFIED",
+   "shows": "One of the places that reward a referral, outside any shared function."
+  },
+  {
+   "row": "04:236",
+   "names": "`delivery_country_codes` و`delivery_zip_",
+   "at": "lavkoo:app/Models/DeliveryZipCode.php:25",
+   "words": "'zipcode'",
+   "state": "VERIFIED",
+   "shows": "A post code is kept without a country."
+  },
+  {
+   "row": "04:238",
+   "names": "الموافقات والتفضيلات",
+   "at": "lavkoo:app/Models/Subscription.php:30",
+   "words": "'email'",
+   "state": "VERIFIED",
+   "shows": "A subscriber is an address and nothing more. No table of the repository records a choice about marketing."
+  },
+  {
+   "row": "04:239",
+   "names": "حذف الحساب",
+   "at": "lavkoo:app/Http/Controllers/RestAPI/v1/CustomerController.php:136",
+   "words": "$user->delete()",
+   "state": "VERIFIED",
+   "shows": "The account is deleted after asking about open orders and not about balances."
+  },
+  {
+   "row": "04:240",
+   "names": "`customer_wallets` و`customer_wallet_his",
+   "at": "lavkoo:app/Http/Controllers/Customer/RewardPointController.php:15",
+   "words": "increment('balance'",
+   "state": "VERIFIED",
+   "shows": "The older conversion of points still writes the older wallet table."
+  },
+  {
+   "row": "04:249",
+   "names": "`admin_roles` وعمود `module_access`",
+   "at": "lavkoo:app/Models/AdminRole.php:26",
+   "words": "'module_access'",
+   "state": "VERIFIED",
+   "shows": "A role's modules are kept in one text column."
+  },
+  {
+   "row": "04:250",
+   "names": "أفعال «المشرف الرئيسي فقط»",
+   "at": "lavkoo:app/Http/Controllers/Admin/Fulfillment/IntegrationCenterController.php:379",
+   "words": "admin_role_id === 1",
+   "state": "VERIFIED",
+   "shows": "One of the acts only the master administrator may do."
+  },
+  {
+   "row": "04:252",
+   "names": "`SellerStaffAccessMiddleware` (خريطة مقا",
+   "at": "lavkoo:app/Http/Middleware/SellerStaffAccessMiddleware.php:65",
+   "words": "requiredPermission",
+   "state": "VERIFIED",
+   "shows": "The permission is worked out from the address of the page."
+  },
+  {
+   "row": "04:253",
+   "names": "العزل اليدوي بـ`seller_id` في متحكمات Ve",
+   "at": "lavkoo:app/Http/Controllers/Vendor/Order/OrderController.php:124",
+   "words": "'seller_id' => $vendorId",
+   "state": "VERIFIED",
+   "shows": "The controller narrows by the seller by hand."
+  },
+  {
+   "row": "04:254",
+   "names": "`AuditLogger` و`AuditTrail` و`AuditTrail",
+   "at": "lavkoo:app/Services/AuditLogger.php:26",
+   "words": "class AuditLogger",
+   "state": "VERIFIED",
+   "shows": "One writer for the audit lines."
+  },
+  {
+   "row": "04:258",
+   "names": "جدول نطاقات الموظفين و Principal إداري",
+   "at": "lavkoo:app/Models/Admin.php:41",
+   "words": "'admin_role_id'",
+   "state": "VERIFIED",
+   "shows": "An employee has a role and no country. A search of the application for a scope of an employee finds nothing."
+  },
+  {
+   "row": "04:268",
+   "names": "`PushNotificationTrait` (بناء حمولة FCM)",
+   "at": "lavkoo:app/Traits/PushNotificationTrait.php:334",
+   "words": "sendPushNotificationToTopic",
+   "state": "VERIFIED",
+   "shows": "The trait builds and sends the notifications."
+  },
+  {
+   "row": "04:269",
+   "names": "`notification_messages` و`email_template",
+   "at": "lavkoo:app/Models/NotificationMessage.php:38",
+   "words": "translations()",
+   "state": "VERIFIED",
+   "shows": "A message carries its translations and no storefront."
+  },
+  {
+   "row": "04:271",
+   "names": "`ZenderOtpService` و`ZenderSetting`",
+   "at": "lavkoo:app/Services/ZenderOtpService.php:13",
+   "words": "ZenderSetting::first()",
+   "state": "VERIFIED",
+   "shows": "One account sends the codes of every customer."
+  },
+  {
+   "row": "04:272",
+   "names": "`NotificationAutomationService`",
+   "at": "lavkoo:app/Services/NotificationAutomationService.php:11",
+   "words": "class NotificationAutomationService",
+   "state": "VERIFIED",
+   "shows": "No other file of the application or its routes names the class."
+  },
+  {
+   "row": "04:276",
+   "names": "إغلاق متجر البائع (`temporary_close`)",
+   "at": "lavkoo:app/Utils/CartManager.php:765",
+   "words": "'temporary_close'",
+   "state": "VERIFIED",
+   "shows": "The cart asks whether the shop is closed for a while."
+  },
+  {
+   "row": "04:278",
+   "names": "`ApplySeoRedirects` و`redirects`",
+   "at": "lavkoo:app/Http/Middleware/ApplySeoRedirects.php:57",
+   "words": "catch (\\Throwable",
+   "state": "VERIFIED",
+   "shows": "A fault of the redirect table lets the page through."
+  },
+  {
+   "row": "04:280",
+   "names": "روابط `/go/{code}` و QR و`cart.recover`",
+   "at": "lavkoo:app/Console/Commands/SendAbandonedCartReminders.php:134",
+   "words": "addDays(30)",
+   "state": "VERIFIED",
+   "shows": "The signed address of a forgotten cart lives thirty days."
+  },
+  {
+   "row": "04:281",
+   "names": "DeliverySyria (معزول)",
+   "at": "lavkoo:app/Services/DeliverySyria/DeliverySyriaClient.php:20",
+   "words": "not enabled/configured",
+   "state": "VERIFIED",
+   "shows": "The class states that it does nothing unless it is configured."
+  },
+  {
+   "row": "04:282",
+   "names": "Analytics / Telemetry / Monitoring",
+   "at": "lavkoo:app/Services/Analytics/Analytics.php:21",
+   "words": "class Analytics",
+   "state": "VERIFIED",
+   "shows": "The recorder of the platform's own analytics."
+  },
+  {
+   "row": "04:283",
+   "names": "`subscriptions` وشريط الكوكيز",
+   "at": "lavkoo:app/Models/Subscription.php:29",
+   "words": "$fillable",
+   "state": "VERIFIED",
+   "shows": "No channel, no market, no date of a choice."
+  },
+  {
+   "row": "04:297",
+   "names": "`seller_wallets` و`withdraw_requests` (ا",
+   "at": "lavkoo:app/Models/SellerWallet.php:30",
+   "words": "'total_earning'",
+   "state": "VERIFIED",
+   "shows": "The older wallet of a shop, one row without a currency."
+  },
+  {
+   "row": "04:298",
+   "names": "Seller Center (insights، أتمتة، مهام، we",
+   "at": "lavkoo:app/Models/SellerApiKey.php:17",
+   "words": "'seller_id'",
+   "state": "VERIFIED",
+   "shows": "A key belongs to one shop."
+  },
+  {
+   "row": "04:299",
+   "names": "المتحكّمات الكلاسيكية في v3 واللوحة",
+   "at": "lavkoo:app/Http/Controllers/RestAPI/v3/seller/ProductController.php:65",
+   "words": "__construct",
+   "state": "INFERRED",
+   "shows": "The classic controller the row speaks of. What is uneven in it is in the restricted annex and is not repeated here."
+  },
+  {
+   "row": "04:302",
+   "names": "Seller API v2 القديم",
+   "at": "lavkoo:routes/rest_api/v2/api.php:27",
+   "words": "'prefix' => 'seller'",
+   "state": "VERIFIED",
+   "shows": "The older seller API is still registered."
+  },
+  {
+   "row": "04:303",
+   "names": "عضوية بائع↔متجر، حساب استلام لكل دولة، K",
+   "at": "lavkoo:app/Models/Seller.php:54",
+   "words": "'bank_name'",
+   "state": "VERIFIED",
+   "shows": "One bank account for a shop. A search for a shop's storefronts finds nothing."
+  },
+  {
+   "row": "04:304",
+   "names": "اختبارات عقد وعزل لمجال البائع",
+   "at": "lavkoo:tests/Feature/Address/ApiSellerAddressTest.php:61",
+   "words": "/api/v3/seller/orders/address-update",
+   "state": "VERIFIED",
+   "shows": "One of the two addresses of the seller API that a test of the repository calls; both are in this file."
+  },
+  {
+   "row": "04:313",
+   "names": "مسارات `/api/v1/*` بلا سياق (156 مساراً",
+   "at": "lavkoo:routes/rest_api/v1/api.php:54",
+   "words": "'prefix' => 'v1'",
+   "state": "VERIFIED",
+   "shows": "The group asks for a language and for no market."
+  },
+  {
+   "row": "04:315",
+   "names": "`ConfigModel`",
+   "at": "lavkooapp:lib/features/splash/domain/models/config_model.dart:4",
+   "words": "class ConfigModel",
+   "state": "VERIFIED",
+   "shows": "The model that carries the shop's settings."
+  },
+  {
+   "row": "04:319",
+   "names": "بوابة الإصدار (`_updateIsRequired`)",
+   "at": "lavkooapp:lib/features/splash/screens/splash_screen.dart:325",
+   "words": "bool _updateIsRequired",
+   "state": "VERIFIED",
+   "shows": "The version gate compares a number typed in the panel."
+  },
+  {
+   "row": "04:320",
+   "names": "شاشة الصيانة وتدفّقها",
+   "at": "lavkooapp:lib/features/maintenance/maintenance_screen.dart:12",
+   "words": "class MaintenanceScreen",
+   "state": "VERIFIED",
+   "shows": "One screen for the one state the app knows."
+  },
+  {
+   "row": "04:322",
+   "names": "موضوعات FCM الثلاثة الثابتة",
+   "at": "lavkooapp:lib/features/auth/domain/repositories/auth_repository.dart:95",
+   "words": "subscribeToTopic(AppConstants.topic)",
+   "state": "VERIFIED",
+   "shows": "The app follows a topic with a fixed name."
+  },
+  {
+   "row": "04:324",
+   "names": "توكن العميل `user_login_token`",
+   "at": "lavkooapp:lib/utill/app_constants.dart:293",
+   "words": "user_login_token",
+   "state": "VERIFIED",
+   "shows": "One session key for the customer."
+  },
+  {
+   "row": "04:325",
+   "names": "نموذج العنوان وشاشة الإضافة",
+   "at": "lavkooapp:lib/features/address/domain/models/address_model.dart:6",
+   "words": "String? city",
+   "state": "VERIFIED",
+   "shows": "The city is a free text and carries no id of the catalogue."
+  },
+  {
+   "row": "04:327",
+   "names": "منتقي المتجر ومفتاح المتجر المحفوظ",
+   "at": "lavkooapp:lib/data/datasource/remote/dio/dio_client.dart:72",
+   "words": "AppConstants.langKey",
+   "state": "VERIFIED",
+   "shows": "The headers name a language and no storefront."
+  },
+  {
+   "row": "04:330",
+   "names": "`ProfileModel.wallet_balance` و`loyalty_",
+   "at": "lavkooapp:lib/features/profile/domain/models/profile_model.dart:16",
+   "words": "walletBalance",
+   "state": "VERIFIED",
+   "shows": "One balance, without a currency."
+  },
+  {
+   "row": "04:331",
+   "names": "أحداث Meta (`MetaTrackingService`)",
+   "at": "lavkooapp:lib/features/cart/controllers/cart_controller.dart:144",
+   "words": "'SYP'",
+   "state": "VERIFIED",
+   "shows": "The currency of the event is typed in the code."
+  },
+  {
+   "row": "04:335",
+   "names": "CI والاختبارات وأداة فحص الأسرار ومحتوى",
+   "at": "lavkooapp:pubspec.yaml:120",
+   "words": "flutter_test",
+   "state": "INFERRED",
+   "shows": "The app has tests and no workflow file at this commit. What the older repository holds cannot be read in these three."
+  },
+  {
+   "row": "04:343",
+   "names": "`DioClient` للبائع وترويسات الجلسة (`upd",
+   "at": "lavkooappseller:lib/data/datasource/remote/dio/dio_client.dart:77",
+   "words": "updateAuthToken",
+   "state": "VERIFIED",
+   "shows": "The one place that changes the session header."
+  },
+  {
+   "row": "04:344",
+   "names": "المواضع التسعة لـ `http.MultipartRequest",
+   "at": "lavkooappseller:lib/features/addProduct/domain/repository/add_product_repository.dart:86",
+   "words": "http.MultipartRequest",
+   "state": "VERIFIED",
+   "shows": "The first of nine places that upload beside the shared client."
+  },
+  {
+   "row": "04:345",
+   "names": "نقطة «من أنا» للتطبيق",
+   "at": "lavkooappseller:lib/utill/app_constants.dart:17",
+   "words": "seller-info",
+   "state": "INFERRED",
+   "shows": "The one address the app reads about its user. That it leaves out rights and markets is annex E19's reading of the answer."
+  },
+  {
+   "row": "04:347",
+   "names": "بوابة الإصدار (`AppVersion` و`seller_app",
+   "at": "lavkooappseller:test/app_version_gate_test.dart:28",
+   "words": "clears the backend minimum",
+   "state": "VERIFIED",
+   "shows": "The gate has its test."
+  },
+  {
+   "row": "04:349",
+   "names": "تسجيل رمز FCM (`cm-firebase-token`)",
+   "at": "lavkoo:routes/rest_api/v3/seller.php:79",
+   "words": "cm-firebase-token",
+   "state": "VERIFIED",
+   "shows": "A shop registers one token, kept in one column of the sellers table."
+  },
+  {
+   "row": "04:350",
+   "names": "توجيه الإشعارات بحسب `type`",
+   "at": "lavkooappseller:lib/notification/my_notification.dart:44",
+   "words": "payload.type == 'chatting'",
+   "state": "VERIFIED",
+   "shows": "The screen is chosen by the type of the notification."
+  },
+  {
+   "row": "04:351",
+   "names": "مواضيع FCM للبائع (`lavkoo_seller`)",
+   "at": "lavkooappseller:lib/utill/app_constants.dart:400",
+   "words": "'lavkoo_seller'",
+   "state": "VERIFIED",
+   "shows": "The app follows this topic; no file of the server names it."
+  },
+  {
+   "row": "04:353",
+   "names": "قائمة اللغات الثابتة و`lang`",
+   "at": "lavkooappseller:lib/utill/app_constants.dart:410",
+   "words": "languages = [",
+   "state": "VERIFIED",
+   "shows": "The languages are a list in the code."
+  },
+  {
+   "row": "04:354",
+   "names": "التخزين المحلي للتطبيق",
+   "at": "lavkooappseller:lib/utill/app_constants.dart:392",
+   "words": "token = 'token'",
+   "state": "VERIFIED",
+   "shows": "A key without the account it belongs to."
+  },
+  {
+   "row": "04:356",
+   "names": "ميزة `security` (فريق، أدوار، مفاتيح، We",
+   "at": "lavkooappseller:lib/features/security/controllers/security_controller.dart:12",
+   "words": "class SecurityController",
+   "state": "VERIFIED",
+   "shows": "The controller of the team, roles, keys and webhooks."
+  },
+  {
+   "row": "04:357",
+   "names": "`AppHealthReporter`",
+   "at": "lavkooappseller:lib/helper/app_health_reporter.dart:23",
+   "words": "Nothing identifying is sent",
+   "state": "VERIFIED",
+   "shows": "The class states what it sends: counters, the platform and the version."
+  },
+  {
+   "row": "04:358",
+   "names": "POS offline outbox",
+   "at": "lavkooappseller:lib/features/pos/controllers/offline_sales_controller.dart:21",
+   "words": "'offline_pos_orders'",
+   "state": "VERIFIED",
+   "shows": "One key for the parked sales of whoever signs in."
+  },
+  {
+   "row": "04:361",
+   "names": "تقرير VAT",
+   "at": "lavkooappseller:lib/utill/app_constants.dart:220",
+   "words": "get-vat-tax-report-list",
+   "state": "VERIFIED",
+   "shows": "The report's address takes no company and no country."
+  },
+  {
+   "row": "04:362",
+   "names": "محدّد سياق المتجر في تطبيق البائع",
+   "at": "lavkooappseller:lib/data/datasource/remote/dio/dio_client.dart:24",
+   "words": "AppConstants.langKey",
+   "state": "VERIFIED",
+   "shows": "The headers name a language and no storefront."
+  },
+  {
+   "row": "04:365",
+   "names": "عقد المنتج (add / update)",
+   "at": "lavkoo:routes/rest_api/v3/seller.php:153",
+   "words": "'prefix' => 'products'",
+   "state": "VERIFIED",
+   "shows": "The addresses the app adds and changes products through."
+  },
+  {
+   "row": "04:375",
+   "names": "بُناة المخطط `tests/Support/Builds*Schem",
+   "at": "lavkoo:tests/Support/BuildsApiAddressSchema.php:39",
+   "words": "decimal('wallet_balance', 16, 2)",
+   "state": "VERIFIED",
+   "shows": "A test schema gives the balance a shape of its own."
+  },
+  {
+   "row": "04:376",
+   "names": "عُدّة التزامن `tests/Support/Concurrency",
+   "at": "lavkoo:tests/Support/Concurrency/ConcurrentRunner.php:49",
+   "words": "new Process(",
+   "state": "VERIFIED",
+   "shows": "Each worker is a real process."
+  },
+  {
+   "row": "04:379",
+   "names": "`scripts/ci/leak-guard.php`",
+   "at": "lavkoo:scripts/ci/leak-guard.php:149",
+   "words": "966",
+   "state": "VERIFIED",
+   "shows": "The phone rule knows Saudi numbers only."
+  },
+  {
+   "row": "04:381",
+   "names": "`ApiManifest` / `api:snapshot` / `Record",
+   "at": "lavkoo:app/Console/Commands/ApiSnapshotCommand.php:16",
+   "words": "api:snapshot",
+   "state": "VERIFIED",
+   "shows": "The command that keeps the shape of the API."
+  },
+  {
+   "row": "04:382",
+   "names": "اختبارات عقد تطبيق البائع (14 ملفاً)",
+   "at": "lavkooappseller:test/order_breakdown_contract_test.dart:26",
+   "words": "parses the live payload",
+   "state": "VERIFIED",
+   "shows": "One of the contract tests: it fixes the answer the app expects."
+  },
+  {
+   "row": "04:384",
+   "names": "CI لتطبيق العميل والاختبارات الستة الموج",
+   "at": "lavkooapp:test/banner_model_test.dart:15",
+   "words": "test(",
+   "state": "INFERRED",
+   "shows": "The app's own tests, with no workflow to run them at this commit. What the older repository holds cannot be read in these three."
+  },
+  {
+   "row": "04:385",
+   "names": "حزم خط الأساس للتجارة الأساسية (سلة، che",
+   "at": "lavkoo:phpunit.xml:8",
+   "words": "./tests/Unit",
+   "state": "INFERRED",
+   "shows": "The suite's directories. Annex E15 lists what it looked for in them; the absence was not searched for again pack by pack."
+  },
+  {
+   "row": "04:386",
+   "names": "الملف المسارات الموروث غير المحمَّل والأ",
+   "at": "lavkoo:app/Console/Commands/DatabaseRefresh.php:58",
+   "words": "db:wipe",
+   "state": "VERIFIED",
+   "shows": "The command empties the database; it refuses outside the demonstration mode."
+  },
+  {
+   "row": "04:394",
+   "names": "تاريخ `lavkoo` بمعرّفاته الأصلية (443 co",
+   "at": "lavkoo:docs/gcc/COLLABORATION.md:22",
+   "words": "force-push",
+   "state": "INFERRED",
+   "shows": "The rule that keeps the history. The history itself is a fact of git and not of a line."
+  },
+  {
+   "row": "04:395",
+   "names": "دمج `lavkoo@cbf2cdd` (PR #17) وما يحمله",
+   "at": "lavkoo:config/sales_channels.php:15",
+   "words": "the account's own switches",
+   "state": "INFERRED",
+   "shows": "One file the merge brought. That it is the merge which carries the tracks is a fact of git and not of a line."
+  },
+  {
+   "row": "04:398",
+   "names": "migrations ببادئات مستقبلية حتى `2026_11",
+   "at": "lavkoo:database/migrations/2026_11_22_100000_create_amazon_feed_submissions_table.php:57",
+   "words": "Schema::create",
+   "state": "VERIFIED",
+   "shows": "The latest migration of the tree the report was read at."
+  },
+  {
+   "row": "04:401",
+   "names": "Trendyol (PR-D، PR #13) وNoon (PR-E، PR",
+   "at": "lavkoo:app/Services/SalesChannels/Trendyol/TrendyolConnector.php:50",
+   "words": "class TrendyolConnector",
+   "state": "VERIFIED",
+   "shows": "The connector is in the tree. The state of the old pull requests is not something the code can say."
+  },
+  {
+   "row": "04:402",
+   "names": "Odoo (PR-F، PR #15)",
+   "at": "lavkoo:config/odoo.php:13",
+   "words": "written into somebody's accounts",
+   "state": "INFERRED",
+   "shows": "The module's settings are in the tree. The state of the old pull request and of production is not something the code can say."
+  },
+  {
+   "row": "04:403",
+   "names": "Guards و safeguards (PR-G، PR #16، على `",
+   "at": "lavkoo:scripts/ci/leak-guard.php:84",
+   "words": "__construct",
+   "state": "INFERRED",
+   "shows": "One of the guards. Which files the old pull request added is a fact of git and not of a line."
+  },
+  {
+   "row": "04:404",
+   "names": "تطبيق العميل: CI والاختبارات والأداة وال",
+   "at": "lavkooapp:test/banner_model_test.dart:13",
+   "words": "void main",
+   "state": "INFERRED",
+   "shows": "The app's own tests. Where the repository came from is not something the code can say."
+  },
+  {
+   "row": "04:406",
+   "names": "تطبيق البائع (`lavkooappseller`)",
+   "at": "lavkooappseller:pubspec.yaml:1",
+   "words": "syriacosmeticsmanger",
+   "state": "VERIFIED",
+   "shows": "The package keeps the name of an earlier shop while the application id is another."
+  },
+  {
+   "row": "04:494",
+   "names": "commits تنفيذ PR #12–#16 موجودة في `main",
+   "at": "lavkoo:app/Services/SalesChannels/Amazon/AmazonConnector.php:50",
+   "words": "class AmazonConnector",
+   "state": "INFERRED",
+   "shows": "What the merged work built is in the tree. Which merge brought it is a fact of git and not of a line."
+  },
+  {
+   "row": "04:498",
+   "names": "تطبيق العميل لا يحمل CI ولا الاختبارات ا",
+   "at": "lavkooapp:pubspec.yaml:120",
+   "words": "flutter_test",
+   "state": "INFERRED",
+   "shows": "No workflow file is in the app's tree at this commit. What the older repository holds cannot be read in these three."
+  },
+  {
+   "row": "04:499",
+   "names": "الإنتاج الفعلي ومدى تطبيق الـ migrations",
+   "at": "lavkoo:app/Console/Commands/FulfillmentCompatibilityCommand.php:20",
+   "words": "fulfillment:compatibility",
+   "state": "UNKNOWN",
+   "shows": "The command that would ask a server. No file of the repository records an answer, as the report itself says."
+  },
+  {
+   "row": "04:500",
+   "names": "الترحيلات الخاصة بوحدة التكاليف لم تُشغَ",
+   "at": "lavkoo:database/migrations/2026_11_07_100000_create_operational_cost_tables.php:88",
+   "words": "operational_cost_entries",
+   "state": "INFERRED",
+   "shows": "The migration that creates the tables. That it had not run on production is what the commit's message says."
+  }
+ ]
+}

@@ -86,6 +86,140 @@ None. A row that carries none is printed here by name, and the guard is red whil
 | `E11:394` | Preserve (لم تُفحص) | The batch and expiry layer and the seller's stock screens were NOT inspected (E11-F20): the class is what the annex would keep, not what a reading found. It is still the coverage gap `G1-E11-13`, and it is read before anything is designed on it. |
 | `E15:256` | New (Dependent-On-PR) | The mark names two classes: the customer app's CI and six tests were not in `lavkooapp`, and where they would come from depended on an old pull request. The leading word is read here; report 04 files the same work under `Dependent-On-PR` at its line 404. |
 
+## Where each finding of report 04 was read
+
+Criterion `m:1090` asks that each finding names a file, a line and VERIFIED or INFERRED. Of the **280 findings** of report 04, 159 say all
+three in their own row. The other **121** are below. Its key of the classes and its eleven proposals are not findings.
+
+Citations of this document are read at `lavkoo@7f42777`, `lavkooapp@eedbbb8`, `lavkooappseller@8ea0092`.
+
+**VERIFIED** (105): the line was opened at that commit and shows what the finding says. **INFERRED** (15): the finding rests on more than
+the line shows, and the last column says on what. **UNKNOWN** (1): the code cannot answer, and the report says so itself.
+
+| Row | Finding | Read at | Tag | What the line shows |
+|---|---|---|---|---|
+| `04:47` | `currencies` و`decimal_point_settings` و`currency_symbol_position` | `lavkoo:app/Utils/currency.php:101` | VERIFIED | One setting gives the number of decimals for every currency, two where it is empty. |
+| `04:50` | middleware `Localization` (يقرأ مفتاحاً لا يكتبه أحد) | `lavkoo:app/Http/Controllers/SharedController.php:32` | VERIFIED | The language is written under `local`. The middleware asks for `locale` (app/Http/Middleware/Localization.php), which no line of the application writes. |
+| `04:53` | `app.timezone` | `lavkoo:config/app.php:69` | VERIFIED | One time zone for the whole process. |
+| `04:67` | أعمدة الخانتين وdouble (`myfatoorah_*`، `provider_fulfillments`، `order_taxes`، `orders.admin_commission`) | `lavkoo:database/migrations/2026_11_05_100000_create_provider_fulfillment_tables.php:56` | VERIFIED | The amount to collect holds two decimals; the other narrow columns are created the same way. |
+| `04:71` | المخطط الأساسي غير المتتبَّع (dump والترحيلات المفقودة) | `lavkoo:.gitignore:53` | VERIFIED | A database dump is left out of the repository, so the base schema cannot be read in it. What production holds stays unknown. |
+| `04:72` | المرتكزات المقترحة `Country` و`Storefront` و`Legal Entity` و`Provider Account` و`Gateway Account` | `lavkoo:app/Models/Order.php:112` | VERIFIED | An order knows a seller and no company, country or storefront. A search of app and database for a legal entity or a storefront reference finds nothing. |
+| `04:73` | Models ميتة وجداول الإرث السوري | `lavkoo:app/Models/DeliverySyriaGovernorateRate.php:11` | INFERRED | One of the models of the Syrian integration. That the tables hold nothing the plan needs is a reading, not something the line shows. |
+| `04:84` | فهرس البحث والتطبيع العربي | `lavkoo:app/Services/Search/ArabicTextNormalizer.php:34` | VERIFIED | The Arabic normaliser of the search is there. |
+| `04:89` | القسائم (`coupons` و`getTotalCouponAmount`) | `lavkoo:app/Utils/OrderManager.php:502` | VERIFIED | The one function that decides what a coupon takes off. |
+| `04:90` | Flash / Featured / Deal of the day | `lavkoo:app/Http/Controllers/Admin/Promotion/FlashDealController.php:114` | VERIFIED | Publishing one flash deal switches every other one off, for the whole system. |
+| `04:92` | SEO (`product_seos`، `seo_meta_info`، القوالب، redirects، sitemap) | `lavkoo:app/Models/ProductSeo.php:34` | VERIFIED | A product's search texts have a table of their own. |
+| `04:93` | سجل الأسعار وسياسات التسعير | `lavkoo:app/Models/ProductPriceChange.php:14` | VERIFIED | The record of price changes. |
+| `04:94` | Product Gallery (نسخ الملفات بين الدول) | `lavkoo:app/Http/Controllers/Admin/Product/ProductController.php:1081` | VERIFIED | The gallery a product is copied from. |
+| `04:95` | اختبارات انحدار للكتالوج | `lavkoo:phpunit.xml:8` | INFERRED | The suite's directories. Annex E08 searched them for sixteen catalogue names and found none; the absence was not searched for again name by name. |
+| `04:106` | حارس `is_stock_decreased` لاسترجاع المخزون | `lavkoo:app/Utils/OrderManager.php:118` | VERIFIED | The mark is turned by a conditional update, so stock is given back once only. |
+| `04:109` | ترقيم الطلبات (ثلاث خوارزميات على تسلسل واحد) | `lavkoo:app/Http/Controllers/Admin/POS/POSOrderController.php:135` | VERIFIED | The panel's till counts the orders to number the next one; checkout reads the last number under a lock instead (app/Utils/OrderManager.php). |
+| `04:110` | توليد الفاتورة من إعدادات حية | `lavkoo:app/Http/Controllers/Admin/Order/OrderController.php:613` | VERIFIED | The invoice is built from the settings of the moment it is printed. |
+| `04:113` | سياق المتجر والكيان في الدفع | `lavkoo:app/Traits/Payment.php:22` | VERIFIED | A payment request is written here and names neither a storefront nor a company. |
+| `04:114` | خطّاف `DeliverySyria` وكتابات التصحيح في المسار الحرج | `lavkoo:app/Utils/OrderManager.php:1850` | VERIFIED | The Syrian courier is called while an order is being made. The diagnostic write the row speaks of is in app/Utils/module-helper.php. |
+| `04:124` | `Money` (MyFatoorah) | `lavkoo:app/Services/MyFatoorah/Money.php:49` | VERIFIED | Every amount is counted in hundredths. |
+| `04:129` | `PaymentRoutingService` و`PaymentRoutingRule` | `lavkoo:app/Services/Marketplace/PaymentRoutingService.php:28` | VERIFIED | The service stands aside while the table is absent, and no migration of the repository creates it. |
+| `04:130` | `RefundService` (MyFatoorah) | `lavkoo:app/Services/MyFatoorah/RefundService.php:184` | VERIFIED | A refund may take no more than what was paid and not yet asked back. |
+| `04:132` | COD guard و`FULFILLMENT_ALLOW_MIXED_COD` و`CodAllocator` | `lavkoo:app/Services/Fulfillment/CodAllocator.php:21` | VERIFIED | The cash to collect is split in hundredths. |
+| `04:133` | البوابات الموروثة غير الخليجية و23 stub | `lavkoo:app/Traits/Payment.php:40` | VERIFIED | The list of gateways a payment can be sent to starts here; annex E10 says which of them are stubs. |
+| `04:146` | `CodPolicy` و`CodAllocator` و`CheckoutCodGuard` و`FulfillmentMoney` | `lavkoo:app/Services/Fulfillment/FulfillmentMoney.php:37` | VERIFIED | Totals are rounded to two decimals. |
+| `04:147` | `CurrencyCode` و`ProviderCurrency` و`FULFILLMENT_CURRENCY` | `lavkoo:config/fulfillment.php:59` | VERIFIED | One currency for all fulfilment, the riyal unless told otherwise. |
+| `04:150` | `SaudiPhone` وبادئة `00966` وافتراضات `SA` | `lavkoo:app/Services/Fulfillment/Support/SaudiPhone.php:31` | VERIFIED | A phone is normalised as a Saudi one. |
+| `04:152` | الشحن: `ShippingMethod` وقيد الدول و`ShippingZone` | `lavkoo:app/Models/ShippingZone.php:16` | VERIFIED | A zone lists countries and names no storefront. |
+| `04:154` | أدوات الجاهزية (`FulfillmentPreflight`، `fulfillment:compatibility`، قائمة go-live) | `lavkoo:app/Console/Commands/FulfillmentPreflightCommand.php:16` | VERIFIED | The readiness command. |
+| `04:155` | Fulfillment Account (لكل دولة أو كيان) | `lavkoo:config/fulfillment.php:124` | VERIFIED | Carriers are configured once for the platform. A search of app and database for an account of a carrier finds nothing. |
+| `04:156` | Delivery Syria | `lavkoo:app/Services/DeliverySyria/DeliverySyriaClient.php:46` | VERIFIED | The integration answers nothing unless it is switched on. Whether it stays is the owner's. |
+| `04:168` | Amazon: استكمال PR-C وفرع `amazon-feeds` | `lavkoo:app/Services/SalesChannels/Amazon/AmazonConnector.php:50` | VERIFIED | The Amazon connector is in the tree the report was read at. The state of the old pull request is not something the code can say. |
+| `04:169` | Trendyol (PR-D #13) وNoon (PR-E #14) | `lavkoo:app/Services/SalesChannels/Noon/NoonConnector.php:66` | VERIFIED | The Noon connector is in the tree, and Trendyol's beside it. |
+| `04:170` | `ListingSyncService` و`ProductMatcher` | `lavkoo:app/Services/SalesChannels/Sync/ProductMatcher.php:24` | VERIFIED | Candidates are looked for among all the platform's own products. |
+| `04:175` | `BuyerDataPurger` و`BuyerEchoScrubber` | `lavkoo:app/Services/SalesChannels/Dispatch/BuyerDataPurger.php:30` | VERIFIED | The buyer's details are taken out again by this class. |
+| `04:176` | شاشات الإدارة ومساراتها | `lavkoo:routes/admin/sales-channels.php:28` | VERIFIED | The screens ask for the module and for nothing narrower. |
+| `04:177` | `App\Services\Marketplace` | `lavkoo:app/Services/Marketplace/SettlementEngine.php:32` | VERIFIED | The namespace serves the shops' settlements, not the sales channels. |
+| `04:186` | `CostLedger` و`operational_cost_entries` | `lavkoo:app/Services/OperationalCosts/CostLedger.php:16` | VERIFIED | The class states that it alone writes the ledger, records a document once and deletes nothing. |
+| `04:188` | `InventoryCostLayerService` (FIFO) | `lavkoo:app/Services/OperationalCosts/InventoryCostLayerService.php:182` | VERIFIED | Cost layers are taken under a lock. |
+| `04:191` | Odoo: الكود المدموج وحالة PR #15 | `lavkoo:app/Services/Accounting/Odoo/OdooClient.php:37` | VERIFIED | The Odoo module is in the tree. Whether its migrations ran on production is not something the code can say. |
+| `04:192` | `OdooMoney` | `lavkoo:app/Services/Accounting/Odoo/OdooMoney.php:34` | VERIFIED | Two decimals unless the caller says otherwise. |
+| `04:196` | مسار السحب الموروث `withdraw_requests` | `lavkoo:app/Services/Marketplace/PayoutService.php:17` | VERIFIED | The newer service describes the old flow beside it. |
+| `04:198` | لقطة الكيان القانوني على الفاتورة | `lavkoo:app/Http/Controllers/Admin/Order/OrderController.php:609` | VERIFIED | The invoice names the company of the settings, read when it is printed. |
+| `04:200` | `Helpers::seller_sales_commission` | `lavkoo:app/Utils/Helpers.php:649` | VERIFIED | The commission is made into a text of two decimals. |
+| `04:218` | `banners.theme` و`/api/v1/theme/sections` | `lavkoo:routes/rest_api/v1/api.php:477` | VERIFIED | The older theme address the published apps call. |
+| `04:219` | `SectionDataResolver` | `lavkoo:app/Services/Theme/SectionDataResolver.php:192` | VERIFIED | A section reads the whole active catalogue. |
+| `04:220` | `AppCarouselSetting` و`newcontroller` | `lavkoo:app/Http/Controllers/Admin/AppCarouselController.php:15` | VERIFIED | One row for everybody. No route names `newcontroller`. |
+| `04:221` | مخطط جداول الثيم واختبارات الثيم | `lavkoo:app/Models/Theme.php:14` | VERIFIED | The model is there; no migration creates its table and no test names its services. |
+| `04:233` | منطق مكافأة الإحالة وقواعد كسب النقاط | `lavkoo:app/Http/Controllers/Admin/Order/OrderController.php:772` | VERIFIED | One of the places that reward a referral, outside any shared function. |
+| `04:236` | `delivery_country_codes` و`delivery_zip_codes` | `lavkoo:app/Models/DeliveryZipCode.php:25` | VERIFIED | A post code is kept without a country. |
+| `04:238` | الموافقات والتفضيلات | `lavkoo:app/Models/Subscription.php:30` | VERIFIED | A subscriber is an address and nothing more. No table of the repository records a choice about marketing. |
+| `04:239` | حذف الحساب | `lavkoo:app/Http/Controllers/RestAPI/v1/CustomerController.php:136` | VERIFIED | The account is deleted after asking about open orders and not about balances. |
+| `04:240` | `customer_wallets` و`customer_wallet_histories` و`RewardPointController` | `lavkoo:app/Http/Controllers/Customer/RewardPointController.php:15` | VERIFIED | The older conversion of points still writes the older wallet table. |
+| `04:249` | `admin_roles` وعمود `module_access` | `lavkoo:app/Models/AdminRole.php:26` | VERIFIED | A role's modules are kept in one text column. |
+| `04:250` | أفعال «المشرف الرئيسي فقط» | `lavkoo:app/Http/Controllers/Admin/Fulfillment/IntegrationCenterController.php:379` | VERIFIED | One of the acts only the master administrator may do. |
+| `04:252` | `SellerStaffAccessMiddleware` (خريطة مقاطع URL) | `lavkoo:app/Http/Middleware/SellerStaffAccessMiddleware.php:65` | VERIFIED | The permission is worked out from the address of the page. |
+| `04:253` | العزل اليدوي بـ`seller_id` في متحكمات Vendor | `lavkoo:app/Http/Controllers/Vendor/Order/OrderController.php:124` | VERIFIED | The controller narrows by the seller by hand. |
+| `04:254` | `AuditLogger` و`AuditTrail` و`AuditTrailObserver` | `lavkoo:app/Services/AuditLogger.php:26` | VERIFIED | One writer for the audit lines. |
+| `04:258` | جدول نطاقات الموظفين و Principal إداري | `lavkoo:app/Models/Admin.php:41` | VERIFIED | An employee has a role and no country. A search of the application for a scope of an employee finds nothing. |
+| `04:268` | `PushNotificationTrait` (بناء حمولة FCM) | `lavkoo:app/Traits/PushNotificationTrait.php:334` | VERIFIED | The trait builds and sends the notifications. |
+| `04:269` | `notification_messages` و`email_templates` | `lavkoo:app/Models/NotificationMessage.php:38` | VERIFIED | A message carries its translations and no storefront. |
+| `04:271` | `ZenderOtpService` و`ZenderSetting` | `lavkoo:app/Services/ZenderOtpService.php:13` | VERIFIED | One account sends the codes of every customer. |
+| `04:272` | `NotificationAutomationService` | `lavkoo:app/Services/NotificationAutomationService.php:11` | VERIFIED | No other file of the application or its routes names the class. |
+| `04:276` | إغلاق متجر البائع (`temporary_close`) | `lavkoo:app/Utils/CartManager.php:765` | VERIFIED | The cart asks whether the shop is closed for a while. |
+| `04:278` | `ApplySeoRedirects` و`redirects` | `lavkoo:app/Http/Middleware/ApplySeoRedirects.php:57` | VERIFIED | A fault of the redirect table lets the page through. |
+| `04:280` | روابط `/go/{code}` و QR و`cart.recover` | `lavkoo:app/Console/Commands/SendAbandonedCartReminders.php:134` | VERIFIED | The signed address of a forgotten cart lives thirty days. |
+| `04:281` | DeliverySyria (معزول) | `lavkoo:app/Services/DeliverySyria/DeliverySyriaClient.php:20` | VERIFIED | The class states that it does nothing unless it is configured. |
+| `04:282` | Analytics / Telemetry / Monitoring | `lavkoo:app/Services/Analytics/Analytics.php:21` | VERIFIED | The recorder of the platform's own analytics. |
+| `04:283` | `subscriptions` وشريط الكوكيز | `lavkoo:app/Models/Subscription.php:29` | VERIFIED | No channel, no market, no date of a choice. |
+| `04:297` | `seller_wallets` و`withdraw_requests` (المسار القديم) | `lavkoo:app/Models/SellerWallet.php:30` | VERIFIED | The older wallet of a shop, one row without a currency. |
+| `04:298` | Seller Center (insights، أتمتة، مهام، webhooks، مفاتيح) | `lavkoo:app/Models/SellerApiKey.php:17` | VERIFIED | A key belongs to one shop. |
+| `04:299` | المتحكّمات الكلاسيكية في v3 واللوحة | `lavkoo:app/Http/Controllers/RestAPI/v3/seller/ProductController.php:65` | INFERRED | The classic controller the row speaks of. What is uneven in it is in the restricted annex and is not repeated here. |
+| `04:302` | Seller API v2 القديم | `lavkoo:routes/rest_api/v2/api.php:27` | VERIFIED | The older seller API is still registered. |
+| `04:303` | عضوية بائع↔متجر، حساب استلام لكل دولة، KYC لكل دولة | `lavkoo:app/Models/Seller.php:54` | VERIFIED | One bank account for a shop. A search for a shop's storefronts finds nothing. |
+| `04:304` | اختبارات عقد وعزل لمجال البائع | `lavkoo:tests/Feature/Address/ApiSellerAddressTest.php:61` | VERIFIED | One of the two addresses of the seller API that a test of the repository calls; both are in this file. |
+| `04:313` | مسارات `/api/v1/*` بلا سياق (156 مساراً يستدعيها التطبيق، E22 §5) | `lavkoo:routes/rest_api/v1/api.php:54` | VERIFIED | The group asks for a language and for no market. |
+| `04:315` | `ConfigModel` | `lavkooapp:lib/features/splash/domain/models/config_model.dart:4` | VERIFIED | The model that carries the shop's settings. |
+| `04:319` | بوابة الإصدار (`_updateIsRequired`) | `lavkooapp:lib/features/splash/screens/splash_screen.dart:325` | VERIFIED | The version gate compares a number typed in the panel. |
+| `04:320` | شاشة الصيانة وتدفّقها | `lavkooapp:lib/features/maintenance/maintenance_screen.dart:12` | VERIFIED | One screen for the one state the app knows. |
+| `04:322` | موضوعات FCM الثلاثة الثابتة | `lavkooapp:lib/features/auth/domain/repositories/auth_repository.dart:95` | VERIFIED | The app follows a topic with a fixed name. |
+| `04:324` | توكن العميل `user_login_token` | `lavkooapp:lib/utill/app_constants.dart:293` | VERIFIED | One session key for the customer. |
+| `04:325` | نموذج العنوان وشاشة الإضافة | `lavkooapp:lib/features/address/domain/models/address_model.dart:6` | VERIFIED | The city is a free text and carries no id of the catalogue. |
+| `04:327` | منتقي المتجر ومفتاح المتجر المحفوظ | `lavkooapp:lib/data/datasource/remote/dio/dio_client.dart:72` | VERIFIED | The headers name a language and no storefront. |
+| `04:330` | `ProfileModel.wallet_balance` و`loyalty_point` | `lavkooapp:lib/features/profile/domain/models/profile_model.dart:16` | VERIFIED | One balance, without a currency. |
+| `04:331` | أحداث Meta (`MetaTrackingService`) | `lavkooapp:lib/features/cart/controllers/cart_controller.dart:144` | VERIFIED | The currency of the event is typed in the code. |
+| `04:335` | CI والاختبارات وأداة فحص الأسرار ومحتوى `ksaapp98` المفقود | `lavkooapp:pubspec.yaml:120` | INFERRED | The app has tests and no workflow file at this commit. What the older repository holds cannot be read in these three. |
+| `04:343` | `DioClient` للبائع وترويسات الجلسة (`updateAuthToken`) | `lavkooappseller:lib/data/datasource/remote/dio/dio_client.dart:77` | VERIFIED | The one place that changes the session header. |
+| `04:344` | المواضع التسعة لـ `http.MultipartRequest` | `lavkooappseller:lib/features/addProduct/domain/repository/add_product_repository.dart:86` | VERIFIED | The first of nine places that upload beside the shared client. |
+| `04:345` | نقطة «من أنا» للتطبيق | `lavkooappseller:lib/utill/app_constants.dart:17` | INFERRED | The one address the app reads about its user. That it leaves out rights and markets is annex E19's reading of the answer. |
+| `04:347` | بوابة الإصدار (`AppVersion` و`seller_app_version_control`) | `lavkooappseller:test/app_version_gate_test.dart:28` | VERIFIED | The gate has its test. |
+| `04:349` | تسجيل رمز FCM (`cm-firebase-token`) | `lavkoo:routes/rest_api/v3/seller.php:79` | VERIFIED | A shop registers one token, kept in one column of the sellers table. |
+| `04:350` | توجيه الإشعارات بحسب `type` | `lavkooappseller:lib/notification/my_notification.dart:44` | VERIFIED | The screen is chosen by the type of the notification. |
+| `04:351` | مواضيع FCM للبائع (`lavkoo_seller`) | `lavkooappseller:lib/utill/app_constants.dart:400` | VERIFIED | The app follows this topic; no file of the server names it. |
+| `04:353` | قائمة اللغات الثابتة و`lang` | `lavkooappseller:lib/utill/app_constants.dart:410` | VERIFIED | The languages are a list in the code. |
+| `04:354` | التخزين المحلي للتطبيق | `lavkooappseller:lib/utill/app_constants.dart:392` | VERIFIED | A key without the account it belongs to. |
+| `04:356` | ميزة `security` (فريق، أدوار، مفاتيح، Webhooks) | `lavkooappseller:lib/features/security/controllers/security_controller.dart:12` | VERIFIED | The controller of the team, roles, keys and webhooks. |
+| `04:357` | `AppHealthReporter` | `lavkooappseller:lib/helper/app_health_reporter.dart:23` | VERIFIED | The class states what it sends: counters, the platform and the version. |
+| `04:358` | POS offline outbox | `lavkooappseller:lib/features/pos/controllers/offline_sales_controller.dart:21` | VERIFIED | One key for the parked sales of whoever signs in. |
+| `04:361` | تقرير VAT | `lavkooappseller:lib/utill/app_constants.dart:220` | VERIFIED | The report's address takes no company and no country. |
+| `04:362` | محدّد سياق المتجر في تطبيق البائع | `lavkooappseller:lib/data/datasource/remote/dio/dio_client.dart:24` | VERIFIED | The headers name a language and no storefront. |
+| `04:365` | عقد المنتج (add / update) | `lavkoo:routes/rest_api/v3/seller.php:153` | VERIFIED | The addresses the app adds and changes products through. |
+| `04:375` | بُناة المخطط `tests/Support/Builds*Schema.php` | `lavkoo:tests/Support/BuildsApiAddressSchema.php:39` | VERIFIED | A test schema gives the balance a shape of its own. |
+| `04:376` | عُدّة التزامن `tests/Support/Concurrency/*` | `lavkoo:tests/Support/Concurrency/ConcurrentRunner.php:49` | VERIFIED | Each worker is a real process. |
+| `04:379` | `scripts/ci/leak-guard.php` | `lavkoo:scripts/ci/leak-guard.php:149` | VERIFIED | The phone rule knows Saudi numbers only. |
+| `04:381` | `ApiManifest` / `api:snapshot` / `RecordApiResponseShape` | `lavkoo:app/Console/Commands/ApiSnapshotCommand.php:16` | VERIFIED | The command that keeps the shape of the API. |
+| `04:382` | اختبارات عقد تطبيق البائع (14 ملفاً) | `lavkooappseller:test/order_breakdown_contract_test.dart:26` | VERIFIED | One of the contract tests: it fixes the answer the app expects. |
+| `04:384` | CI لتطبيق العميل والاختبارات الستة الموجودة في `ksaapp98` فقط | `lavkooapp:test/banner_model_test.dart:15` | INFERRED | The app's own tests, with no workflow to run them at this commit. What the older repository holds cannot be read in these three. |
+| `04:385` | حزم خط الأساس للتجارة الأساسية (سلة، checkout، محفظة، ولاء، قسائم، استرداد، ثيم، إشعارات، مصادقة، Seller API) | `lavkoo:phpunit.xml:8` | INFERRED | The suite's directories. Annex E15 lists what it looked for in them; the absence was not searched for again pack by pack. |
+| `04:386` | الملف المسارات الموروث غير المحمَّل والأوامر `prepare:database` و`database:refresh` | `lavkoo:app/Console/Commands/DatabaseRefresh.php:58` | VERIFIED | The command empties the database; it refuses outside the demonstration mode. |
+| `04:394` | تاريخ `lavkoo` بمعرّفاته الأصلية (443 commit على `main`) | `lavkoo:docs/gcc/COLLABORATION.md:22` | INFERRED | The rule that keeps the history. The history itself is a fact of git and not of a line. |
+| `04:395` | دمج `lavkoo@cbf2cdd` (PR #17) وما يحمله من المسارات C–G | `lavkoo:config/sales_channels.php:15` | INFERRED | One file the merge brought. That it is the merge which carries the tracks is a fact of git and not of a line. |
+| `04:398` | migrations ببادئات مستقبلية حتى `2026_11_22` | `lavkoo:database/migrations/2026_11_22_100000_create_amazon_feed_submissions_table.php:57` | VERIFIED | The latest migration of the tree the report was read at. |
+| `04:401` | Trendyol (PR-D، PR #13) وNoon (PR-E، PR #14) | `lavkoo:app/Services/SalesChannels/Trendyol/TrendyolConnector.php:50` | VERIFIED | The connector is in the tree. The state of the old pull requests is not something the code can say. |
+| `04:402` | Odoo (PR-F، PR #15) | `lavkoo:config/odoo.php:13` | INFERRED | The module's settings are in the tree. The state of the old pull request and of production is not something the code can say. |
+| `04:403` | Guards و safeguards (PR-G، PR #16، على `integration-cdef`) | `lavkoo:scripts/ci/leak-guard.php:84` | INFERRED | One of the guards. Which files the old pull request added is a fact of git and not of a line. |
+| `04:404` | تطبيق العميل: CI والاختبارات والأداة والوثائق و`ksaapp98@1a34a4d` (إصلاح فيض التخطيط) | `lavkooapp:test/banner_model_test.dart:13` | INFERRED | The app's own tests. Where the repository came from is not something the code can say. |
+| `04:406` | تطبيق البائع (`lavkooappseller`) | `lavkooappseller:pubspec.yaml:1` | VERIFIED | The package keeps the name of an earlier shop while the application id is another. |
+| `04:494` | commits تنفيذ PR #12–#16 موجودة في `main` عبر PR #17 | `lavkoo:app/Services/SalesChannels/Amazon/AmazonConnector.php:50` | INFERRED | What the merged work built is in the tree. Which merge brought it is a fact of git and not of a line. |
+| `04:498` | تطبيق العميل لا يحمل CI ولا الاختبارات الستة الموجودة في `ksaapp98` | `lavkooapp:pubspec.yaml:120` | INFERRED | No workflow file is in the app's tree at this commit. What the older repository holds cannot be read in these three. |
+| `04:499` | الإنتاج الفعلي ومدى تطبيق الـ migrations | `lavkoo:app/Console/Commands/FulfillmentCompatibilityCommand.php:20` | UNKNOWN | The command that would ask a server. No file of the repository records an answer, as the report itself says. |
+| `04:500` | الترحيلات الخاصة بوحدة التكاليف لم تُشغَّل على الإنتاج | `lavkoo:database/migrations/2026_11_07_100000_create_operational_cost_tables.php:88` | INFERRED | The migration that creates the tables. That it had not run on production is what the commit's message says. |
+
 ## The rows of the annexes
 
 ### E01 — [backend-architecture-map](./audits/2026-11-12-0115-discovery-01/evidence/E01-backend-architecture-map.md), 18 rows

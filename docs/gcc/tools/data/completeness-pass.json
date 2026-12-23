@@ -661,7 +661,7 @@
   {
    "row": "m:453",
    "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
-   "outcome": "Waits outside the repositories for a named security reader."
+   "outcome": "Waits outside the repositories for a named security reader. The sheet for that person is ready."
   },
   {
    "row": "m:491",
@@ -766,7 +766,7 @@
   {
    "row": "m:1090",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: annex."
+   "outcome": "Built, waiting for a CI run: annex."
   },
   {
    "row": "m:1152",

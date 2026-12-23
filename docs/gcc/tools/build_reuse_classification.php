@@ -19,15 +19,20 @@ declare(strict_types=1);
  * WHAT IT REFUSES, exit 1 and nothing written: an entry of the data file that names no row, whose row says something else now, whose cited
  * words are not on the cited line, whose class is not the class of that line, or whose row carries a class of its own and needs no entry.
  *
+ * IT ALSO PRINTS WHERE EACH FINDING OF REPORT 04 WAS READ (criterion `m:1090`). The report is another session's and is not rewritten, so a
+ * finding whose own row names no file and line, or no tag, takes them from a second data file, `PLACES` below. A finding in neither is named
+ * and refused.
+ *
  * WHAT IT NAMES, exit 1 and the register written: a row that carries no class. The register prints the row under a heading of its own, so
  * that a reader sees which row it is and the guard is red until somebody reads it.
  *
  * Read-only on everything except the register. `tests/Unit/Ci/EveryRowOfTheFeatureListCarriesOneReuseClassTest` runs it in `--check` mode
  * and counts the same rows with a reader of its own.
  *
- * Usage: php docs/gcc/tools/build_reuse_classification.php [--check] [--data=<file>] [--print]
+ * Usage: php docs/gcc/tools/build_reuse_classification.php [--check] [--data=<file>] [--places=<file>] [--print]
  *   --check        write nothing, exit 1 when the committed register differs from what this would write or a row carries no class
  *   --data=<file>  read the hand-read rows from this file instead of the committed one, which is how the guard proves what is refused
+ *   --places=<file> read the places of report 04's findings from this file, for the same reason
  *   --print        write the register to standard output and touch no file
  */
 
@@ -46,6 +51,12 @@ const READ_BY_HAND = 'docs/gcc/tools/data/reuse-classes-of-the-annex-rows.json';
 
 /** The report whose section 3 is the matrix, and the section of an annex that the matrix condenses. */
 const MATRIX = '04';
+
+/** The findings of the matrix report whose own row names no file and line, or no tag (m:1090). */
+const PLACES = 'docs/gcc/tools/data/where-the-findings-of-report-04-were-read.json';
+
+/** The sections of the matrix report whose rows are no findings: the key of the classes, and the proposals. */
+const SECTIONS_WITHOUT_FINDINGS = '/^## (1|4)\./u';
 
 const MATRIX_SECTION = '/^## 3\./u';
 
@@ -283,6 +294,115 @@ function whatIsWrongWithTheEvidence(array $entry, array $classes): ?string
 }
 
 /**
+ * The findings of the matrix report, and whether a row names a file and a line, and a tag, itself.
+ *
+ * @return array<string, array{names: string, complete: bool, unknown: bool}> by place
+ */
+function findingsOfTheMatrix(): array
+{
+    $lines = linesOf(MATRIX);
+    $findings = [];
+    $counted = true;
+
+    foreach ($lines as $number => $line) {
+        if (str_starts_with($line, '## ')) {
+            $counted = preg_match(SECTIONS_WITHOUT_FINDINGS, $line) !== 1;
+        }
+        if (!$counted || !str_starts_with($line, '|') || isTheRuleOfATable($line) || isTheRuleOfATable($lines[$number + 1] ?? '')) {
+            continue;
+        }
+
+        $findings[MATRIX . ':' . $number] = [
+            'names' => cellsOf($line)[0],
+            'complete' => preg_match('/\b(?:lavkoo|lavkooapp|lavkooappseller):(?!\/)[A-Za-z0-9_.\/-]+:\d+/', $line) === 1
+                && preg_match('/VERIFIED|INFERRED|UNKNOWN/', $line) === 1,
+            'unknown' => str_contains($line, 'UNKNOWN'),
+        ];
+    }
+
+    return $findings;
+}
+
+/**
+ * Where each finding was read that does not say so itself.
+ *
+ * @return array{read_at: array<string, string>, rows: list<array<string, string>>, findings: int}
+ */
+function placesOfTheFindings(string $path): array
+{
+    $data = json_decode((string) @file_get_contents($path), true);
+    if (!is_array($data) || !isset($data['rows'], $data['read_at'])) {
+        stop("{$path} is not the data file of the places");
+    }
+
+    $findings = findingsOfTheMatrix();
+    $wanted = array_filter($findings, static fn (array $finding): bool => !$finding['complete']);
+    $entered = array_column($data['rows'], null, 'row');
+    $wrong = array_map(static fn (string $row): string => $row . ' names no file, line and tag, and has no entry', array_keys(array_diff_key($wanted, $entered)));
+
+    foreach ($data['rows'] as $entry) {
+        $finding = $findings[$entry['row']] ?? null;
+        $problem = match (true) {
+            $finding === null => 'is no finding of the report',
+            $finding['complete'] => 'needs no entry: its own row names all three',
+            !str_starts_with($finding['names'], $entry['names']) => 'says "' . $entry['names'] . '" and the row says "' . $finding['names'] . '"',
+            preg_match('/^(\w+):[\w.\/-]+:\d+$/', $entry['at'], $place) !== 1 || !isset($data['read_at'][$place[1]]) => 'names no file and line: ' . $entry['at'],
+            !in_array($entry['state'], ['VERIFIED', 'INFERRED', 'UNKNOWN'], true) => 'carries the tag "' . $entry['state'] . '"',
+            $entry['state'] === 'UNKNOWN' && !$finding['unknown'] => 'is entered as UNKNOWN, which its own row does not say',
+            trim($entry['shows']) === '' => 'does not say what the line shows',
+            default => null,
+        };
+
+        if ($problem !== null) {
+            $wrong[] = $entry['row'] . ' ' . $problem;
+        }
+    }
+
+    if (count($entered) !== count($data['rows'])) {
+        $wrong[] = 'a row is entered twice';
+    }
+    if ($wrong !== []) {
+        stop("the findings of the matrix report and their places disagree, and nothing was written:\n  " . implode("\n  ", $wrong));
+    }
+
+    return ['read_at' => $data['read_at'], 'rows' => $data['rows'], 'findings' => count($findings)];
+}
+
+/** @return list<string> */
+function theFindingsAndTheirPlaces(array $places): array
+{
+    $count = static fn (string $state): int => count(array_filter($places['rows'], static fn (array $entry): bool => $entry['state'] === $state));
+
+    return [
+        '## Where each finding of report 04 was read',
+        '',
+        sprintf(
+            'Criterion `m:1090` asks that each finding names a file, a line and VERIFIED or INFERRED. Of the **%d findings** of report 04, %d say all',
+            $places['findings'],
+            $places['findings'] - count($places['rows']),
+        ),
+        sprintf('three in their own row. The other **%d** are below. Its key of the classes and its eleven proposals are not findings.', count($places['rows'])),
+        '',
+        'Citations of this document are read at ' . implode(', ', array_map(static fn (string $repository, string $sha): string => "`{$repository}@{$sha}`", array_keys($places['read_at']), $places['read_at'])) . '.',
+        '',
+        sprintf('**VERIFIED** (%d): the line was opened at that commit and shows what the finding says. **INFERRED** (%d): the finding rests on more than', $count('VERIFIED'), $count('INFERRED')),
+        sprintf('the line shows, and the last column says on what. **UNKNOWN** (%d): the code cannot answer, and the report says so itself.', $count('UNKNOWN')),
+        '',
+        '| Row | Finding | Read at | Tag | What the line shows |',
+        '|---|---|---|---|---|',
+        ...array_map(static fn (array $entry): string => sprintf(
+            '| `%s` | %s | `%s` | %s | %s |',
+            $entry['row'],
+            findingsOfTheMatrix()[$entry['row']]['names'],
+            $entry['at'],
+            $entry['state'],
+            $entry['shows'],
+        ), $places['rows']),
+        '',
+    ];
+}
+
+/**
  * Every row with the class it carries, null where nothing gives it one.
  *
  * @return list<array{at: string, section: string, names: string, mark: string|null, class: string|null, where: string}>
@@ -394,7 +514,7 @@ function theRowsReadByHand(array $rows, array $entries): array
     return $out;
 }
 
-function register(array $annexRows, array $matrixRows, array $entries, array $reservations, array $classes): string
+function register(array $annexRows, array $matrixRows, array $entries, array $reservations, array $places, array $classes): string
 {
     $all = [...$annexRows, ...$matrixRows];
     $byHand = count(array_filter($all, static fn (array $row): bool => isset($entries[$row['at']])));
@@ -460,6 +580,7 @@ function register(array $annexRows, array $matrixRows, array $entries, array $re
             $reservations,
         ),
         '',
+        ...theFindingsAndTheirPlaces($places),
         '## The rows of the annexes',
     ];
 
@@ -504,7 +625,7 @@ function register(array $annexRows, array $matrixRows, array $entries, array $re
     return implode("\n", $out) . "\n";
 }
 
-$options = getopt('', ['check', 'print', 'data:']);
+$options = getopt('', ['check', 'print', 'data:', 'places:']);
 $classes = classesOfTheKey();
 $annexRows = array_merge(...array_map(static fn (string $annex): array => rowsOfTheSection($annex, ANNEX_SECTION), annexes()));
 $matrixRows = rowsOfTheSection(MATRIX, MATRIX_SECTION);
@@ -512,7 +633,8 @@ $matrixRows = rowsOfTheSection(MATRIX, MATRIX_SECTION);
 
 $annexRows = classified($annexRows, $entries, $classes);
 $matrixRows = classified($matrixRows, $entries, $classes);
-$register = register($annexRows, $matrixRows, $entries, $reservations, $classes);
+$places = placesOfTheFindings($options['places'] ?? REPOSITORY_ROOT . '/' . PLACES);
+$register = register($annexRows, $matrixRows, $entries, $reservations, $places, $classes);
 
 $bare = array_column(array_filter([...$annexRows, ...$matrixRows], static fn (array $row): bool => $row['class'] === null), 'at');
 $file = REPOSITORY_ROOT . '/' . REGISTER;

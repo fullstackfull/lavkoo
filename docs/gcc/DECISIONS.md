@@ -3539,3 +3539,22 @@ without them.
 
 **Proof.** `TheFilesOfEveryMarketTest`, `ThePanelStreamsAPaidFileOnlyToStaffOfItsMarketTest`, `EveryColumnAddedToTheInstallationsTablesRollsBackTest`,
 `TheSixMarketsAuditNamesEveryMarketTest`.
+
+### The places report 04 leaves out are supplied beside it (`m:1090`, M3-03)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+
+**What is decided.** A finding of report 04 that names no file, no line or no tag gets them in the reuse register, keyed to its row. The report is not touched. VERIFIED means that the
+line was opened at the commit the report names and shows what the finding says; where the finding rests on more than that, it is INFERRED and the register says on what.
+
+**Refused, and why.** Writing into the report: it is another session's, and such a report is never overwritten. Waiting for its author's agreement: nobody can say when that session comes
+back, and the code it read is in the history for anybody to open. Leaving the restricted annexes' row (`m:453`) out of the count, which the reviewers' register used to offer: the row stays,
+and a sheet is ready for the person who will read them.
+
+**What changes.** Documents only. The citation checker now also follows a path that begins with a dot.
+
+**How to reverse it.** Remove the data file of the places and its section of the register.
+
+**What stays open.** Whether each class is the right one is a reviewer's (`m:949`). The restricted annexes wait for a security reviewer the owner names.
+
+**Proof.** `AuditCitationsResolveTest`, `EveryRowOfTheFeatureListCarriesOneReuseClassTest`, `TheReadingSheetOfTheRestrictedAnnexesNamesEveryIdTest`.

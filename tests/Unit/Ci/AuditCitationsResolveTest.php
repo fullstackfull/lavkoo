@@ -42,6 +42,10 @@ class AuditCitationsResolveTest extends TestCase
     /** The citations counted on 2026-11-25. A floor, not an equality: documents are added, and a tool that checks far fewer checks nothing. */
     private const CITATIONS_SEEN = 11683;
 
+    private const REPORT_04 = 'docs/gcc/audits/2026-11-12-0115-discovery-01/04-preserve-extend-refactor-new-matrix.md';
+
+    private const FINDINGS_OF_REPORT_04 = 280;
+
     public function test_every_citation_under_docs_gcc_resolves_at_the_sha_the_reports_name(): void
     {
         $report = $this->checkerOn('docs/gcc');
@@ -100,6 +104,74 @@ class AuditCitationsResolveTest extends TestCase
 
         $this->assertGreaterThanOrEqual(7000, $rows['rows'], 'the row reader found almost no table rows, so its figure means nothing');
         $this->assertGreaterThanOrEqual(2480, $rows['with_a_file_and_a_tag'], 'fewer findings carry a file:line and a tag than on 2026-11-25');
+    }
+
+    /**
+     * M3-03's criterion itself, finding by finding: report 04 with the places its register adds. The key of the classes (section 1) and the
+     * proposals (section 4) are rows and no findings.
+     */
+    public function test_every_finding_of_report_04_names_a_file_a_line_and_how_sure_we_are(): void
+    {
+        $lines = file(dirname(__DIR__, 3) . '/' . self::REPORT_04, FILE_IGNORE_NEW_LINES);
+        $places = array_column($this->placesOfReport04()['rows'], null, 'row');
+        $register = (string) file_get_contents(dirname(__DIR__, 3) . '/docs/gcc/REUSE_CLASSIFICATION_REGISTER.md');
+        $findings = 0;
+        $bare = [];
+        $section = '';
+
+        foreach ($lines as $at => $line) {
+            $section = str_starts_with($line, '## ') ? $line : $section;
+            $isATitleOrARule = preg_match('/^\|[-: |]+\|$/', $line) === 1 || preg_match('/^\|[-: |]+\|$/', $lines[$at + 1] ?? '') === 1;
+            if (!str_starts_with($line, '|') || $isATitleOrARule || preg_match('/^## [14]\./', $section) === 1) {
+                continue;
+            }
+
+            $findings++;
+            $row = '04:' . ($at + 1);
+            $itself = preg_match('/\blavkoo\w*:[\w.\/-]+:\d+/', $line) === 1 && preg_match('/VERIFIED|INFERRED/', $line) === 1;
+            $added = isset($places[$row]) && str_contains($register, "| `{$places[$row]['at']}` | {$places[$row]['state']} | {$places[$row]['shows']} |");
+
+            if (!$itself && !$added) {
+                $bare[] = $row;
+            }
+        }
+
+        $this->assertSame(self::FINDINGS_OF_REPORT_04, $findings, 'the report is dated: a finding fewer is a finding somebody deleted, or a reader that lost its way');
+        $this->assertSame([], $bare, 'these findings name no file, line and tag, neither themselves nor in the reuse register');
+
+        $unanswered = array_keys(array_filter($places, static fn (array $place): bool => $place['state'] === 'UNKNOWN'));
+        $this->assertSame(['04:499'], $unanswered, 'only the state of production is a question no line of code answers');
+    }
+
+    /** A place is worth its words: each is on the line, at the commit the report was read at. */
+    public function test_the_words_a_place_of_report_04_was_read_by_are_on_its_line(): void
+    {
+        if (!$this->baseCommitIsHere(dirname(__DIR__, 3))) {
+            $this->markTestSkipped('this clone does not hold the SHA the reports were read at, so no line of it can be opened (a shallow checkout)');
+        }
+
+        ['read_at' => $commits, 'rows' => $places] = $this->placesOfReport04();
+        $opened = 0;
+        $wrong = [];
+
+        foreach ($places as $place) {
+            [$repository, $path, $line] = explode(':', $place['at']);
+            $checkout = $repository === 'lavkoo' ? dirname(__DIR__, 3) : dirname(__DIR__, 4) . '/' . $repository;
+            exec('git -C ' . escapeshellarg($checkout) . ' cat-file blob ' . escapeshellarg($commits[$repository] . ':' . $path) . ' 2>/dev/null', $file, $status);
+
+            if ($status === 0) {
+                $opened++;
+                if (!str_contains($file[(int) $line - 1] ?? '', $place['words'])) {
+                    $wrong[] = $place['row'] . ' ' . $place['at'];
+                }
+            } elseif ($repository === 'lavkoo') {
+                $wrong[] = $place['row'] . ' ' . $place['at'] . ' cannot be opened';
+            }
+            $file = [];
+        }
+
+        $this->assertSame([], $wrong, 'the words these places were read by are not on their lines');
+        $this->assertGreaterThan(80, $opened, 'almost no place was opened, so this case checked nothing');
     }
 
     // ---- a document that was read at a commit of its own ----------------------------------------------------------------------------
@@ -460,6 +532,16 @@ class AuditCitationsResolveTest extends TestCase
         $this->assertSame($expectedExit, $status, 'the tool exited ' . $status . ' and ' . $expectedExit . ' was expected');
 
         return $report;
+    }
+
+    /** @return array{read_at: array<string, string>, rows: list<array<string, string>>} */
+    private function placesOfReport04(): array
+    {
+        return json_decode(
+            (string) file_get_contents(dirname(__DIR__, 3) . '/docs/gcc/tools/data/where-the-findings-of-report-04-were-read.json'),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
     }
 
     private function baseCommitIsHere(string $root): bool

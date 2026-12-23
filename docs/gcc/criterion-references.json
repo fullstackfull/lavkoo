@@ -105,6 +105,7 @@
             "l:333": "Payment account, settlement destination, legal policy public",
             "m:1014": "The database can be rolled back (The means are on origin/mai",
             "m:1015": "All of it is audited for SIX markets, not one (None of M2-18",
+            "m:1090": "Each finding names a file, a line and VERIFIED or INFERRED (",
             "m:1172": "A tested merge order covers the security set and the GCC cha",
             "m:1236": "Document present with Saudi baseline packages and 13 axes wi",
             "m:1387": "Each owner approval precedes the work it enables (**RE-MEASU",
@@ -119,6 +120,7 @@
             "m:376": "main requires a PR, the CI checks and no force push in each ",
             "m:450": "Each P0 of the security triage is closed by a named pull req",
             "m:452": "The owner's accepted risks are recorded as accepted (**RE-ME",
+            "m:453": "The restricted annex is read by someone (The public triage (",
             "m:541": "Promotions, storefront content, vendors, reviews, marketplac",
             "m:618": "POS and marketplace-order sales follow the same storefront r",
             "m:686": "Regions, cities and a provider city mapping exist for the fi",
@@ -511,9 +513,13 @@
             "m:949": "A feature is classified BEFORE it is designed (The order hel"
         },
         "docs/gcc/REUSE_CLASSIFICATION_REGISTER.md": {
+            "m:1090": "Each finding names a file, a line and VERIFIED or INFERRED (",
             "m:427": "Each feature is classified (preserve, extend, refactor, new,",
             "m:946": "Every subsystem component of the reuse matrix carries a clas",
             "m:949": "A feature is classified BEFORE it is designed (The order hel"
+        },
+        "docs/gcc/REVIEW_GATES.md": {
+            "m:453": "The restricted annex is read by someone (The public triage ("
         },
         "docs/gcc/SERVER_PREFLIGHT.md": {
             "m:883": "Each step can be rolled back and recovered, and the ALTER do"
@@ -549,6 +555,9 @@
             "m:451": "The mapping from SEC id to the thing that closed it exists (",
             "m:453": "The restricted annex is read by someone (The public triage (",
             "m:949": "A feature is classified BEFORE it is designed (The order hel"
+        },
+        "docs/gcc/reviews/restricted-annexes-reading-sheet.md": {
+            "m:453": "The restricted annex is read by someone (The public triage ("
         },
         "docs/gcc/tracker/axis-a-six-country-base-and-customer-identity.md": {
             "a:211": "A Storefront has an identity distinct from its Country (The ",
