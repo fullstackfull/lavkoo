@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="./vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true">
+    <testsuites><testsuite name="wide"><file>tests/Feature/Cart/AGuestIdThatIsNotANumberTest.php</file><file>tests/Feature/Cart/AQuantityTheCartTakesIsWholeUnitsTest.php</file><file>tests/Feature/Cart/CartRowOwnershipTest.php</file><file>tests/Feature/Catalog/ABarcodeSheetPrintsTheLabelsAskedForTest.php</file><file>tests/Feature/Catalog/AClearanceDiscountIsJudgedWhateverTheSetupTypeTest.php</file><file>tests/Feature/Catalog/AClearanceSetupTypeIsOneOfTheTwoTest.php</file><file>tests/Feature/Catalog/AColumnAFixtureNeverDeclaredIsSilentOnSqliteTest.php</file><file>tests/Feature/Catalog/ADateRangeFilterIsReadTheSameWayByEveryScreenThatOffersOneTest.php</file><file>tests/Feature/Catalog/ADiscountThatIsNotAFigureIsRefusedNotCrashedTest.php</file><file>tests/Feature/Catalog/APostedDescriptionCoversEveryLocaleItIsIndexedByTest.php</file><file>tests/Feature/Catalog/APostedLanguageListIsAListInEverySellerFormTest.php</file><file>tests/Feature/Catalog/APriceWriteReachesOneMarketsCopyOnlyTest.php</file><file>tests/Feature/Catalog/AProductPageIsServedWhereNoPageSizeIsConfiguredTest.php</file><file>tests/Feature/Catalog/AProductWithNoEnglishNameIsRefusedNotCrashedTest.php</file><file>tests/Feature/Catalog/ARestockedShelfTellsTheSameCustomersWhicheverPanelRaisedItTest.php</file><file>tests/Feature/Catalog/ASellersEditReachesEveryLocaleItWasPostedForTest.php</file><file>tests/Feature/Catalog/AShelfFigureIsAWholeNumberOfUnitsTest.php</file><file>tests/Feature/Catalog/ASilentColumnReadIsRefusedLocallyTest.php</file><file>tests/Feature/Catalog/AVariantsOwnPriceIsAnAmountOfMoneyTest.php</file><file>tests/Feature/Catalog/AnAdminProductActionAnswersAProductThatIsNotThereTest.php</file><file>tests/Feature/Catalog/AnEmptiedVariationAttributeDoesNotCollapseASellerFormTest.php</file><file>tests/Feature/Catalog/AnOversizedReadyFileIsRefusedByOneLimitTest.php</file><file>tests/Feature/Catalog/AttributeOptionValueScreenTest.php</file><file>tests/Feature/Catalog/AttributeOptionValuesTest.php</file><file>tests/Feature/Catalog/BothProductViewsSayAProductIsNotThereTest.php</file><file>tests/Feature/Catalog/BothV3ProductFormsRefuseTheSameTaxAndDiscountTest.php</file><file>tests/Feature/Catalog/BulkImportCodeScopeTest.php</file><file>tests/Feature/Catalog/BulkImportTargetsAChosenCountryTest.php</file><file>tests/Feature/Catalog/ChannelProductMatcherCountryTest.php</file><file>tests/Feature/Catalog/CodeScopeKillSwitchTest.php</file><file>tests/Feature/Catalog/EveryAmazonMarketplaceIsAccountedForTest.php</file><file>tests/Feature/Catalog/EveryPathThatTakesASellersUploadRefusesWhatTheInstallationWillNotTakeTest.php</file><file>tests/Feature/Catalog/EveryPriceASellerPostsIsMeasuredByItsValueTest.php</file><file>tests/Feature/Catalog/EverySellerFormAsksWhichKindOfDigitalProductItIsTest.php</file><file>tests/Feature/Catalog/EverySellerProductFormRefusalIsTheOneItDeclaresTest.php</file><file>tests/Feature/Catalog/ListingKeyCountryTest.php</file><file>tests/Feature/Catalog/M5aznImporterCodeScopeTest.php</file><file>tests/Feature/Catalog/OrderEditPickerCountryTest.php</file><file>tests/Feature/Catalog/PickerCountryLabelTest.php</file><file>tests/Feature/Catalog/PosRowsCountryLabelTest.php</file></testsuite></testsuites>
+    <filter>
+        <whitelist processUncoveredFilesFromWhitelist="true">
+            <directory suffix=".php">./app</directory>
+        </whitelist>
+    </filter>
+    <php>
+        <server name="APP_ENV" value="testing"/>
+        <server name="BCRYPT_ROUNDS" value="4"/>
+        <!-- The cost module ships off (config/operational_costs.php); its tests run with the master switch on and say so where they test the off state. -->
+        <server name="OPERATIONAL_COSTS_ENABLED" value="true"/>
+        <server name="CACHE_DRIVER" value="array"/>
+        <server name="CACHE_LIMITER_DRIVER" value="array"/>
+        <server name="DB_CONNECTION" value="sqlite"/>
+        <server name="DB_DATABASE" value=":memory:"/>
+        <server name="MAIL_DRIVER" value="array"/>
+        <server name="QUEUE_CONNECTION" value="sync"/>
+        <server name="SESSION_DRIVER" value="array"/>
+    </php>
+</phpunit>

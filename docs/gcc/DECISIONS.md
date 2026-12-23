@@ -2453,8 +2453,6 @@ Decided under the delegation on 2026-12-23, and not by the owner. It settles whe
 
 ### A payment names its currency, or it is not asked for and not settled (`d:811`)
 
-### A payment names its currency, or it is not asked for and not settled (axis-d:811)
-
 Taken on 2026-12-23 under the owner's delegation of 2026-12-20. These were plain defects and were corrected without a setting. Financial decision 9 is not reopened.
 
 **1. A payment is not started without a currency.** Taken: the currency is trimmed, written in capitals and checked once in `App\Traits\Payment::generate_link()`, before a row is written, and `EnsureGatewayTakesThisPayment` refuses an unpaid payment without one at the addresses that start a payment. Refused: a check in every gateway, which the next gateway would forget; and refusing returns, which may be about money already taken. Changes: a shop whose currency row is gone or has no code is told so in words and nothing is written. To reverse: remove the check in `generate_link()` and the call of `refusalOfAStartWithoutACurrency()`.
