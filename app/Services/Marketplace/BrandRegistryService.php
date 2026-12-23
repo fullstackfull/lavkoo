@@ -6,6 +6,7 @@ use App\Models\BrandClaim;
 use App\Models\BrandClaimDocument;
 use App\Models\Product;
 use App\Services\AuditLogger;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -43,7 +44,7 @@ class BrandRegistryService
     /** Evidence lives on the private disk, like KYC — these are commercially sensitive documents. */
     private const DOCUMENT_PATH = 'seller/brand-claims/';
 
-    public function __construct(private readonly AuditLogger $audit)
+    public function __construct(private readonly AuditLogger $audit, private readonly SellerMarketScope $markets)
     {
     }
 
@@ -123,6 +124,8 @@ class BrandRegistryService
             ->join('brands', 'brands.id', '=', 'products.brand_id')
             ->where(['products.added_by' => 'seller', 'products.user_id' => $sellerId])
             ->whereNotNull('products.brand_id')
+            ->when($this->markets->boundGrant() !== null, fn (QueryBuilder $products): QueryBuilder => $products
+                ->whereIn('products.id', $this->markets->narrowQuery(Product::ofSeller(sellerId: $sellerId))->select('products.id')))
             ->groupBy('products.brand_id', 'brands.name')
             ->selectRaw('products.brand_id as brand_id, brands.name as brand_name, COUNT(*) as products')
             ->orderByDesc('products')

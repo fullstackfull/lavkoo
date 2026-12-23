@@ -3,6 +3,9 @@
 namespace App\Services\SellerIntelligence;
 
 use App\Models\SellerInsight;
+use App\Services\Marketplace\AccountInTheGrant;
+use App\Services\Marketplace\InsightsInTheGrant;
+use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\SellerMarketTotals;
 use App\Services\Marketplace\SellerMoney;
 use App\Services\Marketplace\SellerRevenueCurrency;
@@ -10,6 +13,8 @@ use App\Services\Marketplace\SlaService;
 use App\Services\Marketplace\VendorLedger;
 use App\Services\SellerCenter\Revenue;
 use App\Services\SellerIntelligence\Producers\InventoryRiskProducer;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -37,6 +42,9 @@ class DailyBriefingService
         private readonly SellerMarketTotals $totals,
         private readonly SellerRevenueCurrency $revenueCurrency,
         private readonly SellerMoney $money,
+        private readonly SellerMarketScope $markets,
+        private readonly AccountInTheGrant $account,
+        private readonly InsightsInTheGrant $insights,
     ) {
     }
 
@@ -82,8 +90,7 @@ class DailyBriefingService
             return ['orders' => 0, 'revenue' => 0.0, 'cancelled' => 0, 'returned' => 0];
         }
 
-        $orders = DB::table('orders')
-            ->where(['seller_is' => 'seller', 'seller_id' => $sellerId])
+        $orders = $this->ordersOf($sellerId)
             ->whereBetween('created_at', [$from, $to]);
 
         // One definition of revenue for the whole platform: delivered lines, net of the line's own
@@ -141,8 +148,7 @@ class DailyBriefingService
         $atRisk = 0;
 
         if (Schema::hasTable('orders')) {
-            $queue = DB::table('orders')
-                ->where(['seller_is' => 'seller', 'seller_id' => $sellerId])
+            $queue = $this->ordersOf($sellerId)
                 ->whereIn('order_status', SlaService::AWAITING_SELLER_STATUSES);
 
             // Counted in the database rather than from the rows read below: a seller with a
@@ -172,6 +178,14 @@ class DailyBriefingService
         ];
     }
 
+    /** The orders of the shop, in the markets whoever is asking was granted (k:206). */
+    private function ordersOf(int|string $sellerId): QueryBuilder
+    {
+        return DB::table('orders')
+            ->where(['seller_is' => 'seller', 'seller_id' => $sellerId])
+            ->when($this->markets->grantedOrderIds(), static fn (QueryBuilder $orders, Builder $granted): QueryBuilder => $orders->whereIn('id', $granted));
+    }
+
     private function pendingRefunds(int|string $sellerId): int
     {
         if (!Schema::hasTable('refund_requests') || !Schema::hasTable('orders')) {
@@ -183,6 +197,7 @@ class DailyBriefingService
             ->where('orders.seller_is', 'seller')
             ->where('orders.seller_id', $sellerId)
             ->where('refund_requests.status', 'pending')
+            ->when($this->markets->grantedOrderIds(), static fn (QueryBuilder $refunds, Builder $granted): QueryBuilder => $refunds->whereIn('orders.id', $granted))
             ->count();
     }
 
@@ -197,7 +212,7 @@ class DailyBriefingService
         //
         // The producer, not the category: stale and overstocked lines are inventory issues too, and
         // counting them here told a seller with fifty slow movers that fifty things were running out.
-        return (int) SellerInsight::forSeller($sellerId)
+        return (int) $this->insights->narrow(insights: SellerInsight::forSeller($sellerId), sellerId: $sellerId)
             ->open()
             ->where('type', InventoryRiskProducer::TYPE)
             ->sum('affected_count');
@@ -217,7 +232,8 @@ class DailyBriefingService
      */
     private function balance(int|string $sellerId): array
     {
-        $account = $this->ledger->account($sellerId);
+        $ledger = $this->ledger->readBy($this->account);
+        $account = $ledger->account($sellerId);
         $money = $this->totals->money($account);
 
         if ($money['refused_because'] !== null) {
@@ -230,13 +246,13 @@ class DailyBriefingService
             ];
         }
 
-        $balances = $this->ledger->balances($sellerId);
+        $balances = $ledger->balances($sellerId);
         $currency = (string) array_key_first($account) ?: $this->ledger->baseCurrency();
 
         return [
             'currency' => $currency,
             'pending' => $this->money->shown(amount: $balances['pending'], currency: $currency),
-            'withdrawable' => $this->money->shown(amount: $this->ledger->withdrawable($sellerId), currency: $currency),
+            'withdrawable' => $this->money->shown(amount: $ledger->withdrawable($sellerId), currency: $currency),
         ];
     }
 

@@ -494,6 +494,7 @@
     "A shop's coupon screens hold the coupons it made and pays for (`i:261`)": "Whether the platform's coupon for every shop is a shop's own is asked in the owner's register and in no numbered list.",
     "A shop makes no first-order coupon (`i:282`)": "Which coupon types a shop may make is asked by a tracker row and by no numbered list.",
     "A seller's markets hold at every door: the old API, keys, rules, endpoints and acts on the whole shop (`k:206`, `k:207`)": "It carries out GCC-14 at the doors K-09 had left; no numbered list asks it.",
-    "The markets of a seller are given and taken back by two commands on the server (`k:206`, `k:208`)": "Who writes a seller's grant is asked by a tracker row and by no numbered list."
+    "The markets of a seller are given and taken back by two commands on the server (`k:206`, `k:208`)": "Who writes a seller's grant is asked by a tracker row and by no numbered list.",
+    "A figure over a shop is, for somebody who holds some of its markets, the figure of those markets (`k:206`)": "It carries out GCC-14 for the figures K-09 had left; no numbered list asks it."
   }
 }

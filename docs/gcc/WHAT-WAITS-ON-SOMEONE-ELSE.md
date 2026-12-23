@@ -7,7 +7,7 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-76 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+77 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
@@ -18,10 +18,10 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 65 |
+| a CI run reading a test already written | 66 |
 | the source of an add-on this repository does not hold | 2 |
 | production data, or a schema only the deployed install has | 21 |
-| a decision that is the owner's | 39 |
+| a decision that is the owner's | 38 |
 | a human reviewer (legal, accounting, translation) | 10 |
 | a device, an app store or a signed build | 4 |
 | a staging or pilot environment | 5 |
@@ -62,7 +62,7 @@ its date.
 - names a criterion now MET: `a:779` `d:360` `d:383` `d:424` `e:375` `e:437` `f:47` `g:299` `i:137` `i:285` `i:589` `i:660` `i:683` `l:332` `m:1412` `m:24` `m:308` `m:541` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
-## a CI run reading a test already written — 65
+## a CI run reading a test already written — 66
 
 - `axis-a-six-country-base-and-customer-identity.md:211` — A Storefront has an identity distinct from its Country
 - `axis-a-six-country-base-and-customer-identity.md:234` — Ledgers, coupons, banners, shipping methods, flash deals and theme versions carry an owner scope
@@ -110,6 +110,7 @@ its date.
 - `axis-i-marketing-policies-and-operations.md:386` — Arabic shows right-to-left and English left-to-right on the website and in the customer app
 - `axis-i-marketing-policies-and-operations.md:659` — The list is refreshed at start and on storefront change, and the last answer survives a cold start offline
 - `axis-i-marketing-policies-and-operations.md:857` — It is where the people who need it can find it
+- `axis-k-flutter-seller-app.md:206` — A seller or staff token carries the markets and entities it may use; a request for a market outside the grant is refused by the server whatever the ...
 - `axis-k-flutter-seller-app.md:207` — Choosing a market in the app never grants access: X-Storefront outside the grant gets 403 and no data
 - `axis-k-flutter-seller-app.md:208` — A staff member can hold different permissions in different markets
 - `axis-k-flutter-seller-app.md:391` — Staff devices have their own push tokens, or the owner accepts owner-only registration
@@ -159,7 +160,7 @@ its date.
 - `axis-m-security-tests-and-deployment.md:998` — No migration is created and run on live data
 - `axis-m-security-tests-and-deployment.md:1152` — No migration has run on a real database
 
-## a decision that is the owner's — 39
+## a decision that is the owner's — 38
 
 - `axis-a-six-country-base-and-customer-identity.md:576` — A second account for the same canonical number is refused in every creation path -- **the five self-service paths are built and proven and every other ...
 - `axis-a-six-country-base-and-customer-identity.md:734` — Abandoned-cart reminders, newsletters and cart-marketing sends skip a customer without consent for that storefront and carry an unsubscribe link
@@ -182,7 +183,6 @@ its date.
 - `axis-j-flutter-customer-app.md:109` — SA, AE and QA prices print with two decimals and their own symbol
 - `axis-j-flutter-customer-app.md:329` — An order carries the accepted document type, version and storefront so the server can record it
 - `axis-j-flutter-customer-app.md:427` — Point-to-wallet conversion credits the wallet of the same storefront, at that storefront's rate
-- `axis-k-flutter-seller-app.md:206` — A seller or staff token carries the markets and entities it may use; a request for a market outside the grant is refused by the server whatever the ...
 - `axis-k-flutter-seller-app.md:413` — Shop banner and logo rules in registration and shop update do not depend on the single global active_theme
 - `axis-k-flutter-seller-app.md:467` — How long a sale may wait before the app gives up on it
 - `axis-k-flutter-seller-app.md:468` — Who may remove a failed sale

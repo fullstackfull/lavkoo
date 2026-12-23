@@ -10,6 +10,7 @@ use App\Models\DeliverymanWallet;
 use App\Models\WithdrawRequest;
 use App\Services\DeliveryManWalletService;
 use App\Services\DeliveryManWithdrawService;
+use App\Services\Marketplace\AccountInTheGrant;
 use App\Utils\Helpers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,6 +18,10 @@ use Illuminate\Support\Facades\Validator;
 
 class DeliverymanWithdrawController extends Controller
 {
+    public function __construct(private readonly AccountInTheGrant $account)
+    {
+    }
+
     public function list(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
@@ -40,8 +45,7 @@ class DeliverymanWithdrawController extends Controller
             $status = '0';
         }
 
-        $withdraws = WithdrawRequest::with(['deliveryMan'])
-            ->where('seller_id', $seller->id)
+        $withdraws = $this->account->namingACurrency(rows: WithdrawRequest::with(['deliveryMan'])->where('seller_id', $seller->id), sellerId: $seller->id)
             ->whereNotNull('delivery_man_id')
             ->when($request->status == 'all', function ($query) {
                 return $query;
@@ -63,9 +67,8 @@ class DeliverymanWithdrawController extends Controller
     public function details(Request $request, $id): JsonResponse
     {
         $seller = $request->seller;
-        $details = WithdrawRequest::with(['deliveryMan'])
-            ->where('delivery_man_id', '<>', null)
-            ->where(['seller_id' => $seller->id])
+        $details = $this->account
+            ->namingACurrency(rows: WithdrawRequest::with(['deliveryMan'])->where('delivery_man_id', '<>', null)->where(['seller_id' => $seller->id]), sellerId: $seller->id)
             ->find($id);
 
         return response()->json(['details'=>$details], 200);
@@ -86,14 +89,16 @@ class DeliverymanWithdrawController extends Controller
      */
     public function status_update(DeliveryManWithdrawDecisionRequest $request, DeliveryManWithdrawService $withdrawService, DeliveryManWalletService $walletService): JsonResponse
     {
-        $withdraw = WithdrawRequest::query()
-            ->with(['deliveryMan'])
-            ->where('seller_id', $request->seller->id)
-            ->whereNotNull('delivery_man_id')
+        $withdraw = $this->account
+            ->namingACurrency(rows: WithdrawRequest::with(['deliveryMan'])->where('seller_id', $request->seller->id)->whereNotNull('delivery_man_id'), sellerId: $request->seller->id)
             ->find($request['id']);
 
         if (!$withdraw) {
             return response()->json(['message' => translate('Invalid_withdraw!')], 403);
+        }
+
+        if (!$this->account->mayMoveTheMoneyOfARider(currencyCode: $withdraw['currency_code'], sellerId: $request->seller->id)) {
+            return response()->json(['message' => translate('this_action_covers_every_market_of_the_shop_and_your_account_does_not')], 403);
         }
 
         // A delivery man who has never been paid has no wallet row yet, and the decision moves one: it is made here so the settlement

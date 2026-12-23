@@ -10,6 +10,7 @@ use App\Models\DeliveryMan;
 use App\Models\DeliveryManTransaction;
 use App\Services\DeliveryManBalanceService;
 use App\Services\DeliveryManWalletService;
+use App\Services\Marketplace\AccountInTheGrant;
 use App\Services\Money\TheStoresExchangeRate;
 use App\Utils\BackEndHelper;
 use App\Utils\Helpers;
@@ -20,7 +21,7 @@ use Illuminate\Support\Facades\Validator;
 class DeliveryManCashCollectController extends Controller
 {
 
-    public function list(Request $request, $id, DeliveryManBalanceService $balances): JsonResponse
+    public function list(Request $request, $id, DeliveryManBalanceService $balances, AccountInTheGrant $account): JsonResponse
     {
         $validator = Validator::make($request->all(), [
             // How many rows and which page. `nullable` and not `required`: this route has never asked for either field, and
@@ -41,7 +42,8 @@ class DeliveryManCashCollectController extends Controller
             return response()->json(['message' => translate('invalid_deliveryman!')], 403);
         }
 
-        $transactions = DeliveryManTransaction::where(['delivery_man_id' => $deliveryMan['id'], 'transaction_type' => 'cash_in_hand'])
+        $transactions = $account
+            ->namingACurrency(rows: DeliveryManTransaction::where(['delivery_man_id' => $deliveryMan['id'], 'transaction_type' => 'cash_in_hand']), sellerId: $seller->id)
             ->latest()
             ->paginate($request['limit'], ['*'], 'page', $request['offset']);
 
@@ -50,7 +52,7 @@ class DeliveryManCashCollectController extends Controller
         $data['limit'] = $request['limit'];
         $data['offset'] = $request['offset'];
         $data['collected_cash'] = $transactions->items();
-        $data += $balances->forAnApp(deliveryManId: $deliveryMan['id']);
+        $data += $balances->forAnApp(deliveryManId: $deliveryMan['id'], only: $account->currencies(sellerId: $seller->id));
 
         return response()->json($data, 200);
     }
@@ -69,7 +71,7 @@ class DeliveryManCashCollectController extends Controller
      * units, which is how the debit came to move the typed figure against a base-money balance. An amount of another currency is that currency's
      * own and is not converted.
      */
-    public function cash_receive(Request $request, DeliveryManWalletService $walletService): JsonResponse
+    public function cash_receive(Request $request, DeliveryManWalletService $walletService, AccountInTheGrant $account): JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'amount' => 'required|numeric|gt:0',
@@ -78,6 +80,10 @@ class DeliveryManCashCollectController extends Controller
 
         if ($validator->fails()) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
+        if (!$account->mayMoveTheMoneyOfARider(currencyCode: $request->input('currency_code'), sellerId: $request->seller->id)) {
+            return response()->json(['message' => translate('this_action_covers_every_market_of_the_shop_and_your_account_does_not')], 403);
         }
 
         if (!TheStoresExchangeRate::isUsable()) {

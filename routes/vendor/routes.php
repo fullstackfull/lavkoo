@@ -303,7 +303,7 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                         Route::get('order-history-status/{order}', 'getOrderStatusHistory')->name('order-status-history');
                         Route::get('earning/{id}', 'getEarningListView')->name('earning');
                         Route::get('cash-collect/{id}', 'getCashCollectView')->name('cash-collect');
-                        Route::post('cash-collect/{id}', 'collectCash');
+                        Route::post('cash-collect/{id}', 'collectCash')->middleware('seller_shop_markets:panel');
                     });
                 });
 
@@ -312,7 +312,7 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                         Route::get('index', 'index')->name('index');
                         Route::post('index', 'getFiltered');
                         Route::get('details/{withdrawId}', 'getDetails')->name('details');
-                        Route::post('update-status/{withdrawId}', 'updateStatus')->name('update-status');
+                        Route::post('update-status/{withdrawId}', 'updateStatus')->middleware('seller_shop_markets:panel')->name('update-status');
                         Route::any('export', 'exportList')->name('export');
                     });
                 });

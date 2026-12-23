@@ -831,6 +831,7 @@ class SellerMarketRowBoundTest extends TestCase
     public function test_a_ledger_screen_of_two_currencies_refuses_the_one_balance(string $uri, string $block, array $withheld): void
     {
         $this->grantSaudiAlone();
+        $this->grantMarket(sellerId: self::SELLER, market: 'AE');
         $this->insertLedgerEntry(sellerId: self::SELLER, currency: 'SAR', credit: 100, debit: 0);
         $this->insertASaleOnTheLedger(sellerId: self::SELLER, currency: 'AED', credit: 40);
 
@@ -1154,21 +1155,21 @@ class SellerMarketRowBoundTest extends TestCase
         $inOneMarket->assertStatus(200);
     }
 
-    public function test_the_statement_export_is_a_real_file_and_names_no_market(): void
+    public function test_the_statement_export_is_a_real_file_of_the_granted_markets_lines(): void
     {
         $this->grantSaudiAlone();
 
         $this->insertLedgerEntry(sellerId: self::SELLER, currency: 'SAR', credit: 100, debit: 0);
-        $this->insertLedgerEntry(sellerId: self::SELLER, currency: 'AED', credit: 40, debit: 0);
+        $this->insertLedgerEntry(sellerId: self::SELLER, currency: 'AED', credit: 77, debit: 0);
 
         $export = $this->sellerApi('get', 'seller-center/statement/export');
         $csv = $export->streamedContent();
 
         $this->assertSame(200, $export->baseResponse->getStatusCode());
         $this->assertNotSame('', $csv, 'the export is a streamed download, not an empty 200: its body is read from the stream');
-        $this->assertSame(3, count(array_filter(explode("\n", trim($csv)))), 'a header and both ledger lines');
+        $this->assertSame(2, count(array_filter(explode("\n", trim($csv)))), 'a header and the riyal line');
         $this->assertStringContainsString('100', $csv, 'the riyal line is in the file');
-        $this->assertStringContainsString('40', $csv, 'and so is the dirham line: the ledger carries no market, so the account is not narrowed by one');
+        $this->assertStringNotContainsString('77', $csv, 'and the dirham line is not: a line that names no order belongs to the market of its money');
     }
 
     public function test_a_return_of_an_order_in_another_market_is_not_found(): void

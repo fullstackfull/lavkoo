@@ -3017,8 +3017,7 @@ not close for a holiday. A key with markets of its own: two answers to one quest
 **How to reverse it.** `GCC_SELLER_MARKET_SCOPES=false`. While `gcc.seller.off_is_one_market` is on, a stored grant still limits the old API: turning a switch
 off opens no market.
 
-**What stays open.** It is switched off. Couriers, their contacts and their withdrawals, the chat and brand claims name no market and stay the shop's. Some
-reads over the whole shop are still answered to a limited person; `K-09-SELLER-MARKET-SCOPES.md` section 8 lists what is known.
+**What stays open.** It is switched off. The profiles of couriers, their contacts, the chat and brand claims name no market and stay the shop's.
 
 **Proof.** `EveryRouteOfTheSellerApiAsksWhoseMarketTest`, `WritesFoundByTheShopAloneTest`, `TheLegacySellerApiIsOutsideTheMarketGateTest`.
 
@@ -3041,3 +3040,31 @@ countries by command for the same reason. A screen for the shop's owner: what a 
 
 **Proof.** `TheMarketsOfASellerAreGivenOnTheServerTest`, from the command to what the seller API then answers, one person with a role in each of two markets
 included.
+
+### A figure over a shop is, for somebody who holds some of its markets, the figure of those markets (`k:206`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. It ends the question `k:206` was left with: what a number about "the shop" means to a person who may
+see one of its markets.
+
+**What is decided.** Where sellers' markets are read, every count, sum, list and report of the seller API is of the markets the caller holds.
+
+- A line of the shop's account that comes from an order is of that order's market. Any other line is of the country of the company it names, else of the currency it
+  names. A line that names neither is the default store's, and is read by whoever holds that country.
+- A figure that cannot be split, such as the one wallet of the shop or of a rider, is withheld (null), not guessed, from whoever does not hold every market of the shop.
+- Figures of two currencies are never added. Where one total is asked for, the answer is empty and says why.
+- Taking cash from a rider and paying one move the rider's one wallet, so they need every market of the shop, in the browser too. With riders' cash kept per
+  currency, they need a market of that currency.
+
+**Refused, and why.** Leaving the figures whole: a Saudi clerk would read the Emirati turnover one screen away from the orders they are refused. Splitting the one
+wallet by estimate: nothing records what part of it each market earned. Letting an owner who was given one market of two read every line because "the shop is
+theirs": the grant is about the shop, and the lines of the market it lost are what it stopped seeing.
+
+**What changes.** As the setting ships, nothing. On, somebody given some markets sees smaller figures than the owner of all of them, and an empty wallet.
+
+**How to reverse it.** `GCC_SELLER_MARKET_SCOPES=false`, or give the person every market of the shop.
+
+**What stays open.** It is switched off. The seller app shows a withheld wallet as zero until a build says that it is withheld. Chats, emergency contacts, the
+shop's notifications, its warehouses, its papers' status and a rider's profile name no market and stay the shop's.
+
+**Proof.** `TheFiguresOfAShopAreReadByMarketTest` checks each figure for a member of the staff of each market and for the owner, against amounts worked out by hand.
+`TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest` fails on a new read that asks nobody.

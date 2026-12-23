@@ -4,14 +4,17 @@ namespace App\Http\Controllers\RestAPI\v3\seller;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\RestockProduct;
 use App\Models\RestockProductCustomer;
 use App\Services\Analytics\Reporting\AnalyticsReporting;
 use App\Services\Analytics\Reporting\Window;
 use App\Services\DeveloperPortal\ApiDoc;
+use App\Services\Marketplace\SellerMarketScope;
+use Closure;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 /**
  * A seller's own storefront analytics and the things waiting for their
@@ -24,7 +27,7 @@ use Illuminate\Support\Facades\DB;
  */
 class SellerAnalyticsController extends Controller
 {
-    public function __construct(private readonly AnalyticsReporting $reporting)
+    public function __construct(private readonly AnalyticsReporting $reporting, private readonly SellerMarketScope $markets)
     {
     }
 
@@ -44,7 +47,7 @@ class SellerAnalyticsController extends Controller
         // Window::make is typed ?string, so ?range[]=x would be an uncatchable
         // TypeError rather than a value its allowlist can reject.
         $window = Window::make(is_string($request['range']) ? $request['range'] : null);
-        $report = $this->reporting->forVendor((int) $request->seller->id, $window);
+        $report = $this->reporting->forVendor((int) $request->seller->id, $window, $this->eventsInTheGrant(sellerId: $request->seller->id, window: $window));
 
         return response()->json([
             'range' => $window->key,
@@ -78,16 +81,16 @@ class SellerAnalyticsController extends Controller
         // cleared from the web panel, so a seller who works from the app alone
         // accumulates an unbounded backlog — and this endpoint is polled on
         // every home-screen load.
-        $newOrderCount = Order::where([
+        $newOrderCount = $this->markets->narrowOrders(Order::where([
             'seller_is' => 'seller',
             'seller_id' => $sellerId,
             'checked' => 0,
-        ])->count();
+        ]))->count();
 
         // restock_products carries neither added_by nor seller_id — ownership lives
         // on the related product, which is how RestockProductRepository scopes it too.
         $restockProducts = RestockProduct::whereHas('product', function ($query) use ($sellerId) {
-            $query->where(['added_by' => 'seller', 'user_id' => $sellerId]);
+            $this->markets->narrowQuery($query->where(['added_by' => 'seller', 'user_id' => $sellerId]));
         });
 
         return response()->json([
@@ -101,6 +104,31 @@ class SellerAnalyticsController extends Controller
     }
 
     /**
+     * Keeps the events about the products and the orders of the granted markets, or null for a request nothing narrows (k:206).
+     *
+     * An event names the shop, and what it is about; a visit to the shop's page is about no market. The ids are read first, because the events may be
+     * kept in a database of their own.
+     *
+     * @return (Closure(QueryBuilder): QueryBuilder)|null
+     */
+    private function eventsInTheGrant(int|string $sellerId, Window $window): ?Closure
+    {
+        if ($this->markets->boundGrant() === null) {
+            return null;
+        }
+
+        $products = $this->markets->productIdsInTheGrant(sellerId: $sellerId);
+        $orders = $this->markets->narrowOrders(Order::where(['seller_is' => 'seller', 'seller_id' => $sellerId]))
+            ->whereBetween('created_at', [$window->from->copy()->subDay()->startOfDay(), $window->to->copy()->addDay()->endOfDay()])
+            ->pluck('id')
+            ->all();
+
+        return static fn (QueryBuilder $events): QueryBuilder => $events->where(static fn (QueryBuilder $event): QueryBuilder => $event
+            ->where(static fn (QueryBuilder $about): QueryBuilder => $about->where('entity_type', 'product')->whereIn('entity_id', array_map(strval(...), $products)))
+            ->orWhere(static fn (QueryBuilder $about): QueryBuilder => $about->where('entity_type', 'order')->whereIn('entity_id', array_map(strval(...), $orders))));
+    }
+
+    /**
      * @param  array<int, object>  $products
      * @return array<int, array<string, mixed>>
      */
@@ -109,7 +137,7 @@ class SellerAnalyticsController extends Controller
         $ids = array_filter(array_map(static fn (object $row) => (int) $row->entity_id, $products));
         $names = $ids === []
             ? []
-            : DB::table('products')->whereIn('id', $ids)->pluck('name', 'id')->all();
+            : $this->markets->narrowQuery(Product::withoutGlobalScopes()->whereIn('id', $ids))->toBase()->pluck('name', 'id')->all();
 
         return array_map(static fn (object $row) => [
             'product_id' => (int) $row->entity_id,

@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\RestAPI\v3\seller;
 
-use App\Contracts\Repositories\OrderRepositoryInterface;
 use App\Http\Middleware\SellerApiAuthMiddleware;
+use App\Services\Marketplace\AccountInTheGrant;
 use App\Services\Marketplace\SellerDevices;
 use App\Services\Marketplace\SellerMarketScope;
+use App\Services\Marketplace\SellerMarketTotals;
 use App\Services\Marketplace\SellerPrincipal;
+use App\Services\Marketplace\SellerRevenueCurrency;
 use App\Services\Money\TheStoresExchangeRate;
 use App\Services\Marketplace\PayoutService;
 use App\Contracts\Repositories\ProductRepositoryInterface;
@@ -37,10 +39,14 @@ use App\Utils\BackEndHelper;
 use App\Utils\Helpers;
 use App\Utils\ImageManager;
 use Carbon\Carbon;
+use Closure;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Modules\Auction\app\Enums\ApprovalStatus;
@@ -56,13 +62,14 @@ class SellerController extends Controller
     public function __construct(
         private readonly OrderTransactionRepository $orderTransactionRepo,
         private readonly DashboardService           $dashboardService,
-        private readonly OrderRepositoryInterface   $orderRepo,
         private readonly ProductRepositoryInterface $productRepo,
         private readonly ReviewRepositoryInterface  $reviewRepo,
         private readonly WithdrawRequestService     $withdrawRequestService,
         private readonly SellerMarketScope          $markets,
         private readonly WhatABalanceIsCountedIn    $countedIn,
         private readonly SellerDevices              $devices,
+        private readonly AccountInTheGrant          $account,
+        private readonly SellerRevenueCurrency      $revenueCurrency,
     )
     {
     }
@@ -71,14 +78,15 @@ class SellerController extends Controller
     {
         $seller = $request->seller;
 
-        $allProductids = $this->productRepo->getListWithScope(filters: ['added_by' => 'seller', 'seller_id' => $seller['id']], dataLimit: 'all')->pluck('id')->toArray();
+        $allProductids = $this->markets->productIdsInTheGrant(sellerId: $seller['id'])
+            ?? $this->productRepo->getListWithScope(filters: ['added_by' => 'seller', 'seller_id' => $seller['id']], dataLimit: 'all')->pluck('id')->toArray();
         $shop = Shop::where(['seller_id' => $seller['id']])->first();
         $shop['rating'] = round(Review::whereIn('product_id', $allProductids)->avg('rating'), 3);
         $shop['rating_count'] = Review::whereIn('product_id', $allProductids)->count();
 
         $shop['stock_limit'] = $seller['stock_limit'];
         $shop['total_products'] = count($allProductids);
-        $shop['total_orders'] = $this->orderRepo->getListWhere(filters: ['seller_is' => 'seller', 'seller_id' => $seller['id']], dataLimit: 'all')->count();;
+        $shop['total_orders'] = $this->markets->narrowOrders(Order::where(['seller_is' => 'seller', 'seller_id' => $seller['id']]))->count();
         $shop['total_reviews'] = $this->reviewRepo->getListWhereIn(filters: [
             'seller_is' => 'seller',
             'seller_id' => $seller['id'],
@@ -226,9 +234,18 @@ class SellerController extends Controller
     public function getSellerInfo(Request $request): JsonResponse
     {
         $seller = $request->seller;
-        $data = Seller::with(['wallet'])->withCount(['product', 'orders' => function ($query) use ($seller) {
-            $query->where(['seller_id' => $seller['id'], 'seller_is' => ($seller['id'] == 0 ? 'admin' : 'seller')]);
-        }])->find($seller['id'])->makeVisible(Seller::OWNER_ONLY_ATTRIBUTES);
+        $data = Seller::with(['wallet'])->withCount([
+            'product' => fn (Builder $query): Builder => $this->markets->narrowQuery($query),
+            'orders' => fn (Builder $query): Builder => $this->markets->narrowOrders(
+                $query->where(['seller_id' => $seller['id'], 'seller_is' => ($seller['id'] == 0 ? 'admin' : 'seller')]),
+            ),
+        ])->find($seller['id'])->makeVisible(Seller::OWNER_ONLY_ATTRIBUTES);
+
+        // One row of money over every market the shop sells in, and nothing on it says which part is whose.
+        $showsTheWholeShop = $this->account->showsTheWholeOf(sellerId: $seller['id']);
+        if (!$showsTheWholeShop) {
+            $data->setRelation('wallet', null);
+        }
 
         $data['free_delivery_features_status'] = getWebConfig(name: 'free_delivery_status');
         $data['free_delivery_responsibility'] = getWebConfig(name: 'free_delivery_responsibility');
@@ -251,7 +268,7 @@ class SellerController extends Controller
 
         $data['show_auction_menu_for_vendor'] = $auctionAddonPublished && ($auctionFeatureEnabled || $vendorHasAuctions) ? 1 : 0;
 
-        if (getCheckAddonPublishedStatus(moduleName: 'Auction')) {
+        if ($showsTheWholeShop && getCheckAddonPublishedStatus(moduleName: 'Auction')) {
             foreach (app(AuctionVendorWalletStatsService::class)->getStats($seller['id']) as $key => $value) {
                 $data[$key] = $value;
             }
@@ -621,7 +638,7 @@ class SellerController extends Controller
         }
 
         $seller = $request->seller;
-        $transaction = WithdrawRequest::where('seller_id', $seller['id'])
+        $transaction = $this->account->namingACurrency(rows: WithdrawRequest::where('seller_id', $seller['id']), sellerId: $seller['id'])
             ->when(in_array($status, ['0', 1, 2]), function ($query) use ($status) {
                 $query->where('approved', $status);
             })
@@ -639,11 +656,16 @@ class SellerController extends Controller
         $seller = $request->seller;
         $from = Carbon::now()->startOfYear()->format('Y-m-d');
         $to = Carbon::now()->endOfYear()->format('Y-m-d');
+        if ($this->earnsInSeveralCurrencies(sellerId: $seller['id'], from: $from, to: $to)) {
+            return $this->noOneFigureOfSeveralCurrencies();
+        }
+
         $seller_data = '';
         $seller_earnings = OrderTransaction::where([
             'seller_is' => 'seller',
             'seller_id' => $seller['id'],
-            'status' => 'disburse'
+            'status' => 'disburse',
+            ...$this->earningsInTheGrant(),
         ])->select(
             DB::raw('IFNULL(sum(seller_amount),0) as sums'),
             DB::raw('YEAR(created_at) year, MONTH(created_at) month')
@@ -667,11 +689,16 @@ class SellerController extends Controller
         $from = Carbon::now()->startOfYear()->format('Y-m-d');
         $to = Carbon::now()->endOfYear()->format('Y-m-d');
 
+        if ($this->earnsInSeveralCurrencies(sellerId: $seller['id'], from: $from, to: $to)) {
+            return $this->noOneFigureOfSeveralCurrencies();
+        }
+
         $commission_data = '';
         $commission_earnings = OrderTransaction::where([
             'seller_is' => 'seller',
             'seller_id' => $seller['id'],
-            'status' => 'disburse'
+            'status' => 'disburse',
+            ...$this->earningsInTheGrant(),
         ])->select(
             DB::raw('IFNULL(sum(admin_commission),0) as sums'),
             DB::raw('YEAR(created_at) year, MONTH(created_at) month')
@@ -730,6 +757,46 @@ class SellerController extends Controller
         }
     }
 
+    /**
+     * The condition that keeps the earnings of the market a request works in, or of all it was granted, and none for a request nothing narrows (k:206).
+     *
+     * @return list<array{Closure}>
+     */
+    private function earningsInTheGrant(): array
+    {
+        if ($this->markets->boundGrant() === null) {
+            return [];
+        }
+
+        $orders = $this->markets->narrowOrdersToTheWorkingMarket(Order::query())->select('orders.id');
+
+        return [[static fn (QueryBuilder $earnings): QueryBuilder => $earnings->whereIn('order_id', clone $orders)]];
+    }
+
+    /** Whether the earnings a request held to some markets would be shown are in more than one currency. They are never added into one. */
+    private function earnsInSeveralCurrencies(int|string $sellerId, string|Carbon $from, string|Carbon $to): bool
+    {
+        if ($this->markets->boundGrant() === null || !Schema::hasColumn('orders', SellerRevenueCurrency::CURRENCY_COLUMN)) {
+            return false;
+        }
+
+        $labels = Order::query()
+            ->whereIn('id', OrderTransaction::where(['seller_is' => 'seller', 'seller_id' => $sellerId, 'status' => 'disburse', ...$this->earningsInTheGrant()])
+                ->whereBetween('created_at', [$from, $to])
+                ->select('order_id'))
+            ->distinct()
+            ->pluck(SellerRevenueCurrency::CURRENCY_COLUMN);
+
+        return count(array_unique($this->revenueCurrency->codesOf($labels))) > 1;
+    }
+
+    private function noOneFigureOfSeveralCurrencies(): JsonResponse
+    {
+        return response()->json(['errors' => [
+            ['code' => 'currency', 'message' => translate('totals_of_different_currencies_are_not_added')],
+        ]], 403);
+    }
+
     protected function getVendorEarning(object|array $seller, string|Carbon $from, string|Carbon $to, array $range, string $type): array
     {
         $vendorEarnings = $this->orderTransactionRepo->getListWhereBetween(
@@ -737,6 +804,7 @@ class SellerController extends Controller
                 'seller_is' => 'seller',
                 'seller_id' => $seller?->id,
                 'status' => 'disburse',
+                ...$this->earningsInTheGrant(),
             ],
             selectColumn: 'seller_amount',
             whereBetween: 'created_at',
@@ -753,6 +821,7 @@ class SellerController extends Controller
                 'seller_is' => 'seller',
                 'seller_id' => $seller?->id,
                 'status' => 'disburse',
+                ...$this->earningsInTheGrant(),
             ],
             selectColumn: 'admin_commission',
             whereBetween: 'created_at',
@@ -772,6 +841,16 @@ class SellerController extends Controller
         $to = $dateTypeArray['to'];
         $type = $dateTypeArray['type'];
         $range = $dateTypeArray['range'];
+
+        // An app that has not named a market is not handed a line of riyals and dinars in one: it asks again for one of them.
+        if ($this->earnsInSeveralCurrencies(sellerId: $request->seller->id, from: $from, to: $to)) {
+            return response()->json([
+                'seller_earn' => [],
+                'commission_earn' => [],
+                'totals_refused_because' => SellerMarketTotals::CURRENCIES_DIFFER,
+            ], 200);
+        }
+
         $vendorEarning = $this->getVendorEarning(seller: $request->seller, from: $from, to: $to, range: $range, type: $type);
         $commissionEarn = $this->getAdminCommission(seller: $request->seller, from: $from, to: $to, range: $range, type: $type);
         $vendorEarning = array_values($vendorEarning);
@@ -801,11 +880,11 @@ class SellerController extends Controller
 
         $data = [];
         foreach ($statuses as $status) {
-            $query = Order::where([
+            $query = $this->markets->narrowOrdersToTheWorkingMarket(Order::where([
                 'seller_is' => 'seller',
                 'seller_id' => $seller->id,
                 'order_status' => $status,
-            ]);
+            ]));
 
             $data[$status] = $this->filterOrderStatisticsQuery($query, $type)->count();
         }

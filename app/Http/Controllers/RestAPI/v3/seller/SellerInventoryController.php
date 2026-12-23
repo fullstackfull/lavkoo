@@ -88,7 +88,7 @@ class SellerInventoryController extends Controller
                 ->where('current_stock', '<=', $threshold)->count(),
             'units_on_hand' => (int) (clone $products)->sum('current_stock'),
             'movements_recorded' => Schema::hasTable('stock_movements')
-                ? StockMovement::ofSeller($sellerId)->count()
+                ? $this->markets->narrowByProduct(query: StockMovement::ofSeller($sellerId), sellerId: $sellerId)->count()
                 : 0,
             'reasons' => StockMovement::REASONS,
             'movement_types' => [
@@ -183,6 +183,7 @@ class SellerInventoryController extends Controller
             perPage: $this->limit($request),
             // Without this the log would be every seller's.
             sellerId: $sellerId,
+            only: fn (Builder $movements): Builder => $this->markets->narrowByProduct(query: $movements, sellerId: $sellerId),
         );
 
         return response()->json([
@@ -310,7 +311,7 @@ class SellerInventoryController extends Controller
         return response()->json([
             'within_days' => $withinDays,
             'expiring_soon' => $this->batchRows(
-                ProductBatch::where('seller_id', $sellerId)
+                $this->markets->narrowByProduct(query: ProductBatch::where('seller_id', $sellerId), sellerId: $sellerId)
                     ->where('quantity', '>', 0)
                     ->whereNotNull('expiry_date')
                     ->whereBetween('expiry_date', [now()->toDateString(), now()->addDays($withinDays)->toDateString()])
@@ -319,7 +320,7 @@ class SellerInventoryController extends Controller
                     ->get()
             ),
             'expired' => $this->batchRows(
-                ProductBatch::where('seller_id', $sellerId)
+                $this->markets->narrowByProduct(query: ProductBatch::where('seller_id', $sellerId), sellerId: $sellerId)
                     ->where('quantity', '>', 0)
                     ->whereNotNull('expiry_date')
                     ->where('expiry_date', '<', now()->toDateString())

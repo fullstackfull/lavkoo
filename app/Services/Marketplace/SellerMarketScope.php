@@ -863,6 +863,25 @@ final class SellerMarketScope
     }
 
     /**
+     * Keeps the rows whose product is of a granted market: a stock movement or a batch belongs to the market its product does (k:206).
+     *
+     * A row whose product is gone names no market any more. It is the shop's history, for whoever holds every market of the shop.
+     */
+    public function narrowByProduct(Builder $query, int|string $sellerId, string $column = 'product_id'): Builder
+    {
+        if ($this->boundGrant() === null) {
+            return $query;
+        }
+
+        $column = $query->qualifyColumn($column);
+
+        return $query->where(fn (Builder $row): Builder => $row
+            ->whereIn($column, $this->narrowQuery(Product::ofSeller(sellerId: $sellerId))->select('products.id'))
+            ->when($this->holdsTheMarketsOfTheShop(sellerId: $sellerId), static fn (Builder $gone): Builder => $gone
+                ->orWhereNotIn($column, DB::table('products')->select('id'))));
+    }
+
+    /**
      * The ids of the orders this request was granted, as a subquery, or null when the request is not narrowed (K-09).
      *
      * The same bound `narrowByOrder()` applies, for a caller holding a plain query builder rather than an Eloquent one: the

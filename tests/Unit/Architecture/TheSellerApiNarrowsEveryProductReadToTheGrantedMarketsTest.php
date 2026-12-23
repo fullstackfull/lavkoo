@@ -174,6 +174,12 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
                     continue;
                 }
 
+                if ($method === self::A_FINDER_OF_AN_ORDER) {
+                    $this->assertEveryCallerOfTheFinderRefuses(file: $relative);
+
+                    continue;
+                }
+
                 $askers[] = str_replace('.php', '', basename($file)) . '::' . $method;
 
                 $this->assertStringContainsString(
@@ -198,6 +204,18 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
             'the methods that ask the order grant are exactly these four: a new one is a line to add here, in the commit that '
             . 'writes it, so that its refusal is checked too',
         );
+    }
+
+    /** It answers null for an order the grant does not reach, so whoever calls it is who refuses. */
+    private const A_FINDER_OF_AN_ORDER = 'ownedOrder';
+
+    private function assertEveryCallerOfTheFinderRefuses(string $file): void
+    {
+        foreach ($this->methodsOf(file: $file) as $method => $body) {
+            if (str_contains($body, '->' . self::A_FINDER_OF_AN_ORDER . '(')) {
+                $this->assertStringContainsString('order_not_found', $body, "{$file} :: {$method}() reads the order it may not find");
+            }
+        }
     }
 
     /**
@@ -304,14 +322,55 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
      * {@see \Tests\Feature\Security\SellerMarketRowBoundTest::test_a_signed_barcode_sheet_prints_only_a_product_of_the_granted_markets()},
      * which mints the link the way the legacy app does.
      *
+     * **None is left (2026-12-23).** A figure over the shop is told to somebody who holds one of its markets as the figure of that market, so the rating,
+     * the two counts and the whole visit report are narrowed, and the two name lookups with them: the name beside a figure is of the same market the
+     * figure is. Driven in {@see \Tests\Feature\Security\TheFiguresOfAShopAreReadByMarketTest}.
+     *
      * @return list<string>
      */
-    private const STILL_UNBOUND_ELSEWHERE = [
-        'SellerAnalyticsController::withProductNames',
-        'SellerController::shop_info',
-        'SellerFinanceControlController::pricingPolicy',
-        'SellerReturnController::productNames',
+    private const STILL_UNBOUND_ELSEWHERE = [];
+
+    /** The rows of a shop's money, orders, riders, stock and warnings: each belongs to a market, by its order, its product, its company or its currency. */
+    private const A_READ_OF_THE_SHOPS_BOOKS = '/(?<![A-Za-z_])(?:Order|OrderDetail|OrderTransaction|VendorLedgerEntry|VendorPayoutRequest|WithdrawRequest|DeliveryManTransaction'
+        . '|DeliverymanWallet|SellerInsight|StockMovement|ProductBatch|Review|RefundRequest|ReturnShipment|Coupon|SellerWallet)::(?!class|[A-Z])/';
+
+    /** The bound itself, or the service that holds it for a shop's account and its warnings. */
+    private const THE_BOUNDS_OF_THE_BOOKS = [
+        'narrow', '->namingACurrency(', '->ofThePayouts(', '->ofTheLedger(', '->earningsInTheGrant(', 'mayReadOrder(', 'insightsInTheGrant->',
     ];
+
+    /**
+     * What reads such a row and asks nothing itself, with who asks instead.
+     *
+     * @var array<string, string>
+     */
+    private const ASKED_ELSEWHERE = [
+        'LoginController::login' => 'whether the shop has a wallet row yet, at the moment of signing in: no figure is answered',
+        'POSController::place_order' => 'the order this very request just wrote, for the receipt',
+        'ProductController::editOrderVendorAllProducts' => 'the order being edited, whose own market narrows the shelf that is offered for it',
+        'ProductController::review_list' => 'the reviews of one product, found through the granted markets first',
+        'SellerController::close_withdraw_request' => 'the route is for whoever holds every market of the shop: the wallet is one',
+        'SellerController::withdraw_request' => 'the same',
+        'SellerController::withdraw_request_update' => 'the same',
+        'SellerPayoutController::cancel' => 'the payout is refused by the market of the account it is paid from',
+    ];
+
+    public function test_every_read_of_a_shops_books_asks_whose_market_it_is_or_says_who_does(): void
+    {
+        $measured = [];
+
+        foreach (glob(base_path(self::DIRECTORY) . '/{,*/}*.php', GLOB_BRACE) ?: [] as $file) {
+            foreach ($this->methodsOf(file: substr($file, strlen(base_path()) + 1)) as $method => $body) {
+                if (preg_match(self::A_READ_OF_THE_SHOPS_BOOKS, $body) === 1 && !$this->containsAnyOf(haystack: $body, needles: self::THE_BOUNDS_OF_THE_BOOKS)) {
+                    $measured[] = basename($file, '.php') . '::' . $method;
+                }
+            }
+        }
+
+        sort($measured);
+
+        $this->assertSame(array_keys(self::ASKED_ELSEWHERE), $measured, 'a read of the seller API that asks nobody whose market a row is in: bind it, or say who asks');
+    }
 
     public function test_no_unbound_read_is_added_anywhere_else_on_the_seller_api(): void
     {

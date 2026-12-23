@@ -10,6 +10,7 @@ use App\Models\Seller;
 use App\Models\StockMovement;
 use App\Services\AuditLogger;
 use App\Services\Fulfillment\ProviderStockOwnership;
+use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -318,7 +319,7 @@ class InventoryService
         return $limit > 0 ? $limit : (int) getWebConfig(name: 'stock_limit');
     }
 
-    public function recent(?int $productId = null, ?string $type = null, int $perPage = 25, int|string|null $sellerId = null)
+    public function recent(?int $productId = null, ?string $type = null, int $perPage = 25, int|string|null $sellerId = null, ?Closure $only = null)
     {
         $query = StockMovement::query()->orderByDesc('id');
         if ($productId) {
@@ -329,6 +330,9 @@ class InventoryService
         }
         if ($sellerId !== null) {
             $query->ofSeller($sellerId);
+        }
+        if ($only !== null) {
+            $only($query);
         }
 
         return $query->paginate($perPage)->withQueryString();

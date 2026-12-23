@@ -59,8 +59,8 @@ could be believed.
 | the directive's list | what it holds | criteria |
 |---|---|---:|
 | **A — remaining development** | work in one of our own three repositories (0), and the criteria whose text names no blocker of any kind (0) -- every one of those has now been read, and each named a ruling of the owner's | **0** |
-| **B — verification and testing** | waiting on a CI run that reads a test already written (65), and behind a switch that ships off or a migration not yet run (7) | **72** |
-| **C — owner decisions** | a decision that is the owner's (39), a human reviewer in law, accounting or translation (10) | **49** |
+| **B — verification and testing** | waiting on a CI run that reads a test already written (66), and behind a switch that ships off or a migration not yet run (7) | **73** |
+| **C — owner decisions** | a decision that is the owner's (38), a human reviewer in law, accounting or translation (10) | **48** |
 | **D — launch and operations** | production data or the deployed schema (21), a staging or pilot host (5), a device or an app store (4), the source of an add-on this repository does not hold (2) | **32** |
 | | **the four lists** | **153** |
 | | **total not MET** | **153** |
@@ -71,7 +71,7 @@ and that re-audit is now finished for all 153: what every axis of it found is th
 
 **List B was re-audited criterion by criterion on 2026-12-18, and it read 19.** The directive asks that a criterion not be assumed
 non-executable because an earlier report classified it so, and reading all 19 moved seven of them. Twelve say in their own words that
-a switch ships off or a migration has not run, and stay. List B is 72 today. Four name an answer only the owner can give -- an
+a switch ships off or a migration has not run, and stay. List B is 73 today. Four name an answer only the owner can give -- an
 architectural key (`a:211`), a report's layout (`d:145`), what a refund owes after a rate change (`d:241`), and what counts as a large
 refund with who may be a second approver (`g:297`). One needs a second market with a shelf in a real installation (`m:757`), which is
 the deployed install. One needs a legal reading nobody has given (`m:1015`). The seventh, `d:143`, said it stays CODED because the
@@ -111,7 +111,7 @@ proved by reverting the service and watching three of eight cases go red. The la
 nothing at all, so there is no rate in them to take out. `d:553` was NOT real: this page said the gateway refund path still reads the one
 platform settings row, which that row had already struck out itself -- "what the row still waits on is therefore not the refund". It
 waited on a real engine and on settlement, and the engine half is retired too, by the same run 49193607120 whose `Payment tests` jobs run
-`tests/Feature/MyFatoorah` against bytes identical to `origin/main`. It stays CODED on settlement alone. So read list B as 72 with
+`tests/Feature/MyFatoorah` against bytes identical to `origin/main`. It stays CODED on settlement alone. So read list B as 73 with
 one row of list A inside it, and read this page as a thing that can be wrong about a row by quoting the oldest sentence the row holds.
 `e:415` named a record error this repository could fix: it said a stated test count "is false for one of two
 counts", and it was false for BOTH. Asking PHPUnit for the count of every `ClassName (N)` claim written under `docs/` found 25 stale
@@ -174,9 +174,8 @@ days before, then c (2), f (3), g (6), j (5), a (12), h (11), k (12), d (19) and
 **No application code that this track may write was found in any of them.** Four rows read as though work remained and were checked
 against the code rather than against their own prose. `a:230`'s 107 unclassified model tables are the platform dump's, which
 `installation/backup/database.sql` holds and no ref does, and `TableOwnershipTest` carries that boundary as a test of its own.
-`k:206`'s four remaining unbound seller reads are exactly the four `STILL_UNBOUND_ELSEWHERE` names, and each is a question about what
-a figure MEANS: two are one number per shop, two look a name up for rows that are already the shop's own, and narrowing either pair
-would blank a name beside a figure that still counts the market it came from. `d:145`'s "only the courier-cash one is done" is the
+`k:206`'s four seller reads that asked no market were a question about what a figure MEANS; it was decided on 2026-12-23, the figure
+and the name beside it are of the markets the caller holds, and none is left. `d:145`'s "only the courier-cash one is done" is the
 oldest sentence in a row whose later entries record all four surfaces built and measured through real routes. And `d:238`'s two
 unwired money paths credit `edit_return_amount` raw, with no conversion in them to take out -- whether an order edit's return is a
 share of the original payment is the owner's question, which is the class that row is in.
@@ -246,7 +245,7 @@ One list, with the effect of each, rather than a question at the end of each tas
 ## 9. What "development complete" would mean
 
 The directive's point 9 sets the conditions, and this page exists so that nobody has to guess whether they are met. They are not
-met today. What is left, in the terms of section 3: list A is 0 and list B is 72. In list A, criteria that name no blocker of the
+met today. What is left, in the terms of section 3: list A is 0 and list B is 73. In list A, criteria that name no blocker of the
 classes above: 0, and unread among them: 0. The blocked list says under `closable by code` what each one that was read still needs.
 A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and
 lists C and D are each written down in full against their owner, and not before.

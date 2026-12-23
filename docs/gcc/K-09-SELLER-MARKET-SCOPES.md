@@ -80,15 +80,17 @@ where an employee of the platform has no shop above them; here there is one.
 | Bulk jobs — the receipt, its failure file, the list, and queueing one | The products the job names: a receipt's input is a list of product ids and its failure list their names, so `anyProductOutsideTheGrant()` decides it. Queueing is refused **before** the job exists, because the work runs in a queue where the caller's grant is no longer readable. |
 | What an automation rule may touch — its preview, and the catalogue a rule is written against | `SellerMarketScope::narrowQuery()` inside `SelectsSimpleProducts::sellerProducts()`, the one place every trigger builds its product query. |
 | One delivery man's orders — their order list and their earning history | `SellerMarketScope::narrowOrders()` through one finder, `DeliveryManController::ordersOfTheShopsDeliveryMan()`. Found by survey rather than by a defect report: both return order rows and were held to the shop's own courier and not to a market, so a Saudi-only token read the Kuwaiti orders its own courier had carried, past the list that refuses them. |
-| The seller's own reconciliation — the delivered lines it walks, the commission rows and the gap samples | `SellerMarketScope::grantedOrderIds()`, the order list's bound as a subquery, because this reads `order_details` joined to `orders` through the query builder. `gross: 111111` was once composed **entirely** of two markets the token had been refused. The ledger side carries no market and is not narrowed, as the statement is not. |
+| The seller's own reconciliation — the delivered lines it walks, the commission rows and the gap samples | `SellerMarketScope::grantedOrderIds()`, the order list's bound as a subquery, because this reads `order_details` joined to `orders` through the query builder. `gross: 111111` was once composed **entirely** of two markets the token had been refused. Since 2026-12-23 the ledger side is narrowed too, as the statement is. |
+| The shop's account: the statement and its export, the balances, the payouts, the reconciliation, the withdrawals | `AccountInTheGrant`, since 2026-12-23. A line that comes from an order follows the order's market; any other follows the country of its company, else its currency; one that names neither is the default store's. |
+| Figures over the shop: its page, earnings, order statistics, analytics, briefing, control tower, insights, scorecard, stock movements and batches, riders' orders and reviews, digital files, price policy, returns | `narrowOrders()`, `narrowByOrder()`, `narrowByProduct()` or `InsightsInTheGrant`, since 2026-12-23. Driven in `TheFiguresOfAShopAreReadByMarketTest`. |
+| The one wallet of the shop, and of a rider | Null for whoever does not hold every market of the shop. Taking cash from a rider and paying one are refused to them, in the browser too. |
 | Payout and bank details, staff management, the audit trail, account deletion | `seller_all_markets`, declared **beside** `seller_owner` and not instead of it: these cover every market at once, so a principal granted some of the platform's markets holds authority in those markets and not over the shop. Only the platform owner sees every market, and they do not come through this API. Since 2026-12-23, with `gcc.seller.accounts_per_market` on (it ships off), an account to be paid into or a paper that NAMES a country may also be looked after by whoever holds that country (`seller_market_named`), in the browser too; everything else in this row stays behind the gate. |
 
 **What is not narrowed, and why.** Saying it here because a doc that claims a control which does not exist is how the unbound
 single-resource reads shipped in the first place:
 
-- **The statement and its CSV export** carry every line of the shop's ledger whatever currency it is in. `vendor_ledger_entries`
-  has no market column: the ledger is the shop's account, not a market's. What the statement does refuse is the single *total*
-  across currencies (section 5).
+- **What names no market at all**: chats, emergency contacts, the shop's notifications, its warehouses, the state of its papers and the profile of a rider. They
+  are the shop's, and carry no amount and no order.
 - **The audit trail** is withheld rather than narrowed: it sits behind `seller_all_markets`, so a limited principal gets 403 and
   not a narrowed trail. That is a real consequence to know about — the moment any grant exists in a shop, an existing
   `staff.manage` holder who is not granted every market loses the trail entirely. Narrowing it would need a market on the line,
@@ -98,15 +100,9 @@ single-resource reads shipped in the first place:
 - **The vendor web report pages** (`vendor-views.report.*`) still print the combined money figure across currencies. The pages'
   figures, their chart and their `data-text` spans are entangled, and changing them is its own slice; the API half is fixed and
   measured. Listed in section 8.
-- **Nineteen reads of the seller API's other ten controllers**, measured 2026-12-13 and listed by name in
-  `TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest::STILL_UNBOUND_ELSEWHERE`, where the list is a ratchet: it fails if
-  it grows, so the next unbound read is red in the commit that writes it, and it fails if it shrinks, so closing one means
-  deleting its line in the same commit. They are not one shape. Two reach a product of the shop by id
-  (`ClearanceSaleController::updateClearanceProductDiscount`, `SellerController::shop_product_reviews_status`); three are the
-  till's own catalogue reads; two are order LINES, whose bound is `narrowByOrder()` and not `narrowQuery()`; four read a row that
-  carries no market of its own (a withdrawal request, a stock movement, a restock row, an auction product); and
-  `ProductBarcodeSheetController::show` is reached by a signed link rather than by a token, so what should bound it is a different
-  question from the rest. Each needs its own driven case, which is why they are a separate increment and not a sweep.
+
+No other read of the seller API is unbound: `TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest` lists none for products, and for the rows of a shop's
+books it names who asks instead wherever a method does not ask itself.
 
 `me` gains the grant: `market_scope` becomes `limited`, `allowed_markets` the list, and `permissions_by_market` what the caller may
 do in each. The ninth key is present **only while a grant is**, so a principal with no grant — every principal while the switch is
@@ -198,9 +194,7 @@ a market the grant does not hold is moved to one it does and the screens are rel
 
 ## 8. What stays open
 
-- **Reads over the whole shop**, answered to a request that names no market: the shop's own page and its earnings (`SellerController`), the analytics, the
-  movements and batches of stock, a rider's earnings and reviews, the insights and the briefing of the day, the scorecard, the files of digital products. Most
-  are counts and sums, and some name the products they are about. This is the code that `k:206` still waits for.
+- **A withheld wallet looks like zero in the seller app.** The server answers null; the app has no words for it yet.
 - The refusal page is the generic Access-denied page; it does not yet name the market as the reason.
 - K-08 in the app (hiding a screen the role cannot use) and the staff matrix over the 53 `seller_can` declarations.
 - `updateProduct` keeps a saved product's market, as `ProductCountry` requires; moving a product between markets is still a copy.
@@ -209,10 +203,6 @@ a market the grant does not hold is moved to one it does and the screens are rel
   is the money gap that is left: an earlier version of this document said there was one gap left while five single figures over
   two currencies were still being published by the API (the product report and the four screens above), which was wrong.
 - The **audit trail is withheld, not narrowed**, for a limited principal — see section 3.
-- **`seller-center/analytics` counts the shop's orders without a market bound** (`Order::where(seller_is, seller_id, checked)`).
-  It is a count of the shop's own unread orders rather than a set of rows, in the same class as the scorecard and the audit
-  trail; no order id, amount or customer travels in it. Named rather than bound, because a count per market is a different
-  answer shape and the screens that read it ask about the shop.
 - **The payout *guard* still compares a request against `VendorLedger::withdrawable()`**, which is the mixed-currency sum the payout
   *screen* now refuses to print. The screen is fixed because that figure is read and acted on; the guard is `PayoutService`'s own
   arithmetic, with its own currency snapshot and conversion (E-12.5), and changing what a payout may draw against is a decision
@@ -233,7 +223,7 @@ a market the grant does not hold is moved to one it does and the screens are rel
 `EveryRouteOfTheSellerApiAsksWhoseMarketTest` walks the routing table: every authenticated route but signing out, as the owner and as a member of the staff, the
 market outside the grant named in the header, in the field and in both. `WritesFoundByTheShopAloneTest` asks the doors above with no market named, and again with
 the feature off. `TheLegacySellerApiIsOutsideTheMarketGateTest` calls every route of the old API. `TheMarketsOfASellerAreGivenOnTheServerTest` goes from the two
-commands to the answers. The rest of this section is of 2026-11 and 2026-12-13.
+commands to the answers. `TheFiguresOfAShopAreReadByMarketTest` compares each figure with amounts worked out by hand, for the staff of each market and for the owner. The rest of this section is of 2026-11 and 2026-12-13.
 
 `tests/Feature/Security/SellerMarketScopeTest.php` (38), `tests/Feature/Security/SellerMarketRowBoundTest.php` (51),
 `tests/Feature/Storefront/SellerAppProductMarketTest.php` (6), `tests/Feature/Storefront/VendorPanelProductMarketTest.php` (4) and

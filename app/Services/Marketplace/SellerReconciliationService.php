@@ -49,6 +49,7 @@ class SellerReconciliationService
 
     public function __construct(
         private readonly SellerMarketScope $markets,
+        private readonly AccountInTheGrant $account,
         private readonly SellerRevenueCurrency $currencies,
         private readonly SellerMoney $money,
     ) {
@@ -171,8 +172,7 @@ class SellerReconciliationService
             return [];
         }
 
-        $rows = DB::table('vendor_ledger_entries')
-            ->where(['seller_is' => 'seller', 'seller_id' => $sellerId])
+        $rows = $this->ledgerLines($sellerId)
             ->whereIn('entry_type', [VendorLedgerEntry::TYPE_ORDER_EARNING, VendorLedgerEntry::TYPE_COMMISSION_CHARGE])
             ->whereBetween('created_at', [$start, $end])
             ->groupBy('currency')
@@ -224,6 +224,15 @@ class SellerReconciliationService
             ->where(['orders.seller_is' => 'seller', 'orders.seller_id' => $sellerId])
             ->where('order_details.delivery_status', 'delivered')
             ->whereBetween('order_details.created_at', [$start, $end]), 'orders.id');
+    }
+
+    /** What the ledger holds of this seller, held to the same markets, so that the two sides of the comparison are about the same sales. */
+    private function ledgerLines(int|string $sellerId): QueryBuilder
+    {
+        return $this->account->ofTheLedger(
+            lines: DB::table('vendor_ledger_entries')->where(['seller_is' => 'seller', 'seller_id' => $sellerId]),
+            sellerId: $sellerId,
+        );
     }
 
     /** Keeps the rows whose order the request was granted, and every row when it is not narrowed. */
@@ -391,8 +400,7 @@ class SellerReconciliationService
         // is a separate debit booked against the same line. Summing only the credit compares gross
         // against `recorded['net']`, which differs by the whole commission on every order — so no
         // shop could ever reconcile, and the screen showed two totals for the same sales.
-        $row = DB::table('vendor_ledger_entries')
-            ->where(['seller_is' => 'seller', 'seller_id' => $sellerId])
+        $row = $this->ledgerLines($sellerId)
             ->whereIn('entry_type', [VendorLedgerEntry::TYPE_ORDER_EARNING, VendorLedgerEntry::TYPE_COMMISSION_CHARGE])
             ->whereBetween('created_at', [$start, $end])
             ->selectRaw(

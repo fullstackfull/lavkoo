@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**45 criteria hang off a decision: 39 filed under the owner class and 6 filed elsewhere while waiting on one first. They are answered by 26 questions, and every one of those is in the register today.**
+**44 criteria hang off a decision: 38 filed under the owner class and 6 filed elsewhere while waiting on one first. They are answered by 26 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -71,12 +71,12 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 1 |
 | | **total** | **44** |
 
-## Criteria this page maps to no question — 1
+## Criteria this page maps to no question — 0
 
 Every criterion above has to be answerable from the register. One here is a criterion whose own words say it waits on a decision
 and which the register does not ask about: read it, and either cite it under a question that already covers it or add the question.
 
-- `k:206` — A seller or staff token carries the markets and entities it may use; a request for a market outside the grant ...
+_None._
 
 ## Questions whose phrase is no longer in the register — 0
 

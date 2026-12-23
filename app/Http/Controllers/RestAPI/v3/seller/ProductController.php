@@ -1588,17 +1588,18 @@ class ProductController extends Controller
         }
 
         $seller = $request->seller;
-        $delivery_men = DeliveryMan::with(['rating', 'orders' => function ($query) {
+        $delivery_men = DeliveryMan::with(['rating' => fn ($query) => $this->sellerMarkets->narrowByOrder($query->getQuery()), 'orders' => function ($query) {
             // GROUP BY, because this select counts. Without it the statement mixes COUNT() with a plain column and no grouping,
             // which a server running ONLY_FULL_GROUP_BY -- MySQL 8's own default -- refuses with 1140 and the endpoint answers
             // 500; a lenient server answers ONE row holding the total across every delivery man the eager load asked about, so
             // one driver carried everybody's count and the rest carried none. The sibling `rating` relation on the model has
             // grouped by this column since it was written.
             $query->select('delivery_man_id', DB::raw('COUNT(delivery_man_id) as count'))->groupBy('delivery_man_id');
+            $this->sellerMarkets->narrowOrders($query->getQuery());
         }])
-            ->withCount(['deliveredOrders'])
+            ->withCount(['deliveredOrders' => fn ($query) => $this->sellerMarkets->narrowOrders($query)])
             ->whereHas('deliveredOrders', function ($query) use ($seller) {
-                $query->where(['seller_is' => 'seller', 'seller_id' => $seller['id']])->whereNotNull('delivery_man_id');
+                $this->sellerMarkets->narrowOrders($query->where(['seller_is' => 'seller', 'seller_id' => $seller['id']])->whereNotNull('delivery_man_id'));
             })
             ->where(['seller_id' => $seller['id']])
             ->when(!empty($request['search']), function ($query) use ($request) {

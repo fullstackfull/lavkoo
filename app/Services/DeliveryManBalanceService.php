@@ -190,9 +190,9 @@ class DeliveryManBalanceService
      *
      * @return array{balances_by_currency?: list<array<string, mixed>>}
      */
-    public function forAnApp(int|string|null $deliveryManId): array
+    public function forAnApp(int|string|null $deliveryManId, ?array $only = null): array
     {
-        $account = $this->accountOf(deliveryManId: $deliveryManId);
+        $account = $this->accountOf(deliveryManId: $deliveryManId, only: $only);
 
         return $account === null ? [] : ['balances_by_currency' => $account->map(fn (array $line): array => $this->inTheCurrencyItNames([
             ...$line,

@@ -33,8 +33,24 @@ use Illuminate\Support\Facades\Schema;
  */
 class VendorLedger
 {
+    /** Set on the copy a request held to some markets reads through ({@see readBy()}): what is written never asks it. */
+    private ?AccountInTheGrant $reader = null;
+
     public function __construct(private readonly SellerMoney $money)
     {
+    }
+
+    /** The same ledger with only the lines whoever is asking may read behind its figures (k:206), and this one itself for everybody else. */
+    public function readBy(AccountInTheGrant $reader): self
+    {
+        if (!$reader->isNarrowed()) {
+            return $this;
+        }
+
+        $ledger = clone $this;
+        $ledger->reader = $reader;
+
+        return $ledger;
     }
 
     /**
@@ -181,8 +197,7 @@ class VendorLedger
         $base = (string) $this->baseCurrency();
         $buckets = [];
 
-        $rows = VendorLedgerEntry::query()
-            ->forSeller($sellerId, $sellerIs)
+        $rows = $this->entriesOf(sellerId: $sellerId, sellerIs: $sellerIs, chain: null)
             ->selectRaw('currency, status, SUM(credit) as credits, SUM(debit) as debits')
             ->groupBy('currency', 'status')
             ->get();
@@ -322,8 +337,7 @@ class VendorLedger
         $base = (string) $this->baseCurrency();
         $claimed = [];
 
-        $rows = VendorLedgerEntry::query()
-            ->forSeller($sellerId, $sellerIs)
+        $rows = $this->entriesOf(sellerId: $sellerId, sellerIs: $sellerIs, chain: null)
             ->whereNotNull('settlement_id')
             ->selectRaw('currency, SUM(credit) as credits, SUM(debit) as debits')
             ->groupBy('currency')
@@ -603,9 +617,11 @@ class VendorLedger
      */
     private function entriesOf(int|string $sellerId, string $sellerIs, ?LedgerChain $chain): Builder
     {
-        return $chain === null
+        $entries = $chain === null
             ? VendorLedgerEntry::query()->forSeller($sellerId, $sellerIs)
             : $chain->narrow(VendorLedgerEntry::query());
+
+        return $this->reader === null ? $entries : $this->reader->ofTheLedger(lines: $entries, sellerId: $sellerId);
     }
 
     /**

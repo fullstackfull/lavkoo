@@ -31,6 +31,7 @@ final class SellerRevenueCurrency
     public function __construct(
         private readonly SellerMarketTotals $totals,
         private readonly VendorLedger $ledger,
+        private readonly SellerMarketScope $markets,
     ) {
     }
 
@@ -40,10 +41,12 @@ final class SellerRevenueCurrency
      * The configuration is read BEFORE the schema, so that with the switch off this asks the database nothing at all and the four readers
      * issue exactly the statements they issued before: SellerRevenueDormancyPinTest measures that, statement by statement. It is inert on an
      * installation whose orders cannot record a currency, because then there is one currency by definition.
+     *
+     * A request held to some markets is told whatever the setting says: a shop that names its markets sells in more than one currency.
      */
     public function isEnabled(): bool
     {
-        return (bool) config('gcc.seller.revenue_by_currency', false) && Schema::hasColumn('orders', self::CURRENCY_COLUMN);
+        return ((bool) config('gcc.seller.revenue_by_currency', false) || $this->markets->boundGrant() !== null) && Schema::hasColumn('orders', self::CURRENCY_COLUMN);
     }
 
     /** The currency a row names, or the store's own when it names none. */

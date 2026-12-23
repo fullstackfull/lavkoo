@@ -1252,6 +1252,47 @@ No reader has been given them. **When 240 is merged, delete this part and extend
 |---|---|---|
 
 
+## Held by pull request 241, a base this branch stands on
+
+These 32 lines are not on `main`. They are the lines of pull request 241, which is open, and this branch is stacked on it. They stand above the
+open-pull-requests heading because the gate of a stacked pull request asks where the lines its BASE holds are filed.
+No reader has been given them. **When 241 is merged, delete this part and extend the merged part's range over it.**
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `budget` | الميزانية |
+| `resources/lang/ae/new-messages.php` | `coupons_of_the_platform_that_apply_to_your_shop` | قسائم المنصة التي تسري على متجرك |
+| `resources/lang/ae/new-messages.php` | `your_shop` | متجرك |
+| `resources/lang/ae/new-messages.php` | `a_shop_makes_a_coupon_for_a_purchase_or_for_free_delivery_only` | يمكن للمتجر إنشاء قسيمة على الشراء أو للتوصيل المجاني فقط. |
+| `resources/lang/ae/new-messages.php` | `coupons_of_the_campaign` | قسائم الحملة |
+| `resources/lang/ae/new-messages.php` | `a_coupon_chosen_here_can_be_used_only_while_this_campaign_runs_in_its_market_its_amounts_and_limits_are_changed_on_the_coupon_screen` | القسيمة المختارة هنا لا تُستخدم إلا أثناء تشغيل هذه الحملة في سوقها. وتُعدَّل مبالغها وحدودها من شاشة القسائم. |
+| `resources/lang/ae/new-messages.php` | `closed_until_a_campaign_of_it_runs` | موقوفة حتى تعمل حملة تضمّها |
+| `resources/lang/ae/new-messages.php` | `eligible_items` | المنتجات المشمولة |
+| `resources/lang/ae/new-messages.php` | `the_campaign_does_not_run_in_this_market` | الحملة لا تعمل في هذا السوق |
+| `resources/lang/ae/new-messages.php` | `no_coupon_of_a_market_of_this_campaign_can_be_chosen_yet` | لا توجد بعد قسيمة لأي من أسواق هذه الحملة يمكن اختيارها. أضف قسيمة من شاشة القسائم أولًا. |
+| `resources/lang/ks/new-messages.php` | `coupons_of_the_platform_that_apply_to_your_shop` | قسائم المنصة التي تسري على متجرك |
+| `resources/lang/ks/new-messages.php` | `your_shop` | متجرك |
+| `resources/lang/ks/new-messages.php` | `a_shop_makes_a_coupon_for_a_purchase_or_for_free_delivery_only` | يمكن للمتجر إنشاء قسيمة على الشراء أو للتوصيل المجاني فقط. |
+| `resources/lang/ks/new-messages.php` | `coupons_of_the_campaign` | قسائم الحملة |
+| `resources/lang/ks/new-messages.php` | `a_coupon_chosen_here_can_be_used_only_while_this_campaign_runs_in_its_market_its_amounts_and_limits_are_changed_on_the_coupon_screen` | القسيمة المختارة هنا لا تُستخدم إلا أثناء تشغيل هذه الحملة في سوقها. وتُعدَّل مبالغها وحدودها من شاشة القسائم. |
+| `resources/lang/ks/new-messages.php` | `closed_until_a_campaign_of_it_runs` | موقوفة حتى تعمل حملة تضمّها |
+| `resources/lang/ks/new-messages.php` | `eligible_items` | المنتجات المشمولة |
+| `resources/lang/ks/new-messages.php` | `budget` | الميزانية |
+| `resources/lang/ks/new-messages.php` | `the_campaign_does_not_run_in_this_market` | الحملة لا تعمل في هذا السوق |
+| `resources/lang/ks/new-messages.php` | `no_coupon_of_a_market_of_this_campaign_can_be_chosen_yet` | لا توجد بعد قسيمة لأي من أسواق هذه الحملة يمكن اختيارها. أضف قسيمة من شاشة القسائم أولًا. |
+| `resources/lang/ks/new-messages.php` | `discount_on_purchase` | خصم على الشراء |
+| `resources/lang/sa/new-messages.php` | `coupons_of_the_platform_that_apply_to_your_shop` | قسائم المنصة التي تسري على متجرك |
+| `resources/lang/sa/new-messages.php` | `your_shop` | متجرك |
+| `resources/lang/sa/new-messages.php` | `a_shop_makes_a_coupon_for_a_purchase_or_for_free_delivery_only` | يمكن للمتجر إنشاء قسيمة على الشراء أو للتوصيل المجاني فقط. |
+| `resources/lang/sa/new-messages.php` | `coupons_of_the_campaign` | قسائم الحملة |
+| `resources/lang/sa/new-messages.php` | `a_coupon_chosen_here_can_be_used_only_while_this_campaign_runs_in_its_market_its_amounts_and_limits_are_changed_on_the_coupon_screen` | القسيمة المختارة هنا لا تُستخدم إلا أثناء تشغيل هذه الحملة في سوقها. وتُعدَّل مبالغها وحدودها من شاشة القسائم. |
+| `resources/lang/sa/new-messages.php` | `closed_until_a_campaign_of_it_runs` | موقوفة حتى تعمل حملة تضمّها |
+| `resources/lang/sa/new-messages.php` | `eligible_items` | المنتجات المشمولة |
+| `resources/lang/sa/new-messages.php` | `budget` | الميزانية |
+| `resources/lang/sa/new-messages.php` | `the_campaign_does_not_run_in_this_market` | الحملة لا تعمل في هذا السوق |
+| `resources/lang/sa/new-messages.php` | `no_coupon_of_a_market_of_this_campaign_can_be_chosen_yet` | لا توجد بعد قسيمة لأي من أسواق هذه الحملة يمكن اختيارها. أضف قسيمة من شاشة القسائم أولًا. |
+| `resources/lang/sa/new-messages.php` | `discount_on_purchase` | خصم على الشراء |
+
 ## Open pull requests
 
 Generated on 2026-12-14 by `docs/gcc/tools/list_arabic_strings.py <checkout of lavkoo>` against `main` at `1a47e320`, from the pull request refs of `lavkoo`
@@ -1267,12 +1308,12 @@ head `gcc/r15-bnpl-platform-core`), and GitHub reports no open pull request on t
 those 71 lines are not on `main`, no reader has been given them, and a branch reopened or cherry-picked would bring them in with
 nothing having asked. Read the heading as "text that unmerged pull request branches add", open or not.
 
-103 lines in 2 pull requests.
+77 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 71 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 241 | 32 | stacked on 240: each store counts its own coupon uses, a campaign names a coupon of each market, and a shop sees its own coupons apart |
+| 242 | 6 | stacked on 241: a seller, a member of the staff and a key work only in the markets given to them, and see the figures of those markets |
 
 ## PR 220
 
@@ -1350,42 +1391,16 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/sa/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
 | `resources/lang/sa/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
 
-## PR 241
+## PR 242
 
 | File | Key | Text |
 |---|---|---|
-| `resources/lang/ae/new-messages.php` | `budget` | الميزانية |
-| `resources/lang/ae/new-messages.php` | `coupons_of_the_platform_that_apply_to_your_shop` | قسائم المنصة التي تسري على متجرك |
-| `resources/lang/ae/new-messages.php` | `your_shop` | متجرك |
-| `resources/lang/ae/new-messages.php` | `a_shop_makes_a_coupon_for_a_purchase_or_for_free_delivery_only` | يمكن للمتجر إنشاء قسيمة على الشراء أو للتوصيل المجاني فقط. |
-| `resources/lang/ae/new-messages.php` | `coupons_of_the_campaign` | قسائم الحملة |
-| `resources/lang/ae/new-messages.php` | `a_coupon_chosen_here_can_be_used_only_while_this_campaign_runs_in_its_market_its_amounts_and_limits_are_changed_on_the_coupon_screen` | القسيمة المختارة هنا لا تُستخدم إلا أثناء تشغيل هذه الحملة في سوقها. وتُعدَّل مبالغها وحدودها من شاشة القسائم. |
-| `resources/lang/ae/new-messages.php` | `closed_until_a_campaign_of_it_runs` | موقوفة حتى تعمل حملة تضمّها |
-| `resources/lang/ae/new-messages.php` | `eligible_items` | المنتجات المشمولة |
-| `resources/lang/ae/new-messages.php` | `the_campaign_does_not_run_in_this_market` | الحملة لا تعمل في هذا السوق |
-| `resources/lang/ae/new-messages.php` | `no_coupon_of_a_market_of_this_campaign_can_be_chosen_yet` | لا توجد بعد قسيمة لأي من أسواق هذه الحملة يمكن اختيارها. أضف قسيمة من شاشة القسائم أولًا. |
-| `resources/lang/ks/new-messages.php` | `coupons_of_the_platform_that_apply_to_your_shop` | قسائم المنصة التي تسري على متجرك |
-| `resources/lang/ks/new-messages.php` | `your_shop` | متجرك |
-| `resources/lang/ks/new-messages.php` | `a_shop_makes_a_coupon_for_a_purchase_or_for_free_delivery_only` | يمكن للمتجر إنشاء قسيمة على الشراء أو للتوصيل المجاني فقط. |
-| `resources/lang/ks/new-messages.php` | `coupons_of_the_campaign` | قسائم الحملة |
-| `resources/lang/ks/new-messages.php` | `a_coupon_chosen_here_can_be_used_only_while_this_campaign_runs_in_its_market_its_amounts_and_limits_are_changed_on_the_coupon_screen` | القسيمة المختارة هنا لا تُستخدم إلا أثناء تشغيل هذه الحملة في سوقها. وتُعدَّل مبالغها وحدودها من شاشة القسائم. |
-| `resources/lang/ks/new-messages.php` | `closed_until_a_campaign_of_it_runs` | موقوفة حتى تعمل حملة تضمّها |
-| `resources/lang/ks/new-messages.php` | `eligible_items` | المنتجات المشمولة |
-| `resources/lang/ks/new-messages.php` | `budget` | الميزانية |
-| `resources/lang/ks/new-messages.php` | `the_campaign_does_not_run_in_this_market` | الحملة لا تعمل في هذا السوق |
-| `resources/lang/ks/new-messages.php` | `no_coupon_of_a_market_of_this_campaign_can_be_chosen_yet` | لا توجد بعد قسيمة لأي من أسواق هذه الحملة يمكن اختيارها. أضف قسيمة من شاشة القسائم أولًا. |
-| `resources/lang/ks/new-messages.php` | `discount_on_purchase` | خصم على الشراء |
-| `resources/lang/sa/new-messages.php` | `coupons_of_the_platform_that_apply_to_your_shop` | قسائم المنصة التي تسري على متجرك |
-| `resources/lang/sa/new-messages.php` | `your_shop` | متجرك |
-| `resources/lang/sa/new-messages.php` | `a_shop_makes_a_coupon_for_a_purchase_or_for_free_delivery_only` | يمكن للمتجر إنشاء قسيمة على الشراء أو للتوصيل المجاني فقط. |
-| `resources/lang/sa/new-messages.php` | `coupons_of_the_campaign` | قسائم الحملة |
-| `resources/lang/sa/new-messages.php` | `a_coupon_chosen_here_can_be_used_only_while_this_campaign_runs_in_its_market_its_amounts_and_limits_are_changed_on_the_coupon_screen` | القسيمة المختارة هنا لا تُستخدم إلا أثناء تشغيل هذه الحملة في سوقها. وتُعدَّل مبالغها وحدودها من شاشة القسائم. |
-| `resources/lang/sa/new-messages.php` | `closed_until_a_campaign_of_it_runs` | موقوفة حتى تعمل حملة تضمّها |
-| `resources/lang/sa/new-messages.php` | `eligible_items` | المنتجات المشمولة |
-| `resources/lang/sa/new-messages.php` | `budget` | الميزانية |
-| `resources/lang/sa/new-messages.php` | `the_campaign_does_not_run_in_this_market` | الحملة لا تعمل في هذا السوق |
-| `resources/lang/sa/new-messages.php` | `no_coupon_of_a_market_of_this_campaign_can_be_chosen_yet` | لا توجد بعد قسيمة لأي من أسواق هذه الحملة يمكن اختيارها. أضف قسيمة من شاشة القسائم أولًا. |
-| `resources/lang/sa/new-messages.php` | `discount_on_purchase` | خصم على الشراء |
+| `resources/lang/ae/new-messages.php` | `name_the_market_this_belongs_to_your_account_works_in_more_than_one` | حدّد السوق الذي ينتمي إليه هذا: حسابك يعمل في أكثر من سوق |
+| `resources/lang/ae/new-messages.php` | `this_rule_works_in_markets_your_account_does_not` | هذه القاعدة تعمل في أسواق لا يعمل فيها حسابك |
+| `resources/lang/ks/new-messages.php` | `name_the_market_this_belongs_to_your_account_works_in_more_than_one` | حدّد السوق الذي ينتمي إليه هذا: حسابك يعمل في أكثر من سوق |
+| `resources/lang/ks/new-messages.php` | `this_rule_works_in_markets_your_account_does_not` | هذه القاعدة تعمل في أسواق لا يعمل فيها حسابك |
+| `resources/lang/sa/new-messages.php` | `name_the_market_this_belongs_to_your_account_works_in_more_than_one` | حدّد السوق الذي ينتمي إليه هذا: حسابك يعمل في أكثر من سوق |
+| `resources/lang/sa/new-messages.php` | `this_rule_works_in_markets_your_account_does_not` | هذه القاعدة تعمل في أسواق لا يعمل فيها حسابك |
 
 ## The Flutter apps
 
