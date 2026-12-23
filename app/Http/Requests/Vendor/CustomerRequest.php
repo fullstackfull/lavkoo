@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Vendor;
 
+use App\Rules\OneAccountPerEmail;
 use App\Rules\OneAccountPerPhone;
 use App\Traits\ResponseHandler;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -29,7 +30,7 @@ class CustomerRequest extends FormRequest
         return [
             'f_name' => 'required',
             'l_name' => 'required',
-            'email' => 'required|email|unique:users',
+            'email' => ['required', 'email', 'unique:users', new OneAccountPerEmail(message: 'this_email_already_taken')],
             'phone' => (new OneAccountPerPhone(message: OneAccountPerPhone::ALREADY_REGISTERED))->before(['unique:users', 'min:4', 'max:20']),
         ];
     }

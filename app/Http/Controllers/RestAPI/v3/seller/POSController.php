@@ -21,6 +21,7 @@ use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\WalletTransaction;
+use App\Rules\OneAccountPerEmail;
 use App\Rules\OneAccountPerPhone;
 use App\Services\Address\CheckoutAddressGuard;
 use App\Services\Address\OrderAddressService;
@@ -154,7 +155,7 @@ class POSController extends Controller
         $validator = Validator::make($request->all(), [
             'f_name' => 'required',
             'l_name' => 'required',
-            'email' => 'required|email|unique:users',
+            'email' => ['required', 'email', 'unique:users', new OneAccountPerEmail()],
             'phone' => (new OneAccountPerPhone(message: OneAccountPerPhone::ALREADY_REGISTERED))->before(['unique:users']),
             'country' => 'required',
             'city' => 'required',

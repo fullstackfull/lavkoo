@@ -689,4 +689,20 @@ class AccountDeletionKeepsLedgerTest extends TestCase
         $this->assertSame($websiteOrder->getStatusCode(), $websiteMoney->getStatusCode());
         $this->assertSame(['warning', 'warning'], array_column(session('toastr::messages'), 'type'));
     }
+
+    /** Closing an account keeps its row and gives back its address and its number, so the same person can register again (A2-01). */
+    public function test_a_closed_account_gives_back_its_address_and_its_number(): void
+    {
+        config(['gcc.identity.canonical_phone.checked' => true, 'gcc.identity.canonical_email.checked' => true]);
+        (require database_path('migrations/2026_12_28_100200_create_customer_registration_claims_table.php'))->up();
+        $customer = $this->customerHolding(walletBalance: 0, loyaltyPoints: 0);
+        $customer->update(['email' => 'layla@example.test', 'phone' => '+966551112223']);
+
+        $this->appDeletes($customer)->assertOk();
+
+        $this->assertNotNull(User::find($customer->id), 'the account moved money, so its row stays');
+        $again = User::create(['f_name' => 'Layla', 'email' => 'Layla@example.test', 'phone' => '0551112223', 'password' => 'irrelevant']);
+        $this->assertSame([$again->id, $again->id], DB::table('customer_registration_claims')->whereIn('identity', ['email:layla@example.test', 'phone:+966551112223'])
+            ->pluck('user_id')->map(static fn (mixed $id): int => (int) $id)->all());
+    }
 }

@@ -2,12 +2,13 @@
 
 namespace Tests\Support\Concurrency;
 
+use App\Exceptions\IdentityAlreadyHeldException;
 use App\Models\User;
 use App\Services\Payments\OneAccountPerRegistration;
 use Illuminate\Support\Facades\DB;
 
 /**
- * What a worker process does in {@see \Tests\Feature\Concurrency\ADifferentGuestEachIsNotADeadlockTest}: one registration of a guest who
+ * What a worker process does in {@see \Tests\Feature\Concurrency\ADifferentGuestEachIsNotADeadlockTest}, first of all: one registration of a guest who
  * has paid, exactly as the gateway callback does it, through {@see OneAccountPerRegistration::registerOnce()}.
  *
  * The `find` and `create` closures are the platform's own lookup and insert, because the service's whole contract is that it wraps them
@@ -15,6 +16,54 @@ use Illuminate\Support\Facades\DB;
  */
 final class RegistrationClaimOperations
 {
+    /**
+     * One account opened as every path of the platform opens one ({@see \Tests\Feature\Concurrency\TwoAccountsForOneIdentityAtOnceTest}).
+     *
+     * @param array{email: string, phone: string, hold_microseconds?: int} $args
+     * @return array{id: ?int, refused: ?string}
+     */
+    public static function openAnAccount(array $args): array
+    {
+        self::compareIdentities();
+
+        try {
+            $customer = DB::transaction(static function () use ($args): User {
+                $customer = User::query()->create(['f_name' => 'Layla', 'email' => $args['email'], 'phone' => $args['phone'], 'password' => 'irrelevant']);
+                usleep((int) ($args['hold_microseconds'] ?? 0));
+
+                return $customer;
+            });
+        } catch (IdentityAlreadyHeldException $held) {
+            return ['id' => null, 'refused' => $held->kind];
+        }
+
+        return ['id' => (int) $customer->getKey(), 'refused' => null];
+    }
+
+    /**
+     * One account that is there takes this number.
+     *
+     * @param array{id: int, phone: string} $args
+     * @return array{id: ?int, refused: ?string}
+     */
+    public static function takeANumber(array $args): array
+    {
+        self::compareIdentities();
+
+        try {
+            User::query()->findOrFail($args['id'])->update(['phone' => $args['phone']]);
+        } catch (IdentityAlreadyHeldException $held) {
+            return ['id' => null, 'refused' => $held->kind];
+        }
+
+        return ['id' => (int) $args['id'], 'refused' => null];
+    }
+
+    private static function compareIdentities(): void
+    {
+        config(['gcc.identity.canonical_phone.checked' => true, 'gcc.identity.canonical_email.checked' => true]);
+    }
+
     /**
      * @param array{email: string, phone: string, hold_microseconds?: int} $args
      * @return array{id: int, created: bool}

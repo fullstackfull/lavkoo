@@ -2269,7 +2269,10 @@ return [
         // The number is looked up in `users.canonical_phone` (D5), which is written on every save of a customer whatever this says, so that
         // it is right before the switch is turned on; `gcc:identity:backfill-canonical-phone` fills it for the accounts that were there
         // before it and says how many share one number. It ships off because those duplicates have to be counted and merged by hand first,
-        // and for the same reason the column has no unique key. Turning it off restores today's behaviour exactly, and the column stays.
+        // and for the same reason the column has no unique key. The key is in `customer_registration_claims` instead: with this on, each
+        // account owns the row of its number there, which refuses the second of two requests at one moment
+        // (`App\Services\Identity\CustomerIdentityClaims`); `gcc:identity:claim-identities` writes the rows of the accounts that were there.
+        // Turning it off restores today's behaviour exactly, and the column and the rows stay.
         'canonical_phone' => [
             'checked' => filter_var(env('GCC_CANONICAL_PHONE', false), FILTER_VALIDATE_BOOLEAN),
         ],
@@ -2291,7 +2294,8 @@ return [
         //
         // It ships off for the same reason the phone does: the duplicates it would refuse may already EXIST, and whether `users` gets a
         // canonical column or a case-insensitive key is the owner's decision once the live duplicates have been counted (A2-01's blocker).
-        // Nothing here writes a column or a key, so turning it on is reversible and turning it off restores today's behaviour exactly.
+        // With it on, each account owns the row of its address in `customer_registration_claims`, as it does for its number above. Turning it
+        // off restores today's behaviour exactly; the rows stay and are not read.
         'canonical_email' => [
             'checked' => filter_var(env('GCC_CANONICAL_EMAIL', false), FILTER_VALIDATE_BOOLEAN),
         ],

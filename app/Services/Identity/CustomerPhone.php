@@ -232,11 +232,18 @@ class CustomerPhone
             ->value(CustomerColumns::CANONICAL_PHONE);
     }
 
+    /** The one spelling of the number a row of `users` holds: as it was read when it was typed, or as the backfill would read it. */
+    public static function canonicalOfAccount(object $account): ?string
+    {
+        return $account->{CustomerColumns::CANONICAL_PHONE}
+            ?? self::canonical(isset($account->phone) ? (string) $account->phone : null, self::marketOfTheAccountsNobodyHasRead());
+    }
+
     private static function isAlreadyHeldBy(int|string $accountId, string $number): bool
     {
         $account = User::query()->find($accountId)?->getAttributes() ?? [];
         $stored = (string) ($account['phone'] ?? '');
-        $read = $account[CustomerColumns::CANONICAL_PHONE] ?? self::canonical($stored, self::marketOfTheAccountsNobodyHasRead());
+        $read = self::canonicalOfAccount((object) $account);
 
         return $stored === $number || ($read !== null && $read === self::canonical($number));
     }

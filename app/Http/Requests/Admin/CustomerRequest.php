@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Rules\OneAccountPerEmail;
 use App\Rules\OneAccountPerPhone;
 use App\Services\Identity\CustomerPhone;
 use App\Services\Staff\StaffCustomerVisibility;
@@ -33,7 +34,7 @@ class CustomerRequest extends FormRequest
         return [
             'f_name' => 'required',
             'l_name' => 'required',
-            'email' => 'required|email|unique:users',
+            'email' => ['required', 'email', 'unique:users', new OneAccountPerEmail(message: 'this_email_already_taken')],
             'phone' => (new OneAccountPerPhone(message: OneAccountPerPhone::ALREADY_REGISTERED))->before(['unique:users', 'min:4', 'max:20']),
         ];
     }

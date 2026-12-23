@@ -584,7 +584,7 @@
         "customer_registration_claims": {
             "scope": "customer",
             "by": "identity",
-            "why": "'email:<address>' or 'phone:<number>', one row per identity across every market as GCC-13 requires. The row is written BEFORE the account exists -- user_id is filled by whichever concurrent payment confirmation wins -- so the owner is the identity rather than a user id (D1-328)."
+            "why": "'email:<address>' or 'phone:<number>', one row per identity across every market as GCC-13 requires. A payment confirmation writes the row BEFORE the account exists and fills user_id afterwards (D1-328); every other write of an account writes it with the account (a:466). The owner is the identity rather than a user id, because the row moves with it."
         },
         "delivery_country_codes": {
             "scope": "inherited",

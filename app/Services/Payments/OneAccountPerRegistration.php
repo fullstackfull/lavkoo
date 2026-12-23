@@ -2,8 +2,9 @@
 
 namespace App\Services\Payments;
 
+use App\Exceptions\IdentityAlreadyHeldException;
 use App\Models\User;
-use App\Services\Identity\CustomerPhone;
+use App\Services\Identity\CustomerIdentityClaims;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -45,7 +46,11 @@ use Throwable;
  */
 class OneAccountPerRegistration
 {
-    public const TABLE = 'customer_registration_claims';
+    public const TABLE = CustomerIdentityClaims::TABLE;
+
+    public function __construct(private readonly CustomerIdentityClaims $claims)
+    {
+    }
 
     /**
      * The one account of this registration: the customer who already exists under the e-mail or the phone, or the one this
@@ -81,7 +86,7 @@ class OneAccountPerRegistration
                 // `?? $create()` is a branch that cannot be taken -- a claim held by nobody would have been rolled back
                 // with its row and this insert would have won it -- and it is here so this method keeps the contract the
                 // call site has always had: a guest who has paid is never left without an account.
-                return $find() ?? $create();
+                return $find() ?? $this->createdOrTheHolder($create);
             }
 
             $customer = $create();
@@ -89,6 +94,10 @@ class OneAccountPerRegistration
             DB::commit();
 
             return $customer;
+        } catch (IdentityAlreadyHeldException $held) {
+            DB::rollBack();
+
+            return $this->holderOf($held);
         } catch (Throwable $failure) {
             DB::rollBack();
 
@@ -96,16 +105,35 @@ class OneAccountPerRegistration
         }
     }
 
+    /** @param Closure(): (User|Model) $create */
+    private function createdOrTheHolder(Closure $create): User|Model
+    {
+        try {
+            return $create();
+        } catch (IdentityAlreadyHeldException $held) {
+            return $this->holderOf($held);
+        }
+    }
+
+    /**
+     * The account that is there holds one of the two in a spelling the lookup does not compare. The money has arrived, so the order is filed
+     * under that account, as it is when the lookup finds it.
+     */
+    private function holderOf(IdentityAlreadyHeldException $held): User
+    {
+        return User::query()->findOrFail($held->holderId);
+    }
+
     /**
      * Writes this registration's rows. False when either is there already: another delivery is registering this guest, or
-     * has.
+     * has. A row whose account no longer holds the identity is taken over.
      *
      * @param list<string> $keys
      */
     private function claim(array $keys): bool
     {
         foreach ($keys as $key) {
-            if (DB::table(self::TABLE)->insertOrIgnore(['identity' => $key, 'created_at' => now()]) !== 1) {
+            if (DB::table(self::TABLE)->insertOrIgnore(['identity' => $key, 'created_at' => now()]) !== 1 && !$this->claims->takeOverIfNobodyHolds($key)) {
                 return false;
             }
         }
@@ -114,29 +142,18 @@ class OneAccountPerRegistration
     }
 
     /**
-     * What this registration claims: the e-mail and the phone it names, each under its own prefix so an address and a number
-     * that happen to read the same cannot be one key. Trimmed and lower-cased, because an e-mail differing only in case is
-     * the same address to every mail server and the lookup this stands in for compares them in the engine's own
-     * case-insensitive collation.
-     *
-     * The phone is claimed as the NUMBER it is while the lookup compares numbers, so that two spellings of one number wait on
-     * one key; it is claimed as it was typed while the lookup compares strings, because a claim wider than its lookup would be
-     * lost to an account the lookup then cannot find. A number no market can judge is claimed as it was typed in either case.
+     * What this registration claims: the e-mail and the phone it names, under the very keys the account itself will hold them by
+     * ({@see CustomerIdentityClaims}). While the platform compares numbers the phone is claimed as the NUMBER it is, so that two spellings
+     * of one number wait on one key; while it compares strings it is claimed as it was typed, because a claim wider than its lookup would
+     * be lost to an account the lookup then cannot find.
      *
      * @return list<string>
      */
     private function keysOf(?string $email, ?string $phone): array
     {
-        $number = CustomerPhone::isChecked() ? CustomerPhone::canonical($phone) : null;
-        $keys = [];
-        foreach (['email' => $email, 'phone' => $number ?? $phone] as $kind => $value) {
-            $value = mb_strtolower(trim((string) $value));
-
-            if ($value !== '') {
-                $keys[] = $kind . ':' . mb_substr($value, 0, 180);
-            }
-        }
-
-        return $keys;
+        return array_values(array_filter([
+            CustomerIdentityClaims::keyOf(kind: CustomerIdentityClaims::EMAIL, value: $email),
+            CustomerIdentityClaims::keyOf(kind: CustomerIdentityClaims::PHONE, value: $phone),
+        ]));
     }
 }

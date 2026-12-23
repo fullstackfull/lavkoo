@@ -3,6 +3,7 @@
 namespace App\Http\Requests\API\v1;
 
 use App\Models\WithdrawalMethod;
+use App\Rules\OneAccountPerEmail;
 use App\Rules\OneAccountPerPhone;
 use App\Traits\ResponseHandler;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -45,6 +46,7 @@ class UpdateProfileApiRequest extends FormRequest
                 'nullable',
                 'email',
                 Rule::unique('users', 'email')->ignore($userId),
+                new OneAccountPerEmail(exceptAccountId: $userId, message: 'Email_already_exists'),
             ],
             'password' => ['nullable', 'string', 'min:6'],
             'image' => getRulesStringForImageValidation(
