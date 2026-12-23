@@ -71,6 +71,8 @@ class PaymentInfoRequest extends FormRequest
                     $validator->errors()->add(
                         'withdraw_method_id', translate('The_selected_withdraw_method_is_invalid')
                     );
+
+                    return;
                 }
 
                 foreach ($fields['method_fields'] as $field) {

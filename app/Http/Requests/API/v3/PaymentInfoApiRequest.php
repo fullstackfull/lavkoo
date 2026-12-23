@@ -82,6 +82,8 @@ class PaymentInfoApiRequest extends FormRequest
                     $validator->errors()->add(
                         'withdraw_method_id', translate('The_selected_withdraw_method_is_invalid')
                     );
+
+                    return;
                 }
 
                 foreach ($fields['method_fields'] as $field) {
@@ -99,6 +101,9 @@ class PaymentInfoApiRequest extends FormRequest
 
     protected function failedValidation(\Illuminate\Contracts\Validation\Validator $validator)
     {
-        throw new HttpResponseException(response()->json(['errors' => $this->errorProcessor($validator)]));
+        // The app reads 200 as saved. A method the shop may not use is answered as the controller answers one, so nobody is told an account was kept that was not.
+        $status = $validator->errors()->has('withdraw_method_id') ? 404 : 200;
+
+        throw new HttpResponseException(response()->json(['errors' => $this->errorProcessor($validator)], $status));
     }
 }

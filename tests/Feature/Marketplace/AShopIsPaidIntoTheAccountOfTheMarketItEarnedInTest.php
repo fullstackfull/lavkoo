@@ -52,6 +52,11 @@ class AShopIsPaidIntoTheAccountOfTheMarketItEarnedInTest extends TestCase
 
     private const PAYOUTS = 'seller-center/payouts';
 
+    /** Each country's company pays through a bank of its own, so an account names the way of its country. */
+    private const SAUDI_BANK = 1;
+
+    private const KUWAITI_BANK = 2;
+
     private const PAPERS = 'seller-center/verification';
 
     private const REFUSED_FOR_THE_WHOLE_SHOP = 'market_scope';
@@ -254,6 +259,18 @@ class AShopIsPaidIntoTheAccountOfTheMarketItEarnedInTest extends TestCase
         $this->act($surface, 'update', $this->form('Kuwait', 'KW-9', ['id' => $this->numberOf('Kuwait')]));
         $this->assertSame(['G-1', 'SA-1', 'KW-9'], $this->ibans());
         $this->assertSame(['KW'], $this->changesOfAccount());
+    }
+
+    #[DataProvider('surfaces')]
+    public function test_a_way_of_being_paid_that_the_shop_is_not_offered_is_refused_and_not_an_error_of_the_server(string $surface): void
+    {
+        $this->grant('KW');
+
+        $answer = $this->act($surface, 'add', ['withdraw_method_id' => self::SAUDI_BANK] + $this->form('Kuwait', 'KW-1', ['market' => 'KW']));
+
+        $answer->assertStatus($surface === 'app' ? 404 : 422);
+        $this->assertNotNull($answer->json('errors'));
+        $this->assertSame([], $this->ibans());
     }
 
     public function test_the_account_of_another_market_is_not_there_to_be_read(): void
@@ -476,7 +493,9 @@ class AShopIsPaidIntoTheAccountOfTheMarketItEarnedInTest extends TestCase
     /** @param array<string, mixed> $more @return array<string, mixed> */
     private function form(string $label, string $iban, array $more): array
     {
-        return ['withdraw_method_id' => 1, 'method_name' => $label, 'method_info' => ['iban' => $iban], 'is_active' => 1, 'status' => 1] + $more;
+        $isOfKuwait = ($more['market'] ?? null) === 'KW' || DB::table(SellerMarketScope::TABLE)->pluck('country')->all() === ['KW'];
+
+        return ['withdraw_method_id' => $isOfKuwait ? self::KUWAITI_BANK : self::SAUDI_BANK, 'method_name' => $label, 'method_info' => ['iban' => $iban], 'is_active' => 1, 'status' => 1] + $more;
     }
 
     /** @param array<string, mixed> $form */
@@ -606,6 +625,7 @@ class AShopIsPaidIntoTheAccountOfTheMarketItEarnedInTest extends TestCase
             $table->boolean('is_default')->default(false);
             $table->boolean('is_active')->default(true);
             $table->boolean('vendor_status')->default(true);
+            $table->char('storefront_country', 2)->nullable();
             $table->timestamps();
         });
         $this->createSellerApiTable('orders', static function (Blueprint $table): void {
@@ -638,7 +658,11 @@ class AShopIsPaidIntoTheAccountOfTheMarketItEarnedInTest extends TestCase
         (require database_path(self::MIGRATION))->up();
 
         DB::table('shops')->insert(['id' => 12, 'seller_id' => self::SELLER, 'name' => 'Seller 1 shop']);
-        DB::table('withdrawal_methods')->insert(['id' => 1, 'method_name' => 'Bank', 'method_fields' => json_encode([['input_name' => 'iban', 'input_type' => 'string', 'placeholder' => 'IBAN', 'is_required' => 1]])]);
+        $fields = json_encode([['input_name' => 'iban', 'input_type' => 'string', 'placeholder' => 'IBAN', 'is_required' => 1]]);
+        DB::table('withdrawal_methods')->insert([
+            ['id' => self::SAUDI_BANK, 'method_name' => 'Bank', 'method_fields' => $fields, 'storefront_country' => null],
+            ['id' => self::KUWAITI_BANK, 'method_name' => 'Bank', 'method_fields' => $fields, 'storefront_country' => 'KW'],
+        ]);
         DB::table('currencies')->insert([
             ['id' => 1, 'code' => 'SAR', 'symbol' => 'SR', 'exchange_rate' => '1'],
             ['id' => 2, 'code' => 'KWD', 'symbol' => 'KD', 'exchange_rate' => '0.082'],

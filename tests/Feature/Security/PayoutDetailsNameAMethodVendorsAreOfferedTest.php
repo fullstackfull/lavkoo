@@ -110,7 +110,7 @@ class PayoutDetailsNameAMethodVendorsAreOfferedTest extends TestCase
     {
         $response = $this->addDetails($methodId, iban: 'SA-NEW-IBAN');
 
-        $this->assertNotSame(200, $response->getStatusCode());
+        $response->assertNotFound();
         $this->assertSame(1, $this->countOfDetails());
     }
 
@@ -167,7 +167,8 @@ class PayoutDetailsNameAMethodVendorsAreOfferedTest extends TestCase
         }
 
         $panel = (string) file_get_contents(app_path('Http/Controllers/Vendor/VendorPaymentInfoController.php'));
-        $this->assertSame(3, substr_count($panel, 'VendorWithdrawalMethod::class)->offeredToVendors('), 'the panel asks the one reader on add, update and the field view');
+        $this->assertSame(2, substr_count($panel, 'VendorWithdrawalMethod::class)->offeredForAnAccountOf('), 'the panel asks the one reader on add and update');
+        $this->assertSame(1, substr_count($panel, 'VendorWithdrawalMethod::class)->offeredToVendors('), 'and on the field view');
         $this->assertStringNotContainsString("getFirstWhere(params: ['id' => \$request['withdraw_method_id']])", $panel);
     }
 
