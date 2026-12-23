@@ -219,6 +219,9 @@ class SellerController extends Controller
         if (!app(\App\Services\Marketplace\SellerVerificationService::class)->isPayoutEligible($seller['id'])) {
             return response()->json(['message' => translate('kyc_verification_required')], 403);
         }
+        if (($closed = app(\App\Services\Marketplace\PayoutService::class)->whyTheOldWithdrawalIsClosed(sellerId: $seller['id'])) !== null) {
+            return response()->json(['message' => $closed], 403);
+        }
 
         $wallet = SellerWallet::where('seller_id', $seller['id'])->first();
         $amountInWalletCurrency = app(WithdrawRequestService::class)->getWithdrawAmountInWalletCurrency(requestedAmount: $request['amount']);

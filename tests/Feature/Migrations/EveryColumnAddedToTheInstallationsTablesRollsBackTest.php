@@ -19,6 +19,7 @@ use Tests\Support\BuildsSellerLedgerWorld;
 use Tests\Support\BuildsSellerWithdrawSchema;
 use Tests\Support\BuildsSeoRedirectRules;
 use Tests\Support\BuildsThemeWorld;
+use Tests\Support\BuildsWalletAndVendorLedgerSchema;
 use Tests\Support\CapturesTableState;
 use Tests\Support\EmptiesTheWholeDatabase;
 use Tests\TestCase;
@@ -58,6 +59,7 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
     use BuildsSellerWithdrawSchema;
     use BuildsSeoRedirectRules;
     use BuildsThemeWorld;
+    use BuildsWalletAndVendorLedgerSchema;
     use CapturesTableState;
     use EmptiesTheWholeDatabase;
 
@@ -154,6 +156,10 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
         ],
         '2027_03_09_110000_add_storefront_country_to_payment_requests_table' => [
             ['table' => 'payment_requests', 'column' => 'storefront_country', 'value' => 'KW'],
+        ],
+        '2027_03_14_100000_add_legal_entity_to_settlements_and_payouts' => [
+            ['table' => 'vendor_settlements', 'column' => 'legal_entity_id', 'value' => 1],
+            ['table' => 'vendor_payout_requests', 'column' => 'legal_entity_id', 'value' => 1],
         ],
     ];
 
@@ -317,6 +323,8 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
         $this->buildApiConfigWorld();
         $this->createTheNotificationsTableOnce();
         $this->createSellerLedgerTables();
+        $this->createThePayoutRequestsTable();
+        $this->createTheSettlementsTable(namesTheCompany: false);
         $this->createTheWithdrawalTables();
         $this->createReturnDumpTables(namesTheMarket: false);
         $this->buildAuditLogTable();

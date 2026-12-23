@@ -3,9 +3,13 @@
 namespace Tests\Feature\Marketplace;
 
 use App\Http\Controllers\Admin\Vendor\VendorController;
+use App\Models\LegalEntity;
 use App\Models\VendorLedgerEntry;
 use App\Models\VendorPayoutRequest;
 use App\Services\Marketplace\PayoutService;
+use App\Services\Storefront\LegalEntityRegistry;
+use Illuminate\Database\QueryException;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -23,8 +27,8 @@ use Tests\TestCase;
  * was given to pay said riyals. Handing the money back, when the request was refused or the bank returned the transfer, wrote riyals again. The older
  * withdrawal, which an administrator settles by hand and the ledger mirrors, turned the same 11.303 dinars into 42.38 riyals at the store's rate.
  *
- * An account of two currencies has no one currency to be paid in, and which of them a payout draws on is the owner's to decide (E-17.2). It is drawn in the
- * store's own money, as it was.
+ * An account of two currencies has no one currency to be paid in. It is drawn in the store's own money, as it was, until its balances are told apart and the
+ * seller names one (E-17.2, APayoutIsDrawnFromOneBalanceTest).
  */
 class AnAccountIsPaidOutInTheMoneyItIsInTest extends TestCase
 {
@@ -285,6 +289,75 @@ class AnAccountIsPaidOutInTheMoneyItIsInTest extends TestCase
         $this->assertEquals($asked, DB::table('seller_wallets')->where('seller_id', self::SELLER)->value('withdrawn'), 'the wallet moved what it always moved');
     }
 
+    /** Nobody can say which of two balances an old withdrawal takes, so none is paid out of either while they are told apart. Its denial gives the wallet back what it held. */
+    public function test_an_old_withdrawal_of_two_balances_told_apart_can_be_denied_and_not_paid(): void
+    {
+        config(['gcc.ledgers.keyed_by_entity_and_currency' => true]);
+        $this->earn(...self::RIYALS);
+        $this->earn(...self::DINARS);
+        $this->insertWallet(sellerId: self::SELLER, totalEarning: 0, pendingWithdraw: 24.8);
+        $this->insertRequest(id: self::WITHDRAWAL, sellerId: self::SELLER, amount: 24.8, approved: 0);
+
+        $this->approveTheWithdrawal();
+
+        $this->assertSame(0, VendorLedgerEntry::where('reference_type', 'legacy_withdraw')->count());
+        $this->assertEquals([24.8, 0, 0], $this->pendingWithdrawnAndEarned());
+        $this->assertEquals(0, DB::table('withdraw_requests')->where('id', self::WITHDRAWAL)->value('approved'));
+
+        $this->approveTheWithdrawal(decision: 2);
+
+        $this->assertEquals([0, 0, 24.8], $this->pendingWithdrawnAndEarned());
+    }
+
+    /** The wallet and the ledger move together: an entry that cannot be written leaves the request waiting and the wallet as it was. */
+    public function test_an_old_withdrawal_whose_entry_cannot_be_written_moves_no_wallet(): void
+    {
+        $this->earn(...self::RIYALS);
+        $this->insertWallet(sellerId: self::SELLER, totalEarning: 0, pendingWithdraw: 24.8);
+        $this->insertRequest(id: self::WITHDRAWAL, sellerId: self::SELLER, amount: 24.8, approved: 0);
+        Schema::table('vendor_ledger_entries', static fn (Blueprint $table) => $table->dropColumn('description'));
+
+        try {
+            $this->approveTheWithdrawal();
+            $this->fail('the decision stood without its entry');
+        } catch (QueryException) {
+            $this->assertEquals([24.8, 0, 0], $this->pendingWithdrawnAndEarned());
+            $this->assertEquals(0, DB::table('withdraw_requests')->where('id', self::WITHDRAWAL)->value('approved'));
+        }
+    }
+
+    /** What the default store sold before companies were registered, and what is paid out of it now, stand in one balance: that store's company's. */
+    public function test_an_old_withdrawal_is_taken_from_the_default_stores_balance(): void
+    {
+        $this->earn(...self::RIYALS);
+        (require database_path('migrations/2026_11_27_100000_create_legal_entities_table.php'))->up();
+        (require database_path('migrations/2026_11_27_100300_add_legal_entity_to_vendor_ledger_entries_table.php'))->up();
+        $this->turnSellingCompaniesOn();
+        $company = LegalEntity::query()->create(['country' => 'SA', 'legal_name' => 'Lavkoo Riyadh', 'status' => 1])->id;
+        app(LegalEntityRegistry::class)->flush();
+        config(['gcc.ledgers.keyed_by_entity_and_currency' => true]);
+        $held = $this->ledger()->withdrawable(sellerId: self::SELLER);
+        $this->insertWallet(sellerId: self::SELLER, totalEarning: 0, pendingWithdraw: 24.8);
+        $this->insertRequest(id: self::WITHDRAWAL, sellerId: self::SELLER, amount: 24.8, approved: 0);
+
+        $this->approveTheWithdrawal();
+
+        $entry = VendorLedgerEntry::where('reference_type', 'legacy_withdraw')->sole();
+        $this->assertSame($company, (int) $entry->legal_entity_id);
+        [$balance] = array_values($this->payouts()->accountsOf(sellerId: self::SELLER));
+        $this->assertSame(['SAR-' . $company, 'Lavkoo Riyadh'], [$balance['key'], $balance['company']]);
+        $this->assertEqualsWithDelta($held - (float) $entry->debit, $balance['withdrawable'], 0.001);
+        Schema::dropIfExists('legal_entities');
+    }
+
+    /** @return list<float> */
+    private function pendingWithdrawnAndEarned(): array
+    {
+        $wallet = DB::table('seller_wallets')->where('seller_id', self::SELLER)->first();
+
+        return [(float) $wallet->pending_withdraw, (float) $wallet->withdrawn, (float) $wallet->total_earning];
+    }
+
     /** One sale as the checkout leaves it, past the days a return may take: the record of its commission, its earning and the charge. */
     private function earn(?string $currency, float $sale, float $commission): void
     {
@@ -337,9 +410,9 @@ class AnAccountIsPaidOutInTheMoneyItIsInTest extends TestCase
         return array_intersect_key($account[$currency], array_flip($figures));
     }
 
-    private function approveTheWithdrawal(): void
+    private function approveTheWithdrawal(int $decision = 1): void
     {
-        $request = Request::create('/admin/vendors/withdraw-status/' . self::WITHDRAWAL, 'POST', ['approved' => 1, 'note' => 'paid by bank transfer']);
+        $request = Request::create('/admin/vendors/withdraw-status/' . self::WITHDRAWAL, 'POST', ['approved' => $decision, 'note' => 'paid by bank transfer']);
         app()->instance('request', $request);
 
         app(VendorController::class)->withdrawStatus($request, self::WITHDRAWAL);

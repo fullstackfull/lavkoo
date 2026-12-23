@@ -624,4 +624,8 @@ return [
 	'this_order_was_paid_later_so_the_platform_sends_its_money_back' => 'इस ऑर्डर का भुगतान बाद में भुगतान योजना से हुआ है, और इसकी राशि प्लेटफ़ॉर्म प्रदाता के माध्यम से लौटाता है।',
 	'this_order_was_paid_later_so_the_difference_goes_back_with_the_refund_form_of_its_page_and_is_then_recorded_as_returned_manually' => 'इस ऑर्डर का भुगतान बाद में भुगतान योजना से हुआ है। अंतर की राशि एडमिन पैनल में ऑर्डर पेज के रिफंड फ़ॉर्म से प्रदाता के माध्यम से लौटती है, और फिर यहाँ मैन्युअल रूप से लौटाई गई दर्ज की जाती है।',
 	'nothing_was_taken_of_this_promise_yet_so_there_is_nothing_to_send_back' => 'इस वादा की गई राशि में से अभी कुछ नहीं लिया गया है, इसलिए लौटाने के लिए कुछ नहीं है।',
+	'balance_to_be_paid_from' => 'जिस शेष राशि से भुगतान होगा',
+	'choose_the_balance_to_be_paid_from' => 'चुनें कि भुगतान किस शेष राशि से होगा।',
+	'the_platform_has_to_check_this_account_before_it_can_be_paid_out' => 'इस खाते से भुगतान करने से पहले प्लेटफ़ॉर्म को इसकी जाँच करनी होगी। कृपया सहायता टीम से संपर्क करें।',
+	'this_account_holds_more_than_one_balance_so_ask_for_a_payout_from_one_of_them' => 'इस खाते में एक से अधिक शेष राशि हैं। भुगतान पृष्ठ पर इनमें से किसी एक से भुगतान का अनुरोध करें।',
 ];

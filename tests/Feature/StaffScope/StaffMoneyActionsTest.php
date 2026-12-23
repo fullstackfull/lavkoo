@@ -254,6 +254,37 @@ class StaffMoneyActionsTest extends TestCase
         $this->assertSame([], $this->payoutIdsOfTheList(), 'an employee of another market lists none');
     }
 
+    /**
+     * A shop that sells in two markets has no market of its own, so its payouts were decided by nobody restricted. Drawn from one company's balance, a payout is that
+     * company's country's (E-17.2), and one that names no company keeps the rule of the shop.
+     */
+    public function test_a_payout_drawn_from_one_companys_balance_is_that_countrys(): void
+    {
+        config([StaffOrderRoutes::MONEY_ACTIONS_SWITCH => true, SellerMarketScope::SWITCH => true]);
+        Schema::dropIfExists('legal_entities');
+        (require database_path('migrations/2026_11_27_100000_create_legal_entities_table.php'))->up();
+        (require database_path('migrations/2027_03_14_100000_add_legal_entity_to_settlements_and_payouts.php'))->up();
+        $kuwaiti = DB::table('legal_entities')->insertGetId(['country' => 'KW', 'legal_name' => 'Lavkoo Kuwait Trading Co.', 'status' => 1]);
+        DB::table('vendor_payout_requests')->where('id', self::TWO_MARKET_PAYOUT)->update(['legal_entity_id' => $kuwaiti]);
+        $this->giveCountries(adminId: self::KUWAITI_STAFF, countries: ['KW']);
+        $this->giveCountries(adminId: self::SAUDI_STAFF, countries: ['SA']);
+
+        foreach ([[false, false, [601], [602]], [true, true, [601, 603], [602]]] as [$apart, $decided, $ofKuwait, $ofRiyadh]) {
+            config(['gcc.ledgers.keyed_by_entity_and_currency' => $apart]);
+
+            $this->signInAsStaff(adminId: self::KUWAITI_STAFF);
+            $this->assertSame($decided, $this->reachesPayout(routeName: 'admin.marketplace.payouts.approve', method: 'POST', payoutId: self::TWO_MARKET_PAYOUT));
+            $this->assertTrue($this->reachesPayout(routeName: 'admin.marketplace.payouts.approve', method: 'POST', payoutId: self::KUWAITI_PAYOUT));
+            $this->assertSame($ofKuwait, $this->payoutIdsOfTheList());
+
+            $this->signInAsStaff(adminId: self::SAUDI_STAFF);
+            $this->assertFalse($this->reachesPayout(routeName: 'admin.marketplace.payouts.approve', method: 'POST', payoutId: self::TWO_MARKET_PAYOUT));
+            $this->assertSame($ofRiyadh, $this->payoutIdsOfTheList());
+        }
+
+        Schema::dropIfExists('legal_entities');
+    }
+
     /** The payout actions run on the real row: nothing but the guard refuses them, so a service that releases a reservation still finds it. */
     public function test_a_payout_action_is_never_narrowed_by_the_model_so_it_acts_on_the_real_row(): void
     {

@@ -59,7 +59,7 @@ could be believed.
 | the directive's list | what it holds | criteria |
 |---|---|---:|
 | **A — remaining development** | work in one of our own three repositories (0), and the criteria whose text names no blocker of any kind (0) -- every one of those has now been read, and each named a ruling of the owner's | **0** |
-| **B — verification and testing** | waiting on a CI run that reads a test already written (54), and behind a switch that ships off or a migration not yet run (8) | **62** |
+| **B — verification and testing** | waiting on a CI run that reads a test already written (55), and behind a switch that ships off or a migration not yet run (7) | **62** |
 | **C — owner decisions** | a decision that is the owner's (47), a human reviewer in law, accounting or translation (10) | **57** |
 | **D — launch and operations** | production data or the deployed schema (22), a staging or pilot host (5), a device or an app store (5), the source of an add-on this repository does not hold (2) | **34** |
 | | **the four lists** | **153** |

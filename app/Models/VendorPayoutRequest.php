@@ -41,7 +41,7 @@ class VendorPayoutRequest extends Model
         'reference', 'seller_id', 'seller_is', 'amount', 'currency', 'status',
         'method', 'method_details', 'reserve_entry_id', 'payout_entry_id',
         'reviewed_by', 'reviewed_at', 'review_note', 'paid_at', 'payment_reference',
-        'payout_currency', 'payout_amount', 'exchange_rate',
+        'payout_currency', 'payout_amount', 'exchange_rate', 'legal_entity_id',
     ];
 
     /** Admin review internals — never serialized to the seller-facing API. */

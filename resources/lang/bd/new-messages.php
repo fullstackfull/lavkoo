@@ -785,4 +785,8 @@ return [
 	'this_order_was_paid_later_so_the_platform_sends_its_money_back' => 'এই অর্ডারের মূল্য পরে পরিশোধ পদ্ধতিতে দেওয়া হয়েছে, এবং প্ল্যাটফর্ম প্রদানকারীর মাধ্যমে এর অর্থ ফেরত দেয়।',
 	'this_order_was_paid_later_so_the_difference_goes_back_with_the_refund_form_of_its_page_and_is_then_recorded_as_returned_manually' => 'এই অর্ডারের মূল্য পরে পরিশোধ পদ্ধতিতে দেওয়া হয়েছে। পার্থক্যের অর্থ অ্যাডমিন প্যানেলে অর্ডারের পাতার রিফান্ড ফর্ম দিয়ে প্রদানকারীর মাধ্যমে ফেরত যায়, তারপর এখানে হাতে ফেরত দেওয়া হয়েছে বলে লেখা হয়।',
 	'nothing_was_taken_of_this_promise_yet_so_there_is_nothing_to_send_back' => 'এই প্রতিশ্রুত অর্থের কিছুই এখনও নেওয়া হয়নি, তাই ফেরত দেওয়ার কিছু নেই।',
+	'balance_to_be_paid_from' => 'যে ব্যালেন্স থেকে পরিশোধ করা হবে',
+	'choose_the_balance_to_be_paid_from' => 'কোন ব্যালেন্স থেকে পরিশোধ করা হবে তা বেছে নিন।',
+	'the_platform_has_to_check_this_account_before_it_can_be_paid_out' => 'এই অ্যাকাউন্ট থেকে অর্থ দেওয়ার আগে প্ল্যাটফর্মকে এটি যাচাই করতে হবে। সাপোর্টে যোগাযোগ করুন।',
+	'this_account_holds_more_than_one_balance_so_ask_for_a_payout_from_one_of_them' => 'এই অ্যাকাউন্টে একাধিক ব্যালেন্স আছে। পেআউট পৃষ্ঠা থেকে যেকোনো একটির জন্য পেআউটের অনুরোধ করুন।',
 ];

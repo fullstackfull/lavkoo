@@ -219,6 +219,26 @@
                     "why": "The company a seller's money was earned, charged or paid under (GCC-13, D1-03, E-17.2). `VendorLedger` writes it from the order's own frozen company for an entry that has an order, and from the entries a correction draws on for one that has not. The migration's own docblock states this section's boundary in as many words: the table has no migration anywhere in this repository, so the migration makes no claim about the shape it is adding to and does nothing at all where the table is absent."
                 }
             ]
+        },
+        "vendor_payout_requests": {
+            "owners": [
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2027_03_14_100000_add_legal_entity_to_settlements_and_payouts.php",
+                    "why": "The company whose money a payout takes (E-17.2). `PayoutService` writes it from the reservation the payout made in the seller's ledger, so a payout and the balance it was drawn from always name one company. Null is a payout of before the column, or one of a ledger that names no company, and is read as it always was. The table has no migration in this repository."
+                }
+            ]
+        },
+        "vendor_settlements": {
+            "owners": [
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2027_03_14_100000_add_legal_entity_to_settlements_and_payouts.php",
+                    "why": "The company whose money a settlement pays (E-17.2). `SettlementEngine` writes it from the entries it settles, which all name one company while the chains of the ledger are kept apart. Null is a settlement of before the column, or one of a ledger that names no company. The table has no migration in this repository."
+                }
+            ]
         }
     },
     "owned_through_the_visibility_mapping": {

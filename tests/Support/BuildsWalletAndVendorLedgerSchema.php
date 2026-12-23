@@ -181,8 +181,14 @@ trait BuildsWalletAndVendorLedgerSchema
     protected function buildVendorSettlementTables(bool $balancesAcceptNull = true): void
     {
         $this->buildVendorLedgerTables();
+        $this->createTheSettlementsTable(balancesAcceptNull: $balancesAcceptNull);
+    }
 
-        Schema::create('vendor_settlements', static function (Blueprint $table) use ($balancesAcceptNull): void {
+    /** `vendor_settlements` alone, for a world that has its own ledger. */
+    protected function createTheSettlementsTable(bool $balancesAcceptNull = true, bool $namesTheCompany = true): void
+    {
+        Schema::dropIfExists('vendor_settlements');
+        Schema::create('vendor_settlements', static function (Blueprint $table) use ($balancesAcceptNull, $namesTheCompany): void {
             $table->id();
             $table->string('reference', 40)->unique();
             $table->unsignedBigInteger('seller_id');
@@ -196,7 +202,9 @@ trait BuildsWalletAndVendorLedgerSchema
             $table->decimal('closing_balance', 24, 4)->nullable($balancesAcceptNull);
             $table->unsignedInteger('entry_count')->default(0);
             $table->string('currency', 20)->nullable();
-            $table->unsignedBigInteger('legal_entity_id')->nullable();
+            if ($namesTheCompany) {
+                $table->unsignedBigInteger('legal_entity_id')->nullable();
+            }
             $table->string('status', 20)->default('draft');
             $table->timestamp('calculated_at')->nullable();
             $table->unsignedBigInteger('approved_by')->nullable();

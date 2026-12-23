@@ -217,7 +217,9 @@ a market the grant does not hold is moved to one it does and the screens are rel
   *screen* now refuses to print. The screen is fixed because that figure is read and acted on; the guard is `PayoutService`'s own
   arithmetic, with its own currency snapshot and conversion (E-12.5), and changing what a payout may draw against is a decision
   in that lane rather than a presentation fix here. Named rather than quietly left: a shop holding two currencies can still ask
-  for a payout sized against the sum of them through the API; the vendor panel closes its form for such an account (E-17.2 is open).
+  for a payout sized against the sum of them through the API; the vendor panel closes its form for such an account. Since 2026-12-23
+  the ledger can be kept per company and currency (`gcc.ledgers.keyed_by_entity_and_currency`, which ships off), and then the shop
+  names the balance it is paid from and is refused more than that one holds.
 - **`top_products` and the per-product `sold_amount` of the product report are each in the money of that product's own market.**
   A product carries exactly one `storefront_country`, so a per-product figure is one currency by construction; what was refused
   above is the figure that added *across* products of different markets. Recorded because it rests on products not being sold

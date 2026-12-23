@@ -191,6 +191,20 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         $this->assertMatchesRegularExpression('/step="0\.01" min="0\.01" max="91\.02"[^>]*id="amount" name="amount"\s+required/', $this->theVendorsPayoutForm());
     }
 
+    /** While the balances are told apart the form is open to an account of two, and asks which of them pays (E-17.2). */
+    public function test_with_the_balances_told_apart_the_payout_form_asks_which_of_them_pays(): void
+    {
+        $this->earn(currency: 'KWD', orderLine: 1, cleared: 12.22, commission: 0.917);
+        config(['gcc.ledgers.keyed_by_entity_and_currency' => true]);
+        $this->assertStringNotContainsString('name="account"', $this->theVendorsPayoutForm(), 'one balance is no question');
+
+        $this->earn(currency: 'SAR', orderLine: 2, cleared: 98.4, commission: 7.38);
+        $form = $this->theVendorsPayoutForm();
+
+        $this->assertMatchesRegularExpression('/<option value="KWD"[^>]*>\s*11\.303KD\s*<\/option>\s*<option value="SAR"[^>]*>\s*91\.02SR\s*<\/option>/', $form);
+        $this->assertMatchesRegularExpression('/id="amount" name="amount"\s+required/', $form);
+    }
+
     /** A payout asked for and refused before payouts were written in the money of their account: two entries in riyals, which come to nothing. */
     public function test_a_payout_of_before_does_not_close_the_form_of_a_shop_that_sells_in_dinars(): void
     {

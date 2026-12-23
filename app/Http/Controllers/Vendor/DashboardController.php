@@ -229,6 +229,11 @@ class DashboardController extends BaseController
             return redirect()->back();
         }
 
+        if (($closed = $payoutService->whyTheOldWithdrawalIsClosed(sellerId: $vendorId)) !== null) {
+            ToastMagic::error($closed);
+            return redirect()->back();
+        }
+
         $withdrawMethod = app(VendorWithdrawalMethod::class)->offeredToVendors($request['withdraw_method']);
         if (!$withdrawMethod) {
             ToastMagic::error(translate('invalid_request') . '!');
@@ -286,6 +291,11 @@ class DashboardController extends BaseController
     public function updateWithdrawRequest(WithdrawRequest $request): RedirectResponse
     {
         $vendorId = auth('seller')->id();
+        if (($closed = app(\App\Services\Marketplace\PayoutService::class)->whyTheOldWithdrawalIsClosed(sellerId: $vendorId)) !== null) {
+            ToastMagic::error($closed);
+            return redirect()->back();
+        }
+
         $withdrawMethod = app(VendorWithdrawalMethod::class)->offeredToVendors($request['withdraw_method']);
         if (!$withdrawMethod) {
             ToastMagic::error(translate('invalid_request') . '!');

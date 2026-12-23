@@ -8,6 +8,7 @@ use App\Services\Staff\SensitiveAdminAction;
 use App\Models\VendorLedgerEntry;
 use App\Models\VendorPayoutRequest;
 use App\Services\Marketplace\ExchangeRateService;
+use App\Services\Storefront\LegalEntityRegistry;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -32,6 +33,13 @@ use Illuminate\Support\Facades\Schema;
  * cooling window during which payouts are refused. It is the standard defence against an account
  * takeover that immediately redirects the money — the delay gives the real seller time to notice a
  * payout they did not make. `requestPayout()` refuses while the window is open.
+ *
+ * ## One payout, one chain (E-17.2)
+ *
+ * With `gcc.ledgers.keyed_by_entity_and_currency` on, a payout is drawn from one chain of the ledger: the money
+ * one company owes in one currency. A seller with one chain is asked nothing. A seller with more says which,
+ * and can take no more than that chain holds; its reservation, its release, a failed transfer and a payout sent
+ * again stay in it.
  */
 class PayoutService
 {
@@ -41,22 +49,68 @@ class PayoutService
 
     private const REFERENCE_OF_A_RELEASE = 'payout_release';
 
+    /** A withdrawal asked for in the old way, out of the shop's wallet, as the ledger records it once it is paid. */
+    public const REFERENCE_OF_AN_OLD_WITHDRAWAL = 'legacy_withdraw';
+
     /** What the entries of a payout say they are: the amount taken off the account, and the same amount given back to it. */
     public const REFERENCES_OF_A_PAYOUT = [self::REFERENCE_OF_A_RESERVATION, self::REFERENCE_OF_A_FAILED_TRANSFER, self::REFERENCE_OF_A_RELEASE];
+
+    /** The credits that give the amount back, each of which names the payout it was. */
+    public const REFERENCES_OF_MONEY_GIVEN_BACK = [self::REFERENCE_OF_A_FAILED_TRANSFER, self::REFERENCE_OF_A_RELEASE];
 
     public function __construct(
         private readonly VendorLedger $ledger,
         private readonly SensitiveAdminAction $sensitive,
         private readonly SellerMoney $money,
+        private readonly LegalEntityRegistry $companies,
     ) {
+    }
+
+    /**
+     * What a seller may be paid out of each chain their ledger holds, by the key a request names it with. Empty while chains are not told apart, when a
+     * seller has the one account they always had.
+     *
+     * @return array<string, array{key: string, currency: string, company: string|null, market: string|null, withdrawable: float}>
+     */
+    public function accountsOf(int|string $sellerId, string $sellerIs = 'seller'): array
+    {
+        if (!LedgerChain::areKeptApart()) {
+            return [];
+        }
+
+        return array_map(function (LedgerChain $chain) use ($sellerId, $sellerIs): array {
+            $company = $chain->company() === null ? null : $this->companies->byId($chain->company());
+
+            return [
+                'key' => $chain->key(),
+                'currency' => $chain->currency,
+                'company' => $company?->trade_name ?: $company?->legal_name,
+                'market' => $company?->country,
+                'withdrawable' => $this->ledger->withdrawable(sellerId: $sellerId, sellerIs: $sellerIs, chain: $chain),
+            ];
+        }, $this->ledger->chainsOfSeller(sellerId: $sellerId, sellerIs: $sellerIs));
+    }
+
+    /**
+     * The smallest payout that may be asked for. The platform's own figure is an amount of its own currency, so it says nothing about a payout in another.
+     */
+    public function smallestPayout(int|string $sellerId, string $sellerIs = 'seller', ?string $account = null): float
+    {
+        $minimum = app(Policy::class)->float('payout_minimum_amount');
+        $chains = LedgerChain::areKeptApart() ? $this->ledger->chainsOfSeller(sellerId: $sellerId, sellerIs: $sellerIs) : [];
+        $chain = $account === null && count($chains) === 1 ? reset($chains) : ($chains[(string) $account] ?? null);
+        $currency = $chain?->currency ?? $this->ledger->currencyOfSeller(sellerId: $sellerId, sellerIs: $sellerIs);
+
+        return $this->isThePlatformsOwn(currency: $currency) ? max(0.01, $minimum) : smallestUnitOf(currencyCode: $currency);
     }
 
     /**
      * Create a payout request, reserving the amount against the seller's available balance.
      *
+     * @param  string|null  $account  the key of the chain it is drawn from (accountsOf()), needed only by a seller who has more than one
      * @return array{ok: bool, reason?: string, request?: VendorPayoutRequest}
      */
-    public function requestPayout(int|string $sellerId, float $amount, string $method = 'bank_transfer', array $methodDetails = [], string $sellerIs = 'seller', ?string $payoutCurrency = null): array
+    public function requestPayout(int|string $sellerId, float $amount, string $method = 'bank_transfer', array $methodDetails = [], string $sellerIs = 'seller', ?string $payoutCurrency = null, ?string $account = null): array
     {
         if (!Schema::hasTable('vendor_payout_requests')) {
             return ['ok' => false, 'reason' => 'payouts_unavailable'];
@@ -64,6 +118,20 @@ class PayoutService
 
         // The money the account is in. An account of two currencies has no one answer, and is drawn on in the store's own as it always was (E-17.2).
         $accountCurrency = $this->ledger->currencyOfSeller(sellerId: $sellerId, sellerIs: $sellerIs);
+        $chain = null;
+
+        if (LedgerChain::areKeptApart()) {
+            $chains = $this->ledger->chainsOfSeller(sellerId: $sellerId, sellerIs: $sellerIs);
+            $refusal = $this->whyNoChainCanBeDrawnOn(chains: $chains, account: $account, sellerId: $sellerId, sellerIs: $sellerIs);
+
+            if ($refusal !== null) {
+                return ['ok' => false, 'reason' => $refusal];
+            }
+
+            $chain = $account === null ? (reset($chains) ?: null) : $chains[$account];
+            $accountCurrency = $chain?->currency ?? $accountCurrency;
+        }
+
         $amount = $this->money->kept(amount: $amount, currency: $accountCurrency);
         if ($amount <= 0) {
             return ['ok' => false, 'reason' => 'amount_must_be_positive'];
@@ -81,11 +149,13 @@ class PayoutService
             return ['ok' => false, 'reason' => 'kyc_verification_required'];
         }
 
-        return DB::transaction(function () use ($sellerId, $sellerIs, $amount, $method, $methodDetails, $payoutCurrency, $accountCurrency) {
+        return DB::transaction(function () use ($sellerId, $sellerIs, $amount, $method, $methodDetails, $payoutCurrency, $accountCurrency, $chain) {
+            $this->ledger->holdWhileThisSellerIsPaid(sellerId: $sellerId, sellerIs: $sellerIs);
+
             // Withdrawable, not the raw available bucket: a payout already in flight is held as a
-            // reserved debit, and withdrawable() nets those holds out. Read inside the transaction;
-            // the reserve written below is what stops two concurrent requests both passing here.
-            $withdrawable = $this->ledger->withdrawable($sellerId, $sellerIs);
+            // reserved debit, and withdrawable() nets those holds out. Read inside the transaction and
+            // after the wait above, so that a second request at the same moment reads the first one's reserve.
+            $withdrawable = $this->ledger->withdrawable(sellerId: $sellerId, sellerIs: $sellerIs, chain: $chain);
 
             if ($amount > $withdrawable) {
                 return ['ok' => false, 'reason' => 'amount_exceeds_available_balance'];
@@ -105,7 +175,7 @@ class PayoutService
                 sellerIs: $sellerIs,
                 // A reserve has no order to read, so it carries the company of the entries it draws on: the one company of this seller's
                 // ledger, and none while the ledger holds more than one, because a reserve made of two companies' money names neither.
-                legalEntityId: $this->ledger->companyOfSeller(sellerId: $sellerId, sellerIs: $sellerIs),
+                legalEntityId: $chain === null ? $this->ledger->companyOfSeller(sellerId: $sellerId, sellerIs: $sellerIs) : $chain->company(),
             );
 
             // Multi-currency: the reserve stays in the currency of the account (the unit of account); we
@@ -117,7 +187,7 @@ class PayoutService
                 $conversion = app(ExchangeRateService::class)->convert($amount, $reservedCurrency, $payoutCurrency);
             }
 
-            $request = VendorPayoutRequest::create([
+            $request = VendorPayoutRequest::create($this->companyOnTheRequest(reserve: $reserve) + [
                 'reference' => $this->nextReference(),
                 'seller_id' => $sellerId,
                 'seller_is' => $sellerIs,
@@ -142,7 +212,7 @@ class PayoutService
                 action: 'payout.requested',
                 subject: $request,
                 context: ['reference' => $request->reference, 'amount' => $amount, 'method' => $method],
-                country: $this->marketOfTheShop($sellerId),
+                country: $this->whoseMoneyItWas($request),
             );
 
             try {
@@ -176,7 +246,9 @@ class PayoutService
         // screen ever wrote, so it was 0 on every install and dual control was off everywhere.
         $threshold ??= $this->dualControlAmount();
 
-        if ($threshold <= 0 || $request->amount < $threshold) {
+        // The line is an amount of the platform's own currency. Ten thousand dinars are not under a line of fifty thousand riyals, so a payout in
+        // any other currency is asked about whatever its amount.
+        if ($threshold <= 0 || ($this->isThePlatformsOwn(currency: $request->currency) && $request->amount < $threshold)) {
             return null;
         }
 
@@ -216,7 +288,7 @@ class PayoutService
                 action: $approve ? 'payout.approved' : 'payout.under_review',
                 subject: $locked,
                 context: ['reference' => $locked->reference, 'amount' => $locked->amount, 'seller_id' => $locked->seller_id],
-                country: $this->marketOfTheShop($locked->seller_id),
+                country: $this->whoseMoneyItWas($locked),
             );
 
             return true;
@@ -263,7 +335,7 @@ class PayoutService
                 action: 'payout.paid',
                 subject: $locked,
                 context: ['reference' => $locked->reference, 'amount' => $locked->amount, 'payment_reference' => $paymentReference],
-                country: $this->marketOfTheShop($locked->seller_id),
+                country: $this->whoseMoneyItWas($locked),
             );
 
             return true;
@@ -335,7 +407,7 @@ class PayoutService
                 before: ['status' => $request->getOriginal('status')],
                 after: ['status' => VendorPayoutRequest::STATUS_FAILED],
                 context: ['reference' => $locked->reference, 'amount' => $locked->amount, 'reason' => $reason],
-                country: $this->marketOfTheShop($locked->seller_id),
+                country: $this->whoseMoneyItWas($locked),
             );
 
             return true;
@@ -362,8 +434,10 @@ class PayoutService
             sellerId: $failed->seller_id,
             amount: (float) $failed->amount,
             method: $failed->method ?: 'bank_transfer',
+            methodDetails: (array) $failed->method_details,
             sellerIs: $failed->seller_is ?: 'seller',
             payoutCurrency: $failed->currency,
+            account: $this->accountOfAPayout($failed),
         );
 
         if ($result['ok'] ?? false) {
@@ -375,7 +449,7 @@ class PayoutService
                 action: 'payout.reissued',
                 subject: $result['request'],
                 context: ['replaces' => $failed->reference, 'amount' => $failed->amount],
-                country: $this->marketOfTheShop($failed->seller_id),
+                country: $this->whoseMoneyItWas($failed),
             );
         }
 
@@ -441,7 +515,7 @@ class PayoutService
                     'amount' => $locked->amount,
                     'note' => $note,
                 ], static fn (mixed $value): bool => $value !== null && $value !== ''),
-                country: $this->marketOfTheShop($locked->seller_id),
+                country: $this->whoseMoneyItWas($locked),
             );
 
             return true;
@@ -521,11 +595,73 @@ class PayoutService
     }
 
     /**
-     * The market a payout's money belongs to: the one market the SHOP was granted (G-14).
+     * Why the old way of withdrawing, which knows one wallet and names no balance, is closed to a seller, in the reader's words, or null while it is open. Somebody owed by two
+     * companies, or in two currencies, asks for a payout instead, which says whose money it takes.
+     */
+    public function whyTheOldWithdrawalIsClosed(int|string $sellerId): ?string
+    {
+        if (!LedgerChain::areKeptApart()) {
+            return null;
+        }
+
+        return count($this->ledger->chainsOfSeller(sellerId: $sellerId)) > 1 || $this->ledger->currenciesNamedInError(sellerId: $sellerId) !== []
+            ? translate('this_account_holds_more_than_one_balance_so_ask_for_a_payout_from_one_of_them')
+            : null;
+    }
+
+    /**
+     * Why a payout can be drawn from none of these chains, or null when it can be: more than one and none named, one named that is not there, or books in
+     * which a currency stands that the shop never sold in, so that no chain of it says what it holds.
+     *
+     * @param array<string, LedgerChain> $chains
+     */
+    private function whyNoChainCanBeDrawnOn(array $chains, ?string $account, int|string $sellerId, string $sellerIs): ?string
+    {
+        return match (true) {
+            $this->ledger->currenciesNamedInError(sellerId: $sellerId, sellerIs: $sellerIs) !== [] => 'the_platform_has_to_check_this_account_before_it_can_be_paid_out',
+            $account === null && count($chains) > 1 => 'choose_the_balance_to_be_paid_from',
+            $account !== null && !isset($chains[$account]) => 'choose_the_balance_to_be_paid_from',
+            default => null,
+        };
+    }
+
+    /** The chain a payout was drawn from, for the one sent again in its place. */
+    private function accountOfAPayout(VendorPayoutRequest $payout): ?string
+    {
+        $reserve = LedgerChain::areKeptApart() && $payout->reserve_entry_id ? VendorLedgerEntry::find($payout->reserve_entry_id) : null;
+
+        return $reserve === null ? null : $this->ledger->chainOf($reserve)->key();
+    }
+
+    /** @return array<string, int|null> the company whose money a payout takes, where the table has a column for it */
+    private function companyOnTheRequest(?VendorLedgerEntry $reserve): array
+    {
+        return Schema::hasColumn('vendor_payout_requests', LedgerChain::ENTITY_COLUMN)
+            ? [LedgerChain::ENTITY_COLUMN => $this->ledger->companyOfEntry(entryId: $reserve?->id)]
+            : [];
+    }
+
+    private function isThePlatformsOwn(?string $currency): bool
+    {
+        $code = $this->ledger->currencyCode(label: $currency);
+
+        return $code === '' || $code === $this->ledger->currencyCode(label: $this->ledger->baseCurrency());
+    }
+
+    /** The market a payout's money belongs to: the country of the company it was taken from, and the shop's own market where it names none. */
+    private function whoseMoneyItWas(VendorPayoutRequest $payout): ?string
+    {
+        $company = $payout->getAttribute(LedgerChain::ENTITY_COLUMN);
+
+        return ($company === null ? null : $this->companies->byId($company)?->country) ?? $this->marketOfTheShop($payout->seller_id);
+    }
+
+    /**
+     * The one market the SHOP was granted (G-14).
      *
      * `SellerMarketScope::soleMarketOfShop()`'s rule and not a second one -- a shop granted several markets, or none, belongs to no single
      * one and is filed under none rather than under the first found, which is the same rule the platform monitor reads. A payout names no
-     * order, so the shop is the only thing it has to say which market's money left.
+     * order, so where it names no company either the shop is the only thing it has to say which market's money left.
      */
     private function marketOfTheShop(int|string|null $sellerId): ?string
     {

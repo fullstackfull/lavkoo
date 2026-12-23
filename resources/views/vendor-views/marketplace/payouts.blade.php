@@ -38,17 +38,31 @@
         <div class="card mb-3">
             <div class="card-body">
                 @php($hasPayoutCurrencies = isset($payoutCurrencies) && $payoutCurrencies->count() > 1)
+                @php($choosesBalance = count($balances) > 1)
+                @php($nothingToAskFor = $inCoolingPeriod || ($choosesBalance ? max(array_column($balances, 'withdrawable')) <= 0 : $withdrawable <= 0))
                 <form action="{{ route('vendor.business-settings.payouts.store') }}" method="post" class="row g-2 align-items-end">
                     @csrf
+                    @if ($choosesBalance)
+                        <div class="col-12">
+                            <label class="form-label" for="account">{{ translate('balance_to_be_paid_from') }}</label>
+                            <select class="form-control" id="account" name="account" {{ $nothingToAskFor ? 'disabled' : '' }} required>
+                                @foreach ($balances as $balance)
+                                    <option value="{{ $balance['key'] }}" @selected(old('account') === $balance['key'])>
+                                        {{ accountMoney($balance['currency'], $balance['withdrawable']) }}{{ $balance['company'] ? ' — ' . $balance['company'] : '' }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
                     <div class="{{ $hasPayoutCurrencies ? 'col-sm-3' : 'col-sm-4' }}">
                         <label class="form-label" for="amount">{{ translate('amount') }}</label>
-                        <input type="number" step="{{ withinTheCurrencyOf(array_key_first($account), fn () => smallestUnitOfTheDefaultCurrency()) }}" min="0.01" max="{{ $withdrawable }}"
+                        <input type="number" step="{{ $choosesBalance ? 'any' : withinTheCurrencyOf(array_key_first($account), fn () => smallestUnitOfTheDefaultCurrency()) }}" min="{{ $choosesBalance ? 0 : '0.01' }}" max="{{ $choosesBalance ? '' : $withdrawable }}"
                                class="form-control" id="amount" name="amount"
-                               {{ ($withdrawable <= 0 || $inCoolingPeriod) ? 'disabled' : '' }} required>
+                               {{ $nothingToAskFor ? 'disabled' : '' }} required>
                     </div>
                     <div class="{{ $hasPayoutCurrencies ? 'col-sm-3' : 'col-sm-4' }}">
                         <label class="form-label" for="method">{{ translate('method') }}</label>
-                        <select class="form-control" id="method" name="method" {{ ($withdrawable <= 0 || $inCoolingPeriod) ? 'disabled' : '' }}>
+                        <select class="form-control" id="method" name="method" {{ $nothingToAskFor ? 'disabled' : '' }}>
                             <option value="bank_transfer">{{ translate('bank_transfer') }}</option>
                             <option value="manual">{{ translate('manual') }}</option>
                         </select>
@@ -56,7 +70,7 @@
                     @if ($hasPayoutCurrencies)
                         <div class="col-sm-3">
                             <label class="form-label" for="payout_currency">{{ translate('pay_in_currency') }}</label>
-                            <select class="form-control" id="payout_currency" name="payout_currency" {{ ($withdrawable <= 0 || $inCoolingPeriod) ? 'disabled' : '' }}>
+                            <select class="form-control" id="payout_currency" name="payout_currency" {{ $nothingToAskFor ? 'disabled' : '' }}>
                                 @foreach ($payoutCurrencies as $code)
                                     <option value="{{ $code }}">{{ $code }}</option>
                                 @endforeach
@@ -65,7 +79,7 @@
                     @endif
                     <div class="{{ $hasPayoutCurrencies ? 'col-sm-3' : 'col-sm-4' }}">
                         <button type="submit" class="btn btn-primary w-100"
-                                {{ ($withdrawable <= 0 || $inCoolingPeriod) ? 'disabled' : '' }}>
+                                {{ $nothingToAskFor ? 'disabled' : '' }}>
                             <i class="fi fi-rr-paper-plane"></i> {{ translate('request_payout') }}
                         </button>
                     </div>

@@ -1230,12 +1230,12 @@ head `gcc/r15-bnpl-platform-core`), and GitHub reports no open pull request on t
 those 71 lines are not on `main`, no reader has been given them, and a branch reopened or cherry-picked would bring them in with
 nothing having asked. Read the heading as "text that unmerged pull request branches add", open or not.
 
-71 lines in 2 pull requests.
+83 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 71 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 239 | 0 | stacked on 238: the marketing choice is asked at every door that opens an account, and every page opens in its reader's direction |
+| 239 | 12 | stacked on 238: the marketing choice is asked at every door that opens an account, and every page opens in its reader's direction |
 
 ## PR 220
 
@@ -1317,7 +1317,18 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 
 | File | Key | Text |
 |---|---|---|
-
+| `resources/lang/ae/new-messages.php` | `balance_to_be_paid_from` | الرصيد المراد الصرف منه |
+| `resources/lang/ae/new-messages.php` | `choose_the_balance_to_be_paid_from` | اختر الرصيد الذي يُصرف منه المبلغ. |
+| `resources/lang/ae/new-messages.php` | `the_platform_has_to_check_this_account_before_it_can_be_paid_out` | يلزم أن تراجع المنصة هذا الحساب قبل الصرف منه. تواصل مع الدعم. |
+| `resources/lang/ae/new-messages.php` | `this_account_holds_more_than_one_balance_so_ask_for_a_payout_from_one_of_them` | في هذا الحساب أكثر من رصيد. اطلب الصرف من أحدها من صفحة الدفعات. |
+| `resources/lang/ks/new-messages.php` | `balance_to_be_paid_from` | الرصيد المراد الصرف منه |
+| `resources/lang/ks/new-messages.php` | `choose_the_balance_to_be_paid_from` | اختر الرصيد الذي يُصرف منه المبلغ. |
+| `resources/lang/ks/new-messages.php` | `the_platform_has_to_check_this_account_before_it_can_be_paid_out` | يلزم أن تراجع المنصة هذا الحساب قبل الصرف منه. تواصل مع الدعم. |
+| `resources/lang/ks/new-messages.php` | `this_account_holds_more_than_one_balance_so_ask_for_a_payout_from_one_of_them` | في هذا الحساب أكثر من رصيد. اطلب الصرف من أحدها من صفحة الدفعات. |
+| `resources/lang/sa/new-messages.php` | `balance_to_be_paid_from` | الرصيد المراد الصرف منه |
+| `resources/lang/sa/new-messages.php` | `choose_the_balance_to_be_paid_from` | اختر الرصيد الذي يُصرف منه المبلغ. |
+| `resources/lang/sa/new-messages.php` | `the_platform_has_to_check_this_account_before_it_can_be_paid_out` | يلزم أن تراجع المنصة هذا الحساب قبل الصرف منه. تواصل مع الدعم. |
+| `resources/lang/sa/new-messages.php` | `this_account_holds_more_than_one_balance_so_ask_for_a_payout_from_one_of_them` | في هذا الحساب أكثر من رصيد. اطلب الصرف من أحدها من صفحة الدفعات. |
 
 ## The Flutter apps
 

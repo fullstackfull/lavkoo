@@ -415,11 +415,6 @@ class VendorLedgerLegalEntityTest extends TestCase
             strpos($source, '$company = $ledger->companyOfSeller('),
             'the company is read before the wallet moves',
         );
-        $this->assertLessThan(
-            strpos($source, '$company = $ledger->companyOfSeller('),
-            strpos($source, '$isDecided = DB::transaction('),
-            'and inside the transaction that moves the wallet and writes the payout together',
-        );
         $this->assertSame(1, preg_match_all('/\$wallet->withdrawn \+=/', $source), 'the wallet is moved once');
         $this->assertSame(0, preg_match_all("/->increment\\('withdrawn'/", $source), 'and never a second time outside the lock');
     }

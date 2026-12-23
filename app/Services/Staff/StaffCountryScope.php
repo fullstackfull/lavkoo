@@ -5,6 +5,7 @@ namespace App\Services\Staff;
 use App\Models\Admin;
 use App\Models\SalesChannelAccount;
 use App\Models\Scopes\StaffCountryChannelAccountScope;
+use App\Services\Marketplace\LedgerChain;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\SalesChannels\Inventory\InventoryLocationMarket;
 use App\Services\SalesChannels\Support\ChannelAccountCountry;
@@ -742,6 +743,24 @@ final class StaffCountryScope
         }
 
         return true;
+    }
+
+    /** The country of the company whose balance a payout was drawn from, or null while balances are not told apart, or where it names none (E-17.2). */
+    public function marketOfTheCompanyThatPays(int $payoutId): ?string
+    {
+        if (!self::payoutsNameTheirCompany()) {
+            return null;
+        }
+
+        return DB::table('vendor_payout_requests')
+            ->join('legal_entities', 'legal_entities.id', '=', 'vendor_payout_requests.legal_entity_id')
+            ->where('vendor_payout_requests.id', $payoutId)
+            ->value('legal_entities.country');
+    }
+
+    public static function payoutsNameTheirCompany(): bool
+    {
+        return LedgerChain::areKeptApart() && Schema::hasColumn('vendor_payout_requests', LedgerChain::ENTITY_COLUMN) && Schema::hasTable('legal_entities');
     }
 
     /**

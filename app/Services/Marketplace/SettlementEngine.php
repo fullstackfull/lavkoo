@@ -3,6 +3,7 @@
 namespace App\Services\Marketplace;
 
 use App\Models\VendorLedgerEntry;
+use App\Models\VendorPayoutRequest;
 use App\Models\VendorSettlement;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -23,6 +24,16 @@ use Illuminate\Support\Facades\Schema;
  * belong to exactly one settlement, so the same earning can never be paid twice — and that is
  * enforced by the data rather than by remembering to check. Only unclaimed, `available` entries are
  * eligible: money still inside the return window is not money a seller can be paid.
+ *
+ * ## A payout takes from the same money
+ *
+ * A seller is paid by a settlement or by a payout, and an earning a payout has taken keeps its
+ * `available` credit for ever. So a settlement also claims the debit of a payout that is held or was
+ * sent, or the seller is paid the same earning twice. A payout that was given back is nothing, neither
+ * its debit nor its credit: the earning under it is still there and is settled itself. Only where an
+ * earlier settlement had already claimed the debit is its return money again, and is claimed as such.
+ * (Until 2026-12-23 no settlement looked at a payout, and one whose transfer failed was settled as new
+ * income on top of the earning it had come from.)
  *
  * ## Approval freezes it
  *
@@ -64,30 +75,25 @@ use Illuminate\Support\Facades\Schema;
  */
 class SettlementEngine
 {
-    /**
-     * Ledger entries a settlement must never draw on: the payout channel's own bookkeeping.
-     *
-     * A payout reservation is a `reserved` debit (already invisible to the `available` filter), but a
-     * *released* reservation writes a compensating `available` credit (reference_type `payout_release`).
-     * That credit is real money on the running balance — the seller can request another payout for it,
-     * or have the underlying earning settled — but it is NOT a second earning. Left in the settleable
-     * set it double-counts: the earning settles once on its own, and the release credit settles again,
-     * so a seller who merely requests and cancels a payout inflates their next settlement by the
-     * cancelled amount (unbounded if repeated). The earning the release restores is always still on the
-     * ledger as its own `available` credit, so excluding the payout machinery never strands money — it
-     * only stops the settlement counting a reversal as new income.
-     */
-    private const NON_SETTLEABLE_REFERENCE_TYPES = ['payout_reserve', 'payout_release'];
+    /** What the ledger says of money that left by the other channel: a payout, held or sent, what came back of one, and a withdrawal of the old kind. */
+    private const NOT_A_SALE = [...PayoutService::REFERENCES_OF_A_PAYOUT, PayoutService::REFERENCE_OF_AN_OLD_WITHDRAWAL];
 
     private const BALANCES = ['opening_balance', 'closing_balance'];
 
     private ?bool $balancesAcceptNull = null;
 
+    private ?bool $payoutsAreRecorded = null;
+
+    /** @var array<string, int|null> the company each pair of labels is read with */
+    private array $companies = [];
+
     /** @var list<ABalanceCannotBeLeftUnknown> */
     private array $sellersWhoseBalanceCannotBeLeftUnknown = [];
 
-    public function __construct(private readonly SettlementCurrency $currency)
-    {
+    public function __construct(
+        private readonly SettlementCurrency $currency,
+        private readonly VendorLedger $ledger,
+    ) {
     }
 
     /**
@@ -170,7 +176,9 @@ class SettlementEngine
                 'payout_reference' => $payoutReference,
             ], Schema::hasColumn('vendor_settlements', 'paid_by') ? ['paid_by' => $paidBy] : []))->save();
 
+            // A payout still on its way stays held: it is its own channel that says when it was sent.
             VendorLedgerEntry::where('settlement_id', $settlement->id)
+                ->where('status', '!=', VendorLedgerEntry::STATUS_RESERVED)
                 ->update(['status' => VendorLedgerEntry::STATUS_PAID, 'updated_at' => now()]);
 
             app(\App\Services\AuditLogger::class)->record(
@@ -269,11 +277,12 @@ class SettlementEngine
                 ['seller_id', 'seller_is', 'currency'],
                 $byCompany,
                 ['COUNT(*) as entries', 'SUM(credit) as credits', 'SUM(debit) as debits'],
-            )))
+            )) . ', SUM(CASE WHEN reference_type IN (' . implode(', ', array_fill(0, count(self::NOT_A_SALE), '?')) . ') THEN 0 ELSE 1 END) as of_sales', self::NOT_A_SALE)
             ->groupBy(...array_merge(['seller_id', 'seller_is', 'currency'], $byCompany))
             ->get()
             ->toBase()
             ->groupBy(fn (VendorLedgerEntry $labelled): string => $labelled->seller_id . '/' . $labelled->seller_is . '/' . $this->settlementKeyOf(entry: $labelled))
+            ->filter(fn (Collection $ofOneSettlement): bool => $this->isWorthDrawing(sales: (int) $ofOneSettlement->sum('of_sales'), net: (float) $ofOneSettlement->sum('credits') - (float) $ofOneSettlement->sum('debits')))
             ->map(fn (Collection $ofOneSettlement): array => $this->lineOf(ofOneSettlement: $ofOneSettlement))
             ->values()
             ->all();
@@ -303,6 +312,8 @@ class SettlementEngine
         }
 
         return DB::transaction(function () use ($sellerId, $sellerIs, $periodStart, $periodEnd, $atMost) {
+            $this->ledger->holdWhileThisSellerIsPaid(sellerId: $sellerId, sellerIs: $sellerIs);
+
             // Locked for the transaction so a second run cannot claim the same rows.
             $waiting = $this->settleable()
                 ->forSeller($sellerId, $sellerIs)
@@ -330,7 +341,17 @@ class SettlementEngine
     {
         return $waiting->toBase()
             ->groupBy(fn (VendorLedgerEntry $entry): string => $this->settlementKeyOf(entry: $entry))
+            ->filter(fn (Collection $entries): bool => $this->isWorthDrawing(
+                sales: $entries->whereNotIn('reference_type', self::NOT_A_SALE)->count(),
+                net: (float) $entries->sum('credit') - (float) $entries->sum('debit'),
+            ))
             ->values();
+    }
+
+    /** Payouts alone, with no earning beside them, owe the seller nothing: they wait for the next earning and are taken off that one. */
+    private function isWorthDrawing(int $sales, float $net): bool
+    {
+        return $sales > 0 || round($net, 4) > 0.0;
     }
 
     /** Record the settlement these entries make, and claim them for it. */
@@ -409,7 +430,7 @@ class SettlementEngine
         return VendorLedgerEntry::query()
             ->forSeller($sellerId, $sellerIs)
             ->where('id', '<=', $entry->id)
-            ->get(array_merge(['currency'], $this->companyIsPartOfTheKey() ? [LedgerChain::ENTITY_COLUMN] : []))
+            ->get(array_merge(['seller_id', 'seller_is', 'currency'], $this->companyIsPartOfTheKey() ? [LedgerChain::ENTITY_COLUMN] : []))
             ->map(fn (VendorLedgerEntry $earlier): string => $this->settlementKeyOf(entry: $earlier))
             ->unique()
             ->count() === 1;
@@ -424,14 +445,14 @@ class SettlementEngine
         $key = $this->currency->of(label: $entry->currency);
 
         return $this->companyIsPartOfTheKey()
-            ? $key . '/' . (string) $entry->getAttribute(LedgerChain::ENTITY_COLUMN)
+            ? $key . '/' . (string) $this->companyOf(entry: $entry)
             : $key;
     }
 
     /**
-     * The selling company a settlement records, where `vendor_settlements` has a column for it. That
-     * table has no migration in this repository either, so an installation whose settlements cannot
-     * name a company still draws them; it just does not say whose they are.
+     * The selling company a settlement records, where `vendor_settlements` has a column for it. An
+     * installation whose settlements cannot name a company still draws them; it just does not say whose
+     * they are.
      *
      * @param Collection<int, VendorLedgerEntry> $entries
      */
@@ -444,12 +465,21 @@ class SettlementEngine
         return [LedgerChain::ENTITY_COLUMN => $this->companyOf(entry: $entries->first())];
     }
 
-    /** The selling company of an entry, or null where this installation's ledger does not record one. */
+    /** The selling company whose money an entry is, as its chain reads it, or null where this installation's ledger does not record one. */
     private function companyOf(VendorLedgerEntry $entry): ?int
     {
-        $company = LedgerChain::entityIsRecorded() ? $entry->getAttribute(LedgerChain::ENTITY_COLUMN) : null;
+        if (!LedgerChain::entityIsRecorded()) {
+            return null;
+        }
 
-        return $company === null ? null : (int) $company;
+        // Every entry of a run is asked, and there are as many answers as pairs of labels.
+        $labels = $entry->currency . '/' . $entry->getAttribute(LedgerChain::ENTITY_COLUMN);
+
+        if (!array_key_exists($labels, $this->companies)) {
+            $this->companies[$labels] = $this->ledger->chainOf($entry)->company();
+        }
+
+        return $this->companies[$labels];
     }
 
     /** Whether the selling company tells one settlement from another: only once chains are kept apart and the ledger has a column to record it in. */
@@ -489,27 +519,46 @@ class SettlementEngine
         ];
     }
 
-    /** The entries a settlement may draw on: nobody has claimed them, the seller can be paid them, and they are not payout bookkeeping. */
+    /** The entries a settlement may draw on: nobody has claimed them, and they are money the seller can be paid or money a payout has taken of it. */
     private function settleable(): Builder
     {
         return VendorLedgerEntry::query()
             ->whereNull('settlement_id')
-            ->where('status', VendorLedgerEntry::STATUS_AVAILABLE)
-            ->where(fn ($q) => $this->excludePayoutMachinery($q));
+            ->where(fn (Builder $entry): Builder => $entry
+                ->where(fn (Builder $sale): Builder => $sale
+                    ->where('status', VendorLedgerEntry::STATUS_AVAILABLE)
+                    // An entry with no reference is one of these: SQL answers neither yes nor no to `NULL NOT IN (...)` and would drop it.
+                    ->where(fn (Builder $reference): Builder => $reference->whereNull('reference_type')->orWhereNotIn('reference_type', self::NOT_A_SALE)))
+                ->orWhere('reference_type', PayoutService::REFERENCE_OF_AN_OLD_WITHDRAWAL)
+                ->when($this->payoutsAreRecorded(), fn (Builder $orElse): Builder => $this->orWhatAPayoutTook($orElse)));
     }
 
-    /**
-     * Constrain a query to entries that are NOT payout bookkeeping.
-     *
-     * NULL-safe on purpose: `reference_type NOT IN (...)` is UNKNOWN (and so excludes the row) when
-     * reference_type IS NULL, which would silently drop legitimate settleable entries that carry no
-     * reference (a manual bonus/adjustment). Keeping the NULL branch means only the two payout
-     * reference_types are excluded and everything else — reference or not — still settles.
-     */
-    private function excludePayoutMachinery($query): void
+    private function orWhatAPayoutTook(Builder $entry): Builder
     {
-        $query->whereNull('reference_type')
-            ->orWhereNotIn('reference_type', self::NON_SETTLEABLE_REFERENCE_TYPES);
+        return $entry
+            // Held or sent, and not given back.
+            ->orWhereIn('id', DB::table('vendor_payout_requests')
+                ->whereNotNull('reserve_entry_id')
+                ->whereNotIn('status', [VendorPayoutRequest::STATUS_REJECTED, VendorPayoutRequest::STATUS_FAILED])
+                ->select('reserve_entry_id'))
+            // Given back: the two entries are nothing together, so one of them is money only while a settlement holds the other.
+            ->orWhere(fn (Builder $givenBack): Builder => $givenBack
+                ->whereIn('reference_type', PayoutService::REFERENCES_OF_MONEY_GIVEN_BACK)
+                ->whereIn('reference_id', DB::table('vendor_payout_requests')
+                    ->join('vendor_ledger_entries as held', 'held.id', '=', 'vendor_payout_requests.reserve_entry_id')
+                    ->whereNotNull('held.settlement_id')
+                    ->select('vendor_payout_requests.id')))
+            ->orWhereIn('id', DB::table('vendor_payout_requests')
+                ->join('vendor_ledger_entries as back', 'back.reference_id', '=', 'vendor_payout_requests.id')
+                ->whereIn('back.reference_type', PayoutService::REFERENCES_OF_MONEY_GIVEN_BACK)
+                ->whereNotNull('back.settlement_id')
+                ->select('vendor_payout_requests.reserve_entry_id'));
+    }
+
+    /** `vendor_payout_requests` has no migration in this repository: without it nobody can have asked for a payout. */
+    private function payoutsAreRecorded(): bool
+    {
+        return $this->payoutsAreRecorded ??= Schema::hasTable('vendor_payout_requests');
     }
 
     /**

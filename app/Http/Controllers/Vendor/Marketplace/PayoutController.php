@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Vendor\Marketplace;
 
 use App\Http\Controllers\BaseController;
-use App\Services\Platform\Policy;
 use App\Models\VendorPayoutRequest;
 use App\Services\Marketplace\PayoutService;
 use App\Services\Marketplace\VendorLedger;
@@ -43,6 +42,8 @@ class PayoutController extends BaseController
             'account' => $account,
             // An account of two currencies has no one amount to ask for, so its form is closed here as the seller app closes its own (K-04.2).
             'withdrawable' => count($account) > 1 ? null : $this->ledger->withdrawable($sellerId),
+            // While each balance is told apart the seller says which one, and the form is open to an account of two currencies too.
+            'balances' => $this->payouts->accountsOf(sellerId: $sellerId),
             'inCoolingPeriod' => $this->payouts->isInCoolingPeriod($sellerId),
             'payoutCurrencies' => $payoutCurrencies,
             'requests' => VendorPayoutRequest::where('seller_id', $sellerId)
@@ -55,7 +56,8 @@ class PayoutController extends BaseController
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'amount' => 'required|numeric|min:' . max(0.01, app(Policy::class)->float('payout_minimum_amount')),
+            'amount' => 'required|numeric|min:' . $this->payouts->smallestPayout(sellerId: auth('seller')->id(), account: $this->accountNamed($request)),
+            'account' => 'nullable|string|max:60',
             'method' => 'nullable|string|max:40',
             'payout_currency' => 'nullable|string|max:10',
         ]);
@@ -68,6 +70,7 @@ class PayoutController extends BaseController
             method: $request->get('method', 'bank_transfer'),
             methodDetails: $request->get('method_details', []),
             payoutCurrency: $request->get('payout_currency'),
+            account: $this->accountNamed($request),
         );
 
         if (!$result['ok']) {
@@ -84,6 +87,12 @@ class PayoutController extends BaseController
         ToastMagic::success(translate('payout_requested') . ' — ' . $result['request']->reference);
 
         return back();
+    }
+
+    /** The balance the seller asked to be paid from, by its key. Whether it is one of theirs is the service's answer. */
+    private function accountNamed(Request $request): ?string
+    {
+        return is_string($request->get('account')) && $request->get('account') !== '' ? $request->get('account') : null;
     }
 
     /** A seller may withdraw a request they made, as long as it has not been paid. */
