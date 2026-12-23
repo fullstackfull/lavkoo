@@ -21,9 +21,8 @@ use Tests\TestCase;
  * could only catch when somebody ran it, and the drift is of the kind that happens by adding a directory and nothing else -- so the test
  * that catches it has to be the one that runs on its own.
  *
- * This says nothing about the GitHub workflow, which does not use this file: its SQLite job splits the suite with `--filter` on
- * `/^Tests.Feature.(Storefront|Security|SalesChannels)/` and `--exclude-filter` on the same pattern, two halves that cover everything by
- * construction, and its MySQL jobs name their paths. See {@see CiNoJobIsCancelledByItsOwnCeilingTest} for what is asserted about those.
+ * This says nothing about the GitHub workflow, which does not use this file: its SQLite job cuts the suite by the names of the
+ * classes ({@see CiTheSqliteSuiteSplitRunsEveryTestTest}), and its MySQL jobs name their paths. See {@see CiNoJobIsCancelledByItsOwnCeilingTest} for what is asserted about those.
  */
 class TheChunkedGateCoversEveryTestDirectoryTest extends TestCase
 {
