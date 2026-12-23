@@ -76,11 +76,9 @@ final class StaffCustomerPickers
     /** @return Collection<int, int> the ids; a guest counts in a series of their own, so the id of one names no customer */
     private function customersOf(string $list): Collection
     {
-        $byACustomer = static fn (Builder $orders): Builder => $orders->where('is_guest', 0);
-
         return match ($list) {
-            Order::class => Order::query()->tap($byACustomer)->distinct()->pluck('customer_id'),
-            OrderTransaction::class => OrderTransaction::query()->whereHas('order', $byACustomer)->distinct()->pluck('customer_id'),
+            Order::class => Order::query()->where('is_guest', 0)->distinct()->pluck('customer_id'),
+            OrderTransaction::class => OrderTransaction::query()->whereHas('order', static fn (Builder $orders): Builder => $orders->where('is_guest', 0))->distinct()->pluck('customer_id'),
             Review::class => Review::query()->withoutGlobalScope('active')->distinct()->pluck('customer_id'),
             default => $list::query()->distinct()->pluck('user_id'),
         };
