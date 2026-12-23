@@ -5,6 +5,7 @@ namespace App\Http\Controllers\RestAPI\v1;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\RestockProductCustomerRepositoryInterface;
 use App\Contracts\Repositories\RestockProductRepositoryInterface;
+use App\Enums\SellerPushSubject;
 use App\Events\RequestProductRestockEvent;
 use App\Http\Controllers\Controller;
 use App\Models\Cart;
@@ -14,6 +15,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\ShippingType;
 use App\Services\Analytics\Analytics;
+use App\Services\Notification\SellerPhones;
 use App\Services\RestockProductService;
 use App\Utils\CartManager;
 use App\Utils\CustomerManager;
@@ -36,6 +38,7 @@ class CartController extends Controller
         private readonly ProductRepositoryInterface                $productRepo,
         private readonly RestockProductRepositoryInterface         $restockProductRepo,
         private readonly RestockProductCustomerRepositoryInterface $restockProductCustomerRepo,
+        private readonly SellerPhones                              $sellerPhones,
     )
     {
     }
@@ -289,7 +292,10 @@ class CartController extends Controller
             }
             $this->restockProductCustomerRepo->updateOrCreate(params: $restockData, value: $restockData);
             $this->restockProductRepo->updateByParams(params: ['id' => $restockRequest['id']], data: ['updated_at' => Carbon::now()]);
-            if ($product['added_by'] == 'seller' && $product?->seller?->cm_firebase_token) {
+            if ($product['added_by'] == 'seller' && $this->sellerPhones->areEachPersonsOwn()) {
+                // Who may be told, and in which language, is asked where the push is written; the queue is told which request it is about.
+                event(new RequestProductRestockEvent(key: 'message_from_customer', data: ['restock_product_id' => $restockRequest['id']]));
+            } elseif ($product['added_by'] == 'seller' && $this->sellerPhones->of(seller: $product?->seller, subject: SellerPushSubject::Restock) !== []) {
                 $this->sendRestockProductNotificationToAuthor($restockRequest);
             }
 
@@ -310,6 +316,7 @@ class CartController extends Controller
         ];
 
         $restockProductList = $this->restockProductRepo->getListWhere(filters: $filters, dataLimit: 'all')->groupBy('product_id');
+        $firebaseToken = ($this->sellerPhones->of(seller: $product?->seller, subject: SellerPushSubject::Restock)[0] ?? null)?->token;
         $data = [];
         if (count($restockProductList) == 1) {
             $firstProduct = $this->restockProductRepo->getListWhere(orderBy: ['updated_at' => 'desc'], filters: $filters, relations: ['product'], dataLimit: 5)->first();
@@ -318,14 +325,14 @@ class CartController extends Controller
                 'title' => $firstProduct?->product?->name ?? '',
                 'body' => $count < 100 ? translate('This_product_has') . ' ' . $count . ' ' . translate('restock_request') : translate('This_product_has') . ' 99+ ' . translate('restock_request'),
                 'image' => getStorageImages(path: $firstProduct?->product?->thumbnail_full_url ?? '', type: 'product'),
-                'firebase_token' => $product?->seller?->cm_firebase_token
+                'firebase_token' => $firebaseToken
             ];
         } elseif (count($restockProductList) > 1) {
             $data = [
                 'title' => translate('Restock_Request'),
                 'body' => (count($restockProductList) < 100 ? count($restockProductList) : '99 +') . ' ' . translate('more_products_have_restock_request'),
                 'image' => dynamicAsset(path: 'public/assets/back-end/img/icons/restock-request-icon.svg'),
-                'firebase_token' => $product?->seller?->cm_firebase_token
+                'firebase_token' => $firebaseToken
             ];
         }
 

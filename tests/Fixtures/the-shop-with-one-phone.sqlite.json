@@ -1,0 +1,954 @@
+{
+    "a shop with no phone is told of an order": {
+        "answer": null,
+        "pushes": [],
+        "queries": [
+            "insert into \"products\" (\"id\", \"name\", \"added_by\", \"status\", \"request_status\", \"current_stock\", \"unit_price\", \"storefront_country\") values (?, ?, ?, ?, ?, ?, ?, ?) [9001,\"product of SA\",\"admin\",1,1,5,100,\"SA\"]",
+            "insert into \"orders\" (\"seller_id\", \"seller_is\", \"id\", \"customer_id\", \"created_at\", \"updated_at\") values (?, ?, ?, ?, ?, ?) [1,\"seller\",9001,1,\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]",
+            "insert into \"order_details\" (\"order_id\", \"product_id\", \"qty\", \"price\", \"product_details\", \"created_at\", \"updated_at\") values (?, ?, ?, ?, ?, ?, ?) [9001,9001,1,100,\"{\\\"id\\\":9001,\\\"name\\\":\\\"product of SA\\\",\\\"product_type\\\":\\\"physical\\\"}\",\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]",
+            "select distinct \"products\".\"storefront_country\" from \"order_details\" inner join \"products\" on \"products\".\"id\" = \"order_details\".\"product_id\" where \"order_details\".\"order_id\" = ? [9001]",
+            "select * from \"business_settings\" []",
+            "update \"orders\" set \"storefront_country\" = ?, \"currency_code\" = ?, \"currency_rate\" = ? where \"id\" = ? and \"storefront_country\" is null [\"SA\",null,null,9001]",
+            "select * from \"orders\" where \"orders\".\"id\" = ? limit 1 [9001]",
+            "select * from \"sellers\" where \"sellers\".\"id\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [1]",
+            "select * from \"sellers\" where \"sellers\".\"id\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [1]",
+            "select * from \"users\" where \"users\".\"id\" = ? limit 1 [1]"
+        ]
+    },
+    "the owner registers a phone": {
+        "answer": [
+            200,
+            {
+                "message": "Successfully updated"
+            }
+        ],
+        "pushes": [],
+        "queries": [
+            "select * from \"sellers\" where (\"status\" = ?) and \"auth_token\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [\"approved\",\"the-owner-of-shop-one-signed-in-to-the-app\"]",
+            "update \"sellers\" set \"cm_firebase_token\" = ? where \"id\" = ? [\"phone-of-the-owner\",1]"
+        ]
+    },
+    "a staff member tries to": {
+        "answer": [
+            403,
+            {
+                "errors": [
+                    {
+                        "code": "owner_only",
+                        "message": "Only the account holder can do this"
+                    }
+                ]
+            }
+        ],
+        "pushes": [],
+        "queries": [
+            "select * from \"sellers\" where (\"status\" = ?) and \"auth_token\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [\"approved\",\"packer-of-shop-1-signed-in-to-the-seller-app\"]",
+            "select * from \"seller_staff\" where \"auth_token\" = ? limit 1 [\"packer-of-shop-1-signed-in-to-the-seller-app\"]",
+            "select * from \"seller_roles\" where \"seller_roles\".\"id\" in (1) []",
+            "select * from \"sellers\" where (\"status\" = ?) and \"sellers\".\"id\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [\"approved\",1]"
+        ]
+    },
+    "nothing is registered": {
+        "answer": [
+            403,
+            {
+                "errors": [
+                    {
+                        "code": "cm_firebase_token",
+                        "message": "The cm firebase token field is required."
+                    }
+                ]
+            }
+        ],
+        "pushes": [],
+        "queries": [
+            "select * from \"sellers\" where (\"status\" = ?) and \"auth_token\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [\"approved\",\"the-owner-of-shop-one-signed-in-to-the-app\"]"
+        ]
+    },
+    "the other owner registers in the older API": {
+        "answer": [
+            200,
+            {
+                "message": "Successfully updated"
+            }
+        ],
+        "pushes": [],
+        "queries": [
+            "select * from \"sellers\" where (\"status\" = ?) and (\"auth_token\" = ?) and \"sellers\".\"deleted_at\" is null limit 1 [\"approved\",\"the-owner-of-shop-two-signed-in-to-the-app\"]",
+            "update \"sellers\" set \"cm_firebase_token\" = ? where \"id\" = ? [\"phone-of-the-other-owner\",2]"
+        ]
+    },
+    "an order of SA": {
+        "answer": null,
+        "pushes": [
+            {
+                "message": {
+                    "token": "phone-of-the-owner",
+                    "data": {
+                        "title": "Order",
+                        "body": "bd: A new order 9102 is waiting",
+                        "image": "",
+                        "order_id": "9102",
+                        "order_details_id": "",
+                        "refund_id": "",
+                        "deliveryman_charge": "",
+                        "expected_delivery_date": "",
+                        "type": "order",
+                        "is_read": "0",
+                        "message_key": "new_order_message",
+                        "notification_key": "",
+                        "notification_from": "",
+                        "auction_id": "",
+                        "auction_slug": "",
+                        "auction_product_name": "",
+                        "auction_product_thumbnail_full_url": "",
+                        "excluded_user_id": "",
+                        "recipient_user_id": "",
+                        "recipient_type": "",
+                        "storefront": "SA"
+                    },
+                    "notification": {
+                        "title": "Order",
+                        "body": "bd: A new order 9102 is waiting"
+                    },
+                    "apns": {
+                        "payload": {
+                            "aps": {
+                                "sound": "default"
+                            }
+                        }
+                    }
+                }
+            },
+            {
+                "message": {
+                    "token": "phone-of-the-owner",
+                    "data": {
+                        "title": "Order",
+                        "body": "bd: Order 9102 was refunded to the buyer",
+                        "image": "",
+                        "order_id": "9102",
+                        "order_details_id": "",
+                        "refund_id": "5",
+                        "deliveryman_charge": "",
+                        "expected_delivery_date": "",
+                        "type": "refund",
+                        "is_read": "0",
+                        "message_key": "order_refunded_message",
+                        "notification_key": "",
+                        "notification_from": "",
+                        "auction_id": "",
+                        "auction_slug": "",
+                        "auction_product_name": "",
+                        "auction_product_thumbnail_full_url": "",
+                        "excluded_user_id": "",
+                        "recipient_user_id": "",
+                        "recipient_type": "",
+                        "storefront": "SA"
+                    },
+                    "notification": {
+                        "title": "Order",
+                        "body": "bd: Order 9102 was refunded to the buyer"
+                    },
+                    "apns": {
+                        "payload": {
+                            "aps": {
+                                "sound": "default"
+                            }
+                        }
+                    }
+                }
+            }
+        ],
+        "queries": [
+            "insert into \"products\" (\"id\", \"name\", \"added_by\", \"status\", \"request_status\", \"current_stock\", \"unit_price\", \"storefront_country\") values (?, ?, ?, ?, ?, ?, ?, ?) [9102,\"product of SA\",\"admin\",1,1,5,100,\"SA\"]",
+            "insert into \"orders\" (\"seller_id\", \"seller_is\", \"id\", \"customer_id\", \"created_at\", \"updated_at\") values (?, ?, ?, ?, ?, ?) [1,\"seller\",9102,1,\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]",
+            "insert into \"order_details\" (\"order_id\", \"product_id\", \"qty\", \"price\", \"product_details\", \"created_at\", \"updated_at\") values (?, ?, ?, ?, ?, ?, ?) [9102,9102,1,100,\"{\\\"id\\\":9102,\\\"name\\\":\\\"product of SA\\\",\\\"product_type\\\":\\\"physical\\\"}\",\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]",
+            "select distinct \"products\".\"storefront_country\" from \"order_details\" inner join \"products\" on \"products\".\"id\" = \"order_details\".\"product_id\" where \"order_details\".\"order_id\" = ? [9102]",
+            "update \"orders\" set \"storefront_country\" = ?, \"currency_code\" = ?, \"currency_rate\" = ? where \"id\" = ? and \"storefront_country\" is null [\"SA\",null,null,9102]",
+            "select * from \"orders\" where \"orders\".\"id\" = ? limit 1 [9102]",
+            "select * from \"sellers\" where \"sellers\".\"id\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [1]",
+            "select * from \"sellers\" where \"sellers\".\"id\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [1]",
+            "select * from \"notification_messages\" where (\"key\" = ? and \"user_type\" = ?) limit 1 [\"new_order_message\",\"seller\"]",
+            "select * from \"translations\" where \"translations\".\"translationable_id\" in (2) and \"translations\".\"translationable_type\" = ? and \"locale\" = ? [\"App\\\\Models\\\\NotificationMessage\",\"bd\"]",
+            "select * from \"users\" where \"users\".\"id\" = ? limit 1 [1]",
+            "select * from \"shops\" where \"shops\".\"seller_id\" = ? and \"shops\".\"seller_id\" is not null limit 1 [1]",
+            "select * from \"orders\" where \"orders\".\"id\" = ? limit 1 [9102]",
+            "select * from \"orders\" where \"orders\".\"id\" = ? limit 1 [9102]",
+            "select * from \"sellers\" where \"sellers\".\"id\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [1]",
+            "select * from \"notification_messages\" where (\"key\" = ? and \"user_type\" = ?) limit 1 [\"order_refunded_message\",\"seller\"]",
+            "select * from \"translations\" where \"translations\".\"translationable_id\" in (8) and \"translations\".\"translationable_type\" = ? and \"locale\" = ? [\"App\\\\Models\\\\NotificationMessage\",\"bd\"]",
+            "select * from \"users\" where \"users\".\"id\" = ? limit 1 [1]",
+            "select * from \"shops\" where \"shops\".\"seller_id\" = ? and \"shops\".\"seller_id\" is not null limit 1 [1]",
+            "select * from \"orders\" where \"orders\".\"id\" = ? limit 1 [9102]",
+            "select * from \"notification_messages\" where (\"key\" = ? and \"user_type\" = ?) limit 1 [\"order_refunded_message\",\"customer\"]",
+            "select * from \"translations\" where \"translations\".\"translationable_id\" in (4) and \"translations\".\"translationable_type\" = ? and \"locale\" = ? [\"App\\\\Models\\\\NotificationMessage\",\"en\"]"
+        ]
+    },
+    "an order of KW": {
+        "answer": null,
+        "pushes": [
+            {
+                "message": {
+                    "token": "phone-of-the-owner",
+                    "data": {
+                        "title": "Order",
+                        "body": "bd: A new order 9101 is waiting",
+                        "image": "",
+                        "order_id": "9101",
+                        "order_details_id": "",
+                        "refund_id": "",
+                        "deliveryman_charge": "",
+                        "expected_delivery_date": "",
+                        "type": "order",
+                        "is_read": "0",
+                        "message_key": "new_order_message",
+                        "notification_key": "",
+                        "notification_from": "",
+                        "auction_id": "",
+                        "auction_slug": "",
+                        "auction_product_name": "",
+                        "auction_product_thumbnail_full_url": "",
+                        "excluded_user_id": "",
+                        "recipient_user_id": "",
+                        "recipient_type": "",
+                        "storefront": "KW"
+                    },
+                    "notification": {
+                        "title": "Order",
+                        "body": "bd: A new order 9101 is waiting"
+                    },
+                    "apns": {
+                        "payload": {
+                            "aps": {
+                                "sound": "default"
+                            }
+                        }
+                    }
+                }
+            },
+            {
+                "message": {
+                    "token": "phone-of-the-owner",
+                    "data": {
+                        "title": "Order",
+                        "body": "bd: Order 9101 was refunded to the buyer",
+                        "image": "",
+                        "order_id": "9101",
+                        "order_details_id": "",
+                        "refund_id": "5",
+                        "deliveryman_charge": "",
+                        "expected_delivery_date": "",
+                        "type": "refund",
+                        "is_read": "0",
+                        "message_key": "order_refunded_message",
+                        "notification_key": "",
+                        "notification_from": "",
+                        "auction_id": "",
+                        "auction_slug": "",
+                        "auction_product_name": "",
+                        "auction_product_thumbnail_full_url": "",
+                        "excluded_user_id": "",
+                        "recipient_user_id": "",
+                        "recipient_type": "",
+                        "storefront": "KW"
+                    },
+                    "notification": {
+                        "title": "Order",
+                        "body": "bd: Order 9101 was refunded to the buyer"
+                    },
+                    "apns": {
+                        "payload": {
+                            "aps": {
+                                "sound": "default"
+                            }
+                        }
+                    }
+                }
+            }
+        ],
+        "queries": [
+            "insert into \"products\" (\"id\", \"name\", \"added_by\", \"status\", \"request_status\", \"current_stock\", \"unit_price\", \"storefront_country\") values (?, ?, ?, ?, ?, ?, ?, ?) [9101,\"product of KW\",\"admin\",1,1,5,100,\"KW\"]",
+            "insert into \"orders\" (\"seller_id\", \"seller_is\", \"id\", \"customer_id\", \"created_at\", \"updated_at\") values (?, ?, ?, ?, ?, ?) [1,\"seller\",9101,1,\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]",
+            "insert into \"order_details\" (\"order_id\", \"product_id\", \"qty\", \"price\", \"product_details\", \"created_at\", \"updated_at\") values (?, ?, ?, ?, ?, ?, ?) [9101,9101,1,100,\"{\\\"id\\\":9101,\\\"name\\\":\\\"product of KW\\\",\\\"product_type\\\":\\\"physical\\\"}\",\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]",
+            "select distinct \"products\".\"storefront_country\" from \"order_details\" inner join \"products\" on \"products\".\"id\" = \"order_details\".\"product_id\" where \"order_details\".\"order_id\" = ? [9101]",
+            "select * from \"currencies\" where \"status\" = ? [1]",
+            "update \"orders\" set \"storefront_country\" = ?, \"currency_code\" = ?, \"currency_rate\" = ? where \"id\" = ? and \"storefront_country\" is null [\"KW\",\"KWD\",1,9101]",
+            "select * from \"orders\" where \"orders\".\"id\" = ? limit 1 [9101]",
+            "select * from \"sellers\" where \"sellers\".\"id\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [1]",
+            "select * from \"sellers\" where \"sellers\".\"id\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [1]",
+            "select * from \"notification_messages\" where (\"key\" = ? and \"user_type\" = ?) limit 1 [\"new_order_message\",\"seller\"]",
+            "select * from \"translations\" where \"translations\".\"translationable_id\" in (2) and \"translations\".\"translationable_type\" = ? and \"locale\" = ? [\"App\\\\Models\\\\NotificationMessage\",\"bd\"]",
+            "select * from \"users\" where \"users\".\"id\" = ? limit 1 [1]",
+            "select * from \"shops\" where \"shops\".\"seller_id\" = ? and \"shops\".\"seller_id\" is not null limit 1 [1]",
+            "select * from \"orders\" where \"orders\".\"id\" = ? limit 1 [9101]",
+            "select * from \"orders\" where \"orders\".\"id\" = ? limit 1 [9101]",
+            "select * from \"sellers\" where \"sellers\".\"id\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [1]",
+            "select * from \"notification_messages\" where (\"key\" = ? and \"user_type\" = ?) limit 1 [\"order_refunded_message\",\"seller\"]",
+            "select * from \"translations\" where \"translations\".\"translationable_id\" in (8) and \"translations\".\"translationable_type\" = ? and \"locale\" = ? [\"App\\\\Models\\\\NotificationMessage\",\"bd\"]",
+            "select * from \"users\" where \"users\".\"id\" = ? limit 1 [1]",
+            "select * from \"shops\" where \"shops\".\"seller_id\" = ? and \"shops\".\"seller_id\" is not null limit 1 [1]",
+            "select * from \"orders\" where \"orders\".\"id\" = ? limit 1 [9101]",
+            "select * from \"notification_messages\" where (\"key\" = ? and \"user_type\" = ?) limit 1 [\"order_refunded_message\",\"customer\"]",
+            "select * from \"translations\" where \"translations\".\"translationable_id\" in (4) and \"translations\".\"translationable_type\" = ? and \"locale\" = ? [\"App\\\\Models\\\\NotificationMessage\",\"en\"]"
+        ]
+    },
+    "a customer writes": {
+        "answer": [
+            200,
+            {
+                "message": "Is it in stock?",
+                "attachment": []
+            }
+        ],
+        "pushes": [
+            {
+                "message": {
+                    "token": "phone-of-the-owner",
+                    "data": {
+                        "title": "Message",
+                        "body": "bd: You have a message",
+                        "image": "",
+                        "order_id": "",
+                        "refund_id": "",
+                        "deliveryman_charge": "",
+                        "expected_delivery_date": "",
+                        "is_read": "0",
+                        "type": "chatting",
+                        "message_key": "message_from_customer",
+                        "notification_key": "message_from_customer",
+                        "notification_from": "customer"
+                    },
+                    "notification": {
+                        "title": "Message",
+                        "body": "bd: You have a message"
+                    },
+                    "apns": {
+                        "payload": {
+                            "aps": {
+                                "sound": "default"
+                            }
+                        }
+                    }
+                }
+            }
+        ],
+        "queries": [
+            "insert into \"users\" (\"email\", \"f_name\", \"l_name\", \"phone\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?) [\"customer1@example.test\",\"Sara\",\"Alharbi\",\"a-number-ending-67\",\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]",
+            "select * from \"users\" where \"users\".\"id\" = ? limit 1 [1]",
+            "select * from \"sellers\" where \"sellers\".\"id\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [1]",
+            "select * from \"shops\" where \"shops\".\"seller_id\" in (1) []",
+            "select * from \"notification_messages\" where (\"key\" = ? and \"user_type\" = ?) limit 1 [\"message_from_customer\",\"seller\"]",
+            "select * from \"translations\" where \"translations\".\"translationable_id\" in (11) and \"translations\".\"translationable_type\" = ? and \"locale\" = ? [\"App\\\\Models\\\\NotificationMessage\",\"bd\"]",
+            "insert into \"chattings\" (\"user_id\", \"message\", \"attachment\", \"sent_by_customer\", \"seen_by_customer\", \"seller_id\", \"admin_id\", \"shop_id\", \"seen_by_seller\", \"notification_receiver\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) [1,\"Is it in stock?\",\"[]\",1,1,1,null,2,0,\"seller\",\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]"
+        ]
+    },
+    "a product is approved": {
+        "answer": null,
+        "pushes": [
+            {
+                "message": {
+                    "token": "phone-of-the-owner",
+                    "data": {
+                        "title": "Product request approved message",
+                        "body": "bd: Your product was approved",
+                        "image": "",
+                        "order_id": "",
+                        "order_details_id": "",
+                        "refund_id": "",
+                        "deliveryman_charge": "",
+                        "expected_delivery_date": "",
+                        "type": "product_request_approved_message",
+                        "is_read": "0",
+                        "message_key": "product_request_approved_message",
+                        "notification_key": "",
+                        "notification_from": "",
+                        "auction_id": "",
+                        "auction_slug": "",
+                        "auction_product_name": "",
+                        "auction_product_thumbnail_full_url": "",
+                        "excluded_user_id": "",
+                        "recipient_user_id": "",
+                        "recipient_type": ""
+                    },
+                    "notification": {
+                        "title": "Product request approved message",
+                        "body": "bd: Your product was approved"
+                    },
+                    "apns": {
+                        "payload": {
+                            "aps": {
+                                "sound": "default"
+                            }
+                        }
+                    }
+                }
+            }
+        ],
+        "queries": [
+            "select * from \"products\" where (\"id\" = ?) limit 1 [71]",
+            "select * from \"products\" where \"products\".\"id\" = ? limit 1 [\"71\"]",
+            "select * from \"translations\" where \"translations\".\"translationable_id\" in (71) and \"translations\".\"translationable_type\" = ? and \"locale\" = ? [\"App\\\\Models\\\\Product\",\"en\"]",
+            "select * from \"reviews\" where \"reviews\".\"product_id\" in (71) and \"delivery_man_id\" is null and \"status\" = ? and \"status\" = ? [1,1]",
+            "update \"products\" set \"request_status\" = ?, \"updated_at\" = ? where \"id\" = ? [1,\"2026-12-23 09:00:00\",71]",
+            "select * from \"sellers\" where (\"id\" = ?) and \"sellers\".\"deleted_at\" is null limit 1 [1]",
+            "select * from \"notification_messages\" where (\"key\" = ? and \"user_type\" = ?) limit 1 [\"product_request_approved_message\",\"seller\"]",
+            "select * from \"translations\" where \"translations\".\"translationable_id\" in (12) and \"translations\".\"translationable_type\" = ? and \"locale\" = ? [\"App\\\\Models\\\\NotificationMessage\",\"bd\"]"
+        ]
+    },
+    "a customer asks for a product back": {
+        "answer": [
+            200,
+            {
+                "message": "Request sent successfully",
+                "topic": "restock_1_product_restock_71_topic"
+            }
+        ],
+        "pushes": [],
+        "queries": [
+            "insert into \"users\" (\"email\", \"f_name\", \"l_name\", \"phone\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?) [\"customer2@example.test\",\"Sara\",\"Alharbi\",\"a-number-ending-67\",\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]",
+            "select * from \"products\" where \"brand_id\" is null and \"status\" = ? and (\"status\" = ?) and (\"request_status\" = ?) and (exists (select * from \"sellers\" where \"products\".\"user_id\" = \"sellers\".\"id\" and (\"status\" = ?) and \"sellers\".\"deleted_at\" is null) or ((\"added_by\" = ? and \"status\" = ?))) and \"product_type\" in (?) and \"products\".\"storefront_country\" = ? and \"id\" = ? limit 1 [1,1,1,\"approved\",\"admin\",1,\"physical\",\"SA\",71]",
+            "select * from \"translations\" where \"translations\".\"translationable_id\" in (71) and \"translations\".\"translationable_type\" = ? and \"locale\" = ? [\"App\\\\Models\\\\Product\",\"en\"]",
+            "select * from \"reviews\" where \"reviews\".\"product_id\" in (71) and \"delivery_man_id\" is null and \"status\" = ? and \"status\" = ? [1,1]",
+            "select * from \"storages\" where \"storages\".\"data_type\" = ? and \"storages\".\"data_id\" = ? and \"storages\".\"data_id\" is not null and \"key\" = ? limit 1 [\"App\\\\Models\\\\User\",2,\"image\"]",
+            "select * from \"restock_products\" where (\"product_id\" = ? and \"variant\" = ?) limit 1 [71,\"\"]",
+            "insert into \"restock_products\" (\"product_id\", \"variant\", \"updated_at\", \"created_at\") values (?, ?, ?, ?) [71,\"\",\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]",
+            "select * from \"restock_product_customers\" where (\"restock_product_id\" = ? and \"customer_id\" = ? and \"variant\" = ?) limit 1 [1,2,\"\"]",
+            "select * from \"restock_product_customers\" where (\"restock_product_id\" = ? and \"customer_id\" = ? and \"variant\" = ?) limit 1 [1,2,\"\"]",
+            "insert into \"restock_product_customers\" (\"restock_product_id\", \"customer_id\", \"variant\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?) [1,2,\"\",\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]",
+            "update \"restock_products\" set \"updated_at\" = ? where (\"id\" = ?) [\"2026-12-23 09:00:00\",1]",
+            "select * from \"sellers\" where \"sellers\".\"id\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [1]",
+            "select \"restock_products\".*, (select count(*) from \"restock_product_customers\" where \"restock_products\".\"id\" = \"restock_product_customers\".\"restock_product_id\") as \"restock_product_customers_count\" from \"restock_products\" where exists (select * from \"products\" where \"restock_products\".\"product_id\" = \"products\".\"id\" and (\"added_by\" = ?)) [\"admin\"]"
+        ]
+    },
+    "a withdrawal is decided": {
+        "answer": null,
+        "pushes": [
+            {
+                "message": {
+                    "token": "phone-of-the-owner",
+                    "data": {
+                        "title": "Withdraw request denied",
+                        "body": "bd: Your withdrawal was decided",
+                        "image": "",
+                        "order_id": "",
+                        "order_details_id": "",
+                        "refund_id": "",
+                        "deliveryman_charge": "",
+                        "expected_delivery_date": "",
+                        "type": "wallet_withdraw",
+                        "is_read": "0",
+                        "message_key": "withdraw_request_status_message",
+                        "notification_key": "",
+                        "notification_from": "",
+                        "auction_id": "",
+                        "auction_slug": "",
+                        "auction_product_name": "",
+                        "auction_product_thumbnail_full_url": "",
+                        "excluded_user_id": "",
+                        "recipient_user_id": "",
+                        "recipient_type": ""
+                    },
+                    "notification": {
+                        "title": "Withdraw request denied",
+                        "body": "bd: Your withdrawal was decided"
+                    },
+                    "apns": {
+                        "payload": {
+                            "aps": {
+                                "sound": "default"
+                            }
+                        }
+                    }
+                }
+            }
+        ],
+        "queries": [
+            "insert into \"seller_wallets\" (\"seller_id\", \"total_earning\", \"pending_withdraw\") values (?, ?, ?) [1,800,250]",
+            "insert into \"withdraw_requests\" (\"id\", \"seller_id\", \"amount\", \"approved\", \"withdrawal_method_fields\") values (?, ?, ?, ?, ?) [81,1,250,0,\"{}\"]",
+            "select * from \"withdraw_requests\" where (\"id\" = ?) limit 1 [81]",
+            "select * from \"sellers\" where \"sellers\".\"id\" in (1) and \"sellers\".\"deleted_at\" is null []",
+            "select * from \"seller_wallets\" where \"seller_id\" = ? limit 1 [1]",
+            "select * from \"withdraw_requests\" where (\"id\" = ? and \"seller_id\" = ? and \"approved\" = ?) limit 1 [81,1,0]",
+            "update \"withdraw_requests\" set \"approved\" = ?, \"transaction_note\" = ?, \"updated_at\" = ? where (\"id\" = ? and \"approved\" = ?) [2,\"not now\",\"2026-12-23 09:00:00\",81,0]",
+            "update \"seller_wallets\" set \"total_earning\" = ?, \"pending_withdraw\" = ?, \"updated_at\" = ? where \"id\" = ? [1050,0,\"2026-12-23 09:00:00\",1]",
+            "insert into \"audit_logs\" (\"actor_type\", \"actor_id\", \"actor_name\", \"action\", \"subject_type\", \"subject_id\", \"before\", \"after\", \"context\", \"ip_address\", \"user_agent\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) [\"system\",null,\"System\",\"seller.withdrawal_decided\",\"withdraw_request\",81,\"{\\\"approved\\\":0}\",\"{\\\"approved\\\":2}\",\"{\\\"seller_id\\\":1,\\\"amount\\\":250,\\\"note\\\":\\\"not now\\\"}\",\"127.0.0.1\",\"Symfony\",\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]",
+            "select * from \"notification_messages\" where (\"key\" = ? and \"user_type\" = ?) limit 1 [\"withdraw_request_status_message\",\"seller\"]",
+            "select * from \"translations\" where \"translations\".\"translationable_id\" in (14) and \"translations\".\"translationable_type\" = ? and \"locale\" = ? [\"App\\\\Models\\\\NotificationMessage\",\"bd\"]"
+        ]
+    },
+    "the shops are addressed": {
+        "answer": null,
+        "pushes": [
+            {
+                "message": {
+                    "topic": "sixvalley",
+                    "data": {
+                        "title": "News",
+                        "body": "For the shops",
+                        "image": "",
+                        "order_id": "",
+                        "type": "notification",
+                        "message_key": "",
+                        "excluded_user_id": "",
+                        "auction_id": "",
+                        "auction_slug": "",
+                        "auction_product_name": "",
+                        "auction_product_thumbnail_full_url": "",
+                        "is_read": "0"
+                    },
+                    "notification": {
+                        "title": "News",
+                        "body": "For the shops"
+                    },
+                    "apns": {
+                        "payload": {
+                            "aps": {
+                                "sound": "default"
+                            }
+                        }
+                    }
+                }
+            },
+            {
+                "message": {
+                    "data": {
+                        "title": "News",
+                        "body": "For the shops",
+                        "image": "",
+                        "order_id": "",
+                        "type": "notification",
+                        "message_key": "",
+                        "excluded_user_id": "",
+                        "auction_id": "",
+                        "auction_slug": "",
+                        "auction_product_name": "",
+                        "auction_product_thumbnail_full_url": "",
+                        "is_read": "0"
+                    },
+                    "notification": {
+                        "title": "News",
+                        "body": "For the shops"
+                    },
+                    "apns": {
+                        "payload": {
+                            "aps": {
+                                "sound": "default"
+                            }
+                        }
+                    },
+                    "condition": "'sixvalley_SA' in topics && !('sixvalley' in topics)"
+                }
+            },
+            {
+                "message": {
+                    "token": "phone-of-the-owner",
+                    "data": {
+                        "title": "News",
+                        "body": "For the shops",
+                        "image": "",
+                        "order_id": "",
+                        "order_details_id": "",
+                        "refund_id": "",
+                        "deliveryman_charge": "",
+                        "expected_delivery_date": "",
+                        "type": "notification",
+                        "is_read": "0",
+                        "message_key": "",
+                        "notification_key": "",
+                        "notification_from": "",
+                        "auction_id": "",
+                        "auction_slug": "",
+                        "auction_product_name": "",
+                        "auction_product_thumbnail_full_url": "",
+                        "excluded_user_id": "",
+                        "recipient_user_id": "",
+                        "recipient_type": ""
+                    },
+                    "notification": {
+                        "title": "News",
+                        "body": "For the shops"
+                    },
+                    "apns": {
+                        "payload": {
+                            "aps": {
+                                "sound": "default"
+                            }
+                        }
+                    }
+                }
+            },
+            {
+                "message": {
+                    "token": "phone-of-the-other-owner",
+                    "data": {
+                        "title": "News",
+                        "body": "For the shops",
+                        "image": "",
+                        "order_id": "",
+                        "order_details_id": "",
+                        "refund_id": "",
+                        "deliveryman_charge": "",
+                        "expected_delivery_date": "",
+                        "type": "notification",
+                        "is_read": "0",
+                        "message_key": "",
+                        "notification_key": "",
+                        "notification_from": "",
+                        "auction_id": "",
+                        "auction_slug": "",
+                        "auction_product_name": "",
+                        "auction_product_thumbnail_full_url": "",
+                        "excluded_user_id": "",
+                        "recipient_user_id": "",
+                        "recipient_type": ""
+                    },
+                    "notification": {
+                        "title": "News",
+                        "body": "For the shops"
+                    },
+                    "apns": {
+                        "payload": {
+                            "aps": {
+                                "sound": "default"
+                            }
+                        }
+                    }
+                }
+            }
+        ],
+        "queries": [
+            "insert into \"notifications\" (\"title\", \"description\", \"image\", \"notification_count\", \"storefront_countries\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?, ?) [\"News\",\"For the shops\",\"\",1,null,\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]",
+            "select exists(select * from \"storages\" where (\"data_type\" = ? and \"data_id\" = ? and \"key\" = ?)) as \"exists\" [\"App\\\\Models\\\\Notification\",1,\"image\"]",
+            "insert into \"storages\" (\"data_type\", \"data_id\", \"key\", \"value\", \"created_at\", \"updated_at\") values (?, ?, ?, ?, ?, ?) [\"App\\\\Models\\\\Notification\",1,\"image\",\"public\",\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]",
+            "select \"cm_firebase_token\" from \"sellers\" where \"status\" = ? and \"cm_firebase_token\" is not null and \"cm_firebase_token\" != ? and \"sellers\".\"deleted_at\" is null [\"approved\",\"\"]"
+        ]
+    },
+    "a browser of the owner is saved": {
+        "answer": [
+            200,
+            {
+                "message": "Token saved"
+            }
+        ],
+        "pushes": [],
+        "queries": [
+            "select * from \"sellers\" where \"sellers\".\"id\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [1]",
+            "update \"sellers\" set \"cm_firebase_token_web\" = ?, \"updated_at\" = ? where \"id\" = ? and \"sellers\".\"deleted_at\" is null [\"browser-of-the-owner\",\"2026-12-23 09:00:00\",1]"
+        ]
+    },
+    "late orders are noticed": {
+        "answer": null,
+        "pushes": [
+            {
+                "message": {
+                    "token": "phone-of-the-owner",
+                    "data": {
+                        "title": "Notify late orders",
+                        "body": "",
+                        "image": "",
+                        "order_id": "",
+                        "order_details_id": "",
+                        "refund_id": "",
+                        "deliveryman_charge": "",
+                        "expected_delivery_date": "",
+                        "type": "seller_operations",
+                        "is_read": "0",
+                        "message_key": "LATE_ORDERS",
+                        "notification_key": "seller_operations",
+                        "notification_from": "",
+                        "auction_id": "",
+                        "auction_slug": "",
+                        "auction_product_name": "",
+                        "auction_product_thumbnail_full_url": "",
+                        "excluded_user_id": "",
+                        "recipient_user_id": "1",
+                        "recipient_type": "seller"
+                    },
+                    "notification": {
+                        "title": "Notify late orders",
+                        "body": ""
+                    },
+                    "apns": {
+                        "payload": {
+                            "aps": {
+                                "sound": "default"
+                            }
+                        }
+                    }
+                }
+            },
+            {
+                "message": {
+                    "token": "browser-of-the-owner",
+                    "data": {
+                        "title": "Notify late orders",
+                        "body": "",
+                        "image": "",
+                        "order_id": "",
+                        "order_details_id": "",
+                        "refund_id": "",
+                        "deliveryman_charge": "",
+                        "expected_delivery_date": "",
+                        "type": "seller_operations",
+                        "is_read": "0",
+                        "message_key": "LATE_ORDERS",
+                        "notification_key": "seller_operations",
+                        "notification_from": "",
+                        "auction_id": "",
+                        "auction_slug": "",
+                        "auction_product_name": "",
+                        "auction_product_thumbnail_full_url": "",
+                        "excluded_user_id": "",
+                        "recipient_user_id": "1",
+                        "recipient_type": "seller"
+                    },
+                    "notification": {
+                        "title": "Notify late orders",
+                        "body": ""
+                    },
+                    "apns": {
+                        "payload": {
+                            "aps": {
+                                "sound": "default"
+                            }
+                        }
+                    }
+                }
+            }
+        ],
+        "queries": [
+            "select * from \"sellers\" where \"sellers\".\"id\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [1]",
+            "select exists(select * from \"seller_notification_deliveries\" where \"digest_key\" = ?) as \"exists\" [\"1|LATE_ORDERS|41620\"]",
+            "insert into \"seller_notification_deliveries\" (\"seller_id\", \"topic\", \"severity\", \"title\", \"body\", \"subject_count\", \"action_key\", \"action_params\", \"digest_key\", \"status\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) [1,\"LATE_ORDERS\",\"high\",\"Notify late orders\",null,1,\"open_action_center\",\"{\\\"type\\\":\\\"LATE_ORDERS\\\"}\",\"1|LATE_ORDERS|41620\",\"queued\",\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]",
+            "update \"seller_notification_deliveries\" set \"status\" = ?, \"channels\" = ?, \"sent_at\" = ?, \"updated_at\" = ? where \"id\" = ? [\"sent\",\"{\\\"in_app\\\":\\\"recorded\\\",\\\"push\\\":\\\"sent\\\"}\",\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\",1]",
+            "insert into \"audit_logs\" (\"actor_type\", \"actor_id\", \"actor_name\", \"action\", \"subject_type\", \"subject_id\", \"before\", \"after\", \"context\", \"ip_address\", \"user_agent\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) [\"seller\",1,\"Owner 1\",\"seller.notified\",\"seller\",1,null,null,\"{\\\"topic\\\":\\\"LATE_ORDERS\\\",\\\"severity\\\":\\\"high\\\",\\\"count\\\":1,\\\"channels\\\":[\\\"in_app\\\",\\\"push\\\"]}\",\"127.0.0.1\",\"Symfony\",\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]"
+        ]
+    },
+    "a browser of a staff member is refused": {
+        "answer": [
+            403,
+            {
+                "message": "You do not have permission for this action"
+            }
+        ],
+        "pushes": [],
+        "queries": [
+            "select * from \"sellers\" where \"sellers\".\"id\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [1]",
+            "select * from \"seller_staff\" where \"seller_staff\".\"id\" = ? limit 1 [1]"
+        ]
+    },
+    "a staff member reads another language": {
+        "answer": [
+            200,
+            {
+                "message": "Successfully change"
+            }
+        ],
+        "pushes": [],
+        "queries": [
+            "select * from \"sellers\" where (\"status\" = ?) and \"auth_token\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [\"approved\",\"packer-of-shop-1-signed-in-to-the-seller-app\"]",
+            "select * from \"seller_staff\" where \"auth_token\" = ? limit 1 [\"packer-of-shop-1-signed-in-to-the-seller-app\"]",
+            "select * from \"seller_roles\" where \"seller_roles\".\"id\" in (1) []",
+            "select * from \"sellers\" where (\"status\" = ?) and \"sellers\".\"id\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [\"approved\",1]",
+            "update \"sellers\" set \"app_language\" = ?, \"updated_at\" = ? where \"id\" = ? and \"sellers\".\"deleted_at\" is null [\"en\",\"2026-12-23 09:00:00\",1]"
+        ]
+    },
+    "the owner reads another language": {
+        "answer": [
+            200,
+            {
+                "message": "Successfully change"
+            }
+        ],
+        "pushes": [],
+        "queries": [
+            "select * from \"sellers\" where (\"status\" = ?) and \"auth_token\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [\"approved\",\"the-owner-of-shop-one-signed-in-to-the-app\"]",
+            "update \"sellers\" set \"app_language\" = ?, \"updated_at\" = ? where \"id\" = ? and \"sellers\".\"deleted_at\" is null [\"en\",\"2026-12-23 09:00:00\",1]"
+        ]
+    },
+    "a phone whose app is gone": {
+        "answer": null,
+        "pushes": [
+            {
+                "message": {
+                    "token": "phone-of-the-owner",
+                    "data": {
+                        "title": "Message",
+                        "body": "You have a message",
+                        "image": "",
+                        "order_id": "",
+                        "refund_id": "",
+                        "deliveryman_charge": "",
+                        "expected_delivery_date": "",
+                        "is_read": "0",
+                        "type": "chatting",
+                        "message_key": "message_from_customer",
+                        "notification_key": "message_from_customer",
+                        "notification_from": "customer"
+                    },
+                    "notification": {
+                        "title": "Message",
+                        "body": "You have a message"
+                    },
+                    "apns": {
+                        "payload": {
+                            "aps": {
+                                "sound": "default"
+                            }
+                        }
+                    }
+                }
+            }
+        ],
+        "queries": [
+            "insert into \"users\" (\"email\", \"f_name\", \"l_name\", \"phone\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?) [\"customer3@example.test\",\"Sara\",\"Alharbi\",\"a-number-ending-67\",\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]",
+            "select * from \"users\" where \"users\".\"id\" = ? limit 1 [3]",
+            "select * from \"sellers\" where \"sellers\".\"id\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [1]",
+            "select * from \"shops\" where \"shops\".\"seller_id\" in (1) []",
+            "select * from \"notification_messages\" where (\"key\" = ? and \"user_type\" = ?) limit 1 [\"message_from_customer\",\"seller\"]",
+            "select * from \"translations\" where \"translations\".\"translationable_id\" in (11) and \"translations\".\"translationable_type\" = ? and \"locale\" = ? [\"App\\\\Models\\\\NotificationMessage\",\"en\"]",
+            "insert into \"chattings\" (\"user_id\", \"message\", \"attachment\", \"sent_by_customer\", \"seen_by_customer\", \"seller_id\", \"admin_id\", \"shop_id\", \"seen_by_seller\", \"notification_receiver\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) [3,\"Is it in stock?\",\"[]\",1,1,1,null,2,0,\"seller\",\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]"
+        ]
+    },
+    "a staff member signs out": {
+        "answer": [
+            200,
+            {
+                "signed_out": true
+            }
+        ],
+        "pushes": [],
+        "queries": [
+            "select * from \"sellers\" where (\"status\" = ?) and \"auth_token\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [\"approved\",\"packer-of-shop-1-signed-in-to-the-seller-app\"]",
+            "select * from \"seller_staff\" where \"auth_token\" = ? limit 1 [\"packer-of-shop-1-signed-in-to-the-seller-app\"]",
+            "select * from \"seller_roles\" where \"seller_roles\".\"id\" in (1) []",
+            "select * from \"sellers\" where (\"status\" = ?) and \"sellers\".\"id\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [\"approved\",1]",
+            "update \"seller_staff\" set \"auth_token\" = ?, \"updated_at\" = ? where \"id\" = ? [null,\"2026-12-23 09:00:00\",1]",
+            "insert into \"audit_logs\" (\"actor_type\", \"actor_id\", \"actor_name\", \"action\", \"subject_type\", \"subject_id\", \"before\", \"after\", \"context\", \"ip_address\", \"user_agent\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) [\"seller_staff\",1,\"packer (Owner 1)\",\"seller.staff_signed_out\",\"seller_staff\",1,null,null,\"{\\\"seller_id\\\":1}\",\"127.0.0.1\",\"Symfony\",\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]"
+        ]
+    },
+    "a staff member is signed out": {
+        "answer": [
+            200,
+            {
+                "message": "Signed out of every device"
+            }
+        ],
+        "pushes": [],
+        "queries": [
+            "select * from \"sellers\" where (\"status\" = ?) and \"auth_token\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [\"approved\",\"the-owner-of-shop-one-signed-in-to-the-app\"]",
+            "select * from \"seller_staff\" where \"seller_id\" = ? and \"seller_staff\".\"id\" = ? limit 1 [1,\"2\"]",
+            "update \"seller_staff\" set \"auth_token\" = ?, \"updated_at\" = ? where \"id\" = ? [null,\"2026-12-23 09:00:00\",2]",
+            "insert into \"audit_logs\" (\"actor_type\", \"actor_id\", \"actor_name\", \"action\", \"subject_type\", \"subject_id\", \"before\", \"after\", \"context\", \"ip_address\", \"user_agent\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) [\"seller\",1,\"Owner 1\",\"seller.staff_signed_out\",\"seller_staff\",2,null,null,\"{\\\"seller_id\\\":1}\",\"127.0.0.1\",\"Symfony\",\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]"
+        ]
+    },
+    "a staff member is switched off": {
+        "answer": [
+            200,
+            {
+                "message": "Staff member updated"
+            }
+        ],
+        "pushes": [],
+        "queries": [
+            "select \"seller_role_id\" from \"seller_staff\" where \"id\" = ? limit 1 [2]",
+            "select * from \"sellers\" where (\"status\" = ?) and \"auth_token\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [\"approved\",\"the-owner-of-shop-one-signed-in-to-the-app\"]",
+            "select * from \"seller_staff\" where \"seller_id\" = ? and \"seller_staff\".\"id\" = ? limit 1 [1,\"2\"]",
+            "select exists(select * from \"seller_roles\" where (\"id\" = ? and \"seller_id\" = ?)) as \"exists\" [2,1]",
+            "update \"seller_staff\" set \"password\" = ?, \"status\" = ?, \"updated_at\" = ? where \"id\" = ? [\"a-password\",\"inactive\",\"2026-12-23 09:00:00\",2]",
+            "update \"seller_api_keys\" set \"revoked_at\" = ?, \"updated_at\" = ? where \"seller_id\" = ? and \"created_by_staff_id\" = ? and \"revoked_at\" is null [\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\",1,2]",
+            "insert into \"audit_logs\" (\"actor_type\", \"actor_id\", \"actor_name\", \"action\", \"subject_type\", \"subject_id\", \"before\", \"after\", \"context\", \"ip_address\", \"user_agent\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) [\"seller\",1,\"Owner 1\",\"seller.staff_updated\",\"seller_staff\",2,\"{\\\"name\\\":\\\"leaver\\\",\\\"seller_role_id\\\":2,\\\"status\\\":\\\"active\\\"}\",\"{\\\"name\\\":\\\"leaver\\\",\\\"seller_role_id\\\":2,\\\"status\\\":\\\"inactive\\\"}\",\"{\\\"seller_id\\\":1}\",\"127.0.0.1\",\"Symfony\",\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]"
+        ]
+    },
+    "a staff member is removed": {
+        "answer": [
+            200,
+            {
+                "message": "Staff member removed"
+            }
+        ],
+        "pushes": [],
+        "queries": [
+            "select * from \"sellers\" where (\"status\" = ?) and \"auth_token\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [\"approved\",\"the-owner-of-shop-one-signed-in-to-the-app\"]",
+            "select * from \"seller_staff\" where \"seller_id\" = ? and \"seller_staff\".\"id\" = ? limit 1 [1,\"2\"]",
+            "update \"seller_api_keys\" set \"revoked_at\" = ?, \"updated_at\" = ? where \"seller_id\" = ? and \"created_by_staff_id\" = ? and \"revoked_at\" is null [\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\",1,2]",
+            "insert into \"audit_logs\" (\"actor_type\", \"actor_id\", \"actor_name\", \"action\", \"subject_type\", \"subject_id\", \"before\", \"after\", \"context\", \"ip_address\", \"user_agent\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) [\"seller\",1,\"Owner 1\",\"seller.staff_removed\",\"seller_staff\",2,\"{\\\"name\\\":\\\"leaver\\\",\\\"email\\\":\\\"leaver1@example.test\\\"}\",null,\"{\\\"seller_id\\\":1}\",\"127.0.0.1\",\"Symfony\",\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]",
+            "delete from \"seller_staff\" where \"id\" = ? [2]"
+        ]
+    },
+    "a staff member signs out of the panel": {
+        "answer": [
+            302,
+            []
+        ],
+        "pushes": [],
+        "queries": [
+            "select * from \"sellers\" where \"sellers\".\"id\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [1]",
+            "insert into \"audit_logs\" (\"actor_type\", \"actor_id\", \"actor_name\", \"action\", \"subject_type\", \"subject_id\", \"before\", \"after\", \"context\", \"ip_address\", \"user_agent\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) [\"seller\",1,\"Owner 1\",\"auth.signed_out\",\"seller\",1,null,null,\"{\\\"guard\\\":\\\"seller\\\"}\",\"127.0.0.1\",\"Symfony\",\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]"
+        ]
+    },
+    "the owner signs out of the panel": {
+        "answer": [
+            302,
+            []
+        ],
+        "pushes": [],
+        "queries": [
+            "select * from \"sellers\" where \"sellers\".\"id\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [1]",
+            "update \"sellers\" set \"cm_firebase_token_web\" = ?, \"updated_at\" = ? where \"id\" = ? [null,\"2026-12-23 09:00:00\",1]",
+            "insert into \"audit_logs\" (\"actor_type\", \"actor_id\", \"actor_name\", \"action\", \"subject_type\", \"subject_id\", \"before\", \"after\", \"context\", \"ip_address\", \"user_agent\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) [\"seller\",1,\"Owner 1\",\"auth.signed_out\",\"seller\",1,null,null,\"{\\\"guard\\\":\\\"seller\\\"}\",\"127.0.0.1\",\"Symfony\",\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]"
+        ]
+    },
+    "the owner changes the password": {
+        "answer": [
+            200,
+            {
+                "message": "Info updated successfully!",
+                "token": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+            }
+        ],
+        "pushes": [],
+        "queries": [
+            "select * from \"sellers\" where (\"status\" = ?) and \"auth_token\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [\"approved\",\"the-owner-of-shop-one-signed-in-to-the-app\"]",
+            "select * from \"sellers\" where (\"id\" = ?) and \"sellers\".\"deleted_at\" is null limit 1 [1]",
+            "update \"sellers\" set \"f_name\" = ?, \"l_name\" = ?, \"bank_name\" = ?, \"branch\" = ?, \"account_no\" = ?, \"holder_name\" = ?, \"phone\" = ?, \"password\" = ?, \"image\" = ?, \"updated_at\" = ? where (\"id\" = ?) and \"sellers\".\"deleted_at\" is null [\"Owner\",\"One\",null,null,null,null,\"a-number-ending-01\",\"a-password\",null,\"2026-12-23 09:00:00\",1]",
+            "update \"sellers\" set \"auth_token\" = ?, \"updated_at\" = ? where (\"id\" = ?) and \"sellers\".\"deleted_at\" is null [\"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\",\"2026-12-23 09:00:00\",1]"
+        ]
+    },
+    "the owner signs out": {
+        "answer": [
+            200,
+            {
+                "signed_out": true
+            }
+        ],
+        "pushes": [],
+        "queries": [
+            "update \"sellers\" set \"auth_token\" = ? where \"id\" = ? [\"the-owner-of-shop-one-signed-in-to-the-app\",1]",
+            "select * from \"sellers\" where (\"status\" = ?) and \"auth_token\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [\"approved\",\"the-owner-of-shop-one-signed-in-to-the-app\"]",
+            "update \"sellers\" set \"auth_token\" = ?, \"updated_at\" = ? where \"id\" = ? [null,\"2026-12-23 09:00:00\",1]",
+            "insert into \"audit_logs\" (\"actor_type\", \"actor_id\", \"actor_name\", \"action\", \"subject_type\", \"subject_id\", \"before\", \"after\", \"context\", \"ip_address\", \"user_agent\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) [\"seller\",1,\"Owner One\",\"seller.signed_out\",\"seller\",1,null,null,\"{\\\"seller_id\\\":1}\",\"127.0.0.1\",\"Symfony\",\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]"
+        ]
+    },
+    "the shop closes": {
+        "answer": [
+            200,
+            {
+                "message": "Your account deleted successfully!!"
+            }
+        ],
+        "pushes": [],
+        "queries": [
+            "update \"sellers\" set \"auth_token\" = ? where \"id\" = ? [\"the-owner-of-shop-one-signed-in-to-the-app\",1]",
+            "update \"orders\" set \"order_status\" = ? [\"delivered\"]",
+            "select * from \"sellers\" where (\"status\" = ?) and \"auth_token\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [\"approved\",\"the-owner-of-shop-one-signed-in-to-the-app\"]",
+            "select count(*) as aggregate from \"orders\" where \"order_status\" in (?, ?, ?, ?) and (\"seller_is\" = ? and \"seller_id\" = ?) [\"pending\",\"confirmed\",\"out_for_delivery\",\"processing\",\"seller\",1]",
+            "select exists(select * from \"order_transactions\" where (\"seller_is\" = ? and \"seller_id\" = ?) and \"status\" not in (?, ?) and exists (select * from \"orders\" where \"order_transactions\".\"order_id\" = \"orders\".\"id\" and \"order_status\" = ?)) as \"exists\" [\"seller\",1,\"disburse\",\"canceled\",\"delivered\"]",
+            "select count(*) as aggregate from \"delivery_men\" where exists (select * from \"deliveryman_wallets\" where \"delivery_men\".\"id\" = \"deliveryman_wallets\".\"delivery_man_id\" and \"current_balance\" != ? and \"cash_in_hand\" != ?) and \"seller_id\" = ? [0,0,1]",
+            "select * from \"coupons\" where (\"coupon_bearer\" = ? and \"seller_id\" = ?) limit 26 [\"seller\",1]",
+            "delete from \"coupons\" where (\"coupon_bearer\" = ? and \"seller_id\" = ?) [\"seller\",1]",
+            "update \"sellers\" set \"deleted_at\" = ?, \"updated_at\" = ? where \"id\" = ? [\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\",1]"
+        ]
+    }
+}

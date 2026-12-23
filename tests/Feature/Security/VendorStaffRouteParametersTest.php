@@ -138,7 +138,7 @@ class VendorStaffRouteParametersTest extends VendorPanelTestCase
         $request->setRouteResolver(static fn (): VendorRoute => $route);
 
         try {
-            (new SellerStaffAccessMiddleware(app(SellerPermissionService::class)))->handle($request, static fn (): string => 'next');
+            app(SellerStaffAccessMiddleware::class)->handle($request, static fn (): string => 'next');
         } catch (HttpException) {
             return 'refused';
         }

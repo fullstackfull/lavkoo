@@ -157,6 +157,7 @@ return [
             'finalFailureCountsByChannel' => 1,
         ],
     ],
+    'app/Services/Notification/SellerPhones.php' => ['STOREFRONT' => ['marketOfOrder' => 1, 'marketOfProduct' => 1]],
     'app/Services/Orders/Reconciliation/OrderJudge.php' => ['STOREFRONT' => ['againstOnePayment' => 1]],
     'app/Services/Orders/Reconciliation/OrderMoney.php' => ['STOREFRONT' => ['from' => 1]],
     'app/Services/Orders/Reconciliation/OrderMoneyReader.php' => ['STOREFRONT' => ['-' => 3]],

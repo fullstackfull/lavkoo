@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**54 criteria hang off a decision: 48 filed under the owner class and 6 filed elsewhere while waiting on one first. They are answered by 31 questions, and every one of those is in the register today.**
+**53 criteria hang off a decision: 47 filed under the owner class and 6 filed elsewhere while waiting on one first. They are answered by 30 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -54,7 +54,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 2 | Q-32 and Q-44: which Firebase project, and whether the one seller topic is retired | 2 |
 | 2 | L-13: what personal data an alert body and a platform-admin list may show | 0 |
 | 2 | Whether the seller app's VAT and tax surface is bound to the granted markets, or retired | 2 |
-| 2 | Whether a shop's staff get push tokens of their own | 1 |
+| 2 | Whether a shop's staff get push tokens of their own | 0 |
 | 2 | Whether the four tax-template help sentences that claim compliance may stand | 1 |
 | 2 | GCC-17: who owns a promotion's market | 0 |
 | 2 | Does an Amazon listing get a row per marketplace, or stay one row per account | 1 |
@@ -69,7 +69,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | The order in which the security set and the GCC chain are merged | 1 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 1 |
-| | **total** | **54** |
+| | **total** | **53** |
 
 ## Criteria this page maps to no question — 0
 
@@ -229,12 +229,6 @@ Register section 2.
 
 - `k:206` — A seller or staff token carries the markets and entities it may use; a request for a market outside the grant ...
 - `k:207` — Choosing a market in the app never grants access: X-Storefront outside the grant gets 403 and no data
-
-## Whether a shop's staff get push tokens of their own — 1
-
-Register section 2.
-
-- `k:391` — Staff devices have their own push tokens, or the owner accepts owner-only registration
 
 ## Whether the four tax-template help sentences that claim compliance may stand — 1
 

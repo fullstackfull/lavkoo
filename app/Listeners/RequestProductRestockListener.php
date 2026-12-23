@@ -2,7 +2,11 @@
 
 namespace App\Listeners;
 
+use App\Enums\SellerPushSubject;
 use App\Events\RequestProductRestockEvent;
+use App\Models\RestockProduct;
+use App\Models\RestockProductCustomer;
+use App\Services\Notification\SellerPhones;
 use App\Traits\EmailTemplateTrait;
 use App\Traits\PushNotificationTrait;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -41,21 +45,50 @@ class RequestProductRestockListener implements ShouldQueue
         $data = $event->data;
 
         if (isset($data['firebase_token'])) {
-            $postData = [
-                'message' => [
-                    'token' => $data['firebase_token'],
-                    'data' => [
-                        'title' => (string)$data['title'],
-                        'body' => (string)$data['body'],
-                        'image' => (string)($data['image'] ?? ''),
-                    ],
-                    'notification' => [
-                        'title' => (string)$data['title'],
-                        'body' => (string)$data['body'],
-                    ]
-                ]
-            ];
-            $this->sendNotificationToHttp($postData);
+            $this->tellOnePhone(token: $data['firebase_token'], data: $data);
         }
+
+        if (isset($data['restock_product_id'])) {
+            $this->tellThePeopleOfTheShop(restockProductId: $data['restock_product_id']);
+        }
+    }
+
+    /** Asked here and not where the request was made: a queue may be behind, and whoever has left the shop since hears nothing. */
+    private function tellThePeopleOfTheShop(int|string $restockProductId): void
+    {
+        $product = RestockProduct::with('product.seller')->find($restockProductId)?->product;
+
+        if ($product === null) {
+            return;
+        }
+
+        $waiting = RestockProductCustomer::whereIn('restock_product_id', RestockProduct::where('product_id', $product->id)->select('id'))->count();
+        $phones = app(SellerPhones::class);
+
+        foreach ($phones->ofProduct(seller: $product->seller, product: $product, subject: SellerPushSubject::Restock) as $phone) {
+            $phones->inTheLanguageOf(phone: $phone, send: fn () => $this->tellOnePhone(token: $phone->token, data: [
+                'title' => $product->name,
+                'body' => translate('This_product_has') . ' ' . ($waiting < 100 ? $waiting : '99+') . ' ' . translate('restock_request'),
+                'image' => getStorageImages(path: $product->thumbnail_full_url ?? '', type: 'product'),
+            ]));
+        }
+    }
+
+    private function tellOnePhone(string $token, array $data): void
+    {
+        $this->sendNotificationToHttp([
+            'message' => [
+                'token' => $token,
+                'data' => [
+                    'title' => (string)$data['title'],
+                    'body' => (string)$data['body'],
+                    'image' => (string)($data['image'] ?? ''),
+                ],
+                'notification' => [
+                    'title' => (string)$data['title'],
+                    'body' => (string)$data['body'],
+                ]
+            ]
+        ]);
     }
 }

@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\OrderTransaction;
 use App\Models\Seller;
 use App\Services\DeliveryManBalanceService;
+use App\Services\Marketplace\SellerDevices;
 use App\Services\Settlement\AWalletSaleAtAShopsTill;
 use App\Utils\ImageManager;
 
@@ -47,7 +48,8 @@ trait ClosesASellerAccountOnlyWhenNothingIsOutstanding
     }
 
     /**
-     * Everything the closing takes with it: the seller's own coupons stop being offered, and their picture leaves the disk.
+     * Everything the closing takes with it: the seller's own coupons stop being offered, their picture leaves the disk, and the phones of the
+     * people who worked there are forgotten.
      *
      * The coupon deletion is v3's; v2 deleted the seller and left the coupons, so a closed shop's discount was still claimable at
      * checkout. The seller row is soft-deleted, which is what keeps an order's history readable (E-08).
@@ -57,6 +59,7 @@ trait ClosesASellerAccountOnlyWhenNothingIsOutstanding
         Coupon::where(['coupon_bearer' => 'seller', 'seller_id' => $seller->id])->delete();
         ImageManager::delete('/seller/' . $seller['image']);
         $seller->delete();
+        app(SellerDevices::class)->letGoOfTheShop(sellerId: $seller->id);
     }
 
     /**

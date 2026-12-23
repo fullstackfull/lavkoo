@@ -1116,6 +1116,51 @@ No reader has been given them. **When 236 is merged, delete this part and extend
 | `resources/lang/sa/new-messages.php` | `the_currency_this_terminal_takes` | العملة التي تقبلها نقطة الدفع هذه |
 | `resources/lang/sa/new-messages.php` | `not_recorded_every_currency_of_this_gateway_is_accepted` | غير مسجّلة: تُقبل كل عملات بوابة الدفع هذه |
 
+## Held by pull request 237, a base this branch stands on
+
+These 36 lines are not on `main`. They are the lines of pull request 237, which is open, and this branch is stacked on it. They stand above the
+open-pull-requests heading because the gate of a stacked pull request asks where the lines its BASE holds are filed.
+No reader has been given them. **When 237 is merged, delete this part and extend the merged part's range over it.**
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `the_scanned_code_matches_more_than_one_product` | الرمز الممسوح يطابق أكثر من منتج. افتح قائمة المنتجات واختر المنتج المناسب. |
+| `resources/lang/ae/new-messages.php` | `the_country_must_be_one_of_the_configured_storefront_countries` | المسح غير متاح لهذا السوق. |
+| `resources/lang/ae/new-messages.php` | `auction_commission_paid_again` | عمولة مزاد دُفعت أكثر من مرة |
+| `resources/lang/ae/new-messages.php` | `this_account_has_payments_its_merchant_must_finish_so_say_whose_the_new_credentials_are` | لم يتغير شيء. على هذا الحساب مدفوعات لم تُسوَّ بعد أو ما زال ردّها ممكنًا، ولا يستطيع إتمامها إلا التاجر الذي استلمها. حدّد هل بيانات الاعتماد الجديدة للتاجر نفسه أم لتاجر آخر |
+| `resources/lang/ae/new-messages.php` | `this_account_has_payments_its_merchant_must_finish_and_a_second_account_waits_for_the_migration` | لم يتغير شيء. على هذا الحساب مدفوعات لم تُسوَّ بعد أو ما زال ردّها ممكنًا، ولا يمكن حفظ حساب لتاجر آخر إلى جانبه قبل تنفيذ ترحيل قاعدة البيانات الخاص به |
+| `resources/lang/ae/new-messages.php` | `another_merchant_takes_over_with_all_of_its_own_credentials` | لم يتغير شيء. لا يحل تاجر آخر محل هذا التاجر إلا ببيانات اعتماده هو، فأدخلها كلها: لا يُنقل إليه شيء من الحساب الذي يحل محله |
+| `resources/lang/ae/new-messages.php` | `this_account_only_finishes_the_payments_it_took_because_another_merchant_replaced_it` | حلّ تاجر آخر محل تاجر هذا الحساب، فلم يعد الحساب إلا لإتمام المدفوعات التي استلمها. لا يمكن تشغيله مرة أخرى، ولا يقبل إلا بيانات اعتماد جديدة لتاجره نفسه |
+| `resources/lang/ae/new-messages.php` | `another_merchant_replaced_the_one_of_this_account_which_only_finishes_the_payments_it_took` | حلّ تاجر آخر محل تاجر هذا الحساب. لا يستقبل أي دفعة جديدة، ويظل يؤكد المدفوعات التي استلمها ويسوّيها ويردّها |
+| `resources/lang/ae/new-messages.php` | `whose_are_the_credentials_typed_over_the_saved_ones` | لمن بيانات الاعتماد التي تكتبها بدل المحفوظة؟ |
+| `resources/lang/ae/new-messages.php` | `the_same_merchants_so_they_replace_the_saved_ones` | للتاجر نفسه: تحل محل المحفوظة |
+| `resources/lang/ae/new-messages.php` | `another_merchants_so_it_gets_an_account_of_its_own_and_this_one_only_finishes_the_payments_it_took` | لتاجر آخر: يُنشأ له حساب خاص به للمدفوعات الجديدة، ويقتصر هذا الحساب على إتمام المدفوعات التي استلمها |
+| `resources/lang/ae/new-messages.php` | `merchant` | التاجر |
+| `resources/lang/ks/new-messages.php` | `auction_commission_paid_again` | عمولة مزاد دُفعت أكثر من مرة |
+| `resources/lang/ks/new-messages.php` | `the_scanned_code_matches_more_than_one_product` | الرمز الممسوح يطابق أكثر من منتج. افتح قائمة المنتجات واختر المنتج المناسب. |
+| `resources/lang/ks/new-messages.php` | `the_country_must_be_one_of_the_configured_storefront_countries` | المسح غير متاح لهذا السوق. |
+| `resources/lang/ks/new-messages.php` | `this_account_has_payments_its_merchant_must_finish_so_say_whose_the_new_credentials_are` | لم يتغير شيء. على هذا الحساب مدفوعات لم تُسوَّ بعد أو ما زال ردّها ممكنًا، ولا يستطيع إتمامها إلا التاجر الذي استلمها. حدّد هل بيانات الاعتماد الجديدة للتاجر نفسه أم لتاجر آخر |
+| `resources/lang/ks/new-messages.php` | `this_account_has_payments_its_merchant_must_finish_and_a_second_account_waits_for_the_migration` | لم يتغير شيء. على هذا الحساب مدفوعات لم تُسوَّ بعد أو ما زال ردّها ممكنًا، ولا يمكن حفظ حساب لتاجر آخر إلى جانبه قبل تنفيذ ترحيل قاعدة البيانات الخاص به |
+| `resources/lang/ks/new-messages.php` | `another_merchant_takes_over_with_all_of_its_own_credentials` | لم يتغير شيء. لا يحل تاجر آخر محل هذا التاجر إلا ببيانات اعتماده هو، فأدخلها كلها: لا يُنقل إليه شيء من الحساب الذي يحل محله |
+| `resources/lang/ks/new-messages.php` | `this_account_only_finishes_the_payments_it_took_because_another_merchant_replaced_it` | حلّ تاجر آخر محل تاجر هذا الحساب، فلم يعد الحساب إلا لإتمام المدفوعات التي استلمها. لا يمكن تشغيله مرة أخرى، ولا يقبل إلا بيانات اعتماد جديدة لتاجره نفسه |
+| `resources/lang/ks/new-messages.php` | `another_merchant_replaced_the_one_of_this_account_which_only_finishes_the_payments_it_took` | حلّ تاجر آخر محل تاجر هذا الحساب. لا يستقبل أي دفعة جديدة، ويظل يؤكد المدفوعات التي استلمها ويسوّيها ويردّها |
+| `resources/lang/ks/new-messages.php` | `whose_are_the_credentials_typed_over_the_saved_ones` | لمن بيانات الاعتماد التي تكتبها بدل المحفوظة؟ |
+| `resources/lang/ks/new-messages.php` | `the_same_merchants_so_they_replace_the_saved_ones` | للتاجر نفسه: تحل محل المحفوظة |
+| `resources/lang/ks/new-messages.php` | `another_merchants_so_it_gets_an_account_of_its_own_and_this_one_only_finishes_the_payments_it_took` | لتاجر آخر: يُنشأ له حساب خاص به للمدفوعات الجديدة، ويقتصر هذا الحساب على إتمام المدفوعات التي استلمها |
+| `resources/lang/ks/new-messages.php` | `merchant` | التاجر |
+| `resources/lang/sa/new-messages.php` | `the_scanned_code_matches_more_than_one_product` | الرمز الممسوح يطابق أكثر من منتج. افتح قائمة المنتجات واختر المنتج المناسب. |
+| `resources/lang/sa/new-messages.php` | `the_country_must_be_one_of_the_configured_storefront_countries` | المسح غير متاح لهذا السوق. |
+| `resources/lang/sa/new-messages.php` | `auction_commission_paid_again` | عمولة مزاد دُفعت أكثر من مرة |
+| `resources/lang/sa/new-messages.php` | `this_account_has_payments_its_merchant_must_finish_so_say_whose_the_new_credentials_are` | لم يتغير شيء. على هذا الحساب مدفوعات لم تُسوَّ بعد أو ما زال ردّها ممكنًا، ولا يستطيع إتمامها إلا التاجر الذي استلمها. حدّد هل بيانات الاعتماد الجديدة للتاجر نفسه أم لتاجر آخر |
+| `resources/lang/sa/new-messages.php` | `this_account_has_payments_its_merchant_must_finish_and_a_second_account_waits_for_the_migration` | لم يتغير شيء. على هذا الحساب مدفوعات لم تُسوَّ بعد أو ما زال ردّها ممكنًا، ولا يمكن حفظ حساب لتاجر آخر إلى جانبه قبل تنفيذ ترحيل قاعدة البيانات الخاص به |
+| `resources/lang/sa/new-messages.php` | `another_merchant_takes_over_with_all_of_its_own_credentials` | لم يتغير شيء. لا يحل تاجر آخر محل هذا التاجر إلا ببيانات اعتماده هو، فأدخلها كلها: لا يُنقل إليه شيء من الحساب الذي يحل محله |
+| `resources/lang/sa/new-messages.php` | `this_account_only_finishes_the_payments_it_took_because_another_merchant_replaced_it` | حلّ تاجر آخر محل تاجر هذا الحساب، فلم يعد الحساب إلا لإتمام المدفوعات التي استلمها. لا يمكن تشغيله مرة أخرى، ولا يقبل إلا بيانات اعتماد جديدة لتاجره نفسه |
+| `resources/lang/sa/new-messages.php` | `another_merchant_replaced_the_one_of_this_account_which_only_finishes_the_payments_it_took` | حلّ تاجر آخر محل تاجر هذا الحساب. لا يستقبل أي دفعة جديدة، ويظل يؤكد المدفوعات التي استلمها ويسوّيها ويردّها |
+| `resources/lang/sa/new-messages.php` | `whose_are_the_credentials_typed_over_the_saved_ones` | لمن بيانات الاعتماد التي تكتبها بدل المحفوظة؟ |
+| `resources/lang/sa/new-messages.php` | `the_same_merchants_so_they_replace_the_saved_ones` | للتاجر نفسه: تحل محل المحفوظة |
+| `resources/lang/sa/new-messages.php` | `another_merchants_so_it_gets_an_account_of_its_own_and_this_one_only_finishes_the_payments_it_took` | لتاجر آخر: يُنشأ له حساب خاص به للمدفوعات الجديدة، ويقتصر هذا الحساب على إتمام المدفوعات التي استلمها |
+| `resources/lang/sa/new-messages.php` | `merchant` | التاجر |
+
 ## Open pull requests
 
 Generated on 2026-12-14 by `docs/gcc/tools/list_arabic_strings.py <checkout of lavkoo>` against `main` at `1a47e320`, from the pull request refs of `lavkoo`
@@ -1131,12 +1176,12 @@ head `gcc/r15-bnpl-platform-core`), and GitHub reports no open pull request on t
 those 71 lines are not on `main`, no reader has been given them, and a branch reopened or cherry-picked would bring them in with
 nothing having asked. Read the heading as "text that unmerged pull request branches add", open or not.
 
-107 lines in 2 pull requests.
+104 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 71 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 237 | 36 | stacked on 236: what a counter sale costs and is settled at, a company that changes its merchant, and a tested way back |
+| 238 | 33 | stacked on 237: a courier's cash in each currency, money given back out of what was paid, a shop's books after an edit, and an alert for each person of a shop |
 
 ## PR 220
 
@@ -1214,46 +1259,43 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/sa/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
 | `resources/lang/sa/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
 
-## PR 237
+## PR 238
 
 | File | Key | Text |
 |---|---|---|
-| `resources/lang/ae/new-messages.php` | `the_scanned_code_matches_more_than_one_product` | الرمز الممسوح يطابق أكثر من منتج. افتح قائمة المنتجات واختر المنتج المناسب. |
-| `resources/lang/ae/new-messages.php` | `the_country_must_be_one_of_the_configured_storefront_countries` | المسح غير متاح لهذا السوق. |
-| `resources/lang/ae/new-messages.php` | `auction_commission_paid_again` | عمولة مزاد دُفعت أكثر من مرة |
-| `resources/lang/ae/new-messages.php` | `this_account_has_payments_its_merchant_must_finish_so_say_whose_the_new_credentials_are` | لم يتغير شيء. على هذا الحساب مدفوعات لم تُسوَّ بعد أو ما زال ردّها ممكنًا، ولا يستطيع إتمامها إلا التاجر الذي استلمها. حدّد هل بيانات الاعتماد الجديدة للتاجر نفسه أم لتاجر آخر |
-| `resources/lang/ae/new-messages.php` | `this_account_has_payments_its_merchant_must_finish_and_a_second_account_waits_for_the_migration` | لم يتغير شيء. على هذا الحساب مدفوعات لم تُسوَّ بعد أو ما زال ردّها ممكنًا، ولا يمكن حفظ حساب لتاجر آخر إلى جانبه قبل تنفيذ ترحيل قاعدة البيانات الخاص به |
-| `resources/lang/ae/new-messages.php` | `another_merchant_takes_over_with_all_of_its_own_credentials` | لم يتغير شيء. لا يحل تاجر آخر محل هذا التاجر إلا ببيانات اعتماده هو، فأدخلها كلها: لا يُنقل إليه شيء من الحساب الذي يحل محله |
-| `resources/lang/ae/new-messages.php` | `this_account_only_finishes_the_payments_it_took_because_another_merchant_replaced_it` | حلّ تاجر آخر محل تاجر هذا الحساب، فلم يعد الحساب إلا لإتمام المدفوعات التي استلمها. لا يمكن تشغيله مرة أخرى، ولا يقبل إلا بيانات اعتماد جديدة لتاجره نفسه |
-| `resources/lang/ae/new-messages.php` | `another_merchant_replaced_the_one_of_this_account_which_only_finishes_the_payments_it_took` | حلّ تاجر آخر محل تاجر هذا الحساب. لا يستقبل أي دفعة جديدة، ويظل يؤكد المدفوعات التي استلمها ويسوّيها ويردّها |
-| `resources/lang/ae/new-messages.php` | `whose_are_the_credentials_typed_over_the_saved_ones` | لمن بيانات الاعتماد التي تكتبها بدل المحفوظة؟ |
-| `resources/lang/ae/new-messages.php` | `the_same_merchants_so_they_replace_the_saved_ones` | للتاجر نفسه: تحل محل المحفوظة |
-| `resources/lang/ae/new-messages.php` | `another_merchants_so_it_gets_an_account_of_its_own_and_this_one_only_finishes_the_payments_it_took` | لتاجر آخر: يُنشأ له حساب خاص به للمدفوعات الجديدة، ويقتصر هذا الحساب على إتمام المدفوعات التي استلمها |
-| `resources/lang/ae/new-messages.php` | `merchant` | التاجر |
-| `resources/lang/ks/new-messages.php` | `auction_commission_paid_again` | عمولة مزاد دُفعت أكثر من مرة |
-| `resources/lang/ks/new-messages.php` | `the_scanned_code_matches_more_than_one_product` | الرمز الممسوح يطابق أكثر من منتج. افتح قائمة المنتجات واختر المنتج المناسب. |
-| `resources/lang/ks/new-messages.php` | `the_country_must_be_one_of_the_configured_storefront_countries` | المسح غير متاح لهذا السوق. |
-| `resources/lang/ks/new-messages.php` | `this_account_has_payments_its_merchant_must_finish_so_say_whose_the_new_credentials_are` | لم يتغير شيء. على هذا الحساب مدفوعات لم تُسوَّ بعد أو ما زال ردّها ممكنًا، ولا يستطيع إتمامها إلا التاجر الذي استلمها. حدّد هل بيانات الاعتماد الجديدة للتاجر نفسه أم لتاجر آخر |
-| `resources/lang/ks/new-messages.php` | `this_account_has_payments_its_merchant_must_finish_and_a_second_account_waits_for_the_migration` | لم يتغير شيء. على هذا الحساب مدفوعات لم تُسوَّ بعد أو ما زال ردّها ممكنًا، ولا يمكن حفظ حساب لتاجر آخر إلى جانبه قبل تنفيذ ترحيل قاعدة البيانات الخاص به |
-| `resources/lang/ks/new-messages.php` | `another_merchant_takes_over_with_all_of_its_own_credentials` | لم يتغير شيء. لا يحل تاجر آخر محل هذا التاجر إلا ببيانات اعتماده هو، فأدخلها كلها: لا يُنقل إليه شيء من الحساب الذي يحل محله |
-| `resources/lang/ks/new-messages.php` | `this_account_only_finishes_the_payments_it_took_because_another_merchant_replaced_it` | حلّ تاجر آخر محل تاجر هذا الحساب، فلم يعد الحساب إلا لإتمام المدفوعات التي استلمها. لا يمكن تشغيله مرة أخرى، ولا يقبل إلا بيانات اعتماد جديدة لتاجره نفسه |
-| `resources/lang/ks/new-messages.php` | `another_merchant_replaced_the_one_of_this_account_which_only_finishes_the_payments_it_took` | حلّ تاجر آخر محل تاجر هذا الحساب. لا يستقبل أي دفعة جديدة، ويظل يؤكد المدفوعات التي استلمها ويسوّيها ويردّها |
-| `resources/lang/ks/new-messages.php` | `whose_are_the_credentials_typed_over_the_saved_ones` | لمن بيانات الاعتماد التي تكتبها بدل المحفوظة؟ |
-| `resources/lang/ks/new-messages.php` | `the_same_merchants_so_they_replace_the_saved_ones` | للتاجر نفسه: تحل محل المحفوظة |
-| `resources/lang/ks/new-messages.php` | `another_merchants_so_it_gets_an_account_of_its_own_and_this_one_only_finishes_the_payments_it_took` | لتاجر آخر: يُنشأ له حساب خاص به للمدفوعات الجديدة، ويقتصر هذا الحساب على إتمام المدفوعات التي استلمها |
-| `resources/lang/ks/new-messages.php` | `merchant` | التاجر |
-| `resources/lang/sa/new-messages.php` | `the_scanned_code_matches_more_than_one_product` | الرمز الممسوح يطابق أكثر من منتج. افتح قائمة المنتجات واختر المنتج المناسب. |
-| `resources/lang/sa/new-messages.php` | `the_country_must_be_one_of_the_configured_storefront_countries` | المسح غير متاح لهذا السوق. |
-| `resources/lang/sa/new-messages.php` | `auction_commission_paid_again` | عمولة مزاد دُفعت أكثر من مرة |
-| `resources/lang/sa/new-messages.php` | `this_account_has_payments_its_merchant_must_finish_so_say_whose_the_new_credentials_are` | لم يتغير شيء. على هذا الحساب مدفوعات لم تُسوَّ بعد أو ما زال ردّها ممكنًا، ولا يستطيع إتمامها إلا التاجر الذي استلمها. حدّد هل بيانات الاعتماد الجديدة للتاجر نفسه أم لتاجر آخر |
-| `resources/lang/sa/new-messages.php` | `this_account_has_payments_its_merchant_must_finish_and_a_second_account_waits_for_the_migration` | لم يتغير شيء. على هذا الحساب مدفوعات لم تُسوَّ بعد أو ما زال ردّها ممكنًا، ولا يمكن حفظ حساب لتاجر آخر إلى جانبه قبل تنفيذ ترحيل قاعدة البيانات الخاص به |
-| `resources/lang/sa/new-messages.php` | `another_merchant_takes_over_with_all_of_its_own_credentials` | لم يتغير شيء. لا يحل تاجر آخر محل هذا التاجر إلا ببيانات اعتماده هو، فأدخلها كلها: لا يُنقل إليه شيء من الحساب الذي يحل محله |
-| `resources/lang/sa/new-messages.php` | `this_account_only_finishes_the_payments_it_took_because_another_merchant_replaced_it` | حلّ تاجر آخر محل تاجر هذا الحساب، فلم يعد الحساب إلا لإتمام المدفوعات التي استلمها. لا يمكن تشغيله مرة أخرى، ولا يقبل إلا بيانات اعتماد جديدة لتاجره نفسه |
-| `resources/lang/sa/new-messages.php` | `another_merchant_replaced_the_one_of_this_account_which_only_finishes_the_payments_it_took` | حلّ تاجر آخر محل تاجر هذا الحساب. لا يستقبل أي دفعة جديدة، ويظل يؤكد المدفوعات التي استلمها ويسوّيها ويردّها |
-| `resources/lang/sa/new-messages.php` | `whose_are_the_credentials_typed_over_the_saved_ones` | لمن بيانات الاعتماد التي تكتبها بدل المحفوظة؟ |
-| `resources/lang/sa/new-messages.php` | `the_same_merchants_so_they_replace_the_saved_ones` | للتاجر نفسه: تحل محل المحفوظة |
-| `resources/lang/sa/new-messages.php` | `another_merchants_so_it_gets_an_account_of_its_own_and_this_one_only_finishes_the_payments_it_took` | لتاجر آخر: يُنشأ له حساب خاص به للمدفوعات الجديدة، ويقتصر هذا الحساب على إتمام المدفوعات التي استلمها |
-| `resources/lang/sa/new-messages.php` | `merchant` | التاجر |
+| `resources/lang/ae/new-messages.php` | `which_money_is_handed_over` | ما عملة النقد المُسلَّم؟ |
+| `resources/lang/ae/new-messages.php` | `this_delivery_man_holds_cash_of_another_currency_choose_which_one_is_handed_over` | لا يحمل مندوب التوصيل هذا نقدًا إلا بعملة أخرى. اختر العملة التي يسلّمها. |
+| `resources/lang/ae/new-messages.php` | `your_earnings_are_in_another_currency_choose_which_one_to_withdraw` | أرباحك بعملة أخرى. اختر العملة التي تريد سحبها. |
+| `resources/lang/ae/new-messages.php` | `the_money_was_not_paid_back_to_the_customer_and_must_be_given_back_by_hand` | لم يُعَد المبلغ إلى العميل ويجب ردّه يدويًا |
+| `resources/lang/ae/new-messages.php` | `the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_reopened` | أُعيد مبلغ هذا الطلب إلى العميل عند إلغائه، لذلك لا يمكن إعادة فتحه |
+| `resources/lang/ae/new-messages.php` | `the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_refunded_again` | أُعيد مبلغ هذا الطلب إلى العميل عند إلغائه، لذلك لا يمكن ردّه مرة أخرى |
+| `resources/lang/ae/new-messages.php` | `this_refund_is_more_than_the_gateway_can_send_back` | هذا الاسترداد أكبر مما يمكن لبوابة الدفع إعادته |
+| `resources/lang/ae/new-messages.php` | `the_rest_was_paid_from_the_wallet_so_choose_the_wallet_or_cash` | دُفع الباقي من المحفظة، فاختر المحفظة أو النقد |
+| `resources/lang/ae/new-messages.php` | `the_gateway_has_sent_back_money_that_no_refund_was_recorded_for` | أعادت بوابة الدفع مبلغًا لم يُسجَّل له أي استرداد |
+| `resources/lang/ae/new-messages.php` | `record_what_it_was_sent_for_first_as_digitally_paid_or_as_manually_for_the_return_of_an_edit` | سجّل أولًا ما أُعيد المبلغ من أجله: «مدفوع رقميًا» للاسترداد، أو «يدويًا» لإرجاع مبلغ تعديل الطلب |
+| `resources/lang/ae/new-messages.php` | `discount_given_at_the_till` | خصم الكاشير عند البيع |
+| `resources/lang/ks/new-messages.php` | `which_money_is_handed_over` | ما عملة النقد المُسلَّم؟ |
+| `resources/lang/ks/new-messages.php` | `this_delivery_man_holds_cash_of_another_currency_choose_which_one_is_handed_over` | لا يحمل مندوب التوصيل هذا نقدًا إلا بعملة أخرى. اختر العملة التي يسلّمها. |
+| `resources/lang/ks/new-messages.php` | `your_earnings_are_in_another_currency_choose_which_one_to_withdraw` | أرباحك بعملة أخرى. اختر العملة التي تريد سحبها. |
+| `resources/lang/ks/new-messages.php` | `the_money_was_not_paid_back_to_the_customer_and_must_be_given_back_by_hand` | لم يُعَد المبلغ إلى العميل ويجب ردّه يدويًا |
+| `resources/lang/ks/new-messages.php` | `the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_reopened` | أُعيد مبلغ هذا الطلب إلى العميل عند إلغائه، لذلك لا يمكن إعادة فتحه |
+| `resources/lang/ks/new-messages.php` | `the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_refunded_again` | أُعيد مبلغ هذا الطلب إلى العميل عند إلغائه، لذلك لا يمكن ردّه مرة أخرى |
+| `resources/lang/ks/new-messages.php` | `this_refund_is_more_than_the_gateway_can_send_back` | هذا الاسترداد أكبر مما يمكن لبوابة الدفع إعادته |
+| `resources/lang/ks/new-messages.php` | `the_rest_was_paid_from_the_wallet_so_choose_the_wallet_or_cash` | دُفع الباقي من المحفظة، فاختر المحفظة أو النقد |
+| `resources/lang/ks/new-messages.php` | `the_gateway_has_sent_back_money_that_no_refund_was_recorded_for` | أعادت بوابة الدفع مبلغًا لم يُسجَّل له أي استرداد |
+| `resources/lang/ks/new-messages.php` | `record_what_it_was_sent_for_first_as_digitally_paid_or_as_manually_for_the_return_of_an_edit` | سجّل أولًا ما أُعيد المبلغ من أجله: «مدفوع رقميًا» للاسترداد، أو «يدويًا» لإرجاع مبلغ تعديل الطلب |
+| `resources/lang/ks/new-messages.php` | `discount_given_at_the_till` | خصم الكاشير عند البيع |
+| `resources/lang/sa/new-messages.php` | `which_money_is_handed_over` | ما عملة النقد المُسلَّم؟ |
+| `resources/lang/sa/new-messages.php` | `this_delivery_man_holds_cash_of_another_currency_choose_which_one_is_handed_over` | لا يحمل مندوب التوصيل هذا نقدًا إلا بعملة أخرى. اختر العملة التي يسلّمها. |
+| `resources/lang/sa/new-messages.php` | `your_earnings_are_in_another_currency_choose_which_one_to_withdraw` | أرباحك بعملة أخرى. اختر العملة التي تريد سحبها. |
+| `resources/lang/sa/new-messages.php` | `the_money_was_not_paid_back_to_the_customer_and_must_be_given_back_by_hand` | لم يُعَد المبلغ إلى العميل ويجب ردّه يدويًا |
+| `resources/lang/sa/new-messages.php` | `the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_reopened` | أُعيد مبلغ هذا الطلب إلى العميل عند إلغائه، لذلك لا يمكن إعادة فتحه |
+| `resources/lang/sa/new-messages.php` | `the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_refunded_again` | أُعيد مبلغ هذا الطلب إلى العميل عند إلغائه، لذلك لا يمكن ردّه مرة أخرى |
+| `resources/lang/sa/new-messages.php` | `this_refund_is_more_than_the_gateway_can_send_back` | هذا الاسترداد أكبر مما يمكن لبوابة الدفع إعادته |
+| `resources/lang/sa/new-messages.php` | `the_rest_was_paid_from_the_wallet_so_choose_the_wallet_or_cash` | دُفع الباقي من المحفظة، فاختر المحفظة أو النقد |
+| `resources/lang/sa/new-messages.php` | `the_gateway_has_sent_back_money_that_no_refund_was_recorded_for` | أعادت بوابة الدفع مبلغًا لم يُسجَّل له أي استرداد |
+| `resources/lang/sa/new-messages.php` | `record_what_it_was_sent_for_first_as_digitally_paid_or_as_manually_for_the_return_of_an_edit` | سجّل أولًا ما أُعيد المبلغ من أجله: «مدفوع رقميًا» للاسترداد، أو «يدويًا» لإرجاع مبلغ تعديل الطلب |
+| `resources/lang/sa/new-messages.php` | `discount_given_at_the_till` | خصم الكاشير عند البيع |
 
 ## The Flutter apps
 

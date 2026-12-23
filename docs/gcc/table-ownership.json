@@ -1149,6 +1149,11 @@
             "scope": "derived",
             "by": "account_id"
         },
+        "seller_devices": {
+            "scope": "seller",
+            "by": "seller_id",
+            "why": "K-17: one row is one phone or browser a person of a shop is alerted on. `staff_id` names the staff member and is empty for the owner, and the shop is the owner of the row either way. It carries no market: which markets a person is told of is asked of `seller_market_scopes` as a push is written, so a grant taken away silences the phone at once. The push token is encrypted, and its hash is unique, so a phone that signs in as somebody else moves to them instead of ringing for both."
+        },
         "seller_market_scopes": {
             "scope": "seller",
             "by": "seller_id with market"

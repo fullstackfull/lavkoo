@@ -28,6 +28,7 @@ class SellerTeamService
     public function __construct(
         private readonly SellerPermissionService $permissions,
         private readonly AuditLogger $audit,
+        private readonly SellerDevices $devices,
     ) {
     }
 
@@ -169,6 +170,11 @@ class SellerTeamService
             $staff->forceFill(['auth_token' => null])->save();
         }
 
+        // Whoever may no longer sign in, or has to sign in again, is alerted on no phone until they do.
+        if ($attributes['status'] !== SellerStaff::STATUS_ACTIVE || !empty($input['password'])) {
+            $this->devices->letGoOfThePerson(sellerId: $staff->seller_id, staffId: $staff->id);
+        }
+
         $this->audit->record(
             action: 'seller.staff_updated',
             subject: ['type' => 'seller_staff', 'id' => $staff->id],
@@ -183,6 +189,7 @@ class SellerTeamService
     public function deleteStaff(SellerStaff $staff): void
     {
         $this->revokeKeysIssuedBy($staff);
+        $this->devices->letGoOfThePerson(sellerId: $staff->seller_id, staffId: $staff->id);
 
         $this->audit->record(
             action: 'seller.staff_removed',
@@ -203,6 +210,7 @@ class SellerTeamService
     public function signOutStaff(SellerStaff $staff): void
     {
         $staff->forceFill(['auth_token' => null])->save();
+        $this->devices->letGoOfThePhones(sellerId: $staff->seller_id, staffId: $staff->id);
 
         $this->audit->record(
             action: 'seller.staff_signed_out',
@@ -241,6 +249,7 @@ class SellerTeamService
     public function signOutOwner(Seller $seller): void
     {
         $seller->forceFill(['auth_token' => null])->save();
+        $this->devices->letGoOfThePhones(sellerId: $seller->id, staffId: null);
 
         $this->audit->record(
             action: 'seller.signed_out',

@@ -78,7 +78,8 @@ class SellerApiOwnerOnlyActionsTest extends TestCase
     }
 
     /**
-     * The routes that carry `seller_owner`, as the routing table declares them (routes/rest_api/v3/seller.php).
+     * The routes that carry `seller_owner`, as the routing table declares them (routes/rest_api/v3/seller.php), and the one that carries it as long
+     * as a shop has one phone.
      *
      * @return array<string, array{0: string, 1: string}>
      */
@@ -177,6 +178,9 @@ class SellerApiOwnerOnlyActionsTest extends TestCase
     /**
      * The guard is the route's, not this test's reading of it: every route listed above really does declare `seller_owner`.
      *
+     * The phone is the one exception. It declares `seller_phone`, which hands the request to `seller_owner` until each person of a shop has phones
+     * of their own (`gcc.seller.staff_phones`, off here as it ships): the refusals above are that gate's, unchanged.
+     *
      * Without this, the list and the routing table could drift apart -- a route moved out of the owner group would still be
      * refused to an employee for want of a permission, and the three tests above would stay green while the rule they are about
      * had gone.
@@ -203,7 +207,8 @@ class SellerApiOwnerOnlyActionsTest extends TestCase
         foreach (self::ownerOnlyActions() as $name => [$method, $uri]) {
             $key = $method . ' ' . str_replace('/1', '/{id}', $uri);
             $this->assertArrayHasKey($key, $declarations, "{$name}: the routing table has no {$key}");
-            $this->assertContains('seller_owner', $declarations[$key], "{$name}: {$key} no longer declares seller_owner");
+            $gate = $uri === 'cm-firebase-token' ? 'seller_phone' : 'seller_owner';
+            $this->assertContains($gate, $declarations[$key], "{$name}: {$key} no longer declares {$gate}");
         }
     }
 }

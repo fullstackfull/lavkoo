@@ -5,6 +5,7 @@ namespace App\Http\Controllers\RestAPI\v2\seller;
 use App\Models\Shop;
 use App\Models\Review;
 use App\Models\Seller;
+use App\Services\Marketplace\SellerDevices;
 use App\Services\Money\WhatABalanceIsCountedIn;
 use App\Services\WithdrawRequestService;
 use App\Utils\Helpers;
@@ -12,6 +13,7 @@ use App\Models\Product;
 use App\Models\DeliveryMan;
 use App\Utils\ImageManager;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Str;
 use App\Models\SellerWallet;
 use App\Utils\BackEndHelper;
@@ -188,6 +190,7 @@ class SellerController extends Controller
             Seller::where(['id' => $seller['id']])->update([
                 'auth_token' => Str::random('50')
             ]);
+            app(SellerDevices::class)->letGoOfThePerson(sellerId: (int) $seller['id'], staffId: null);
         }
 
         return response()->json(translate('Info updated successfully!'), 200);
@@ -384,6 +387,11 @@ class SellerController extends Controller
         DB::table('sellers')->where('id', $seller->id)->update([
             'cm_firebase_token' => $request['cm_firebase_token'],
         ]);
+        app(SellerDevices::class)->registerTheOwner(
+            seller: $seller,
+            pushToken: (string) $request['cm_firebase_token'],
+            language: App::getLocale(),
+        );
 
         return response()->json(['message' => translate('successfully_updated')], 200);
     }

@@ -379,6 +379,25 @@ return [
         // docs/gcc/SELLER-REVENUE-ACROSS-CURRENCIES.md.
         'revenue_by_currency' => filter_var(env('GCC_SELLER_REVENUE_BY_CURRENCY', false), FILTER_VALIDATE_BOOLEAN),
 
+        // Whether every person of a shop -- its owner and each staff member -- is alerted on phones and browsers of their own (K-17).
+        //
+        // Off by default, and off is today's platform in every detail: a shop has the one phone and the one browser its own row names
+        // (`sellers.cm_firebase_token`, `cm_firebase_token_web`), only the owner may register them, and a staff member who tries is refused. No
+        // push and no query differs, because `App\Services\Marketplace\SellerDevices::isOn()` reads this before it asks the database anything.
+        // The same holds with it on before the migration of `seller_devices` has run, except that this one question is then asked.
+        //
+        // With it on, the seller app and the vendor panel register the device in the hand of WHOEVER is signed in, on a row of its own, and a push
+        // goes to the devices of the people who may read what it is about: `App\Services\Notification\SellerPhones` asks each person's role and
+        // markets as the push is written. So a member who was switched off, a role that was narrowed and a market that was taken away each silence
+        // a phone at once. That holds for the owner too: a shop that is no longer approved, and a market its grant does not hold, ring nobody.
+        // Order, chat, product and payout alerts, which reach the phone of the shop's row alone today, then reach the owner's browser as well, and
+        // a request to restock a product is told to the shop for the first time.
+        //
+        // Setting it back to `false` reverses it at once: the shop's row still names the owner's phone, because it goes on being written and is
+        // never emptied. The rows of the others stay where they are and are not read. Whoever signs out while it is off is not noticed, so empty
+        // `seller_devices` before turning it on again: every phone registers itself the next time its app is opened.
+        'staff_phones' => filter_var(env('GCC_SELLER_STAFF_PHONES', false), FILTER_VALIDATE_BOOLEAN),
+
         // Whether a seller's customer lookups answer only with the customers that shop has SERVED or ADDED (A2-10).
         //
         // Off by default, and off is today's platform exactly: the order filter, the review filter, the coupon picker, the transaction

@@ -11,6 +11,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Requests\Vendor\PasswordResetRequest;
 use App\Http\Requests\Vendor\VendorPasswordRequest;
 use App\Services\FirebaseService;
+use App\Services\Marketplace\SellerDevices;
 use App\Services\PasswordResetService;
 use App\Services\RecaptchaService;
 use App\Traits\EmailTemplateTrait;
@@ -43,6 +44,7 @@ class ForgotPasswordController extends BaseController
         private readonly PasswordResetRepositoryInterface $passwordResetRepo,
         private readonly PasswordResetService             $passwordResetService,
         private readonly FirebaseService                  $firebaseService,
+        private readonly SellerDevices                    $devices,
     )
     {
         $this->middleware('guest:seller', ['except' => ['logout']]);
@@ -351,6 +353,7 @@ class ForgotPasswordController extends BaseController
         if ($passwordResetData) {
             $vendor = $this->vendorRepo->getFirstWhere(params: ['identity' => $passwordResetData['identity']]);
             $this->vendorRepo->update(id: $vendor['id'], data: ['password' => bcrypt($request['password'])]);
+            $this->devices->letGoOfThePerson(sellerId: (int) $vendor['id'], staffId: null);
             $this->passwordResetRepo->delete(params: ['id' => $passwordResetData['id']]);
             if ($request->ajax()) {
                 return response()->json([

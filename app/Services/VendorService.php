@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Services\Marketplace\SellerDevices;
 use App\Traits\FileManagerTrait;
 use Carbon\Carbon;
 
@@ -53,9 +54,11 @@ class VendorService
 
     public function logout(): void
     {
-        if (!session('seller_staff_id')) {
+        $staffId = session('seller_staff_id');
+        if (!$staffId) {
             auth()->guard('seller')->user()?->update(['cm_firebase_token_web' => null]);
         }
+        app(SellerDevices::class)->letGoOfThisBrowser(sellerId: (int) auth()->guard('seller')->id(), staffId: $staffId);
         auth()->guard('seller')->logout();
         session()->invalidate();
     }

@@ -149,7 +149,6 @@ const ANSWERED_BY = [
     'k:206' => 'seller-vat-surface',
     'k:207' => 'seller-vat-surface',
     'k:318' => 'seller-version',
-    'k:391' => 'staff-push-tokens',
     'k:451' => 'gateway-market',
     'k:413' => 'seller-theme-scope',
     'k:467' => 'offline-sale',

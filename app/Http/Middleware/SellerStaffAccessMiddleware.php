@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\SellerStaff;
+use App\Services\Marketplace\SellerDevices;
 use App\Services\Marketplace\SellerPermissionService;
 use Closure;
 use Illuminate\Http\Request;
@@ -31,8 +32,10 @@ class SellerStaffAccessMiddleware
         'vendor.orders.add-delivery-man', 'vendor.products.delete-image', 'vendor.reviews.update-status', 'vendor.coupon.update-status',
     ];
 
-    public function __construct(private readonly SellerPermissionService $permissions)
-    {
+    public function __construct(
+        private readonly SellerPermissionService $permissions,
+        private readonly SellerDevices $devices,
+    ) {
     }
 
     public function handle(Request $request, Closure $next): mixed
@@ -92,8 +95,9 @@ class SellerStaffAccessMiddleware
                 => self::ALLOW,
 
             // The signed-in seller's web push token. A staff member signs in as the owner, so their browser's token would replace the
-            // owner's (one column of the seller's row) and redirect the shop's order and chat alerts to it: saving it is the owner's alone.
-            'system' => self::DENY,
+            // owner's (one column of the seller's row) and redirect the shop's order and chat alerts to it: saving it is the owner's alone,
+            // until each person of the shop has devices of their own and a browser is written on a row that is nobody else's.
+            'system' => $this->devices->isOn() ? self::ALLOW : self::DENY,
 
             // The owner's profile and the shop's page. Reading them is how a staff member sees which shop they work for. Changing the
             // account itself (password, name, phone, photo) is refused to every staff member, whatever their role: a role that could

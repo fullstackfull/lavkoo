@@ -9,6 +9,7 @@ use App\Http\Requests\Vendor\VendorBankInfoRequest;
 use App\Http\Requests\Vendor\VendorPasswordRequest;
 use App\Http\Requests\Vendor\VendorRequest;
 use App\Repositories\VendorRepository;
+use App\Services\Marketplace\SellerDevices;
 use App\Services\VendorService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Database\Eloquent\Collection;
@@ -29,6 +30,7 @@ class ProfileController extends BaseController
         private readonly VendorRepository        $vendorRepo,
         private readonly VendorService           $vendorService,
         private readonly ShopRepositoryInterface $shopRepo,
+        private readonly SellerDevices           $devices,
     )
     {
     }
@@ -92,6 +94,7 @@ class ProfileController extends BaseController
         // Reset only the authenticated seller's own password (route {id} is ignored) — otherwise any
         // seller could take over another seller's account.
         $this->vendorRepo->update(id: auth('seller')->id(), data: $this->vendorService->getVendorPasswordData(request: $request));
+        $this->devices->letGoOfThePerson(sellerId: (int) auth('seller')->id(), staffId: null);
         return response()->json(['message' => translate('password_updated_successfully')]);
     }
 

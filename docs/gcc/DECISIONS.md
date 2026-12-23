@@ -2736,3 +2736,29 @@ coupon's effect on the lines still sold; they meet when it is refunded whole.
 
 **Proof.** `TheLedgerFollowsAnEditTest`, `TheShopGetsTheCommissionOfARefundBackTest`, `AWalletSaleAtAShopsTillIsOwedToTheShopTest`,
 `ACounterSaleGivesBackWhatItsCashierChargedTest`, `TheRefundDeskReadsItsOwnLineTest` and `TheBooksOfAnEditedSaleRaceTest`, on SQLite and on MariaDB 10.11.
+
+### Each person of a shop is alerted on a device of their own, and only of what they may read (`k:391`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. The criterion offers two ways: staff devices with push tokens of their own, or the
+owner's acceptance that only the account holder's device is registered. Nobody has recorded that acceptance, so the first way is built.
+
+**What is decided.** With `gcc.seller.staff_phones` on, one row of `seller_devices` is one phone or browser, found by the hash of its push token under a
+unique key, with the token encrypted. A phone that signs in as somebody else moves to that person. Every sender to a shop asks one reader
+(`App\Services\Notification\SellerPhones`), which asks each person's role and markets as the push is written, so a role that was narrowed, a market
+that was taken away and a member who was switched off each silence a phone at once. Signing out, a new password and the closing of the shop drop the
+devices they concern. The shop's own column goes on being written and is never emptied.
+
+**Refused, and why.** Registering the owner alone for good: the person who prepares the order stays unalerted, and accepting that is the owner's to do. A
+token column on `seller_staff`: one person may hold two devices, and a phone that changes hands would ring twice.
+
+**What changes.** Off, no push and no query differs from before, which a recording of 14 pushes and 174 queries holds. On, staff devices ring for what
+their role and markets allow; order, chat, product and payout alerts also reach the owner's browser; a request to restock is told to the shop for the
+first time; a shop that is not approved, and a market its grant does not hold, ring nobody, the owner included.
+
+**How to reverse it.** `GCC_SELLER_STAFF_PHONES=false`: the shop's row still names the owner's phone and rings as before. Empty `seller_devices` before
+turning it on again and before rolling the migration back, because whoever signs out while it is off is not noticed.
+
+**What stays open.** It is switched off and needs its migration first. No push was sent to the real push service and no real phone was tried.
+
+**Proof.** `EachPersonOfAShopHasTheirOwnPhoneTest`, `TheShopHasOnePhoneUntilTheSettingIsOnTest`, `EachPersonsBrowserIsTheirOwnTest` and
+`OnlyOneReaderAnswersTheShopsPhonesTest`, on SQLite and on MariaDB 10.11.

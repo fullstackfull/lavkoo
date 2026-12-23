@@ -36,6 +36,7 @@ use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\BuildsSixStorefrontCheckoutWorld;
 use Tests\Support\BuildsStorefrontCart;
 use Tests\Support\BuildsStorefrontCatalog;
+use Tests\Support\BuildsThePeopleOfAShop;
 use Tests\Support\FakesPushNotifications;
 use Tests\Support\Wallet\WalletTables;
 
@@ -89,6 +90,7 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
     use BuildsSixStorefrontCheckoutWorld;
     use BuildsStorefrontCart;
     use BuildsStorefrontCatalog;
+    use BuildsThePeopleOfAShop;
     use FakesPushNotifications;
 
     private const PERSON = 'The head of the operations team';
@@ -767,6 +769,30 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
             self::VENDOR_DEVICE => $this->toTheVendor(key: 'delivered'),
         ]);
         $this->assertANewSaleFollowsTheState(shopper: $shopper, country: $country, state: $state);
+    }
+
+    /**
+     * The same delivery once each person of a shop has a phone of their own (`gcc.seller.staff_phones`): an order of the real checkout, moved by the
+     * administrator's own route, rings the phones two staff members registered in the seller app and the one the shop's row names, each once.
+     */
+    public function test_two_staff_phones_and_the_owners_ring_when_the_administrator_delivers_an_order_once_each_person_has_their_own(): void
+    {
+        $this->skipInStrictModeUntilTheCouponCountIsFixed();
+        $this->buildTheStaffTables();
+        Schema::table('sellers', static fn (Blueprint $table) => $table->string('cm_firebase_token_web')->nullable());
+        $this->giveEachPersonPhonesOfTheirOwn();
+        $this->registerThePhone($this->staffWhoMay(['orders.view'], 'packer', self::VENDOR_ID)['session'], 'phone-of-the-packer')->assertOk();
+        $this->registerThePhone($this->staffWhoMay(['orders.manage'], 'manager', self::VENDOR_ID)['session'], 'phone-of-the-manager')->assertOk();
+        [, $orderId] = $this->placeAnOrder(country: 'KW', soldByTheVendor: true);
+
+        $this->asTheAdministrator()->postJson(route('admin.orders.status'), ['id' => $orderId, 'order_status' => 'delivered'])->assertOk()->assertJsonPath('status', 1);
+
+        $this->assertTheDevicesWereToldOnce(orderId: $orderId, told: [
+            self::CUSTOMER_DEVICE => $this->toTheCustomer(key: 'delivered'),
+            self::VENDOR_DEVICE => $this->toTheVendor(key: 'delivered'),
+            'phone-of-the-packer' => $this->toTheVendor(key: 'delivered'),
+            'phone-of-the-manager' => $this->toTheVendor(key: 'delivered'),
+        ]);
     }
 
     /**

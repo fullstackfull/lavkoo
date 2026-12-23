@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Security;
 
+use App\Enums\SellerPushSubject;
 use App\Events\PasswordResetEvent;
 use App\Http\Middleware\ActivationCheckMiddleware;
 use App\Http\Middleware\ApplySeoRedirects;
@@ -11,7 +12,13 @@ use App\Http\Middleware\MonitorRequest;
 use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
+use App\Models\Seller;
+use App\Models\SellerDevice;
+use App\Models\SellerStaff;
 use App\Models\ZenderSetting;
+use App\Services\Marketplace\SellerDevices;
+use App\Services\Marketplace\SellerPrincipal;
+use App\Services\Notification\SellerPhones;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Cache;
@@ -459,6 +466,32 @@ class SellerPasswordResetTest extends TestCase
         $this->login('v3', 'owner@example.test', self::NEW_PASSWORD)->assertOk()->assertJsonStructure(['token']);
         $this->login('v3', 'owner@example.test', self::OLD_PASSWORD)->assertStatus(401);
         $this->resetPassword('v3', self::OWNER_PHONE, $code)->assertStatus(400);
+    }
+
+    /** Whoever resets a password may have lost the phone it was kept on: every phone and browser of the owner is let go of, and no other person's is. */
+    #[DataProvider('apiVersions')]
+    public function test_a_reset_leaves_the_owner_alerted_on_no_phone_until_they_sign_in_again(string $version): void
+    {
+        (require database_path('migrations/2027_03_12_110000_create_seller_devices_table.php'))->up();
+        config(['gcc.seller.staff_phones' => true]);
+        $owner = $this->seller(self::OWNER_PHONE, 'owner@example.test', ['cm_firebase_token' => 'phone-of-the-owner', 'cm_firebase_token_web' => 'browser-of-the-owner']);
+        $bystander = $this->seller('+966500000002', 'bystander@example.test', ['cm_firebase_token' => 'phone-of-the-bystander']);
+        $member = new SellerStaff(['seller_id' => $owner, 'name' => 'Packer']);
+        $member->id = 7;
+        $devices = app(SellerDevices::class);
+        $devices->register(person: SellerPrincipal::owner(Seller::find($owner)), pushToken: 'phone-of-the-owner', platform: 'ios', language: null);
+        $devices->register(person: SellerPrincipal::staff(Seller::find($owner), $member, []), pushToken: 'phone-of-the-packer', platform: 'ios', language: null);
+
+        $this->issueCode(self::OWNER_PHONE, '482915');
+        $this->resetPassword($version, self::OWNER_PHONE, '482915')->assertOk();
+
+        $this->assertSame([], app(SellerPhones::class)->of(seller: Seller::find($owner), subject: SellerPushSubject::Orders));
+        $this->assertSame(['phone-of-the-packer'], SellerDevice::query()->whereNull('ended_at')->get()->map->pushToken()->all());
+        $this->assertSame('phone-of-the-owner', DB::table('sellers')->where('id', $owner)->value('cm_firebase_token'), 'the column is never emptied');
+        $this->assertSame(
+            ['phone-of-the-bystander'],
+            array_column(app(SellerPhones::class)->of(seller: Seller::find($bystander), subject: SellerPushSubject::Orders), 'token'),
+        );
     }
 
     public function test_v2_phone_mode_forgot_password_then_reset_changes_the_password(): void

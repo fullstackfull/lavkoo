@@ -6,6 +6,7 @@ use App\Models\Seller;
 use App\Models\SellerInsight;
 use App\Models\SellerNotificationDelivery;
 use App\Services\AuditLogger;
+use App\Services\Notification\SellerPhones;
 use App\Traits\PushNotificationTrait;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
@@ -48,8 +49,10 @@ class SellerNotifier
     /** Below this, nothing is pushed. A low-severity insight belongs in the list, not on a phone. */
     private const PUSH_FROM_SEVERITY = ['critical', 'high'];
 
-    public function __construct(private readonly AuditLogger $audit)
-    {
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly SellerPhones $phones,
+    ) {
     }
 
     /**
@@ -69,6 +72,7 @@ class SellerNotifier
                 subjectCount: $group->count(),
                 actionKey: 'open_action_center',
                 actionParams: ['type' => $type],
+                insights: $group,
             );
 
             if ($delivery) {
@@ -83,6 +87,8 @@ class SellerNotifier
      * Record and send one aggregated notification, unless this fact has already been announced.
      *
      * Returns null when it was suppressed as a duplicate — which is a normal outcome, not a failure.
+     *
+     * @param Collection<int, SellerInsight>|null $insights what the notification is about, which decides whose phones it goes to
      */
     public function deliver(
         Seller $seller,
@@ -93,6 +99,7 @@ class SellerNotifier
         ?string $body = null,
         ?string $actionKey = null,
         ?array $actionParams = null,
+        ?Collection $insights = null,
     ): ?SellerNotificationDelivery {
         if (!Schema::hasTable('seller_notification_deliveries')) {
             return null;
@@ -111,7 +118,7 @@ class SellerNotifier
                 'seller_id' => $seller->id,
                 'topic' => $topic,
                 'severity' => $severity,
-                'title' => $title ?: translate('notify_' . strtolower($topic)),
+                'title' => $title ?: $this->titleOf($topic),
                 'body' => $body,
                 'subject_count' => $subjectCount,
                 'action_key' => $actionKey,
@@ -124,7 +131,7 @@ class SellerNotifier
             return null;
         }
 
-        $channels = $this->send($seller, $delivery);
+        $channels = $this->send(seller: $seller, delivery: $delivery, title: $title, insights: $insights);
 
         $delivery->forceFill([
             'status' => $channels === [] ? SellerNotificationDelivery::STATUS_SUPPRESSED : SellerNotificationDelivery::STATUS_SENT,
@@ -148,9 +155,14 @@ class SellerNotifier
      * interrupts somebody, so it is gated on severity. A seller with no device token still has the
      * notification waiting in the app — which is the point of recording it rather than only sending.
      *
+     * The record keeps one title; each person's phone shows it in the language they read.
+     *
+     * @param string $title what the caller chose to call it, or nothing when the topic names it
+     * @param Collection<int, SellerInsight>|null $insights
+     *
      * @return array<string, string> channel => outcome
      */
-    private function send(Seller $seller, SellerNotificationDelivery $delivery): array
+    private function send(Seller $seller, SellerNotificationDelivery $delivery, string $title, ?Collection $insights): array
     {
         $channels = ['in_app' => 'recorded'];
 
@@ -158,23 +170,25 @@ class SellerNotifier
             return $channels;
         }
 
-        $tokens = array_values(array_filter([$seller->cm_firebase_token, $seller->cm_firebase_token_web]));
+        $phones = $this->phones->ofInsights(seller: $seller, insights: $insights);
 
-        if ($tokens === []) {
+        if ($phones === []) {
             return $channels;
         }
 
         try {
-            $this->sendPushNotificationToMultipleDevices($tokens, [
-                'title' => $delivery->title,
-                'description' => $delivery->body ?? '',
-                'image' => '',
-                'type' => 'seller_operations',
-                'message_key' => $delivery->topic,
-                'notification_key' => 'seller_operations',
-                'recipient_type' => 'seller',
-                'recipient_user_id' => (string) $seller->id,
-            ]);
+            foreach ($phones as $phone) {
+                $this->phones->inTheLanguageOf(phone: $phone, send: fn () => $this->sendPushNotificationToDevice($phone->token, [
+                    'title' => $phone->isAPersonsOwn && $title === '' ? $this->titleOf($delivery->topic) : $delivery->title,
+                    'description' => $delivery->body ?? '',
+                    'image' => '',
+                    'type' => 'seller_operations',
+                    'message_key' => $delivery->topic,
+                    'notification_key' => 'seller_operations',
+                    'recipient_type' => 'seller',
+                    'recipient_user_id' => (string) $seller->id,
+                ]));
+            }
 
             $channels['push'] = 'sent';
         } catch (Throwable $exception) {
@@ -185,6 +199,12 @@ class SellerNotifier
         }
 
         return $channels;
+    }
+
+    /** What a topic is called, in the language in force. */
+    private function titleOf(string $topic): string
+    {
+        return translate('notify_' . strtolower($topic));
     }
 
     /**

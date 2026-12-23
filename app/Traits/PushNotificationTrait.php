@@ -2,10 +2,14 @@
 
 namespace App\Traits;
 
+use App\Enums\SellerPushSubject;
+use App\Services\Marketplace\SellerDevices;
 use App\Services\Notification\NotificationAttemptLog;
 use App\Services\Notification\NotificationProfiles;
 use App\Services\Notification\MarketNotificationText;
 use App\Services\Notification\MessageIdentity;
+use App\Services\Notification\SellerPhone;
+use App\Services\Notification\SellerPhones;
 use App\Services\Notification\SendsWithinABudget;
 use App\Services\Storefront\OrderNotificationContext;
 use App\Services\Storefront\StorefrontCurrency;
@@ -88,29 +92,13 @@ trait PushNotificationTrait
 
             /**for seller */
             if ($type == 'seller') {
-                $sellerFcmToken = $order->seller?->cm_firebase_token;
-                if ($sellerFcmToken) {
-                    $lang = $order->seller?->app_language ?? $lang;
-                    $value_seller = $this->pushNotificationMessage($key, 'seller', $lang);
+                $subject = isset($data['refund']) ? SellerPushSubject::Refunds : SellerPushSubject::Orders;
 
-                    if ($value_seller) {
-                        $value_seller = $this->textVariableDataFormat(value: $value_seller, key: $key, userName: "{$order->customer?->f_name} {$order->customer?->l_name}", shopName: $order->seller?->shop?->name, deliveryManName: "{$order->deliveryMan?->f_name} {$order->deliveryMan?->l_name}", time: now()->diffForHumans(), orderId: $order->id);
-                        $postData = [
-                            'title' => translate('order'),
-                            'description' => $value_seller,
-                            'order_id' => $order['id'],
-                            'order_details_id' => $data['order_details_id'] ?? '',
-                            'image' => '',
-                            'type' => 'order',
-                            'message_key' => $key,
-                        ] + OrderNotificationContext::marketOf(order: $order);
-                        if (isset($data['refund'])) {
-                            $postData['type'] = 'refund';
-                            $postData['refund_id'] = $data['refund']['id'];
-                        }
-
-                        $this->sendPushNotificationToDevice($sellerFcmToken, $postData);
-                    }
+                foreach (app(SellerPhones::class)->ofOrder(order: $order, subject: $subject) as $phone) {
+                    app(SellerPhones::class)->inTheLanguageOf(
+                        phone: $phone,
+                        send: fn () => $this->tellAPhoneOfTheShop(phone: $phone, key: $key, lang: $phone->language ?? $lang, order: $order, data: $data),
+                    );
                 }
             }
             /**end for seller */
@@ -144,6 +132,34 @@ trait PushNotificationTrait
         }
     }
 
+    /** One push about an order, or about a refund of one, to one phone of the shop that sold it. */
+    private function tellAPhoneOfTheShop(SellerPhone $phone, string $key, string $lang, object $order, object|array $data): void
+    {
+        $value = $this->pushNotificationMessage($key, 'seller', $lang);
+
+        if (!$value) {
+            return;
+        }
+
+        $value = $this->textVariableDataFormat(value: $value, key: $key, userName: "{$order->customer?->f_name} {$order->customer?->l_name}", shopName: $order->seller?->shop?->name, deliveryManName: "{$order->deliveryMan?->f_name} {$order->deliveryMan?->l_name}", time: now()->diffForHumans(), orderId: $order->id);
+        $postData = [
+            'title' => translate('order'),
+            'description' => $value,
+            'order_id' => $order['id'],
+            'order_details_id' => $data['order_details_id'] ?? '',
+            'image' => '',
+            'type' => 'order',
+            'message_key' => $key,
+        ] + OrderNotificationContext::marketOf(order: $order);
+
+        if (isset($data['refund'])) {
+            $postData['type'] = 'refund';
+            $postData['refund_id'] = $data['refund']['id'];
+        }
+
+        $this->sendPushNotificationToDevice($phone->token, $postData);
+    }
+
     /**
      * chatting related push notification
      * @param string $key
@@ -155,9 +171,30 @@ trait PushNotificationTrait
     protected function chattingNotification(string $key, string $type, object $userData, object $messageForm): void
     {
         try {
+            if ($type == 'seller') {
+                foreach (app(SellerPhones::class)->of(seller: $userData, subject: SellerPushSubject::Chat) as $phone) {
+                    app(SellerPhones::class)->inTheLanguageOf(
+                        phone: $phone,
+                        send: fn () => $this->chattingNotificationToDevice($key, $type, $phone->token, $phone->language, $messageForm),
+                    );
+                }
+
+                return;
+            }
+
             $fcm_token = $type == 'delivery_man' ? $userData?->fcm_token : $userData?->cm_firebase_token;
+            $this->chattingNotificationToDevice($key, $type, $fcm_token, $userData?->app_language, $messageForm);
+        } catch (Exception $exception) {
+            // As below: a message that cannot be told to a phone is still a message that was sent.
+        }
+    }
+
+    /** One chat push to one device, in the language its holder reads. What stops one device does not stop the next. */
+    private function chattingNotificationToDevice(string $key, string $type, ?string $fcm_token, ?string $language, object $messageForm): void
+    {
+        try {
             if ($fcm_token) {
-                $lang = $userData?->app_language ?? getDefaultLanguage();
+                $lang = $language ?? getDefaultLanguage();
                 $value = $this->pushNotificationMessage($key, $type, $lang);
                 if ($value) {
                     $value = $this->textVariableDataFormat(
@@ -629,7 +666,7 @@ trait PushNotificationTrait
         // so the predicate below is what decides, and whatever it calls a failure is logged and retried as one.
         [$recipientType, $sentTo] = is_array($data) ? $this->addressOfAPush((array) ($data['message'] ?? [])) : [null, null];
 
-        return app(SendsWithinABudget::class)->send(
+        $answer = app(SendsWithinABudget::class)->send(
             channel: NotificationAttemptLog::CHANNEL_PUSH,
             templateKey: is_array($data) ? (string) ($data['message']['data']['type'] ?? 'push') : 'push',
             recipientType: $recipientType,
@@ -643,6 +680,14 @@ trait PushNotificationTrait
             // marketing blast, a broadcast -- is a replay of nothing and is never suppressed.
             about: MessageIdentity::subjectOf(is_array($data) ? (array) ($data['message']['data'] ?? []) : []),
         );
+
+        // A phone whose app is gone is let go of here, once for every sender, because this is the last place that sees the push service's own
+        // answer: what it returns is that answer's text.
+        if ($recipientType === 'device') {
+            app(SellerDevices::class)->letGoIfDead(pushToken: (string) $sentTo, answer: $answer);
+        }
+
+        return $answer;
     }
 
     /**

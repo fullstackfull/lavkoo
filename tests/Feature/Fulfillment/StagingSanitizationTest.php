@@ -277,6 +277,22 @@ class StagingSanitizationTest extends FulfillmentTestCase
         }
     }
 
+    /** A phone of a shop's people, or of an administrator of the platform, is a row of its own: a copy that kept one could ring it. */
+    public function test_the_plan_forgets_every_phone_that_is_a_row_of_its_own(): void
+    {
+        (require database_path('migrations/2027_03_12_110000_create_seller_devices_table.php'))->up();
+        (require database_path('migrations/2026_12_31_100100_create_platform_admin_devices_table.php'))->up();
+        DB::table('seller_devices')->insert(['seller_id' => 1, 'push_token' => 'CANARY-DEVICE-TOKEN-1', 'push_token_hash' => str_repeat('a', 64)]);
+        DB::table('platform_admin_devices')->insert([
+            'admin_id' => 1, 'token_id' => 1, 'platform' => 'ios', 'push_token' => 'CANARY-DEVICE-TOKEN-2', 'push_token_hash' => str_repeat('b', 64), 'topics' => '[]',
+        ]);
+        $this->assertStringContainsString('seller_devices', json_encode($this->channel($this->audit()[1], 'push')));
+
+        $this->applyPlan($this->plan());
+
+        $this->assertSame([0, 0], [DB::table('seller_devices')->count(), DB::table('platform_admin_devices')->count()]);
+    }
+
     public function test_the_plan_can_be_run_twice(): void
     {
         $plan = $this->plan();
