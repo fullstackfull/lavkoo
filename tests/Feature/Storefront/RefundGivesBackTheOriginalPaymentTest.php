@@ -178,20 +178,24 @@ class RefundGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
      * db43a9cb/0e52cc64 on MariaDB), and the ask route's digest does not move on either engine, which is what says this is the wallet write
      * and nothing else.
      *
+     * The payout route LOST one statement on 2026-12-23, on both engines: `pay` moves 32 -> 31. The `module:` middleware knows the super admin
+     * by the number of their role and no longer reads the role's row first ({@see \App\Services\Staff\StaffModuleAccess}). An employee whose
+     * role is not that one is still judged on the row. With that one read put back at its place the digests are the ones before it.
+     *
      * @var array<string, array{ask: int, ask_digest: string, pay: int, pay_digest: string}>
      */
     private const BASE = [
         'sqlite' => [
             'ask' => 21,
             'ask_digest' => 'af2926e03efb701f955f82466088c21a2d7ae079ac51bf247c483c7f921e37f6',
-            'pay' => 32,
-            'pay_digest' => '2804ec7dc5c73b5341cab57eec112d874e78dc99c68d3e33bf4d02ab02a4c7c1',
+            'pay' => 31,
+            'pay_digest' => '49331e3c094c2c25383411d9c3f15718922e60ea77fd09121900d7632f691393',
         ],
         'mysql' => [
             'ask' => 21,
             'ask_digest' => 'db43a9cb1b24259716fe9fe8cbbacb5360b60b36f1f4a8e30c243cecac4ebc7d',
-            'pay' => 32,
-            'pay_digest' => '4d10b41a4c16e0cbc30ed41727c72638c06d129c7a131420eac0575eae02c1aa',
+            'pay' => 31,
+            'pay_digest' => '4849db84dceebe85e3277923bd57a023a36de69d0d776abb2110802020d26327',
         ],
     ];
 
