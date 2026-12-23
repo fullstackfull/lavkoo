@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**67 criteria hang off a decision: 60 filed under the owner class and 7 filed elsewhere while waiting on one first. They are answered by 40 questions, and every one of those is in the register today.**
+**65 criteria hang off a decision: 58 filed under the owner class and 7 filed elsewhere while waiting on one first. They are answered by 39 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -47,7 +47,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 2 | Which actions may not proceed without their audit line | 0 |
 | 2 | Which postal-code pattern to enforce per country | 0 |
 | 2 | K-06 and K-12: how long an unsent offline sale may sit, and who may remove a failed one | 2 |
-| 2 | POS and marketplace sales: the same storefront rule, or declared out of scope | 2 |
+| 2 | POS and marketplace sales: the same storefront rule, or declared out of scope | 0 |
 | 2 | Q-04: are a coupon's limits and "first order" counted per store or per customer | 2 |
 | 2 | Q-15: the marketing consent model per channel and per market | 1 |
 | 2 | Q-16: which legal-document versions are approved, by whom and from what date | 4 |
@@ -69,7 +69,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | The order in which the security set and the GCC chain are merged | 1 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 1 |
-| | **total** | **67** |
+| | **total** | **65** |
 
 ## Criteria this page maps to no question — 0
 
@@ -241,13 +241,6 @@ Register section 2.
 
 - `k:467` — How long a sale may wait before the app gives up on it
 - `k:468` — Who may remove a failed sale
-
-## POS and marketplace sales: the same storefront rule, or declared out of scope — 2
-
-Register section 2.
-
-- `d:383` — Order creators outside the storefront (admin, vendor, seller-app POS, marketplace dispatch, sales-channel webh ...
-- `i:636` — The marketplace order materializer follows the owner's rule, refused or deliberately exempt, pinned by a test
 
 ## Q-04: are a coupon's limits and "first order" counted per store or per customer — 2
 

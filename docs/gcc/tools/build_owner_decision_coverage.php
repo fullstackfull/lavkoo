@@ -120,7 +120,6 @@ const ANSWERED_BY = [
     'd:238' => 'order-edit-return',
     'd:241' => 'order-edit-return',
     // `d:360` left on 2026-12-22: PERM-05 is decided and built, and the row is MET. What is left of it is an operator's.
-    'd:383' => 'pos-marketplace',
     'd:466' => 'bnpl',
     'd:467' => 'bnpl',
     'd:468' => 'bnpl',
@@ -151,7 +150,6 @@ const ANSWERED_BY = [
     'i:357' => 'coupon-limits',
     'i:455' => 'legal-versions',
     'i:588' => 'tolerated-claims',
-    'i:636' => 'pos-marketplace',
     'i:856' => 'legal-versions',
     'i:858' => 'legal-versions',
     'j:109' => 'd18',

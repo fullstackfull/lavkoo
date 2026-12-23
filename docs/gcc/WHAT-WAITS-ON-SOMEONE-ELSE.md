@@ -14,14 +14,14 @@ MET. Each carries that sentence as its evidence in the tool, and a guard holds i
 7 more are filed under a class that IS right and wait first on a decision of the owner's all the same -- `d:238`, `e:28`, `e:48`, `e:49`, `e:438`, `j:426`, `k:318`. Each says so in
 its own words, carries that sentence in the tool, and belongs in the one consolidated owner-decision report as well as here.
 
-**155 criteria are not MET.**
+**153 criteria are not MET.**
 
 | what it waits on | criteria |
 |---|---|
 | a CI run reading a test already written | 27 |
 | the source of an add-on this repository does not hold | 6 |
 | production data, or a schema only the deployed install has | 26 |
-| a decision that is the owner's | 60 |
+| a decision that is the owner's | 58 |
 | a human reviewer (legal, accounting, translation) | 14 |
 | a device, an app store or a signed build | 6 |
 | a staging or pilot environment | 5 |
@@ -29,7 +29,7 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 | one of the two app repositories | 0 |
 | a switch that ships off, or a migration not run | 11 |
 | nothing of the kinds above | 0 |
-| **total** | **155** |
+| **total** | **153** |
 
 ## Of those, closable by code — 0
 
@@ -39,7 +39,7 @@ owner's, so each is filed under that class and none is offered here as code.
 
 ## The owner's register, measured against the tracker
 
-`OWNER_DECISION_REGISTER.md` cites **128** criterion ids. **97** name a criterion that is still open, **20** name one that is now
+`OWNER_DECISION_REGISTER.md` cites **128** criterion ids. **96** name a criterion that is still open, **21** name one that is now
 MET, and **11** name no criterion line at all.
 
 This measurement used to read 130 ids, 56 open, 37 MET and 37 naming no criterion, and the note beside it said the last two groups
@@ -59,7 +59,7 @@ while the DECISION is not -- what a large refund is, whether deleting an account
 The 155 references in the dated records under `audits/` and the one handoff are left exactly as written: each says what was true on
 its date.
 
-- names a criterion now MET: `a:779` `d:360` `d:424` `e:375` `e:437` `f:47` `g:299` `i:137` `i:285` `i:589` `i:660` `i:683` `l:332` `m:1412` `m:24` `m:308` `m:541` `m:946` `m:963` `m:996`
+- names a criterion now MET: `a:779` `d:360` `d:383` `d:424` `e:375` `e:437` `f:47` `g:299` `i:137` `i:285` `i:589` `i:660` `i:683` `l:332` `m:1412` `m:24` `m:308` `m:541` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
 ## a CI run reading a test already written — 27
@@ -130,7 +130,7 @@ its date.
 - `axis-m-security-tests-and-deployment.md:1014` — The database can be rolled back
 - `axis-m-security-tests-and-deployment.md:1152` — No migration has run on a real database
 
-## a decision that is the owner's — 60
+## a decision that is the owner's — 58
 
 - `axis-a-six-country-base-and-customer-identity.md:576` — A second account for the same canonical number is refused in every creation path -- **the five self-service paths are built and proven and every other ...
 - `axis-a-six-country-base-and-customer-identity.md:734` — Abandoned-cart reminders, newsletters and cart-marketing sends skip a customer without consent for that storefront and carry an unsubscribe link
@@ -141,7 +141,6 @@ its date.
 - `axis-d-orders-checkout-and-payments.md:145` — Invoice, e-mail, export and courier-cash figures use the order's own currency, not the session or default
 - `axis-d-orders-checkout-and-payments.md:146` — KWD, BHD and OMR amounts keep three decimals through order, wallet and commission -- the **commission** half is now done and the **order** and ...
 - `axis-d-orders-checkout-and-payments.md:241` — A refund made through the flow after an exchange-rate or settings change returns exactly the amount paid
-- `axis-d-orders-checkout-and-payments.md:383` — Order creators outside the storefront (admin, vendor, seller-app POS, marketplace dispatch, sales-channel webhooks, auction claim) apply a documented ...
 - `axis-d-orders-checkout-and-payments.md:466` — A BNPL method is offered only where the storefront's account has it enabled for the order's currency and amount range
 - `axis-d-orders-checkout-and-payments.md:467` — A BNPL order is created only after the provider reports an authorised payment whose amount and currency match the stored payment
 - `axis-d-orders-checkout-and-payments.md:468` — Capture, cancel and partial refund are recorded per attempt and are idempotent
@@ -164,7 +163,6 @@ its date.
 - `axis-i-marketing-policies-and-operations.md:357` — Each selected market has its own coupon amounts, currency, limits, eligible products and budget
 - `axis-i-marketing-policies-and-operations.md:455` — The Saudi baseline pages exist as SA version 1 with their dates
 - `axis-i-marketing-policies-and-operations.md:588` — No customer-visible string or API field says a country is legally compliant; refusals and alerts say not open for checkout or not approved
-- `axis-i-marketing-policies-and-operations.md:636` — The marketplace order materializer follows the owner's rule, refused or deliberately exempt, pinned by a test
 - `axis-i-marketing-policies-and-operations.md:856` — The axis-J legal audit exists, with file evidence
 - `axis-i-marketing-policies-and-operations.md:858` — The audit's findings are carried into requirements that can be checked
 - `axis-j-flutter-customer-app.md:109` — SA, AE and QA prices print with two decimals and their own symbol

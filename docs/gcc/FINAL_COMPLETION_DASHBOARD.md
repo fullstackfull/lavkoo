@@ -16,7 +16,7 @@ two different states** and are two different sections here, which is that direct
 | figure | value | what it is counted from |
 |---|---|---|
 | **Code completion** | **96.0%** (1,695 of 1,766 acceptance criteria are MET or CODED) | `docs/gcc/tracker/axis-*.md` |
-| **Proven by a passing test** | **91.2%** (1,611 of 1,766 are MET) | the same files; MET means a named test or CI job on a named head |
+| **Proven by a passing test** | **91.3%** (1,613 of 1,766 are MET) | the same files; MET means a named test or CI job on a named head |
 | **Launch readiness** | **3 of 10 G0 items fully met** (1 met for what it covers, 6 partly met) | `docs/gcc/G0_AND_STAGING_READINESS_PACK.md` section 1 |
 
 
@@ -33,17 +33,17 @@ allowed to open a market, and that is the state this page reports.
 | **A** | Six-country base and customer identity | 37 | 173 | 161 | 8 | 4 | 97.7% | 93.1% |
 | **B** | Catalogue and products | 18 | 91 | 85 | 3 | 3 | 96.7% | 93.4% |
 | **C** | Inventory and fulfillment | 18 | 94 | 92 | 0 | 2 | 97.9% | 97.9% |
-| **D** | Orders, checkout and payments | 37 | 184 | 168 | 13 | 3 | 98.4% | 91.3% |
+| **D** | Orders, checkout and payments | 37 | 184 | 169 | 12 | 3 | 98.4% | 91.8% |
 | **E** | Wallets, loyalty and financial records | 18 | 97 | 80 | 9 | 8 | 91.8% | 82.5% |
 | **F** | Themes and brand | 16 | 78 | 76 | 1 | 1 | 98.7% | 97.4% |
 | **G** | Admin panel and staff permissions | 20 | 103 | 97 | 1 | 5 | 95.1% | 94.2% |
 | **H** | Shipping and integrations | 34 | 156 | 147 | 5 | 4 | 97.4% | 94.2% |
-| **I** | Marketing, policies and operations | 37 | 186 | 168 | 16 | 2 | 98.9% | 90.3% |
+| **I** | Marketing, policies and operations | 37 | 186 | 169 | 15 | 2 | 98.9% | 90.9% |
 | **J** | Flutter customer app | 20 | 98 | 93 | 2 | 3 | 96.9% | 94.9% |
 | **K** | Flutter seller app | 23 | 104 | 92 | 4 | 8 | 92.3% | 88.5% |
 | **L** | GCC-20 super admin | 18 | 94 | 88 | 0 | 6 | 93.6% | 93.6% |
 | **M** | Security, tests and deployment | 63 | 308 | 264 | 22 | 22 | 92.9% | 85.7% |
-| | **total** | **359** | **1,766** | **1,611** | **84** | **71** | **96.0%** | **91.2%** |
+| | **total** | **359** | **1,766** | **1,613** | **82** | **71** | **96.0%** | **91.3%** |
 
 The axis furthest from done is **E (Wallets, loyalty and financial records)**, at 89 of 97 criteria in code: its open rows are the wallet and loyalty figures that wait on
 the balance-authority decision of section 7.
@@ -51,7 +51,7 @@ A requirement count is not a criterion count: one requirement holds several crit
 
 ## 3. The four lists the directive asks for
 
-Of the 1,766 criteria, 1,611 are MET and **155 are not**. Those 155 are classified by what their own text says
+Of the 1,766 criteria, 1,613 are MET and **153 are not**. Those 153 are classified by what their own text says
 blocks them, in `docs/gcc/WHAT-WAITS-ON-SOMEONE-ELSE.md`, which `build_blocked_list.php` generates and a guard test pins. This page
 reads that classification rather than making a second one, because two tools judging the same lines would disagree and then neither
 could be believed.
@@ -60,14 +60,14 @@ could be believed.
 |---|---|---:|
 | **A — remaining development** | work in one of our own three repositories (0), and the criteria whose text names no blocker of any kind (0) -- every one of those has now been read, and each named a ruling of the owner's | **0** |
 | **B — verification and testing** | waiting on a CI run that reads a test already written (27), and behind a switch that ships off or a migration not yet run (11) | **38** |
-| **C — owner decisions** | a decision that is the owner's (60), a human reviewer in law, accounting or translation (14) | **74** |
+| **C — owner decisions** | a decision that is the owner's (58), a human reviewer in law, accounting or translation (14) | **72** |
 | **D — launch and operations** | production data or the deployed schema (26), a staging or pilot host (5), a device or an app store (6), the source of an add-on this repository does not hold (6) | **43** |
-| | **the four lists** | **155** |
-| | **total not MET** | **155** |
+| | **the four lists** | **153** |
+| | **total not MET** | **153** |
 
 **Read list A before trusting it.** `nothing of the kinds above` means the criterion's sentence names no blocker, which is the honest
 answer and not a claim that the work is waiting to be typed. The directive asks that these be re-audited rather than assumed closed,
-and that re-audit is now finished for all 155: what every axis of it found is the last paragraph of this section.
+and that re-audit is now finished for all 153: what every axis of it found is the last paragraph of this section.
 
 **List B was re-audited criterion by criterion on 2026-12-18, and it read 19.** The directive asks that a criterion not be assumed
 non-executable because an earlier report classified it so, and reading all 19 moved seven of them. Twelve say in their own words that
@@ -77,7 +77,7 @@ refund with who may be a second approver (`g:297`). One needs a second market wi
 the deployed install. One needs a legal reading nobody has given (`m:1015`). The seventh, `d:143`, said it stays CODED because the
 per-row decimal places are "still read from the platform setting at print time", which "no run can close" -- and reading the CODE showed
 that sentence was false when it was written, and that the run the row itself cites had already run green on the three tests that
-disprove it. It was corrected and raised to MET, which is why the criteria not MET are 155 and not 186. No criterion of list B
+disprove it. It was corrected and raised to MET, which is why the criteria not MET are 153 and not 186. No criterion of list B
 turned out to have code left in it, and the blocked list's `closable by code` table was empty again that day.
 
 **List D was read the same way the next day, and it read 28.** One row was standing on a reason already answered: `m:979` said it
@@ -167,10 +167,10 @@ the seller for a new coupon and from the coupon itself for an edit, and a `newCo
 the fix reverted on its own to see which cases it holds up. That row is now CODED waiting on a run rather than filed against an app
 repository, so what remains in list A is the four `nothing of the kinds above` rows alone.
 
-**Every one of the 155 has now been read in its own words, and the last 127 of them on 2026-12-18.** The directive asks that no
+**Every one of the 153 has now been read in its own words, and the last 127 of them on 2026-12-18.** The directive asks that no
 MISSING or CODED criterion be called non-executable because an earlier report classified it so. The classes above were read class by
 class; the axes are the partition that cannot double-count, and all thirteen are now read -- e (19), i (23), l (7) and b (6) in the
-days before, then c (2), f (3), g (6), j (5), a (12), h (11), k (12), d (19) and m (57) today, which is 55 + 127 = 155.
+days before, then c (2), f (3), g (6), j (5), a (12), h (11), k (12), d (19) and m (57) today, which is 55 + 127 = 153.
 **No application code that this track may write was found in any of them.** Four rows read as though work remained and were checked
 against the code rather than against their own prose. `a:230`'s 107 unclassified model tables are the platform dump's, which
 `installation/backup/database.sql` holds and no ref does, and `TableOwnershipTest` carries that boundary as a test of its own.
@@ -253,15 +253,15 @@ lists C and D are each written down in full against their owner, and not before.
 
 ## 10. Two measurements the figures above do not carry
 
-**The tracker's `(10) Next coding task` field is not the backlog, and 222 of its entries are stale. Measured 2026-12-18.**
+**The tracker's `(10) Next coding task` field is not the backlog, and 224 of its entries are stale. Measured 2026-12-18.**
 Each of the 359 requirement cards carries a `(10) Next coding task` line, and the directive asks for the real number of
 remaining programming work rather than the number of MISSING criteria -- so that field is the obvious place to look, and it does not
 answer. 40 of the 359 read Done, None or Nothing. The other 319 read as work. They are not 319 open pieces of
-work: **222 of them sit on a card whose every criterion is already MET and proven**, which is the state 256 of the 359
-cards are in. The field was written once, during Discovery, and was never refreshed as rounds 14 to 23 merged -- 79 of those 222 name a
+work: **224 of them sit on a card whose every criterion is already MET and proven**, which is the state 258 of the 359
+cards are in. The field was written once, during Discovery, and was never refreshed as rounds 14 to 23 merged -- 79 of those 224 name a
 pull request number or a `gcc/` or `wt/` branch, 48 distinct pull request numbers between them, and all three repositories have zero
-open pull requests (`docs/gcc/pull-request-landscape.json`), so what those 79 ask for cannot be started as written. The remaining 97
-open fields sit on the 103 cards that still hold a CODED or MISSING criterion, which is to say they belong to the 155
+open pull requests (`docs/gcc/pull-request-landscape.json`), so what those 79 ask for cannot be started as written. The remaining 95
+open fields sit on the 101 cards that still hold a CODED or MISSING criterion, which is to say they belong to the 153
 criteria of section 3 -- every one of which has now been read in its own words, with no application code this track may write in any of
 them. **So the honest count of remaining programming work is the one section 3 gives, not 319.** The field is left as written, because
 what each entry recorded was true on the day it was written and the criteria beneath it are the half that has been maintained.

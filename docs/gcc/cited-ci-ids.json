@@ -1,9 +1,9 @@
 {
     "why": "What GitHub says every CI id the tracker cites actually is, so \"MET on run N, job M\" can be checked instead of believed.",
     "ids_are": "id => what it is (run or job), the repository that has it, its name, status and conclusion, and the tracker files citing it.",
-    "measured": "2026-12-22 21:18 UTC",
-    "asked_of_github": 5,
-    "ids_cited": 395,
+    "measured": "2026-12-23 01:05 UTC",
+    "asked_of_github": 7,
+    "ids_cited": 402,
     "not_a_ci_id": {
         "10234567890": {
             "reason": "A fabricated transaction_ref in the description of the channel-dispatch test (axis-h): the materialised order carries it as its payment reference, so it is test data written into prose and not a run anybody can read.",
@@ -2270,18 +2270,7 @@
         "49889156771": {
             "conclusion": "failure",
             "kind": "run",
-            "failed": [
-                {
-                    "id": "153855248367",
-                    "name": "Deployment overlay (artifact, deploys nothing)",
-                    "conclusion": "failure"
-                },
-                {
-                    "id": "153855248894",
-                    "name": "What this change asks of a deployment",
-                    "conclusion": "failure"
-                }
-            ]
+            "failed": []
         },
         "50667177318": {
             "conclusion": "failure",
@@ -2359,6 +2348,32 @@
                 {
                     "id": "157928993466",
                     "name": "Deployment overlay (artifact, deploys nothing)",
+                    "conclusion": "failure"
+                }
+            ]
+        },
+        "51167876264": {
+            "conclusion": "failure",
+            "kind": "run",
+            "failed": [
+                {
+                    "id": "158029810315",
+                    "name": "Deployment overlay (artifact, deploys nothing)",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "158029810518",
+                    "name": "What this change asks of a deployment",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "158051481747",
+                    "name": "Storefront tests, MySQL 8",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "158166099005",
+                    "name": "Every test and gate passed or was skipped",
                     "conclusion": "failure"
                 }
             ]
@@ -4209,6 +4224,18 @@
             "head_sha": "dabe4f8a",
             "cited_in": [
                 "axis-d-orders-checkout-and-payments.md"
+            ]
+        },
+        "51167876264": {
+            "kind": "run",
+            "repository": "fullstackfull/lavkoo",
+            "name": "CI",
+            "status": "completed",
+            "conclusion": "failure",
+            "head_sha": "e4549630",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md",
+                "axis-i-marketing-policies-and-operations.md"
             ]
         },
         "131221083251": {
@@ -6922,6 +6949,75 @@
             "status": "completed",
             "conclusion": "success",
             "run": "51149338439",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md"
+            ]
+        },
+        "158029810625": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.3, the-rest)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51167876264",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md"
+            ]
+        },
+        "158029810811": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.3, storefront-security-channels)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51167876264",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md",
+                "axis-i-marketing-policies-and-operations.md"
+            ]
+        },
+        "158051480514": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M except Ad)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51167876264",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md",
+                "axis-i-marketing-policies-and-operations.md"
+            ]
+        },
+        "158051480555": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51167876264",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md",
+                "axis-i-marketing-policies-and-operations.md"
+            ]
+        },
+        "158051481693": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Checkout, payment and permission tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51167876264",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md"
+            ]
+        },
+        "158051482115": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Checkout, payment and permission tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51167876264",
             "cited_in": [
                 "axis-d-orders-checkout-and-payments.md"
             ]
