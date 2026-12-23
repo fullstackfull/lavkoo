@@ -49,7 +49,7 @@ class ACompanyIsWrittenFromItsCountryTest extends TestCase
         'app/Services/Storefront/LegalEntityRegistry.php' => ['(int) $entity->id' => '$entity = $this->forCountry($country);'],
         // An order: the storefront its lines were sold in, which `OrderStorefrontSnapshot` reads from the saved lines.
         'app/Services/Storefront/OrderLegalEntitySnapshot.php' => ['$entity->id' => '$this->registry->forCountry($country)'],
-        'app/Services/Storefront/InvoiceNumberAllocator.php' => ['$this->entityIdOf($order)' => "data_get(\$order, 'legal_entity_id')"],
+        'app/Services/Storefront/CompanyNumberSeries.php' => ['$this->entityIdOf($order)' => "data_get(\$order, 'legal_entity_id')"],
         // The wallet and the points: the market of the payment, or the storefront the request is served from.
         'app/Services/Storefront/LedgerAttribution.php' => ['$this->legalEntities->forCountry($country)?->id' => '$this->legalEntities->forCountry($country)'],
         'app/Services/Storefront/StorefrontLegalAcceptanceRecorder.php' => ['(int) $entity->id' => '$this->companies->forCountry($storefrontCountry)'],

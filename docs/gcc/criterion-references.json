@@ -71,6 +71,7 @@
             "i:636": "The marketplace order materializer follows the owner's rule,",
             "i:660": "The cart and checkout screens show the notice and disable Pr",
             "i:683": "Every change made through the panel is permission-gated and ",
+            "i:859": "A refund on an invoiced order is given a credit note numbere",
             "j:426": "Points are earned in the storefront the order was placed in,",
             "k:206": "A seller or staff token carries the markets and entities it ",
             "k:207": "Choosing a market in the app never grants access: X-Storefro",
@@ -169,6 +170,9 @@
             "m:688": "A cross-border order keeps source storefront inventory and s",
             "m:757": "Stock pools, publications and the own-warehouse authority ar",
             "m:949": "A feature is classified BEFORE it is designed (The order hel"
+        },
+        "docs/gcc/GCC-13-LEGAL-ENTITIES.md": {
+            "i:859": "A refund on an invoiced order is given a credit note numbere"
         },
         "docs/gcc/GCC-14C-STAFF-COUNTRY-SCOPES.md": {
             "g:255": "An employee is scoped by legal entity as well as by country "

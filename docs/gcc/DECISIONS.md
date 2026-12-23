@@ -3118,3 +3118,25 @@ Taken on 2026-12-23 under the owner's delegation of 2026-12-20. It carries out t
 **What stays open.** A text an operator typed into the database is not scanned.
 
 **Proof.** `ComplianceClaimScanTest`, `ComplianceClaimPayloadsTest`.
+
+### A refund on an invoiced order gets a credit note of the company that sold it, and it ships off (`i:859`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+
+**What is decided.** One note for each time money of an invoiced order is given back: a refund a desk marks paid, a cancellation that pays the wallet, a refund an
+operator sends through the gateway alone. The notes are counted in a sequence of their own under the key of the company that sold the order. A note is issued once the
+refund has committed and is printed on a page behind the invoice, on every copy of it. It states the amount in the money of the invoice.
+
+**Refused, and why.** Drawing the notes from the sequence of the invoices: the owner has not chosen the form of either number, and two kinds of paper in one sequence
+cannot be told apart later. Issuing the note inside the refund's own transaction: a lock on a company's series would then hold up its refunds, and a note that failed
+would refuse a customer their money. Noting the return of an edit: the invoice of an edited order is printed again with the lower amounts, so the money would come off twice.
+
+**What changes.** As it ships, nothing. With the switch on and a format given, an order whose invoice carries a number of its company has its notes behind it.
+
+**How to reverse it.** `GCC_CREDIT_NOTES_ENABLED=false`. Notes already issued stay in their table and are not printed.
+
+**What stays open.** It is switched off and has no format: the form of the number is the owner's. What tax a note must state, and whether the return of an edit needs one,
+is a tax adviser's to say for each country (Q-11). A gateway refund of a payment for several orders names no single order and gets no note. Electronic invoicing is not
+built for any country, because no adviser has recorded a rule for one.
+
+**Proof.** `ARefundOfAnInvoicedOrderIsGivenACreditNoteTest`, `InvoiceSeriesNumberOnTheScreenTest`, `InvoiceNumberConcurrencyTest`, `ElectronicInvoicingWaitsForARecordedRuleTest`.

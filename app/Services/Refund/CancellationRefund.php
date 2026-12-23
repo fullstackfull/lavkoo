@@ -67,6 +67,7 @@ final class CancellationRefund
         private readonly SensitiveAdminAction $sensitive,
         private readonly AuditLogger $audit,
         private readonly AWalletSaleAtAShopsTill $walletSales,
+        private readonly CreditNotes $creditNotes,
     ) {
     }
 
@@ -178,6 +179,10 @@ final class CancellationRefund
 
         if ($paid && $payout !== null) {
             $this->payout->record(what: GivenBack::onCancellation($canceled['id']), order: $canceled, payout: $payout);
+        }
+
+        if ($paid) {
+            $this->creditNotes->afterMoneyWasGivenBack($canceled['id']);
         }
 
         $this->record(order: $canceled, statusBefore: $statusBefore, credit: $credit, paid: $paid, channel: $channel, courierId: $courierId);

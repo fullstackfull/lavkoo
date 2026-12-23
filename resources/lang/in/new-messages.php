@@ -646,4 +646,9 @@ return [
 	'the_rates_you_set_here_are_used_to_work_out_the_tax_on_orders' => 'यहाँ तय की गई दरों से ही ऑर्डर पर कर की गणना होती है।',
 	'add_your_tin_upload_the_certificate_and_set_its_expiry_date' => 'अपना टीआईएन जोड़ें, प्रमाणपत्र अपलोड करें और उसकी समाप्ति तिथि दर्ज करें',
 	'you_can_apply_vat_or_taxes_by_order_by_product_or_by_category' => 'आप ऑर्डर, उत्पाद या श्रेणी के अनुसार वैट या कर लगा सकते हैं।',
+	'credit_note' => 'क्रेडिट नोट',
+	'credit_note_number' => 'क्रेडिट नोट संख्या',
+	'credit_note_date' => 'क्रेडिट नोट की तारीख',
+	'of_the_invoice' => 'जिस चालान का',
+	'amount_given_back' => 'लौटाई गई राशि',
 ];

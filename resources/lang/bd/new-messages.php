@@ -807,4 +807,9 @@ return [
 	'the_rates_you_set_here_are_used_to_work_out_the_tax_on_orders' => 'আপনি এখানে যে হার নির্ধারণ করেন, তা দিয়েই অর্ডারের কর হিসাব করা হয়।',
 	'add_your_tin_upload_the_certificate_and_set_its_expiry_date' => 'আপনার টিআইএন যোগ করুন, সনদ আপলোড করুন এবং তার মেয়াদ শেষের তারিখ দিন',
 	'you_can_apply_vat_or_taxes_by_order_by_product_or_by_category' => 'আপনি অর্ডার, পণ্য বা বিভাগ অনুসারে ভ্যাট বা কর প্রয়োগ করতে পারেন।',
+	'credit_note' => 'ক্রেডিট নোট',
+	'credit_note_number' => 'ক্রেডিট নোট নম্বর',
+	'credit_note_date' => 'ক্রেডিট নোটের তারিখ',
+	'of_the_invoice' => 'যে ইনভয়েসের',
+	'amount_given_back' => 'ফেরত দেওয়া অর্থ',
 ];

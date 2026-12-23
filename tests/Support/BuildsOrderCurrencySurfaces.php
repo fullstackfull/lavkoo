@@ -68,6 +68,7 @@ trait BuildsOrderCurrencySurfaces
                 $table->string('order_due_payment_status')->nullable();
                 $table->decimal('order_return_amount', 40, 20)->default(0);
                 $table->string('order_return_payment_status')->nullable();
+                $table->string('order_return_payment_method')->nullable();
                 $table->timestamps();
             });
         }

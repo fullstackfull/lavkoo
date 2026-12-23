@@ -2,6 +2,8 @@
 
 namespace Tests\Support\Concurrency;
 
+use App\Services\Refund\CreditNotes;
+use App\Services\Storefront\CompanyNumberSeries;
 use App\Services\Storefront\InvoiceNumberAllocator;
 use Illuminate\Support\Str;
 
@@ -39,6 +41,27 @@ final class InvoiceNumberOperations
         $line = strip_tags(view((string) $args['paper'], ['order' => self::orderOf($args)])->render());
 
         return ['order' => (int) $args['order'], 'formatted' => trim(Str::afterLast($line, ':'))];
+    }
+
+    /**
+     * One credit note taken the way {@see CreditNotes} takes it, for one refund of an order that has an invoice.
+     *
+     * @param array{order: int, refund: int, series: string, format: string} $args
+     * @return array{order: int, formatted: ?string}
+     */
+    public static function creditNote(array $args): array
+    {
+        $order = self::orderOf($args);
+
+        return ['order' => (int) $args['order'], 'formatted' => app(CompanyNumberSeries::class)->take(
+            table: CreditNotes::TABLE,
+            paper: ['source_type' => 'refund', 'source_id' => (int) $args['refund']],
+            series: (string) $args['series'],
+            format: (string) $args['format'],
+            order: $order,
+            dated: $order->created_at,
+            andWrite: ['order_id' => $order->id, 'invoice_number' => 'INV-' . $order->id, 'amount' => '1.234', 'currency' => 'KWD'],
+        )];
     }
 
     /** Configuration is per PROCESS: the test's own config() call does not reach a worker, and the series ships off. */

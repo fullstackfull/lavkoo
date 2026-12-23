@@ -1065,5 +1065,6 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
         </table>
     </div>
 </div>
+@include('partials.invoice._credit-notes')
 </body>
 </html>

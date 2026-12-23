@@ -2580,6 +2580,17 @@ return [
             'enabled' => filter_var(env('GCC_INVOICE_SERIES_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
             'format' => env('GCC_INVOICE_SERIES_FORMAT'),
         ],
+
+        /*
+         * The credit notes of an invoiced order (R-018): one for each refund, numbered in a sequence of their own under the same company's series key, and
+         * printed behind the invoice. Ships off and with no format, for the same reason the series above does, and takes the same tokens; {year} is the
+         * year the note is issued in. It asks nothing of an order whose invoice has no number, so it does nothing while the series is off.
+         * See App\Services\Refund\CreditNotes.
+         */
+        'credit_notes' => [
+            'enabled' => filter_var(env('GCC_CREDIT_NOTES_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+            'format' => env('GCC_CREDIT_NOTES_FORMAT'),
+        ],
     ],
 
     /*

@@ -7,7 +7,7 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-72 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+73 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
@@ -18,7 +18,7 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 60 |
+| a CI run reading a test already written | 61 |
 | the source of an add-on this repository does not hold | 1 |
 | production data, or a schema only the deployed install has | 21 |
 | a decision that is the owner's | 29 |
@@ -27,17 +27,15 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 | a staging or pilot environment | 5 |
 | a set of open pull requests that no longer exists | 0 |
 | one of the two app repositories | 0 |
-| a switch that ships off, or a migration not run | 7 |
+| a switch that ships off, or a migration not run | 6 |
 | nothing of the kinds above | 0 |
 | **total** | **137** |
 
-## Of those, closable by code — 1
+## Of those, closable by code — 0
 
 Read one by one rather than matched by a pattern. `nothing of the kinds above` is now EMPTY: the last four rows were read on 2026-12-19 and each named a ruling of the
 owner's, so each is filed under that class and none is offered here as code.
 
-- `axis-i-marketing-policies-and-operations.md:859` — (no longer unclassified)
-  - needs: a credit note for a refund on an invoiced order, numbered in the series of the company that sold it
 
 ## The owner's register, measured against the tracker
 
@@ -64,7 +62,7 @@ its date.
 - names a criterion now MET: `a:234` `a:576` `a:734` `a:779` `a:780` `c:353` `d:360` `d:383` `d:424` `e:375` `e:397` `e:437` `f:47` `g:299` `i:113` `i:137` `i:285` `i:589` `i:660` `i:683` `l:332` `m:1172` `m:1193` `m:1259` `m:1303` `m:1412` `m:24` `m:308` `m:427` `m:541` `m:618` `m:780` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
-## a CI run reading a test already written — 60
+## a CI run reading a test already written — 61
 
 - `axis-a-six-country-base-and-customer-identity.md:211` — A Storefront has an identity distinct from its Country
 - `axis-a-six-country-base-and-customer-identity.md:737` — Registration and the account page show and store the choices in the website and the app
@@ -109,6 +107,7 @@ its date.
 - `axis-i-marketing-policies-and-operations.md:856` — The axis-J legal audit exists, with file evidence
 - `axis-i-marketing-policies-and-operations.md:857` — It is where the people who need it can find it
 - `axis-i-marketing-policies-and-operations.md:858` — The audit's findings are carried into requirements that can be checked
+- `axis-i-marketing-policies-and-operations.md:859` — A refund on an invoiced order is given a credit note numbered in the selling company's own series, and electronic invoicing is built for a country ...
 - `axis-i-marketing-policies-and-operations.md:860` — The customer app ships no legal, licence or company text of the old brand or of a country outside the six, in its language files or in its code
 - `axis-i-marketing-policies-and-operations.md:862` — Both apps look an address up only through the platform's own server and read no feed of the old brand, and no screen opens the health records of the ...
 - `axis-k-flutter-seller-app.md:206` — A seller or staff token carries the markets and entities it may use; a request for a market outside the grant is refused by the server whatever the ...
@@ -215,12 +214,11 @@ its date.
 - `axis-m-security-tests-and-deployment.md:860` — Migrations are rehearsed on a structure-only snapshot of the real Saudi schema and fail closed when it differs
 - `axis-m-security-tests-and-deployment.md:927` — The existing database stays compatible: new code runs against the pilot server's real schema
 
-## a switch that ships off, or a migration not run — 7
+## a switch that ships off, or a migration not run — 6
 
 - `axis-a-six-country-base-and-customer-identity.md:62` — An operator opens or closes one market without editing code and without touching the others -- **closing** is met outright: `gcc:storefront:state ...
 - `axis-a-six-country-base-and-customer-identity.md:430` — An operator can switch each market on and off separately (PR 111 (gcc/p1-storefront-lifecycle, 7e19d284) keeps a state for each storefront in ...
 - `axis-h-shipping-and-integrations.md:751` — The store's categories map to each channel's categories per
 - `axis-h-shipping-and-integrations.md:752` — The store's brands map to each channel's brand ids per
 - `axis-h-shipping-and-integrations.md:753` — Product type is chosen from the channel's own list, not typed per draft
-- `axis-i-marketing-policies-and-operations.md:859` — A refund on an invoiced order is given a credit note numbered in the selling company's own series, and electronic invoicing is built for a country ...
 - `axis-m-security-tests-and-deployment.md:758` — Channel orders land in the right country's inventory and follow the sale rule

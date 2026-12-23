@@ -5,6 +5,7 @@ namespace App\Services\MyFatoorah;
 use App\Enums\MyFatoorah\AttemptStatus;
 use App\Models\MyFatoorahPaymentAttempt;
 use App\Models\MyFatoorahRefund;
+use App\Services\Refund\CreditNotes;
 use App\Services\Storefront\RefundPayout;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -181,6 +182,10 @@ class RefundService
             'last_error_message' => null,
         ])->save();
 
+        if ($refund->status === MyFatoorahRefund::STATUS_EXECUTED) {
+            app(CreditNotes::class)->afterMoneyWasGivenBack($refund->order_id);
+        }
+
         return ['ok' => true, 'refund' => $refund->refresh()];
     }
 
@@ -335,6 +340,8 @@ class RefundService
             'approved_by' => $approvedBy,
             'executed_at' => now(),
         ])->save();
+
+        app(CreditNotes::class)->afterMoneyWasGivenBack($refund->order_id);
     }
 
     /**
