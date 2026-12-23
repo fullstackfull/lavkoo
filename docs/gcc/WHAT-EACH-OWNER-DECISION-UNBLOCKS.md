@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**42 criteria hang off a decision: 36 filed under the owner class and 6 filed elsewhere while waiting on one first. They are answered by 26 questions, and every one of those is in the register today.**
+**35 criteria hang off a decision: 29 filed under the owner class and 6 filed elsewhere while waiting on one first. They are answered by 21 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -33,13 +33,13 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 1 | Financial decision 5: what happens when a refund takes back more points than are held | 0 |
 | 1 | Financial decision 9: how a figure summed over SIX currencies is displayed | 0 |
 | 1 | The three measured arithmetic defects, which all sit behind financial decision 1 | 1 |
-| 1 | The reserved money rules of D18 and its family | 4 |
+| 1 | The reserved money rules of D18 and its family | 3 |
 | 1 | Item 11: what a return naming no order line means | 0 |
 | 1 | Item 19: which currencies this MyFatoorah account is contracted to settle | 1 |
 | 1 | Is an order edit's RETURN a share of the original payment | 0 |
 | 1 | Whose money is a rider's cash-in-hand figure | 0 |
 | 2 | Does a storefront need an identity distinct from its country | 0 |
-| 2 | The canonical phone column, or a suffix scan | 1 |
+| 2 | The canonical phone column, or a suffix scan | 0 |
 | 2 | The chosen canonical URL form, and whether the Saudi root stays at `/` | 0 |
 | 2 | PERM-05: the per-guest secret on every guest route | 0 |
 | 2 | The shape of an invoice number, and the moment it is issued | 1 |
@@ -49,10 +49,10 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 2 | K-06 and K-12: how long an unsent offline sale may sit, and who may remove a failed one | 2 |
 | 2 | POS and marketplace sales: the same storefront rule, or declared out of scope | 0 |
 | 2 | Q-04: are a coupon's limits and "first order" counted per store or per customer | 0 |
-| 2 | Q-15: the marketing consent model per channel and per market | 1 |
+| 2 | Q-15: the marketing consent model per channel and per market | 0 |
 | 2 | Q-16: which legal-document versions are approved, by whom and from what date | 2 |
 | 2 | R-105: how long each historical table is kept | 1 |
-| 2 | Q-32 and Q-44: which Firebase project, and whether the one seller topic is retired | 2 |
+| 2 | Q-32 and Q-44: which Firebase project, and whether the one seller topic is retired | 0 |
 | 2 | L-13: what personal data an alert body and a platform-admin list may show | 0 |
 | 2 | Whether the seller app's VAT and tax surface is bound to the granted markets, or retired | 0 |
 | 2 | Whether a shop's staff get push tokens of their own | 0 |
@@ -66,10 +66,10 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 3 | GCC-20's write levels: only level 1 can be granted | 2 |
 | 4 | An operation noon does not publish | 1 |
 | 4 | Whether the audit branch's documents reach `main` at all | 1 |
-| 4 | The order in which the security set and the GCC chain are merged | 1 |
+| 4 | The order in which the security set and the GCC chain are merged | 0 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
-| 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 1 |
-| | **total** | **42** |
+| 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 0 |
+| | **total** | **35** |
 
 ## Criteria this page maps to no question — 0
 
@@ -144,11 +144,10 @@ Register section 1.
 
 - `e:396` — The four wallet writers apply one conversion, with no double conversion
 
-## The reserved money rules of D18 and its family — 4
+## The reserved money rules of D18 and its family — 3
 
 Register section 1.
 
-- `e:397` — Points-to-wallet, refund and referral credits are computed with the same helper
 - `j:109` — SA, AE and QA prices print with two decimals and their own symbol
 - `j:427` — Point-to-wallet conversion credits the wallet of the same storefront, at that storefront's rate
 - `m:930` — Integrations
@@ -158,12 +157,6 @@ Register section 1.
 Register section 1.
 
 - `d:811` — No payment path falls back to USD or to the first active currency
-
-## The canonical phone column, or a suffix scan — 1
-
-Register section 2.
-
-- `a:576` — A second account for the same canonical number is refused in every creation path -- **the five self-service pa ...
 
 ## The shape of an invoice number, and the moment it is issued — 1
 
@@ -178,12 +171,6 @@ Register section 2.
 - `k:467` — How long a sale may wait before the app gives up on it
 - `k:468` — Who may remove a failed sale
 
-## Q-15: the marketing consent model per channel and per market — 1
-
-Register section 2.
-
-- `a:734` — Abandoned-cart reminders, newsletters and cart-marketing sends skip a customer without consent for that storef ...
-
 ## Q-16: which legal-document versions are approved, by whom and from what date — 2
 
 Register section 2.
@@ -196,13 +183,6 @@ Register section 2.
 Register section 2.
 
 - `i:861` — Each historical table (the audit trail, the ledgers, the stock movements and the orders) has a recorded period ...
-
-## Q-32 and Q-44: which Firebase project, and whether the one seller topic is retired — 2
-
-Register section 2.
-
-- `i:113` — The topics Saudi apps already hold keep receiving messages
-- `m:780` — A queued e-mail, SMS, WhatsApp or push message uses its storefront's sender, language, currency and audience; ...
 
 ## Does an Amazon listing get a row per marketplace, or stay one row per account — 1
 
@@ -247,12 +227,6 @@ Register section 4.
 
 - `m:1389` — README, STATUS and CLAUDE.md no longer contradict the charter, and the audit branch says the same
 
-## The order in which the security set and the GCC chain are merged — 1
-
-Register section 4.
-
-- `m:1172` — A tested merge order covers the security set and the GCC chain together
-
 ## Listing a market, which stays forbidden whatever else is answered — 4
 
 Register section 6.
@@ -261,9 +235,3 @@ Register section 6.
 - `e:48` — Points earned on a KW order leave the SA points balance unchanged
 - `e:49` — Converting KW points credits only the KW wallet at the KW exchange rate
 - `e:438` — The credit goes to the wallet of the market where it was made
-
-## The switch that narrows a seller's customer lookups to the customers that shop has served or added — 1
-
-Register section 5.
-
-- `a:780` — A seller's customer search returns only customers they may serve

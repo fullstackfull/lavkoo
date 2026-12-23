@@ -265,8 +265,6 @@ const READ_RATHER_THAN_MATCHED = [
     'e:415' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'a:211' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'b:404' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
-    'a:234' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
-    'a:302' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'b:29' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'b:52' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'b:363' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
@@ -282,8 +280,6 @@ const READ_RATHER_THAN_MATCHED = [
         'it cannot be built from this repository alone: 70 of the 166 tables the code names are created by no migration and the'
         . ' baseline dump is in no ref',
     ],
-    'c:350' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
-    'c:353' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'd:144' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'd:145' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'd:238' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
@@ -311,8 +307,6 @@ const READ_RATHER_THAN_MATCHED = [
     'l:330' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'g:342' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'h:484' => ["a decision that is the owner's", 'is one decision the owner has to make'],
-    'i:181' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
-    'i:184' => ['a CI run reading a test already written', 'What is left is a CI run reading that test.'],
     'm:430' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'h:715' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'a:737' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
@@ -336,15 +330,10 @@ const READ_RATHER_THAN_MATCHED = [
         'What remains is one line to repoint once risk R-117 (whether the seller app follows a storefront theme at all) is answered'
         . ' and GCC-07 lands',
     ],
-    'm:618' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:287' => ["a decision that is the owner's", "which is a release decision and not this branch's"],
     'm:376' => [
         "a decision that is the owner's",
         "Setting protection is a repository-admin action and the owner's",
-    ],
-    'm:427' => [
-        'a CI run reading a test already written',
-        'What is left is a CI run reading that test.',
     ],
     'm:757' => ['production data, or a schema only the deployed install has', 'no second market has a shelf in any real installation'],
     'm:883' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
@@ -357,9 +346,6 @@ const READ_RATHER_THAN_MATCHED = [
         "closing it is a pass over those reports with the author's agreement",
     ],
     'm:452' => ["a decision that is the owner's", 'His answer on DR-7 and on DR-8 would settle it'],
-    'm:1193' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
-    'm:1259' => ['a CI run reading a test already written', 'What is left is a CI run reading `OpenQuestionsRegisterIsCurrentTest`.'],
-    'm:1303' => ['a CI run reading a test already written', 'What is left is a CI run reading that test.'],
     'm:1387' => [
         "a decision that is the owner's",
         'the charter and the D-01B authorization name no branch of their own',

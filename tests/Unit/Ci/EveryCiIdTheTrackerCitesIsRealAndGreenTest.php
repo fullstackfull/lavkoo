@@ -117,7 +117,9 @@ class EveryCiIdTheTrackerCitesIsRealAndGreenTest extends TestCase
     // 134602504178, 134602504192) and axis-m:1172 the run that tested the merge order (44277028272). All five are recorded `success`.
     // 2026-12-23: 395 -> 402. axis-d:383 and axis-i:636 were raised to MET on run 51167876264: its six green jobs that read the tests of
     // the tills and of the marketplaces, and the run itself, whose own conclusion is `failure` and is cited as such.
-    private const IDS_COLLECTED = 402;
+    // 2026-12-23, later: 402 -> 427. Twenty rows were raised to MET on run 51243994489: twenty-four of its jobs, each recorded `success`,
+    // and the run itself, whose own conclusion is `failure` for the deployment job that is red by design.
+    private const IDS_COLLECTED = 427;
 
     private const REPOSITORIES = ['fullstackfull/lavkoo', 'fullstackfull/lavkooapp', 'fullstackfull/lavkooappseller'];
 

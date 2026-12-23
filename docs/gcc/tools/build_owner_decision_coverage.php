@@ -109,9 +109,6 @@ const QUESTIONS = [
 
 /** Where each criterion that hangs off a decision is answered, as `axis:line => the key of the question above`. */
 const ANSWERED_BY = [
-    'a:576' => 'phone-column',
-    'a:734' => 'consent-model',
-    'a:780' => 'seller-customer-search',
     'd:77' => 'invoice-number',
     // `d:360` left on 2026-12-22: PERM-05 is decided and built, and the row is MET. What is left of it is an operator's.
     'd:466' => 'bnpl',
@@ -123,7 +120,6 @@ const ANSWERED_BY = [
     'e:49' => 'list-a-market',
     // `e:375` left on 2026-12-22: financial decision 11 answered it and the row is MET.
     'e:396' => 'arithmetic-defects',
-    'e:397' => 'd18',
     // 'e:437' was mapped to 'arithmetic-defects' and is REMOVED, 2026-12-21: open financial decision 4 (E-V1) was taken under the
     // owner's delegation, the correction is the shipped default, and the criterion was raised to MET on run 50713690716. A criterion
     // that is MET waits on nobody, so leaving it here would say somebody still owes an answer for a row that is not waiting.
@@ -131,7 +127,6 @@ const ANSWERED_BY = [
     'h:484' => 'marketplace-listing-row',
     'h:189' => 'tax-regime',
     'h:365' => 'noon-listings',
-    'i:113' => 'push-topics',
     'i:455' => 'legal-versions',
     'j:109' => 'd18',
     'i:861' => 'retention',
@@ -152,9 +147,7 @@ const ANSWERED_BY = [
     'm:450' => 'security-annex',
     'm:452' => 'security-annex',
     'm:688' => 'tax-regime',
-    'm:780' => 'push-topics',
     'm:930' => 'd18',
-    'm:1172' => 'merge-order',
     'm:1387' => 'authorization-branches',
     'm:1389' => 'audit-branch',
 ];
