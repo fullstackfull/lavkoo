@@ -104,7 +104,7 @@ class DispatchedOrderReachesTorodTest extends TorodTestCase
     private function aCourierDeliversInTheEmiratesForDirhams(): void
     {
         config(['fulfillment.currency' => 'AED', 'fulfillment.providers.torod_point.routes' => ['AE:AE']]);
-        $this->realSends(['default_country' => 'AE']);
+        $this->realSends(['default_country' => 'AE', 'storefront_country' => 'AE', 'settlement_currencies' => ['AED']]);
         ProviderCity::create([
             'provider' => 'torod_point', 'external_id' => self::CITY_OF_DUBAI, 'name_ar' => 'دبي', 'name_en' => 'Dubai', 'region_external_id' => '9001',
             'normalized_ar' => ArabicText::normalize('دبي'), 'normalized_en' => ArabicText::normalize('Dubai'),

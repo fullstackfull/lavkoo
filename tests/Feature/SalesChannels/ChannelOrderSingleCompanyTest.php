@@ -188,6 +188,9 @@ class ChannelOrderSingleCompanyTest extends DispatchTestCase
      * because the point of that gate is that a run which has held the account for an hour still stops at the next call after somebody
      * pauses a market. Memoising it would buy back these queries and lose exactly the property it exists for.
      *
+     * **Raised by one on a real engine and by two on SQLite when a carrier's lists were kept per account**: one look at whether `provider_catalog_items` has its country column, which a
+     * process takes once and not once an order.
+     *
      * The figure is pinned rather than relaxed so that the NEXT change to this path has to be read by somebody. If it rises again, find
      * out which read was added before changing the number.
      */
@@ -197,7 +200,7 @@ class ChannelOrderSingleCompanyTest extends DispatchTestCase
 
         $queries = $this->queriesOf(fn () => $this->dispatcher()->dispatch($mapping));
 
-        $this->assertSame(in_array(DB::getDriverName(), ['mysql', 'mariadb'], true) ? 90 : 110, $queries);
+        $this->assertSame(in_array(DB::getDriverName(), ['mysql', 'mariadb'], true) ? 91 : 112, $queries);
         $this->assertSame(1, DB::table('orders')->count());
     }
 }

@@ -25,8 +25,8 @@ class ProductCodeLookupGuardTest extends TestCase
      */
     private const LOOKUPS = [
         'app/Http/Controllers/Admin/Fulfillment/TorodMatchingController.php' => [
-            'count' => 2, 'sites' => ['E2'], 'routed' => true,
-            'reason' => 'The matching picker searches by name, SKU or barcode; ProductCodeScope::restrictToCountry keeps it to the provider\'s country.',
+            'count' => 3, 'sites' => ['E2'], 'routed' => true,
+            'reason' => 'The matching picker searches by name, SKU or barcode; ProductCodeScope::restrictToCountry keeps it to the provider\'s country. The third is the search of the carrier\'s own items, of one account, and names no product.',
         ],
         'app/Http/Controllers/Admin/OperationalCosts/ProductCostController.php' => [
             'count' => 2, 'sites' => ['F1'], 'routed' => true,
