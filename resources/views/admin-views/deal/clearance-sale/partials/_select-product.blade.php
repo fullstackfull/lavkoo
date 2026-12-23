@@ -27,7 +27,7 @@
                                         {{ translate('Price') }}:
                                     </span>
 
-                                    <strong>{{setCurrencySymbol(usdToDefaultCurrency(amount: $product['unit_price']))}}</strong>
+                                    <strong>{{productMoney(product: $product, amount: $product['unit_price'])}}</strong>
                                 </span>
                                 @if($product->product_type == 'physical')
                                     <span class="text-nowrap cat-item border--end">
@@ -64,7 +64,7 @@
                                 <div class="input-group-append select-wrapper">
                                     <select name="discount_type[{{ $product->id }}]" id="" class="form-select shadow-none h-auto border-0">
                                         <option value="percentage">%</option>
-                                        <option value="flat">{{ getCurrencySymbol(currencyCode: getCurrencyCode()) }}</option>
+                                        <option value="flat">{{ app(\App\Services\Catalogue\ProductMoneyUnit::class)->symbolOf(product: $product) }}</option>
                                     </select>
                                 </div>
                             </div>

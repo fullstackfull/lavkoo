@@ -6,6 +6,7 @@ namespace App\Services;
 use App\Events\RestockProductNotificationEvent;
 use App\Models\Color;
 use App\Services\Catalog\BulkImportCountry;
+use App\Services\Catalogue\PostedProductFigures;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Storefront\LegalEntityRegistry;
 use App\Services\Storefront\ProductCountry;
@@ -476,7 +477,7 @@ class ProductService
                 }
                 $item = [];
                 $item['type'] = $str;
-                $item['price'] = currencyConverter(abs($request['price_' . str_replace('.', '_', $str)]));
+                $item['price'] = $this->amountAsStored(typed: abs($request['price_' . str_replace('.', '_', $str)]));
                 $item['sku'] = $request['sku_' . str_replace('.', '_', $str)];
                 // `abs()` is left here on purpose. It is now unreachable with anything but a non-negative number --
                 // `PostedProductFigures::rules()` names every posted `qty_*` field -- so it changes no value;
@@ -660,12 +661,12 @@ class ProductService
             'variation' => $request['product_type'] == 'physical' ? json_encode($variations) : json_encode([]),
             'digital_product_file_types' => $request->has('extensions_type') ? $request->get('extensions_type') : [],
             'digital_product_extensions' => $digitalFileCombinations,
-            'unit_price' => currencyConverter(amount: $request['unit_price']),
+            'unit_price' => $this->amountAsStored(typed: $request['unit_price']),
             'purchase_price' => 0,
-            'tax' => $request['tax_type'] == 'flat' ? currencyConverter(amount: $request['tax']) : $request['tax'],
+            'tax' => $request['tax_type'] == 'flat' ? $this->amountAsStored(typed: $request['tax']) : $request['tax'],
             'tax_type' => $request->get('tax_type', 'percent'),
             'tax_model' => $request['tax_model'],
-            'discount' => $request['discount_type'] == 'flat' ? currencyConverter(amount: $request['discount']) : $request['discount'],
+            'discount' => $request['discount_type'] == 'flat' ? $this->amountAsStored(typed: $request['discount']) : $request['discount'],
             'discount_type' => $request['discount_type'],
             'attributes' => $request['product_type'] == 'physical' ? json_encode($request['choice_attributes']) : json_encode([]),
             // `abs()` stood here. It was reached with the posted string itself, so a variant quantity of 'banana' or '' was
@@ -683,7 +684,7 @@ class ProductService
             // removes one); with no governance configured requiresModeration() returns false, so the
             // behaviour is unchanged.
             'request_status' => $addedBy == 'admin' ? 1 : ((getWebConfig(name: 'new_product_approval') == 1 || app(\App\Services\Marketplace\CategoryGovernanceService::class)->requiresModeration($request['category_id'])) ? 0 : 1),
-            'shipping_cost' => $request['product_type'] == 'physical' ? currencyConverter(amount: $request['shipping_cost']) : 0,
+            'shipping_cost' => $request['product_type'] == 'physical' ? $this->amountAsStored(typed: $request['shipping_cost']) : 0,
             'multiply_qty' => ($request['product_type'] == 'physical') ? ($request['multiply_qty'] == 'on' ? 1 : 0) : 0, //to be changed in form multiply_qty
             'color_image' => json_encode($processedImages['colored_image_names']),
             'images' => json_encode($processedImages['image_names']),
@@ -743,12 +744,12 @@ class ProductService
             'variation' => $request['product_type'] == 'physical' ? json_encode($variations) : json_encode([]),
             'digital_product_file_types' => $request->has('extensions_type') ? $request->get('extensions_type') : [],
             'digital_product_extensions' => $digitalFileCombinations,
-            'unit_price' => currencyConverter(amount: $request['unit_price']),
+            'unit_price' => $this->amountAsStored(typed: $request['unit_price']),
             'purchase_price' => 0,
-            'tax' => $request['tax_type'] == 'flat' ? currencyConverter(amount: $request['tax']) : $request['tax'],
+            'tax' => $request['tax_type'] == 'flat' ? $this->amountAsStored(typed: $request['tax']) : $request['tax'],
             'tax_type' => $request['tax_type'],
             'tax_model' => $request['tax_model'],
-            'discount' => $request['discount_type'] == 'flat' ? currencyConverter(amount: $request['discount']) : $request['discount'],
+            'discount' => $request['discount_type'] == 'flat' ? $this->amountAsStored(typed: $request['discount']) : $request['discount'],
             'discount_type' => $request['discount_type'],
             'attributes' => $request['product_type'] == 'physical' ? json_encode($request['choice_attributes']) : json_encode([]),
             // `abs()` stood here. It was reached with the posted string itself, so a variant quantity of 'banana' or '' was
@@ -788,15 +789,15 @@ class ProductService
             ];
         }
 
-        if ($updateBy == 'seller' && getWebConfig(name: 'product_wise_shipping_cost_approval') == 1 && $product->shipping_cost != currencyConverter($request->shipping_cost)) {
+        if ($updateBy == 'seller' && getWebConfig(name: 'product_wise_shipping_cost_approval') == 1 && $product->shipping_cost != $this->amountAsStored(typed: $request->shipping_cost)) {
             $dataArray += [
-                'temp_shipping_cost' => currencyConverter($request->shipping_cost),
+                'temp_shipping_cost' => $this->amountAsStored(typed: $request->shipping_cost),
                 'is_shipping_cost_updated' => 0,
                 'shipping_cost' => $product->shipping_cost,
             ];
         } else {
             $dataArray += [
-                'shipping_cost' => $request['product_type'] == 'physical' ? currencyConverter(amount: $request['shipping_cost']) : 0,
+                'shipping_cost' => $request['product_type'] == 'physical' ? $this->amountAsStored(typed: $request['shipping_cost']) : 0,
             ];
         }
         if ($updateBy == 'seller' && $product->request_status == 2) {
@@ -849,14 +850,29 @@ class ProductService
         return $code;
     }
 
+    /**
+     * A typed amount as its row stores it: in the money of the market the row is in, which is the one in force on the forms and the one named
+     * here for a sheet, whose rows all land in one country whichever screen sent it.
+     */
+    private function amountAsStored(mixed $typed, ?string $country = null): float|int
+    {
+        return withinTheMarketOf(
+            market: $country,
+            callback: static fn (): float|int => PostedProductFigures::asStored(converted: currencyConverter(amount: $typed)),
+        );
+    }
+
     public function getImportBulkProductData(object $request, string $addedBy, int|string $shopId): array
     {
         // The country the operator chose on the import screen, which decides both the refusal and what the rows are stamped with (B-08).
         // Nothing chosen falls straight through to the readings this import has always taken.
+        // A seller's sheet names none and is not asked: its rows are saved where the seller's form saves a new product (K-04).
         $importCountryChoice = $request[BulkImportCountry::FIELD] ?? null;
         $bulkImportCountry = app(BulkImportCountry::class);
-        $importCountry = $bulkImportCountry->forRows(chosen: $importCountryChoice);
-        $refusal = $bulkImportCountry->refusal(chosen: $importCountryChoice);
+        $importCountry = $addedBy == 'admin'
+            ? $bulkImportCountry->forRows(chosen: $importCountryChoice)
+            : ($this->sellerMarkets->newProductAttributes()[StorefrontCatalog::COLUMN] ?? null);
+        $refusal = $addedBy == 'admin' ? $bulkImportCountry->refusal(chosen: $importCountryChoice) : null;
         if ($refusal !== null) {
             return [
                 'status' => false,
@@ -947,9 +963,11 @@ class ProductService
                 'unit' => $collection['unit'],
                 'minimum_order_qty' => $collection['minimum_order_qty'],
                 'refundable' => $collection['refundable'],
-                'unit_price' => currencyConverter(amount: $collection['unit_price']),
+                'unit_price' => $this->amountAsStored(typed: $collection['unit_price'], country: $importCountry),
                 'purchase_price' => 0,
-                'discount' => $collection['discount_type'] == 'flat' ? currencyConverter(amount: $collection['discount']) : $collection['discount'],
+                'discount' => $collection['discount_type'] == 'flat'
+                    ? $this->amountAsStored(typed: $collection['discount'], country: $importCountry)
+                    : $collection['discount'],
                 'discount_type' => $collection['discount_type'],
                 'shipping_cost' => 0,
                 'current_stock' => $collection['current_stock'],
@@ -999,7 +1017,7 @@ class ProductService
                     'product_id' => $product->id,
                     'variant_key' => $request->input('digital_product_variant_key.' . $uniqueKey),
                     'sku' => $request->input('digital_product_sku.' . $uniqueKey),
-                    'price' => currencyConverter(amount: $request->input('digital_product_price.' . $uniqueKey)),
+                    'price' => $this->amountAsStored(typed: $request->input('digital_product_price.' . $uniqueKey)),
                     'file' => $uploadedFile,
                 ];
             }

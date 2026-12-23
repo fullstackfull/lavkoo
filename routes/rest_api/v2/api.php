@@ -60,7 +60,9 @@ Route::group(['namespace' => 'RestAPI\v2', 'prefix' => 'v2', 'middleware' => ['a
                 Route::get('stock-out-list', 'stock_out_list');
                 Route::get('status-update', 'status_update');
                 Route::get('edit/{id}', 'edit');
-                Route::put('update/{id}', 'update');
+                // A price is stored in the money of its product's own market (b:52), and this route names the product. `add` names none:
+                // what it saves is the default storefront's, whose money is the platform's own.
+                Route::put('update/{id}', 'update')->middleware('money.market:seller-product');
                 Route::delete('delete/{id}', 'delete');
                 Route::get('barcode/generate', 'barcode_generate');
                 Route::get('digital-file/{id}/{fileName?}', 'downloadDigitalFile')->name('seller-api.v2.products.digital-file');

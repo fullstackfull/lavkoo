@@ -8,11 +8,13 @@ use App\Models\Seller;
 use App\Services\Marketplace\ReturnLogisticsService;
 use App\Services\Marketplace\WhatAReturnWithNoLineRestocks;
 use App\Models\StockMovement;
+use App\Services\Returns\CrossBorderReturn;
 use App\Utils\OrderManager;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Fulfillment\AdminPagesTestCase;
 
 /**
@@ -560,6 +562,105 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
         $this->assertSame(1, (int) DB::table('order_details')->where('id', $strangersLine)->value('is_stock_decreased'), "the other order's claim on its own unit is untouched");
     }
 
+    /** A line of another product, in the order of the soldLine() above it unless another order is named. */
+    private function aLineOfAnotherProduct(int $quantity, int $orderId = self::ORDER): int
+    {
+        DB::table('products')->insert([
+            'id' => 71, 'name' => 'Other', 'added_by' => 'admin', 'product_type' => 'physical', 'current_stock' => 5,
+            'variation' => json_encode([]), 'status' => 1, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        return (int) DB::table('order_details')->insertGetId([
+            'order_id' => $orderId, 'product_id' => 71, 'qty' => $quantity, 'price' => 10, 'is_stock_decreased' => 1,
+            'delivery_status' => 'confirmed', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    private function claimOf(int $lineId): int
+    {
+        return (int) DB::table('order_details')->where('id', $lineId)->value('is_stock_decreased');
+    }
+
+    /** @return array<string, array{string}> */
+    public static function eitherReadingOfAReturnWithNoLine(): array
+    {
+        return ['as it ships' => [WhatAReturnWithNoLineRestocks::AS_TODAY], 'decided' => [WhatAReturnWithNoLineRestocks::NOTHING_UNTIL_A_LINE_NAMES_IT]];
+    }
+
+    /** The line says how many units went out and carries the claim on them, so a line of another product can answer for neither. */
+    #[DataProvider('eitherReadingOfAReturnWithNoLine')]
+    public function test_a_line_of_another_product_of_the_order_is_not_the_line_a_return_is_for(string $reading): void
+    {
+        config(['gcc.refunds.what_a_return_with_no_line_restocks' => $reading]);
+        $lineId = $this->soldLine(2);
+        $ofTheOther = $this->aLineOfAnotherProduct(quantity: 9);
+
+        $rma = $this->authorizeThroughThePanel([
+            'order_id' => self::ORDER, 'order_details_id' => $ofTheOther, 'product_id' => self::PRODUCT, 'qty' => 9,
+        ]);
+        $this->assertSame($lineId, (int) $rma->order_details_id, 'the order has one line of the product that comes back');
+        $this->receiveThroughThePanel($rma);
+
+        $this->assertSame([52, 0], $this->shelfAndClaim($lineId), 'two units were sold and two came back, whatever another line holds');
+        $this->assertSame(1, $this->claimOf($ofTheOther), 'and the other product keeps the claim on its own units');
+    }
+
+    #[DataProvider('eitherReadingOfAReturnWithNoLine')]
+    public function test_a_line_given_with_no_order_is_used_only_when_it_holds_the_returned_product(string $reading): void
+    {
+        config(['gcc.refunds.what_a_return_with_no_line_restocks' => $reading]);
+        $lineId = $this->soldLine(2);
+        $ofTheOther = $this->aLineOfAnotherProduct(quantity: 9);
+
+        $ofItsOwn = $this->authorizeThroughThePanel(['order_details_id' => $lineId, 'product_id' => self::PRODUCT, 'qty' => 5]);
+        $this->assertSame($lineId, (int) $ofItsOwn->order_details_id);
+        $this->receiveThroughThePanel($ofItsOwn);
+        $this->assertSame([52, 0], $this->shelfAndClaim($lineId), 'the line held two');
+
+        $ofAnother = $this->authorizeThroughThePanel(['order_details_id' => $ofTheOther, 'product_id' => self::PRODUCT, 'qty' => 5]);
+        $this->assertNull($ofAnother->order_details_id, 'the given line holds another product and no order names a better one');
+        $this->receiveThroughThePanel($ofAnother);
+
+        $restocksNothing = $reading === WhatAReturnWithNoLineRestocks::NOTHING_UNTIL_A_LINE_NAMES_IT;
+        $this->assertSame($restocksNothing ? 52 : 57, $this->reading()['current_stock'], 'it is a return that names no line, and is received as one');
+        $this->assertSame(1, $this->claimOf($ofTheOther));
+    }
+
+    /** A return that was recorded before its line was checked is checked when its goods arrive. */
+    #[DataProvider('eitherReadingOfAReturnWithNoLine')]
+    public function test_a_return_already_recorded_against_another_products_line_is_received_against_its_own(string $reading): void
+    {
+        config(['gcc.refunds.what_a_return_with_no_line_restocks' => $reading]);
+        $lineId = $this->soldLine(2);
+        $ofTheOther = $this->aLineOfAnotherProduct(quantity: 9);
+
+        $this->receiveThroughThePanel($rma = $this->authorizedReturn(9, $ofTheOther));
+
+        $this->assertSame([52, 0], $this->shelfAndClaim($lineId));
+        $this->assertSame($lineId, (int) $rma->fresh()->order_details_id, 'the units are counted against the line they came back from');
+        $this->changeStatusThroughThePanel('returned');
+        $this->assertSame(52, $this->reading()['current_stock'], 'the status change finds nothing left to put back');
+        $this->assertSame(14, (int) DB::table('products')->where('id', 71)->value('current_stock'), 'and puts all nine units of the other product back');
+    }
+
+    #[DataProvider('eitherReadingOfAReturnWithNoLine')]
+    public function test_a_return_already_recorded_against_another_products_line_with_no_order_is_received_as_one_with_no_line(string $reading): void
+    {
+        config(['gcc.refunds.what_a_return_with_no_line_restocks' => $reading]);
+        $this->soldLine(2);
+        $ofTheOther = $this->aLineOfAnotherProduct(quantity: 9);
+        $rma = $this->authorizedReturn(4, $ofTheOther);
+        $rma->update(['order_id' => null]);
+
+        $received = app(ReturnLogisticsService::class)->receive($rma);
+
+        $restocksNothing = $reading === WhatAReturnWithNoLineRestocks::NOTHING_UNTIL_A_LINE_NAMES_IT;
+        $this->assertSame($restocksNothing ? 50 : 54, $this->reading()['current_stock']);
+        $this->assertSame($restocksNothing ? WhatAReturnWithNoLineRestocks::NO_LINE_NAMES_THE_UNITS : null, $received['refused']);
+        $this->assertNull($rma->fresh()->order_details_id, 'units of this product are not counted as units of the other line');
+        $this->assertSame(1, $this->claimOf($ofTheOther));
+    }
+
     public function test_two_lines_of_one_product_in_one_order_are_left_alone_rather_than_guessed_at(): void
     {
         $this->soldLine(3, variant: 'Red');
@@ -647,6 +748,58 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
         $this->assertFalse($result['restocked']);
         $this->assertSame(WhatAReturnWithNoLineRestocks::NO_LINE_NAMES_THE_UNITS, $result['refused']);
         $this->assertSame(0, $result['restocked_units']);
+    }
+
+    /**
+     * The other way a return comes to name no line: it named one, and an order edit deleted it. The edit gave the line's units back as it took
+     * the line away, so units the receipt added would be counted twice, and with the line went everything that could say so. The shelf stays
+     * where the edit left it.
+     */
+    public function test_with_the_decision_in_force_a_return_whose_line_an_edit_deleted_restocks_nothing_and_says_why(): void
+    {
+        config(['gcc.refunds.what_a_return_with_no_line_restocks' => WhatAReturnWithNoLineRestocks::NOTHING_UNTIL_A_LINE_NAMES_IT]);
+        $writer = $this->orderEditWriter();
+        $lineId = $this->soldLine(3, stock: 10);
+        $rma = $this->authorizeThroughThePanel(['order_id' => self::ORDER, 'product_id' => self::PRODUCT, 'qty' => 1]);
+        $this->assertSame($lineId, (int) $rma->order_details_id, 'the return names the line it is for');
+        DB::table('products')->insert([
+            'id' => 71, 'name' => 'Other', 'added_by' => 'admin', 'product_type' => 'physical', 'current_stock' => 5,
+            'variation' => json_encode([]), 'status' => 1, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $writer->addAndUpdateProductsInOrderDetails(
+            Order::with('details')->findOrFail(self::ORDER),
+            $this->editedLine(1, null, 71),
+            ['applied_tax_cart_list' => []],
+        );
+        $this->assertNull(DB::table('order_details')->where('id', $lineId)->first(), 'the edit deleted the line');
+        $this->assertSame(13, $this->reading()['current_stock'], 'and gave back the three units it was sold for');
+
+        $this->receiveThroughThePanel($rma);
+
+        $this->assertSame(
+            ['current_stock' => 13, 'variant_qty' => null, 'movements' => []],
+            $this->reading(),
+            'ten on the shelf and three that left it: the receipt has nothing to add to the thirteen',
+        );
+        $this->assertSame(ReturnShipment::STATUS_RECEIVED, $rma->fresh()->status);
+        $this->assertContains(
+            'No order line says how many units this return may put back, so none were added to the stock',
+            $this->toastsTheOperatorSees(),
+        );
+    }
+
+    /** Whatever keeps a return off the shelf, the operator reads it in words, in each language the panel speaks. */
+    public function test_every_refusal_of_a_restock_has_words_in_every_language(): void
+    {
+        $refusals = [WhatAReturnWithNoLineRestocks::NO_LINE_NAMES_THE_UNITS, CrossBorderReturn::REFUSAL_SHELF_BELONGS_TO_ANOTHER_MARKET];
+
+        foreach (glob(resource_path('lang/*/new-messages.php')) as $file) {
+            $words = require $file;
+            foreach ($refusals as $refusal) {
+                $this->assertGreaterThan(20, mb_strlen($words[$refusal] ?? ''), $refusal . ' has no words in ' . $file);
+                $this->assertNotSame(ucfirst(str_replace('_', ' ', $refusal)), $words[$refusal], $refusal . ' reads as its own key in ' . $file);
+            }
+        }
     }
 
     /**

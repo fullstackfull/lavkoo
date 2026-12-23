@@ -4,6 +4,9 @@ namespace App\Services;
 
 use App\Contracts\Repositories\StockClearanceProductRepositoryInterface;
 use App\Contracts\Repositories\StockClearanceSetupRepositoryInterface;
+use App\Models\DigitalProductVariation;
+use App\Services\Catalogue\PostedProductFigures;
+use App\Services\Storefront\StorefrontCatalog;
 
 /**
  * What a clearance discount must be before it is stored.
@@ -111,6 +114,22 @@ class StockClearanceProductService
     }
 
     /**
+     * The discount a clearance screen posted for one product, as its row stores it.
+     *
+     * A percentage is itself in every market. A fixed amount is typed in the money of the product's OWN market (b:363): one screen posts the
+     * products of several markets at once, so there is no one currency to put in force for the request and each amount is read product by
+     * product. The three screens that write a row and the judge below all read it here, because an amount that is judged in one currency and
+     * stored in another is a discount nobody compared with the price it is taken off.
+     */
+    public function discountAsStored(mixed $amount, mixed $discountType, object|array $product): mixed
+    {
+        return $discountType !== 'flat' ? $amount : withinTheMarketOf(
+            market: data_get($product, StorefrontCatalog::COLUMN),
+            callback: fn (): float|int => PostedProductFigures::asStored(converted: currencyConverter(amount: (float) $amount)),
+        );
+    }
+
+    /**
      * What is wrong with the discount a clearance form posted for one product, or null when nothing is.
      *
      * This was the same twenty lines twice -- once for the screen that edits one product's discount, once for the screen that adds a page
@@ -122,6 +141,9 @@ class StockClearanceProductService
      * `'0'`, so a word walked past the zero refusal. It then reached `currencyConverter(float|null $amount = 0)`, which is typed, and a
      * TypeError is an `Error` and not an `Exception`, so no `catch (Exception)` in the three screens above saw it: a 500 out of the judge
      * that exists to refuse the figure. The other branches compared the word as text.
+     *
+     * What is compared with a price is the amount the row would hold, in both branches: a price is stored in the product's own market's
+     * money, and so is every variant's.
      */
     private function whatIsWrongWithAPostedDiscount(
         mixed $amount,
@@ -135,22 +157,33 @@ class StockClearanceProductService
             return $config->discount_type != 'flat' ? 'Discount_amount_can_not_be_empty' : null;
         }
 
-        if (!is_numeric($amount) || $amount <= 0) {
+        $discount = is_numeric($amount) ? $this->discountAsStored(amount: $amount, discountType: $discountType, product: $product) : 0;
+        if ($discount <= 0) {
             return $notAPositiveFigure;
         }
 
         if ($discountType === 'percentage') {
-            return $amount < 1 || $amount > 100 ? 'Discount_amount_for_percentage_type_must_be_between_1_and_100' : null;
+            return $discount < 1 || $discount > 100 ? 'Discount_amount_for_percentage_type_must_be_between_1_and_100' : null;
         }
 
-        if (empty($product->variation) || $product->variation === '[]') {
-            return $discountType === 'flat' && currencyConverter(amount: (float) $amount) > $product->unit_price
-                ? 'Discount_amount_can_not_be_greater_than_unit_price'
-                : null;
+        $prices = $this->pricesOfItsVariants(product: $product);
+        if ($prices === []) {
+            return $discountType === 'flat' && $discount > $product->unit_price ? 'Discount_amount_can_not_be_greater_than_unit_price' : null;
         }
 
-        $lowestPrice = min(array_column(json_decode($product->variation, true), 'price'));
+        return $discount > min($prices) ? 'Discount_amount_can_not_be_greater_than_any_variation_product_unit_price' : null;
+    }
 
-        return $amount > $lowestPrice ? 'Discount_amount_can_not_be_greater_than_any_variation_product_unit_price' : null;
+    /**
+     * What a customer is asked for one variant of the product, or for one file where the product is digital: each is the price a discount is
+     * taken off, and a file's price is a row of its own.
+     *
+     * @return list<float|int|string>
+     */
+    private function pricesOfItsVariants(object|array $product): array
+    {
+        return $product->product_type === 'digital'
+            ? DigitalProductVariation::query()->where('product_id', $product->id)->pluck('price')->all()
+            : array_column(json_decode($product->variation ?? '', true) ?? [], 'price');
     }
 }

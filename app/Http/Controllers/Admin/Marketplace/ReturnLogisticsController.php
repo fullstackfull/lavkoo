@@ -113,6 +113,12 @@ class ReturnLogisticsController extends BaseController
                     $clamped['asked'] . ' → ' . $clamped['restocked'],
                 );
             }
+
+            // No shelf took the goods at all: no order line says how many may go back, or they belong to another market. "Return received"
+            // alone reads as though the units were in the stock, and the person at the desk is the one who has to put them somewhere.
+            if ($refused = $result['refused'] ?? null) {
+                SafeToast::warning(translate($refused));
+            }
         } else {
             ToastMagic::error(translate($result['reason']));
         }

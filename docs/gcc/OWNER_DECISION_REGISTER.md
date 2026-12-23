@@ -282,7 +282,8 @@ changed.
 - **Item 7 — the coupon budget is compared as a `float`** against `decimal(18,12)`, so a cart exactly at its budget
   is refused by a hair. `bccomp` at scale 12 is proposed and not applied, because it is a financial control.
 - **Item 11 — a return naming no order line restocks its typed quantity uncapped**, and an order EDIT opens a second
-  way in (14 units back for 13 that left the shelf). What a return with no order line *means* is the question.
+  way in (14 units back for 13 that left the shelf). What a return with no order line *means* was the question.
+  **Decided under the delegation, and not by the owner:** nothing goes back until a line names it, behind a setting that ships off (`DECISIONS.md`, §3.10).
 - **RF-07 — the return-amount comparison.** Implemented on `gcc/r7-seller-isolation` **before** the decision was
   given, which the record states plainly. Three options: (a) exact decimal comparison, which is what the branch
   does; (b) numeric rounded to the store's decimals, which treats a Kuwaiti fils as noise; (c) revert. The branch

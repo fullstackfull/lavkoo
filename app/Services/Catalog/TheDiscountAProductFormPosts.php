@@ -42,4 +42,51 @@ final class TheDiscountAProductFormPosts
             discountType: is_string($discountType) ? $discountType : '',
         );
     }
+
+    /**
+     * Why the seller app's form may not save these prices of a product's sizes and colours, or null when it may: the question the panels' two
+     * forms ask of each one ({@see \App\Http\Requests\Concerns\RefusesWhatBothProductFormsRefuse}), in the same words. A customer buys one of them
+     * and the discount is taken off its price, not off the price of the product.
+     *
+     * @param array<array-key, mixed> $prices in the unit the discount is in
+     */
+    public function refusalOfVariantPrices(array $prices, mixed $discount, mixed $discountType): ?string
+    {
+        return match (true) {
+            $this->anyIsMissing(prices: $prices) => translate('Variation_price_are_required') . '!',
+            $this->anyIsSwallowed(prices: $prices, discount: $discount, discountType: $discountType)
+                => translate('discount_can_not_be_more_or_equal_to_the_variation_price') . '!',
+            default => null,
+        };
+    }
+
+    /**
+     * The same question of the files of a digital product.
+     *
+     * @param array<array-key, mixed> $prices in the unit the discount is in
+     */
+    public function refusalOfFilePrices(array $prices, mixed $discount, mixed $discountType): ?string
+    {
+        return match (true) {
+            $this->anyIsMissing(prices: $prices) => translate('Digital_variation_price_are_required') . '!',
+            $this->anyIsSwallowed(prices: $prices, discount: $discount, discountType: $discountType)
+                => translate('discount_can_not_be_more_or_equal_to_the_digital_variation_price') . '!',
+            default => null,
+        };
+    }
+
+    /** @param array<array-key, mixed> $prices */
+    private function anyIsMissing(array $prices): bool
+    {
+        return collect($prices)->contains(static fn (mixed $price): bool => empty($price) || $price < 0);
+    }
+
+    /** @param array<array-key, mixed> $prices */
+    private function anyIsSwallowed(array $prices, mixed $discount, mixed $discountType): bool
+    {
+        return collect($prices)->filter(static fn (mixed $price): bool => is_numeric($price))->contains(
+            // The four decimals `amountOff()` keeps, so that a price equal to the discount is equal whichever rate it was converted at.
+            fn (mixed $price): bool => round((float) $price, 4) <= $this->amountOff(price: $price, discount: $discount, discountType: $discountType),
+        );
+    }
 }

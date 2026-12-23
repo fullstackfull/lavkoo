@@ -45,10 +45,10 @@ use Tests\TestCase;
  * the statement the structural scan reads. So each case here snapshots the OTHER market's whole row, drives a write that really moves
  * the named row, and compares every column of the snapshot afterwards -- including the ones no stock screen is supposed to touch.
  *
- * What this does NOT do, stated so the criterion is not read as closed: `unit_price` through the admin product FORM is still not
- * driven. The form posts forty-odd fields through `ProductUpdateRequest`, which takes a repository in its constructor, and a
- * successful pass through it is a world of its own. So the criterion's word "every" is not earned here either; what moves is that
- * three of the five writers it names now have a behavioural proof at their own door instead of a structural one alone.
+ * The forms a price itself is typed on are not driven here: each posts forty-odd fields through a request class of its own, and a successful
+ * pass through one is a world of its own. That world is `SellsOneProductInTwoMarkets`, and the operator's form, the seller's form, both
+ * seller APIs, the bulk price job, the automation, the sheets of both panels and a supplier's price list are each driven over it in
+ * `EveryPriceWriterChangesOnlyTheRowItNamesTest`.
  */
 class APriceWriteReachesOneMarketsCopyOnlyTest extends TestCase
 {

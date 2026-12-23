@@ -2470,3 +2470,23 @@ Taken on 2026-12-23 under the owner's delegation of 2026-12-20. These were plain
 **What stays open.** With the `business_settings` row `gateway_currency_refusal` at `0`, as it ships, a payment of a shop with several currencies is still converted into a currency the gateway declares. The criterion describes the platform as shipped, so it is not met until that default changes. Paymera's own description of its answer was not found, so its amount and currency are not compared.
 
 **Proof.** `AGatewayIsNeverToldACurrencyThePaymentDoesNotNameTest`, `APaymentIsStoredInTheCurrencyItWasJudgedInTest`, `PaymeraTakesOnlyTheCurrencyOfItsTerminalTest`, `TheCheckoutChoosesTheCurrencyThePaymeraTerminalTakesTest`, `StripeSettlesItsOwnPaymentTest`, `ATopUpInACurrencyWithNoRateIsCreditedOnceTheRateIsBackTest`, `NoGatewayGuessesACurrencyTest`.
+
+### A price, and every fixed amount taken off it, is in the money of the product's own market (`b:52`, `b:363`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. The principle is the owner's: prices are kept for each store, and each currency keeps its own decimals.
+
+**The option taken.** A seller's form, the seller app, an import sheet and a clearance sale store what was typed for a product of a market with its own currency, at that currency's decimals. The seller app says which money it sends in a `currency` field, and an amount of such a product is stored only when its own currency is named. A clearance discount is converted and judged for each product on the amount the row would hold: above the price, the cheapest size or the cheapest file it is refused. A screen prints each product's own unit, and a column head names a unit only when all its rows share it.
+
+**The options refused, and why.** Converting an amount that names no currency: the round trip loses the third decimal, and the server cannot tell which money the figure is in. Trusting a country a seller posts: the server stamps a seller's rows. Rewriting old clearance rows: what each figure was meant to be cannot be known.
+
+**What changes in behaviour.** For a product of the default storefront, no stored figure changes. With a storefront's own currency switched on, a build of the seller app that does not name a currency is asked to update when it saves a product priced in one, and still edits every other product. In every market a clearance discount larger than the price is refused, and so are a size or a file with no price in the apps, as both panels already do.
+
+**Defects corrected without a setting.** A return used the order line it was given even when that line held another product; now the line must hold the returned product in that order, when the return is recorded and again when it is received. A restock that is refused is said to the operator. The operator's bulk price job, the pricing floor and the automatic discount kept two decimals of a dinar and now keep three.
+
+**The upgrade script's marker is no price writer.** `b:52` had waited on whether the script's bulk write of the stock of digital products counts. It moves no price and is not in the criterion's list, so it does not.
+
+**How to reverse it.** Take the middleware `money.market:seller-product` off the three route files, remove the calls of `ProductMoneyUnit::refusalOfAmountsSentIn()`, and restore the former conversion in `StockClearanceProductService::discountAsStored()`. Nothing was migrated.
+
+**What stays open.** Turning a storefront's currency on for sellers waits for a released build of the seller app that names the currency. Lowering a file's price does not yet end a clearance discount that is now larger than it.
+
+**Proof.** `EveryPriceWriterChangesOnlyTheRowItNamesTest`, `ASellersPriceIsInItsProductsOwnMoneyTest`, `AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest`, `OnePriceWriteTouchesOneRowTest`, `RestockThroughTheRealRoutesTest`.

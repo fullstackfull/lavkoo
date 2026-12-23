@@ -469,6 +469,7 @@
     "An employee's role may differ by country and only ever takes away, and the country is the company (`g:254`, `g:255`)": "It answers question 45 of OWNER_DECISIONS_AR.md and the row of the owner's register for g:254, g:255 and k:208, neither of which has a number in these lists.",
     "An address in one of the five other markets is judged where it is saved, and may be made to name its place (`h:105`)": "It carries out the recorded rule of h:105 where an address is saved and adds one switch; the pattern question of that row was answered on 2026-12-21, and neither has a number in these lists.",
     "A design prepared for the website or for the apps reaches that surface alone (`f:71`)": "It settles finding F-03, which asks whether the website and the apps are published apart and has no number in these lists; Q-19 asks about sharing banners and assets between markets and is untouched.",
-    "A payment names its currency, or it is not asked for and not settled (`d:811`)": "Defects corrected without a setting. The question of `d:811` is financial decision 9, which is recorded in OPEN-FINANCIAL-DECISIONS.md and is not reopened."
+    "A payment names its currency, or it is not asked for and not settled (`d:811`)": "Defects corrected without a setting. The question of `d:811` is financial decision 9, which is recorded in OPEN-FINANCIAL-DECISIONS.md and is not reopened.",
+    "A price, and every fixed amount taken off it, is in the money of the product's own market (`b:52`, `b:363`)": "It carries out the recorded rule that prices are kept for each store, and corrects defects. The unit of a fixed amount belongs to the family of D18, whose own questions are answered in their records."
   }
 }

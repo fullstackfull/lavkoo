@@ -1,3 +1,4 @@
+@php($unit = app(\App\Services\Catalogue\ProductMoneyUnit::class))
 @if(count($stockClearanceProduct) == 0 && request()->has('searchValue'))
     <div class="card mb-3">
         <div class="card-header">
@@ -38,7 +39,7 @@
                         </th>
                         <th class="text-center">
                             {{ translate('unit_price') }}
-                            ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})
+                            {{ $unit->inTheHeadOver(products: $stockClearanceProduct->pluck('product')) }}
                         </th>
                         @if(isset($clearanceConfig->discount_type) && $clearanceConfig->discount_type == 'product_wise')
                             <th class="text-center">{{ translate('discount_amount') }} </th>
@@ -47,7 +48,7 @@
                         @endif
                         <th class="text-center">
                             {{ translate('discount_price') }}
-                            ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})
+                            {{ $unit->inTheHeadOver(products: $stockClearanceProduct->pluck('product')) }}
                         </th>
                         <th class="text-center">{{ translate('status') }}</th>
                         <th class="text-center">{{translate('action')}}</th>
@@ -131,7 +132,7 @@
                         </th>
                         <th class="text-center">
                             {{ translate('unit_price') }}
-                            ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})
+                            {{ $unit->inTheHeadOver(products: $stockClearanceProduct->pluck('product')) }}
                         </th>
                         @if(isset($clearanceConfig->discount_type) && $clearanceConfig->discount_type == 'product_wise')
                             <th class="text-center">{{ translate('discount_amount') }} </th>
@@ -140,7 +141,7 @@
                         @endif
                         <th class="text-center">
                             {{ translate('discount_price') }}
-                            ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})
+                            {{ $unit->inTheHeadOver(products: $stockClearanceProduct->pluck('product')) }}
                         </th>
                         <th class="text-center">{{ translate('status') }}</th>
                         <th class="text-center">{{translate('action')}}</th>
@@ -192,7 +193,7 @@
                                 @if($discountAmount < 0)
                                     <div class="font-weight-bold text-center text-warning">
                                             <span>
-                                                {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $clearanceProduct?->product?->unit_price), currencyCode: getCurrencyCode()) }}
+                                                {{ productMoney(product: $clearanceProduct?->product, amount: $clearanceProduct?->product?->unit_price) }}
                                             </span>
                                         <span class="cursor-pointer" data-toggle="tooltip" data-placement="top" title="{{ translate('Your_products_unit_price_is_lower_then_offer_price') }}">
                                                 <img src="{{ dynamicAsset('public/assets/back-end/img/icons/clearance-product-warning.svg') }}" alt="">
@@ -200,7 +201,7 @@
                                     </div>
                                 @else
                                     <div class="text-center">
-                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $clearanceProduct?->product?->unit_price), currencyCode: getCurrencyCode()) }}
+                                        {{ productMoney(product: $clearanceProduct?->product, amount: $clearanceProduct?->product?->unit_price) }}
                                     </div>
                                 @endif
                             </td>
@@ -213,9 +214,9 @@
                                     @else
                                         <div class="discount-input-container position-relative d-inline-block">
                                             <div class="input-group w-140">
-                                                <input type="number" class="form-control form-control-focus-none w-80px h-25 text-center px-1 disabled" value="{{ $clearanceProduct?->discount_type == 'flat' ? usdToDefaultCurrency(amount: $clearanceProduct->discount_amount) : $clearanceProduct->discount_amount }}" readonly>
+                                                <input type="number" class="form-control form-control-focus-none w-80px h-25 text-center px-1 disabled" value="{{ $clearanceProduct?->discount_type == 'flat' ? $unit->amountInABox(product: $clearanceProduct?->product, stored: $clearanceProduct->discount_amount) : $clearanceProduct->discount_amount }}" readonly>
                                                 <div class="input-group-append">
-                                                    <span class="input-group-text lh-1">{{ $clearanceProduct?->discount_type == 'flat' ? getCurrencySymbol(currencyCode: getCurrencyCode()) : '%' }}</span>
+                                                    <span class="input-group-text lh-1">{{ $clearanceProduct?->discount_type == 'flat' ? $unit->symbolOf(product: $clearanceProduct?->product) : '%' }}</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -223,17 +224,18 @@
                                     @if(isset($clearanceConfig->discount_type) && $clearanceConfig->discount_type == 'product_wise')
                                         <a href="#discount-update-modal" data-toggle="modal" class="btn text-primary discount-edit-btn"
                                            data-product-id="{{ $clearanceProduct->product_id }}"
-                                           data-discount-amount="{{ $clearanceProduct?->discount_type == 'flat' ? usdToDefaultCurrency(amount: $clearanceProduct->discount_amount) : $clearanceProduct->discount_amount }}"
+                                           data-discount-amount="{{ $clearanceProduct?->discount_type == 'flat' ? $unit->amountInABox(product: $clearanceProduct?->product, stored: $clearanceProduct->discount_amount) : $clearanceProduct->discount_amount }}"
                                            data-image="{{ getStorageImages(path: $clearanceProduct?->product?->thumbnail_full_url, type: 'backend-product') }}"
                                            data-product-name="{{ $clearanceProduct?->product?->name }}"
                                            data-product-brand="{{ $clearanceProduct?->product?->brand?->name ?? "" }}"
                                            data-product-category="{{ $clearanceProduct?->product?->category?->name ?? "" }}"
                                            data-product-stock="{{ $clearanceProduct?->product?->current_stock }}"
                                            data-product-type="{{ $clearanceProduct?->product?->product_type }}"
-                                           data-unit-price="{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $clearanceProduct?->product?->unit_price), currencyCode: getCurrencyCode()) }}"
+                                           data-unit-price="{{ productMoney(product: $clearanceProduct?->product, amount: $clearanceProduct?->product?->unit_price) }}"
                                            data-shop-name="{{ $clearanceProduct?->product?->added_by == 'seller' ? $clearanceProduct?->product?->seller?->shop?->name : getInHouseShopConfig(key: 'name') }}"
                                            data-id="{{ $clearanceProduct->id }}"
                                            data-discount-type="{{ $clearanceProduct->discount_type }}"
+                                           data-currency-symbol="{{ $unit->symbolOf(product: $clearanceProduct?->product) }}"
                                         >
                                             <i class="fi fi-sr-pencil"></i>
                                         </a>
@@ -243,10 +245,10 @@
                             <td>
                                 <div class="text-center">
                                     @if($clearanceConfig?->discount_type == 'flat')
-                                        {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $clearanceProduct?->product?->unit_price - ($clearanceProduct?->product?->unit_price * $clearanceProduct->discount_amount) / 100), currencyCode: getCurrencyCode()) }}
+                                        {{productMoney(product: $clearanceProduct?->product, amount: $clearanceProduct?->product?->unit_price - ($clearanceProduct?->product?->unit_price * $clearanceProduct->discount_amount) / 100) }}
                                     @else
                                         @php($discountAmount = $clearanceProduct->discount_type === 'percentage'? ($clearanceProduct?->product?->unit_price - ($clearanceProduct?->product?->unit_price * $clearanceProduct->discount_amount) / 100): ($clearanceProduct?->product?->unit_price - $clearanceProduct->discount_amount))
-                                        {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $discountAmount), currencyCode: getCurrencyCode()) }}
+                                        {{productMoney(product: $clearanceProduct?->product, amount: $discountAmount) }}
                                     @endif
                                 </div>
                             </td>

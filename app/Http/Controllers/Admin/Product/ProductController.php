@@ -477,7 +477,7 @@ class ProductController extends BaseController
                         'product_id' => $product['id'],
                         'variant_key' => $request->input('digital_product_variant_key.' . $uniqueKey),
                         'sku' => $request->input('digital_product_sku.' . $uniqueKey),
-                        'price' => currencyConverter(amount: $request->input('digital_product_price.' . $uniqueKey)),
+                        'price' => PostedProductFigures::asStored(converted: currencyConverter(amount: $request->input('digital_product_price.' . $uniqueKey))),
                         'file' => $uploadedFile,
                     ]);
                 }
@@ -506,7 +506,7 @@ class ProductController extends BaseController
                     $this->digitalProductVariationRepo->updateByParams(params: ['product_id' => $product['id'], 'variant_key' => $variation['variant_key']], data: [
                         'variant_key' => $request->input('digital_product_variant_key.' . $uniqueKey),
                         'sku' => $request->input('digital_product_sku.' . $uniqueKey),
-                        'price' => currencyConverter(amount: $request->input('digital_product_price.' . $uniqueKey)),
+                        'price' => PostedProductFigures::asStored(converted: currencyConverter(amount: $request->input('digital_product_price.' . $uniqueKey))),
                         'file' => $uploadedFile,
                     ]);
                 }
@@ -945,7 +945,7 @@ class ProductController extends BaseController
             foreach ($request['type'] as $key => $str) {
                 $item = [];
                 $item['type'] = $str;
-                $item['price'] = currencyConverter(amount: abs($request['price_' . str_replace('.', '_', $str)]));
+                $item['price'] = PostedProductFigures::asStored(converted: currencyConverter(amount: abs($request['price_' . str_replace('.', '_', $str)])));
                 $item['sku'] = $request['sku_' . str_replace('.', '_', $str)];
                 $item['qty'] = abs($request['qty_' . str_replace('.', '_', $str)]);
                 $variations[] = $item;

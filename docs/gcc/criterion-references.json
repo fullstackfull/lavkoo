@@ -8,7 +8,9 @@
             "a:576": "A second account for the same canonical number is refused in",
             "a:734": "Abandoned-cart reminders, newsletters and cart-marketing sen",
             "a:780": "A seller's customer search returns only customers they may s",
+            "b:363": "A fixed-amount deal or clearance discount states its unit pe",
             "b:404": "Old Saudi URLs resolve to the chosen canonical form (301 or ",
+            "b:52": "Every price writer (admin, seller v2/v3, bulk price job, aut",
             "c:350": "The currency stamped on a provider fulfillment is the order'",
             "c:353": "The Saudi account keeps today's values as explicit per-accou",
             "d:146": "KWD, BHD and OMR amounts keep three decimals through order, ",
@@ -227,6 +229,7 @@
         },
         "docs/gcc/OWNER_DECISIONS_AR.md": {
             "a:234": "Ledgers, coupons, banners, shipping methods, flash deals and",
+            "b:52": "Every price writer (admin, seller v2/v3, bulk price job, aut",
             "d:144": "The unit of the stored amounts is explicit and equals the or",
             "d:424": "A return whose success is not 'true' marks nothing paid and ",
             "m:1259": "One register shows today's open questions with status and an"
@@ -418,6 +421,7 @@
         },
         "docs/gcc/tracker/axis-b-catalogue-and-products.md": {
             "a:234": "Ledgers, coupons, banners, shipping methods, flash deals and",
+            "b:363": "A fixed-amount deal or clearance discount states its unit pe",
             "b:404": "Old Saudi URLs resolve to the chosen canonical form (301 or "
         },
         "docs/gcc/tracker/axis-c-inventory-and-fulfillment.md": {

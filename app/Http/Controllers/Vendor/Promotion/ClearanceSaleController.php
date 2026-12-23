@@ -207,7 +207,13 @@ class ClearanceSaleController extends BaseController
                         'setup_id' => $clearanceConfig['id'],
                         'product_id' => $clearanceProductList->id,
                         'discount_type' => $clearanceConfig->discount_type == 'flat' ? 'percentage' : $request['discount_type'][$clearanceProductList->id],
-                        'discount_amount' => $clearanceConfig->discount_type == 'flat' ? $clearanceConfig->discount_amount : ($request['discount_type'][$clearanceProductList->id] == 'percentage' ? $request['discount_amount'][$clearanceProductList->id] : currencyConverter(amount: $request['discount_amount'][$clearanceProductList->id])),
+                        'discount_amount' => $clearanceConfig->discount_type == 'flat'
+                            ? $clearanceConfig->discount_amount
+                            : $this->stockClearanceProductService->discountAsStored(
+                                amount: $request['discount_amount'][$clearanceProductList->id],
+                                discountType: $request['discount_type'][$clearanceProductList->id],
+                                product: $clearanceProductList,
+                            ),
                     ];
                     $this->stockClearanceProductRepo->add(data: $dataArray);
                 }
@@ -236,7 +242,11 @@ class ClearanceSaleController extends BaseController
 
         if ($condition['status']) {
             $dataArray = [
-                'discount_amount' => $request['discount_type'] == 'percentage' ? $request['discount_amount'] : currencyConverter(amount: $request['discount_amount']),
+                'discount_amount' => $this->stockClearanceProductService->discountAsStored(
+                    amount: $request['discount_amount'],
+                    discountType: $request['discount_type'],
+                    product: $product,
+                ),
                 'discount_type' => $request['discount_type'],
             ];
             $this->stockClearanceProductRepo->updateByParams(params: ['id' => $stockClearanceProduct['id']], data: $dataArray);

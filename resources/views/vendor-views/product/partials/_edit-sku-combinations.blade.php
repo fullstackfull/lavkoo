@@ -1,3 +1,9 @@
+@php
+    use App\Services\Catalog\ProductFormPrefill;
+
+    // The variants of the form a seller's gallery copy submits: see ProductFormPrefill and update/_pricing-others.
+    $prefill = ProductFormPrefill::ofASellersForm(source: $product);
+@endphp
 @if(count($combinations) > 0)
     <table class="k-table physical_product_show">
         <thead>
@@ -43,7 +49,7 @@
                 </td>
                 <td>
                     <input type="number" name="price_{{ $combination['type'] }}"
-                           value="{{ usdToDefaultCurrency(amount: $combination['price']) }}" min="0"
+                           value="{{ $prefill->amount($combination['price']) }}" min="0"
                            step="{{ smallestUnitOfTheDefaultCurrency() }}"
                            class="form-control min-w-max-content" required placeholder="{{ translate('ex') }}: {{ translate('535') }}">
                 </td>
@@ -53,7 +59,7 @@
                 </td>
                 <td>
                     <input type="number" name="qty_{{ $combination['type'] }}"
-                           value="{{ $combination['qty'] }}" min="0" max="100000" step="1"
+                           value="{{ $prefill->figure($combination['qty']) }}" min="0" max="100000" step="1"
                            class="form-control min-w-max-content" placeholder="{{ translate('ex') }}: {{ translate('5') }}"
                            required>
                 </td>

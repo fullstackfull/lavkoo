@@ -21,8 +21,10 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Validator as ValidatorInstance;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Catalogue\PostedProductFigures;
+use App\Services\Catalogue\ProductMoneyUnit;
 use App\Services\Catalog\TheDiscountAProductFormPosts;
 use App\Services\Catalog\TheLocaleListAProductFormPosts;
 use App\Services\Catalog\ProductVariantSku;
@@ -232,6 +234,7 @@ class ProductController extends Controller
                 );
             });
         }
+        $this->refuseADiscountNoVariantCanCarry(request: $request, validator: $validator);
 
         // Every write below indexes the posted text lists by the position of the asked locale in `lang`, so a `lang` that is not
         // a list of language codes is a 500 or a half-written product rather than a refusal -- the shapes, and what each one does
@@ -331,11 +334,11 @@ class ProductController extends Controller
         $variations = $variants['variations'];
         $stock_count = $variants['stock_count'];
         $product->variation      = $request->product_type == 'physical' ? json_encode($variations) : json_encode([]);
-        $product->unit_price = Convert::usd($request->unit_price);
-        $product->purchase_price = Convert::usd($request->purchase_price);
+        $product->unit_price = $this->amountAsStored(typed: $request->unit_price);
+        $product->purchase_price = $this->amountAsStored(typed: $request->purchase_price);
         $product->tax = $request->tax;
         $product->tax_type = $request->tax_type;
-        $product->discount = $request->discount_type == 'flat' ? Convert::usd($request->discount) : $request->discount;
+        $product->discount = $request->discount_type == 'flat' ? $this->amountAsStored(typed: $request->discount) : $request->discount;
         $product->discount_type = $request->discount_type;
         $product->attributes     = $request->product_type == 'physical' ? json_encode($request->choice_attributes) : json_encode([]);
         // `abs()` stood here. It was reached with the posted string itself, so a variant quantity of 'banana' or '' was
@@ -352,7 +355,7 @@ class ProductController extends Controller
         $product->video_url = $request->video_link;
         $product->request_status = getWebConfig(name: 'new_product_approval') == 1 ? 0 : 1;
         $product->status = 0;
-        $product->shipping_cost  = $request->product_type == 'physical' ? Convert::usd($request->shipping_cost) : 0;
+        $product->shipping_cost  = $request->product_type == 'physical' ? $this->amountAsStored(typed: $request->shipping_cost) : 0;
         $product->multiply_qty = ($request->product_type == 'physical') ? ($request->multiplyQTY == 1 ? 1 : 0) : 0;
         $product->save();
         $data = [];
@@ -396,6 +399,8 @@ class ProductController extends Controller
         if (!$product) {
             return $this->recordNotFound(code: 'product', message: 'product_not_found');
         }
+        // An update names the currency its amounts are in, so the form it is filled from is told it.
+        $product->forceFill(app(ProductMoneyUnit::class)->forTheApp(product: $product));
         $product = Helpers::product_data_formatting($product);
 
         return response()->json($product, 200);
@@ -490,6 +495,11 @@ class ProductController extends Controller
                     translate('Discount can not be more or equal to the price!')
                 );
             });
+        }
+        $this->refuseADiscountNoVariantCanCarry(request: $request, validator: $validator);
+        $refusalOfTheMoney = app(ProductMoneyUnit::class)->refusalOfAmountsSentIn(currency: $request['currency']);
+        if ($refusalOfTheMoney !== null) {
+            $validator->after(fn ($validator) => $validator->errors()->add('currency', $refusalOfTheMoney));
         }
 
         // Every write below indexes the posted text lists by the position of the asked locale in `lang`, so a `lang` that is not
@@ -604,11 +614,11 @@ class ProductController extends Controller
         $variations = $variants['variations'];
         $stock_count = $variants['stock_count'];
         $product->variation         = $request->product_type == 'physical' ? json_encode($variations) : json_encode([]);
-        $product->unit_price        = Convert::usd($request->unit_price);
-        $product->purchase_price    = Convert::usd($request->purchase_price);
+        $product->unit_price        = $this->amountAsStored(typed: $request->unit_price);
+        $product->purchase_price    = $this->amountAsStored(typed: $request->purchase_price);
         $product->tax               = $request->tax;
         $product->tax_type          = $request->tax_type;
-        $product->discount          = $request->discount_type == 'flat' ? Convert::usd($request->discount) : $request->discount;
+        $product->discount          = $request->discount_type == 'flat' ? $this->amountAsStored(typed: $request->discount) : $request->discount;
         $product->discount_type     = $request->discount_type;
         $product->attributes        = $request->product_type == 'physical' ? json_encode($request->choice_attributes) : json_encode([]);
         // `$request->current_stock` stood here, discarding the `$stock_count` computed thirty lines up. For a product WITH
@@ -623,11 +633,11 @@ class ProductController extends Controller
         $product->meta_title        = $request->meta_title;
         $product->meta_description  = $request->meta_description;
 
-        $product->shipping_cost     = $request->product_type == 'physical' ? (getWebConfig(name: 'product_wise_shipping_cost_approval') == 1 ? $product->shipping_cost : Convert::usd($request->shipping_cost)) : 0;
+        $product->shipping_cost     = $request->product_type == 'physical' ? (getWebConfig(name: 'product_wise_shipping_cost_approval') == 1 ? $product->shipping_cost : $this->amountAsStored(typed: $request->shipping_cost)) : 0;
         $product->multiply_qty      = ($request->product_type == 'physical') ? ($request->multiplyQTY == 1 ? 1 : 0) : 0;
 
-        if (getWebConfig(name: 'product_wise_shipping_cost_approval') == 1 && ($product->shipping_cost != Convert::usd($request->shipping_cost)) && ($request->product_type == 'physical')) {
-            $product->temp_shipping_cost = Convert::usd($request->shipping_cost);
+        if (getWebConfig(name: 'product_wise_shipping_cost_approval') == 1 && ($product->shipping_cost != $this->amountAsStored(typed: $request->shipping_cost)) && ($request->product_type == 'physical')) {
+            $product->temp_shipping_cost = $this->amountAsStored(typed: $request->shipping_cost);
             $product->is_shipping_cost_updated = 0;
         }
 
@@ -784,6 +794,26 @@ class ProductController extends Controller
         $digitalFiles = app(DigitalProductFileService::class);
 
         return $digitalFiles->download(name: $digitalFiles->nameOfVariationOfSeller(sellerId: $seller['id'], id: $id)) ?? $this->fileNotFound();
+    }
+
+    /** A typed amount as a product row stores it: this API's own conversion, at the decimals of the money in force. */
+    private function amountAsStored(mixed $typed): float|int
+    {
+        return PostedProductFigures::asStored(converted: Convert::usd($typed));
+    }
+
+    /** The discount against the price of each size and colour, as the current API and the panels ask it. This API has no priced files. */
+    private function refuseADiscountNoVariantCanCarry(Request $request, ValidatorInstance $validator): void
+    {
+        $refusal = $request['product_type'] === 'digital' ? null : app(TheDiscountAProductFormPosts::class)->refusalOfVariantPrices(
+            prices: PostedProductFigures::variantPrices(posted: $request->all()),
+            discount: $request['discount'],
+            discountType: $request['discount_type'],
+        );
+
+        if ($refusal !== null) {
+            $validator->after(fn ($validator) => $validator->errors()->add('variation_price', $refusal));
+        }
     }
 
     private function fileNotFound(): JsonResponse

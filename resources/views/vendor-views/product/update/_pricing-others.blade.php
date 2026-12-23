@@ -1,3 +1,10 @@
+@php
+    use App\Services\Catalog\ProductFormPrefill;
+
+    // The gallery's "use this product info" submits THIS form as a new product of the market the shop works in, so a figure of a product of
+    // another market is not carried into it: see ProductFormPrefill. An edit, and a copy inside one market, are pre-filled as they always were.
+    $prefill = ProductFormPrefill::ofASellersForm(source: $product);
+@endphp
 <div class="price_wrapper mt-3">
     <div class="outline-wrapper">
         <div class="card rest-part bg-animate">
@@ -46,7 +53,7 @@
                                 <input type="number" min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}"
                                         placeholder="{{ translate('unit_price') }}" id="unit_price"
                                         name="unit_price" class="form-control"
-                                        value={{ usdToDefaultCurrency($product['unit_price']) }} required>
+                                        value={{ $prefill->amount($product['unit_price']) }} required>
                             </div>
                         </div>
                         <div class="col-md-6 col-lg-4" id="minimum_order_qty">
@@ -81,7 +88,7 @@
                                         <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/info-circle.svg') }}" alt="">
                                     </span>
                                 </div>
-                                <input type="number" min="0" value={{ $product['current_stock'] }} step="1"
+                                <input type="number" min="0" value={{ $prefill->figure($product['current_stock']) }} step="1"
                                         placeholder="{{ translate('quantity') }}"
                                         name="current_stock" id="current_stock" class="form-control only-number-input" required>
                             </div>
@@ -103,7 +110,7 @@
                                 </div>
                                 <div class="input-group input-group-merge input-group--merge">
                                     <input type="number" min="0"
-                                        value="{{ $product->discount_type=='flat'?usdToDefaultCurrency($product->discount) : $product->discount }}" step="0.01"
+                                        value="{{ $product->discount_type == 'flat' ? $prefill->amount($product->discount) : $prefill->figure($product->discount) }}" step="0.01"
                                         placeholder="{{ translate('ex: 5') }}" name="discount" id="discount"
                                         class="form-control" required>
                                     <select class="form-control input-group--merge-action" name="discount_type" id="discount_type">
@@ -152,7 +159,7 @@
                                     </span>
                                 </div>
 
-                                <input type="number" min="0" value="{{usdToDefaultCurrency($product->shipping_cost) }}"
+                                <input type="number" min="0" value="{{ $prefill->amount($product->shipping_cost) }}"
                                         step="1"
                                         placeholder="{{ translate('shipping_cost') }}" id="shipping_cost"
                                         name="shipping_cost" class="form-control" required>
