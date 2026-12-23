@@ -591,4 +591,5 @@ return [
 	'several_currencies_added_together' => 'कई मुद्राओं का जोड़',
 	'the_currency_this_terminal_takes' => 'यह टर्मिनल जो मुद्रा स्वीकार करता है',
 	'not_recorded_every_currency_of_this_gateway_is_accepted' => 'दर्ज नहीं: इस गेटवे की हर मुद्रा स्वीकार की जाती है',
+	'auction_commission_paid_again' => 'नीलामी का कमीशन एक से अधिक बार चुकाया गया',
 ];

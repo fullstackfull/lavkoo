@@ -7,7 +7,7 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-52 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+53 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
@@ -18,9 +18,9 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 36 |
+| a CI run reading a test already written | 37 |
 | the source of an add-on this repository does not hold | 3 |
-| production data, or a schema only the deployed install has | 26 |
+| production data, or a schema only the deployed install has | 25 |
 | a decision that is the owner's | 52 |
 | a human reviewer (legal, accounting, translation) | 14 |
 | a device, an app store or a signed build | 6 |
@@ -62,7 +62,7 @@ its date.
 - names a criterion now MET: `a:779` `d:360` `d:383` `d:424` `e:375` `e:437` `f:47` `g:299` `i:137` `i:285` `i:589` `i:660` `i:683` `l:332` `m:1412` `m:24` `m:308` `m:541` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
-## a CI run reading a test already written — 36
+## a CI run reading a test already written — 37
 
 - `axis-a-six-country-base-and-customer-identity.md:211` — A Storefront has an identity distinct from its Country
 - `axis-a-six-country-base-and-customer-identity.md:234` — Ledgers, coupons, banners, shipping methods, flash deals and theme versions carry an owner scope
@@ -95,6 +95,7 @@ its date.
 - `axis-l-gcc-20-super-admin.md:329` — A grant of level 2 or 3 can be made only by console with owner confirmation
 - `axis-l-gcc-20-super-admin.md:330` — Level 2 actions
 - `axis-m-security-tests-and-deployment.md:427` — Each feature is classified
+- `axis-m-security-tests-and-deployment.md:430` — Production changes use no direct SQL: only by-path data migrations and read-only SQL
 - `axis-m-security-tests-and-deployment.md:618` — POS and marketplace-order sales follow the same storefront rule or are declared out of scope
 - `axis-m-security-tests-and-deployment.md:666` — No path restocks more than was sold
 - `axis-m-security-tests-and-deployment.md:1193` — Test axes exist for the classes
@@ -107,7 +108,7 @@ its date.
 - `axis-i-marketing-policies-and-operations.md:386` — Arabic shows right-to-left and English left-to-right on the website and in the customer app
 - `axis-m-security-tests-and-deployment.md:333` — A seeder creates six storefronts with invented sellers, customers, products, orders and wallets and no real personal data
 
-## production data, or a schema only the deployed install has — 26
+## production data, or a schema only the deployed install has — 25
 
 - `axis-a-six-country-base-and-customer-identity.md:230` — Every table and model has a recorded owner scope, and relations use storefront, entity or existing relations with a written reason, not a blanket ...
 - `axis-a-six-country-base-and-customer-identity.md:466` — A duplicate e-mail or phone cannot be stored: a unique key exists, or a duplicate report proves none
@@ -124,7 +125,6 @@ its date.
 - `axis-k-flutter-seller-app.md:318` — The shipped version clears the live published minimum, so login is reachable
 - `axis-k-flutter-seller-app.md:319` — The live seller_app_version_control values and the store versions are recorded with a date
 - `axis-m-security-tests-and-deployment.md:29` — The code, engine and APP_MODE the server runs are read before any change
-- `axis-m-security-tests-and-deployment.md:430` — Production changes use no direct SQL: only by-path data migrations and read-only SQL
 - `axis-m-security-tests-and-deployment.md:491` — Saudi behaviour is proven on a structure-only copy of the real Saudi schema
 - `axis-m-security-tests-and-deployment.md:686` — Regions, cities and a provider city mapping exist for the five other countries (the Saudi path stays as today)
 - `axis-m-security-tests-and-deployment.md:757` — Stock pools, publications and the own-warehouse authority are per country; two countries' accounts publishing one SKU never exceed each stock

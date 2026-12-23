@@ -111,9 +111,12 @@ list 8 ms became 337 ms, when most of the newer rows were another country's. Not
 When the first non-Saudi catalogue is about to be imported, read the plans on a copy of the real data (the shop page, a vendor page, a
 category page, the search page, and the count behind each). Add an index only if a list is slow, and read the plans again afterwards:
 
-```sql
-ALTER TABLE products ADD INDEX products_storefront_id_idx (storefront_country, id), ALGORITHM=INPLACE, LOCK=NONE;
+```bash
+php artisan migrate --path=database/prepared/2027_03_13_100900_index_products_by_storefront.php
 ```
+
+That file stands outside `database/migrations`, so no release runs it. If a list became slower, take the index away again with
+`php artisan migrate:rollback --path=` and the same path, before any other migration is run.
 
 Rolling the products migration back drops an index of that name if one exists.
 

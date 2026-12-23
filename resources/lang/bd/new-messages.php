@@ -752,4 +752,5 @@ return [
 	'several_currencies_added_together' => 'একাধিক মুদ্রা একসঙ্গে যোগ করা',
 	'the_currency_this_terminal_takes' => 'এই টার্মিনাল যে মুদ্রা গ্রহণ করে',
 	'not_recorded_every_currency_of_this_gateway_is_accepted' => 'নথিভুক্ত নয়: এই গেটওয়ের সব মুদ্রা গ্রহণ করা হয়',
+	'auction_commission_paid_again' => 'নিলামের কমিশন আবার পরিশোধ করা হয়েছে',
 ];

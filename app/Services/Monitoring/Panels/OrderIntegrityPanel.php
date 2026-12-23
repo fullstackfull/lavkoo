@@ -569,7 +569,7 @@ class OrderIntegrityPanel implements Panel
             'state' => 'not_configured',
             'usable' => false,
             'note' => 'order_status_histories has a primary key on id and no index leading with order_id, so looking one order up in it reads the whole audit table. This check is not run rather than made the reason the shop slows down.',
-            'remedy' => 'ALTER TABLE order_status_histories ADD INDEX osh_order_created_idx (order_id, created_at); then reload this page.',
+            'remedy' => 'php artisan migrate --path=database/prepared/2027_03_13_100000_index_order_status_histories_by_order.php, then reload this page.',
         ]);
     }
 
@@ -1388,7 +1388,7 @@ class OrderIntegrityPanel implements Panel
                 'checkout_idempotency_key' => $this->checkoutIdempotencyKey(),
                 'status_ledger_index' => Metric::notConfigured(
                     source: self::LEDGER_SOURCE,
-                    remedy: 'ALTER TABLE order_status_histories ADD INDEX osh_order_created_idx (order_id, created_at);',
+                    remedy: 'php artisan migrate --path=database/prepared/2027_03_13_100000_index_order_status_histories_by_order.php',
                     note: 'The status ledger has a primary key on id and no other index, so an order cannot be looked up in it without reading the whole table. The delivered-order check refuses to run until this exists.',
                 ),
                 'status_ledger_writer' => Metric::notConfigured(
@@ -1398,7 +1398,7 @@ class OrderIntegrityPanel implements Panel
                 ),
                 'paid_orders_index' => Metric::notConfigured(
                     source: self::ORDERS_SOURCE,
-                    remedy: 'ALTER TABLE orders ADD INDEX idx_orders_payment_status_created_at (payment_status, created_at);',
+                    remedy: 'php artisan migrate --path=database/prepared/2027_03_13_100100_index_orders_by_payment_status_and_time.php',
                     note: 'There is an index on payment_status and one on created_at, and none on the pair. Paid orders in a period are therefore read through the sample this page takes rather than looked up directly, which is why the paid-with-no-items count is over the sample.',
                 ),
                 'per_status_sla_targets' => Metric::notConfigured(

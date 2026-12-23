@@ -1430,24 +1430,23 @@ where it is for the four add paths. Three cases of
 point of writing them. No data is migrated by the change and none is migrated by the reversal.
 
 **THE BACK-FILL OF THE EXISTING NULL ROWS IS WRITTEN OUT AND NOT RUN**, under delegation point 4: it is a write to production data.
-The executive step, precisely, for whoever is authorised to take it:
+The executive step, precisely, for whoever is authorised to take it (**rewritten on 2026-12-23: it used to hand over an SQL statement, and no
+document of this programme does that any more, m:430; the decision itself is unchanged**):
 
-```sql
--- Count first, on a read-only connection. If this is 0 there is nothing to do and nothing to authorise.
-SELECT COUNT(*) FROM coupons WHERE customer_id IS NULL;
--- The rows themselves, to be read before anything is written: a row whose type DOES name a customer must not be touched by this.
-SELECT id, code, coupon_type, added_by, seller_id, status, created_at
-  FROM coupons WHERE customer_id IS NULL ORDER BY id;
--- The write, bounded to the types whose form asks for no customer. It is deliberately NOT `WHERE customer_id IS NULL` alone.
-UPDATE coupons SET customer_id = 0, updated_at = NOW()
- WHERE customer_id IS NULL AND coupon_type NOT IN ('discount_on_purchase', 'free_delivery');
+```bash
+# Read the list first. It writes nothing. If it is empty there is nothing to do and nothing to authorise.
+php artisan coupons:open-to-everybody
+# The write, bounded to the types whose form asks for no customer. Each coupon leaves a line on the audit trail.
+php artisan coupons:open-to-everybody --write --reason="who asked for it and why"
+# The way back. A coupon somebody edited in between stays as they left it.
+php artisan coupons:open-to-everybody --put-back --reason="why it is taken back"
 ```
 
 Its effect, stated so that it is authorised knowingly and not as a tidy-up: **every affected coupon becomes spendable by, and visible to,
 every customer of its market.** Today those rows are offered by no list and already deduct at checkout for anyone who types the code
 (`OrderManager::getTotalCouponAmount()` asks `$coupon['customer_id'] != 0 && ... != $user['id']`, and in PHP `null != 0` is false), so the
 back-fill does not create the spending — it makes it discoverable, which for a live coupon is a change in how much of it is spent. A row
-left out of the three `NOT IN` types is a coupon whose own form asked for a customer and got none, which is a different question and is
+the command only counts, and never changes, is a coupon whose own form asked for a customer and got none, which is a different question and is
 not answered by this decision. **Without the back-fill nothing is wrong and nothing is lost:** the rows stay as they are, and the only
 thing that changes one is its own seller editing it, which is
 `AFirstOrderCouponIsEveryonesOnEverySurfaceTest::test_an_existing_unset_customer_is_answered_the_next_time_its_seller_edits_the_coupon`.

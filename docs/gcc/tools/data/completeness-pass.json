@@ -641,7 +641,7 @@
   {
    "row": "m:430",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: directsql."
+   "outcome": "Built, waiting for a CI run: directsql."
   },
   {
    "row": "m:450",

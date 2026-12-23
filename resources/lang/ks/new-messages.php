@@ -3104,4 +3104,5 @@ return [
 	'several_currencies_added_together' => 'مجموع أكثر من عملة',
 	'the_currency_this_terminal_takes' => 'العملة التي تقبلها نقطة الدفع هذه',
 	'not_recorded_every_currency_of_this_gateway_is_accepted' => 'غير مسجّلة: تُقبل كل عملات بوابة الدفع هذه',
+	'auction_commission_paid_again' => 'عمولة مزاد دُفعت أكثر من مرة',
 ];

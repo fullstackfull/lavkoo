@@ -325,6 +325,6 @@ final class LegacyColumnWidener
 
     private static function refused(string $table, string $column, string $reason): RuntimeException
     {
-        return new RuntimeException("{$table}.{$column} was not changed: {$reason}. Nothing was altered; widen the column by hand (ALTER TABLE {$table} MODIFY COLUMN {$column} ...) after looking at SHOW CREATE TABLE {$table}.");
+        return new RuntimeException("{$table}.{$column} was not changed: {$reason}. Nothing was altered. Send us this message with the output of SHOW CREATE TABLE {$table}: the column is widened by a migration written for what the server really holds, never by hand.");
     }
 }

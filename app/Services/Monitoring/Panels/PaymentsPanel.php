@@ -82,7 +82,7 @@ class PaymentsPanel implements Panel
      *
      * Chosen so the worst case stays inside an admin page's budget: six unindexed tables at this
      * ceiling is a few hundred thousand row reads, tens of milliseconds on InnoDB. Above it the
-     * read is refused and the block names the CREATE INDEX that would make it cheap. The estimate
+     * read is refused and the block names the migration that would make it cheap. The estimate
      * itself comes from information_schema and is approximate for InnoDB, which is why the ceiling
      * is well under anything that would hurt rather than at the edge of it.
      */
@@ -1584,7 +1584,7 @@ class PaymentsPanel implements Panel
     private function duplicateSettlements(array $sample, array $ledger): array
     {
         $means = 'order_transactions holds more than one row for the same order. The table has no unique key on order_id — it has no index on it at all — so a retried settlement writes a second row, and the vendor is credited twice for one sale.';
-        $action = 'Compare the rows against what the vendor was actually paid, delete the duplicate, and add the missing key: `ALTER TABLE order_transactions ADD UNIQUE KEY ot_order_status_unique (order_id, status);` after the existing duplicates are cleared.';
+        $action = 'Compare the rows against what the vendor was actually paid. Leave both rows as they are: they are the shop\'s record of what happened. If the vendor was credited twice, settle the difference with them before their next withdrawal is approved, and write the reason in its note.';
 
         $blocked = $this->blockedBy($sample, [$ledger['settlements']], self::SETTLEMENT_SOURCE, $means, $action);
         if ($blocked !== null) {
@@ -2277,15 +2277,15 @@ class PaymentsPanel implements Panel
         ];
     }
 
-    /** The index that would make this table cheap to read, as a runnable statement. */
+    /** The migration that adds the index which would make this table cheap to read, as the command an operator runs. */
     private function indexRemedy(string $table): ?string
     {
         return match ($table) {
-            'payment_requests' => 'ALTER TABLE payment_requests ADD PRIMARY KEY (id), ADD KEY pr_created_idx (created_at), ADD KEY pr_transaction_idx (transaction_id), ADD KEY pr_paid_created_idx (is_paid, created_at);',
-            'order_transactions' => 'ALTER TABLE order_transactions ADD KEY ot_order_idx (order_id), ADD KEY ot_created_idx (created_at);',
-            'paytabs_invoices' => 'ALTER TABLE paytabs_invoices ADD KEY pti_created_idx (created_at), ADD KEY pti_order_idx (order_id);',
-            'refund_transactions' => 'ALTER TABLE refund_transactions ADD KEY rt_created_idx (created_at), ADD KEY rt_order_idx (order_id);',
-            'offline_payments' => 'ALTER TABLE offline_payments ADD KEY op_order_idx (order_id);',
+            'payment_requests' => 'php artisan migrate --path=database/prepared/2027_03_13_100400_index_payment_requests.php',
+            'order_transactions' => 'php artisan migrate --path=database/prepared/2027_03_13_100500_index_order_transactions.php',
+            'paytabs_invoices' => 'php artisan migrate --path=database/prepared/2027_03_13_100600_index_paytabs_invoices.php',
+            'refund_transactions' => 'php artisan migrate --path=database/prepared/2027_03_13_100700_index_refund_transactions.php',
+            'offline_payments' => 'php artisan migrate --path=database/prepared/2027_03_13_100800_index_offline_payments.php',
             default => null,
         };
     }

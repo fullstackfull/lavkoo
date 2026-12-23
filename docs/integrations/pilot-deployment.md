@@ -442,8 +442,8 @@ order_details.variation: ALTER TABLE `order_details` MODIFY COLUMN `variation` T
 ```
 
 (your character set and collation are whatever `order_details` really uses; the two statements are joined by ` | ` on one line). Send
-that line to us before H6. If a column reads **THE MIGRATION WOULD REFUSE**, do not run the migrations: the message says why, and the
-column can be widened by hand once a person has looked at `SHOW CREATE TABLE order_details`.
+that line to us before H6. If a column reads **THE MIGRATION WOULD REFUSE**, do not run the migrations: the message says why.
+Send it to us with the output of `SHOW CREATE TABLE order_details`, and the column is widened by a migration written for it, never by hand.
 
 **Optional, and worth a minute: the server's engine.** The migrations were run on MySQL 8.0.46, MariaDB 10.11.14 and a local
 MariaDB 11.4.2 test instance, **not** on the pilot server itself. These read-only statements (phpMyAdmin, or `mysql` with the application's database user) show whether
@@ -664,8 +664,8 @@ Three things to know about the currency work, none of which can occur on this st
   **stays held** (*currency cannot be converted*) instead of going out priced at nothing; it needs a person, not a retry.
 * An M5AZN product imported while the price could not be converted was created unpublished with a price of `0`; the default price
   policy never reprices it afterwards. If any product was imported before Hotfix 1, set its price by hand.
-* The currency settings are cached by the platform for a few hours. After a **direct SQL edit** of `business_settings` or `currencies`,
-  run `art optimize:clear`; edits made in the admin panel clear the cache themselves.
+* The currency settings are cached by the platform for a few hours. Change them in the admin panel, which clears the cache itself. Never edit
+  `business_settings` or `currencies` with SQL. If the shop still shows the old rate, run `art optimize:clear`.
 
 ### 4c. The migrations (about a minute)
 

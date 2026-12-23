@@ -297,6 +297,7 @@ const READ_RATHER_THAN_MATCHED = [
     'h:484' => ["a decision that is the owner's", 'is one decision the owner has to make'],
     'i:181' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'i:184' => ['a CI run reading a test already written', 'What is left is a CI run reading that test.'],
+    'm:430' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'i:659' => [
         'a device, an app store or a signed build',
         'Closing clause 1 behaviourally needs the splash pumped or a device run, and neither has happened.',

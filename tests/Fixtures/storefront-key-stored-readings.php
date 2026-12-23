@@ -12,6 +12,7 @@
 return [
     'app/Console/Commands/CatalogCodeReadinessCommand.php' => ['STOREFRONT' => ['handle' => 1]],
     'app/Console/Commands/Concerns/ChecksStaffCountryCommandInput.php' => ['STOREFRONT' => ['sayWhetherScopesAreEnforced' => 2]],
+    'app/Console/Commands/CouponsOpenToEverybodyCommand.php' => ['STOREFRONT' => ['report' => 1]],
     'app/Console/Commands/InventoryEnsureMarketLocationsCommand.php' => ['STOREFRONT' => ['markets' => 1]],
     'app/Console/Commands/MyFatoorahTestAccountCommand.php' => ['COUNTRY' => ['handle' => 1]],
     'app/Console/Commands/PaymentGatewayAccountUpsertCommand.php' => ['COUNTRY' => ['handle' => 1]],
@@ -100,6 +101,7 @@ return [
     'app/Services/Catalogue/ProductMoneyUnit.php' => ['STOREFRONT' => ['inTheMarketOf' => 1]],
     'app/Services/Checkout/OrderCurrencyBackfill.php' => ['STOREFRONT' => ['-' => 1]],
     'app/Services/Coupon/CouponRedemption.php' => ['STOREFRONT' => ['record' => 1, 'usesByCustomer' => 1, 'orderColumns' => 1, 'marketOf' => 1]],
+    'app/Services/Coupon/CouponsThatNameNobody.php' => ['STOREFRONT' => ['openToEverybody' => 1, 'putOneBack' => 1]],
     'app/Services/CouponService.php' => ['STOREFRONT' => ['getAddData' => 1]],
     'app/Services/Customer/CustomerPointsWriter.php' => ['COUNTRY' => ['write' => 1]],
     'app/Services/Customer/CustomerSheetTotals.php' => ['COUNTRY' => ['marketOf' => 1]],

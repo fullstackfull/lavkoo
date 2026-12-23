@@ -140,6 +140,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
     private const STOREFRONT = [
         'app/Console/Commands/CatalogCodeReadinessCommand.php' => 'a product code is unique in one shop\'s catalogue',
         'app/Console/Commands/Concerns/ChecksStaffCountryCommandInput.php' => 'says whether products record the shop a scope narrows them by',
+        'app/Console/Commands/CouponsOpenToEverybodyCommand.php' => 'tells an operator which shop gives a coupon',
         'app/Console/Commands/InventoryEnsureMarketLocationsCommand.php' => 'each shop holds its own stock',
         'app/Console/Commands/NotificationReadinessCommand.php' => 'each shop writes to its customers under its own name',
         'app/Console/Commands/SalesChannelsAccountMarketBackfillCommand.php' => 'a marketplace account sells one shop\'s catalogue',
@@ -219,6 +220,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/Checkout/PointOfSaleSaleRule.php' => 'whether a counter sale is allowed is asked of the shop whose products are in it',
         'app/Services/Coupon/CouponAllowance.php' => 'what a customer has used of a coupon is counted in the shop that gives it',
         'app/Services/Coupon/CouponRedemption.php' => 'a use of a coupon is recorded for the shop of the order',
+        'app/Services/Coupon/CouponsThatNameNobody.php' => 'the audit line of a coupon names the shop that gives it',
         'app/Services/CouponService.php' => 'a coupon is given by a shop',
         'app/Services/DeepLink/AppLinkService.php' => 'a link opens the app in a shop',
         'app/Services/Fulfillment/OrderItemOwnershipSnapshotter.php' => 'a line is recorded for the shop that sold it',

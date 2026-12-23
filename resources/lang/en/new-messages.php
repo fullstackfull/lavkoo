@@ -12088,4 +12088,5 @@ return [
 	'the_currency_this_terminal_takes' => 'The currency this terminal takes',
 	'not_recorded_every_currency_of_this_gateway_is_accepted' => 'Not recorded: every currency of this gateway is accepted',
 	'need_Sufficient_Amount_Balance' => 'Need Sufficient Amount Balance',
+	'auction_commission_paid_again' => 'Auction commission paid again',
 ];
