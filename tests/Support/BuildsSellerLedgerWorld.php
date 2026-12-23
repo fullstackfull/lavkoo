@@ -141,6 +141,45 @@ trait BuildsSellerLedgerWorld
         });
     }
 
+    /** The changes of the account a seller is paid into: the columns App\Models\VendorBankChangeLog makes fillable, for want of a migration. */
+    protected function createTheBankChangeLogsTable(): void
+    {
+        Schema::dropIfExists('vendor_bank_change_logs');
+
+        Schema::create('vendor_bank_change_logs', static function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('seller_id');
+            $table->text('previous')->nullable();
+            $table->text('current')->nullable();
+            $table->timestamp('cooling_until')->nullable();
+            $table->unsignedBigInteger('changed_by')->nullable();
+            $table->string('changed_by_type', 20)->nullable();
+            $table->string('ip_address', 60)->nullable();
+            $table->timestamps();
+        });
+    }
+
+    /** The papers a seller hands in: the columns App\Models\SellerVerificationDocument makes fillable, for want of a migration. */
+    protected function createTheVerificationDocumentsTable(): void
+    {
+        Schema::dropIfExists('seller_verification_documents');
+
+        Schema::create('seller_verification_documents', static function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('seller_id');
+            $table->string('document_type', 60);
+            $table->string('document_number', 120)->nullable();
+            $table->string('file_path')->nullable();
+            $table->string('status', 24)->default('pending');
+            $table->text('rejection_reason')->nullable();
+            $table->unsignedBigInteger('reviewed_by')->nullable();
+            $table->dateTime('reviewed_at')->nullable();
+            $table->date('expires_at')->nullable();
+            $table->text('notes')->nullable();
+            $table->timestamps();
+        });
+    }
+
     protected function tearDownSellerLedgerWorld(): void
     {
         foreach ($this->sellerLedgerWorldTables as $table) {

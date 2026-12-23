@@ -220,11 +220,12 @@ class DashboardController extends BaseController
         // flow so it can't be used as a bypass: block during the bank-change cooling window, and honor
         // the (default-off) KYC-for-payout gate.
         $payoutService = app(\App\Services\Marketplace\PayoutService::class);
-        if ($payoutService->isInCoolingPeriod($vendorId)) {
+        $country = $payoutService->countryOfAnOldWithdrawal(sellerId: $vendorId);
+        if ($payoutService->isInCoolingPeriod(sellerId: $vendorId, country: $country)) {
             ToastMagic::error(translate('bank_details_recently_changed_payouts_are_temporarily_paused'));
             return redirect()->back();
         }
-        if (!app(\App\Services\Marketplace\SellerVerificationService::class)->isPayoutEligible($vendorId)) {
+        if (!app(\App\Services\Marketplace\SellerVerificationService::class)->isPayoutEligible(sellerId: $vendorId, country: $country)) {
             ToastMagic::error(translate('kyc_verification_required'));
             return redirect()->back();
         }

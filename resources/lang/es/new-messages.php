@@ -8058,4 +8058,6 @@ return [
 	'choose_the_balance_to_be_paid_from' => 'Elige el saldo del que se pagará.',
 	'the_platform_has_to_check_this_account_before_it_can_be_paid_out' => 'La plataforma debe revisar esta cuenta antes de poder pagarla. Contacta con soporte.',
 	'this_account_holds_more_than_one_balance_so_ask_for_a_payout_from_one_of_them' => 'Esta cuenta tiene más de un saldo. Solicita un pago desde uno de ellos en la página de pagos.',
+	'the_payouts_of_this_market_are_sent_to_this_account' => 'Los pagos de este mercado se envían a esta cuenta.',
+	'this_document_counts_for_the_payouts_of_this_market' => 'Este documento cuenta para los pagos de este mercado.',
 ];

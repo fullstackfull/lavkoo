@@ -473,10 +473,11 @@ class SellerController extends Controller
 
         // Same anti-takeover controls the ledger payout path enforces, so the seller app cannot be used
         // to bypass them: block during the bank-change cooling window and honor the KYC-for-payout gate.
-        if (app(\App\Services\Marketplace\PayoutService::class)->isInCoolingPeriod($seller['id'])) {
+        $country = app(\App\Services\Marketplace\PayoutService::class)->countryOfAnOldWithdrawal(sellerId: $seller['id']);
+        if (app(\App\Services\Marketplace\PayoutService::class)->isInCoolingPeriod(sellerId: $seller['id'], country: $country)) {
             return response()->json(['message' => translate('bank_details_recently_changed_payouts_are_temporarily_paused')], 403);
         }
-        if (!app(\App\Services\Marketplace\SellerVerificationService::class)->isPayoutEligible($seller['id'])) {
+        if (!app(\App\Services\Marketplace\SellerVerificationService::class)->isPayoutEligible(sellerId: $seller['id'], country: $country)) {
             return response()->json(['message' => translate('kyc_verification_required')], 403);
         }
         if (($closed = app(\App\Services\Marketplace\PayoutService::class)->whyTheOldWithdrawalIsClosed(sellerId: $seller['id'])) !== null) {

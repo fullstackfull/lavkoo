@@ -398,6 +398,26 @@ return [
         // `seller_devices` before turning it on again: every phone registers itself the next time its app is opened.
         'staff_phones' => filter_var(env('GCC_SELLER_STAFF_PHONES', false), FILTER_VALIDATE_BOOLEAN),
 
+        // Whether the account a shop is paid into, and a paper it proves itself with, may name the one market they are for (K-V2).
+        //
+        // Off by default, and off is today's platform in every detail: a shop has one account in use, one standing, and one waiting time after a
+        // change of account, for all it sells anywhere. No query differs, no answer carries a new key, and the column the migration adds is told to
+        // nobody. The same holds with it on before that migration has run.
+        //
+        // With it on, an account or a paper may be filed under one country. A payout of a country's company is sent to that country's account in use,
+        // else to the one that names no country, else to the bank details on the shop's own record; it is held up by a change of THAT account or of
+        // the shop's general one, and judged by the papers of that country and those that name none. The payout keeps the account as it stood when it
+        // was asked for, and the screen it is paid from shows it. A row that names a country is not there for a person of the shop who does not hold
+        // it. Whoever holds a country may look after what names it; the general account, the team and closing the shop stay with whoever holds every
+        // market, in the seller app as before and in the browser, which asked nobody, from now on.
+        //
+        // What says whose money a payout is, is the company of the balance it is drawn from, so a shop of two markets needs `ledgers.keyed_by_entity_and_currency`
+        // for its payouts to be told apart. Without it such a shop's payout names no country and goes to the general account, as it does today.
+        //
+        // Setting it back to `false` reverses it at once, and the rows that name a country are read as every market's again: look at which account
+        // is marked as the one in use before you do, because a shop may then have one of each country.
+        'accounts_per_market' => filter_var(env('GCC_SELLER_ACCOUNTS_PER_MARKET', false), FILTER_VALIDATE_BOOLEAN),
+
         // Whether a seller's customer lookups answer only with the customers that shop has SERVED or ADDED (A2-10).
         //
         // Off by default, and off is today's platform exactly: the order filter, the review filter, the coupon picker, the transaction

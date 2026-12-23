@@ -18831,4 +18831,6 @@ return [
 	'choose_the_balance_to_be_paid_from' => 'اختر الرصيد الذي يُصرف منه المبلغ.',
 	'the_platform_has_to_check_this_account_before_it_can_be_paid_out' => 'يلزم أن تراجع المنصة هذا الحساب قبل الصرف منه. تواصل مع الدعم.',
 	'this_account_holds_more_than_one_balance_so_ask_for_a_payout_from_one_of_them' => 'في هذا الحساب أكثر من رصيد. اطلب الصرف من أحدها من صفحة الدفعات.',
+	'the_payouts_of_this_market_are_sent_to_this_account' => 'تُحوَّل مستحقات هذا السوق إلى هذا الحساب.',
+	'this_document_counts_for_the_payouts_of_this_market' => 'تُحتسب هذه الوثيقة لمستحقات هذا السوق.',
 ];

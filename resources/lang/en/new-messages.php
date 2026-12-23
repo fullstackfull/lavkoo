@@ -12122,4 +12122,6 @@ return [
 	'choose_the_balance_to_be_paid_from' => 'Choose the balance to be paid from.',
 	'the_platform_has_to_check_this_account_before_it_can_be_paid_out' => 'The platform has to check this account before it can be paid out. Please contact support.',
 	'this_account_holds_more_than_one_balance_so_ask_for_a_payout_from_one_of_them' => 'This account holds more than one balance. Ask for a payout from one of them on the payouts page.',
+	'the_payouts_of_this_market_are_sent_to_this_account' => 'The payouts of this market are sent to this account.',
+	'this_document_counts_for_the_payouts_of_this_market' => 'This document counts for the payouts of this market.',
 ];

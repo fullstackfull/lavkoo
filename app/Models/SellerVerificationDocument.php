@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\NamesTheMarketItIsFor;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -10,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class SellerVerificationDocument extends Model
 {
+    use NamesTheMarketItIsFor;
+
     protected $table = 'seller_verification_documents';
 
     public const STATUS_PENDING = 'pending';

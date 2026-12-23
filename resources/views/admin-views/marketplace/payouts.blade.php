@@ -70,7 +70,12 @@
                                                 </span>
                                             @endif
                                         </td>
-                                        <td>{{ translate(str_replace('_', ' ', $payout->method)) }}</td>
+                                        <td>
+                                            {{ translate(str_replace('_', ' ', $payout->method)) }}
+                                            @foreach ($accountsPaidInto[$payout->id] ?? [] as $label => $value)
+                                                <span class="d-block fs-12 text-muted">{{ $label }}: {{ $value }}</span>
+                                            @endforeach
+                                        </td>
                                         <td><span class="k-badge k-badge--{{ $statusColours[$payout->status] ?? 'secondary' }} text-capitalize">{{ translate($payout->status) }}</span></td>
                                         <td class="fs-12">{{ $payout->created_at?->format('d M Y, h:i A') }}</td>
                                         <td class="text-end">
@@ -159,6 +164,9 @@
                                 <div class="modal-header"><h5 class="modal-title">{{ translate('mark_payout_paid') }} {{ $payout->reference }}</h5>
                                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
                                 <div class="modal-body">
+                                    @foreach ($accountsPaidIntoInFull[$payout->id] ?? [] as $label => $value)
+                                        <p class="mb-1">{{ $label }}: <strong class="user-select-all">{{ $value }}</strong></p>
+                                    @endforeach
                                     <label class="form-label fs-12">{{ translate('payment_reference') }}</label>
                                     <input type="text" name="payment_reference" class="form-control" placeholder="{{ translate('bank_transfer_reference') }}">
                                 </div>

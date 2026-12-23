@@ -8,7 +8,6 @@ use App\Models\VendorPayoutRequest;
 use App\Services\DeveloperPortal\ApiDoc;
 use App\Services\Marketplace\PayoutService;
 use App\Services\Marketplace\SellerMarketTotals;
-use App\Services\Marketplace\SellerVerificationService;
 use App\Services\Marketplace\VendorLedger;
 use App\Utils\Helpers;
 use Illuminate\Http\JsonResponse;
@@ -26,7 +25,6 @@ class SellerPayoutController extends Controller
     public function __construct(
         private readonly PayoutService             $payouts,
         private readonly VendorLedger              $ledger,
-        private readonly SellerVerificationService $verification,
         private readonly SellerMarketTotals        $totals,
     )
     {
@@ -62,8 +60,8 @@ class SellerPayoutController extends Controller
 
         return response()->json($this->balances($sellerId) + ($accounts === [] ? [] : ['accounts' => array_values($accounts)]) + [
             'payout_currencies' => $payoutCurrencies,
-            'in_cooling_period' => $this->payouts->isInCoolingPeriod($sellerId),
-            'payout_eligible' => $this->verification->isPayoutEligible($sellerId),
+            'in_cooling_period' => $this->payouts->isHeldUp(sellerId: $sellerId, balances: $accounts),
+            'payout_eligible' => $this->payouts->mayBePaidOut(sellerId: $sellerId, balances: $accounts),
             'total_size' => $payoutRequests->total(),
             'limit' => $limit,
             'offset' => $offset,

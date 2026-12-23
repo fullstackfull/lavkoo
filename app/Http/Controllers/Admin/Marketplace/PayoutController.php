@@ -6,6 +6,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
 use App\Models\Seller;
 use App\Models\VendorPayoutRequest;
+use App\Services\Marketplace\PayoutDestinations;
 use App\Services\Marketplace\PayoutService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -24,7 +25,10 @@ use Illuminate\Support\Facades\Schema;
  */
 class PayoutController extends BaseController
 {
-    public function __construct(private readonly PayoutService $payoutService)
+    public function __construct(
+        private readonly PayoutService      $payoutService,
+        private readonly PayoutDestinations $destinations,
+    )
     {
         $this->middleware(ScopeMarketplaceToStaffCountries::class);
     }
@@ -47,6 +51,7 @@ class PayoutController extends BaseController
             ->paginate(20)
             ->appends($request->all());
 
+        $accountsPaidInto = collect($payouts->items())->mapWithKeys(fn (VendorPayoutRequest $payout): array => [$payout->id => $this->destinations->asWrittenOn($payout)]);
         $sellerIds = $payouts->pluck('seller_id')->unique()->filter()->all();
         $sellers = Seller::with('shop:id,seller_id,name')->whereIn('id', $sellerIds)->get(['id', 'f_name', 'l_name'])->keyBy('id');
 
@@ -56,6 +61,9 @@ class PayoutController extends BaseController
             'counts' => $this->statusCounts(),
             'status' => $status,
             'unavailable' => false,
+            'accountsPaidInto' => $accountsPaidInto->map(PayoutDestinations::hidden(...)),
+            // In full only where the money is about to be sent: an approved payout, on the form that marks it paid.
+            'accountsPaidIntoInFull' => $accountsPaidInto->only($payouts->where('status', VendorPayoutRequest::STATUS_APPROVED)->pluck('id')->all()),
         ]);
     }
 

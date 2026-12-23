@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\NamesTheMarketItIsFor;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  * @property array $method_info
  * @property bool $is_active
  * @property bool $is_default
+ * @property string|null $country the one market it is for; null is every market
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
@@ -24,6 +26,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 class VendorWithdrawMethodInfo extends Model
 {
     use HasFactory;
+    use NamesTheMarketItIsFor;
 
     protected $fillable = [
         'user_id',

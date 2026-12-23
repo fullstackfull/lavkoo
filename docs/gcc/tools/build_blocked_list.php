@@ -314,6 +314,7 @@ const READ_RATHER_THAN_MATCHED = [
         'production data, or a schema only the deployed install has',
         'That is a production read, which the charter reserves to the owner',
     ],
+    'k:451' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'k:391' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'k:413' => [
         "a decision that is the owner's",

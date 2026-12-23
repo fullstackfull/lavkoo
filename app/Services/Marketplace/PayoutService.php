@@ -9,6 +9,9 @@ use App\Models\VendorLedgerEntry;
 use App\Models\VendorPayoutRequest;
 use App\Services\Marketplace\ExchangeRateService;
 use App\Services\Storefront\LegalEntityRegistry;
+use App\Services\Storefront\StorefrontCountry;
+use App\Services\Storefront\StorefrontResolver;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -63,6 +66,8 @@ class PayoutService
         private readonly SensitiveAdminAction $sensitive,
         private readonly SellerMoney $money,
         private readonly LegalEntityRegistry $companies,
+        private readonly AccountsPerMarket $accounts,
+        private readonly PayoutDestinations $destinations,
     ) {
     }
 
@@ -78,17 +83,68 @@ class PayoutService
             return [];
         }
 
-        return array_map(function (LedgerChain $chain) use ($sellerId, $sellerIs): array {
+        $accounts = array_map(function (LedgerChain $chain) use ($sellerId, $sellerIs): array {
             $company = $chain->company() === null ? null : $this->companies->byId($chain->company());
 
             return [
                 'key' => $chain->key(),
                 'currency' => $chain->currency,
                 'company' => $company?->trade_name ?: $company?->legal_name,
-                'market' => $company?->country,
+                'market' => AccountsPerMarket::isOn() ? $this->countryOfTheMoney(sellerId: $sellerId, chain: $chain, currency: $chain->currency) : $company?->country,
                 'withdrawable' => $this->ledger->withdrawable(sellerId: $sellerId, sellerIs: $sellerIs, chain: $chain),
             ];
         }, $this->ledger->chainsOfSeller(sellerId: $sellerId, sellerIs: $sellerIs));
+
+        return AccountsPerMarket::isOn() ? $this->withTheirMarkets(balances: $accounts, sellerId: $sellerId) : $accounts;
+    }
+
+    /**
+     * The balances of the markets whoever is asking holds, each with whether the account it is paid into has just been changed and whether the papers of
+     * its market allow a payout.
+     *
+     * @param array<string, array<string, mixed>> $balances
+     * @return array<string, array<string, mixed>>
+     */
+    private function withTheirMarkets(array $balances, int|string $sellerId): array
+    {
+        return array_map(
+            fn (array $balance): array => $balance + $this->standingIn(sellerId: $sellerId, country: $balance['market']),
+            array_filter($balances, fn (array $balance): bool => $this->accounts->shows($balance['market'])),
+        );
+    }
+
+    /**
+     * Whether a change of account holds up what a seller may ask for, as the screen they ask on says it. A seller of several balances is held up when each
+     * of them is, and each balance says its own.
+     *
+     * @param array<string, array<string, mixed>> $balances as {@see accountsOf()} answers them
+     */
+    public function isHeldUp(int|string $sellerId, array $balances): bool
+    {
+        return AccountsPerMarket::isOn() && $balances !== []
+            ? !in_array(false, array_column($balances, 'in_cooling_period'), true)
+            : $this->isInCoolingPeriod(sellerId: $sellerId, country: $this->countryOfAnOldWithdrawal(sellerId: $sellerId));
+    }
+
+    /**
+     * Whether the papers of a seller allow a payout: of any one of their balances, where they have several.
+     *
+     * @param array<string, array<string, mixed>> $balances as {@see accountsOf()} answers them
+     */
+    public function mayBePaidOut(int|string $sellerId, array $balances): bool
+    {
+        return AccountsPerMarket::isOn() && $balances !== []
+            ? in_array(true, array_column($balances, 'payout_eligible'), true)
+            : app(SellerVerificationService::class)->isPayoutEligible(sellerId: $sellerId, country: $this->countryOfAnOldWithdrawal(sellerId: $sellerId));
+    }
+
+    /** @return array{in_cooling_period: bool, payout_eligible: bool} */
+    private function standingIn(int|string $sellerId, ?string $country): array
+    {
+        return [
+            'in_cooling_period' => $this->isInCoolingPeriod(sellerId: $sellerId, country: $country),
+            'payout_eligible' => app(SellerVerificationService::class)->isPayoutEligible(sellerId: $sellerId, country: $country),
+        ];
     }
 
     /**
@@ -106,6 +162,8 @@ class PayoutService
 
     /**
      * Create a payout request, reserving the amount against the seller's available balance.
+     *
+     * With `gcc.seller.accounts_per_market` on, the request says which account it is sent to, and only that market's change of account and papers hold it up.
      *
      * @param  string|null  $account  the key of the chain it is drawn from (accountsOf()), needed only by a seller who has more than one
      * @return array{ok: bool, reason?: string, request?: VendorPayoutRequest}
@@ -137,7 +195,13 @@ class PayoutService
             return ['ok' => false, 'reason' => 'amount_must_be_positive'];
         }
 
-        if ($this->isInCoolingPeriod($sellerId)) {
+        $country = AccountsPerMarket::isOn() ? $this->countryOfTheMoney(sellerId: $sellerId, chain: $chain, currency: $accountCurrency) : null;
+
+        if ($country !== null && !$this->accounts->shows($country)) {
+            return ['ok' => false, 'reason' => 'this_action_covers_every_market_of_the_shop_and_your_account_does_not'];
+        }
+
+        if ($this->isInCoolingPeriod(sellerId: $sellerId, country: $country)) {
             return ['ok' => false, 'reason' => 'bank_details_recently_changed_payouts_are_temporarily_paused'];
         }
 
@@ -145,12 +209,17 @@ class PayoutService
         // is a no-op for every current install; when on, an unverified seller cannot withdraw. Only
         // real sellers are subject to it — admin/in-house withdrawals are not KYC-verified entities.
         if ($sellerIs === 'seller'
-            && !app(SellerVerificationService::class)->isPayoutEligible($sellerId)) {
+            && !app(SellerVerificationService::class)->isPayoutEligible(sellerId: $sellerId, country: $country)) {
             return ['ok' => false, 'reason' => 'kyc_verification_required'];
         }
 
-        return DB::transaction(function () use ($sellerId, $sellerIs, $amount, $method, $methodDetails, $payoutCurrency, $accountCurrency, $chain) {
+        return DB::transaction(function () use ($sellerId, $sellerIs, $amount, $method, $methodDetails, $payoutCurrency, $accountCurrency, $chain, $country) {
             $this->ledger->holdWhileThisSellerIsPaid(sellerId: $sellerId, sellerIs: $sellerIs);
+
+            // The account it is sent to is read below, so an account changed while this waited is asked about again.
+            if (AccountsPerMarket::isOn() && $this->isInCoolingPeriod(sellerId: $sellerId, country: $country)) {
+                return ['ok' => false, 'reason' => 'bank_details_recently_changed_payouts_are_temporarily_paused'];
+            }
 
             // Withdrawable, not the raw available bucket: a payout already in flight is held as a
             // reserved debit, and withdrawable() nets those holds out. Read inside the transaction and
@@ -187,7 +256,7 @@ class PayoutService
                 $conversion = app(ExchangeRateService::class)->convert($amount, $reservedCurrency, $payoutCurrency);
             }
 
-            $request = VendorPayoutRequest::create($this->companyOnTheRequest(reserve: $reserve) + [
+            $request = VendorPayoutRequest::create($this->companyOnTheRequest(reserve: $reserve) + $this->whereItIsSent(sellerId: $sellerId, country: $country) + [
                 'reference' => $this->nextReference(),
                 'seller_id' => $sellerId,
                 'seller_is' => $sellerIs,
@@ -527,8 +596,10 @@ class PayoutService
      *
      * Called from wherever seller bank details are updated. The before/after snapshot is what a
      * fraud review reads to see exactly what the account was redirected from and to.
+     *
+     * @param  string|null  $country  the one market whose account it is, or null for the account of every market
      */
-    public function recordBankChange(int|string $sellerId, ?array $previous, ?array $current, int|string|null $changedBy = null, ?string $changedByType = null, ?string $ip = null): ?VendorBankChangeLog
+    public function recordBankChange(int|string $sellerId, ?array $previous, ?array $current, int|string|null $changedBy = null, ?string $changedByType = null, ?string $ip = null, ?string $country = null): ?VendorBankChangeLog
     {
         if (!Schema::hasTable('vendor_bank_change_logs')) {
             return null;
@@ -542,7 +613,7 @@ class PayoutService
             'changed_by' => $changedBy,
             'changed_by_type' => $changedByType,
             'ip_address' => $ip,
-        ]);
+        ] + (AccountsPerMarket::areToldApartIn(AccountsPerMarket::CHANGES) ? [AccountsPerMarket::COLUMN => $country] : []));
 
         app(\App\Services\AuditLogger::class)->record(
             action: 'seller.bank_details_changed',
@@ -550,7 +621,7 @@ class PayoutService
             before: $previous,
             after: $current,
             context: ['cooling_until' => $log->cooling_until?->toDateTimeString()],
-            country: $this->marketOfTheShop($sellerId),
+            country: $country ?? $this->marketOfTheShop($sellerId),
         );
 
         return $log;
@@ -582,8 +653,11 @@ class PayoutService
         return $approval->status === \App\Models\ApprovalRequest::STATUS_APPROVED;
     }
 
-    /** Is this seller inside a bank-change cooling window right now? */
-    public function isInCoolingPeriod(int|string $sellerId): bool
+    /**
+     * Is this seller inside a bank-change cooling window right now? Asked of one market, the account of another one does not count. Asked of none, because
+     * nobody can say whose money it is, each does.
+     */
+    public function isInCoolingPeriod(int|string $sellerId, ?string $country = null): bool
     {
         if (!Schema::hasTable('vendor_bank_change_logs')) {
             return false;
@@ -591,6 +665,10 @@ class PayoutService
 
         return VendorBankChangeLog::where('seller_id', $sellerId)
             ->where('cooling_until', '>', now())
+            ->when(
+                $country !== null && AccountsPerMarket::areToldApartIn(AccountsPerMarket::CHANGES),
+                static fn (Builder $changes): Builder => $changes->where(static fn (Builder $ofIt): Builder => $ofIt->whereNull(AccountsPerMarket::COLUMN)->orWhere(AccountsPerMarket::COLUMN, $country)),
+            )
             ->exists();
     }
 
@@ -623,6 +701,56 @@ class PayoutService
             $account !== null && !isset($chains[$account]) => 'choose_the_balance_to_be_paid_from',
             default => null,
         };
+    }
+
+    /**
+     * The country whose company owes a seller this money (K-V2): the company's own, else the one market the shop is granted, else, for money of the platform's
+     * own currency, the default store's. Null where a shop of several markets keeps one account nobody has told apart.
+     */
+    private function countryOfTheMoney(int|string $sellerId, ?LedgerChain $chain, ?string $currency): ?string
+    {
+        $company = $chain?->company() === null ? null : $this->companies->byId($chain->company());
+
+        if ($company !== null) {
+            return $company->country;
+        }
+
+        $granted = array_unique(array_map(StorefrontCountry::of(...), app(SellerMarketScope::class)->marketsGrantedToShop(sellerId: $sellerId) ?? []));
+
+        return match (true) {
+            count($granted) === 1 => reset($granted),
+            $this->isThePlatformsOwn(currency: $currency) && ($chain !== null || $granted === []) => StorefrontCountry::of(StorefrontResolver::fromConfig()->defaultCountry()),
+            default => null,
+        };
+    }
+
+    /** The market the old way of withdrawing takes its money from, and null while no market is told apart from another. */
+    public function countryOfAnOldWithdrawal(int|string $sellerId): ?string
+    {
+        if (!AccountsPerMarket::isOn()) {
+            return null;
+        }
+
+        $chains = LedgerChain::areKeptApart() ? $this->ledger->chainsOfSeller(sellerId: $sellerId) : [];
+
+        return $this->countryOfTheMoney(sellerId: $sellerId, chain: reset($chains) ?: null, currency: $this->ledger->currencyOfSeller(sellerId: $sellerId));
+    }
+
+    /**
+     * What a payout says of the account it is sent to: the account as it stands when it is asked for, so that a change made afterwards does not send it
+     * elsewhere. While accounts name no market a request says what it was given, as it always did.
+     *
+     * @return array<string, mixed>
+     */
+    private function whereItIsSent(int|string $sellerId, ?string $country): array
+    {
+        if (!AccountsPerMarket::areToldApartIn(AccountsPerMarket::PAYOUTS)) {
+            return [];
+        }
+
+        $destination = $this->destinations->of(sellerId: $sellerId, country: $country);
+
+        return [AccountsPerMarket::COLUMN => $country] + ($destination === null ? [] : ['method_details' => $destination]);
     }
 
     /** The chain a payout was drawn from, for the one sent again in its place. */

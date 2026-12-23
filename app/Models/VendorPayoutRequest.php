@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Scopes\StaffCountryPayoutScope;
+use App\Traits\NamesTheMarketItIsFor;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -10,6 +11,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class VendorPayoutRequest extends Model
 {
+    use NamesTheMarketItIsFor;
+
     public const STATUS_REQUESTED = 'requested';
     public const STATUS_UNDER_REVIEW = 'under_review';
     public const STATUS_APPROVED = 'approved';

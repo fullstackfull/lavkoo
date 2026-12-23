@@ -110,6 +110,19 @@ class SellerVerificationService
         return Schema::hasTable('seller_verification_documents');
     }
 
+    /**
+     * The documents a standing is read from. Where papers name their market, the standing of one market is read from its own papers and from
+     * those that name none, and the standing of the whole shop from those that name none.
+     */
+    private function documentsThatCount(int|string $sellerId, ?string $country): Collection
+    {
+        $documents = $this->documentsFor(sellerId: $sellerId);
+
+        return AccountsPerMarket::areToldApartIn(AccountsPerMarket::PAPERS)
+            ? $documents->filter(static fn (SellerVerificationDocument $paper): bool => in_array($paper->country, [null, $country], true))
+            : $documents;
+    }
+
     /** Every document a seller has submitted, newest first. */
     public function documentsFor(int|string $sellerId): Collection
     {
@@ -134,14 +147,14 @@ class SellerVerificationService
      * The order matters: rejected and pending only surface once the seller has actually engaged; a
      * seller who has submitted nothing is unverified, not rejected.
      */
-    public function overallStatus(int|string $sellerId, ?\DateTimeInterface $now = null): string
+    public function overallStatus(int|string $sellerId, ?\DateTimeInterface $now = null, ?string $country = null): string
     {
         $required = $this->requiredDocumentTypes();
         if ($required === []) {
             return self::STATUS_NOT_REQUIRED;
         }
 
-        $byType = $this->documentsFor($sellerId)->groupBy('document_type');
+        $byType = $this->documentsThatCount(sellerId: $sellerId, country: $country)->groupBy('document_type');
 
         $anyMissing = false;
         $anyRejected = false;
@@ -185,9 +198,21 @@ class SellerVerificationService
         return self::STATUS_UNVERIFIED;
     }
 
-    public function isVerified(int|string $sellerId, ?\DateTimeInterface $now = null): bool
+    /**
+     * The standing of the shop in each market whoever is asking holds, or none while papers name no market.
+     *
+     * @return array<string, string>
+     */
+    public function statusByMarket(int|string $sellerId): array
     {
-        $status = $this->overallStatus($sellerId, $now);
+        return AccountsPerMarket::areToldApartIn(AccountsPerMarket::PAPERS)
+            ? collect(app(AccountsPerMarket::class)->choices())->mapWithKeys(fn (string $country): array => [$country => $this->overallStatus(sellerId: $sellerId, country: $country)])->all()
+            : [];
+    }
+
+    public function isVerified(int|string $sellerId, ?\DateTimeInterface $now = null, ?string $country = null): bool
+    {
+        $status = $this->overallStatus(sellerId: $sellerId, now: $now, country: $country);
 
         return $status === self::STATUS_VERIFIED || $status === self::STATUS_NOT_REQUIRED;
     }
@@ -217,13 +242,13 @@ class SellerVerificationService
      * The gate the payout flow asks about. When KYC is not required for payout this is always true,
      * so the withdrawal path is unchanged; when it is required, only a verified seller may withdraw.
      */
-    public function isPayoutEligible(int|string $sellerId, ?\DateTimeInterface $now = null): bool
+    public function isPayoutEligible(int|string $sellerId, ?\DateTimeInterface $now = null, ?string $country = null): bool
     {
         if (!$this->isKycRequiredForPayout()) {
             return true;
         }
 
-        return $this->isVerified($sellerId, $now);
+        return $this->isVerified(sellerId: $sellerId, now: $now, country: $country);
     }
 
     // ---- write paths (each records an audit line) ----
@@ -235,9 +260,11 @@ class SellerVerificationService
      * added later would otherwise reach `create()` on a table that is not there. The controllers ask FIRST, before the upload is
      * written, which is what keeps an unstorable submission from leaving a file on the private disk that no row will ever name.
      *
+     * @param array<string, string|null> $market the market it is for, as {@see AccountsPerMarket::attributesFrom()} answers it
+     *
      * @throws RuntimeException with the language key of why it was refused
      */
-    public function submit(int|string $sellerId, string $type, ?string $number = null, ?string $filePath = null, ?string $expiresAt = null): SellerVerificationDocument
+    public function submit(int|string $sellerId, string $type, ?string $number = null, ?string $filePath = null, ?string $expiresAt = null, array $market = []): SellerVerificationDocument
     {
         if (!$this->available()) {
             throw new RuntimeException(self::NOT_AVAILABLE);
@@ -250,7 +277,7 @@ class SellerVerificationService
             'file_path' => $filePath,
             'status' => SellerVerificationDocument::STATUS_PENDING,
             'expires_at' => $expiresAt ?: null,
-        ]);
+        ] + $market);
 
         $this->audit?->record(
             action: 'seller.kyc_submitted',

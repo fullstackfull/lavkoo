@@ -628,4 +628,6 @@ return [
 	'choose_the_balance_to_be_paid_from' => 'चुनें कि भुगतान किस शेष राशि से होगा।',
 	'the_platform_has_to_check_this_account_before_it_can_be_paid_out' => 'इस खाते से भुगतान करने से पहले प्लेटफ़ॉर्म को इसकी जाँच करनी होगी। कृपया सहायता टीम से संपर्क करें।',
 	'this_account_holds_more_than_one_balance_so_ask_for_a_payout_from_one_of_them' => 'इस खाते में एक से अधिक शेष राशि हैं। भुगतान पृष्ठ पर इनमें से किसी एक से भुगतान का अनुरोध करें।',
+	'the_payouts_of_this_market_are_sent_to_this_account' => 'इस बाज़ार के भुगतान इसी खाते में भेजे जाते हैं।',
+	'this_document_counts_for_the_payouts_of_this_market' => 'यह दस्तावेज़ इस बाज़ार के भुगतानों के लिए मान्य है।',
 ];

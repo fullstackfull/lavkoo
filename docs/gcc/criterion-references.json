@@ -65,6 +65,7 @@
             "j:426": "Points are earned in the storefront the order was placed in,",
             "k:318": "The shipped version clears the live published minimum, so lo",
             "k:391": "Staff devices have their own push tokens, or the owner accep",
+            "k:451": "Those actions are scoped by MARKET as well as by owner (**EV",
             "k:467": "How long a sale may wait before the app gives up on it (An o",
             "k:468": "Who may remove a failed sale (An open decision of the financ",
             "l:231": "Alerts for payment, webhook, integration, oversell and appro",
@@ -526,6 +527,7 @@
             "g:254": "The same employee holds module permissions per country (role",
             "k:391": "Staff devices have their own push tokens, or the owner accep",
             "k:413": "Shop banner and logo rules in registration and shop update d",
+            "k:451": "Those actions are scoped by MARKET as well as by owner (**EV",
             "k:484": "Pausing one market does not replace the whole seller app (By"
         },
         "docs/gcc/tracker/axis-l-gcc-20-super-admin.md": {

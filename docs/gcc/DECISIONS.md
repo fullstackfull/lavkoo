@@ -2822,3 +2822,32 @@ account of dinars alone is listed by the command and is not taken off a settleme
 
 **Proof.** `APayoutIsDrawnFromOneBalanceTest`, `APayoutIsAskedForByNameTest`, `ASettlementTakesOffWhatAPayoutTookTest`,
 `AnAccountIsPaidOutInTheMoneyItIsInTest`, `StaffMoneyActionsTest` and, with several processes on MariaDB 10.11, `TwoPayoutsOfOneShopAtOnceTest`.
+
+### A shop is paid into the account of the market it earned in, and whoever holds that market looks after it (`k:451`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. It is the payout half of G1-13; the gateway half is a record of its own, taken under the same delegation (`g:342`).
+
+**What is decided.** With `gcc.seller.accounts_per_market` on, an account to be paid into, and a paper a shop proves itself with, MAY name one country. A
+payout is sent to the account in use of the country whose company pays it, else to the general account, else to the bank details on the shop's own
+record. It keeps that account as it stood when it was asked for, and the screen it is paid from shows it. A change of one country's account holds up that
+country's payouts alone; a change of the general one holds up them all. The papers of a country, with those that name none, decide its payouts. The gate
+over the whole shop stays as it is; beside it, whoever holds a country may look after a row that names it, and a row of a country they do not hold is not
+there for them.
+
+**Refused, and why.** One account for all six countries for good: each country's company pays from its own bank. A country on every row: it would rewrite
+live rows and make a shop of one country choose. Opening the general account to somebody who holds one country: it is every country's. A country on the
+old withdrawal's own table: that withdrawal knows one wallet and is closed to a shop of two balances (`e:415`).
+
+**What changes.** With the setting off, as it ships, or before its migration has run, no query, answer or row differs. On, the browser panel refuses what the
+seller app already refused: the team, the shop's own bank details and the general account, to somebody who holds some of the markets. A payout and a
+change of account wait for each other, and the payout asks again after its wait. A country's money that leaves the general account for one of its own
+waits as after any other change. One fault is corrected without a setting: naming another shop's account as the default in the browser left the shop
+with no default at all.
+
+**How to reverse it.** `GCC_SELLER_ACCOUNTS_PER_MARKET=false`: rows that name a country are read as every market's again, so look first at which account each
+shop has in use, because it may have one per country. The migration refuses to be rolled back while a row names one.
+
+**What stays open.** It is switched off and needs its migration first. For a shop of two markets it tells payouts apart only with
+`gcc.ledgers.keyed_by_entity_and_currency` on. The seller app offers the choice in its next build.
+
+**Proof.** `AShopIsPaidIntoTheAccountOfTheMarketItEarnedInTest`, on SQLite and on MariaDB 10.11, through the real routes of the app and of the browser.

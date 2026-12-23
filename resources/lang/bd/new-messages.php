@@ -789,4 +789,6 @@ return [
 	'choose_the_balance_to_be_paid_from' => 'কোন ব্যালেন্স থেকে পরিশোধ করা হবে তা বেছে নিন।',
 	'the_platform_has_to_check_this_account_before_it_can_be_paid_out' => 'এই অ্যাকাউন্ট থেকে অর্থ দেওয়ার আগে প্ল্যাটফর্মকে এটি যাচাই করতে হবে। সাপোর্টে যোগাযোগ করুন।',
 	'this_account_holds_more_than_one_balance_so_ask_for_a_payout_from_one_of_them' => 'এই অ্যাকাউন্টে একাধিক ব্যালেন্স আছে। পেআউট পৃষ্ঠা থেকে যেকোনো একটির জন্য পেআউটের অনুরোধ করুন।',
+	'the_payouts_of_this_market_are_sent_to_this_account' => 'এই বাজারের পেমেন্ট এই অ্যাকাউন্টে পাঠানো হয়।',
+	'this_document_counts_for_the_payouts_of_this_market' => 'এই নথিটি এই বাজারের পেমেন্টের জন্য গণ্য হয়।',
 ];

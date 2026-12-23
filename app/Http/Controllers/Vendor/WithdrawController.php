@@ -10,6 +10,7 @@ use App\Contracts\Repositories\WithdrawRequestRepositoryInterface;
 use App\Enums\PagedList;
 use App\Exports\VendorWithdrawRequest;
 use App\Http\Controllers\BaseController;
+use App\Models\VendorWithdrawMethodInfo;
 use App\Services\Money\WhatABalanceIsCountedIn;
 use App\Services\VendorWalletService;
 use Exception;
@@ -80,17 +81,9 @@ class WithdrawController extends BaseController
             dataLimit: 'all'
         );
 
-        if (count($defaultMethods) > 1) {
-            if ($defaultMethods->count() > 1) {
-                $keepDefaultId = $defaultMethods->first()->id;
-                foreach ($defaultMethods as $method) {
-                    if ($method->id !== $keepDefaultId) {
-                        $method->update([
-                            'is_default' => 0
-                        ]);
-                    }
-                }
-            }
+        // One default for each market an account may name, and one for the accounts that name none.
+        foreach ($defaultMethods->groupBy(static fn (VendorWithdrawMethodInfo $method): string => (string) $method->country) as $defaultsOfOneMarket) {
+            $defaultsOfOneMarket->skip(1)->each(static fn (VendorWithdrawMethodInfo $method): bool => $method->update(['is_default' => 0]));
         }
 
         $withdrawalMethods = $this->withdrawalMethodRepo->getListWhere(filters: ['is_active' => 1], dataLimit: 'all');
