@@ -3238,7 +3238,6 @@ return [
 	'the_provider_takes_this_currency_through_this_account' => 'يقبل المزوّد هذه العملة عبر هذا الحساب',
 	'want_to_let_such_payments_be_charged_in_the_stores_own_currency' => 'هل تريد تحصيل مثل هذه المدفوعات بعملة المتجر نفسه؟',
 	'with_it_off_such_a_payment_is_charged_in_the_stores_own_currency_and_refused_where_the_gateway_does_not_take_that_one_either' => 'عند الإيقاف، يُحصَّل مثل هذا الدفع بعملة المتجر نفسه حسب السعر المخزَّن، ويُرفض إن لم تقبلها البوابة أيضًا.',
-	'invoice_date' => 'تاريخ الفاتورة',
 	'how_long_records_are_kept' => 'مدة الاحتفاظ بالسجلات',
 	'each_country_keeps_each_kind_of_record_for_its_own_number_of_days_and_nothing_is_removed_by_itself_when_they_have_passed' => 'تحتفظ كل دولة بكل نوع من السجلات عددًا من الأيام خاصًا بها، ولا يُحذف شيء تلقائيًا بعد انقضائها',
 	'days_the_audit_trail_is_kept' => 'عدد أيام الاحتفاظ بسجل التدقيق',
@@ -3250,4 +3249,5 @@ return [
 	'code_from_your_authenticator_app' => 'الرمز من تطبيق المصادقة',
 	'only_the_accounts_of_the_top_management_need_it_and_a_recovery_code_is_taken_in_its_place' => 'تحتاجه حسابات الإدارة العليا فقط، ويُقبل رمز استرداد بدلًا منه.',
 	'the_e_mail_the_password_or_the_code_is_not_right_or_too_many_codes_were_tried_or_the_account_is_suspended' => 'البريد الإلكتروني أو كلمة المرور أو الرمز غير صحيح، أو جُرِّبت رموز كثيرة، أو أن الحساب موقوف.',
+	'issued_on' => 'تاريخ الإصدار',
 ];

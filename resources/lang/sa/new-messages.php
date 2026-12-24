@@ -6880,4 +6880,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'code_from_your_authenticator_app' => 'الرمز من تطبيق المصادقة',
 	'only_the_accounts_of_the_top_management_need_it_and_a_recovery_code_is_taken_in_its_place' => 'تحتاجه حسابات الإدارة العليا فقط، ويُقبل رمز استرداد بدلًا منه.',
 	'the_e_mail_the_password_or_the_code_is_not_right_or_too_many_codes_were_tried_or_the_account_is_suspended' => 'البريد الإلكتروني أو كلمة المرور أو الرمز غير صحيح، أو جُرِّبت رموز كثيرة، أو أن الحساب موقوف.',
+	'issued_on' => 'تاريخ الإصدار',
 ];

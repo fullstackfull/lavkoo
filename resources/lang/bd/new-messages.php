@@ -889,7 +889,6 @@ return [
 	'currency' => 'মুদ্রা',
 	'want_to_let_such_payments_be_charged_in_the_stores_own_currency' => 'এমন পেমেন্ট কি দোকানের নিজস্ব মুদ্রায় নেওয়া হবে?',
 	'with_it_off_such_a_payment_is_charged_in_the_stores_own_currency_and_refused_where_the_gateway_does_not_take_that_one_either' => 'বন্ধ থাকলে এমন পেমেন্ট সংরক্ষিত হারে দোকানের নিজস্ব মুদ্রায় নেওয়া হয়, আর গেটওয়ে সেটিও না নিলে প্রত্যাখ্যান করা হয়।',
-	'invoice_date' => 'চালানের তারিখ',
 	'how_long_records_are_kept' => 'রেকর্ড কতদিন রাখা হয়',
 	'each_country_keeps_each_kind_of_record_for_its_own_number_of_days_and_nothing_is_removed_by_itself_when_they_have_passed' => 'প্রতিটি দেশ প্রতিটি ধরনের রেকর্ড নিজের নির্ধারিত দিন পর্যন্ত রাখে, এবং মেয়াদ শেষ হলে কিছুই নিজে থেকে মুছে যায় না',
 	'days_the_audit_trail_is_kept' => 'অডিট রেকর্ড রাখার দিন',
@@ -901,4 +900,5 @@ return [
 	'code_from_your_authenticator_app' => 'আপনার অথেনটিকেটর অ্যাপের কোড',
 	'only_the_accounts_of_the_top_management_need_it_and_a_recovery_code_is_taken_in_its_place' => 'শুধু শীর্ষ ব্যবস্থাপনার অ্যাকাউন্টের এটি প্রয়োজন, আর এর বদলে একটি রিকভারি কোডও নেওয়া হয়।',
 	'the_e_mail_the_password_or_the_code_is_not_right_or_too_many_codes_were_tried_or_the_account_is_suspended' => 'ই-মেইল, পাসওয়ার্ড বা কোড সঠিক নয়, অথবা অনেক বেশি কোড চেষ্টা করা হয়েছে, অথবা অ্যাকাউন্টটি স্থগিত।',
+	'issued_on' => 'ইস্যুর তারিখ',
 ];

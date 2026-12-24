@@ -18,7 +18,7 @@
         <td class="px-2 pt-1 pb-1">: <span class="text-dark">{{ $invoiceSeriesNumber }}</span></td>
     </tr>
     <tr>
-        <td class="px-2 pt-1 pb-1">{{ translate('invoice_date') }}</td>
+        <td class="px-2 pt-1 pb-1">{{ translate('issued_on') }}</td>
         <td class="px-2 pt-1 pb-1">: <span class="text-dark">{{ app(InvoiceNumberAllocator::class)->issuedAt($order)?->format('M d, Y') }}</span></td>
     </tr>
 @endif

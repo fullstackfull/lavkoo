@@ -8154,7 +8154,6 @@ return [
 	'currency' => 'Moneda',
 	'want_to_let_such_payments_be_charged_in_the_stores_own_currency' => '¿Permitir que esos pagos se cobren en la moneda propia de la tienda?',
 	'with_it_off_such_a_payment_is_charged_in_the_stores_own_currency_and_refused_where_the_gateway_does_not_take_that_one_either' => 'Si está desactivado, ese pago se cobra en la moneda propia de la tienda al tipo de cambio guardado, y se rechaza si la pasarela tampoco la acepta.',
-	'invoice_date' => 'Fecha de la factura',
 	'how_long_records_are_kept' => 'Cuánto tiempo se conservan los registros',
 	'each_country_keeps_each_kind_of_record_for_its_own_number_of_days_and_nothing_is_removed_by_itself_when_they_have_passed' => 'Cada país conserva cada tipo de registro durante su propio número de días, y nada se elimina por sí solo cuando han pasado',
 	'days_the_audit_trail_is_kept' => 'Días que se conserva el registro de auditoría',
@@ -8166,4 +8165,5 @@ return [
 	'code_from_your_authenticator_app' => 'Código de tu aplicación de autenticación',
 	'only_the_accounts_of_the_top_management_need_it_and_a_recovery_code_is_taken_in_its_place' => 'Solo lo necesitan las cuentas de la alta dirección, y en su lugar se acepta un código de recuperación.',
 	'the_e_mail_the_password_or_the_code_is_not_right_or_too_many_codes_were_tried_or_the_account_is_suspended' => 'El correo, la contraseña o el código no es correcto, o se han probado demasiados códigos, o la cuenta está suspendida.',
+	'issued_on' => 'Fecha de emisión',
 ];

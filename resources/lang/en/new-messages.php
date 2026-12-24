@@ -12226,4 +12226,5 @@ return [
 	'code_from_your_authenticator_app' => 'Code from your authenticator app',
 	'only_the_accounts_of_the_top_management_need_it_and_a_recovery_code_is_taken_in_its_place' => 'Only the accounts of the top management need it, and a recovery code is taken in its place.',
 	'the_e_mail_the_password_or_the_code_is_not_right_or_too_many_codes_were_tried_or_the_account_is_suspended' => 'The e-mail, the password or the code is not right, or too many codes were tried, or the account is suspended.',
+	'issued_on' => 'Issued on',
 ];

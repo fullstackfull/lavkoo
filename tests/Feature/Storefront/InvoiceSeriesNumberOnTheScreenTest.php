@@ -240,7 +240,7 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
             $document = $this->{$open}($order);
             $this->assertStringContainsString('#' . $order->id, $document);
             $this->assertStringNotContainsString('Invoice number', $document);
-            $this->assertStringNotContainsString('Invoice date', $document);
+            $this->assertStringNotContainsString('Issued on', $document);
         }
         $this->assertSame([], $this->theSeriesRows(), 'nothing was taken out of the series by looking');
 
@@ -250,7 +250,7 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
         $this->travelTo('2031-04-05 10:00:00');
         $openedAgain = $this->thePanelInvoiceOf($order);
 
-        $this->assertMatchesRegularExpression('~>Invoice date</td>\s*<td[^>]*>: <span[^>]*>Feb 03, 2031</span>~', $openedAgain);
+        $this->assertMatchesRegularExpression('~>Issued on</td>\s*<td[^>]*>: <span[^>]*>Feb 03, 2031</span>~', $openedAgain);
         $this->assertStringContainsString($this->theNumberThisOrderShouldPrint($order), $openedAgain);
         $this->assertCount(1, $this->theSeriesRows());
     }
@@ -532,7 +532,7 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
         $this->assertStringContainsString('Invoice number', $withACompany);
         $this->assertSame(
             $withoutACompany,
-            preg_replace('~ *<tr>\s*<td class="px-2 pt-1 pb-1">Invoice (?:number|date)</td>.*?</tr>\n~s', '', $withACompany),
+            preg_replace('~ *<tr>\s*<td class="px-2 pt-1 pb-1">(?:Invoice number|Issued on)</td>.*?</tr>\n~s', '', $withACompany),
             'the number and its day are rows that were added: take them out and every other byte is the invoice without a company',
         );
     }
