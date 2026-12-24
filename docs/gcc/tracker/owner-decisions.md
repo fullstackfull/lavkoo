@@ -993,6 +993,9 @@ is a stop and not a gateway.
 
 ## 2026-12-04 — round 13, fourth finding: the legacy seller API answers every market, and the choice is to bind it or retire it
 
+**Decided 2026-12-23 under the delegation, and built:** a shop limited to some markets is refused the whole of `api/v2/seller` at its door, so switching the
+market scope on no longer waits for this. Retiring it stays open and asks for nothing first but one look at a server's log. What follows is the finding as written.
+
 **Nothing is broken today and nothing needs doing today.** This is dormant: it becomes live the moment the seller
 market scope is switched on for the six markets, which is the thing K-09 exists to do. It is on this list because the
 fix has two honest shapes and only the owner can choose between them.

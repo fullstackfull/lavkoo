@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Enums\GlobalConstant;
+use App\Services\Marketplace\InsightsInTheGrant;
 use Illuminate\Support\Facades\Event;
 use App\Listeners\Security\RecordAuthenticationEvents;
 use App\Models\BusinessPage;
@@ -132,6 +133,7 @@ class AppServiceProvider extends ServiceProvider
             // seller's.
             severity: $app->make(SeverityEngine::class),
             baselines: $app->make(SellerBaselineProvider::class),
+            grant: $app->make(InsightsInTheGrant::class),
         ));
 
         // What a seller may build a rule out of. Registered rather than discovered for the same

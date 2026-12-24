@@ -560,6 +560,10 @@ class AShopIsPaidIntoTheAccountOfTheMarketItEarnedInTest extends TestCase
     private function sold(float $amount, string $currency, int $company): void
     {
         $line = DB::table('vendor_ledger_entries')->count() + 1;
+        DB::table('orders')->insert([
+            'id' => $line, 'seller_id' => self::SELLER, 'seller_is' => 'seller', 'storefront_country' => $company === $this->kuwaiti ? 'KW' : 'SA', 'currency_code' => $currency,
+        ]);
+        DB::table('order_details')->insert(['id' => $line, 'order_id' => $line, 'seller_id' => self::SELLER]);
         $this->recordTheCommissionOf(self::SELLER, orderId: $line, orderLine: $line, currency: $currency, sale: $amount, commission: 0);
         app(VendorLedger::class)->record(
             sellerId: self::SELLER,
@@ -602,6 +606,18 @@ class AShopIsPaidIntoTheAccountOfTheMarketItEarnedInTest extends TestCase
             $table->boolean('is_default')->default(false);
             $table->boolean('is_active')->default(true);
             $table->boolean('vendor_status')->default(true);
+            $table->timestamps();
+        });
+        $this->createSellerApiTable('orders', static function (Blueprint $table): void {
+            $table->unsignedBigInteger('seller_id')->nullable();
+            $table->string('seller_is')->nullable();
+            $table->string('storefront_country', 2)->nullable();
+            $table->string('currency_code', 8)->nullable();
+            $table->timestamps();
+        });
+        $this->createSellerApiTable('order_details', static function (Blueprint $table): void {
+            $table->unsignedBigInteger('order_id')->nullable();
+            $table->unsignedBigInteger('seller_id')->nullable();
             $table->timestamps();
         });
         $this->createTheBankChangeLogsTable();

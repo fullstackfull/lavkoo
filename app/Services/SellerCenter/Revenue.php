@@ -3,6 +3,7 @@
 namespace App\Services\SellerCenter;
 
 use App\Models\OrderDetail;
+use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\SellerRevenueCurrency;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -39,7 +40,10 @@ class Revenue
             $query->whereBetween('created_at', [$from, $to]);
         }
 
-        return $query;
+        // Held to the markets whoever is asking was granted, and to nothing for everybody else (k:206).
+        $granted = app(SellerMarketScope::class)->grantedOrderIds();
+
+        return $granted === null ? $query : $query->whereIn('order_details.order_id', $granted);
     }
 
     public static function total(int|string $sellerId, ?\DateTimeInterface $from = null, ?\DateTimeInterface $to = null): float

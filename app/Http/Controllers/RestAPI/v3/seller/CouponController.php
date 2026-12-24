@@ -13,6 +13,7 @@ use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\CouponService;
 use App\Services\Pos\SellerAppTillCoupon;
+use App\Services\Storefront\CouponCountry;
 use App\Utils\Convert;
 use App\Services\Money\TheStoresExchangeRate;
 use App\Services\Pos\TillCustomers;
@@ -25,6 +26,10 @@ use Illuminate\Validation\Rule;
 
 class CouponController extends Controller
 {
+    public function __construct(private readonly SellerMarketScope $markets)
+    {
+    }
+
     public function list(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
@@ -40,6 +45,7 @@ class CouponController extends Controller
 
         $seller = $request->seller;
         $coupons = CouponsOfAShop::narrowToItsList(coupons: Coupon::query(), sellerId: $seller->id)
+            ->tap(fn (Builder $ofTheShop): Builder => $this->markets->narrowRowsOfAMarketOrTheDefault($ofTheShop))
             ->when(isset($request['search']) && !empty($request['search']), function ($query) use ($request) {
                 $key = searchTerms($request['search']);
                 $query->where(function ($query) use ($key) {
@@ -122,6 +128,14 @@ class CouponController extends Controller
             return response()->json(['message' => translate('no_exchange_rate_is_recorded_for_this_store')], 403);
         }
 
+        $noMarket = $this->markets->whyItMayNotCreateInAMarket(
+            whenSeveralAndNoneNamed: 'name_the_market_this_belongs_to_your_account_works_in_more_than_one',
+            theRowRecordsItsMarket: CouponCountry::isTracked(),
+        );
+        if ($noMarket !== null) {
+            return response()->json(['message' => SellerMarketScope::refusalInWords($noMarket)], 403);
+        }
+
         $coupon = new Coupon();
         $coupon->added_by = 'seller';
         $coupon->coupon_type = $request->coupon_type;
@@ -134,7 +148,7 @@ class CouponController extends Controller
         $coupon->seller_id = $seller->id;
         // Which storefront offers it: the market this request was narrowed to (i:285). Nothing while coupons are untracked, so the
         // insert is the one it always was. Only here -- update() leaves a coupon's country alone, as both panels' edits do.
-        $coupon->forceFill(app(SellerMarketScope::class)->newCouponAttributes());
+        $coupon->forceFill($this->markets->newCouponAttributes());
         $coupon->customer_id = CouponService::customerOfACouponOfType(request: $request);
         $coupon->limit = $request->limit;
         $coupon->min_purchase = Convert::usd($request->min_purchase);
@@ -243,7 +257,7 @@ class CouponController extends Controller
         $seller = $request->seller;
         $coupon = CouponsOfAShop::areKeptApart()
             ? $this->findOwnCoupon(sellerId: $seller->id, id: $id)
-            : Coupon::where(['added_by' => 'seller', 'coupon_bearer' => 'seller'])->whereIn('seller_id', [$seller->id, '0'])->find($id);
+            : $this->markets->narrowRowsOfAMarketOrTheDefault(Coupon::where(['added_by' => 'seller', 'coupon_bearer' => 'seller'])->whereIn('seller_id', [$seller->id, '0']))->find($id);
 
         if (!$coupon) {
             return response()->json(['message' => translate('coupon_not_found')], 403);
@@ -322,10 +336,10 @@ class CouponController extends Controller
         return response()->json($data, 200);
     }
 
-    // seller_id 0 addresses every vendor, so such a coupon is never the vendor's own to edit or switch.
+    // seller_id 0 addresses every vendor, so such a coupon is never the vendor's own to edit or switch. Nor is one of a market the request was not granted.
     private function findOwnCoupon(int|string $sellerId, int|string|null $id): ?Coupon
     {
-        return Coupon::where(CouponsOfAShop::whatMakesOneItsOwn(sellerId: $sellerId))->find($id);
+        return $this->markets->narrowRowsOfAMarketOrTheDefault(Coupon::where(CouponsOfAShop::whatMakesOneItsOwn(sellerId: $sellerId)))->find($id);
     }
 
 }

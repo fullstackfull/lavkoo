@@ -109,9 +109,9 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                     Route::get('/', 'index')->name('index');
                     Route::get('order-status/{type}', 'getOrderStatus')->name('order-status');
                     Route::get('earning-statistics', 'getEarningStatistics')->name('earning-statistics');
-                    Route::post('withdraw-request', 'getWithdrawRequest')->name('withdraw-request');
+                    Route::post('withdraw-request', 'getWithdrawRequest')->middleware('seller_shop_markets:panel')->name('withdraw-request');
                     Route::get('withdraw-request', 'getMethodList')->name('method-list');
-                    Route::post('withdraw-request-update', 'updateWithdrawRequest')->name('withdraw-request-update');
+                    Route::post('withdraw-request-update', 'updateWithdrawRequest')->middleware('seller_shop_markets:panel')->name('withdraw-request-update');
                     Route::get('real-time-activities', 'getRealTimeActivities')->name('real-time-activities');
                 });
             });
@@ -256,8 +256,8 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
             Route::group(['prefix' => 'clearance-sale', 'as' => 'clearance-sale.'], function () {
                 Route::controller(ClearanceSaleController::class)->group(function () {
                     Route::get('/', 'index')->name('index');
-                    Route::post('status-update', 'updateStatus')->name('status-update');
-                    Route::post('update-config', 'updateClearanceConfig')->name('update-config');
+                    Route::post('status-update', 'updateStatus')->middleware('seller_shop_markets:panel')->name('status-update');
+                    Route::post('update-config', 'updateClearanceConfig')->middleware('seller_shop_markets:panel')->name('update-config');
                     Route::post('update-seo-meta', 'updateClearanceSeoConfig')->name('update-seo-meta');
                     Route::get('search', 'getSearchedProductsView')->name('search-product-for-clearance');
                     Route::get('multiple-product-details', 'getMultipleProductDetailsView')->name('multiple-clearance-product-details');
@@ -303,7 +303,7 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                         Route::get('order-history-status/{order}', 'getOrderStatusHistory')->name('order-status-history');
                         Route::get('earning/{id}', 'getEarningListView')->name('earning');
                         Route::get('cash-collect/{id}', 'getCashCollectView')->name('cash-collect');
-                        Route::post('cash-collect/{id}', 'collectCash');
+                        Route::post('cash-collect/{id}', 'collectCash')->middleware('seller_shop_markets:panel');
                     });
                 });
 
@@ -312,7 +312,7 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                         Route::get('index', 'index')->name('index');
                         Route::post('index', 'getFiltered');
                         Route::get('details/{withdrawId}', 'getDetails')->name('details');
-                        Route::post('update-status/{withdrawId}', 'updateStatus')->name('update-status');
+                        Route::post('update-status/{withdrawId}', 'updateStatus')->middleware('seller_shop_markets:panel')->name('update-status');
                         Route::any('export', 'exportList')->name('export');
                     });
                 });
@@ -344,10 +344,10 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                 Route::controller(ShopController::class)->group(function () {
                     Route::get('index', 'index')->name('index');
                     Route::get('update/{id}', 'getUpdateView')->name('update');
-                    Route::post('update/{id}', 'update');
-                    Route::post('add-vacation', 'updateVacation')->name('update-vacation');
-                    Route::post('close-shop-temporary', 'closeShopTemporary')->name('close-shop-temporary');
-                    Route::post('update-other-settings', 'updateOtherSettings')->name('update-other-settings');
+                    Route::post('update/{id}', 'update')->middleware('seller_shop_markets:panel');
+                    Route::post('add-vacation', 'updateVacation')->middleware('seller_shop_markets:panel')->name('update-vacation');
+                    Route::post('close-shop-temporary', 'closeShopTemporary')->middleware('seller_shop_markets:panel')->name('close-shop-temporary');
+                    Route::post('update-other-settings', 'updateOtherSettings')->middleware('seller_shop_markets:panel')->name('update-other-settings');
 
                     Route::get('other-setup', 'getOtherSetupView')->name('other-setup');
                 });
@@ -394,7 +394,7 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                     Route::controller(WithdrawController::class)->group(function () {
                         Route::get('index', 'index')->name('index');
                         Route::post('index', 'getListByStatus');
-                        Route::post('close/{id}', 'closeWithdrawRequest')->name('close');
+                        Route::post('close/{id}', 'closeWithdrawRequest')->middleware('seller_shop_markets:panel')->name('close');
                         Route::get('export', 'exportList')->name('export-withdraw-list');
                         Route::post('render-withdraw-method-infos', 'renderInfosView')->name('render-withdraw-method-infos');
                     });

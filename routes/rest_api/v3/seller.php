@@ -125,7 +125,7 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
 
             // The shop's own settings.
             Route::middleware('seller_can:shop_settings.manage')->group(function () {
-                Route::put('shop-update', 'shop_info_update');
+                Route::put('shop-update', 'shop_info_update')->middleware('seller_shop_markets');
                 Route::post('update-setup-guide-app', 'updateSetupGuideApp');
             });
 
@@ -146,8 +146,8 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                 Route::get('withdraw-method-list', 'withdraw_method_list');
             });
 
-            // Moving the money out is a separate authority from reading it.
-            Route::middleware('seller_can:payouts.request')->group(function () {
+            // Moving the money out is a separate authority from reading it, and the one wallet it leaves holds what every market of the shop earned.
+            Route::middleware(['seller_can:payouts.request', 'seller_shop_markets'])->group(function () {
                 Route::post('balance-withdraw', 'withdraw_request');
                 Route::post('balance-withdraw-update', 'withdraw_request_update');
                 Route::delete('close-withdraw-request', 'close_withdraw_request');
@@ -156,7 +156,7 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
 
         // Closing the shop, even temporarily, stops it selling.
         Route::controller(ShopController::class)->group(function () {
-            Route::middleware('seller_can:shop_settings.manage')->group(function () {
+            Route::middleware(['seller_can:shop_settings.manage', 'seller_shop_markets'])->group(function () {
                 Route::put('vacation-add', 'vacation_add');
                 Route::put('temporary-close', 'temporary_close');
             });
@@ -273,9 +273,9 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                     Route::post('all-product-delete', 'deleteAllClearanceProduct');
                     Route::post('product-status-update', 'updateClearanceProductStatus');
                     Route::post('product-discount-update', 'updateClearanceProductDiscount');
-                    Route::post('config-status-update', 'updateClearanceConfigStatus');
+                    Route::post('config-status-update', 'updateClearanceConfigStatus')->middleware('seller_shop_markets');
                     Route::get('config-data', 'getConfigData');
-                    Route::post('config-data-update', 'updateConfigData');
+                    Route::post('config-data-update', 'updateConfigData')->middleware('seller_shop_markets');
                 });
         
             });
@@ -320,7 +320,7 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
             Route::middleware('seller_can:shop_settings.manage')->group(function () {
                 Route::controller(shippingController::class)->group(function () {
                     Route::get('get-shipping-method', 'get_shipping_type');
-                    Route::get('selected-shipping-method', 'selected_shipping_type');
+                    Route::get('selected-shipping-method', 'selected_shipping_type')->middleware('seller_shop_markets');
                     Route::get('all-category-cost', 'all_category_cost');
                     Route::post('set-category-cost', 'set_category_cost');
                 });
@@ -564,7 +564,7 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                         Route::get('pricing-policy', 'pricingPolicy');
                     });
 
-                    Route::put('pricing-policy', 'savePricingPolicy')->middleware('seller_can:products.manage');
+                    Route::put('pricing-policy', 'savePricingPolicy')->middleware(['seller_can:products.manage', 'seller_shop_markets']);
                 });
             });
 
@@ -579,16 +579,21 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                     Route::middleware('seller_can:shop_settings.manage')->group(function () {
                         Route::get('keys', 'keys');
                         Route::get('events', 'events');
-                        Route::get('webhooks', 'webhooks');
-                        Route::get('deliveries', 'deliveries');
 
                         Route::post('keys', 'storeKey');
                         Route::delete('keys/{id}', 'revokeKey')->whereNumber('id');
-                        Route::post('webhooks', 'storeWebhook');
-                        Route::put('webhooks/{id}', 'updateWebhook')->whereNumber('id');
-                        Route::put('webhooks/{id}/status', 'setWebhookStatus')->whereNumber('id');
-                        Route::delete('webhooks/{id}', 'destroyWebhook')->whereNumber('id');
-                        Route::post('webhooks/{id}/test', 'testWebhook')->whereNumber('id');
+
+                        // An endpoint is told what happens in every market of the shop, and its deliveries hold the figures, so whoever is held to
+                        // fewer markets than the shop neither makes one nor reads one.
+                        Route::middleware('seller_shop_markets')->group(function () {
+                            Route::get('webhooks', 'webhooks');
+                            Route::get('deliveries', 'deliveries');
+                            Route::post('webhooks', 'storeWebhook');
+                            Route::put('webhooks/{id}', 'updateWebhook')->whereNumber('id');
+                            Route::put('webhooks/{id}/status', 'setWebhookStatus')->whereNumber('id');
+                            Route::delete('webhooks/{id}', 'destroyWebhook')->whereNumber('id');
+                            Route::post('webhooks/{id}/test', 'testWebhook')->whereNumber('id');
+                        });
                     });
                 });
             });

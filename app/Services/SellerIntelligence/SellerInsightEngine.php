@@ -3,9 +3,11 @@
 namespace App\Services\SellerIntelligence;
 
 use App\Models\SellerInsight;
+use App\Services\Marketplace\InsightsInTheGrant;
 use App\Services\SellerIntelligence\Severity\ImpactSignals;
 use App\Services\SellerIntelligence\Severity\SellerBaselineProvider;
 use App\Services\SellerIntelligence\Severity\SeverityEngine;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 
@@ -30,6 +32,7 @@ class SellerInsightEngine
         iterable $producers = [],
         private readonly ?SeverityEngine $severity = null,
         private readonly ?SellerBaselineProvider $baselines = null,
+        private readonly ?InsightsInTheGrant $grant = null,
     ) {
         $this->producers = $producers instanceof \Traversable ? iterator_to_array($producers) : $producers;
     }
@@ -97,8 +100,7 @@ class SellerInsightEngine
             return collect();
         }
 
-        return SellerInsight::query()
-            ->forSeller($sellerId)
+        return $this->insightsOf($sellerId)
             ->open()
             ->when($types, fn ($query, $only) => $query->whereIn('type', $only))
             ->when($severity, fn ($query, $level) => $query->where('severity', $level))
@@ -116,6 +118,14 @@ class SellerInsightEngine
             ->values();
     }
 
+    /** The insights of a seller that whoever is asking may read: those of the markets they hold (k:206). */
+    private function insightsOf(int|string $sellerId): Builder
+    {
+        $insights = SellerInsight::query()->forSeller($sellerId);
+
+        return $this->grant?->narrow(insights: $insights, sellerId: $sellerId) ?? $insights;
+    }
+
     /** How many open insights this seller has, by severity — what a home badge needs. */
     public function counts(int|string $sellerId): array
     {
@@ -125,7 +135,7 @@ class SellerInsightEngine
             return $counts + ['total' => 0];
         }
 
-        foreach (SellerInsight::forSeller($sellerId)->open()->get(['severity']) as $insight) {
+        foreach ($this->insightsOf($sellerId)->open()->get(['severity']) as $insight) {
             if (array_key_exists($insight->severity, $counts)) {
                 $counts[$insight->severity]++;
             }

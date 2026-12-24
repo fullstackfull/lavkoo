@@ -101,7 +101,7 @@ class PayoutController extends BaseController
     {
         $payout = VendorPayoutRequest::where(['id' => $id, 'seller_id' => auth('seller')->id()])->first();
 
-        if (!$payout || !$payout->isOpen()) {
+        if (!$payout || !$payout->isOpen() || !$this->payouts->mayBeCancelledByThem($payout)) {
             ToastMagic::error(translate('this_payout_can_no_longer_be_cancelled'));
 
             return back();

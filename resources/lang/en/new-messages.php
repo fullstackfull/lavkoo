@@ -12134,4 +12134,6 @@ return [
 	'the_campaign_does_not_run_in_this_market' => 'The campaign does not run in this market',
 	'no_coupon_of_a_market_of_this_campaign_can_be_chosen_yet' => 'No coupon of a market of this campaign can be chosen yet. Add one on the coupon screen first.',
 	'discount_on_purchase' => 'Discount on purchase',
+	'name_the_market_this_belongs_to_your_account_works_in_more_than_one' => 'Name the market this belongs to: your account works in more than one',
+	'this_rule_works_in_markets_your_account_does_not' => 'This rule works in markets your account does not',
 ];

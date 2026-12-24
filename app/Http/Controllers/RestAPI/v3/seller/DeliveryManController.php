@@ -5,6 +5,7 @@ namespace App\Http\Controllers\RestAPI\v3\seller;
 use App\Enums\PagedList;
 use App\Http\Controllers\Controller;
 use App\Services\DeliveryManBalanceService;
+use App\Services\Marketplace\AccountInTheGrant;
 use App\Services\Platform\PasswordPolicy;
 use App\Http\Requests\API\v3\DeliveryManAddRequest;
 use App\Models\DeliveryMan;
@@ -29,7 +30,7 @@ class DeliveryManController extends Controller
 
     private $shippingMethod;
 
-    public function __construct(private readonly SellerMarketScope $markets)
+    public function __construct(private readonly SellerMarketScope $markets, private readonly AccountInTheGrant $account)
     {
         $this->shippingMethod = getWebConfig(name: 'shipping_method');
     }
@@ -49,6 +50,11 @@ class DeliveryManController extends Controller
         );
     }
 
+    private function withTheWalletTheyMayRead(?DeliveryMan $deliveryMan, int|string $sellerId): ?DeliveryMan
+    {
+        return $this->account->readsTheWalletOfARider(sellerId: $sellerId) ? $deliveryMan : $deliveryMan?->setRelation('wallet', null);
+    }
+
     public function list(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
@@ -63,13 +69,14 @@ class DeliveryManController extends Controller
         }
 
         $seller = $request->seller;
-        $delivery_men = DeliveryMan::with(['rating', 'orders' => function ($query) {
+        $delivery_men = DeliveryMan::with(['rating' => fn ($query) => $this->markets->narrowByOrder($query->getQuery()), 'orders' => function ($query) {
             // GROUP BY, because this select counts. Without it the statement mixes COUNT() with a plain column and no grouping,
             // which a server running ONLY_FULL_GROUP_BY -- MySQL 8's own default -- refuses with 1140 and the endpoint answers
             // 500; a lenient server answers ONE row holding the total across every delivery man the eager load asked about, so
             // one driver carried everybody's count and the rest carried none. The sibling `rating` relation on the model has
             // grouped by this column since it was written.
             $query->select('delivery_man_id', DB::raw('COUNT(delivery_man_id) as count'))->groupBy('delivery_man_id');
+            $this->markets->narrowOrders($query->getQuery());
         }])
             ->where(['seller_id' => $seller['id']])
             ->when(!empty($request['search']), function ($query) use ($request) {
@@ -192,16 +199,18 @@ class DeliveryManController extends Controller
         $seller = $request->seller;
         $delivery_man = DeliveryMan::with(['wallet'])->where(['seller_id' => $seller->id])->find($id);
 
+        $delivery_man = $this->withTheWalletTheyMayRead(deliveryMan: $delivery_man, sellerId: $seller->id);
+
         if (isset($delivery_man->wallet)) {
             $withdrawbale_balance = CommonTrait::delivery_man_withdrawable_balance($id);
         } else {
-            $withdrawbale_balance = 0;
+            $withdrawbale_balance = $this->account->readsTheWalletOfARider(sellerId: $seller->id) ? 0 : null;
         }
 
         $data = array();
         $data['delivery_man'] = $delivery_man;
         $data['withdrawbale_balance'] = $withdrawbale_balance;
-        $data += app(DeliveryManBalanceService::class)->forAnApp(deliveryManId: $delivery_man?->id);
+        $data += app(DeliveryManBalanceService::class)->forAnApp(deliveryManId: $delivery_man?->id, only: $this->account->currencies(sellerId: $seller->id));
         return response()->json($data, 200);
     }
 
@@ -243,12 +252,11 @@ class DeliveryManController extends Controller
             return response()->json(['message' => translate('invalid_deliveryman!')], 403);
         }
 
-        $reviews = Review::with(['customer', 'reply'])
-            ->where(['delivery_man_id' => $id])
+        $reviews = $this->markets->narrowByOrder(Review::with(['customer', 'reply'])->where(['delivery_man_id' => $id]))
             ->latest('updated_at')
             ->paginate($request['limit'], ['*'], 'page', $request['offset']);
 
-        $average_rating = Review::where(['delivery_man_id' => $id])->avg('rating');
+        $average_rating = $this->markets->narrowByOrder(Review::where(['delivery_man_id' => $id]))->avg('rating');
 
         $data = array();
         $data['total_size'] = $reviews->total();
@@ -289,7 +297,7 @@ class DeliveryManController extends Controller
 
     public function order_status_history(Request $request, $id): JsonResponse
     {
-        if (!Order::where(['id' => $id, 'seller_id' => $request->seller->id, 'seller_is' => 'seller'])->exists()) {
+        if (!$this->markets->narrowOrders(Order::where(['id' => $id, 'seller_id' => $request->seller->id, 'seller_is' => 'seller']))->exists()) {
             return $this->recordNotFound(code: 'order', message: 'order_not_found');
         }
 
@@ -318,8 +326,10 @@ class DeliveryManController extends Controller
         $total_earn = 0;
         $withdrawable_balance = 0;
         if ($delivery_man) {
-            $total_earn = self::delivery_man_total_earn($id);
-            $withdrawable_balance = self::delivery_man_withdrawable_balance($id);
+            $readsTheWallet = $this->account->readsTheWalletOfARider(sellerId: $seller->id);
+            $total_earn = $readsTheWallet ? self::delivery_man_total_earn($id) : null;
+            $withdrawable_balance = $readsTheWallet ? self::delivery_man_withdrawable_balance($id) : null;
+            $delivery_man = $this->withTheWalletTheyMayRead(deliveryMan: $delivery_man, sellerId: $seller->id);
         } else {
             return response()->json(['message' => translate('invalid_deliveryman!')], 403);
         }
@@ -339,7 +349,7 @@ class DeliveryManController extends Controller
         $data['withdrawable_balance'] = $withdrawable_balance;
         $data['delivery_man'] = $delivery_man;
         $data['orders'] = $orders->items();
-        $data += $balances->forAnApp(deliveryManId: $id);
+        $data += $balances->forAnApp(deliveryManId: $id, only: $this->account->currencies(sellerId: $seller->id));
 
         return response()->json($data, 200);
     }

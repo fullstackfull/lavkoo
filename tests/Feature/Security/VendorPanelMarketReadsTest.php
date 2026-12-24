@@ -275,6 +275,23 @@ class VendorPanelMarketReadsTest extends VendorPanelTestCase
         $response->assertRedirect(route('vendor.products.list', ['type' => 'all']));
     }
 
+    /** Cash taken from a rider, and a rider paid, move the rider's one wallet, so in the browser too they are for whoever holds every market of the shop. */
+    public function test_a_staff_member_of_one_of_the_markets_moves_no_money_of_a_rider(): void
+    {
+        $this->buildStaffTables();
+        $staffId = $this->insertStaffMember(name: 'riders', permissions: ['orders.manage', 'payouts.request']);
+        $this->enforceTheGrants();
+        $this->grantMarket(sellerId: self::SELLER, market: self::GRANTED_MARKET);
+        $this->grantMarket(sellerId: self::SELLER, market: self::OTHER_MARKET);
+        $this->grantMarket(sellerId: self::SELLER, market: self::GRANTED_MARKET, staffId: $staffId);
+
+        foreach (['wallet/cash-collect/1' => ['amount' => 5], 'withdraw/update-status/1' => ['approved' => 1]] as $address => $form) {
+            $this->signInAsStaff($staffId)->postJson('/vendor/delivery-man/' . $address, $form)
+                ->assertForbidden()
+                ->assertJsonPath('message', translate('this_action_covers_every_market_of_the_shop_and_your_account_does_not'));
+        }
+    }
+
     public function test_a_staff_member_with_no_row_of_their_own_takes_the_shops_grant_and_never_more(): void
     {
         $this->buildStaffTables();

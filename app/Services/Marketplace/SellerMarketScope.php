@@ -10,6 +10,7 @@ use App\Services\Storefront\OrderStorefront;
 use App\Services\Storefront\CouponCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontResolver;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -56,6 +57,9 @@ final class SellerMarketScope
 
     /** Where the one market a request works in lives, when it names one. */
     private const WORKING_MARKET_ATTRIBUTE = 'seller_working_market';
+
+    /** Who the grant on the request was resolved for: what a whole-shop act has to ask while the kill switch holds everybody to one market. */
+    private const PRINCIPAL_ATTRIBUTE = 'seller_market_principal';
 
     /**
      * Where the grant of a VENDOR WEB PANEL request lives, kept apart from the API's on purpose (M2-03).
@@ -159,7 +163,7 @@ final class SellerMarketScope
      * While neither holds, nothing is asked of the database -- not even whether a row exists -- so a platform running as it ships pays for
      * none of this.
      */
-    private function grantsAreRead(): bool
+    public function grantsAreRead(): bool
     {
         return $this->enabled() || $this->theMarketLeftBehind() !== null;
     }
@@ -167,8 +171,9 @@ final class SellerMarketScope
     /**
      * What the rows of a principal make of their scope, whatever the switch says.
      *
-     * An integration key is held to the markets of the shop that issued it, because a key is no person and cannot be granted a
-     * market of its own. A staff member is held to their own rows **and never past the shop's**: with no row of their own they
+     * An integration key cannot be granted a market of its own, so it is held to those of whoever issued it, as they stand now: the
+     * shop's for a key the owner issued, the staff member's for theirs, and none for a key whose issuer no longer works in the shop. A
+     * key is never a way around the markets of the person who made it. A staff member is held to their own rows **and never past the shop's**: with no row of their own they
      * take the shop's grant, and with rows of their own they take the overlap. So a staff member of a shop granted Saudi Arabia
      * alone can hold Saudi Arabia or nothing, never Kuwait, whatever rows their own id carries.
      *
@@ -176,8 +181,12 @@ final class SellerMarketScope
      */
     public function grantOf(SellerPrincipal $principal): ?array
     {
+        if ($principal->issuedByStaffId() !== null && $this->grantsAreRead() && $this->staffWhoIssued($principal) === null) {
+            return [];
+        }
+
         $ceiling = $this->marketsGrantedToShop(sellerId: $principal->sellerId());
-        $stored = $principal->staffId() === null ? $ceiling : $this->heldUnderTheShop(
+        $stored = $this->personBehind($principal) === null ? $ceiling : $this->heldUnderTheShop(
             staffMarkets: $this->storedMarketsOf($principal),
             shopMarkets: $ceiling,
         );
@@ -212,6 +221,15 @@ final class SellerMarketScope
         $market = $this->theMarketLeftBehind();
 
         return $market === null ? null : $this->narrowedToTheMarketLeftBehind(market: $market, granted: $stored);
+    }
+
+    /** Whether a market is one the shop is granted, `''` being the default store's as it is for every order that records none. True while nothing narrows it. */
+    public function shopSellsIn(int|string $sellerId, string $market): bool
+    {
+        $grant = $this->marketsThatNarrow(grant: $this->grantOfShop(sellerId: $sellerId));
+        $named = strtoupper(trim($market));
+
+        return $grant === null || in_array($named === '' ? StorefrontResolver::fromConfig()->defaultCountry() : $named, $grant, true);
     }
 
     /**
@@ -289,21 +307,46 @@ final class SellerMarketScope
      * What a staff member may do in one market: the role the grant names for that market, and the role on their staff record when
      * it names none — which is every staff member today, so a grant that names no role per market leaves the set byte-identical.
      *
-     * The owner is never permission-checked and an integration key is held to its own scopes, so neither is narrowed here.
+     * The owner is never permission-checked. A key is held to its own scopes, and one a staff member issued also to what that person may do
+     * in the market today.
      *
      * @return list<string>
      */
     public function permissionsIn(SellerPrincipal $principal, string $market): array
     {
-        if ($principal->staff === null) {
+        if ($this->personBehind($principal) === null) {
             return $principal->permissions;
         }
 
         $roleId = $this->rowsOf($principal)->firstWhere('country', $market)->seller_role_id ?? null;
-
-        return $roleId === null
-            ? $principal->permissions
+        $ofTheRole = $roleId === null
+            ? null
             : $this->permissions->permissionsOfRole(sellerId: $principal->sellerId(), roleId: (int) $roleId);
+
+        if ($principal->issuedByStaffId() === null) {
+            return $ofTheRole ?? $principal->permissions;
+        }
+
+        $issuer = $this->staffWhoIssued($principal);
+
+        return $issuer === null ? [] : array_values(array_intersect($principal->permissions, $ofTheRole ?? $this->permissions->permissionsOf($issuer)));
+    }
+
+    /** The staff member whose rows bound a principal: the one acting, or the one who issued the key that acts. Null for the owner and their keys. */
+    private function personBehind(SellerPrincipal $principal): ?int
+    {
+        return $principal->staffId() ?? $principal->issuedByStaffId();
+    }
+
+    /** The person who issued a key, while they still work in the shop. */
+    private function staffWhoIssued(SellerPrincipal $principal): ?SellerStaff
+    {
+        return SellerStaff::query()
+            ->with('role')
+            ->where('id', $principal->issuedByStaffId())
+            ->where('seller_id', $principal->sellerId())
+            ->where('status', SellerStaff::STATUS_ACTIVE)
+            ->first();
     }
 
     /**
@@ -315,7 +358,7 @@ final class SellerMarketScope
      */
     public function permissionsAcross(SellerPrincipal $principal, array $grant): array
     {
-        if ($principal->staff === null || $grant === []) {
+        if ($this->personBehind($principal) === null || $grant === []) {
             return $principal->permissions;
         }
 
@@ -331,15 +374,20 @@ final class SellerMarketScope
      */
     public function requestedMarket(Request $request): ?string
     {
-        $named = $request->headers->get(StorefrontResolver::HEADER) ?? $request->input(self::REQUEST_FIELD);
+        return $this->marketsNamedIn($request)[0] ?? null;
+    }
 
-        if (!is_string($named)) {
-            return null;
-        }
+    /**
+     * Every market a request names, the header's first. Each is asked of the grant: an empty header said nothing and hid the field from the
+     * gate, and a granted one in the header let the field name another.
+     *
+     * @return list<string>
+     */
+    public function marketsNamedIn(Request $request): array
+    {
+        $named = array_filter([$request->headers->get(StorefrontResolver::HEADER), $request->input(self::REQUEST_FIELD)], is_string(...));
 
-        $market = strtoupper(trim($named));
-
-        return $market === '' ? null : $market;
+        return array_values(array_filter(array_map(static fn (string $market): string => strtoupper(trim($market)), $named), static fn (string $market): bool => $market !== ''));
     }
 
     /**
@@ -354,8 +402,41 @@ final class SellerMarketScope
 
         $request->attributes->set(self::GRANT_ATTRIBUTE, $grant);
         $request->attributes->set(self::WORKING_MARKET_ATTRIBUTE, $working);
+        $request->attributes->set(self::PRINCIPAL_ATTRIBUTE, $principal);
 
         return [$grant, $working];
+    }
+
+    /**
+     * Does a piece of work with the markets and the permissions a principal holds NOW, whoever set it going (k:206).
+     *
+     * For work somebody left behind that runs without them: a rule a staff member of Dubai wrote is run by the scheduler, where no request
+     * was narrowed, and it changed the products of every market of the shop. A person who sets it going by hand is held to their own grant as
+     * well, so what it reaches is the overlap. Nothing is read, and nothing bound, while grants are not read.
+     *
+     * @template TResult
+     *
+     * @param Closure(SellerPrincipal): TResult $work
+     *
+     * @return TResult
+     */
+    public function asHeldBy(SellerPrincipal $principal, Closure $work): mixed
+    {
+        $grant = $this->grantInForce($principal);
+
+        if ($grant === null) {
+            return $work($principal);
+        }
+
+        $attributes = request()->attributes;
+        $before = $attributes->get(self::GRANT_ATTRIBUTE);
+        $attributes->set(self::GRANT_ATTRIBUTE, is_array($before) ? array_values(array_intersect($before, $grant)) : $grant);
+
+        try {
+            return $work($principal->withPermissions($this->permissionsAcross(principal: $principal, grant: $grant)));
+        } finally {
+            $attributes->set(self::GRANT_ATTRIBUTE, $before);
+        }
     }
 
     /**
@@ -569,15 +650,32 @@ final class SellerMarketScope
      * A grant of several markets with none named has no one market to save the product in, and the table default would put it in a
      * market the seller may not even hold — so the create is refused and says so, rather than landing somewhere nobody chose.
      * This mirrors how a bulk import of a restricted employee is refused (StaffCountryScope::whyItMayNotImport, GCC-14c).
+     *
+     * A row that cannot record its market, because its table has no column yet, is the default store's, so it is refused to whoever does not
+     * hold that store: they would make a row they may not touch again.
      */
-    public function whyItMayNotCreateInAMarket(): ?string
-    {
+    public function whyItMayNotCreateInAMarket(
+        string $whenSeveralAndNoneNamed = 'name_the_market_this_product_belongs_to_your_account_works_in_more_than_one',
+        bool $theRowRecordsItsMarket = true,
+    ): ?string {
         $bound = $this->boundGrant() ?? $this->grantOfTheSignedInSeller();
 
         return match (true) {
+            $bound !== null && !$theRowRecordsItsMarket && !in_array(StorefrontResolver::fromConfig()->defaultCountry(), $bound, true) => 'your_account_does_not_work_in_that_market',
             $bound === null, $this->workingMarket() !== null, count((array) $bound) === 1 => null,
             $bound === [] => 'your_account_does_not_work_in_any_market',
-            default => 'name_the_market_this_product_belongs_to_your_account_works_in_more_than_one',
+            default => $whenSeveralAndNoneNamed,
+        };
+    }
+
+    /** What {@see whyItMayNotCreateInAMarket()} answered, in the reader's language. */
+    public static function refusalInWords(string $refusal): string
+    {
+        return match ($refusal) {
+            'your_account_does_not_work_in_that_market' => translate('your_account_does_not_work_in_that_market'),
+            'your_account_does_not_work_in_any_market' => translate('your_account_does_not_work_in_any_market'),
+            'name_the_market_this_product_belongs_to_your_account_works_in_more_than_one' => translate('name_the_market_this_product_belongs_to_your_account_works_in_more_than_one'),
+            'name_the_market_this_belongs_to_your_account_works_in_more_than_one' => translate('name_the_market_this_belongs_to_your_account_works_in_more_than_one'),
         };
     }
 
@@ -608,6 +706,29 @@ final class SellerMarketScope
     public function narrowQuery(Builder $query, string $column = StorefrontCatalog::COLUMN): Builder
     {
         return $this->keepTheMarketsOf(grant: $this->boundGrant(), query: $query, column: $column);
+    }
+
+    /**
+     * The same bound for a table whose rows may name no market: such a row is the default store's, as the whole platform reads it, and so is
+     * every row of a table that has no market column yet. Coupons, delivery methods and the delivery cost of a category are kept this way.
+     */
+    public function narrowRowsOfAMarketOrTheDefault(Builder $query, string $column = StorefrontCatalog::COLUMN): Builder
+    {
+        $grant = $this->boundGrant();
+
+        if ($grant === null) {
+            return $query;
+        }
+
+        $holdsTheDefault = in_array(StorefrontResolver::fromConfig()->defaultCountry(), $grant, true);
+
+        if (!Schema::hasColumn($query->getModel()->getTable(), $column)) {
+            return $holdsTheDefault ? $query : $query->whereRaw('1 = 0');
+        }
+
+        return $query->where(static fn (Builder $ofTheGrant): Builder => $ofTheGrant
+            ->whereIn($query->qualifyColumn($column), $grant)
+            ->when($holdsTheDefault, static fn (Builder $kept): Builder => $kept->orWhereNull($query->qualifyColumn($column))));
     }
 
     /**
@@ -742,6 +863,25 @@ final class SellerMarketScope
     }
 
     /**
+     * Keeps the rows whose product is of a granted market: a stock movement or a batch belongs to the market its product does (k:206).
+     *
+     * A row whose product is gone names no market any more. It is the shop's history, for whoever holds every market of the shop.
+     */
+    public function narrowByProduct(Builder $query, int|string $sellerId, string $column = 'product_id'): Builder
+    {
+        if ($this->boundGrant() === null) {
+            return $query;
+        }
+
+        $column = $query->qualifyColumn($column);
+
+        return $query->where(fn (Builder $row): Builder => $row
+            ->whereIn($column, $this->narrowQuery(Product::ofSeller(sellerId: $sellerId))->select('products.id'))
+            ->when($this->holdsTheMarketsOfTheShop(sellerId: $sellerId), static fn (Builder $gone): Builder => $gone
+                ->orWhereNotIn($column, DB::table('products')->select('id'))));
+    }
+
+    /**
      * The ids of the orders this request was granted, as a subquery, or null when the request is not narrowed (K-09).
      *
      * The same bound `narrowByOrder()` applies, for a caller holding a plain query builder rather than an Eloquent one: the
@@ -770,10 +910,63 @@ final class SellerMarketScope
      * Whether a narrowed principal holds every market the platform serves. The shop's whole account — its bank details, its staff
      * and its own deletion — is not the work of one market, so a principal who holds only some of them may not reach it (K-V2).
      * Only the platform owner sees every market, and they do not come through this API.
+     *
+     * The kill switch holds EVERY shop to the one market left behind, which is a bound on what is sold and not a limit anybody was given:
+     * a shop nobody limited keeps its bank details, its team and its own deletion. So what was granted is asked then, and a shop granted
+     * one market is refused exactly as it is while the feature is on.
      */
     public function holdsEveryMarket(): bool
     {
-        return $this->marketsThatNarrow(grant: $this->boundGrant()) === null;
+        if ($this->marketsThatNarrow(grant: $this->boundGrant() ?? $this->panelGrant()) === null) {
+            return true;
+        }
+
+        $principal = $this->theMarketLeftBehind() === null ? null : $this->principalOfThisRequest();
+
+        return $principal !== null && $this->marketsThatNarrow(grant: $this->grantOf($principal)) === null;
+    }
+
+    /**
+     * Whether whoever is asking holds every market the SHOP itself holds, for an act on the whole shop that every shop needs (k:206).
+     *
+     * Beside {@see holdsEveryMarket()} and not instead of it. Closing the shop for a holiday, its price floor, its webhooks and a withdrawal
+     * from its one wallet touch each market it sells in at once, so a staff member of one of them may not do it for the others. The owner of
+     * a shop that is granted one market does it for that market, which is their whole shop, and is refused by the other gate only.
+     */
+    public function holdsTheMarketsOfTheShop(int|string $sellerId): bool
+    {
+        $held = $this->boundGrant() ?? $this->panelGrant();
+
+        if ($this->marketsThatNarrow(grant: $held) === null) {
+            return true;
+        }
+
+        return array_diff($this->grantOfShop(sellerId: $sellerId) ?? $this->configuredMarkets(), $held) === [];
+    }
+
+    /**
+     * Whether whoever is asking may change work that somebody else left to run with THEIR markets: a rule of the owner's runs in every market
+     * of the shop, so a staff member of one of them would reach the others by rewriting it. Work whose author is gone runs no more.
+     *
+     * @param Closure(): ?SellerPrincipal $whoLeftIt asked only when whoever is asking is held to some markets
+     */
+    public function holdsTheMarketsOf(Closure $whoLeftIt): bool
+    {
+        $held = $this->boundGrant() ?? $this->panelGrant();
+        $author = $this->marketsThatNarrow(grant: $held) === null ? null : $whoLeftIt();
+
+        if ($author === null) {
+            return true;
+        }
+
+        return array_diff($this->grantInForce($author) ?? $this->configuredMarkets(), $held) === [];
+    }
+
+    private function principalOfThisRequest(): ?SellerPrincipal
+    {
+        $bound = request()->attributes->get(self::PRINCIPAL_ATTRIBUTE);
+
+        return $bound instanceof SellerPrincipal ? $bound : $this->principalOfThePanel();
     }
 
     /**
@@ -818,10 +1011,10 @@ final class SellerMarketScope
         return count($markets) === 1 ? (string) $markets[0] : null;
     }
 
-    /** The rows of a principal. An owner and a key read the shop's own rows; a staff member reads theirs. */
+    /** The rows of a principal. An owner and their key read the shop's own rows; a staff member and a key of theirs read that person's. */
     private function rowsOf(SellerPrincipal $principal): Collection
     {
-        return $this->rows(sellerId: $principal->sellerId(), staffId: $principal->staffId() ?? self::OWNER_STAFF_ID);
+        return $this->rows(sellerId: $principal->sellerId(), staffId: $this->personBehind($principal) ?? self::OWNER_STAFF_ID);
     }
 
     /** The rows of the shop's own account, which bound everyone who works in it. */

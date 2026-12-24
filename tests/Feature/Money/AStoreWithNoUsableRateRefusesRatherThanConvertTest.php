@@ -8,6 +8,7 @@ use App\Http\Controllers\RestAPI\v3\seller\SellerController;
 use App\Http\Controllers\RestAPI\v3\seller\ShippingMethodController as ShippingMethodControllerV3;
 use App\Http\Requests\API\v3\ShopInfoUpdateRequest;
 use App\Services\DeliveryManWalletService;
+use App\Services\Marketplace\AccountInTheGrant;
 use App\Services\Money\TheStoresExchangeRate;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
@@ -144,6 +145,7 @@ class AStoreWithNoUsableRateRefusesRatherThanConvertTest extends TestCase
         $response = app(DeliveryManCashCollectController::class)->cash_receive(
             $this->aCollectedAmount(),
             app(DeliveryManWalletService::class),
+            app(AccountInTheGrant::class),
         );
 
         $this->assertRefused($response);

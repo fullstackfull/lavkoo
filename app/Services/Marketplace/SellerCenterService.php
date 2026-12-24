@@ -22,6 +22,7 @@ class SellerCenterService
         private readonly SellerScorecardService $scorecards,
         private readonly VendorLedger $ledger,
         private readonly SellerMarketTotals $totals,
+        private readonly AccountInTheGrant $account,
     ) {
     }
 
@@ -55,7 +56,9 @@ class SellerCenterService
     {
         $recentPayout = null;
         if (Schema::hasTable('vendor_payout_requests')) {
-            $recentPayout = VendorPayoutRequest::where('seller_id', $sellerId)->latest('id')->first();
+            $recentPayout = $this->account->ofThePayouts(payouts: VendorPayoutRequest::where('seller_id', $sellerId), sellerId: $sellerId)
+                ->latest('id')
+                ->first();
         }
 
         $payout = [
@@ -63,7 +66,8 @@ class SellerCenterService
             'recent_payout_reference' => $recentPayout?->reference,
         ];
 
-        $money = $this->totals->money($this->ledger->account($sellerId));
+        $ledger = $this->ledger->readBy($this->account);
+        $money = $this->totals->money($ledger->account($sellerId));
 
         if ($money['refused_because'] !== null) {
             return [
@@ -76,18 +80,23 @@ class SellerCenterService
             ] + $payout;
         }
 
-        $balances = $this->ledger->balances($sellerId);
+        $balances = $ledger->balances($sellerId);
 
         return [
             'available' => $balances['available'] ?? 0.0,
             'pending' => $balances['pending'] ?? 0.0,
             'balance' => $balances['balance'] ?? 0.0,
-            'withdrawable' => $this->ledger->withdrawable($sellerId),
+            'withdrawable' => $ledger->withdrawable($sellerId),
         ] + $payout;
     }
 
+    /** A breach is measured over every order of the shop, so it is not for somebody who holds some of its markets: their own figures are the scorecard's. */
     private function sla(int|string $sellerId): array
     {
+        if (!$this->account->showsTheWholeOf(sellerId: $sellerId)) {
+            return ['open_breach_count' => null, 'open_breaches' => []];
+        }
+
         $open = [];
         if (Schema::hasTable('seller_sla_breaches')) {
             $open = SellerSlaBreach::where('seller_id', $sellerId)->open()->get()->all();

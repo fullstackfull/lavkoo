@@ -6787,4 +6787,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'the_campaign_does_not_run_in_this_market' => 'الحملة لا تعمل في هذا السوق',
 	'no_coupon_of_a_market_of_this_campaign_can_be_chosen_yet' => 'لا توجد بعد قسيمة لأي من أسواق هذه الحملة يمكن اختيارها. أضف قسيمة من شاشة القسائم أولًا.',
 	'discount_on_purchase' => 'خصم على الشراء',
+	'name_the_market_this_belongs_to_your_account_works_in_more_than_one' => 'حدّد السوق الذي ينتمي إليه هذا: حسابك يعمل في أكثر من سوق',
+	'this_rule_works_in_markets_your_account_does_not' => 'هذه القاعدة تعمل في أسواق لا يعمل فيها حسابك',
 ];

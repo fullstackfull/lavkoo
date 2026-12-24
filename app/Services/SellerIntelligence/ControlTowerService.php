@@ -3,6 +3,7 @@
 namespace App\Services\SellerIntelligence;
 
 use App\Models\SellerInsight;
+use App\Services\Marketplace\InsightsInTheGrant;
 use App\Services\Platform\Policy;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
@@ -30,7 +31,7 @@ class ControlTowerService
     /** How many rows a section carries. Beyond this the count is the answer, not the list. */
     private const SECTION_LIMIT = 20;
 
-    public function __construct(private readonly SellerInsightEngine $insights)
+    public function __construct(private readonly SellerInsightEngine $insights, private readonly InsightsInTheGrant $grant)
     {
     }
 
@@ -143,7 +144,7 @@ class ControlTowerService
 
         // Read once and sliced in memory. Nine sections against the same rows is nine queries
         // otherwise, on a page a seller opens all day.
-        return SellerInsight::forSeller($sellerId)->open()->worstFirst()->limit(app(Policy::class)->int('limit_control_tower_rows'))->get();
+        return $this->grant->narrow(insights: SellerInsight::forSeller($sellerId), sellerId: $sellerId)->open()->worstFirst()->limit(app(Policy::class)->int('limit_control_tower_rows'))->get();
     }
 
     /** @return Collection<int, SellerInsight> */
@@ -153,7 +154,7 @@ class ControlTowerService
             return collect();
         }
 
-        return SellerInsight::forSeller($sellerId)
+        return $this->grant->narrow(insights: SellerInsight::forSeller($sellerId), sellerId: $sellerId)
             ->whereIn('status', [SellerInsight::STATUS_RESOLVED, SellerInsight::STATUS_AUTO_RESOLVED])
             ->where('resolved_at', '>=', now()->subDays(7))
             ->orderByDesc('resolved_at')

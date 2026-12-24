@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\DigitalProductVariation;
 use App\Models\OrderDetail;
 use App\Models\Product;
+use App\Services\Marketplace\SellerMarketScope;
 use App\Traits\FileManagerTrait;
 use App\Utils\PlainFileName;
 use Illuminate\Database\Eloquent\Builder;
@@ -37,6 +38,10 @@ class DigitalProductFileService
     public const PRIVATE_DISK = 'digital_private';
 
     private const PUBLIC_DISK = 'public';
+
+    public function __construct(private readonly SellerMarketScope $markets)
+    {
+    }
 
     public function isPrivate(): bool
     {
@@ -102,7 +107,7 @@ class DigitalProductFileService
     /** The name of the file an order line delivers, when the line is one of a seller's own sales (not a sale of the shop that carries the seller's id). */
     public function nameOfOrderLineOfSeller(int|string $sellerId, int|string $id): ?string
     {
-        $orderDetail = OrderDetail::with('order')->where('seller_id', $sellerId)->find($id);
+        $orderDetail = $this->markets->narrowByOrder(OrderDetail::with('order')->where('seller_id', $sellerId))->find($id);
 
         return $orderDetail?->order?->seller_is === 'seller' ? $orderDetail->deliveredDigitalFile() : null;
     }
@@ -138,7 +143,7 @@ class DigitalProductFileService
     /** The products a seller added (a product of the shop carries the id of an admin in the same column). */
     private function productsOfSeller(int|string $sellerId): Builder
     {
-        return Product::withoutGlobalScopes()->where(['added_by' => 'seller', 'user_id' => $sellerId]);
+        return $this->markets->narrowQuery(Product::withoutGlobalScopes()->where(['added_by' => 'seller', 'user_id' => $sellerId]));
     }
 
     private function diskOfNewFiles(): ?string

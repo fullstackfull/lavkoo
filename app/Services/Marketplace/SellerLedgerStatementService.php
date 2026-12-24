@@ -41,7 +41,14 @@ class SellerLedgerStatementService
         private readonly SellerMarketTotals $totals,
         private readonly SellerRevenueCurrency $currencies,
         private readonly SellerMoney $money,
+        private readonly AccountInTheGrant $reader,
     ) {
+    }
+
+    /** The account as whoever is asking may read it. */
+    private function ledger(): VendorLedger
+    {
+        return $this->ledger->readBy($this->reader);
     }
 
     /** @return array<int, string> */
@@ -101,7 +108,7 @@ class SellerLedgerStatementService
      */
     public function summary(int|string $sellerId, array $filters = []): array
     {
-        $labelled = $this->ledger->balancesByCurrency($sellerId);
+        $labelled = $this->ledger()->balancesByCurrency($sellerId);
         $currencies = $this->ledger->currenciesOf(labels: array_keys($labelled), sellerId: $sellerId);
         $account = $this->ledger->accountUnder(currencies: $currencies, labelled: $labelled)
             ?: [(string) $this->ledger->baseCurrency() => []];
@@ -326,7 +333,7 @@ class SellerLedgerStatementService
         }
 
         [$sellerId, $sellerIs] = [$entries->first()->seller_id, $entries->first()->seller_is];
-        $account = VendorLedgerEntry::query()->forSeller($sellerId, $sellerIs);
+        $account = $this->reader->ofTheLedger(lines: VendorLedgerEntry::query()->forSeller($sellerId, $sellerIs), sellerId: $sellerId);
         $openings = (clone $account)
             ->selectRaw('currency, SUM(CASE WHEN id < ? THEN credit - debit ELSE 0 END) as opening', [$entries->min('id')])
             ->groupBy('currency')
@@ -339,7 +346,8 @@ class SellerLedgerStatementService
             $running[$code] = ($running[$code] ?? 0.0) + (float) $row->opening;
         }
 
-        if (count($running) < 2) {
+        // A line was written with what the whole account held. Whoever reads some of its lines is told what those come to, in whatever currency.
+        if (count($running) < 2 && !$this->reader->isNarrowed()) {
             return [];
         }
 
@@ -358,8 +366,7 @@ class SellerLedgerStatementService
      */
     private function query(int|string $sellerId, array $filters)
     {
-        return VendorLedgerEntry::query()
-            ->forSeller($sellerId)
+        return $this->reader->ofTheLedger(lines: VendorLedgerEntry::query()->forSeller($sellerId), sellerId: $sellerId)
             ->when(
                 in_array($filters['entry_type'] ?? null, $this->entryTypes(), true),
                 fn ($query) => $query->where('entry_type', $filters['entry_type']),

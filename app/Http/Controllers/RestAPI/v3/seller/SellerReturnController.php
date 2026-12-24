@@ -265,9 +265,7 @@ class SellerReturnController extends Controller
             return [];
         }
 
-        return Product::withoutGlobalScope('translate')
-            ->where('added_by', 'seller')
-            ->where('user_id', $sellerId)
+        return $this->markets->narrowQuery(Product::withoutGlobalScope('translate')->ofSeller(sellerId: $sellerId))
             ->whereIn('id', $productIds)
             ->pluck('name', 'id')
             ->all();

@@ -24,9 +24,10 @@ use Tests\Support\TaxesTable;
  * route nobody asked. The gate is declared on two route GROUPS, so whether it covers the API is a question about the routing table and
  * not about any one handler.
  *
- * Asked here, and the answer is a census rather than a hope: **20 authenticated seller routes carry no market gate.** One is deliberate and
- * documented in the route file itself (signing out: being unable to see anything must never stop a seller handing their credential back).
- * The other nineteen are the AI writing helpers of `Modules/AI`, which take text and images from the request and read no market's rows.
+ * Asked here, and the answer is a census rather than a hope: **one authenticated seller route carries no market gate**, signing out, and
+ * the route file says why (being unable to see anything must never stop a seller handing their credential back). The nineteen AI writing
+ * helpers of `Modules/AI` stood beside it until 2026-12-23. They read no market's rows, but a request that named a market outside the
+ * grant was answered 200 there and 403 everywhere else, and a permission a person holds in one market opened them in every other.
  *
  * **And the half this file could not see until ROUND 20: NINE ROUTES REACH THIS API WITH NO CREDENTIAL AT ALL.** The census above reads
  * the routes that carry the token gate and asks whether they also carry the market gate; a route with no token gate is skipped by it,
@@ -72,7 +73,7 @@ class SellerMarketGateCoversTheWholeSellerApiTest extends TestCase
      */
     private const THE_PREFIXES_THIS_CENSUS_DOES_NOT_READ = [
         'api/v1/seller' => 'public shop pages a shopper browses: no seller credential on them, and they already pass through VaryByStorefront',
-        'api/v2/seller' => 'the legacy seller API, ungated whole and not gateable by middleware alone -- recorded, counted and reproduced by TheLegacySellerApiIsOutsideTheMarketGateTest',
+        'api/v2/seller' => 'the old seller API, closed at its door to a shop limited to some markets -- counted and driven by TheLegacySellerApiIsOutsideTheMarketGateTest',
     ];
 
     private const MARKET_GATE = 'seller_market';
@@ -88,25 +89,6 @@ class SellerMarketGateCoversTheWholeSellerApiTest extends TestCase
      */
     private const OUTSIDE_THE_GATE = [
         'POST api/v3/seller/auth/logout' => 'deliberate, and said so in the route file: being unable to see anything must never be a reason a seller cannot give their credential back',
-        'POST api/v3/seller/product/title-auto-fill' => 'AI helper: writes text from the request',
-        'POST api/v3/seller/product/description-auto-fill' => 'AI helper: writes text from the request',
-        'POST api/v3/seller/product/general-setup-auto-fill' => 'AI helper: writes text from the request',
-        'POST api/v3/seller/product/price-others-auto-fill' => 'AI helper: writes text from the request',
-        'POST api/v3/seller/product/seo-section-auto-fill' => 'AI helper: writes text from the request',
-        'POST api/v3/seller/product/variation-setup-auto-fill' => 'AI helper: writes text from the request',
-        'POST api/v3/seller/product/analyze-image-auto-fill' => 'AI helper: reads the images in the request',
-        'POST api/v3/seller/product/generate-title-suggestions' => 'AI helper: writes text from the request',
-        'GET|HEAD api/v3/seller/product/generate-limit-check' => 'AI helper: answers the shop\'s own quota, which is not per market',
-        'POST api/v3/seller/auction/product/title-auto-fill' => 'AI helper: writes text from the request',
-        'POST api/v3/seller/auction/product/description-auto-fill' => 'AI helper: writes text from the request',
-        'POST api/v3/seller/auction/product/general-setup-auto-fill' => 'AI helper: writes text from the request',
-        'POST api/v3/seller/auction/product/shipping-policy-auto-fill' => 'AI helper: writes text from the request',
-        'POST api/v3/seller/auction/product/auction-info-auto-fill' => 'AI helper: writes text from the request',
-        'POST api/v3/seller/auction/product/seo-section-auto-fill' => 'AI helper: writes text from the request',
-        'POST api/v3/seller/auction/product/analyze-image-auto-fill' => 'AI helper: reads the images in the request',
-        'POST api/v3/seller/auction/product/generate-title-suggestions' => 'AI helper: writes text from the request',
-        'POST api/v3/seller/auction/product/setup-auto-fill' => 'AI helper: writes text from the request',
-        'GET|HEAD api/v3/seller/auction/product/generate-limit-check' => 'AI helper: answers the shop\'s own quota, which is not per market',
     ];
 
     /**

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Storefront;
 
+use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Route as RoutingRoute;
@@ -162,15 +163,25 @@ class ASellersPriceIsInItsProductsOwnMoneyTest extends TestCase
         $this->assertStoredAmount(75 / self::RIYALS_TO_THE_BASE, $added->unit_price, $form . ' was typed 75 riyals');
     }
 
-    /** The older API names no market and saves in the default storefront, so its price is that storefront's whatever the shop was granted. */
+    /** The older API names no market and saves in the default storefront, so its price is that storefront's for a shop that holds every one. */
     public function test_a_new_product_of_the_older_seller_app_is_priced_in_the_default_storefronts_money(): void
     {
-        $this->theShopWorksIn('KW');
+        $this->theShopWorksIn(...StorefrontResolver::fromConfig()->configuredCountries());
 
         $added = $this->addThrough('v2', ['unit_price' => '75']);
 
         $this->assertSame('SA', $added->storefront_country);
         $this->assertStoredAmount(75 / self::RIYALS_TO_THE_BASE, $added->unit_price, 'the older app was typed 75 riyals');
+    }
+
+    public function test_the_older_seller_app_adds_nothing_for_a_shop_that_holds_some_markets_and_not_others(): void
+    {
+        $this->theShopWorksIn('KW');
+        $before = DB::table('products')->count();
+
+        $this->postAddThrough('v2', ['unit_price' => '75'])->assertForbidden();
+
+        $this->assertSame($before, DB::table('products')->count());
     }
 
     /** @param array<string, mixed> $fields as the panel posts them */

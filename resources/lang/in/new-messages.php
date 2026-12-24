@@ -641,4 +641,6 @@ return [
 	'the_campaign_does_not_run_in_this_market' => 'यह अभियान इस बाज़ार में नहीं चलता',
 	'no_coupon_of_a_market_of_this_campaign_can_be_chosen_yet' => 'इस अभियान के किसी बाज़ार का कोई कूपन अभी चुना नहीं जा सकता। पहले कूपन स्क्रीन पर एक जोड़ें।',
 	'discount_on_purchase' => 'खरीद पर छूट',
+	'name_the_market_this_belongs_to_your_account_works_in_more_than_one' => 'यह किस बाज़ार का है, बताएँ: आपका खाता एक से अधिक बाज़ारों में काम करता है',
+	'this_rule_works_in_markets_your_account_does_not' => 'यह नियम उन बाज़ारों में काम करता है जहाँ आपका खाता काम नहीं करता',
 ];

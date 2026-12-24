@@ -3,8 +3,11 @@
 namespace App\Services\Marketplace;
 
 use App\Models\OrderDetail;
+use App\Models\Product;
 use App\Models\SellerVerificationDocument;
 use App\Services\Platform\Policy;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -40,6 +43,23 @@ class SellerScorecardService
 
     public function __construct(private readonly ?SellerVerificationService $verification = null)
     {
+    }
+
+    /**
+     * The orders, or the products, of the markets whoever is asking was granted; null for a job, the panels and everybody nothing limits (k:206).
+     */
+    private function grantedOrders(): ?Builder
+    {
+        return app(SellerMarketScope::class)->grantedOrderIds();
+    }
+
+    private function grantedProducts(int|string $sellerId): ?Builder
+    {
+        $markets = app(SellerMarketScope::class);
+
+        return $markets->boundGrant() === null
+            ? null
+            : $markets->narrowQuery(Product::ofSeller(sellerId: $sellerId))->select('products.id');
     }
 
     /**
@@ -153,7 +173,8 @@ class SellerScorecardService
 
         // Marketplace orders for this seller. seller_is='seller' excludes in-house/admin orders, which
         // are not a seller's performance.
-        $base = DB::table('orders')->where('seller_id', $sellerId)->where('seller_is', 'seller');
+        $base = DB::table('orders')->where('seller_id', $sellerId)->where('seller_is', 'seller')
+            ->when($this->grantedOrders(), static fn (QueryBuilder $orders, Builder $granted): QueryBuilder => $orders->whereIn('id', $granted));
 
         return [
             'total' => (clone $base)->count(),
@@ -170,7 +191,8 @@ class SellerScorecardService
             return ['items_total' => 0, 'items_refunded' => 0];
         }
 
-        $base = OrderDetail::ofSeller(sellerId: $sellerId);
+        $base = OrderDetail::ofSeller(sellerId: $sellerId)
+            ->when($this->grantedOrders(), static fn (Builder $lines, Builder $granted): Builder => $lines->whereIn('order_details.order_id', $granted));
 
         return [
             'items_total' => (clone $base)->count(),
@@ -190,7 +212,8 @@ class SellerScorecardService
             ->join('products', 'products.id', '=', 'reviews.product_id')
             ->where('products.user_id', $sellerId)
             ->where('products.added_by', 'seller')
-            ->where('reviews.status', 1);
+            ->where('reviews.status', 1)
+            ->when($this->grantedProducts($sellerId), static fn (QueryBuilder $reviews, Builder $granted): QueryBuilder => $reviews->whereIn('products.id', $granted));
 
         $count = (clone $q)->count();
         $avg = $count > 0 ? (clone $q)->avg('reviews.rating') : null;
@@ -210,6 +233,7 @@ class SellerScorecardService
             ->where('products.user_id', $sellerId)
             ->where('products.added_by', 'seller')
             ->whereIn('product_moderation_events.action', ['rejected', 'suspended'])
+            ->when($this->grantedProducts($sellerId), static fn (QueryBuilder $events, Builder $granted): QueryBuilder => $events->whereIn('products.id', $granted))
             ->count();
     }
 

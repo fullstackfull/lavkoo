@@ -8,6 +8,7 @@ use App\Services\Marketplace\SellerMarketTotals;
 use App\Services\Marketplace\SellerMoney;
 use App\Services\Marketplace\VendorLedger;
 use App\Services\Telemetry\ClientIdentity;
+use Closure;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -690,7 +691,7 @@ class AnalyticsReporting
      *
      * @return array<string, mixed>
      */
-    public function forVendor(int $vendorId, Window $window): array
+    public function forVendor(int $vendorId, Window $window, ?Closure $only = null): array
     {
         if (!$this->ready()) {
             return ['state' => 'not_installed'];
@@ -700,6 +701,7 @@ class AnalyticsReporting
         $to = $window->to->copy()->endOfDay();
 
         $events = $this->realEvents($from, $to)->where('vendor_id', $vendorId);
+        $events = $only === null ? $events : $only($events);
 
         $summary = (clone $events)
             ->selectRaw('COUNT(DISTINCT visitor_id) visitors')

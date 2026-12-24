@@ -5,6 +5,7 @@ namespace App\Http\Controllers\RestAPI\v3\seller;
 use App\Http\Controllers\Controller;
 use App\Models\SellerInsight;
 use App\Services\DeveloperPortal\ApiDoc;
+use App\Services\Marketplace\InsightsInTheGrant;
 use App\Services\SellerIntelligence\SellerInsightEngine;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,8 +23,10 @@ use Illuminate\Http\Request;
  */
 class SellerActionCenterController extends Controller
 {
-    public function __construct(private readonly SellerInsightEngine $insights)
-    {
+    public function __construct(
+        private readonly SellerInsightEngine $insights,
+        private readonly InsightsInTheGrant $insightsInTheGrant,
+    ) {
     }
 
     #[ApiDoc(
@@ -84,7 +87,7 @@ class SellerActionCenterController extends Controller
     )]
     public function dismiss(Request $request, $id): JsonResponse
     {
-        if (!$this->insights->dismiss($request->seller->id, $id)) {
+        if (!$this->insightsInTheGrant->mayChange(sellerId: $request->seller->id, insightId: $id) || !$this->insights->dismiss($request->seller->id, $id)) {
             return response()->json(['errors' => [
                 ['code' => 'insight', 'message' => translate('this_cannot_be_dismissed')],
             ]], 404);

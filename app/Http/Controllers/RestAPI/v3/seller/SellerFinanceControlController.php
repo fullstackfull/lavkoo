@@ -204,12 +204,10 @@ class SellerFinanceControlController extends Controller
             'binding' => (bool) $policy?->isBinding(),
             // How many of the shop's own products the policy can actually speak about, so a seller
             // switching it on knows whether it covers their catalogue or a corner of it.
-            'products_with_a_cost' => Product::withoutGlobalScope('translate')
-                ->where(['added_by' => 'seller', 'user_id' => $request->seller->id])
+            'products_with_a_cost' => $this->markets->narrowQuery(Product::withoutGlobalScope('translate')->ofSeller(sellerId: $request->seller->id))
                 ->where('purchase_price', '>', 0)
                 ->count(),
-            'products_total' => Product::withoutGlobalScope('translate')
-                ->where(['added_by' => 'seller', 'user_id' => $request->seller->id])
+            'products_total' => $this->markets->narrowQuery(Product::withoutGlobalScope('translate')->ofSeller(sellerId: $request->seller->id))
                 ->count(),
         ], 200);
     }

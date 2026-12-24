@@ -134,6 +134,7 @@ class ACompanyIsWrittenFromItsCountryTest extends TestCase
         'app/Services/Accounting/Odoo/OdooThreeWayReconciliation.php' => 'compares the figures of one company, and files the result through OdooSchema',
         'app/Models/Scopes/StaffCountryPayoutScope.php' => 'narrows the payouts to the companies of an employee',
         'app/Services/Staff/StaffCountryScope.php' => 'finds the country of the company a payout is drawn from',
+        'app/Services/Marketplace/AccountInTheGrant.php' => 'keeps the lines of the companies of the countries somebody holds',
         'app/Services/Marketplace/LedgerChainFindings.php' => 'counts the entries that name no company',
         'app/Services/Marketplace/ReconciliationService.php' => 'adds up the entries of each company apart',
         'app/Services/SalesChannels/Attention/AttentionRegistry.php' => 'names the column a list of postings shows the company from',

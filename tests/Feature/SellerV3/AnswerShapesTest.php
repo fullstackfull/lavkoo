@@ -62,13 +62,13 @@ class AnswerShapesTest extends TestCase
     /**
      * Every difference between the committed contract and the answer a scoped platform gives, per endpoint, and nothing else.
      *
-     * An endpoint absent from here must answer the contract's own key paths exactly. These three do not, and in all three the
+     * An endpoint absent from here must answer the contract's own key paths exactly. These do not, and in all of them the
      * cause is the MONEY and not the switch: a market in force narrows the orders and the stock to one market, so there is one
      * currency where the recording world has several, and the several-currency mode -- which nulls each single figure and says
      * in `*_refused_because` why -- gives way to the single-currency one. The app is written for both: the refusal keys are in
-     * the contract. Declared path by path so that a FOURTH endpoint moving, or a fourth path moving in one of these, is red.
+     * the contract. Declared path by path so that another endpoint moving, or another path moving in one of these, is red.
      *
-     * The three lists were measured on SQLite. The comparison itself is engine-independent -- it is made on key paths with the
+     * The lists were measured on SQLite. The comparison itself is engine-independent -- it is made on key paths with the
      * leaf types stripped, which is the half that belongs to the code -- but a path can still move with the DATA, because an
      * empty list and a null are one path and a populated list is another. If a real engine renders a row this world does not,
      * the difference arrives here as an undeclared one with the path named: read which engine and which row, and do not widen
@@ -97,6 +97,16 @@ class AnswerShapesTest extends TestCase
             'new' => [
                 'amounts.due', 'amounts.settled', 'chart.values.[]', 'payments.cash', 'payments.digital', 'payments.offline',
                 'payments.returned', 'payments.total', 'payments.wallet',
+            ],
+        ],
+        // Whoever is held to some markets is told which currency every figure is in, whatever the setting for a shop's own revenue says,
+        // because a shop that names its markets sells in more than one. Both are additions beside keys the app already reads.
+        'seller-center-statement' => ['gone' => [], 'new' => ['entries.[].currency_code']],
+        'seller-center-control-tower-briefing' => [
+            'gone' => [],
+            'new' => [
+                'previous_day.currency_code', 'previous_day.revenue_by_currency.[].currency_code', 'previous_day.revenue_by_currency.[].revenue',
+                'today.currency_code', 'today.revenue_by_currency.[].currency_code', 'today.revenue_by_currency.[].revenue',
             ],
         ],
         // The stock overview is purely additive: nothing the app reads goes, and a scoped platform adds the per-market counts,

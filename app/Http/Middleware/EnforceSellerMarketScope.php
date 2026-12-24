@@ -45,9 +45,7 @@ class EnforceSellerMarketScope
             return $next($request);
         }
 
-        $named = $this->markets->requestedMarket($request);
-
-        if ($named !== null && !in_array($named, $grant, true)) {
+        if (array_diff($this->markets->marketsNamedIn($request), $grant) !== []) {
             return $this->refuse($request);
         }
 

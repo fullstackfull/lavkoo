@@ -491,17 +491,17 @@
   {
    "row": "k:206",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: sellerscopes, sellerreads."
+   "outcome": "Built, waiting for a CI run: sellerreads."
   },
   {
    "row": "k:207",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: sellerscopes, sellerreads."
+   "outcome": "Built, waiting for a CI run: sellerscopes."
   },
   {
    "row": "k:208",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: sellerscopes."
+   "outcome": "Built, waiting for a CI run: sellerscopes."
   },
   {
    "row": "k:298",

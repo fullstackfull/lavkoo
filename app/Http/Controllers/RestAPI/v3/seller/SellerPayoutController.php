@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Currency;
 use App\Models\VendorPayoutRequest;
 use App\Services\DeveloperPortal\ApiDoc;
+use App\Services\Marketplace\AccountInTheGrant;
 use App\Services\Marketplace\PayoutService;
 use App\Services\Marketplace\SellerMarketTotals;
 use App\Services\Marketplace\VendorLedger;
@@ -26,6 +27,7 @@ class SellerPayoutController extends Controller
         private readonly PayoutService             $payouts,
         private readonly VendorLedger              $ledger,
         private readonly SellerMarketTotals        $totals,
+        private readonly AccountInTheGrant         $account,
     )
     {
     }
@@ -46,7 +48,8 @@ class SellerPayoutController extends Controller
         $limit = (int) ($request['limit'] ?? 10);
         $offset = (int) ($request['offset'] ?? 1);
 
-        $payoutRequests = VendorPayoutRequest::where(['seller_id' => $sellerId, 'seller_is' => 'seller'])
+        $payoutRequests = $this->account
+            ->ofThePayouts(payouts: VendorPayoutRequest::where(['seller_id' => $sellerId, 'seller_is' => 'seller']), sellerId: $sellerId)
             ->latest('id')
             ->paginate($limit, ['*'], 'page', $offset);
 
@@ -56,7 +59,7 @@ class SellerPayoutController extends Controller
             $payoutCurrencies = Currency::orderBy('code')->pluck('code');
         }
 
-        $accounts = $this->payouts->accountsOf(sellerId: $sellerId);
+        $accounts = $this->account->ofTheBalances(balances: $this->payouts->accountsOf(sellerId: $sellerId), sellerId: $sellerId);
 
         return response()->json($this->balances($sellerId) + ($accounts === [] ? [] : ['accounts' => array_values($accounts)]) + [
             'payout_currencies' => $payoutCurrencies,
@@ -81,12 +84,13 @@ class SellerPayoutController extends Controller
      */
     private function balances(int|string $sellerId): array
     {
-        $money = $this->totals->money($this->ledger->account($sellerId));
+        $ledger = $this->ledger->readBy($this->account);
+        $money = $this->totals->money($ledger->account($sellerId));
 
         if ($money['refused_because'] === null) {
             return [
-                'balances' => $this->ledger->balances($sellerId),
-                'withdrawable' => $this->ledger->withdrawable($sellerId),
+                'balances' => $ledger->balances($sellerId),
+                'withdrawable' => $ledger->withdrawable($sellerId),
             ];
         }
 
@@ -173,7 +177,7 @@ class SellerPayoutController extends Controller
     {
         $payout = VendorPayoutRequest::where(['id' => $id, 'seller_id' => $request->seller->id])->first();
 
-        if (!$payout || !$payout->isOpen()) {
+        if (!$payout || !$payout->isOpen() || !$this->payouts->mayBeCancelledByThem($payout)) {
             return response()->json(['message' => translate('this_payout_can_no_longer_be_cancelled')], 403);
         }
 
