@@ -8054,4 +8054,10 @@ return [
 	'this_order_was_paid_later_so_the_platform_sends_its_money_back' => 'Este pedido se pagó a plazos y es la plataforma quien devuelve su importe a través del proveedor.',
 	'this_order_was_paid_later_so_the_difference_goes_back_with_the_refund_form_of_its_page_and_is_then_recorded_as_returned_manually' => 'Este pedido se pagó a plazos. La diferencia se devuelve a través del proveedor con el formulario de reembolso de la página del pedido en el panel de administración, y después se registra aquí como devuelta manualmente.',
 	'nothing_was_taken_of_this_promise_yet_so_there_is_nothing_to_send_back' => 'Todavía no se ha cobrado nada de este compromiso de pago, así que no hay nada que devolver.',
+	'balance_to_be_paid_from' => 'Saldo del que se pagará',
+	'choose_the_balance_to_be_paid_from' => 'Elige el saldo del que se pagará.',
+	'the_platform_has_to_check_this_account_before_it_can_be_paid_out' => 'La plataforma debe revisar esta cuenta antes de poder pagarla. Contacta con soporte.',
+	'this_account_holds_more_than_one_balance_so_ask_for_a_payout_from_one_of_them' => 'Esta cuenta tiene más de un saldo. Solicita un pago desde uno de ellos en la página de pagos.',
+	'the_payouts_of_this_market_are_sent_to_this_account' => 'Los pagos de este mercado se envían a esta cuenta.',
+	'this_document_counts_for_the_payouts_of_this_market' => 'Este documento cuenta para los pagos de este mercado.',
 ];

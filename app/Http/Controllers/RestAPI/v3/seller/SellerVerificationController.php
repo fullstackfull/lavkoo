@@ -5,6 +5,7 @@ namespace App\Http\Controllers\RestAPI\v3\seller;
 use App\Http\Controllers\Controller;
 use App\Models\SellerVerificationDocument;
 use App\Services\DeveloperPortal\ApiDoc;
+use App\Services\Marketplace\AccountsPerMarket;
 use App\Services\Marketplace\SellerVerificationService;
 use App\Utils\Helpers;
 use Illuminate\Http\JsonResponse;
@@ -20,8 +21,19 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class SellerVerificationController extends Controller
 {
-    public function __construct(private readonly SellerVerificationService $verification)
+    public function __construct(
+        private readonly SellerVerificationService $verification,
+        private readonly AccountsPerMarket         $accounts,
+    )
     {
+    }
+
+    /** @return array<string, mixed> the markets a paper may be for and the standing in each, or nothing while papers name no market */
+    private function ofEachMarket(int|string $sellerId): array
+    {
+        $offered = $this->accounts->offeredIn(table: AccountsPerMarket::PAPERS);
+
+        return $offered === [] ? [] : $offered + ['status_by_market' => $this->verification->statusByMarket(sellerId: $sellerId)];
     }
 
     #[ApiDoc(
@@ -43,7 +55,7 @@ class SellerVerificationController extends Controller
             'kyc_required_for_payout' => $this->verification->isKycRequiredForPayout(),
             'required_documents' => $this->verification->requiredDocumentTypes(),
             'documents' => $this->verification->documentsFor($sellerId)->values(),
-        ], 200);
+        ] + $this->ofEachMarket(sellerId: $sellerId), 200);
     }
 
     #[ApiDoc(
@@ -72,7 +84,7 @@ class SellerVerificationController extends Controller
             'document_number' => 'nullable|string|max:120',
             'expires_at' => 'nullable|date',
             'document_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
-        ]);
+        ] + $this->accounts->rules(table: AccountsPerMarket::PAPERS));
         if ($validator->fails()) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
         }
@@ -87,6 +99,7 @@ class SellerVerificationController extends Controller
             number: $request['document_number'] ?? null,
             filePath: $filePath,
             expiresAt: $request['expires_at'] ?? null,
+            market: $this->accounts->attributesFrom(request: $request, table: AccountsPerMarket::PAPERS),
         );
 
         return response()->json([

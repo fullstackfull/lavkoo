@@ -44,7 +44,15 @@ final class MarketingConsentRecorder
         ?string $storefront = null,
         ?int $legalEntityId = null,
     ): CustomerMarketingConsent {
-        $this->answerTheRefusalOfItsAddress(customerId: $customerId, market: $market, channel: $channel, purpose: $purpose, source: $source);
+        $this->answerTheRefusalOfItsAddress(
+            customerId: $customerId,
+            market: $market,
+            channel: $channel,
+            purpose: $purpose,
+            source: $source,
+            textVersion: $textVersion,
+            textHash: $textHash,
+        );
 
         return $this->record(
             decision: CustomerMarketingConsent::DECISION_GRANTED,
@@ -124,14 +132,28 @@ final class MarketingConsentRecorder
      *
      * @return int how many purposes it wrote an answer about, which is none when everything was granted already
      */
-    public function grantTheChannel(int $customerId, string $market, string $channel, string $source): int
-    {
-        return DB::transaction(function () use ($customerId, $market, $channel, $source): int {
+    public function grantTheChannel(
+        int $customerId,
+        string $market,
+        string $channel,
+        string $source,
+        ?string $textVersion = null,
+        ?string $textHash = null,
+    ): int {
+        return DB::transaction(function () use ($customerId, $market, $channel, $source, $textVersion, $textHash): int {
             $subjectHash = MarketingSubject::forCustomer(customerId: $customerId);
             $written = 0;
 
             foreach (MarketingConsent::PURPOSES as $purpose) {
-                $answer = ['customerId' => $customerId, 'market' => $market, 'channel' => $channel, 'purpose' => $purpose, 'source' => $source];
+                $answer = [
+                    'customerId' => $customerId,
+                    'market' => $market,
+                    'channel' => $channel,
+                    'purpose' => $purpose,
+                    'source' => $source,
+                    'textVersion' => $textVersion,
+                    'textHash' => $textHash,
+                ];
 
                 if (CustomerMarketingConsent::latestDecision(subjectHash: $subjectHash, market: $market, channel: $channel, purpose: $purpose)?->granted()) {
                     $written += $this->answerTheRefusalOfItsAddress(...$answer) ? 1 : 0;
@@ -228,8 +250,15 @@ final class MarketingConsentRecorder
     }
 
     /** Files a customer's yes under their address as well, where that address refused and they have not answered it since. */
-    private function answerTheRefusalOfItsAddress(int $customerId, string $market, string $channel, string $purpose, string $source): bool
-    {
+    private function answerTheRefusalOfItsAddress(
+        int $customerId,
+        string $market,
+        string $channel,
+        string $purpose,
+        string $source,
+        ?string $textVersion,
+        ?string $textHash,
+    ): bool {
         $customer = User::query()->find($customerId);
         $refusal = $customer === null
             ? null
@@ -247,8 +276,8 @@ final class MarketingConsentRecorder
             channel: $channel,
             purpose: $purpose,
             source: $source,
-            textVersion: null,
-            textHash: null,
+            textVersion: $textVersion,
+            textHash: $textHash,
         );
 
         return true;

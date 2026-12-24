@@ -12118,4 +12118,10 @@ return [
 	'this_order_was_paid_later_so_the_platform_sends_its_money_back' => 'This order was paid later, and the platform sends its money back through the provider.',
 	'this_order_was_paid_later_so_the_difference_goes_back_with_the_refund_form_of_its_page_and_is_then_recorded_as_returned_manually' => 'This order was paid later. The difference goes back through the provider, with the refund form on the order page of the admin panel, and is then recorded here as returned manually.',
 	'nothing_was_taken_of_this_promise_yet_so_there_is_nothing_to_send_back' => 'Nothing has been taken of this promise yet, so there is nothing to send back.',
+	'balance_to_be_paid_from' => 'Balance to be paid from',
+	'choose_the_balance_to_be_paid_from' => 'Choose the balance to be paid from.',
+	'the_platform_has_to_check_this_account_before_it_can_be_paid_out' => 'The platform has to check this account before it can be paid out. Please contact support.',
+	'this_account_holds_more_than_one_balance_so_ask_for_a_payout_from_one_of_them' => 'This account holds more than one balance. Ask for a payout from one of them on the payouts page.',
+	'the_payouts_of_this_market_are_sent_to_this_account' => 'The payouts of this market are sent to this account.',
+	'this_document_counts_for_the_payouts_of_this_market' => 'This document counts for the payouts of this market.',
 ];

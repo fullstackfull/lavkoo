@@ -162,6 +162,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'seller_panel_market' => \App\Http\Middleware\ScopeVendorPanelToSellerMarkets::class,
             // The shop-wide actions: beside `seller_owner`, never instead of it (K-V2).
             'seller_all_markets' => \App\Http\Middleware\EnsureSellerHoldsEveryMarket::class,
+            'seller_market_named' => \App\Http\Middleware\EnsureSellerHoldsTheMarketNamed::class,
             'deliverysyria_auth' => \App\Http\Middleware\DeliverySyriaWebhookAuthMiddleware::class,
             'guestCheck' => GuestMiddleware::class,
             'apiGuestCheck' => APIGuestMiddleware::class,

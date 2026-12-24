@@ -66,6 +66,7 @@
 
                                 </div>
 
+                                @include('web-views.partials._marketing-consent-boxes')
                                 <div class="col-sm-12">
                                     <button type="submit" id="customerInfoUpdateBtn"
                                         class="btn btn--primary">{{ translate('Update') }}</button>

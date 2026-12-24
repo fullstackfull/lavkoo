@@ -10,14 +10,15 @@
     verification on each load, and a payment that has not resolved in a minute needs the webhook or the
     reconciliation sweep, not a browser.
 --}}
+{{-- Written before the page opens: the first word translated puts the reader's language in force, which is what the next line names. --}}
+@php($title = translate('confirming_your_payment'))
 <!DOCTYPE html>
-<html lang="{{ str_starts_with(app()->getLocale(), 'ar') ? 'ar' : 'en' }}"
-      dir="{{ str_starts_with(app()->getLocale(), 'ar') ? 'rtl' : 'ltr' }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ session()->get('direction') ?? 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title>{{ translate('confirming_your_payment') }}</title>
+    <title>{{ $title }}</title>
     <style>
         :root { color-scheme: light dark; }
         * { box-sizing: border-box; }

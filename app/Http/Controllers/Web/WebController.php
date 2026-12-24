@@ -42,6 +42,7 @@ use App\Models\Shop;
 use App\Models\Subscription;
 use App\Services\Notification\NewsletterMarkets;
 use App\Services\Marketing\MarketingConsent;
+use App\Services\Marketing\MarketingConsentChoice;
 use App\Services\Marketing\MarketingConsentGate;
 use App\Services\Marketing\MarketingConsentRecorder;
 use App\Services\Marketing\MarketingMarket;
@@ -772,6 +773,10 @@ class WebController extends Controller
                 'password' => bcrypt($newCustomerRegister['password']),
                 'referral_code' => $newCustomerRegister['referral_code'],
             ]);
+            app(MarketingConsentChoice::class)->recordTheCarriedAnswers(
+                customerId: (int) $addCustomer['id'],
+                answers: $newCustomerRegister['marketing_consent'] ?? null,
+            );
             session()->put('newRegisterCustomerInfo', $addCustomer);
 
             $guestID = session()->has('guest_id') ? session('guest_id') : 0;
@@ -950,6 +955,10 @@ class WebController extends Controller
                 'password' => bcrypt($newCustomerRegister['password']),
                 'referral_code' => $newCustomerRegister['referral_code'],
             ]);
+            app(MarketingConsentChoice::class)->recordTheCarriedAnswers(
+                customerId: (int) $addCustomer['id'],
+                answers: $newCustomerRegister['marketing_consent'] ?? null,
+            );
             session()->put('newRegisterCustomerInfo', $addCustomer);
 
             $customerID = session()->has('guest_id') ? session('guest_id') : 0;

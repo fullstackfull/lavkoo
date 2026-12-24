@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use App\Utils\CustomerManager;
 use App\Services\FirebaseService;
 use Illuminate\Http\JsonResponse;
+use App\Services\Marketing\MarketingConsentChoice;
 use App\Services\RecaptchaService;
 use Illuminate\Contracts\View\View;
 use App\Http\Controllers\Controller;
@@ -544,6 +545,7 @@ class CustomerAuthController extends Controller
             'tempUser' => session('tempCustomerInfo'),
             'updateType' => 'otp',
             'identity' => $request['identity'],
+            'marketingConsentCustomerId' => $user?->id,
         ]);
     }
 
@@ -604,6 +606,9 @@ class CustomerAuthController extends Controller
                 $this->customerRepo->updateOrCreate(params: ['phone' => $identity], data: $data);
                 $user = $this->customerRepo->getFirstWhere(params: ['phone' => $identity]);
             }
+
+            // This form is where a customer who signs in with a code registers, so it asks and files like the sign-up form (A2-13).
+            app(MarketingConsentChoice::class)->recordAtRegistration(customerId: (int) $user['id'], input: $request->all(), drewTheSentence: true);
 
             $this->customerAuthService->forgetVerifiedPhone();
             session()->forget('tempCustomerInfo');

@@ -251,7 +251,8 @@ class SettlementController extends BaseController
 
     /**
      * What is eligible right now but not yet drawn into a settlement — the number that tells the
-     * operator whether pressing Calculate will do anything.
+     * operator whether pressing Calculate will do anything. The engine answers it, so the figure and
+     * the button cannot disagree about what a payout has already taken.
      *
      * The net is kept by currency so the page never adds two. While settlements are not drawn in one
      * currency there is the single figure the page always printed, under no currency.
@@ -260,36 +261,17 @@ class SettlementController extends BaseController
      */
     private function waitingToSettle(): array
     {
-        if (!Schema::hasTable('vendor_ledger_entries')) {
-            return ['vendors' => 0, 'net' => [SettlementCurrency::NOT_TOLD_APART => 0.0]];
-        }
-
-        if ($this->currency->areToldApart()) {
-            return $this->waitingInEachCurrency();
-        }
-
-        $rows = VendorLedgerEntry::query()
-            ->whereNull('settlement_id')
-            ->where('status', VendorLedgerEntry::STATUS_AVAILABLE)
-            ->selectRaw('seller_id, SUM(credit) - SUM(debit) as net')
-            ->groupBy('seller_id')
-            ->get();
-
-        return ['vendors' => $rows->count(), 'net' => [SettlementCurrency::NOT_TOLD_APART => round((float) $rows->sum('net'), 2)]];
-    }
-
-    /** @return array{vendors: int, net: array<string, float>} what the engine would draw, which is what pressing Calculate does */
-    private function waitingInEachCurrency(): array
-    {
         $settlementsWaiting = collect($this->engine->waiting());
+        $netOfEachCurrency = $this->currency->areToldApart()
+            ? $settlementsWaiting->groupBy('currency')
+                ->map(fn (Collection $ofOneCurrency): float => round((float) $ofOneCurrency->sum('net'), 4))
+                ->sortKeys()
+                ->all()
+            : [SettlementCurrency::NOT_TOLD_APART => round((float) $settlementsWaiting->sum('net'), 2)];
 
         return [
             'vendors' => $settlementsWaiting->unique('seller_id')->count(),
-            'net' => $settlementsWaiting
-                ->groupBy('currency')
-                ->map(fn (Collection $ofOneCurrency): float => round((float) $ofOneCurrency->sum('net'), 4))
-                ->sortKeys()
-                ->all() ?: [SettlementCurrency::NOT_TOLD_APART => 0.0],
+            'net' => $netOfEachCurrency ?: [SettlementCurrency::NOT_TOLD_APART => 0.0],
         ];
     }
 }

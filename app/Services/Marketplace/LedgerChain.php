@@ -43,15 +43,19 @@ use Illuminate\Support\Facades\Schema;
  * ## Why the currency is compared through a resolved code
  *
  * An entry that names no currency is in the store's base currency — the ledger wrote NULL for years
- * before the column was filled. (The company half of the key is dormant for the same reason and more:
- * no writer in the application passes one yet, so `legal_entity_id` is NULL on every live entry and
- * the key is seller and currency in practice. There is no source of legal entities and no mapping
- * from a storefront or a market to one; until there is, the company is a column the chain is ready
- * for rather than one it uses.) An entry labelled `sar ` is in the same currency as one labelled
+ * before the column was filled. An entry labelled `sar ` is in the same currency as one labelled
  * `SAR`. Both have to land in the same chain as the base-currency entries, or a seller's history
  * would break into chains that are really one. The caller resolves the label to a code and says
  * whether that code is the base currency; this class then matches the unlabelled rows to the base
  * chain and nothing else.
+ *
+ * ## An entry that names no company
+ *
+ * Every entry written before companies were registered names none, and it is the default store's
+ * company that earned them: read as a chain of their own, a Saudi seller's history would split in two
+ * the day the switch is thrown. So an entry in the base currency that names no company is read with
+ * the default store's company. In any OTHER currency an entry without a company stays a chain of its
+ * own, because nothing says whose money it is, and `gcc:ledger:chains` lists it for a person.
  */
 final class LedgerChain
 {
@@ -64,6 +68,7 @@ final class LedgerChain
         public readonly string $currency,
         private readonly bool $currencyIsTheBaseOne,
         public readonly bool $isKeptApart,
+        private readonly ?int $defaultCompanyId,
     ) {
     }
 
@@ -78,6 +83,7 @@ final class LedgerChain
      *
      * @param string $currency the resolved code, as VendorLedger resolves a label: upper case, trimmed, the base currency where the entry names none
      * @param bool   $currencyIsTheBaseOne whether that code is the store's base currency, which is the chain the unlabelled entries belong to
+     * @param int|null $defaultCompanyId the company of the default store, whose the base-currency entries that name no company are
      */
     public static function of(
         int|string $sellerId,
@@ -85,6 +91,7 @@ final class LedgerChain
         bool $currencyIsTheBaseOne,
         string $sellerIs = 'seller',
         ?int $legalEntityId = null,
+        ?int $defaultCompanyId = null,
     ): self {
         return new self(
             sellerId: $sellerId,
@@ -93,6 +100,7 @@ final class LedgerChain
             currency: $currency,
             currencyIsTheBaseOne: $currencyIsTheBaseOne,
             isKeptApart: self::areKeptApart(),
+            defaultCompanyId: $defaultCompanyId,
         );
     }
 
@@ -125,10 +133,22 @@ final class LedgerChain
         }
 
         if (self::entityIsRecorded()) {
-            $query = $query->where(self::ENTITY_COLUMN, $this->legalEntityId);
+            $query = $query->where(fn (Builder $ofThisCompany): Builder => $this->sameCompany($ofThisCompany));
         }
 
         return $query->where(fn (Builder $ofThisCurrency): Builder => $this->sameCurrency($ofThisCurrency));
+    }
+
+    /** The company this chain's money belongs to: the one its entries name, or the default store's for base-currency entries that name none. */
+    public function company(): ?int
+    {
+        return $this->legalEntityId ?? ($this->currencyIsTheBaseOne ? $this->defaultCompanyId : null);
+    }
+
+    /** What tells this chain from every other chain of the same seller, in the letters a form can post back. */
+    public function key(): string
+    {
+        return $this->company() === null ? $this->currency : $this->currency . '-' . $this->company();
     }
 
     /**
@@ -147,7 +167,7 @@ final class LedgerChain
     /** This chain in the words a message to an operator uses. */
     public function describe(): string
     {
-        return self::inWords(company: $this->legalEntityId, currency: $this->currency);
+        return self::inWords(company: $this->company(), currency: $this->currency);
     }
 
     /** The chain an entry's own labels name, in those same words, so two chains in one sentence can be compared by eye. */
@@ -172,6 +192,15 @@ final class LedgerChain
             trim($currency) !== '' ? mb_strtoupper(trim($currency)) : 'none',
             $company === null ? 'none' : $company,
         );
+    }
+
+    private function sameCompany(Builder $query): Builder
+    {
+        $query = $query->where(self::ENTITY_COLUMN, $this->company());
+
+        return $this->currencyIsTheBaseOne && $this->company() !== null && $this->company() === $this->defaultCompanyId
+            ? $query->orWhereNull(self::ENTITY_COLUMN)
+            : $query;
     }
 
     private function sameCurrency(Builder $query): Builder

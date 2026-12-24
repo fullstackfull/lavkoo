@@ -280,8 +280,10 @@ final class StaffMarketplaceRoutes
     {
         if (str_starts_with($part, 'seller_payout.')) {
             $sellerIds = self::sellerIdsOf(request: $request, part: $part);
+            // A payout drawn from one company's balance is that country's, whatever markets its shop holds besides.
+            $market = $sellerIds === null ? null : $scope->marketOfTheCompanyThatPays(payoutId: self::payoutIdOf(request: $request, part: $part));
 
-            return $sellerIds !== null && $scope->coversEverySeller(sellerIds: $sellerIds);
+            return $sellerIds !== null && ($market === null ? $scope->coversEverySeller(sellerIds: $sellerIds) : $scope->allows(country: $market));
         }
 
         if (str_starts_with($part, 'payment_routing.')) {
@@ -304,22 +306,24 @@ final class StaffMarketplaceRoutes
      */
     public static function sellerIdsOf(Request $request, string $part): ?array
     {
-        [, $where] = array_pad(explode('.', $part, 2), 2, '');
-        [$kind, $name] = array_pad(explode(':', $where, 2), 2, '');
+        $payoutId = self::payoutIdOf(request: $request, part: $part);
 
-        if ($name === '' || $kind !== 'route') {
+        if ($payoutId === null || !Schema::hasTable('vendor_payout_requests')) {
             return null;
         }
 
-        $payout = StaffRouteIds::one(value: $request->route($name));
-
-        if ($payout === null || !Schema::hasTable('vendor_payout_requests')) {
-            return null;
-        }
-
-        $sellerId = DB::table('vendor_payout_requests')->where('id', $payout[0])->value('seller_id');
+        $sellerId = DB::table('vendor_payout_requests')->where('id', $payoutId)->value('seller_id');
 
         return $sellerId === null || (int) $sellerId <= 0 ? null : [(int) $sellerId];
+    }
+
+    private static function payoutIdOf(Request $request, string $part): ?int
+    {
+        [, $where] = array_pad(explode('.', $part, 2), 2, '');
+        [$kind, $name] = array_pad(explode(':', $where, 2), 2, '');
+        $payout = $name === '' || $kind !== 'route' ? null : StaffRouteIds::one(value: $request->route($name));
+
+        return $payout === null ? null : (int) $payout[0];
     }
 
     /**

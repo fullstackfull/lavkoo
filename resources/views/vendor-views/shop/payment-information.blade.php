@@ -71,6 +71,9 @@
                                 <th>{{ translate('method_name') }}</th>
                                 <th>{{ translate('withdraw_method') }}</th>
                                 <th>{{ translate('payment_info') }}</th>
+                                @if ($accountsNameMarkets)
+                                    <th>{{ translate('market') }}</th>
+                                @endif
                                 <th>{{ translate('status') }}</th>
                                 <th class="text-center">{{ translate('action') }}</th>
                             </tr>
@@ -108,6 +111,9 @@
                                             </tbody>
                                         </table>
                                     </td>
+                                    @if ($accountsNameMarkets)
+                                        <td>{{ $method->country ?? translate('every_market') }}</td>
+                                    @endif
                                     <td>
                                         <form action="{{ route('vendor.shop.payment-information.update-status') }}"
                                             method="post" enctype="multipart/form-data"
@@ -247,6 +253,15 @@
                                     @endforeach
                                 </select>
                             </div>
+
+                            @if ($accountsNameMarkets)
+                                <div class="form-group">
+                                    @include('vendor-views.partials._market-of-a-row', [
+                                        'fieldId' => 'market-of-a-new-account', 'offered' => $accountsNameMarkets, 'chosen' => null,
+                                        'help' => translate('the_payouts_of_this_market_are_sent_to_this_account'),
+                                    ])
+                                </div>
+                            @endif
 
                             <div class="form-group">
                                 <div class="border rounded bg-white p-3 d-flex justify-content-between gap-3">

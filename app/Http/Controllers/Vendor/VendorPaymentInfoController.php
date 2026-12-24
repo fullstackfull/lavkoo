@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Vendor;
 
 use App\Models\VendorWithdrawMethodInfo;
+use App\Services\Marketplace\AccountsPerMarket;
 use App\Services\Marketplace\VendorWithdrawalMethod;
 use App\Services\VendorPaymentInformationService;
 use Illuminate\Http\RedirectResponse;
@@ -21,6 +22,7 @@ class VendorPaymentInfoController extends Controller
         private readonly VendorWithdrawMethodInfoRepositoryInterface $vendorWithdrawMethodInfoRepo,
         private readonly WithdrawalMethodRepositoryInterface         $withdrawalMethodRepo,
         private readonly VendorPaymentInformationService             $vendorPaymentInformationService,
+        private readonly AccountsPerMarket                           $accounts,
     )
     {
     }
@@ -38,6 +40,7 @@ class VendorPaymentInfoController extends Controller
         return view('vendor-views.shop.payment-information', [
             'withdrawalMethods' => $withdrawalMethods,
             'vendorWithdrawMethods' => $vendorWithdrawMethods,
+            'accountsNameMarkets' => $this->accounts->offeredIn(table: AccountsPerMarket::ACCOUNTS),
         ]);
     }
 
@@ -48,8 +51,7 @@ class VendorPaymentInfoController extends Controller
             return response()->json(['status' => false, 'message' => translate('payment_method_not_found')], 403);
         }
         $data = $this->vendorPaymentInformationService->getAddData(request: $request, method: $method);
-        $this->vendorWithdrawMethodInfoRepo->add(data: $data);
-        $this->vendorPaymentInformationService->markTheOnlyMethodAsTheDefault(sellerId: auth('seller')->id());
+        $this->vendorPaymentInformationService->add(data: $data, request: $request);
         updateSetupGuideCacheKey(key: 'payment_information', panel: 'vendor');
 
         return response()->json([
@@ -71,7 +73,7 @@ class VendorPaymentInfoController extends Controller
             return response()->json(['status' => false, 'message' => translate('payment_method_not_found')], 403);
         }
         $data = $this->vendorPaymentInformationService->getAddData(request: $request, method: $method);
-        $this->vendorWithdrawMethodInfoRepo->updateOrInsert(params: ['id' => $request['id'], 'user_id' => auth('seller')->id()], data: $data);
+        $this->vendorPaymentInformationService->update(account: $owned, data: $data, request: $request);
         updateSetupGuideCacheKey(key: 'payment_information', panel: 'vendor');
         return response()->json([
             'status' => true,
@@ -113,22 +115,23 @@ class VendorPaymentInfoController extends Controller
         ]);
     }
 
-    public function delete($id): RedirectResponse
+    public function delete(Request $request, $id): RedirectResponse
     {
         // Scope to the signed-in seller — an unscoped delete removed another vendor's withdraw method.
-        $this->vendorWithdrawMethodInfoRepo->delete(params: ['id' => $id, 'user_id' => auth('seller')->id()]);
+        $this->vendorPaymentInformationService->delete(sellerId: (int) auth('seller')->id(), accountId: $id, request: $request);
         ToastMagic::success(translate("Payment_method_has_been_deleted"));
         return redirect()->back();
     }
 
     public function updateDefault(Request $request): RedirectResponse
     {
-        $this->vendorWithdrawMethodInfoRepo->updateWhere(params: ['user_id' => auth('seller')->id()], data: ['is_default' => 0]);
         // Scope by user_id — an unscoped id update let a seller toggle another vendor's method default.
-        $this->vendorWithdrawMethodInfoRepo->updateWhere(
-            params: ['id' => $request['id'], 'user_id' => auth('seller')->id()],
-            data: ['is_default' => 1, 'is_active' => 1]
-        );
+        $owned = $this->vendorWithdrawMethodInfoRepo->getFirstWhere(params: ['id' => $request['id'], 'user_id' => auth('seller')->id()]);
+        if (!$owned) {
+            ToastMagic::error(translate('payment_method_not_found'));
+            return redirect()->back();
+        }
+        $this->vendorPaymentInformationService->makeTheDefault(account: $owned, request: $request);
         ToastMagic::success(translate("Payment_method_set_as_default"));
         return redirect()->back();
     }
@@ -137,7 +140,7 @@ class VendorPaymentInfoController extends Controller
     public function updateStatus(Request $request): RedirectResponse
     {
         // Scope by user_id — an unscoped id update let a seller toggle another vendor's method status.
-        $this->vendorWithdrawMethodInfoRepo->updateWhere(params: ['id' => $request['id'], 'user_id' => auth('seller')->id()], data: ['is_active' => $request['status'] ?? 0]);
+        $this->vendorPaymentInformationService->setStatus(sellerId: (int) auth('seller')->id(), accountId: $request['id'], status: $request['status'], request: $request);
         ToastMagic::success(translate("status_updated_successfully"));
         return redirect()->back();
     }

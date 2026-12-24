@@ -21,6 +21,11 @@ use Illuminate\Container\Attributes\Singleton;
  *  - **A box that was NOT shown is no answer.** A form that draws the box posts its field either way, `0` for an empty one; a page or an app
  *    that asked nothing posts no field, and what the customer said elsewhere stands.
  *  - **A save that changes nothing writes nothing**, because the store is append-only and a row per page save would turn a trail into noise.
+ *  - **An answer may have to wait for its account.** A checkout asks at its address step and opens the account with the order, or when the money
+ *    arrives: {@see answersToCarry()} is what the form keeps meanwhile and {@see recordTheCarriedAnswers()} files it. The words are kept with the
+ *    answer, because a settlement speaks no visitor's language.
+ *  - **A yes carries the words it was given to.** A page of this server draws {@see sentenceFor()} beside the box, so its grants record which
+ *    sentence that was and a hash of it. An app draws words of its own, which this server has not seen, so its grants claim none.
  *  - **Every row is scoped** by {@see MarketingConsentRecorder}, so the storefront and the selling company are on it without this having
  *    to pass them.
  *
@@ -139,6 +144,17 @@ final class MarketingConsentChoice
         return self::FIELD_PREFIX . strtolower(trim($channel));
     }
 
+    /** The sentence this server draws beside the box of a channel, in the language being read. */
+    public function sentenceFor(string $channel): string
+    {
+        return (string) translate(match ($channel) {
+            'sms' => 'send_me_offers_and_news_by_sms',
+            'whatsapp' => 'send_me_offers_and_news_by_whatsapp',
+            'push' => 'send_me_offers_and_news_by_push',
+            default => 'send_me_offers_and_news_by_email',
+        });
+    }
+
     /** Whether this customer said yes to a channel at the shop being served, which is what the account page shows ticked. */
     public function holdsAGrant(int $customerId, string $channel): bool
     {
@@ -153,48 +169,107 @@ final class MarketingConsentChoice
      * Files the answers of the registration form.
      *
      * @param array<string, mixed> $input
+     * @param bool $drewTheSentence whether the form that was answered is a page of this server, which shows {@see sentenceFor()}
      *
      * @return int how many rows were written
      */
-    public function recordAtRegistration(int $customerId, array $input): int
+    public function recordAtRegistration(int $customerId, array $input, bool $drewTheSentence = false): int
     {
-        return $this->record(customerId: $customerId, input: $input, source: MarketingConsent::SOURCE_REGISTRATION);
+        return $this->file(
+            customerId: $customerId,
+            answers: $this->answersToCarry(input: $input, drewTheSentence: $drewTheSentence),
+            source: MarketingConsent::SOURCE_REGISTRATION,
+        );
     }
 
     /**
      * Files the answers of the account page.
      *
      * @param array<string, mixed> $input
+     * @param bool $drewTheSentence whether the form that was answered is a page of this server, which shows {@see sentenceFor()}
      *
      * @return int how many rows were written
      */
-    public function recordOnTheAccountPage(int $customerId, array $input): int
+    public function recordOnTheAccountPage(int $customerId, array $input, bool $drewTheSentence = false): int
     {
-        return $this->record(customerId: $customerId, input: $input, source: MarketingConsent::SOURCE_ACCOUNT_PAGE);
+        return $this->file(
+            customerId: $customerId,
+            answers: $this->answersToCarry(input: $input, drewTheSentence: $drewTheSentence),
+            source: MarketingConsent::SOURCE_ACCOUNT_PAGE,
+        );
     }
 
-    /** @param array<string, mixed> $input */
-    private function record(int $customerId, array $input, string $source): int
+    /**
+     * What a form answered, per channel, as it can be kept until the account it belongs to is there. A channel the form did not ask about is
+     * left out, and nothing is kept while the forms ask nothing.
+     *
+     * Kept on this server's side only: the words of a yes are this server's own account of what it drew, not something a caller may say.
+     *
+     * @param array<string, mixed> $input
+     * @param bool $drewTheSentence whether the form that was answered is a page of this server, which shows {@see sentenceFor()}
+     *
+     * @return array<string, array{yes: bool, text_version: ?string, text_hash: ?string}>
+     */
+    public function answersToCarry(array $input, bool $drewTheSentence = false): array
     {
-        if (!$this->offered()) {
+        $answers = [];
+
+        foreach ($this->offered() ? $this->channels() : [] as $channel) {
+            $isYes = $this->answerIn(input: $input, channel: $channel);
+            if ($isYes === null) {
+                continue;
+            }
+
+            $namesItsWords = $isYes && $drewTheSentence;
+            $answers[$channel] = [
+                'yes' => $isYes,
+                'text_version' => $namesItsWords ? $this->fieldFor(channel: $channel) . ':' . getDefaultLanguage() : null,
+                'text_hash' => $namesItsWords ? hash('sha256', $this->sentenceFor(channel: $channel)) : null,
+            ];
+        }
+
+        return $answers;
+    }
+
+    /**
+     * Files, for the account a checkout has just opened, what {@see answersToCarry()} kept of its form.
+     *
+     * @param array<string, array{yes: bool, text_version: ?string, text_hash: ?string}>|null $answers null for a checkout that kept none
+     *
+     * @return int how many rows were written
+     */
+    public function recordTheCarriedAnswers(int $customerId, ?array $answers): int
+    {
+        return $this->file(customerId: $customerId, answers: $answers ?? [], source: MarketingConsent::SOURCE_REGISTRATION);
+    }
+
+    /** @param array<string, array{yes: bool, text_version: ?string, text_hash: ?string}> $answers */
+    private function file(int $customerId, array $answers, string $source): int
+    {
+        if ($answers === [] || !$this->offered()) {
             return 0;
         }
 
         $market = MarketingMarket::ofTheShopBeingServed(customerId: $customerId);
         $written = 0;
 
-        foreach ($this->channels() as $channel) {
-            $written += match ($this->answerIn(input: $input, channel: $channel)) {
-                true => $this->recorder->grantTheChannel(customerId: $customerId, market: $market, channel: $channel, source: $source),
-                false => $this->recorder->withdrawFromTheChannel(
+        foreach ($answers as $channel => $answer) {
+            $written += $answer['yes']
+                ? $this->recorder->grantTheChannel(
+                    customerId: $customerId,
+                    market: $market,
+                    channel: $channel,
+                    source: $source,
+                    textVersion: $answer['text_version'],
+                    textHash: $answer['text_hash'],
+                )
+                : $this->recorder->withdrawFromTheChannel(
                     subjectHash: MarketingSubject::forCustomer(customerId: $customerId),
                     market: $market,
                     channel: $channel,
                     source: $source,
                     customerId: $customerId,
-                ),
-                null => 0,
-            };
+                );
         }
 
         return $written;

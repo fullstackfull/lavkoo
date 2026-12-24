@@ -5,6 +5,8 @@ namespace App\Services\Marketplace;
 use App\Models\OrderItemCommission;
 use App\Models\OrderItemCommissionEdit;
 use App\Models\VendorLedgerEntry;
+use App\Services\Storefront\LegalEntityRegistry;
+use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -472,7 +474,103 @@ class VendorLedger
             currencyIsTheBaseOne: $code === $base,
             sellerIs: $sellerIs,
             legalEntityId: $legalEntityId,
+            defaultCompanyId: $this->companyOfTheDefaultStore(),
         );
+    }
+
+    /** The chain an entry already on the ledger belongs to. */
+    public function chainOf(VendorLedgerEntry $entry): LedgerChain
+    {
+        $company = $entry->getAttribute(LedgerChain::ENTITY_COLUMN);
+
+        return $this->chain(
+            sellerId: $entry->seller_id,
+            sellerIs: $entry->seller_is ?? 'seller',
+            legalEntityId: $company === null ? null : (int) $company,
+            currency: $entry->currency,
+        );
+    }
+
+    /**
+     * Every chain a seller holds money in, by its key, in an order that does not move between two readings.
+     *
+     * @return array<string, LedgerChain>
+     */
+    public function chainsOfSeller(int|string $sellerId, string $sellerIs = 'seller'): array
+    {
+        if (!Schema::hasTable('vendor_ledger_entries')) {
+            return [];
+        }
+
+        $chains = [];
+        $labels = VendorLedgerEntry::query()
+            ->forSeller($sellerId, $sellerIs)
+            ->distinct()
+            ->get(['seller_id', 'seller_is', 'currency', ...($this->recordsCompanies() ? [LedgerChain::ENTITY_COLUMN] : [])]);
+
+        foreach ($labels as $entry) {
+            $chain = $this->chainOf($entry);
+            $chains[$chain->key()] ??= $chain;
+        }
+
+        ksort($chains);
+
+        return $chains;
+    }
+
+    /**
+     * The currencies a seller's entries name and are not in: the ledger once stamped an entry with the currency the customer was browsing in, over an
+     * amount in the store's own (currenciesOf()). While one stands, no chain of that seller says what it holds.
+     *
+     * @return list<string>
+     */
+    public function currenciesNamedInError(int|string $sellerId, string $sellerIs = 'seller'): array
+    {
+        if (!Schema::hasTable('vendor_ledger_entries')) {
+            return [];
+        }
+
+        $labels = VendorLedgerEntry::query()->forSeller($sellerId, $sellerIs)->distinct()->pluck('currency');
+        $own = $this->currencyCode(label: $this->baseCurrency());
+        $wrong = [];
+
+        foreach ($this->currenciesOf(labels: $labels, sellerId: $sellerId, sellerIs: $sellerIs) as $label => $code) {
+            $named = $this->currencyCode(label: (string) $label) ?: $own;
+
+            if ($named !== $this->currencyCode(label: $code)) {
+                $wrong[] = $named;
+            }
+        }
+
+        return array_values(array_unique($wrong));
+    }
+
+    /**
+     * Makes whoever else would pay this seller at the same moment wait until this transaction ends.
+     *
+     * What may be paid out is read and then written against, and the two channels that pay a seller, a payout and a settlement, read the same money.
+     * It is the FIRST thing such a transaction does: a balance read before the wait is the balance of before the other one was paid. That covers a question
+     * about the schema too. MySQL 8 keeps its catalogue in InnoDB, so `Schema::hasTable()` is a read, and the balance is then read as of that moment.
+     */
+    public function holdWhileThisSellerIsPaid(int|string $sellerId, string $sellerIs = 'seller'): void
+    {
+        if ($sellerIs === 'seller' && DB::table('sellers')->where('id', $sellerId)->lockForUpdate()->value('id') !== null) {
+            return;
+        }
+
+        VendorLedgerEntry::query()->forSeller($sellerId, $sellerIs)->orderBy('id')->lockForUpdate()->first(['id']);
+    }
+
+    /** Asked only once chains are told apart by company, because nothing else reads it. */
+    private function companyOfTheDefaultStore(): ?int
+    {
+        if (!LedgerChain::areKeptApart() || !$this->recordsCompanies()) {
+            return null;
+        }
+
+        $company = app(LegalEntityRegistry::class)->forCountry(StorefrontResolver::fromConfig()->defaultCountry());
+
+        return $company === null ? null : (int) $company->id;
     }
 
     /**
@@ -579,6 +677,12 @@ class VendorLedger
     {
         if (!$sellerId || !$this->recordsCompanies()) {
             return null;
+        }
+
+        if (LedgerChain::areKeptApart()) {
+            $companies = array_unique(array_map(static fn (LedgerChain $chain): ?int => $chain->company(), array_values($this->chainsOfSeller(sellerId: $sellerId, sellerIs: $sellerIs))));
+
+            return count($companies) === 1 ? reset($companies) : null;
         }
 
         // Every value the seller's entries carry, NULLS INCLUDED. Money earned before the column existed is not that company's

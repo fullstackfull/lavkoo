@@ -56,7 +56,7 @@
   {
    "row": "a:737",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: proofs."
+   "outcome": "Built, waiting for a CI run: proofs."
   },
   {
    "row": "a:780",
@@ -276,7 +276,7 @@
   {
    "row": "e:415",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Its first half is built, waiting for a CI run: sellerbooks. Written down as a task, not begun: payoutmarket."
+   "outcome": "Built, waiting for a CI run: sellerbooks, payoutmarket."
   },
   {
    "row": "e:438",
@@ -416,7 +416,7 @@
   {
    "row": "i:386",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: proofs."
+   "outcome": "Built, waiting for a CI run: proofs."
   },
   {
    "row": "i:412",
@@ -446,7 +446,7 @@
   {
    "row": "i:659",
    "verdict": "Built, and a proof, a run or a migration is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: proofs."
+   "outcome": "Built, waiting for a CI run: proofs."
   },
   {
    "row": "i:856",
@@ -456,7 +456,7 @@
   {
    "row": "i:857",
    "verdict": "Built, and a proof, a run or a migration is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: proofs."
+   "outcome": "Built, waiting for a CI run: proofs."
   },
   {
    "row": "i:858",
@@ -536,7 +536,7 @@
   {
    "row": "k:451",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: payoutmarket."
+   "outcome": "Built, waiting for a CI run: payoutmarket."
   },
   {
    "row": "k:467",
@@ -651,7 +651,7 @@
   {
    "row": "m:451",
    "verdict": "Built, and a proof, a run or a migration is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: proofs."
+   "outcome": "Built, waiting for a CI run: proofs."
   },
   {
    "row": "m:452",

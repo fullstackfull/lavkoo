@@ -128,7 +128,8 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
         'tests/Feature/Security/SellerApiCatalogueOwnershipTest.php'                                  => 8,
         'tests/Feature/Security/SellerApiOrderScopingTest.php'                                        => 8,
         'tests/Feature/Security/SellerApiSearchScopeTest.php'                                         => 8,
-        'tests/Feature/Security/StorefrontCacheFillTest.php'                                          => 8,
+        // Moved here 2026-12-22 with the tables themselves, which three tests build now: the same eight columns, none added.
+        'tests/Support/BootsTheStorefront.php'                                                        => 8,
         'tests/Feature/Storefront/ThemeCopyToMarketTest.php'                                          => 8,
         // 8 -> 9 on 2026-12-13, for `products.color_image`: 2023_02_06_124447 declares it NOT NULL with no default, but
         // the connection's `strict` is false, so MySQL accepts an insert that omits it and substitutes ''. Seller API

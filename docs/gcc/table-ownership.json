@@ -210,6 +210,26 @@
                 }
             ]
         },
+        "seller_verification_documents": {
+            "owners": [
+                {
+                    "scope": "country",
+                    "by": "country",
+                    "added_by": "2027_03_15_100000_let_a_shops_accounts_and_papers_name_their_market.php",
+                    "why": "The one market a paper of a shop was handed in for (K-V2, k:451), so that a shop checked in Kuwait is paid its Kuwaiti money while its Saudi papers are still being read. Null is every market, which is what each paper of before was handed in for. The rows still belong to the shop first, by `seller_id`. The table has no migration in this repository."
+                }
+            ]
+        },
+        "vendor_bank_change_logs": {
+            "owners": [
+                {
+                    "scope": "country",
+                    "by": "country",
+                    "added_by": "2027_03_15_100000_let_a_shops_accounts_and_papers_name_their_market.php",
+                    "why": "The market whose money goes to another account from this change on (K-V2, k:451). `PayoutDestinations` writes one row for each market that is moved, and the days of waiting hold up that market alone. Null is a change of the account every market falls back on, and holds up them all. The table has no migration in this repository."
+                }
+            ]
+        },
         "vendor_ledger_entries": {
             "owners": [
                 {
@@ -217,6 +237,32 @@
                     "by": "legal_entity_id",
                     "added_by": "2026_11_27_100300_add_legal_entity_to_vendor_ledger_entries_table.php",
                     "why": "The company a seller's money was earned, charged or paid under (GCC-13, D1-03, E-17.2). `VendorLedger` writes it from the order's own frozen company for an entry that has an order, and from the entries a correction draws on for one that has not. The migration's own docblock states this section's boundary in as many words: the table has no migration anywhere in this repository, so the migration makes no claim about the shape it is adding to and does nothing at all where the table is absent."
+                }
+            ]
+        },
+        "vendor_payout_requests": {
+            "owners": [
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2027_03_14_100000_add_legal_entity_to_settlements_and_payouts.php",
+                    "why": "The company whose money a payout takes (E-17.2). `PayoutService` writes it from the reservation the payout made in the seller's ledger, so a payout and the balance it was drawn from always name one company. Null is a payout of before the column, or one of a ledger that names no company, and is read as it always was. The table has no migration in this repository."
+                },
+                {
+                    "scope": "country",
+                    "by": "country",
+                    "added_by": "2027_03_15_100000_let_a_shops_accounts_and_papers_name_their_market.php",
+                    "why": "The market whose account a payout is sent to (K-V2, k:451): the country of the company that pays it, written when the payout is asked for beside the account as it stood that day, so that a later change of account does not rewrite where money went. Null is a payout of before, or one of a shop whose accounts name no market."
+                }
+            ]
+        },
+        "vendor_settlements": {
+            "owners": [
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2027_03_14_100000_add_legal_entity_to_settlements_and_payouts.php",
+                    "why": "The company whose money a settlement pays (E-17.2). `SettlementEngine` writes it from the entries it settles, which all name one company while the chains of the ledger are kept apart. Null is a settlement of before the column, or one of a ledger that names no company. The table has no migration in this repository."
                 }
             ]
         }
@@ -1266,7 +1312,15 @@
         "vendor_withdraw_method_infos": {
             "scope": "seller",
             "by": "user_id, which holds a SELLER id and not a customer id",
-            "why": "A vendor's saved payout details. Every read and write in `Vendor\\VendorPaymentInfoController` filters on `auth('seller')->id()`, so the column named `user_id` holds the seller's id -- worth writing down, because the name says otherwise and a reader who assumed the customer table would scope this row to the wrong person."
+            "why": "A vendor's saved payout details. Every read and write in `Vendor\\VendorPaymentInfoController` filters on `auth('seller')->id()`, so the column named `user_id` holds the seller's id -- worth writing down, because the name says otherwise and a reader who assumed the customer table would scope this row to the wrong person.",
+            "also_owned_by": [
+                {
+                    "scope": "country",
+                    "by": "country",
+                    "added_by": "2027_03_15_100000_let_a_shops_accounts_and_papers_name_their_market.php",
+                    "why": "The one market an account is paid the money of (K-V2, k:451). A shop may have one account in use for each market it sells in; `SellerCountryRowScope` keeps an account of another market out of every read of a seller who does not hold it. Null is the general account, which every market without one of its own is paid into, and is what each account of before is."
+                }
+            ]
         },
         "wallet_top_ups": {
             "scope": "customer",

@@ -336,7 +336,7 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                     Route::post('update/{id}', 'update');
                     Route::patch('update/{id}', 'updatePassword');
                     Route::get('update-bank-info/{id}', 'getBankInfoUpdateView')->name('update-bank-info');
-                    Route::post('update-bank-info/{id}', 'updateBankInfo');
+                    Route::post('update-bank-info/{id}', 'updateBankInfo')->middleware('seller_market_named:panel');
                 });
             });
 
@@ -355,13 +355,17 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                 Route::group(['prefix' => 'payment-information', 'as' => 'payment-information.'], function () {
                     Route::controller(VendorPaymentInfoController::class)->group(function () {
                         Route::get('', 'index')->name('index');
-                        Route::post('add', 'add')->name('add');
-                        Route::post('update', 'update')->name('update');
-                        Route::get('edit/{id?}', 'getUpdateView')->name('update-view');
-                        Route::get('delete/{id?}', 'delete')->name('delete');
-                        Route::post('default', 'updateDefault')->name('default');
-                        Route::post('status', 'updateStatus')->name('update-status');
                         Route::get('dynamic-fields', 'getDynamicPaymentInformationView')->name('dynamic-fields');
+
+                        // An account that names a market is looked after by whoever holds that market; the shop's own, by whoever holds them all.
+                        Route::middleware('seller_market_named:panel,vendor_withdraw_method_infos')->group(function () {
+                            Route::post('add', 'add')->name('add');
+                            Route::post('update', 'update')->name('update');
+                            Route::get('edit/{id?}', 'getUpdateView')->name('update-view');
+                            Route::get('delete/{id?}', 'delete')->name('delete');
+                            Route::post('default', 'updateDefault')->name('default');
+                            Route::post('status', 'updateStatus')->name('update-status');
+                        });
                     });
                 });
             });
@@ -411,9 +415,11 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                 // sees each one's review state. Alongside payouts because verification gates them.
                 Route::group(['prefix' => 'seller-verification', 'as' => 'seller-verification.'], function () {
                     Route::controller(\App\Http\Controllers\Vendor\Marketplace\SellerVerificationController::class)->group(function () {
-                        Route::get('/', 'index')->name('index');
-                        Route::get('document/{id}', 'document')->whereNumber('id')->name('document');
-                        Route::post('/', 'store')->name('store');
+                        Route::middleware('seller_market_named:panel,seller_verification_documents')->group(function () {
+                            Route::get('/', 'index')->name('index');
+                            Route::get('document/{id}', 'document')->whereNumber('id')->name('document');
+                            Route::post('/', 'store')->name('store');
+                        });
                     });
                 });
 
@@ -437,13 +443,15 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                 Route::group(['prefix' => 'staff', 'as' => 'staff.'], function () {
                     Route::controller(\App\Http\Controllers\Vendor\Marketplace\SellerStaffController::class)->group(function () {
                         Route::get('/', 'index')->name('index');
-                        Route::post('/', 'storeStaff')->name('store');
-                        Route::put('{id}', 'updateStaff')->whereNumber('id')->name('update');
-                        Route::delete('{id}', 'destroyStaff')->whereNumber('id')->name('destroy');
-                        Route::group(['prefix' => 'roles', 'as' => 'roles.'], function () {
-                            Route::post('/', 'storeRole')->name('store');
-                            Route::put('{id}', 'updateRole')->whereNumber('id')->name('update');
-                            Route::delete('{id}', 'destroyRole')->whereNumber('id')->name('destroy');
+                        Route::middleware('seller_market_named:panel')->group(function () {
+                            Route::post('/', 'storeStaff')->name('store');
+                            Route::put('{id}', 'updateStaff')->whereNumber('id')->name('update');
+                            Route::delete('{id}', 'destroyStaff')->whereNumber('id')->name('destroy');
+                            Route::group(['prefix' => 'roles', 'as' => 'roles.'], function () {
+                                Route::post('/', 'storeRole')->name('store');
+                                Route::put('{id}', 'updateRole')->whereNumber('id')->name('update');
+                                Route::delete('{id}', 'destroyRole')->whereNumber('id')->name('destroy');
+                            });
                         });
                     });
                 });

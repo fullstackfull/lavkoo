@@ -3,13 +3,11 @@
 namespace App\Http\Controllers\RestAPI\v3\seller;
 
 use App\Http\Controllers\Controller;
-use App\Services\Platform\Policy;
 use App\Models\Currency;
 use App\Models\VendorPayoutRequest;
 use App\Services\DeveloperPortal\ApiDoc;
 use App\Services\Marketplace\PayoutService;
 use App\Services\Marketplace\SellerMarketTotals;
-use App\Services\Marketplace\SellerVerificationService;
 use App\Services\Marketplace\VendorLedger;
 use App\Utils\Helpers;
 use Illuminate\Http\JsonResponse;
@@ -27,7 +25,6 @@ class SellerPayoutController extends Controller
     public function __construct(
         private readonly PayoutService             $payouts,
         private readonly VendorLedger              $ledger,
-        private readonly SellerVerificationService $verification,
         private readonly SellerMarketTotals        $totals,
     )
     {
@@ -59,10 +56,12 @@ class SellerPayoutController extends Controller
             $payoutCurrencies = Currency::orderBy('code')->pluck('code');
         }
 
-        return response()->json($this->balances($sellerId) + [
+        $accounts = $this->payouts->accountsOf(sellerId: $sellerId);
+
+        return response()->json($this->balances($sellerId) + ($accounts === [] ? [] : ['accounts' => array_values($accounts)]) + [
             'payout_currencies' => $payoutCurrencies,
-            'in_cooling_period' => $this->payouts->isInCoolingPeriod($sellerId),
-            'payout_eligible' => $this->verification->isPayoutEligible($sellerId),
+            'in_cooling_period' => $this->payouts->isHeldUp(sellerId: $sellerId, balances: $accounts),
+            'payout_eligible' => $this->payouts->mayBePaidOut(sellerId: $sellerId, balances: $accounts),
             'total_size' => $payoutRequests->total(),
             'limit' => $limit,
             'offset' => $offset,
@@ -103,7 +102,8 @@ class SellerPayoutController extends Controller
         summary: 'Request a payout against the withdrawable ledger balance',
         description: 'Reserves the amount atomically. Refused with 403 when the amount exceeds the withdrawable '
             . 'balance, KYC is required but unmet, or bank details changed inside the cooling period. Large '
-            . 'requests open a dual-control approval when a threshold is configured.',
+            . 'requests open a dual-control approval when a threshold is configured. While the list of payouts carries '
+            . '`accounts`, a seller who has more than one names the one to be paid from in `account`, by its `key`.',
         audience: ApiDoc::VENDOR_APP,
         stability: ApiDoc::STABLE,
         since: 'v3',
@@ -113,7 +113,8 @@ class SellerPayoutController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'amount' => 'required|numeric|min:' . max(0.01, app(Policy::class)->float('payout_minimum_amount')),
+            'amount' => 'required|numeric|min:' . $this->payouts->smallestPayout(sellerId: $request->seller->id, account: $this->accountNamed($request)),
+            'account' => 'nullable|string|max:60',
             'method' => 'nullable|string|max:40',
             'payout_currency' => 'nullable|string|max:10',
         ]);
@@ -129,10 +130,14 @@ class SellerPayoutController extends Controller
             method: $request['method'] ?? 'bank_transfer',
             methodDetails: (array) ($request['method_details'] ?? []),
             payoutCurrency: $request['payout_currency'] ?? null,
+            account: $this->accountNamed($request),
         );
 
         if (!$result['ok']) {
-            return response()->json(['message' => translate($result['reason'])], 403);
+            // Refused for want of a name, the seller is told each balance, so that an app of before the names can still show them.
+            $accounts = $this->payouts->accountsOf(sellerId: $request->seller->id);
+
+            return response()->json(['message' => translate($result['reason'])] + ($accounts === [] ? [] : ['accounts' => array_values($accounts)]), 403);
         }
 
         // Dual control on large payouts (spec item 83): above the marketplace's own threshold the
@@ -145,6 +150,12 @@ class SellerPayoutController extends Controller
             'message' => translate('payout_requested'),
             'request' => $result['request'],
         ], 200);
+    }
+
+    /** The balance the seller asked to be paid from, by its key. Whether it is one of theirs is the service's answer. */
+    private function accountNamed(Request $request): ?string
+    {
+        return is_string($request['account']) && $request['account'] !== '' ? $request['account'] : null;
     }
 
     /** A seller may withdraw a request they made, as long as it has not been paid. */

@@ -11,7 +11,7 @@ class VendorBankChangeLog extends Model
 {
     protected $fillable = [
         'seller_id', 'previous', 'current', 'cooling_until',
-        'changed_by', 'changed_by_type', 'ip_address',
+        'changed_by', 'changed_by_type', 'ip_address', 'country',
     ];
 
     protected $casts = [

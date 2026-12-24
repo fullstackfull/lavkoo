@@ -398,6 +398,26 @@ return [
         // `seller_devices` before turning it on again: every phone registers itself the next time its app is opened.
         'staff_phones' => filter_var(env('GCC_SELLER_STAFF_PHONES', false), FILTER_VALIDATE_BOOLEAN),
 
+        // Whether the account a shop is paid into, and a paper it proves itself with, may name the one market they are for (K-V2).
+        //
+        // Off by default, and off is today's platform in every detail: a shop has one account in use, one standing, and one waiting time after a
+        // change of account, for all it sells anywhere. No query differs, no answer carries a new key, and the column the migration adds is told to
+        // nobody. The same holds with it on before that migration has run.
+        //
+        // With it on, an account or a paper may be filed under one country. A payout of a country's company is sent to that country's account in use,
+        // else to the one that names no country, else to the bank details on the shop's own record; it is held up by a change of THAT account or of
+        // the shop's general one, and judged by the papers of that country and those that name none. The payout keeps the account as it stood when it
+        // was asked for, and the screen it is paid from shows it. A row that names a country is not there for a person of the shop who does not hold
+        // it. Whoever holds a country may look after what names it; the general account, the team and closing the shop stay with whoever holds every
+        // market, in the seller app as before and in the browser, which asked nobody, from now on.
+        //
+        // What says whose money a payout is, is the company of the balance it is drawn from, so a shop of two markets needs `ledgers.keyed_by_entity_and_currency`
+        // for its payouts to be told apart. Without it such a shop's payout names no country and goes to the general account, as it does today.
+        //
+        // Setting it back to `false` reverses it at once, and the rows that name a country are read as every market's again: look at which account
+        // is marked as the one in use before you do, because a shop may then have one of each country.
+        'accounts_per_market' => filter_var(env('GCC_SELLER_ACCOUNTS_PER_MARKET', false), FILTER_VALIDATE_BOOLEAN),
+
         // Whether a seller's customer lookups answer only with the customers that shop has SERVED or ADDED (A2-10).
         //
         // Off by default, and off is today's platform exactly: the order filter, the review filter, the coupon picker, the transaction
@@ -1167,22 +1187,16 @@ return [
         // ask for one chain's position instead of the sum of all of them (App\Services\Marketplace\LedgerChain). It has to be on before a seller earns in a second company or
         // a second currency, because until it is, those amounts are added together. Turning it on changes no figure on a ledger that holds one company and one currency, which
         // is what makes it safe to throw on the live Saudi ledger. Entries that name no currency belong to the base-currency chain, so years of unlabelled history stay in one
-        // piece. The selling company is part of the key only where `vendor_ledger_entries` has a `legal_entity_id` column; that table has no migration in this repository (the
-        // live one came from the installation dump), so an installation without the column keys its chains by seller and currency alone — and no writer in the application
-        // passes a company yet, so on a live ledger the key is the seller and the currency whatever the column holds.
+        // piece, and one that names no company either is read with the default store's company. The company is part of the key only where the table has a `legal_entity_id`
+        // column (2026_11_27_100300 adds it to the entries, 2027_03_14_100000 to settlements and payout requests).
         //
-        // IT IS NOT YET SAFE TO THROW ON A LEDGER THAT ALREADY HOLDS TWO CURRENCIES. A payout is still drawn on the seller's whole withdrawable amount and its reserve names a
-        // currency only while the account holds one, so on a two-currency ledger the reserve lands in the base-currency chain and takes that chain's running balance negative by
-        // the amount paid out of the other, which still advertises money that has gone. A payout drawn per chain, or one that refuses while a seller holds more than one, is the
-        // owner's decision and the gate on throwing this where a second currency is already on the ledger (docs/gcc: E-17.2).
+        // WHILE IT IS ON A PAYOUT IS DRAWN FROM ONE BALANCE. A seller of one balance is asked nothing. A seller of more names the balance, is refused with each of them told when
+        // they name none, and can take no more than that one holds; the reserve, its release, a failed transfer and a re-issue stay in it, nothing is converted between two, and
+        // an employee restricted to a country decides the payouts of its company. The withdrawal of the old wallet is closed to a seller of more than one.
         //
-        // AND THE REVERSALS ALREADY ON THE LEDGER HAVE TO BE CHECKED BEFORE IT IS THROWN, which needs only the switch and not two currencies: a refund and the commission
-        // reversed with it were labelled with the currency of the ORDER's commission snapshot, which is stamped when the order is placed and falls back to the currency the
-        // customer was browsing in (OrderManager::recordOrderItemCommission), while the earning they reverse is labelled with the store's base currency. Where the two
-        // disagree, the switch puts the reversal in a chain the earning was never in: the earning settles as payable while the refund waits in a settlement nobody can be
-        // paid, so a line refunded IN FULL leaves the marketplace owing for a sale it gave back. A reversal written from now on takes the label of the entry it reverses
-        // (RefundReversalService), so this is about the rows that are already there: the `refund` and `return_adjustment` entries of each `refund_order_details` reference
-        // have to carry the currency of the `order_details` earning of the same line, and be relabelled where they do not.
+        // BEFORE IT IS THROWN run `php artisan gcc:ledger:chains`, which writes nothing and lists what a person has to look at first: refunds labelled with a currency the
+        // earning they reverse is not in (they would wait in a balance the earning was never in), entries of a second currency that name no company, and payouts drawn before
+        // balances were told apart.
         'keyed_by_entity_and_currency' => filter_var(env('GCC_LEDGER_KEYED_BY_ENTITY_AND_CURRENCY', false), FILTER_VALIDATE_BOOLEAN),
 
         // Whether the seller's ledger follows an order that is edited. Off by default, and off means the platform of today: the ledger, the statement, the

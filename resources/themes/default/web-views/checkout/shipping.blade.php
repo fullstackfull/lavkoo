@@ -235,6 +235,7 @@
                                                     </div>
                                                 </div>
                                             </div>
+                                            @include('web-views.partials._marketing-consent-boxes')
                                         </div>
                                     </div>
                                 </div>
@@ -478,6 +479,7 @@
                                                     </div>
                                                 </div>
                                             </div>
+                                            @include('web-views.partials._marketing-consent-boxes')
                                         </div>
                                     </div>
                                 </div>

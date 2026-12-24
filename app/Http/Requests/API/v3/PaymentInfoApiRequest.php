@@ -3,6 +3,7 @@
 namespace App\Http\Requests\API\v3;
 
 use App\Models\WithdrawalMethod;
+use App\Services\Marketplace\AccountsPerMarket;
 use App\Traits\ResponseHandler;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -50,7 +51,7 @@ class PaymentInfoApiRequest extends FormRequest
                     ->ignore($this->input('id')),
             ],
             'withdraw_method_id' => 'required|exists:withdrawal_methods,id',
-        ];
+        ] + app(AccountsPerMarket::class)->rules(table: AccountsPerMarket::ACCOUNTS);
 
         if ($this->input('id')) {
             $rules['id'] = 'exists:vendor_withdraw_method_infos,id';

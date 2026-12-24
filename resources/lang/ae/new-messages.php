@@ -18827,4 +18827,10 @@ return [
 	'this_order_was_paid_later_so_the_platform_sends_its_money_back' => 'دُفع هذا الطلب بالدفع الآجل، والمنصّة هي التي تعيد مبلغه عن طريق المزوّد.',
 	'this_order_was_paid_later_so_the_difference_goes_back_with_the_refund_form_of_its_page_and_is_then_recorded_as_returned_manually' => 'دُفع هذا الطلب بالدفع الآجل. يُعاد الفرق عن طريق المزوّد من نموذج الاسترداد في صفحة الطلب بلوحة الإدارة، ثم يُسجَّل هنا أنه أُعيد يدويًا.',
 	'nothing_was_taken_of_this_promise_yet_so_there_is_nothing_to_send_back' => 'لم يُؤخذ شيء من هذا المبلغ الموعود بعد، فلا يوجد ما يُعاد.',
+	'balance_to_be_paid_from' => 'الرصيد المراد الصرف منه',
+	'choose_the_balance_to_be_paid_from' => 'اختر الرصيد الذي يُصرف منه المبلغ.',
+	'the_platform_has_to_check_this_account_before_it_can_be_paid_out' => 'يلزم أن تراجع المنصة هذا الحساب قبل الصرف منه. تواصل مع الدعم.',
+	'this_account_holds_more_than_one_balance_so_ask_for_a_payout_from_one_of_them' => 'في هذا الحساب أكثر من رصيد. اطلب الصرف من أحدها من صفحة الدفعات.',
+	'the_payouts_of_this_market_are_sent_to_this_account' => 'تُحوَّل مستحقات هذا السوق إلى هذا الحساب.',
+	'this_document_counts_for_the_payouts_of_this_market' => 'تُحتسب هذه الوثيقة لمستحقات هذا السوق.',
 ];

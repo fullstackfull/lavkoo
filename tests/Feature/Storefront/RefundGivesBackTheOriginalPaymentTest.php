@@ -5,6 +5,8 @@ namespace Tests\Feature\Storefront;
 use App\Events\RefundEvent;
 use App\Models\User;
 use App\Services\Customer\HowAStoredFigureReachesTheWallet;
+use App\Services\Payments\WhatAPaymentCovered;
+use App\Services\Refund\WhatEachPaymentStillHolds;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -588,6 +590,29 @@ class RefundGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
         $this->assertEqualsWithDelta(187.5, (float) $credits[0]['credit'] * self::RATE_AT_THE_REFUND, 0.000001, 'half of the goods, and half of the 375.00 SAR that was paid for them');
         $refund = DB::table('refund_transactions')->sole();
         $this->assertSame(['187.50', 'SAR'], [self::money($refund->original_payment_amount, 2), $refund->original_payment_currency]);
+    }
+
+    /**
+     * A refund that waited for another one of the same payment reads what that one gave back. On MySQL 8 every question asked before the wait, one about the
+     * schema included, fixes what the transaction can see, so nothing but the three locks may be asked while they are taken.
+     */
+    public function test_nothing_is_asked_before_the_order_and_its_payments_are_held(): void
+    {
+        $this->theRecordOfPaymentsIsInstalled();
+        $this->twoLinesOfFiftyPaidAndEditedDownToOne('TXN-HOLD-1');
+        $orderId = DB::table('order_payment_shares')->value('order_id');
+        app()->forgetInstance(WhatAPaymentCovered::class);
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        app(WhatEachPaymentStillHolds::class)->hold($orderId);
+        $asked = array_column(DB::getQueryLog(), 'query');
+        DB::disableQueryLog();
+
+        $this->assertSame(['orders', 'order_payment_shares', 'payment_requests'], array_map(
+            static fn (string $query): string => preg_match('/ from ["`](\w+)["`]/', $query, $table) === 1 ? $table[1] : $query,
+            $asked,
+        ));
     }
 
     /** An order that was edited and has no record of what its payment covered gives back what it always gave back, and nothing is guessed for it. */

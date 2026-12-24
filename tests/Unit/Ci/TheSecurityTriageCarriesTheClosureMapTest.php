@@ -3,6 +3,9 @@
 namespace Tests\Unit\Ci;
 
 use PHPUnit\Framework\TestCase;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use SplFileInfo;
 use Tests\Support\ReadsTheP0ClosureMap;
 
 /**
@@ -18,6 +21,8 @@ use Tests\Support\ReadsTheP0ClosureMap;
  * So the triage now has a column for the map's state, and this is what keeps the two honest:
  *
  *  - every id the map states is stated identically in the triage, byte for byte;
+ *  - an id the map calls closed names the test that closed it, and that test is in the tree; an id nobody can recover says where it is
+ *    cited and what holds that surface, and claims nothing;
  *  - every id the map does not cover reads the em dash, so a state cannot be invented for one of the other 195;
  *  - the map's own count table (its section 4) agrees with its own rows, which is where a stale summary would show;
  *  - and the triage's `status` column is still `OPEN` in all 222 rows, so carrying the map in did not quietly overwrite the
@@ -77,6 +82,11 @@ class TheSecurityTriageCarriesTheClosureMapTest extends TestCase
         'NOT-RECOVERABLE' => 16,
         'OPEN' => 1,
     ];
+
+    /** The app repositories a row may name a test of. Their tests are not in this tree, so the row has to say whose test it is. */
+    private const APP_REPOSITORIES = ['lavkooapp', 'lavkooappseller'];
+
+    private const NOT_RECOVERABLE = 'NOT-RECOVERABLE';
 
     /** The documents that quote the tally over the 27 to a reader who will not open the map: what the launch waits on, and why. */
     private const QUOTES_THE_TALLY = [
@@ -144,6 +154,44 @@ class TheSecurityTriageCarriesTheClosureMapTest extends TestCase
             'the triage and the closure map disagree about a P0 id. One of them moved without the other, and a security register '
             . 'that contradicts itself is worse than one that is only out of date: ' . implode('; ', $disagreements),
         );
+    }
+
+    /**
+     * The mapping is from an id to THE THING that closed it, so the state word alone is not the mapping. The row is read whole and not by
+     * the position of its cells, because the text of a cell may hold a bar.
+     */
+    public function test_every_closed_id_names_the_test_that_closed_it_and_the_test_is_there(): void
+    {
+        $rows = array_filter(
+            $this->securityIdRowsOf(file: self::MAP),
+            static fn (array $cells): bool => end($cells) === self::CLOSED_WITH_TEST,
+        );
+        $this->assertNotSame([], $rows, 'the map closes no id, so this case reads nothing');
+
+        foreach ($rows as $cells) {
+            $this->assertNamesTestsThatAreThere(id: $cells[0], text: implode(' | ', $cells));
+        }
+    }
+
+    /**
+     * An id whose subject nobody can recover still has a place where the dossier cites it. The map gives the surface and the tests that
+     * hold it today, says that the id itself is unknown, and claims no closure.
+     */
+    public function test_every_id_nobody_can_recover_has_its_surface_and_what_holds_it_and_claims_no_closure(): void
+    {
+        $unknown = array_keys(array_filter(
+            $this->closureMapStates(),
+            static fn (string $state): bool => $state === self::NOT_RECOVERABLE,
+        ));
+        preg_match_all('/^- \*\*(SEC-E\d+-\d+)\*\* \((E\d+:\d+)\): (.+)$/m', $this->contentsOfTheMap(), $entries, PREG_SET_ORDER);
+
+        $this->assertSame($unknown, array_column($entries, 1), 'each id nobody can recover has one entry in section 8, and no other id has');
+
+        foreach ($entries as [, $id, , $says]) {
+            $this->assertStringStartsWith('the id itself is unknown. Surface: ', $says, $id . ' has to say that nobody knows what it is');
+            $this->assertDoesNotMatchRegularExpression('/\b(closed|fixed|resolved)\b/i', $says, $id . ' is unknown and claims a closure');
+            $this->assertNamesTestsThatAreThere(id: $id, text: $says);
+        }
     }
 
     public function test_the_triage_states_nothing_for_an_id_the_map_does_not_cover(): void
@@ -340,6 +388,47 @@ class TheSecurityTriageCarriesTheClosureMapTest extends TestCase
         );
 
         return $counts;
+    }
+
+    /** Every test a text about an id names is in this tree, or is said to be an app repository's; and it names at least one. */
+    private function assertNamesTestsThatAreThere(string $id, string $text): void
+    {
+        preg_match_all('/\b[A-Z]\w+Test\b/', $text, $classes);
+        preg_match_all('#\btest/\w+_test\.dart\b#', $text, $ofAnApp);
+
+        $this->assertNotSame([], [...$classes[0], ...$ofAnApp[0]], $id . ' names no test, so the map does not say what holds it');
+        $this->assertSame(
+            [],
+            array_values(array_diff($classes[0], $this->testClassesOfTheTree())),
+            $id . ' names a test that is not in the tree',
+        );
+
+        if ($ofAnApp[0] !== []) {
+            $this->assertMatchesRegularExpression(
+                '/`(?:' . implode('|', self::APP_REPOSITORIES) . ')`/',
+                $text,
+                $id . ' names a test of an app and not the repository it is in',
+            );
+        }
+    }
+
+    /** @return list<string> the name of every test class under tests/ */
+    private function testClassesOfTheTree(): array
+    {
+        static $classes = null;
+
+        return $classes ??= array_map(
+            static fn (SplFileInfo $file): string => $file->getBasename('.php'),
+            array_values(array_filter(
+                iterator_to_array(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($this->repositoryRoot() . '/tests')), false),
+                static fn (SplFileInfo $file): bool => str_ends_with($file->getFilename(), 'Test.php'),
+            )),
+        );
+    }
+
+    private function contentsOfTheMap(): string
+    {
+        return (string) file_get_contents($this->repositoryRoot() . '/' . self::MAP);
     }
 
     /** The one criterion line of the tracker that cites the closure map by path, which is where its tally is quoted. */

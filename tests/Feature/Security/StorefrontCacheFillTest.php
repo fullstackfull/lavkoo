@@ -4,20 +4,16 @@ namespace Tests\Feature\Security;
 
 use App\Models\Category;
 use App\Models\Product;
-use App\Providers\AppServiceProvider;
 use App\Utils\RequestArea;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Http\Request;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionProperty;
+use Tests\Support\BootsTheStorefront;
 use Tests\Support\BuildsFulfillmentSchema;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
@@ -32,6 +28,7 @@ use Tests\TestCase;
  */
 class StorefrontCacheFillTest extends TestCase
 {
+    use BootsTheStorefront;
     use BuildsFulfillmentSchema;
     use RestoresLanguageFiles;
 
@@ -128,15 +125,6 @@ class StorefrontCacheFillTest extends TestCase
         $this->assertSame([], $this->cacheKeysHoldingTheUnapprovedReview(), "{$url}: a cache every shopper reads holds the text of a review nobody approved");
     }
 
-    private function bootForAWebRequestAt(string $url, array $server): void
-    {
-        app()->instance('request', Request::create(uri: $url, server: $server));
-        Facade::clearResolvedInstance('request');
-        (new ReflectionProperty($this->app, 'isRunningInConsole'))->setValue($this->app, false);
-
-        (new AppServiceProvider($this->app))->boot();
-    }
-
     private function storefrontBranchHasRun(): bool
     {
         return array_key_exists('main_categories', View::shared('web_config', []));
@@ -177,117 +165,5 @@ class StorefrontCacheFillTest extends TestCase
         DB::table('digital_product_publishing_houses')->insert(['publishing_house_id' => 1, 'product_id' => 1]);
         DB::table('currencies')->insert(['id' => 1, 'name' => 'Riyal', 'symbol' => 'SAR', 'code' => 'SAR']);
         DB::table('business_settings')->insert([['type' => 'social_login', 'value' => '[]'], ['type' => 'apple_login', 'value' => '[]']]);
-    }
-
-    /** What the boot of a storefront request reads on top of the core store tables. */
-    private function createTablesTheBootReads(): void
-    {
-        Schema::table('reviews', fn (Blueprint $table) => $table->text('comment')->nullable());
-        Schema::create('publishing_houses', function (Blueprint $table) {
-            $table->id();
-            $table->string('name')->nullable();
-            $table->timestamps();
-        });
-        Schema::create('digital_product_publishing_houses', function (Blueprint $table) {
-            $table->id();
-            $table->integer('publishing_house_id')->nullable();
-            $table->integer('product_id')->nullable();
-            $table->timestamps();
-        });
-        Schema::table('categories', fn (Blueprint $table) => $table->integer('priority')->default(0));
-        Schema::create('business_pages', function (Blueprint $table) {
-            $table->id();
-            $table->string('title')->nullable();
-            $table->string('slug')->nullable();
-            $table->longText('description')->nullable();
-            $table->boolean('status')->default(true);
-            $table->boolean('default_status')->default(false);
-            $table->timestamps();
-        });
-        Schema::create('flash_deals', function (Blueprint $table) {
-            $table->id();
-            $table->string('title')->nullable();
-            $table->string('deal_type')->default('flash_deal');
-            $table->boolean('status')->default(true);
-            $table->date('start_date')->nullable();
-            $table->date('end_date')->nullable();
-            $table->timestamps();
-        });
-        Schema::create('flash_deal_products', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger('flash_deal_id')->nullable();
-            $table->unsignedBigInteger('product_id')->nullable();
-            $table->timestamps();
-        });
-        Schema::create('sellers', function (Blueprint $table) {
-            $table->id();
-            $table->string('status')->default('approved');
-            $table->timestamps();
-            $table->softDeletes();
-        });
-        Schema::create('addon_settings', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-            $table->string('key_name')->nullable();
-            $table->string('settings_type')->nullable();
-            $table->boolean('is_active')->default(true);
-            $table->longText('additional_data')->nullable();
-            $table->timestamps();
-        });
-        Schema::create('login_setups', function (Blueprint $table) {
-            $table->id();
-            $table->string('key')->nullable();
-            $table->text('value')->nullable();
-            $table->timestamps();
-        });
-        Schema::create('stock_clearance_setups', function (Blueprint $table) {
-            $table->id();
-            $table->boolean('is_active')->default(false);
-            $table->date('duration_start_date')->nullable();
-            $table->date('duration_end_date')->nullable();
-            $table->string('offer_active_time')->nullable();
-            $table->time('offer_active_range_start')->nullable();
-            $table->time('offer_active_range_end')->nullable();
-            $table->integer('shop_id')->nullable();
-            $table->timestamps();
-        });
-        Schema::create('stock_clearance_products', function (Blueprint $table) {
-            $table->id();
-            $table->string('added_by')->nullable();
-            $table->boolean('is_active')->default(false);
-            $table->integer('product_id')->nullable();
-            $table->integer('setup_id')->nullable();
-            $table->integer('shop_id')->nullable();
-            $table->timestamps();
-        });
-        Schema::create('social_medias', function (Blueprint $table) {
-            $table->id();
-            $table->boolean('active_status')->default(true);
-            $table->timestamps();
-        });
-        Schema::create('analytic_scripts', function (Blueprint $table) {
-            $table->id();
-            $table->boolean('is_active')->default(false);
-            $table->timestamps();
-        });
-        Schema::create('banners', function (Blueprint $table) {
-            $table->id();
-            $table->string('banner_type')->nullable();
-            $table->string('theme')->nullable();
-            $table->boolean('published')->default(true);
-            $table->timestamps();
-        });
-        Schema::create('brands', function (Blueprint $table) {
-            $table->id();
-            $table->string('name')->nullable();
-            $table->string('slug')->nullable();
-            $table->integer('status')->default(1);
-            $table->integer('priority')->default(0);
-            $table->timestamps();
-        });
-        Schema::create('robots_meta_contents', function (Blueprint $table) {
-            $table->id();
-            $table->string('page_name')->nullable();
-            $table->timestamps();
-        });
     }
 }

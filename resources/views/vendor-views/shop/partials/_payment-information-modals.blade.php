@@ -132,6 +132,15 @@
                             </select>
                         </div>
 
+                        @if ($accountsNameMarkets)
+                            <div class="form-group">
+                                @include('vendor-views.partials._market-of-a-row', [
+                                    'fieldId' => 'market-of-account-' . $method['id'], 'offered' => $accountsNameMarkets, 'chosen' => $method->country,
+                                    'help' => translate('the_payouts_of_this_market_are_sent_to_this_account'),
+                                ])
+                            </div>
+                        @endif
+
                         <div class="form-group">
                             <div class="border rounded bg-white p-3 d-flex justify-content-between gap-3">
                                 <h5 class="mb-0 d-flex gap-1 c1">

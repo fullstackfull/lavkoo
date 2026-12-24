@@ -15,6 +15,7 @@ use App\Models\VendorLedgerEntry;
 use App\Services\AuditLogger;
 use App\Services\DeliveryCountryCodeService;
 use App\Services\Marketplace\SellerMarketScope;
+use App\Services\Marketplace\PayoutService;
 use App\Services\Marketplace\VendorLedger;
 use App\Services\Money\WhatABalanceIsCountedIn;
 use App\Services\Notification\SellerPhones;
@@ -808,6 +809,13 @@ class VendorController extends BaseController
             return redirect()->route('admin.vendors.withdraw_list');
         }
 
+        // It would be paid out of nobody can say which balance. Denying it stays possible, and gives the wallet its money back.
+        $closed = (int) $request['approved'] === 1 ? app(PayoutService::class)->whyTheOldWithdrawalIsClosed(sellerId: $withdraw['seller_id']) : null;
+        if ($closed !== null) {
+            ToastMagic::warning($closed);
+            return redirect()->route('admin.vendors.withdraw_list');
+        }
+
         $ledger = app(VendorLedger::class);
 
         // G-14: the decision records itself. `WithdrawRequest` is in no observer's subject map and this screen called nothing, so a
@@ -849,7 +857,7 @@ class VendorController extends BaseController
                     entryType: VendorLedgerEntry::TYPE_PAYOUT,
                     debit: (float) withinTheCurrencyOf($currency, fn () => usdToDefaultCurrency($pendingRequest['amount'])),
                     status: VendorLedgerEntry::STATUS_PAID,
-                    referenceType: 'legacy_withdraw',
+                    referenceType: PayoutService::REFERENCE_OF_AN_OLD_WITHDRAWAL,
                     referenceId: $id,
                     description: 'Legacy withdraw request #' . $id . ' paid',
                     currency: $currency,

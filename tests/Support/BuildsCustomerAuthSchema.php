@@ -17,6 +17,8 @@ use RuntimeException;
  */
 trait BuildsCustomerAuthSchema
 {
+    use BuildsTheTableOfTheCodes;
+
     protected function buildCustomerAuthSchema(): void
     {
         $this->startFromAnEmptyCustomerAuthDatabase();
@@ -61,16 +63,7 @@ trait BuildsCustomerAuthSchema
             $table->timestamps();
         });
 
-        Schema::create('phone_or_email_verifications', function (Blueprint $table) {
-            $table->id();
-            $table->string('phone_or_email')->nullable();
-            $table->text('token')->nullable();
-            $table->timestamp('expires_at')->nullable();
-            $table->tinyInteger('otp_hit_count')->default(0);
-            $table->boolean('is_temp_blocked')->default(false);
-            $table->timestamp('temp_block_time')->nullable();
-            $table->timestamps();
-        });
+        $this->createTheTableOfTheCodes();
 
         Schema::create('products', function (Blueprint $table) {
             $table->id();

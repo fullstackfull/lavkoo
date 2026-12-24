@@ -2,6 +2,8 @@
 
 Status: code and tests, in a draft branch. It has no switch of its own: it acts only while `GCC_STOREFRONTS_ENABLED` is on, and only for a storefront other than the default one. Nothing here has been run on the pilot server or on production.
 
+The audit these pages answers: [E06, section 2.6 and finding E06-F01](audits/2026-11-12-0115-discovery-01/evidence/E06-communications-compliance-activation.md), [risk R-017](audits/2026-11-12-0115-discovery-01/05-gap-risk-register.md), and [the owner's question Q-16](audits/2026-11-12-1240-discovery-02-followup/04-owner-questions-q01-q50.md). The pack a lawyer is handed is [R6](reviews/R6-legal-finance-gcc-money.md).
+
 ## The rule
 
 The website and the apps show a storefront its own current effective legal text in the visitor's language, through the business pages that already exist. A storefront with no text in that language shows no page: never another country's text, never the Saudi text as a stand-in, never a text of another language. The default storefront (`gcc.storefronts.default_country`, Saudi Arabia unless the admin changes it; the `grandfathered` list of the readiness is not used here), every request while storefronts are off, and every request that belongs to no storefront (console, panels) keep serving the platform's business pages exactly as before; `SaudiBusinessPagesUnchangedTest` records those answers from the code as it was and pins them with storefronts off and on.

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Vendor\Marketplace;
 
 use App\Http\Controllers\BaseController;
+use App\Services\Marketplace\AccountsPerMarket;
 use App\Services\Marketplace\SellerVerificationService;
 use App\Utils\ImageManager;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -19,7 +20,10 @@ use Illuminate\Http\Request;
  */
 class SellerVerificationController extends BaseController
 {
-    public function __construct(private readonly SellerVerificationService $verification)
+    public function __construct(
+        private readonly SellerVerificationService $verification,
+        private readonly AccountsPerMarket         $accounts,
+    )
     {
     }
 
@@ -33,6 +37,8 @@ class SellerVerificationController extends BaseController
             'overallStatus' => $this->verification->overallStatus($sellerId),
             'kycRequiredForPayout' => $this->verification->isKycRequiredForPayout(),
             'verificationAvailable' => $this->verification->available(),
+            'papersNameMarkets' => $this->accounts->offeredIn(table: AccountsPerMarket::PAPERS),
+            'statusByMarket' => $this->verification->statusByMarket(sellerId: $sellerId),
         ]);
     }
 
@@ -66,7 +72,7 @@ class SellerVerificationController extends BaseController
             'document_number' => 'nullable|string|max:120',
             'expires_at' => 'nullable|date',
             'document_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
-        ]);
+        ] + $this->accounts->rules(table: AccountsPerMarket::PAPERS));
 
         // KYC documents (identity / business licence) go to the PRIVATE 'local' disk with a
         // high-entropy name, never the public default disk, and are served only through the
@@ -81,6 +87,7 @@ class SellerVerificationController extends BaseController
             number: $validated['document_number'] ?? null,
             filePath: $filePath,
             expiresAt: $validated['expires_at'] ?? null,
+            market: $this->accounts->attributesFrom(request: $request, table: AccountsPerMarket::PAPERS),
         );
 
         ToastMagic::success(translate('document_submitted_for_review'));

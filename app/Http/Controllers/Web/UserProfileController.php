@@ -113,7 +113,7 @@ class UserProfileController extends Controller
 
         // The answers to the marketing boxes of the account page, a yes or a no per channel (A2-13). It writes nothing while
         // `marketing.consent.ask_on_the_forms` is off, which is how it ships.
-        app(MarketingConsentChoice::class)->recordOnTheAccountPage(customerId: (int) $user['id'], input: $request->all());
+        app(MarketingConsentChoice::class)->recordOnTheAccountPage(customerId: (int) $user['id'], input: $request->all(), drewTheSentence: true);
 
         Toastr::info(translate('updated_successfully'));
         return redirect()->back();

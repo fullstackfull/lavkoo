@@ -9,14 +9,18 @@ use App\Http\Middleware\MonitorRequest;
 use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
+use App\Models\PaymentRequest;
 use FilesystemIterator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use Tests\Feature\Address\ApiAddressTestCase;
+use Tests\Support\BuildsGuestUsersTable;
 
 /**
  * Arabic is shown right-to-left and English left-to-right on the website. The direction is not worked out from the language code: it is the
@@ -24,16 +28,39 @@ use Tests\Feature\Address\ApiAddressTestCase;
  * (POST /change-language) or, with no choice made, when the default language of the list is read (getDefaultLanguage()); and every page of the
  * website opens with an <html> tag whose dir is that session value.
  *
- * Rendered here: the maintenance page, through its real route and its real template, because it is the one page of the website that is a whole
- * page and needs nothing of the store. The other layouts (the shop's, the auctions', the blog's, the invoice) are not rendered: a scan checks
- * that each of them takes its dir from the same session value, which proves what their first line says and not that the page renders.
- * Not covered: what makes getDefaultLanguage() run before a page on a real request (the web boot of AppServiceProvider, which does not run
- * in a test); the test calls it first, as that boot does.
+ * Rendered here, through their real routes: the maintenance page, the page of a missing address and of every other refusal, and the page an
+ * unsubscribe link lands on; and, from their templates, the two pages a payment waits on. The shop's own layout, the blog's and the invoice are
+ * rendered over the tables they need in {@see TheShopsOwnPagesOpenInTheDirectionOfTheLanguageTest}. The scan here covers every template that opens
+ * a page, the auctions' among them, whose add-on is not in this repository: it says what their first line takes its direction from.
+ * What makes getDefaultLanguage() run before a page on a real request, the web boot of AppServiceProvider, runs there and not here: a test of
+ * this class that needs it calls it first, as that boot does.
  */
 class WebsiteDirectionTest extends ApiAddressTestCase
 {
+    use BuildsGuestUsersTable;
+
     /** What the first line of each template of the website may say about the direction: the session value, or the variable of that session value. */
     private const ACCEPTED_DIR_EXPRESSIONS = ["session()->get('direction') ?? 'ltr'", '$direction'];
+
+    /**
+     * The templates that open a page and are not a page of the website a customer reads, by the start of their path, with what each of them is.
+     *
+     * @var array<string, string>
+     */
+    private const NOT_A_PAGE_A_CUSTOMER_READS_IN_THEIR_LANGUAGE = [
+        'resources/views/admin-views/' => 'the admin panel and its papers',
+        'resources/views/vendor-views/' => 'the vendor panel and its papers',
+        'resources/views/layouts/admin/' => 'the shell of the admin panel',
+        'resources/views/layouts/vendor/' => 'the shell of the vendor panel',
+        'resources/views/layouts/seller/' => 'the shell of the seller panel',
+        'resources/views/layouts/blank.blade.php' => 'the shell of the installer and of the update screen, which are in English',
+        'resources/views/auction-time-form.blade.php' => 'a form of the admin panel',
+        'resources/views/email-templates/' => 'an e-mail, which opens in the direction of its recipient',
+        'resources/views/file-exports/' => 'a spreadsheet',
+        'Modules/TaxModule/resources/views/6valley/file-exports/' => 'a spreadsheet',
+        'Modules/Blog/resources/views/layouts/' => 'the shell the add-on was generated with; its pages are drawn by the theme',
+        'resources/views/payment-methods/mtn-cash/payment.blade.php' => 'written in Arabic alone, and right-to-left whatever the session holds',
+    ];
 
     protected function setUp(): void
     {
@@ -139,6 +166,169 @@ class WebsiteDirectionTest extends ApiAddressTestCase
         $this->assertSame('ltr', $this->directionOfThePage());
     }
 
+    /** @return array<string, array{0: array<string, array{direction: string}>, 1: string, 2: string}> the language list, the language in it and what the page opens with */
+    public static function languagesOfAVisitor(): array
+    {
+        $list = ['en' => ['direction' => 'ltr'], 'sa' => ['direction' => 'rtl']];
+
+        return ['Arabic' => [$list, 'sa', 'lang="ar" dir="rtl"'], 'English' => [$list, 'en', 'lang="en" dir="ltr"']];
+    }
+
+    /** @param array<string, array{direction: string}> $list */
+    #[DataProvider('languagesOfAVisitor')]
+    public function test_the_page_of_an_address_that_is_missing_opens_in_the_language_of_the_visitor(array $list, string $code, string $expected): void
+    {
+        $this->setLanguageList($list);
+        $this->postJson('/change-language', ['language_code' => $code])->assertOk();
+        $this->createGuestUsersTable();
+
+        // An address the website has a route for, and no page behind it: the invoice of an order nobody placed.
+        $page = $this->get(route('generate-invoice', ['id' => 404]))->assertNotFound();
+
+        $this->assertOpensWith($expected, $page->getContent());
+        $this->assertSame($this->textIn(language: $code, key: 'page_Not_found'), $this->headingOf($page->getContent()));
+    }
+
+    /**
+     * An address no route knows never reaches the visitor's session, so its page is in the default language of the shop, words and direction both.
+     *
+     * @param array<string, array{direction: string}> $list
+     */
+    #[DataProvider('languagesOfAVisitor')]
+    public function test_the_page_of_an_address_nobody_has_heard_of_opens_in_the_default_language(array $list, string $code, string $expected): void
+    {
+        $list[$code]['default'] = true;
+        $this->setLanguageList($list);
+
+        $page = $this->get('/an-address-nobody-has-heard-of')->assertNotFound();
+
+        $this->assertOpensWith($expected, $page->getContent());
+        $this->assertSame($this->textIn(language: $code, key: 'page_Not_found'), $this->headingOf($page->getContent()));
+    }
+
+    /** @return array<string, array{int}> every refusal that has a page of its own */
+    public static function refusals(): array
+    {
+        $statuses = array_filter(array_map(
+            static fn (string $file): string => basename($file, '.blade.php'),
+            glob(dirname(__DIR__, 3) . '/resources/views/errors/*.blade.php') ?: [],
+        ), ctype_digit(...));
+
+        return array_combine($statuses, array_map(static fn (string $status): array => [(int) $status], $statuses));
+    }
+
+    #[DataProvider('refusals')]
+    public function test_the_page_of_every_refusal_opens_in_the_language_of_the_visitor(int $status): void
+    {
+        Route::middleware('web')->get('/refused', static fn () => abort($status));
+
+        foreach (self::languagesOfAVisitor() as [$list, $code, $expected]) {
+            $this->setLanguageList($list);
+            $this->postJson('/change-language', ['language_code' => $code])->assertOk();
+            $this->forgetTheLanguageOfTheLastRequest();
+
+            $this->assertOpensWith($expected, $this->get('/refused')->assertStatus($status)->getContent());
+        }
+    }
+
+    /** @param array<string, array{direction: string}> $list */
+    #[DataProvider('languagesOfAVisitor')]
+    public function test_the_page_of_an_unsubscribe_link_opens_in_the_language_of_the_visitor(array $list, string $code, string $expected): void
+    {
+        $this->setLanguageList($list);
+        $this->postJson('/change-language', ['language_code' => $code])->assertOk();
+        $this->forgetTheLanguageOfTheLastRequest();
+
+        $page = $this->get(URL::signedRoute('marketing.unsubscribe', ['token' => 'a-token-nobody-wrote']))->assertOk();
+
+        $this->assertOpensWith($expected, $page->getContent());
+    }
+
+    /** @param array<string, array{direction: string}> $list */
+    #[DataProvider('languagesOfAVisitor')]
+    public function test_the_pages_a_payment_waits_on_open_in_the_language_of_the_visitor(array $list, string $code, string $expected): void
+    {
+        $this->setLanguageList($list);
+        $this->postJson('/change-language', ['language_code' => $code])->assertOk();
+
+        $this->forgetTheLanguageOfTheLastRequest();
+        $this->assertOpensWith($expected, view('payment.myfatoorah-pending', [
+            'reference' => 'payment-1', 'amount' => '1.000', 'currency' => 'KWD', 'retryUrl' => 'https://shop.test/again',
+        ])->render());
+
+        // Each of them is the first page of a request of its own, so it has nothing before it that could have put the language in force.
+        foreach ($this->pagesThatHandACustomerToAGateway() as $page => $data) {
+            $this->forgetTheLanguageOfTheLastRequest();
+            $html = view("payment.{$page}", $data)->render();
+
+            $this->assertOpensWith($expected, $html, $page);
+            $this->assertStringContainsString("<title>{$this->textIn($code, 'payment')}</title>", $html, $page);
+        }
+    }
+
+    public function test_every_page_that_hands_a_customer_to_a_gateway_is_opened_by_the_test_above(): void
+    {
+        $extending = [];
+        foreach (glob(resource_path('views/payment/*.blade.php')) as $path) {
+            if (str_contains((string) file_get_contents($path), "@extends('payment.layouts.master')")) {
+                $extending[] = basename($path, '.blade.php');
+            }
+        }
+
+        // Paystack's page posts to an address this platform has no route for, so nobody can be shown it: its controller hands the customer on itself.
+        $this->assertFalse(Route::has('paystack.payment'), 'the page of Paystack can be opened, so it belongs with the others');
+        $this->assertEqualsCanonicalizing([...array_keys($this->pagesThatHandACustomerToAGateway()), 'paystack'], $extending);
+    }
+
+    /** @return array<string, array<string, mixed>> every page that extends the payment layout, with what its controller hands it */
+    private function pagesThatHandACustomerToAGateway(): array
+    {
+        $payment = [
+            'id' => 'payment-1', 'attribute' => 'order', 'attribute_id' => '100001', 'payment_amount' => 10, 'currency_code' => 'SAR',
+            'payer_information' => '{}', 'additional_data' => '{}',
+        ];
+        $payer = (object) ['name' => 'Huda', 'email' => 'huda@example.test', 'phone' => '0551234567'];
+
+        return [
+            'stripe' => ['config' => (object) ['published_key' => 'pk_of_nobody'], 'data' => (object) $payment],
+            'paytm' => ['checkSum' => 'sum', 'paramList' => ['ORDER_ID' => '100001']],
+            'senang-pay' => ['config' => (object) ['secret_key' => 'nobodys', 'merchant_id' => '1'], 'payment_data' => (object) $payment, 'payer' => $payer],
+            'razor-pay' => ['data' => (object) $payment, 'payer' => $payer, 'business_name' => 'Lavkoo', 'business_logo' => null],
+            'payment-view-marcedo-pogo' => ['config' => (object) ['public_key' => 'pk_of_nobody'], 'data' => (new PaymentRequest())->forceFill($payment), 'amount' => $payment['payment_amount']],
+        ];
+    }
+
+    private function assertOpensWith(string $expected, string $page, string $name = ''): void
+    {
+        preg_match('/<html\b(?<attributes>[^>]*)>/', $page, $match);
+
+        $this->assertSame($expected, trim($match['attributes'] ?? 'no page at all'), $name);
+    }
+
+    private function headingOf(string $page): string
+    {
+        preg_match('/<h2[^>]*>(?<heading>[^<]*)<\/h2>/', $page, $match);
+
+        return trim($match['heading'] ?? 'no heading at all');
+    }
+
+    /** What the page writes for a key: the language file's text, which translate() opens with a capital. */
+    private function textIn(string $language, string $key): string
+    {
+        $texts = [];
+        foreach (['new-messages', 'messages'] as $file) {
+            $texts += include resource_path("lang/{$language}/{$file}.php");
+        }
+
+        return ucfirst($texts[$key]);
+    }
+
+    /** Each request of a visitor is a process of its own, and the language of the last one is not in force when the next begins. */
+    private function forgetTheLanguageOfTheLastRequest(): void
+    {
+        $this->app->setLocale('en');
+    }
+
     public function test_every_template_of_the_website_that_opens_a_page_takes_its_direction_from_the_session(): void
     {
         $templates = $this->templatesOfTheWebsiteThatOpenAPage();
@@ -149,6 +339,13 @@ class WebsiteDirectionTest extends ApiAddressTestCase
             'resources/themes/default/web-views/blogs/blog-layouts.blade.php',
             'resources/themes/default/web-views/maintenance-mode.blade.php',
             'resources/themes/default/web-views/order/invoice.blade.php',
+            'resources/views/errors/503.blade.php',
+            'resources/views/errors/illustrated-layout.blade.php',
+            'resources/views/errors/layout.blade.php',
+            'resources/views/errors/minimal.blade.php',
+            'resources/views/payment/layouts/master.blade.php',
+            'resources/views/payment/myfatoorah-pending.blade.php',
+            'resources/views/web-views/marketing/unsubscribed.blade.php',
         ], array_keys($templates), 'a template of the website opens a page that this list does not know');
 
         foreach ($templates as $file => $source) {
@@ -317,13 +514,46 @@ class WebsiteDirectionTest extends ApiAddressTestCase
         }
     }
 
+    public function test_every_template_left_out_of_the_website_is_still_there_to_be_left_out(): void
+    {
+        $templates = array_keys($this->templatesThatOpenAPage());
+
+        foreach (self::NOT_A_PAGE_A_CUSTOMER_READS_IN_THEIR_LANGUAGE as $start => $what) {
+            $this->assertNotSame([], $this->templatesStartingWith($start, $templates), "{$start} opens no page any more, so it need not be left out as {$what}");
+        }
+    }
+
     /** @return array<string, string> the source of each template of the website that opens a page, by repository-relative path */
     private function templatesOfTheWebsiteThatOpenAPage(): array
     {
+        $templates = $this->templatesThatOpenAPage();
+        foreach (array_keys(self::NOT_A_PAGE_A_CUSTOMER_READS_IN_THEIR_LANGUAGE) as $start) {
+            $templates = array_diff_key($templates, array_flip($this->templatesStartingWith($start, array_keys($templates))));
+        }
+
+        return $templates;
+    }
+
+    /**
+     * @param list<string> $templates
+     *
+     * @return list<string>
+     */
+    private function templatesStartingWith(string $start, array $templates): array
+    {
+        return array_values(array_filter($templates, static fn (string $file): bool => str_starts_with($file, $start)));
+    }
+
+    /** @return array<string, string> the source of each template that opens a page, by repository-relative path */
+    private function templatesThatOpenAPage(): array
+    {
         $templates = [];
-        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('themes'), FilesystemIterator::SKIP_DOTS)) as $file) {
-            if ($file->isFile() && str_ends_with($file->getFilename(), '.blade.php') && str_contains((string) file_get_contents($file->getPathname()), '<html')) {
-                $templates[substr($file->getPathname(), strlen(base_path()) + 1)] = (string) file_get_contents($file->getPathname());
+        foreach ([resource_path('themes'), resource_path('views'), ...glob(base_path('Modules/*/resources/views'))] as $directory) {
+            foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS)) as $file) {
+                $source = $file->isFile() && str_ends_with($file->getFilename(), '.blade.php') ? (string) file_get_contents($file->getPathname()) : '';
+                if (str_contains($source, '<html')) {
+                    $templates[substr($file->getPathname(), strlen(base_path()) + 1)] = $source;
+                }
             }
         }
         ksort($templates);

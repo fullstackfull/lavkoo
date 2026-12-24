@@ -10,6 +10,7 @@ use App\Services\FirebaseService;
 use App\Services\Identity\CustomerPhone;
 use App\Services\Identity\OAuthCallbackState;
 use App\Services\Identity\OneTimeCodeResendInterval;
+use App\Services\Marketing\MarketingConsentChoice;
 use App\Services\RecaptchaService;
 use App\Services\Web\CustomerAuthService;
 use App\Utils\CustomerManager;
@@ -249,6 +250,7 @@ class SocialAuthController extends Controller
                 'socialLoginNewCustomer' => $socialLoginNewCustomer,
                 'updateType' => 'social',
                 'identity' => $request['identity'],
+                'marketingConsentCustomerId' => $this->accountThisSignInHasOpened(email: $socialLoginNewCustomer['email']),
             ]);
         }
     }
@@ -310,6 +312,8 @@ class SocialAuthController extends Controller
         ]);
         $this->customerRepo->updateOrCreate(params: ['email' => $socialLoginNewCustomer['email']], data: session('social_login_new_customer'));
         $user = $this->customerRepo->getFirstWhere(params: ['email' => $socialLoginNewCustomer['email']]);
+        // This form is where a customer of a provider registers, so it asks and files like the sign-up form (A2-13).
+        app(MarketingConsentChoice::class)->recordAtRegistration(customerId: (int) $user['id'], input: $request->all(), drewTheSentence: true);
         if (getLoginConfig(key: 'phone_verification') == 1) {
             return $this->loginByOTP(request: $request);
         }

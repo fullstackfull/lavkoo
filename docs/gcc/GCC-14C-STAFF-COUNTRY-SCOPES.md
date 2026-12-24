@@ -1400,12 +1400,12 @@ a money action that was a false reassurance rather than a fact:
 |---|---|---|
 | `VendorController::withdrawStatus` | `seller_payout.route:id` | the market of the SHOP whose withdrawal it approves or denies |
 | `VendorController::getWithdrawView` | `seller_payout.route:withdrawId` | the same, so the amount and the bank details do not open for another market |
-| `PayoutController::approve` | `seller_payout.route:id` | the market of the SHOP whose ledger payout it approves |
+| `PayoutController::approve` | `seller_payout.route:id` | the market of the SHOP whose ledger payout it approves, or of the COMPANY that pays it where balances are told apart |
 | `PayoutController::markPaid` | `seller_payout.route:id` | the same, for the transfer that takes the money out of the platform |
 | `PayoutController::markFailed` | `seller_payout.route:id` | the same, for the transfer the bank sent back and the reservation it puts back |
 | `PayoutController::reissue` | `seller_payout.route:id` | the same, for the fresh request a failed transfer opens |
 | `PayoutController::reject` | `seller_payout.route:id` | the same, for the refusal that releases the reservation |
-| `PayoutController::index` | `list:payouts` | the markets of the shops whose payouts it lists (`StaffCountryPayoutScope`) |
+| `PayoutController::index` | `list:payouts` | the markets of the shops whose payouts it lists, or of the companies that pay them where balances are told apart (`StaffCountryPayoutScope`) |
 | `CustomerWalletController::addFund` | `unavailable` | nothing: a hand-made wallet credit names no market and is refused |
 | `CustomerWalletController::addBonusSetup`, `updateStatus`, `deleteBonus`, `update` | `unavailable` | nothing: a rule that adds money to a top-up is every market's at once |
 | `VendorController::getWithdrawListView`, `exportWithdrawList` | `list:seller_withdraws` | the markets of the shops whose requests it lists, by the rule their decision uses |

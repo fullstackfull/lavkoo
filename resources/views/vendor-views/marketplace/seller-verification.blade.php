@@ -9,6 +9,10 @@
             <p class="mb-0 fs-12">{{ translate('submit_your_identity_and_business_documents_for_review') }}.</p>
         </div>
 
+        @php($statusWords = [
+            'verified' => translate('verified'), 'pending' => translate('pending'), 'rejected' => translate('rejected'),
+            'unverified' => translate('unverified'), 'not_required' => translate('not_required'),
+        ])
         @php($ovMap = ['verified' => 'success', 'pending' => 'warning', 'rejected' => 'danger', 'unverified' => 'secondary', 'not_required' => 'info'])
         <div class="alert alert-{{ $ovMap[$overallStatus] ?? 'secondary' }} d-flex align-items-center justify-content-between flex-wrap gap-2">
             <span>
@@ -19,6 +23,14 @@
                 <span class="fs-12">{{ translate('verification_is_required_before_you_can_withdraw') }}.</span>
             @endif
         </div>
+
+        @if ($statusByMarket)
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                @foreach ($statusByMarket as $market => $status)
+                    <span class="badge badge-soft-{{ $ovMap[$status] ?? 'secondary' }}">{{ $market }}: {{ $statusWords[$status] }}</span>
+                @endforeach
+            </div>
+        @endif
 
         <div class="row">
             <div class="col-lg-5">
@@ -52,6 +64,14 @@
                                            placeholder="identity">
                                 @endif
                             </div>
+                            @if ($papersNameMarkets)
+                                <div class="mb-3">
+                                    @include('vendor-views.partials._market-of-a-row', [
+                                        'fieldId' => 'doc-market', 'offered' => $papersNameMarkets, 'chosen' => old('market'),
+                                        'help' => translate('this_document_counts_for_the_payouts_of_this_market'),
+                                    ])
+                                </div>
+                            @endif
                             <div class="mb-3">
                                 <label class="form-label fs-12" for="doc-number">{{ translate('document_number') }} <span class="text-muted">({{ translate('optional') }})</span></label>
                                 <input type="text" class="form-control" id="doc-number" name="document_number" maxlength="120">
@@ -88,6 +108,7 @@
                                 <tr>
                                     <td>
                                         {{ translate($doc->document_type) }}
+                                        @if ($papersNameMarkets)<div class="k-text-subtle">{{ translate('market') }}: {{ $doc->country ?? translate('every_market') }}</div>@endif
                                         @if ($doc->document_number)<div class="k-text-subtle k-num">{{ $doc->document_number }}</div>@endif
                                         @if ($doc->file_path && Route::has('vendor.business-settings.seller-verification.document'))
                                             <a class="d-inline-block mt-1" target="_blank"

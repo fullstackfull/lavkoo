@@ -90,7 +90,10 @@ class ACompanyIsWrittenFromItsCountryTest extends TestCase
         ],
         // The seller's money and the platform's: the stamp of the order it came from, and after that the entry it corrects or pays out.
         'app/Utils/OrderManager.php' => ['$legalEntityId' => 'OrderLegalEntitySnapshot::class)->companyOf(orderId: $orderId)'],
-        self::LEDGER => ['$legalEntityId' => '?int $legalEntityId = null'],
+        self::LEDGER => [
+            '$legalEntityId' => '?int $legalEntityId = null',
+            '$company === null ? null : (int) $company' => '$company = $entry->getAttribute(LedgerChain::ENTITY_COLUMN);',
+        ],
         'app/Services/Marketplace/LedgerChain.php' => ['$this->legalEntityId' => '?int $legalEntityId = null', '$legalEntityId' => '?int $legalEntityId = null'],
         'app/Services/Marketplace/PlatformWalletChain.php' => [
             '$this->legalEntityId' => 'public readonly ?int $legalEntityId',
@@ -103,7 +106,8 @@ class ACompanyIsWrittenFromItsCountryTest extends TestCase
             '$this->ledger->companyOfEntry($sale->id)' => [self::LEDGER, '->value(LedgerChain::ENTITY_COLUMN)'],
         ],
         'app/Services/Marketplace/PayoutService.php' => [
-            '$this->ledger->companyOfSeller(sellerId: $sellerId, sellerIs: $sellerIs)' => [self::LEDGER, '->pluck(LedgerChain::ENTITY_COLUMN)'],
+            '$chain === null ? $this->ledger->companyOfSeller(sellerId: $sellerId, sellerIs: $sellerIs) : $chain->company()' => [self::LEDGER, '->pluck(LedgerChain::ENTITY_COLUMN)'],
+            '$this->ledger->companyOfEntry(entryId: $reserve?->id)' => [self::LEDGER, '->value(LedgerChain::ENTITY_COLUMN)'],
             '$this->ledger->companyOfEntry(entryId: $locked->reserve_entry_id)' => [self::LEDGER, '->value(LedgerChain::ENTITY_COLUMN)'],
         ],
         'app/Services/Marketplace/SettlementEngine.php' => [
@@ -128,6 +132,9 @@ class ACompanyIsWrittenFromItsCountryTest extends TestCase
         'app/Services/Accounting/Odoo/OdooBooksOfTheRequest.php' => 'shows the books of one company, and names the company of a row',
         'app/Services/Accounting/Odoo/OdooDraftBuilder.php' => 'asks for the mapping of the company it posts for',
         'app/Services/Accounting/Odoo/OdooThreeWayReconciliation.php' => 'compares the figures of one company, and files the result through OdooSchema',
+        'app/Models/Scopes/StaffCountryPayoutScope.php' => 'narrows the payouts to the companies of an employee',
+        'app/Services/Staff/StaffCountryScope.php' => 'finds the country of the company a payout is drawn from',
+        'app/Services/Marketplace/LedgerChainFindings.php' => 'counts the entries that name no company',
         'app/Services/Marketplace/ReconciliationService.php' => 'adds up the entries of each company apart',
         'app/Services/SalesChannels/Attention/AttentionRegistry.php' => 'names the column a list of postings shows the company from',
         'app/Services/Staff/StaffCompanyScope.php' => 'finds the country of the company of a connection',
@@ -147,6 +154,7 @@ class ACompanyIsWrittenFromItsCountryTest extends TestCase
         'app/Models/RefundTransaction.php' => self::MODEL,
         'app/Models/SalesChannelAccount.php' => self::MODEL,
         'app/Models/VendorLedgerEntry.php' => self::MODEL,
+        'app/Models/VendorPayoutRequest.php' => self::MODEL,
         'app/Models/VendorSettlement.php' => self::MODEL,
         'app/Models/WalletTransaction.php' => self::MODEL,
         'app/Services/Accounting/Odoo/OdooEntryAttribution.php' => 'reads the company of a channel account, for the outbox to write',

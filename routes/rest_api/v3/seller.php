@@ -439,7 +439,7 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                     Route::get('withdrawal-method-list', 'getWithdrawalMethods');
                 });
 
-                Route::middleware(['seller_owner', 'seller_all_markets'])->group(function () {
+                Route::middleware(['seller_owner', 'seller_market_named:app,vendor_withdraw_method_infos'])->group(function () {
                     Route::post('add', 'add');
                     Route::post('update', 'update');
                     Route::post('default', 'updateDefault');
@@ -487,7 +487,7 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                 // with the marketplace rather than an operation inside it, so it belongs to the
                 // account holder rather than to any delegable permission.
                 Route::controller(SellerVerificationController::class)->group(function () {
-                    Route::middleware(['seller_owner', 'seller_all_markets'])->group(function () {
+                    Route::middleware(['seller_owner', 'seller_market_named:app,seller_verification_documents'])->group(function () {
                         Route::get('/', 'index');
                         Route::post('submit', 'submit');
                         Route::get('document/{id}', 'document')->whereNumber('id');

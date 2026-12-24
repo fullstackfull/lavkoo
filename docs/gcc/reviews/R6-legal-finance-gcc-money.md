@@ -6,6 +6,22 @@ As of 2026-11-18; the pull requests read again on 2026-12-22. **Not requested. N
 
 For each of the five storefronts other than Saudi Arabia: the tax rate and model, the tax registration and who approves them; the selling company; the invoice numbering; whether a refund returns the original amount or the amount at today's rate; and what happens to the orders already placed. A lawyer of each country reads the terms the storefront shows.
 
+## What the lawyer reads the platform against
+
+The audit of the platform's legal pages as they stood on 2026-11-12, in Arabic, with a file and a line for each statement. It states what the code did; it is not an opinion on any country's law.
+
+- [The audit itself](../audits/2026-11-12-0115-discovery-01/evidence/E06-communications-compliance-activation.md): section 2.6 (the legal pages and the policy pages) and finding E06-F01, one set of pages for every country, with no version, approval or effective date.
+- [The risk it became](../audits/2026-11-12-0115-discovery-01/05-gap-risk-register.md): R-017 in the risk register.
+- [The question put to the owner](../audits/2026-11-12-1240-discovery-02-followup/04-owner-questions-q01-q50.md): Q-16, legal pages for each storefront, and whether a seller's terms are apart from a customer's.
+
+What was built since, and what each part still leaves open: [how a legal text is written, approved and published](../I2-03-LEGAL-TEXT-PUBLISHER.md), [what a storefront shows as its legal text](../I2-04-STOREFRONT-LEGAL-PAGES.md), and [the record of a lawyer's reading, without which a market does not sell](../I2-07-LEGAL-REVIEW.md).
+
+## The words beside the marketing boxes
+
+Every form that opens an account can ask whether the customer wants offers, one box for each channel. It ships off (`GCC_MARKETING_CONSENT_ASK_ON_THE_FORMS`), and the words were written here and read by no lawyer: `send_me_offers_and_news_by_email`, `send_me_offers_and_news_by_whatsapp`, `send_me_offers_and_news_by_push` and `send_me_offers_and_news_by_sms` in the language files under `resources/lang`. A box stands for every marketing message of its channel at that shop, an empty one is recorded as a refusal, and a yes given on a page of ours records which sentence it answered.
+
+For each market: is that text a valid and informed basis for marketing there, does it name the purposes, who is asking and the way to withdraw, in the terms that market requires? No answer is held. Until there is one the boxes stay off, or on only where the owner takes that upon the company.
+
 ## Pull requests (read 2026-12-22: **on `main` since 2026-11-23, merged with the gate open**)
 
 All thirteen went in on 2026-11-23, with the integration branch as `ebe35e87`; #109 went in alone, as `32b90e98`. Those with a merge of their own besides that are named with it. Where the last head was not the one this pack was written about, the last one is the head that went in.

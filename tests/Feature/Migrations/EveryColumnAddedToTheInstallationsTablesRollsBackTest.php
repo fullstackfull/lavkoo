@@ -19,6 +19,7 @@ use Tests\Support\BuildsSellerLedgerWorld;
 use Tests\Support\BuildsSellerWithdrawSchema;
 use Tests\Support\BuildsSeoRedirectRules;
 use Tests\Support\BuildsThemeWorld;
+use Tests\Support\BuildsWalletAndVendorLedgerSchema;
 use Tests\Support\CapturesTableState;
 use Tests\Support\EmptiesTheWholeDatabase;
 use Tests\TestCase;
@@ -58,6 +59,7 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
     use BuildsSellerWithdrawSchema;
     use BuildsSeoRedirectRules;
     use BuildsThemeWorld;
+    use BuildsWalletAndVendorLedgerSchema;
     use CapturesTableState;
     use EmptiesTheWholeDatabase;
 
@@ -155,6 +157,16 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
         '2027_03_09_110000_add_storefront_country_to_payment_requests_table' => [
             ['table' => 'payment_requests', 'column' => 'storefront_country', 'value' => 'KW'],
         ],
+        '2027_03_14_100000_add_legal_entity_to_settlements_and_payouts' => [
+            ['table' => 'vendor_settlements', 'column' => 'legal_entity_id', 'value' => 1],
+            ['table' => 'vendor_payout_requests', 'column' => 'legal_entity_id', 'value' => 1],
+        ],
+        '2027_03_15_100000_let_a_shops_accounts_and_papers_name_their_market' => [
+            ['table' => 'vendor_withdraw_method_infos', 'column' => 'country', 'value' => 'KW'],
+            ['table' => 'seller_verification_documents', 'column' => 'country', 'value' => 'KW'],
+            ['table' => 'vendor_bank_change_logs', 'column' => 'country', 'value' => 'KW'],
+            ['table' => 'vendor_payout_requests', 'column' => 'country', 'value' => 'KW'],
+        ],
     ];
 
     private const BUILD_ITS_TABLE = 'build the table it alters (a builder in tests/Support, or TABLES_THE_PLATFORM_MIGRATES), or enter it in the '
@@ -173,6 +185,7 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
         '2022_10_20_164712_create_delivery_man_transactions_table',
         '2023_10_07_182714_create_notification_messages_table',
         '2024_06_12_105137_create_error_logs_table',
+        '2025_05_27_202411_create_vendor_withdraw_method_infos_table',
         '2025_07_24_104352_create_order_details_rewards_table',
         '2026_01_11_211839_create_order_edit_histories_table',
         '2026_01_22_153441_update_category_shipping_costs_table',
@@ -317,6 +330,10 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
         $this->buildApiConfigWorld();
         $this->createTheNotificationsTableOnce();
         $this->createSellerLedgerTables();
+        $this->createThePayoutRequestsTable();
+        $this->createTheBankChangeLogsTable();
+        $this->createTheVerificationDocumentsTable();
+        $this->createTheSettlementsTable(namesTheCompany: false);
         $this->createTheWithdrawalTables();
         $this->createReturnDumpTables(namesTheMarket: false);
         $this->buildAuditLogTable();

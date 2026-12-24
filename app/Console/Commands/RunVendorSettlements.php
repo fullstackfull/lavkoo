@@ -51,15 +51,9 @@ class RunVendorSettlements extends Command
         if ($dryRun) {
             // Deliberately reports rather than calculates: calculating claims entries, and a dry run
             // that mutated the thing it is reporting on would not be a dry run.
-            $pending = \App\Models\VendorLedgerEntry::query()
-                ->whereNull('settlement_id')
-                ->where('status', \App\Models\VendorLedgerEntry::STATUS_AVAILABLE)
-                ->when($this->option('seller'), fn ($q) => $q->where('seller_id', $this->option('seller')))
-                ->selectRaw('seller_id, COUNT(*) as entries, SUM(credit) as credits, SUM(debit) as debits')
-                ->groupBy('seller_id')
-                ->get();
+            $waiting = $engine->waiting(sellerId: $this->option('seller'));
 
-            if ($pending->isEmpty()) {
+            if (!$waiting) {
                 $this->info('Nothing is waiting to be settled.');
 
                 return self::SUCCESS;
@@ -67,15 +61,15 @@ class RunVendorSettlements extends Command
 
             $this->table(
                 ['vendor', 'entries', 'credits', 'debits', 'net'],
-                $pending->map(fn ($row) => [
-                    $row->seller_id,
-                    $row->entries,
-                    number_format((float) $row->credits, 2),
-                    number_format((float) $row->debits, 2),
-                    number_format((float) $row->credits - (float) $row->debits, 2),
-                ])->all()
+                array_map(static fn (array $line): array => [
+                    $line['seller_id'],
+                    $line['entries'],
+                    number_format($line['credits'], 2),
+                    number_format($line['debits'], 2),
+                    number_format($line['net'], 2),
+                ], $waiting)
             );
-            $this->info(sprintf('Dry run: %d settlement(s) would be created. Nothing was written.', $pending->count()));
+            $this->info(sprintf('Dry run: %d settlement(s) would be created. Nothing was written.', count($waiting)));
 
             return self::SUCCESS;
         }
