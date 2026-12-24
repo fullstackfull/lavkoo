@@ -107,7 +107,7 @@ class AnOrderEditReachesTheWalletAsStoredTest extends TestCase
 
         $this->returnToTheWallet(panel: $panel, amount: 40.0);
 
-        $this->assertTheReturnMoved(panel: $panel, credited: $asStored ? 40.0 : 40.0 / self::RIYALS_PER_DOLLAR, givenUp: 40.0);
+        $this->assertTheReturnMoved(credited: $asStored ? 40.0 : 40.0 / self::RIYALS_PER_DOLLAR, givenUp: 40.0);
     }
 
     /** An amount finer than the two decimals shown, because a floor on the way would show here and nowhere else. */
@@ -118,7 +118,7 @@ class AnOrderEditReachesTheWalletAsStoredTest extends TestCase
 
         $this->returnToTheWallet(panel: $panel, amount: 33.3355);
 
-        $this->assertTheReturnMoved(panel: $panel, credited: 33.3355, givenUp: 33.3355);
+        $this->assertTheReturnMoved(credited: 33.3355, givenUp: 33.3355);
     }
 
     /** The customer is paid in coins that exist, and the books give up what was owed; the switch that says so ships off. */
@@ -130,7 +130,7 @@ class AnOrderEditReachesTheWalletAsStoredTest extends TestCase
 
         $this->returnToTheWallet(panel: $panel, amount: 33.3355);
 
-        $this->assertTheReturnMoved(panel: $panel, credited: $asStored ? 33.34 : 8.89, givenUp: 33.3355);
+        $this->assertTheReturnMoved(credited: $asStored ? 33.34 : 8.89, givenUp: 33.3355);
     }
 
     /** @return array<string, array{string}> */
@@ -228,6 +228,7 @@ class AnOrderEditReachesTheWalletAsStoredTest extends TestCase
     {
         $sellerIs = $panel === 'admin' ? 'admin' : 'seller';
         RefundFlows::seedOrderLine(orderStatus: 'confirmed', editReturnAmount: $amount, sellerId: self::SHOP, sellerIs: $sellerIs);
+        RefundFlows::holdItsMoney();
 
         if ($panel === 'admin') {
             $this->actingAs((new Admin())->forceFill(['id' => 1, 'admin_role_id' => 1, 'name' => 'Head office']), 'admin');
@@ -254,6 +255,7 @@ class AnOrderEditReachesTheWalletAsStoredTest extends TestCase
     private function payTheDue(float $amount): array
     {
         RefundFlows::seedOrderLine(orderStatus: 'confirmed', sellerId: self::SHOP);
+        RefundFlows::holdItsMoney();
         DB::table('orders')->where('id', RefundFlows::ORDER_ID)->update(['edit_due_amount' => $amount, 'payment_status' => 'unpaid']);
         DB::table('order_edit_histories')->insert([
             'order_id' => RefundFlows::ORDER_ID, 'order_due_amount' => $amount, 'order_due_payment_status' => 'unpaid',
@@ -264,14 +266,14 @@ class AnOrderEditReachesTheWalletAsStoredTest extends TestCase
 
     // ---------------------------------------------------------------- both sides
 
-    private function assertTheReturnMoved(string $panel, float $credited, float $givenUp): void
+    private function assertTheReturnMoved(float $credited, float $givenUp): void
     {
         $this->assertTheWalletMoved(type: 'return_order_amount_by_admin', reference: 'add_wallet_amount', credited: $credited, debited: 0.0);
 
         $this->assertSame(0.0, $this->ofTheOrder('edit_return_amount'), 'the order owes nothing more');
         $this->assertEqualsWithDelta(RefundFlows::ORDER_AMOUNT - $givenUp, $this->ofTheOrder('order_amount'), 0.000000001);
-        $this->assertEqualsWithDelta(self::PLATFORM_PENDING - ($panel === 'admin' ? $givenUp : 0.0), $this->platformPending(), 0.000000001);
-        $this->assertEqualsWithDelta(self::SHOP_EARNING - ($panel === 'vendor' ? $givenUp : 0.0), $this->shopEarning(), 0.000000001);
+        $this->assertEqualsWithDelta(self::PLATFORM_PENDING - $givenUp, $this->platformPending(), 0.000000001, 'the platform holds that much less of the order');
+        $this->assertSame(self::SHOP_EARNING, $this->shopEarning(), 'and the shop, which was never given it, pays nothing');
     }
 
     private function assertTheDueMoved(float $debited, float $booked): void

@@ -23,6 +23,19 @@ the overlay mechanism or a problem to be solved in the release plan.
 
 ## 2. What the job refuses: 36 lines, five categories — **37 after the tax `sql_mode` repair**
 
+> **MEASURED AGAIN ON 2026-12-24: 161 LINES, IN THE SAME FIVE CATEGORIES.** On the closing pull request
+> ([job 159674469670](https://github.com/fullstackfull/lavkoo/actions/runs/51656321208/job/159674469670), head `bd4e4ce4`): 75 files under
+> `Modules/`, 21 under `public/`, 59 files the release deletes, the two dependency files, and four in no packaged directory
+> (`.htaccess`, `firebase-messaging-sw.js`, `robots.txt`, `sitemap.xml`). Nothing was deployed in between, so the list holds every round
+> since. The lists below are the reading of 2026-12-04 and say how such a file is judged; the list to work from is the job's own, for the
+> release that is shipped (section 3, step 1). Each deleted file was taken out by a commit that says why nothing needs it:
+> `git log --diff-filter=D -- <path>` finds it.
+>
+> **Two of the 59 come first, and the release is not finished before they are gone:** the two copies of a key file which this release takes
+> out of the folder a web server hands out. An overlay leaves them on a server that has them. Remove both by hand, install the two
+> changed `.htaccess` files, which refuse files of that kind, and run the readiness check, which names either copy while it is still
+> there (`EnvironmentAudit`). The key itself is unchanged and stays an open risk (DR-1).
+
 > **CORRECTED 2026-12-04. THIS SECTION SAID 25 LINES AND ELEVEN FILES UNDER `Modules/`, AND BOTH WERE UNDERCOUNTS OF THE SAME JOB.**
 > The overlay job of run [725](https://github.com/fullstackfull/lavkoo/actions/runs/47214758841) on `5f0165b0` -- the run this
 > section was written from -- refused **36** lines with **21** under `Modules/`, and so does run

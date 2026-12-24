@@ -24,6 +24,11 @@ interface AdminWalletRepositoryInterface extends RepositoryInterface
      */
     public function getTheWalletOfTheChain(PlatformWalletChain $chain, array $params): ?AdminWallet;
 
-    /** Writes these figures onto the row of that one chain, so a reader and a writer of the platform's money cannot name different rows. */
-    public function updateTheWalletOfTheChain(PlatformWalletChain $chain, array $params, array $data): bool;
+    /**
+     * Takes an amount off one total of that one chain's row, so a reader and a writer of the platform's money cannot name different rows. The database works
+     * the total out, so nothing another session has added meanwhile is written over.
+     *
+     * @throws \Illuminate\Database\Eloquent\ModelNotFoundException for a chain that has no row to take it from
+     */
+    public function takeFromTheWalletOfTheChain(PlatformWalletChain $chain, array $params, string $total, string|float $amount): void;
 }

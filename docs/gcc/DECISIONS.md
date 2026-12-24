@@ -3657,12 +3657,32 @@ any country that is ready to sell the default from the panel, with no code and n
 | A second, independent person for the critical financial and security acts, and nobody approves their own | The operating rules of the panel, `second_approver`: seven kinds of act, and a payout or a refund above an amount, off until the shop chooses them (`ACredentialChangeWaitsForASecondPersonTest`, `ARefundOfAPromiseWaitsForASecondPersonTest`) |
 | The audit trails are not changed or deleted without authority | Both trails take new lines only. Record below, under retention |
 | The server checks payments, amounts and currencies, and the webhooks of the gateways | A payment is settled only on its provider's own confirmation, at its own figure and currency (`ConcludesAGatewayReturn`). Record below |
-| No charge, refund or credit happens twice | Each is written under a lock and answers a second asking with the first, several processes at once included (`PaidCallbackConcurrencyTest`, `RefundConcurrencyTest`, `WalletTopUpConcurrencyTest`, `BnplOperationsRaceTest`, on MySQL 8 and MariaDB) |
+| No charge, refund or credit happens twice | Each is written under a lock and answers a second asking with the first, several processes at once included (`PaidCallbackConcurrencyTest`, `RefundConcurrencyTest`, `WalletTopUpConcurrencyTest`, `SellerWithdrawConcurrencyTest`, `BnplOperationsRaceTest`, on MySQL 8 and MariaDB) |
 | Sensitive data are encrypted on the way and at rest | On the way: every call out of the platform checks the certificate of whoever answers (`NoCallOutSwitchesTheCertificateCheckOffTest`). Two SMS providers of the list, Paradox and Akandit, are still addressed without encryption, because no encrypted address of theirs is known here; both ship off. At rest: the credentials of a company's own account are always encrypted, and the platform's own rows are once `GCC_ADMIN_CREDENTIALS_ENCRYPTED` is on (off). HTTPS of the shop itself is the server's |
 | No credential or sensitive value in a log or a notification | `NoLogCallCarriesASecretTest` reads every log call |
 | Safe storage of credentials is made ready without changing the keys of today | `GCC_ADMIN_CREDENTIALS_ENCRYPTED` and `GCC_ADMIN_CREDENTIALS_MASKED`, both off: switching them on changes no key |
 | No test is switched off and no protection weakened to get past a failure | The rule of every change since; the gates of CI are unchanged |
 | Super Admin does not grow past the two levels | Decision 8 |
+
+**Found while closing this, and corrected without a switch because it is a plain defect: the money held for an order that was edited.** The platform holds what an order paid in advance is worth from its
+checkout to its delivery, and the delivery pays the shop for the goods that are left. An edit changes that worth in between, and the held money did not follow it. A return given on a shop's order stayed
+held for ever, and where the shop's panel gave it the shop was charged as well: 20 for goods of 60. A due paid through a gateway put the whole order in again. And a refund, a return and a withdrawal
+asked for in the seller app of before read a balance and wrote it back, so what another session added in between was lost. In the live shop the shop's button for a return to the wallet moves no money at
+all, the customer's included; it is this development that made it pay, so its books had to be right before it goes out.
+
+- *Chosen:* while an order's money is held, a due that is paid is added to it and a return that is given is taken out of it, whichever panel or door it comes from, and the shop's earnings are left alone
+  (`MoneyHeldUntilDelivery`). What a cancellation pays back by itself leaves it too, and what it leaves to a person stays held until that person gives it back. A balance is added to or lowered in the database
+  itself, or its row is held until it is written.
+- *Refused, and why:* charging the shop now and paying it more at the delivery, because that is two movements for one and an order that is never delivered leaves the shop charged. Moving the money by itself
+  when a shop says it handed the return over in person, because only the shop says so: that amount stays held where an administrator sees it. A switch, because it would keep a wrong figure for whoever leaves it off.
+- *What changes:* the books of an edited order end at nothing held, the shop is paid for what it sold, and the customer has the difference. No stored figure is restated: what earlier edits left held stays until somebody settles it.
+- *How to reverse it:* revert the change. It has no migration and no setting.
+- *Proof:* `AnEditsReturnIsTakenFromTheMoneyHeldTest`, `WhenACancellationRefundsTheWalletTest`, `EveryWalletTotalWrittenInPhpIsListedTest`, and `SellerWithdrawConcurrencyTest` with several processes at once on MariaDB and MySQL 8.
+
+**Corrected the same way: every door asks how the goods are sent.** The website's doors, and the gateways' for the app, refuse goods that travel until a way of sending them is chosen. The app's own three doors
+(cash on delivery, a bank transfer, the wallet) left the question to the app's cart, and ask it with the others now. *Refused, and why:* choosing the first way for the customer, because they would be charged for
+what they did not choose. *What changes:* nothing for a basket that comes through the app, whose cart asks the same, and nothing in a shop that never
+said who ships, because it charges what each product says. *How to reverse it:* revert the change. *Proof:* `AnAppOrderSaysHowItsGoodsAreSentTest`.
 
 ### The market served first is chosen in the panel, and nothing changes owner with it (part three, A1-03, GCC-19)
 

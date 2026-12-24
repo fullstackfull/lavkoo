@@ -22,6 +22,7 @@ use App\Services\Payments\WalletTopUpRegister;
 use App\Services\Payments\WhatAPaymentCovered;
 use App\Services\Payments\WhatAPaymentIsWorth;
 use App\Services\Settings\StoredCredentials;
+use App\Services\Settlement\MoneyHeldUntilDelivery;
 use App\Services\Storefront\AcceptedLegalTexts;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\PaymentStorefront;
@@ -296,9 +297,9 @@ if (!function_exists('customer_order_edit_record_due_payment')) {
                 paymentId: $payment_data['id'] ?? null,
                 reference: $payment_data['transaction_id'] ?? null,
             );
+            app(MoneyHeldUntilDelivery::class)->add(order: $order, amount: $due);
         });
         OrderManager::sendPushNotificationAfterDuePayment(order: $order);
-        PlatformWalletChain::ofTheOrder(order: $order)->narrow(AdminWallet::where(['admin_id' => 1]))->increment('pending_amount', $additionalData['order_amount']);
     }
 }
 if (!function_exists('customer_order_edit_pay_due_amount_failed')) {

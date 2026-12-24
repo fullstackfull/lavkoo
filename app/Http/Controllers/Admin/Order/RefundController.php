@@ -309,18 +309,17 @@ class RefundController extends BaseController
                 // convention every writer of an order follows rather than by a rule the schema enforces. Substituting the literal 1 here
                 // would change the query of a Saudi figure on a path nobody asked to change, so the chain narrows that account to the
                 // company and currency of the order being refunded and names nothing itself (PlatformWalletChain::narrow).
-                $platformWallet = PlatformWalletChain::ofTheOrder(order: $order);
-                $theAccountThisScreenNames = ['admin_id' => $order['seller_id']];
-                $adminWallet = $this->adminWalletRepo->getTheWalletOfTheChain(chain: $platformWallet, params: $theAccountThisScreenNames);
-                $this->adminWalletRepo->updateTheWalletOfTheChain(
-                    chain: $platformWallet,
-                    params: $theAccountThisScreenNames,
-                    data: ['inhouse_earning' => $adminWallet['inhouse_earning'] - $refund['amount']],
+                $this->adminWalletRepo->takeFromTheWalletOfTheChain(
+                    chain: PlatformWalletChain::ofTheOrder(order: $order),
+                    params: ['admin_id' => $order['seller_id']],
+                    total: 'inhouse_earning',
+                    amount: $refund['amount'],
                 );
             } else {
-                $charged = $this->walletSales->whatTheShopPaysOfARefund(order: $order, refunded: $refund['amount']);
-                $sellerWallet = $this->vendorWalletRepo->getFirstWhere(params: ['seller_id' => $order['seller_id']]);
-                $this->vendorWalletRepo->updateWhere(params: ['seller_id' => $order['seller_id']], data: ['total_earning' => $sellerWallet['total_earning'] - $charged]);
+                $this->vendorWalletRepo->takeFromTheEarningsOf(
+                    sellerId: $order['seller_id'],
+                    amount: $this->walletSales->whatTheShopPaysOfARefund(order: $order, refunded: $refund['amount']),
+                );
             }
             $refundTransaction = $this->refundTransactionRepo->add(data: $refundTransactionService->getData(request: $request, refund: $refund, order: $order));
 

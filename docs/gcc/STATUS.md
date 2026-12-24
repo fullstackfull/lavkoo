@@ -15,7 +15,7 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
 - **Round 29 is the last round of building.** It carries out the owner's fifteen decisions of 2026-12-24 ([DECISIONS.md](./DECISIONS.md)) on the branch `claude/r29-owner-closure`, and it opens nothing: no
   country, no payment, no release. Where the project stands after it, axis by axis, is one page: [FINAL_COMPLETION_DASHBOARD.md](./FINAL_COMPLETION_DASHBOARD.md).
 - **Nothing is deployed, and the gap is a backlog rather than a defect.** The pilot server runs `698aa1e` (2026-11-06), so the
-  `Deployment overlay (artifact, deploys nothing)` job reports the whole accumulated backlog — about 37 items — on every pull request
+  `Deployment overlay (artifact, deploys nothing)` job reports the whole accumulated backlog — 161 items on 2026-12-24 — on every pull request
   alike, whatever that pull request changes. The job that answers what a given change asks of a deployment is `What this change asks of a
   deployment`. A deployment, production data, a key change, a migration on production, a real payment or a change of a live financial or
   legal rule needs the owner's separate approval (charter section 4), and **G0 is open**.

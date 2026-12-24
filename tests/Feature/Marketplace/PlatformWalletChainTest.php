@@ -6,9 +6,13 @@ use App\Contracts\Repositories\AdminWalletRepositoryInterface;
 use App\Contracts\Repositories\OrderRepositoryInterface;
 use App\Models\AdminWallet;
 use App\Models\Order;
+use App\Models\OrderTransaction;
 use App\Services\Marketplace\PlatformWalletChain;
+use App\Services\Settlement\MoneyHeldUntilDelivery;
+use App\Services\Staff\StaffCountryScope;
 use App\Utils\OrderManager;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -254,7 +258,7 @@ class PlatformWalletChainTest extends OrderPipelineTestCase
 
     // ---- the readers --------------------------------------------------------------------------------------------------------------------
 
-    public function test_the_repository_reads_and_writes_the_row_of_the_chain_it_is_given(): void
+    public function test_the_repository_reads_the_row_of_the_chain_it_is_given_and_takes_from_that_one(): void
     {
         config([self::SWITCH => true]);
         $repository = app(AdminWalletRepositoryInterface::class);
@@ -263,13 +267,58 @@ class PlatformWalletChainTest extends OrderPipelineTestCase
         $this->bookThePlatformsShareOf(order: $this->placeAnInhouseOrder(id: 572, company: 9, currency: 'AED'), writer: 'order_manager');
 
         $kuwait = PlatformWalletChain::ofTheOrder(order: ['legal_entity_id' => 7, 'currency_code' => 'KWD']);
-        $repository->updateTheWalletOfTheChain(chain: $kuwait, params: self::THE_ACCOUNT, data: ['inhouse_earning' => 55]);
+        $repository->takeFromTheWalletOfTheChain(chain: $kuwait, params: self::THE_ACCOUNT, total: 'inhouse_earning', amount: 45);
 
         $this->assertEquals(55.0, $repository->getTheWalletOfTheChain(chain: $kuwait, params: self::THE_ACCOUNT)->inhouse_earning);
         $this->assertEquals(
             100.0,
             $repository->getTheWalletOfTheChain(chain: PlatformWalletChain::ofTheOrder(order: ['legal_entity_id' => 9, 'currency_code' => 'AED']), params: self::THE_ACCOUNT)->inhouse_earning,
             'a write to one market’s wallet reaches no other market’s, which keeps the earning its own order booked',
+        );
+    }
+
+    /** A refund that found no row to take from would leave its amount with the platform and say nothing. */
+    public function test_nothing_is_taken_from_a_chain_that_has_no_row(): void
+    {
+        config([self::SWITCH => true]);
+        $this->expectException(ModelNotFoundException::class);
+
+        app(AdminWalletRepositoryInterface::class)->takeFromTheWalletOfTheChain(
+            chain: PlatformWalletChain::ofTheOrder(order: ['legal_entity_id' => 7, 'currency_code' => 'KWD']),
+            params: self::THE_ACCOUNT,
+            total: 'inhouse_earning',
+            amount: 45,
+        );
+    }
+
+    /**
+     * The money of an order that waits for its delivery: its own chain's row of the platform's own account moves, and only while that very order is held. A row an
+     * employee of another country is not shown was written all the same.
+     */
+    public function test_what_is_held_for_an_order_moves_in_the_row_of_its_own_chain_and_no_other(): void
+    {
+        config([self::SWITCH => true]);
+        (require database_path('migrations/2026_11_25_100000_add_storefront_country_to_products.php'))->up();
+        $kuwait = $this->placeAnInhouseOrder(id: 581, company: 7, currency: 'KWD');
+        $dubai = $this->placeAnInhouseOrder(id: 582, company: 9, currency: 'AED');
+        DB::table('order_transactions')->insert(['order_id' => $kuwait->id, 'seller_id' => 1, 'customer_id' => 1, 'transaction_id' => 'held', 'status' => 'hold']);
+        foreach (['the platform in Kuwait' => [1, 7, 'KWD'], 'the platform in Dubai' => [1, 9, 'AED'], 'another account' => [2, 7, 'KWD']] as [$account, $company, $currency]) {
+            DB::table('admin_wallets')->insert(['admin_id' => $account, PlatformWalletChain::ENTITY_COLUMN => $company, PlatformWalletChain::CURRENCY_COLUMN => $currency, 'pending_amount' => 100]);
+        }
+        request()->attributes->set('staff_country_scope', ['SA']);
+        app(StaffCountryScope::class)->narrowTo(request: request(), subjects: [StaffCountryScope::SUBJECT_ORDER_TRANSACTIONS]);
+        $this->assertSame(0, OrderTransaction::query()->count(), 'the premise: the held row is hidden from this request');
+
+        $held = app(MoneyHeldUntilDelivery::class);
+        $held->take(order: $kuwait, amount: 40);
+        $held->add(order: $kuwait, amount: 15);
+        $held->take(order: $dubai, amount: 30);
+        $held->add(order: $dubai, amount: 5);
+
+        $this->assertEquals(
+            [75.0, 100.0, 100.0],
+            DB::table('admin_wallets')->orderBy('admin_id')->orderBy(PlatformWalletChain::ENTITY_COLUMN)->pluck('pending_amount')->map(static fn (mixed $amount): float => (float) $amount)->all(),
+            'the platform in Kuwait, the platform in Dubai, whose order is not held, and an account that is not the platform’s',
         );
     }
 
@@ -322,7 +371,6 @@ class PlatformWalletChainTest extends OrderPipelineTestCase
     private const EVERY_PLACE_THAT_NAMES_THE_PLATFORMS_WALLET = [
         'app/Contracts/Repositories/AdminWalletRepositoryInterface.php' => 'declares the two chain-aware methods',
         'app/Http/Controllers/Admin/DashboardController.php' => 'reads the base chain for the dashboard card',
-        'app/Http/Controllers/Admin/Order/OrderController.php' => 'NOT routed: reads admin_id 1 and writes a row keyed by the order’s seller, a pre-existing defect named in E-17.3 and left for the owner',
         'app/Http/Controllers/Admin/Order/RefundController.php' => 'reverses an inhouse earning in the chain of the order it refunds',
         'app/Http/Controllers/Customer/PaymentController.php' => 'imports the model and names no row of it',
         'app/Http/Controllers/RestAPI/v1/OrderEditController.php' => 'imports the model and names no row of it',
@@ -333,10 +381,10 @@ class PlatformWalletChainTest extends OrderPipelineTestCase
         'app/Services/Refund/TheCommissionOfARefund.php' => 'takes the commission a refund gives the shop back off what the platform earned, in the chain of the order',
         'app/Services/Settlement/AWalletSaleAtAShopsTill.php' => 'holds what a customer’s wallet paid at a shop’s till, in the chain of the order, and lets go of it when the sale is cancelled',
         'app/Services/Settlement/DeliverySettlement.php' => 'the one booking of the platform’s share of a delivered order, which both the panels and the APIs now call',
+        'app/Services/Settlement/MoneyHeldUntilDelivery.php' => 'moves what the platform holds of an order until its delivery, in the chain of the order: a due that was paid, a return that was given',
         'app/Traits/InstallationTrail.php' => 'NOT routed, and right not to be: it opens the installation’s own unlabelled row, which IS the base chain, at install time and never again',
-        'app/Traits/OrderEditManager.php' => 'the pending amount of a due payment paid from the wallet',
         'app/Utils/OrderManager.php' => 'the opener of a chain’s row, which every other caller of the settlement reaches it through',
-        'app/Utils/module-helper.php' => 'the due-payment pending amount and the auction commission',
+        'app/Utils/module-helper.php' => 'the auction commission',
     ];
 
     /** What a reason starts with when the place is deliberately left naming the one row, so the guard below does not report it twice. */
@@ -378,9 +426,9 @@ class PlatformWalletChainTest extends OrderPipelineTestCase
 
         $this->assertSame([], $unnarrowed, 'these name the platform’s account directly and never ask which chain the money belongs to');
         $this->assertSame(
-            ['app/Http/Controllers/Admin/Order/OrderController.php', 'app/Traits/InstallationTrail.php'],
+            ['app/Traits/InstallationTrail.php'],
             array_keys(array_filter(self::EVERY_PLACE_THAT_NAMES_THE_PLATFORMS_WALLET, fn (string $reason): bool => str_starts_with($reason, self::NOT_ROUTED))),
-            'two places are left naming the one row: the installer, which opens the base chain, and the pre-existing defect E-17.3 records',
+            'one place is left naming the one row: the installer, which opens the base chain',
         );
     }
 

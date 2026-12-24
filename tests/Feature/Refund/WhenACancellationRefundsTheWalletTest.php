@@ -5,6 +5,7 @@ namespace Tests\Feature\Refund;
 use App\Services\Refund\WhenACancellationRefundsTheWallet;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Refund\RefundFlows;
 use Tests\Support\RestoresLanguageFiles;
@@ -239,5 +240,29 @@ class WhenACancellationRefundsTheWalletTest extends TestCase
 
         $this->assertCount(1, $this->refundsWritten());
         $this->assertSame(RefundFlows::ORDER_AMOUNT, WalletTables::walletBalance(RefundFlows::CUSTOMER_ID));
+    }
+
+    /** @return iterable<string, array{0: string, 1: string, 2: float}> the rule, how the order was paid, and what the platform holds of it afterwards */
+    public static function whatEachRuleLeavesHeld(): iterable
+    {
+        yield 'as shipped, a person gives it back' => [WhenACancellationRefundsTheWallet::MANUAL_AS_TODAY, self::WALLET_AT_A_CHECKOUT, RefundFlows::ORDER_AMOUNT];
+        yield 'option C gives a wallet payment back' => [WhenACancellationRefundsTheWallet::WALLET_PAYMENTS_ONLY, self::WALLET_AT_A_CHECKOUT, 0.0];
+        yield 'option C leaves a card payment to a person' => [WhenACancellationRefundsTheWallet::WALLET_PAYMENTS_ONLY, self::CARD, RefundFlows::ORDER_AMOUNT];
+        yield 'option A gives a card payment back' => [WhenACancellationRefundsTheWallet::EVERY_PAID_CANCELLATION, self::CARD, 0.0];
+    }
+
+    #[DataProvider('whatEachRuleLeavesHeld')]
+    public function test_what_goes_back_to_the_customer_is_not_held_for_a_delivery_any_more(string $rule, string $paymentMethod, float $held): void
+    {
+        $this->underRule($rule);
+        $this->paidOrder(orderType: 'default_type', paymentMethod: $paymentMethod);
+        RefundFlows::holdItsMoney();
+        DB::table('admin_wallets')->updateOrInsert(['admin_id' => 1], ['pending_amount' => RefundFlows::ORDER_AMOUNT]);
+
+        RefundFlows::changeOrderStatus(status: 'canceled');
+        RefundFlows::changeOrderStatus(status: 'canceled');
+
+        $this->assertSame($held, (float) DB::table('admin_wallets')->where('admin_id', 1)->value('pending_amount'));
+        $this->assertSame(RefundFlows::ORDER_AMOUNT - $held, WalletTables::walletBalance(RefundFlows::CUSTOMER_ID));
     }
 }

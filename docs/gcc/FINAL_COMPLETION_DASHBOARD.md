@@ -100,7 +100,7 @@ the whole six-country body of work is written to be switched on a market at a ti
 | # | item | verdict | what it waits for |
 |---|---|---|---|
 | 1 | CI for all three repositories | **PARTLY MET** | the scan reads what a change adds: the history of this repository has not been swept, and the histories of the two apps, scanned once on 2026-11-25, still hold nine findings; see C2 |
-| 2 | Security tests | **PARTLY MET** | the 222-row SEC triage still reads OPEN end to end and no row maps to a stage (C10 / M1-V1) |
+| 2 | Security tests | **PARTLY MET** | the triage of 222 findings: of its 27 P0 ids 11 are closed with a test and none is open, but 16 are described by nothing in the three repositories and wait for a reader of the restricted annex (DR-8), and the owner has signed none (C10 / M1-V1) |
 | 3 | Integration tests | **PARTLY MET** | each repository passing alone is not integration; the cross-repo run needs a host (item 6) |
 | 4 | Concurrency tests | **MET** | nothing |
 | 5 | Migration rollback | **MET** | nothing |

@@ -282,7 +282,8 @@ final class DeliverySettlement
 
         $collected = $paid;
         if ($order['payment_method'] == 'offline_payment') {
-            $collected -= $this->cashDuesAlreadyPaid(order: $order);
+            // What an edit left to give back to the customer is not the shop's, whether it is given before the delivery or after it.
+            $collected -= $this->cashDuesAlreadyPaid(order: $order) + $order['edit_return_amount'];
             $shop->add('total_earning', $collected - $commission);
 
             return;

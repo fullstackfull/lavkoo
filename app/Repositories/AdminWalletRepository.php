@@ -64,11 +64,9 @@ class AdminWalletRepository implements AdminWalletRepositoryInterface
         return $chain->rowOf($this->adminWallet->where($params));
     }
 
-    public function updateTheWalletOfTheChain(PlatformWalletChain $chain, array $params, array $data): bool
+    public function takeFromTheWalletOfTheChain(PlatformWalletChain $chain, array $params, string $total, string|float $amount): void
     {
-        $chain->narrow($this->adminWallet->where($params))->update($data);
-
-        return true;
+        $chain->narrow($this->adminWallet->where($params))->firstOrFail()->decrement($total, $amount);
     }
 
     public function delete(array $params): bool

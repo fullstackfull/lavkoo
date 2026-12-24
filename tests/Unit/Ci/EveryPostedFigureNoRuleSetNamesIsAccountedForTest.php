@@ -197,7 +197,9 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
         "app/Http/Controllers/Admin/Promotion/ClearanceSaleController.php\tupdateDiscountAmount()\tdiscount_amount\t<=" =>
             'Its own `<= 0` guard lets a word past, but the figure then reaches StockClearanceProductService::checkConditions, whose one judge refuses anything !is_numeric before the typed converter sees it; the screens write only when that judge says status (AClearanceDiscountIsJudgedWhateverTheSetupTypeTest).',
         "app/Http/Controllers/RestAPI/v2/seller/SellerController.php\twithdraw_request()\tamount\t>" =>
-            'WithdrawRequestService::getWithdrawAmountInWalletCurrency(mixed) answers null for anything !is_numeric, and the site refuses on is_null before the comparison runs (SellerController.php:220). All seven lines of this family are driven at their routes by AWithdrawalAmountIsANumberBeforeItMovesMoneyTest, which measures that without that one guard this route answers 200 for `banana` and files a withdrawal for 0.0.',
+            'WithdrawRequestService::getWithdrawAmountInWalletCurrency(mixed) answers null for anything !is_numeric, and the site refuses on is_null before the comparison runs, inside the locked transaction (SellerController.php:231). All eight lines of this family are driven at their routes by AWithdrawalAmountIsANumberBeforeItMovesMoneyTest, which measures that without that one guard this route answers 200 for `banana` and files a withdrawal for 0.0.',
+        "app/Http/Controllers/RestAPI/v2/seller/SellerController.php\twithdraw_request() closure\tamount\t>" =>
+            'The closure IS that transaction body (SellerController.php:231): one comparison, counted twice because the census reads the method and the closure both.',
         "app/Http/Controllers/RestAPI/v3/seller/SellerController.php\twithdraw_request()\tamount\t>" =>
             'The same converter and the same is_null refusal, inside the locked transaction (SellerController.php:462).',
         "app/Http/Controllers/RestAPI/v3/seller/SellerController.php\twithdraw_request() closure\tamount\t>" =>

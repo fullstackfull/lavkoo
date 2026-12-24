@@ -9,11 +9,9 @@ use App\Exceptions\WalletDebitRefusedException;
 use App\Library\Payer;
 use App\Library\Payment as PaymentInfo;
 use App\Library\Receiver;
-use App\Models\AdminWallet;
 use App\Services\Identity\GuestIdentifier;
 use App\Enums\Wallet\MarketBalanceKind;
 use App\Services\Wallet\MarketBalanceReader;
-use App\Services\Marketplace\PlatformWalletChain;
 use App\Models\Cart;
 use App\Models\CartShipping;
 use App\Models\Coupon;
@@ -37,6 +35,7 @@ use App\Services\OrderEditService;
 use App\Services\Payments\GatewayCurrencySupport;
 use App\Services\Payments\PaymentMethodsOnTheRoute;
 use App\Services\Payments\WhatAPaymentCovered;
+use App\Services\Settlement\MoneyHeldUntilDelivery;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Storefront\StorefrontCurrency;
@@ -958,7 +957,7 @@ trait OrderEditManager
                     throw new WalletDebitRefusedException(customerId: $customer['id']);
                 }
 
-                PlatformWalletChain::ofTheOrder(order: $lockedOrder)->narrow(AdminWallet::where(['admin_id' => 1]))->increment('pending_amount', $dueAmount);
+                app(MoneyHeldUntilDelivery::class)->add(order: $lockedOrder, amount: $dueAmount);
                 OrderEditHistory::where('id', $lockedOrder->latestEditHistory?->id)->update([
                     'order_due_payment_status' => 'paid',
                     'order_due_payment_method' => 'wallet',

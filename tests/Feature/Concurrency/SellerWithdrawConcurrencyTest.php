@@ -5,6 +5,7 @@ namespace Tests\Feature\Concurrency;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsSellerWithdrawSchema;
 use Tests\Support\Concurrency\ConcurrentRunner;
 use Tests\Support\RestoresLanguageFiles;
@@ -154,6 +155,32 @@ class SellerWithdrawConcurrencyTest extends TestCase
         $this->assertSame([], $this->problemsOf($reports));
         $this->assertSame([302, 302], array_column(array_column($reports, 'result'), 'status'), 'the panel answers a redirect whichever way it went');
         $this->assertTrue($this->panelFiled($reports[0]) !== $this->panelFiled($reports[1]), 'one post is told yes and the other no');
+        $this->assertSame(1, DB::table('withdraw_requests')->where('seller_id', self::SELLER_ID)->count());
+        $this->assertSame(['total_earning' => 40.0, 'pending_withdraw' => 60.0], $this->wallet(), 'the wallet holds back one request only');
+        $this->assertTrue(ConcurrentRunner::ranAtTheSameTime($reports), 'the processes really ran at the same time');
+    }
+
+    /** @return iterable<string, array{0: array<string, mixed>}> */
+    public static function whoArrivesWithTheOlderApp(): iterable
+    {
+        yield 'the older app again' => [['op' => 'seller_withdraw.create_from_the_older_app', 'token' => self::TOKEN]];
+        yield 'the newer app' => [['op' => 'seller_withdraw.create', 'token' => self::TOKEN, 'method_id' => self::METHOD_ID]];
+    }
+
+    /** The app of before is still served, and its create was the last that read the balance and wrote it back without holding the wallet. */
+    #[DataProvider('whoArrivesWithTheOlderApp')]
+    public function test_a_create_from_the_older_app_waits_for_the_wallet_as_the_others_do(array $theOther): void
+    {
+        $this->insertWallet(totalEarning: 100, pendingWithdraw: 0);
+
+        $reports = ConcurrentRunner::run('seller_withdraw.create_from_the_older_app', [
+            ['token' => self::TOKEN, 'amount' => 60, 'hold_microseconds' => self::HOLD_MICROSECONDS],
+            ['amount' => 60, 'hold_microseconds' => self::HOLD_MICROSECONDS] + $theOther,
+        ]);
+
+        $this->assertSame([], $this->problemsOf($reports));
+        $statuses = array_column(array_column($reports, 'result'), 'status');
+        $this->assertCount(1, array_keys($statuses, 200, true), 'one create is accepted and the other is refused: ' . json_encode($statuses));
         $this->assertSame(1, DB::table('withdraw_requests')->where('seller_id', self::SELLER_ID)->count());
         $this->assertSame(['total_earning' => 40.0, 'pending_withdraw' => 60.0], $this->wallet(), 'the wallet holds back one request only');
         $this->assertTrue(ConcurrentRunner::ranAtTheSameTime($reports), 'the processes really ran at the same time');

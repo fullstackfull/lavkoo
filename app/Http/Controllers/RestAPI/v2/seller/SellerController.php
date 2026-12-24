@@ -224,9 +224,14 @@ class SellerController extends Controller
             return response()->json(['message' => $closed], 403);
         }
 
-        $wallet = SellerWallet::where('seller_id', $seller['id'])->first();
-        $amountInWalletCurrency = app(WithdrawRequestService::class)->getWithdrawAmountInWalletCurrency(requestedAmount: $request['amount']);
-        if (!is_null($amountInWalletCurrency) && ($wallet->total_earning) >= $amountInWalletCurrency && $request['amount'] > 0) {
+        // The wallet is held while its balance is asked and lowered, as the newer app and the panel hold it, so what is filed never comes to more than the shop has.
+        $isFiled = DB::transaction(static function () use ($seller, $request): bool {
+            $wallet = SellerWallet::where('seller_id', $seller['id'])->lockForUpdate()->first();
+            $amountInWalletCurrency = app(WithdrawRequestService::class)->getWithdrawAmountInWalletCurrency(requestedAmount: $request['amount']);
+            if (is_null($amountInWalletCurrency) || !(($wallet->total_earning) >= $amountInWalletCurrency && $request['amount'] > 0)) {
+                return false;
+            }
+
             $walletMoney = app(WhatABalanceIsCountedIn::class)->theWalletOfTheShop(sellerId: $seller['id']);
             DB::table('withdraw_requests')->insert([
                 'seller_id' => $seller['id'],
@@ -239,10 +244,13 @@ class SellerController extends Controller
             ]);
             $wallet->total_earning -= $amountInWalletCurrency;
             $wallet->pending_withdraw += $amountInWalletCurrency;
-            $wallet->save();
-            return response()->json(translate('Withdraw request sent successfully!'), 200);
-        }
-        return response()->json(['message'=>translate('invalid_withdraw_request')], 400);
+
+            return $wallet->save();
+        });
+
+        return $isFiled
+            ? response()->json(translate('Withdraw request sent successfully!'), 200)
+            : response()->json(['message' => translate('invalid_withdraw_request')], 400);
     }
 
     public function close_withdraw_request(Request $request):JsonResponse

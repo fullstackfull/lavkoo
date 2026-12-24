@@ -576,6 +576,12 @@ class CustomerOrderEditPayDueAmountTest extends TestCase
             $table->string('reference')->nullable();
             $table->timestamps();
         });
+        Schema::create('order_transactions', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('order_id');
+            $table->string('status')->nullable();
+            $table->timestamps();
+        });
         Schema::create('admin_wallets', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('admin_id');

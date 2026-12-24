@@ -20,4 +20,11 @@ interface VendorWalletRepositoryInterface extends RepositoryInterface
      * @return Model|null
      */
     public function getFirstWhereForUpdate(array $params): ?Model;
+
+    /**
+     * Takes an amount off what a shop has earned. The database works the total out, so nothing another session has added meanwhile is written over.
+     *
+     * @throws \Illuminate\Database\Eloquent\ModelNotFoundException for a shop without a wallet, which would otherwise keep what it owes with nothing said
+     */
+    public function takeFromTheEarningsOf(int|string $sellerId, string|float $amount): void;
 }

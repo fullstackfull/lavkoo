@@ -17403,6 +17403,7 @@ to undo it, is in [DECISIONS.md](./DECISIONS.md) under that day. The work stands
 - each company numbers its own invoices from the day it names;
 - each country names how long it keeps each kind of record, and no line of either trail can be changed;
 - the panel's highest role can be asked for a second factor;
+- the books of an order that was edited close, whichever panel or door moves its money, and every way of placing an order asks how the goods are sent;
 - what a gateway answers is checked against the payment it was asked about, no private key stands in the folder a web server hands out, and every call out of the platform checks who it speaks to.
 
 Each of them ships off or changes nothing for the shop of today, except the currency of a payment, which is in force because the owner decided it so, and the corrections of plain defects.
