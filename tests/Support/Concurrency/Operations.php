@@ -37,6 +37,7 @@ final class Operations
             'wallet.pay_edit_due' => WalletOperations::payEditOrderDue($args),
             'invoice.allocate' => InvoiceNumberOperations::allocate($args),
             'invoice.print' => InvoiceNumberOperations::printOnAPaper($args),
+            'invoice.credit_note' => InvoiceNumberOperations::creditNote($args),
             default => (self::$registered[$name] ?? throw new InvalidArgumentException("Unknown concurrent operation: {$name}"))($args, $index),
         };
     }

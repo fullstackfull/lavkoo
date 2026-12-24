@@ -8072,4 +8072,9 @@ return [
 	'the_rates_you_set_here_are_used_to_work_out_the_tax_on_orders' => 'Las tasas que define aquí se usan para calcular el impuesto de los pedidos.',
 	'add_your_tin_upload_the_certificate_and_set_its_expiry_date' => 'Añada su número TIN, suba el certificado e indique su fecha de vencimiento',
 	'you_can_apply_vat_or_taxes_by_order_by_product_or_by_category' => 'Puede aplicar el IVA o los impuestos por pedido, por producto o por categoría.',
+	'credit_note' => 'Nota de crédito',
+	'credit_note_number' => 'Número de la nota de crédito',
+	'credit_note_date' => 'Fecha de la nota de crédito',
+	'of_the_invoice' => 'De la factura',
+	'amount_given_back' => 'Importe devuelto',
 ];

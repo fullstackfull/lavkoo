@@ -20,6 +20,7 @@ final class MarkingARefundRequestPaid
     public function __construct(
         private readonly RefundClaims $claims,
         private readonly WhatACancellationGaveBack $gaveBack,
+        private readonly CreditNotes $creditNotes,
     ) {
     }
 
@@ -39,6 +40,8 @@ final class MarkingARefundRequestPaid
         if ($this->gaveBack->forTheOrderHeld($orderId) !== null) {
             throw new OrderPaidBackByItsCancellationException(orderId: $orderId);
         }
+
+        $this->creditNotes->afterMoneyWasGivenBack($orderId);
 
         return true;
     }

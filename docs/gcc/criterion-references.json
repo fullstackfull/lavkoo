@@ -71,6 +71,7 @@
             "i:636": "The marketplace order materializer follows the owner's rule,",
             "i:660": "The cart and checkout screens show the notice and disable Pr",
             "i:683": "Every change made through the panel is permission-gated and ",
+            "i:859": "A refund on an invoiced order is given a credit note numbere",
             "j:426": "Points are earned in the storefront the order was placed in,",
             "k:206": "A seller or staff token carries the markets and entities it ",
             "k:207": "Choosing a market in the app never grants access: X-Storefro",
@@ -133,6 +134,7 @@
             "a:466": "A duplicate e-mail or phone cannot be stored: a unique key e",
             "a:62": "An operator opens or closes one market without editing code ",
             "a:737": "Registration and the account page show and store the choices",
+            "b:75": "The customer app shows the chosen storefront's currency with",
             "d:145": "Invoice, e-mail, export and courier-cash figures use the ord",
             "d:238": "The refund flow uses it, so that a refund is not re-converte",
             "d:241": "A refund made through the flow after an exchange-rate or set",
@@ -156,6 +158,9 @@
             "i:590": "Each non-default country has a recorded independent legal re",
             "i:856": "The axis-J legal audit exists, with file evidence (The audit",
             "i:858": "The audit's findings are carried into requirements that can ",
+            "i:859": "A refund on an invoiced order is given a credit note numbere",
+            "j:109": "SA, AE and QA prices print with two decimals and their own s",
+            "j:329": "An order carries the accepted document type, version and sto",
             "k:206": "A seller or staff token carries the markets and entities it ",
             "k:207": "Choosing a market in the app never grants access: X-Storefro",
             "k:208": "A staff member can hold different permissions in different m",
@@ -165,6 +170,9 @@
             "m:688": "A cross-border order keeps source storefront inventory and s",
             "m:757": "Stock pools, publications and the own-warehouse authority ar",
             "m:949": "A feature is classified BEFORE it is designed (The order hel"
+        },
+        "docs/gcc/GCC-13-LEGAL-ENTITIES.md": {
+            "i:859": "A refund on an invoiced order is given a credit note numbere"
         },
         "docs/gcc/GCC-14C-STAFF-COUNTRY-SCOPES.md": {
             "g:255": "An employee is scoped by legal entity as well as by country "

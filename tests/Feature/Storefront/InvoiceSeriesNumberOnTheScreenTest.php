@@ -371,6 +371,50 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
         $this->assertCount(1, $this->theSeriesRows());
     }
 
+    /** Everybody who holds the invoice holds the credit notes behind it, and all of them hold one note for one refund (i:859). */
+    #[DataProvider('copiesOfAnInvoice')]
+    public function test_a_refund_puts_its_credit_note_behind_every_copy_of_the_invoice(string $open): void
+    {
+        $order = $this->aKuwaitiOrderSoldByTheKuwaitiCompany();
+        $this->theOwnerSwitchesTheSeriesOn();
+        $this->runShippedMigration('2027_03_18_100000_create_legal_entity_credit_notes_table');
+        $this->oneRefundWasPaidOn($order, amount: 1.234);
+
+        $this->assertStringNotContainsString('Credit note', $this->{$open}($order), 'credit notes ship off, and the paper is the invoice alone');
+
+        config(['gcc.invoice.credit_notes' => ['enabled' => true, 'format' => '{series}-CN-{number:4}']]);
+        foreach (['first', 'second'] as $opening) {
+            $document = $this->{$open}($order);
+            $note = strip_tags(substr($document, (int) strrpos($document, 'page-break-before')));
+
+            foreach (['Credit note', self::SERIES . '-CN-0001', $this->theNumberThisOrderShouldPrint($order), '#' . $order->id, $this->moneyOfThatOrder($order, 1.234)] as $printed) {
+                $this->assertStringContainsString($printed, $note, "the {$opening} opening");
+            }
+            $this->assertSame(1, DB::table('legal_entity_credit_notes')->count());
+        }
+    }
+
+    private function oneRefundWasPaidOn(object $order, float $amount): void
+    {
+        $whatIsRead = [
+            'refund_requests' => ['order_id', 'status', 'amount'],
+            'refund_transactions' => ['refund_id', 'payment_method'],
+            'wallet_transactions' => ['user_id', 'transaction_type', 'reference', 'credit'],
+        ];
+        foreach ($whatIsRead as $table => $columns) {
+            if (!Schema::hasTable($table)) {
+                Schema::create($table, static function ($blueprint) use ($columns): void {
+                    $blueprint->id();
+                    array_map(static fn (string $column) => $blueprint->string($column)->nullable(), $columns);
+                    $blueprint->timestamps();
+                });
+            }
+        }
+        $line = DB::table('order_details')->where('order_id', $order->id)->value('id');
+        $refund = ['order_id' => $order->id, 'status' => 'refunded', 'amount' => $amount, 'order_details_id' => $line, 'customer_id' => $order->customer->id];
+        DB::table('refund_requests')->insert(array_intersect_key($refund, array_flip(Schema::getColumnListing('refund_requests'))));
+    }
+
     private function assertNumberedBesideItsOrderId(string $expected, object $order, string $document, string $copy): void
     {
         $this->assertMatchesRegularExpression(

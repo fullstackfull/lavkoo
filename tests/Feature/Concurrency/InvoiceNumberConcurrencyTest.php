@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Concurrency;
 
+use App\Services\Refund\CreditNotes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\Concurrency\ConcurrentRunner;
@@ -176,5 +177,28 @@ class InvoiceNumberConcurrencyTest extends TestCase
             DB::table(self::TABLE)->orderBy('number')->pluck('number')->map(static fn (mixed $n): int => (int) $n)->all(),
             'a series skipped a number or started somewhere other than 1',
         );
+    }
+
+    /** i:859: two refunds of one company paid at once take two notes, and one refund asked about by two processes takes one. */
+    public function test_credit_notes_issued_at_once_are_one_for_each_refund_and_skip_no_number(): void
+    {
+        Schema::dropIfExists(CreditNotes::TABLE);
+        (require database_path('migrations/2027_03_18_100000_create_legal_entity_credit_notes_table.php'))->up();
+
+        try {
+            $reports = $this->allocateAtOnce(
+                arguments: array_map(
+                    static fn (int $refund): array => ['order' => 500 + $refund, 'refund' => $refund, 'series' => 'KW01', 'format' => self::FORMAT],
+                    [1, 1, 2, 3],
+                ),
+                operation: 'invoice.credit_note',
+            );
+
+            $this->assertSame(['KW01-2026-0001', 'KW01-2026-0002', 'KW01-2026-0003'], array_values(array_unique($this->numbersPrinted($reports))));
+            $this->assertSame(3, DB::table(CreditNotes::TABLE)->count());
+            $this->assertSame(0, DB::table(self::TABLE)->count(), 'a note took a number of the invoices');
+        } finally {
+            Schema::dropIfExists(CreditNotes::TABLE);
+        }
     }
 }

@@ -128,7 +128,7 @@ class OneTimeCodesByAppModeTest extends ApiAddressTestCase
         'app/Services/Identity/GuestIdentifier.php' => ['count' => 1, 'what' => "a guest's row id"],
         'app/Services/PlatformAdmin/RecoveryCodes.php' => ['count' => 1, 'what' => 'a character of a recovery code (its own class, its own tests: not a four or six-digit one-time code)'],
         'app/Services/SalesChannels/Support/ChannelHttp.php' => ['count' => 1, 'what' => 'the jitter of a retry backoff'],
-        'app/Services/Storefront/InvoiceNumberAllocator.php' => ['count' => 1, 'what' => 'the jitter of a retry pause'],
+        'app/Services/Storefront/CompanyNumberSeries.php' => ['count' => 1, 'what' => 'the jitter of a retry pause'],
         'app/Utils/OrderManager.php' => ['count' => 1, 'what' => 'the jitter of a retry pause'],
     ];
 

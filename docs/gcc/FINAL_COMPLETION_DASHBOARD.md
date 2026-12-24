@@ -59,7 +59,7 @@ could be believed.
 | the directive's list | what it holds | criteria |
 |---|---|---:|
 | **A — remaining development** | work in one of our own three repositories (0), and the criteria whose text names no blocker of any kind (0) -- every one of those has now been read, and each named a ruling of the owner's | **0** |
-| **B — verification and testing** | waiting on a CI run that reads a test already written (60), and behind a switch that ships off or a migration not yet run (7) | **67** |
+| **B — verification and testing** | waiting on a CI run that reads a test already written (61), and behind a switch that ships off or a migration not yet run (6) | **67** |
 | **C — owner decisions** | a decision that is the owner's (29), a human reviewer in law, accounting or translation (10) | **39** |
 | **D — launch and operations** | production data or the deployed schema (21), a staging or pilot host (5), a device or an app store (4), the source of an add-on this repository does not hold (1) | **31** |
 | | **the four lists** | **137** |
@@ -246,7 +246,7 @@ One list, with the effect of each, rather than a question at the end of each tas
 
 The directive's point 9 sets the conditions, and this page exists so that nobody has to guess whether they are met. They are not
 met today. What is left, in the terms of section 3: list A is 0 and list B is 67. In list A, criteria that name no blocker of the
-classes above: 0, and unread among them: -1. The blocked list says under `closable by code` what each one that was read still needs.
+classes above: 0, and unread among them: 0. The blocked list says under `closable by code` what each one that was read still needs.
 A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and
 lists C and D are each written down in full against their owner, and not before.
 

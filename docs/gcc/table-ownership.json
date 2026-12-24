@@ -734,6 +734,11 @@
             "by": "id, one row per country (country unique)",
             "why": "The company that sells in a storefront (GCC-13, D1-03), and the approved rule is ONE company for each country -- which is why `country` is unique and the row's own identity is the market's. On MySQL and MariaDB it is compared byte for byte, as PHP compares it. The entities themselves are facts the owner and counsel supply."
         },
+        "legal_entity_credit_notes": {
+            "scope": "legal_entity",
+            "by": "legal_entity_id, with series_key carrying the series the number was drawn from",
+            "why": "A credit note takes money off an invoice of one company, so it is that company's own paper (R-018, i:859). It is numbered in a sequence of its own under the key the company's invoices are numbered under: `(series_key, number)` is unique so a number is not used twice, and `(source_type, source_id)` is unique so one refund is not given two notes. `order_id` names the sale, whose market the note is of."
+        },
         "legal_entity_invoice_numbers": {
             "scope": "legal_entity",
             "by": "legal_entity_id, with series_key carrying the series the number was drawn from",

@@ -12138,4 +12138,9 @@ return [
 	'the_rates_you_set_here_are_used_to_work_out_the_tax_on_orders' => 'The rates you set here are used to work out the tax on orders.',
 	'add_your_tin_upload_the_certificate_and_set_its_expiry_date' => 'Add your TIN, upload the certificate and set its expiry date',
 	'you_can_apply_vat_or_taxes_by_order_by_product_or_by_category' => 'You can apply VAT or taxes by order, by product or by category.',
+	'credit_note' => 'Credit note',
+	'credit_note_number' => 'Credit note number',
+	'credit_note_date' => 'Credit note date',
+	'of_the_invoice' => 'Of the invoice',
+	'amount_given_back' => 'Amount given back',
 ];

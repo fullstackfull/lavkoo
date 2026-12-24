@@ -241,7 +241,7 @@ return [
     'app/Services/StockClearanceProductService.php' => ['STOREFRONT' => ['discountAsStored' => 1]],
     'app/Services/Storefront/CheckoutLegalAcceptance.php' => ['STOREFRONT' => ['marketOfEachOrder' => 1]],
     'app/Services/Storefront/CouponCountry.php' => ['STOREFRONT' => ['-' => 1]],
-    'app/Services/Storefront/InvoiceNumberAllocator.php' => ['COUNTRY' => ['render' => 1]],
+    'app/Services/Storefront/CompanyNumberSeries.php' => ['COUNTRY' => ['render' => 1]],
     'app/Services/Storefront/LedgerAttribution.php' => ['STOREFRONT' => ['-' => 3, 'marketOfPayment' => 1, 'marketOfRequest' => 1]],
     'app/Services/Storefront/LegacyModeSafety.php' => ['STOREFRONT' => ['-' => 2]],
     'app/Services/Storefront/LegalEntityRegistry.php' => ['COUNTRY' => ['report' => 1]],

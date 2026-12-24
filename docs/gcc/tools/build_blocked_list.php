@@ -317,6 +317,7 @@ const READ_RATHER_THAN_MATCHED = [
     'i:588' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'i:856' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'i:858' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'i:859' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'i:860' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'i:862' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'k:318' => [
@@ -414,10 +415,9 @@ const HEADLINE_LIMIT = 150;
  * goes here with what it needs.
  *
  * **On 2026-12-22 `m:1303` was here for a day** and left it when its completeness pass was finished. **On 2026-12-23 `i:859` came in**: it
- * is one of the four criteria written for legal findings no criterion carried.
+ * is one of the four criteria written for legal findings no criterion carried. It left the same day, built.
  */
 const CLOSABLE_BY_CODE = [
-    'i:859' => 'a credit note for a refund on an invoiced order, numbered in the series of the company that sold it',
 ];
 
 /**
@@ -429,7 +429,7 @@ const CLOSABLE_BY_CODE = [
  * passes with a date a reader can check against the round that did the reading. It was '2026-12-18' until `m:1303` came back.
  * The reading of 2026-12-22 is the completeness pass itself: every row that needs code has a package, and none is a reading left over.
  */
-const NOTHING_LEFT_TO_CLOSE_BY_CODE = '';
+const NOTHING_LEFT_TO_CLOSE_BY_CODE = '2026-12-23';
 
 /**
  * Every criterion of the tracker that is not MET, as `axis-file.md:line` => the criterion's whole line.

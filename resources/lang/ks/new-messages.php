@@ -3159,4 +3159,9 @@ return [
 	'the_rates_you_set_here_are_used_to_work_out_the_tax_on_orders' => 'النسب التي تحددها هنا هي التي تُحسب بها ضريبة الطلبات.',
 	'add_your_tin_upload_the_certificate_and_set_its_expiry_date' => 'أضف رقمك الضريبي وارفع الشهادة وحدد تاريخ انتهائها',
 	'you_can_apply_vat_or_taxes_by_order_by_product_or_by_category' => 'يمكنك تطبيق ضريبة القيمة المضافة أو الضرائب حسب الطلب أو المنتج أو الفئة.',
+	'credit_note' => 'إشعار دائن',
+	'credit_note_number' => 'رقم إشعار الدائن',
+	'credit_note_date' => 'تاريخ إشعار الدائن',
+	'of_the_invoice' => 'عن الفاتورة',
+	'amount_given_back' => 'المبلغ المردود',
 ];

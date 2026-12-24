@@ -221,11 +221,12 @@
         {"axis": "d", "opens": "The invoice prints the order's frozen entity identity and tax number, and an order with no record prints what it printed before"},
         {"axis": "d", "opens": "The invoice prints the currency the order was sold in"},
         {"axis": "d", "opens": "The selling company's tax registration is frozen on the order"},
-        {"axis": "d", "opens": "The invoice is numbered per entity, with Saudi order numbers unchanged"}
+        {"axis": "d", "opens": "The invoice is numbered per entity, with Saudi order numbers unchanged"},
+        {"axis": "i", "opens": "A refund on an invoiced order is given a credit note numbered in the selling company's own series"}
       ],
       "pull_requests": ["90"],
       "open_besides": [
-        {"what": "a credit note for a refund: no criterion asks for one, and what each company must issue is a tax question", "question": "Q-11"}
+        {"what": "what tax a credit note must state and the rules of electronic invoicing in each country, which are a tax adviser's to record", "question": "Q-11"}
       ]
     },
     "R-019": {

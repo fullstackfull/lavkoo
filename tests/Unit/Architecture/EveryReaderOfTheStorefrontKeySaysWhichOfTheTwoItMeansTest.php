@@ -121,7 +121,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/ShippingAddressService.php' => 'the places an address may name are listed by country, so every shop of a country lists the same',
         'app/Services/Staff/StaffCountryScope.php' => 'an employee is given countries, and sees every shop of each',
         'app/Services/Storefront/AuctionMarkets.php' => 'an operator names the countries that are offered auctions, and every shop of a country is offered them or none is',
-        'app/Services/Storefront/InvoiceNumberAllocator.php' => 'the series is the company\'s, so its numbers read the same whichever shop of the country sold',
+        'app/Services/Storefront/CompanyNumberSeries.php' => 'the series is the company\'s, so its numbers read the same whichever shop of the country sold',
         'app/Services/Storefront/LegalEntityRegistry.php' => 'one company sells for every shop of a country',
         'app/Services/Storefront/StorefrontCatalog.php' => 'hands the country of the shop being served to the readers above',
         'app/Services/Storefront/StorefrontChoice.php' => 'a second shop is called by the name of its country and its own key',
