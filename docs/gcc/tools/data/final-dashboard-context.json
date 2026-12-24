@@ -1,16 +1,16 @@
 {
     "as_of": "2026-12-24",
-    "read_at": "2026-12-24T01:05Z",
+    "read_at": "2026-12-24T11:50Z",
     "repositories": [
         {
             "name": "fullstackfull/lavkoo",
             "role": "backend, admin, website, the planning documents",
             "main": "1684e835",
             "main_merged": "round 23, pull request 232, 2026-12-16T23:17:58Z",
-            "working_branch": "claude/r28-arabic-reading-sheets",
+            "working_branch": "claude/r28-proved-by-ci-2",
             "working_head": "the top of the stack",
-            "open_pull_requests": 29,
-            "ci": "Pull requests 233 to 261 stand one on the other, and each one's base is the one below it. 234 to 237 have finished: every test job is green but the MariaDB strict-mode job of 234, which failed once, and the deployment overlay is red on every pull request by design. The runners were still working through 238 and what stands above it when this was read. Which job proves which criterion is in the tracker, never here."
+            "open_pull_requests": 30,
+            "ci": "Pull requests 233 to 262 stand one on the other, and each one's base is the one below it. 234 to 237 have finished: every test job is green but the MariaDB strict-mode job of 234, which failed once, and the deployment overlay is red on every pull request by design. The run of 261 at `c71e4d6d`, which holds every part below it, was read job by job; one job met a deadlock on MySQL 8, corrected since in part 251 and in every part above it. The runs of 239 to 260 were stopped to let 261 go first and are started again a few at a time. Which job proves which criterion is in the tracker, never here."
         },
         {
             "name": "fullstackfull/lavkooapp",
@@ -18,9 +18,9 @@
             "main": "03a0a429",
             "main_merged": "a direct push of 2026-12-23 by the account that keeps the app; it merges with the working branch without a conflict",
             "working_branch": "claude/adoring-davinci-xtmecg",
-            "working_head": "a9672512",
+            "working_head": "d30337a1",
             "open_pull_requests": 1,
-            "ci": "Pull request 36. Queued on this head when this was read. Here the whole suite passes with the storefront switch off and on, and the app was walked from its start to a paid order against a served world."
+            "ci": "Pull request 36. Every job is green on this head. The app was also walked from its start to a paid order on an emulated Android phone, against a served world."
         },
         {
             "name": "fullstackfull/lavkooappseller",
@@ -28,9 +28,9 @@
             "main": "60b3efb4",
             "main_merged": "the app-version fix, merged on the owner's approval of 2026-12-18 as a true merge commit of f6c402b5 and fa520736; pubspec 2.0.1+4 -> 16.2.2+7",
             "working_branch": "claude/adoring-davinci-xtmecg",
-            "working_head": "534cd36d",
+            "working_head": "ab6e6e78",
             "open_pull_requests": 1,
-            "ci": "Pull request 30. Queued on this head when this was read; the head before it, `9571a815`, finished with every job green (run 51424990237). Here the whole suite passes with the storefront switch off and on, and the app was walked from its login to a sale at the till against a served world."
+            "ci": "Pull request 30. Every job is green on this head. The app was also walked from its login to a sale at the till on an emulated Android phone, against a served world."
         }
     ],
     "next_actions": [

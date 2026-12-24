@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**17 criteria hang off a decision: 16 filed under the owner class and 1 filed elsewhere while waiting on one first. They are answered by 12 questions, and every one of those is in the register today.**
+**16 criteria hang off a decision: 15 filed under the owner class and 1 filed elsewhere while waiting on one first. They are answered by 11 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -61,7 +61,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 2 | Does a global digital-stock write count as a price writer | 0 |
 | 3 | Whether stored live credentials are re-cast to `encrypted:array` (DR-1, DR-2) | 0 |
 | 4 | Which branch the charter and the D-01B authorization cover | 1 |
-| 4 | The hotfix tip's whole suite on MySQL 8 and MariaDB 11.4.2, a run somebody starts by hand | 1 |
+| 4 | The hotfix tip's whole suite on MySQL 8 and MariaDB 11.4.2, a run somebody starts by hand | 0 |
 | 2 | K-18 and risk R-117: does the seller app follow a storefront theme at all, or keep its own | 0 |
 | 3 | GCC-20's write levels: only level 1 can be granted | 1 |
 | 4 | An operation noon does not publish | 0 |
@@ -69,7 +69,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | The order in which the security set and the GCC chain are merged | 0 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 0 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 0 |
-| | **total** | **17** |
+| | **total** | **16** |
 
 ## Criteria this page maps to no question — 0
 
@@ -154,12 +154,6 @@ Register section 2.
 Register section 4.
 
 - `m:1387` — Each owner approval precedes the work it enables
-
-## The hotfix tip's whole suite on MySQL 8 and MariaDB 11.4.2, a run somebody starts by hand — 1
-
-Register section 4.
-
-- `m:287` — The hotfix tip passes the suite on SQLite, MySQL 8 and MariaDB 11.4.2
 
 ## GCC-20's write levels: only level 1 can be granted — 1
 

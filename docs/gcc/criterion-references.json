@@ -605,11 +605,15 @@
             "m:618": "POS and marketplace-order sales follow the same storefront r"
         },
         "docs/gcc/tracker/axis-e-wallets-loyalty-and-financial-records.md": {
+            "e:28": "A gateway top-up of legal entity X credits only entity X's w",
             "e:351": "A refund cannot take points below zero (refuse, clamp or all",
             "e:352": "Admin, vendor, seller API and delivery-man deliveries earn p",
             "e:353": "Delivery credits the points recorded per line and a refund d",
             "e:377": "The reward is credited to the wallet of the market where the",
-            "e:415": "A ledger chain and a settlement are keyed by seller, legal e"
+            "e:413": "A seller ledger entry records its currency, is never edited ",
+            "e:415": "A ledger chain and a settlement are keyed by seller, legal e",
+            "e:48": "Points earned on a KW order leave the SA points balance unch",
+            "e:49": "Converting KW points credits only the KW wallet at the KW ex"
         },
         "docs/gcc/tracker/axis-f-themes-and-brand.md": {
             "f:47": "A publish in AE does not clear SA's cached theme, and does n",
@@ -624,7 +628,10 @@
         },
         "docs/gcc/tracker/axis-h-shipping-and-integrations.md": {
             "c:350": "The currency stamped on a provider fulfillment is the order'",
-            "h:105": "An address in each of the other five countries is checked ag"
+            "h:105": "An address in each of the other five countries is checked ag",
+            "h:189": "A cross-border order shows which tax applies and the duty, o",
+            "h:365": "noon listings are read into the product-mapping table so the",
+            "h:483": "The markets each channel serves are data verified against ve"
         },
         "docs/gcc/tracker/axis-i-marketing-policies-and-operations.md": {
             "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar",
@@ -633,9 +640,14 @@
             "i:181": "A marketing send is skipped for a customer with no consent f",
             "i:184": "Withdrawing consent stops the next send of the same schedule",
             "i:261": "A seller or vendor edits, switches and views only their own ",
+            "i:263": "A fixed discount above the eligible subtotal is refused with",
             "i:282": "Under the single-currency model a coupon is stored and redee",
+            "i:330": "A customer cannot redeem a coupon more often than its limit ",
             "i:332": "Limits and first order are counted per store, as the owner d",
+            "i:333": "A coupon with a total cap refuses the next redemption, also ",
             "i:357": "Each selected market has its own coupon amounts, currency, l",
+            "i:383": "Each storefront has its own language list, default language ",
+            "i:384": "Switching market keeps the customer's language when the new ",
             "i:636": "The marketplace order materializer follows the owner's rule,",
             "i:656": "A storefront the server marks sellable may sell; a non-Saudi",
             "i:660": "The cart and checkout screens show the notice and disable Pr"
@@ -643,11 +655,14 @@
         "docs/gcc/tracker/axis-j-flutter-customer-app.md": {
             "d:466": "A BNPL method is offered only where the storefront's account",
             "j:109": "SA, AE and QA prices print with two decimals and their own s",
+            "j:328": "Checkout and sign-up show the current storefront's approved ",
             "j:329": "An order carries the accepted document type, version and sto"
         },
         "docs/gcc/tracker/axis-k-flutter-seller-app.md": {
             "g:254": "The same employee holds module permissions per country (role",
             "k:206": "A seller or staff token carries the markets and entities it ",
+            "k:207": "Choosing a market in the app never grants access: X-Storefro",
+            "k:208": "A staff member can hold different permissions in different m",
             "k:391": "Staff devices have their own push tokens, or the owner accep",
             "k:413": "Shop banner and logo rules in registration and shop update d",
             "k:451": "Those actions are scoped by MARKET as well as by owner (**EV",
@@ -672,6 +687,7 @@
             "m:310": "An outcome is recorded where merges are decided (every Reque",
             "m:311": "Every Arabic string a pull request of lavkoo adds is on a na",
             "m:313": "A PR that needs a review cannot be merged without it (what i",
+            "m:332": "A staging environment exists behind authentication, with its",
             "m:333": "A seeder creates six storefronts with invented sellers, cust",
             "m:780": "A queued e-mail, SMS, WhatsApp or push message uses its stor",
             "m:859": "Each new table or historical-relation change is classified, ",

@@ -6,7 +6,7 @@
   {
    "row": "a:62",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: openmarket."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "a:211",
@@ -16,7 +16,7 @@
   {
    "row": "a:230",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: ownership."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "a:234",
@@ -31,12 +31,12 @@
   {
    "row": "a:430",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: openmarket."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "a:431",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: seventhmarket."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "a:466",
@@ -56,7 +56,7 @@
   {
    "row": "a:737",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: proofs."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "a:780",
@@ -76,12 +76,12 @@
   {
    "row": "b:75",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: appmoney."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "b:214",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: pair."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "b:363",
@@ -196,17 +196,17 @@
   {
    "row": "e:28",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: marketaccounts."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "e:48",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: marketaccounts."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "e:49",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: marketaccounts."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "e:119",
@@ -231,22 +231,22 @@
   {
    "row": "e:350",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: loyalty."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "e:351",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: e351, loyalty."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "e:352",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: loyalty."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "e:353",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: loyalty."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "e:375",
@@ -256,7 +256,7 @@
   {
    "row": "e:377",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: marketaccounts."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "e:395",
@@ -276,12 +276,12 @@
   {
    "row": "e:415",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: sellerbooks, payoutmarket."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "e:438",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: marketaccounts."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "f:71",
@@ -291,7 +291,7 @@
   {
    "row": "f:144",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: pair."
+   "outcome": "MET since, on a job that passed (fd6df7e6)."
   },
   {
    "row": "g:254",
@@ -331,7 +331,7 @@
   {
    "row": "h:189",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: taxregime. Waits outside the repositories for a tax reading for each route."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "h:213",
@@ -341,7 +341,7 @@
   {
    "row": "h:365",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: channels2."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "h:483",
@@ -351,7 +351,7 @@
   {
    "row": "h:484",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: channels2."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "h:715",
@@ -361,17 +361,17 @@
   {
    "row": "h:751",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: channelmaps."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "h:752",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: channelmaps."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "h:753",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: channelmaps."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "i:113",
@@ -396,27 +396,27 @@
   {
    "row": "i:261",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: coupons."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "i:282",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: coupons."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "i:332",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: coupons."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "i:357",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: coupons."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "i:386",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: proofs."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "i:412",
@@ -431,7 +431,7 @@
   {
    "row": "i:588",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: legal."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "i:590",
@@ -446,62 +446,62 @@
   {
    "row": "i:659",
    "verdict": "Built, and a proof, a run or a migration is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: proofs."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "i:856",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: legal."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "i:857",
    "verdict": "Built, and a proof, a run or a migration is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: proofs."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "i:858",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: legal."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "j:109",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: appmoney."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "j:329",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: appmoney."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "j:393",
    "verdict": "Built, and a proof, a run or a migration is missing. The second reader found the first answer sound.",
-   "outcome": "Built, waiting for a CI run: pair."
+   "outcome": "MET since, on a job that passed (fd6df7e6)."
   },
   {
    "row": "j:426",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: marketaccounts."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "j:427",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: marketaccounts."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "k:206",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: sellerreads."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "k:207",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: sellerscopes."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "k:208",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: sellerscopes."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "k:298",
@@ -531,22 +531,22 @@
   {
    "row": "k:413",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: sellerapp."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "k:451",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: payoutmarket."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "k:467",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: sellerapp."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "k:468",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: sellerapp."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "l:231",
@@ -581,7 +581,7 @@
   {
    "row": "l:333",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: twopeople."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "m:29",
@@ -591,7 +591,7 @@
   {
    "row": "m:287",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built and on the branches under review: gates."
+   "outcome": "MET since, on a job that passed (edcdb18d)."
   },
   {
    "row": "m:310",
@@ -601,7 +601,7 @@
   {
    "row": "m:311",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: arabiclist."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "m:313",
@@ -616,7 +616,7 @@
   {
    "row": "m:333",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: staging."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "m:334",
@@ -651,7 +651,7 @@
   {
    "row": "m:451",
    "verdict": "Built, and a proof, a run or a migration is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: proofs."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "m:452",
@@ -686,22 +686,22 @@
   {
    "row": "m:688",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: taxregime. Waits outside the repositories for a carrier and a tax reading for each route."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "m:712",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: pair."
+   "outcome": "MET since, on a job that passed (fd6df7e6)."
   },
   {
    "row": "m:757",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: ownstock."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "m:758",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: stop, markets, channels2."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "m:780",
@@ -736,7 +736,7 @@
   {
    "row": "m:930",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: myfatoorah, couriers, markets."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "m:949",
@@ -761,12 +761,12 @@
   {
    "row": "m:1015",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: sixmarkets. Where the data may stay is asked of a lawyer per country, apart from this row."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "m:1090",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: annex."
+   "outcome": "MET since, on a job that passed (c71e4d6d)."
   },
   {
    "row": "m:1152",
