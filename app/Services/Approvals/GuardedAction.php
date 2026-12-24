@@ -14,6 +14,10 @@ enum GuardedAction: string
     case StaffCountries = 'staff_countries';
     case CredentialChange = 'credential_change';
     case StoreSwitch = 'store_switch';
+    case SettlementDestination = 'settlement_destination';
+    case StockRelease = 'stock_release';
+    case IntegrationSwitch = 'integration_switch';
+    case LegalPage = 'legal_page';
     case Refund = 'refund';
 
     /** Lowering or switching off one of these settings: guarded by the setting it weakens, for as long as that setting is on. */
@@ -35,6 +39,10 @@ enum GuardedAction: string
             self::StaffCountries => 'second_approver_for_staff_countries',
             self::CredentialChange => 'second_approver_for_credentials',
             self::StoreSwitch => 'second_approver_for_store_switches',
+            self::SettlementDestination => 'second_approver_for_settlement_destinations',
+            self::StockRelease => 'second_approver_for_stock_releases',
+            self::IntegrationSwitch => 'second_approver_for_integration_switches',
+            self::LegalPage => 'second_approver_for_legal_pages',
             self::Refund, self::SecondApproverSetting => null,
         };
     }

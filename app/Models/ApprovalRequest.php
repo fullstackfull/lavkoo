@@ -30,7 +30,8 @@ class ApprovalRequest extends Model
         'required_approvals' => 'integer',
         'approvals_count' => 'integer',
         'requested_by' => 'integer',
-        'payload' => 'array',
+        // Kept as it is written and not as \u escapes, which would take three times the room for Arabic: the text of a page has to fit whole.
+        'payload' => 'json:unicode',
         'decided_at' => 'datetime',
         'expires_at' => 'datetime',
         'used_at' => 'datetime',

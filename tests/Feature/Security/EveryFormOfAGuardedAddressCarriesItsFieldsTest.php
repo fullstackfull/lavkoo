@@ -51,7 +51,7 @@ class EveryFormOfAGuardedAddressCarriesItsFieldsTest extends TestCase
             }
 
             $this->assertArrayHasKey($address, $forms, "{$address} asks for the password again and no form of the panel posts to it");
-            foreach ($forms[$address] as $form) {
+            foreach ($this->guardedAmong(forms: $forms[$address], route: $route, ask: self::ASKS_AGAIN) as $form) {
                 $checked++;
                 if (!$this->carries(form: $form, component: 'x-k.step-up')) {
                     $without[] = "{$form['view']} -> {$address}";
@@ -73,8 +73,13 @@ class EveryFormOfAGuardedAddressCarriesItsFieldsTest extends TestCase
         foreach ($this->addressesThat(ask: self::ASKS_A_SECOND_PERSON) as $address => $route) {
             $action = $this->kindOfChange(route: $route);
 
-            foreach ($forms[$address] ?? [] as $form) {
+            foreach ($this->guardedAmong(forms: $forms[$address] ?? [], route: $route, ask: self::ASKS_A_SECOND_PERSON) as $form) {
                 $checked++;
+                $this->assertSame(
+                    $this->stepsGuarded(route: $route, ask: self::ASKS_AGAIN),
+                    array_slice($this->stepsGuarded(route: $route, ask: self::ASKS_A_SECOND_PERSON), 1),
+                    "{$address}: the two guards of one address name the same steps",
+                );
                 $saysSo = in_array($address, self::ASK_FOR_THEIR_OWN_REASON, true)
                     ? str_contains($form['page'], "<x-k.second-approver action=\"{$action}\" :words=\"false\" />") && str_contains($form['source'], 'name="reason"')
                     : $this->carries(form: $form, component: 'x-k.step-up', attribute: "action=\"{$action}\"");
@@ -87,6 +92,20 @@ class EveryFormOfAGuardedAddressCarriesItsFieldsTest extends TestCase
 
         $this->assertSame([], $wrong, 'these forms may wait for a second person and do not say so, or say it for another kind of change');
         $this->assertGreaterThanOrEqual(40, $checked, 'the walk found almost no form, so it is reading the wrong views and proves nothing');
+    }
+
+    /**
+     * A button that deletes a row sends a form that has no button of its own: the script asks first, in a dialog that draws the fields of that form
+     * and puts them in it before it is sent.
+     */
+    public function test_the_script_that_asks_before_a_form_deletes_draws_the_fields_of_the_form_and_sends_them_with_it(): void
+    {
+        $script = (string) file_get_contents(base_path('public/assets/backend/admin/js/custom.js'));
+
+        $this->assertSame(1, preg_match('/\$\("\.delete-data"\)\.on\(.*?\n\}\);\n/s', $script, $listener));
+        $this->assertStringContainsString('= PanelConfirmation.fieldsOf(form);', $listener[0], 'the dialog opens without the fields');
+        $this->assertStringContainsString('PanelConfirmation.under(', $listener[0], 'the dialog does not draw them');
+        $this->assertStringContainsString('form.append(asked);', $listener[0], 'the form is sent without what was typed in them');
     }
 
     /**
@@ -129,11 +148,38 @@ class EveryFormOfAGuardedAddressCarriesItsFieldsTest extends TestCase
         return $found;
     }
 
+    /**
+     * The forms that send a step the address guards. An address that ends in the step may guard only some of its steps, and the form that sends
+     * another one says which it sends.
+     *
+     * @param list<array{view: string, source: string, page: string}> $forms
+     * @return list<array{view: string, source: string, page: string}>
+     */
+    private function guardedAmong(array $forms, RoutingRoute $route, string $ask): array
+    {
+        $steps = $this->stepsGuarded(route: $route, ask: $ask);
+        $steps = $ask === self::ASKS_A_SECOND_PERSON ? array_slice($steps, 1) : $steps;
+
+        return $steps === [] ? $forms : array_values(array_filter(
+            $forms,
+            static fn (array $form): bool => preg_match('/\baction\s*=\s*"[^"]*\'action\'\s*=>\s*\'([^\']+)\'/', $form['source'], $sent) !== 1 || in_array($sent[1], $steps, true),
+        ));
+    }
+
+    /** @return list<string> what the guard of a route is given: for a second person the kind of change first, and then for both the steps they guard */
+    private function stepsGuarded(RoutingRoute $route, string $ask): array
+    {
+        $name = rtrim($ask, ':');
+        $guard = array_filter($this->declaredMiddleware(route: $route), static fn (string $one): bool => $one === $name || str_starts_with($one, $name . ':'));
+
+        return array_values(array_filter(explode(',', substr((string) reset($guard), strlen($name) + 1))));
+    }
+
     private function kindOfChange(RoutingRoute $route): string
     {
         $asks = array_filter($this->declaredMiddleware(route: $route), static fn (string $middleware): bool => str_starts_with($middleware, self::ASKS_A_SECOND_PERSON));
 
-        return substr((string) reset($asks), strlen(self::ASKS_A_SECOND_PERSON));
+        return explode(',', substr((string) reset($asks), strlen(self::ASKS_A_SECOND_PERSON)))[0];
     }
 
     /**

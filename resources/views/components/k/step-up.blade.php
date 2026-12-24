@@ -14,9 +14,10 @@
 
     `$form` names the form the fields belong to when they cannot stand inside it. `$dialog` is for a form that is sent from a dialog and has
     no button of its own to put a field beside: the fields wait in a template that the dialog draws (`common/panel-confirmation.js`), and
-    there is no template at all while nothing is asked. The same goes for the box that a `class` asks for. `$asks` is `<x-k.second-approver>`'s.
+    there is no template at all while nothing is asked. The same goes for the box that a `class` asks for. `$asks` and `$words` are
+    `<x-k.second-approver>`'s.
 --}}
-@props(['id' => 'step-up', 'action' => null, 'form' => null, 'dialog' => false, 'asks' => null])
+@props(['id' => 'step-up', 'action' => null, 'form' => null, 'dialog' => false, 'asks' => null, 'words' => true])
 @php
     $asksForThePassword = app(\App\Services\Staff\AdminStepUp::class)->isRequired();
     $asks ??= $action !== null
@@ -35,7 +36,7 @@
                autocomplete="off"
                maxlength="100">
     @endif
-    <x-k.second-approver :id="$id" :form="$form" :asks="$asks" />
+    <x-k.second-approver :id="$id" :form="$form" :asks="$asks" :words="$words" />
     @if ($attributes->has('class'))</div>@endif
     @if ($dialog)</template>@endif
 @endif

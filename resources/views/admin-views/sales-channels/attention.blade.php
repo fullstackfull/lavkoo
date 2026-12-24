@@ -144,6 +144,7 @@
                                             @csrf
                                             <input class="form-control form-control-sm" type="text" name="note" required maxlength="2000"
                                                    placeholder="{{ translate('why_may_this_order_go_on') }}" aria-label="{{ translate('why_may_this_order_go_on') }}">
+                                            <x-k.step-up :id="'release-' . $item->source . '-' . $item->id" action="stock_release" :words="false" />
                                             <button class="btn btn-outline-primary btn-sm text-nowrap" type="submit">{{ translate('let_this_order_through') }}</button>
                                         </form>
                                     @elseif ($item->allows('release'))

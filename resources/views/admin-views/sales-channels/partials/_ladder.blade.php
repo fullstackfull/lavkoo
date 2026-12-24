@@ -60,12 +60,14 @@
                             <textarea class="form-control form-control-sm" id="{{ $reasonField }}" name="approval_reason" rows="2" minlength="5" maxlength="500" required>{{ $errors->hasBag($bag) ? old('approval_reason') : '' }}</textarea>
                             @if ($errors->getBag($bag)->has('approval_reason'))<div class="text-danger fs-12" role="alert">{{ $errors->getBag($bag)->first('approval_reason') }}</div>@endif
                         @endif
+                        <x-k.step-up :id="$reasonField . '-on'" action="integration_switch" :words="!$rung->needsApproval()" />
                         <div><button class="btn btn-primary btn-sm" type="submit" @disabled(!$rung->canSwitchOn())>{{ translate($rung->needsApproval() ? 'approve_and_switch_on' : 'switch_on') }}</button></div>
                     </form>
                 @else
                     @if ($rung->needsApproval())
                         @if ($rung->approval)
                             <form method="POST" action="{{ route('admin.sales-channels.accounts.approval', ['account' => $account, 'scope' => $capability->value, 'action' => 'revoke']) }}" onsubmit="return confirm(@js(translate('withdraw_approval_confirm')))">@csrf
+                                <x-k.step-up :id="$reasonField . '-withdraw'" action="integration_switch" />
                                 <button class="btn btn-outline-danger btn-sm" type="submit">{{ translate('withdraw_approval') }}</button>
                             </form>
                         @else
@@ -73,12 +75,14 @@
                                 <label class="form-label fs-12 mb-0" for="{{ $reasonField }}-again">{{ translate('approval_reason') }}</label>
                                 <textarea class="form-control form-control-sm" id="{{ $reasonField }}-again" name="approval_reason" rows="2" minlength="5" maxlength="500" required>{{ $errors->hasBag($approvalBag) ? old('approval_reason') : '' }}</textarea>
                                 @if ($errors->getBag($approvalBag)->has('approval_reason'))<div class="text-danger fs-12" role="alert">{{ $errors->getBag($approvalBag)->first('approval_reason') }}</div>@endif
+                                <x-k.step-up :id="$reasonField . '-again'" action="integration_switch" :words="false" />
                                 <div><button class="btn btn-primary btn-sm" type="submit">{{ translate('approve_again') }}</button></div>
                             </form>
                         @endif
                     @endif
                     <form method="POST" action="{{ route('admin.sales-channels.accounts.capability', ['account' => $account, 'capability' => $capability->value, 'action' => 'disable']) }}"
                           onsubmit="return confirm(@js($switchOffQuestion))">@csrf
+                        <x-k.step-up :id="$reasonField . '-off'" action="integration_switch" />
                         <button class="btn btn-outline-secondary btn-sm" type="submit">{{ translate('switch_off') }}</button>
                     </form>
                 @endif
@@ -105,6 +109,7 @@
                 <div class="fs-12 mt-1">{{ $approval['by'] ?? '—' }} · {{ $approval['at']?->format('Y-m-d H:i') ?? '—' }}
                     @if ($approval['reason'])<span class="text-muted text-break">· {{ $approval['reason'] }}</span>@endif</div>
                 <form method="POST" action="{{ route('admin.sales-channels.accounts.approval', ['account' => $account, 'scope' => $scope, 'action' => 'revoke']) }}" class="mt-2" onsubmit="return confirm(@js(translate('withdraw_approval_confirm')))">@csrf
+                    <x-k.step-up :id="'withdraw-' . $scope" action="integration_switch" />
                     <button class="btn btn-outline-danger btn-sm" type="submit">{{ translate('withdraw_approval') }}</button>
                 </form>
             @else
@@ -112,6 +117,7 @@
                     <label class="form-label fs-12 mb-0" for="reason-{{ $scope }}">{{ translate('approval_reason') }}</label>
                     <textarea class="form-control form-control-sm" id="reason-{{ $scope }}" name="approval_reason" rows="2" minlength="5" maxlength="500" required>{{ $errors->hasBag('approval_' . $scope) ? old('approval_reason') : '' }}</textarea>
                     @if ($errors->getBag('approval_' . $scope)->has('approval_reason'))<div class="text-danger fs-12" role="alert">{{ $errors->getBag('approval_' . $scope)->first('approval_reason') }}</div>@endif
+                    <x-k.step-up :id="'approve-' . $scope" action="integration_switch" :words="false" />
                     <div><button class="btn btn-primary btn-sm" type="submit">{{ translate('approve') }}</button></div>
                 </form>
             @endif

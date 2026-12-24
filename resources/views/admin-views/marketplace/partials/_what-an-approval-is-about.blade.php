@@ -13,7 +13,11 @@
         <div>{{ translate('reason') }}: <span class="text-body">{{ $req->request_note }}</span></div>
         @if (!empty($what['about']))<div>{{ translate('who_or_what_it_changes') }}: <span class="text-body">{{ $what['about'] }}</span></div>@endif
         @foreach (($what['shown'] ?? []) + $settings as $name => $value)
-            <div>{{ translate($name) }}: <span class="text-body">{{ $said($value) }}</span></div>
+            @if (is_string($value) && mb_strlen($value) > 300)
+                <details><summary>{{ translate($name) }}</summary><div class="text-body overflow-auto" style="max-height: 24rem; white-space: pre-wrap;" dir="auto">{{ $value }}</div></details>
+            @else
+                <div>{{ translate($name) }}: <span class="text-body">{{ $said($value) }}</span></div>
+            @endif
         @endforeach
         @if (!empty($what['fields']))<div>{{ translate('fields_filled_in_and_not_shown') }}: <code>{{ implode(', ', $what['fields']) }}</code></div>@endif
         <div>{{ translate('where_it_is_done') }}: <code>{{ $what['screen'] ?? $what['operation'] ?? '' }}</code></div>

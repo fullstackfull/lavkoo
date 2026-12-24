@@ -444,6 +444,26 @@ class PolicyRegistry
                     'label' => 'a_store_is_opened_paused_or_closed',
                     'help' => 'the_state_of_a_country_store_the_default_store_maintenance_mode_and_the_in_house_shop',
                 ],
+                'second_approver_for_settlement_destinations' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'an_account_customers_transfer_money_to_is_changed',
+                    'help' => 'the_offline_payment_methods_a_company_account_with_a_gateway_is_changed_with_its_keys',
+                ],
+                'second_approver_for_stock_releases' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'goods_that_were_held_back_are_released',
+                    'help' => 'a_shipment_sent_by_hand_and_a_marketplace_order_let_through_after_its_market_stopped',
+                ],
+                'second_approver_for_legal_pages' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'a_page_of_terms_or_policies_customers_read_is_changed',
+                    'help' => 'the_pages_every_store_shares_a_legal_text_of_one_country_always_needs_somebody_who_did_not_write_it',
+                ],
+                'second_approver_for_integration_switches' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'an_integration_is_switched_on_or_off',
+                    'help' => 'payment_gateways_messages_file_storage_and_marketplace_accounts_a_carrier_is_switched_together_with_its_keys',
+                ],
                 'second_approver_refund_amount_sar' => [
                     'type' => 'decimal', 'default' => 0.0, 'min' => 0, 'max' => 100000000,
                     'label' => 'refund_amount_from_which_a_second_person_approves_sar',

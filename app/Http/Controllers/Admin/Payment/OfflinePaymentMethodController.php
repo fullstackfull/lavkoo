@@ -145,7 +145,7 @@ class OfflinePaymentMethodController extends BaseController
     {
         $method = $this->offlinePaymentMethodRepo->getFirstWhere(params: ['id' => $request['id']]);
         if ($method) {
-            $this->offlinePaymentMethodRepo->update(id: $method['id'], data: ['status' => $method['status'] == 1 ? 0 : 1]);
+            $this->offlinePaymentMethodRepo->update(id: $method['id'], data: ['status' => $request->boolean('status') ? 1 : 0]);
             updateSetupGuideCacheKey(key: 'offline_payment_setup', panel: 'admin');
             return response()->json([
                 'success_status' => 1,

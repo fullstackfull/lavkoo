@@ -66,6 +66,7 @@ return [
     'app/Rules/NewCouponCountryInStaffScope.php' => ['STOREFRONT' => ['validate' => 1]],
     'app/Rules/NewProductCountryInStaffScope.php' => ['STOREFRONT' => ['validate' => 1]],
     'app/Services/Accounting/Odoo/OdooConnections.php' => ['COUNTRY' => ['attributeTo' => 2]],
+    'app/Services/Approvals/GoodsWaitingToLeave.php' => ['COUNTRY' => ['ofAShipment' => 1]],
     'app/Services/Approvals/PanelChange.php' => ['COUNTRY' => ['countryOf' => 1]],
     'app/Services/Approvals/RefundApproval.php' => ['COUNTRY' => ['whyAPayLaterRefundWaits' => 1, 'marketOf' => 1]],
     'app/Services/AuditLogger.php' => ['STOREFRONT' => ['marketOf' => 1, 'trailNamesItsMarket' => 1]],

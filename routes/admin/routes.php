@@ -136,7 +136,8 @@ Route::prefix('admin')->as('admin.')->middleware(['admin', 'actch:admin_panel'])
         Route::put('/zender/settings', [ZenderSettingController::class, 'update'])->name('zender.settings.update')
             ->middleware(['admin_step_up', 'second_approver:credential_change']);
         Route::post('/zender/test', [ZenderSettingController::class, 'test'])->name('zender.test');
-        Route::post('/zender/toggle', [ZenderSettingController::class, 'toggleStatus'])->name('zender.settings.toggle');
+        Route::post('/zender/toggle', [ZenderSettingController::class, 'toggleStatus'])->name('zender.settings.toggle')
+            ->middleware(['admin_step_up', 'second_approver:integration_switch']);
 
         Route::prefix('integrations/manual-message')
             ->as('integrations.manual-message.')
@@ -1396,7 +1397,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
                     // merchant account at once. `admin_step_up` asks the employee to prove who they are again; inert while the switch is off.
                     // Every write of a credential in the panel carries both of these, and `EveryCredentialWriteOfThePanelAsksAgainTest` lists them.
                     Route::put('addon-payment-set', 'UpdatePaymentConfig')->name('addon-payment-set')->middleware(['admin_step_up', 'second_approver:credential_change']);
-                    Route::post('payment-status', 'UpdateStatus')->name('payment-status');
+                    Route::post('payment-status', 'UpdateStatus')->name('payment-status')->middleware(['admin_step_up', 'second_approver:integration_switch']);
                     // D2-V1: the refusal of a currency a gateway cannot take, which had no screen and so could only be
                     // switched on by a hand-written settings row.
                     Route::post('currency-refusal', 'UpdateCurrencyRefusal')->name('currency-refusal');
@@ -1489,11 +1490,12 @@ Route::post(
                 Route::controller(OfflinePaymentMethodController::class)->group(function () {
                     Route::get('index', 'index')->name('index');
                     Route::get('add', 'getAddView')->name('add');
-                    Route::post('add', 'add');
+                    // The account these name is where a customer transfers the money of an order to: changing it asks who is asking and, by policy, a second person.
+                    Route::post('add', 'add')->middleware(['admin_step_up', 'second_approver:settlement_destination']);
                     Route::get('update/{id}', 'getUpdateView')->name('update');
-                    Route::post('update/{id}', 'update');
-                    Route::post('delete', 'delete')->name('delete');
-                    Route::post('update-status', 'updateStatus')->name('update-status');
+                    Route::post('update/{id}', 'update')->middleware(['admin_step_up', 'second_approver:settlement_destination']);
+                    Route::post('delete', 'delete')->name('delete')->middleware(['admin_step_up', 'second_approver:settlement_destination']);
+                    Route::post('update-status', 'updateStatus')->name('update-status')->middleware(['admin_step_up', 'second_approver:settlement_destination']);
                 });
             });
 
@@ -1525,7 +1527,7 @@ Route::post(
             Route::group(['prefix' => 'storage-connection-settings', 'as' => 'storage-connection-settings.'], function () {
                 Route::controller(StorageConnectionSettingsController::class)->group(function () {
                     Route::get('index', 'index')->name('index');
-                    Route::post('update-storage-type', 'updateStorageType')->name('update-storage-type');
+                    Route::post('update-storage-type', 'updateStorageType')->name('update-storage-type')->middleware(['admin_step_up', 'second_approver:integration_switch']);
                     Route::post('s3-credential', 'updateS3Credential')->name('s3-credential')->middleware(['admin_step_up', 'second_approver:credential_change']);
                 });
             });
@@ -1926,12 +1928,13 @@ Route::post(
             Route::controller(PagesController::class)->group(function () {
                 Route::get('list', 'index')->name('list');
                 Route::get('add', 'getAddView')->name('add');
-                Route::post('add', 'getAdd');
+                // What these write is what customers are told their rights are: it asks who is asking and, by policy, a second person.
+                Route::post('add', 'getAdd')->middleware(['admin_step_up', 'second_approver:legal_page']);
                 Route::get('update', 'getUpdateView')->name('update');
-                Route::post('update', 'getUpdate');
+                Route::post('update', 'getUpdate')->middleware(['admin_step_up', 'second_approver:legal_page']);
                 Route::post('delete-image', 'getDeleteImage')->name('delete.image');
-                Route::post('delete', 'getDelete')->name('delete');
-                Route::post('update-status', 'updateStatus')->name('update-status');
+                Route::post('delete', 'getDelete')->name('delete')->middleware(['admin_step_up', 'second_approver:legal_page']);
+                Route::post('update-status', 'updateStatus')->name('update-status')->middleware(['admin_step_up', 'second_approver:legal_page']);
             });
 
             Route::controller(FeaturesSectionController::class)->group(function () {

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Approvals\OneStepOfTheAddress;
 use App\Services\Staff\AdminStepUp;
 use Closure;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -16,6 +17,8 @@ use Illuminate\Http\Request;
  * It refuses rather than redirects to a confirmation page, and the refusal is the whole point: a sensitive action that is not confirmed
  * must write NOTHING. The employee proves who they are by sending their own password with the action, which the panel asks for in the
  * screen's own confirmation field; until a screen carries that field the action is refused, which is why the switch above this ships off.
+ *
+ * An address that ends in the step a person takes may name the steps it asks for: `admin_step_up:release` ({@see OneStepOfTheAddress}).
  */
 class EnsureAdminStepUp
 {
@@ -23,9 +26,9 @@ class EnsureAdminStepUp
     {
     }
 
-    public function handle(Request $request, Closure $next): mixed
+    public function handle(Request $request, Closure $next, string ...$steps): mixed
     {
-        if (!$this->stepUp->isRequired()) {
+        if (!OneStepOfTheAddress::isAmong(request: $request, steps: $steps) || !$this->stepUp->isRequired()) {
             return $next($request);
         }
 

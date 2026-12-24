@@ -88,6 +88,7 @@
                                                 <form action="{{route('admin.third-party.offline-payment-method.update-status')}}" method="post" id="method-status{{$method['id']}}-form" class="method-status-form">
                                                     @csrf
                                                     <input type="hidden" name="id" value="{{$method['id']}}">
+                                                    <x-k.step-up :id="'transfer-switch-' . $method['id']" action="settlement_destination" dialog />
                                                     <label class="switcher mx-auto" for="method-status{{$method['id']}}">
                                                         <input
                                                             class="switcher_input custom-modal-plugin"
@@ -123,6 +124,7 @@
                                                 <form action="{{route('admin.third-party.offline-payment-method.delete')}}" method="post" id="delete-method-name-{{ $method->id }}">
                                                     @csrf
                                                     <input type="hidden" value="{{ $method->id }}" name="id" required>
+                                                    <x-k.step-up :id="'transfer-delete-' . $method->id" action="settlement_destination" dialog />
                                                 </form>
                                             </td>
                                         </tr>

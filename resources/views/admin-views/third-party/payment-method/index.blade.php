@@ -209,6 +209,7 @@
                                                       id="payment-{{ $gateway->key_name}}-status-form">
                                                     @csrf
                                                     <input name="key_name" value="{{ $gateway->key_name }}" hidden>
+                                                    <x-k.step-up :id="'payment-switch-' . $gateway->key_name" action="integration_switch" dialog />
                                                     <label class="switcher" for="payment-{{ $gateway->key_name}}-status">
                                                         <input
                                                             class="switcher_input custom-modal-plugin"

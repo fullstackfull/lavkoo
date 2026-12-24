@@ -11,7 +11,7 @@
   {
    "row": "a:211",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built and reviewed, under repair: identity."
+   "outcome": "MET since, on a job that passed (60c6f4ae)."
   },
   {
    "row": "a:230",
@@ -66,12 +66,12 @@
   {
    "row": "b:29",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: auctions."
+   "outcome": "MET since, on a job that passed (9c828406)."
   },
   {
    "row": "b:52",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built and reviewed, under repair: prices."
+   "outcome": "MET since, on a job that passed (9c828406)."
   },
   {
    "row": "b:75",
@@ -86,12 +86,12 @@
   {
    "row": "b:363",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built and reviewed, under repair: prices."
+   "outcome": "MET since, on a job that passed (9c828406)."
   },
   {
    "row": "b:404",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built and reviewed, under repair: identity."
+   "outcome": "MET since, on a job that passed (60c6f4ae)."
   },
   {
    "row": "c:350",
@@ -116,7 +116,7 @@
   {
    "row": "d:144",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, reviewed and repaired, not yet on those branches: moneyrows. Built and reviewed, under repair: statements."
+   "outcome": "MET since, on a job that passed (60c6f4ae)."
   },
   {
    "row": "d:145",
@@ -176,7 +176,7 @@
   {
    "row": "d:614",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built, reviewed and repaired, not yet on those branches: moneyrows. Built and reviewed, under repair: gatewaysleft."
+   "outcome": "MET since, on a job that passed (60c6f4ae)."
   },
   {
    "row": "d:637",
@@ -221,7 +221,7 @@
   {
    "row": "e:305",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: auctions."
+   "outcome": "MET since, on a job that passed (9c828406)."
   },
   {
    "row": "e:331",
@@ -286,7 +286,7 @@
   {
    "row": "f:71",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: themesurface."
+   "outcome": "MET since, on a job that passed (60c6f4ae)."
   },
   {
    "row": "f:144",
@@ -296,17 +296,17 @@
   {
    "row": "g:254",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Being built: roles."
+   "outcome": "MET since, on a job that passed (60c6f4ae)."
   },
   {
    "row": "g:255",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Being built: roles."
+   "outcome": "MET since, on a job that passed (60c6f4ae)."
   },
   {
    "row": "g:297",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built and reviewed, under repair: approvals."
+   "outcome": "MET since, on a job that passed (60c6f4ae)."
   },
   {
    "row": "g:298",
@@ -316,17 +316,17 @@
   {
    "row": "g:341",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built and reviewed, under repair: accounts. Waits outside the repositories for the owner's run on the live database after a backup."
+   "outcome": "MET since, on a job that passed (60c6f4ae)."
   },
   {
    "row": "g:342",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built and reviewed, under repair: accounts."
+   "outcome": "MET since, on a job that passed (60c6f4ae)."
   },
   {
    "row": "h:105",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: addresses."
+   "outcome": "MET since, on a job that passed (60c6f4ae)."
   },
   {
    "row": "h:189",
@@ -561,12 +561,12 @@
   {
    "row": "l:329",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built and reviewed, under repair: platformapp."
+   "outcome": "MET since, on a job that passed (60c6f4ae)."
   },
   {
    "row": "l:330",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built and reviewed, under repair: platformapp."
+   "outcome": "MET since, on a job that passed (60c6f4ae)."
   },
   {
    "row": "l:331",
@@ -581,7 +581,7 @@
   {
    "row": "l:333",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: twopeople."
+   "outcome": "Built, waiting for a CI run: twopeople."
   },
   {
    "row": "m:29",
@@ -676,7 +676,7 @@
   {
    "row": "m:666",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built and reviewed, under repair: prices."
+   "outcome": "MET since, on a job that passed (9c828406)."
   },
   {
    "row": "m:686",

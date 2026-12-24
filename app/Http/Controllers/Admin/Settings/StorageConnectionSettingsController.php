@@ -6,6 +6,7 @@ use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Http\Requests\Admin\S3CredentialAddOrUpdateRequest;
+use App\Http\Requests\Admin\StorageTypeRequest;
 use App\Traits\FileManagerTrait;
 use Aws\S3\S3Client;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -45,7 +46,7 @@ class StorageConnectionSettingsController extends BaseController
         ]);
     }
 
-    public function updateStorageType(Request $request): JsonResponse|RedirectResponse
+    public function updateStorageType(StorageTypeRequest $request): JsonResponse|RedirectResponse
     {
         if (config('app.mode') == 'demo') {
             if ($request->ajax()) {
@@ -57,7 +58,7 @@ class StorageConnectionSettingsController extends BaseController
             }
         }
 
-        $type = $request['status'] == "1" ? $request['type'] : ($request['type'] == 'public' ? 's3' : 'public');
+        $type = StorageTypeRequest::placeChosenIn(request: $request);
 
         $this->updateStorageConnectionType($type);
         if ($type == 's3') {

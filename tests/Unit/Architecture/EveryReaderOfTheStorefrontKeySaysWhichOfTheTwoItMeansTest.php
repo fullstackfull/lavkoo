@@ -65,6 +65,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/Address/AddressCatalog.php' => 'the regions and cities a customer chooses from are the country\'s',
         'app/Services/Address/CheckoutAddressGuard.php' => 'a sale crosses a border when the country of the shop is not the country of the address',
         'app/Services/Address/CityAliasNamespace.php' => 'a city is called the same in every shop of a country',
+        'app/Services/Approvals/GoodsWaitingToLeave.php' => 'the people who may let the goods of an order go are those of the country it was sold in',
         'app/Services/Approvals/PanelChange.php' => 'the people who may agree to new keys of a merchant account are those of its country',
         'app/Services/Approvals/RefundApproval.php' => 'who may agree to a refund is an administrator of the country the order was sold in',
         'app/Services/AuditTrail.php' => 'the line of a merchant account names the country whose company opened it',

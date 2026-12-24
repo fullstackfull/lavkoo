@@ -32,6 +32,9 @@ class ProviderFulfillmentController extends Controller
 {
     public const ACTIONS = ['release', 'confirm-not-created', 'link', 'mark-delivered', 'mark-cancelled', 'cancel', 'redispatch', 'refresh'];
 
+    /** Actions after which goods leave a warehouse: the route asks more of whoever takes them. */
+    public const SENDS_GOODS = ['release', 'confirm-not-created', 'redispatch'];
+
     /** Actions that assert something a person checked: they must say what and why. */
     private const NEEDS_REASON = ['confirm-not-created', 'link', 'mark-delivered', 'mark-cancelled', 'redispatch'];
 

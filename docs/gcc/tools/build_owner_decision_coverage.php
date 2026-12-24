@@ -139,7 +139,7 @@ const ANSWERED_BY = [
     'k:468' => 'offline-sale',
     'l:331' => 'gcc-20-levels',
     // `l:332` left on 2026-12-22: it says what a stop leaves working, which is no act of level 3, and the row is MET.
-    'l:333' => 'gcc-20-levels',
+    // `l:333` left on 2026-12-23: the seven acts wait for a second person in the panel, which opens no level of GCC-20.
     'm:287' => 'hotfix-engine-run',
     'm:310' => 'branch-protection',
     'm:313' => 'branch-protection',

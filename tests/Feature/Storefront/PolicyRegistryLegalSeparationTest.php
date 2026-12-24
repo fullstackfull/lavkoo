@@ -73,6 +73,7 @@ class PolicyRegistryLegalSeparationTest extends TestCase
         ],
         'second_approver' => [
             'second_approver_for_role_changes', 'second_approver_for_staff_countries', 'second_approver_for_credentials', 'second_approver_for_store_switches',
+            'second_approver_for_settlement_destinations', 'second_approver_for_stock_releases', 'second_approver_for_legal_pages', 'second_approver_for_integration_switches',
             'second_approver_refund_amount_sar', 'second_approver_refund_amount_aed', 'second_approver_refund_amount_kwd',
             'second_approver_refund_amount_qar', 'second_approver_refund_amount_bhd', 'second_approver_refund_amount_omr',
         ],
