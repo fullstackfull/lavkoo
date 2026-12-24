@@ -3,30 +3,26 @@
 namespace Tests\Feature\Payments;
 
 use App\Enums\GlobalConstant;
-use App\Http\Controllers\Customer\PaymentController;
 use App\Models\User;
 use App\Services\Payments\GatewayCurrencyDecision;
 use App\Services\Payments\GatewayCurrencySupport;
 use App\Services\Payments\PaymentGatewayCatalog;
 use App\Services\Payments\WhatAPaymentIsWorth;
 use Illuminate\Support\Facades\DB;
+use LogicException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * A gateway payment in a currency the gateway cannot take is REFUSED, not silently turned into a
- * different currency (D2-V1).
+ * A payment is charged in the customer's own currency, or in the market's, or not at all (D2-V1, axis-d:811: "No payment path falls back to USD or to
+ * the first active currency").
  *
- * Three places start a gateway payment, and all three resolved a currency the gateway would accept and
- * then CONVERTED the amount into it. Measured on this repository at the base of this branch
- * (222fe1eb), a customer browsing in Saudi Riyal who owed 375 SAR and chose SSLCommerz -- which takes
- * Bangladeshi Taka and nothing else -- was handed to the gateway for 11,000 BDT; with the Taka row
- * switched off, for 100 USD; and with Paystack, which takes six currencies and no Riyal, again for
- * 100 USD. The figures below are those measurements, not remembered numbers, and the switched-off
- * cases still assert them.
+ * Three places start a payment through a gateway, and all three used to resolve a currency the gateway would accept and to CONVERT the amount into
+ * it: a customer who owed 375 riyals and chose SSLCommerz, which takes Bangladeshi taka and nothing else, was handed over for 11,000 taka, for 100
+ * dollars where the taka was switched off, and for 100 dollars again with Paystack, which takes six currencies and no riyal. The owner decided on
+ * 2026-12-24 that the market's currency and the currencies the gateway's account takes are what a payment may be charged in.
  *
- * Every refusal here is driven through the route the website or the phone really posts to, with the
- * request the middleware leaves, because the one thing this guard must do is run on the real path: the
- * routing guard on this same controller was shipped broken precisely because its tests called the
- * service instead of the route.
+ * Every case is driven through the route the website or the phone really posts to, with the request the middleware leaves: the routing guard on this
+ * same controller was shipped broken precisely because its tests called the service instead of the route.
  */
 class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
 {
@@ -45,10 +41,10 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
     /** Takes Bangladeshi Taka and nothing else: cannot take a Riyal, and has exactly one declared currency. */
     private const ONE_CURRENCY_GATEWAY = 'ssl_commerz';
 
-    /** Takes six currencies, none of them a Riyal: the other side of the count the resolver branches on. */
+    /** Takes six currencies, and neither a Riyal nor a dollar. */
     private const MANY_CURRENCY_GATEWAY = 'paystack';
 
-    /** Declares Kuwaiti Dinar and Saudi Riyal. */
+    /** Takes the Kuwaiti Dinar and the Saudi Riyal, which this store prices in, and not the dollar. */
     private const GATEWAY_THAT_TAKES_RIYAL = 'fatoorah';
 
     protected function setUp(): void
@@ -362,53 +358,51 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
         $this->assertNothingWasWritten(ordersTheTestMade: 1);
     }
 
-    // ---------------------------------------------------------------- the switch off: today, unchanged
+    // ---------------------------------------------------------------- as it ships: the market's own currency, or a refusal
 
     /**
-     * Every figure here was measured on a worktree at this branch's base, 222fe1eb, through these same
-     * routes. With the switch in its shipped state the three callers must still produce them -- the
-     * substitution into another currency and the fall-through to USD included.
+     * A customer who shops in dollars, and a gateway that takes riyals and no dollars. Each figure can be worked out by hand: the cart holds 100 of the
+     * stored unit, the edited order still owes 40 of it, and the 100 dollars typed for the wallet are 375 riyals.
      */
-    public function test_with_the_switch_off_all_three_callers_convert_exactly_as_they_do_today(): void
+    public function test_as_shipped_the_markets_own_currency_is_charged_where_the_customers_is_not_taken(): void
     {
         $this->aMultiCurrencyStore();
-        $this->theOldReadingOfAPaymentIsPutBack();
-        $this->assertFalse(app(GatewayCurrencySupport::class)->enabled(), 'the refusal is not off in the shipped state');
+        $this->assertFalse(app(GatewayCurrencySupport::class)->enabled(), 'the stricter switch is not off in the shipped state');
 
-        $this->startsAppPayment(self::ONE_CURRENCY_GATEWAY, 'SAR')->assertOk();
-        $this->assertSame(['currency' => 'BDT', 'amount' => 11000.0], $this->theCharge(), 'the payment start no longer converts as it did');
-
-        // The wallet top-up is the one caller whose figure is NOT today's any more, and the reason is a different guard:
-        // today's reading of a 100 riyal request is 11,000 Taka -- a hundred DOLLARS -- so the start is refused while the
-        // stored unit of a payment is undecided (E-V2). Both figures are asserted: the refusal first, then what the same
-        // request charges once the unit is settled, which is 100 riyals' worth of Taka.
-        DB::table('payment_requests')->delete();
-        $this->topsUpTheWallet(self::ONE_CURRENCY_GATEWAY, 'SAR')
-            ->assertStatus(422)
-            ->assertJsonPath('code', 'payment_conversion_not_settled');
-        $this->assertSame(0, $this->paymentRequests(), 'a refused top-up wrote a payment row');
-
-        $this->theStoredUnitOfAPaymentIsSettled();
-        $this->topsUpTheWallet(self::ONE_CURRENCY_GATEWAY, 'SAR')->assertOk();
-        $this->assertSame(['currency' => 'BDT', 'amount' => 2933.33], $this->theCharge(), 'the wallet top-up no longer converts as it did');
-        $this->theOldReadingOfAPaymentIsPutBack();
+        $this->startsAppPayment(self::GATEWAY_THAT_TAKES_RIYAL, 'USD')->assertOk();
+        $this->assertSame(['currency' => 'SAR', 'amount' => 375.0], $this->theCharge(), 'the payment start');
 
         DB::table('payment_requests')->delete();
-        $this->paysTheDueAmount(self::ONE_CURRENCY_GATEWAY, 'SAR')->assertOk();
-        $this->assertSame(['currency' => 'BDT', 'amount' => 4400.0], $this->theCharge(), "an order edit's due payment no longer converts as it did");
+        $this->topsUpTheWallet(self::GATEWAY_THAT_TAKES_RIYAL, 'USD')->assertOk();
+        $this->assertSame(['currency' => 'SAR', 'amount' => 375.0], $this->theCharge(), 'the wallet top-up');
+
+        DB::table('payment_requests')->delete();
+        $this->paysTheDueAmount(self::GATEWAY_THAT_TAKES_RIYAL, 'USD')->assertOk();
+        $this->assertSame(['currency' => 'SAR', 'amount' => 150.0], $this->theCharge(), "an order edit's due payment");
     }
 
-    public function test_with_the_switch_off_the_fall_through_to_usd_is_still_exactly_what_it_was(): void
+    /**
+     * The three figures this class was written about, none of which is charged any more: 11,000 taka from the gateway that takes only those, and 100
+     * dollars from the one that takes six currencies and from the first one with the taka switched off.
+     */
+    public function test_as_shipped_no_other_currency_stands_in_where_the_gateway_takes_neither(): void
     {
-        // The Taka row switched off, so nothing the gateway declares can be priced: today's answer is USD.
+        $this->aMultiCurrencyStore();
+
+        $this->startsAppPayment(self::ONE_CURRENCY_GATEWAY, 'SAR')
+            ->assertStatus(403)
+            ->assertJsonPath('message', translate('this_payment_method_cannot_take_payments_in_your_currency') . ' (SAR)');
+        $this->topsUpTheWallet(self::ONE_CURRENCY_GATEWAY, 'SAR')->assertStatus(403);
+        $this->paysTheDueAmount(self::ONE_CURRENCY_GATEWAY, 'SAR')->assertStatus(403);
+        $this->assertSame(0, $this->paymentRequests(), 'a payment was charged in the only currency the gateway takes');
+
+        $this->startsAppPayment(self::MANY_CURRENCY_GATEWAY, 'SAR')->assertStatus(403);
+        $this->startsAppPayment(self::MANY_CURRENCY_GATEWAY, 'USD')->assertStatus(403);
+
         $this->aMultiCurrencyStore(activeCodes: ['SAR', 'USD']);
+        $this->startsAppPayment(self::ONE_CURRENCY_GATEWAY, 'SAR')->assertStatus(403);
 
-        $this->startsAppPayment(self::ONE_CURRENCY_GATEWAY, 'SAR')->assertOk();
-        $this->assertSame(['currency' => 'USD', 'amount' => 100.0], $this->theCharge());
-
-        DB::table('payment_requests')->delete();
-        $this->startsAppPayment(self::MANY_CURRENCY_GATEWAY, 'SAR')->assertOk();
-        $this->assertSame(['currency' => 'USD', 'amount' => 100.0], $this->theCharge());
+        $this->assertSame(0, $this->paymentRequests(), 'a payment nobody can take was charged in dollars');
     }
 
     public function test_the_switch_is_off_until_an_operator_sets_it_and_the_migration_leaves_it_off(): void
@@ -443,8 +437,8 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
             $this->assertFalse(app(GatewayCurrencySupport::class)->enabled(), 'a value that is not the flag switched the refusal on');
         }
 
-        $this->startsAppPayment(self::ONE_CURRENCY_GATEWAY, 'SAR')->assertOk();
-        $this->assertSame(['currency' => 'BDT', 'amount' => 11000.0], $this->theCharge());
+        $this->startsAppPayment(self::GATEWAY_THAT_TAKES_RIYAL, 'USD')->assertOk();
+        $this->assertSame(['currency' => 'SAR', 'amount' => 375.0], $this->theCharge());
     }
 
     public function test_the_migration_never_overwrites_a_switch_an_operator_has_already_set(): void
@@ -482,21 +476,17 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
         $this->assertSame(['currency' => 'SAR', 'amount' => 40.0], $this->theCharge());
     }
 
-    // ---------------------------------------------------------------- the boundary the fall-through hid
+    // ---------------------------------------------------------------- a currency the store has switched off
 
     /**
-     * A currency the gateway DOES declare, whose currency row the store has switched off.
-     *
-     * Today that is the quietest case of all: the resolver's first branch wants the row active, the
-     * remaining branches want an active row too, so nothing matches and the amount goes out labelled USD
-     * -- computed from a rate the store had deliberately retired. It is refused here, for the same reason
-     * as a currency the gateway never declared: there is no currency in which this charge can lawfully
-     * go out, and an amount in one the customer did not choose is exactly what must not happen.
+     * A currency the gateway takes and the store has switched off has no rate anybody may charge at, so it is not charged, whoever named it. Here the
+     * one switched off is the customer's and the market's at once, and the dollar, which the store does price in, does not take its place.
      */
-    public function test_a_currency_the_gateway_declares_but_the_store_has_retired_is_refused(): void
+    #[DataProvider('bothStatesOfTheSwitch')]
+    public function test_a_currency_the_gateway_takes_but_the_store_has_retired_is_refused(bool $isOn): void
     {
         $this->aMultiCurrencyStore(activeCodes: ['USD']);
-        $this->switchTheRefusalOn();
+        $this->theSwitchIs($isOn);
 
         $decision = app(GatewayCurrencySupport::class)->decide(gateway: self::GATEWAY_THAT_TAKES_RIYAL, currencyCode: 'SAR');
 
@@ -507,122 +497,94 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
         $this->assertNothingWasWritten();
     }
 
-    public function test_the_same_case_with_the_switch_off_still_becomes_usd_as_it_does_today(): void
+    /** @return array<string, array{bool}> */
+    public static function bothStatesOfTheSwitch(): array
     {
-        $this->aMultiCurrencyStore(activeCodes: ['USD']);
+        return ['as it ships' => [false], 'with the refusal on' => [true]];
+    }
 
-        $this->startsAppPayment(self::GATEWAY_THAT_TAKES_RIYAL, 'SAR')->assertOk();
-
-        $this->assertSame(['currency' => 'USD', 'amount' => 100.0], $this->theCharge());
+    private function theSwitchIs(bool $isOn): void
+    {
+        $isOn ? $this->switchTheRefusalOn() : $this->assertFalse(app(GatewayCurrencySupport::class)->enabled());
     }
 
     // ---------------------------------------------------------------- one question, one answer
 
     /**
-     * The question is asked in ONE place, and the proof is mechanical: for every gateway the platform
-     * offers and every currency the store holds, the new answer allows a payment exactly when the legacy
-     * resolver was going to charge in the customer's OWN currency -- with one family of exceptions, which
-     * this names, counts and explains rather than averaging away.
-     *
-     * Every exception is a gateway that does not declare the US Dollar, asked about a customer browsing
-     * in dollars, where the resolver ran out of branches: its `else if` chain tries the customer's own
-     * currency, then a lone declared currency, then Paystack's pair, then any active declared one -- and
-     * if the branch it entered fails inside, the chain ENDS and the closing `return 'USD'` names the
-     * customer's own currency by accident. Handing dollars to a gateway that does not take dollars is
-     * the substitution this refuses, so a disagreement there is the feature working. Anywhere else one
-     * would mean two different rules about the same question, which is what must not exist.
-     *
-     * In this store that is four of the seven dollarless gateways; the other three reach a declared
-     * currency that IS active (Taka, Riyal) and so never reach the fall-through, which is why the list
-     * is asserted exactly as well as by its shape.
-     *
-     * SCOPE, corrected after review: this sweeps the sixteen gateways in the DEFAULT list, not "every
-     * offered gateway". With the paid gateway add-on published, Helpers::payment_gateways() drops that
-     * filter and offers every active payment_config row, so up to 40 keys are startable -- including
-     * `mercadopago_pix`, which declares no currency at all. That key is covered by its own test below
-     * rather than by this sweep (found by Reviewer B).
+     * The whole rule over every gateway of the default list, every currency of the store and a customer who names none, in a store that prices in riyals
+     * and in one that prices in taka: the customer's own currency where it is taken, the market's own where it is not and the switch is off, and a
+     * refusal otherwise. A third currency is never an answer, which is the criterion's sentence; taken means that the gateway names the currency and
+     * the store has it switched on.
      */
-    public function test_the_one_question_agrees_with_the_legacy_resolver_on_every_gateway_in_the_default_list(): void
+    public function test_no_gateway_is_ever_charged_in_a_currency_that_is_neither_the_customers_nor_the_markets(): void
     {
-        $this->aMultiCurrencyStore(activeCodes: ['SAR', 'USD', 'BDT']);
-        $this->switchTheRefusalOn();
-        $support = app(GatewayCurrencySupport::class);
-        $controller = app(PaymentController::class);
-        $disagreements = [];
-        $pairs = 0;
-
-        foreach (GlobalConstant::DEFAULT_PAYMENT_GATEWAYS as $gateway) {
-            foreach (['SAR', 'USD', 'BDT', 'KWD'] as $code) {
-                $resolverChargesInTheirOwnCurrency = $controller->getPaymentGatewayCurrencyCode(key: $gateway, currentCurrency: $code) === $code;
-                $allowed = !$support->decide(gateway: $gateway, currencyCode: $code)->refused();
-                if ($resolverChargesInTheirOwnCurrency !== $allowed) {
-                    $disagreements[] = $gateway . '/' . $code;
-                }
-                $pairs++;
-            }
-        }
-
-        $this->assertSame(64, $pairs, 'the sweep stopped covering the offered gateways');
-        $this->assertSame(
-            ['paystack/USD', 'senang_pay/USD', 'paytm/USD', 'mtn_cash/USD'],
-            $disagreements,
-            'the refusal and the legacy resolver differ somewhere other than the dollar fall-through'
-        );
-
-        // And the shape of it, so the claim still holds if the store's currency list changes.
+        $active = ['SAR', 'USD', 'BDT'];
         $catalog = app(PaymentGatewayCatalog::class);
-        foreach ($disagreements as $pair) {
-            [$gateway, $code] = explode('/', $pair);
-            $this->assertSame('USD', $code, "{$pair} is a disagreement that is not about the dollar fall-through");
-            $this->assertFalse($catalog->declaresCurrency(gateway: $gateway, currencyCode: 'USD'), "{$gateway} declares the dollar, so the fall-through does not explain {$pair}");
-        }
-    }
+        $answers = ['the customer\'s' => 0, 'the market\'s' => 0, 'refused' => 0];
 
-    public function test_with_the_switch_off_the_question_refuses_nothing_at_all(): void
-    {
-        $this->aMultiCurrencyStore(activeCodes: ['SAR', 'USD', 'BDT']);
-        $support = app(GatewayCurrencySupport::class);
+        foreach (['SAR' => 2, 'BDT' => 3] as $market => $currencyId) {
+            foreach ([false, true] as $isOn) {
+                $this->aMultiCurrencyStore(activeCodes: $active);
+                $this->setSetting('system_default_currency', $currencyId);
+                $this->setSetting(GatewayCurrencySupport::SETTING, $isOn ? '1' : '0');
 
-        foreach (GlobalConstant::DEFAULT_PAYMENT_GATEWAYS as $gateway) {
-            foreach (['SAR', 'USD', 'BDT', 'KWD', ''] as $code) {
-                $this->assertFalse($support->decide(gateway: $gateway, currencyCode: $code)->refused(), "{$gateway}/{$code} was refused with the switch off");
+                foreach (GlobalConstant::DEFAULT_PAYMENT_GATEWAYS as $gateway) {
+                    $isTaken = static fn (string $code): bool => in_array($code, $active, true) && $catalog->declaresCurrency(gateway: $gateway, currencyCode: $code);
+
+                    foreach (['SAR', 'USD', 'BDT', 'KWD', ''] as $named) {
+                        $customers = $named === '' ? $market : $named;
+                        $expected = match (true) {
+                            $isTaken($customers) => $customers,
+                            !$isOn && $isTaken($market) => $market,
+                            default => null,
+                        };
+
+                        $decision = app(GatewayCurrencySupport::class)->decide(gateway: $gateway, currencyCode: $named);
+
+                        $case = "{$gateway}, a customer in '{$named}', a store in {$market}, the switch " . ($isOn ? 'on' : 'off');
+                        $this->assertSame($expected, $decision->refused() ? null : $decision->chargedIn(), $case);
+                        $answers[$expected === null ? 'refused' : ($expected === $customers ? 'the customer\'s' : 'the market\'s')]++;
+                    }
+                }
             }
         }
+
+        $this->assertSame(count(GlobalConstant::DEFAULT_PAYMENT_GATEWAYS) * 5 * 4, array_sum($answers), 'the sweep stopped covering the offered gateways');
+        $this->assertNotContains(0, $answers, 'one of the three answers was never given, so this proves less than it says');
     }
 
-    /**
-     * decide() asked about no currency at all still has no question to answer, and that is the layer the
-     * lower-level API keeps: a caller that genuinely has no code gets "allowed".
-     *
-     * What CHANGED in this round is the layer above it. decideForRequest no longer accepts "no currency
-     * named" as "no claim to test", because the claim was being made anyway: the shipped customer app's
-     * gateway checkout sends no `current_currency_code` at all and the resolver went on to charge BDT
-     * 11,000 for a cart worth SAR 375 (measured; found by Reviewer A). A request that names none is now
-     * judged against the currency the store prices in by default -- the same currency the single-currency
-     * branch of all three callers charges -- which is pinned by the three tests below this one.
-     */
-    public function test_the_question_asked_about_no_currency_at_all_still_has_no_answer(): void
+    /** Naming no currency is shopping in the market's own: the shipped customer app names none at its checkout, and neither does a first visit. */
+    public function test_a_customer_who_names_no_currency_shops_in_the_markets_own(): void
     {
         $this->aMultiCurrencyStore();
         $this->switchTheRefusalOn();
         $support = app(GatewayCurrencySupport::class);
 
-        $this->assertFalse($support->decide(gateway: self::ONE_CURRENCY_GATEWAY, currencyCode: null)->refused());
-        $this->assertFalse($support->decide(gateway: self::ONE_CURRENCY_GATEWAY, currencyCode: '  ')->refused());
+        foreach ([null, '', '  '] as $nothing) {
+            $this->assertSame('SAR', $support->decide(gateway: self::GATEWAY_THAT_TAKES_RIYAL, currencyCode: $nothing)->chargedIn());
+            $this->assertTrue($support->decide(gateway: self::ONE_CURRENCY_GATEWAY, currencyCode: $nothing)->refused());
+        }
         $this->assertFalse($support->decide(gateway: '', currencyCode: 'SAR')->refused(), 'a request naming no gateway was judged');
 
-        // A posted field can be an array. That must never be the thing that turns a payment start into a
-        // 500 -- and with the switch ON it no longer can be, because an unusable field falls back to the
-        // store's default code and the legacy resolver is handed a string rather than the array it would
-        // have passed to array_key_exists(). Switched off it is passed through exactly as today.
+        // A posted field can be an array, and that must never be what turns a payment start into an error page.
         $this->assertFalse($support->decideForRequest(['payment_method' => ['x'], 'current_currency_code' => 'SAR'])->refused());
 
-        // The store prices in TAKA here, and the unusable field holds 'SAR', so only the store's default
-        // can produce the answer: an assertion against a default that happened to equal the field's own
-        // contents would not have shown which of the two was read.
+        // The store prices in TAKA here, and the unusable field holds 'SAR', so only the store's own currency can produce the answer.
         $this->setSetting('system_default_currency', 3);
-        $this->assertSame('BDT', $support->chargedCurrencyCode(['payment_method' => self::ONE_CURRENCY_GATEWAY, 'current_currency_code' => ['SAR']]));
-        $this->assertSame('BDT', $support->chargedCurrencyCode(['payment_method' => self::ONE_CURRENCY_GATEWAY]));
+        $this->assertSame('BDT', $support->customersCurrencyCode(['payment_method' => self::ONE_CURRENCY_GATEWAY, 'current_currency_code' => ['SAR']]));
+        $this->assertSame('BDT', $support->customersCurrencyCode(['payment_method' => self::ONE_CURRENCY_GATEWAY]));
+    }
+
+    /** What is charged can only be read off a payment that was not refused, so a caller that forgets to ask charges nothing. */
+    public function test_a_refused_payment_has_no_currency_to_be_charged_in(): void
+    {
+        $this->aMultiCurrencyStore();
+        $decision = app(GatewayCurrencySupport::class)->decide(gateway: self::ONE_CURRENCY_GATEWAY, currencyCode: 'SAR');
+
+        $this->assertSame([true, 'SAR'], [$decision->refused(), $decision->currencyCode]);
+        $this->expectException(LogicException::class);
+
+        $decision->chargedIn();
     }
 
     public function test_the_currency_is_read_off_the_request_in_one_place_and_a_lower_case_code_is_the_same_code(): void
@@ -644,15 +606,14 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
      * posts order_note, customer_id, address_id, billing_address_id, coupon_code, coupon_discount,
      * payment_platform, payment_method, callback, payment_request_from, guest_id, is_guest,
      * is_check_create_account and password -- and NO current_currency_code. There is no interceptor that
-     * adds one, and an API request has no session either, so the first round's guard never fired on the
-     * product's highest-volume gateway path: measured at 200 and a payment row of BDT 11,000 for a cart
-     * worth SAR 375, with the refusal switched ON. The currency the store prices in by default is now
-     * what such a request is judged against, so it is refused.
+     * adds one, and an API request has no session either. Such a cart, worth SAR 375, once went out as
+     * BDT 11,000. The customer who names no currency shops in the market's own, so this one is refused.
      */
-    public function test_the_apps_own_checkout_names_no_currency_and_is_refused_all_the_same(): void
+    #[DataProvider('bothStatesOfTheSwitch')]
+    public function test_the_apps_own_checkout_names_no_currency_and_is_refused_all_the_same(bool $isOn): void
     {
         $this->aMultiCurrencyStore();
-        $this->switchTheRefusalOn();
+        $this->theSwitchIs($isOn);
         $customer = $this->makeCustomer();
         $address = $this->makeLegacyAddress($customer->id);
         $this->aCartReadyToPay($customer->id);
@@ -673,62 +634,44 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
     }
 
     /** The same request with an EMPTY code: the global middleware nulls it, and it is judged the same way. */
-    public function test_a_currency_field_that_arrives_empty_is_judged_and_not_waved_through(): void
+    #[DataProvider('bothStatesOfTheSwitch')]
+    public function test_a_currency_field_that_arrives_empty_is_judged_and_not_waved_through(bool $isOn): void
     {
         $this->aMultiCurrencyStore();
-        $this->switchTheRefusalOn();
+        $this->theSwitchIs($isOn);
 
         $this->startsAppPayment(self::ONE_CURRENCY_GATEWAY, '')->assertStatus(403);
         $this->assertNothingWasWritten();
     }
 
     /** The other side of it: a gateway that CAN take the store's default currency still goes through. */
-    public function test_a_request_that_names_no_currency_still_pays_a_gateway_that_can_take_the_stores_own(): void
+    #[DataProvider('bothStatesOfTheSwitch')]
+    public function test_a_request_that_names_no_currency_still_pays_a_gateway_that_can_take_the_stores_own(bool $isOn): void
     {
         $this->aMultiCurrencyStore();
-        $this->switchTheRefusalOn();
+        $this->theSwitchIs($isOn);
 
         $this->startsAppPayment(self::GATEWAY_THAT_TAKES_RIYAL, '')->assertOk()->assertJsonStructure(['redirect_link']);
 
         $this->assertSame(['currency' => 'SAR', 'amount' => 375.0], $this->theCharge());
     }
 
-    /** And with the switch in its shipped state it is still converted exactly as it is today. */
-    public function test_with_the_switch_off_a_request_naming_no_currency_still_converts_as_it_does_today(): void
-    {
-        // Measured on a worktree at 222fe1eb through this same route with no current_currency_code.
-        $this->aMultiCurrencyStore();
-
-        $this->startsAppPayment(self::ONE_CURRENCY_GATEWAY, '')->assertOk();
-        $this->assertSame(['currency' => 'BDT', 'amount' => 11000.0], $this->theCharge());
-    }
-
     /**
-     * THE SECOND OF D803'S TWO FALLBACKS, CLOSED THIS ROUND -- and it is the one that charged the FIRST ACTIVE CURRENCY.
-     *
-     * Nobody has named a currency here. The request names none -- the shipped customer app's checkout sends no
-     * `current_currency_code` -- and `chargedCurrencyCode()` has none to put in its place either, because
-     * `system_default_currency` points at no row. Left alone the legacy resolver answers anyway, and for a gateway with one
-     * declared currency the store has active its answer is that currency, whatever the cart is priced in: measured through
-     * this route with the switch ON before this change, BDT 11,000 on a cart worth SAR 375. For a gateway with several it is
-     * `Currency::whereIn($declared)->where('status', 1)->first()` -- the first active row, in whatever order the engine
-     * returns, with no ORDER BY at all.
-     *
-     * That is money moving at a figure no operator chose and no customer saw, and this criterion's own word is "no": no
-     * payment path falls back to USD or to the first active currency. So the payment is refused, which is the answer the
-     * conversion guard already gives for the same reason. The reasoning recorded here until now -- that refusing on a
-     * misconfigured store is a worse answer than charging something -- is wrong in the one way that matters: a store that
-     * cannot say what it prices in cannot price this cart either, and 11,000 of a currency the customer never chose is not a
-     * kinder answer than being told the shop cannot take the payment.
+     * Nobody has named a currency here: the request names none, and the store has none to put in its place, because `system_default_currency` points at no
+     * row. A gateway with one currency the store has switched on used to be asked for that one, whatever the cart was priced in, and a gateway with
+     * several for the first active row in whatever order the engine returned them. A store that cannot say what it prices in cannot price this cart
+     * either, so the payment is refused.
      */
-    public function test_a_store_with_no_default_currency_row_refuses_rather_than_charging_the_first_active_currency(): void
+    #[DataProvider('bothStatesOfTheSwitch')]
+    public function test_a_store_with_no_default_currency_row_refuses_rather_than_charging_the_first_active_currency(bool $isOn): void
     {
         $this->aMultiCurrencyStore();
         $this->setSetting('system_default_currency', 999);
-        $this->switchTheRefusalOn();
+        $this->theSwitchIs($isOn);
 
-        $this->assertNull(
-            app(GatewayCurrencySupport::class)->chargedCurrencyCode(['payment_method' => self::ONE_CURRENCY_GATEWAY]),
+        $this->assertSame(
+            '',
+            app(GatewayCurrencySupport::class)->customersCurrencyCode(['payment_method' => self::ONE_CURRENCY_GATEWAY]),
             'a store with no default currency row answered with a code anyway'
         );
 
@@ -741,10 +684,7 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
         $this->assertNothingWasWritten();
     }
 
-    /**
-     * The same store, and a gateway whose declared currencies run to six rather than one: the resolver's other branch, the
-     * one that ends at `->first()`. Refused for the same reason and with the same code.
-     */
+    /** The same store, and a gateway whose declared currencies run to six rather than one. */
     public function test_the_same_store_refuses_a_gateway_with_several_declared_currencies_too(): void
     {
         $this->aMultiCurrencyStore();
@@ -756,7 +696,7 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
     }
 
     /**
-     * And a gateway that declares NOTHING is refused here as well, which is the one place this guard judges such a gateway.
+     * And a gateway that declares NOTHING is refused here as well.
      *
      * A hole in the catalogue is not a claim about a customer's money, so a gateway that declares nothing is allowed in
      * every currency ({@see self::test_a_gateway_that_declares_no_currency_at_all_is_not_refused}) -- but that is an answer
@@ -793,16 +733,6 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
             ->assertJsonPath('message', translate('this_store_cannot_tell_which_currency_to_charge_this_payment_in'));
     }
 
-    /** With the switch in its shipped state the same store is charged exactly what it is charged today, to the digit. */
-    public function test_with_the_switch_off_a_store_with_no_default_currency_row_is_charged_as_it_is_today(): void
-    {
-        $this->aMultiCurrencyStore();
-        $this->setSetting('system_default_currency', 999);
-
-        $this->startsAppPayment(self::ONE_CURRENCY_GATEWAY, '')->assertOk();
-        $this->assertSame(['currency' => 'BDT', 'amount' => 11000.0], $this->theCharge(), 'the shipped behaviour moved');
-    }
-
     /**
      * And when the default currency row EXISTS but the store has retired it, there IS a code to judge --
      * so it is judged, and refused for the same reason any retired currency is: no rate anybody may
@@ -827,48 +757,34 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
     /**
      * A lower-case currency code, driven through the real route and MEASURED AT THE CHARGE.
      *
-     * The guard upper-cases; the legacy resolver's own first branch is a case-sensitive
-     * array_key_exists. So the first round judged `sar` takeable as SAR, the resolver missed its first
-     * branch, fell through to "the first active declared currency" -- Currency::whereIn(...)->first(),
-     * no ORDER BY, so whichever row the engine returns first -- and charged KWD 31 for a cart worth SAR
-     * 375, with the refusal switched ON (measured by Reviewer A; reproduced here at 200/KWD 31 before
-     * the fix). The fixture is theirs: KWD active and its row sorting first, which is what exposes it.
-     *
-     * One code is now read, normalised and handed BOTH to the question and to the conversion, so the
-     * thing judged and the thing charged are the same string.
+     * The code once was judged in capitals and charged as it was posted, and the resolver of the charge looked it up as it stood: it missed its first
+     * branch and charged KWD 31 for a cart worth SAR 375. One code is read, normalised, and handed both to the question and to the conversion.
      */
-    public function test_a_lower_case_currency_code_is_charged_in_that_currency_and_not_another(): void
+    #[DataProvider('bothStatesOfTheSwitch')]
+    public function test_a_lower_case_currency_code_is_charged_in_that_currency_and_not_another(bool $isOn): void
     {
-        $this->aStoreWhereTheFallThroughLandsOnKuwait();
-        $this->switchTheRefusalOn();
+        $this->aStoreWhereKuwaitSortsFirst();
+        $this->theSwitchIs($isOn);
 
-        $this->startsAppPayment(self::GATEWAY_THAT_TAKES_RIYAL, 'sar')->assertOk();
-        $this->assertSame(['currency' => 'SAR', 'amount' => 375.0], $this->theCharge(), 'a lower-case code was charged in another currency');
+        foreach (['sar' => 'a lower-case code', ' sar ' => 'a padded code', 'SAR' => 'the control case'] as $posted => $what) {
+            DB::table('payment_requests')->delete();
+            $this->startsAppPayment(self::GATEWAY_THAT_TAKES_RIYAL, $posted)->assertOk();
+            $this->assertSame(['currency' => 'SAR', 'amount' => 375.0], $this->theCharge(), "{$what} was charged in another currency");
+        }
 
-        DB::table('payment_requests')->delete();
-        $this->startsAppPayment(self::GATEWAY_THAT_TAKES_RIYAL, ' sar ')->assertOk();
-        $this->assertSame(['currency' => 'SAR', 'amount' => 375.0], $this->theCharge(), 'a padded code was charged in another currency');
-
-        DB::table('payment_requests')->delete();
-        $this->startsAppPayment(self::GATEWAY_THAT_TAKES_RIYAL, 'SAR')->assertOk();
-        $this->assertSame(['currency' => 'SAR', 'amount' => 375.0], $this->theCharge(), 'the control case moved');
+        // And the dinar's row sorting first decides nothing for a customer whose own currency the gateway does not take.
+        $this->assertSame($isOn ? null : 'SAR', $this->chargedOrRefused(gateway: self::GATEWAY_THAT_TAKES_RIYAL, named: 'USD'));
     }
 
-    /** Switched off, the same request still produces today's figure -- the substitution included. */
-    public function test_with_the_switch_off_a_lower_case_code_is_still_charged_the_way_it_is_today(): void
+    private function chargedOrRefused(string $gateway, string $named): ?string
     {
-        // Measured on a worktree at 222fe1eb with this fixture: KWD 31 for a cart worth SAR 375.
-        $this->aStoreWhereTheFallThroughLandsOnKuwait();
+        $decision = app(GatewayCurrencySupport::class)->decide(gateway: $gateway, currencyCode: $named);
 
-        $this->startsAppPayment(self::GATEWAY_THAT_TAKES_RIYAL, 'sar')->assertOk();
-        $this->assertSame(['currency' => 'KWD', 'amount' => 31.0], $this->theCharge());
+        return $decision->refused() ? null : $decision->chargedIn();
     }
 
-    /**
-     * Four active currencies with Kuwait's row sorting FIRST, so the resolver's unordered `first()`
-     * lands on it when its case-sensitive branch misses the customer's own code.
-     */
-    private function aStoreWhereTheFallThroughLandsOnKuwait(): void
+    /** Four active currencies with Kuwait's row FIRST, so an answer that goes by the order of the rows shows itself. */
+    private function aStoreWhereKuwaitSortsFirst(): void
     {
         $this->aMultiCurrencyStore();
         DB::table('currencies')->truncate();
@@ -886,31 +802,15 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
     // ------------------- a gateway that declares nothing is not judged (both reviewers)
 
     /**
-     * `mercadopago_pix` has a start route and NO entry in the declared-currency map, so the first round's
-     * guard refused it in every currency there is: an operator who had configured it and then switched
-     * the refusal on lost every payment through it, told that it "cannot take payments in your currency"
-     * (measured by both reviewers; reproduced here at 403 before the fix). It is reachable: payment()
-     * does not restrict payment_method to the default list, and Helpers::payment_gateways() drops that
-     * filter entirely once the gateway add-on is published.
-     *
-     * A gateway that declares nothing makes no claim this can contradict -- the same situation as a
-     * question asked about no currency -- so the answer is the same: allowed, and the catalogue hole is
-     * recorded rather than charged to the customer. The base branch's own catalogue test already pinned
-     * the hole; this asserts it from the same maps so the two cannot drift apart.
-     *
-     * WHAT IT IS CHARGED IN CHANGED THIS ROUND, and the old figure was the defect D803 kept open. Allowed
-     * is not the same as answered: the legacy resolver decided the currency, and with an empty declared
-     * set it reaches its final `return 'USD';` -- so this gateway was charged **USD 100 on a cart worth
-     * SAR 375**, which is the dollar fallback that criterion forbids in so many words. Nothing says this
-     * gateway takes dollars; the catalogue says nothing about it at all, and a hole in a map is not a
-     * claim about a customer's money. It is charged in the currency the cart is priced in, which needs no
-     * conversion and no claim, and the dollar stays only as the last resort for a store that prices in
-     * nothing active.
+     * `mercadopago_pix` has a start route and NO entry in the declared-currency map. A gateway that declares nothing makes no claim that could be
+     * contradicted, so refusing it every currency there is would stop a gateway an operator configured from taking money. It is charged in the currency
+     * the customer shops in. It used to be charged in dollars, USD 100 on a cart worth SAR 375, although nothing says it takes any.
      */
-    public function test_a_gateway_that_declares_no_currency_at_all_is_not_refused(): void
+    #[DataProvider('bothStatesOfTheSwitch')]
+    public function test_a_gateway_that_declares_no_currency_at_all_is_charged_in_the_customers(bool $isOn): void
     {
         $this->aMultiCurrencyStore();
-        $this->switchTheRefusalOn();
+        $this->theSwitchIs($isOn);
         $catalog = app(PaymentGatewayCatalog::class);
 
         $declarationless = array_values(array_diff(
@@ -920,157 +820,58 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
         $this->assertSame(['mercadopago_pix'], $declarationless, 'the set of gateways that declare no currency has changed');
         $this->assertTrue($catalog->declaresNoCurrency(gateway: 'mercadopago_pix'));
 
-        $this->assertFalse(
-            app(GatewayCurrencySupport::class)->decide(gateway: 'mercadopago_pix', currencyCode: 'SAR')->refused(),
-            'a gateway that declares no currency was refused a currency'
-        );
-
-        // And through the real route it pays, in the money the customer is shopping in.
         $this->startsAppPayment('mercadopago_pix', 'SAR')->assertOk();
-        $this->assertSame(['currency' => 'SAR', 'amount' => 375.0], $this->theCharge(), 'the dollar fallback is back, on a cart priced in riyals');
+        $this->assertSame(['currency' => 'SAR', 'amount' => 375.0], $this->theCharge(), 'the dollar is back, on a cart priced in riyals');
     }
 
-    /**
-     * Switched off, that same request falls through to the dollar exactly as it does today (D803).
-     *
-     * This is the half that keeps the change dormant, and it is asserted rather than argued: the figure
-     * below is the one the base branch produces, and it is what every installation that has not switched
-     * the refusal on goes on producing -- a shipped Saudi one included.
-     */
-    public function test_with_the_switch_off_a_gateway_that_declares_nothing_still_falls_through_to_the_dollar(): void
-    {
-        $this->aMultiCurrencyStore();
-
-        $this->startsAppPayment('mercadopago_pix', 'SAR')->assertOk();
-        $this->assertSame(['currency' => 'USD', 'amount' => 100.0], $this->theCharge());
-    }
-
-    /**
-     * Browsing in a currency the store has switched OFF, the store's own default is charged -- still not a dollar.
-     *
-     * The first candidate has to be an ACTIVE row, because an inactive currency has no rate anybody may
-     * charge against; that is the same reason `decide()` refuses one for a gateway that DOES declare it.
-     * So the second candidate is the currency the store prices in, and the Riyal here is reached by that
-     * second step and not the first.
-     */
-    public function test_a_gateway_that_declares_nothing_charges_the_stores_own_currency_when_the_browsing_one_is_switched_off(): void
+    /** Shopping in a currency the store has switched off: the market's own stands in, and with the switch on nothing does. */
+    public function test_a_gateway_that_declares_nothing_charges_the_stores_own_currency_when_the_customers_is_switched_off(): void
     {
         $this->aMultiCurrencyStore(activeCodes: ['SAR', 'USD', 'BDT']);
-        $this->switchTheRefusalOn();
 
         $this->startsAppPayment('mercadopago_pix', 'KWD')->assertOk();
         $this->assertSame(['currency' => 'SAR', 'amount' => 375.0], $this->theCharge(), 'an inactive currency was charged, or the dollar was');
+
+        DB::table('payment_requests')->delete();
+        $this->switchTheRefusalOn();
+        $this->startsAppPayment('mercadopago_pix', 'KWD')->assertStatus(403);
+        $this->assertSame(0, $this->paymentRequests(), 'a currency the customer did not choose was charged with the refusal on');
     }
 
-    /**
-     * A store that prices in nothing active REFUSES the payment, and the dollar it used to fall to is where the refusal
-     * comes from.
-     *
-     * Two halves, and they are separate claims. The rule that says what to charge still has nothing to say: with neither
-     * the browsing currency nor the store's default an active row there is no rate to charge against, and inventing one is
-     * worse than refusing. What changed this round is what happens with that silence. It used to mean the legacy resolver
-     * had the last word, and for a gateway that declares nothing its last word is `return 'USD';` -- so the customer was
-     * charged USD 100 for a cart worth SAR 375. A currency the store cannot price is not one it can be paid in, whatever
-     * the gateway would have accepted, so the payment is refused instead, with the reason that says which of the two is
-     * missing.
-     */
-    public function test_a_store_that_prices_in_nothing_active_refuses_rather_than_falling_to_the_dollar(): void
+    /** With neither the customer's currency nor the store's own switched on there is no rate to charge at, and the dollar that is on is not a reason. */
+    #[DataProvider('bothStatesOfTheSwitch')]
+    public function test_a_store_that_prices_in_nothing_active_refuses_rather_than_falling_to_the_dollar(bool $isOn): void
     {
         $this->aMultiCurrencyStore(activeCodes: ['USD']);
-        $this->switchTheRefusalOn();
-        $support = app(GatewayCurrencySupport::class);
+        $this->theSwitchIs($isOn);
 
-        $this->assertNull(
-            $support->codeToChargeWhenTheCatalogueMakesNoClaim(gateway: 'mercadopago_pix', currencyCode: 'KWD'),
-            'a currency with no active row was offered as the one to charge in',
-        );
-        $this->assertSame(
-            'USD',
-            $support->codeToCharge(gateway: 'mercadopago_pix', currency: 'KWD', resolved: 'USD'),
-            'the resolver answer stopped being the last word where this rule has nothing to say',
-        );
+        $decision = app(GatewayCurrencySupport::class)->decide(gateway: 'mercadopago_pix', currencyCode: 'KWD');
+        $this->assertTrue($decision->refused(), 'the dollar was charged on a store that prices in nothing active');
+        $this->assertSame(GatewayCurrencyDecision::CURRENCY_INACTIVE, $decision->reason);
 
-        $decision = $support->decide(gateway: 'mercadopago_pix', currencyCode: 'KWD');
-        $this->assertTrue($decision->refused(), 'the dollar fallback was charged on a store that prices in nothing active');
-        $this->assertSame(GatewayCurrencyDecision::NO_CURRENCY_TO_CHARGE_IN, $decision->reason);
-
-        // And on the route the phone really posts to, because a rule that answers correctly in isolation and never runs on
-        // the real path is the way the routing guard on this same controller shipped broken.
         $this->startsAppPayment('mercadopago_pix', 'KWD')->assertStatus(403);
         $this->assertNothingWasWritten();
     }
 
     /**
-     * And with the switch off that same payment is charged exactly what it is charged today.
-     *
-     * The figure is the one the base branch produces: an empty declared set reaches the resolver's final `return 'USD';`,
-     * and a cart worth SAR 375 is handed over as USD 100.
+     * An older spelling of a gateway is judged as the gateway it is -- AND charged as it. `my_fatoorah` once was judged as `fatoorah`, which takes riyals,
+     * and charged as a name nobody lists, in dollars. The payment row still records the method the customer posted, because an older payment link
+     * names that spelling.
      */
-    public function test_with_the_switch_off_a_store_that_prices_in_nothing_active_still_pays_the_dollar(): void
-    {
-        $this->aMultiCurrencyStore(activeCodes: ['USD']);
-
-        $this->startsAppPayment('mercadopago_pix', 'KWD')->assertOk();
-        $this->assertSame(['currency' => 'USD', 'amount' => 100.0], $this->theCharge(), 'the shipped behaviour moved');
-    }
-
-    /** A gateway that DOES declare its currencies is untouched by the rule above: the resolver still decides. */
-    public function test_a_gateway_that_declares_its_currencies_is_not_touched_by_the_no_claim_rule(): void
+    #[DataProvider('bothStatesOfTheSwitch')]
+    public function test_an_older_spelling_of_a_gateway_is_judged_and_charged_as_the_gateway_it_is(bool $isOn): void
     {
         $this->aMultiCurrencyStore();
-        $this->switchTheRefusalOn();
-        $support = app(GatewayCurrencySupport::class);
-
-        foreach (['fatoorah', 'my_fatoorah', 'paystack', 'bkash'] as $gateway) {
-            $this->assertNull(
-                $support->codeToChargeWhenTheCatalogueMakesNoClaim(gateway: $gateway, currencyCode: 'SAR'),
-                $gateway . ' declares its currencies and the no-claim rule answered for it anyway',
-            );
-            $this->assertSame(
-                'whatever the resolver said',
-                $support->codeToCharge(gateway: $gateway, currency: 'SAR', resolved: 'whatever the resolver said'),
-                $gateway . ': the resolver stopped being the one that decides',
-            );
-        }
-    }
-
-    /**
-     * An older spelling of a gateway is judged as the gateway it is -- AND charged as it.
-     *
-     * My own second reading of the fix found the same trap as Reviewer A's F2, in the other argument.
-     * The question canonicalises `my_fatoorah` to `fatoorah` and so judges a Riyal takeable; the legacy
-     * resolver does not canonicalise, looks `my_fatoorah` up in the declared-currency map, finds nothing,
-     * and falls through to USD. Measured through this route with the switch ON before the fix: allowed,
-     * and charged USD 100 on a cart worth SAR 375 -- a judgement about one currency and a charge in
-     * another, which is the thing this requirement forbids.
-     *
-     * Only the currency lookup is canonicalised. The payment row still records the method the customer
-     * posted, which is asserted, because an older payment link names that spelling.
-     */
-    public function test_an_older_spelling_of_a_gateway_is_judged_and_charged_as_the_gateway_it_is(): void
-    {
-        $this->aMultiCurrencyStore();
-        $this->switchTheRefusalOn();
+        $this->theSwitchIs($isOn);
         $catalog = app(PaymentGatewayCatalog::class);
 
         $this->assertArrayHasKey('my_fatoorah', PaymentGatewayCatalog::ALIASES);
         $this->assertFalse($catalog->declaresNoCurrency(gateway: 'my_fatoorah'), 'an alias looks like a gateway that declares nothing');
-        $this->assertFalse(app(GatewayCurrencySupport::class)->decide(gateway: 'my_fatoorah', currencyCode: 'SAR')->refused());
-        $this->assertTrue(app(GatewayCurrencySupport::class)->decide(gateway: 'my_fatoorah', currencyCode: 'BDT')->refused());
+        $this->assertSame($isOn ? null : 'SAR', $this->chargedOrRefused(gateway: 'my_fatoorah', named: 'BDT'));
 
         $this->startsAppPayment('my_fatoorah', 'SAR')->assertOk();
         $this->assertSame(['currency' => 'SAR', 'amount' => 375.0], $this->theCharge(), 'an older spelling was charged in a currency nobody chose');
         $this->assertSame('my_fatoorah', DB::table('payment_requests')->value('payment_method'), 'the payment row stopped recording the spelling the customer posted');
-    }
-
-    /** Switched off, that same request still falls through to the dollar exactly as it does today. */
-    public function test_with_the_switch_off_an_older_spelling_still_falls_through_to_the_dollar(): void
-    {
-        // Measured on a worktree at 222fe1eb through this route: USD 100 for a cart worth SAR 375.
-        $this->aMultiCurrencyStore();
-
-        $this->startsAppPayment('my_fatoorah', 'SAR')->assertOk();
-        $this->assertSame(['currency' => 'USD', 'amount' => 100.0], $this->theCharge());
     }
 
     // --------------------------- the refusal must not sign the customer out (both reviewers)
@@ -1180,8 +981,8 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
      * read: with `shipping_type` = order_wise, a physical product and NO cart_shippings row, the route
      * answers `errors.code = shipping-method`. That gate is reached only once the cart has been read, so
      * a guard still above it answers the CURRENCY message on exactly the same request -- and the test
-     * below this one measures the same request with the switch off and sees the shipping gate answer, so
-     * the discriminator is proved live rather than assumed.
+     * below this one sends the same cart to a gateway that takes the currency and sees the shipping gate
+     * answer, so the discriminator is proved live rather than assumed.
      *
      * (Two gates that look like they would serve do NOT, measured: an out-of-stock cart and a cart under
      * the minimum order amount are both answered by OrderManager::checkValidationForCheckoutPages, which
@@ -1206,8 +1007,8 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
         $this->assertSame(0, $this->paymentRequests());
     }
 
-    /** The same request, the refusal in its shipped state: the gate below the guard really does answer. */
-    public function test_the_gate_below_the_guard_is_live_on_the_same_request(): void
+    /** The same cart, sent to a gateway that takes its currency: the gate below the guard really does answer. */
+    public function test_the_gate_below_the_guard_is_live_on_the_same_cart(): void
     {
         $this->aMultiCurrencyStore();
         $this->aStoreThatChecksShippingAfterTheGuard();
@@ -1216,7 +1017,7 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
         $this->putOneProductInTheCart($customer->id, false);
 
         $this->asCustomer($customer)->postJson(self::APP_PAYMENT, [
-            'payment_method' => self::ONE_CURRENCY_GATEWAY, 'payment_platform' => 'app', 'payment_request_from' => 'app',
+            'payment_method' => self::GATEWAY_THAT_TAKES_RIYAL, 'payment_platform' => 'app', 'payment_request_from' => 'app',
             'customer_id' => $customer->id, 'is_guest' => 0, 'address_id' => $address->id, 'current_currency_code' => 'SAR',
         ])
             ->assertStatus(403)

@@ -6867,4 +6867,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'minimum_amount' => 'أصغر مبلغ للطلب',
 	'maximum_amount' => 'أكبر مبلغ للطلب',
 	'the_provider_takes_this_currency_through_this_account' => 'يقبل المزوّد هذه العملة عبر هذا الحساب',
+	'want_to_let_such_payments_be_charged_in_the_stores_own_currency' => 'هل تريد تحصيل مثل هذه المدفوعات بعملة المتجر نفسه؟',
+	'with_it_off_such_a_payment_is_charged_in_the_stores_own_currency_and_refused_where_the_gateway_does_not_take_that_one_either' => 'عند الإيقاف، يُحصَّل مثل هذا الدفع بعملة المتجر نفسه حسب السعر المخزَّن، ويُرفض إن لم تقبلها البوابة أيضًا.',
 ];

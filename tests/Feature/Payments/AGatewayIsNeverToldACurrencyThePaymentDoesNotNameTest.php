@@ -37,11 +37,10 @@ use Tests\TestCase;
  *
  *   - a payment that names no currency asks nothing of any provider, at any address;
  *   - a payment in a currency the gateway's list does not have either asks nothing, or, at the gateways that leave that question to their provider, is
- *     asked for in exactly the currency it is stored with. Whether those gateways should refuse it as well is a setting of the shop's
- *     (`gateway_currency_refusal`), asked where a payment is made and not here.
+ *     asked for in exactly the currency it is stored with.
  *
- * What this does not say: which currency the checkout stores when a customer's own is not taken. That is chosen before there is a payment, by the
- * resolver in App\Traits\PaymentGatewayTrait, and the same setting decides about it.
+ * Which currency the checkout stores is decided before there is a payment, by App\Services\Payments\GatewayCurrencySupport: the customer's own or the
+ * market's, and no payment where the gateway takes neither ({@see GatewayRefusesACurrencyItCannotTakeTest}).
  */
 class AGatewayIsNeverToldACurrencyThePaymentDoesNotNameTest extends TestCase
 {

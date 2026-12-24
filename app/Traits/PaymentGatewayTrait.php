@@ -2,7 +2,6 @@
 
 namespace App\Traits;
 
-use App\Models\Currency;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\GatewayAgreements;
 use App\Services\Payments\TerminalCurrency;
@@ -483,30 +482,5 @@ trait PaymentGatewayTrait
                 : $currencies;
         }
         return $paymentGateway;
-    }
-
-    public function getPaymentGatewayCurrencyCode($key = null, $currentCurrency = null): string
-    {
-        $getSupportedCurrencies = $this->getPaymentGatewaySupportedCurrencies(key: $key);
-        if ($currentCurrency && array_key_exists($currentCurrency, $getSupportedCurrencies) && Currency::where(['code' => $currentCurrency, 'status' => 1])->first()) {
-            return $currentCurrency;
-        } else if (count($getSupportedCurrencies) == 1) {
-            $currencyCode = array_key_first($getSupportedCurrencies);
-            if (Currency::where(['code' => $currencyCode, 'status' => 1])->first()) {
-                return $currencyCode;
-            }
-        } else if (count($getSupportedCurrencies) > 1 && $key == 'paystack') {
-            $currencyCode = Currency::whereIn('code', ['GHS', 'NGN'])->where(['status' => 1])->first();
-            if ($currencyCode) {
-                return $currencyCode?->code;
-            }
-        } else if (count($getSupportedCurrencies) > 1) {
-            $currencyCodes = array_keys($getSupportedCurrencies);
-            $currencyCode = Currency::whereIn('code', $currencyCodes)->where(['status' => 1])->first();
-            if ($currencyCode) {
-                return $currencyCode?->code;
-            }
-        }
-        return 'USD';
     }
 }

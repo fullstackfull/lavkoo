@@ -326,7 +326,7 @@ class StorefrontCatalogTest extends TestCase
 
     /**
      * And the copy tool the card says does not exist: a sync between markets has to read a price and name the market column, so the
-     * files that do both are the only place one could live. There are eight, and each writes or reads a product of ONE market. The
+     * files that do both are the only place one could live. They are listed here, and each writes or reads a product of ONE market. The
      * channel dispatch's materializer stamps the order with the market of the marketplace ACCOUNT the order came from and writes each
      * line's price from that marketplace's own order line, so it reads no other market's price and converts nothing.
      *
@@ -350,6 +350,9 @@ class StorefrontCatalogTest extends TestCase
      * carries no price from one market to another. `toStored()` does apply a rate under `multi_currency`, and it is the only rate here: the
      * supplier's currency into the platform's stored one, which an import has to do whatever markets exist. `M5aznImporterCodeScopeTest`
      * measures both halves, including that the country the clash check asked is the country the row is written with.
+     *
+     * `TabbyProvider` reads no product. `unit_price` is the name of a field of the order Tabby is told about, filled from the lines of one stored
+     * payment, and the market of the company's account chooses which of Tabby's two regional addresses is asked.
      */
     public function test_the_files_that_name_both_a_product_price_and_the_market_column_are_the_ones_on_record(): void
     {
@@ -359,6 +362,7 @@ class StorefrontCatalogTest extends TestCase
             'app/Models/Product.php',
             'app/Services/Catalog/ProductCopyToCountry.php',
             'app/Services/Fulfillment/Providers/M5azn/M5aznProductImporter.php',
+            'app/Services/Payments/Bnpl/Providers/TabbyProvider.php',
             'app/Services/ProductService.php',
             'app/Utils/OrderManager.php',
         ], $this->sourceFilesNamingAll(['unit_price', 'storefront_country']));

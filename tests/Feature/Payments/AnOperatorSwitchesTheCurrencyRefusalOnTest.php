@@ -9,11 +9,9 @@ use Illuminate\Support\Facades\Route;
 /**
  * An operator turns the gateway-currency refusal on from the panel, and the payment it governs changes (D2-V1).
  *
- * The rule was built, proven and shipped off, and the only way to turn it on was a row typed into `business_settings`
- * by hand. A decision about what a customer is charged that no operator can reach is not a feature of the platform: it
- * is code that happens to be in the repository. This is the screen, and what matters about it is not the markup but
- * that the thing it writes is the thing the payment reads -- so the measurement here goes all the way through, from
- * the panel's own route to what the gateway is asked to take on the customer's route.
+ * What matters about the screen is not the markup but that the thing it writes is the thing the payment reads -- so the
+ * measurement here goes all the way through, from the panel's own route to what the gateway is asked to take on the
+ * customer's route.
  *
  * The page's own rendering is NOT asserted here. It needs the whole admin layout and the tables behind it, which is a
  * different test's subject; what is asserted is that the template posts to this route and shows the stored value, and
@@ -29,12 +27,12 @@ class AnOperatorSwitchesTheCurrencyRefusalOnTest extends PaymentCurrencyTestCase
     private const VIEW = 'resources/views/admin-views/third-party/payment-method/index.blade.php';
 
     /** The card's first line and the block that follows it, which bound the part of the page this switch owns. */
-    private const CARD_OPENS = '{{-- D2-V1: refuse a currency the chosen gateway cannot take';
+    private const CARD_OPENS = "{{-- D2-V1: a payment whose gateway does not take the customer's currency";
 
     private const INFO_BOX = '<div class="bg-warning bg-opacity-10 fs-12 px-12 py-10 text-dark rounded mb-3">';
 
-    /** Takes Bangladeshi Taka and nothing else, so it cannot take the Riyal this cart is priced in. */
-    private const ONE_CURRENCY_GATEWAY = 'ssl_commerz';
+    /** Takes the Riyal, which the store prices in, and not the dollar the customer of this test shops in. */
+    private const TAKES_THE_STORES_CURRENCY = 'fatoorah';
 
     private function theOperatorSwitchesItTo(string $status): void
     {
@@ -81,17 +79,17 @@ class AnOperatorSwitchesTheCurrencyRefusalOnTest extends PaymentCurrencyTestCase
     /**
      * THE MEASUREMENT THAT MATTERS: the payment changes because the operator used the screen.
      *
-     * Before the switch, a cart priced at 375 Riyal paid through a gateway that takes only Taka is handed over as
-     * 11,000 BDT -- the currency the gateway declares, converted at the stored rate, which the customer never chose.
-     * After the operator turns the refusal on from the panel and nothing else changes, the same payment is refused
-     * before anything is written. Both halves are driven through the customer's own route.
+     * Before the switch, a customer who shops in dollars and pays through a gateway that takes riyals and no dollars is
+     * charged in riyals, the store's own currency. After the operator turns the refusal on from the panel and nothing
+     * else changes, the same payment is refused before anything is written. Both halves are driven through the
+     * customer's own route.
      */
     public function test_the_payment_the_switch_governs_changes_when_the_operator_uses_the_panel(): void
     {
         $this->aMultiCurrencyStore();
 
         $this->startsAPayment()->assertOk();
-        $this->assertSame(['currency' => 'BDT', 'amount' => 11000.0], $this->theCharge(), 'the base behaviour moved');
+        $this->assertSame(['currency' => 'SAR', 'amount' => 375.0], $this->theCharge());
 
         DB::table('payment_requests')->delete();
         $this->theOperatorSwitchesItTo('1');
@@ -110,7 +108,7 @@ class AnOperatorSwitchesTheCurrencyRefusalOnTest extends PaymentCurrencyTestCase
         $this->theOperatorSwitchesItTo('0');
 
         $this->startsAPayment()->assertOk();
-        $this->assertSame(['currency' => 'BDT', 'amount' => 11000.0], $this->theCharge());
+        $this->assertSame(['currency' => 'SAR', 'amount' => 375.0], $this->theCharge());
     }
 
     /**
@@ -215,13 +213,13 @@ class AnOperatorSwitchesTheCurrencyRefusalOnTest extends PaymentCurrencyTestCase
         });
 
         DB::table('addon_settings')->insert([
-            'id' => 'a0000000-0000-4000-8000-000000000001', 'key_name' => self::ONE_CURRENCY_GATEWAY,
+            'id' => 'a0000000-0000-4000-8000-000000000001', 'key_name' => self::TAKES_THE_STORES_CURRENCY,
             'settings_type' => 'payment_config', 'mode' => 'live', 'is_active' => 0,
             'live_values' => '{}', 'test_values' => '{}', 'additional_data' => null,
         ]);
     }
 
-    /** @return \Illuminate\Testing\TestResponse the payment the phone starts, priced in Riyal. */
+    /** @return \Illuminate\Testing\TestResponse the payment the phone starts, by a customer who shops in dollars */
     private function startsAPayment()
     {
         $customer = $this->makeCustomer();
@@ -229,9 +227,9 @@ class AnOperatorSwitchesTheCurrencyRefusalOnTest extends PaymentCurrencyTestCase
         $this->aCartReadyToPay($customer->id);
 
         return $this->asCustomer($customer)->postJson(self::APP_PAYMENT, [
-            'payment_method' => self::ONE_CURRENCY_GATEWAY, 'payment_platform' => 'app', 'payment_request_from' => 'app',
+            'payment_method' => self::TAKES_THE_STORES_CURRENCY, 'payment_platform' => 'app', 'payment_request_from' => 'app',
             'customer_id' => $customer->id, 'is_guest' => 0, 'address_id' => $address->id,
-            'current_currency_code' => 'SAR',
+            'current_currency_code' => 'USD',
         ]);
     }
 }

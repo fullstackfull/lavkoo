@@ -8152,4 +8152,6 @@ return [
 	'maximum_amount' => 'Importe máximo del pedido',
 	'the_provider_takes_this_currency_through_this_account' => 'El proveedor acepta esta moneda a través de esta cuenta',
 	'currency' => 'Moneda',
+	'want_to_let_such_payments_be_charged_in_the_stores_own_currency' => '¿Permitir que esos pagos se cobren en la moneda propia de la tienda?',
+	'with_it_off_such_a_payment_is_charged_in_the_stores_own_currency_and_refused_where_the_gateway_does_not_take_that_one_either' => 'Si está desactivado, ese pago se cobra en la moneda propia de la tienda al tipo de cambio guardado, y se rechaza si la pasarela tampoco la acepta.',
 ];

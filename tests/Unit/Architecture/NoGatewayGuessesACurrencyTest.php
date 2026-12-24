@@ -22,25 +22,30 @@ class NoGatewayGuessesACurrencyTest extends TestCase
 {
     private const GATEWAYS = 'app/Http/Controllers/Payment_Methods';
 
-    /** The rest of the road of a payment that exists: where it is written, where its currency is judged, and the gateway with services of its own. */
+    /**
+     * The rest of the road of a payment: where its currency is decided before there is one, where it is written, where it is judged, and the gateway with
+     * services of its own.
+     */
     private const WHERE_ELSE_A_PAYMENTS_CURRENCY_IS_HANDLED = [
         'app/Http/Middleware/EnsureGatewayTakesThisPayment.php',
         'app/Services/MyFatoorah',
+        'app/Services/Payments/GatewayCurrencySupport.php',
         'app/Services/Storefront/GatewayCurrencyPolicy.php',
         'app/Traits/Payment.php',
+        'app/Traits/PaymentGatewayTrait.php',
     ];
 
     /**
-     * The one place that does choose a currency, recorded and not repaired: before there is a payment, the resolver of the checkout answers with the
-     * first active currency a gateway declares, and with the dollar where there is none. Whether it may is the shop's own setting, off as it ships
-     * (`gateway_currency_refusal`, financial decision 9 in docs/gcc/DECISIONS.md), so a store that has not switched it on still has this.
+     * What stands where these files name a currency that is not a payment's: the currency an account with the provider settles in, and the two questions
+     * of the one place that decides a payment's currency, which currency the customer shops in and whether the store still prices in it.
      */
-    private const THE_RECORDED_EXCEPTION = 'app/Traits/PaymentGatewayTrait.php';
-
-    /** What stands where these files name a currency that is not a payment's: the currency an account with the provider settles in. */
-    private const THE_ACCOUNTS_OWN = [
+    private const NOT_A_GUESS = [
         'app/Services/MyFatoorah/GatewayAvailability.php looks a currency up with Currency::',
         "app/Services/MyFatoorah/GatewayConfigRepository.php is given 'SAR' by config()",
+        "app/Services/Payments/GatewayCurrencySupport.php falls back to session('currency_code')",
+        'app/Services/Payments/GatewayCurrencySupport.php asks the session for a currency',
+        'app/Services/Payments/GatewayCurrencySupport.php falls back to $market',
+        'app/Services/Payments/GatewayCurrencySupport.php looks a currency up with Currency::',
     ];
 
     /**
@@ -60,7 +65,7 @@ class NoGatewayGuessesACurrencyTest extends TestCase
     private const IS_GIVEN_TO_A_CURRENCY = '/^[^=(]*currency\w*[\'"\]]*(?:=(?![=>])|=>)/i';
 
     /** The ways a line looks a currency up where a payment's own belongs. */
-    private const LOOKS_A_CURRENCY_UP = ['Currency::', "'currencies'", '"currencies"', 'system_default_currency', 'getPaymentGatewayCurrencyCode'];
+    private const LOOKS_A_CURRENCY_UP = ['Currency::', "'currencies'", '"currencies"', 'system_default_currency'];
 
     /** The calls that read one field and take an answer for when it is not there. */
     private const READS_A_FIELD = [
@@ -80,25 +85,10 @@ class NoGatewayGuessesACurrencyTest extends TestCase
         $guesses = array_map(static fn (string $guess): string => (string) preg_replace('/:\d+ /', ' ', $guess), $guesses);
 
         $this->assertSame(
-            self::THE_ACCOUNTS_OWN,
+            self::NOT_A_GUESS,
             $guesses,
             'A payment is asked for in the currency it names, or not at all. Refuse a payment without one where the payment is read.',
         );
-    }
-
-    /** The exception is one method, and what it does is what is written about it. One that is repaired leaves this test, and one that grows is seen. */
-    public function test_the_resolver_of_the_checkout_is_the_one_recorded_exception(): void
-    {
-        $source = (string) file_get_contents(dirname(__DIR__, 3) . '/' . self::THE_RECORDED_EXCEPTION);
-        $guesses = self::currenciesGuessedIn(path: 'line', source: $source);
-        $resolver = substr_count(substr($source, 0, (int) strpos($source, 'function getPaymentGatewayCurrencyCode(')), "\n") + 1;
-
-        $this->assertNotSame([], $guesses);
-        foreach ($guesses as $guess) {
-            $this->assertGreaterThanOrEqual($resolver, (int) substr($guess, strlen('line:')), "outside the resolver: {$guess}");
-        }
-        $this->assertSame("returns 'USD'", explode(' ', end($guesses), 2)[1], 'the last word of the resolver');
-        $this->assertStringContainsString("'gateway_currency_refusal'", (string) file_get_contents(dirname(__DIR__, 3) . '/app/Services/Payments/GatewayCurrencySupport.php'));
     }
 
     /** @return iterable<string, array{string, list<string>}> a line of a gateway, and what the reader says of it */
@@ -134,7 +124,6 @@ class NoGatewayGuessesACurrencyTest extends TestCase
         ];
         yield 'the first active one, from its table' => ["\$c = DB::table('currencies')->value('code');", ["looks a currency up with 'currencies'"]];
         yield 'the one of the store' => ["\$c = getWebConfig('system_default_currency');", ['looks a currency up with system_default_currency']];
-        yield 'the one of the resolver' => ['$c = $this->getPaymentGatewayCurrencyCode($key);', ['looks a currency up with getPaymentGatewayCurrencyCode']];
         yield 'the last argument of a helper that reads a field' => ["\$c = data_get(\$payment, 'currency_code', 'SAR');", ["is given 'SAR' by data_get()"]];
         yield 'the same, of the array helper' => ["\$c = Arr::get(\$body, 'payment.currency', 'usd');", ["is given 'usd' by get()"]];
         yield 'the same, of a request' => ["\$c = \$request->input('currency', 'USD');", ["is given 'USD' by input()"]];
