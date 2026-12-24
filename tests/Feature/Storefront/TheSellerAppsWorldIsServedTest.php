@@ -46,6 +46,7 @@ class TheSellerAppsWorldIsServedTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->onlyWhereAWorldCanBeServed();
 
         $this->buildSellerMarketWorld();
         $this->createTheMarketGrantTable();

@@ -54,6 +54,7 @@ class TheCustomerAppsWorldIsServedTest extends ApiAddressTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->onlyWhereAWorldCanBeServed();
 
         $this->buildSixStorefrontCheckoutWorld();
         $this->buildStorefrontLegalDocumentsTable();
