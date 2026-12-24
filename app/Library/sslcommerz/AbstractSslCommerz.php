@@ -40,19 +40,10 @@ abstract class AbstractSslCommerz implements SslCommerzInterface
     /**
      * @param $data
      * @param array $header
-     * @param bool $setLocalhost
      */
-    public function callToApi($data, $header = [], $setLocalhost = false)
+    public function callToApi($data, $header = [])
     {
         $curl = curl_init();
-
-        if (!$setLocalhost) {
-            curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, true);
-            curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, 2); // The default value for this option is 2. It means, it has to have the same name in the certificate as is in the URL you operate against.
-        } else {
-            curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);
-            curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, 0); // When the verify value is 0, the connection succeeds regardless of the names in the certificate.
-        }
 
         curl_setopt($curl, CURLOPT_URL, $this->getApiUrl());
         curl_setopt($curl, CURLOPT_HEADER, 0);

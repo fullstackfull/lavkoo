@@ -19,5 +19,5 @@ interface SslCommerzInterface
 
     public function setAdditionalInfo(array $data);
 
-    public function callToApi($data, $header = [], $setLocalhost = false);
+    public function callToApi($data, $header = []);
 }

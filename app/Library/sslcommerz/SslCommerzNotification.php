@@ -61,15 +61,6 @@ class SslCommerzNotification extends AbstractSslCommerz
                 curl_setopt($handle, CURLOPT_URL, $requested_url);
                 curl_setopt($handle, CURLOPT_RETURNTRANSFER, true);
 
-                 if ($this->config['connect_from_localhost']) {
-                     curl_setopt($handle, CURLOPT_SSL_VERIFYHOST, 0);
-                     curl_setopt($handle, CURLOPT_SSL_VERIFYPEER, 0);
-                 } else {
-                     curl_setopt($handle, CURLOPT_SSL_VERIFYHOST, 2);
-                     curl_setopt($handle, CURLOPT_SSL_VERIFYPEER, 2);
-                 }
-
-
                 $result = curl_exec($handle);
 
                 $code = curl_getinfo($handle, CURLINFO_HTTP_CODE);
@@ -214,7 +205,7 @@ class SslCommerzNotification extends AbstractSslCommerz
         $this->setAuthenticationInfo();
 
         // Now, call the Gateway API
-        $response = $this->callToApi($this->data, $header, $this->config['connect_from_localhost']);
+        $response = $this->callToApi($this->data, $header);
 
         $formattedResponse = $this->formatResponse($response, $type, $pattern); // Here we will define the response pattern
 
