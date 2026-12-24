@@ -145,6 +145,12 @@ class GccMigrationsContractTest extends TestCase
             . 'gateway refunds do and for the same reason: the rule screen writes these, and a limit of 10.005 dinars was rounded on the way '
             . 'in. Widening a decimal is lossless (100.00 becomes 100.000), code running before the deploy goes on writing two places into '
             . 'it, and change() to the scale a column already has is the same statement again, so the migration re-runs',
+        '2027_03_09_110100_let_the_storefront_backfill_journal_name_its_rows.php'
+            => 'lets storefront_backfill_journal.from_id and to_id be EMPTY, and changes nothing else about them. A payment is keyed by a UUID, '
+            . 'so its batch has a range of text and no number to put in either: the text pair is added beside them, and a number column that '
+            . 'still demanded one would have to be given a number that is not a key. Letting a column be empty is lossless -- every line keeps '
+            . 'its range -- and code from before the deploy fills both on every line it writes, so nothing it does is refused. The migration '
+            . 're-runs, and its down() is refused while a line carries a text range or names its rows',
     ];
 
     /**

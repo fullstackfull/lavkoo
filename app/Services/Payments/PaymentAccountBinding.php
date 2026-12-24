@@ -14,8 +14,10 @@ use Illuminate\Container\Attributes\Singleton;
  * Binds a payment to one company's gateway account when it starts, and writes down what it belongs to (D2-07, D2-10).
  *
  * The record goes into `payment_requests.additional_data`, beside the storefront App\Services\Storefront\PaymentStorefront records, because the real
- * schema of that table is not a migration of this project (it comes from the installed SQL dump) and columns on it are the owner's decision. The shape
- * is PaymentTransactionRecord, so moving it to columns later changes where it is written and not what is written.
+ * schema of that table is not a migration of this project (it comes from the installed SQL dump). One column has since been added to it, additively:
+ * `storefront_country`, the market alone, which App\Services\Storefront\MarketOfAPayment copies from this record so that rows can be counted and
+ * filled per market. Everything else stays here. The shape is PaymentTransactionRecord, so moving more of it to columns later changes where it is
+ * written and not what is written.
  *
  * Nothing is recorded while payment accounts are off, before the migration has run, for a gateway the owner has not listed, or for a market with no
  * active account — which is every payment today, including every Saudi one, so a payment starts, settles and refunds exactly as it does now.

@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Tests\Support\BuildsStaffScopeWorld;
+use Tests\Support\BuildsStorefrontMoneyWorld;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\Support\SystemTaxSetupsTable;
 use Tests\TestCase;
@@ -35,6 +36,7 @@ use Tests\Support\TaxesTable;
 class StaffBulkImportTest extends TestCase
 {
     use BuildsStaffScopeWorld;
+    use BuildsStorefrontMoneyWorld;
     use RestoresLanguageFiles;
 
     private const SEVERAL = 'the_import_sheet_has_no_country_and_your_account_works_with_more_than_one';
@@ -129,6 +131,19 @@ class StaffBulkImportTest extends TestCase
         $this->assertTrue($result['status']);
         $this->assertSame(['KW', 'KW'], array_column($result['products'], 'storefront_country'));
         $this->assertCount(2, $result['productsTax']);
+    }
+
+    /** The country of the rows and the money they are priced in are one answer, whether the operator named the country or it is their only one. */
+    public function test_the_only_country_of_an_employee_is_also_the_money_of_their_sheet(): void
+    {
+        $this->buildStorefrontMoneyWorld();
+
+        $ofKuwait = $this->importedBy($this->boundTo(['KW']));
+        $ofSaudiArabia = $this->importedBy($this->boundTo(['SA'], adminId: 3));
+
+        $this->assertSame(['KW', 'SA'], [$ofKuwait['products'][0]['storefront_country'], $ofSaudiArabia['products'][0]['storefront_country']]);
+        $this->assertEqualsWithDelta(10, (float) $ofKuwait['products'][0]['unit_price'], 0.000001, 'the sheet says 10 dinars');
+        $this->assertEqualsWithDelta(10 / 3.75, (float) $ofSaudiArabia['products'][0]['unit_price'], 0.000001, 'the sheet says 10 riyals');
     }
 
     public function test_with_several_countries_and_countries_tracked_the_sheet_is_refused_whole(): void

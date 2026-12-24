@@ -156,7 +156,7 @@ class ReturnLogisticsService
                 $restockedUnits = (int) $rma->qty;
 
                 if ($rma->order_details_id && Schema::hasTable('order_details')) {
-                    $line = DB::table('order_details')->where('id', $rma->order_details_id)->lockForUpdate()->first();
+                    $line = $this->lockTheLineThisReturnIsFor($rma);
                 }
 
                 if ($line) {
@@ -384,9 +384,9 @@ class ReturnLogisticsService
      * So the line is identified from the order and the product when exactly one line matches, which is the
      * ordinary case; an order with two lines of one product is left alone rather than guessed at.
      *
-     * A line id that was given but belongs to a DIFFERENT order is not used. It clamped the restock against
-     * a stranger's line and flipped that order's stock marker, so the stranger's own return could never
-     * restore anything.
+     * A line id that was given is used only when that line holds the returned product, in the order the return
+     * names. The line's quantity bounds the restock and its marker is the claim on it, so a line of another order
+     * or of another product would answer for units that are not the ones coming back.
      */
     private function lineThisReturnIsFor(array $data): int|string|null
     {
@@ -397,13 +397,38 @@ class ReturnLogisticsService
             return $given;
         }
 
-        if ($given) {
-            $belongsToThisOrder = !$orderId || OrderDetail::where('order_id', $orderId)->whereKey($given)->exists();
+        $productId = $data['product_id'] ?? null;
+        $line = $given ? OrderDetail::whereKey($given)->first(['id', 'order_id', 'product_id']) : null;
 
-            return $belongsToThisOrder ? $given : $this->theOnlyLineFor($orderId, $data['product_id'] ?? null);
+        return $line && self::isTheLineOf(line: $line, orderId: $orderId, productId: $productId)
+            ? $given
+            : $this->theOnlyLineFor($orderId, $productId);
+    }
+
+    /** Whether a line holds the product that comes back, in the order it comes back from. A return that names neither says nothing against it. */
+    private static function isTheLineOf(object $line, int|string|null $orderId, int|string|null $productId): bool
+    {
+        return (!$orderId || (int) $line->order_id === (int) $orderId) && (!$productId || (int) $line->product_id === (int) $productId);
+    }
+
+    /**
+     * The line of a return that is being received, locked, or null when the return names none.
+     *
+     * A return recorded with a line that is not its own is received against its own line, which is written on the return as well: what earlier
+     * returns put back is counted by that column, so units of this product would otherwise be spent from the other line's quantity. A line that
+     * an order edit deleted is not looked for again: the edit gave its units back as it took it away.
+     */
+    private function lockTheLineThisReturnIsFor(ReturnShipment $rma): ?object
+    {
+        $locked = static fn (int|string|null $lineId): ?object => DB::table('order_details')->where('id', $lineId)->lockForUpdate()->first();
+        $line = $locked($rma->order_details_id);
+        if ($line === null || self::isTheLineOf(line: $line, orderId: $rma->order_id, productId: $rma->product_id)) {
+            return $line;
         }
 
-        return $this->theOnlyLineFor($orderId, $data['product_id'] ?? null);
+        $rma->order_details_id = $this->theOnlyLineFor(orderId: $rma->order_id, productId: $rma->product_id);
+
+        return $rma->order_details_id ? $locked($rma->order_details_id) : null;
     }
 
     /**

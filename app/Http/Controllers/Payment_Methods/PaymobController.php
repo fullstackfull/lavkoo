@@ -8,6 +8,7 @@ use App\Services\Payments\ConcludesAGatewayReturn;
 use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\GatewayAccountSecrets;
 use App\Services\Payments\GatewayReturnVerification;
+use App\Services\Payments\HookOfASettledPayment;
 use App\Services\Payments\PaymentAccountBinding;
 use App\Services\Payments\SettlesAConfirmedPayment;
 use App\Traits\Processor;
@@ -375,9 +376,8 @@ class PaymobController extends Controller
             if ($payment_data === null) {
                 return $this->payment_response($waiting, 'fail');
             }
-            if (function_exists($payment_data->success_hook)) {
-                call_user_func($payment_data->success_hook, $payment_data);
-            }
+            app(HookOfASettledPayment::class)->run(payment: $payment_data);
+
             return $this->payment_response($payment_data, 'success');
         }
 

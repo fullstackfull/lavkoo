@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Payment_Methods;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Models\MtnCashTerminal;
+use App\Services\Payments\HookOfASettledPayment;
 use App\Traits\Processor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -933,15 +934,8 @@ private function finishSuccessfulPayment(
 
     $payment->refresh();
 
-    if (
-        $shouldRunSuccessHook &&
-        isset($payment->success_hook) &&
-        function_exists($payment->success_hook)
-    ) {
-        call_user_func(
-            $payment->success_hook,
-            $payment
-        );
+    if ($shouldRunSuccessHook) {
+        app(HookOfASettledPayment::class)->run(payment: $payment);
     }
 
     return response()->json([

@@ -153,7 +153,9 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                 });
             });
 
-            Route::group(['prefix' => 'products', 'as' => 'products.'], function () {
+            // A seller's price is typed, shown and stored in the money of its product's own market, as an operator's is (b:52): the market
+            // the product is stored in, and the market the shop works in for a new one. Every route of this group works on one or the other.
+            Route::group(['prefix' => 'products', 'as' => 'products.', 'middleware' => 'money.market:seller-product'], function () {
                 Route::controller(ProductController::class)->group(function () {
                     Route::get('list/{type}', 'index')->name('list');
                     Route::get('add', 'getAddView')->name('add');

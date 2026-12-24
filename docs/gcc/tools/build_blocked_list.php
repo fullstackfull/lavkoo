@@ -261,10 +261,11 @@ const READ_RATHER_THAN_MATCHED = [
     'b:404' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'a:234' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'a:302' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
-    'b:52' => [
-        "a decision that is the owner's",
-        'That is a ruling about what the requirement means, not a coding decision.',
-    ],
+    'b:29' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'b:52' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'b:363' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'e:305' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'm:666' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'b:214' => [
         'production data, or a schema only the deployed install has',
         'it cannot be built from this repository alone: 70 of the 166 tables the code names are created by no migration and the'

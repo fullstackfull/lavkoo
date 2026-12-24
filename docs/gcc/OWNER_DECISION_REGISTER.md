@@ -282,7 +282,8 @@ changed.
 - **Item 7 — the coupon budget is compared as a `float`** against `decimal(18,12)`, so a cart exactly at its budget
   is refused by a hair. `bccomp` at scale 12 is proposed and not applied, because it is a financial control.
 - **Item 11 — a return naming no order line restocks its typed quantity uncapped**, and an order EDIT opens a second
-  way in (14 units back for 13 that left the shelf). What a return with no order line *means* is the question.
+  way in (14 units back for 13 that left the shelf). What a return with no order line *means* was the question.
+  **Decided under the delegation, and not by the owner:** nothing goes back until a line names it, behind a setting that ships off (`DECISIONS.md`, §3.10).
 - **RF-07 — the return-amount comparison.** Implemented on `gcc/r7-seller-isolation` **before** the decision was
   given, which the record states plainly. Three options: (a) exact decimal comparison, which is what the branch
   does; (b) numeric rounded to the store's decimals, which treats a Kuwaiti fils as noise; (c) revert. The branch
@@ -315,7 +316,7 @@ changed.
 | `a:234` / GCC-17 | Who owns a promotion's market | Neither table is created by a migration of this repository **Decided and built on 2026-12-22 (`DECISIONS.md`, `a:234`): a set of markets in the mapping table** |
 | `a:576` | The canonical phone column, or a suffix scan | A migration over live data, to be counted first |
 | `a:779` | Retention versus anonymisation: does deleting an account have to weigh ORDERS? | Today a customer with a delivered order and no balance movement is removed outright and the order names a row that is gone |
-| `b:29` | Is the Auction add-on in scope for the six markets? | The module **is not in this repository**, so there is nothing to scope |
+| `b:29` | Is the Auction add-on in scope for the six markets? | The module **is not in this repository**, so there is nothing to scope **Built 2026-12-23 without a ruling:** the platform decides where auctions are offered, whatever the add-on holds. |
 | `b:404` | The chosen canonical URL form — does the Saudi root stay at `/` or redirect to `/sa`? | The per-storefront redirect rules are built, and found a real defect doing it **Answered by D2 and built on 2026-12-22:** it stays at `/` |
 | `d:360` / PERM-05 | The per-guest secret on every guest route | **DECIDED 2026-12-22 under the delegation and BUILT, ships off** (`gcc.identity.guest_id.proof`, DECISIONS.md PERM-05). Only the customer app has guests, so only it needs a release |
 | `d:77` / GCC-13, D1-03 | **The shape of an invoice number, and the moment it is issued** | The format has NO default on purpose -- a made-up invoice number is a made-up identifier on a tax document -- so nothing is numbered until you choose one, and Saudi Arabia's invoice is unchanged byte for byte meanwhile. **2026-12-04 MEASURED the moment and did not decide it:** the number is allocated BY THE RENDER, so opening an invoice (since 2026-12-22 also the customer's own download, the copy for the order e-mail, both till receipts and the seller app's receipt answer) is what issues it -- a GET of the panel's `generate-invoice` or of the vendor's own copy, whichever operator gets there first. An invoice opened and never sent has therefore spent a number out of that company's series. Eight cases of `InvoiceSeriesNumberOnTheScreenTest` pin that behaviour on SQLite and on MariaDB 10.11.14 and NAME it rather than approve it; rule that assignment belongs at SENDING, or at payment, and that file is what changes. Every other clause of the criterion is now driven |

@@ -85,6 +85,23 @@ that is what the classes are for. A difference an operator has investigated and 
 file, one user id a line, passed as `--explained=<file>`; **an id put in that file without evidence is the one way this
 whole rehearsal can lie to you.**
 
+**Then the orders, their payments and their refunds, the same way:**
+
+```
+php artisan orders:reconcile --connection=<copy> --expect-database=<copy_db_name> --list-unexplained=50
+```
+
+It writes nothing either. It reads every order, not a sample: its total against its lines, tax, delivery and discounts; a paid order against the
+payment that was captured for it; what is still due; a delivered order against the row its delivery settled; and every refund against its order
+and the way it was paid. It reads the other way too: a line or a settlement whose order is not there is a difference. It answers per market and
+per currency, compares each amount in the smallest unit of its own currency, and never adds two currencies.
+
+**What must come back: every line of class E at zero**, which is what exit code 0 means. Each line of class E is one kind of difference, by its
+name, with how many rows have it. Class C is rounding that the platform's own arithmetic leaves: it is counted by itself and does not stop you,
+and it has not been explained to you either. Class B is what the command cannot judge, and `php artisan help orders:reconcile` says why for each:
+read it before you call the report clean. `--explained=<file>` takes the ids of orders here, or of a payment that no order
+carries, and the warning above about evidence is the same warning.
+
 Keep the report. It is the evidence the next step refuses to run without.
 
 ## 3. Backfill one market's accounts, dry first
@@ -123,6 +140,65 @@ conditions failed.
 **What must come back: the accounts hold what the columns hold, sum for sum**, and `refused` is 0. A non-zero `refused`
 is named by reason in the report; nothing partial has been left behind, because each refusal leaves its own account
 untouched.
+
+## 3b. Name the market of the rows sold before there were six
+
+Every order, payment, wallet row and point written before the platform had markets names none, and an empty market means "nobody has said". This
+fills it: in batches, each written down in a journal with the rows it wrote and a fingerprint of them before and after. It moves no money and
+changes no amount.
+
+**After section 3 and not before**: the column of the two ledgers comes from the migration of that section. The other four migrations are these,
+on the copy only, each with its SQL read first (`--pretend`):
+
+```
+php artisan migrate --database=<copy> --path=database/migrations/2026_11_26_100000_add_storefront_snapshot_to_orders_table.php
+php artisan migrate --database=<copy> --path=database/migrations/2027_02_07_100000_create_storefront_backfill_journal_table.php
+php artisan migrate --database=<copy> --path=database/migrations/2027_03_09_110000_add_storefront_country_to_payment_requests_table.php
+php artisan migrate --database=<copy> --path=database/migrations/2027_03_09_110100_let_the_storefront_backfill_journal_name_its_rows.php
+```
+
+They add columns that are empty and one empty table. **The one on the payments touches a large table: write down how long it took**, because that is
+the figure the real day needs.
+
+Then dry, then written, then checked:
+
+```
+php artisan gcc:storefront:backfill-saudi --connection=<copy> --expect-database=<copy_db_name>
+php artisan gcc:storefront:backfill-saudi --connection=<copy> --expect-database=<copy_db_name> --apply
+php artisan gcc:storefront:backfill-saudi --connection=<copy> --expect-database=<copy_db_name> --verify
+```
+
+The first writes nothing and says how many rows it would give to which market. **Read that line before the second one**: a payment that recorded its
+own market, or whose order has one, is given that market and not Saudi Arabia; an order a marketplace sold is given the market of its account; and
+a marketplace order whose account does not say which is **left alone and counted**, for a person to answer.
+
+**What must come back:**
+
+- the second prints the same figures as the first, under "written";
+- the third says that every batch agrees with its fingerprint, and exits 0;
+- the second **run again** writes 0 rows;
+- **section 2 run again, both commands, still finds nothing unexplained.** With the switches of section 3 on, the wallet report now also holds
+  each market's accounts against the rows that name that market, customer by customer: that comparison fails after section 3 alone, because
+  until this section is done no row names one. A customer with rows in several markets is compared in each, and one more line of that report asks
+  whether their one balance still records every movement of theirs: a market that is not switched over is judged by it, so that line has to pass too.
+
+`--expect-database` refuses another database for every one of these commands, the dry ones and the check included. The check above writes nothing;
+with `--apply` it also marks in the journal the batches that agreed, and then it needs what every write needs.
+
+**The way back**, dry and then written:
+
+```
+php artisan gcc:storefront:backfill-saudi --undo --connection=<copy> --expect-database=<copy_db_name>
+php artisan gcc:storefront:backfill-saudi --undo --connection=<copy> --expect-database=<copy_db_name> --apply
+```
+
+It empties the market of the rows this run wrote and still hold what it gave them, and of no other: a row written since, and a row somebody has
+corrected since, are kept and counted. A row that a later run wrote is that run's: taking the earlier one back keeps it. Each run is checked by its
+own name, so give `--verify` the `--run` of each. **Drive it once on the copy, and then fill again under a new name, `--run=second`**: a run that was taken back
+cannot be written again under its own name, because the journal of the first one stays as it was. A migration cannot be rolled back while the rows
+still hold a market, so the way back is always this command first.
+
+Report it as section 7 asks for the others, how long each of the two writes took included.
 
 ## 4. The write guard — already done, nothing to run
 

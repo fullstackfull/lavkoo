@@ -27,8 +27,8 @@ use Tests\TestCase;
  * has been on `main` since the round-14 merge (`2026_11_25_100000_add_storefront_country_to_products.php`), and a world holding copies
  * of one product in two and three countries is `tests/Support/BuildsStorefrontCatalog::insertCatalogProduct(..., country:)`, which
  * `StorefrontCatalogTest` uses to drive a repricing and assert both other markets' whole rows unchanged. The isolation this class
- * proves structurally is therefore ALSO proved behaviourally there, through the model. What neither shows is a write driven through
- * the admin form or a seller API route, which is what keeps axis-b:52's word 'every' unearned.
+ * proves structurally is therefore ALSO proved behaviourally there, through the model. The writes themselves, each driven from the form,
+ * the route or the command it starts at, over a world of two markets, are in {@see EveryPriceWriterChangesOnlyTheRowItNamesTest}.
  *
  * TWO HALVES, because "every writer" cannot be shown by driving two of them:
  *
@@ -39,8 +39,14 @@ use Tests\TestCase;
  */
 class OnePriceWriteTouchesOneRowTest extends TestCase
 {
-    /** The columns whose write must never be unscoped. */
-    private const MONEY_AND_STOCK = ['unit_price', 'discount', 'discount_type', 'current_stock'];
+    /** The columns whose write must never be unscoped. `variation` holds a price and a quantity for each size of a product. */
+    private const MONEY_AND_STOCK = ['unit_price', 'discount', 'discount_type', 'current_stock', 'variation'];
+
+    /** The statements on a product, or on several. */
+    private const ON_PRODUCTS = "/(Product::|\\\$product->|\\\$products->|DB::table\('products'\))[^;]{0,400};/s";
+
+    /** The statements on the files of digital products, which stand in a table of their own with a price in each row. */
+    private const ON_DIGITAL_FILES = "/(?:DigitalProductVariation::|->digitalProductVariationRepo->|DB::table\('digital_product_variations'\))[^;]*;/s";
 
     protected function setUp(): void
     {
@@ -194,11 +200,13 @@ class OnePriceWriteTouchesOneRowTest extends TestCase
         $writes = $this->priceAndStockWrites();
 
         /*
-         * TWENTY statements write one of these four columns, and EIGHTEEN of them name the row they change.
+         * TWENTY-SEVEN statements write one of these five columns, and TWENTY-FIVE of them name the row they change.
          *
-         * The figure has been 12, then 9, then 11, and is now 20. Not one of those moves was the application changing: each was this
-         * scan learning to see writes it had been blind to all along, and this one is the largest. NINE arrived at once, every one of
-         * them on a surface axis-b:52 names by name as a price writer:
+         * The figure has been 12, then 9, then 11, then 20, and is now 27. Not one of those moves was the application changing: each was
+         * this scan learning to see writes it had been blind to all along. SEVEN arrived when `variation` joined the list, because a size
+         * of a product has a price of its own in that column: two in OrderManager, two in seller API v2's product controller, and one each
+         * in OrderEditManager, InventoryService and M5aznProductImporter, the last of which rewrites the price of a size and not only its
+         * quantity. NINE had arrived at once before them, every one on a surface axis-b:52 names by name as a price writer:
          *
          *   - EIGHT in seller API v2's product add and edit (`$product->unit_price = ...;` at lines 312 and 563, with `discount`,
          *     `discount_type` and `current_stock` beside each), where the write is performed by a `$product->save()` twenty-three and
@@ -212,13 +220,14 @@ class OnePriceWriteTouchesOneRowTest extends TestCase
          * has ever been written unscoped. What was wrong is the census, not the application: it said "every statement in app/ and
          * Modules/" and had never read the product writers of either seller API, which between them are how a seller changes a price.
          *
-         * The eighteen that name their row: OrderManager, M5aznProductImporter, InventorySyncService, ProductProviderAssignmentService,
-         * BulkPriceOperation, ReturnLogisticsService, PurchaseOrderService, InventoryService, OrderEditManager, seller API v2's product
-         * controller (eight) and seller API v3's (one). The two that do not are one statement in UpdateClass, written twice.
+         * The twenty-five that name their row: OrderManager (three), M5aznProductImporter (two), InventorySyncService,
+         * ProductProviderAssignmentService, BulkPriceOperation, ReturnLogisticsService, PurchaseOrderService, InventoryService (two),
+         * OrderEditManager (two), seller API v2's product controller (ten) and seller API v3's (one). The two that do not are one statement
+         * in UpdateClass, written twice.
          *
          * The figure is asserted so a write that appears without being read here cannot pass unnoticed.
          */
-        $this->assertCount(20, $writes, 'the number of price and stock writes moved; each new one wants reading');
+        $this->assertCount(27, $writes, 'the number of price and stock writes moved; each new one wants reading');
 
         $unscoped = array_values(array_filter($writes, static fn (array $w): bool => !$w['scoped']));
 
@@ -257,6 +266,31 @@ class OnePriceWriteTouchesOneRowTest extends TestCase
     }
 
     /**
+     * The other table a price stands in. A digital product has a row for each file, with a price of its own, and the forms of both panels and
+     * of the seller app rewrite them. Such a row belongs to a product, so a statement that changes one has to say which product it is, or
+     * name the row itself.
+     */
+    public function test_the_price_of_a_digital_file_is_written_to_the_files_of_one_product(): void
+    {
+        $writes = $this->writesOfDigitalFiles();
+
+        $repricing = array_count_values(array_column(array_filter($writes, static fn (array $write): bool => $write['reprices']), 'file'));
+        ksort($repricing);
+        $this->assertSame([
+            'app/Http/Controllers/Admin/Product/ProductController.php' => 1,
+            'app/Http/Controllers/RestAPI/v3/seller/ProductController.php' => 1,
+            'app/Http/Controllers/Vendor/Product/ProductController.php' => 1,
+        ], $repricing, 'the writers of a digital file\'s price moved; each new one wants reading');
+
+        foreach ($writes as $write) {
+            $this->assertTrue(
+                $write['scoped'],
+                "{$write['file']} changes digital files without naming the product they belong to:\n    {$write['statement']}"
+            );
+        }
+    }
+
+    /**
      * Does this statement name the row it writes?
      *
      * Two shapes count, and nothing else does:
@@ -286,7 +320,7 @@ class OnePriceWriteTouchesOneRowTest extends TestCase
         return preg_match("/where\\(\\s*\\[?\\s*'id'\\s*(,|=)|whereKey\\(|->find\\(|->findOrFail\\(/", $statement) === 1;
     }
 
-    /** Does this statement spell one of the four columns out? */
+    /** Does this statement spell one of the columns out? */
     private function namesAMoneyColumn(string $text): bool
     {
         foreach (self::MONEY_AND_STOCK as $column) {
@@ -299,7 +333,7 @@ class OnePriceWriteTouchesOneRowTest extends TestCase
     }
 
     /**
-     * Does this statement write one of the four columns through a column list built EARLIER?
+     * Does this statement write one of the columns through a column list built EARLIER?
      *
      * `DB::table('products')->where(...)->update($restock);` names no column, so a scan reading one statement at a time is blind to it --
      * and two writes in this application are in exactly that shape. The first version of this scan could not see either. One was known and
@@ -307,7 +341,7 @@ class OnePriceWriteTouchesOneRowTest extends TestCase
      *
      * Naming one site by hand is not a guard: the SECOND write in that shape is invisible, and a write made invisible is reported as safe.
      * So the variable is followed instead. Every assignment to it in the same file is read -- `$x = [...]`, `$x['col'] = ...`, `$x += [...]`
-     * -- and the statement counts as a money write when any of them names one of the four columns. The row-keying check still reads the
+     * -- and the statement counts as a money write when any of them names one of the columns. The row-keying check still reads the
      * update statement itself, which is where the row is named.
      */
     private function namesAMoneyColumnThroughAVariable(string $statement, string $source): bool
@@ -336,7 +370,7 @@ class OnePriceWriteTouchesOneRowTest extends TestCase
     }
 
     /**
-     * Does this statement write one of the four columns by ASSIGNING IT AS A PROPERTY, to be saved further down the same method?
+     * Does this statement write one of the columns by ASSIGNING IT AS A PROPERTY, to be saved further down the same method?
      *
      * The third shape this scan has had to learn, and the one that hid the most. `$product->unit_price = ...;` writes nothing by itself:
      * the write happens at a `$product->save()` twenty or thirty lines later, whose own statement names no column. A scan that asks of
@@ -363,15 +397,73 @@ class OnePriceWriteTouchesOneRowTest extends TestCase
     }
 
     /**
-     * Every statement in app/ and Modules/ that writes one of the four columns, and whether it names
+     * Every statement in app/ and Modules/ that writes one of the columns, and whether it names
      * its row.
      *
      * @return list<array{file: string, scoped: bool, statement: string}>
      */
     private function priceAndStockWrites(): array
     {
-        $root = dirname(__DIR__, 3);
         $found = [];
+
+        foreach ($this->statementsLike(self::ON_PRODUCTS) as [$file, $source, $statement, $offset]) {
+            $assignedThenSaved = $this->assignedThenSavedInTheSameMethod($statement, $source, $offset);
+            $touchesMoney = $this->namesAMoneyColumn($statement)
+                || $this->namesAMoneyColumnThroughAVariable($statement, $source)
+                || $assignedThenSaved;
+            $writes = $assignedThenSaved
+                || str_contains($statement, '->update(')
+                || str_contains($statement, '->forceFill(')
+                || str_contains($statement, '->save()');
+
+            if (!$touchesMoney || !$writes) {
+                continue;
+            }
+
+            $found[] = [
+                'file' => $file,
+                'scoped' => $this->namesItsRow($statement),
+                'statement' => trim(preg_replace('/\s+/', ' ', $statement)),
+            ];
+        }
+
+        return $found;
+    }
+
+    /**
+     * Every statement in app/ and Modules/ that changes or deletes a row of a digital file, whether it moves the price, and whether the row
+     * is found by itself or by its product. A statement that only adds a row changes none that exists.
+     *
+     * @return list<array{file: string, reprices: bool, scoped: bool, statement: string}>
+     */
+    private function writesOfDigitalFiles(): array
+    {
+        $found = [];
+
+        foreach ($this->statementsLike(self::ON_DIGITAL_FILES) as [$file, , $statement]) {
+            if (preg_match('/->(?:update|updateByParams|delete)\(/', $statement) !== 1) {
+                continue;
+            }
+
+            $found[] = [
+                'file' => $file,
+                'reprices' => str_contains($statement, "'price'"),
+                'scoped' => preg_match("/(?:where\(|params:)\s*\[\s*'(?:product_id|id)'\s*=>/", $statement) === 1,
+                'statement' => trim(preg_replace('/\s+/', ' ', $statement)),
+            ];
+        }
+
+        return $found;
+    }
+
+    /**
+     * Every statement in app/ and Modules/ this pattern finds: its file, the source of that file, the statement and where it stands in it.
+     *
+     * @return iterable<array{0: string, 1: string, 2: string, 3: int}>
+     */
+    private function statementsLike(string $pattern): iterable
+    {
+        $root = dirname(__DIR__, 3);
 
         foreach (['app', 'Modules'] as $tree) {
             $directory = $root . '/' . $tree;
@@ -379,38 +471,17 @@ class OnePriceWriteTouchesOneRowTest extends TestCase
                 continue;
             }
 
-            $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($directory));
-            foreach ($files as $file) {
+            foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($directory)) as $file) {
                 if ($file->getExtension() !== 'php') {
                     continue;
                 }
 
                 $source = (string) file_get_contents($file->getPathname());
-                preg_match_all("/(Product::|\\\$product->|\\\$products->|DB::table\('products'\))[^;]{0,400};/s", $source, $matches, PREG_OFFSET_CAPTURE);
-
+                preg_match_all($pattern, $source, $matches, PREG_OFFSET_CAPTURE);
                 foreach ($matches[0] as [$statement, $offset]) {
-                    $assignedThenSaved = $this->assignedThenSavedInTheSameMethod($statement, $source, $offset);
-                    $touchesMoney = $this->namesAMoneyColumn($statement)
-                        || $this->namesAMoneyColumnThroughAVariable($statement, $source)
-                        || $assignedThenSaved;
-                    $writes = $assignedThenSaved
-                        || str_contains($statement, '->update(')
-                        || str_contains($statement, '->forceFill(')
-                        || str_contains($statement, '->save()');
-
-                    if (!$touchesMoney || !$writes) {
-                        continue;
-                    }
-
-                    $found[] = [
-                        'file' => str_replace($root . '/', '', $file->getPathname()),
-                        'scoped' => $this->namesItsRow($statement),
-                        'statement' => trim(preg_replace('/\s+/', ' ', $statement)),
-                    ];
+                    yield [str_replace($root . '/', '', $file->getPathname()), $source, $statement, $offset];
                 }
             }
         }
-
-        return $found;
     }
 }

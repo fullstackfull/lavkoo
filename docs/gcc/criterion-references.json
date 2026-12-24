@@ -8,7 +8,10 @@
             "a:576": "A second account for the same canonical number is refused in",
             "a:734": "Abandoned-cart reminders, newsletters and cart-marketing sen",
             "a:780": "A seller's customer search returns only customers they may s",
+            "b:29": "Auction module products belong to one country or are hidden ",
+            "b:363": "A fixed-amount deal or clearance discount states its unit pe",
             "b:404": "Old Saudi URLs resolve to the chosen canonical form (301 or ",
+            "b:52": "Every price writer (admin, seller v2/v3, bulk price job, aut",
             "c:350": "The currency stamped on a provider fulfillment is the order'",
             "c:353": "The Saudi account keeps today's values as explicit per-accou",
             "d:146": "KWD, BHD and OMR amounts keep three decimals through order, ",
@@ -24,7 +27,9 @@
             "d:614": "Amounts are stored and compared in each currency's minor uni",
             "d:637": "Paymob: a return is accepted only after the provider confirm",
             "d:77": "The invoice is numbered per entity, with Saudi order numbers",
+            "d:811": "No payment path falls back to USD or to the first active cur",
             "e:28": "A gateway top-up of legal entity X credits only entity X's w",
+            "e:305": "A repeated auction commission callback credits the platform ",
             "e:375": "One reward is one amount on a multi-currency store (10.0 aga",
             "e:377": "The reward is credited to the wallet of the market where the",
             "e:396": "The four wallet writers apply one conversion, with no double",
@@ -68,6 +73,9 @@
             "m:541": "Promotions, storefront content, vendors, reviews, marketplac",
             "m:618": "POS and marketplace-order sales follow the same storefront r",
             "m:780": "A queued e-mail, SMS, WhatsApp or push message uses its stor",
+            "m:881": "A backfill marks historical orders, payments, wallet and loy",
+            "m:882": "Wallet, loyalty, order and payment totals reconcile to the l",
+            "m:883": "Each step can be rolled back and recovered, and the ALTER do",
             "m:930": "Integrations (Torod, M5AZN, MyFatoorah, channels, Odoo) keep",
             "m:946": "Every subsystem component of the reuse matrix carries a clas",
             "m:949": "A feature is classified BEFORE it is designed (The order hel",
@@ -226,6 +234,7 @@
         },
         "docs/gcc/OWNER_DECISIONS_AR.md": {
             "a:234": "Ledgers, coupons, banners, shipping methods, flash deals and",
+            "b:52": "Every price writer (admin, seller v2/v3, bulk price job, aut",
             "d:144": "The unit of the stored amounts is explicit and equals the or",
             "d:424": "A return whose success is not 'true' marks nothing paid and ",
             "m:1259": "One register shows today's open questions with status and an"
@@ -417,6 +426,7 @@
         },
         "docs/gcc/tracker/axis-b-catalogue-and-products.md": {
             "a:234": "Ledgers, coupons, banners, shipping methods, flash deals and",
+            "b:363": "A fixed-amount deal or clearance discount states its unit pe",
             "b:404": "Old Saudi URLs resolve to the chosen canonical form (301 or "
         },
         "docs/gcc/tracker/axis-c-inventory-and-fulfillment.md": {

@@ -112,8 +112,6 @@ const ANSWERED_BY = [
     'a:576' => 'phone-column',
     'a:734' => 'consent-model',
     'a:780' => 'seller-customer-search',
-    'b:52' => 'digital-stock-writer',
-    'b:363' => 'd18',
     'd:77' => 'invoice-number',
     'd:145' => 'six-currency-layout',
     'd:146' => 'point-worth',
@@ -173,7 +171,6 @@ const ANSWERED_BY = [
     'm:376' => 'branch-protection',
     'm:450' => 'security-annex',
     'm:452' => 'security-annex',
-    'm:666' => 'return-no-line',
     'm:688' => 'tax-regime',
     'm:780' => 'push-topics',
     'm:930' => 'd18',
@@ -189,7 +186,6 @@ const ANSWERED_BY = [
  * these have code or coverage in them that no answer from the owner would supply.
  */
 const THE_DECISION_IS_NOT_THE_WHOLE_OF_IT = [
-    'b:52' => 'a world holding two copies of one product in two markets, which no fixture builds, and three writers driven through their own routes',
     'd:146' => 'a sale at a till still counts at the store\'s display decimals, and the code that ends that is not on this branch yet',
     'd:238' => 'the payout it would use ships behind two switches, both off',
     'i:588' => 'the claim scan reads English and Arabic phrase lists over source files only, so a claim in another language under a neutral key, the JavaScript assets, text held in the database and the two Flutter apps are all outside it',

@@ -473,6 +473,14 @@ return [
             'enabled' => filter_var(env('GCC_STOREFRONT_PATHS', false), FILTER_VALIDATE_BOOLEAN),
         ],
 
+        'auctions' => [
+            // The countries whose shoppers are offered auctions, by their codes and separated by commas (B-02). Empty, or naming no country of the list
+            // above, means the default storefront's country alone: the Auction add-on's products name no country and its commission is counted in one
+            // currency. Elsewhere the header, the home page, the profile and the app's configuration are what they are without the add-on, and an auction
+            // address answers 404. Read only while storefronts are on. The panels are not narrowed, and a payment on its way is always finished.
+            'countries' => array_values(array_filter(array_map('trim', explode(',', (string) env('GCC_AUCTION_COUNTRIES', ''))))),
+        ],
+
         'stop' => [
             // The answer a web GET of a market paused in stop mode "redirect" is given (I2-15). 302 by default and deliberately: whether
             // a stop is announced to search engines as PERMANENT is the owner's question (I2-15 records it as open), and 302 is the answer
@@ -546,7 +554,8 @@ return [
             // DECIMAL amount and shares none of that arithmetic. `App\Services\Payments\ThreeDecimalGateways` asks the list and the right one of
             // those, in one place.
             //
-            // And the gateway's OWN code must have been moved off its hardcoded hundred. Two sites still hold one, both in Stripe.
+            // And the gateway's OWN code must have been moved off its hardcoded hundred. None holds one now, and Stripe and
+            // RazorPay still may not be named: both want the last digit of a three-decimal amount to be a zero, and nothing here rounds to one.
             // `Tests\Unit\Architecture\NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest` censuses them and fails rather than let one be named here.
             'verified_three_decimal_gateways' => [],
         ],

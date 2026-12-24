@@ -1070,7 +1070,7 @@ route exactly one declares nothing, and **no gateway in the shipped default list
 loses some takings until a catalogue entry is fixed, which is visible and recoverable; if 9B is wrong a customer is charged an amount in a
 currency they never agreed to, which is a chargeback and a regulator's question.
 
-**What changes in behaviour: nothing, as this ships.** `gcc.payments.gateway_currency_refusal` stays `0`, and with the switch off 192
+**What changes in behaviour: nothing, as this ships.** the `business_settings` row `gateway_currency_refusal` stays `0`, and with the switch off 192
 measured cells (7 entry points × 4 gateways × 3 money models × 3 ways of naming the currency) reproduce the figures above exactly.
 **Turning it on stops takings a Saudi shop is collecting today**, which is the one thing rule 3 reserves, so the setting stays off and
 D2-V1's criterion (tracker row D803) stays MISSING: that criterion is about the platform as shipped.
@@ -2450,3 +2450,85 @@ Decided under the delegation on 2026-12-23, and not by the owner. It settles whe
 **What stays open.** Publishing apart is switched off until an operator turns it on, after its two migrations have run.
 
 **Proof.** `WhatIsPreparedForOneSurfaceReachesThatSurfaceAloneTest`: the panel's routes, the scheduled command and the addresses of the apps, in both directions, with the setting off, and for a second market.
+
+### A payment names its currency, or it is not asked for and not settled (`d:811`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. These were plain defects and were corrected without a setting. Financial decision 9 is not reopened.
+
+**1. A payment is not started without a currency.** Taken: the currency is trimmed, written in capitals and checked once in `App\Traits\Payment::generate_link()`, before a row is written, and `EnsureGatewayTakesThisPayment` refuses an unpaid payment without one at the addresses that start a payment. Refused: a check in every gateway, which the next gateway would forget; and refusing returns, which may be about money already taken. Changes: a shop whose currency row is gone or has no code is told so in words and nothing is written. To reverse: remove the check in `generate_link()` and the call of `refusalOfAStartWithoutACurrency()`.
+
+**2. Paymera takes only the currency of its terminal.** Paymera is told a figure and no currency. Taken: a currency the platform does not offer Paymera for is refused before Paymera is asked. The operator may record the terminal's currency; not recorded means both SYP and USD. The recorded one narrows the list of Paymera's currencies where that list is read (`TerminalCurrency`, `PaymentGatewayTrait::getPaymentGatewaySupportedCurrencies()`), so the checkout's choice, the refusal before a payment, the readiness of a storefront and Paymera's own start and return give one answer. A payment Paymera accepted in another currency stays open with a critical line. One reference of Paymera's settles one payment. Refused: a compulsory field, which would stop a shop that works today; a second check beside the checkout's choice; comparing fields of Paymera's answer that nobody has documented. Changes: where the terminal is recorded, a shop with several currencies stores the payment in that currency; saving the settings is judged by the currency being saved. To reverse: clear the field, which restores the choice between both.
+
+**3. Stripe's return is judged where every asked gateway's is.** Taken: amount, currency and payment must agree, and a currency missing on either side agrees with nothing. Coins are counted by `CurrencyMinorUnit` when asking and when comparing. A disagreement leaves the payment open and fails nothing. Refused: a comparison of Stripe's own beside the shared one. To reverse: restore the previous `StripePaymentController`.
+
+**4. A wallet top-up is credited at a known rate, or not yet.** In a shop with several currencies the credit reads two rates, the paid currency's and the dollar's. Taken: while either is missing or not above zero, nothing is credited, the payment stays paid, is marked as held, and `payments.taken_and_not_credited` names the currency without a rate. `payments:credit-held-top-ups` credits each held payment once when the rate is back; `--dry-run` lists them. A payment in dollars reads no rate. If the shop has meanwhile moved to one currency, a held payment is credited only when it was paid in that currency; any other stays held and the command answers a failure. Refused: reading a missing rate as 1 or as the default currency's; showing the customer a failed page for money that was taken; a check in the wallet hook itself for a shop of one currency, because a storefront with its own currency is credited there at the figure paid. A shop of one currency is never asked for a rate. To reverse: remove the call of `assertTheCurrencyPaidHasARate()` from the wallet hook, after the held payments are credited.
+
+**5. A guard for the next gateway.** No gateway's code may put a currency where a payment's own is missing: not written out, not from a constant, the configuration, the session or a table, and not as the default of a call that reads a field. The one recorded exception is the checkout's resolver in `PaymentGatewayTrait`, which financial decision 9 governs through the `business_settings` row `gateway_currency_refusal`, shipped `0`.
+
+**What stays open.** With the `business_settings` row `gateway_currency_refusal` at `0`, as it ships, a payment of a shop with several currencies is still converted into a currency the gateway declares. The criterion describes the platform as shipped, so it is not met until that default changes. Paymera's own description of its answer was not found, so its amount and currency are not compared.
+
+**Proof.** `AGatewayIsNeverToldACurrencyThePaymentDoesNotNameTest`, `APaymentIsStoredInTheCurrencyItWasJudgedInTest`, `PaymeraTakesOnlyTheCurrencyOfItsTerminalTest`, `TheCheckoutChoosesTheCurrencyThePaymeraTerminalTakesTest`, `StripeSettlesItsOwnPaymentTest`, `ATopUpInACurrencyWithNoRateIsCreditedOnceTheRateIsBackTest`, `NoGatewayGuessesACurrencyTest`.
+
+### A price, and every fixed amount taken off it, is in the money of the product's own market (`b:52`, `b:363`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. The principle is the owner's: prices are kept for each store, and each currency keeps its own decimals.
+
+**The option taken.** A seller's form, the seller app, an import sheet and a clearance sale store what was typed for a product of a market with its own currency, at that currency's decimals. The seller app says which money it sends in a `currency` field, and an amount of such a product is stored only when its own currency is named. A clearance discount is converted and judged for each product on the amount the row would hold: above the price, the cheapest size or the cheapest file it is refused. A screen prints each product's own unit, and a column head names a unit only when all its rows share it.
+
+**The options refused, and why.** Converting an amount that names no currency: the round trip loses the third decimal, and the server cannot tell which money the figure is in. Trusting a country a seller posts: the server stamps a seller's rows. Rewriting old clearance rows: what each figure was meant to be cannot be known.
+
+**What changes in behaviour.** For a product of the default storefront, no stored figure changes. With a storefront's own currency switched on, a build of the seller app that does not name a currency is asked to update when it saves a product priced in one, and still edits every other product. In every market a clearance discount larger than the price is refused, and so are a size or a file with no price in the apps, as both panels already do.
+
+**Defects corrected without a setting.** A return used the order line it was given even when that line held another product; now the line must hold the returned product in that order, when the return is recorded and again when it is received. A restock that is refused is said to the operator. The operator's bulk price job, the pricing floor and the automatic discount kept two decimals of a dinar and now keep three.
+
+**The upgrade script's marker is no price writer.** `b:52` had waited on whether the script's bulk write of the stock of digital products counts. It moves no price and is not in the criterion's list, so it does not.
+
+**How to reverse it.** Take the middleware `money.market:seller-product` off the three route files, remove the calls of `ProductMoneyUnit::refusalOfAmountsSentIn()`, and restore the former conversion in `StockClearanceProductService::discountAsStored()`. Nothing was migrated.
+
+**What stays open.** Turning a storefront's currency on for sellers waits for a released build of the seller app that names the currency. Lowering a file's price does not yet end a clearance discount that is now larger than it.
+
+**Proof.** `EveryPriceWriterChangesOnlyTheRowItNamesTest`, `ASellersPriceIsInItsProductsOwnMoneyTest`, `AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest`, `OnePriceWriteTouchesOneRowTest`, `RestockThroughTheRealRoutesTest`.
+
+### Rows written before the storefronts name their market, and the money of orders is reconciled (`m:881`, `m:882`, `m:883`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. Nothing was run on real data: the run on the authorised copy stays an operator's.
+
+**1. A payment names its market in a column.** `payment_requests.storefront_country`, nullable and indexed, is written when the payment is made. Refused: reading it out of the text field `additional_data`, which no report can group by. Nothing is refused because the column is empty.
+
+**2. The backfill fills orders, payments, the wallet ledger and the points ledger.** A payment takes the market it recorded, or its order's; a marketplace order takes its account's; every other row takes the default. Refused: giving the default to a marketplace order whose account names no market. It is left alone and counted for a person. A row that already names a market is never written.
+
+**3. A run is checked and taken back row by row.** Each batch and its journal line are one transaction, and the line holds the ids it wrote. `--undo` empties only the rows that still hold what the run gave them. Refused: judging a batch by its range, which cannot tell two runs in one range apart.
+
+**4. The command works on the database that was named.** Every mode refuses a database other than the one in `--expect-database`, and in production a write needs `--allow-production` as well.
+
+**5. `orders:reconcile` is the proof for orders, payments, settlements and refunds.** It writes nothing, judges by market and by currency, and exits 1 while a difference is unexplained. A difference is one smallest unit of the order's own currency (`App\Services\Storefront\SmallestUnit`), and so it is on the order integrity panel and the payments panel. What the platform's own rounding leaves is counted by itself and called neither a failure nor explained.
+
+**6. A customer of several markets is compared in each, and their one balance is still checked.** The rows of every shop in a country belong to that country's account. No amount is printed over two currencies. Refused: leaving those customers out with only a note.
+
+**What changes in behaviour.** New payments carry their market. The two panels list differences of a few fils that a fixed 0.01 used to pass. No amount is moved by any of the three commands.
+
+**How to reverse it.** `--undo` the runs, then roll the two migrations back; the rollback refuses while a payment names a market. The reports are reversed by not running them.
+
+**What stays open.** The run on the authorised copy, and its result. `wallet:backfill-market-accounts` has no way back of its own yet.
+
+**Proof.** `SaudiBackfillTest`, `TheMarketBackfillOverEveryLedgerTest`, `OrdersReconcileCommandTest`, `ARealSaleReconcilesTest`, `ACustomerOfTwoMarketsIsComparedInEachTest`, `MarketAccountReconcilerTest`.
+
+### Auctions are offered in the markets the operator names, and the commission of an auction is taken once (`b:29`, `e:305`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. The Auction add-on is in no commit of this repository, and its products name no country.
+
+**1. Auctions are offered by market, not by product.** `gcc.storefronts.auctions.countries` (`GCC_AUCTION_COUNTRIES`) names the countries. Empty, as it ships, it means the default storefront's country alone. Elsewhere the header, the home page, the profile and the app's configuration are what they are without the add-on, and an auction address answers 404. It is asked only while storefronts are on, so nothing changes for Saudi Arabia. Refused: giving each auction product a country. That column belongs to the add-on, whose code is not here, and an auction's commission is counted in one currency.
+
+**2. A payment that was started is finished.** The two pages a payer comes back to, and the hooks behind them, are never narrowed. The two panels are not narrowed either: they serve no storefront.
+
+**3. The commission of an auction product is credited by one payment.** The hook holds the product's row, and the claim is the first write of its transaction, under a unique key on the product (`auction_commission_receipts`). The same payment reported again moves nothing. Refused: a claim on the add-on's own mark `admin_commission_given`, which cannot tell a repeated report from a second payment.
+
+**4. A second payment is kept to be paid back.** It settles nothing and changes neither record. It is stored with its amount, currency, gateway and reference, and the payments panel lists it for an administrator. Refused: paying it back automatically, which would move real money by a rule nobody has tried on a real gateway; and a line in the log, which is no record of somebody's money.
+
+**5. A try that failed no longer calls a paid commission denied.** The two share one row of the add-on's, and the later word won.
+
+**How to reverse it.** Name all six countries in the setting for the first two. For the commission, roll the migration back; it refuses while it holds a payment, and without the table the add-on's mark alone keeps a repeat out.
+
+**What stays open.** With the add-on installed, an operator opens an auction in each market once and pays one commission in a sandbox: the tests stand in for the add-on's classes and pages. `auction_claim_payment_record` drops a second payment for a won auction without a word, and is not changed here.
+
+**Proof.** `AuctionsAreOfferedOnlyInTheirMarketsTest`, `TheCommissionOfAnAuctionIsTakenOnceTest`, `AuctionCommissionConcurrencyTest`.

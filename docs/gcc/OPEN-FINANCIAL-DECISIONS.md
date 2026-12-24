@@ -626,7 +626,7 @@ None of those figures is a currency the customer saw, and the last three are a c
 ### Why it is listed rather than fixed
 
 Because refusing a payment stops takings that some shop is collecting today. The engineering is finished and switched off:
-`gcc.payments.gateway_currency_refusal` (`business_settings`, shipped `0`) makes all three starters refuse before any payment row is
+`gateway_currency_refusal` (a `business_settings` row, shipped `0`) makes all three starters refuse before any payment row is
 written, and -- since 2026-12-06 -- there is nothing left for a refusal to fall through to: a gateway the catalogue makes no claim about is
 charged the currency the cart is priced in, and a payment nobody can price at all is refused rather than converted. With the switch off,
 192 measured cells (7 entry points x 4 gateways x 3 money models x 3 ways of naming the currency) reproduce the figures above exactly.

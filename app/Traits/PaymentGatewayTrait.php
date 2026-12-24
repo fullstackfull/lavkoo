@@ -4,9 +4,11 @@ namespace App\Traits;
 
 use App\Models\Currency;
 use App\Services\Payments\Bnpl\BnplMode;
+use App\Services\Payments\TerminalCurrency;
 
 trait PaymentGatewayTrait
 {
+    /** The currencies of one gateway, as this shop can use it, or without a key the whole list as the platform keeps it. */
     public function getPaymentGatewaySupportedCurrencies($key = null): array
     {
         $paymentGateway = [
@@ -470,7 +472,11 @@ trait PaymentGatewayTrait
 
         if ($key) {
             // What a pay-later provider takes is what it confirmed for the market in writing, and not a list this platform keeps.
-            return $paymentGateway[$key] ?? app(BnplMode::class)->currenciesOf((string) $key);
+            $currencies = $paymentGateway[$key] ?? app(BnplMode::class)->currenciesOf((string) $key);
+
+            return $key === TerminalCurrency::GATEWAY
+                ? TerminalCurrency::among(currencies: $currencies, recorded: app(TerminalCurrency::class)->recorded())
+                : $currencies;
         }
         return $paymentGateway;
     }

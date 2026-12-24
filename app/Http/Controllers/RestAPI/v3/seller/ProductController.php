@@ -36,6 +36,7 @@ use App\Rules\StoredFileNames;
 use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Services\Catalogue\PriceFilter;
 use App\Services\Catalogue\PostedProductFigures;
+use App\Services\Catalogue\ProductMoneyUnit;
 use App\Services\Catalogue\ShelfQuantity;
 use App\Services\DigitalProductFileService;
 use App\Services\Marketplace\BrandRegistryService;
@@ -92,6 +93,7 @@ class ProductController extends Controller
         private readonly RestockProductCustomerRepositoryInterface $restockProductCustomerRepo,
         private readonly DigitalProductFileService                 $digitalFiles,
         private readonly TheVariantsASellerFormPosts               $sellerFormVariants,
+        private readonly ProductMoneyUnit                          $moneyUnit,
     )
     {
     }
@@ -405,6 +407,7 @@ class ProductController extends Controller
         $products->map(function ($product) use ($orderBeingEdited) {
             $product->digital_product_authors_names = $this->productService->getProductAuthorsInfo(product: $product)['names'];
             $product->digital_product_publishing_house_names = $this->productService->getProductPublishingHouseInfo(product: $product)['names'];
+            $this->withItsCurrency(product: $product);
 
             if ($orderBeingEdited) {
                 $currentStock = max(0, $product->current_stock);
@@ -466,7 +469,7 @@ class ProductController extends Controller
         ->withCount('reviews'), $id);
 
         if (isset($product)) {
-            $product = Helpers::product_data_formatting($product, false);
+            $product = Helpers::product_data_formatting($this->withItsCurrency(product: $product), false);
         }
         return response()->json($product, 200);
     }
@@ -509,7 +512,7 @@ class ProductController extends Controller
             ->paginate($request['limit'], ['*'], 'page', $request['offset']);
 
         $products->map(function ($data) {
-            return Helpers::product_data_formatting($data);
+            return Helpers::product_data_formatting($this->withItsCurrency(product: $data));
         });
 
         return response()->json([
@@ -769,9 +772,9 @@ class ProductController extends Controller
 
         $productArray += [
             'variation' => $request['product_type'] == 'physical' ? json_encode($variations) : json_encode([]),
-            'unit_price' => Convert::usd($request['unit_price']),
+            'unit_price' => $this->amountAsStored(typed: $request['unit_price']),
             'purchase_price' => 0,
-            'discount' => $request['discount_type'] == 'flat' ? Convert::usd($request['discount']) : $request['discount'],
+            'discount' => $request['discount_type'] == 'flat' ? $this->amountAsStored(typed: $request['discount']) : $request['discount'],
             'discount_type' => $request['discount_type'],
 
             'attributes' => $request['product_type'] == 'physical' ? json_encode($requestChoiceAttributes) : json_encode([]),
@@ -785,7 +788,7 @@ class ProductController extends Controller
             'video_url' => $request['video_url'],
             'request_status' => getWebConfig(name: 'new_product_approval') == 1 ? 0 : 1,
             'status' => 0,
-            'shipping_cost' => $request['product_type'] == 'physical' ? Convert::usd($request['shipping_cost']) : 0,
+            'shipping_cost' => $request['product_type'] == 'physical' ? $this->amountAsStored(typed: $request['shipping_cost']) : 0,
             'multiply_qty' => ($request['product_type'] == 'physical') ? ($request['multiplyQTY'] == 1 ? 1 : 0) : 0,
             'digital_product_file_types' => $request->has('extensions_type') ? json_decode($request['extensions_type'], true) : [],
             'digital_product_extensions' => $digitalFileCombinations,
@@ -905,7 +908,7 @@ class ProductController extends Controller
                     'product_id' => $product->id,
                     'variant_key' => json_decode($request['digital_product_variant_key'], true)[$uniqueKey],
                     'sku' => json_decode($request['digital_product_sku'], true)[$uniqueKey],
-                    'price' => json_decode($request['digital_product_price'], true)[$uniqueKey],
+                    'price' => $this->digitalVariantPrice(request: $request, uniqueKey: $uniqueKey),
                     'file' => $uploadedFile,
                 ];
             }
@@ -956,7 +959,7 @@ class ProductController extends Controller
             return $this->productNotFound();
         }
 
-        return response()->json(Helpers::product_data_formatting($product), 200);
+        return response()->json(Helpers::product_data_formatting($this->withItsCurrency(product: $product)), 200);
     }
 
     public function updateProduct(Request $request, $id): JsonResponse
@@ -1191,9 +1194,9 @@ class ProductController extends Controller
 
         $productArray += [
             'variation' => $request->product_type == 'physical' ? json_encode($variations) : json_encode([]),
-            'unit_price' => Convert::usd($request->unit_price),
+            'unit_price' => $this->amountAsStored(typed: $request->unit_price),
             'purchase_price' => 0,
-            'discount' => $request->discount_type == 'flat' ? Convert::usd($request->discount) : $request->discount,
+            'discount' => $request->discount_type == 'flat' ? $this->amountAsStored(typed: $request->discount) : $request->discount,
             'discount_type' => $request->discount_type,
             'attributes' => $request->product_type == 'physical' ? json_encode($requestChoiceAttributes) : json_encode([]),
             // `$request->current_stock` stood here, discarding the `$stock_count` computed twenty lines up: the same
@@ -1201,16 +1204,16 @@ class ProductController extends Controller
             'current_stock' => $request->product_type == 'physical' ? $stock_count : 999999999,
             'meta_title' => '',
             'meta_description' => '',
-            'shipping_cost' => $request->product_type == 'physical' ? (getWebConfig(name: 'product_wise_shipping_cost_approval') == 1 ? $product->shipping_cost : Convert::usd($request->shipping_cost)) : 0,
+            'shipping_cost' => $request->product_type == 'physical' ? (getWebConfig(name: 'product_wise_shipping_cost_approval') == 1 ? $product->shipping_cost : $this->amountAsStored(typed: $request->shipping_cost)) : 0,
             'multiply_qty' => ($request->product_type == 'physical') ? ($request->multiplyQTY == 1 ? 1 : 0) : 0,
 
             'digital_product_file_types' => $request->has('extensions_type') ? json_decode($request['extensions_type'], true) : [],
             'digital_product_extensions' => $digitalFileCombinations,
         ];
 
-        if (getWebConfig(name: 'product_wise_shipping_cost_approval') == 1 && ($product->shipping_cost != Convert::usd($request->shipping_cost)) && ($request->product_type == 'physical')) {
+        if (getWebConfig(name: 'product_wise_shipping_cost_approval') == 1 && ($product->shipping_cost != $this->amountAsStored(typed: $request->shipping_cost)) && ($request->product_type == 'physical')) {
             $productArray += [
-                'temp_shipping_cost' => Convert::usd($request->shipping_cost),
+                'temp_shipping_cost' => $this->amountAsStored(typed: $request->shipping_cost),
                 'is_shipping_cost_updated' => 0,
             ];
         }
@@ -1352,7 +1355,7 @@ class ProductController extends Controller
                         'product_id' => $product['id'],
                         'variant_key' => $getRequestVariationKey[$uniqueKey],
                         'sku' => json_decode($request['digital_product_sku'], true)[$uniqueKey],
-                        'price' => json_decode($request['digital_product_price'], true)[$uniqueKey],
+                        'price' => $this->digitalVariantPrice(request: $request, uniqueKey: $uniqueKey),
                         'file' => $uploadedFile,
                     ]);
                 }
@@ -1377,7 +1380,7 @@ class ProductController extends Controller
                     DigitalProductVariation::where(['product_id' => $product['id'], 'variant_key' => $variation['variant_key']])->update([
                         'variant_key' => $getRequestVariationKey[$uniqueKey],
                         'sku' => json_decode($request['digital_product_sku'], true)[$uniqueKey],
-                        'price' => json_decode($request['digital_product_price'], true)[$uniqueKey],
+                        'price' => $this->digitalVariantPrice(request: $request, uniqueKey: $uniqueKey),
                         'file' => $uploadedFile,
                     ]);
                 }
@@ -1513,7 +1516,7 @@ class ProductController extends Controller
             $product = [
                 'product_id' => $topSellProduct['id'],
                 'count' => (string)($topSellProduct['order_details_count'] ?? 0),
-                'product' => Helpers::product_data_formatting($topSellProduct, false),
+                'product' => Helpers::product_data_formatting($this->withItsCurrency(product: $topSellProduct), false),
             ];
             $collection[] = $product;
         }
@@ -1560,6 +1563,7 @@ class ProductController extends Controller
             offset: PagedList::pageCountedFromOne($request['offset']),
         );
 
+        $products->each(fn (Product $product): Product => $this->withItsCurrency(product: $product));
         $productsFinal = Helpers::product_data_formatting($products, true);
 
         return response()->json([
@@ -1831,7 +1835,7 @@ class ProductController extends Controller
 
         $restockProducts->map(function ($data) {
             $data->variant_keys = $this->restockProductRepo->getListWhere(filters: ['product_id' => $data['product_id']], dataLimit: 'all')?->pluck('variant')->toArray() ?? [];
-            $data->product = Helpers::product_data_formatting($data->product, false);
+            $data->product = Helpers::product_data_formatting($data->product ? $this->withItsCurrency(product: $data->product) : null, false);
             return $data;
         });
 
@@ -2044,6 +2048,42 @@ class ProductController extends Controller
                 $validator->errors()->add('unit_price', translate('Discount can not be more or equal to the price!'));
             });
         }
+
+        $refusals = [
+            'variation_price' => $this->refusalOfThePartsPrices(request: $request),
+            'currency' => $this->moneyUnit->refusalOfAmountsSentIn(currency: $request['currency']),
+        ];
+        foreach (array_filter($refusals) as $field => $sentence) {
+            $validator->after(fn ($validator) => $validator->errors()->add($field, $sentence));
+        }
+    }
+
+    /**
+     * What is wrong with the price of a size or of a file beside the discount this form posts, or null.
+     *
+     * A size is priced in the money it is typed in, as the discount is. A file is priced as the figure its row holds, so a fixed discount is
+     * compared with it as the product's row will hold that.
+     */
+    private function refusalOfThePartsPrices(Request $request): ?string
+    {
+        $discounts = app(TheDiscountAProductFormPosts::class);
+        $type = $request['discount_type'];
+
+        if ($request['product_type'] !== 'digital') {
+            $prices = PostedProductFigures::variantPrices(posted: $request->all());
+
+            return $discounts->refusalOfVariantPrices(prices: $prices, discount: $request['discount'], discountType: $type);
+        }
+
+        $posted = $request['digital_product_price'];
+        $prices = is_string($posted) ? json_decode($posted, true) : null;
+        $isAnAmount = $type === 'flat' && is_numeric($request['discount']) && TheStoresExchangeRate::isUsable();
+
+        return $discounts->refusalOfFilePrices(
+            prices: is_array($prices) ? $prices : [],
+            discount: $isAnAmount ? $this->amountAsStored(typed: $request['discount']) : $request['discount'],
+            discountType: $type,
+        );
     }
 
     /**
@@ -2112,6 +2152,31 @@ class ProductController extends Controller
                 $validator->errors()->add(SellerMarketScope::REQUEST_FIELD, translate($refusal));
             }
         };
+    }
+
+    /**
+     * The product with the currency its amounts are in beside them.
+     *
+     * Every answer that carries a product's prices says it. The app opens the edit form from any of them, fills its boxes in that money, and names
+     * it when it saves ({@see ProductMoneyUnit::refusalOfAmountsSentIn()}).
+     */
+    private function withItsCurrency(Product $product): Product
+    {
+        return $product->forceFill($this->moneyUnit->forTheApp(product: $product));
+    }
+
+    /** A typed amount as a product row stores it: this API's own conversion, at the decimals of the money in force. */
+    private function amountAsStored(mixed $typed): float|int
+    {
+        return PostedProductFigures::asStored(converted: Convert::usd($typed));
+    }
+
+    /** A digital variant's price as its row stores it. The app posts the figure the row holds, so no rate is applied to it here. */
+    private function digitalVariantPrice(object $request, string $uniqueKey): mixed
+    {
+        $posted = json_decode($request['digital_product_price'], true)[$uniqueKey];
+
+        return is_numeric($posted) ? PostedProductFigures::asStored(converted: $posted) : $posted;
     }
 
     private function brandClaimGuard(object $request, object $seller): callable

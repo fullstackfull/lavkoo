@@ -119,13 +119,12 @@ class PaymentReachesFulfilmentAndRefundTest extends ApiAddressTestCase
             return self::$migrations[$file];
         }
 
-        $loaded = require database_path('migrations/' . $file);
-
         // A newer migration file RETURNS its anonymous class; an older one declares a named class and returns nothing, and Laravel's own
-        // migrator resolves that name from the file name the same way.
-        return self::$migrations[$file] = is_object($loaded)
-            ? $loaded
-            : new ('\\' . Str::studly(implode('_', array_slice(explode('_', basename($file, '.php')), 4))))();
+        // migrator resolves that name from the file name the same way. Another test of the same process may have declared it already.
+        $class = '\\' . Str::studly(implode('_', array_slice(explode('_', basename($file, '.php')), 4)));
+        $loaded = class_exists($class, false) ? null : require database_path('migrations/' . $file);
+
+        return self::$migrations[$file] = is_object($loaded) ? $loaded : new $class();
     }
 
     /**

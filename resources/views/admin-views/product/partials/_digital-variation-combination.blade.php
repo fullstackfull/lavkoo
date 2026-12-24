@@ -1,3 +1,9 @@
+@php
+    use App\Services\Catalog\ProductFormPrefill;
+
+    // A digital variant's price stays with its product as a physical one's does: see ProductFormPrefill and _edit-sku-combinations.
+    $prefill = app(ProductFormPrefill::class);
+@endphp
 @if(count($generateCombination) > 0)
     <div class="k-table-wrap mt-3">
         <table class="k-table">
@@ -43,7 +49,7 @@
                     </td>
                     <td class="p-2">
                         <input type="number" name="digital_product_price[{{ $combination['unique_key'] }}]"
-                            value="{{ usdToDefaultCurrency(amount: $combination['price']) }}" min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}"
+                            value="{{ $prefill->amount($combination['price']) }}" min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}"
                             class="form-control variation-price-input remove-symbol" required
                             placeholder="{{ translate('ex').': 100' }}">
                     </td>

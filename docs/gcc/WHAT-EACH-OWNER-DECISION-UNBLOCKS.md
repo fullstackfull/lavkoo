@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**65 criteria hang off a decision: 58 filed under the owner class and 7 filed elsewhere while waiting on one first. They are answered by 39 questions, and every one of those is in the register today.**
+**62 criteria hang off a decision: 55 filed under the owner class and 7 filed elsewhere while waiting on one first. They are answered by 37 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -33,8 +33,8 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 1 | Financial decision 5: what happens when a refund takes back more points than are held | 1 |
 | 1 | Financial decision 9: how a figure summed over SIX currencies is displayed | 1 |
 | 1 | The three measured arithmetic defects, which all sit behind financial decision 1 | 1 |
-| 1 | The reserved money rules of D18 and its family | 8 |
-| 1 | Item 11: what a return naming no order line means | 1 |
+| 1 | The reserved money rules of D18 and its family | 7 |
+| 1 | Item 11: what a return naming no order line means | 0 |
 | 1 | Item 19: which currencies this MyFatoorah account is contracted to settle | 1 |
 | 1 | Is an order edit's RETURN a share of the original payment | 2 |
 | 1 | Whose money is a rider's cash-in-hand figure | 1 |
@@ -58,7 +58,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 2 | Whether the four tax-template help sentences that claim compliance may stand | 1 |
 | 2 | GCC-17: who owns a promotion's market | 0 |
 | 2 | Does an Amazon listing get a row per marketplace, or stay one row per account | 1 |
-| 2 | Does a global digital-stock write count as a price writer | 1 |
+| 2 | Does a global digital-stock write count as a price writer | 0 |
 | 3 | Whether stored live credentials are re-cast to `encrypted:array` (DR-1, DR-2) | 0 |
 | 4 | Which branch the charter and the D-01B authorization cover | 1 |
 | 4 | The hotfix tip's whole suite on MySQL 8 and MariaDB 11.4.2, a run somebody starts by hand | 1 |
@@ -69,7 +69,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | The order in which the security set and the GCC chain are merged | 1 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 1 |
-| | **total** | **65** |
+| | **total** | **62** |
 
 ## Criteria this page maps to no question — 0
 
@@ -89,12 +89,11 @@ be removed rather than left standing as a question somebody still owes an answer
 
 _None._
 
-## Where the decision is only part of what the row waits on — 5
+## Where the decision is only part of what the row waits on — 4
 
 Read these before reading the rest as "nothing to do until an answer comes". A class name answers "what has to move FIRST", and on
 these rows something else has to move as well.
 
-- `b:52` — a world holding two copies of one product in two markets, which no fixture builds, and three writers driven through their own routes
 - `d:146` — a sale at a till still counts at the store's display decimals, and the code that ends that is not on this branch yet
 - `d:238` — the payout it would use ships behind two switches, both off
 - `i:588` — the claim scan reads English and Arabic phrase lists over source files only, so a claim in another language under a neutral key, the JavaScript assets, text held in the database and the two Flutter apps are all outside it
@@ -185,11 +184,10 @@ Register section 1.
 
 - `e:396` — The four wallet writers apply one conversion, with no double conversion
 
-## The reserved money rules of D18 and its family — 8
+## The reserved money rules of D18 and its family — 7
 
 Register section 1.
 
-- `b:363` — A fixed-amount deal or clearance discount states its unit per country
 - `e:352` — Admin, vendor, seller API and delivery-man deliveries earn points under one rule
 - `e:353` — Delivery credits the points recorded per line and a refund debits the recorded points of that line
 - `e:395` — Admin, vendor and seller-app POS debit the same cent amount as checkout
@@ -197,12 +195,6 @@ Register section 1.
 - `j:109` — SA, AE and QA prices print with two decimals and their own symbol
 - `j:427` — Point-to-wallet conversion credits the wallet of the same storefront, at that storefront's rate
 - `m:930` — Integrations
-
-## Item 11: what a return naming no order line means — 1
-
-Register section 1.
-
-- `m:666` — No path restocks more than was sold (reopened line, partial then whole return, return above the line)
 
 ## Item 19: which currencies this MyFatoorah account is contracted to settle — 1
 
@@ -295,12 +287,6 @@ Register section 2.
 Register section 2.
 
 - `h:484` — An Amazon account with several marketplaces writes price, stock and shipment confirmation to the marketplace o ...
-
-## Does a global digital-stock write count as a price writer — 1
-
-Register section 2.
-
-- `b:52` — Every price writer
 
 ## Which branch the charter and the D-01B authorization cover — 1
 

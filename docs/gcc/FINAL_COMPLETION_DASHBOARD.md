@@ -15,7 +15,7 @@ two different states** and are two different sections here, which is that direct
 
 | figure | value | what it is counted from |
 |---|---|---|
-| **Code completion** | **96.0%** (1,695 of 1,766 acceptance criteria are MET or CODED) | `docs/gcc/tracker/axis-*.md` |
+| **Code completion** | **96.1%** (1,698 of 1,766 acceptance criteria are MET or CODED) | `docs/gcc/tracker/axis-*.md` |
 | **Proven by a passing test** | **91.3%** (1,613 of 1,766 are MET) | the same files; MET means a named test or CI job on a named head |
 | **Launch readiness** | **3 of 10 G0 items fully met** (1 met for what it covers, 6 partly met) | `docs/gcc/G0_AND_STAGING_READINESS_PACK.md` section 1 |
 
@@ -23,7 +23,7 @@ two different states** and are two different sections here, which is that direct
 The denominator is **1,766**, not 1,775: 9 criteria are WITHDRAWN, on the owner's decision of 2026-12-19 recorded in [`DECISIONS.md`](DECISIONS.md). What they asked about -- the conflicts, stacked bases, merge order and read CI state of a set of open pull requests -- was ended on purpose by merging every pull request of this programme, so nothing proves them and no work closes them. They were not raised to MET: a list reading "zero open, nothing to list" would be true and would prove nothing.
 
 Launch readiness is deliberately not a percentage of criteria. Not one of the G0 items is closed by writing code: they are a staging
-host, production access, a signed baseline, an error sink and a device. A programme can have 1,695 of 1,766 criteria in code and still not be
+host, production access, a signed baseline, an error sink and a device. A programme can have 1,698 of 1,766 criteria in code and still not be
 allowed to open a market, and that is the state this page reports.
 
 ## 2. The axes, A to M
@@ -31,10 +31,10 @@ allowed to open a market, and that is the state this page reports.
 | axis | name | requirements | criteria | MET | CODED | MISSING | in code | proven |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | **A** | Six-country base and customer identity | 37 | 173 | 161 | 8 | 4 | 97.7% | 93.1% |
-| **B** | Catalogue and products | 18 | 91 | 85 | 3 | 3 | 96.7% | 93.4% |
+| **B** | Catalogue and products | 18 | 91 | 85 | 5 | 1 | 98.9% | 93.4% |
 | **C** | Inventory and fulfillment | 18 | 94 | 92 | 0 | 2 | 97.9% | 97.9% |
 | **D** | Orders, checkout and payments | 37 | 184 | 169 | 12 | 3 | 98.4% | 91.8% |
-| **E** | Wallets, loyalty and financial records | 18 | 97 | 80 | 9 | 8 | 91.8% | 82.5% |
+| **E** | Wallets, loyalty and financial records | 18 | 97 | 80 | 10 | 7 | 92.8% | 82.5% |
 | **F** | Themes and brand | 16 | 78 | 76 | 1 | 1 | 98.7% | 97.4% |
 | **G** | Admin panel and staff permissions | 20 | 103 | 97 | 1 | 5 | 95.1% | 94.2% |
 | **H** | Shipping and integrations | 34 | 156 | 147 | 5 | 4 | 97.4% | 94.2% |
@@ -43,9 +43,9 @@ allowed to open a market, and that is the state this page reports.
 | **K** | Flutter seller app | 23 | 104 | 92 | 4 | 8 | 92.3% | 88.5% |
 | **L** | GCC-20 super admin | 18 | 94 | 88 | 0 | 6 | 93.6% | 93.6% |
 | **M** | Security, tests and deployment | 63 | 308 | 264 | 22 | 22 | 92.9% | 85.7% |
-| | **total** | **359** | **1,766** | **1,613** | **82** | **71** | **96.0%** | **91.3%** |
+| | **total** | **359** | **1,766** | **1,613** | **85** | **68** | **96.1%** | **91.3%** |
 
-The axis furthest from done is **E (Wallets, loyalty and financial records)**, at 89 of 97 criteria in code: its open rows are the wallet and loyalty figures that wait on
+The axis furthest from done is **K (Flutter seller app)**, at 96 of 104 criteria in code: its open rows are the wallet and loyalty figures that wait on
 the balance-authority decision of section 7.
 A requirement count is not a criterion count: one requirement holds several criteria, so the two columns do not divide into each other.
 
@@ -59,9 +59,9 @@ could be believed.
 | the directive's list | what it holds | criteria |
 |---|---|---:|
 | **A — remaining development** | work in one of our own three repositories (0), and the criteria whose text names no blocker of any kind (0) -- every one of those has now been read, and each named a ruling of the owner's | **0** |
-| **B — verification and testing** | waiting on a CI run that reads a test already written (27), and behind a switch that ships off or a migration not yet run (11) | **38** |
-| **C — owner decisions** | a decision that is the owner's (58), a human reviewer in law, accounting or translation (14) | **72** |
-| **D — launch and operations** | production data or the deployed schema (26), a staging or pilot host (5), a device or an app store (6), the source of an add-on this repository does not hold (6) | **43** |
+| **B — verification and testing** | waiting on a CI run that reads a test already written (32), and behind a switch that ships off or a migration not yet run (11) | **43** |
+| **C — owner decisions** | a decision that is the owner's (55), a human reviewer in law, accounting or translation (14) | **69** |
+| **D — launch and operations** | production data or the deployed schema (26), a staging or pilot host (5), a device or an app store (6), the source of an add-on this repository does not hold (4) | **41** |
 | | **the four lists** | **153** |
 | | **total not MET** | **153** |
 
@@ -71,7 +71,7 @@ and that re-audit is now finished for all 153: what every axis of it found is th
 
 **List B was re-audited criterion by criterion on 2026-12-18, and it read 19.** The directive asks that a criterion not be assumed
 non-executable because an earlier report classified it so, and reading all 19 moved seven of them. Twelve say in their own words that
-a switch ships off or a migration has not run, and stay. List B is 38 today. Four name an answer only the owner can give -- an
+a switch ships off or a migration has not run, and stay. List B is 43 today. Four name an answer only the owner can give -- an
 architectural key (`a:211`), a report's layout (`d:145`), what a refund owes after a rate change (`d:241`), and what counts as a large
 refund with who may be a second approver (`g:297`). One needs a second market with a shelf in a real installation (`m:757`), which is
 the deployed install. One needs a legal reading nobody has given (`m:1015`). The seventh, `d:143`, said it stays CODED because the
@@ -83,7 +83,7 @@ turned out to have code left in it, and the blocked list's `closable by code` ta
 **List D was read the same way the next day, and it read 28.** One row was standing on a reason already answered: `m:979` said it
 stayed CODED on "ten undecided scopes, which no run can decide", and the register it is read from had FOUR of those the day that was
 written, not ten, and has had none since the day after, when `8fcf0495` decided all four. It was raised to MET, which is why list D is
-43. One row was in the class by a phrase that is not its blocker: `i:659` matched `real database` inside a parenthetical saying how a
+41. One row was in the class by a phrase that is not its blocker: `i:659` matched `real database` inside a parenthetical saying how a
 FIXTURE was rendered, while its own verdict waits on a device run, and it is filed as a device now. Six (`e:28`, `e:48`, `e:49`,
 `e:375`, `e:438`, `j:426`; `e:375` is MET since 2026-12-22) stay where they are and genuinely need a disposable copy of the real database -- and each ALSO waits first on
 the owner listing a market, or on E-01 or E-07, so the blocked list now names them for the one consolidated owner-decision report. The
@@ -111,7 +111,7 @@ proved by reverting the service and watching three of eight cases go red. The la
 nothing at all, so there is no rate in them to take out. `d:553` was NOT real: this page said the gateway refund path still reads the one
 platform settings row, which that row had already struck out itself -- "what the row still waits on is therefore not the refund". It
 waited on a real engine and on settlement, and the engine half is retired too, by the same run 49193607120 whose `Payment tests` jobs run
-`tests/Feature/MyFatoorah` against bytes identical to `origin/main`. It stays CODED on settlement alone. So read list B as 38 with
+`tests/Feature/MyFatoorah` against bytes identical to `origin/main`. It stays CODED on settlement alone. So read list B as 43 with
 one row of list A inside it, and read this page as a thing that can be wrong about a row by quoting the oldest sentence the row holds.
 `e:415` named a record error this repository could fix: it said a stated test count "is false for one of two
 counts", and it was false for BOTH. Asking PHPUnit for the count of every `ClassName (N)` claim written under `docs/` found 25 stale
@@ -246,7 +246,7 @@ One list, with the effect of each, rather than a question at the end of each tas
 ## 9. What "development complete" would mean
 
 The directive's point 9 sets the conditions, and this page exists so that nobody has to guess whether they are met. They are not
-met today. What is left, in the terms of section 3: list A is 0 and list B is 38. In list A, criteria that name no blocker of the
+met today. What is left, in the terms of section 3: list A is 0 and list B is 43. In list A, criteria that name no blocker of the
 classes above: 0, and unread among them: 0. The blocked list says under `closable by code` what each one that was read still needs.
 A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and
 lists C and D are each written down in full against their owner, and not before.

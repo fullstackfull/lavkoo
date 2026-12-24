@@ -23,6 +23,9 @@ use RuntimeException;
  * figure: the top-up is unavailable rather than wrong. It carries both readings so the log says exactly what was refused
  * and exactly what each reading would have made of it.
  *
+ * The same refusal answers a credit whose conversion finds no rate ({@see forTheRateIsMissing()}): there is no reading to give for it, and once the
+ * rate is back the payment is worth what it was always worth.
+ *
  * It refuses only a figure a money path has yet to use. A payment already taken is untouched -- the payment row stands,
  * `is_paid` stands, and {@see \App\Services\Payments\WalletTopUpRegister} takes its entry back with the refused credit, so
  * the payment is still creditable once the reading is settled. Nothing is reversed and nothing is written.
@@ -36,18 +39,47 @@ class PaymentConversionNotSettledException extends RuntimeException
         public readonly string $path,
         public readonly float $amount,
         public readonly string $currencyCode,
-        public readonly float $asToday,
-        public readonly float $atTheRateOfTheCurrencyPaid,
+        public readonly ?float $asToday,
+        public readonly ?float $atTheRateOfTheCurrencyPaid,
+        public readonly ?string $currencyWithoutARate = null,
     ) {
-        parent::__construct(sprintf(
+        parent::__construct($asToday === null ? $this->saysTheRateIsMissing() : $this->saysTheReadingsDisagree());
+    }
+
+    /** @param string $currencyWithoutARate the currency paid, or the dollar the stored unit is quoted by */
+    public static function forTheRateIsMissing(string $path, float $amount, string $currencyCode, string $currencyWithoutARate): self
+    {
+        return new self(
+            path: $path,
+            amount: $amount,
+            currencyCode: $currencyCode,
+            asToday: null,
+            atTheRateOfTheCurrencyPaid: null,
+            currencyWithoutARate: $currencyWithoutARate,
+        );
+    }
+
+    private function saysTheRateIsMissing(): string
+    {
+        return sprintf('What %s %s is worth in the stored unit cannot be said: %s has no rate. Money path [%s] refused.',
+            number_format($this->amount, 2, '.', ''),
+            $this->currencyCode === '' ? '?' : $this->currencyCode,
+            (string) $this->currencyWithoutARate === '' ? 'the currency' : $this->currencyWithoutARate,
+            $this->path,
+        );
+    }
+
+    private function saysTheReadingsDisagree(): string
+    {
+        return sprintf(
             'What %s %s is worth in the stored unit is not settled: [%s] would store %s, the correction %s. Money path [%s] refused.',
-            number_format($amount, 2, '.', ''),
-            $currencyCode === '' ? '?' : $currencyCode,
+            number_format($this->amount, 2, '.', ''),
+            $this->currencyCode === '' ? '?' : $this->currencyCode,
             WhatAPaymentIsWorth::AS_TODAY,
-            $asToday,
-            $atTheRateOfTheCurrencyPaid,
-            $path,
-        ));
+            $this->asToday,
+            $this->atTheRateOfTheCurrencyPaid,
+            $this->path,
+        );
     }
 
     public function render(Request $request): JsonResponse|RedirectResponse

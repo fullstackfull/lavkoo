@@ -1,7 +1,7 @@
 # Paymera gateway
 
 Code: `app/Http/Controllers/Payment_Methods/PaymeraController.php`. Routes: `paymera.pay` and `paymera.callback` in `routes/web/routes.php`.
-Tests: `tests/Feature/Payment/PaymeraCallbackTest.php`.
+Tests: `tests/Feature/Payment/PaymeraCallbackTest.php`, `tests/Feature/Payment/PaymeraTakesOnlyTheCurrencyOfItsTerminalTest.php` and `tests/Feature/Payments/TheCheckoutChoosesTheCurrencyThePaymeraTerminalTakesTest.php`.
 
 ## Configuration
 
@@ -9,6 +9,9 @@ Tests: `tests/Feature/Payment/PaymeraCallbackTest.php`.
 |---|---|---|
 | `PAYMERA_SECRET_KEY` | Environment (`config('services.paymera.secret_key')`) | Value of the `X-Secret-Key` header sent to Paymera. Required. Never commit it. |
 | Terminal ID and token | Admin payment settings (`addon_settings`, key `paymera`) | Unchanged. |
+| The currency this terminal takes | The same screen, `terminal_currency` | Optional: `SYP` or `USD`. Paymera is told a figure and no currency, so the shop cannot see which one a terminal takes; the operator records it here. When recorded, it is the only currency the platform offers Paymera for: a shop that prices in several currencies stores the payment in it, and a payment in the other one is refused before Paymera is asked. When not recorded, both are accepted. |
+
+A payment in a currency the platform does not offer Paymera for (`PaymentGatewayCatalog::declaresCurrency()`: SYP and USD) is refused before Paymera is asked, whatever is recorded.
 
 When `PAYMERA_SECRET_KEY` is empty, the gateway counts as not configured: no request goes to Paymera and the payment fails.
 
@@ -27,16 +30,16 @@ The header value used before this change was committed to this repository, so it
 ## Logging
 
 - The callback writes no request data, URL or payload to any file or log.
-- The only Paymera log line is `Paymera success hook failed`, written when the success hook throws. Its context holds `payment_id`, the exception class, the file and the line. It holds no message and no payload.
+- A failed hook is written as `Paymera success hook failed`, when the success hook throws. Its context holds `payment_id`, the exception class, the file and the line. It holds no message and no payload.
 - The debug files `storage/logs/paymera_callback_test.txt` and `storage/logs/paymera_hook_test.txt` were written by earlier code and may hold personal data from past callbacks. Deleting them is an operator action on each server, after a retention review. This change does not delete them.
 
-## Callback trust model (unchanged)
+## Callback trust model
 
 The callback is unauthenticated, so the controller does not trust its contents. It asks Paymera for the status (`GET /api/get-payment-status/{paymeraPaymentId}`) and acts only on that answer:
 
 | Status | Effect |
 |---|---|
-| `A` accepted | Marks the payment paid once, then runs the success hook. |
+| `A` accepted | Settles the payment once, then runs the success hook. A payment whose currency this terminal does not take is left open, with a `gateway.outcome_not_known` line for the operator, because Paymera has the money and nobody can say in which currency. |
 | `P` pending | No hook. The customer returns to the `fail` page. |
 | `F`, `C` failed or cancelled | Runs the failure hook. |
 | anything else | Runs no hook. |
@@ -44,12 +47,12 @@ The callback is unauthenticated, so the controller does not trust its contents. 
 ## Verification and duplicate callbacks
 
 - The callback never trusts its own body. It takes the Paymera payment id stored when the payment was created, asks Paymera for that payment's status, and acts only on that answer.
-- A payment is marked paid by one conditional update (`is_paid` from 0 to 1). Only the request whose update changed one row runs the success hook. A repeated callback finds the payment already paid, returns success, and neither asks Paymera nor runs the hook again. Test: `test_a_repeated_accepted_callback_runs_the_success_hook_once_and_asks_paymera_once`.
+- A payment is settled by `SettlesAConfirmedPayment`, as every other gateway's is: once for a payment and once for one `rrn` of Paymera's. Where Paymera names no `rrn`, its own payment id stands for it. Only the request that settled the payment runs the success hook. A repeated callback finds the payment already paid, returns success, and neither asks Paymera nor runs the hook again. Test: `test_a_repeated_accepted_callback_runs_the_success_hook_once_and_asks_paymera_once`.
 - A pending, rejected or network-failed status never marks a payment paid and never runs the success hook. Each has a test.
 
 ## What the callback does not verify
 
-- The status response is not checked against the amount, the currency or the terminal. This repository documents the status response only as `ErrorCode`, `Data.status` and `Data.rrn`, so no such check was added. The payments owner must confirm which fields Paymera returns, and whether an amount check is required.
+- The status response is not checked against the amount, the currency or the terminal. This repository documents the status response only as `ErrorCode`, `Data.status` and `Data.rrn`, so no such check was added, and a payment is settled at the figure it was created with. Paymera's own description of the response could not be found. The payments owner must confirm which fields Paymera returns; an amount and a currency among them belong in the comparison.
 
 ## Open decision for the payments owner: amount rounding
 

@@ -4,6 +4,7 @@ namespace Tests\Feature\Storefront;
 
 use App\Http\Middleware\ApplySeoRedirects;
 use App\Http\Middleware\DetectMobile;
+use App\Http\Middleware\EnsureAuctionsAreOffered;
 use App\Http\Middleware\GuestMiddleware;
 use App\Http\Middleware\Localization;
 use App\Http\Middleware\MaintenanceModeMiddleware;
@@ -140,7 +141,7 @@ class ThePreviewMarkIsWhereTheWebGroupPutsItTest extends TestCase
             $this->assertLessThan($mark, $at, $answersFirst . ' now runs after the mark, which changes which responses carry it');
         }
 
-        foreach ([NoIndexUnlaunchedStorefront::class, RecordHttpTelemetry::class, MonitorRequest::class, RecordAnalytics::class] as $afterwards) {
+        foreach ([NoIndexUnlaunchedStorefront::class, RecordHttpTelemetry::class, MonitorRequest::class, RecordAnalytics::class, EnsureAuctionsAreOffered::class] as $afterwards) {
             $at = $this->positionOf($afterwards);
             $this->assertNotNull($at, $afterwards . ' has left the web group, so this order says nothing');
             $this->assertGreaterThan($mark, $at, $afterwards . ' now runs before the mark');
@@ -167,6 +168,8 @@ class ThePreviewMarkIsWhereTheWebGroupPutsItTest extends TestCase
                 RecordHttpTelemetry::class,
                 MonitorRequest::class,
                 RecordAnalytics::class,
+                // It answers 404 for an auction address, so it stands after the mark and that answer carries it.
+                EnsureAuctionsAreOffered::class,
                 // Appended by the debug bar's own service provider while it is enabled, after everything this file declares. It is
                 // listed because the assertion is of the WHOLE group: leaving it out would mean asserting a group this application does
                 // not have, and a package that moved itself earlier in the list is exactly the kind of change worth noticing.

@@ -204,9 +204,14 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                     Route::post('upload-images', 'upload_images');
                     Route::post('upload-digital-product', 'upload_digital_product');
                     Route::post('delete-digital-product', 'deleteDigitalProduct');
-                    Route::post('add', 'add_new');
                     Route::put('status-update', 'status_update');
-                    Route::put('update/{id}', 'updateProduct');
+
+                    // The two forms that type a price. It is stored in the money of its product's own market (b:52): the market the
+                    // request works in for a new product, the market the product is stored in for one that exists.
+                    Route::middleware('money.market:seller-product')->group(function () {
+                        Route::post('add', 'add_new');
+                        Route::put('update/{id}', 'updateProduct');
+                    });
                     Route::delete('delete/{id}', 'delete');
                     Route::get('delete-image', 'deleteImage');
                     Route::get('delete-preview-file', 'deletePreviewFile');

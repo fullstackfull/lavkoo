@@ -253,7 +253,8 @@ class AnEmptiedVariationAttributeDoesNotCollapseASellerFormTest extends TestCase
         $web = $this->sourceWithoutItsComments('app/Services/ProductService.php');
 
         foreach ([
-            'currencyConverter(abs(' => 'the web form converts a variant price with currencyConverter(), the seller forms with Convert::usd()',
+            'amountAsStored(typed: abs(' => 'the web form hands a variant price to its own converter',
+            'currencyConverter(amount: $typed)' => 'the web form converts a variant price with currencyConverter(), the seller forms with Convert::usd()',
             "abs(\$request['qty_" => 'the web form takes abs() of a posted variant quantity, the seller forms take it as posted',
             "explode(',', \$myString)" => 'the web form splits a comma-joined option list, the seller forms take the posted array as the factor',
             'str_replace(\' \', \'\', (string)$item)' => 'the web form falls back to the raw colour code, the seller forms to an empty string',

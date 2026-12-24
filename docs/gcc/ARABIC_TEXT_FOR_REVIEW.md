@@ -854,105 +854,11 @@ No reader has been given them. **When 234 is merged, delete this part and extend
 | `resources/lang/sa/new-messages.php` | `the_provider_was_asked_and_this_payment_has_no_order_yet` | سُئل المزوّد، ولا تزال هذه الدفعة بلا طلب. |
 | `resources/lang/sa/new-messages.php` | `this_promise_is_not_the_one_that_was_asked_for` | ليست الدفعة المطلوبة |
 
-## Open pull requests
+## Held by pull request 235, a base this branch stands on
 
-Generated on 2026-12-14 by `docs/gcc/tools/list_arabic_strings.py <checkout of lavkoo>` against `main` at `1a47e320`, from the pull request refs of `lavkoo`
-(`git fetch origin '+refs/pull/*/head:refs/remotes/pull/*'`). A line `main` already has is not on it, however a branch that has not been rebased reports it:
-that text is live and was read long ago. The thirteen pull requests of part 1 are therefore absent, and so are the two lines each of pull requests 218 and
-219, whose text reached `main` by a squash merge that left their heads off it. Pull request 229 stood here earlier today; round 20's merge took its six
-lines to `main`, so this run finds them on `main` and leaves them to the merged part above, which is the whole of what this regeneration changed. Its summary
-row read four while its own table listed six, so the figure to trust is the merged part's, measured from the merge itself.
-
-**This heading overstates one thing, checked on 2026-12-14: pull request 220 is CLOSED, not merged** (`state=closed`, `merged=false`,
-head `gcc/r15-bnpl-platform-core`), and GitHub reports no open pull request on this repository at all. The tool reads
-`refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list -- deliberately:
-those 71 lines are not on `main`, no reader has been given them, and a branch reopened or cherry-picked would bring them in with
-nothing having asked. Read the heading as "text that unmerged pull request branches add", open or not.
-
-288 lines in 2 pull requests.
-
-| PR | Lines | Title |
-|---|---:|---|
-| 220 | 71 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 235 | 217 | stacked on 234: who may do what in the panel, whose shop is whose, and the money of a sale |
-
-## PR 220
-
-| File | Key | Text |
-|---|---|---|
-| `resources/lang/ae/new-messages.php` | `address_postal_code_invalid` | أدخل رمزًا بريديًا بالصيغة المستخدمة في هذا البلد. |
-| `resources/lang/ae/new-messages.php` | `this_store_cannot_tell_which_currency_to_charge_this_payment_in` | لا يمكن لهذا المتجر تحديد العملة التي سيتم تحصيل هذه الدفعة بها |
-| `resources/lang/ae/new-messages.php` | `refuse_a_payment_in_a_currency_the_gateway_cannot_take` | رفض الدفع بعملة لا تقبلها وسيلة الدفع |
-| `resources/lang/ae/new-messages.php` | `with_this_on_a_payment_is_refused_instead_of_being_charged_in_a_currency_the_customer_did_not_choose` | عند التفعيل يُرفض الدفع بدلًا من تحصيله بعملة لم يخترها العميل |
-| `resources/lang/ae/new-messages.php` | `want_to_refuse_payments_in_a_currency_the_gateway_cannot_take` | هل تريد رفض المدفوعات بعملة لا تقبلها وسيلة الدفع |
-| `resources/lang/ae/new-messages.php` | `want_to_allow_payments_to_be_charged_in_another_currency_again` | هل تريد السماح بتحصيل المدفوعات بعملة أخرى مرة أخرى |
-| `resources/lang/ae/new-messages.php` | `a_payment_whose_gateway_cannot_take_the_carts_currency_will_be_refused_before_anything_is_charged` | سيتم رفض أي عملية دفع لا تقبل وسيلتها عملة السلة قبل تحصيل أي مبلغ |
-| `resources/lang/ae/new-messages.php` | `such_a_payment_will_be_charged_in_a_currency_the_gateway_accepts_converted_at_the_stored_rate` | سيتم تحصيل هذه العملية بعملة تقبلها وسيلة الدفع بعد التحويل بسعر الصرف المحفوظ |
-| `resources/lang/ae/new-messages.php` | `wording_for` | صياغة الرسائل لـ |
-| `resources/lang/ae/new-messages.php` | `all_markets_platform_default` | كل الأسواق (صياغة المنصّة نفسها) |
-| `resources/lang/ae/new-messages.php` | `you_are_writing_the_wording_of_one_market` | أنت تكتب صياغة سوق واحد |
-| `resources/lang/ae/new-messages.php` | `a_message_left_empty_follows_the_platform_wording_shown_as_the_placeholder` | الرسالة التي تُترك فارغة تتبع صياغة المنصّة، وهي الظاهرة كنص توضيحي |
-| `resources/lang/ae/new-messages.php` | `this_market_follows_the_platforms_template_until_you_save_one_of_its_own` | يتبع هذا السوق قالب المنصّة حتى تحفظ له قالبًا خاصًا به |
-| `resources/lang/ae/new-messages.php` | `the_platforms_template_is_not_changed_by_anything_on_this_screen` | لا يُغيّر أي شيء في هذه الشاشة قالب المنصّة |
-| `resources/lang/ae/new-messages.php` | `send_this_market_its_own_template` | أرسل لهذا السوق قالبه الخاص |
-| `resources/lang/ae/new-messages.php` | `switched_off_this_market_follows_the_platforms_template_and_keeps_its_own_wording` | عند الإيقاف يتبع هذا السوق قالب المنصّة ويحتفظ بصياغته الخاصة |
-| `resources/lang/ae/new-messages.php` | `remove_this_markets_template` | حذف قالب هذا السوق |
-| `resources/lang/ae/new-messages.php` | `channel_taxonomy_subtitle` | ما تُسمّى به تصنيفاتنا وعلاماتنا التجارية وأنواع منتجاتنا في كل قناة، لكل سوق |
-| `resources/lang/ae/new-messages.php` | `channel_taxonomy_is_being_read` | تُقرأ هذه المطابقات حاليًا: يستخدم العرض المعرّف المسجّل بدلًا من البحث بالاسم |
-| `resources/lang/ae/new-messages.php` | `channel_taxonomy_is_not_being_read` | تُسجّل هذه المطابقات ولا تُقرأ بعد: تعمل كل قناة كما تعمل اليوم إلى أن يُفعّل قراءتها |
-| `resources/lang/ae/new-messages.php` | `channel_taxonomy_record_help` | يقول كل سطر شيئًا واحدًا: في هذه القناة، وفي هذا السوق، معرّفنا من هذا النوع يقابل معرّفهم. اترك السوق فارغًا ليكون الجواب لكل سوق لا سطر له. وإعادة تسجيل السطر نفسه تستبدله. |
-| `resources/lang/ae/new-messages.php` | `their_id` | معرّفهم |
-| `resources/lang/ae/new-messages.php` | `their_name_for_it` | اسمهم له |
-| `resources/lang/ae/new-messages.php` | `no_taxonomy_mappings_yet` | لا مطابقات مسجّلة بعد |
-| `resources/lang/ae/new-messages.php` | `no_taxonomy_mappings_yet_help` | إلى أن تُسجّل مطابقة، يُبحث عن العلامة التجارية بالاسم في كل عرض، ويُكتب نوع المنتج يدويًا لكل مسوّدة. |
-| `resources/lang/ae/new-messages.php` | `channel_taxonomy_mapping_recorded` | سُجّلت المطابقة |
-| `resources/lang/ae/new-messages.php` | `channel_taxonomy_mapping_not_recorded` | لم يُسجّل شيء: لم تُنفّذ هذه المنصّة ترحيل مطابقات التصنيفات |
-| `resources/lang/ae/new-messages.php` | `channel_taxonomy_mapping_not_found` | لم تعد هذه المطابقة موجودة |
-| `resources/lang/ae/new-messages.php` | `channel_taxonomy_mapping_forgotten` | أُزيلت المطابقة |
-| `resources/lang/ae/new-messages.php` | `what_this_publish_is_for` | ما يشمله هذا النشر |
-| `resources/lang/ae/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
-| `resources/lang/ae/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
-| `resources/lang/ks/new-messages.php` | `this_store_cannot_tell_which_currency_to_charge_this_payment_in` | لا يمكن لهذا المتجر تحديد العملة التي سيتم تحصيل هذه الدفعة بها |
-| `resources/lang/ks/new-messages.php` | `refuse_a_payment_in_a_currency_the_gateway_cannot_take` | رفض الدفع بعملة لا تقبلها وسيلة الدفع |
-| `resources/lang/ks/new-messages.php` | `with_this_on_a_payment_is_refused_instead_of_being_charged_in_a_currency_the_customer_did_not_choose` | عند التفعيل يُرفض الدفع بدلًا من تحصيله بعملة لم يخترها العميل |
-| `resources/lang/ks/new-messages.php` | `want_to_refuse_payments_in_a_currency_the_gateway_cannot_take` | هل تريد رفض المدفوعات بعملة لا تقبلها وسيلة الدفع |
-| `resources/lang/ks/new-messages.php` | `want_to_allow_payments_to_be_charged_in_another_currency_again` | هل تريد السماح بتحصيل المدفوعات بعملة أخرى مرة أخرى |
-| `resources/lang/ks/new-messages.php` | `a_payment_whose_gateway_cannot_take_the_carts_currency_will_be_refused_before_anything_is_charged` | سيتم رفض أي عملية دفع لا تقبل وسيلتها عملة السلة قبل تحصيل أي مبلغ |
-| `resources/lang/ks/new-messages.php` | `such_a_payment_will_be_charged_in_a_currency_the_gateway_accepts_converted_at_the_stored_rate` | سيتم تحصيل هذه العملية بعملة تقبلها وسيلة الدفع بعد التحويل بسعر الصرف المحفوظ |
-| `resources/lang/sa/new-messages.php` | `address_postal_code_invalid` | أدخل رمزًا بريديًا بالصيغة المستخدمة في هذا البلد. |
-| `resources/lang/sa/new-messages.php` | `this_store_cannot_tell_which_currency_to_charge_this_payment_in` | لا يمكن لهذا المتجر تحديد العملة التي سيتم تحصيل هذه الدفعة بها |
-| `resources/lang/sa/new-messages.php` | `refuse_a_payment_in_a_currency_the_gateway_cannot_take` | رفض الدفع بعملة لا تقبلها وسيلة الدفع |
-| `resources/lang/sa/new-messages.php` | `with_this_on_a_payment_is_refused_instead_of_being_charged_in_a_currency_the_customer_did_not_choose` | عند التفعيل يُرفض الدفع بدلًا من تحصيله بعملة لم يخترها العميل |
-| `resources/lang/sa/new-messages.php` | `want_to_refuse_payments_in_a_currency_the_gateway_cannot_take` | هل تريد رفض المدفوعات بعملة لا تقبلها وسيلة الدفع |
-| `resources/lang/sa/new-messages.php` | `want_to_allow_payments_to_be_charged_in_another_currency_again` | هل تريد السماح بتحصيل المدفوعات بعملة أخرى مرة أخرى |
-| `resources/lang/sa/new-messages.php` | `a_payment_whose_gateway_cannot_take_the_carts_currency_will_be_refused_before_anything_is_charged` | سيتم رفض أي عملية دفع لا تقبل وسيلتها عملة السلة قبل تحصيل أي مبلغ |
-| `resources/lang/sa/new-messages.php` | `such_a_payment_will_be_charged_in_a_currency_the_gateway_accepts_converted_at_the_stored_rate` | سيتم تحصيل هذه العملية بعملة تقبلها وسيلة الدفع بعد التحويل بسعر الصرف المحفوظ |
-| `resources/lang/sa/new-messages.php` | `wording_for` | صياغة الرسائل لـ |
-| `resources/lang/sa/new-messages.php` | `all_markets_platform_default` | كل الأسواق (صياغة المنصّة نفسها) |
-| `resources/lang/sa/new-messages.php` | `you_are_writing_the_wording_of_one_market` | أنت تكتب صياغة سوق واحد |
-| `resources/lang/sa/new-messages.php` | `a_message_left_empty_follows_the_platform_wording_shown_as_the_placeholder` | الرسالة التي تُترك فارغة تتبع صياغة المنصّة، وهي الظاهرة كنص توضيحي |
-| `resources/lang/sa/new-messages.php` | `this_market_follows_the_platforms_template_until_you_save_one_of_its_own` | يتبع هذا السوق قالب المنصّة حتى تحفظ له قالبًا خاصًا به |
-| `resources/lang/sa/new-messages.php` | `the_platforms_template_is_not_changed_by_anything_on_this_screen` | لا يُغيّر أي شيء في هذه الشاشة قالب المنصّة |
-| `resources/lang/sa/new-messages.php` | `send_this_market_its_own_template` | أرسل لهذا السوق قالبه الخاص |
-| `resources/lang/sa/new-messages.php` | `switched_off_this_market_follows_the_platforms_template_and_keeps_its_own_wording` | عند الإيقاف يتبع هذا السوق قالب المنصّة ويحتفظ بصياغته الخاصة |
-| `resources/lang/sa/new-messages.php` | `remove_this_markets_template` | حذف قالب هذا السوق |
-| `resources/lang/sa/new-messages.php` | `channel_taxonomy_subtitle` | ما تُسمّى به تصنيفاتنا وعلاماتنا التجارية وأنواع منتجاتنا في كل قناة، لكل سوق |
-| `resources/lang/sa/new-messages.php` | `channel_taxonomy_is_being_read` | تُقرأ هذه المطابقات حاليًا: يستخدم العرض المعرّف المسجّل بدلًا من البحث بالاسم |
-| `resources/lang/sa/new-messages.php` | `channel_taxonomy_is_not_being_read` | تُسجّل هذه المطابقات ولا تُقرأ بعد: تعمل كل قناة كما تعمل اليوم إلى أن يُفعّل قراءتها |
-| `resources/lang/sa/new-messages.php` | `channel_taxonomy_record_help` | يقول كل سطر شيئًا واحدًا: في هذه القناة، وفي هذا السوق، معرّفنا من هذا النوع يقابل معرّفهم. اترك السوق فارغًا ليكون الجواب لكل سوق لا سطر له. وإعادة تسجيل السطر نفسه تستبدله. |
-| `resources/lang/sa/new-messages.php` | `their_id` | معرّفهم |
-| `resources/lang/sa/new-messages.php` | `their_name_for_it` | اسمهم له |
-| `resources/lang/sa/new-messages.php` | `no_taxonomy_mappings_yet` | لا مطابقات مسجّلة بعد |
-| `resources/lang/sa/new-messages.php` | `no_taxonomy_mappings_yet_help` | إلى أن تُسجّل مطابقة، يُبحث عن العلامة التجارية بالاسم في كل عرض، ويُكتب نوع المنتج يدويًا لكل مسوّدة. |
-| `resources/lang/sa/new-messages.php` | `channel_taxonomy_mapping_recorded` | سُجّلت المطابقة |
-| `resources/lang/sa/new-messages.php` | `channel_taxonomy_mapping_not_recorded` | لم يُسجّل شيء: لم تُنفّذ هذه المنصّة ترحيل مطابقات التصنيفات |
-| `resources/lang/sa/new-messages.php` | `channel_taxonomy_mapping_not_found` | لم تعد هذه المطابقة موجودة |
-| `resources/lang/sa/new-messages.php` | `channel_taxonomy_mapping_forgotten` | أُزيلت المطابقة |
-| `resources/lang/sa/new-messages.php` | `what_this_publish_is_for` | ما يشمله هذا النشر |
-| `resources/lang/sa/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
-| `resources/lang/sa/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
-
-## PR 235
+These 217 lines are not on `main`. They are the lines of pull request 235, which is open, and this branch is stacked on it. They stand above the
+open-pull-requests heading because the gate of a stacked pull request asks where the lines its BASE holds are filed.
+No reader has been given them. **When 235 is merged, delete this part and extend the merged part's range over it.**
 
 | File | Key | Text |
 |---|---|---|
@@ -1173,6 +1079,136 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/sa/new-messages.php` | `this_country_already_has_an_account_for_this_gateway_and_mode` | لهذه الدولة حساب بالفعل لدى بوابة الدفع هذه وبهذا الوضع. عدّل ذلك الحساب |
 | `resources/lang/sa/new-messages.php` | `an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin` | عدد الخانات العشرية في مبلغ بعملة :currency لا يزيد على :decimals. |
 | `resources/lang/sa/new-messages.php` | `several_currencies_added_together` | مجموع أكثر من عملة |
+
+## Open pull requests
+
+Generated on 2026-12-14 by `docs/gcc/tools/list_arabic_strings.py <checkout of lavkoo>` against `main` at `1a47e320`, from the pull request refs of `lavkoo`
+(`git fetch origin '+refs/pull/*/head:refs/remotes/pull/*'`). A line `main` already has is not on it, however a branch that has not been rebased reports it:
+that text is live and was read long ago. The thirteen pull requests of part 1 are therefore absent, and so are the two lines each of pull requests 218 and
+219, whose text reached `main` by a squash merge that left their heads off it. Pull request 229 stood here earlier today; round 20's merge took its six
+lines to `main`, so this run finds them on `main` and leaves them to the merged part above, which is the whole of what this regeneration changed. Its summary
+row read four while its own table listed six, so the figure to trust is the merged part's, measured from the merge itself.
+
+**This heading overstates one thing, checked on 2026-12-14: pull request 220 is CLOSED, not merged** (`state=closed`, `merged=false`,
+head `gcc/r15-bnpl-platform-core`), and GitHub reports no open pull request on this repository at all. The tool reads
+`refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list -- deliberately:
+those 71 lines are not on `main`, no reader has been given them, and a branch reopened or cherry-picked would bring them in with
+nothing having asked. Read the heading as "text that unmerged pull request branches add", open or not.
+
+98 lines in 2 pull requests.
+
+| PR | Lines | Title |
+|---|---:|---|
+| 220 | 71 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
+| 236 | 27 | stacked on 235: a price in its own market's money, a payment that names its currency, and the count of old orders |
+
+## PR 220
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `address_postal_code_invalid` | أدخل رمزًا بريديًا بالصيغة المستخدمة في هذا البلد. |
+| `resources/lang/ae/new-messages.php` | `this_store_cannot_tell_which_currency_to_charge_this_payment_in` | لا يمكن لهذا المتجر تحديد العملة التي سيتم تحصيل هذه الدفعة بها |
+| `resources/lang/ae/new-messages.php` | `refuse_a_payment_in_a_currency_the_gateway_cannot_take` | رفض الدفع بعملة لا تقبلها وسيلة الدفع |
+| `resources/lang/ae/new-messages.php` | `with_this_on_a_payment_is_refused_instead_of_being_charged_in_a_currency_the_customer_did_not_choose` | عند التفعيل يُرفض الدفع بدلًا من تحصيله بعملة لم يخترها العميل |
+| `resources/lang/ae/new-messages.php` | `want_to_refuse_payments_in_a_currency_the_gateway_cannot_take` | هل تريد رفض المدفوعات بعملة لا تقبلها وسيلة الدفع |
+| `resources/lang/ae/new-messages.php` | `want_to_allow_payments_to_be_charged_in_another_currency_again` | هل تريد السماح بتحصيل المدفوعات بعملة أخرى مرة أخرى |
+| `resources/lang/ae/new-messages.php` | `a_payment_whose_gateway_cannot_take_the_carts_currency_will_be_refused_before_anything_is_charged` | سيتم رفض أي عملية دفع لا تقبل وسيلتها عملة السلة قبل تحصيل أي مبلغ |
+| `resources/lang/ae/new-messages.php` | `such_a_payment_will_be_charged_in_a_currency_the_gateway_accepts_converted_at_the_stored_rate` | سيتم تحصيل هذه العملية بعملة تقبلها وسيلة الدفع بعد التحويل بسعر الصرف المحفوظ |
+| `resources/lang/ae/new-messages.php` | `wording_for` | صياغة الرسائل لـ |
+| `resources/lang/ae/new-messages.php` | `all_markets_platform_default` | كل الأسواق (صياغة المنصّة نفسها) |
+| `resources/lang/ae/new-messages.php` | `you_are_writing_the_wording_of_one_market` | أنت تكتب صياغة سوق واحد |
+| `resources/lang/ae/new-messages.php` | `a_message_left_empty_follows_the_platform_wording_shown_as_the_placeholder` | الرسالة التي تُترك فارغة تتبع صياغة المنصّة، وهي الظاهرة كنص توضيحي |
+| `resources/lang/ae/new-messages.php` | `this_market_follows_the_platforms_template_until_you_save_one_of_its_own` | يتبع هذا السوق قالب المنصّة حتى تحفظ له قالبًا خاصًا به |
+| `resources/lang/ae/new-messages.php` | `the_platforms_template_is_not_changed_by_anything_on_this_screen` | لا يُغيّر أي شيء في هذه الشاشة قالب المنصّة |
+| `resources/lang/ae/new-messages.php` | `send_this_market_its_own_template` | أرسل لهذا السوق قالبه الخاص |
+| `resources/lang/ae/new-messages.php` | `switched_off_this_market_follows_the_platforms_template_and_keeps_its_own_wording` | عند الإيقاف يتبع هذا السوق قالب المنصّة ويحتفظ بصياغته الخاصة |
+| `resources/lang/ae/new-messages.php` | `remove_this_markets_template` | حذف قالب هذا السوق |
+| `resources/lang/ae/new-messages.php` | `channel_taxonomy_subtitle` | ما تُسمّى به تصنيفاتنا وعلاماتنا التجارية وأنواع منتجاتنا في كل قناة، لكل سوق |
+| `resources/lang/ae/new-messages.php` | `channel_taxonomy_is_being_read` | تُقرأ هذه المطابقات حاليًا: يستخدم العرض المعرّف المسجّل بدلًا من البحث بالاسم |
+| `resources/lang/ae/new-messages.php` | `channel_taxonomy_is_not_being_read` | تُسجّل هذه المطابقات ولا تُقرأ بعد: تعمل كل قناة كما تعمل اليوم إلى أن يُفعّل قراءتها |
+| `resources/lang/ae/new-messages.php` | `channel_taxonomy_record_help` | يقول كل سطر شيئًا واحدًا: في هذه القناة، وفي هذا السوق، معرّفنا من هذا النوع يقابل معرّفهم. اترك السوق فارغًا ليكون الجواب لكل سوق لا سطر له. وإعادة تسجيل السطر نفسه تستبدله. |
+| `resources/lang/ae/new-messages.php` | `their_id` | معرّفهم |
+| `resources/lang/ae/new-messages.php` | `their_name_for_it` | اسمهم له |
+| `resources/lang/ae/new-messages.php` | `no_taxonomy_mappings_yet` | لا مطابقات مسجّلة بعد |
+| `resources/lang/ae/new-messages.php` | `no_taxonomy_mappings_yet_help` | إلى أن تُسجّل مطابقة، يُبحث عن العلامة التجارية بالاسم في كل عرض، ويُكتب نوع المنتج يدويًا لكل مسوّدة. |
+| `resources/lang/ae/new-messages.php` | `channel_taxonomy_mapping_recorded` | سُجّلت المطابقة |
+| `resources/lang/ae/new-messages.php` | `channel_taxonomy_mapping_not_recorded` | لم يُسجّل شيء: لم تُنفّذ هذه المنصّة ترحيل مطابقات التصنيفات |
+| `resources/lang/ae/new-messages.php` | `channel_taxonomy_mapping_not_found` | لم تعد هذه المطابقة موجودة |
+| `resources/lang/ae/new-messages.php` | `channel_taxonomy_mapping_forgotten` | أُزيلت المطابقة |
+| `resources/lang/ae/new-messages.php` | `what_this_publish_is_for` | ما يشمله هذا النشر |
+| `resources/lang/ae/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
+| `resources/lang/ae/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
+| `resources/lang/ks/new-messages.php` | `this_store_cannot_tell_which_currency_to_charge_this_payment_in` | لا يمكن لهذا المتجر تحديد العملة التي سيتم تحصيل هذه الدفعة بها |
+| `resources/lang/ks/new-messages.php` | `refuse_a_payment_in_a_currency_the_gateway_cannot_take` | رفض الدفع بعملة لا تقبلها وسيلة الدفع |
+| `resources/lang/ks/new-messages.php` | `with_this_on_a_payment_is_refused_instead_of_being_charged_in_a_currency_the_customer_did_not_choose` | عند التفعيل يُرفض الدفع بدلًا من تحصيله بعملة لم يخترها العميل |
+| `resources/lang/ks/new-messages.php` | `want_to_refuse_payments_in_a_currency_the_gateway_cannot_take` | هل تريد رفض المدفوعات بعملة لا تقبلها وسيلة الدفع |
+| `resources/lang/ks/new-messages.php` | `want_to_allow_payments_to_be_charged_in_another_currency_again` | هل تريد السماح بتحصيل المدفوعات بعملة أخرى مرة أخرى |
+| `resources/lang/ks/new-messages.php` | `a_payment_whose_gateway_cannot_take_the_carts_currency_will_be_refused_before_anything_is_charged` | سيتم رفض أي عملية دفع لا تقبل وسيلتها عملة السلة قبل تحصيل أي مبلغ |
+| `resources/lang/ks/new-messages.php` | `such_a_payment_will_be_charged_in_a_currency_the_gateway_accepts_converted_at_the_stored_rate` | سيتم تحصيل هذه العملية بعملة تقبلها وسيلة الدفع بعد التحويل بسعر الصرف المحفوظ |
+| `resources/lang/sa/new-messages.php` | `address_postal_code_invalid` | أدخل رمزًا بريديًا بالصيغة المستخدمة في هذا البلد. |
+| `resources/lang/sa/new-messages.php` | `this_store_cannot_tell_which_currency_to_charge_this_payment_in` | لا يمكن لهذا المتجر تحديد العملة التي سيتم تحصيل هذه الدفعة بها |
+| `resources/lang/sa/new-messages.php` | `refuse_a_payment_in_a_currency_the_gateway_cannot_take` | رفض الدفع بعملة لا تقبلها وسيلة الدفع |
+| `resources/lang/sa/new-messages.php` | `with_this_on_a_payment_is_refused_instead_of_being_charged_in_a_currency_the_customer_did_not_choose` | عند التفعيل يُرفض الدفع بدلًا من تحصيله بعملة لم يخترها العميل |
+| `resources/lang/sa/new-messages.php` | `want_to_refuse_payments_in_a_currency_the_gateway_cannot_take` | هل تريد رفض المدفوعات بعملة لا تقبلها وسيلة الدفع |
+| `resources/lang/sa/new-messages.php` | `want_to_allow_payments_to_be_charged_in_another_currency_again` | هل تريد السماح بتحصيل المدفوعات بعملة أخرى مرة أخرى |
+| `resources/lang/sa/new-messages.php` | `a_payment_whose_gateway_cannot_take_the_carts_currency_will_be_refused_before_anything_is_charged` | سيتم رفض أي عملية دفع لا تقبل وسيلتها عملة السلة قبل تحصيل أي مبلغ |
+| `resources/lang/sa/new-messages.php` | `such_a_payment_will_be_charged_in_a_currency_the_gateway_accepts_converted_at_the_stored_rate` | سيتم تحصيل هذه العملية بعملة تقبلها وسيلة الدفع بعد التحويل بسعر الصرف المحفوظ |
+| `resources/lang/sa/new-messages.php` | `wording_for` | صياغة الرسائل لـ |
+| `resources/lang/sa/new-messages.php` | `all_markets_platform_default` | كل الأسواق (صياغة المنصّة نفسها) |
+| `resources/lang/sa/new-messages.php` | `you_are_writing_the_wording_of_one_market` | أنت تكتب صياغة سوق واحد |
+| `resources/lang/sa/new-messages.php` | `a_message_left_empty_follows_the_platform_wording_shown_as_the_placeholder` | الرسالة التي تُترك فارغة تتبع صياغة المنصّة، وهي الظاهرة كنص توضيحي |
+| `resources/lang/sa/new-messages.php` | `this_market_follows_the_platforms_template_until_you_save_one_of_its_own` | يتبع هذا السوق قالب المنصّة حتى تحفظ له قالبًا خاصًا به |
+| `resources/lang/sa/new-messages.php` | `the_platforms_template_is_not_changed_by_anything_on_this_screen` | لا يُغيّر أي شيء في هذه الشاشة قالب المنصّة |
+| `resources/lang/sa/new-messages.php` | `send_this_market_its_own_template` | أرسل لهذا السوق قالبه الخاص |
+| `resources/lang/sa/new-messages.php` | `switched_off_this_market_follows_the_platforms_template_and_keeps_its_own_wording` | عند الإيقاف يتبع هذا السوق قالب المنصّة ويحتفظ بصياغته الخاصة |
+| `resources/lang/sa/new-messages.php` | `remove_this_markets_template` | حذف قالب هذا السوق |
+| `resources/lang/sa/new-messages.php` | `channel_taxonomy_subtitle` | ما تُسمّى به تصنيفاتنا وعلاماتنا التجارية وأنواع منتجاتنا في كل قناة، لكل سوق |
+| `resources/lang/sa/new-messages.php` | `channel_taxonomy_is_being_read` | تُقرأ هذه المطابقات حاليًا: يستخدم العرض المعرّف المسجّل بدلًا من البحث بالاسم |
+| `resources/lang/sa/new-messages.php` | `channel_taxonomy_is_not_being_read` | تُسجّل هذه المطابقات ولا تُقرأ بعد: تعمل كل قناة كما تعمل اليوم إلى أن يُفعّل قراءتها |
+| `resources/lang/sa/new-messages.php` | `channel_taxonomy_record_help` | يقول كل سطر شيئًا واحدًا: في هذه القناة، وفي هذا السوق، معرّفنا من هذا النوع يقابل معرّفهم. اترك السوق فارغًا ليكون الجواب لكل سوق لا سطر له. وإعادة تسجيل السطر نفسه تستبدله. |
+| `resources/lang/sa/new-messages.php` | `their_id` | معرّفهم |
+| `resources/lang/sa/new-messages.php` | `their_name_for_it` | اسمهم له |
+| `resources/lang/sa/new-messages.php` | `no_taxonomy_mappings_yet` | لا مطابقات مسجّلة بعد |
+| `resources/lang/sa/new-messages.php` | `no_taxonomy_mappings_yet_help` | إلى أن تُسجّل مطابقة، يُبحث عن العلامة التجارية بالاسم في كل عرض، ويُكتب نوع المنتج يدويًا لكل مسوّدة. |
+| `resources/lang/sa/new-messages.php` | `channel_taxonomy_mapping_recorded` | سُجّلت المطابقة |
+| `resources/lang/sa/new-messages.php` | `channel_taxonomy_mapping_not_recorded` | لم يُسجّل شيء: لم تُنفّذ هذه المنصّة ترحيل مطابقات التصنيفات |
+| `resources/lang/sa/new-messages.php` | `channel_taxonomy_mapping_not_found` | لم تعد هذه المطابقة موجودة |
+| `resources/lang/sa/new-messages.php` | `channel_taxonomy_mapping_forgotten` | أُزيلت المطابقة |
+| `resources/lang/sa/new-messages.php` | `what_this_publish_is_for` | ما يشمله هذا النشر |
+| `resources/lang/sa/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
+| `resources/lang/sa/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
+
+## PR 236
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `no_order_line_names_the_units_this_return_would_put_back` | لا يوجد في الطلب بند يحدد عدد الوحدات التي يعيدها هذا المرتجع، لذلك لم تُضف أي وحدة إلى المخزون |
+| `resources/lang/ae/new-messages.php` | `shelf_belongs_to_another_market` | هذا المنتج يتبع سوقاً غير سوق الطلب، لذلك لم تُضف أي وحدة إلى مخزونه |
+| `resources/lang/ae/new-messages.php` | `the_amounts_of_this_product_were_sent_in_another_currency` | سعر هذا المنتج بعملة بلده، وقد أرسل التطبيق المبالغ بعملة أخرى. حدّث التطبيق واختر ذلك البلد فيه ثم احفظ من جديد |
+| `resources/lang/ae/new-messages.php` | `Variation_price_are_required` | أسعار الخيارات مطلوبة |
+| `resources/lang/ae/new-messages.php` | `discount_can_not_be_more_or_equal_to_the_variation_price` | لا يمكن أن يكون الخصم أكبر من سعر الخيار أو مساوياً له |
+| `resources/lang/ae/new-messages.php` | `Digital_variation_price_are_required` | أسعار الملفات الرقمية مطلوبة |
+| `resources/lang/ae/new-messages.php` | `discount_can_not_be_more_or_equal_to_the_digital_variation_price` | لا يمكن أن يكون الخصم أكبر من سعر الملف الرقمي أو مساوياً له |
+| `resources/lang/ae/new-messages.php` | `the_currency_this_terminal_takes` | العملة التي تقبلها نقطة الدفع هذه |
+| `resources/lang/ae/new-messages.php` | `not_recorded_every_currency_of_this_gateway_is_accepted` | غير مسجّلة: تُقبل كل عملات بوابة الدفع هذه |
+| `resources/lang/ks/new-messages.php` | `no_order_line_names_the_units_this_return_would_put_back` | لا يوجد في الطلب بند يحدد عدد الوحدات التي يعيدها هذا المرتجع، لذلك لم تُضف أي وحدة إلى المخزون |
+| `resources/lang/ks/new-messages.php` | `shelf_belongs_to_another_market` | هذا المنتج يتبع سوقاً غير سوق الطلب، لذلك لم تُضف أي وحدة إلى مخزونه |
+| `resources/lang/ks/new-messages.php` | `the_amounts_of_this_product_were_sent_in_another_currency` | سعر هذا المنتج بعملة بلده، وقد أرسل التطبيق المبالغ بعملة أخرى. حدّث التطبيق واختر ذلك البلد فيه ثم احفظ من جديد |
+| `resources/lang/ks/new-messages.php` | `Variation_price_are_required` | أسعار الخيارات مطلوبة |
+| `resources/lang/ks/new-messages.php` | `discount_can_not_be_more_or_equal_to_the_variation_price` | لا يمكن أن يكون الخصم أكبر من سعر الخيار أو مساوياً له |
+| `resources/lang/ks/new-messages.php` | `Digital_variation_price_are_required` | أسعار الملفات الرقمية مطلوبة |
+| `resources/lang/ks/new-messages.php` | `discount_can_not_be_more_or_equal_to_the_digital_variation_price` | لا يمكن أن يكون الخصم أكبر من سعر الملف الرقمي أو مساوياً له |
+| `resources/lang/ks/new-messages.php` | `the_currency_this_terminal_takes` | العملة التي تقبلها نقطة الدفع هذه |
+| `resources/lang/ks/new-messages.php` | `not_recorded_every_currency_of_this_gateway_is_accepted` | غير مسجّلة: تُقبل كل عملات بوابة الدفع هذه |
+| `resources/lang/sa/new-messages.php` | `no_order_line_names_the_units_this_return_would_put_back` | لا يوجد في الطلب بند يحدد عدد الوحدات التي يعيدها هذا المرتجع، لذلك لم تُضف أي وحدة إلى المخزون |
+| `resources/lang/sa/new-messages.php` | `shelf_belongs_to_another_market` | هذا المنتج يتبع سوقاً غير سوق الطلب، لذلك لم تُضف أي وحدة إلى مخزونه |
+| `resources/lang/sa/new-messages.php` | `the_amounts_of_this_product_were_sent_in_another_currency` | سعر هذا المنتج بعملة بلده، وقد أرسل التطبيق المبالغ بعملة أخرى. حدّث التطبيق واختر ذلك البلد فيه ثم احفظ من جديد |
+| `resources/lang/sa/new-messages.php` | `Variation_price_are_required` | أسعار الخيارات مطلوبة |
+| `resources/lang/sa/new-messages.php` | `discount_can_not_be_more_or_equal_to_the_variation_price` | لا يمكن أن يكون الخصم أكبر من سعر الخيار أو مساوياً له |
+| `resources/lang/sa/new-messages.php` | `Digital_variation_price_are_required` | أسعار الملفات الرقمية مطلوبة |
+| `resources/lang/sa/new-messages.php` | `discount_can_not_be_more_or_equal_to_the_digital_variation_price` | لا يمكن أن يكون الخصم أكبر من سعر الملف الرقمي أو مساوياً له |
+| `resources/lang/sa/new-messages.php` | `the_currency_this_terminal_takes` | العملة التي تقبلها نقطة الدفع هذه |
+| `resources/lang/sa/new-messages.php` | `not_recorded_every_currency_of_this_gateway_is_accepted` | غير مسجّلة: تُقبل كل عملات بوابة الدفع هذه |
 
 ## The Flutter apps
 

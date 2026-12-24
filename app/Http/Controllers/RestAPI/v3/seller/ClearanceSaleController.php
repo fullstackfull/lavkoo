@@ -7,7 +7,9 @@ use App\Contracts\Repositories\StockClearanceProductRepositoryInterface;
 use App\Contracts\Repositories\StockClearanceSetupRepositoryInterface;
 use App\Enums\PagedList;
 use App\Http\Controllers\Controller;
+use App\Models\Product;
 use App\Models\StockClearanceSetup;
+use App\Services\Catalogue\ProductMoneyUnit;
 use App\Services\ClearanceSaleService;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\ProductService;
@@ -31,6 +33,7 @@ class ClearanceSaleController extends Controller
         private readonly ClearanceSaleService                     $clearanceSaleService,
         private readonly ProductService                           $productService,
         private readonly SellerMarketScope                        $markets,
+        private readonly ProductMoneyUnit                         $moneyUnit,
     )
     {
     }
@@ -61,6 +64,10 @@ class ClearanceSaleController extends Controller
         );
 
         $stockClearanceProducts->map(function ($item) {
+            // A fixed discount is an amount of the product it is taken off, so the row says whose money that is, and the product beside it too.
+            $unit = $this->moneyUnit->forTheApp(product: $item->product);
+            $item->forceFill($unit);
+            $item->product?->forceFill($unit);
             $item->product = Helpers::product_data_formatting($item['product'], false);
         });
 
@@ -79,8 +86,10 @@ class ClearanceSaleController extends Controller
         $productIds = [];
         $requestData = [];
 
+        $currencies = [];
         foreach ($request['products'] as $product) {
             $productIds[] = $product['id'];
+            $currencies[$product['id']] = $product['currency'] ?? null;
             $requestData['discount_amount'][$product['id']] = $product['discount_amount'];
             $requestData['discount_type'][$product['id']] = $product['discount_type'];
         }
@@ -110,6 +119,14 @@ class ClearanceSaleController extends Controller
             foreach ($clearanceProductLists as $key => $clearanceProductList) {
                 $stockClearanceProduct = $this->stockClearanceProductRepo->getFirstWhere(params: ['product_id' => $clearanceProductList->id]);
                 if (!$stockClearanceProduct) {
+                    $refusal = $clearanceConfig->discount_type === 'flat' ? null : $this->refusalOfAnAmountIn(
+                        currency: $currencies[$clearanceProductList->id],
+                        discountType: $requestData['discount_type'][$clearanceProductList->id],
+                        product: $clearanceProductList,
+                    );
+                    if ($refusal !== null) {
+                        return $refusal;
+                    }
                     $condition = $this->stockClearanceProductService->checkAddConditions(request: $requestData, product: $clearanceProductList, config: $clearanceConfig);
                     if (!$condition['status']) {
                         return response()->json([
@@ -132,7 +149,13 @@ class ClearanceSaleController extends Controller
                         'setup_id' => $clearanceConfig['id'],
                         'product_id' => $clearanceProductList->id,
                         'discount_type' => $clearanceConfig->discount_type == 'flat' ? 'percentage' : $requestData['discount_type'][$clearanceProductList->id],
-                        'discount_amount' => $clearanceConfig->discount_type == 'flat' ? $clearanceConfig->discount_amount : ($requestData['discount_type'][$clearanceProductList->id] == 'flat' ? currencyConverter(amount: $requestData['discount_amount'][$clearanceProductList->id]) : $requestData['discount_amount'][$clearanceProductList->id] ?? 0),
+                        'discount_amount' => $clearanceConfig->discount_type == 'flat'
+                            ? $clearanceConfig->discount_amount
+                            : $this->stockClearanceProductService->discountAsStored(
+                                amount: $requestData['discount_amount'][$clearanceProductList->id],
+                                discountType: $requestData['discount_type'][$clearanceProductList->id],
+                                product: $clearanceProductList,
+                            ),
                     ];
                     $this->stockClearanceProductRepo->add(data: $dataArray);
                 }
@@ -182,8 +205,17 @@ class ClearanceSaleController extends Controller
         $condition = $this->stockClearanceProductService->checkConditions(request: $request, product: $product, config: $clearanceConfig);
 
         if ($condition['status']) {
+            $refusal = $this->refusalOfAnAmountIn(currency: $request['currency'], discountType: $request['discount_type'], product: $product);
+            if ($refusal !== null) {
+                return $refusal;
+            }
+
             $dataArray = [
-                'discount_amount' => $request['discount_type'] == 'flat' ? currencyConverter(amount: $request['discount_amount']) : $request['discount_amount'],
+                'discount_amount' => $this->stockClearanceProductService->discountAsStored(
+                    amount: $request['discount_amount'],
+                    discountType: $request['discount_type'],
+                    product: $product,
+                ),
                 'discount_type' => $request['discount_type'],
             ];
 
@@ -272,6 +304,19 @@ class ClearanceSaleController extends Controller
         return response()->json([
             'message' => translate('Setup_updated_successfully')
         ]);
+    }
+
+    /**
+     * The refusal of a fixed discount in a currency that is not the product's, or null. A percentage is in no currency.
+     *
+     * An error answer and not this API's `status: false` beside a 200: the builds it refuses read a 200 as done, and would tell the seller that
+     * the discount was saved.
+     */
+    private function refusalOfAnAmountIn(mixed $currency, mixed $discountType, Product $product): ?JsonResponse
+    {
+        $refusal = $discountType === 'flat' ? $this->moneyUnit->refusalOfAmountsSentIn(currency: $currency, product: $product) : null;
+
+        return $refusal === null ? null : response()->json(['errors' => [['code' => 'currency', 'message' => $refusal]]], 403);
     }
 
     /**

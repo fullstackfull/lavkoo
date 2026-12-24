@@ -7,6 +7,7 @@ use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
 use App\Models\ReturnShipment;
 use App\Services\Fulfillment\Support\SafeToast;
 use App\Services\Marketplace\ReturnLogisticsService;
+use App\Services\Marketplace\WhatAReturnWithNoLineRestocks;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -112,6 +113,14 @@ class ReturnLogisticsController extends BaseController
                         : 'more_units_were_asked_for_than_the_line_held_only_the_lines_units_were_restocked'),
                     $clamped['asked'] . ' → ' . $clamped['restocked'],
                 );
+            }
+
+            // No shelf took the goods at all: no order line says how many may go back, or they belong to another market. "Return received"
+            // alone reads as though the units were in the stock, and the person at the desk is the one who has to put them somewhere.
+            if ($refused = $result['refused'] ?? null) {
+                SafeToast::warning(translate($refused === WhatAReturnWithNoLineRestocks::NO_LINE_NAMES_THE_UNITS
+                    ? 'no_order_line_names_the_units_this_return_would_put_back'
+                    : 'shelf_belongs_to_another_market'));
             }
         } else {
             ToastMagic::error(translate($result['reason']));

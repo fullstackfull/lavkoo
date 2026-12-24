@@ -4,6 +4,7 @@ namespace App\Traits;
 
 use App\Events\OrderEditDuePaymentEvent;
 use App\Events\OrderEditEvent;
+use App\Exceptions\PaymentNamesNoCurrencyException;
 use App\Exceptions\WalletDebitRefusedException;
 use App\Library\Payer;
 use App\Library\Payment as PaymentInfo;
@@ -1067,10 +1068,18 @@ trait OrderEditManager
         $receiverInfo = new Receiver('receiver_name', 'example.png');
         try {
             $redirectLink = $this->generate_link($payer, $paymentInfo, $receiverInfo);
+        } catch (PaymentNamesNoCurrencyException $refusal) {
+            return [
+                'status' => false,
+                'message' => $refusal->getMessage(),
+                'redirect_link' => null,
+                'refusal' => PaymentNamesNoCurrencyException::CODE,
+            ];
         } catch (\Exception $e) {
             return [
                 'status' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
+                'redirect_link' => null,
             ];
         }
 
@@ -1096,7 +1105,7 @@ trait OrderEditManager
             $convertedAmount = usdToAnotherCurrencyConverter(currencyCode: $currency_code, amount: $amount);
             return [$convertedAmount, $currency_code];
         }
-        $defaultCurrency = Currency::find(getWebConfig('system_default_currency'))->code;
+        $defaultCurrency = (string) Currency::find(getWebConfig('system_default_currency'))?->code;
         return [$amount, $defaultCurrency];
     }
 

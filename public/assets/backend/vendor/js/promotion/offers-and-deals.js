@@ -9,6 +9,7 @@ $(".discount-edit-btn").on("click", function () {
     let productStock = $(this).data("product-stock");
     let productType = $(this).data("product-type") ?? "digital";
     let discountType = $(this).data("discount-type");
+    let currencySymbol = $(this).data("currency-symbol") ?? $("#dynamic-currency-symbol").val();
     let productPrice = $(this).data("unit-price");
     let productShop = $(this).data("shop-name");
 
@@ -36,6 +37,10 @@ $(".discount-edit-btn").on("click", function () {
     } else {
         $('#discount-update-modal .modal-body .modal-product-physical').hide();
     }
+
+    // One window serves the products of several markets, so the unit of a fixed discount comes with the product it was opened for.
+    $("#dynamic-currency-symbol").val(currencySymbol);
+    $('#discount-update-modal select[name="discount_type"] option[value="flat"]').text(currencySymbol);
 
     $('#discount-update-modal select[name="discount_type"]')
         .val(discountType)

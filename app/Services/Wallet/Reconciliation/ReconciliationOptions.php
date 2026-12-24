@@ -20,6 +20,8 @@ final readonly class ReconciliationOptions
      * @param int $listUnexplained how many ids of users with an unexplained difference are listed (0: none; ids only, never a name)
      * @param string $amountTolerance largest gap between a wallet debit and the total of the orders it paid for
      * @param int $windowSeconds largest time between an order and the debit that paid it
+     * @param bool $byMarket whether each market has an account of its own. The rows are then of several moneys: no sum over them is printed, and a
+     *                       customer of several markets is compared in each
      */
     public function __construct(
         public array $ledgers,
@@ -29,6 +31,7 @@ final readonly class ReconciliationOptions
         public bool $matchOrders = true,
         public string $amountTolerance = '0.02',
         public int $windowSeconds = 600,
+        public bool $byMarket = false,
     ) {
     }
 

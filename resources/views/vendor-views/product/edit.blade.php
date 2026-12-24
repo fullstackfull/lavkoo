@@ -80,8 +80,11 @@
         </form>
     </div>
 
-    <span id="route-vendor-products-sku-combination" data-url="{{ route('vendor.products.sku-combination') }}"></span>
-    <span id="route-vendor-products-digital-variation-combination" data-url="{{ route('vendor.products.digital-variation-combination') }}"></span>
+    {{-- Where the gallery's copy leaves its source's market, the variation requests carry the flag too: they re-render the price of every variant,
+         and without it they would answer in the source product's money for a form that is saved in another market's. --}}
+    @php($copyFlag = \App\Services\Catalog\ProductFormPrefill::ofASellersForm(source: $product)->carriesTheSourcesFigures() ? [] : ['product-gallery' => 1])
+    <span id="route-vendor-products-sku-combination" data-url="{{ route('vendor.products.sku-combination', $copyFlag) }}"></span>
+    <span id="route-vendor-products-digital-variation-combination" data-url="{{ route('vendor.products.digital-variation-combination', $copyFlag) }}"></span>
     <span id="route-vendor-products-digital-variation-file-delete" data-url="{{ route('vendor.products.digital-variation-file-delete') }}"></span>
     <span id="image-path-of-product-upload-icon" data-path="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/product-upload-icon.svg') }}"></span>
     <span id="image-path-of-product-upload-icon-two" data-path="{{ dynamicAsset(path: 'public/assets/back-end/img/400x400/img2.jpg') }}"></span>

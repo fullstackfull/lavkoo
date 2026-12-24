@@ -3,6 +3,7 @@
 namespace App\Services\Catalog;
 
 use App\Models\Color;
+use App\Services\Catalogue\PostedProductFigures;
 use App\Utils\Convert;
 use App\Utils\Helpers;
 
@@ -104,7 +105,7 @@ final class TheVariantsASellerFormPosts
             $field = str_replace('.', '_', $type);
             $variant = [
                 'type' => $type,
-                'price' => Convert::usd(abs($request['price_' . $field])),
+                'price' => PostedProductFigures::asStored(converted: Convert::usd(abs($request['price_' . $field]))),
                 'sku' => $request['sku_' . $field],
                 'qty' => $request['qty_' . $field],
             ];

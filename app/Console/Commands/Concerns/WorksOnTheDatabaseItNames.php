@@ -39,6 +39,17 @@ trait WorksOnTheDatabaseItNames
         }
     }
 
+    /** Why this run is not on the database the operator named, or null when it is or nobody named one: what it reads there answers another question. */
+    private function refusalOfAnotherDatabase(): ?string
+    {
+        $expected = trim((string) $this->option('expect-database'));
+        $connected = $this->databaseTheServerNames();
+
+        return $expected === '' || $connected === $expected
+            ? null
+            : "This run is on the database '{$connected}' and not on '{$expected}'. Nothing was compared and nothing was written.";
+    }
+
     /** Why this run may not write to the database it is on, or null when the operator named that very database. */
     private function refusalToWriteHere(): ?string
     {

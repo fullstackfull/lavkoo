@@ -49,6 +49,7 @@ final class UnsettledPaymentSweep
         private readonly PaymobTransactionInquiry $inquiry,
         private readonly PaymentAccountBinding $binding,
         private readonly SettlesAConfirmedPayment $settlement,
+        private readonly HookOfASettledPayment $successHook,
     ) {
     }
 
@@ -142,7 +143,7 @@ final class UnsettledPaymentSweep
             return;
         }
 
-        call_user_func($hook, $payment);
+        $this->successHook->run(payment: $payment);
     }
 
     /**

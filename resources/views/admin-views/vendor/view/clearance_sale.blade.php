@@ -3,6 +3,7 @@
 @section('title', $seller?->shop->name ?? translate("shop_name_not_found"))
 
 @section('content')
+    @php($unit = app(\App\Services\Catalogue\ProductMoneyUnit::class))
     <div class="content container-fluid">
         <div class="mb-3">
             <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
@@ -196,7 +197,7 @@
                                         </th>
                                         <th class="text-center">
                                             {{ translate('unit_price') }}
-                                            ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})
+                                            {{ $unit->inTheHeadOver(products: $stockClearanceProduct->pluck('product')) }}
                                         </th>
                                         @if(isset($clearanceConfig->discount_type) && $clearanceConfig->discount_type == 'product_wise')
                                             <th class="text-center">{{ translate('discount_amount') }} </th>
@@ -205,7 +206,7 @@
                                         @endif
                                         <th class="text-center">
                                             {{ translate('discount_price') }}
-                                            ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})
+                                            {{ $unit->inTheHeadOver(products: $stockClearanceProduct->pluck('product')) }}
                                         </th>
                                     </tr>
                                     </thead>
@@ -263,7 +264,7 @@
                                                 </th>
                                                 <th class="text-center">
                                                     {{ translate('unit_price') }}
-                                                    ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})
+                                                    {{ $unit->inTheHeadOver(products: $stockClearanceProduct->pluck('product')) }}
                                                 </th>
                                                 @if(isset($clearanceConfig->discount_type) && $clearanceConfig->discount_type == 'product_wise')
                                                     <th class="text-center">{{ translate('discount_amount') }} </th>
@@ -272,7 +273,7 @@
                                                 @endif
                                                 <th class="text-center">
                                                     {{ translate('discount_price') }}
-                                                    ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})
+                                                    {{ $unit->inTheHeadOver(products: $stockClearanceProduct->pluck('product')) }}
                                                 </th>
                                             </tr>
                                         </thead>

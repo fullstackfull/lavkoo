@@ -13,6 +13,7 @@ use App\Services\Checkout\OrderRefused;
 use App\Services\Identity\CustomerPhone;
 use App\Services\Identity\RegisteredCustomer;
 use App\Services\Notification\MessageLanguage;
+use App\Services\Payments\AuctionCommissionRegister;
 use App\Services\Payments\OneAccountPerRegistration;
 use App\Services\Payments\PaymentSettlementScope;
 use App\Services\Payments\WhatWasPaidMatchesTheOrder;
@@ -330,6 +331,14 @@ if (!function_exists('add_fund_to_wallet_credit')) {
             // `multi_currency` that conversion reads a payment made in the store's own currency as though it were already dollars
             // (E-V1), and a credit must not be written at a figure nobody has decided. The guard answers today's figure wherever the
             // two readings agree -- every configuration this platform runs in -- and refuses instead of crediting where they do not.
+            //
+            // A payment whose conversion finds no rate has no figure at all, so that is asked before a figure is asked for. The payment has been taken by now: it
+            // stays paid and is credited once the rate is back (HookOfASettledPayment).
+            WhatAPaymentIsWorth::assertTheCurrencyPaidHasARate(
+                amount: floatval($payment_data['payment_amount']),
+                currency: $payment_data['currency_code'],
+                path: 'wallet_top_up_credit',
+            );
             $worthOfThePayment = WhatAPaymentIsWorth::storedUnitsWhereMoneyMoves(
                 amount: floatval($payment_data['payment_amount']),
                 currency: $payment_data['currency_code'],
@@ -597,6 +606,28 @@ if (!function_exists('auction_claim_payment_fail')) {
     }
 }
 
+// Whether this payment is the one commission an auction product owes. The product is held while it is asked, so two payments are asked one after the other.
+if (!function_exists('auction_commission_is_settled_by')) {
+    function auction_commission_is_settled_by($payment_data, int $auctionProductId, float $commission): bool
+    {
+        if (!getCheckAddonPublishedStatus(moduleName: 'Auction')) {
+            return false;
+        }
+
+        $isGiven = (bool) \Modules\Auction\app\Models\AuctionProduct::where('id', $auctionProductId)->lockForUpdate()->value('admin_commission_given');
+        $recorded = \Modules\Auction\app\Models\AuctionCommissionPayment::where('auction_product_id', $auctionProductId)
+            ->where('payment_status', \Modules\Auction\app\Enums\CommissionPaymentStatus::PAID);
+
+        return app(AuctionCommissionRegister::class)->settles(
+            payment: $payment_data,
+            auctionProductId: $auctionProductId,
+            commission: $commission,
+            isGivenAlready: $isGiven,
+            referenceGiven: $isGiven ? $recorded->value('transaction_ref') : null,
+        );
+    }
+}
+
 // Auction COD Commission Payment - Success (digital gateway callback)
 if (!function_exists('auction_cod_commission_success')) {
     /** The commission an auction's owner paid, recorded in the storefront it was paid in. */
@@ -629,13 +660,15 @@ if (!function_exists('auction_cod_commission_record')) {
             return;
         }
 
-        DB::transaction(function () use ($userId, $auctionProductId, $auctionProduct, $payment_data) {
+        $isTheCommission = DB::transaction(function () use ($userId, $auctionProductId, $auctionProduct, $payment_data): bool {
+            // The claim is the first write and decides everything after it: a payment reported again, and a second payment, move no money here.
+            if (!auction_commission_is_settled_by($payment_data, (int) $auctionProductId, (float) $auctionProduct['admin_commission'])) {
+                return false;
+            }
+
             OrderManager::getCheckOrCreateAdminWallet();
-            // Added to the row by the database, not worked out in PHP from the read above it: two commission payments confirmed at the
-            // same instant each read the same `commission_earned` and the second wrote its own total back, so one of the two credits was
-            // lost with nothing to show it. The repeated-callback half of this is NOT closed -- the two records below are
-            // `updateOrCreate` and dedupe, while this credit does not -- and it needs the Auction add-on's own schema, which is not in
-            // this checkout. It is recorded as E-12's open auction row.
+            // Added to the row by the database, not worked out in PHP from a read above it: the commissions of two products confirmed at the
+            // same instant would each read the same `commission_earned`, and the second would write its own total over the first.
             PlatformWalletChain::theBaseChain()
                 ->rowOf(AdminWallet::where('admin_id', 1))
                 ->increment('commission_earned', (float) $auctionProduct['admin_commission']);
@@ -670,9 +703,13 @@ if (!function_exists('auction_cod_commission_record')) {
 
             \Modules\Auction\app\Models\AuctionProduct::where('id', $auctionProductId)
                 ->update(['admin_commission_given' => true]);
+
+            return true;
         });
 
-        \Modules\Auction\app\Events\AuctionCommissionPaymentVerifiedEvent::dispatch($auctionProduct);
+        if ($isTheCommission) {
+            \Modules\Auction\app\Events\AuctionCommissionPaymentVerifiedEvent::dispatch($auctionProduct);
+        }
     }
 }
 
@@ -695,19 +732,26 @@ if (!function_exists('auction_cod_commission_fail')) {
             return;
         }
 
-        \Modules\Auction\app\Models\AuctionTransaction::updateOrCreate(
-            [
-                'auction_product_id' => $auctionProductId,
-                'user_id' => $userId,
-                'type' => \Modules\Auction\app\Enums\TransactionType::COMMISSION_PAYMENT,
-            ],
-            [
+        $try = [
+            'auction_product_id' => $auctionProductId,
+            'user_id' => $userId,
+            'type' => \Modules\Auction\app\Enums\TransactionType::COMMISSION_PAYMENT,
+        ];
+
+        DB::transaction(function () use ($auctionProductId, $try, $additionalData, $payment_data): void {
+            // One row stands for every try. Once a payment settled the commission, a try that failed beside it does not call that row denied.
+            $isGiven = (bool) \Modules\Auction\app\Models\AuctionProduct::where('id', $auctionProductId)->lockForUpdate()->value('admin_commission_given');
+            if ($isGiven || app(AuctionCommissionRegister::class)->isSettled(auctionProductId: (int) $auctionProductId)) {
+                return;
+            }
+
+            \Modules\Auction\app\Models\AuctionTransaction::updateOrCreate($try, [
                 'amount' => $additionalData['base_amount'] ?? 0,
                 'payment_method' => $payment_data['payment_method'] ?? null,
                 'payment_status' => \Modules\Auction\app\Enums\PaymentStatus::DENIED,
                 'transaction_ref' => $payment_data['transaction_id'] ?? null,
-            ]
-        );
+            ]);
+        });
     }
 }
 
@@ -731,6 +775,10 @@ if (!function_exists('auction_commission_payment_success')) {
         }
 
         DB::transaction(function () use ($sellerId, $auctionProductId, $payment_data, $additionalData) {
+            if (!auction_commission_is_settled_by($payment_data, (int) $auctionProductId, (float) ($additionalData['base_amount'] ?? 0))) {
+                return;
+            }
+
             \Modules\Auction\app\Models\AuctionCommissionPayment::updateOrCreate(
                 [
                     'auction_product_id' => $auctionProductId,

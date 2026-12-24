@@ -143,7 +143,8 @@ class PaymentGatewayCatalog
     }
 
     /**
-     * The currencies each gateway declares it can take.
+     * The currencies each gateway declares it can take. Without a key this is the platform's own list; one gateway's is what this shop can use of it
+     * ({@see TerminalCurrency}).
      *
      * @return array<string, array<string, string>> gateway key => currency code => currency name
      */
@@ -166,10 +167,13 @@ class PaymentGatewayCatalog
      * Then it makes no claim about which currencies it takes, and a question about one of them has no
      * answer here. `mercadopago_pix` is the measured instance: a start route and no currency entry, which
      * the test beside this one pins. Asked through canonicalKey(), so an older spelling reads its real
-     * gateway's declaration rather than looking like a gateway that declares nothing.
+     * gateway's declaration rather than looking like a gateway that declares nothing. It is the platform's own list that is asked: a
+     * terminal recorded with a currency its gateway is not offered for takes no payment, which is a claim and not the lack of one.
      */
     public function declaresNoCurrency(string $gateway): bool
     {
-        return $this->getPaymentGatewaySupportedCurrencies(self::canonicalKey(trim($gateway))) === [];
+        $key = self::canonicalKey(trim($gateway));
+
+        return ($this->getPaymentGatewaySupportedCurrencies()[$key] ?? $this->getPaymentGatewaySupportedCurrencies($key)) === [];
     }
 }

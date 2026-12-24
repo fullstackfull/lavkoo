@@ -2,6 +2,8 @@
 
 namespace App\Services\Catalogue;
 
+use App\Services\Storefront\StorefrontCurrency;
+
 /**
  * The figures a product form posts under field names it invents, and what may be asked of them.
  *
@@ -100,11 +102,38 @@ final class PostedProductFigures
         return $rules;
     }
 
+    /**
+     * The prices of the variants a form posted, under the names it invented for them.
+     *
+     * @param array<string, mixed> $posted every field of the request
+     * @return array<string, mixed>
+     */
+    public static function variantPrices(array $posted): array
+    {
+        return array_filter($posted, static fn (int|string $field): bool => str_starts_with((string) $field, 'price_'), ARRAY_FILTER_USE_KEY);
+    }
+
     /** One posted amount of money as a number that is not below zero, or null when what was posted is not one. */
     public static function amount(mixed $value): ?float
     {
         $amount = filter_var($value, FILTER_VALIDATE_FLOAT);
 
         return $amount === false || $amount < 0 ? null : $amount;
+    }
+
+    /**
+     * What a typed amount of money is stored as, once its form's own converter has answered (b:52).
+     *
+     * A product of a market with its own currency stores what was typed, and the converters already answer that there: no rate stands between
+     * a dinar and a dinar. What they do not ask is the scale. So the figure is taken to the decimals that market's currency is written with,
+     * three for a dinar and two for a dirham, and no price is stored that the storefront cannot print. Where no market's own money is in
+     * force the converter's answer is stored as it always was.
+     */
+    public static function asStored(float|int $converted): float|int
+    {
+        $currency = app(StorefrontCurrency::class);
+        $currencyCode = $currency->currencyCodeInForce();
+
+        return $currencyCode === null ? $converted : round($converted, $currency->decimalsOf($currencyCode));
     }
 }

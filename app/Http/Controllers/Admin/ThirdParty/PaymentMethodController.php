@@ -12,6 +12,7 @@ use App\Http\Controllers\Payment_Methods\MtnCashPaymentController;
 use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Http\Requests\Admin\PaymentMethodUpdateRequest;
 use App\Services\Payments\GatewayCurrencySupport;
+use App\Services\Payments\TerminalCurrency;
 use App\Services\SettingService;
 use App\Services\Settings\MaskedCredentials;
 use App\Traits\PaymentGatewayTrait;
@@ -108,9 +109,10 @@ class PaymentMethodController extends BaseController
         ]);
     }
 
-    function checkPaymentGatewaySupportedCurrencies($gateway, $currencyCodes, $paymentGateways): array
+    /** @param array<string, string>|null $supported the currencies to judge by, where they are not the ones the stored settings of the gateway say */
+    function checkPaymentGatewaySupportedCurrencies($gateway, $currencyCodes, $paymentGateways, ?array $supported = null): array
     {
-        $getPaymentGatewaySupportedCurrencies = $this->getPaymentGatewaySupportedCurrencies(key: $gateway->key_name);
+        $getPaymentGatewaySupportedCurrencies = $supported ?? $this->getPaymentGatewaySupportedCurrencies(key: $gateway->key_name);
         $isEnabledToUse = 0;
         $supportForCurrency = [];
         $totalSupportedCurrencies = 0;
@@ -132,6 +134,17 @@ class PaymentMethodController extends BaseController
             'must_required_for_currency' => $mustRequiredForCurrency,
             'supported_currency' => $supportForCurrency,
         ];
+    }
+
+    /** The currencies of the terminal being saved: the stored one is what this save replaces, so it is not what the save is judged by. */
+    private function currenciesOfTheTerminalBeingSaved(PaymentMethodUpdateRequest $request): ?array
+    {
+        return $request['gateway'] === TerminalCurrency::GATEWAY
+            ? TerminalCurrency::among(
+                currencies: $this->getPaymentGatewaySupportedCurrencies()[TerminalCurrency::GATEWAY],
+                recorded: $request->validated(TerminalCurrency::SETTING),
+            )
+            : null;
     }
 
     private function checkMinimumOneDigitalPayment(): bool
@@ -185,7 +198,12 @@ class PaymentMethodController extends BaseController
                 $currencies = $this->currencyRepo->getListWhere(
                     dataLimit: 'all',
                 );
-                $checkedData = self::checkPaymentGatewaySupportedCurrencies($gateway, $currencies, $paymentGatewaysList);
+                $checkedData = self::checkPaymentGatewaySupportedCurrencies(
+                    $gateway,
+                    $currencies,
+                    $paymentGatewaysList,
+                    supported: $this->currenciesOfTheTerminalBeingSaved(request: $request),
+                );
                 if ($checkedData['is_enabled_to_use'] != 1) {
                     $status = 0;
                     ToastMagic::error(translate(GATEWAYS_STATUS_UPDATE_FAIL['message']));

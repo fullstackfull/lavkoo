@@ -66,7 +66,7 @@
   {
    "row": "b:29",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: auctions."
+   "outcome": "Built, waiting for a CI run: auctions."
   },
   {
    "row": "b:52",
@@ -221,7 +221,7 @@
   {
    "row": "e:305",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: auctions."
+   "outcome": "Built, waiting for a CI run: auctions."
   },
   {
    "row": "e:331",
