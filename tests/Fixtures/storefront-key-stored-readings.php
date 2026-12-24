@@ -13,7 +13,6 @@ return [
     'app/Console/Commands/CatalogCodeReadinessCommand.php' => ['STOREFRONT' => ['handle' => 1]],
     'app/Console/Commands/Concerns/ChecksStaffCountryCommandInput.php' => ['STOREFRONT' => ['sayWhetherScopesAreEnforced' => 2]],
     'app/Console/Commands/CouponsOpenToEverybodyCommand.php' => ['STOREFRONT' => ['report' => 1]],
-    'app/Console/Commands/InventoryEnsureMarketLocationsCommand.php' => ['STOREFRONT' => ['markets' => 1]],
     'app/Console/Commands/MyFatoorahTestAccountCommand.php' => ['COUNTRY' => ['handle' => 1]],
     'app/Console/Commands/PaymentGatewayAccountUpsertCommand.php' => ['COUNTRY' => ['handle' => 1]],
     'app/Console/Commands/SalesChannelsAccountMarketBackfillCommand.php' => ['STOREFRONT' => ['handle' => 3]],
@@ -184,7 +183,6 @@ return [
     'app/Services/PlatformAdmin/PlatformMarketFigures.php' => ['STOREFRONT' => ['-' => 5]],
     'app/Services/PlatformAdmin/PlatformMarketNotes.php' => ['STOREFRONT' => ['ofMarket' => 2, 'write' => 1, 'shaped' => 1]],
     'app/Services/PlatformAdmin/PlatformMarketOperationalSettings.php' => ['STOREFRONT' => ['write' => 1, 'currentRowsOf' => 1]],
-    'app/Services/PlatformAdmin/PlatformMarkets.php' => ['STOREFRONT' => ['all' => 1]],
     'app/Services/PlatformAdmin/PlatformOrderExport.php' => ['STOREFRONT' => ['stream' => 1, 'query' => 2]],
     'app/Services/PlatformAdmin/PlatformOverviewService.php' => ['STOREFRONT' => ['attribution' => 3, 'inventoryAttribution' => 2]],
     'app/Services/PlatformAdmin/PlatformPaymentOrigins.php' => ['STOREFRONT' => ['marketsOfOrders' => 3]],
@@ -246,7 +244,6 @@ return [
     'app/Services/Storefront/CompanyNumberSeries.php' => ['COUNTRY' => ['render' => 1]],
     'app/Services/Storefront/LedgerAttribution.php' => ['STOREFRONT' => ['-' => 3, 'marketOfPayment' => 1, 'marketNamed' => 1]],
     'app/Services/Storefront/LegacyModeSafety.php' => ['STOREFRONT' => ['-' => 2]],
-    'app/Services/Storefront/LegalEntityRegistry.php' => ['COUNTRY' => ['report' => 1]],
     'app/Services/Storefront/MarketOfAHistoricalRow.php' => ['STOREFRONT' => ['-' => 1]],
     'app/Services/Storefront/MarketOfAPayment.php' => ['STOREFRONT' => ['-' => 1, 'stamp' => 3]],
     'app/Services/Storefront/OrderMarketReading.php' => ['STOREFRONT' => ['marketsOfCustomer' => 1, 'marketOf' => 1]],
@@ -283,7 +280,7 @@ return [
     'app/Services/Storefront/StorefrontCategoryShippingCosts.php' => ['STOREFRONT' => ['-' => 1]],
     'app/Services/Storefront/StorefrontChoice.php' => ['STOREFRONT' => ['-' => 1, 'remembered' => 1, 'remember' => 1, 'forget' => 1]],
     'app/Services/Storefront/StorefrontCountry.php' => ['COUNTRY' => ['configured' => 1]],
-    'app/Services/Storefront/StorefrontCurrency.php' => ['STOREFRONT' => ['withinOrder' => 1, 'report' => 1]],
+    'app/Services/Storefront/StorefrontCurrency.php' => ['STOREFRONT' => ['withinOrder' => 1]],
     'app/Services/Storefront/StorefrontLaunchChecks.php' => [
         'STOREFRONT' => [
             'couponsTrackStorefront' => 1,
@@ -307,7 +304,7 @@ return [
             'tableCarriesAMarket' => 1,
         ],
     ],
-    'app/Services/Storefront/StorefrontResolver.php' => ['STOREFRONT' => ['fromConfig' => 1]],
+    'app/Services/Storefront/StorefrontResolver.php' => ['STOREFRONT' => ['fromConfig' => 1, 'configuredStorefronts' => 1]],
     'app/Services/Storefront/StorefrontShippingMethods.php' => ['STOREFRONT' => ['-' => 1]],
     'app/Services/Storefront/StorefrontUrl.php' => ['STOREFRONT' => ['pathOf' => 1, 'withoutAnyMarket' => 1]],
     'app/Services/Storefront/StorefrontVisibility.php' => [

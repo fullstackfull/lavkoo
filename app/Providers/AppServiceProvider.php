@@ -101,11 +101,12 @@ class AppServiceProvider extends ServiceProvider
         // every `$this->audit?->record()` in the marketplace was a silent no-op.
         $this->app->singleton(AuditLogger::class);
 
-        // One read of the markets an operator has opened, for the whole request. `StorefrontResolver::fromConfig()` is built on 169
+        // One read of the markets an operator has opened, for one request or one queued job and no longer: a worker that kept its first
+        // answer would go on serving the markets of the hour it was started in. `StorefrontResolver::fromConfig()` is built on 169
         // call sites, so a reader rebuilt each time would be 169 queries where one answers them all -- and none at all while
         // `gcc.storefronts.lifecycle.opens_a_market` is off, which is how the platform ships: the switch is answered before the
         // reader is asked anything.
-        $this->app->singleton(MarketsAnOperatorHasOpened::class);
+        $this->app->scoped(MarketsAnOperatorHasOpened::class);
 
         // One engine, one ordered set of producers. Registered here rather than discovered, so the
         // order the Action Center falls back on is explicit and a new producer is a deliberate act.

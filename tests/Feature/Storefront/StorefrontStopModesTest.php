@@ -117,7 +117,10 @@ class StorefrontStopModesTest extends TestCase
     {
         $this->pause(mode: StorefrontLifecycle::MAINTENANCE, message: 'Back soon.');
 
-        $this->get('/__browse-probe?storefront=KW')
+        // An app that sends no Accept header is still an app; a browser on the website is shown the maintenance page instead.
+        Route::middleware(['storefront', 'storefront.available'])->get('/api/__browse-probe', fn () => response()->json(['ok' => true]));
+
+        $this->get('/api/__browse-probe?storefront=KW')
             ->assertStatus(503)
             ->assertJsonPath('code', 'storefront_maintenance')
             ->assertJsonPath('message', 'Back soon.');

@@ -3323,3 +3323,22 @@ Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
 **What stays open.** Whether such a country has a bonus of its own is the owner's. It is switched off with the storefront currency.
 
 **Proof.** `MarketWritesToItsOwnAccountTest`.
+
+### One market is opened and stopped from the panel, and a stopped one says so on the website (`a:62`, `a:430`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+
+**What is decided.** With the switch on, the lifecycle an operator writes in the panel decides whether a market can be reached. Every report and every queue worker follows it. A
+market in maintenance answers its shop pages on the website with the maintenance page, as it already answered the apps, and that page offers the stores that are open.
+
+**Refused, and why.** Closing the whole website of the market: a customer still needs their order, refund, payment and invoice, and a way to write to the shop. Sending the
+visitor to another store without asking, which is what the redirect mode is for.
+
+**What changes.** The maintenance page takes effect without a setting, because the panel already said that the market was closed. The default storefront cannot be put in
+maintenance this way, so nothing changes in Saudi Arabia.
+
+**How to reverse it.** Resume the market, or pause it in browse only, which shows it and sells nothing.
+
+**What stays open.** Opening a market from the panel ships switched off (`GCC_LIFECYCLE_OPENS_A_MARKET`). Which market opens, and when, is the owner's.
+
+**Proof.** `EveryMarketIsOpenedAndStoppedFromThePanelTest`, `StorefrontSalesRoutesTest`, `StorefrontStopContinuityTest`.

@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\Schema;
  * **Why its own query and not {@see StorefrontLifecycle}.** `StorefrontLifecycle::statusOf()` asks `isDefault()`, which builds a
  * `StorefrontResolver` -- so a resolver that asked the lifecycle would call itself for ever. This reads the rows the lifecycle writes
  * and nothing else: one `business_settings` query for every market at once rather than one per market, memoised for the life of the
- * instance, which the container keeps for the request.
+ * instance, which the container keeps for one request or one queued job, and forgotten by the lifecycle when it changes a record.
  *
  * **Nothing is read while the switch is off**, which is how the platform ships: the caller checks the switch before it asks, so an
  * installation that has not opted in makes no query and gets the configuration it always got.

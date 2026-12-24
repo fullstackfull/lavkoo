@@ -602,7 +602,7 @@ final class StorefrontCurrency
     {
         $rows = [];
 
-        foreach ((array) config('gcc.storefronts.countries') as $country => $storefront) {
+        foreach (StorefrontResolver::configuredStorefronts() as $country => $storefront) {
             $currencyCode = (string) ($storefront['currency'] ?? '');
 
             $rows[] = [

@@ -29,7 +29,26 @@ class StorefrontSalesRoutesTest extends TestCase
     /** The only routes that browse a storefront, and so the only ones a maintenance of it refuses (I2-14). */
     private const BROWSE_URIS = ['api/v1/cart/add', 'api/v1/products/latest', 'api/v1/products/details/{slug}', 'api/v1/theme/sections', 'api/v1/theme/home', 'api/v1/theme/version'];
 
-    private const BROWSE_PREFIXES = ['api/v1/cart', 'api/v1/products', 'api/v1/theme'];
+    private const BROWSE_PREFIXES = ['api/v1/cart', 'api/v1/products', 'api/v1/theme', ...self::BROWSING_PAGES, 'cart', 'ajax-filter-products'];
+
+    /** The pages of the website that show the shop or its basket. The rest serve what a customer already has, or say how to reach the shop. */
+    private const BROWSING_PAGES = [
+        '/', 'quick-view', 'searched-products', 'searched-products-for-compare', 'product-compare', 'product', 'products', 'categories', 'category-ajax', 'category', 'brands', 'brand', 'vendors',
+        'search-shop', 'seller-profile', 'vendor-shop', 'p', 'flash-deals', 'featured-products', 'featured-deal-products', 'latest-products', 'best-selling-products', 'top-rated-products',
+        'most-favorite-products', 'discounted-products', 'clearance-sale-products', 'shop-cart', 'checkout-details', 'checkout-payment',
+    ];
+
+    /** The other pages a visitor can open, each with what it serves while its storefront is stopped. */
+    private const PAGES_THAT_STAY_OPEN = [
+        'orders, refunds and the account' => ['order-placed', 'order-placed-success', 'track-order', 'user-profile', 'user-account', 'account-address-add', 'account-address', 'account-address-delete',
+            'account-address-edit', 'account-payment', 'account-oder', 'account-order-details', 'account-order-details-vendor-info', 'account-order-details-delivery-man-info',
+            'account-order-details-reviews', 'generate-invoice', 'account-wishlist', 'refund-request', 'refund-details', 'order-cancel', 'account-delete', 'refer-earn', 'user-coupons',
+            'user-restock-requests', 'user-restock-request-delete', 'wallet-account', 'wallet', 'loyalty', 'ajax-loyalty-currency-amount', 'digital-product-download', 'digital-product-download-file',
+            'digital-product-download-pos', 'wishlists', 'delete-wishlist-all', 'customer', 'authentication-failed'],
+        'a payment under way' => ['pay-offline-method-list', 'web-payment', 'payment', 'payment-success', 'payment-fail'],
+        'help and the texts of the shop' => ['support-ticket', 'account-tickets', 'chat', 'message', 'contacts', 'helpTopic', 'business-page', 'maintenance-mode'],
+        'links, pictures and answers that are no page' => ['image-proxy', 'go', 'address', 'ajax-shop-vacation-check', 'coupon', 'marketing', 'cart/recover/{reminder}'],
+    ];
 
     private const NEW_SALE_ACTIONS = [
         '\\OrderController@place_order',
@@ -140,6 +159,27 @@ class StorefrontSalesRoutesTest extends TestCase
                 "{$route->methods()[0]} {$route->uri()} carries the maintenance gate, so a maintenance would refuse what a customer already has.",
             );
         }
+    }
+
+    /** A page added to the website is given to one of the two lists: open while its storefront is in maintenance, or not. */
+    public function test_every_page_of_the_website_is_closed_by_a_maintenance_or_named_among_those_that_stay_open(): void
+    {
+        $open = array_merge(...array_values(self::PAGES_THAT_STAY_OPEN));
+        $unnamed = [];
+
+        foreach (Route::getRoutes()->getRoutes() as $route) {
+            $middleware = $route->middleware();
+            if (!in_array('GET', $route->methods(), true) || !in_array('web', $middleware, true) || !in_array('storefront', $middleware, true)) {
+                continue;
+            }
+
+            $isNamedOpen = in_array($route->uri(), $open, true) || in_array(explode('/', $route->uri())[0], $open, true);
+            if (in_array(self::MAINTENANCE_GATE, $middleware, true) === $isNamedOpen) {
+                $unnamed[] = $route->uri();
+            }
+        }
+
+        $this->assertSame([], $unnamed);
     }
 
     /**

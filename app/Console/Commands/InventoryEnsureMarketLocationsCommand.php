@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\SalesChannels\Inventory\InventoryLocationService;
+use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Console\Command;
 
 /**
@@ -76,7 +77,7 @@ class InventoryEnsureMarketLocationsCommand extends Command
 
         $markets = [];
 
-        foreach ((array) config('gcc.storefronts.countries', []) as $country => $settings) {
+        foreach (StorefrontResolver::configuredStorefronts() as $country => $settings) {
             $country = strtoupper((string) $country);
 
             if ($country !== $defaultCountry && (bool) ($settings['active'] ?? false)) {

@@ -1488,6 +1488,21 @@ No reader has been given them. **When 248 is merged, delete this part and extend
 | `resources/lang/ks/new-messages.php` | `an_account_was_made_for_each_country` | أُنشئ حساب لكل دولة |
 | `resources/lang/sa/new-messages.php` | `an_account_was_made_for_each_country` | أُنشئ حساب لكل دولة |
 
+## Held by pull request 249, a base this branch stands on
+
+These 6 lines are not on `main`. They are the lines of pull request 249, which is open, and this branch is stacked on it. They stand above the
+open-pull-requests heading because the gate of a stacked pull request asks where the lines its BASE holds are filed.
+No reader has been given them. **When 249 is merged, delete this part and extend the merged part's range over it.**
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `country_of_the_wallet` | بلد المحفظة |
+| `resources/lang/ae/new-messages.php` | `choose_the_country_whose_wallet_the_fund_goes_into` | اختر البلد الذي يُضاف المبلغ إلى محفظته |
+| `resources/lang/ks/new-messages.php` | `country_of_the_wallet` | بلد المحفظة |
+| `resources/lang/ks/new-messages.php` | `choose_the_country_whose_wallet_the_fund_goes_into` | اختر البلد الذي يُضاف المبلغ إلى محفظته |
+| `resources/lang/sa/new-messages.php` | `country_of_the_wallet` | بلد المحفظة |
+| `resources/lang/sa/new-messages.php` | `choose_the_country_whose_wallet_the_fund_goes_into` | اختر البلد الذي يُضاف المبلغ إلى محفظته |
+
 ## Open pull requests
 
 Generated on 2026-12-14 by `docs/gcc/tools/list_arabic_strings.py <checkout of lavkoo>` against `main` at `1a47e320`, from the pull request refs of `lavkoo`
@@ -1503,12 +1518,12 @@ head `gcc/r15-bnpl-platform-core`), and GitHub reports no open pull request on t
 those 71 lines are not on `main`, no reader has been given them, and a branch reopened or cherry-picked would bring them in with
 nothing having asked. Read the heading as "text that unmerged pull request branches add", open or not.
 
-77 lines in 2 pull requests.
+83 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 71 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 249 | 6 | stacked on 248: the wallet and the points of a country |
+| 250 | 12 | stacked on 249: one market is opened and stopped from the panel |
 
 ## PR 220
 
@@ -1586,16 +1601,22 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/sa/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
 | `resources/lang/sa/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
 
-## PR 249
+## PR 250
 
 | File | Key | Text |
 |---|---|---|
-| `resources/lang/ae/new-messages.php` | `country_of_the_wallet` | بلد المحفظة |
-| `resources/lang/ae/new-messages.php` | `choose_the_country_whose_wallet_the_fund_goes_into` | اختر البلد الذي يُضاف المبلغ إلى محفظته |
-| `resources/lang/ks/new-messages.php` | `country_of_the_wallet` | بلد المحفظة |
-| `resources/lang/ks/new-messages.php` | `choose_the_country_whose_wallet_the_fund_goes_into` | اختر البلد الذي يُضاف المبلغ إلى محفظته |
-| `resources/lang/sa/new-messages.php` | `country_of_the_wallet` | بلد المحفظة |
-| `resources/lang/sa/new-messages.php` | `choose_the_country_whose_wallet_the_fund_goes_into` | اختر البلد الذي يُضاف المبلغ إلى محفظته |
+| `resources/lang/ae/new-messages.php` | `it_is_active_on_record_and_no_visitor_can_reach_it_because_opening_a_storefront_from_this_page_is_switched_off` | حالته المسجّلة نشط، ولا يصل إليه أي زائر لأن فتح متجر من هذه الصفحة غير مفعّل. |
+| `resources/lang/ae/new-messages.php` | `no_visitor_can_reach_it_yet` | لا يصل إليه أي زائر بعد. |
+| `resources/lang/ae/new-messages.php` | `visitors_can_look_at_it_and_it_sells_nothing_until_it_is_activated` | يستطيع الزوار تصفحه، ولا يبيع شيئًا حتى يُفعَّل. |
+| `resources/lang/ae/new-messages.php` | `our_other_stores` | متاجرنا الأخرى |
+| `resources/lang/ks/new-messages.php` | `it_is_active_on_record_and_no_visitor_can_reach_it_because_opening_a_storefront_from_this_page_is_switched_off` | حالته المسجّلة نشط، ولا يصل إليه أي زائر لأن فتح متجر من هذه الصفحة غير مفعّل. |
+| `resources/lang/ks/new-messages.php` | `no_visitor_can_reach_it_yet` | لا يصل إليه أي زائر بعد. |
+| `resources/lang/ks/new-messages.php` | `visitors_can_look_at_it_and_it_sells_nothing_until_it_is_activated` | يستطيع الزوار تصفحه، ولا يبيع شيئًا حتى يُفعَّل. |
+| `resources/lang/ks/new-messages.php` | `our_other_stores` | متاجرنا الأخرى |
+| `resources/lang/sa/new-messages.php` | `it_is_active_on_record_and_no_visitor_can_reach_it_because_opening_a_storefront_from_this_page_is_switched_off` | حالته المسجّلة نشط، ولا يصل إليه أي زائر لأن فتح متجر من هذه الصفحة غير مفعّل. |
+| `resources/lang/sa/new-messages.php` | `no_visitor_can_reach_it_yet` | لا يصل إليه أي زائر بعد. |
+| `resources/lang/sa/new-messages.php` | `visitors_can_look_at_it_and_it_sells_nothing_until_it_is_activated` | يستطيع الزوار تصفحه، ولا يبيع شيئًا حتى يُفعَّل. |
+| `resources/lang/sa/new-messages.php` | `our_other_stores` | متاجرنا الأخرى |
 
 ## The Flutter apps
 

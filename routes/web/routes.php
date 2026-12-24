@@ -159,7 +159,7 @@ Route::group(['prefix' => 'address', 'as' => 'address.', 'middleware' => ['throt
 });
 
 Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestCheck']], function () {
-    Route::group(['prefix' => 'product-compare', 'as' => 'product-compare.'], function () {
+    Route::group(['prefix' => 'product-compare', 'as' => 'product-compare.', 'middleware' => ['storefront.available']], function () {
         Route::controller(ProductCompareController::class)->group(function () {
             Route::get(ProductCompare::INDEX[URI], 'index')->name('index')->middleware('customer');
             Route::post(ProductCompare::INDEX[URI], 'add');
@@ -172,11 +172,11 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
 
 Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestCheck']], function () {
 
-    Route::controller(HomeController::class)->group(function () {
+    Route::controller(HomeController::class)->middleware('storefront.available')->group(function () {
         Route::get('/', 'index')->name('home');
     });
 
-    Route::controller(WebController::class)->group(function () {
+    Route::controller(WebController::class)->middleware('storefront.available')->group(function () {
         Route::get('quick-view', 'getQuickView')->name('quick-view');
         Route::get('searched-products', 'getSearchedProducts')->name('searched-products');
     });
@@ -190,15 +190,15 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
     });
 
     Route::controller(WebController::class)->group(function () {
-        Route::get('checkout-details', 'checkout_details')->name('checkout-details');
-        Route::get('checkout-payment', 'checkout_payment')->name('checkout-payment');
+        Route::get('checkout-details', 'checkout_details')->name('checkout-details')->middleware('storefront.available');
+        Route::get('checkout-payment', 'checkout_payment')->name('checkout-payment')->middleware('storefront.available');
         // POST, not GET: these two place orders. As GETs they were CSRF-exposed
         // and a link prefetch could create an order.
         Route::post('checkout-complete', 'getCashOnDeliveryCheckoutComplete')->name('checkout-complete')->middleware(['storefront.sellable', 'storefront.method:cash_on_delivery']);
         Route::post('offline-payment-checkout-complete', 'getOfflinePaymentCheckoutComplete')->name('offline-payment-checkout-complete')->middleware(['storefront.sellable', 'storefront.method:offline_payment']);
         Route::get('order-placed', 'order_placed')->name('order-placed');
         Route::get('order-placed-success', 'getOrderPlaceView')->name('order-placed-success');
-        Route::get('shop-cart', 'shop_cart')->name('shop-cart');
+        Route::get('shop-cart', 'shop_cart')->name('shop-cart')->middleware('storefront.available');
         Route::post('order_note', 'order_note')->name('order_note');
         Route::get('digital-product-download/{id}', 'getDigitalProductDownload')->name('digital-product-download');
         // The address is signed (relative, so a proxy that changes the scheme or the host cannot break it) and the file's name is its last part, which is what the browser saves it under.
@@ -212,14 +212,14 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         // The all-vendors action, which already filters on shop_name. It used to point at a
         // search_shop() that handed the store list a `$sellers` variable the view stopped reading —
         // so this URL was a 500 for every visitor and every input, not only a malformed one.
-        Route::get('search-shop', 'getAllVendorsView')->name('search-shop');
+        Route::get('search-shop', 'getAllVendorsView')->name('search-shop')->middleware('storefront.available');
 
-        Route::get('categories', 'getAllCategoriesView')->name('categories');
-        Route::get('category-ajax/{id}', 'categories_by_category')->name('category-ajax');
+        Route::get('categories', 'getAllCategoriesView')->name('categories')->middleware('storefront.available');
+        Route::get('category-ajax/{id}', 'categories_by_category')->name('category-ajax')->middleware('storefront.available');
 
-        Route::get('brands', 'getAllBrandsView')->name('brands');
-        Route::get('vendors', 'getAllVendorsView')->name('vendors');
-        Route::get('seller-profile/{id}', 'seller_profile')->name('seller-profile');
+        Route::get('brands', 'getAllBrandsView')->name('brands')->middleware('storefront.available');
+        Route::get('vendors', 'getAllVendorsView')->name('vendors')->middleware('storefront.available');
+        Route::get('seller-profile/{id}', 'seller_profile')->name('seller-profile')->middleware('storefront.available');
     });
 
     Route::controller(PageController::class)->group(function () {
@@ -235,13 +235,14 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
      */
     Route::get('p/{slug}', [\App\Http\Controllers\Web\ExperiencePageController::class, 'show'])
         ->where('slug', '[a-z0-9\-]+')
+        ->middleware('storefront.available')
         ->name('experience-page');
 
-    Route::controller(ProductDetailsController::class)->group(function () {
+    Route::controller(ProductDetailsController::class)->middleware('storefront.available')->group(function () {
         Route::get('/product/{slug}', 'index')->name('product');
     });
 
-    Route::controller(ProductListController::class)->group(function () {
+    Route::controller(ProductListController::class)->middleware('storefront.available')->group(function () {
         Route::get('products', 'products')->name('products');
         Route::get('flash-deals/{id}', 'getFlashDealsView')->name('flash-deals');
         Route::post('flash-deals/{id}', 'getFlashDealsProducts');
@@ -259,7 +260,7 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
     });
 
     Route::controller(ShopViewController::class)->group(function () {
-        Route::post('ajax-filter-products', 'filterProductsAjaxResponse')->name('ajax-filter-products');
+        Route::post('ajax-filter-products', 'filterProductsAjaxResponse')->name('ajax-filter-products')->middleware('storefront.available');
     });
 
     Route::controller(WebController::class)->group(function () {
@@ -270,7 +271,7 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         Route::post('store-wishlist', 'storeWishlist')->name('store-wishlist');
         Route::post('delete-wishlist', 'deleteWishlist')->name('delete-wishlist');
         Route::get('delete-wishlist-all', 'deleteAllWishListItems')->name('delete-wishlist-all')->middleware('customer');
-        Route::get('searched-products-for-compare', 'getSearchedProductsForCompareList')->name('searched-products-compare'); // theme fashion compare list
+        Route::get('searched-products-for-compare', 'getSearchedProductsForCompareList')->name('searched-products-compare')->middleware('storefront.available'); // theme fashion compare list
     });
 
     Route::controller(CurrencyController::class)->group(function () {
@@ -360,12 +361,12 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
     });
 
     Route::controller(ShopViewController::class)->group(function () {
-        Route::get('vendor-shop/{slug}', 'seller_shop')->name('vendor-shop');
+        Route::get('vendor-shop/{slug}', 'seller_shop')->name('vendor-shop')->middleware('storefront.available');
         Route::get('ajax-shop-vacation-check', 'ajax_shop_vacation_check')->name('ajax-shop-vacation-check');
     });
 
     Route::controller(WebController::class)->group(function () {
-        Route::post('vendor-shop/{id}', 'seller_shop_product');
+        Route::post('vendor-shop/{id}', 'seller_shop_product')->middleware('storefront.available');
     });
 
     Route::group(['prefix' => 'contact', 'as' => 'contact.'], function () {
@@ -376,7 +377,7 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
 });
 
 Route::group(['prefix' => 'cart', 'as' => 'cart.', 'namespace' => 'Web'], function () {
-    Route::controller(CartController::class)->group(function () {
+    Route::controller(CartController::class)->middleware('storefront.available')->group(function () {
         Route::post('variant_price', 'getVariantPrice')->name('variant_price');
         Route::post('add', 'addToCart')->name('add');
         Route::post('add-all-to-cart', 'addAllToCartFromWishtList')->name('add-all-to-cart');

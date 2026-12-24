@@ -33,6 +33,17 @@
         <x-k.badge :tone="$tone">{{ translate('storefront_state_' . $state) }}@if ($status['mode']) · {{ translate('storefront_stop_mode_' . $status['mode']) }}@endif</x-k.badge>
     </x-slot:actions>
 
+    {{-- What the shop does with this state, where the state alone would mislead: a record can say active while nobody can reach the storefront, and one that was never activated can be open to look at. --}}
+    @if (!$storefront['is_reachable'])
+        <p class="fs-12 {{ $status['state'] === StorefrontLifecycle::ACTIVE ? 'text-danger' : 'text-muted' }}" data-reachable="no">
+            {{ $status['state'] === StorefrontLifecycle::ACTIVE
+                ? translate('it_is_active_on_record_and_no_visitor_can_reach_it_because_opening_a_storefront_from_this_page_is_switched_off')
+                : translate('no_visitor_can_reach_it_yet') }}
+        </p>
+    @elseif (in_array($state, [StorefrontLifecycle::DRAFT, StorefrontLifecycle::READY], true))
+        <p class="fs-12 text-muted" data-reachable="yes">{{ translate('visitors_can_look_at_it_and_it_sells_nothing_until_it_is_activated') }}</p>
+    @endif
+
     @if ($storefront['is_default'])
         <p class="fs-12 text-muted">{{ translate('the_default_storefront_is_active_without_a_record_and_can_only_be_paused_browse_only') }}</p>
     @endif
