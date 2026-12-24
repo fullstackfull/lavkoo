@@ -10,6 +10,8 @@ use App\Http\Middleware\MonitorRequest;
 use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
+use App\Models\PaymentGatewayAccount;
+use App\Services\MyFatoorah\GatewayConfigRepository;
 use App\Services\Payments\ConfirmationAddresses;
 use App\Services\Payments\GatewayAccountDirectory;
 use App\Services\Payments\GatewayAccountRegistry;
@@ -28,19 +30,17 @@ use Tests\TestCase;
  * values are read out of `config/gcc.php` itself in every test below, so a later change to the file that would make this feature live on a shipped
  * server fails these tests instead of shipping quietly.
  *
- * WHY IT IS INERT, which is three separate things and not one:
+ * WHY IT IS INERT. Per-company accounts are off, and the rule needs the registry enabled as well as its own switch, so on a shipped installation it is
+ * not in force however the switch is set. That is what an operator has to undo deliberately.
  *
- *   PER-COMPANY ACCOUNTS ARE OFF. The rule needs the registry enabled as well as its own switch, so on a shipped installation it is not in force
- *   however the switch is set. That is the first and the only one an operator has to undo deliberately.
+ * WHAT IT REACHES ON THE DAY AN OPERATOR DOES, measured here with the registry switched ON and the shipped gateway list in place:
  *
- *   THE SHIPPED GATEWAY LIST HOLDS ONE GATEWAY, and that gateway is notified at no address of its own: its confirmation is the customer's own return
- *   to a platform-wide address, not a server-to-server call. So a payment taken through a company account of it records NO address, and a payment that
- *   recorded no address expects the platform one. The rule has nothing to refuse even with the registry on.
+ *   PAYMOB is notified at no address of its own: its confirmation is the customer's own return to a platform-wide address, not a server-to-server
+ *   call. So a payment taken through a company account of it records NO address, and a payment that recorded no address expects the platform one. The
+ *   rule has nothing to refuse there.
  *
- *   THE GATEWAY THAT WOULD HAVE AN ADDRESS IS NOT ON THE LIST, so a payment of it is stamped with nothing at all.
- *
- * The second and third are measured here with the registry switched ON and the shipped list in place, which is the configuration a server is in on the
- * day an operator turns markets on. A shipped installation is therefore inert on three counts, and the tests say which is doing the work.
+ *   MYFATOORAH notifies each company's account at an address of its own, which a payment of that account records. From then on the switch, and the
+ *   switch alone, decides whether the platform-wide address may confirm such a payment as well.
  */
 class TheOneAddressRuleIsDormantAsShippedTest extends TestCase
 {
@@ -49,6 +49,8 @@ class TheOneAddressRuleIsDormantAsShippedTest extends TestCase
     private const OPENING_BALANCE = 10.0;
 
     private const PLATFORM_SECRET = 'the-platform-signing-secret';
+
+    private const MYFATOORAH = GatewayConfigRepository::KEY;
 
     private int $customer;
 
@@ -83,7 +85,7 @@ class TheOneAddressRuleIsDormantAsShippedTest extends TestCase
     }
 
     /**
-     * What the repository SHIPS: per-company accounts off, the rule off, and one gateway on the per-company list.
+     * What the repository SHIPS: per-company accounts off, the rule off, and two gateways on the per-company list.
      *
      * Read out of `config/gcc.php` rather than out of the running configuration, which other tests mutate. This is the premise every other test in
      * this file rests on, so it is measured first and on its own.
@@ -94,7 +96,7 @@ class TheOneAddressRuleIsDormantAsShippedTest extends TestCase
 
         $this->assertFalse((bool) $shipped['enabled'], 'per-company accounts are off');
         $this->assertFalse((bool) $shipped['one_confirmation_address'], 'and so is the one-address rule');
-        $this->assertSame([self::PAYMOB], array_values((array) $shipped['gateways']), 'one gateway may be configured per company');
+        $this->assertSame([self::PAYMOB, self::MYFATOORAH], array_values((array) $shipped['gateways']), 'two gateways may be configured per company');
     }
 
     /** With the shipped values in force the rule is not in force, whatever the switch says: it needs the registry, and the registry is off. */
@@ -176,14 +178,14 @@ class TheOneAddressRuleIsDormantAsShippedTest extends TestCase
 
     /**
      * THE DAY AN OPERATOR TURNS MARKETS ON. The registry is switched on, the gateway list is still the shipped one, and the rule still has nothing to
-     * refuse — because no payment records an address.
+     * refuse about Paymob — because no payment of it records an address.
      *
-     * An account of the shipped gateway is registered in each market, a payment is taken through it, and what is measured is that the stamp names the
-     * account and carries NO address, that the account is named no address of its own, and that the production reader therefore answers "yes" when the
-     * platform address asks whether it may confirm the payment. That is the whole of the rule's decision, taken on the real record.
+     * An account of it is registered in each market, a payment is taken through it, and what is measured is that the stamp names the account and
+     * carries NO address, that the account is named no address of its own, and that the production reader therefore answers "yes" when the platform
+     * address asks whether it may confirm the payment. That is the whole of the rule's decision, taken on the real record.
      */
     #[DataProvider('theSwitch')]
-    public function test_with_markets_on_and_the_shipped_gateway_list_no_payment_records_an_address(bool $switch): void
+    public function test_with_markets_on_and_the_shipped_gateway_list_no_paymob_payment_records_an_address(bool $switch): void
     {
         $this->withMarketsOnAndTheShippedGatewayList($switch);
         $platformAddress = 'https://platform.example.invalid/the-one-public-address';
@@ -203,34 +205,55 @@ class TheOneAddressRuleIsDormantAsShippedTest extends TestCase
         }
     }
 
-    /** The same day, the same list: a payment of the gateway that WOULD have an address is stamped with nothing at all, so there is nothing to read. */
+    /** The same day, the same list: a payment of a company's MyFatoorah account records that account's address, and then the switch decides. */
     #[DataProvider('theSwitch')]
-    public function test_with_the_shipped_gateway_list_a_payment_of_the_unlisted_gateway_is_stamped_with_nothing(bool $switch): void
+    public function test_a_myfatoorah_payment_records_its_accounts_address_and_the_switch_decides_who_else_confirms_it(bool $switch): void
     {
         $this->withMarketsOnAndTheShippedGatewayList($switch);
-        $this->anAccountFor(country: 'KW', secrets: ['api_key' => 'kw-api-key'], gateway: 'fatoorah', webhookToken: 'kw-fatoorah-token');
+        $account = $this->theKuwaitiMyFatoorahAccount();
 
-        $payment = $this->aPaymentStartedIn(country: 'KW', currency: 'SAR', amount: 25, gateway: 'fatoorah');
+        $payment = $this->aPaymentStartedIn(country: 'KW', currency: 'SAR', amount: 25, gateway: self::MYFATOORAH);
 
-        $this->assertNull($this->theStampOf($payment->id), 'a gateway the owner has not listed is stamped with nothing');
-        $this->assertTrue(
+        $this->assertSame((int) $account->id, $this->theStampOf($payment->id)?->accountId);
+        $this->assertSame(self::theAddressOfTheKuwaitiAccount(), $this->theStampOf($payment->id)?->confirmationAddress);
+        $this->assertSame(
+            !$switch,
             app(ConfirmationAddresses::class)->mayConfirm(address: route('myfatoorah.webhook'), payment: $this->paymentRow($payment->id)),
-            'so its own platform address may confirm it, as it does today',
+            'the platform-wide address may confirm it while the rule is off, and not once it is on',
+        );
+        $this->assertTrue(
+            app(ConfirmationAddresses::class)->mayConfirm(address: self::theAddressOfTheKuwaitiAccount(), payment: $this->paymentRow($payment->id)),
+            'its own address always may',
         );
     }
 
-    /** The operator's own screen is unchanged with the switch either way: it reads the directory, and the directory names no address under this list. */
+    /** The operator's own screen is the same with the switch either way: it reads the directory, which names an address only where one is served. */
     #[DataProvider('theSwitch')]
-    public function test_the_operator_screen_names_no_address_with_the_switch_either_way(bool $switch): void
+    public function test_the_operator_screen_names_the_same_addresses_with_the_switch_either_way(bool $switch): void
     {
         $this->withMarketsOnAndTheShippedGatewayList($switch);
         $this->anAccountFor(country: 'KW', secrets: ['secret_key' => 'kw-key'], webhookToken: 'kw-token');
-        $this->anAccountFor(country: 'KW', secrets: ['api_key' => 'kw-api-key'], gateway: 'fatoorah', webhookToken: 'kw-fatoorah-token');
+        $this->theKuwaitiMyFatoorahAccount();
 
-        $rows = app(GatewayAccountDirectory::class)->rows();
+        $named = array_column(app(GatewayAccountDirectory::class)->rows(), 'webhook_url', 'gateway');
+        ksort($named);
 
-        $this->assertCount(2, $rows, 'both accounts are listed');
-        $this->assertSame([null, null], array_column($rows, 'webhook_url'));
+        $this->assertSame([self::MYFATOORAH => self::theAddressOfTheKuwaitiAccount(), self::PAYMOB => null], $named);
+    }
+
+    private function theKuwaitiMyFatoorahAccount(): PaymentGatewayAccount
+    {
+        return $this->anAccountFor(
+            country: 'KW',
+            secrets: ['api_key' => 'kw-api-key', 'webhook_secret' => 'kw-signing-secret'],
+            gateway: self::MYFATOORAH,
+            webhookToken: 'kw-fatoorah-token',
+        );
+    }
+
+    private static function theAddressOfTheKuwaitiAccount(): string
+    {
+        return route('payments.account.webhook', ['account' => 'kw-fatoorah-token']);
     }
 
     /** @return array<string, mixed> the payment-accounts section exactly as config/gcc.php ships it, not as a running test has left it */
@@ -267,7 +290,11 @@ class TheOneAddressRuleIsDormantAsShippedTest extends TestCase
         ]);
         $this->forgetWhatWasRemembered();
 
-        $this->assertSame([self::PAYMOB], array_values((array) config('gcc.storefronts.payment_accounts.gateways')), 'the shipped list, not a wider one');
+        $this->assertSame(
+            [self::PAYMOB, self::MYFATOORAH],
+            array_values((array) config('gcc.storefronts.payment_accounts.gateways')),
+            'the shipped list, not a wider one',
+        );
     }
 
     private function theStampOf(string $payment): ?\App\Services\Payments\PaymentTransactionRecord

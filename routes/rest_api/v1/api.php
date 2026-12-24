@@ -165,7 +165,9 @@ Route::get('/cash', function () {
         });
     });
 
-    Route::group(['prefix' => 'shipping-method', 'middleware' => 'apiGuestCheck'], function () {
+    // `storefront` for the same reason as the cart below: a shipping method belongs to one market and is charged in that market's money, so the
+    // list this answers and the method it lets a cart group be charged are both of the market the app names in X-Storefront.
+    Route::group(['prefix' => 'shipping-method', 'middleware' => ['apiGuestCheck', 'storefront']], function () {
         Route::controller(ShippingMethodController::class)->group(function () {
             Route::get('detail/{id}', 'get_shipping_method_info');
             Route::get('by-seller/{id}/{seller_is}', 'shipping_methods_by_seller');

@@ -17,6 +17,10 @@ final class FulfillmentSchema
 
     private static ?bool $productColumn = null;
 
+    private static ?bool $shipmentsNameTheirAccount = null;
+
+    private static ?bool $accountsKeepTheirOwnLists = null;
+
     public static function ready(): bool
     {
         return self::$ready ??= Schema::hasTable('provider_fulfillments') && Schema::hasTable('provider_fulfillment_items');
@@ -28,9 +32,23 @@ final class FulfillmentSchema
         return self::$productColumn ??= Schema::hasColumn('products', 'fulfillment_provider');
     }
 
+    /** Can a shipment, what came in for it and what was asked about it say which account of the carrier it was? (`2027_02_22_100000`) */
+    public static function shipmentsNameTheirAccount(): bool
+    {
+        return self::$shipmentsNameTheirAccount ??= Schema::hasColumn('provider_fulfillments', 'fulfillment_account_id');
+    }
+
+    /** Are the lists of a country's own account kept apart from the platform-wide one's? (`2027_02_22_100100`) */
+    public static function accountsKeepTheirOwnLists(): bool
+    {
+        return self::$accountsKeepTheirOwnLists ??= Schema::hasColumn('provider_catalog_items', 'country');
+    }
+
     public static function flush(): void
     {
         self::$ready = null;
         self::$productColumn = null;
+        self::$shipmentsNameTheirAccount = null;
+        self::$accountsKeepTheirOwnLists = null;
     }
 }

@@ -8,20 +8,29 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 interface CustomerRepositoryInterface extends RepositoryInterface
 {
+    /**
+     * @param array $params
+     * @param array $relations
+     * @param int|null $servedBySeller the shop whose own screen is asking, and null for the platform's
+     * @return Model|null
+     */
+    public function getFirstWhere(array $params, array $relations = [], ?int $servedBySeller = null): ?Model;
 
     /**
      * @param array $ids
      * @param array $relations
      * @param int|string $dataLimit
      * @param int|null $offset
+     * @param int|null $servedBySeller the shop whose own screen is asking, and null for the platform's
      * @return Collection|LengthAwarePaginator
      */
-    public function getListWhereNotIn(array $ids = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator;
+    public function getListWhereNotIn(array $ids = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null, ?int $servedBySeller = null): Collection|LengthAwarePaginator;
 
     /**
      * @param object $request
      * @param array|object|null $skipIds
      * @param int|string $dataLimit
+     * @param int|null $servedBySeller the shop whose own screen is asking, and null for the platform's
      * @return object
      */
     public function getCustomerNameList(object $request, array|object|null $skipIds = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $servedBySeller = null): object;

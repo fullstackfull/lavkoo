@@ -25,6 +25,8 @@ use App\Models\Seller;
 use App\Models\ShippingMethod;
 use App\Models\ShippingType;
 use App\Models\User;
+use App\Services\Customer\CustomerWalletWriter;
+use App\Services\Customer\HowAStoredFigureReachesTheWallet;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Services\Marketplace\RestockBudget;
 use App\Services\OrderEditService;
@@ -40,7 +42,6 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Modules\TaxModule\app\Models\OrderTax;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
-use App\Utils\CustomerManager;
 
 trait OrderEditManager
 {
@@ -909,7 +910,17 @@ trait OrderEditManager
                     return ['status' => false, 'message' => translate('Insufficient_wallet_balance')];
                 }
 
-                $debit = CustomerManager::create_wallet_transaction($customer['id'], $dueAmount, 'due_payment_for_order', 'reduce_wallet_amount', ['payment_method' => 'wallet'], origin: LedgerOrigin::order(id: $lockedOrder['id']));
+                $debit = CustomerWalletWriter::write(
+                    customerId: $customer['id'],
+                    posting: HowAStoredFigureReachesTheWallet::posting(
+                        path: HowAStoredFigureReachesTheWallet::ORDER_EDIT_DUE,
+                        transactionType: 'due_payment_for_order',
+                        storedFigure: $dueAmount,
+                        reference: 'reduce_wallet_amount',
+                        paymentData: ['payment_method' => 'wallet'],
+                    ),
+                    origin: LedgerOrigin::order(id: $lockedOrder['id']),
+                );
                 if ($debit === false) {
                     throw new WalletDebitRefusedException(customerId: $customer['id']);
                 }

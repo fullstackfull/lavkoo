@@ -43,7 +43,8 @@ class StripePaymentController extends Controller
         }
 
         $data = $this->payment::where(['id' => $request['payment_id']])->where(['is_paid' => 0])->first();
-        if (!isset($data)) {
+        // A payment that names no currency is not asked for at all: any currency put in its place would be a guess about somebody's money.
+        if (blank($data?->currency_code)) {
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
         $config = $this->config_values;
@@ -54,14 +55,14 @@ class StripePaymentController extends Controller
     public function payment_process_3d(Request $request): JsonResponse
     {
         $data = $this->payment::where(['id' => $request['payment_id']])->where(['is_paid' => 0])->first();
-        if (!isset($data)) {
+        // A payment that names no currency is not asked for at all: any currency put in its place would be a guess about somebody's money.
+        if (blank($data?->currency_code)) {
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
         $payment_amount = $data['payment_amount'];
 
         Stripe::setApiKey($this->config_values->api_key);
         header('Content-Type: application/json');
-        $currency_code = $data->currency_code;
 
         if ($data['additional_data'] != null) {
             $business = json_decode($data['additional_data']);
@@ -76,7 +77,7 @@ class StripePaymentController extends Controller
             'payment_method_types' => ['card'],
             'line_items' => [[
                 'price_data' => [
-                    'currency' => $currency_code ?? 'usd',
+                    'currency' => $data->currency_code,
                     'unit_amount' => round($payment_amount, 2) * 100,
                     'product_data' => [
                         'name' => $business_name,

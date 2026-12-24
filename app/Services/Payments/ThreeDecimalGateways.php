@@ -3,6 +3,7 @@
 namespace App\Services\Payments;
 
 use App\Services\MyFatoorah\Money;
+use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Storefront\StorefrontCurrency;
 
 /**
@@ -33,8 +34,8 @@ use App\Services\Storefront\StorefrontCurrency;
  * comparing the places the arithmetic is actually counting in against the places the currency has. Today the list is empty, so this changes
  * no answer anywhere; what it changes is what happens on the day somebody fills it in.
  *
- * **IT DOES NOT ANSWER WHETHER THE GATEWAY'S OWN CODE WAS MOVED**, because no runtime check can: four gateway controllers still hold a
- * hardcoded hundred (Bkash, Paystack, RazorPay and Stripe, seven sites), and a gateway of that set put into the verified list would pass
+ * **IT DOES NOT ANSWER WHETHER THE GATEWAY'S OWN CODE WAS MOVED**, because no runtime check can: three gateway controllers still hold a
+ * hardcoded hundred (Bkash, RazorPay and Stripe, six sites), and a gateway of that set put into the verified list would pass
  * everything here and still send a tenth. That half is held by
  * {@see \Tests\Unit\Architecture\NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest}, which censuses those sites and fails on a
  * verified gateway that has one.
@@ -58,13 +59,14 @@ final class ThreeDecimalGateways
     private const TWO_PLACES = 2;
 
     /**
-     * The gateway that is handed a DECIMAL amount rather than a count of the currency's smallest coins.
+     * The gateway whose DECIMAL amount is worked out by a class of its own, and not from a count of the currency's smallest coins.
      *
      * MyFatoorah's API takes `Order.Amount` as a decimal number, so nothing on its path multiplies a charge by a hundred and
-     * {@see CurrencyMinorUnit} -- which is about counts of coins and governs the gateways that are sent one -- never touches it. Its own
-     * scale comes from {@see Money}, behind {@see Money::SWITCH}. Asking the shared arithmetic about this gateway would answer for code
-     * it does not run: an owner who approved the MyFatoorah scale and filled in the list below would still be refused until they also
-     * turned on a switch that changes what OTHER gateways charge, which is the opposite of what one approval should cost.
+     * {@see CurrencyMinorUnit} -- which governs the gateways that are sent a count of coins, and those that are sent the same count written
+     * in whole units -- never touches it. Its own scale comes from {@see Money}, behind {@see Money::SWITCH}. Asking the shared arithmetic
+     * about this gateway would answer for code it does not run: an owner who approved the MyFatoorah scale and filled in the list below
+     * would still be refused until they also turned on a switch that changes what OTHER gateways charge, which is the opposite of what one
+     * approval should cost.
      *
      * Every spelling of it answers here, because {@see placesTheArithmeticCountsIn} canonicalises first. An earlier version of this
      * comment said an unresolved alias "falls to the shared arithmetic instead, which refuses rather than allows". That was the wrong
@@ -105,8 +107,11 @@ final class ThreeDecimalGateways
      */
     private function placesTheArithmeticCountsIn(string $gateway, string $currencyCode): int
     {
-        return PaymentGatewayCatalog::canonicalKey($gateway) === self::ITS_OWN_ARITHMETIC
-            ? Money::places($currencyCode)
-            : CurrencyMinorUnit::places($currencyCode);
+        return match (true) {
+            PaymentGatewayCatalog::canonicalKey($gateway) === self::ITS_OWN_ARITHMETIC => Money::places($currencyCode),
+            // A pay-later adapter is handed a decimal amount already at the currency's own places, and no arithmetic of this platform follows.
+            app(BnplMode::class)->concerns($gateway) => $this->currencies->decimalsOf($currencyCode),
+            default => CurrencyMinorUnit::places($currencyCode),
+        };
     }
 }

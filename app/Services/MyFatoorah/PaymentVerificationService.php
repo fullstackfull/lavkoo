@@ -17,7 +17,9 @@ use Illuminate\Support\Str;
  * navigation anyone can type; a webhook body is a POST anyone can send (the signature proves it came
  * from MyFatoorah, not that it is current); a success page is a page. So every route into settlement
  * goes through here, and here reads the answer from `GET /v3/payments/{paymentId}` over a server-to-
- * server call authenticated with our own API key.
+ * server call authenticated with the key of the merchant account the payment was started through
+ * (AccountThatTookThePayment): the platform's, or the company's own the payment is stamped with. Another
+ * merchant's key would be told "no such payment" about money that was taken.
  *
  * Four things must all agree before an attempt may be marked paid:
  *
@@ -33,7 +35,8 @@ use Illuminate\Support\Str;
 class PaymentVerificationService
 {
     public function __construct(
-        private readonly GatewayConfigRepository $configRepo,
+        private readonly AccountThatTookThePayment $accountThatTookIt,
+        private readonly ConnectionFacts $facts,
         private readonly MyFatoorahClient $client,
         private readonly GatewayAvailability $availability,
     ) {
@@ -65,9 +68,14 @@ class PaymentVerificationService
             ];
         }
 
-        // The attempt remembers which mode created it, so an attempt made in sandbox is never verified
-        // against the live account after someone flips the switch.
-        $config = $this->configRepo->forMode((string) $attempt->mode);
+        // The account the payment was started through, in the environment that created it: an attempt made
+        // in sandbox is never verified against the live account after someone flips the switch, and one
+        // company's payment is never asked of another's.
+        $config = $this->accountThatTookIt->connectionFor($attempt);
+
+        if ($config instanceof AccountRefused) {
+            return $this->cannotBeAsked($attempt, $config);
+        }
 
         $lookupId = $this->chooseLookupId($attempt, $paymentId);
 
@@ -401,8 +409,8 @@ class PaymentVerificationService
      *
      * MyFatoorah reports the same payment in up to three currencies — base (the account's settlement
      * currency), display (what we asked to show) and pay (what the card was charged in) — and does not
-     * document which is authoritative. We asked for SAR as the display currency on a Saudi account whose
-     * base currency is SAR, so all three should read SAR and agree.
+     * document which is authoritative. We ask for the currency the account settles in — SAR on the Saudi
+     * account, its market's own on another company's — so all three should read that one and agree.
      *
      * Rather than pick one and hope, this looks for the first pairing that is actually in the currency we
      * charged. If none of them is, the caller gets a currency mismatch and a human looks at it — which is
@@ -579,7 +587,14 @@ class PaymentVerificationService
             return 'unknown';
         }
 
-        $config = $this->configRepo->forMode((string) $attempt->mode);
+        $config = $this->accountThatTookIt->connectionFor($attempt);
+
+        if ($config instanceof AccountRefused) {
+            $this->cannotBeAsked($attempt, $config);
+
+            return 'unknown';
+        }
+
         $lookups = [];
 
         if (is_string($attempt->invoice_id) && $attempt->invoice_id !== '') {
@@ -597,7 +612,7 @@ class PaymentVerificationService
             if ($response->succeeded) {
                 // THIS path works on this account and host, so a later 404 from THIS path will mean
                 // something. Recorded against the path and the connection, never pooled across either.
-                $this->configRepo->markInvoiceLookupProven((string) $attempt->mode, $endpoint);
+                $this->facts->invoiceLookupAnswered(connection: $config, endpointKey: $endpoint);
                 $this->verify($attempt);
 
                 return 'resolved';
@@ -695,7 +710,7 @@ class PaymentVerificationService
             // resolveUnstartedAttempt() records, and it is the only thing that lets a later 404 from
             // THIS path be read as "no such invoice" — so it is banked wherever it turns up, not only
             // where it happens to be needed. Written at most once per path per connection.
-            $this->configRepo->markInvoiceLookupProven((string) $attempt->mode, $endpoint);
+            $this->facts->invoiceLookupAnswered(connection: $config, endpointKey: $endpoint);
 
             $found = $this->firstPaymentIdIn($response);
 
@@ -782,11 +797,14 @@ class PaymentVerificationService
     /**
      * The payment id this attempt may record, which is not always the one it was handed.
      *
-     * `myfatoorah_payment_attempts.payment_id` is unique, and deliberately so: it is what makes it
-     * impossible for two attempts to claim the same money, which is how one order would be paid with
-     * another's. But that means writing an id another attempt already owns raises an integrity error,
-     * and an unhandled one here is a 500 on a payment callback — reachable by anyone who points a
-     * callback at a payment id belonging to a different order.
+     * A payment id is unique among the attempts of one merchant account, and deliberately so: it is what
+     * makes it impossible for two attempts to claim the same money, which is how one order would be paid
+     * with another's. Another merchant's payment under the same number is other money, and is no reason to
+     * leave this one without its id: it could be neither found by the sweep nor refunded.
+     *
+     * But that means writing an id another attempt already owns raises an integrity error, and an
+     * unhandled one here is a 500 on a payment callback — reachable by anyone who points a callback at a
+     * payment id belonging to a different order.
      *
      * So the id is only claimed when it is free. When it is not, the attempt keeps whatever it had and
      * the clash is logged: the mismatch is still recorded, which is the outcome that matters, and the
@@ -805,6 +823,7 @@ class PaymentVerificationService
         }
 
         $ownedByAnother = MyFatoorahPaymentAttempt::query()
+            ->ofTheMerchantOf($attempt)
             ->where('payment_id', $candidate)
             ->whereKeyNot($attempt->getKey())
             ->exists();
@@ -859,6 +878,27 @@ class PaymentVerificationService
             'last_error_code' => $code !== null ? Str::limit($code, 32, '') : null,
             'last_error_message' => Str::limit($message, 200, ''),
         ])->save();
+    }
+
+    /**
+     * The account this payment was started through cannot be asked about it. Nothing is sent, and nothing
+     * is decided: the attempt stays as it was, with the reason on it for an operator to read, and the
+     * next sweep asks again once the account has been put right.
+     *
+     * Counted as a look (`last_verified_at`), so a sweep moves on to the payments it can do something about.
+     */
+    private function cannotBeAsked(MyFatoorahPaymentAttempt $attempt, AccountRefused $refused): array
+    {
+        $attempt->forceFill(['last_verified_at' => now()]);
+        $this->recordError($attempt, $refused->code(), $refused->sentence());
+
+        Log::warning('myfatoorah.account_refused', [
+            'attempt' => $attempt->external_identifier,
+            'account' => $refused->accountId,
+            'code' => $refused->code(),
+        ]);
+
+        return $this->unknown($attempt, $refused->sentence());
     }
 
     private function unknown(MyFatoorahPaymentAttempt $attempt, string $message): array

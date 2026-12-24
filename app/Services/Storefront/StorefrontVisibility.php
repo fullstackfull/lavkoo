@@ -151,6 +151,39 @@ final class StorefrontVisibility
     }
 
     /**
+     * Narrows a list to what at least one of several NAMED storefronts offers (a:234): the reader is an employee who works with some markets
+     * and not with all of them, so there is no single storefront to ask. It is {@see offeredIn()}'s rule asked once per country, and never a
+     * second spelling of it. A reader who works with NO market is offered nothing; a type with no mapping row at all is offered to everybody
+     * else as it came in, because an entity that names no market is shown in every one of them.
+     *
+     * @param list<string> $countries
+     */
+    public static function offeredInAnyOf(Builder $query, string $entityType, array $countries): Builder
+    {
+        if (!isset(self::ENTITY_MODES[$entityType]) || !self::isTracked()) {
+            return $query;
+        }
+
+        $idColumn = $query->qualifyColumn($query->getModel()->getKeyName());
+
+        if ($countries === []) {
+            return $query->whereIn($idColumn, []);
+        }
+
+        if (!self::narrows($entityType)) {
+            return $query;
+        }
+
+        return $query->where(static function (Builder $offered) use ($entityType, $idColumn, $countries): void {
+            foreach ($countries as $country) {
+                $offered->orWhere(static function (Builder $inOneOfThem) use ($entityType, $idColumn, $country): void {
+                    self::narrowFor(query: $inOneOfThem, entityType: $entityType, idColumn: $idColumn, country: $country);
+                });
+            }
+        });
+    }
+
+    /**
      * Whether this storefront shows the entity. The country is the one given, else the storefront the request is served from; a request
      * that belongs to no storefront, and an entity type with no mapping rows, sees everything.
      */
@@ -184,6 +217,25 @@ final class StorefrontVisibility
         }
 
         return self::rowsOf(entityType: $entityType, entityId: $entityId, mode: $mode);
+    }
+
+    /**
+     * The storefronts a change of this entity reaches (a:234): the ones that show it, and so EVERY configured one for an entity that names
+     * none. {@see storefrontsOf()} answers what the mapping says; this answers whose shop front moves when the central row is edited, which is
+     * the question to ask before somebody who works with some of the markets is let near it.
+     *
+     * @return list<string>
+     */
+    public static function reachOf(string $entityType, int|string $entityId): array
+    {
+        $named = self::storefrontsOf(entityType: $entityType, entityId: $entityId);
+        $configured = StorefrontResolver::fromConfig()->configuredCountries();
+
+        return match (true) {
+            $named === [] => $configured,
+            self::modeOf(entityType: $entityType) === self::MODE_HIDDEN => array_values(array_diff($configured, $named)),
+            default => $named,
+        };
     }
 
     /**

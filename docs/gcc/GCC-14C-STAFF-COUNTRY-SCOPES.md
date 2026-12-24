@@ -220,7 +220,7 @@ An employee with several countries adds the products one by one, or an administr
 
 ## What slice 2 enforces (the order, POS and refund screens)
 
-Seven controllers, 48 routes: `Admin\Order\OrderController` (17), `OrderEditController` (7), `DeliverySyriaDispatchController` (1), `RefundController` (4) and the POS
+Eight controllers, 52 routes: `Admin\Order\OrderController` (18), `OrderEditController` (7), `DeliverySyriaDispatchController` (1), `PayLaterOrderController` (3), `RefundController` (4) and the POS
 (`Admin\POS\POSController` 6, `CartController` 9, `POSOrderController` 4). They register one middleware, `ScopeOrdersToStaffCountries`, in their constructors, so it runs **after**
 the sign-in check and the module permission of the route, as on the product screens (the invoice route has no module permission and is covered all the same). It binds the
 employee's countries to the request, which is also what makes the product scope of slice 1 narrow every product these screens read (the POS grid and search, the product
@@ -285,7 +285,7 @@ the action **lists**.
 | `cart` | every product of the POS cart in use must be one of the employee's |
 | `edit:n` | every product of the edit of the order named by input `n` must be one of the employee's |
 
-The rules of the 49 routes:
+The rules of the 52 routes:
 
 | Route | Action | Rule | Permission |
 |---|---|---|---|
@@ -315,6 +315,9 @@ The rules of the 49 routes:
 | `POST admin/orders/edit-order-product-remove` | `OrderEditController::removeEditOrderProduct` | `order.input:order_id` + `product.input:product_id` | module:orders |
 | `POST admin/orders/edit-order-generate` | `OrderEditController::generateEditOrderByProductList` | `order.input:order_id` + `edit:order_id` | module:orders |
 | `POST admin/orders/delivery-syria/dispatch` | `DeliverySyriaDispatchController::dispatchOrder` | `order.input:order_id` | module:orders |
+| `POST admin/orders/pay-later/{id}/capture` | `PayLaterOrderController::capture` | `order.route:id` | module:orders |
+| `POST admin/orders/pay-later/{id}/cancel` | `PayLaterOrderController::cancel` | `order.route:id` | module:orders |
+| `POST admin/orders/pay-later/{id}/refund` | `PayLaterOrderController::refund` | `order.route:id` | module:orders |
 | `GET admin/refund-section/refund/list/{status}` | `RefundController::index` | `list:refunds` | module:orders |
 | `GET admin/refund-section/refund/export/{status}` | `RefundController::exportList` | `list:refunds` | module:orders |
 | `GET admin/refund-section/refund/details/{id}` | `RefundController::getDetailsView` | `refund.route:id` | module:orders |
@@ -557,18 +560,38 @@ constructors, after the sign-in check and the module permission of the route (th
 | `GET admin/report/vendor-wise-taxes-export` | `VendorTaxReportController::vendorWiseTaxExport` | `list:orders` + `list:order_transactions` | module:reports |
 | `GET admin/report/vendor-tax-report` | `VendorTaxReportController::vendorTax` | `list:orders` + `list:order_transactions` | module:reports |
 | `GET admin/report/vendor-tax-export` | `VendorTaxReportController::vendorTaxExport` | `list:orders` + `list:order_transactions` | module:reports |
+| `GET admin/orders/pay-later-promises` | `PayLaterPromiseController::index` | `unavailable` | module:orders |
+| `POST admin/orders/pay-later-promises/{attempt}/ask-again` | `PayLaterPromiseController::askAgain` | `unavailable` | module:orders |
+| `POST admin/orders/pay-later-promises/{attempt}/cancel` | `PayLaterPromiseController::cancel` | `unavailable` | module:orders |
+| `POST admin/orders/pay-later-promises/{attempt}/refund` | `PayLaterPromiseController::refund` | `unavailable` | module:orders |
 <!-- slice-3-rules-end -->
 
 ## What slice 4 enforces (the promotion and storefront-content screens)
 
-The flash deals, the deal of the day, the clearance sale, the most-demanded entries, the banners, the in-house shop page, the theme builder, the two SEO screens, the site map
-and the collection preview. `ScopePromotionsToStaffCountries` is registered by the constructors of these eleven controllers, after the sign-in check and the module permission
-of the route, and `App\Services\Staff\StaffPromotionRoutes` holds the rule of every one of their actions: a route of one of them without a rule is REFUSED to a restricted
+The flash deals, the featured deals, the deal of the day, the clearance sale and the sales of the shops, the order all of these are shown in, the most-demanded entries, the banners, the in-house shop page, the theme builder, the two SEO
+screens, the site map and the collection preview. `ScopePromotionsToStaffCountries` is registered by the constructors of their controllers, after the sign-in check and the module
+permission of the route, and `App\Services\Staff\StaffPromotionRoutes` holds the rule of every one of their actions: a route of one of them without a rule is REFUSED to a restricted
 employee, as in slices 2 and 3.
 
-**What a promotion has no country for.** A flash deal, a banner, the clearance setup and the most-demanded section are platform rows: nothing on them says which market they
-belong to, and GCC-17 has to decide that before it can. So editing a deal's name or its dates, publishing a banner or saving the clearance discount is judged by the module
-permission alone, exactly as before, and this document records that rather than pretending otherwise.
+**Whose a banner, a deal or a clearance sale is (a:234).** A central promotion may select one, several or all markets (GCC-17), so a banner, a flash deal, a featured deal and a
+shop's clearance sale belong to a SET of markets, kept in the one mapping table the storefronts read them through (`storefront_entity_visibility`); one that names none runs in every market. An employee is listed the ones
+that run in a market of theirs (`StaffCountryPromotionScope`, for a rule that says `list:promotions`), and edits, publishes or deletes only one whose EVERY market is theirs: one shown
+everywhere needs an employee who holds them all. A new one runs in the markets the form names, and for a restricted employee who names none, in their own; an employee whose countries
+grant no market creates none. Going live switches off the live ones of its kind it is shown beside, and is refused when one of those also runs in a market the employee does not hold. A
+central deal may still hold the goods of every market it runs in, so an employee puts their own products into it without changing it (`shown_flash_deal`). While storefronts are off no
+promotion can name a market, and these screens answer as they always did.
+
+**The clearance sale, and what every promotion shares.** The in-house shop's clearance sale -- its switch, its discount and its SEO text -- is changed by an employee who holds every
+market it runs in, and one that is not set up yet by an employee who holds them all, because the first save makes one that names no market. The sales of the shops are
+listed by the rule of the deals, and the picker offers the ones the employee may change (`ClearanceSaleMarkets`); neither is a scope of the model, because the storefront keeps the
+whole table in one shared cache. The order the
+deals and the clearance offers are shown in, and the switch that puts the shops' sales on the home page, are one setting for every market at once, so they are `every_market`.
+
+**Two doors beside these screens.** A banner is also written from the theme builder, which asks the employee the same question as Banner Setup (`ThemeBannerLink`); and a stored
+broadcast of the notifications screen, which can name markets too, is opened, changed, sent again or deleted only by an employee who holds every one of them (`BroadcastMarkets`).
+
+**What still has no country.** The most-demanded section and the lists the general priority screen orders (brands, categories, shops, products) are platform rows that no market owns
+a part of, so they are judged by the module permission alone, exactly as before, and this document records that rather than pretending otherwise.
 
 **What these screens DO narrow** is the only thing on them that can be told apart by country -- the products:
 
@@ -585,8 +608,8 @@ permission alone, exactly as before, and this document records that rather than 
    carries both; the page is NOT also given `ScopeOrdersToStaffCountries`, because two middlewares would each read a rule out of a registry that does not hold the other's and
    the first 404 would win.
 
-**And the one thing on these screens that HAS a market of its own: a theme.** `themes.storefront_country` exists since the `2026_12_04` migration (F-01), so unlike a
-promotion the theme builder does not wait for GCC-17. Every version, section, block and asset the builder names is followed to its theme -- a block hangs off a section, a
+**And the one thing on these screens that has a single market of its own: a theme.** `themes.storefront_country` exists since the `2026_12_04` migration (F-01), so unlike a
+promotion a theme has ONE market, in a column of its own. Every version, section, block and asset the builder names is followed to its theme -- a block hangs off a section, a
 section off a version, a version and an asset off the theme -- and the theme's market must be one the employee holds. The rule of which market a theme belongs to is
 `StorefrontMarketRows`': a theme that names none is the DEFAULT storefront's, which is every theme that exists today, and before the column exists every theme is that
 storefront's, which is the same answer rather than a special case. A row that is gone, or hangs off one that is, belongs to no theme and so to no market, and is refused.
@@ -599,31 +622,37 @@ employee owns -- generating it rewrites every market's file and downloading it h
 them. Generating one file per storefront, for the markets an employee holds, is the storefront lane's to build.
 
 A product out of the employee's countries is answered like a product that does not exist (a 404), for an id of the path, of the request and of a list, so that belonging to a
-country is not something an employee can find out by asking. The rules of the 113 routes (the figure was 87 and the table 102 rows:
-G-10's fifteen theme-library actions were added to the registry and to the table and the sentence was not changed, and F-15's two
-remaining screens add eleven more):
+country is not something an employee can find out by asking. The rules of the 129 routes (the figure was 87 and the table 102 rows:
+G-10's fifteen theme-library actions were added to the registry and to the table and the sentence was not changed, F-15's two
+remaining screens add eleven more, and a:234 adds the five of the featured deals, the six of the shops' clearance sales, the two of their order and the
+three of the priority screens):
 
 <!-- slice-4-rules-start -->
 | Route | Action | Rule | Permission |
 |---|---|---|---|
-| `GET admin/banner/list` | `BannerController::index` | `list` | module:marketing |
+| `GET admin/banner/list` | `BannerController::index` | `list` + `list:promotions` | module:marketing |
 | `GET admin/banner/placement-guide` | `BannerController::getPlacementGuide` | `none` | module:marketing |
-| `GET admin/banner/theme-layout` | `BannerController::getThemeLayoutView` | `none` | module:marketing |
+| `GET admin/banner/theme-layout` | `BannerController::getThemeLayoutView` | `list:promotions` | module:marketing |
 | `POST admin/banner/add` | `BannerController::add` | `banner_form` | module:marketing |
-| `POST admin/banner/delete` | `BannerController::delete` | `none` | module:marketing |
-| `POST admin/banner/status` | `BannerController::updateStatus` | `none` | module:marketing |
-| `GET admin/banner/update/{id}` | `BannerController::getUpdateView` | `list` | module:marketing |
-| `POST admin/banner/update/{id}` | `BannerController::update` | `banner_form` | module:marketing |
-| `GET admin/deal/flash` | `FlashDealController::index` | `list` | module:marketing |
+| `POST admin/banner/delete` | `BannerController::delete` | `banner.input:id` | module:marketing |
+| `POST admin/banner/status` | `BannerController::updateStatus` | `banner.input:id` | module:marketing |
+| `GET admin/banner/update/{id}` | `BannerController::getUpdateView` | `banner.route:id` + `list` | module:marketing |
+| `POST admin/banner/update/{id}` | `BannerController::update` | `banner.route:id` + `banner_form` | module:marketing |
+| `GET admin/deal/flash` | `FlashDealController::index` | `list` + `list:promotions` | module:marketing |
 | `GET admin/deal/flash/add` | `FlashDealController::getAddView` | `none` | module:marketing |
 | `POST admin/deal/flash` | `FlashDealController::add` | `none` | module:marketing |
-| `GET admin/deal/update/{id}` | `FlashDealController::getUpdateView` | `none` | module:marketing |
-| `POST admin/deal/update/{id}` | `FlashDealController::update` | `none` | module:marketing |
-| `POST admin/deal/status-update` | `FlashDealController::updateStatus` | `none` | module:marketing |
+| `GET admin/deal/update/{id}` | `FlashDealController::getUpdateView` | `flash_deal.route:id` | module:marketing |
+| `POST admin/deal/update/{id}` | `FlashDealController::update` | `flash_deal.route:id` | module:marketing |
+| `POST admin/deal/status-update` | `FlashDealController::updateStatus` | `flash_deal.input:id` | module:marketing |
 | `POST admin/deal/delete-product` | `FlashDealController::delete` | `product.input:id` | module:marketing |
-| `GET admin/deal/add-product/{deal_id}` | `FlashDealController::getAddProductView` | `list` | module:marketing |
-| `POST admin/deal/add-product/{deal_id}` | `FlashDealController::addProduct` | `product.inputs:product_id` | module:marketing |
+| `GET admin/deal/add-product/{deal_id}` | `FlashDealController::getAddProductView` | `shown_flash_deal.route:deal_id` + `list` | module:marketing |
+| `POST admin/deal/add-product/{deal_id}` | `FlashDealController::addProduct` | `shown_flash_deal.route:deal_id` + `product.inputs:product_id` | module:marketing |
 | `GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS admin/deal/search-product` | `FlashDealController::search` | `list` | module:marketing |
+| `GET admin/deal/feature` | `FeaturedDealController::index` | `list` + `list:promotions` | module:marketing |
+| `GET admin/deal/feature/new` | `FeaturedDealController::getAddView` | `none` | module:marketing |
+| `GET admin/deal/feature-update/{id}` | `FeaturedDealController::getUpdateView` | `flash_deal.route:id` | module:marketing |
+| `POST admin/deal/feature-update` | `FeaturedDealController::update` | `flash_deal.input:id` | module:marketing |
+| `POST admin/deal/feature-status` | `FeaturedDealController::updateStatus` | `flash_deal.input:id` | module:marketing |
 | `GET admin/deal/day` | `DealOfTheDayController::index` | `list` | module:marketing |
 | `POST admin/deal/day` | `DealOfTheDayController::add` | `product.input:product_id` | module:marketing |
 | `POST admin/deal/day-status-update` | `DealOfTheDayController::updateStatus` | `deal_of_the_day.input:id` | module:marketing |
@@ -631,9 +660,9 @@ remaining screens add eleven more):
 | `POST admin/deal/day-update/{id}` | `DealOfTheDayController::update` | `deal_of_the_day.route:id` + `product.input:product_id` | module:marketing |
 | `POST admin/deal/day-delete` | `DealOfTheDayController::delete` | `deal_of_the_day.input:id` | module:marketing |
 | `GET admin/deal/clearance-sale` | `ClearanceSaleController::index` | `list` | module:marketing |
-| `POST admin/deal/clearance-sale/status-update` | `ClearanceSaleController::updateStatus` | `none` | module:marketing |
-| `POST admin/deal/clearance-sale/update-config` | `ClearanceSaleController::updateClearanceConfig` | `none` | module:marketing |
-| `POST admin/deal/clearance-sale/update-seo-meta` | `ClearanceSaleController::updateClearanceSeoConfig` | `none` | module:marketing |
+| `POST admin/deal/clearance-sale/status-update` | `ClearanceSaleController::updateStatus` | `in_house_clearance_sale` | module:marketing |
+| `POST admin/deal/clearance-sale/update-config` | `ClearanceSaleController::updateClearanceConfig` | `in_house_clearance_sale` | module:marketing |
+| `POST admin/deal/clearance-sale/update-seo-meta` | `ClearanceSaleController::updateClearanceSeoConfig` | `in_house_clearance_sale` | module:marketing |
 | `GET admin/deal/clearance-sale/search` | `ClearanceSaleController::getSearchedProductsView` | `list` | module:marketing |
 | `GET admin/deal/clearance-sale/multiple-product-details` | `ClearanceSaleController::getMultipleProductDetailsView` | `list` | module:marketing |
 | `POST admin/deal/clearance-sale/add-clearance-product` | `ClearanceSaleController::addClearanceProduct` | `product.inputs:productIds` | module:marketing |
@@ -641,6 +670,17 @@ remaining screens add eleven more):
 | `DELETE admin/deal/clearance-sale/clearance-delete/{product_id}` | `ClearanceSaleController::deleteClearanceProduct` | `product.route:product_id` | module:marketing |
 | `DELETE admin/deal/clearance-sale/clearance-products-delete` | `ClearanceSaleController::deleteClearanceAllProduct` | `list` | module:marketing |
 | `POST admin/deal/clearance-sale/update-discount` | `ClearanceSaleController::updateDiscountAmount` | `product.input:product_id` | module:marketing |
+| `GET admin/deal/clearance-sale/vendor-offers` | `ClearanceSaleVendorOfferController::index` | `list` | module:marketing |
+| `GET admin/deal/clearance-sale/vendor-search` | `ClearanceSaleVendorOfferController::getSearchedVendorsView` | `list` | module:marketing |
+| `POST admin/deal/clearance-sale/vendor-add` | `ClearanceSaleVendorOfferController::addClearanceVendorProduct` | `clearance_sale_of_shop.input:shopId` | module:marketing |
+| `POST admin/deal/clearance-sale/update-status` | `ClearanceSaleVendorOfferController::updateVendorStatus` | `clearance_sale.input:id` | module:marketing |
+| `POST admin/deal/clearance-sale/update-offer-status` | `ClearanceSaleVendorOfferController::updateVendorOfferStatus` | `every_market` | module:marketing |
+| `DELETE admin/deal/clearance-sale/delete-vendor/{id}` | `ClearanceSaleVendorOfferController::deleteVendorOffer` | `clearance_sale.route:id` | module:marketing |
+| `GET admin/deal/clearance-sale/priority-setup` | `ClearanceSalePrioritySetupController::index` | `every_market` | module:marketing |
+| `POST admin/deal/clearance-sale/priority-setup-config` | `ClearanceSalePrioritySetupController::updateConfig` | `every_market` | module:marketing |
+| `GET admin/business-settings/priority-setup` | `PrioritySetupController::index` | `none` | module:business_settings |
+| `POST admin/business-settings/priority-setup` | `PrioritySetupController::update` | `none` | module:business_settings |
+| `POST admin/business-settings/priority-setup/update-by-type` | `PrioritySetupController::updateByType` | `every_market` | module:marketing |
 | `GET admin/most-demanded` | `MostDemandedController::getListView` | `none` | module:marketing |
 | `POST admin/most-demanded/store` | `MostDemandedController::add` | `product.input:product_id` | module:marketing |
 | `GET admin/most-demanded/update/{id}` | `MostDemandedController::getUpdateView` | `most_demanded.route:id` | module:marketing |
@@ -933,10 +973,10 @@ the guard would have refused every one of these screens to every restricted empl
 **Five things are settled by a REFUSAL (`unavailable`, or the market of the unmarked rows), and each is a fact about the data rather than a
 preference:**
 
-- the M5AZN catalogue and the TOROD point-of-sale matching are one provider's own catalogue with no market column at all, and what they
-  import or match becomes a product of the DEFAULT storefront; M5azn's screen also joins `products` with the query builder, so no scope
-  reaches it. They belong to the default market and to no other (`default_market`), which is a refusal for every employee who does not hold
-  it rather than a narrowing. Torod is declared SA:SA until Q-33 is answered;
+- the M5AZN catalogue and the TOROD point-of-sale matching are the lists of one ACCOUNT of a provider, and M5azn's screen joins `products`
+  with the query builder, so no scope reaches it. A country's own list belongs to that country's employees; the platform-wide one holds the
+  products of every country that has no account of its own, and is refused to anybody who is restricted (`carrier_account`). Until 2026-12-22
+  it was the default market's (`default_market`). Torod is declared SA:SA until Q-33 is answered;
 - the PAYMENT-GATEWAY MONITOR (MyFatoorah) lists payment ATTEMPTS, and an attempt names a `payment_request_id` and not an order -- the order
   does not exist yet when the attempt is made. So no row of it can be told apart by market, while the actions on that screen REFUND money and
   re-run webhooks. Every action is refused rather than letting an employee of one market take money back on another market's payment;
@@ -983,11 +1023,11 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 | `Modules\AI\API\V3\AIAuctionProductController` | 8 | 8 | not needed | As the product text generation, for the auction add-on, whose products are not in the products table. |
 | `Admin\SalesChannels\ChannelAccountOperationsController` | 7 | 1 | not needed | The only route that mentions a product is the Noon product group of a channel account, a setting of the account. It reads no product row. |
 | `Admin\Settings\SeoTranslationController` | 3 | 0 | scoped in slice 4 | Lists the products whose SEO text can be translated. Narrowed in slice 4: the screen is polymorphic, so `entity_id` is judged as a product id only when `entity_type` says `product`, and the twenty most recent overrides are narrowed through the product each hangs off (StaffCountryProductRowScope on SeoMetaTranslation, which leaves the overrides of a category, a brand, a shop or a page alone -- they have no market). |
-| `Admin\Promotion\FlashDealController` | 10 | 4 | scoped in slice 4 | The deal pages pick products and list the ones in a deal. Narrowed in slice 4: the pickers and the search list the employee's countries' products, a deal's product list and the count the deal list prints beside each deal hold only theirs (StaffCountryProductRowScope on FlashDealProduct), and adding or removing a product is judged by its id. The DEAL row itself still has no country (GCC-17), so its name, dates and status are the module permission's business. |
+| `Admin\Promotion\FlashDealController` | 10 | 4 | scoped in slice 4 | The deal pages pick products and list the ones in a deal. Narrowed in slice 4: the pickers and the search list the employee's countries' products, a deal's product list and the count the deal list prints beside each deal hold only theirs (StaffCountryProductRowScope on FlashDealProduct), and adding or removing a product is judged by its id. The DEAL itself is judged by its own markets, which the storefronts read it through (a:234): the list shows the deals that run in a market of theirs, and its name, dates, markets and status are changed only by an employee every one of its markets belongs to. |
 | `Admin\Promotion\DealOfTheDayController` | 6 | 4 | scoped in slice 4 | Picks the product of the day. Narrowed in slice 4: the picker lists the employee's countries' products, the deal rows are narrowed through the product each names (StaffCountryProductRowScope), and an edit is judged at both ends -- the row's product and the product it is being changed to. |
-| `Admin\Promotion\ClearanceSaleController` | 11 | 8 | scoped in slice 4 | Picks, lists and removes clearance products. Narrowed in slice 4: every picker, search and list holds the employee's countries' products, and because these screens name their rows by `product_id` rather than by the row's own id -- the delete of every admin offer at once included -- what keeps the writes inside their countries is StaffCountryProductRowScope on the offers. The clearance SETUP and its SEO text are platform settings and stay so. |
+| `Admin\Promotion\ClearanceSaleController` | 11 | 8 | scoped in slice 4 | Picks, lists and removes clearance products. Narrowed in slice 4: every picker, search and list holds the employee's countries' products, and because these screens name their rows by `product_id` rather than by the row's own id -- the delete of every admin offer at once included -- what keeps the writes inside their countries is StaffCountryProductRowScope on the offers. The in-house shop's clearance SETUP and its SEO text change a sale that runs in markets, so they need every one of them (a:234). |
 | `Admin\Promotion\MostDemandedController` | 6 | 0 | scoped in slice 4 | The most-demanded screens were retired with the fashion theme and redirect to the dashboard; the writes still name a product, and in slice 4 they are judged by it at both ends, the row and the posted product. |
-| `Admin\Promotion\BannerController` | 8 | 2 | scoped in slice 4 | A banner can point at a product. Narrowed in slice 4: the product picker of the list and of the edit form holds the employee's countries' products, and a form that says `resource_type=product` is judged by the product id it posts. The BANNER row has no country (GCC-17), so publishing or deleting one is the module permission's business. |
+| `Admin\Promotion\BannerController` | 8 | 2 | scoped in slice 4 | A banner can point at a product. Narrowed in slice 4: the product picker of the list and of the edit form holds the employee's countries' products, and a form that says `resource_type=product` is judged by the product id it posts. The BANNER itself is judged by its own markets, as a deal is (a:234): the list shows the ones that run in a market of theirs, and editing, publishing or deleting one needs every market it runs in. |
 | `Admin\Settings\InhouseShopController` | 6 | 1 | scoped in slice 4 | The in-house shop page counts the in-house products, the reviews of those products and the in-house ORDERS. Narrowed in slice 4: the product and review counts by the product scope, the order count by the order subject the rule names (`list:orders`). |
 | `Admin\Settings\ThemeBuilderController` | 25 | 2 | scoped in slice 4 | The pickers of the theme builder list and name products. Narrowed in slice 4 twice over: the pickers hold the employee's countries' products, and every version, section, block and asset the builder names is judged by the MARKET of the theme it belongs to -- a theme has one of its own (`themes.storefront_country`, F-01), so unlike a promotion it does not wait for GCC-17. |
 | `Admin\Settings\SeoHealthController` | 1 | 1 | scoped in slice 4 | Audits the SEO of the products a storefront shows. Narrowed in slice 4: it reads them with the model, so the product scope holds the whole audit. |
@@ -1014,8 +1054,8 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 | `Admin\Marketplace\PurchaseOrderController` | 7 | 2 | scoped in slice 5 | A purchase order line names a product. Narrowed in slice 5: creating one is judged by every line that names a catalogue product, and opening, placing, receiving or cancelling one is judged by EVERY line's product -- the rule an order follows, because a purchase order can buy two markets' goods. One that buys nothing from the catalogue belongs to no market and is refused rather than guessed at. |
 | `Admin\Marketplace\ReturnLogisticsController` | 5 | 2 | scoped in slice 5 | A return names a product, an order, a line, or several of those. Narrowed in slice 5 by whichever it names -- the product directly, or every product of the order or line it points at -- and the queue is narrowed through the order each return is of (StaffCountryOrderScope on ReturnShipment, subject `returns`). A return that names neither a product nor an order belongs to no market and fails closed. Every action has a rule in StaffMarketplaceRoutes. |
 | `Admin\Marketplace\WarehouseController` | 5 | 3 | scoped in slice 5 | Places and transfers the stock of a product by id. Narrowed in slice 5: both writes are judged by the product id, and the per-shelf breakdown is narrowed through the product of each balance (StaffCountryProductRowScope on WarehouseStock). The WAREHOUSE itself carries no market -- inventory_locations gained one and the marketplace's own warehouses table did not -- so a restricted employee still sees every shelf on the list, which the survey says rather than implies. |
-| `Admin\Fulfillment\M5aznProductsController` | 3 | 3 | scoped in slice 6 | M5azn's own catalogue has no market column, and what it imports becomes a product of the DEFAULT storefront -- while its rows join products with the QUERY BUILDER, so no scope reaches them. Settled in slice 6 by the market the unmarked rows belong to: `default_market` in StaffIntegrationRoutes, so only an employee who holds the default storefront's market reaches the screen. |
-| `Admin\Fulfillment\TorodMatchingController` | 13 | 5 | scoped in slice 6 | The Torod point-of-sale catalogue and its city decisions are the default storefront's, and the provider is declared SA:SA until Q-33 is answered. Settled in slice 6 the same way as M5azn's: `default_market` for all thirteen actions. |
+| `Admin\Fulfillment\M5aznProductsController` | 3 | 3 | scoped in slice 6 | A row of M5azn's own catalogue names the country of the ACCOUNT that lists it, and joins products with the QUERY BUILDER, so no scope reaches it. Settled by the account the page is for (`carrier_account` in StaffIntegrationRoutes, g:342): a country's own list belongs to that country's employees, and the platform-wide list, which holds the products of every country that has no account of its own, is refused to anybody who is restricted. Slice 6 had left it to whoever holds the default storefront's market. |
+| `Admin\Fulfillment\TorodMatchingController` | 13 | 5 | scoped in slice 6 | The warehouse's items and the courier's cities are those of the ACCOUNT whose list they are in. Settled the same way as M5azn's, by the account the page is for: `carrier_account` for all thirteen actions, so the platform-wide list is refused to anybody who is restricted. |
 | `Admin\SalesChannels\ChannelProductController` | 8 | 8 | scoped in slice 6 | A channel listing belongs to the market its ACCOUNT sells in, not to the product it points at -- product_id is NULL for exactly the rows this screen exists for. Narrowed in slice 6 by the account (StaffCountryChannelAccountScope), and LINKING one is judged by the listing's account AND the posted product. Every action has a rule in StaffIntegrationRoutes. |
 | `Admin\SalesChannels\ChannelListingController` | 9 | 3 | scoped in slice 6 | One of OUR products going out to a channel: judged by the product at the start and by the draft's product from then on (StaffCountryProductRowScope on ChannelListingDraft). Every action has a rule in StaffIntegrationRoutes. |
 | `Admin\SalesChannels\ChannelInventoryController` | 2 | 1 | scoped in slice 6 | The stock a channel holds, by warehouse. Narrowed in slice 6 by the market of the WAREHOUSE (inventory_locations.storefront_country, StaffCountryMarketRowScope and StaffCountryScope::coversEveryInventoryLocation), which is the first caller that question ever had. Every action has a rule in StaffIntegrationRoutes. |
@@ -1118,8 +1158,10 @@ still an admin controller, nothing more), with what is done about them:
 | `Admin\Order\RefundController` | scoped in slice 2 | A refund request follows the country of the product of the order line it is about. The refund lists, their exports, the details and the decision on a request go through the scope of the refund requests and the rules of StaffOrderRoutes. |
 | `Admin\Telemetry\AnalyticsController` | scoped in slice 3 | The analytics export by product counts the products of every country, so it is unavailable to a restricted employee (StaffOrderRoutes). |
 | `Admin\Order\DeliverySyriaDispatchController` | scoped in slice 2 | Dispatches an order to the Delivery Syria courier by its id: an order route like the order screens (StaffOrderRoutes). It reads no product. |
+| `Admin\Order\PayLaterOrderController` | scoped in slice 2 | Takes, sends back or gives up the money a buy-now-pay-later provider promised for one order, by the id of the order (StaffOrderRoutes). It reads no product. |
 | `Admin\Customer\CustomerController` | scoped in slice 3 | Lists the orders and refund requests of a customer and counts the orders of each customer (StaffOrderRoutes). It reads no product. |
 | `Admin\Customer\CustomerWalletController` | scoped in slice 3 | The wallet report and a customer's wallet movements, narrowed by the market each ledger row records (StaffCountryLedgerScope; StaffOrderRoutes). It reads no product. |
+| `Admin\Order\PayLaterPromiseController` | scoped in slice 3 | The buy-now-pay-later payments that wait for a person, unavailable to a restricted employee (StaffOrderRoutes). It reads no product. |
 | `Admin\Customer\CustomerLoyaltyController` | scoped in slice 3 | A customer's loyalty movements, narrowed the same way (StaffCountryLedgerScope; StaffOrderRoutes). It reads no product. |
 | `Admin\Deliveryman\DeliveryManController` | scoped in slice 3 | Lists the orders, the earnings and the status history of a delivery man (StaffOrderRoutes). It reads no product. |
 | `Modules\TaxModule\Admin\Reports\AdminTaxReportController` | scoped in slice 3 | The tax report sums the taxes of the orders of the employee's countries (StaffOrderRoutes). It reads no product. |
@@ -1130,6 +1172,10 @@ still an admin controller, nothing more), with what is done about them:
 | `Admin\Marketplace\FulfillmentController` | scoped in slice 5 | The pick, pack and ship queue of the marketplace: a fulfilment names an ORDER and reads no product of its own (StaffMarketplaceRoutes). |
 | `Admin\Marketplace\SellerScorecardController` | scoped in slice 5 | The seller scorecard, refused rather than narrowed: its figures are a seller's across the whole platform and it reads no product of its own (StaffMarketplaceRoutes, every action `unavailable`). |
 | `Admin\Marketplace\SettlementController` | scoped in slice 5 | The settlements, refused rather than narrowed: a seller's money is not split by market and the page reads no product (StaffMarketplaceRoutes, every action `unavailable`). |
+| `Admin\Promotion\FeaturedDealController` | scoped in slice 4 | The featured deals are rows of the same table as the flash deals: the list shows the ones that run in a market of the employee's, and editing one or switching it needs every market it runs in (StaffPromotionRoutes, a:234). It reads no product: a deal's products are managed on the flash deal's screen. |
+| `Admin\Promotion\ClearanceSaleVendorOfferController` | scoped in slice 4 | The clearance sales of the shops: the list holds the ones that run in a market of the employee's, the picker the ones they may change, and putting one on the home page, switching it or taking it off needs every market it runs in (StaffPromotionRoutes, a:234). It reads no product. |
+| `Admin\Promotion\ClearanceSalePrioritySetupController` | scoped in slice 4 | The order the clearance offers are shown in, which every market shares, so it is for an employee of every market (StaffPromotionRoutes, a:234). It reads no product. |
+| `Admin\Settings\PrioritySetupController` | scoped in slice 4 | The order the lists of the shop are shown in. The box of the deals' pages orders the products of every market's deals, so it is for an employee of every market (StaffPromotionRoutes, a:234); the general screen orders no promotion. It reads no product. |
 | `Admin\Settings\ThemeManagementController` | scoped in slice 4 | The theme library, its versions, sections, blocks and assets, and the version EXPORT, each judged by the market of the theme it names (`themes.storefront_country`, F-01; StaffPromotionRoutes). It reads no product: a theme is a shop front, not a catalogue. |
 | `Admin\Settings\ThemeSettingsController` | scoped in slice 4 | The global styles of a theme version -- its branding, colours, typography and layout -- judged by the market of the theme the version it names belongs to (`themes.storefront_country`, F-01; StaffPromotionRoutes, F-15). It reads no product: a palette is a shop front, not a catalogue. |
 | `Admin\Settings\AppBuilderController` | scoped in slice 4 | The App Builder: its screens are left whole, and renaming or deleting a page is judged by the market of the theme that page belongs to (`experience_pages.theme_id` -> `themes.storefront_country`, F-01; StaffPromotionRoutes, F-15). It reads no product: a page of the shop front holds no catalogue of its own. |
@@ -1142,8 +1188,8 @@ It walks the real route table and fails for an admin controller that reads any o
 The scan reads the models, the repositories, the tables, the relations, the services that hold the sums, the wallets, and an order id in a request, in the source of each action and
 in the file of each controller. The scoped controllers are exactly the ones that have rules in `StaffOrderRoutes`, and a test keeps this document in step.
 
-**36 controllers: 6 scoped in slice 2, 14 scoped in slice 3, 1 scoped in slice 4, 3 scoped in slice 5, 5 scoped in slice 6, 5 not needed, 2 out of slice 6.**
-**122 routes read or name an order: 36 scoped in slice 2, 49 scoped in slice 3, 1 scoped in slice 4, 5 scoped in slice 5, 15 scoped in slice 6, 14 not needed, 2 out of slice 6.**
+**38 controllers: 7 scoped in slice 2, 15 scoped in slice 3, 1 scoped in slice 4, 3 scoped in slice 5, 5 scoped in slice 6, 5 not needed, 2 out of slice 6.**
+**129 routes read or name an order: 39 scoped in slice 2, 53 scoped in slice 3, 1 scoped in slice 4, 5 scoped in slice 5, 15 scoped in slice 6, 14 not needed, 2 out of slice 6.**
 
 | Slice | What it takes |
 |---|---|
@@ -1158,6 +1204,8 @@ in the file of each controller. The scoped controllers are exactly the ones that
 | `Admin\Order\OrderController` | 18 | 18 | scoped in slice 2 | Every order screen: the lists per status with their filters and counters, the exports, the details with the neighbours of an order, and every action on an order. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Order\OrderEditController` | 7 | 7 | scoped in slice 2 | The order edit: the order is looked up by id, the product picker is narrowed by the product scope and a product of another country is refused. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Order\DeliverySyriaDispatchController` | 1 | 1 | scoped in slice 2 | Dispatches an order to the Delivery Syria courier by its id: an order route like the order screens. Every action has a rule in StaffOrderRoutes. |
+| `Admin\Order\PayLaterOrderController` | 3 | 3 | scoped in slice 2 | Takes, sends back or gives up the money a buy-now-pay-later provider promised for one order, by the id of the order. Every action has a rule in StaffOrderRoutes. |
+| `Admin\Order\PayLaterPromiseController` | 4 | 4 | scoped in slice 3 | The buy-now-pay-later payments nobody's order explains: most have no order, so there is nothing to judge a restricted employee's countries by, and every action answers them that it is unavailable. |
 | `Admin\Order\RefundController` | 4 | 4 | scoped in slice 2 | The refund requests: the lists, their exports, the details and the decision follow the order line each request is about. Every action has a rule in StaffOrderRoutes. |
 | `Admin\POS\POSController` | 6 | 2 | scoped in slice 2 | The POS grid lists the products of the employee's countries and the filter of the POS orders reads the orders of the scope. Every action has a rule in StaffOrderRoutes. |
 | `Admin\POS\POSOrderController` | 4 | 4 | scoped in slice 2 | Places a POS order only when every product of the cart is the employee's, and forwards a reader of one POS order to the orders screen, which the order.route:id rule narrows before the forward. Every action has a rule in StaffOrderRoutes. |
@@ -1187,7 +1235,7 @@ in the file of each controller. The scoped controllers are exactly the ones that
 | `Admin\Fulfillment\ProviderFulfillmentController` | 5 | 1 | scoped in slice 6 | A provider shipment is a shipment of one order, so it follows that order where a screen asked to be narrowed (StaffCountryOrderScope on ProviderFulfillment, subject `provider_fulfillments`), and an action on one is judged by the order it ships. The provider API logs are the provider's traffic for the whole platform and are refused. Every action has a rule in StaffIntegrationRoutes. |
 | `Admin\SalesChannels\ChannelOrderController` | 7 | 7 | scoped in slice 6 | A channel order belongs to its ACCOUNT, not to an order of ours: order_id stays NULL until we take responsibility for fulfilling it, so the account is the key the row always has. Narrowed in slice 6 by the account (StaffCountryChannelAccountScope). Every action has a rule in StaffIntegrationRoutes. |
 | `Admin\OperationalCosts\ProfitabilityController` | 3 | 1 | scoped in slice 6 | The profit page of ONE sale names an order of ours or a channel order and is judged by whichever it names. The LIST and its export are read by SaleDocumentReader with the query builder and the rollup has no market dimension, so both are refused together rather than narrowing a page whose export hands over every market. Every action has a rule in StaffCostRoutes. |
-| `Admin\Fulfillment\TorodMatchingController` | 13 | 2 | scoped in slice 6 | The Torod matching reads orders twice through the helpers of its own services: the city review reads the shipping-address snapshots of the HELD shipments whose city is unmapped (ProviderCityReview), and approving a match counts the orders still depending on the provider the product has now (ProductProviderAssignmentService::activeOperations). Both belong to the default storefront, like the catalogue they are about: every one of its thirteen actions is `default_market` in StaffIntegrationRoutes. |
+| `Admin\Fulfillment\TorodMatchingController` | 13 | 2 | scoped in slice 6 | The Torod matching reads orders twice through the helpers of its own services: the city review reads the shipping-address snapshots of the HELD shipments whose city is unmapped (ProviderCityReview), and approving a match counts the orders still depending on the provider the product has now (ProductProviderAssignmentService::activeOperations). Both belong to the ACCOUNT the page is for, like the list they are about: every one of its thirteen actions is `carrier_account` in StaffIntegrationRoutes. |
 | `Admin\MyFatoorah\SettingsController` | 10 | 4 | scoped in slice 6 | A payment ATTEMPT names a payment_request_id and not an order -- the order does not exist yet when the attempt is made -- so no row of this monitor can be told apart by market, while its actions refund money and re-run webhooks. Settled in slice 6 by a REFUSAL: every action is `unavailable` in StaffIntegrationRoutes. |
 | `Admin\Deliveryman\DeliveryManCashCollectController` | 2 | 1 | out of slice 6 (owner) | The platform takes the cash a courier is holding, and the figure it acts on is the courier's wallet balance: the cash of every market's orders they delivered, in one column, with no market of its own. A courier belongs to no market in this schema either, so there is nothing to narrow the screen BY, and narrowing it by the orders behind the balance would show a restricted employee a share of a total the balance cannot be split into. StaffOrderRoutes names this family in its own note on the money switch; what a restricted employee may see or collect of a courier's cash is the owner's to say, and until then no scope middleware runs on this screen. |
 | `Admin\Deliveryman\DeliverymanWithdrawController` | 5 | 1 | out of slice 6 (owner) | Deciding a courier's withdrawal request moves the same wallet balance, and is out for the same reason: StaffOrderRoutes' note on the money switch already names this controller as outside that regime, with no scope middleware on it at all, because a courier belongs to no market. |
@@ -1210,6 +1258,7 @@ in the file of each controller. The scoped controllers are exactly the ones that
 | `Admin\Telemetry\AnalyticsController` | `GET admin/analytics/export/{dimension}` |
 | `Modules\TaxModule\Admin\Reports\AdminTaxReportController` |  |
 | `Modules\TaxModule\Admin\Reports\VendorTaxReportController` | `GET admin/report/vendor-tax-report`<br>`GET admin/report/vendor-tax-export` |
+| `Admin\Order\PayLaterPromiseController` | `GET admin/orders/pay-later-promises`<br>`POST admin/orders/pay-later-promises/{attempt}/ask-again`<br>`POST admin/orders/pay-later-promises/{attempt}/cancel`<br>`POST admin/orders/pay-later-promises/{attempt}/refund` |
 
 ### Routes that read or name an order, of the controllers that are not needed
 
@@ -1568,7 +1617,7 @@ lists, restock requests, the bytes of the answers), the real controllers' writes
 a new controller, a path and a parameter and ignores a route outside the admin group.
 
 Slice 2: the scopes of the orders and the refund requests on the models (`StaffOrderScopeTest`: which order and refund each country sees, the unattributed ones, the SQL and the
-queries a list costs), every route of the seven controllers from the real route table (`StaffOrderRoutesTest`: every kind of part, foreign, unknown, junk, lists, the cart, the
+queries a list costs), every route of the eight controllers from the real route table (`StaffOrderRoutesTest`: every kind of part, foreign, unknown, junk, lists, the cart, the
 edit, the bytes of the answers, the order of the middleware, the controllers that register it), the screens through the real controllers (`StaffOrderScreensTest`,
 `StaffPosAndRefundScreensTest`: lists, counters, exports, neighbours, writes, the POS order, the shared layout), and the six-country matrix
 (`StaffSixCountryMatrixTest`: 34 orders and 42 refund requests built from `gcc.storefronts.countries`, and 23 scopes, the six single countries, the fifteen pairs, one triple and

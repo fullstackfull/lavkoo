@@ -14,6 +14,7 @@ use App\Services\ClearanceSaleService;
 use App\Services\ProductService;
 use App\Services\SeoMetaInfoService;
 use App\Services\StockClearanceProductService;
+use App\Services\Storefront\ClearanceSaleMarkets;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -35,7 +36,8 @@ class ClearanceSaleController extends BaseController
         private readonly StockClearanceProductService             $stockClearanceProductService,
         private readonly ProductService                           $productService,
         private readonly SeoMetaInfoService                       $seoMetaInfoService,
-        private readonly SeoMetaInfoRepositoryInterface           $seoMetaInfoRepo
+        private readonly SeoMetaInfoRepositoryInterface           $seoMetaInfoRepo,
+        private readonly ClearanceSaleMarkets                     $clearanceSaleMarkets,
     )
     {
         // Slice 4 of the staff country scopes (GCC-14c): a restricted employee reaches only the products of their own countries
@@ -63,7 +65,17 @@ class ClearanceSaleController extends BaseController
             relations: ['product'],
             dataLimit: 5
         );
-        return view('admin-views.deal.clearance-sale.index', ['clearanceConfig' => $clearanceConfig, 'products' => $products, 'stockClearanceProduct' => $stockClearanceProduct, 'inhouseShop' => $inhouseShop]);
+        return view('admin-views.deal.clearance-sale.index', [
+            'clearanceConfig' => $clearanceConfig,
+            'products' => $products,
+            'stockClearanceProduct' => $stockClearanceProduct,
+            'inhouseShop' => $inhouseShop,
+            'promotionMarkets' => $this->clearanceSaleMarkets,
+            // A sale that is not set up yet names no market, so saving the first one is a change of every market.
+            'mayChangeTheSale' => $clearanceConfig
+                ? $this->clearanceSaleMarkets->mayChange(promotion: $clearanceConfig)
+                : $this->clearanceSaleMarkets->mayChangeWhatEveryMarketShares(),
+        ]);
     }
 
 

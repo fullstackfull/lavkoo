@@ -26,20 +26,11 @@ use App\Services\Storefront\StorefrontResolver;
  * recorded twice; the storefront is resolved from the request exactly as it is on a storefront page, through the
  * `X-Storefront` header the apps send.
  *
- * WHAT IS NOT CLAIMED HERE. The consent KEY is still the market: {@see \App\Models\CustomerMarketingConsent::latestDecision()}
- * reads subject, market, channel and purpose, and the market is the market of the subject's own address
- * ({@see \App\Services\Marketing\MarketingMarket}). Two storefronts of one market still share a decision. The two columns
- * are the record of where and under whom an answer was given, not a second key — see MarketingConsentScope for why
- * re-keying would split the write (a web request, which has a storefront) from the read (a console command and an admin
- * screen, which have none).
- *
- * TEETH, measured on SQLite and on MariaDB 10.11.14. Nine of the eleven go red when the recorder stops resolving the
- * scope, which is the state of every head before this change; eight when the storefront is never resolved; four when the
- * company is read for the MARKET instead of the storefront; one each when a withdrawal stops inheriting the grant's pair
- * and when the registry stops asking whether a company is still active. ONE TOOTH CAME BACK INERT and is recorded rather
- * than tidied away: putting `claimForEmail`'s two hard-coded nulls back breaks nothing, because the recorder now treats a
- * null argument and a missing one alike. The defect moved rather than survived — those two lines were deleted because
- * they are dead and say the opposite of what happens, not because a test caught them.
+ * THE SHOP IS THE KEY. A decision is filed under the market of the shop the person answered on, whatever country they last
+ * had something delivered to ({@see \App\Services\Marketing\MarketingMarket}), and every sender asks under the shop it
+ * writes for, so a console command and an administrator's screen, which are on no storefront, read what a web request wrote.
+ * How the rows recorded before that rule are read is {@see \App\Services\Marketing\MarketingConsentScope}'s, and
+ * AConsentRecordedBeforeShopsWereTheKeyKeepsItsMeaningTest pins it.
  */
 class MarketingConsentScopeTest extends MarketingConsentTestCase
 {
@@ -114,18 +105,11 @@ class MarketingConsentScopeTest extends MarketingConsentTestCase
     }
 
     /**
-     * THE DESIGN DECISION, PINNED: the company is the STOREFRONT'S, not the market's.
-     *
-     * A customer whose own address names Kuwait can stand on the Saudi storefront and tick the box there. The decision
-     * is filed under KW, because that is the market whose senders read it; what the person SAW is the Saudi
-     * storefront's text, under the company that sells there, so that is the company the row names. A row reading "given
-     * on the Saudi storefront, to the Kuwaiti company" would not be a receipt of anything.
-     *
-     * This is the one input on which the alternative reading (always the market's company, because the market's sender
-     * is who acts on the consent) differs, and it is written down in the track's handoff as a question for legal review
-     * rather than settled in code.
+     * A customer whose own address names Kuwait can stand on the Saudi storefront and tick the box there. What the person SAW is
+     * the Saudi storefront's text, under the company that sells there, and it is the Saudi shop they agreed to hear from: the
+     * market, the storefront and the company of the row are all that shop's.
      */
-    public function test_the_company_follows_the_storefront_and_not_the_customers_own_market(): void
+    public function test_a_decision_is_filed_under_the_shop_it_was_given_on_and_not_under_the_customers_address(): void
     {
         $this->switchStorefrontsOn();
         $saudiCompany = $this->registerCompanyIn('SA');
@@ -136,7 +120,7 @@ class MarketingConsentScopeTest extends MarketingConsentTestCase
         $this->subscribe(email: 'kuwaiti-on-saudi@example.test', storefront: 'SA');
 
         $consent = CustomerMarketingConsent::query()->sole();
-        $this->assertSame('KW', $consent->market, 'The market is the market of their own address, and the senders read it.');
+        $this->assertSame('SA', $consent->market, 'The senders of the Saudi shop read it, and the address is not who asked.');
         $this->assertSame('SA', $consent->storefront);
         $this->assertSame((int) $saudiCompany->id, (int) $consent->legal_entity_id);
         $this->assertNotSame((int) $kuwaitiCompany->id, (int) $consent->legal_entity_id);
@@ -167,11 +151,14 @@ class MarketingConsentScopeTest extends MarketingConsentTestCase
 
         $this->assertSame('SA', StorefrontCatalog::country(), 'The bare address has to resolve to the DEFAULT storefront, or there is nothing for the grant to be preferred over.');
 
-        $decisions = CustomerMarketingConsent::query()->orderBy('id')->get();
-        $this->assertSame(['granted', 'withdrawn'], $decisions->pluck('decision')->all());
-        $withdrawal = $decisions->last();
-        $this->assertSame('KW', $withdrawal->storefront, 'The withdrawal took the storefront the click resolved to (the Saudi one) instead of the storefront the person agreed on.');
-        $this->assertSame((int) $kuwaitiCompany->id, (int) $withdrawal->legal_entity_id);
+        $withdrawals = CustomerMarketingConsent::query()->where('decision', CustomerMarketingConsent::DECISION_WITHDRAWN)->get();
+        $this->assertEqualsCanonicalizing(MarketingConsent::PURPOSES, $withdrawals->pluck('purpose')->all());
+        $this->assertSame(
+            ['KW'],
+            $withdrawals->pluck('storefront')->unique()->all(),
+            'The withdrawal took the storefront the click resolved to (the Saudi one) instead of the storefront the person agreed on.',
+        );
+        $this->assertSame([(int) $kuwaitiCompany->id], $withdrawals->pluck('legal_entity_id')->unique()->all());
     }
 
     /**
@@ -188,10 +175,11 @@ class MarketingConsentScopeTest extends MarketingConsentTestCase
             ->get(MarketingUnsubscribeLink::forEmail(email: 'never-asked@example.test', market: 'KW', channel: MarketingConsent::CHANNEL_EMAIL, purpose: MarketingConsent::PURPOSE_NEWSLETTER))
             ->assertOk();
 
-        $withdrawal = CustomerMarketingConsent::query()->sole();
-        $this->assertSame('withdrawn', $withdrawal->decision);
-        $this->assertSame('KW', $withdrawal->storefront);
-        $this->assertSame((int) $kuwaitiCompany->id, (int) $withdrawal->legal_entity_id);
+        $withdrawals = CustomerMarketingConsent::query()->get();
+        $this->assertEqualsCanonicalizing(MarketingConsent::PURPOSES, $withdrawals->pluck('purpose')->all());
+        $this->assertSame(['withdrawn'], $withdrawals->pluck('decision')->unique()->all());
+        $this->assertSame(['KW'], $withdrawals->pluck('storefront')->unique()->all());
+        $this->assertSame([(int) $kuwaitiCompany->id], $withdrawals->pluck('legal_entity_id')->unique()->all());
     }
 
     /**
@@ -257,13 +245,11 @@ class MarketingConsentScopeTest extends MarketingConsentTestCase
     }
 
     /**
-     * The admin panel and the console have no storefront, so a decision recorded there falls back to the market the
-     * decision governs — the shape {@see \App\Services\AuditLogger::marketOf()} already records its own in. Driven
-     * through the recorder because the two senders that run there do not WRITE a decision; what is measured is that the
-     * fallback exists at all, since without it a panel-recorded decision would name no company on a platform that has
-     * one for every market.
+     * The admin panel and the console are on no storefront, so a decision recorded there names the shop of the market it is filed
+     * under, and the company that sells there. Driven through the recorder because nothing that runs there WRITES a decision today;
+     * what is measured is that no row can be filed under nobody while the platform is six shops.
      */
-    public function test_where_nothing_names_a_storefront_the_company_of_the_market_answers(): void
+    public function test_where_no_storefront_is_served_a_decision_names_the_shop_of_the_market_it_is_filed_under(): void
     {
         $this->switchStorefrontsOn();
         $this->registerCompanyIn('SA');
@@ -278,7 +264,7 @@ class MarketingConsentScopeTest extends MarketingConsentTestCase
         );
 
         $consent = CustomerMarketingConsent::query()->sole();
-        $this->assertNull($consent->storefront, 'A console command and a panel are on no storefront, and the row must say so.');
+        $this->assertSame('KW', $consent->storefront);
         $this->assertSame((int) $kuwaitiCompany->id, (int) $consent->legal_entity_id);
     }
 

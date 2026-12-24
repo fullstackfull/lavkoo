@@ -4,6 +4,8 @@ namespace Tests\Feature\Storefront;
 
 use App\Http\Middleware\EnsureStorefrontMaySell;
 use App\Http\Middleware\ResolveStorefront;
+use App\Services\Checkout\OrderCreatorRegister;
+use App\Services\Checkout\PointOfSaleSaleRule;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\AssertionFailedError;
@@ -17,9 +19,10 @@ use Tests\TestCase;
 /**
  * I2-09: every writer of orders says what keeps a storefront that may not sell out of it. A scan of app/, Modules/ and routes/ finds every place that makes a row of `orders` (CREATORS) and every
  * piece of code that calls one (WRITERS: the action of a route, a console command, a payment hook), and the hand-written list says for each writer one of three things: the sale gate
- * (`storefront.sellable`, found on every one of its routes as the router resolves it, whether the route names the gate by its alias, by its class, with a parameter or through a group), an
- * exemption with its reason, or the criterion that will gate it (pending). The test fails when the scan finds a creator or a caller that is not on the list, when a gated writer has a route
- * without the gate, when an exemption has no reason that points at a document, a test or a criterion, and when the pending writers are not exactly the point-of-sale ones (I2-09.0), which gating one of them changes on purpose.
+ * (`storefront.sellable`, found on every one of its routes as the router resolves it, whether the route names the gate by its alias, by its class, with a parameter or through a group), the
+ * till rule (I2-09.0: no storefront serves a till, so its writer asks PointOfSaleSaleRule of the goods on the counter), or an exemption with its reason. The test fails when the scan finds a
+ * creator or a caller that is not on the list, when a gated writer has a route without the gate, when an exemption has no reason that points at a document, a test or a criterion, and when the
+ * writers that ask the till rule are not exactly the point-of-sale ones, each through a file OrderCreatorRegister says asks it.
  *
  * The spellings the scan finds, and what it cannot see (a table named by a constant or a variable, a class named by a string or called through a callable, a receiver the file does not declare as
  * an Order, a builder of the model kept in a variable, a class that extends a creator's class and is called by its own name, another model over the table, a copy of a fetched order), are
@@ -52,14 +55,17 @@ class StorefrontOrderWritersTest extends TestCase
     /** What an exemption points at, besides saying why: a document of the repository, a test of it, or a criterion of the tracker. */
     private const REASON_POINTER = '/\bdocs\/[\w\/.-]+\.md\b|\b[A-Z]\w*Test\b|\b[A-Z]{1,3}\d*-\d{2}(?:\.\d+)?\b/';
 
-    private const POS_CRITERION = 'I2-09.0';
-
     private const GENERATE_ORDER = 'App\Utils\OrderManager::generateOrder';
 
     private const REPOSITORY_ADD = 'App\Repositories\OrderRepository::add';
 
     /** The one writer of a counter sale, which both panel tills call and nothing else may. */
     private const TILL_SALE_WRITER = 'App\Services\Pos\TillSaleWriter::place';
+
+    /** Where the two panel tills and the seller app's till ask the rule, as OrderCreatorRegister names its files. */
+    private const PANEL_TILLS_ASK_IN = 'app/Services/Pos/TillSaleWriter.php';
+
+    private const SELLER_TILL_ASKS_IN = 'app/Http/Controllers/RestAPI/v3/seller/POSController.php';
 
     private const SELLER_POS = 'App\Http\Controllers\RestAPI\v3\seller\POSController::place_order';
 
@@ -91,7 +97,7 @@ class StorefrontOrderWritersTest extends TestCase
 
     /**
      * Every writer: the code that places an order. `entry_points` are the routes that run it, written as the route's name or, when it has none, its method and URI. `started_by` is the action of
-     * the routes that start what a writer without a route settles. One of `gate`, `exempt` (a reason) or `pending` (the criterion that will gate it).
+     * the routes that start what a writer without a route settles. One of `gate`, `asks_in` (the file that asks the till rule for it) or `exempt` (a reason).
      */
     private const WRITERS = [
         'App\Http\Controllers\RestAPI\v1\OrderController::place_order' => [
@@ -118,25 +124,25 @@ class StorefrontOrderWritersTest extends TestCase
             'exempt' => 'A payment gateway reports a payment that has already been taken, so the order has to follow it even when the storefront was stopped after the payment started (GCC-12 keeps payments and webhook processing running; StorefrontStopContinuityTest drives it). The payment is started by the routes of PaymentController::payment, which carry the sale gate, and the order is built in the storefront recorded with that payment (PaymentStorefront).',
         ],
         'App\Http\Controllers\Admin\POS\POSOrderController::placeOrder' => [
-            'creator' => self::REPOSITORY_ADD, 'kind' => self::POS, 'entry_points' => ['admin.pos.place-order'], 'pending' => self::POS_CRITERION,
+            'creator' => self::REPOSITORY_ADD, 'kind' => self::POS, 'entry_points' => ['admin.pos.place-order'], 'asks_in' => self::PANEL_TILLS_ASK_IN,
         ],
         'App\Http\Controllers\Vendor\POS\POSOrderController::placeOrder' => [
-            'creator' => self::REPOSITORY_ADD, 'kind' => self::POS, 'entry_points' => ['vendor.pos.order-place'], 'pending' => self::POS_CRITERION,
+            'creator' => self::REPOSITORY_ADD, 'kind' => self::POS, 'entry_points' => ['vendor.pos.order-place'], 'asks_in' => self::PANEL_TILLS_ASK_IN,
         ],
         self::SELLER_POS => [
-            'creator' => self::SELLER_POS, 'kind' => self::POS, 'entry_points' => ['POST api/v3/seller/pos/place-order'], 'pending' => self::POS_CRITERION,
+            'creator' => self::SELLER_POS, 'kind' => self::POS, 'entry_points' => ['POST api/v3/seller/pos/place-order'], 'asks_in' => self::SELLER_TILL_ASKS_IN,
         ],
         'App\Http\Controllers\Admin\SalesChannels\ChannelOrderController::dispatchToProvider' => [
             'creator' => self::MATERIALIZER, 'kind' => self::MARKETPLACE_IMPORT, 'entry_points' => ['admin.sales-channels.orders.dispatch'],
-            'exempt' => 'A channel order is a sale the marketplace has made and been paid for; the internal order only fulfils it (docs/sales-channels/architecture.md, "Channel orders are not storefront orders"), it has no customer, and a dispatch is started by an administrator or by the schedule with no request bound to a storefront. The owner has recorded no rule for a stopped storefront: this is what the code does today, pinned by ChannelOrderSaleGateTest (I2-09.1), and whether a stopped storefront should also stop the dispatch is the owner\'s decision.',
+            'exempt' => 'The marketplace has already sold the order and been paid for it, so there is no sale here for the gate to refuse, and OrderCreatorRegister declares it so (M2-06; docs/sales-channels/architecture.md, "Channel orders are not sales of our storefront"). One placed before its market was stopped is processed to the end, as I2-09 says; one placed after the stop is held for a person, behind gcc.sales_channels.dispatch.an_order_placed_after_the_stop. ChannelOrderSaleGateTest pins that the sale gate is not asked.',
         ],
         'App\Console\Commands\SalesChannelsDispatchCommand::dispatchOne' => [
             'creator' => self::MATERIALIZER, 'kind' => self::MARKETPLACE_IMPORT, 'entry_points' => [],
-            'exempt' => 'The schedule (channels:dispatch, every five minutes, doing nothing unless every dispatch switch is on) runs the same dispatcher as the administrator\'s button, with no request and so no storefront; whatever the owner decides for the dispatch from the panel (I2-09.1, ChannelOrderSaleGateTest) holds for it.',
+            'exempt' => 'The schedule (channels:dispatch, every five minutes, doing nothing unless every dispatch switch is on) runs the same dispatcher as the administrator\'s button, over the same orders, so it is exempt for the same reason (M2-06, ChannelOrderSaleGateTest).',
         ],
     ];
 
-    /** I2-09.0: the point-of-sale writers. The sale gate does not cover them yet. Gating one of them takes it off this list and off the pending ones, on purpose. */
+    /** I2-09.0: the point-of-sale writers. No storefront serves a till, so the sale gate has none to judge and the writer asks the till rule instead. */
     private const POS_WRITERS = [
         'App\Http\Controllers\Admin\POS\POSOrderController::placeOrder',
         'App\Http\Controllers\RestAPI\v3\seller\POSController::place_order',
@@ -154,7 +160,7 @@ class StorefrontOrderWritersTest extends TestCase
         $unlisted = array_values(array_diff(array_keys($found), array_keys(self::CREATORS)));
         $gone = array_values(array_diff(array_keys(self::CREATORS), array_keys($found)));
 
-        $this->assertSame([], $unlisted, 'Code that makes a row of orders is not on the list (CREATORS, WRITERS). Say what keeps a storefront that may not sell out of it: the sale gate on its routes, the reason it is exempt, or the criterion that will gate it. Found: ' . json_encode(array_intersect_key($found, array_flip($unlisted))));
+        $this->assertSame([], $unlisted, 'Code that makes a row of orders is not on the list (CREATORS, WRITERS). Say what keeps a storefront that may not sell out of it: the sale gate on its routes, the till rule its own code asks, or the reason it is exempt. Found: ' . json_encode(array_intersect_key($found, array_flip($unlisted))));
         $this->assertSame([], $gone, 'A listed creator no longer makes a row of orders (renamed, moved or removed): take it off the list, or rename it.');
     }
 
@@ -194,19 +200,19 @@ class StorefrontOrderWritersTest extends TestCase
 
     // ---- the list -------------------------------------------------------------------------------------------------------------------------
 
-    public function test_every_writer_has_a_known_kind_a_creator_and_exactly_one_of_a_gate_a_reasoned_exemption_or_a_pending_criterion(): void
+    public function test_every_writer_has_a_known_kind_a_creator_and_exactly_one_of_a_gate_the_till_rule_or_a_reasoned_exemption(): void
     {
         foreach (self::WRITERS as $writer => $entry) {
             $this->assertContains($entry['kind'], self::KINDS, "{$writer} has no known kind.");
             $this->assertArrayHasKey($entry['creator'], self::CREATORS, "{$writer} reaches a creator that is not listed.");
 
-            $statuses = array_values(array_intersect(array_keys($entry), ['gate', 'exempt', 'pending']));
-            $this->assertCount(1, $statuses, "{$writer} must say exactly one of gate, exempt or pending.");
+            $statuses = array_values(array_intersect(array_keys($entry), ['gate', 'asks_in', 'exempt']));
+            $this->assertCount(1, $statuses, "{$writer} must say exactly one of gate, asks_in or exempt.");
 
             match ($statuses[0]) {
                 'gate' => $this->assertTrue($entry['gate'], "{$writer} is gated: say gate => true."),
+                'asks_in' => $this->assertFileExists(base_path($entry['asks_in']), "{$writer} asks the till rule: name the file that asks it."),
                 'exempt' => $this->assertAReason(reason: $entry['exempt'], subject: "{$writer} is exempt"),
-                'pending' => $this->assertMatchesRegularExpression('/^I\d+-\d{2}\.\d+$/', (string) $entry['pending'], "{$writer} is pending: name the criterion that will gate it."),
             };
         }
     }
@@ -269,21 +275,19 @@ class StorefrontOrderWritersTest extends TestCase
         }
     }
 
-    public function test_the_pending_writers_are_exactly_the_point_of_sale_ones_and_none_of_them_carries_the_gate_yet(): void
+    public function test_the_writers_that_ask_the_till_rule_are_exactly_the_point_of_sale_ones_each_in_a_file_the_register_says_asks_it(): void
     {
-        $pending = array_keys(array_filter(self::WRITERS, static fn (array $entry): bool => isset($entry['pending'])));
-        sort($pending);
+        $asking = array_filter(self::WRITERS, static fn (array $entry): bool => isset($entry['asks_in']));
+        ksort($asking);
 
-        $this->assertSame(self::POS_WRITERS, $pending, 'The pending list is not exactly the point-of-sale writers (I2-09.0). Gating one of them takes it off POS_WRITERS and off the pending list together, on purpose, and no other writer may be pending.');
-
-        foreach ($pending as $writer) {
-            $this->assertSame(self::POS, self::WRITERS[$writer]['kind'], "{$writer} is pending and is not a point-of-sale writer.");
-            $this->assertSame(self::POS_CRITERION, self::WRITERS[$writer]['pending']);
-
-            foreach (self::WRITERS[$writer]['entry_points'] as $entryPoint) {
-                $this->assertFalse($this->carriesTheSaleGate(route: $this->routeOf(entryPoint: $entryPoint)), "[{$entryPoint}] now carries the sale gate: move {$writer} from pending to gate, and off POS_WRITERS.");
-            }
-        }
+        $this->assertSame(self::POS_WRITERS, array_keys($asking), 'The writers that ask the till rule are not exactly the point-of-sale ones (I2-09.0): a counter sale that stops asking it, or another writer that starts to, changes POS_WRITERS on purpose.');
+        $this->assertSame([self::POS], array_values(array_unique(array_column($asking, 'kind'))));
+        $this->assertEqualsCanonicalizing(
+            array_keys(OrderCreatorRegister::thatAskTheSaleRule()),
+            array_values(array_unique(array_column($asking, 'asks_in'))),
+            'This list and OrderCreatorRegister disagree about which files ask the till rule. That the code there calls it is OrderCreatorsAreAccountedForTest\'s.',
+        );
+        $this->assertTrue(config(PointOfSaleSaleRule::SETTING), 'The till rule ships on. With it off nothing keeps a stopped market out of a counter sale.');
     }
 
     public function test_an_exempt_writer_is_one_the_gate_does_not_cover_and_what_a_writer_without_a_route_settles_was_started_behind_the_gate(): void
@@ -313,11 +317,15 @@ class StorefrontOrderWritersTest extends TestCase
         $this->assertGreaterThan(0, $started);
     }
 
-    public function test_current_behaviour_the_point_of_sale_routes_are_bound_to_no_storefront(): void
+    /** A till is judged by the goods on its counter and never by a storefront its request names, so its route may carry neither the resolver nor the gate that reads what the resolver bound. */
+    public function test_the_point_of_sale_routes_are_bound_to_no_storefront_and_carry_no_gate_that_would_judge_one(): void
     {
         foreach (self::POS_WRITERS as $writer) {
             foreach (self::WRITERS[$writer]['entry_points'] as $entryPoint) {
-                $this->assertNotContains(self::STOREFRONT_RESOLVER, $this->middlewareClassesOf(route: $this->routeOf(entryPoint: $entryPoint)), "[{$entryPoint}] runs the storefront resolver now, so its request is bound to a storefront and the sale gate would judge that one: what I2-09.0 has to decide changes.");
+                $middleware = $this->middlewareClassesOf(route: $this->routeOf(entryPoint: $entryPoint));
+
+                $this->assertNotContains(self::STOREFRONT_RESOLVER, $middleware, "[{$entryPoint}] runs the storefront resolver now, so its request is bound to a storefront the goods on the counter may not belong to.");
+                $this->assertNotContains(self::SALE_GATE, $middleware, "[{$entryPoint}] carries the sale gate now, which judges the storefront of the request and not the market of the goods.");
             }
         }
     }

@@ -1,0 +1,569 @@
+{
+    "read_by": "docs/gcc/tools/each_approval_precedes_its_work.php, which checks every claim here against the documents and the history. A new dated heading in DECISIONS.md, OWNER_DECISION_REGISTER.md or STATUS.md needs an entry: `work`, the commits it allowed, or `not_placed`, the reason the history cannot place it.",
+    "approvals": [
+        {
+            "key": "grading-and-gcc-21",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "Owner decisions, 2026-11-22",
+            "date": "2026-11-22",
+            "first_words": "Recorded verbatim in substance from the owner's instruction of 2026-11-22",
+            "work": {
+                "e27c84f3": "GCC-21, stages A and B"
+            }
+        },
+        {
+            "key": "wallets",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-11-23 — Owner decision: per-country wallets",
+            "date": "2026-11-23",
+            "work": {
+                "5694ae6b": "E-07, balances carried into one market's accounts"
+            },
+            "note": "Dormant tables and readers for such accounts were written before it, on feature branches the charter allows."
+        },
+        {
+            "key": "master-switch",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-11-24 — Owner decision: the master storefront switch",
+            "date": "2026-11-24",
+            "work": {
+                "0904fc6e": "A1-02, the check against legacy mode with a second market live"
+            }
+        },
+        {
+            "key": "the-five",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-12-19 — Owner decision: the five of the closure report",
+            "date": "2026-12-19",
+            "work": {
+                "8e199344": "decision 56, nine criteria withdrawn",
+                "f6e562d3": "decision 37, eleven criteria restated",
+                "dcb04795": "decisions 1 and 46 recorded"
+            },
+            "note": "Decision 40, branch protection, is an administrator's act and has left no commit."
+        },
+        {
+            "key": "37-carried-out",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-12-20 — Decision 37 carried out",
+            "date": "2026-12-20",
+            "approves_nothing": "Reports how an approval of 2026-12-19 was carried out. It approves nothing of its own; the work is placed under that approval."
+        },
+        {
+            "key": "1-carried-out",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-12-20 — Decision 1 carried out",
+            "date": "2026-12-20",
+            "approves_nothing": "Reports how an approval of 2026-12-19 was carried out. It approves nothing of its own; the work is placed under that approval."
+        },
+        {
+            "key": "46-carried-out",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-12-20 — Decision 46 carried out",
+            "date": "2026-12-20",
+            "approves_nothing": "Reports how an approval of 2026-12-19 was carried out. It approves nothing of its own; the work is placed under that approval."
+        },
+        {
+            "key": "data-copy",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-12-20 — Owner decision: the structure-and-data copy is authorised",
+            "date": "2026-12-20",
+            "not_placed": "What it allows is a copy on a disposable host. That leaves no commit in any of the three repositories, so the history cannot place it."
+        },
+        {
+            "key": "no-class-named",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-12-20 — GCC-20's write levels: the groundwork is done",
+            "date": "2026-12-20",
+            "approves_nothing": "Says that no class was named, so it approves nothing."
+        },
+        {
+            "key": "level-2",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-12-20 — Owner decision: GCC-20 **level 2 only**",
+            "date": "2026-12-20",
+            "work": {
+                "d35279fb": "level 2 can be granted, and buys nothing yet",
+                "870c4eb8": "slice L2-1",
+                "9608c851": "slice L2-2",
+                "53c26e24": "slice L2-3",
+                "212897f9": "slice L2-4",
+                "ce8f5fc6": "slice L2-5",
+                "c0f75361": "slice L2-6"
+            }
+        },
+        {
+            "key": "l2-1",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-12-20 — GCC-20 level 2, slice L2-1",
+            "date": "2026-12-20",
+            "approves_nothing": "Reports one slice of the work that the owner's decision on level 2 allows. It approves nothing of its own; the slice is placed under that decision."
+        },
+        {
+            "key": "l2-2",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-12-20 — GCC-20 level 2, slice L2-2",
+            "date": "2026-12-20",
+            "approves_nothing": "Reports one slice of the work that the owner's decision on level 2 allows. It approves nothing of its own; the slice is placed under that decision."
+        },
+        {
+            "key": "l2-3",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-12-20 — GCC-20 level 2, slice L2-3",
+            "date": "2026-12-20",
+            "approves_nothing": "Reports one slice of the work that the owner's decision on level 2 allows. It approves nothing of its own; the slice is placed under that decision."
+        },
+        {
+            "key": "l2-4",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-12-20 — GCC-20 level 2, slice L2-4",
+            "date": "2026-12-20",
+            "approves_nothing": "Reports one slice of the work that the owner's decision on level 2 allows. It approves nothing of its own; the slice is placed under that decision."
+        },
+        {
+            "key": "l2-5",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-12-20 — GCC-20 level 2, slice L2-5",
+            "date": "2026-12-20",
+            "approves_nothing": "Reports one slice of the work that the owner's decision on level 2 allows. It approves nothing of its own; the slice is placed under that decision."
+        },
+        {
+            "key": "l2-6",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-12-20 — GCC-20 level 2, slice L2-6",
+            "date": "2026-12-20",
+            "approves_nothing": "Reports one slice of the work that the owner's decision on level 2 allows. It approves nothing of its own; the slice is placed under that decision."
+        },
+        {
+            "key": "list-c",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-12-20 — The owner DELEGATED list C",
+            "date": "2026-12-20",
+            "work": {
+                "14a089cf": "the first ruling carried into code: what a payment is worth"
+            }
+        },
+        {
+            "key": "p0-ids",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "Security decision — the fate of the 23 explicit P0 ids",
+            "date": "2026-12-20",
+            "approves_nothing": "A decision taken under the delegation of 2026-12-20 and not an approval by the owner. Its date is the delegation's, which is placed above."
+        },
+        {
+            "key": "copied-on-22-december",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-12-22 — Decisions that stood in two other files",
+            "date": "2026-12-22",
+            "approves_nothing": "Says itself that nothing in it was decided on that day. Each part of the copy is listed by its own date."
+        },
+        {
+            "key": "six-of-24-november-copied",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "The owner's, recorded on 2026-11-24",
+            "date": "2026-11-24",
+            "not_placed": "A copy, made on 2026-12-22, of what `EXECUTION_STATE.md` has held since 2026-11-24. The decisions are placed there, by the words that were written first."
+        },
+        {
+            "key": "five-of-26-november-copied",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "The owner's, of 2026-11-26, on the findings of the five-track round",
+            "date": "2026-11-26",
+            "not_placed": "A copy, made on 2026-12-22, of what `EXECUTION_STATE.md` has held since 2026-11-26. The decisions are placed there, by the words that were written first."
+        },
+        {
+            "key": "under-the-charter",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "Taken under the charter on 2026-12-19",
+            "date": "2026-12-19",
+            "approves_nothing": "Decisions taken under the charter and not approvals by the owner. The charter is an approval document of its own and is placed among those."
+        },
+        {
+            "key": "round-21",
+            "in": "docs/gcc/OWNER_DECISION_REGISTER.md",
+            "heading": "0a. ANSWERED — round 21 may be merged into `main`",
+            "date": "2026-12-15",
+            "first_words": "round 21 may be merged",
+            "quoted_in": "d6ab662b",
+            "quote": "Merged on the owner's authorization of 2026-12-15",
+            "work": {
+                "d6ab662b": "the merge of pull request 230"
+            }
+        },
+        {
+            "key": "round-22-draft",
+            "in": "docs/gcc/OWNER_DECISION_REGISTER.md",
+            "heading": "0b. ANSWERED — a draft pull request is to be prepared for round 22",
+            "date": "2026-12-15",
+            "not_placed": "What it allows is opening one draft pull request, which is no commit. Pull request 231 was opened from `66bdb77c`, the commit that first wrote this answer down."
+        },
+        {
+            "key": "round-22",
+            "in": "docs/gcc/OWNER_DECISION_REGISTER.md",
+            "heading": "0c. ANSWERED — round 22 may be merged into `main`",
+            "date": "2026-12-15",
+            "first_words": "round 22 may be merged into `main`",
+            "quoted_in": "07699b5a",
+            "quote": "Merged on the owner's authorization of 2026-12-16",
+            "work": {
+                "07699b5a": "the merge of pull request 231"
+            },
+            "note": "The two disagree on the day of the answer: the heading says 2026-12-15 and the merge 2026-12-16."
+        },
+        {
+            "key": "round-23",
+            "in": "docs/gcc/OWNER_DECISION_REGISTER.md",
+            "heading": "0d. ANSWERED — \"ادمج عند الأخضر\": round 23 may be merged into `main`",
+            "date": "2026-12-16",
+            "first_words": "round 23 may be merged into `main`",
+            "work": {
+                "1684e835": "the merge of pull request 232"
+            },
+            "note": "The section says that the question was put and answered before the merge. Nothing written before the merge says so."
+        },
+        {
+            "key": "eleven-restated",
+            "in": "docs/gcc/OWNER_DECISION_REGISTER.md",
+            "heading": "ANSWERED 2026-12-19 — the eleven criterion restatements",
+            "date": "2026-12-19",
+            "not_placed": "The same answer as decision 37 of the five in `DECISIONS.md`, where it was written first and is placed."
+        },
+        {
+            "key": "nine-withdrawn",
+            "in": "docs/gcc/OWNER_DECISION_REGISTER.md",
+            "heading": "ANSWERED 2026-12-19 — the nine criteria whose subject no longer exists",
+            "date": "2026-12-19",
+            "work": {
+                "8e199344": "nine criteria withdrawn"
+            }
+        },
+        {
+            "key": "33-keys",
+            "in": "docs/gcc/OWNER_DECISION_REGISTER.md",
+            "heading": "2a. ANSWERED — \"Move them all\"",
+            "date": "2026-12-15",
+            "first_words": "2a. ANSWERED",
+            "work": {
+                "78422104": "33 translation keys"
+            }
+        },
+        {
+            "key": "47-keys",
+            "in": "docs/gcc/OWNER_DECISION_REGISTER.md",
+            "heading": "2b. ANSWERED — \"Move them all\" again",
+            "date": "2026-12-15",
+            "first_words": "2b. ANSWERED",
+            "work": {
+                "b7e6cbef": "47 translation keys"
+            }
+        },
+        {
+            "key": "5-keys",
+            "in": "docs/gcc/OWNER_DECISION_REGISTER.md",
+            "heading": "2c. ANSWERED — \"Move them all\", a third time",
+            "date": "2026-12-15",
+            "first_words": "2c. ANSWERED",
+            "work": {
+                "ea0f0e6e": "5 translation keys"
+            }
+        },
+        {
+            "key": "two-sentences",
+            "in": "docs/gcc/OWNER_DECISION_REGISTER.md",
+            "heading": "2d. OPEN — two sentences",
+            "date": "2026-12-18",
+            "approves_nothing": "An open question: nothing is approved."
+        },
+        {
+            "key": "gcc-20-request",
+            "in": "docs/gcc/STATUS.md",
+            "heading": "2026-11-12 — GCC-20 new owner request",
+            "date": "2026-11-12",
+            "approves_nothing": "Says itself that no application code change is authorised, so it approves nothing."
+        },
+        {
+            "key": "charter",
+            "in": "docs/gcc/STATUS.md",
+            "heading": "2026-11-12 — Owner approved standing autonomous branch development",
+            "date": "2026-11-12",
+            "not_placed": "Points to `AUTONOMOUS_DEVELOPMENT_CHARTER.md`, which is an approval document of its own and is placed among those."
+        },
+        {
+            "key": "one-branch",
+            "in": "docs/gcc/STATUS.md",
+            "heading": "2026-11-24 — One branch, merged into `main` after its tests",
+            "date": "2026-11-24",
+            "only_for_branch": "gcc/development",
+            "work": {
+                "583a5526": "the first stage merged after it"
+            }
+        },
+        {
+            "key": "tracked-elsewhere",
+            "in": "docs/gcc/STATUS.md",
+            "sentence": "a pointer, by the owner's decision of 2026-11-19",
+            "date": "2026-11-19",
+            "not_placed": "Says that part of the work is tracked outside these repositories. What it allowed is not here to be read."
+        },
+        {
+            "key": "six-of-24-november",
+            "in": "docs/gcc/EXECUTION_STATE.md",
+            "sentence": "Owner decisions taken (do not re-ask)",
+            "date": "2026-11-24",
+            "history": "gcc/r14-integration",
+            "work": {
+                "ffa1efdc": "A1-17, a broadcast on its own market's topic",
+                "410f8c59": "F-13, a market's own name and logos",
+                "00d2ec58": "I2-09, the sale gate at the three tills"
+            },
+            "note": "Read here for the six decisions first written on 2026-11-24. A1-02 is placed under its own heading in `DECISIONS.md`. A1-03 carries out GCC-19 of that file, and its work (`998257be`) was there before these words. E-02 has no work yet."
+        },
+        {
+            "key": "five-of-26-november",
+            "in": "docs/gcc/EXECUTION_STATE.md",
+            "heading": "Taken 2026-11-26, on the five-track round's findings",
+            "date": "2026-11-26",
+            "history": "gcc/r14-integration",
+            "work": {
+                "203c1051": "a coupon's limits, inside the order's own transaction",
+                "75636aa5": "a percentage coupon, judged by its share of the total",
+                "5931ae7a": "the order-status push, after the order's own commit",
+                "5fe734b5": "a market's redirects for search engines",
+                "de925a1c": "the proofs of the stop that redirects"
+            },
+            "note": "`STATUS.md` reports these five as implemented. The stop that redirects was already on the round's branch (`0a74c4e8`), and the decision accepted it on condition of the proofs."
+        },
+        {
+            "key": "round-14",
+            "in": "docs/gcc/handoffs/2026-12-06-ROUND-14-MERGE-HANDOFF.md",
+            "sentence": "**Pre-approval to merge into `main`** once the final gates pass.",
+            "date": "2026-12-06",
+            "history": "gcc/r14-integration",
+            "work": {
+                "7df7b0f0": "the merge of pull request 219"
+            },
+            "note": "The branch was squashed, so on `main` the words arrive with the merge itself. They were first written on the branch."
+        }
+    ],
+    "merges": {
+        "lavkoo": {
+            "from": "ebe35e87",
+            "to": "1684e835",
+            "before": "The earlier merges of this `main`, the last of them on 2026-11-11 (`f61939f8`), are older than the first approval in the repository (`c8b6ed3e`, 2026-11-12).",
+            "groups": [
+                {
+                    "from": "ebe35e87",
+                    "to": "fb7753af",
+                    "rests_on": "counter-example",
+                    "why": "No message and no document written before them names an approval. `DECISIONS.md` had repeated the day before that nothing merges into `main` without the owner's own (`0b2d16fe`), and the first word quoted is in `28e2cf5e`, hours later and about other work."
+                },
+                {
+                    "from": "28e2cf5e",
+                    "to": "a6af5b6f",
+                    "rests_on": "words",
+                    "quoted_in": "itself",
+                    "quote": "owner's instruction to land the ready work now",
+                    "note": "Item 4 of the decision on per-country wallets, written five minutes before the first of these (`5495940d`), also lets independent fixes merge once their required tests pass. The messages do not name it."
+                },
+                {
+                    "from": "90cee361",
+                    "to": "b3d55343",
+                    "rests_on": "words",
+                    "quoted_in": "28e2cf5e",
+                    "quote": "owner's instruction to land the ready work now",
+                    "note": "The same item 4 (`5495940d`) was written before these too, and their messages do not name it."
+                },
+                {
+                    "from": "32b90e98",
+                    "to": "32b90e98",
+                    "rests_on": "counter-example",
+                    "why": "It merged E-05, which `DECISIONS.md` had held back by name an hour and a half before (`5495940d`, item 3 of the per-country wallets), until it agreed with that decision. The message names no release of the hold, the words of `cf53814e` came after it, and the test cases the decision named were replaced on the next day by `9d603e12`. The wallet of a country with its own currency stayed closed throughout."
+                },
+                {
+                    "from": "02860395",
+                    "to": "ab1ff040",
+                    "rests_on": "words",
+                    "quoted_in": "cf53814e",
+                    "quote": "Owner's final decision: every real piece of work goes into main",
+                    "note": "The same message lets what fails be repaired after the assembly. That is wider than item 4 of `5495940d`, by which a fix merges once its required tests pass."
+                },
+                {
+                    "from": "d55b4646",
+                    "to": "a7769f5f",
+                    "rests_on": "words",
+                    "quoted_in": "cf53814e",
+                    "quote": "Owner's final decision: every real piece of work goes into main",
+                    "note": "That was said about the assembly of the day before. The instruction of 2026-11-24 in `STATUS.md`, that each tested stage is merged, was written down only after the last of these (`2b595171`, 15:43)."
+                },
+                {
+                    "from": "583a5526",
+                    "to": "dabad3b1",
+                    "rests_on": "approval",
+                    "approval": "one-branch",
+                    "note": "The instruction is for a TESTED stage, and no CI run shows that these were: GitHub lists none for the heads they merged (`e8cf6e38`, `487b0eac`). The first message says that run 651 was cancelled and claims local runs, the second claims one directory. The runs on `main` after them, 652 and 653, failed. The second merge put back, a minute later, a test file the first had lost."
+                },
+                {
+                    "from": "ca4f68e0",
+                    "to": "ce536e2a",
+                    "rests_on": "approval",
+                    "approval": "one-branch"
+                },
+                {
+                    "from": "7df7b0f0",
+                    "to": "7df7b0f0",
+                    "rests_on": "approval",
+                    "approval": "round-14"
+                },
+                {
+                    "from": "dd06beaa",
+                    "to": "8feba418",
+                    "rests_on": "counter-example",
+                    "why": "They came from branches of their own, which the instruction of 2026-11-24 does not cover. Their messages name no approval, and the descriptions of pull requests 221 and 225 call each a draft (\"Draft, deliberately\", \"Still a draft\")."
+                },
+                {
+                    "from": "6e6d4ea4",
+                    "to": "6e6d4ea4",
+                    "rests_on": "counter-example",
+                    "why": "The description of its pull request, 226, says \"Draft, and not a request to merge\", that the charter keeps merging to `main` outside what a session may do, and that its money paths want a finance and a security review before any merge. The merge's message names no approval and no review. It came from a branch of its own, which the instruction of 2026-11-24 does not cover."
+                },
+                {
+                    "from": "93551da3",
+                    "to": "93551da3",
+                    "rests_on": "counter-example",
+                    "why": "It came from a branch of its own, which the instruction of 2026-11-24 does not cover. Neither its message nor the description of pull request 227 names an approval."
+                },
+                {
+                    "from": "47b612a9",
+                    "to": "47b612a9",
+                    "rests_on": "counter-example",
+                    "why": "It came from a branch of its own, which the instruction of 2026-11-24 does not cover. Its message names no approval, and the description of pull request 228 ends \"Draft: for owner review\". Run 1119 on its head (49072485470) had ended two hours before with seven failing test jobs. Three handoffs of 2026-12-12 and 2026-12-13 speak of a \"standing pre-approval\" and quote none; the only one written down is that of round 14."
+                },
+                {
+                    "from": "1a47e320",
+                    "to": "1a47e320",
+                    "rests_on": "counter-example",
+                    "why": "It came from a branch of its own, which the instruction of 2026-11-24 does not cover. Neither its message nor the description of pull request 229 names an approval. The handoffs that speak of a \"standing pre-approval\" quote none, and on the next day the register said that it held no pre-approval of any kind (section 0a)."
+                },
+                {
+                    "from": "d6ab662b",
+                    "to": "d6ab662b",
+                    "rests_on": "words",
+                    "quoted_in": "itself",
+                    "quote": "Merged on the owner's authorization of 2026-12-15"
+                },
+                {
+                    "from": "07699b5a",
+                    "to": "07699b5a",
+                    "rests_on": "words",
+                    "quoted_in": "itself",
+                    "quote": "Merged on the owner's authorization of 2026-12-16"
+                },
+                {
+                    "from": "1684e835",
+                    "to": "1684e835",
+                    "rests_on": "counter-example",
+                    "why": "Its message names no approval, and the description of pull request 232 still said that merging it needs the owner's separate word. The register dates the answer to the same day, and that was first written after the merge (section 0d)."
+                }
+            ]
+        },
+        "lavkooapp": {
+            "from": "9743e5ed",
+            "through": ["6fc98da3"],
+            "to": "e5134be2",
+            "before": "This `main` has no earlier merge.",
+            "groups": [
+                {
+                    "from": "9743e5ed",
+                    "to": "9743e5ed",
+                    "rests_on": "counter-example",
+                    "why": "Its message names no approval, and `DECISIONS.md` of this repository had repeated that morning that nothing merges into `main` without the owner's own (`0b2d16fe`)."
+                },
+                {
+                    "from": "7c28f193",
+                    "to": "7c28f193",
+                    "rests_on": "words",
+                    "quoted_in": "itself",
+                    "quote": "applying the owner's unification rule to this repository"
+                },
+                {
+                    "from": "78fa518b",
+                    "to": "446ea005",
+                    "rests_on": "approval",
+                    "approval": "one-branch"
+                },
+                {
+                    "from": "34594214",
+                    "to": "34594214",
+                    "rests_on": "words",
+                    "approval": "round-14",
+                    "short_of": "The pre-approval was given for round 14, and this is that round's branch in this repository. It names the pull request of the server and not the apps. That the owner's order had named the apps too was first written two hours after this merge (`6c5bd487`)."
+                },
+                {
+                    "from": "0ef7f9c8",
+                    "to": "5389391d",
+                    "rests_on": "counter-example",
+                    "why": "They came from branches of their own, which the instruction of 2026-11-24 does not cover. Neither their messages nor the descriptions of pull requests 31, 32, 33 and 35 name an approval."
+                },
+                {
+                    "from": "6fc98da3",
+                    "to": "6fc98da3",
+                    "rests_on": "words",
+                    "quoted_in": "itself",
+                    "quote": "The owner approved this merge on 2026-12-18"
+                },
+                {
+                    "from": "e5134be2",
+                    "to": "e5134be2",
+                    "rests_on": "counter-example",
+                    "why": "Its message names no approval, it came by no pull request, and no record here speaks of an approval. It joined `main` to another line of work, which was then pushed to `main`."
+                }
+            ]
+        },
+        "lavkooappseller": {
+            "from": "2fba4835",
+            "to": "60b3efb4",
+            "before": "This `main` has no earlier merge.",
+            "groups": [
+                {
+                    "from": "2fba4835",
+                    "to": "2fba4835",
+                    "rests_on": "counter-example",
+                    "why": "Its message names no approval of the merge, and `DECISIONS.md` of this repository had repeated the day before that nothing merges into `main` without the owner's own (`0b2d16fe`)."
+                },
+                {
+                    "from": "def6b880",
+                    "to": "def6b880",
+                    "rests_on": "approval",
+                    "approval": "wallets",
+                    "note": "Item 4 lets an independent fix merge once its tests pass, and the section's last words name this one: the version of this app is raised to meet the minimum the server publishes."
+                },
+                {
+                    "from": "5fc44114",
+                    "to": "30cbe2a9",
+                    "rests_on": "approval",
+                    "approval": "one-branch"
+                },
+                {
+                    "from": "fdd557e7",
+                    "to": "fdd557e7",
+                    "rests_on": "words",
+                    "approval": "round-14",
+                    "short_of": "The pre-approval was given for round 14, and this is that round's branch in this repository. It names the pull request of the server and not the apps. That the owner's order had named the apps too was first written two hours after this merge (`6c5bd487`)."
+                },
+                {
+                    "from": "6c976267",
+                    "to": "f6c402b5",
+                    "rests_on": "counter-example",
+                    "why": "They came from branches of their own, which the instruction of 2026-11-24 does not cover. Neither their messages nor the descriptions of pull requests 27, 28 and 29 name an approval."
+                },
+                {
+                    "from": "60b3efb4",
+                    "to": "60b3efb4",
+                    "rests_on": "words",
+                    "quoted_in": "itself",
+                    "quote": "The owner approved this merge on 2026-12-18"
+                }
+            ]
+        }
+    }
+}

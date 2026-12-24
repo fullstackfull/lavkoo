@@ -18,8 +18,9 @@ use Illuminate\Support\Facades\Mail;
  * I1-08 criterion 1 (a send is skipped without consent for that store and channel) and criterion 2 (withdrawing stops
  * the NEXT send of the same schedule), and the sender half of A2-13 criterion 3.
  *
- * The limit, again: what is keyed and proved is the MARKET and the CHANNEL. "Store" in the criterion's wording means
- * storefront, and main has no storefront layer to resolve one from.
+ * THE SHOP OF A REMINDER IS NAMED BY THE PRODUCTS IN THE CART, and no product of this fixture names a country. So what is
+ * measured here is the platform of ONE shop, where every answer is about that shop, and the last fallback of a platform of
+ * SEVERAL: the address of the cart's owner. The carts of two shops are in {@see AMarketingMessageNeedsTheConsentOfItsOwnShopTest}.
  */
 class AbandonedCartConsentTest extends MarketingConsentTestCase
 {
@@ -105,9 +106,10 @@ class AbandonedCartConsentTest extends MarketingConsentTestCase
         $this->assertSame(1, DB::table('abandoned_cart_reminders')->count(), 'The second stage wrote a ledger row for a withdrawn customer.');
     }
 
-    /** Consent for one market is not consent in another: the customer's own address decides which one is asked about. */
+    /** Consent for one market is not consent in another. Where no product names a shop, the customer's own address says which is asked about. */
     public function test_consent_given_for_another_market_does_not_let_the_reminder_through(): void
     {
+        config(['gcc.storefronts.enabled' => true]);
         $this->switchConsentOn();
         $this->switchAbandonedCartRemindersOn();
 
@@ -123,13 +125,15 @@ class AbandonedCartConsentTest extends MarketingConsentTestCase
     }
 
     /**
-     * A customer whose address is in ANOTHER market is filed under THAT market, not under the home market.
+     * Where no product names a shop, a customer whose address is in ANOTHER market is asked about THAT market, not about
+     * the home market.
      *
      * Without this test, a resolver that answered "Saudi Arabia" for everybody would pass the whole group, because
      * every other customer in it is Saudi. A mutation that did exactly that survived until this was written.
      */
     public function test_a_customer_in_kuwait_is_asked_about_kuwait_and_not_about_the_home_market(): void
     {
+        config(['gcc.storefronts.enabled' => true]);
         $this->switchConsentOn();
         $this->switchAbandonedCartRemindersOn();
 
@@ -148,6 +152,7 @@ class AbandonedCartConsentTest extends MarketingConsentTestCase
     /** And the unsubscribe link in that customer's message names their market, not the home market. */
     public function test_the_unsubscribe_link_of_a_kuwaiti_customer_names_kuwait(): void
     {
+        config(['gcc.storefronts.enabled' => true]);
         $this->switchConsentOn();
         $this->switchAbandonedCartRemindersOn();
 
@@ -164,6 +169,22 @@ class AbandonedCartConsentTest extends MarketingConsentTestCase
 
             return true;
         });
+    }
+
+    /** While there is one shop every message is its own, whatever country the customer last had something delivered to. */
+    public function test_on_a_platform_of_one_shop_a_customer_with_a_kuwaiti_address_is_asked_about_that_shop(): void
+    {
+        $this->switchConsentOn();
+        $this->switchAbandonedCartRemindersOn();
+
+        $customer = $this->makeCustomer(email: 'one-shop@example.test', country: 'Kuwait');
+        $this->makeAbandonedCart(customerId: (int) $customer->id, groupId: 'group-one-shop');
+        $this->grantCartReminderConsent(customerId: (int) $customer->id);
+
+        Mail::fake();
+        $this->artisan('cart:remind-abandoned', ['--stage' => 1])->assertSuccessful();
+
+        $this->assertSame('SA', MarketingUnsubscribeLink::read(token: $this->tokenOf(url: (string) $this->sentUnsubscribeUrl()))['market']);
     }
 
     /** Consent for another channel is not consent for e-mail. */
@@ -285,6 +306,7 @@ class AbandonedCartConsentTest extends MarketingConsentTestCase
      */
     public function test_a_kuwaiti_guest_is_handed_a_link_for_kuwait_not_for_the_home_market(): void
     {
+        config(['gcc.storefronts.enabled' => true]);
         $this->switchConsentOn();
         $this->switchAbandonedCartRemindersOn(includeGuests: true);
 

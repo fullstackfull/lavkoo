@@ -16,6 +16,10 @@ on:
         description: 'Also measure the storefront-flag ALTER on both engines in use (200,000 rows; a few minutes)'
         type: boolean
         default: false
+      run_hotfix_suite:
+        description: "Also run the hotfix tip's WHOLE suite on both engines in use (about an hour and a half at most)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -234,12 +238,17 @@ jobs:
     # directories (tests/Unit/Storefront tests/Feature/Storefront tests/Feature/PlatformAdmin tests/Feature/Seeders), and
     # tests/Feature/Storefront alone is the bulk of it, so the cut that costs nothing is that directory in one group and the other three
     # in another. Both halves keep running on both engines, which is what this matrix is for.
+    #
+    # IT WENT OVER, AND IT IS SPLIT. Run 51167876264 on e4549630 stopped this group at 6600 seconds on MySQL 8 with 7,259 of 8,309 tests
+    # run and none failed. Its own dots say where the time went: the 3,033 tests of the classes of tests/Feature/Storefront that begin with
+    # `St` took 54 minutes, tests/Feature/PlatformAdmin 1.4. So the cut the line above names would have moved almost nothing, and the cut is
+    # by class name instead: one `--filter` and one `--exclude-filter` of one pattern, which are complements whatever classes are added.
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
         engine: ['MySQL 8', 'MariaDB 11.4.2']
-        group: ['Customer API answer shapes', 'Fulfillment + security tests', 'Address tests', 'Storefront tests', 'Catalog tests', 'Staff scope tests', 'Checkout, payment and permission tests', 'Saudi baseline pack', 'Report pagination tests', 'Notification and localization tests', 'Wallet tests', 'Marketplace and ledger tests', 'Marketing consent tests', 'Payment tests', 'Fulfillment, security and customer tests', 'Till stock tests']
+        group: ['Customer API answer shapes', 'Fulfillment + security tests', 'Address tests', 'Storefront tests', 'Storefront tests (St)', 'Catalog tests', 'Staff scope tests', 'Checkout, payment and permission tests', 'Saudi baseline pack', 'Report pagination tests', 'Notification and localization tests', 'Wallet tests', 'Marketplace and ledger tests', 'Marketing consent tests', 'Payment tests', 'Fulfillment, security and customer tests', 'Till stock tests']
         include:
           - engine: MySQL 8
             image: mysql:8.0
@@ -276,13 +285,16 @@ jobs:
           - group: Address tests
             paths: tests/Feature/Address
           - group: Storefront tests
-            # The largest group in this matrix: 7,390 tests on a real engine. See the ceiling comment above for its bound.
+            # With the group below, the largest in this matrix: 8,309 tests on a real engine. See the ceiling comment above for its bound.
             # Also the platform admin API tests: the SQL they run for orders, products and refund requests has to meet a real engine, MariaDB included.
             # And tests/Feature/Seeders, which builds six storefronts with their own sellers, customers, products, orders and wallets: it
             # writes a currency row per market and a stamped order, so the columns it fills -- and the NOT NULL ones the proprietary dump
             # has -- only answer on a real engine. It is here rather than in the checkout group because it is storefront-shaped and that
             # group is already the largest; a job at its own ceiling is a recorded failure of this workflow (M1-V4).
-            paths: tests/Unit/Storefront tests/Feature/Storefront tests/Feature/PlatformAdmin tests/Feature/Seeders
+            paths: tests/Unit/Storefront tests/Feature/Storefront tests/Feature/PlatformAdmin tests/Feature/Seeders --exclude-filter '/^Tests.Feature.Storefront.St/'
+          - group: Storefront tests (St)
+            # The other half of tests/Feature/Storefront: see the ceiling comment above. The pattern is the one the group above excludes.
+            paths: tests/Feature/Storefront --filter '/^Tests.Feature.Storefront.St/'
           - group: Catalog tests
             # tests/Feature/Theme is the theme builder's permission and route-tree guards (F-352, F-330), added in round 10. It drives
             # admin routes and reads route middleware, so what it asserts is the panel's own behaviour on the engine the panel runs on;
@@ -491,7 +503,7 @@ jobs:
   history-and-app-repositories:
     name: Tests that read the whole history and the two app repositories
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -525,9 +537,21 @@ jobs:
             tests/Feature/Notifications/MarketPushTopicCaseMismatchTest.php \
             tests/Unit/Ci/ActionOnSecretDetectionIsWrittenDownTest.php \
             tests/Unit/Ci/AuditCitationsResolveTest.php \
-            tests/Unit/Ci/EachApprovalPrecedesTheWorkItEnablesTest.php || status=$?
+            tests/Unit/Ci/EachApprovalPrecedesTheWorkItEnablesTest.php \
+            tests/Unit/Ci/TheTwoLostVerifierPassesAreFinishedTest.php || status=$?
           if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
             echo "::error::TIMEOUT after 600s: not a pass and not a test failure."
+          fi
+          exit "$status"
+      - name: The merge order that was tested (axis-m:1172)
+        # `if: always()`, because this asks the history alone: a failure of the step above says nothing about it.
+        if: always()
+        run: |
+          status=0
+          timeout --signal=TERM --kill-after=60 300 vendor/bin/phpunit --display-skipped --fail-on-skipped \
+            tests/Unit/Ci/TheTestedMergeOrderHoldsBothSetsTest.php || status=$?
+          if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            echo "::error::TIMEOUT after 300s: not a pass and not a test failure."
           fi
           exit "$status"
       - name: The run left the language files as they were
@@ -556,6 +580,35 @@ jobs:
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: php scripts/ci/pull-request-declares-its-reuse-class.php
+
+  # Names the reviews of docs/gcc/REVIEW_GATES.md that a change touches, and says whether a person has written an outcome about its head
+  # (M1-13). The work of all six reviews reached `main` with every gate open and no line said so: this is the line. It REPORTS while the
+  # register names no reviewer, and refuses from the day it names one; who that is, is the owner's and never a session's. The second step
+  # is the record that was missing: every step of `main` this branch's own history holds has its row in the register. It asks only for
+  # those, so no open pull request turns red because somebody merged another; and on `main` itself, where nobody could have written the
+  # rows of the last merges, it names the steps that wait for their row and stays green.
+  #
+  # The checkout is the head itself and not its merge with `main`, for both steps: an outcome is about a head, and the register beside
+  # the head holds the rows of the merges that head knows of.
+  review-gates-touched:
+    name: The review gates this change touches are named
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: Name the reviews this change touches and look for an outcome about its head
+        if: github.event_name == 'pull_request'
+        run: php scripts/ci/review-gates-touched.php --base="${{ github.event.pull_request.base.sha }}"
+      - name: Every merge this branch holds has its row in docs/gcc/REVIEW_GATES.md
+        if: always()
+        run: php docs/gcc/tools/build_review_merge_table.php --check
 
   # The six stage packages of the release plan, built, applied and taken back on a scratch copy of the baseline. Off unless a dispatch
   # asks for it, deliberately: every input is a frozen commit and every tool it runs is the copy its own release carries, so the answer
@@ -640,6 +693,122 @@ jobs:
       # No composer install: the script speaks PDO and boots no application, so what it measures is the engine and not Laravel.
       - name: Read the three variables an operator is told to read, then time the ALTER three ways
         run: php docs/gcc/tools/measure_alter_time_on_this_engine.php
+
+  # The hotfix passes the suite (axis-m:287): the WHOLE suite of the commit the release is cut from, on both engines in use. What CI ran of
+  # it on an engine until now was four paths, 5,126 of its 5,647 tests, and its fifteen other files had met SQLite alone. A pull request
+  # cannot answer this: the tip is a frozen commit of its own line, so nothing a pull request changes can change the answer. It is asked
+  # for by a person, before the release, and once more when the tip moves.
+  #
+  # The commit is tested as it is. This checkout brings two things that stand beside it: `scripts/ci/empty-database-before-each-test.php`,
+  # because the tip is older than the base class that empties a real database between tests, and the language check that every job with a
+  # suite carries. tests/Unit/Ci/TheHotfixTipsWholeSuiteRunsWhenAPersonAsksForItTest holds the commit to the plan's own tip.
+  hotfix-tip-whole-suite:
+    name: The hotfix tip's whole suite on ${{ matrix.engine }}
+    # Without the documentation-only condition for the reason the measurement above has none: no pull request can start this job.
+    if: inputs.run_hotfix_suite
+    runs-on: ubuntu-latest
+    # 100 = the 90 minutes the suite is allowed + 10 of head-room. The four paths took 32 minutes on MySQL 8 and 19 on MariaDB 11.4.2
+    # (jobs 134602504178 and 134602504192), without the tuning step below.
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: ['MySQL 8', 'MariaDB 11.4.2']
+        include:
+          - engine: MySQL 8
+            image: mysql:8.0
+            version: '^8\.0\.'
+            health: mysqladmin ping -h 127.0.0.1 -pci-root-password
+            driver: mysql
+          - engine: MariaDB 11.4.2
+            image: mariadb:11.4.2
+            version: '^11\.4\.2-MariaDB'
+            health: mariadb-admin ping -h 127.0.0.1 -uroot -pci-root-password
+            # The tip's own check of the engine knows MySQL 8 alone and skips itself without this. EXPECT_DB_VERSION is asked either way.
+            driver: ''
+    services:
+      mysql:
+        image: ${{ matrix.image }}
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-password
+          MYSQL_DATABASE: pharmacy_testing
+          MARIADB_ROOT_PASSWORD: ci-root-password
+          MARIADB_DATABASE: pharmacy_testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="${{ matrix.health }}"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+    env:
+      HOTFIX_TIP: fafa1a2e863579c0741a6f28e832025420fb458d
+      EXPECT_DB_DRIVER: ${{ matrix.driver }}
+      EXPECT_DB_VERSION: ${{ matrix.version }}
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: pharmacy_testing
+      DB_USERNAME: root
+      DB_PASSWORD: ci-root-password
+    steps:
+      - uses: actions/checkout@v4
+      - name: The hotfix tip in a checkout of its own, with its history
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.HOTFIX_TIP }}
+          path: hotfix
+          fetch-depth: 0
+      - name: The release branch still ends at this commit
+        # The packages, the checksums and the rehearsal of the plan are cut from this tip. A branch that moved needs the plan issued again
+        # first; the new tip is then written into the plan and here together.
+        working-directory: hotfix
+        run: |
+          branch=refs/remotes/origin/gcc/release/security-hotfix
+          if git rev-parse --verify --quiet "$branch" && [ "$(git rev-parse "$branch")" != "$HOTFIX_TIP" ]; then
+            echo "::error::gcc/release/security-hotfix no longer ends at $HOTFIX_TIP, so a green suite here would not be about the release."
+            exit 1
+          fi
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+      - name: The engine is tuned for a database that is thrown away, not for surviving a crash
+        # Measured and explained at the same step of `tests-mysql`: one fsync for each commit is most of what MySQL 8 spends on a suite.
+        run: |
+          client=$(command -v mysql || command -v mariadb)
+          "$client" -h 127.0.0.1 -P 3306 -uroot -pci-root-password -e "
+            SET GLOBAL innodb_flush_log_at_trx_commit = 0;
+            SET GLOBAL sync_binlog = 0;
+            SELECT @@innodb_flush_log_at_trx_commit AS flush_at_commit, @@sync_binlog AS sync_binlog;"
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-8.3-${{ hashFiles('hotfix/composer.lock') }}
+          restore-keys: composer-8.3-
+      - name: Install the tip's own dependencies
+        working-directory: hotfix
+        run: composer install --no-interaction --no-progress --prefer-dist --no-scripts
+      - name: Environment (the example file carries a throwaway APP_KEY; no secret is used)
+        working-directory: hotfix
+        run: cp .env.example .env
+      - name: strace (a deployment-tooling test of the tip watches the order in which a rollback restores and deletes)
+        run: sudo apt-get install -y --no-install-recommends strace
+      - name: Every test of the tip, each on an empty database
+        working-directory: hotfix
+        run: |
+          status=0
+          timeout --signal=TERM --kill-after=60 5400 vendor/bin/phpunit -c phpunit.mysql.xml --display-skipped --fail-on-phpunit-warning \
+            --bootstrap ../scripts/ci/empty-database-before-each-test.php \
+            --extension 'EmptyDatabaseBeforeEachTest\Extension' || status=$?
+          if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            echo "::error::TIMEOUT after 5400s: not a pass and not a test failure. The log above says how far the tip's suite got."
+          fi
+          exit "$status"
+      - name: The run left the tip's language files as they were
+        if: always()
+        working-directory: hotfix
+        run: php ../scripts/ci/language-files-unchanged.php
 
   # Builds exactly what would be deployed to the server (the added and modified files of this pull request, with the checksum of
   # each file's baseline version) so it can be downloaded, read and checked before anyone deploys anything. This job deploys nothing.
@@ -905,6 +1074,10 @@ jobs:
     # bound the answer is to move a directory ACROSS the two lists, not to raise anything. Recorded in
     # tests/Unit/Ci/CiNoJobIsCancelledByItsOwnCeilingTest; the union is held to the old list by
     # tests/Unit/Ci/CiStrictModeSplitRunsEveryDirectoryTest.
+    #
+    # THE FIRST MOVE ACROSS, 2026-12-23. In run 51219066511 the channels cell reached its bound at 97% (6,039 of 6,170) with no failure named,
+    # while the other cell finished in 36 minutes. `Marketplace`, whose job of its own takes 29 minutes on this engine, went to the other
+    # cell, both halves of it. No bound was raised.
     timeout-minutes: 120
     strategy:
       # Each cell is a read of its own half, so one half's failure must not take the other half's answer away with it.
@@ -913,10 +1086,10 @@ jobs:
         include:
           - group: channels, money and catalogue
             paths: >-
-              tests/Feature/SalesChannels tests/Unit/SalesChannels tests/Feature/Money tests/Feature/Marketing tests/Feature/Auth tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Marketplace tests/Unit/Marketplace tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Pos tests/Feature/Refund tests/Unit/Http tests/Unit/Loyalty tests/Unit/PlatformAdmin tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/CustomerApi
+              tests/Feature/SalesChannels tests/Unit/SalesChannels tests/Feature/Money tests/Feature/Marketing tests/Feature/Auth tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Pos tests/Feature/Refund tests/Unit/Http tests/Unit/Loyalty tests/Unit/PlatformAdmin tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/CustomerApi
           - group: fulfillment, costs and the rest
             paths: >-
-              tests/Feature/StrictModeTest.php tests/Feature/Fulfillment tests/Unit/Fulfillment tests/Feature/OperationalCosts tests/Unit/OperationalCosts tests/Feature/Payments tests/Unit/Payments tests/Feature/Accounting tests/Unit/Accounting tests/Feature/SellerV3 tests/Feature/Shipping tests/Feature/Customer tests/Unit/Customer tests/Feature/Loyalty tests/Feature/Api tests/Feature/Blog tests/Feature/Inventory tests/Feature/Permissions tests/Feature/Referral tests/Feature/Web tests/Unit/Architecture tests/Unit/Security tests/Feature/Catalogue tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Feature/Seeders tests/Feature/Currency tests/Unit/Localization
+              tests/Feature/StrictModeTest.php tests/Feature/Fulfillment tests/Unit/Fulfillment tests/Feature/OperationalCosts tests/Unit/OperationalCosts tests/Feature/Payments tests/Unit/Payments tests/Feature/Accounting tests/Unit/Accounting tests/Feature/SellerV3 tests/Feature/Shipping tests/Feature/Customer tests/Unit/Customer tests/Feature/Loyalty tests/Feature/Api tests/Feature/Blog tests/Feature/Inventory tests/Feature/Permissions tests/Feature/Marketplace tests/Unit/Marketplace tests/Feature/Referral tests/Feature/Web tests/Unit/Architecture tests/Unit/Security tests/Feature/Catalogue tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Feature/Seeders tests/Feature/Currency tests/Unit/Localization
     services:
       mysql:
         image: mariadb:11.4.2
@@ -1330,8 +1503,10 @@ jobs:
       - arabic-review-guard
       - history-and-app-repositories
       - reuse-class-declared
+      - review-gates-touched
       - release-stage-rehearsal
       - alter-time-measurement
+      - hotfix-tip-whole-suite
     steps:
       - name: How every job this change had to pass ended
         env:

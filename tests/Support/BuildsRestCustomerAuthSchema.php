@@ -77,6 +77,13 @@ trait BuildsRestCustomerAuthSchema
             $table->timestamps();
         });
 
+        $this->letPassportWriteTokens();
+        Cache::flush();
+    }
+
+    /** Passport's own token tables with the client that writes a customer's token, for a world that has its own `users`. */
+    protected function letPassportWriteTokens(): void
+    {
         foreach (self::PASSPORT_MIGRATIONS as $migration) {
             (require database_path('migrations/' . $migration))->up();
         }
@@ -89,7 +96,6 @@ trait BuildsRestCustomerAuthSchema
         DB::table('oauth_personal_access_clients')->insert(['client_id' => 1, 'created_at' => now(), 'updated_at' => now()]);
 
         $this->useThrowawayRestPassportKeys();
-        Cache::flush();
     }
 
     /** A throwaway RSA key pair: Passport signs the personal access token with it and refuses to exist without one. */

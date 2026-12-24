@@ -95,11 +95,15 @@ class SaudiRouteSurfaceTest extends TestCase
      * Every route this branch adds, written out one by one. A prefix match would let a lane add anything under a folder it had already
      * opened, so each is named and the whole set is compared, which is what makes an undeclared one fail.
      *
-     * ELEVEN, and all eleven are GCC-20 Super Admin LEVEL TWO, built under the owner's authorisation of that level and of that level
-     * alone. Two addresses for each of five functions and one for the sixth, grouped below by the function they serve. Each is a read and
+     * TWENTY-ONE. The first eleven are GCC-20 Super Admin LEVEL TWO, built under the owner's authorisation of that level and of that level
+     * alone: two addresses for each of five functions and one for the sixth, grouped below by the function they serve. Each is a read and
      * a write of one subject, behind its own capability key, its own `platform_admin_level:2` and its own step-up: a support assignment, a
      * stock review that writes no stock, an alert acknowledgement that silences nothing, a market note that changes no setting, three
      * named operational settings, and the platform's decision about a shop's delegated tasks, which grants no permission.
+     *
+     * The twelfth is the panel till's question about one customer. The NINE after it are D2-09, paying later: two pages a customer is sent
+     * to and seven addresses of the operator, for one order and for the payments that need a person. Every one is a 404 while
+     * `gcc.payments.bnpl.mode` is off, which is how it ships ({@see \Tests\Feature\Payments\Bnpl\BnplShipsClosedTest}).
      *
      * A route that turns up here without being written into this list fails, and the answer then is to decide whether it belongs on the
      * list, not to widen the list to let it through. LEVEL THREE IS NOT AUTHORISED: an address for it would be undeclared here, and that
@@ -125,6 +129,21 @@ class SaudiRouteSurfaceTest extends TestCase
         // L2-6, the platform's decision about a shop's DELEGATED tasks. It grants no permission.
         'GET api/platform-admin/v1/seller-task-approvals | platform_admin.seller_task_approvals.view',
         'POST api/platform-admin/v1/seller-task-approvals | platform_admin.seller_task_approvals.decide',
+        // A2-10, the panel's till finds a customer by the full number they give. It answers nobody while a shop is not held to its own
+        // customers (`GCC_SELLER_CUSTOMERS_SERVED_ONLY`), because the till's own list has everybody then.
+        'GET vendor/pos/customer-by-number | vendor.pos.customer-by-number',
+        // D2-09, where a customer goes to pay later and where the provider sends them back.
+        'GET payment/bnpl/pay | bnpl.pay',
+        'GET payment/bnpl/return | bnpl.return',
+        // D2-09, the money of an order that is paid later, moved from its page.
+        'POST admin/orders/pay-later/{id}/capture | admin.orders.pay-later.capture',
+        'POST admin/orders/pay-later/{id}/cancel | admin.orders.pay-later.cancel',
+        'POST admin/orders/pay-later/{id}/refund | admin.orders.pay-later.refund',
+        // D2-09, the pay-later payments nothing settles by itself, most of which have no order to have a page at.
+        'GET admin/orders/pay-later-promises | admin.orders.pay-later-promises.index',
+        'POST admin/orders/pay-later-promises/{attempt}/ask-again | admin.orders.pay-later-promises.ask-again',
+        'POST admin/orders/pay-later-promises/{attempt}/cancel | admin.orders.pay-later-promises.cancel',
+        'POST admin/orders/pay-later-promises/{attempt}/refund | admin.orders.pay-later-promises.refund',
     ];
 
     /**

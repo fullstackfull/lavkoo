@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Customer;
 
+use App\Services\Payments\Bnpl\BnplMode;
+use App\Services\Payments\Bnpl\BnplOffer;
 use App\Services\Payments\CheckoutCurrency;
 use App\Services\Marketplace\PaymentRoutingService;
 use Illuminate\Support\Facades\Schema;
@@ -11,6 +13,7 @@ use App\Events\OrderEditDuePaymentEvent;
 use App\Services\Address\OrderAddressService;
 use App\Services\Analytics\Analytics;
 use App\Services\Identity\GuestIdentifier;
+use App\Services\Identity\RegisteredCustomer;
 use App\Services\Payments\GatewayCurrencySupport;
 use App\Services\Payments\OfferedOfflinePaymentMethod;
 use App\Services\Payments\PaymentMethodsOnTheRoute;
@@ -284,7 +287,7 @@ class PaymentController extends Controller
         $newCustomerRegister = [];
         $shippingAddress = ShippingAddress::where(['customer_id' => $request['guest_id'], 'is_guest' => 1, 'id' => $request->input('address_id')])->first();
         if ($request->has('address_id') && $request['address_id'] && $shippingAddress) {
-            if (User::where(['email' => $shippingAddress['email']])->orWhere(['phone' => $shippingAddress['phone']])->first()) {
+            if (RegisteredCustomer::under(email: $shippingAddress['email'], phone: $shippingAddress['phone'])) {
                 return ['status' => 0];
             } else {
                 $newCustomerRegister = [
@@ -301,7 +304,7 @@ class PaymentController extends Controller
 
         $billingAddress = ShippingAddress::where(['customer_id' => $request['guest_id'], 'is_guest' => 1, 'id' => $request->input('billing_address_id')])->first();
         if ($request['address_id'] == null && $request->has('billing_address_id') && $request['billing_address_id'] && $billingAddress) {
-            if (User::where(['email' => $billingAddress['email']])->orWhere(['phone' => $billingAddress['phone']])->first()) {
+            if (RegisteredCustomer::under(email: $billingAddress['email'], phone: $billingAddress['phone'])) {
                 return ['status' => 0];
             } else {
                 $newCustomerRegister = [
@@ -349,7 +352,9 @@ class PaymentController extends Controller
         }
 
         $country = $addressId ? ShippingAddress::find($addressId)?->country : null;
-        $offered = payment_gateways()->pluck('key_name')->filter()->values()->all();
+        // A pay-later gateway is offered from a company's own account and is in no platform list, and the rules judge it all the same.
+        $payLater = app(BnplMode::class)->concerns($method) ? [$method] : [];
+        $offered = [...payment_gateways()->pluck('key_name')->filter()->values()->all(), ...$payLater];
 
         return (new PaymentRoutingService())->hides(gateway: $method, availableGateways: $offered, amount: $amount, country: $country);
     }
@@ -588,6 +593,21 @@ class PaymentController extends Controller
             return new PaymentStartRefused(
                 code: 'payment-method',
                 message: translate($routeRefusal),
+                route: 'checkout-payment',
+            );
+        }
+
+        // And a method that is paid later only while it is offered for this very order: its market, its currency, its amount (D2-09). The page that
+        // listed it may be an hour old, and the app lists methods without knowing an amount at all.
+        if (app(BnplOffer::class)->refusesToTake(
+            gateway: (string) $request['payment_method'],
+            chargedIn: (string) $currency_code,
+            amount: $paymentAmount,
+            shoppingIn: $request['current_currency_code'] ?? session('currency_code'),
+        )) {
+            return new PaymentStartRefused(
+                code: 'payment-method',
+                message: translate('this_payment_method_is_not_available_for_this_order'),
                 route: 'checkout-payment',
             );
         }

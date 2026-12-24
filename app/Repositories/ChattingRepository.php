@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Contracts\Repositories\ChattingRepositoryInterface;
 use App\Models\Chatting;
+use App\Services\Marketplace\CustomersASellerMayServe;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -82,9 +83,11 @@ class ChattingRepository implements ChattingRepositoryInterface
         return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends($filters);
     }
 
-    public function getListWhereNotNull(array $orderBy = [], ?string $searchValue = null, array $filters = [], array $whereNotNull = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
+    /** `$servedBySeller` is the shop that lists its conversations with CUSTOMERS: only those it may open ({@see CustomersASellerMayServe}). */
+    public function getListWhereNotNull(array $orderBy = [], ?string $searchValue = null, array $filters = [], array $whereNotNull = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null, ?int $servedBySeller = null): Collection|LengthAwarePaginator
     {
         $query = $this->chatting->with($relations)
+            ->tap(fn ($chats) => app(CustomersASellerMayServe::class)->narrowConversations(chats: $chats, sellerId: $servedBySeller))
             ->when(isset($filters['user_id']), function ($query) use ($filters) {
                 return $query->where(['user_id' => $filters['user_id']]);
             })

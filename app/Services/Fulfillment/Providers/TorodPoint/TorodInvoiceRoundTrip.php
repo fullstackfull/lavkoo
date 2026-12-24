@@ -6,6 +6,7 @@ use App\Enums\Fulfillment\ProviderCode;
 use App\Services\Fulfillment\FieldMapStore;
 use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\Support\PiiRedactor;
+use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\SecretRedactor;
 use InvalidArgumentException;
@@ -34,6 +35,12 @@ final class TorodInvoiceRoundTrip
         private readonly ProviderConnectionManager $connections,
         private readonly FieldMapStore $fieldMaps,
     ) {
+    }
+
+    /** The same question asked of another account, whose invoice numbers may come back differently. */
+    public function forAccount(ProviderAccount $account): self
+    {
+        return new self(connections: $this->connections->forAccount($account), fieldMaps: $this->fieldMaps->forAccount($account));
     }
 
     public function isConfirmed(ProviderConfig $config): bool

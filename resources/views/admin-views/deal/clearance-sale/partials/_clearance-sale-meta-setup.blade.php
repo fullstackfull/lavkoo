@@ -109,7 +109,7 @@
                 <button type="reset" id="reset" class="btn btn-secondary flex-grow-1">
                     {{ translate('reset') }}
                 </button>
-                <button type="submit" class="btn btn-primary flex-grow-1">
+                <button type="submit" class="btn btn-primary flex-grow-1" @disabled(!$mayChangeTheSale)>
                     {{ translate('update') }}
                 </button>
             </div>

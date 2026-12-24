@@ -1,0 +1,26 @@
+{
+    "mysql": {
+        "both accounts tested from the panel": 30,
+        "the catalogues and the stock are read": 69,
+        "two cash orders are routed and sent": 126,
+        "the warehouse packs the parcel": 30,
+        "both are asked about": 23,
+        "the waybill is fetched": 5,
+        "a cancellation is asked of each": 26,
+        "the delivery is reported and confirmed": 32,
+        "two prepaid orders are sent, one token having lapsed, and neither creation is answered": 124,
+        "both are looked for in the order lists": 38
+    },
+    "sqlite": {
+        "both accounts tested from the panel": 30,
+        "the catalogues and the stock are read": 69,
+        "two cash orders are routed and sent": 127,
+        "the warehouse packs the parcel": 30,
+        "both are asked about": 23,
+        "the waybill is fetched": 5,
+        "a cancellation is asked of each": 26,
+        "the delivery is reported and confirmed": 32,
+        "two prepaid orders are sent, one token having lapsed, and neither creation is answered": 124,
+        "both are looked for in the order lists": 38
+    }
+}

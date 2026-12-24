@@ -143,8 +143,9 @@ class StaffScopeDocTest extends TestCase
         $this->assertSame([], $missing);
         // 45 since the product-identity lane added POST admin/products/copy-to-country/{id}.
         $this->assertStringContainsString('The rules of the 45 routes', $this->doc);
-        $this->assertStringContainsString('The rules of the 49 routes', $this->doc);
-        $this->assertStringContainsString('The rules of the 113 routes', $this->doc);
+        // 52 since D2-09 put the three actions of an order paid later beside them.
+        $this->assertStringContainsString('The rules of the 52 routes', $this->doc);
+        $this->assertStringContainsString('The rules of the 129 routes', $this->doc);
         // 64 since the gateway routing rules came inside the regime (D2-06): the four stock screens' 17 actions, plus the reviews, the
         // returns, the fulfilments, the commission rules, the scorecard, the settlements and the brand registry that it settles by a
         // refusal, the payouts screen's six, and the routing screen's four.
@@ -163,9 +164,10 @@ class StaffScopeDocTest extends TestCase
         // 113 since F-15 put the last two theme screens in this registry as well: the global styles, whose two actions name a version by
         // id, and the App Builder, whose nine include the two page writes that name a page. G-10 had put ThemeManagementController's
         // fifteen actions here before them -- the library, the versions, the assets and the version export, each judged by the market of
-        // the theme it names rather than by the employee's list.
-        $this->assertSame(113, array_sum(array_map(static fn (string $controller): int => count(StaffPromotionRoutes::rulesOf($controller)), StaffPromotionRoutes::controllers())));
-        $this->assertSame(49, array_sum(array_map(static fn (string $controller): int => count(StaffOrderRoutes::rulesOf($controller)), StaffOrderRoutes::orderScreenControllers())));
+        // the theme it names rather than by the employee's list. 118 since a:234 put the featured deals' five actions beside the flash
+        // deals', whose table they share, and 129 with the shops' clearance sales, their order and the box that orders the deals' products.
+        $this->assertSame(129, array_sum(array_map(static fn (string $controller): int => count(StaffPromotionRoutes::rulesOf($controller)), StaffPromotionRoutes::controllers())));
+        $this->assertSame(52, array_sum(array_map(static fn (string $controller): int => count(StaffOrderRoutes::rulesOf($controller)), StaffOrderRoutes::orderScreenControllers())));
     }
 
     public function test_the_doc_carries_the_permission_each_covered_route_asks_for(): void

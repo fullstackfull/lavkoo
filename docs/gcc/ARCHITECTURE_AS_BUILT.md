@@ -42,7 +42,7 @@ read through.
 | which markets a seller sells in | `seller_market_scopes.market` | |
 | the company a payment account belongs to | `payment_gateway_accounts.storefront_country` with `legal_entity_id` | |
 | which markets an entity is visible in | `storefront_entity_visibility.storefront_country` | |
-| the market a carrier account serves | `provider_cities.country`, and `integration_settings.country` | `''` is the platform-wide row, never NULL |
+| the market a carrier account serves | `provider_cities.country`, and `integration_settings.country` | `''` is the platform-wide row, never NULL and the lists, matchings, events and shipments of an account name it since 2026-12-22 |
 | the six markets themselves | `gcc.storefronts.countries`, `gcc.storefronts.default_country` | SA active, the other five `active => false` |
 
 ## 3. The alternatives, and the reason for each choice
@@ -155,9 +155,10 @@ is the contract they refresh against, and it is per market:
 - A draft theme shares no cache and no validator with the published one: a preview answer says `preview: true` and is
   never cached, so a 304 against a shopper's checksum cannot hand them a draft.
 
-**What this leg does NOT cover, and nobody should read it as covering.** No test uses a shared cache store or a real
-queue worker, which is the only arrangement in which a cache leak between markets can be observed at all (THREAT_MODEL
-class 7 says the same); the apps' own on-device caches are verified by their repositories' CI and by a device run, and
+**What this leg does NOT cover, and nobody should read it as covering.** One test class puts a shared cache store and a real
+queue worker in the place of the array store and the sync queue, which is the only arrangement in which a cache leak between
+markets can be observed at all: `SharedStoreAndRealWorkerTest`, in one process and on the database store, so two workers at
+once and Redis itself are not covered (THREAT_MODEL class 7 says the same); the apps' own on-device caches are verified by their repositories' CI and by a device run, and
 neither has happened for the market chooser (M2-10); and a file already on a disk cannot be moved behind a market
 without a migration of the paths, which nothing proposes.
 

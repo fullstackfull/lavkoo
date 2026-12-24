@@ -176,9 +176,11 @@ final class CustomerWalletWriter
     }
 
     /**
-     * The common case: a type and an amount, shaped by WalletPosting::of().
+     * The common case: a type and an amount in the store's own currency, shaped by WalletPosting::of().
      *
-     * Loyalty-point conversions do not come through here — they have two formulas and the caller has to name the one it means.
+     * Two kinds of figure do not come through here. A count of loyalty points is not an amount, and has two formulas the caller has to
+     * choose between. And a figure the platform STORES is in the balance's unit already, where this would divide it by the rate
+     * ({@see HowAStoredFigureReachesTheWallet}).
      *
      * @param array<string, mixed>|object $paymentData
      */

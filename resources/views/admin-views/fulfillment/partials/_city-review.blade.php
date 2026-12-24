@@ -1,4 +1,4 @@
-{{-- The Torod Point city review: how complete the cached city list is, our cities orders are waiting on with Torod's candidates side by side, the approved matches, and a manual match. Expects $cityReview (App\Services\Fulfillment\ProviderCityReview::overview). --}}
+{{-- The Torod Point city review: how complete the cached city list is, our cities orders are waiting on with Torod's candidates side by side, the approved matches, and a manual match. Expects $cityReview (App\Services\Fulfillment\ProviderCityReview::overview) and $page (App\Services\Fulfillment\AccountOfThePage). --}}
 @php
     $run = $cityReview['last_run'];
     $verdictTone = ['full' => 'success', 'partial' => 'warning', 'failed' => 'danger'];
@@ -9,7 +9,7 @@
 
 <x-k.card :title="translate('city_directory')" class="mb-3">
     <x-slot:actions>
-        <form method="POST" action="{{ route('admin.fulfillment-providers.sync', ['torod-point', 'cities']) }}">@csrf
+        <form method="POST" action="{{ $page->url('admin.fulfillment-providers.sync', ['torod-point', 'cities']) }}">@csrf
             <button class="btn btn-outline-primary btn-sm" type="submit">{{ translate('sync_cities_now') }}</button></form>
     </x-slot:actions>
 
@@ -74,7 +74,7 @@
                         </div>
                     @endif
                 </div>
-                <form method="POST" action="{{ route('admin.fulfillment-providers.torod.cities.discover') }}">@csrf
+                <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.cities.discover') }}">@csrf
                     <input type="hidden" name="address_city_id" value="{{ $city->id }}">
                     <button class="btn btn-outline-secondary btn-sm" type="submit">{{ translate('city_find_candidates_at_torod') }}</button>
                 </form>
@@ -106,14 +106,14 @@
                                 <td>
                                     <div class="d-flex gap-1">
                                         @if ($entry['status'] !== 'approved')
-                                            <form method="POST" action="{{ route('admin.fulfillment-providers.torod.cities.approve') }}">@csrf
+                                            <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.cities.approve') }}">@csrf
                                                 <input type="hidden" name="address_city_id" value="{{ $city->id }}">
                                                 <input type="hidden" name="external_city_id" value="{{ $torodCity->external_id }}">
                                                 @if ($block['approved'])<input type="hidden" name="replacing" value="{{ $block['approved']->id }}">@endif
                                                 <button class="btn btn-primary btn-sm" type="submit">{{ $block['approved'] ? translate('city_replace_with_this') : translate('approve') }}</button>
                                             </form>
                                             @if ($entry['status'] !== 'rejected')
-                                                <form method="POST" action="{{ route('admin.fulfillment-providers.torod.cities.reject') }}">@csrf
+                                                <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.cities.reject') }}">@csrf
                                                     <input type="hidden" name="address_city_id" value="{{ $city->id }}">
                                                     <input type="hidden" name="external_city_id" value="{{ $torodCity->external_id }}">
                                                     <button class="btn btn-outline-danger btn-sm" type="submit">{{ translate('reject') }}</button>
@@ -149,7 +149,7 @@
                     <td>{{ in_array($mapping->method, ['manual', 'auto_unique'], true) ? translate('city_method_' . $mapping->method) : $mapping->method }}</td>
                     <td>{{ $mapping->approved_at?->diffForHumans() }}@if (! empty($decision['by']['name']))<div class="fs-10 text-muted">{{ $decision['by']['name'] }}</div>@endif</td>
                     <td>
-                        <form method="POST" action="{{ route('admin.fulfillment-providers.torod.cities.retire', $mapping->id) }}" onsubmit="return confirm(@js(translate('are_you_sure')))">@csrf
+                        <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.cities.retire', [$mapping->id]) }}" onsubmit="return confirm(@js(translate('are_you_sure')))">@csrf
                             <button class="btn btn-outline-danger btn-sm" type="submit">{{ translate('retire') }}</button></form>
                     </td>
                 </tr>
@@ -163,18 +163,18 @@
 
 <x-k.card :title="translate('city_manual_match')" class="mb-3">
     <p class="fs-12 text-muted">{{ translate('city_manual_match_help') }}</p>
-    <form method="POST" action="{{ route('admin.fulfillment-providers.torod.cities.approve') }}" id="manual-city-match" class="row g-3" data-error="{{ translate('address_city_load_failed') }}">@csrf
+    <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.cities.approve') }}" id="manual-city-match" class="row g-3" data-error="{{ translate('address_city_load_failed') }}">@csrf
         <input type="hidden" name="address_city_id" id="manual-city-id">
         <input type="hidden" name="external_city_id" id="manual-provider-city-id">
         <div class="col-lg-5">
             <label class="form-label fs-12" for="manual-city-search">{{ translate('city_search_our_cities') }}</label>
-            <input class="form-control form-control-sm" id="manual-city-search" autocomplete="off" data-url="{{ route('admin.fulfillment-providers.torod.cities.internal-search') }}">
+            <input class="form-control form-control-sm" id="manual-city-search" autocomplete="off" data-url="{{ $page->url('admin.fulfillment-providers.torod.cities.internal-search') }}">
             <div class="list-group list-group-flush fs-12" id="manual-city-results"></div>
             <div class="fs-12 fw-semibold mt-1" id="manual-city-chosen"></div>
         </div>
         <div class="col-lg-5">
             <label class="form-label fs-12" for="manual-provider-search">{{ translate('search_torod_cities') }}</label>
-            <input class="form-control form-control-sm" id="manual-provider-search" autocomplete="off" data-url="{{ route('admin.fulfillment-providers.torod.cities.search') }}">
+            <input class="form-control form-control-sm" id="manual-provider-search" autocomplete="off" data-url="{{ $page->url('admin.fulfillment-providers.torod.cities.search') }}">
             <div class="list-group list-group-flush fs-12" id="manual-provider-results"></div>
             <div class="fs-12 fw-semibold mt-1" id="manual-provider-chosen"></div>
         </div>

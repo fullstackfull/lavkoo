@@ -9,7 +9,7 @@
             <div class="text-break">{{ $confirmation['evidence'] }}</div>
         </div>
         @if ($canOverrideGoLive)
-            <form method="POST" action="{{ route('admin.fulfillment-providers.torod.invoice-round-trip.withdraw') }}" onsubmit="return confirm(@js(translate('invoice_round_trip_withdraw_confirm')))">
+            <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.invoice-round-trip.withdraw') }}" onsubmit="return confirm(@js(translate('invoice_round_trip_withdraw_confirm')))">
                 @csrf
                 <button class="btn btn-outline-danger btn-sm" type="submit">{{ translate('withdraw_confirmation') }}</button>
             </form>
@@ -21,7 +21,7 @@
         @elseif (!$canOverrideGoLive)
             <p class="fs-12 text-muted mb-0">{{ translate('invoice_round_trip_master_admin_only') }}</p>
         @else
-            <form method="POST" action="{{ route('admin.fulfillment-providers.torod.invoice-round-trip.confirm') }}">
+            <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.invoice-round-trip.confirm') }}">
                 @csrf
                 <input type="hidden" name="invoice_path" value="{{ $invoiceRoundTrip['path'] }}">
                 <label class="form-label fs-12" for="invoice_round_trip_evidence">{{ translate('invoice_round_trip_evidence') }}</label>

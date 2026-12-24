@@ -50,9 +50,10 @@ class CanonicalCustomerEmailTest extends TestCase
     /**
      * Every file of the application that creates a customer account, and how a second account for one address is kept out of it.
      *
-     * The split is deliberately the SAME as {@see CanonicalCustomerPhoneTest::CREATION_PATHS}: the two halves of one identity guarded in
-     * different places would be a hole shaped like a policy. `guarded` carries `OneAccountPerEmail` in its own validation; `declared` does
-     * not, and says why.
+     * These are the SAME files the phone half of the identity finds ({@see CanonicalCustomerPhoneTest::filesThatOpenAnAccount()}), so a path
+     * added later is asked about both halves. The phone half guards every one of them, write by write, since the number has a column of its
+     * own (D5). The address has none, and its split is what it was: `guarded` carries `OneAccountPerEmail` in its own validation; `declared`
+     * does not, and says why.
      */
     private const CREATION_PATHS = [
         // path => the file whose validation carries the rule, which is the path itself unless it validates through a form request
@@ -62,8 +63,8 @@ class CanonicalCustomerEmailTest extends TestCase
             'app/Http/Controllers/Customer/Auth/RegisterController.php' => 'app/Http/Requests/Web/CustomerRegistrationRequest.php',
         ],
         'declared' => [
-            // A customer created by a member of staff who is looking at the screen: the panel shows them the account that holds the
-            // address, and a refusal in the middle of serving somebody at a till is a worse answer than a duplicate a person can merge.
+            // A customer created by a member of staff who is looking at the screen. The address is refused there when it is typed as it is
+            // stored, by `unique:users`, and another spelling of it is not.
             'app/Http/Controllers/Admin/Customer/CustomerController.php' => 'an administrator adding a customer by hand',
             'app/Http/Controllers/Vendor/CustomerController.php' => 'a seller adding a customer by hand',
             'app/Http/Controllers/RestAPI/v3/seller/POSController.php' => 'the seller app\'s point of sale',
@@ -355,7 +356,7 @@ class CanonicalCustomerEmailTest extends TestCase
     }
 
     /**
-     * The declaration: every file that creates a customer is either guarded or named with its reason, and the split is the phone's.
+     * The declaration: every file that creates a customer is either guarded or named with its reason, and the files are the phone's.
      *
      * Comments are stripped before the code is read ({@see PlatformWriteScanner::codeOf()}), so what a file SAYS about the rule does not
      * count -- only a call to it.
@@ -370,9 +371,9 @@ class CanonicalCustomerEmailTest extends TestCase
         $this->assertSame([], array_values(array_diff($declared, $creating)), 'a declared file that no longer creates a customer');
 
         $this->assertSame(
-            CanonicalCustomerPhoneTest::creationPaths(),
-            self::CREATION_PATHS,
-            'the two halves of one identity are guarded in the same places, or the split is a hole shaped like a policy',
+            CanonicalCustomerPhoneTest::filesThatOpenAnAccount(),
+            $declared,
+            'the two halves of one identity are asked about the same files, or a path is known to one of them only',
         );
 
         foreach (self::CREATION_PATHS['guarded'] as $path => $validatedBy) {

@@ -11,9 +11,11 @@ use App\Http\Controllers\Controller;
 use App\Models\AddressCity;
 use App\Models\ProviderCatalogItem;
 use App\Models\ProviderCity;
+use App\Models\ProviderCityMapping;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderProductMapping;
 use App\Services\Address\AddressCatalog;
+use App\Services\Fulfillment\AccountOfThePage;
 use App\Services\Fulfillment\Exceptions\CityMappingRefusedException;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\ProductProviderAssignmentService;
@@ -21,9 +23,14 @@ use App\Services\Fulfillment\Providers\TorodPoint\TorodCityResolver;
 use App\Services\Fulfillment\Providers\TorodPoint\TorodPointAdapter;
 use App\Services\Fulfillment\ProviderCityMappingService;
 use App\Services\Fulfillment\ProviderCityReview;
-use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\ProviderMappingService;
+use App\Services\Fulfillment\ShipmentAccounts;
+use App\Services\Fulfillment\Support\ProductsOfAnAccount;
+use App\Services\Fulfillment\Support\ProviderConfig;
+use App\Services\Fulfillment\Support\RowsOfAnAccount;
+use App\Services\Staff\StaffCountryScope;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,6 +50,9 @@ use App\Services\Fulfillment\ProviderStorefrontCountry;
  *
  * Cities are matched the same way: Torod's candidates for each of our cities are shown side by side and a person approves
  * one. The only city approved without a person is one whose name is the only exact match in a list read completely.
+ *
+ * The page is about ONE account's warehouse and city list, the one its address names ({@see AccountOfThePage}). A warehouse item, a mapping or a
+ * city that belongs to another account is not on it, and naming one is answered as for something that is not there.
  */
 class TorodMatchingController extends Controller
 {
@@ -51,22 +61,25 @@ class TorodMatchingController extends Controller
         private readonly ProductProviderAssignmentService $assignments,
         private readonly TorodCityResolver $cities,
         private readonly TorodPointAdapter $adapter,
-        private readonly ProviderConnectionManager $connections,
         private readonly ProviderCityMappingService $cityMappings,
         private readonly ProviderCityReview $cityReview,
+        private readonly StaffCountryScope $staffScope,
     ) {
-        // Slice 6 of the staff country scopes (GCC-14c): a provider shipment follows the order it carries, and a provider's own
-        // catalogue -- which imports into the default storefront -- belongs to that market and to no other. Inert while the switch is off.
+        // Slice 6 of the staff country scopes (GCC-14c): an account's warehouse holds the goods of the country the account is of and delivers to
+        // its cities, so matching either belongs to that country, and the platform-wide account's to nobody who works with some countries only.
+        // Inert while the switch is off.
         $this->middleware(ScopeIntegrationsToStaffCountries::class);
     }
 
     public function index(Request $request): View
     {
         $provider = ProviderCode::TorodPoint;
+        $page = $this->pageOf($request);
+        $config = $page->configOf($provider);
         $status = (string) $request->query('status', 'unmatched');
-        $mappedIds = ProviderProductMapping::where('provider', $provider->value)->where('status', 'approved')->pluck('external_id');
+        $mappedIds = $this->mappingsOf($page)->where('status', 'approved')->pluck('external_id');
 
-        $items = ProviderCatalogItem::where('provider', $provider->value)
+        $items = $this->itemsOf($page)
             ->when($status === 'unmatched', static fn ($query) => $query->whereNotIn('external_id', $mappedIds))
             ->when($status === 'matched', static fn ($query) => $query->whereIn('external_id', $mappedIds))
             ->when($request->filled('q'), static fn ($query) => $query->where(static fn ($inner) => $inner
@@ -78,23 +91,27 @@ class TorodMatchingController extends Controller
         $rows = $items->getCollection()->map(fn (ProviderCatalogItem $item): array => [
             'item' => $item,
             'matched' => $mappedIds->contains($item->external_id),
-            'suggestions' => $mappedIds->contains($item->external_id) ? [] : $this->mappings->suggestionsFor($item, echoedExternalId: isset($item->payload['externalId']) ? (string) $item->payload['externalId'] : null),
+            'suggestions' => $mappedIds->contains($item->external_id)
+                ? []
+                : $this->mappings->suggestionsFor($item, echoedExternalId: isset($item->payload['externalId']) ? (string) $item->payload['externalId'] : null, account: $config),
         ]);
 
-        $mapped = ProviderProductMapping::where('provider', $provider->value)->latest('id')->limit(50)->get();
+        $mapped = $this->mappingsOf($page)->latest('id')->limit(50)->get();
         $products = DB::table('products')->whereIn('id', $mapped->pluck('product_id'))->get(['id', 'name', 'code', 'fulfillment_provider'])->keyBy('id');
-        $cityReview = $this->cityMappings->available() ? $this->cityReview->overview($provider->value) : null;
+        $cityReview = $this->cityMappings->available() ? $this->cityReview->overview($provider->value, $config) : null;
 
         return view('admin-views.fulfillment.torod-matching', [
+            'page' => $page,
+            'accountChoices' => AccountOfThePage::choices(withThePlatformWideOne: !$this->staffScope->restricts()),
             'rows' => $rows,
             'paginator' => $items,
             'status' => $status,
             'mapped' => $mapped,
             'products' => $products,
             'cityReview' => $cityReview,
-            'unmappedCities' => $cityReview === null ? $this->unmappedCities() : array_column($cityReview['typed'], 'text'),
-            'config' => $this->connections->config($provider),
-            'counts' => ['staged' => ProviderCatalogItem::where('provider', $provider->value)->count(), 'mapped' => $mappedIds->count()],
+            'unmappedCities' => $cityReview === null ? $this->unmappedCities($config) : array_column($cityReview['typed'], 'text'),
+            'config' => $config,
+            'counts' => ['staged' => $this->itemsOf($page)->count(), 'mapped' => $mappedIds->count()],
         ]);
     }
 
@@ -106,7 +123,8 @@ class TorodMatchingController extends Controller
             'variant_key' => ['nullable', 'string', 'max:191'],
             'assign_to_provider' => ['nullable', 'boolean'],
         ]);
-        $item = ProviderCatalogItem::where('provider', ProviderCode::TorodPoint->value)->findOrFail($data['catalog_item_id']);
+        $page = $this->pageOf($request);
+        $item = $this->itemsOf($page)->findOrFail($data['catalog_item_id']);
 
         try {
             $this->mappings->approve(
@@ -118,6 +136,7 @@ class TorodMatchingController extends Controller
                 externalBarcode: $item->barcode,
                 externalName: $item->name,
                 approvedBy: auth('admin')->id(),
+                account: $page->configOf(ProviderCode::TorodPoint),
             );
         } catch (InvalidArgumentException $exception) {
             SafeToast::error('', $exception->getMessage());
@@ -136,8 +155,10 @@ class TorodMatchingController extends Controller
         return back();
     }
 
-    public function retire(int $mapping): RedirectResponse
+    public function retire(Request $request, int $mapping): RedirectResponse
     {
+        $this->mustBeOnThePage(page: $this->pageOf($request), mappingId: $mapping);
+
         try {
             $this->mappings->retire($mapping);
             ToastMagic::success(translate('mapping_retired'));
@@ -157,6 +178,7 @@ class TorodMatchingController extends Controller
     public function stock(Request $request): RedirectResponse
     {
         $data = $request->validate(['mapping_id' => ['required', 'integer'], 'quantity' => ['required', 'integer', 'min:0', 'max:100000000']]);
+        $this->mustBeOnThePage(page: $this->pageOf($request), mappingId: (int) $data['mapping_id']);
         if (!$this->mappings->setManualStock((int) $data['mapping_id'], (int) $data['quantity'])) {
             SafeToast::warning('', translate('stock_is_set_by_the_warehouse_sync'));
 
@@ -172,7 +194,7 @@ class TorodMatchingController extends Controller
     {
         $data = $request->validate(['alias' => ['required', 'string', 'max:191'], 'external_city_id' => ['required', 'string', 'max:32']]);
         try {
-            $this->cities->addAlias($data['alias'], $data['external_city_id'], auth('admin')->id());
+            $this->citiesOf($request)->addAlias($data['alias'], $data['external_city_id'], auth('admin')->id());
             ToastMagic::success(translate('city_alias_saved'));
         } catch (InvalidArgumentException $exception) {
             SafeToast::error('', $this->refusal($exception));
@@ -184,7 +206,7 @@ class TorodMatchingController extends Controller
     /** GET …/cities?q= — search the cached city list (for the alias form and the manual match). */
     public function citySearch(Request $request): JsonResponse
     {
-        return response()->json($this->cities->search((string) $request->query('q'))->map(static fn (ProviderCity $city): array => [
+        return response()->json($this->citiesOf($request)->search((string) $request->query('q'))->map(static fn (ProviderCity $city): array => [
             'id' => $city->external_id,
             'name' => trim(($city->name_ar ?? '') . ' / ' . ($city->name_en ?? ''), ' /'),
             'region_id' => $city->region_external_id,
@@ -198,8 +220,13 @@ class TorodMatchingController extends Controller
     public function internalCitySearch(Request $request, AddressCatalog $catalog): JsonResponse
     {
         $this->requireCityMatching();
+        $page = $this->pageOf($request);
+        $account = $page->configOf(ProviderCode::TorodPoint);
+        $cities = $catalog->searchCities(query: (string) $request->query('q'), limit: 20, country: $page->isPlatformWide() ? null : $page->country)
+            ->load('region')
+            ->filter(static fn (AddressCity $city): bool => self::isLookedUpUnder($account, $city));
 
-        return response()->json($catalog->searchCities(query: (string) $request->query('q'), limit: 20)->load('region')->map(static fn (AddressCity $city): array => [
+        return response()->json($cities->map(static fn (AddressCity $city): array => [
             'id' => $city->id, 'name_ar' => $city->name_ar, 'name_en' => $city->name_en,
             'region' => trim(($city->region?->name_ar ?? '') . ' / ' . ($city->region?->name_en ?? ''), ' /'),
         ])->values());
@@ -213,6 +240,7 @@ class TorodMatchingController extends Controller
             'external_city_id' => ['required', 'string', 'max:32'],
             'replacing' => ['nullable', 'integer', 'min:1'],
         ]);
+        $this->mustBeACityOfThePage(request: $request, cityId: (int) $data['address_city_id']);
         $admin = auth('admin')->user();
 
         try {
@@ -239,6 +267,7 @@ class TorodMatchingController extends Controller
     {
         $this->requireCityMatching();
         $data = $request->validate(['address_city_id' => ['required', 'integer', 'min:1'], 'external_city_id' => ['required', 'string', 'max:32']]);
+        $this->mustBeACityOfThePage(request: $request, cityId: (int) $data['address_city_id']);
         $admin = auth('admin')->user();
 
         try {
@@ -260,9 +289,10 @@ class TorodMatchingController extends Controller
         return back();
     }
 
-    public function retireCity(int $mapping): RedirectResponse
+    public function retireCity(Request $request, int $mapping): RedirectResponse
     {
         $this->requireCityMatching();
+        $this->mustBeACityOfThePage(request: $request, cityId: (int) ProviderCityMapping::query()->whereKey($mapping)->value('address_city_id'));
         $admin = auth('admin')->user();
 
         try {
@@ -283,9 +313,10 @@ class TorodMatchingController extends Controller
     {
         $this->requireCityMatching();
         $city = AddressCity::query()->with('region')->findOrFail($request->validate(['address_city_id' => ['required', 'integer', 'min:1']])['address_city_id']);
+        $this->mustBeACityOfThePage(request: $request, cityId: $city->id);
 
         try {
-            $result = $this->adapter->discoverCities($city);
+            $result = $this->adapterOf($request)->discoverCities($city);
         } catch (ProviderUnavailableException $exception) {
             SafeToast::warning('', $exception->getMessage());
 
@@ -303,14 +334,16 @@ class TorodMatchingController extends Controller
     public function productSearch(Request $request): JsonResponse
     {
         $term = (string) $request->query('q');
+        $page = $this->pageOf($request);
         $codeScope = app(ProductCodeScope::class);
         $providerCountry = app(ProviderStorefrontCountry::class);
-        if ($providerCountry->servesNoCatalogueOfOurs(ProviderCode::TorodPoint->value)) {
+        if ($providerCountry->servesNoCatalogueOfOurs(ProviderCode::TorodPoint->value, $page->country)) {
             return response()->json([]);
         }
+        $products = $codeScope->restrictToCountry(query: DB::table('products'), country: $providerCountry->of(ProviderCode::TorodPoint->value, $page->country));
+        ProductsOfAnAccount::narrow($products, $page->configOf(ProviderCode::TorodPoint));
 
-        return response()->json($codeScope->restrictToCountry(query: DB::table('products'), country: $providerCountry->of(ProviderCode::TorodPoint->value))
-            ->where('added_by', 'admin')->where('product_type', 'physical')
+        return response()->json($products->where('added_by', 'admin')->where('product_type', 'physical')
             ->where(static fn ($query) => $query->where('name', 'like', "%{$term}%")->orWhere('code', 'like', "%{$term}%")->orWhere('barcode', 'like', "%{$term}%"))
             ->limit(20)->get(['id', 'name', 'code', 'barcode', 'fulfillment_provider']));
     }
@@ -320,7 +353,7 @@ class TorodMatchingController extends Controller
         $ids = array_map('intval', (array) $request->validate(['product_ids' => ['required', 'array', 'min:1', 'max:100'], 'product_ids.*' => ['integer']])['product_ids']);
 
         try {
-            $result = $this->adapter->pushProducts($ids, auth('admin')->id());
+            $result = $this->adapterOf($request)->pushProducts($ids, auth('admin')->id());
         } catch (ProviderUnavailableException $exception) {
             SafeToast::warning('', $exception->getMessage());
 
@@ -338,6 +371,52 @@ class TorodMatchingController extends Controller
         return back();
     }
 
+    private function pageOf(Request $request): AccountOfThePage
+    {
+        return AccountOfThePage::in($request) ?? abort(404);
+    }
+
+    private function adapterOf(Request $request): TorodPointAdapter
+    {
+        return $this->adapter->forAccount($this->pageOf($request)->of(ProviderCode::TorodPoint));
+    }
+
+    private function citiesOf(Request $request): TorodCityResolver
+    {
+        return $this->cities->forAccount($this->pageOf($request)->of(ProviderCode::TorodPoint));
+    }
+
+    /** @return Builder<ProviderCatalogItem> what the warehouse of this account lists */
+    private function itemsOf(AccountOfThePage $page): Builder
+    {
+        return RowsOfAnAccount::narrow(ProviderCatalogItem::where('provider', ProviderCode::TorodPoint->value), $page->country);
+    }
+
+    /** @return Builder<ProviderProductMapping> which of our products are linked to it */
+    private function mappingsOf(AccountOfThePage $page): Builder
+    {
+        return RowsOfAnAccount::narrow(ProviderProductMapping::where('provider', ProviderCode::TorodPoint->value), $page->country);
+    }
+
+    private function mustBeOnThePage(AccountOfThePage $page, int $mappingId): void
+    {
+        RowsOfAnAccount::narrow(ProviderProductMapping::query(), $page->country)->findOrFail($mappingId);
+    }
+
+    /** A city of ours is matched on the page of the account whose list it is looked up in. A city that does not exist is left to the service to answer. */
+    private function mustBeACityOfThePage(Request $request, int $cityId): void
+    {
+        $city = AddressCity::query()->with('region')->find($cityId);
+
+        abort_if($city !== null && !self::isLookedUpUnder($this->pageOf($request)->configOf(ProviderCode::TorodPoint), $city), 404);
+    }
+
+    /** A region that names no country is the platform-wide account's, whose list its cities have always been looked up in. */
+    private static function isLookedUpUnder(ProviderConfig $account, AddressCity $city): bool
+    {
+        return $account->servesTheShopOf((string) ProviderCityMappingService::countryOfCity($city));
+    }
+
     /** Until the address and mapping migrations have run, the city actions do not exist. */
     private function requireCityMatching(): void
     {
@@ -345,9 +424,9 @@ class TorodMatchingController extends Controller
     }
 
     /** @return list<string> city strings our checkout produced that no Torod Point city matched (held fulfillments) */
-    private function unmappedCities(): array
+    private function unmappedCities(ProviderConfig $account): array
     {
-        return ProviderFulfillment::where('provider', ProviderCode::TorodPoint->value)
+        return ShipmentAccounts::narrow(ProviderFulfillment::where('provider', ProviderCode::TorodPoint->value), $account->account())
             ->where('status', FulfillmentStatus::Held->value)->where('hold_reason', HoldReason::CITY_UNMAPPED)
             ->whereNotNull('last_error_message')->distinct()->pluck('last_error_message')->all();
     }

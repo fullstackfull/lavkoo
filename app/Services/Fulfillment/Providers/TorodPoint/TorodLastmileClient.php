@@ -5,6 +5,7 @@ namespace App\Services\Fulfillment\Providers\TorodPoint;
 use App\Enums\Fulfillment\ProviderCode;
 use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\Support\HttpResult;
+use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\ProviderHttp;
 
@@ -21,6 +22,8 @@ use App\Services\Fulfillment\Support\ProviderHttp;
  *   GET  /guests/packages/status?barcode=            (company-id header)
  *   PUT  /guests/{companyId}/packages/{barcode}/cancel   body {email, password}
  *   POST /guests/{companyId}/packages/pdf                body {barcodes: [...]}  → {url}
+ *
+ * Every call is made on ONE company's account: the one this client was built for, and the platform-wide one where it was built for none.
  */
 class TorodLastmileClient
 {
@@ -28,6 +31,11 @@ class TorodLastmileClient
         private readonly ProviderHttp $http,
         private readonly ProviderConnectionManager $connections,
     ) {
+    }
+
+    public function forAccount(ProviderAccount $account): self
+    {
+        return new self(http: $this->http, connections: $this->connections->forAccount($account));
     }
 
     public function cities(?string $search = null, bool $returnAll = true, ?int $page = null, ?int $pageSize = null): HttpResult
@@ -85,6 +93,7 @@ class TorodLastmileClient
             json: $json,
             query: $query,
             fulfillmentId: $fulfillmentId,
+            accountId: $config->idOfACountrysOwnAccount(),
         );
     }
 

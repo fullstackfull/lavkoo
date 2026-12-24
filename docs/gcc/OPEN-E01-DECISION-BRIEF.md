@@ -135,7 +135,7 @@ last row of the table stops being true.
 - **The two sibling financial defects** stay where they are and are not re-asked: the double conversion of E-371
   (measured, loses money at a setting the admin form allows — open financial decision 1) and what a refund does to
   points that would go below zero (refuse, clamp, or allow and report — E-326). Both are pinned by tests that record
-  today's behaviour without endorsing it.
+  today's behaviour without endorsing it. (2026-12-22: the double conversion is answered by financial decision 12.)
 
 ## What unblocks what
 

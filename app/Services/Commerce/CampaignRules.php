@@ -153,10 +153,8 @@ class CampaignRules
     private function marketsOverlap(ExperienceCampaign $first, ExperienceCampaign $second): bool
     {
         $markets = app(CampaignMarkets::class);
-        $ours = $markets->of($first);
-        $theirs = $markets->of($second);
 
-        return $ours === [] || $theirs === [] || array_intersect($ours, $theirs) !== [];
+        return $markets->shareAMarket(markets: $markets->of($first), others: $markets->of($second));
     }
 
     private function windowsOverlap(ExperienceCampaign $first, ExperienceCampaign $second): bool

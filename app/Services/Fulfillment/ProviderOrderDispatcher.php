@@ -10,13 +10,14 @@ use App\Models\Order;
 use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\Contracts\ProviderAdapter;
 use App\Services\Fulfillment\Data\SubmissionResult;
+use App\Services\Fulfillment\Exceptions\ProviderAccountMissingException;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\Support\PiiRedactor;
+use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\ProviderSyncRecorder;
 use App\Services\Fulfillment\Support\DestinationCountry;
 use App\Services\Fulfillment\Support\ProviderRouteSupport;
-use App\Services\Storefront\StorefrontResolver;
 use App\Services\Shipping\ShippingEligibility;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +39,9 @@ use Throwable;
  * The rule that prevents duplicates: a result that is not a definite "provider did not take it" is never
  * answered with a second send. A timeout, a dropped connection, a 5xx or a crashed worker all land in
  * `reconcile_pending`, and only reconciliation — which asks the provider — can move it on.
+ *
+ * The account it is judged by is the account it is sent under (`ShipmentAccounts`), and the claim writes that account on the shipment before
+ * anything leaves, so no crash can leave a shipment nobody knows the account of.
  */
 class ProviderOrderDispatcher
 {
@@ -78,6 +82,7 @@ class ProviderOrderDispatcher
         private readonly ProviderSyncRecorder $sync,
         private readonly FulfillmentCancellation $cancellation,
         private readonly FulfillmentMoney $money,
+        private readonly ShipmentAccounts $accounts,
     ) {
     }
 
@@ -93,11 +98,12 @@ class ProviderOrderDispatcher
             return $claim ?? self::SKIPPED;
         }
 
-        [$id, $token, $dryRun] = $claim;
+        [$id, $token, $dryRun, $account] = $claim;
         $fulfillment = ProviderFulfillment::with('items')->findOrFail($id);
-        $adapter = $this->registry->adapter($fulfillment->provider);
+        $adapter = $this->registry->adapter($fulfillment->provider, $account);
+        $sync = $this->sync->ofAccount($account->country);
 
-        $this->sync->attempted($fulfillment->provider, ProviderSyncRecorder::ORDERS);
+        $sync->attempted($fulfillment->provider, ProviderSyncRecorder::ORDERS);
 
         try {
             $result = $adapter->submit($fulfillment, dryRun: $dryRun);
@@ -115,12 +121,15 @@ class ProviderOrderDispatcher
             $result = SubmissionResult::ambiguous('adapter_exception', $exception::class);
         }
 
-        $this->settle($id, $token, $fulfillment->provider, $result);
+        $this->settle($id, $token, $fulfillment->provider, $result, $sync);
 
         return $result->outcome;
     }
 
-    /** @return array{0:int,1:string,2:bool}|string|null [fulfillment id, claim token, whether this send is a dry run: decided here, once], or MODE_CHANGED */
+    /**
+     * @return array{0:int,1:string,2:bool,3:ProviderAccount}|string|null [fulfillment id, claim token, whether this send is a dry run, the account
+     *                                                                      it goes out on: all decided here, once], or MODE_CHANGED
+     */
     private function claim(int $fulfillmentId, bool $manual, ?bool $expectDryRun): array|string|null
     {
         return DB::transaction(function () use ($fulfillmentId, $manual, $expectDryRun): array|string|null {
@@ -140,23 +149,30 @@ class ProviderOrderDispatcher
                 return null;
             }
 
-            // H1-11: the account of the country the parcel is going TO. One carrier code can hold two accounts -- a Saudi one and a
-            // Kuwaiti one -- and a country without an account of its own reads the platform-wide row, which is the only row a one-account
-            // platform has. Asked once here, so the whole dispatch of this shipment is done under one account.
-            $config = $this->connections->config($provider, DestinationCountry::deliveryOf($fulfillment->order_id));
             $order = Order::find($fulfillment->order_id);
-
             if ($this->eligibility->isClosed($order)) {
                 $this->tracker->cancelLocally($fulfillment->id, 'parent_order_closed');
 
                 return null;
             }
+
+            // The account its order was placed under. Read once here, and everything below and after it -- the adapter that judges the shipment,
+            // the one that sends it, the record it keeps -- is of this one account.
+            try {
+                $config = $this->accounts->toSend(shipment: $fulfillment, provider: $provider);
+                $adapter = $this->registry->adapter($provider, $config->account());
+            } catch (ProviderUnavailableException $refusal) {
+                $gone = $refusal instanceof ProviderAccountMissingException;
+                $this->tracker->hold($fulfillment->id, $gone ? HoldReason::ACCOUNT_MISSING : HoldReason::PROVIDER_NOT_READY, $refusal->getMessage());
+
+                return null;
+            }
+
             if (!$this->eligibility->isEligible($order, $config)) {
                 return null;
             }
 
-            $adapter = $this->registry->adapter($provider);
-            $hold = $this->providerHold($fulfillment, $order, $config, $adapter, $manual) ?? $this->reassessMoney($fulfillment, $order, $provider);
+            $hold = $this->providerHold($fulfillment, $order, $config, $adapter, $manual) ?? $this->reassessMoney($fulfillment, $order, $provider, $config);
             if ($hold === null) {
                 $preflight = $adapter->preflight($fulfillment->loadMissing('items'));
                 $hold = $preflight->ok ? null : [$preflight->holdReason, $preflight->detail];
@@ -181,9 +197,9 @@ class ProviderOrderDispatcher
                 'last_attempt_at' => now(),
                 'next_attempt_at' => null,
                 'hold_reason' => null,
-            ])->save();
+            ] + ShipmentAccounts::stamp($config))->save();
 
-            return [$fulfillment->id, $token, $dryRun];
+            return [$fulfillment->id, $token, $dryRun, $config->account()];
         });
     }
 
@@ -225,7 +241,8 @@ class ProviderOrderDispatcher
         // cover would be sent and refused by the carrier, after the customer paid, so it is held here instead -- before the adapter is
         // asked to build anything. The destination is the market the order records (C-15's DestinationCountry), and a provider that
         // declares nothing serves the platform's own market, which is every provider today.
-        $source = $config->get('default_country') ?? StorefrontResolver::fromConfig()->defaultCountry();
+        // It leaves from the country the account is the account of (`ProviderStorefrontCountry`), where that company's goods are.
+        $source = ProviderStorefrontCountry::ofAccount(country: $config->country, settings: $config->settings());
         // An order that records no market is the platform's own, which is every order placed before markets existed: it ships the
         // provider's domestic route, as it always has.
         // Where the parcel is actually going, which is the address the order keeps -- not the market it was sold in. Asking about the
@@ -273,9 +290,9 @@ class ProviderOrderDispatcher
      *
      * @return array{0:string,1:?string}|null [reason, detail] when the money can no longer be assigned safely
      */
-    private function reassessMoney(ProviderFulfillment $fulfillment, Order $order, ProviderIdentity $provider): ?array
+    private function reassessMoney(ProviderFulfillment $fulfillment, Order $order, ProviderIdentity $provider, ProviderConfig $account): ?array
     {
-        $money = $this->money->assess($order, $provider, $fulfillment->loadMissing('items')->items, $this->money->allItems($order->id));
+        $money = $this->money->assess($order, $provider, $fulfillment->loadMissing('items')->items, $this->money->allItems($order->id), $account);
         if ($money->blockedReason !== null) {
             return [$money->blockedReason, null];
         }
@@ -289,14 +306,14 @@ class ProviderOrderDispatcher
         return null;
     }
 
-    private function settle(int $id, string $token, string $provider, SubmissionResult $result): void
+    private function settle(int $id, string $token, string $provider, SubmissionResult $result, ProviderSyncRecorder $sync): void
     {
         // Acceptance is evidence the provider holds the order. It is recorded even if this worker lost
         // its claim in the meantime (recovery may have moved the row to reconcile_pending), because
         // dropping it would invite a duplicate send.
         if ($result->isAccepted()) {
             $this->tracker->recordAcceptance($id, $result);
-            $this->sync->succeeded($provider, ProviderSyncRecorder::ORDERS);
+            $sync->succeeded($provider, ProviderSyncRecorder::ORDERS);
             $this->cancellation->honourIntent($id);
 
             return;
@@ -323,7 +340,7 @@ class ProviderOrderDispatcher
         });
 
         if ($result->outcome !== SubmissionResult::DRY_RUN) {
-            $this->sync->failed($provider, ProviderSyncRecorder::ORDERS, "{$result->outcome}: {$result->errorCode} {$result->message}");
+            $sync->failed($provider, ProviderSyncRecorder::ORDERS, "{$result->outcome}: {$result->errorCode} {$result->message}");
         }
 
         if ($delay !== null) {

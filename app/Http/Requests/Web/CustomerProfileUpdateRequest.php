@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Web;
 
+use App\Rules\OneAccountPerPhone;
 use App\Traits\CalculatorTrait;
 use App\Traits\ResponseHandler;
 use Illuminate\Foundation\Http\FormRequest;
@@ -30,6 +31,7 @@ class CustomerProfileUpdateRequest extends FormRequest
                 'required',
                 'max:20',
                 Rule::unique('users', 'phone')->ignore(auth('customer')->id(), 'id'),
+                new OneAccountPerPhone(exceptAccountId: auth('customer')->id()),
             ],
             'email' => [
                 'nullable',

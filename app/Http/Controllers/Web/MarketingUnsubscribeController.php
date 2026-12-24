@@ -10,7 +10,12 @@ use App\Services\Marketing\MarketingUnsubscribeLink;
 use Illuminate\Contracts\View\View;
 
 /**
- * The unsubscribe link inside a marketing e-mail.
+ * The unsubscribe link inside a marketing message.
+ *
+ * IT STOPS THE CHANNEL, NOT ONE KIND OF MESSAGE. A person who opens it is asking to be left alone by e-mail, or on WhatsApp,
+ * by the shop that wrote to them, so every marketing purpose of that channel is withdrawn in that market; another channel
+ * and another market are untouched, and so is every necessary message. It is withdrawn under every name the message was sent
+ * to, the account and the address, and what the link says of both is MarketingUnsubscribeLink's to read.
  *
  * NO LOGIN. That is the whole point of the link: the person reading the message is in their mail client, not signed
  * in to the store, and often on a different device. The route carries Laravel's `signed` middleware instead, which is
@@ -38,16 +43,25 @@ class MarketingUnsubscribeController extends Controller
         $link = MarketingUnsubscribeLink::read(token: $token);
 
         if ($link !== null && $this->gate->recordable()) {
-            $this->recorder->withdraw(
-                subjectHash: $link['subject_hash'],
-                market: $link['market'],
-                channel: $link['channel'],
-                purpose: $link['purpose'],
-                source: MarketingConsent::SOURCE_UNSUBSCRIBE_LINK,
-                customerId: $link['customer_id'],
-            );
+            $this->withdraw(link: $link);
         }
 
         return view('web-views.marketing.unsubscribed');
+    }
+
+    /** @param array{subject_hash: string, address_hash: string|null, markets: list<string>, channel: string, customer_id: int|null} $link */
+    private function withdraw(array $link): void
+    {
+        foreach ($link['markets'] as $market) {
+            foreach (array_filter([$link['subject_hash'], $link['address_hash']]) as $subjectHash) {
+                $this->recorder->withdrawFromTheChannel(
+                    subjectHash: $subjectHash,
+                    market: $market,
+                    channel: $link['channel'],
+                    source: MarketingConsent::SOURCE_UNSUBSCRIBE_LINK,
+                    customerId: $link['customer_id'],
+                );
+            }
+        }
     }
 }

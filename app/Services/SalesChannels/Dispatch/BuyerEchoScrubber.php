@@ -3,6 +3,8 @@
 namespace App\Services\SalesChannels\Dispatch;
 
 use App\Models\ProviderFulfillment;
+use App\Services\Fulfillment\Support\MarketPhone;
+use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -19,6 +21,11 @@ use Illuminate\Support\Facades\Schema;
 final class BuyerEchoScrubber
 {
     private const MASK = '«redacted»';
+
+    /** How many digits a mobile number of the six countries has: eight in Kuwait, Qatar, Bahrain and Oman, nine in Saudi Arabia and the Emirates. Fewer are any figure of a text. */
+    private const SHORTEST_NUMBER = 8;
+
+    private const LONGEST_NUMBER = 9;
 
     /** @return int how many stored texts were changed */
     public function scrubOrder(int $internalOrderId): int
@@ -85,16 +92,37 @@ final class BuyerEchoScrubber
     private function valuesOf(int $internalOrderId): array
     {
         $address = (array) json_decode((string) DB::table('orders')->where('id', $internalOrderId)->value('shipping_address_data'), true);
-        $values = [trim((string) ($address['contact_person_name'] ?? '')), trim((string) ($address['address'] ?? ''))];
-        $digits = preg_replace('/\D+/', '', (string) ($address['phone'] ?? '')) ?? '';
-        if (strlen($digits) >= 9) {
-            $national = substr($digits, -9);
-            array_push($values, '0' . $national, $national, '966' . $national, '00966' . $national, '+966' . $national);
-        }
+        $values = [
+            trim((string) ($address['contact_person_name'] ?? '')),
+            trim((string) ($address['address'] ?? '')),
+            ...$this->spellingsOf(trim((string) ($address['phone'] ?? '')), country: (string) ($address['country'] ?? '')),
+        ];
 
         $values = array_values(array_unique(array_filter($values, static fn (string $value): bool => mb_strlen($value) >= 5)));
         usort($values, static fn (string $first, string $second): int => mb_strlen($second) <=> mb_strlen($first));
 
         return $values;
+    }
+
+    /**
+     * The number in every way one of the six countries' is written, whichever of them the order is of: the text is the provider's own, and nothing holds it to the country of the buyer.
+     *
+     * @return list<string>
+     */
+    private function spellingsOf(string $phone, string $country): array
+    {
+        $asWritten = substr(preg_replace('/\D+/', '', $phone) ?? '', -self::LONGEST_NUMBER);
+        $digits = ltrim(MarketPhone::nationalNumberFor($country, $phone) ?? $asWritten, '0');
+        if (strlen($digits) < self::SHORTEST_NUMBER) {
+            return [];
+        }
+
+        $spellings = [$phone, $digits, '0' . $digits];
+        foreach (StorefrontResolver::fromConfig()->configuredCountries() as $configured) {
+            $international = MarketPhone::diallingCodeOf($configured) . $digits;
+            array_push($spellings, $international, '00' . $international, '+' . $international);
+        }
+
+        return $spellings;
     }
 }

@@ -4,9 +4,11 @@ namespace Tests\Feature\Storefront;
 
 use App\Events\RefundEvent;
 use App\Models\User;
+use App\Services\Customer\HowAStoredFigureReachesTheWallet;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\BuildsTheRefundPayoutWorld;
 
@@ -305,6 +307,38 @@ class RefundGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
         $this->assertCount(1, $credits);
         $this->assertEqualsWithDelta(375.0, (float) $credits[0]['credit'] * self::RATE_AT_THE_REFUND, 0.000001, 'the buyer gets back exactly the 375.00 SAR they paid');
         $this->assertEqualsWithDelta(125, (float) $credits[0]['credit'], 0.000001, 'which is 125 in the amounts balances are kept in, not the 100 the stored amount converts to today');
+    }
+
+    /** @return array<string, array{string}> */
+    public static function everyWayAStoredFigureMayReachTheWallet(): array
+    {
+        return [
+            'as each path does today' => [HowAStoredFigureReachesTheWallet::AS_EACH_PATH_DOES_TODAY],
+            'the order edits as stored' => [HowAStoredFigureReachesTheWallet::ORDER_EDITS_AS_STORED],
+            'every path as stored' => [HowAStoredFigureReachesTheWallet::EVERY_PATH_AS_STORED],
+        ];
+    }
+
+    /**
+     * The share of what was really paid is riyals and not a stored figure, so the setting that says how a stored figure reaches the wallet (e:396) has
+     * nothing to say about it: the writer converts it once under every reading. Taken for a stored figure, 375 would have gone in as 375 dollars.
+     */
+    #[DataProvider('everyWayAStoredFigureMayReachTheWallet')]
+    public function test_money_that_was_really_paid_is_converted_once_whatever_the_wallet_is_told_about_stored_figures(string $reading): void
+    {
+        config([HowAStoredFigureReachesTheWallet::SETTING => $reading]);
+        $this->theShopConvertsAtTheRateOfTheDay('SAR');
+        $this->theRateOfBecomes('SAR', self::RATE_AT_THE_SALE);
+        $this->anAccountFor('SA', $this->aCompanyIn('SA')->id);
+        $this->turnTheOriginalPaymentPayoutOn();
+
+        [$customer, , , $refunds] = $this->sellPayAndAskForRefund([1], 'TXN-ON-STORED');
+        $this->theRateOfBecomes('SAR', self::RATE_AT_THE_REFUND);
+        $this->refundItThroughTheAdminScreen($refunds[0])->assertOk();
+
+        $credits = $this->theWalletCreditsOf($customer);
+        $this->assertCount(1, $credits);
+        $this->assertEqualsWithDelta(375.0 / self::RATE_AT_THE_REFUND, (float) $credits[0]['credit'], 0.000001);
     }
 
     /**

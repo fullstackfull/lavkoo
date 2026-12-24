@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Casts\BnplAmountInItsCurrency;
 use App\Enums\Bnpl\Operation;
+use App\Services\Payments\Bnpl\BnplSettlement;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -49,6 +50,12 @@ class BnplAttemptOperation extends Model
     public function hasSettled(): bool
     {
         return $this->state === self::SUCCEEDED;
+    }
+
+    /** Did the provider move another amount than it was asked for? What it moved is what the row carries. */
+    public function movedAnotherAmount(): bool
+    {
+        return $this->hasSettled() && $this->last_error_code === BnplSettlement::MOVED_ANOTHER_AMOUNT;
     }
 
     /**

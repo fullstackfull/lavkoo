@@ -17,6 +17,7 @@ use App\Services\CartService;
 use App\Services\POSService;
 use App\Services\Pos\TillCart;
 use App\Services\Pos\TillCounter;
+use App\Services\Pos\TillCustomers;
 use App\Traits\CalculatorTrait;
 use App\Traits\CommonTrait;
 use App\Traits\CustomerTrait;
@@ -46,6 +47,7 @@ class POSController extends BaseController
         private readonly DeliveryZipCodeRepositoryInterface $deliveryZipCodeRepo,
         private readonly TillCounter                        $tillCounter,
         private readonly TillCart                    $tillCart,
+        private readonly TillCustomers                      $tillCustomers,
     )
     {
     }
@@ -99,7 +101,8 @@ class POSController extends BaseController
         );
         $cartId = $this->cartService->aWalkInCounterNameNoHeldCounterHolds();
         $this->cartService->getNewCartSession(cartId: $cartId);
-        $customers = $this->customerRepo->getListWhereNotIn(ids: [0]);
+        $customers = $this->customerRepo->getListWhereNotIn(ids: [0], servedBySeller: $vendorId);
+        $findsCustomersByNumber = $this->tillCustomers->isLimited(sellerId: $vendorId);
         $getCurrentCustomerData = $this->getCustomerDataFromSessionForPOS();
         $summaryData = array_merge($this->POSService->getSummaryData(), $getCurrentCustomerData);
         $cartItems = $this->getCartData(cartName: session(SessionKey::CURRENT_USER));
@@ -126,6 +129,7 @@ class POSController extends BaseController
             'products',
             'cartId',
             'customers',
+            'findsCustomersByNumber',
             'shop',
             'searchValue',
             'summaryData',
@@ -194,9 +198,23 @@ class POSController extends BaseController
      */
     protected function getCustomerDataFromSessionForPOS(): array
     {
+        $shop = $this->tillCustomers->shopOf(panel: LedgerActor::Seller);
+
         return $this->cartService->customerAtTheCounter(
-            customerById: fn (string $customerId): mixed => $this->customerRepo->getFirstWhere(params: ['id' => $customerId]),
+            customerById: fn (string $customerId): mixed => $this->tillCustomers->withId(customerId: $customerId, sellerId: $shop),
         );
+    }
+
+    /** One more entry for the till's customer list, or none: the customer who holds the full number the cashier was told. */
+    public function getCustomerByNumber(Request $request): JsonResponse
+    {
+        $shop = $this->tillCustomers->shopOf(panel: LedgerActor::Seller);
+        $customer = $this->tillCustomers->withNumber(typed: $request['number'], sellerId: $shop);
+
+        return response()->json($customer === null ? [] : [[
+            'id' => $customer->id,
+            'text' => trim($customer->f_name . ' ' . $customer->l_name) . ($customer->phone ? ' (' . $customer->phone . ')' : ''),
+        ]]);
     }
 
     /** Everything a screen of this till reads, from the one counter reader: whose cart it is, and what the goods on it come to. */

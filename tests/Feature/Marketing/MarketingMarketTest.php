@@ -5,12 +5,15 @@ namespace Tests\Feature\Marketing;
 use App\Services\Address\AddressCountry;
 use App\Services\Marketing\MarketingConsent;
 use App\Services\Marketing\MarketingMarket;
+use App\Services\Storefront\StorefrontContext;
+use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * Turning the country text an address holds into the market a consent is filed under.
+ * Which market a consent is filed under: the market of the shop that speaks, and, where nothing names a shop, the one the
+ * country text of an address turns into.
  *
  * This is the layer that decides WHOSE consent is asked about, so it is tested directly as well as through the
  * senders: a resolver that quietly answered "Saudi Arabia" for everybody would let a Kuwaiti customer be judged by a
@@ -192,5 +195,47 @@ class MarketingMarketTest extends MarketingConsentTestCase
         $customer = $this->makeCustomer(email: 'france@example.test', country: 'France');
 
         $this->assertSame('SA', MarketingMarket::forCustomer(customerId: (int) $customer->id));
+    }
+
+    /** The shop is who speaks and who was answered, so the address of the reader is asked for only when nothing names a shop. */
+    public function test_the_shop_names_the_market_and_the_address_only_where_nothing_names_a_shop(): void
+    {
+        config(['gcc.storefronts.enabled' => true]);
+        $customerId = (int) $this->makeCustomer(email: 'lives-in-kuwait@example.test', country: 'Kuwait')->id;
+
+        $this->assertSame('AE', MarketingMarket::ofTheShop(country: 'AE', customerId: $customerId));
+        $this->assertSame('AE', MarketingMarket::ofTheShop(country: ' ae ', customerId: $customerId));
+        foreach ([null, '', 'Emirates', 'EG'] as $noShop) {
+            $this->assertSame('KW', MarketingMarket::ofTheShop(country: $noShop, customerId: $customerId));
+            $this->assertSame('SA', MarketingMarket::ofTheShop(country: $noShop), 'nothing names a shop and nobody is known');
+        }
+    }
+
+    /** A form is an answer to the shop whose page it is on. Where no shop is being served, such as a console command, the address is what is left. */
+    public function test_an_answer_belongs_to_the_shop_being_served(): void
+    {
+        config(['gcc.storefronts.enabled' => true]);
+        $customerId = (int) $this->makeCustomer(email: 'lives-in-kuwait@example.test', country: 'Kuwait')->id;
+        $market = static fn (): string => MarketingMarket::ofTheShopBeingServed(customerId: $customerId);
+
+        $this->assertSame('KW', $market());
+        foreach (['SA', 'AE'] as $shop) {
+            $this->assertSame($shop, StorefrontResolver::fromConfig()->contextOfRecordedCountry(countryCode: $shop)->serve(callback: $market));
+        }
+        app()->forgetInstance(StorefrontContext::class);
+        $this->assertSame('KW', $market());
+    }
+
+    /** One shop is one market, whoever its customers are and wherever they live. */
+    public function test_while_storefronts_are_off_every_answer_and_every_message_is_the_home_markets(): void
+    {
+        $customerId = (int) $this->makeCustomer(email: 'lives-in-kuwait@example.test', country: 'Kuwait')->id;
+
+        $this->assertSame('SA', MarketingMarket::ofTheShop(country: 'KW', customerId: $customerId));
+        $this->assertSame('SA', MarketingMarket::ofTheShop(country: null, customerId: $customerId));
+        $this->assertSame('SA', MarketingMarket::ofTheShopBeingServed(customerId: $customerId));
+
+        Config::set('marketing.consent.home_market', 'AE');
+        $this->assertSame('AE', MarketingMarket::ofTheShop(country: 'KW', customerId: $customerId));
     }
 }

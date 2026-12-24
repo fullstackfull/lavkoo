@@ -49,6 +49,9 @@ seller APIs (`api/v2`, `api/v3`), queues and the console are never narrowed and 
    legal company in the `legal_entities` table, which ships empty, and an order of a storefront is stamped with that company and a frozen copy of its
    identity. Fill it with `php artisan gcc:legal-entity:upsert` from the facts the owner supplies, check it with `php artisan gcc:legal-entity:list`, and
    read `docs/gcc/GCC-13-LEGAL-ENTITIES.md` (the invoice does not print it yet; `GCC_LEGAL_ENTITIES_REQUIRED` makes a missing company stop a storefront from selling).
+8. **Push topics.** Ask which build of the customer app is the oldest supported one. While it still holds only the old topic, switch
+   `GCC_NOTIFICATION_DEFAULT_MARKET_ALSO_ON_THE_PLATFORM_TOPIC` on together with storefronts, or Saudi customers on that build stop hearing
+   Saudi broadcasts; switch it off when no supported build does. A build from before December 2026 does not hear its market's own topic.
 
 ## What the ALTER costs on each engine in use
 
@@ -223,11 +226,15 @@ auction auto-fill and the tax module, read no catalog and say nothing).
 - Orders carry no country. It follows from their lines (`order_details` to `products.storefront_country`); a product never changes country.
 - Wishlist and compare adds accept another country's product id and store a row for the customer's own list; they are not shown in another
   storefront. The quick view answers HTTP 500 for an id the storefront cannot see (it did so for hidden products already).
-- The three tills ask the sale gate for the market of the goods on the counter (`gcc.storefronts.sale_gate.at_the_till`, on by default). The
-  marketplace order materializer is not behind it on purpose, because it finishes an order that was already placed; what becomes of one placed
-  after the market stopped is said by `gcc.sales_channels.dispatch.an_order_placed_after_the_stop`, which ships as `dispatched_as_today`.
-  Webhooks receive while a market is stopped. A pause stops the writes that change what a channel account offers for sale, and none that
-  finishes an order.
+- No storefront serves a till, so the three tills do not carry `storefront.sellable`. Each asks `PointOfSaleSaleRule` about the goods on its
+  counter instead, which refuses a new sale in a market that may not sell (I2-09; `GCC_SALE_GATE_AT_THE_TILL`, on as it ships).
+- The marketplace order materializer and the sales-channel webhooks stand outside the sale gate, declared so in `OrderCreatorRegister`: the
+  marketplace has already sold the order. One placed before its market was stopped is an obligation and is processed to the end. One placed
+  after the stop is neither shipped nor refused by itself but held for a person, behind
+  `gcc.sales_channels.dispatch.an_order_placed_after_the_stop` (off as it ships, and until it is on such an order is dispatched like any
+  other).
+- Stopping a market withdraws nothing from a marketplace. A listing already there stays on sale until somebody withdraws it or sets it to
+  zero at that marketplace, so orders go on arriving after the stop.
 - Currency display, an order's own currency, tax by country and three-decimal currencies (KWD, BHD, OMR) are separate work (GCC-05); see the
   first step above. A product row is not converted from one country's price to another's, but nothing yet makes a country's amount display in
   that country's currency.

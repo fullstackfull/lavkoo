@@ -11,8 +11,12 @@ use App\Models\ProviderProductMapping;
 use App\Models\StockMovement;
 use App\Services\Fulfillment\Contracts\NotesStockChanged;
 use App\Services\Fulfillment\Contracts\ReportsChannelHolds;
+use App\Services\Fulfillment\Support\ProductsOfAnAccount;
+use App\Services\Fulfillment\Support\ProviderConfig;
+use App\Services\Fulfillment\Support\RowsOfAnAccount;
 use App\Services\Marketplace\InventoryService;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -30,6 +34,9 @@ use Illuminate\Support\Facades\DB;
  *
  * Stock and price changes go through one locked write per product, log a stock movement, and are
  * idempotent: syncing the same numbers twice changes nothing the second time.
+ *
+ * A figure is the figure of ONE account of the provider. It is written on the products mapped from that account's own list and sold in a shop the
+ * account serves, and on nothing else: the same item number in another country's warehouse counts another country's boxes.
  */
 class InventorySyncService
 {
@@ -57,21 +64,20 @@ class InventorySyncService
         private readonly InventoryService $inventory,
         private readonly ReportsChannelHolds $channelHolds,
         private readonly NotesStockChanged $stockNotes,
+        private readonly ProviderConnectionManager $connections,
     ) {
     }
 
     /**
      * @param array<string, int> $stockByKey provider quantity keyed "externalId" or "externalId|externalVariantId"
+     * @param ProviderConfig|null $account whose figures they are; null for the platform-wide account of a provider that has no other
      * @return array{updated: int, unchanged: int, unmapped: int}
      */
-    public function apply(ProviderCode $provider, array $stockByKey): array
+    public function apply(ProviderCode $provider, array $stockByKey, ?ProviderConfig $account = null): array
     {
         $stats = ['updated' => 0, 'unchanged' => 0, 'unmapped' => 0];
 
-        $mappings = ProviderProductMapping::where('provider', $provider->value)
-            ->where('status', MappingStatus::Approved->value)
-            ->get();
-        $byKey = $this->keyed($mappings);
+        $byKey = $this->keyed($this->mappingsOf(provider: $provider, account: $account)->get());
 
         foreach ($stockByKey as $key => $quantity) {
             $mapping = $byKey[(string) $key] ?? null;
@@ -96,14 +102,14 @@ class InventorySyncService
      *
      * @param array<string, mixed> $stockByKey the provider's figure keyed "externalId" or "externalId|externalVariantId"; null where there was none
      * @param CarbonInterface|null $readStartedAt when the figures began to be read: an order the provider accepted after that moment may not be in them yet, so it is still held back
+     * @param ProviderConfig|null $account whose figures they are; null for the platform-wide account of a provider that has no other
      * @return array{updated: int, unchanged: int, unmapped: int, not_assigned: int, invalid: int, unsupported: int, absent: int} `absent` counts assigned products the response said nothing about
      */
-    public function applyToAssignedProducts(ProviderCode $provider, array $stockByKey, ?CarbonInterface $readStartedAt = null): array
+    public function applyToAssignedProducts(ProviderCode $provider, array $stockByKey, ?CarbonInterface $readStartedAt = null, ?ProviderConfig $account = null): array
     {
         $stats = ['updated' => 0, 'unchanged' => 0, 'unmapped' => 0, 'not_assigned' => 0, 'invalid' => 0, 'unsupported' => 0, 'absent' => 0];
 
-        $mappings = ProviderProductMapping::where('provider_product_mappings.provider', $provider->value)
-            ->where('provider_product_mappings.status', MappingStatus::Approved->value)
+        $mappings = $this->mappingsOf(provider: $provider, account: $account)
             ->join('products', 'products.id', '=', 'provider_product_mappings.product_id')
             ->get(['provider_product_mappings.*', 'products.fulfillment_provider as assigned_to']);
         $byKey = $this->keyed($mappings);
@@ -166,18 +172,17 @@ class InventorySyncService
      * provider's figure less the store orders it has not taken on and less what the channels hold), and each figure keeps the age it really has, so a stale one stays stale
      * and is not published as confirmed. Nothing is sent anywhere and no mapping is re-stamped.
      *
+     * Only the figures of the account that serves the product's own shop count: one that another country's warehouse gave before that shop had an account of its own
+     * is not its stock.
+     *
      * @return array{products: int, updated: int, unchanged: int, unsupported: int, not_assigned: int} `products` counts the mappings whose figure was read
      */
     public function rewriteStoreStockFromStoredFigures(ProviderCode $provider, int $productId): array
     {
         $stats = ['products' => 0, 'updated' => 0, 'unchanged' => 0, 'unsupported' => 0, 'not_assigned' => 0];
-        $mappings = ProviderProductMapping::where('provider', $provider->value)
-            ->where('product_id', $productId)
-            ->where('status', MappingStatus::Approved->value)
-            ->orderBy('id')
-            ->get();
+        $account = $this->connections->config($provider, ProductsOfAnAccount::marketOfTheProduct($productId));
 
-        foreach ($mappings as $mapping) {
+        foreach ($this->mappingsOf(provider: $provider, account: $account)->where('product_id', $productId)->orderBy('id')->get() as $mapping) {
             if ($mapping->provider_stock === null) {
                 continue;
             }
@@ -201,6 +206,22 @@ class InventorySyncService
             referenceType: $reason,
             note: $note,
         );
+    }
+
+    /**
+     * The approved mappings an account's figures are for: made from its own list, of products sold in a shop it serves.
+     *
+     * @return Builder<ProviderProductMapping>
+     */
+    private function mappingsOf(ProviderCode $provider, ?ProviderConfig $account): Builder
+    {
+        $mappings = RowsOfAnAccount::narrow(ProviderProductMapping::query(), $account->country ?? RowsOfAnAccount::PLATFORM_WIDE)
+            ->where('provider_product_mappings.provider', $provider->value)
+            ->where('provider_product_mappings.status', MappingStatus::Approved->value);
+
+        return $account === null || $account->servesEveryShop()
+            ? $mappings
+            : $mappings->whereIn('provider_product_mappings.product_id', ProductsOfAnAccount::narrow(DB::table('products')->select('products.id'), $account));
     }
 
     /**

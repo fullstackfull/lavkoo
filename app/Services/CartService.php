@@ -726,8 +726,8 @@ class CartService
      * thing that unsticks a till left pointing at a customer who can no longer be served -- so the recovery is not lost with the variant
      * that had it.
      *
-     * @param callable(string): mixed $customerById the panel's own customer read; both panels read every customer, so unlike the till
-     *        calculator this takes no scope rule, and the callback is here only to keep the repository out of the service
+     * @param callable(string): mixed $customerById the panel's own customer read, {@see \App\Services\Pos\TillCustomers::withId()}: the
+     *        platform's till reads every customer and a shop's may be limited to its own, so a customer it may not read is a missing row
      * @return array{currentCustomer: string, currentCustomerData: mixed}
      */
     public function customerAtTheCounter(callable $customerById): array

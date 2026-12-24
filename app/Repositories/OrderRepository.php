@@ -10,6 +10,7 @@ use App\Models\OrderDetail;
 use App\Models\OrderExpectedDeliveryHistory;
 use App\Models\Product;
 use App\Services\Fulfillment\FulfillmentHooks;
+use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Marketplace\RestockBudget;
 use App\Services\SalesChannels\Dispatch\ChannelOrderMarker;
 use App\Services\Settlement\DeliverySettlement;
@@ -198,6 +199,11 @@ class OrderRepository implements OrderRepositoryInterface
         ];
     }
 
+    /**
+     * `$servedBySeller` is the shop whose own screen is asking, as it is in `CustomerRepository`: while
+     * {@see CustomersASellerMayServe} is on, its search finds a guest's order by the order and never by the registered customer whose id
+     * the guest's happens to equal.
+     */
     public function getListWhereIn(
         array      $orderBy = [],
         ?string    $searchValue = null,
@@ -206,7 +212,8 @@ class OrderRepository implements OrderRepositoryInterface
         array      $relations = [],
         array      $nullFields = [],
         int|string $dataLimit = DEFAULT_DATA_LIMIT,
-        ?int       $offset = null
+        ?int       $offset = null,
+        ?int       $servedBySeller = null,
     ): Collection|LengthAwarePaginator
     {
         $query = $this->order->with($relations)
@@ -282,15 +289,15 @@ class OrderRepository implements OrderRepositoryInterface
             )->when(isset($filters['delivery_man_id']), function ($query) use ($filters) {
                     $query->where('delivery_man_id', $filters['delivery_man_id']);
                 }
-            )->when($searchValue, function ($mainQuery) use ($searchValue) {
+            )->when($searchValue, function ($mainQuery) use ($searchValue, $servedBySeller) {
                 $keywords = explode(' ', trim($searchValue));
-                return $mainQuery->where(function ($query) use ($keywords, $searchValue) {
+                return $mainQuery->where(function ($query) use ($keywords, $searchValue, $servedBySeller) {
                     foreach ($keywords as $word) {
                         $query->orWhere('id', 'like', "%{$word}%")
                             ->orWhere('order_status', 'like', "%{$word}%")
                             ->orWhere('transaction_ref', 'like', "%{$word}%");
                     }
-                    $query->orWhereHas('customer', function ($cq) use ($keywords, $searchValue) {
+                    $isNamedAsSearched = function ($cq) use ($keywords, $searchValue) {
                         $cq->where(function ($inner) use ($keywords) {
                             foreach ($keywords as $word) {
                                 $inner->orWhere('f_name', 'like', "%{$word}%")
@@ -301,7 +308,12 @@ class OrderRepository implements OrderRepositoryInterface
                             "CONCAT(f_name, ' ', l_name) LIKE ?",
                             ["%{$searchValue}%"]
                         );
-                    });
+                    };
+                    if (app(CustomersASellerMayServe::class)->searchesBuyersOnly(sellerId: $servedBySeller)) {
+                        $query->orWhere(fn ($order) => $order->where('is_guest', 0)->whereHas('customer', $isNamedAsSearched));
+                    } else {
+                        $query->orWhereHas('customer', $isNamedAsSearched);
+                    }
                     $query->orWhereHas('seller.shop', function ($sq) use ($keywords) {
                         foreach ($keywords as $word) {
                             $sq->where('name', 'like', "%{$word}%");

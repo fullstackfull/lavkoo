@@ -12,6 +12,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Requests\Vendor\CouponRequest;
 use App\Http\Requests\Vendor\CouponUpdateRequest;
 use App\Services\CouponService;
+use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Marketplace\SellerMarketScope;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -64,7 +65,7 @@ class CouponController extends BaseController
             filters: ['added_by' => 'seller', 'vendorId' => $vendorId],
             dataLimit: PagedList::sizeOrTheShopsDefault()
         );
-        $customers = $this->customerRepo->getListWhereNotIn([0]);
+        $customers = $this->customersOfTheForm();
         return view(Coupon::INDEX[VIEW], compact('coupons', 'customers', 'searchValue'));
     }
 
@@ -77,6 +78,10 @@ class CouponController extends BaseController
     public function add(CouponRequest $request, CouponService $couponService, SellerMarketScope $sellerMarkets): RedirectResponse
     {
         if (!$couponService->checkConditions(request: $request)) {
+            return redirect()->back();
+        }
+        if (!$couponService->namesACustomerOfTheShop(request: $request, sellerId: auth('seller')->id())) {
+            ToastMagic::error(translate('no_customer_found'));
             return redirect()->back();
         }
         // Which storefront offers it, stamped on the way in exactly as the admin's own add does (i:285). Only the add: a coupon's
@@ -96,7 +101,7 @@ class CouponController extends BaseController
         // Scope to the owning seller — an unscoped lookup let a seller open/edit another vendor's coupon.
         $coupon = $this->getOwnCoupon(id: $id);
         abort_if(!$coupon, 404);
-        $customers = $this->customerRepo->getListWhereNotIn([0]);
+        $customers = $this->customersOfTheForm(coupon: $coupon);
         return view(Coupon::UPDATE[VIEW], compact('coupon', 'customers'));
     }
 
@@ -117,6 +122,10 @@ class CouponController extends BaseController
         if (!$coupon) {
             ToastMagic::error(translate('coupon_not_found'));
             return redirect()->route(Coupon::INDEX[ROUTE]);
+        }
+        if (!$couponService->namesACustomerOfTheShop(request: $request, sellerId: auth('seller')->id(), coupon: $coupon)) {
+            ToastMagic::error(translate('no_customer_found'));
+            return redirect()->back();
         }
         $this->couponRepo->update(id: $id, data: $couponService->getCouponData(request: $request, addedBy: 'seller'));
         ToastMagic::success(translate('coupon_update_successfully'));
@@ -190,6 +199,22 @@ class CouponController extends BaseController
             'search' => $request['searchValue'],
         ]), 'Coupon-list.xlsx'
         );
+    }
+
+    /** Who a coupon may be made for: the customers this shop may be shown, and the one the coupon names already, by a masked name. */
+    private function customersOfTheForm(?Model $coupon = null): Collection
+    {
+        $mayServe = app(CustomersASellerMayServe::class);
+        $customers = $this->customerRepo->getListWhereNotIn(ids: [0], servedBySeller: $mayServe->panelSeller());
+        $chosenId = (int) ($coupon['customer_id'] ?? 0);
+
+        if ($chosenId === 0 || $customers->contains('id', $chosenId)) {
+            return $customers;
+        }
+
+        $chosen = $this->customerRepo->getFirstWhere(params: ['id' => $chosenId]);
+
+        return $chosen === null ? $customers : $customers->push($mayServe->withOnlyAMaskedName(customer: $chosen));
     }
 
     /** A coupon this vendor may EDIT: its own alone. seller_id 0 addresses every vendor, so a platform coupon is never one vendor's to change. */

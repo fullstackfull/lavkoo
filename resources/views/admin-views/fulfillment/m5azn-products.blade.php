@@ -6,25 +6,26 @@
     <div class="content container-fluid">
         <x-k.page-header :title="translate('m5azn_products')" :subtitle="translate('m5azn_products_subtitle')">
             <x-slot:actions>
-                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.fulfillment-providers.show', 'm5azn') }}">{{ translate('settings') }}</a>
-                <form method="POST" action="{{ route('admin.fulfillment-providers.sync', ['m5azn', 'products']) }}" class="d-inline">@csrf
+                <a class="btn btn-outline-secondary btn-sm" href="{{ $page->url('admin.fulfillment-providers.show', ['m5azn']) }}">{{ translate('settings') }}</a>
+                <form method="POST" action="{{ $page->url('admin.fulfillment-providers.sync', ['m5azn', 'products']) }}" class="d-inline">@csrf
                     <button class="btn btn-outline-primary btn-sm" type="submit">{{ translate('sync_products_now') }}</button></form>
-                <form method="POST" action="{{ route('admin.fulfillment-providers.m5azn.import-all') }}" class="d-inline">@csrf
+                <form method="POST" action="{{ $page->url('admin.fulfillment-providers.m5azn.import-all') }}" class="d-inline">@csrf
                     <button class="btn btn-primary btn-sm" type="submit" @disabled(!$catalogMapVerified || !$config->bool('import_enabled'))>{{ translate('import_all_pending') }}</button></form>
             </x-slot:actions>
         </x-k.page-header>
 
+        @include('admin-views.fulfillment.partials._account-choice', ['route' => 'admin.fulfillment-providers.m5azn.products'])
         <div class="alert alert-info fs-12">
             <strong>{{ translate('profit_margin') }}:</strong> {{ translate('m5azn_margin_limitation') }}
         </div>
         @unless ($catalogMapVerified)
             <div class="alert alert-warning fs-12">{{ translate('m5azn_catalog_map_unverified') }}
-                <a href="{{ route('admin.fulfillment-providers.show', 'm5azn') }}#field-maps">{{ translate('verify_field_map') }}</a></div>
+                <a href="{{ $page->url('admin.fulfillment-providers.show', ['m5azn']) }}#field-maps">{{ translate('verify_field_map') }}</a></div>
         @endunless
 
         <div class="d-flex flex-wrap gap-2 mb-3">
             @foreach (['' => 'all', 'new' => 'new', 'imported' => 'imported', 'needs_review' => 'needs_review', 'error' => 'error'] as $value => $label)
-                <a class="btn btn-sm {{ $status === (string) $value ? 'btn-primary' : 'btn-outline-secondary' }}" href="{{ route('admin.fulfillment-providers.m5azn.products', array_filter(['status' => $value])) }}">
+                <a class="btn btn-sm {{ $status === (string) $value ? 'btn-primary' : 'btn-outline-secondary' }}" href="{{ $page->url('admin.fulfillment-providers.m5azn.products', array_filter(['status' => $value])) }}">
                     {{ translate('catalog_status_' . $label) }} @if ($value !== '')<span class="badge bg-light text-dark">{{ $counts[$value] ?? 0 }}</span>@endif</a>
             @endforeach
         </div>
@@ -46,15 +47,15 @@
                                 @if ($row['product'])<a class="fs-10" href="{{ route('admin.products.view', ['addedBy' => 'in-house', 'id' => $row['product']->id]) }}">{{ translate('open_store_product') }} #{{ $row['product']->id }}</a>@endif</td>
                             <td>{{ $item->external_id }}</td>
                             <td>@if ($row['mapping']){{ $row['mapping']->provider_stock ?? '—' }}<div class="fs-10 text-muted">{{ translate('stock_source_' . $row['mapping']->stock_source->value) }}</div>@else{{ $item->stock ?? '—' }}@endif</td>
-                            <td>{{ $row['cost'] !== null ? number_format($row['cost'], 2) : '—' }}</td>
-                            <td>{{ $row['sellingPrice'] !== null ? number_format($row['sellingPrice'], 2) : '—' }}</td>
+                            <td>{{ $row['cost'] !== null ? number_format($row['cost'], $decimals) : '—' }}</td>
+                            <td>{{ $row['sellingPrice'] !== null ? number_format($row['sellingPrice'], $decimals) : '—' }}</td>
                             <td>@if ($row['marginPercent'] !== null)
-                                    <x-k.badge :tone="$row['margin'] <= 0 || ($config->get('min_margin_percent') && $row['marginPercent'] < (float) $config->get('min_margin_percent')) ? 'danger' : 'success'">{{ number_format($row['margin'], 2) }} ({{ $row['marginPercent'] }}%)</x-k.badge>
+                                    <x-k.badge :tone="$row['margin'] <= 0 || ($config->get('min_margin_percent') && $row['marginPercent'] < (float) $config->get('min_margin_percent')) ? 'danger' : 'success'">{{ number_format($row['margin'], $decimals) }} ({{ $row['marginPercent'] }}%)</x-k.badge>
                                 @else — @endif</td>
                             <td><x-k.badge :tone="match ($item->status) { 'imported' => 'success', 'needs_review', 'error' => 'warning', default => 'neutral' }">{{ translate('catalog_status_' . $item->status) }}</x-k.badge>
                                 @if ($item->note)<div class="fs-10 text-muted">{{ $item->note }}</div>@endif</td>
                             <td>
-                                <form method="POST" action="{{ route('admin.fulfillment-providers.m5azn.import', $item->id) }}" class="d-flex gap-1 align-items-center">@csrf
+                                <form method="POST" action="{{ $page->url('admin.fulfillment-providers.m5azn.import', [$item->id]) }}" class="d-flex gap-1 align-items-center">@csrf
                                     @if ($item->status === 'needs_review')
                                         <label class="fs-10 mb-0"><input type="checkbox" name="force" value="1"> {{ translate('import_as_new_anyway') }}</label>
                                     @endif

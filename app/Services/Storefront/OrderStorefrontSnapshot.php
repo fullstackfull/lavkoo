@@ -2,6 +2,7 @@
 
 namespace App\Services\Storefront;
 
+use App\Models\Currency;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -67,10 +68,27 @@ final class OrderStorefrontSnapshot
         $this->legalEntitySnapshot->record(orderId: $orderId, country: $country);
     }
 
-    private function recordCurrency(int|string $orderId, string $country): void
+    /**
+     * The code an order of this country records for its amounts when it is placed now, or null when it records none.
+     *
+     * For a writer that has to state an amount of the order before the order carries its record: a line is frozen for its carrier while the
+     * order is still being written, and an item is priced for a shop before anybody has ordered it.
+     */
+    public function currencyToBeRecorded(string $country): ?string
+    {
+        return $this->storefrontCurrency->isEnabled() && $this->columnReady() ? $this->currencyOf($country)?->code : null;
+    }
+
+    private function currencyOf(string $country): ?Currency
     {
         $requestCountry = StorefrontCatalog::country();
-        $currency = $requestCountry === null || $requestCountry === $country ? $this->storefrontCurrency->currencyOfSales($country) : null;
+
+        return $requestCountry === null || $requestCountry === $country ? $this->storefrontCurrency->currencyOfSales($country) : null;
+    }
+
+    private function recordCurrency(int|string $orderId, string $country): void
+    {
+        $currency = $this->currencyOf($country);
 
         DB::table('orders')->where('id', $orderId)->whereNull(self::COLUMN)->update([
             self::COLUMN => $country,

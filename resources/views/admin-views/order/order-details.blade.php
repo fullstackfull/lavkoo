@@ -1158,6 +1158,7 @@
                     </div>
                 </div>
                 @include('admin-views.order._fulfillments-card', ['order' => $order])
+                @include('admin-views.order._pay-later-card', ['order' => $order])
 
                 @php($billing=$order['billing_address_data'])
 

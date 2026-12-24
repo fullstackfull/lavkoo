@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\SalesChannels\ChannelOrderController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelProductController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelRoutingController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelTaxonomyController;
+use App\Services\Fulfillment\AccountOfThePage;
 use App\Services\SalesChannels\Support\ChannelAccountCountry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -56,23 +57,20 @@ use Illuminate\Support\Facades\Schema;
  *  - a WAREHOUSE is judged by its own market (`inventory_locations.storefront_country`), which is what `coversEveryInventoryLocation()` was
  *    built for in slice 5 and had no caller for until here;
  *  - a ROUTING RULE is judged by the product or the country it names, and a rule that names neither decides for every market, so it stays on
- *    the list -- it has no market to be hidden by -- and every write of it is refused. That is the rule a global commission rule follows.
+ *    the list -- it has no market to be hidden by -- and every write of it is refused. That is the rule a global commission rule follows;
+ *  - a CARRIER'S ACCOUNT is judged by the country it is the account of (g:342), which is what the page's address names (`AccountOfThePage`): its
+ *    credentials, its webhook secret, its field maps, its syncs, its verification runs and its own lists belong to that country's company. The
+ *    PLATFORM-WIDE account serves every country that has none of its own, so neither its settings nor its lists are a restricted employee's: one
+ *    market's employee would be changing what the parcels of the others go out on, and which of their products and cities are matched to what.
  *
  * Several screens are settled by a REFUSAL (`unavailable`, the vocabulary slices 3, 4 and 5 use), each for a reason that is a fact about
  * the data and not a preference:
  *
- *  - the M5AZN catalogue and the TOROD matching are one provider's own catalogue with no market column at all, and what they import or match
- *    becomes a product of the DEFAULT storefront. So they belong to the default market and to no other (`default_market`), which is a
- *    refusal for every employee who does not hold it rather than a narrowing;
  *  - the PAYMENT-GATEWAY MONITOR (MyFatoorah) lists payment ATTEMPTS, and an attempt names a `payment_request_id` and not an order -- the
  *    order does not exist yet when the attempt is made. So no attempt can be told apart by market, while the actions on that screen
  *    REFUND money and re-run webhooks. Every action is refused to a restricted employee rather than letting an employee of one market take
  *    money back on another market's payment;
- *  - the PROVIDER API LOGS are the provider's traffic for the whole platform;
- *  - the INTEGRATION CENTER hub holds a provider's one connection for the whole installation -- its credentials, its webhook secret,
- *    its field maps and its syncs -- and its readiness report counts the products assigned to the provider in every market. The four
- *    screens that hang off it were scoped when the slice was written and the hub itself was not, so until this it was the one way a
- *    restricted employee reached a provider's settings form and rotated its webhook secret;
+ *  - the PROVIDER API LOGS page lists the traffic of every account of every carrier at once;
  *  - ODOO, the fourth of the four, for the reason its own comment below gives.
  */
 final class StaffIntegrationRoutes
@@ -168,52 +166,49 @@ final class StaffIntegrationRoutes
             'label' => ['fulfillment.route:id'],
             'logs' => ['unavailable'],
         ],
-        // The read-only checks run against a fulfilment provider, and the evidence file they leave. A provider connection is the
-        // installation's one account with that courier, so a run names no market -- and the file names the ORDERS the checks tried, of
-        // whatever market they happened to be. `ProviderFulfillmentController::logs` is refused for the same reason (G-10, G-16).
+        // The read-only checks run against a fulfilment provider, and the evidence file they leave: both are about ONE account, and the
+        // file names the orders the checks tried, which are that account's (G-10, G-16; g:342).
         LiveVerificationController::class => [
-            'run' => ['unavailable'],
-            'download' => ['unavailable'],
+            'run' => ['carrier_account'],
+            'download' => ['carrier_account'],
         ],
-        // The Integration Center itself: the hub that holds a provider's CONNECTION. There is one connection per provider for the whole
-        // installation -- one set of credentials, one webhook secret, one field map, one sync -- so there is nothing here to tell apart by
-        // market, and the readiness report counts the products assigned to the provider across EVERY market. The four screens that hang off
-        // this hub (M5azn's catalogue, the Torod matching, the provider shipments and the live verification) each carry this middleware
-        // already; the hub did not, so an employee restricted to one market reached the settings form, the webhook-secret rotation, the
-        // syncs, the field maps and the platform's provider logs. Refused, as the Odoo connection below is refused and for the same reason.
+        // The Integration Center itself: the hub that holds a carrier's ACCOUNTS, each with its credentials, its webhook secret, its field maps
+        // and its syncs. The list shows an employee the accounts of the countries they work with; every page and every switch is judged by the
+        // account it names, and the platform-wide one is refused to anybody who is restricted at all.
         IntegrationCenterController::class => [
-            'index' => ['unavailable'],
-            'show' => ['unavailable'],
-            'update' => ['unavailable'],
-            'test' => ['unavailable'],
-            'rotateSecret' => ['unavailable'],
-            'sync' => ['unavailable'],
-            'fieldMapSample' => ['unavailable'],
-            'fieldMapSave' => ['unavailable'],
-            'confirmInvoiceRoundTrip' => ['unavailable'],
-            'withdrawInvoiceRoundTrip' => ['unavailable'],
+            'index' => ['carrier_accounts'],
+            'show' => ['carrier_account'],
+            'update' => ['carrier_account'],
+            'test' => ['carrier_account'],
+            'rotateSecret' => ['carrier_account'],
+            'sync' => ['carrier_account'],
+            'fieldMapSample' => ['carrier_account'],
+            'fieldMapSave' => ['carrier_account'],
+            'confirmInvoiceRoundTrip' => ['carrier_account'],
+            'withdrawInvoiceRoundTrip' => ['carrier_account'],
         ],
-        // M5azn's own catalogue: no market column, and an import becomes a product of the default storefront.
+        // M5azn's own catalogue: an import becomes a product of the account's country. The platform-wide account's holds the products of every
+        // country that has no account of its own, and is refused like its settings are.
         M5aznProductsController::class => [
-            'index' => ['default_market'],
-            'import' => ['default_market'],
-            'importAll' => ['default_market'],
+            'index' => ['carrier_account'],
+            'import' => ['carrier_account'],
+            'importAll' => ['carrier_account'],
         ],
-        // The Torod point-of-sale matching: the same, and its city decisions are the default storefront's address catalogue.
+        // The Torod point-of-sale matching: the same, and its city decisions are about the address catalogue of the account's country.
         TorodMatchingController::class => [
-            'index' => ['default_market'],
-            'approve' => ['default_market'],
-            'retire' => ['default_market'],
-            'stock' => ['default_market'],
-            'push' => ['default_market'],
-            'productSearch' => ['default_market'],
-            'alias' => ['default_market'],
-            'citySearch' => ['default_market'],
-            'internalCitySearch' => ['default_market'],
-            'approveCity' => ['default_market'],
-            'rejectCity' => ['default_market'],
-            'retireCity' => ['default_market'],
-            'discoverCity' => ['default_market'],
+            'index' => ['carrier_account'],
+            'approve' => ['carrier_account'],
+            'retire' => ['carrier_account'],
+            'stock' => ['carrier_account'],
+            'push' => ['carrier_account'],
+            'productSearch' => ['carrier_account'],
+            'alias' => ['carrier_account'],
+            'citySearch' => ['carrier_account'],
+            'internalCitySearch' => ['carrier_account'],
+            'approveCity' => ['carrier_account'],
+            'rejectCity' => ['carrier_account'],
+            'retireCity' => ['carrier_account'],
+            'discoverCity' => ['carrier_account'],
         ],
         // The payment-gateway monitor: an attempt names a payment request and not an order, and the actions refund money.
         MyFatoorahSettingsController::class => [
@@ -282,9 +277,9 @@ final class StaffIntegrationRoutes
 
     /**
      * What a part of a rule says this request names, as a claim the scope can answer: the products, the orders, the warehouses or the
-     * channel accounts it must cover, and whether it needs the default storefront's market.
+     * channel accounts it must cover.
      *
-     * @return array{products?: list<int>, orders?: list<int>, locations?: list<int>, accounts?: list<int>, countries?: list<string>, default_market?: bool}|null
+     * @return array{products?: list<int>, orders?: list<int>, locations?: list<int>, accounts?: list<int>, countries?: list<string>}|null
      *         null when the part asks for something that cannot be told apart by market, names a row that does not exist, or is a part
      *         nobody understands
      */
@@ -298,8 +293,12 @@ final class StaffIntegrationRoutes
             return null;
         }
 
-        if ($part === 'default_market') {
-            return ['default_market' => true];
+        if ($part === 'carrier_accounts') {
+            return AccountOfThePage::choices(withThePlatformWideOne: false) === [] ? null : [];
+        }
+
+        if ($part === 'carrier_account') {
+            return self::marketOfACarrierAccount(request: $request);
         }
 
         [$subject, $where] = array_pad(explode('.', $part, 2), 2, '');
@@ -382,6 +381,19 @@ final class StaffIntegrationRoutes
         );
 
         return $country === null ? null : ['countries' => [$country]];
+    }
+
+    /**
+     * The market whose account of a carrier a request is about, which is the country the account is of. The platform-wide account is of none, so it is
+     * no restricted employee's.
+     *
+     * @return array{countries: list<string>}|null
+     */
+    private static function marketOfACarrierAccount(Request $request): ?array
+    {
+        $account = AccountOfThePage::in($request);
+
+        return $account === null || $account->isPlatformWide() ? null : ['countries' => [$account->country]];
     }
 
     /** @return array{accounts: list<int>}|null null when the row is gone, so a restricted employee is answered as for something that does not exist */

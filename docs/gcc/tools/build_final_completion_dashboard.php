@@ -245,6 +245,17 @@ function readWhatTheyWaitOn(): array
     return $waits;
 }
 
+/** How many of the criteria whose text names no blocker were read, each with what a session still has to do for it. */
+function readHowManyASessionCanClose(): int
+{
+    if (preg_match('/^## Of those, closable by code — (\d+)$/mu', (string) file_get_contents(BLOCKED_LIST_PATH), $found) !== 1) {
+        fwrite(STDERR, "The section of what a session can close was not found in " . BLOCKED_LIST_PATH . ".\n");
+        exit(1);
+    }
+
+    return (int) $found[1];
+}
+
 /**
  * Reads the ten G0 items and the verdict each carries.
  *
@@ -436,7 +447,9 @@ $out[] = '';
 $out[] = '| the directive\'s list | what it holds | criteria |';
 $out[] = '|---|---|---:|';
 
-$listA = ($waits['one of the two app repositories'] ?? 0) + ($waits['nothing of the kinds above'] ?? 0);
+$namesNoBlocker = $waits['nothing of the kinds above'] ?? 0;
+$unread = $namesNoBlocker - readHowManyASessionCanClose();
+$listA = ($waits['one of the two app repositories'] ?? 0) + $namesNoBlocker;
 $listB = ($waits['a CI run reading a test already written'] ?? 0) + ($waits['a switch that ships off, or a migration not run'] ?? 0);
 $listC = ($waits['a decision that is the owner\'s'] ?? 0) + ($waits['a human reviewer (legal, accounting, translation)'] ?? 0);
 $listD = ($waits['production data, or a schema only the deployed install has'] ?? 0)
@@ -445,8 +458,12 @@ $listD = ($waits['production data, or a schema only the deployed install has'] ?
     + ($waits['the source of an add-on this repository does not hold'] ?? 0);
 
 $out[] = '| **A — remaining development** | work in one of our own three repositories (' . ($waits['one of the two app repositories'] ?? 0)
-    . '), and the criteria whose text names no blocker of any kind (' . ($waits['nothing of the kinds above'] ?? 0) . ')'
-    . (($waits['nothing of the kinds above'] ?? 0) > 0 ? ', which are UNREAD and not the same as actionable' : ' -- every one of those has now been read, and each named a ruling of the owner\'s') . ' | **' . $listA . '** |';
+    . '), and the criteria whose text names no blocker of any kind (' . $namesNoBlocker . ')'
+    . match (true) {
+        $namesNoBlocker === 0 => ' -- every one of those has now been read, and each named a ruling of the owner\'s',
+        $unread === 0 => ' -- each read, and the blocked list says under `closable by code` what it still needs',
+        default => ', of which ' . $unread . ' are UNREAD, which is not the same as actionable',
+    } . ' | **' . $listA . '** |';
 $out[] = '| **B — verification and testing** | waiting on a CI run that reads a test already written (' . ($waits['a CI run reading a test already written'] ?? 0)
     . '), and behind a switch that ships off or a migration not yet run (' . ($waits['a switch that ships off, or a migration not run'] ?? 0) . ') | **' . $listB . '** |';
 $out[] = '| **C — owner decisions** | a decision that is the owner\'s (' . ($waits['a decision that is the owner\'s'] ?? 0)
@@ -471,14 +488,14 @@ $out[] = 'and that re-audit is now finished for all ' . $notMet . ': what every 
 $out[] = '';
 $out[] = '**List B was re-audited criterion by criterion on 2026-12-18, and it read 19.** The directive asks that a criterion not be assumed';
 $out[] = 'non-executable because an earlier report classified it so, and reading all 19 moved seven of them. Twelve say in their own words that';
-$out[] = 'a switch ships off or a migration has not run, and stay, so list B is ' . $listB . '. Four name an answer only the owner can give -- an';
+$out[] = 'a switch ships off or a migration has not run, and stay. List B is ' . $listB . ' today. Four name an answer only the owner can give -- an';
 $out[] = 'architectural key (`a:211`), a report\'s layout (`d:145`), what a refund owes after a rate change (`d:241`), and what counts as a large';
 $out[] = 'refund with who may be a second approver (`g:297`). One needs a second market with a shelf in a real installation (`m:757`), which is';
 $out[] = 'the deployed install. One needs a legal reading nobody has given (`m:1015`). The seventh, `d:143`, said it stays CODED because the';
 $out[] = 'per-row decimal places are "still read from the platform setting at print time", which "no run can close" -- and reading the CODE showed';
 $out[] = 'that sentence was false when it was written, and that the run the row itself cites had already run green on the three tests that';
 $out[] = 'disprove it. It was corrected and raised to MET, which is why the criteria not MET are ' . $notMet . ' and not 186. No criterion of list B';
-$out[] = 'turned out to have code left in it, and the blocked list\'s `closable by code` table is empty again.';
+$out[] = 'turned out to have code left in it, and the blocked list\'s `closable by code` table was empty again that day.';
 
 $out[] = '';
 $out[] = '**List D was read the same way the next day, and it read 28.** One row was standing on a reason already answered: `m:979` said it';
@@ -527,7 +544,8 @@ $out[] = '**And list A itself was read one by one, 2026-12-18, which took it fro
 $out[] = 'blocked list filed under `nothing of the kinds above` were counted here as REMAINING DEVELOPMENT, and that class says only that no';
 $out[] = 'pattern recognised the blocker -- never that there is work. Thirteen of the seventeen are not development. Nine are a question only';
 $out[] = 'the owner can answer: who owns a promotion\'s market (`a:234`), whether an Amazon listing gets a row per marketplace rather than one';
-$out[] = 'per account (`h:484`), whether report 10\'s test packages B14 to B17 and A14 are approved (`m:1193`), which branch each authorization';
+$out[] = 'per account (`h:484`), whether report 10\'s test packages B14 to B17 and A14 are approved (`m:1193`, decided on 2026-12-22 under the';
+$out[] = 'delegation: the one axis that was missing is written, and the packages are packages of tests and not axes), which branch each authorization';
 $out[] = 'covers (`m:1387`), whether a pull request is opened for the hotfix line so its tip can get a run at all (`m:287`), and four criterion';
 $out[] = 'restatements where the behaviour was chosen deliberately and the wording was never updated (`i:137`, `i:683`, `m:963`, `m:24`), which';
 $out[] = 'took that family in the register from five to nine. One needs the cast of `live_values` changed to `encrypted:array`, which rewrites';
@@ -547,9 +565,11 @@ $out[] = '';
 $out[] = '**Then the seven rows of `one of the two app repositories` were read the same way, which took list A from 11 to 5.** That';
 $out[] = 'class is the other half of list A, and it says only that the criterion\'s sentence names an app repository -- never that the work is';
 $out[] = 'in one. Six of the seven were not. Four are an answer only the owner can give: branch protection on the apps, which is a';
-$out[] = 'repository-admin action nobody here can take (`m:376`); two verifier passes a container restart lost, neither re-runnable from here';
-$out[] = 'because the heads they ran on have moved (`m:1303`); whether "requests that leave" means the paths that START a sale, where five';
-$out[] = 'do leave and each was chosen deliberately (`i:660`); and one line to repoint once it is settled whether the seller app follows a';
+$out[] = 'repository-admin action nobody here can take (`m:376`); two verifier passes a container restart lost (`m:1303`), which this reading';
+$out[] = 'took for passes nobody could run again. Neither is written off, decided on 2026-12-22: GitHub still answers for every head of that';
+$out[] = 'batch, so the CI pass is finished; the completeness pass over the rows that were not MET at one commit is finished as well, and its';
+$out[] = 'answers are `docs/gcc/tools/data/completeness-pass.json`; whether "requests that leave" means the paths that START';
+$out[] = 'a sale, where five do leave and each was chosen deliberately (`i:660`); and one line to repoint once it is settled whether the seller app follows a';
 $out[] = 'storefront theme at all, which is risk R-117 (`k:413`). One needs production\'s own schema: 70 of the 166 tables the code names are';
 $out[] = 'created by no migration, and the baseline dump is in no ref, so the shape cannot be built from this repository alone (`b:214`).';
 $out[] = 'One was filed as a device (`d:382`) and is MET since 2026-12-22: its sentence asks for none. **The seventh is real code and stays** -- `i:285`, the';
@@ -558,7 +578,7 @@ $out[] = 'reclassification is anchored on a sentence quoted from the criterion i
 $out[] = 'went into the register, which is why the restatements family there is ten rows and not nine.';
 
 $out[] = '';
-$out[] = '**And the seventh was then written, the same day, which is what took list A from 5 to ' . $listA . '.** `i:285`\'s last clause --';
+$out[] = '**And the seventh was then written, the same day, which is what took list A from 5 to 4.** `i:285`\'s last clause --';
 $out[] = 'the vendor and seller coupon tools not being given the storefront\'s money -- was measured before it was believed: a shop granted';
 $out[] = 'Kuwait alone, typing a minimum purchase of 10.505 dinars and a discount of 1.505, had both figures stored divided by the RIYAL\'s';
 $out[] = 'rate of 3.75 and the coupon stamped as the default storefront\'s, on BOTH seller surfaces -- so the market it was typed for would';
@@ -662,9 +682,8 @@ $out[] = '';
 $out[] = '## 9. What "development complete" would mean';
 $out[] = '';
 $out[] = 'The directive\'s point 9 sets the conditions, and this page exists so that nobody has to guess whether they are met. They are not';
-$out[] = 'met today. What is left, in the terms of section 3: list A is ' . $listA . ' criteria, of which ' . ($waits['nothing of the kinds above'] ?? 0) . ' name no single blocking reason';
-$out[] = 'the classes above can carry. Those are not UNREAD, which is what this sentence said until round 25-S: round 25-P read all seventeen of that class one';
-$out[] = 'at a time and the ones that remain were kept there deliberately, each because more than one thing stands between it and MET. List B is ' . $listB . '.';
+$out[] = 'met today. What is left, in the terms of section 3: list A is ' . $listA . ' and list B is ' . $listB . '. In list A, criteria that name no blocker of the';
+$out[] = 'classes above: ' . $namesNoBlocker . ', and unread among them: ' . $unread . '. The blocked list says under `closable by code` what each one that was read still needs.';
 $out[] = 'A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and';
 $out[] = 'lists C and D are each written down in full against their owner, and not before.';
 $out[] = '';

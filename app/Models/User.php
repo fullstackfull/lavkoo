@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Builders\CustomerBuilder;
+use App\Services\Identity\CustomerPhone;
 use App\Traits\DemoMaskingTrait;
 use App\Traits\StorageTrait;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -50,6 +52,8 @@ use Laravel\Passport\HasApiTokens;
  * @property $temp_block_time
  * @property string|null $referral_code
  * @property int $referred_by
+ * @property string|null $canonical_phone
+ * @property int|null $added_by_seller_id
  *
  * @package App\Models
  */
@@ -102,6 +106,7 @@ class User extends Authenticatable
         'temp_block_time',
         'referral_code',
         'referred_by',
+        'added_by_seller_id',
     ];
 
     /**
@@ -117,6 +122,8 @@ class User extends Authenticatable
         // temporary_token do so as an explicit response key, which $hidden does not affect.
         'temporary_token', 'cm_firebase_token', 'cm_firebase_token_web',
         'payment_card_last_four', 'payment_card_brand', 'payment_card_fawry_token',
+        // The platform's own bookkeeping about an account: which number it is known by, and which shop added it.
+        'canonical_phone', 'added_by_seller_id',
     ];
 
     /**
@@ -161,6 +168,8 @@ class User extends Authenticatable
         'temp_block_time' => 'datetime',
         'referral_code' => 'string',
         'referred_by' => 'integer',
+        'canonical_phone' => 'string',
+        'added_by_seller_id' => 'integer',
     ];
 
     // Old Relation: wish_list
@@ -231,9 +240,22 @@ class User extends Authenticatable
     }
     protected $appends = ['image_full_url'];
 
+    /**
+     * A customer is also written by mass updates, which raise no event: {@see CustomerBuilder} keeps the canonical number right there.
+     *
+     * @param \Illuminate\Database\Query\Builder $query
+     *
+     * @return CustomerBuilder<static>
+     */
+    public function newEloquentBuilder($query): CustomerBuilder
+    {
+        return new CustomerBuilder($query);
+    }
+
     protected static function boot(): void
     {
         parent::boot();
+        static::saving(static fn (self $customer) => CustomerPhone::writeBeside($customer));
         static::saved(function ($model) {
             if($model->isDirty('image')){
                 $storage = config('filesystems.disks.default') ?? 'public';

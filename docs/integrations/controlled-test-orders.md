@@ -91,8 +91,9 @@ Turn **Send automatically** on only after step 10 — and only through [Gate D](
 * **Phone numbers and e-mail addresses are masked** in what is stored, so the format of the phone (`00966…` or local) cannot be read
   there. Compare it with the phone on the order page, and with the *Receiver phone format* setting of the Torod page.
 * **Neither provider's request has a currency field.** Amounts are converted to the provider's currency (`FULFILLMENT_CURRENCY`,
-  `SAR`) before they are sent; an order that cannot be converted is held *currency unconvertible* instead of being sent with a wrong
-  figure. The shipment card shows the currency and the amounts.
+  `SAR`) before they are sent; an order that cannot be converted, or whose currency is not one the account settles in, is held
+  *currency unconvertible* instead of being sent with a wrong figure. The shipment card shows the currency and the amounts. With
+  `FULFILLMENT_SETTLEMENT_CURRENCY=the_orders_market` the amounts are the order's own, in its own currency.
 
 ## When the result is not clean
 

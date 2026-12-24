@@ -1,18 +1,34 @@
 # Reuse classification — the six classes, and what carries no class yet
 
-Updated: 2026-11-30. Requirement **M2-V1** of [the master tracker](./MASTER_IMPLEMENTATION_TRACKER.md): every existing Laravel and Flutter
+Updated: 2026-12-22. Requirement **M2-V1** of [the master tracker](./MASTER_IMPLEMENTATION_TRACKER.md): every existing Laravel and Flutter
 feature is classified as **Reuse As-Is**, **Extend Existing**, **Refactor Carefully**, **New Capability Required**, **Dependent on Open PR**
 or **Unknown / Requires Verification** *before it is designed*.
 
 The classification itself is Discovery-01 report 04,
-[`04-preserve-extend-refactor-new-matrix.md`](./audits/2026-11-12-0115-discovery-01/04-preserve-extend-refactor-new-matrix.md): 316 table
-rows over seventeen subsystem tables, at base SHA `lavkoo@7f42777`. That report is Arabic and it is not rewritten here — it is a dated audit
+[`04-preserve-extend-refactor-new-matrix.md`](./audits/2026-11-12-0115-discovery-01/04-preserve-extend-refactor-new-matrix.md): 252 components
+over seventeen subsystem tables, at base SHA `lavkoo@7f42777`. That report is Arabic and it is not rewritten here — it is a dated audit
 artifact. **This document is the key**, and it exists because the report's own key (its lines 19 to 25) defines **five** classes and the
 requirement names **six**. Five of the six are there under another name; the sixth is not a class in the report at all, and this is where it
 is one.
 
 Who needs this: anybody about to design a change. The class is read before the design, and a row that lands in the sixth class below is a
 row whose class is **not yet decided** — designing against it is designing against a guess.
+
+## Which list is the feature list
+
+**The reuse matrix of report 04, with the rows of the annexes it condenses**: 252 components over seventeen subsystem tables, and the 407 rows
+of section 5 of the annexes E01 to E23 they were made from. "Each feature is classified" (`m:427`) is read against that list and no other. It is
+the list the owner's decision 37 accepted for the sister criterion `m:946`, whose wording since 2026-12-19 is "Every subsystem component of the
+reuse matrix carries a class" ([its row in the register](./OWNER_DECISION_REGISTER.md)), so the word "feature" means one thing in both.
+
+**The class of every row of it is in [REUSE_CLASSIFICATION_REGISTER.md](./REUSE_CLASSIFICATION_REGISTER.md)**, which
+`docs/gcc/tools/build_reuse_classification.php` writes from the reports themselves: the row, the mark it carries, the class, where the class was
+recorded, and a count per class. A row whose own mark names no class is classed there only by citing a line that carries one; the rows for which
+no line does are printed under the sixth class, by name, with who settles each.
+
+**The 286 coverage gaps of the Discovery-02 follow-up are not features and are not on the list** (36 closed, 231 open, 19 partial, as counted in
+[its section 3.1](./audits/2026-11-12-1240-discovery-02-followup/03-n1-n8-and-coverage-gaps.md)). A gap is a question the discovery could not
+answer. It stays an open question with an owner, in [COVERAGE_GAPS.md](./COVERAGE_GAPS.md), and is given no class to make a number come out.
 
 ## The six classes, and report 04's names for them
 
@@ -74,12 +90,16 @@ six classes are one hop from where a session starts.
 
 `tests/Unit/Ci/ReuseClassificationIsTheSixClassesTest` keeps all of that true: the six classes are named here, each of report 04's five is
 mapped onto one of them, every report-04 line cited above really carries an unknown, every row of the register names who can settle it, and
-both documents stay reachable from the hub.
+both documents stay reachable from the hub. `tests/Unit/Ci/EveryRowOfTheFeatureListCarriesOneReuseClassTest` reads the matrix and the annexes
+again with a reader of its own and is red when a row of the list has no class, or one that is not of the six.
 
 ## What this document does NOT say
 
-- It does not reclassify a single row of report 04. The classes above are the report's own.
-- It does not say the classification is complete. Report 04's section 1 says it condenses about 400 annex rows into 316, and the Discovery-02
-  follow-up counts 286 coverage gaps of which 231 are open — so "every existing feature carries a class" is recorded in the tracker as CODED,
-  not MET, and this document does not change that.
+- It does not say that a class is the RIGHT one, or that it truly came before the design. A machine sees that a class was recorded, and where;
+  whether it is right, and whether it came first, is read by the reviewer of each pull request. That is how `m:949` is filed
+  ([WHAT-WAITS-ON-A-HUMAN-REVIEWER.md](./WHAT-WAITS-ON-A-HUMAN-REVIEWER.md)), and the pull request template asks for the class before it asks
+  what changed.
+- It does not reclassify a single row of report 04 or of an annex. The classes are the reports' own; a class found on another line is cited there.
+- It does not say that every class is a decision. The rows above whose class is provisional, and the rows the register prints as undecided, are
+  read before anything is designed on them.
 - It settles no owner question. Every "who can settle it" above is a person or an access decision, and none of them is code.

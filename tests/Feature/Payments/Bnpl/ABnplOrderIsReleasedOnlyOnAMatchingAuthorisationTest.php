@@ -9,6 +9,7 @@ use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\Bnpl\BnplProviderOutcome;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsBnplSchema;
 use Tests\TestCase;
 
@@ -70,6 +71,64 @@ class ABnplOrderIsReleasedOnlyOnAMatchingAuthorisationTest extends TestCase
             'status' => AttemptStatus::Pending->value,
             'mode' => 'test',
         ]);
+    }
+
+    /** @return array<string, array{BnplProviderOutcome, string, string, string}> answer, the status it comes to, taken, left to take */
+    public static function moneyTakenWithThePromise(): array
+    {
+        $says = static fn (AttemptStatus $status, ?string $taken): BnplProviderOutcome => new BnplProviderOutcome(
+            status: $status, amount: '10.234', currency: 'KWD', capturedAmount: $taken,
+        );
+
+        return [
+            'all of it' => [$says(AttemptStatus::Captured, null), 'captured', '10.234', '0.000'],
+            'all of it, in figures' => [$says(AttemptStatus::Captured, '10.234'), 'captured', '10.234', '0.000'],
+            'a part of it' => [$says(AttemptStatus::PartlyCaptured, '3.234'), 'partly_captured', '3.234', '7.000'],
+            'a part of it, called all' => [$says(AttemptStatus::Captured, '3.234'), 'partly_captured', '3.234', '7.000'],
+        ];
+    }
+
+    #[DataProvider('moneyTakenWithThePromise')]
+    public function test_what_was_taken_with_the_promise_is_recorded_as_the_capture_it_is(
+        BnplProviderOutcome $answer,
+        string $status,
+        string $taken,
+        string $left,
+    ): void {
+        $attempt = $this->anAttemptAwaitingAnAnswer();
+
+        foreach (range(1, 2) as $ignored) {
+            $this->authorisation()->verify($attempt, (new ABnplProviderDouble())->willAnswer($answer));
+        }
+
+        $attempt->refresh();
+        $this->assertSame([$status, $taken, $left], [$attempt->status, $attempt->captured_amount, $attempt->capturableRemainder()]);
+        $this->assertSame($taken, $attempt->operations()->sole()->amount);
+        $this->assertTrue($this->authorisation()->claimRelease($attempt)['claimed']);
+    }
+
+    /** @return array<string, array{AttemptStatus, ?string}> */
+    public static function moneyNobodyCouldSendBack(): array
+    {
+        return [
+            'a part, and not how much' => [AttemptStatus::PartlyCaptured, null], 'a part that is no figure' => [AttemptStatus::PartlyCaptured, 'some'],
+            'a part of nothing' => [AttemptStatus::PartlyCaptured, '0'], 'more than was promised' => [AttemptStatus::Captured, '10.235'],
+        ];
+    }
+
+    #[DataProvider('moneyNobodyCouldSendBack')]
+    public function test_money_taken_with_the_promise_that_cannot_be_counted_releases_nothing(AttemptStatus $status, ?string $taken): void
+    {
+        $attempt = $this->anAttemptAwaitingAnAnswer();
+        $answer = new BnplProviderOutcome(status: $status, amount: '10.234', currency: 'KWD', capturedAmount: $taken);
+
+        $this->authorisation()->verify($attempt, (new ABnplProviderDouble())->willAnswer($answer));
+
+        $this->assertSame(
+            ['mismatch', 'the_provider_took_money_and_did_not_say_how_much'],
+            array_values($attempt->refresh()->only(['status', 'last_error_code'])),
+        );
+        $this->assertFalse($this->authorisation()->claimRelease($attempt)['claimed']);
     }
 
     private function authorisation(): BnplAuthorisation

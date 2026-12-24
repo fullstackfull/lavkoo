@@ -7,12 +7,15 @@
         <x-k.page-header :title="translate('Fulfillment_Providers')" :subtitle="translate('fulfillment_providers_subtitle')">
             <x-slot:actions>
                 <a class="btn btn-outline-primary btn-sm" href="{{ route('admin.fulfillment-providers.fulfillments.index') }}">{{ translate('all_provider_fulfillments') }}</a>
-                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.fulfillment-providers.logs') }}">{{ translate('api_logs') }}</a>
+                @if ($systemChecks !== null)
+                    <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.fulfillment-providers.logs') }}">{{ translate('api_logs') }}</a>
+                @endif
             </x-slot:actions>
         </x-k.page-header>
 
         @include('admin-views.fulfillment.partials._integration-mode')
 
+        @if ($systemChecks !== null)
         @php($attention = collect($systemChecks)->filter(fn ($check) => $check->status !== 'pass'))
         <x-k.card :title="translate('system_checks')" class="mb-3">
             @if ($attention->isEmpty())
@@ -28,6 +31,7 @@
                 </ul>
             @endif
         </x-k.card>
+        @endif
 
         <div class="row g-3">
             @foreach ($cards as $card)
@@ -63,10 +67,10 @@
                         </div>
 
                         <div class="d-flex flex-wrap gap-3 mb-3">
-                            <a class="text-decoration-none" href="{{ route('admin.fulfillment-providers.fulfillments.index', ['provider' => $card['code']->value]) }}"><strong>{{ $card['open'] }}</strong> <span class="fs-12 text-muted">{{ translate('open') }}</span></a>
-                            <a class="text-decoration-none" href="{{ route('admin.fulfillment-providers.fulfillments.index', ['provider' => $card['code']->value, 'status' => 'held']) }}"><strong class="text-warning">{{ $card['held'] }}</strong> <span class="fs-12 text-muted">{{ translate('held') }}</span></a>
-                            <a class="text-decoration-none" href="{{ route('admin.fulfillment-providers.fulfillments.index', ['provider' => $card['code']->value, 'status' => 'failed']) }}"><strong class="text-danger">{{ $card['failed'] }}</strong> <span class="fs-12 text-muted">{{ translate('failed') }}</span></a>
-                            <a class="text-decoration-none" href="{{ route('admin.fulfillment-providers.fulfillments.index', ['provider' => $card['code']->value, 'status' => 'reconcile_pending']) }}"><strong class="text-warning">{{ $card['unknown'] }}</strong> <span class="fs-12 text-muted">{{ translate('outcome_unknown') }}</span></a>
+                            <a class="text-decoration-none" href="{{ $card['page']->url('admin.fulfillment-providers.fulfillments.index', ['provider' => $card['code']->value]) }}"><strong>{{ $card['open'] }}</strong> <span class="fs-12 text-muted">{{ translate('open') }}</span></a>
+                            <a class="text-decoration-none" href="{{ $card['page']->url('admin.fulfillment-providers.fulfillments.index', ['provider' => $card['code']->value, 'status' => 'held']) }}"><strong class="text-warning">{{ $card['held'] }}</strong> <span class="fs-12 text-muted">{{ translate('held') }}</span></a>
+                            <a class="text-decoration-none" href="{{ $card['page']->url('admin.fulfillment-providers.fulfillments.index', ['provider' => $card['code']->value, 'status' => 'failed']) }}"><strong class="text-danger">{{ $card['failed'] }}</strong> <span class="fs-12 text-muted">{{ translate('failed') }}</span></a>
+                            <a class="text-decoration-none" href="{{ $card['page']->url('admin.fulfillment-providers.fulfillments.index', ['provider' => $card['code']->value, 'status' => 'reconcile_pending']) }}"><strong class="text-warning">{{ $card['unknown'] }}</strong> <span class="fs-12 text-muted">{{ translate('outcome_unknown') }}</span></a>
                         </div>
 
                         <div class="k-table-wrap mb-3">
@@ -111,11 +115,11 @@
                         @endif
 
                         <div class="d-flex flex-wrap gap-2">
-                            <a class="btn btn-primary btn-sm" href="{{ route('admin.fulfillment-providers.show', $card['slug']) }}">{{ translate('settings') }}</a>
+                            <a class="btn btn-primary btn-sm" href="{{ $card['page']->url('admin.fulfillment-providers.show', [$card['slug']]) }}">{{ translate('settings') }}</a>
                             @if ($card['code'] === \App\Enums\Fulfillment\ProviderCode::M5azn)
-                                <a class="btn btn-outline-primary btn-sm" href="{{ route('admin.fulfillment-providers.m5azn.products') }}">{{ translate('imported_products') }}</a>
+                                <a class="btn btn-outline-primary btn-sm" href="{{ $card['page']->url('admin.fulfillment-providers.m5azn.products') }}">{{ translate('imported_products') }}</a>
                             @else
-                                <a class="btn btn-outline-primary btn-sm" href="{{ route('admin.fulfillment-providers.torod.matching') }}">{{ translate('product_matching') }}</a>
+                                <a class="btn btn-outline-primary btn-sm" href="{{ $card['page']->url('admin.fulfillment-providers.torod.matching') }}">{{ translate('product_matching') }}</a>
                             @endif
                         </div>
                     </x-k.card>

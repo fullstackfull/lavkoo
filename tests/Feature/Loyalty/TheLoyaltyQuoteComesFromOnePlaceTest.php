@@ -4,12 +4,15 @@ namespace Tests\Feature\Loyalty;
 
 use App\Http\Controllers\Web\UserLoyaltyController;
 use App\Models\User;
+use App\Services\Customer\HowAStoredFigureReachesTheWallet;
 use App\Services\Loyalty\WhatAPointIsWorth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\View;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Loyalty\LoyaltyTables;
+use Tests\Support\Loyalty\PointConversions;
 use Tests\Support\Refund\RefundTables;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\Support\Wallet\WalletTables;
@@ -180,29 +183,84 @@ final class TheLoyaltyQuoteComesFromOnePlaceTest extends TestCase
 
     /**
      * The property the switch buys: the moment the owner names a rule, the promise and the payment are the same figure in the
-     * same currency. These four pairs are what each option would show for 100 points.
+     * same currency. These four pairs are what each option shows for 100 points, and what the website's conversion then stores.
+     *
+     * In a store of many currencies the two used to part by the rate: the quote took the credit from before the writer had divided it,
+     * and showing it multiplied it again, so a dollar was quoted at 14 riyals and a riyal at 4.
      *
      * @return array<string, array{string, string, string, float}>
      */
     public static function namedRules(): array
     {
+        $aRiyal = 1.0 / self::SAR_PER_USD;
+
         return [
-            'the apps formula, many currencies' => [WhatAPointIsWorth::ONE_DOLLAR_PER_RATE, 'multi_currency', '14SAR', 3.75],
+            'the apps formula, many currencies' => [WhatAPointIsWorth::ONE_DOLLAR_PER_RATE, 'multi_currency', '4SAR', 1.0],
             'the apps formula, one currency' => [WhatAPointIsWorth::ONE_DOLLAR_PER_RATE, 'single_currency', '1SAR', 1.0],
-            'the websites formula, many currencies' => [WhatAPointIsWorth::ONE_UNIT_IN_FORCE_PER_RATE, 'multi_currency', '4SAR', 1.0],
-            'the websites formula, one currency' => [WhatAPointIsWorth::ONE_UNIT_IN_FORCE_PER_RATE, 'single_currency', self::NOTHING, 1.0 / self::SAR_PER_USD],
+            'the websites formula, many currencies' => [WhatAPointIsWorth::ONE_UNIT_IN_FORCE_PER_RATE, 'multi_currency', '1SAR', $aRiyal],
+            'the websites formula, one currency' => [WhatAPointIsWorth::ONE_UNIT_IN_FORCE_PER_RATE, 'single_currency', self::NOTHING, $aRiyal],
         ];
     }
 
     #[DataProvider('namedRules')]
-    public function test_under_a_named_rule_the_quote_is_that_rules_own_credit(string $rule, string $currencyModel, string $quoted, float $credited): void
+    public function test_under_a_named_rule_the_quote_is_what_the_conversion_then_stores(
+        string $rule,
+        string $currencyModel,
+        string $quoted,
+        float $stored,
+    ): void {
+        foreach ([HowAStoredFigureReachesTheWallet::ORDER_EDITS_AS_STORED, HowAStoredFigureReachesTheWallet::EVERY_PATH_AS_STORED] as $reading) {
+            WalletTables::setSetting('currency_model', $currencyModel);
+            config(['gcc.loyalty.point_value' => $rule, HowAStoredFigureReachesTheWallet::SETTING => $reading]);
+
+            $this->assertSame($quoted, $this->quoteFor(self::POINTS), $reading);
+
+            PointConversions::onTheWebsite(customerId: self::CUSTOMER_ID, points: self::POINTS);
+            $credited = (float) DB::table('wallet_transactions')->orderByDesc('id')->value('credit');
+
+            $this->assertEqualsWithDelta($stored, $credited, 0.000000001, "{$reading}: what the wallet received");
+            $this->assertSame($quoted, (string) webCurrencyConverter($credited), "{$reading}: the quote IS the credit, in the currency in force");
+        }
+    }
+
+    /**
+     * The legend printed beside the box, `{rate} point = {money}`, which is the only amount the page itself shows: under a named rule it
+     * is what converting those points then pays, and under the rule that ships it is the figure the page has always printed -- the display
+     * helper's, which on a store of one currency is not the quote's.
+     *
+     * @return array<string, array{string, string, string, bool}>
+     */
+    public static function legends(): array
     {
+        return [
+            'what ships, many currencies' => [WhatAPointIsWorth::AS_EACH_PATH_DOES_TODAY, 'multi_currency', '3.75SAR', false],
+            'what ships, one currency' => [WhatAPointIsWorth::AS_EACH_PATH_DOES_TODAY, 'single_currency', '1.00SAR', false],
+            'the apps formula, many currencies' => [WhatAPointIsWorth::ONE_DOLLAR_PER_RATE, 'multi_currency', '3.75SAR', true],
+            'the apps formula, one currency' => [WhatAPointIsWorth::ONE_DOLLAR_PER_RATE, 'single_currency', '1.00SAR', true],
+            'the websites formula, many currencies' => [WhatAPointIsWorth::ONE_UNIT_IN_FORCE_PER_RATE, 'multi_currency', '1.00SAR', true],
+            'the websites formula, one currency' => [WhatAPointIsWorth::ONE_UNIT_IN_FORCE_PER_RATE, 'single_currency', '0.27SAR', true],
+        ];
+    }
+
+    #[DataProvider('legends')]
+    public function test_the_legend_the_page_prints_is_what_the_conversion_pays_under_a_named_rule(
+        string $rule,
+        string $currencyModel,
+        string $printed,
+        bool $isWhatIsPaid,
+    ): void {
+        WalletTables::setSetting('decimal_point_settings', '2');
         WalletTables::setSetting('currency_model', $currencyModel);
         config(['gcc.loyalty.point_value' => $rule]);
 
-        $this->assertSame($quoted, $this->quoteFor(self::POINTS));
-        $this->assertEqualsWithDelta($credited, WhatAPointIsWorth::creditFor((float) self::POINTS, WhatAPointIsWorth::WEB), 0.0005);
-        $this->assertSame($quoted, (string) webCurrencyConverter($credited), 'the quote IS the credit, shown in the currency in force');
+        $this->assertStringContainsString(self::POINTS . ' ' . translate('point') . " = {$printed}", $this->thePage());
+
+        if ($isWhatIsPaid) {
+            PointConversions::onTheWebsite(customerId: self::CUSTOMER_ID, points: self::POINTS);
+            $credited = (float) DB::table('wallet_transactions')->orderByDesc('id')->value('credit');
+
+            $this->assertSame($printed, (string) webCurrencyConverter($credited), 'the legend IS the credit, in the currency in force');
+        }
     }
 
     /** One place reads the setting, and the screen holds no formula of its own. */
@@ -220,24 +278,24 @@ final class TheLoyaltyQuoteComesFromOnePlaceTest extends TestCase
 
         $legend = file_get_contents(resource_path('themes/default/web-views/users-profile/user-loyalty.blade.php'));
         $this->assertStringContainsString('@if($loyaltyPointExchangeRate)', $legend, 'the legend is filled only when there is a rate to put in it');
+        $this->assertStringNotContainsString('loyaltyPointToLocalCurrency(', $legend, 'the view prints the figure it is handed and works none out');
     }
 
     /**
      * The same cleared rate reached the loyalty PAGE, and there it was a 500 no guard inside the helper could ever catch.
      *
-     * The page's legend is `{rate} point = {money}`, and the controller handed the view the raw setting, which the view passes to
+     * The page's legend is `{rate} point = {money}`, and the controller handed the view the raw setting, which the view passed to
      * `loyaltyPointToLocalCurrency(float|null $amount)` -- so the stored empty string is a TypeError at the CALL BOUNDARY, before the
      * function body runs. That is what this test pins: the mechanism, and that the value the controller now hands over cannot reach it.
      *
-     * The page render itself is not driven here. This class's `users` fixture carries three columns, and the loyalty view wants a whole
-     * signed-in profile; building that world to assert one legend would be a second harness, not a stronger proof. The two call sites are
-     * checked as source in {@see test_the_conversion_is_written_once}.
+     * The page itself is served too: with no rate to print it has no legend, and it is a page and not an error.
      */
     public function test_the_raw_setting_was_a_type_error_in_the_view_and_what_the_controller_hands_over_is_not(): void
     {
         WalletTables::setSetting('loyalty_point_exchange_rate', '');
 
         $this->assertNull(WhatAPointIsWorth::pointsPerUnit(), 'what the controller hands the view now');
+        $this->assertStringNotContainsString(' ' . translate('point') . ' = ', $this->thePage(), 'a legend with nothing to put in it');
 
         try {
             loyaltyPointToLocalCurrency(amount: getWebConfig(name: 'loyalty_point_exchange_rate'), type: 'web');
@@ -245,6 +303,21 @@ final class TheLoyaltyQuoteComesFromOnePlaceTest extends TestCase
         } catch (\TypeError $error) {
             $this->assertStringContainsString('must be of type ?float, string given', $error->getMessage());
         }
+    }
+
+    /** The loyalty page as its customer is served it, in one line: the real action and the real view, inside a layout that is only a shell. */
+    private function thePage(): string
+    {
+        if (!defined('VIEW_FILE_NAMES')) {
+            define('VIEW_FILE_NAMES', include resource_path('themes/default/file_names.php'));
+        }
+        View::getFinder()->prependLocation(resource_path('themes/default'));
+        View::getFinder()->prependLocation(base_path('tests/Support/views/storefront'));
+        auth('customer')->setUser(User::query()->findOrFail(self::CUSTOMER_ID));
+
+        $page = app(UserLoyaltyController::class)->index(Request::create('/loyalty', 'GET'));
+
+        return (string) preg_replace('/\s+/', ' ', $page->render());
     }
 
     private function quoteFor(mixed $posted): string

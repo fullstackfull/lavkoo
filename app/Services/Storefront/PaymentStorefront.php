@@ -45,4 +45,15 @@ final class PaymentStorefront
 
         return $context === null ? $callback() : $context->serve(callback: $callback);
     }
+
+    /**
+     * The same for a gateway's hook, which is handed the payment's own row. Every hook that writes for a customer or writes to one goes
+     * through here: what it sends is queued in the market in force at that moment, and what it stores is stored in it.
+     */
+    public static function ofThePayment(mixed $payment, Closure $callback): mixed
+    {
+        $additionalData = json_decode((string) ($payment['additional_data'] ?? ''), true);
+
+        return self::within(additionalData: is_array($additionalData) ? $additionalData : [], callback: $callback);
+    }
 }

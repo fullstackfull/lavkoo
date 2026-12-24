@@ -5,7 +5,10 @@ namespace App\Http\Controllers\RestAPI\v1\auth;
 use App\Http\Controllers\Controller;
 use App\Models\PhoneOrEmailVerification;
 use App\Models\User;
+use App\Rules\OneAccountPerPhone;
+use App\Services\Identity\CustomerPhone;
 use App\Services\Identity\OneTimeCodeBlock;
+use App\Services\Identity\OneTimeCodeNumber;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Utils\Helpers;
 use App\Utils\SMSModule;
@@ -67,7 +70,8 @@ class PhoneVerificationController extends Controller
 
         $otp_resend_time = app(OneTimeCodeResendInterval::class)->seconds();
         $user = User::where(['temporary_token' => $request->temporary_token])->first();
-        $token = PhoneOrEmailVerification::where('phone_or_email', $request['phone'])->first();
+        $phoneNumber = OneTimeCodeNumber::sentTo($request['phone']);
+        $token = PhoneOrEmailVerification::where('phone_or_email', $phoneNumber)->first();
         $temp_block_time = getWebConfig(name: 'temporary_block_time') ?? 5; //minute
 
         // Time Difference in Minutes
@@ -100,14 +104,15 @@ class PhoneVerificationController extends Controller
                 $token->save();
             } else {
                 $token_data = new PhoneOrEmailVerification();
-                $token_data->phone_or_email = $user->phone;
+                // A code proves the number it is delivered to, so that is the number it is kept under.
+                $token_data->phone_or_email = CustomerPhone::isChecked() ? $phoneNumber : $user->phone;
                 $token_data->token = $new_token;
                 $token_data->created_at = now();
                 $token_data->updated_at = now();
                 $token_data->save();
             }
 
-            $response = SMSModule::sendCentralizedSMS($request['phone'], $new_token);
+            $response = SMSModule::sendCentralizedSMS($phoneNumber, $new_token);
 
             return response()->json([
                 'message' => $response,
@@ -147,6 +152,12 @@ class PhoneVerificationController extends Controller
 
                 return response()->json(['errors' => [
                     ['message' => translate('please_try_again_after') . ' ' . CarbonInterval::seconds($time)->cascade()->forHumans()]
+                ]], 403);
+            }
+
+            if (CustomerPhone::takenBy($request['phone'], exceptId: $user->id) !== null) {
+                return response()->json(['errors' => [
+                    ['code' => 'phone', 'message' => OneAccountPerPhone::alreadyRegistered()]
                 ]], 403);
             }
 

@@ -323,6 +323,26 @@ class StorefrontCartEdgesTest extends ApiAddressTestCase
         $this->assertEqualsCanonicalizing(['group-sa', 'group-sa-two'], DB::table('cart_shippings')->pluck('cart_group_id')->all(), 'every group of the storefront, and none of the other');
     }
 
+    /** A method belongs to one market and its cost is typed in that market's money, so the app's step charges a basket a method of the basket's own market only (H1-14). */
+    public function test_the_app_charges_a_cart_group_a_shipping_method_of_its_own_storefront_and_no_other(): void
+    {
+        $this->serveAsHttpRequest('/api/v1/shipping-method/choose-for-order');
+        (require database_path('migrations/2026_12_22_100000_add_storefront_country_to_shipping_methods.php'))->up();
+        DB::table('shipping_methods')->where('id', 1)->update(['storefront_country' => 'SA']);
+        DB::table('shipping_methods')->insert(['id' => 2, 'title' => 'Emirati standard', 'cost' => 15, 'status' => 1, 'storefront_country' => 'AE']);
+        $customer = $this->makeCustomer();
+        $this->switchStorefrontsOn();
+        $this->cartRow($customer->id, 2, 250, group: 'group-ae');
+        $choosing = fn (int $methodId) => $this->asCustomer($customer)->withHeader('X-Storefront', 'AE')
+            ->postJson('/api/v1/shipping-method/choose-for-order', ['cart_group_id' => 'group-ae', 'id' => $methodId]);
+
+        $choosing(1)->assertForbidden();
+        $this->assertSame(0, DB::table('cart_shippings')->count(), 'the Saudi method was charged to an Emirati basket');
+
+        $choosing(2)->assertOk();
+        $this->assertSame([2 => 15.0], DB::table('cart_shippings')->pluck('shipping_cost', 'shipping_method_id')->map(fn ($cost) => (float) $cost)->all());
+    }
+
     public function test_the_website_does_not_set_a_shipping_method_for_the_cart_group_of_another_storefront_either(): void
     {
         $customer = $this->makeCustomer();

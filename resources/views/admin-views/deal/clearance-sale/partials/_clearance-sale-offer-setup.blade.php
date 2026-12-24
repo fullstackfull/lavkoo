@@ -20,6 +20,7 @@
                                 type="checkbox" value="1" name="status"
                                 id="clearance-sale-status"
                                 {{  $clearanceConfig?->is_active == 1 ? 'checked':'' }}
+                                @disabled(!$mayChangeTheSale)
                                 data-modal-type="input-change-form"
                                 data-modal-form="#clearance-sale-status-form"
                                 data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/clearance-sale-on.png') }}"
@@ -160,9 +161,9 @@
                             {{ translate('Reset') }}
                         </a>
                         @if($clearanceConfig)
-                            <button class="btn btn-primary" type="submit">{{ translate('Update') }}</button>
+                            <button class="btn btn-primary" type="submit" @disabled(!$mayChangeTheSale)>{{ translate('Update') }}</button>
                         @else
-                            <button class="btn btn-primary" type="submit">{{ translate('Save') }}</button>
+                            <button class="btn btn-primary" type="submit" @disabled(!$mayChangeTheSale)>{{ translate('Save') }}</button>
                         @endif
                     </div>
                 </div>

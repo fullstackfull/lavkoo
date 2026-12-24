@@ -225,8 +225,8 @@ trait BuildsStaffScopeWorld
      * clearance setup and the banners, plus the orders the in-house shop page counts. `buildStaffProductTables()` runs first and builds the
      * products, the reviews and the clearance offers these hang off.
      *
-     * `most_demandeds` is built from its REAL migration, which is the only one of these tables this repository creates; the rest are
-     * inferred from their models, as the products and the admins are, because the installation dump is not in the repository.
+     * `most_demandeds` and `seo_meta_info` are built from their REAL migrations, the only two of these tables this repository creates; the
+     * rest are inferred from their models, as the products and the admins are, because the installation dump is not in the repository.
      */
     protected function buildStaffPromotionTables(): void
     {
@@ -270,7 +270,7 @@ trait BuildsStaffScopeWorld
             $table->timestamps();
         });
 
-        // The one of these tables this repository creates, so it is built from its real migration. It is an old-style migration that
+        // A table this repository creates, so it is built from its real migration. It is an old-style migration that
         // declares a NAMED class, so it is required once per process and instantiated: `require`ing it a second time is a fatal error.
         require_once database_path('migrations/2023_07_08_210747_create_most_demandeds_table.php');
         (new \CreateMostDemandedsTable())->up();
@@ -335,14 +335,8 @@ trait BuildsStaffScopeWorld
             ['type' => 'vacation_add', 'value' => json_encode(['status' => 0, 'vacation_note' => '', 'vacation_start_date' => null, 'vacation_end_date' => null])],
         ]);
 
-        Schema::create('seo_meta_info', function (Blueprint $table) {
-            $table->id();
-            $table->string('seoable_type');
-            $table->unsignedBigInteger('seoable_id');
-            $table->string('title')->nullable();
-            $table->string('description')->nullable();
-            $table->timestamps();
-        });
+        // From its real migration: saving a deal writes every column of it.
+        (require database_path('migrations/2025_11_06_185319_create_seo_meta_table.php'))->up();
 
         Schema::create('orders', function (Blueprint $table) {
             $table->id();

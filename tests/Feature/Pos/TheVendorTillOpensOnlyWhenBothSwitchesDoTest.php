@@ -17,7 +17,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  *
  * `Vendor/POS/POSController::index` read the platform's `seller_pos` and the seller's own `pos_status`, answered
  * `ToastMagic::warning(translate('access_denied!!'))` when either was off -- and then returned the till view anyway. It was the
- * only reading of either switch in the whole vendor till: the `pos` group's eighteen routes reach three controllers, and
+ * only reading of either switch in the whole vendor till: the `pos` group's nineteen routes reach three controllers, and
  * `CartController` (nine routes) and `POSOrderController` (three, `placeOrder` among them) read neither. A seller the platform
  * had not opened the till to could therefore add lines, take cash and place a sale, through the very screen the warning had
  * just appeared on; only the sidebar hid the link (`layouts/vendor/partials/_side-bar` asks
@@ -53,9 +53,9 @@ class TheVendorTillOpensOnlyWhenBothSwitchesDoTest extends PosTillTestCase
         $till = $this->theRoutesOfTheVendorTill();
 
         $this->assertCount(
-            18,
+            19,
             $till,
-            'The vendor till is eighteen routes across three controllers. If that count moved, read the group again and make '
+            'The vendor till is nineteen routes across three controllers. If that count moved, read the group again and make '
             . 'sure the route that joined it is one a closed till should refuse.',
         );
         foreach ($till as $name => $route) {

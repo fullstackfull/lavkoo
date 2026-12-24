@@ -17,15 +17,15 @@ use Psr\Http\Message\UriInterface;
  * to be remembered is instrumentation that is missing from the fifteenth payment gateway. No caller
  * changes, and no caller can quietly stop being measured.
  *
- * WHAT IT CANNOT SEE, WHICH IS MOST OF THIS SHOP. It sees the 23 `Http::` call sites in 14 files
- * and nothing else: not the 41 raw `curl_exec` sites in 16 files, not the vendor SDKs that carry
- * their own transport (Stripe, RazorPay, MercadoPago, Twilio, openai-php), not the `GuzzleHttp\Client`
- * instances built by hand in SocialAuthController, CustomerAPIAuthController and SmsGateway, and
- * not `Mail::`. By domain that is one of the fourteen payment gateways (Paymera), one of the twenty
- * SMS send paths (global_sms), and the one courier. So a service with no row here means "nothing
- * called it through the HTTP client" and never "the integration is healthy" — a page that read the
- * absence of rows as the absence of trouble would be describing the instrumentation and calling it
- * the shop.
+ * WHAT IT CANNOT SEE, WHICH IS MUCH OF THIS SHOP. It sees what goes out through `Http::` and nothing
+ * else: not the raw `curl_exec` sites, not the vendor SDKs that carry their own transport (Stripe,
+ * RazorPay, MercadoPago, Twilio, openai-php), not the `GuzzleHttp\Client` instances built by hand in
+ * SocialAuthController, CustomerAPIAuthController and SmsGateway, and not `Mail::`. By domain that is
+ * five of the fourteen payment gateways (FlutterwaveV3, Paymera, PayPal, Paystack and PayTabs), one of
+ * the twenty SMS send paths (global_sms), and the one courier. So a service with no row here means
+ * "nothing called it through the HTTP client" and never "the integration is healthy" — a page that
+ * read the absence of rows as the absence of trouble would be describing the instrumentation and
+ * calling it the shop.
  *
  * That is why the recorder announces its TRANSPORT the moment it is registered, before it has
  * anything to report. Otherwise an empty dependency table has two readings — nothing records

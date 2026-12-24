@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Payment_Methods;
 
 use App\Models\PaymentRequest;
 use App\Models\User;
+use App\Services\Payments\ConcludesAGatewayReturn;
 use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\GatewayAccountSecrets;
 use App\Services\Payments\GatewayReturnVerification;
@@ -14,6 +15,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
@@ -317,7 +319,15 @@ class PaymobController extends Controller
             }
         }
         $paymentId = (string) session('payment_id');
-        $waiting = $paymentId === '' ? null : $this->payment::where(['id' => $paymentId])->first();
+        // Our own page that opens a return again names the payment it speaks of, because the browser may have started another one since.
+        $named = is_string($data['payment_id'] ?? null) ? $data['payment_id'] : $paymentId;
+        $waiting = $named === '' ? null : $this->payment::where(['id' => $named])->first();
+
+        if ($waiting === null) {
+            // The session that started the payment is gone, so nothing here says which payment this return is about.
+            return redirect()->route('payment-fail');
+        }
+
         $verification = app(GatewayReturnVerification::class);
 
         $signed = $verification->signatureHolds(
@@ -331,6 +341,10 @@ class PaymobController extends Controller
             ),
         );
 
+        if ($waiting->id !== $paymentId) {
+            return $signed ? $this->whereAnEarlierPaymentStands(payment: $waiting, return: $data) : redirect()->route('payment-fail');
+        }
+
         if (!$signed) {
             // Not Paymob's return, or this shop has no secret to tell whether it is. Either way it decides nothing about the payment, so no hook runs
             // and nothing is marked failed on the strength of it.
@@ -343,25 +357,19 @@ class PaymobController extends Controller
             return $this->payment_response($waiting, 'fail');
         }
 
-        $confirmation = $verification->confirm(payment: $waiting, gateway: self::GATEWAY, reference: (string) ($data['id'] ?? ''));
-
-        if ($verification->confirmsWithGateway(gateway: self::GATEWAY) && !$confirmation->isPaid()) {
-            // The server asked Paymob and did not get a "paid" back. A refusal is a failure; an unknown answer is neither, and guessing either way is
-            // how a paid customer is told their payment failed.
-            return $confirmation->isRefused() ? $this->fail($waiting) : $this->payment_response($waiting, 'fail');
+        if ($verification->confirmsWithGateway(gateway: self::GATEWAY)) {
+            return $this->concludeWithPaymobsOwnAnswer(payment: $waiting, return: $data, verification: $verification);
         }
 
         // The RETURN's flag is read exactly as it always was: Paymob writes `success=true`, and only that string settles a payment.
         // isTrue() is for the gateway's own API answer, where the booleans really are booleans; applying it here as well widened the
         // return so that `TRUE` and `1` settled an order too, which PaymobSaudiBaselineTest names one by one as returns that must not.
-        $success = $confirmation->isPaid() || ($data['success'] ?? null) === 'true';
-
-        if ($success) {
+        if (($data['success'] ?? null) === 'true') {
             $payment_data = $this->settle(
                 paymentId: $paymentId,
-                transaction: (string) ($confirmation->reference ?? $data['id'] ?? ''),
-                minorUnits: $confirmation->isPaid() ? $confirmation->minorUnits : ($data['amount_cents'] ?? null),
-                currency: (string) ($confirmation->isPaid() ? $confirmation->currency : ($data['currency'] ?? '')),
+                transaction: (string) ($data['id'] ?? ''),
+                minorUnits: $data['amount_cents'] ?? null,
+                currency: (string) ($data['currency'] ?? ''),
             );
 
             if ($payment_data === null) {
@@ -374,6 +382,57 @@ class PaymobController extends Controller
         }
 
         return $this->fail($waiting);
+    }
+
+    /**
+     * What this return comes to once Paymob itself has been asked (D2-11): decided where every asked gateway's return is decided, so a customer who
+     * opens the return of a settled payment again is told it is settled.
+     *
+     * One answer has a page of its own. Where Paymob has not concluded the transaction, or said nothing that ties it to a payment of ours, the payment is
+     * neither settled nor failed: it is left to the sweep of unsettled payments, and the customer is told it is being checked, because "failed" would
+     * have them pay twice.
+     *
+     * @param array<string, mixed> $return the signed return, as it came
+     */
+    private function concludeWithPaymobsOwnAnswer(PaymentRequest $payment, array $return, GatewayReturnVerification $verification): mixed
+    {
+        $state = $verification->confirm(payment: $payment, gateway: self::GATEWAY, reference: (string) ($return['id'] ?? ''));
+        $page = app(ConcludesAGatewayReturn::class)->pageFor(gateway: self::GATEWAY, payment: $payment, state: $state);
+
+        return $state->isOpen() && !$payment->is_paid
+            ? $this->stillBeingChecked(payment: $payment, return: $return)
+            : $this->payment_response($payment, $page);
+    }
+
+    /**
+     * A page left open on a payment this browser's session no longer holds. Only the session that started a payment concludes it, so Paymob is asked
+     * nothing here and nothing is decided about either payment: the page says what the payment's own row says, which the sweep may have settled.
+     *
+     * @param array<string, mixed> $return
+     */
+    private function whereAnEarlierPaymentStands(PaymentRequest $payment, array $return): mixed
+    {
+        return $payment->is_paid ? $this->payment_response($payment, 'success') : $this->stillBeingChecked(payment: $payment, return: $return);
+    }
+
+    /**
+     * The page every gateway that cannot answer at once shows. It opens this same return again, which asks Paymob again.
+     *
+     * @param array<string, mixed> $return
+     */
+    private function stillBeingChecked(PaymentRequest $payment, array $return): Response
+    {
+        $currency = (string) $payment->currency_code;
+        $charged = CurrencyMinorUnit::inWholeUnits(amount: $payment->payment_amount, currencyCode: $currency);
+
+        return response()
+            ->view('payment.myfatoorah-pending', [
+                'reference' => $payment->id,
+                'amount' => number_format($charged, CurrencyMinorUnit::places($currency), '.', ''),
+                'currency' => $currency,
+                'retryUrl' => route('paymob.callback', ['payment_id' => $payment->id] + $return),
+            ])
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate');
     }
 
     /**

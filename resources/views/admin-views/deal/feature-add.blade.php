@@ -94,6 +94,7 @@
                                         </div>
                                     </div>
                                 </div>
+                                @include('admin-views.partials._promotion-markets-field', ['promotion' => null, 'fieldId' => 'deal-markets'])
                             </div>
                         </div>
                     </div>

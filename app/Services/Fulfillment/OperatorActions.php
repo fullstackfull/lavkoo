@@ -43,6 +43,7 @@ class OperatorActions
         private readonly ProviderOrderDispatcher $dispatcher,
         private readonly FulfillmentCancellation $cancellation,
         private readonly AuditLogger $audit,
+        private readonly ShipmentAccounts $accounts,
     ) {
     }
 
@@ -94,7 +95,13 @@ class OperatorActions
         }
 
         try {
-            $linked = $this->tracker->linkProviderReference($fulfillmentId, $reference, $this->nullIfBlank($trackingNumber), $reason);
+            $linked = $this->tracker->linkProviderReference(
+                fulfillmentId: $fulfillmentId,
+                reference: $reference,
+                trackingNumber: $this->nullIfBlank($trackingNumber),
+                reason: $reason,
+                foundOn: $this->accounts->settingsOf($fulfillment),
+            );
         } catch (UniqueConstraintViolationException) {
             throw new InvalidArgumentException('Another shipment already carries this provider reference.');
         }

@@ -75,6 +75,7 @@ class ReviewController extends BaseController
                 globalScope: false,
                 orderBy: ['id' => 'desc'],
                 searchValue: requestString('searchValue') ?: null,
+                filters: ['product_user_id' => $vendorId],
                 whereInFilters: $whereInFilters,
                 relations: ['product', 'customer', 'reply'],
                 nullFields: ['delivery_man_id'],
@@ -105,10 +106,7 @@ class ReviewController extends BaseController
 
 
         $product = $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']]);
-        $customer = "all";
-        if ($request['customer_id'] != 'all' && !is_null($request['customer_id']) && $request->has('customer_id')) {
-            $customer = $this->customerRepo->getFirstWhere(params: ['id' => $request['customer_id']]);
-        }
+        $customer = $this->customerOfTheFilter(request: $request, everybody: 'all');
         return view(Review::INDEX[VIEW], [
             'reviews' => $reviews,
             'products' => $products,
@@ -171,6 +169,7 @@ class ReviewController extends BaseController
             $reviews = $this->reviewRepo->getListWhereIn(
                 globalScope: false,
                 orderBy: ['id' => 'desc'],
+                filters: ['product_user_id' => $vendorId],
                 whereInFilters: $whereInFilters,
                 relations: ['product', 'customer'],
                 nullFields: ['delivery_man_id'],
@@ -196,13 +195,24 @@ class ReviewController extends BaseController
             'vendor' => $vendor,
             'reviews' => $reviews,
             'product_name' => $request->has('product_id') ? $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']])['name'] : "all_products",
-            'customer_name' => $request->has('customer_id') ? $this->customerRepo->getFirstWhere(params: ['id' => $request['customer_id']]) : "all_customers",
+            'customer_name' => $this->customerOfTheFilter(request: $request, everybody: 'all_customers')
+                ?? ['f_name' => translate('no_customer_found'), 'l_name' => ''],
             'from' => $request['from'],
             'to' => $request['to'],
             'status' => $request['status'],
             'key' => $request['search'],
         ];
         return Excel::download(new CustomerReviewListExport($data), 'Product-Review-List.xlsx');
+    }
+
+    /** Whose reviews the screen is filtered by, or its own word for everybody. A customer this shop may not be shown is not found. */
+    private function customerOfTheFilter(Request $request, string $everybody): Model|string|null
+    {
+        if (in_array($request['customer_id'], [null, 'all'], true)) {
+            return $everybody;
+        }
+
+        return $this->customerRepo->getFirstWhere(params: ['id' => $request['customer_id']], servedBySeller: auth('seller')->id());
     }
 
     /**

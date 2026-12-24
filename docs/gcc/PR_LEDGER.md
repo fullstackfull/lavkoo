@@ -9,7 +9,7 @@ below with the remote and exits 1 when one moved or a pull request is missing.
   read per job in the tracker and in the audit reports, never inferred from this table. Use the pull request's checks page for the run of a head.
 - The base column shows the stack: a pull request whose base is another pull request's branch cannot be merged before it (see [MERGE_ORDER.md](MERGE_ORDER.md)).
 - The title, the branch, the base and the state of every row are the remote's own record, refreshed by `docs/gcc/tools/tracker-generator/fetch_lavkoo_pulls.py`; the head is from `git ls-remote`, read in the same minute. Every pull request of the remote is in the index.
-- Pull request 75 and 83 are the CI evidence branches of the security set and of the GCC stack; the all-in-one integration branch `gcc/release/all-integration-ci` is not a pull request and is never merged.
+- Pull request 75 and 83 are the CI evidence branches of the security set and of the GCC stack; the all-in-one integration branch `gcc/release/all-integration-ci` is not a pull request; it was joined to `main` on 2026-11-23 by `a2a5293f`, when `main` already held its work, without changing a file.
 
 | PR | Title | Branch | Base | Head | State | Requirements |
 |---|---|---|---|---|---|---|

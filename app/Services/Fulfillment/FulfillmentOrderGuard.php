@@ -2,8 +2,11 @@
 
 namespace App\Services\Fulfillment;
 
+use App\Models\Order;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentItem;
+use App\Services\Payments\Bnpl\BnplMode;
+use App\Services\Payments\Bnpl\BnplOrderDesk;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -20,8 +23,10 @@ class FulfillmentOrderGuard
     /** Statuses of an order that is live again: moving a closed order into one of them would revive it. */
     private const REOPENING_STATUSES = ['pending', 'confirmed', 'processing', 'out_for_delivery'];
 
-    public function __construct(private readonly FulfillmentAggregator $aggregator)
-    {
+    public function __construct(
+        private readonly FulfillmentAggregator $aggregator,
+        private readonly BnplMode $payLater,
+    ) {
     }
 
     /**
@@ -32,10 +37,25 @@ class FulfillmentOrderGuard
     public function statusChangeBlockedReason(int $orderId, string $newStatus): ?string
     {
         return match (true) {
-            $newStatus === 'delivered' => $this->deliveryBlockedReason($orderId),
-            in_array($newStatus, self::REOPENING_STATUSES, true) => $this->reopenBlockedReason($orderId),
+            $newStatus === 'delivered' => $this->paymentBlockedReason($orderId) ?? $this->deliveryBlockedReason($orderId),
+            in_array($newStatus, self::REOPENING_STATUSES, true) => $this->paymentBlockedReason($orderId) ?? $this->reopenBlockedReason($orderId),
             default => null,
         };
+    }
+
+    /**
+     * An order whose buy-now-pay-later promise is over is not paid for, whatever its own columns say: nobody owes the shop anything for it. While
+     * `gcc.payments.bnpl.mode` is off, which is how it ships, no order is read to ask.
+     */
+    private function paymentBlockedReason(int $orderId): ?string
+    {
+        if (!$this->payLater->isOn()) {
+            return null;
+        }
+
+        $order = Order::withoutGlobalScopes()->find($orderId);
+
+        return $order === null ? null : app(BnplOrderDesk::class)->whyItMayNotGoOut($order);
     }
 
     /** A translated reason the order cannot be marked delivered yet, or null when it may be. */

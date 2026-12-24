@@ -16,6 +16,7 @@
             {{ translate('Manage_Vendor_Offer') }}
             </a>
         </li>
+        @if ($promotionMarkets->mayChangeWhatEveryMarketShares())
         <li class="nav-item" role="presentation">
             <a class="nav-link {{ Request::is('admin/deal/clearance-sale/priority-setup') ? 'active' : '' }}"
             href="{{ route('admin.deal.clearance-sale.priority-setup') }}"
@@ -24,6 +25,7 @@
             {{ translate('priority_setup') }}
             </a>
         </li>
+        @endif
     </ul>
     <div class="nav--tab__prev">
         <button type="button" class="btn btn-circle border-0 bg-white text-primary">

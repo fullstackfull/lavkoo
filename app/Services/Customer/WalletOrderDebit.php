@@ -18,7 +18,7 @@ namespace App\Services\Customer;
  * places and every other request still rounds at two -- which is Saudi Arabia, the United Arab Emirates and Qatar whatever the switch says,
  * because SAR, AED and QAR have two.
  *
- * **What this deliberately does NOT do, because each of the three is the owner's and not this class's** (E-16, tracker):
+ * **What this deliberately does NOT do, because none of the three is this class's to answer** (E-16, tracker):
  *
  *  - the point-of-sale tills (admin, vendor, seller app) debit `currencyConverter(the server-computed sale total)` UNROUNDED and do not
  *    come through here. Two things in that sentence were stale and are corrected here: the POSTED figure stopped deciding it when
@@ -29,12 +29,13 @@ namespace App\Services\Customer;
  *    to charge it -- floored, 37.53 and not 37.54 -- and the posting converts that back, while the checkout never leaves the stored unit.
  *    Under the single-currency model, which is every installation today, the two are the same figure. Whether the tills follow the
  *    checkout's rule is half of D18;
- *  - the four SHAPES of the one write still apply their own conversions, and the gateway top-up's double conversion loses money at a
- *    `decimal_point_settings` of 0 (measured in `ATopUpCreditsWhatWasPaidTest`). What a stored unit is worth is open financial decision 1;
- *  - WHAT a point is worth, and what a stored unit is worth, are still two formulas and a double conversion: LF-1, LF-2 and RF-10 are
- *    pinned, not settled. The UNIT the three credits are counted in is no longer each writer's own -- {@see WalletMinorUnit::credited()}
- *    is the one helper the wallet's one writer rounds every credit through, and `placesUnder()` below is this class's own
- *    arithmetic, moved there so the credit side and the debit side cannot disagree about a market's smallest coin.
+ *  - how the figures the OTHER paths hold reach the wallet: what an order edit gives back or is still owed, a refund, the referral reward,
+ *    points. That was a conversion of each path's own and is one class and one setting now, {@see HowAStoredFigureReachesTheWallet}. A
+ *    top-up is no longer converted twice under any setting: what the payment is worth goes in as it is;
+ *  - WHAT a point is worth, which is still two formulas: LF-1 and LF-2 are pinned, not settled ({@see \App\Services\Loyalty\WhatAPointIsWorth}).
+ *    The UNIT the credits are counted in is no longer each writer's own -- {@see WalletMinorUnit::credited()} is the one helper the
+ *    wallet's one writer rounds every credit through, and `placesUnder()` below is this class's own arithmetic, moved there so the credit
+ *    side and the debit side cannot disagree about a market's smallest coin.
  *
  * Naming them here rather than leaving them implicit is the point: a class that says it is "the one unit" while three money paths do not
  * come through it would be the most expensive kind of comment.

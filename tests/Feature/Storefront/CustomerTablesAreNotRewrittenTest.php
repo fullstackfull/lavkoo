@@ -328,6 +328,12 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
         'database/migrations/2026_12_05_100000_add_attribution_to_wallet_and_loyalty_ledgers.php' => ['wallet_transactions', 'loyalty_point_transactions'],
         // H1-11: the country whose account a carrier's credentials are, and whose list a cached city belongs to. Neither is a customer table.
         'database/migrations/2026_12_23_100000_add_country_to_provider_credentials_and_cities.php' => ['integration_settings', 'provider_cities'],
+        // m:930: the account of the carrier a shipment travels under, on the shipment, on what the carrier sent and on what it was asked. None is a customer table.
+        'database/migrations/2027_02_22_100000_record_the_account_a_shipment_is_sent_under.php' => ['provider_fulfillments', 'provider_fulfillment_events', 'provider_api_logs'],
+        // m:930: whose account a carrier's lists are read from, on the five tables that keep them. None is a customer table.
+        'database/migrations/2027_02_22_100100_keep_each_accounts_lists_apart.php' => [
+            'provider_catalog_items', 'provider_product_mappings', 'provider_sync_states', 'provider_city_aliases', 'provider_city_sync_runs',
+        ],
     ];
 
     /**
@@ -374,6 +380,12 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
         // guest_users.secret_hash: the SHA-256 of the secret that proves a caller is that guest (A2-07). Nullable and empty for every guest
         // that exists, which is read as the guest it is: one who was never told a secret. No order, cart or address is touched.
         'database/migrations/2027_02_21_100000_add_secret_hash_to_guest_users_table.php (guest_users)',
+        // users.canonical_phone: the customer's number in one spelling, beside the number as they gave it. Nullable and empty for every account that
+        // exists until an operator runs the backfill, and `phone` itself is not written.
+        'database/migrations/2027_02_21_113700_add_canonical_phone_to_users_table.php (users)',
+        // users.added_by_seller_id: the shop whose till opened the account. Nullable and empty for every account that exists, which is read as an account
+        // no shop is recorded for.
+        'database/migrations/2027_02_21_113800_add_the_adding_shop_to_users_table.php (users)',
     ];
 
     /**

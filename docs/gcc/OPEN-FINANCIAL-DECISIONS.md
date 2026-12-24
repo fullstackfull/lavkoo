@@ -127,14 +127,14 @@ as the table above (SAR default at 3.75, rate 100, 100 points):
 
 On a single-currency store the screen therefore promised **3.75 times** what the wallet paid, and it is the helper — the figure the rest of
 the website shows — that matches the payment. The same 3.75 as LF-1, this time between a promise and a payment rather than between two
-payments, which is why it was never visible as a divergence: on a multi-currency store the two agree.
+payments, which is why it was never visible as a divergence: on a multi-currency store the two agree. (Corrected 2026-12-22: the table's last column is the apps' credit. The website credits 0.267 stored units, which is 1 SAR, so there the quote and the credit do not agree: `PointsToWalletFormulaCharacterizationTest`.)
 
 **What was done, and it moves no figure.** The quote now asks `WhatAPointIsWorth::quoteInTheCurrencyInForce()`. Under the shipped default
 `as_each_path_does_today` it reproduces the inline formula to the digit, so nothing a customer reads changes in this commit — pinned by
 `TheLoyaltyQuoteComesFromOnePlaceTest::test_the_figure_the_screen_quotes_is_the_one_it_has_always_quoted` on both currency models. The
 divergence itself is pinned, not corrected, because correcting it is choosing between the figures, which is this section's question. Under
 either named answer the quote becomes `webCurrencyConverter(creditFor(points))` — literally the credit, shown in the currency in force — so
-**answering section 1 closes this reading too, with no further decision.** The four pairs each option would show are measured in that
+**answering section 1 closes this reading too, with no further decision** (since 2026-12-22 also for the line the page prints beside the box, and by reading the website's own posting). The four pairs each option would show are measured in that
 test's `namedRules` provider.
 
 **Two 500s went with it and were plain defects, not decisions.** The box is a free-text field on a GET route (`routes/web/routes.php:352`)
@@ -203,6 +203,9 @@ is in force, a shipment whose stamp is not the currency its figures were convert
 `hold_currency_unconvertible`, which an operator already knows and which releases itself. A right label over a wrong figure would be
 worse than no shipment, because that figure is the cash the courier collects. Adopting an option therefore means one more step:
 making `ProviderCurrency` convert per order, and giving each account the list of currencies it settles in.
+
+**Both are written since 2026-12-22** (DECISIONS.md, `c:350`): `ProviderCurrency::forOrder()`, and `settlement_currencies` on each account. The hold asks whether
+stamp, figures and account name one currency. The setting still ships as `as_configured_today`.
 
 ---
 
@@ -296,7 +299,7 @@ So its answer is `default_rate` times the figure that should be stored — 3.75 
 A store whose default currency **is** the dollar takes an earlier branch and is correct, which is the shape of a missing final division
 rather than of a deliberate rule.
 
-The remaining two conversions of the top-up cancel each other exactly (`usdToDefaultCurrency` multiplies by `default/usd`,
+**Superseded on 2026-12-22 (DECISIONS.md, financial decision 12): there is no pair any more.** As it was written: the remaining two conversions of the top-up cancel each other exactly (`usdToDefaultCurrency` multiplies by `default/usd`,
 `Convert::usd` inside `create_wallet_transaction` divides by it again), so the stored figure is `usdPaymentModule`'s answer and nothing
 else.
 
@@ -762,7 +765,7 @@ rather than three of its channels; it is listed because it is the only other way
 
 ### What is blocked until it is answered
 
-Nothing is blocked, and no referrer's wallet moves while it is open. The platform ships on **11B**, which is what it does today, site by
+Nothing is blocked, and no referrer's wallet moves while it is open. **Superseded: the platform has shipped on 11A since decision 11 was recorded.** As it was written: the platform ships on **11B**, which is what it does today, site by
 site, to the halalah. 11A is one value of one setting, `gcc.referral.what_a_referral_reward_pays`
 (`GCC_WHAT_A_REFERRAL_REWARD_PAYS`), and needs no code change to adopt.
 

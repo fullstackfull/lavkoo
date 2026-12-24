@@ -394,6 +394,28 @@ class HealthTest extends PlatformAdminTestCase
         );
     }
 
+    /** A carrier with an account per country is a connection of each, and the one that fails is the failure of the country whose account it is. */
+    public function test_a_countrys_own_account_with_a_carrier_is_counted_in_that_countrys_market(): void
+    {
+        foreach (['2026_12_23_100000_add_country_to_provider_credentials_and_cities', '2027_02_22_100100_keep_each_accounts_lists_apart'] as $migration) {
+            (require database_path("migrations/{$migration}.php"))->up();
+        }
+        foreach (['' => [now(), null], 'KW' => [null, now()]] as $country => [$success, $failure]) {
+            DB::table('integration_settings')->insert(['provider' => 'torod_point', 'country' => $country, 'enabled' => true, 'created_at' => now(), 'updated_at' => now()]);
+            DB::table('provider_sync_states')->insert([
+                'provider' => 'torod_point', 'country' => $country, 'capability' => 'products', 'last_success_at' => $success, 'last_failure_at' => $failure,
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+
+        $body = $this->health()->json('data');
+        $carriersOf = static fn (array $health): array => array_intersect_key($health['integrations']['carriers'], ['connections' => 0, 'failing_capabilities' => 0]);
+
+        $this->assertSame(['connections' => 1, 'failing_capabilities' => 1], $carriersOf(collect($body['markets'])->firstWhere('market', 'KW')));
+        $this->assertSame(['connections' => 0, 'failing_capabilities' => 0], $carriersOf(collect($body['markets'])->firstWhere('market', 'SA')));
+        $this->assertSame(['connections' => 2, 'failing_capabilities' => 0], $carriersOf($body['unattributed']), 'the platform-wide accounts, one of each carrier');
+    }
+
     public function test_the_answer_says_what_each_figure_means(): void
     {
         $means = $this->health()->json('data.means');

@@ -417,8 +417,8 @@ Figures after this batch, from `count.php`: **968 of 1,753 criteria met (55%), 3
 |---|---|
 | Every requirement of the plan (axes A to M), its state, the tests that passed, what is missing, and the percentages with their formulas | [MASTER_IMPLEMENTATION_TRACKER.md](MASTER_IMPLEMENTATION_TRACKER.md) and `tracker/` |
 | Every pull request with its branch, base, head and the requirements that name it; `tools/check_pr_ledger.py` says when it is out of date | [PR_LEDGER.md](PR_LEDGER.md) |
-| The order in which the pull requests can merge, their conflicts and the files that need a hand deployment | [MERGE_ORDER.md](MERGE_ORDER.md) |
-| The deferred risks DR-1 to DR-5 (keys and credentials are **not** rotated and the register says so) | [DEFERRED_RISKS.md](DEFERRED_RISKS.md) |
+| The merge order that was tested with the security set and the GCC chain together (run 293), and the record of which pull requests met, in which files, and what needs a hand deployment | ["Merges in order"](audits/2026-11-18-all-in-one-integration/README.md#merges-in-order), [MERGE_ORDER.md](MERGE_ORDER.md) |
+| The deferred risks, in three tables by who decided them: the owner himself, his delegation, or nobody (keys and credentials are **not** rotated and the register says so) | [DEFERRED_RISKS.md](DEFERRED_RISKS.md) |
 | The security release in stages for the live server | [SECURITY_RELEASE_PLAN.md](SECURITY_RELEASE_PLAN.md), [SERVER_PREFLIGHT.md](SERVER_PREFLIGHT.md), [OWNER_PR_GUIDE.md](OWNER_PR_GUIDE.md) |
 | The staging plan with invented data for six countries and the journeys to run | [STAGING_PLAN.md](STAGING_PLAN.md) |
 | The reviews a change needs before it merges (finance, security, native Arabic, legal), who reads what, and where the outcome is written; the Arabic lines the pull requests add | [REVIEW_GATES.md](REVIEW_GATES.md), [ARABIC_TEXT_FOR_REVIEW.md](ARABIC_TEXT_FOR_REVIEW.md) |

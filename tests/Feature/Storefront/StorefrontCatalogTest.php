@@ -360,7 +360,6 @@ class StorefrontCatalogTest extends TestCase
             'app/Services/Catalog/ProductCopyToCountry.php',
             'app/Services/Fulfillment/Providers/M5azn/M5aznProductImporter.php',
             'app/Services/ProductService.php',
-            'app/Services/SalesChannels/Dispatch/ChannelOrderMaterializer.php',
             'app/Utils/OrderManager.php',
         ], $this->sourceFilesNamingAll(['unit_price', 'storefront_country']));
     }

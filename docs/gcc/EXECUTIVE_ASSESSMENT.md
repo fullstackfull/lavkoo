@@ -55,8 +55,8 @@ when it is not paid.
 **VERIFIED.** **259** requirements wait on an owner decision and **268** on a review. **50** are partially done and **0** are untouched.
 **58** are launch-ready.
 
-**VERIFIED.** The evidence cited by a MET or CODED criterion was read after the merge for **1,202** of them, on a draft head for **106**, and
-names neither for **387**. **348** distinct test files are cited.
+**VERIFIED.** The evidence cited by a MET or CODED criterion was read after the merge for **1,203** of them, on a draft head for **106**, and
+names neither for **386**. **348** distinct test files are cited.
 
 <!-- /figures -->
 
@@ -113,12 +113,16 @@ little of it is a rewrite, which is report 04's own conclusion and has not chang
 
 ## 4. The critical risks and the dependencies
 
-**VERIFIED.** [`DEFERRED_RISKS.md`](./DEFERRED_RISKS.md) holds **five** rows, DR-1 to DR-5, and all five are **open and not remediated**:
-tracked credentials, the live application key, the public repositories, unprotected `main`, and the CI cost of a private repository. No
-document may claim the system is secure while they stay open, and this one does not.
+**VERIFIED.** [`DEFERRED_RISKS.md`](./DEFERRED_RISKS.md) holds the risks nobody has repaired, and every one is **open and not remediated**. They stand
+in three tables. The owner himself decided three: tracked credentials (DR-1) and the live application key (DR-2) are deferred, and the repair of
+unprotected `main` (DR-4) is approved and waits for an administrator. One is deferred under his delegation: a till's wallet sale names no
+market (DR-7). Three are decided by nobody: the public repositories (DR-3), the CI cost of a private one (DR-5), and the sixteen P0 ids
+nothing in the repositories describes (DR-8). None is accepted as safe. No document may claim the system is secure while they stay open,
+and this one does not.
 
 **VERIFIED.** The Discovery-02 security triage's P0 set is mapped in
-[`audits/2026-11-25-p0-security-id-closure-map.md`](./audits/2026-11-25-p0-security-id-closure-map.md), one row per explicit P0. The axis-M card
+[`audits/2026-11-25-p0-security-id-closure-map.md`](./audits/2026-11-25-p0-security-id-closure-map.md), one row per P0 id: of the 27 it covers, 10
+are CLOSED-WITH-TEST, 1 is OPEN for its wallet half (DR-7) and 16 are NOT-RECOVERABLE (DR-8). The axis-M card
 records that closure means a merge and an owner acceptance, neither of which a session performs.
 
 **VERIFIED.** **G0 is open.** The owner's charter

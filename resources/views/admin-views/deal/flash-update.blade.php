@@ -108,6 +108,7 @@
                                         </div>
                                     </div>
                                 </div>
+                                @include('admin-views.partials._promotion-markets-field', ['promotion' => $deal, 'fieldId' => 'deal-markets'])
                             </div>
                         </div>
 

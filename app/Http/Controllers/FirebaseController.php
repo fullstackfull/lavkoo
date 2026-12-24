@@ -7,6 +7,7 @@ use App\Models\Seller;
 use App\Utils\Helpers;
 use App\Models\BusinessSetting;
 use App\Models\User;
+use App\Services\Notification\BrowserPushTopics;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
@@ -15,7 +16,7 @@ class FirebaseController extends Controller
 {
     protected mixed $messaging;
 
-    public function __construct()
+    public function __construct(private readonly BrowserPushTopics $browserTopics)
     {
         $this->messaging = app('firebase.messaging');
     }
@@ -35,9 +36,15 @@ class FirebaseController extends Controller
             User::where('id', $customer->id)->update(['cm_firebase_token_web' => $token]);
         }
 
+        // The token is kept either way: it is what a message about this customer's own order is sent to.
+        if (!$this->browserTopics->mayHold(topic: $topic)) {
+            return response()->json(['message' => 'This browser may not join this topic'], 403);
+        }
+
         try {
             if($this->messaging){
                 $this->messaging->subscribeToTopic($topic, $token);
+                $this->browserTopics->leaveTheOthers(messaging: $this->messaging, token: $token, joined: $topic);
                 return response()->json(['message' => 'Successfully subscribed to topic'], 200);
             }
             return response()->json(['message' => 'Unauthorized'], 401);

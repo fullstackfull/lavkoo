@@ -48,8 +48,8 @@ In this order, by what breaking one costs:
 
 The nine classes of `THREAT_MODEL.md`, each with the control that stops it today and the gap that is left. The four that
 would go wrong first are named there: the storefronts switch cannot be turned off again once two markets have data;
-neither Flutter repository scans for a committed secret and nothing has been rotated; no shared cache store or real
-worker was exercised by any test until `SharedStoreAndRealWorkerTest`; and no queued job carries a market of its own, so
+no key has been rotated, so one that leaked before the scans of the three repositories existed is still live; no shared
+cache store or real worker was exercised by any test until `SharedStoreAndRealWorkerTest`; and no queued job carries a market of its own, so
 every queued message is correct only because the order it reads carries one.
 
 ### Q4. What does the first phase require?
@@ -64,7 +64,9 @@ authorise and not an engineer's to produce.
 ### Q5. What must be reviewed before implementation is allowed?
 
 `REVIEW_GATES.md` names the gates and records that **no review in it has been requested or done, and nobody is named for
-the security role.** Reviews that the work has already earned: the security review of GCC-20 (the platform-admin API,
+the security role.** The work they are about is in `main` all the same, and that document lists each step of `main`, and
+each pull request that went in inside one, with the gates that were open: a reading is still owed for every one of them.
+Reviews that the work has already earned: the security review of GCC-20 (the platform-admin API,
 which is read-only and ships off), a finance review of the wallet and loyalty ledger attribution, and a native-Arabic
 reading of the strings in `ARABIC_TEXT_FOR_REVIEW.md` — which, since 2026-12-08, covers this repository's `resources/lang`, the lines that merged after the
 first thirteen pull requests were frozen, and the two apps' own translation files: four parts, kept complete by
@@ -73,9 +75,11 @@ first thirteen pull requests were frozen, and the two apps' own translation file
 ### Q6. Which branches go first?
 
 One branch per repository, `gcc/development`, and that has not changed. What has changed is that the question report 12
-asked — in which order do 99 open pull requests merge — is history: every set is merged into `gcc/development`, and
-`MERGE_ORDER.md` is a record of how it was done rather than a plan. The order that matters now is a release order, which
-is `SECURITY_RELEASE_PLAN.md` stages 0 to 5, and no stage has been released.
+asked — in which order do 99 open pull requests merge — is history: every set is merged into `gcc/development`. The
+order that was tested is the table "Merges in order" of `audits/2026-11-18-all-in-one-integration/README.md` (run 293);
+`MERGE_ORDER.md` records which pull requests collided and where each pair was settled, and the waves it suggested were
+never built. The order that matters now is a release order, which is `SECURITY_RELEASE_PLAN.md` stages 0 to 5, and no
+stage has been released.
 
 ### Q7. What information is missing that blocks approval?
 
@@ -111,14 +115,13 @@ approval.
 **PARTLY MET.** This repository: the `No secret or personal data added` job runs `scripts/ci/leak-guard.php` against the
 lines a change ADDS, by the form the value takes rather than by a list of names, and refuses files that must never be
 committed; `LeakGuardTest` pins it, including that a JWT is recognised and that only the example environment files are
-allowed. What is NOT met, re-read on 2026-12-02 and unchanged in substance: **neither Flutter repository has a
-scan on its default branch** — the two repositories a leaked key is most likely to be committed to. One clause of this
-was stale and is corrected: the customer app DOES have CI on `main` (`git ls-tree -r origin/main` prints
-`.github/workflows/ci.yml`), it simply has no secret-scan job in it; the seller app's `main` has CI and no scan either.
-Both GCC branches DO carry the scan — `leak-guard` / `No secret or personal data added`, running
-`.github/scripts/leak-guard.php` against the lines a change adds — so what C2 waits on for the apps is a MERGE to main,
-not a tool. The scan reads the lines a change adds, so the HISTORY of this repository has not been swept, and nothing
-has been rotated (DR-1).
+allowed. Both Flutter repositories carry the same job on their own `main`, which is what this condition waited on until it
+was read again on 2026-12-22: `leak-guard` / `No secret or personal data added`, at line 775 of the customer app's
+`.github/workflows/ci.yml` (`6fc98da3`) and line 526 of the seller app's (`60b3efb4`), running
+`.github/scripts/leak-guard.php` against the lines a change adds, and green on both heads. What is NOT met: all three
+scans read the lines a change adds. The HISTORY of this repository has not been swept; the histories of the two apps were
+scanned once, on 2026-11-25, and nine findings still stand there, real and unrotated
+([`SECRET-SCAN-ACTION-ON-DETECTION.md`](SECRET-SCAN-ACTION-ON-DETECTION.md) section 4). Nothing has been rotated (DR-1).
 
 ### C3 — the ancestry of pull requests 1 to 18, the production commit and the applied migrations
 
@@ -180,10 +183,19 @@ to; every card of this programme that would need it says so.
 
 ### C10 — the P0 security findings closed with the owner's signature
 
-**NOT MET.** The published triage carries 222 SEC rows and every one of them reads OPEN; 23 are explicit P0. Fixes exist
-for whole classes of them — identity, ownership, permissions — but the cards map pull requests and stages and never map
-SEC ids, so nobody can say which of the 23 a given stage closed (M1-V1). Nothing is recorded as accepted by the owner
-either: `DEFERRED_RISKS.md` holds five rows, DR-1 to DR-5, and none of them is a SEC id.
+**NOT MET.** The published triage carries 222 SEC rows and its own status column reads OPEN in every one, because closing a
+row there needs a signature nobody has given. *Re-read 2026-12-22:* what became of the P0 ids is no longer unknown. The
+closure map (`audits/2026-11-25-p0-security-id-closure-map.md`) covers 27 of them, 23 explicit and 4 conditional: 10 are
+CLOSED-WITH-TEST, 1 is OPEN for its wallet half only (SEC-E20-04), and 16 are NOT-RECOVERABLE, because nothing in the
+three repositories describes them. None is accepted: `DEFERRED_RISKS.md` holds the ones that are not closed (DR-7 and
+DR-8), says in one line who decided what, and records no P0 id as accepted by the owner or under his delegation. So this
+condition waits for his signature on the closed ones, for the annex or his own words on the unrecoverable ones, and for
+the one repair.
+
+One of the closed ones is a step of the rollout too. SEC-E11-17, the integration centre's country scope, becomes a P0 when
+a second country is activated before the scopes are applied, and the scopes ship off (`GCC_STAFF_COUNTRY_SCOPES`). Before a
+second country opens, a person assigns each employee's countries and switches the scopes on, in the order of
+`GCC-14C-STAFF-COUNTRY-SCOPES.md`, "Before the switch is turned on". An employee with no country assigned is not restricted.
 
 ---
 

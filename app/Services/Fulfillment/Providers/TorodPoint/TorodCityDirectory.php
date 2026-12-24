@@ -8,12 +8,15 @@ use App\Models\AddressCity;
 use App\Models\ProviderCity;
 use App\Models\ProviderCitySyncRun;
 use App\Services\Address\AddressText;
+use App\Services\Fulfillment\ProviderCityCountry;
 use App\Services\Fulfillment\ProviderCityMappingService;
 use App\Services\Fulfillment\Support\ArabicText;
 use App\Services\Fulfillment\Support\FieldMap;
 use App\Services\Fulfillment\Support\HttpResult;
 use App\Services\Fulfillment\Support\PiiRedactor;
+use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderSyncRecorder;
+use App\Services\Fulfillment\Support\RowsOfAnAccount;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -37,6 +40,9 @@ use Illuminate\Support\Facades\DB;
  * the response ends the list by its own flag; or (the weakest, and not a proof) nothing says more exists. Anything else is `partial`,
  * with the reason, and a partial reading changes nothing but what it adds: no city is marked missing, no success is recorded. A
  * reading on the weakest evidence adds and updates cities too, but never marks one missing and never approves anything.
+ *
+ * A reading is of ONE account's list and says nothing about another's. A country's own account keeps a list of its own, under its own lock, and
+ * what is read of it marks cities missing, and approves mappings, in that list alone.
  */
 class TorodCityDirectory
 {
@@ -77,7 +83,7 @@ class TorodCityDirectory
 
     private const STORE_CHUNK = 200;
 
-    /** One writer of the city list at a time: the console, the weekly schedule, the admin button and a single-city discovery all reach it. */
+    /** One writer of a city list at a time: the console, the weekly schedule, the admin button and a single-city discovery all reach it. */
     private const SYNC_LOCK = 'provider-city-sync:torod_point';
 
     /** Long enough for one city's discovery, which asks the provider about two names. A full sync holds the lock for its own budget instead (see sync()). */
@@ -111,7 +117,31 @@ class TorodCityDirectory
         private readonly TorodLastmileClient $client,
         private readonly ProviderSyncRecorder $sync,
         private readonly ProviderCityMappingService $mappings,
+        private readonly ProviderCityCountry $lists,
+        private readonly ?ProviderAccount $account = null,
     ) {
+    }
+
+    public function forAccount(ProviderAccount $account): self
+    {
+        return new self(
+            client: $this->client->forAccount($account),
+            sync: $this->sync->ofAccount($account->country),
+            mappings: $this->mappings,
+            lists: $this->lists,
+            account: $account,
+        );
+    }
+
+    /** The list this directory keeps: the country of the account it was built for, '' for the platform-wide one. */
+    private function list(): string
+    {
+        return $this->account?->country ?? ProviderCityCountry::PLATFORM_WIDE;
+    }
+
+    private function lockName(): string
+    {
+        return self::SYNC_LOCK . ($this->list() === ProviderCityCountry::PLATFORM_WIDE ? '' : ':' . $this->list());
     }
 
     /**
@@ -119,7 +149,7 @@ class TorodCityDirectory
      */
     public function sync(): array
     {
-        $result = Cache::lock(self::SYNC_LOCK, $this->timeBudget() + self::STORE_ALLOWANCE_SECONDS)->get(fn (): array => $this->syncExclusively());
+        $result = Cache::lock($this->lockName(), $this->timeBudget() + self::STORE_ALLOWANCE_SECONDS)->get(fn (): array => $this->syncExclusively());
 
         return $result === false ? ['ok' => false, 'error' => self::ALREADY_RUNNING, 'verdict' => CitySyncVerdict::Failed->value] : $result;
     }
@@ -185,7 +215,7 @@ class TorodCityDirectory
 
         $proposed = null;
         if ($apply) {
-            $proposed = Cache::lock(self::SYNC_LOCK, self::SYNC_LOCK_SECONDS)->get(function () use ($found, $city): int {
+            $proposed = Cache::lock($this->lockName(), self::SYNC_LOCK_SECONDS)->get(function () use ($found, $city): int {
                 $this->store(items: $found, markMissing: false);
 
                 return $this->mappings->proposeCandidates(provider: self::PROVIDER, cities: collect([$city]), method: ProviderCityMappingService::METHOD_DISCOVERY);
@@ -305,7 +335,7 @@ class TorodCityDirectory
 
     private function recordRun(CityListRead $read, CitySyncVerdict $verdict, ?string $reason, string $evidence, CarbonInterface $startedAt): void
     {
-        ProviderCitySyncRun::create([
+        ProviderCitySyncRun::create(RowsOfAnAccount::stamp($this->list()) + [
             'provider' => self::PROVIDER,
             'verdict' => $verdict->value,
             'pages' => $read->requests,
@@ -332,15 +362,15 @@ class TorodCityDirectory
     private function refreshMappings(): array
     {
         return [
-            'approved' => $this->mappings->autoApproveUnique(self::PROVIDER)['approved'],
+            'approved' => $this->mappings->autoApproveUnique(self::PROVIDER, $this->list())['approved'],
             'proposed' => $this->mappings->proposeCandidates(self::PROVIDER),
         ];
     }
 
     /**
-     * Adds and updates cities, in one transaction and in chunks. A reading whose completeness is proven first marks every city the
-     * provider lists no longer as missing (the ones this reading saw have the mark cleared by the update that follows); nothing is
-     * ever deleted.
+     * Adds and updates cities of this account's list, in one transaction and in chunks. A reading whose completeness is proven first marks
+     * every city of that list the provider lists no longer as missing (the ones this reading saw have the mark cleared by the update that
+     * follows); nothing is ever deleted.
      *
      * @param array<string, array<array-key, mixed>> $items the provider's records by id
      * @return int the cities written
@@ -349,16 +379,22 @@ class TorodCityDirectory
     {
         $now = now();
         ksort($items, SORT_STRING);
+        $ofThisList = $this->lists->applies() ? [ProviderCityCountry::COLUMN => $this->list()] : [];
         $rows = array_values(array_filter(array_map(fn (array $item): ?array => $this->row(item: $item, now: $now), $items)));
 
-        DB::transaction(function () use ($rows, $markMissing, $now): void {
+        DB::transaction(function () use ($rows, $ofThisList, $markMissing, $now): void {
             if ($markMissing) {
-                ProviderCity::query()->where('provider', self::PROVIDER)->whereNull('missing_since')->update(['missing_since' => $now]);
+                $this->lists->only(ProviderCity::query(), $this->list())->where('provider', self::PROVIDER)->whereNull('missing_since')->update(['missing_since' => $now]);
             }
             foreach (array_chunk($rows, self::STORE_CHUNK) as $chunk) {
-                ProviderCity::upsert($chunk, ['provider', 'external_id'], self::UPDATED_COLUMNS);
+                ProviderCity::upsert(
+                    array_map(static fn (array $row): array => $ofThisList + $row, $chunk),
+                    ['provider', ...array_keys($ofThisList), 'external_id'],
+                    self::UPDATED_COLUMNS,
+                );
             }
         });
+        $this->lists->forget();
 
         return count($rows);
     }

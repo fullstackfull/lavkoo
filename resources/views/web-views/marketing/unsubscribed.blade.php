@@ -26,7 +26,7 @@
 <body>
 <div class="card">
     <h1>{{ translate('you_have_been_unsubscribed') }}</h1>
-    <p>{{ translate('you_will_no_longer_receive_marketing_messages_of_this_kind') }}</p>
+    <p>{{ translate('this_store_will_no_longer_send_you_offers_and_news_this_way') }}</p>
     <p>{{ translate('messages_about_your_orders_payments_and_account_security_are_not_affected') }}</p>
     <p><a href="{{ route('home') }}">{{ translate('return_to_the_store') }}</a></p>
 </div>

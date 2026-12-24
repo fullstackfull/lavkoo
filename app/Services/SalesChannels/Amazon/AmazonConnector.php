@@ -31,6 +31,7 @@ use App\Services\SalesChannels\Data\PublishUpdate;
 use App\Services\SalesChannels\Data\RemoteInventoryItem;
 use App\Services\SalesChannels\Data\RemoteOrder;
 use App\Services\SalesChannels\Data\ShipmentConfirmation;
+use App\Services\SalesChannels\Dispatch\ChannelOrderMarket;
 use App\Services\SalesChannels\Dispatch\ChannelRecipient;
 use App\Services\SalesChannels\Exceptions\ChannelPermissionDenied;
 use App\Services\SalesChannels\Exceptions\ChannelUnavailableException;
@@ -59,6 +60,7 @@ class AmazonConnector implements ChannelConnector, ReadsListings, ReadsOrders, R
         private readonly AmazonFinanceMapper $finances,
         private readonly AmazonCatalogMapper $catalog,
         private readonly AmazonMarketplaceChoice $marketplaces,
+        private readonly ChannelOrderMarket $orderMarket,
     ) {
     }
 
@@ -415,7 +417,7 @@ class AmazonConnector implements ChannelConnector, ReadsListings, ReadsOrders, R
         }
 
         $recipient = AmazonRecipientMapper::map((array) $response->get('order', []));
-        $problems = $recipient->problems();
+        $problems = $recipient->problems($this->orderMarket->destinationsOf($account));
 
         return $problems === [] ? $recipient : throw new RecipientUnavailable(RecipientUnavailable::INCOMPLETE, $problems);
     }

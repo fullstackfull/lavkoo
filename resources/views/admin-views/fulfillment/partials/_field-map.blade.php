@@ -6,7 +6,7 @@
         <x-k.badge :tone="$stored->verified ? 'success' : 'warning'">{{ $stored->verified ? translate('verified') . ' · ' . $stored->verifiedAt : translate('not_verified') }}</x-k.badge>
     </div>
 
-    <form method="POST" action="{{ route('admin.fulfillment-providers.field-map.save', [$card['slug'], $capability]) }}">
+    <form method="POST" action="{{ $page->url('admin.fulfillment-providers.field-map.save', [$card['slug'], $capability]) }}">
         @csrf
         <div class="row g-2 mb-2">
             <div class="col-md-6">
@@ -25,7 +25,7 @@
         </div>
         <div class="d-flex flex-wrap gap-2 mt-3">
             <button class="btn btn-outline-secondary btn-sm" type="button" data-field-map-sample
-                    data-url="{{ route('admin.fulfillment-providers.field-map.sample', [$card['slug'], $capability]) }}"
+                    data-url="{{ $page->url('admin.fulfillment-providers.field-map.sample', [$card['slug'], $capability]) }}"
                     data-token="{{ csrf_token() }}" data-target="sample-{{ $capability }}" data-loading="{{ translate('Loading') }}…">{{ translate('fetch_real_sample') }}</button>
             <button class="btn btn-outline-secondary btn-sm" type="button" data-apply-proposal>{{ translate('use_proposed_paths') }}</button>
             <button class="btn btn-outline-primary btn-sm" type="submit">{{ translate('save_map') }}</button>

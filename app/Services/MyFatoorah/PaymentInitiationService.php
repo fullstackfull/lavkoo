@@ -5,7 +5,10 @@ namespace App\Services\MyFatoorah;
 use App\Enums\MyFatoorah\AttemptStatus;
 use App\Models\MyFatoorahPaymentAttempt;
 use App\Models\PaymentRequest;
+use App\Services\Fulfillment\Support\MarketPhone;
+use App\Services\Identity\CustomerPhone;
 use App\Services\Payments\PaymentAccountBinding;
+use App\Services\Storefront\PaymentStorefront;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
@@ -19,6 +22,11 @@ use Illuminate\Support\Str;
  * The amount is read from the payment_requests row, which the checkout already computed from the cart
  * (items, shipping, discounts, tax) on the server. Nothing a browser or an app sends is used: the
  * caller may not pass an amount at all, which is why there is no amount parameter here.
+ *
+ * The invoice is created at the merchant account the payment is stamped with (AccountThatTookThePayment),
+ * on that account's own host, with its key and in its currency, and at the platform's for a payment that
+ * names no account. A payment whose account cannot be used is refused here and nothing is sent: an
+ * invoice created at another company's merchant is a sale collected by the wrong company.
  *
  * Creating a payment is the one operation that costs money if it happens twice, so three things guard it:
  *
@@ -38,6 +46,7 @@ class PaymentInitiationService
         private readonly GatewayAvailability $availability,
         private readonly PaymentVerificationService $verification,
         private readonly PaymentAccountBinding $binding,
+        private readonly AccountThatTookThePayment $accountThatTakesIt,
     ) {
     }
 
@@ -51,7 +60,20 @@ class PaymentInitiationService
             return ['ok' => false, 'code' => 'already_paid', 'error' => 'This payment has already been completed.'];
         }
 
-        $availability = $this->availability->check();
+        $takenBy = $this->accountThatTakesIt->stampedConnection(payment: $paymentRequest);
+
+        if ($takenBy instanceof AccountRefused) {
+            // The customer is told the method is not available for this order. Which merchant account is missing what is the operator's to read.
+            Log::warning('myfatoorah.account_refused', [
+                'payment_request_id' => (string) $paymentRequest->id,
+                'account' => $takenBy->accountId,
+                'code' => $takenBy->code(),
+            ]);
+
+            return ['ok' => false, 'code' => $takenBy->code(), 'error' => translate('this_payment_method_is_not_available_for_this_order')];
+        }
+
+        $availability = $this->availability->check(connection: $takenBy);
         if (!$availability['ready']) {
             // The gateway is off, unconfigured, or the store's currency is not one it settles in. Refusing
             // here is what makes "disable it in the admin panel" actually stop new payments.
@@ -60,7 +82,7 @@ class PaymentInitiationService
             return ['ok' => false, 'code' => 'gateway_unavailable', 'error' => translate($availability['reason_key'])];
         }
 
-        $config = $this->configRepo->get();
+        $config = $takenBy ?? $this->configRepo->get();
 
         $expectedCurrency = strtoupper((string) $paymentRequest->currency_code);
         if ($expectedCurrency !== $config->currency) {
@@ -68,6 +90,28 @@ class PaymentInitiationService
                 'ok' => false,
                 'code' => 'currency_mismatch',
                 'error' => 'MyFatoorah is configured for ' . $config->currency . ' and this payment is in ' . $expectedCurrency . '.',
+            ];
+        }
+
+        if ($config->isACompanyAccount() && !$this->availability->takesAmountsIn(currency: $expectedCurrency)) {
+            // A dinar has three decimals, and while nobody has verified this gateway for one it is charged at two:
+            // the customer would pay a rounded price.
+            return [
+                'ok' => false,
+                'code' => 'currency_decimals_not_verified',
+                'error' => translate('this_payment_method_cannot_take_payments_in_your_currency'),
+            ];
+        }
+
+        if ($config->isACompanyAccount() && !MyFatoorahPaymentAttempt::sayWhoseTheyAre()) {
+            // Two merchants may give two payments the same number, and until the attempts say which merchant each is of, the second would
+            // lose its own. The customer is told the method is not available; the operator, what to run.
+            Log::warning('myfatoorah.attempts_do_not_name_their_account', ['payment_request_id' => (string) $paymentRequest->id]);
+
+            return [
+                'ok' => false,
+                'code' => 'attempts_not_migrated',
+                'error' => translate('this_payment_method_is_not_available_for_this_order'),
             ];
         }
 
@@ -282,6 +326,8 @@ class PaymentInitiationService
                     // terminal state. While it is held, no second payment can start for the order.
                     'live_slot' => 1,
                     'mode' => $config->mode,
+                    // Left to the column's own default for the platform's account, so its payments start before the column is there too.
+                    ...($config->isACompanyAccount() ? [MyFatoorahPaymentAttempt::ACCOUNT_COLUMN => $config->accountId] : []),
                     'platform' => $this->stringOrNull($paymentRequest->payment_platform),
                     'return_url' => $this->stringOrNull($paymentRequest->external_redirect_link),
                     'expires_at' => CarbonImmutable::now()->addMinutes($expiryMinutes),
@@ -487,7 +533,7 @@ class PaymentInitiationService
             ],
         ];
 
-        $customer = $this->customer($payer);
+        $customer = $this->customer($payer, soldIn: $config->country ?? $this->storefrontRecordedWith($paymentRequest));
         if ($customer !== []) {
             $body['Customer'] = $customer;
         }
@@ -504,8 +550,10 @@ class PaymentInitiationService
     /**
      * Customer fields, only where we actually have them. MyFatoorah validates `Mobile.Number` against a
      * pattern, so a half-filled guest record is left out rather than rejected as a whole request.
+     *
+     * @param string|null $soldIn the market the payment was started in, or null where it recorded none
      */
-    private function customer(array $payer): array
+    private function customer(array $payer, ?string $soldIn): array
     {
         $customer = [];
 
@@ -521,7 +569,7 @@ class PaymentInitiationService
 
         $phone = preg_replace('/[^0-9+]/', '', (string) ($payer['phone'] ?? '')) ?? '';
         if ($phone !== '') {
-            [$countryCode, $number] = $this->splitSaudiPhone($phone);
+            [$countryCode, $number] = $this->splitPhone($phone, soldIn: $soldIn);
 
             if ($number !== null) {
                 $customer['Mobile'] = array_filter([
@@ -532,6 +580,24 @@ class PaymentInitiationService
         }
 
         return $customer;
+    }
+
+    /**
+     * The customer's own dialling code and local number, read by the platform's phone rules: the country the number itself names, and the
+     * market the payment was started in for one that names none (CustomerPhone).
+     *
+     * A number no market of ours recognises has no country that can be told, and is sent the way every number was before there was a second one.
+     *
+     * @return array{0: string|null, 1: string|null} country code (no +), subscriber number
+     */
+    private function splitPhone(string $phone, ?string $soldIn): array
+    {
+        $market = CustomerPhone::marketOf(raw: $phone, servedMarket: $soldIn);
+        $national = MarketPhone::nationalNumberFor(country: $market, raw: $phone);
+
+        return $national === null
+            ? $this->splitSaudiPhone($phone)
+            : [MarketPhone::diallingCodeOf(country: $market), ltrim($national, '0')];
     }
 
     /**
@@ -565,6 +631,15 @@ class PaymentInitiationService
         }
 
         return ['966', $local];
+    }
+
+    /** The market the checkout recorded with the payment (PaymentStorefront), or null for one started while storefronts were off. */
+    private function storefrontRecordedWith(PaymentRequest $paymentRequest): ?string
+    {
+        $recorded = json_decode((string) $paymentRequest->additional_data, true);
+        $country = is_array($recorded) ? ($recorded[PaymentStorefront::KEY] ?? null) : null;
+
+        return is_string($country) ? $country : null;
     }
 
     private function language(?string $language): string

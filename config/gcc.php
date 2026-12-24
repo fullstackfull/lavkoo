@@ -310,17 +310,26 @@ return [
         // docs/gcc/SELLER-REVENUE-ACROSS-CURRENCIES.md.
         'revenue_by_currency' => filter_var(env('GCC_SELLER_REVENUE_BY_CURRENCY', false), FILTER_VALIDATE_BOOLEAN),
 
-        // Whether a seller's customer lookups answer only with the customers that shop has SERVED (A2-10).
+        // Whether a seller's customer lookups answer only with the customers that shop has SERVED or ADDED (A2-10).
         //
-        // Off by default, and off is today's platform exactly: the order filter, the review filter, the coupon picker and the till each
-        // read the whole `users` table, so three letters typed into any of them returns the name, telephone number and e-mail address of
-        // every customer the platform has -- after the six markets open, five other countries' customers included.
+        // Off by default, and off is today's platform exactly: the order filter, the review filter, the coupon picker, the transaction
+        // report, the chat and the till each read the whole `users` table, so three letters typed into any of them returns the name,
+        // telephone number and e-mail address of every customer the platform has -- after the six markets open, five other countries'
+        // customers included.
         //
-        // With it on, each of those lookups is narrowed to the customers who have an order with this shop
-        // ({@see \App\Services\Marketplace\CustomersASellerMayServe}). It is a switch rather than a fix because it TAKES SOMETHING AWAY
-        // that the screens have always given: a seller cannot pick a customer they have never sold to, so a till customer who shopped
-        // elsewhere on the platform is added again instead of found. Whether that trade is right is the owner's decision, recorded against
-        // the A2 criterion and in PR 52's body; until it is made, nothing changes.
+        // With it on, each of those is narrowed to the customers who have an order of their own with this shop or whose account this shop
+        // opened ({@see \App\Services\Marketplace\CustomersASellerMayServe}), and an id outside them is answered as an id nobody has. A chat
+        // may also go on with a customer who wrote to the shop, and a till finds one person more: the customer at the counter who says the
+        // WHOLE of their number, under a masked name and nothing else until the first sale ({@see \App\Services\Pos\TillCustomers}). It is a
+        // switch rather than a fix because it TAKES SOMETHING AWAY that the screens have always given: a shop no longer reads the customers
+        // of the shops beside it. Setting it back to `false` gives all of that back at once.
+        //
+        // The seller apps' answers and every search of a shop's own orders follow it too: a GUEST's order holds a guest's id, which is also
+        // the id of some registered customer, and with it on that customer neither stands beside the order nor finds it.
+        //
+        // The shop that opens an account is recorded in `users.added_by_seller_id` whatever this says, so that on the day it is turned on a
+        // shop is not cut off from the customers it has added since the column exists. The accounts opened before that carry no shop, and are
+        // served by it once they have an order there or say their number at its till.
         //
         // It narrows WHICH customers and never which fields. What one row says is `PosCustomerResource`'s, and that is not switched.
         'customers_served_only' => filter_var(env('GCC_SELLER_CUSTOMERS_SERVED_ONLY', false), FILTER_VALIDATE_BOOLEAN),
@@ -417,10 +426,16 @@ return [
             // When it is on, a job whose payload names a RECORD (an order, a shipment, a stored provider event, a product) runs in the market
             // that record belongs to, and falls back to the dispatching request's market when the record cannot be read.
             //
-            // It is a switch of its own rather than part of GCC_STOREFRONTS_ENABLED because it changes WHICH market a job is run in, not
-            // whether markets exist: a provider webhook is deliberately served across every country (StorefrontCatalog's cross-country
-            // paths), so the market of its work can only come from the record, and reading the record costs a query a job did not make
-            // before. Turning it on needs the orders snapshot migration to have run; until it has, every job falls back as before.
+            // It answers for two writers no job binds a market for as well, although it lives beside the queues. A provider's event names its
+            // shipment only once it is applied, so whoever applies it -- the worker, or the sweep that runs waiting events again -- does it in
+            // the market of that shipment's order. The Delivery Syria webhook queues nothing and writes the parcel, the order and the order's
+            // timeline itself, in the market the order records. Whatever listens to those writes is then told the order's market. With this off,
+            // or for an order that records no market, both write with no market bound, as today.
+            //
+            // It is a switch of its own rather than part of GCC_STOREFRONTS_ENABLED because it changes WHICH market the work is done in, not
+            // whether markets exist: a provider or courier webhook is deliberately served across every country (StorefrontCatalog's
+            // cross-country paths), so the market of its work can only come from the record, and reading the record costs a query the work did
+            // not make before. Turning it on needs the orders snapshot migration to have run; until it has, all of it falls back as before.
             'market_from_record' => filter_var(env('GCC_STOREFRONT_QUEUE_MARKET_FROM_RECORD', false), FILTER_VALIDATE_BOOLEAN),
         ],
 
@@ -450,13 +465,13 @@ return [
             // than trusted. THE ARITHMETIC THAT WILL HANDLE THAT GATEWAY'S AMOUNTS must ALSO be counting the currency in its own places, because while
             // it is counting in hundredths every amount is `round($amount * 100)` whatever the currency -- so a gateway verified here is handed a tenth
             // of the price, which is the one failure this list exists to prevent. Which switch answers depends on the gateway:
-            // `payments.amount_in_the_currencys_minor_unit` for every gateway sent a COUNT OF COINS, and
-            // `payments.myfatoorah_amounts_in_the_currencys_minor_unit` for MyFatoorah, which is sent a DECIMAL amount and shares none of that
-            // arithmetic. `App\Services\Payments\ThreeDecimalGateways` asks the list and the right one of those, in one place.
+            // `payments.amount_in_the_currencys_minor_unit` for every gateway sent a COUNT OF COINS, or the same count written as a decimal
+            // (PayTabs, PayPal and Flutterwave), and `payments.myfatoorah_amounts_in_the_currencys_minor_unit` for MyFatoorah, which is sent a
+            // DECIMAL amount and shares none of that arithmetic. `App\Services\Payments\ThreeDecimalGateways` asks the list and the right one of
+            // those, in one place.
             //
-            // And the gateway's OWN code must have been moved off its hardcoded hundred. Seven sites still hold one, across four gateways, every one of
-            // them an OUTBOUND amount: Bkash, Paystack, RazorPay and Stripe. (Eight until 2026-12-04: Paystack had a second, unrouted
-            // controller under `app/Packages`, deleted that day because its only substantive difference from the routed one was a defect.)
+            // And the gateway's OWN code must have been moved off its hardcoded hundred. Six sites still hold one, across three gateways, every one of
+            // them an OUTBOUND amount: Bkash, RazorPay and Stripe.
             // `Tests\Unit\Architecture\NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest` censuses them and fails rather than let one be named here.
             'verified_three_decimal_gateways' => [],
         ],
@@ -774,18 +789,17 @@ return [
             // Which gateway keys may be configured per company. A gateway not listed is always read from the platform row, whatever the table holds, and has
             // no per-company notification address either.
             //
-            // Paymob only, for now, because it is the one gateway wired end to end: the account's credentials are what its payment starts with and its
-            // return is verified against the account's own secret. MyFatoorah's notification address IS per account (the mechanism is the same), but its
-            // outbound calls still read the one platform settings row through GatewayConfigRepository, so listing it would stamp a payment with an account
-            // whose credentials nothing reads. It joins this list in the same change that makes MyFatoorah read its api_key from the account.
+            // A gateway is listed once EVERY call it makes about a payment is made as the account that payment is stamped with, because half of it is worse
+            // than none: a sale started at one merchant and looked up or given back at another.
             //
-            // 2026-11-26, D2-15: MyFatoorah's REFUND now reads it (App\Services\MyFatoorah\AccountThatTookThePayment), and that is still not enough to
-            // list the gateway -- which is why it is not listed here. Its INITIATION and its VERIFICATION read the platform row, so a listed MyFatoorah
-            // would start a payment on the platform key, stamp it with the company account and then refund it on the account's key: a refund the provider
-            // refuses, or worse, one sent out of a merchant that never took the money. The refund was the one reader of the stamp that was missing and is
-            // the harder half; the three call sites left are PaymentInitiationService::start and PaymentVerificationService (twice). Until they move, the
-            // refund REFUSES a stamped payment it cannot authenticate as rather than falling back, so nothing is drawn on the platform account by mistake.
-            'gateways' => ['paymob_accept'],
+            //   paymob_accept  starts a payment with the account's credentials and verifies its return against the account's own secret.
+            //   fatoorah       starts, verifies, looks up, reconciles and refunds a payment as the stamped account, on the host listed for that account's
+            //                  country (config/myfatoorah.php, `account_hosts`) and in that market's currency, and takes a notification about it only
+            //                  when it is signed with that account's own secret (App\Services\MyFatoorah\AccountThatTookThePayment, WebhookSigners).
+            //
+            // Taking a gateway off this list sends the NEW payments of every market through its platform row again. A payment already stamped keeps being
+            // verified and refunded through its own account; it is only the account's own notification address that stops answering.
+            'gateways' => ['paymob_accept', 'fatoorah'],
             // A customer's return from a gateway proves nothing by itself. Off by default: the return is read exactly as it is today. When it is on, a
             // return settles only after the server has confirmed the payment with the gateway itself, and a return it cannot confirm settles nothing.
             'confirm_returns' => filter_var(env('GCC_PAYMENT_CONFIRM_RETURNS', false), FILTER_VALIDATE_BOOLEAN),
@@ -802,12 +816,12 @@ return [
             // this must not be turned on before that binding has been writing. With `enabled` off no new payment records an address AND the per-account
             // addresses resolve nothing, so enforcing here would leave an already-recorded payment with no live address at all.
             //
-            // WHAT THIS SWITCH DOES AND DOES NOT REVERSE. It governs which address CONFIRMS a payment, and turning it off restores exactly today's
-            // answer on every confirmation path -- measured, including the queries issued. It does NOT reverse the two conditions GCC-21 added to
-            // App\Services\Payments\GatewayAccountDirectory::webhookUrlOf(), which answers which address an account is NAMED at: those apply whatever
-            // this switch says, because an address that is named where nothing is delivered would be recorded onto a payment as the address its
-            // confirmation is expected at. Under the gateway list above they move no answer at all; they move one only once this gateway joins it.
-            // Reviewer B of the stage-C round found that "reversible by flipping one setting" did not hold of those two lines.
+            // WHAT THIS SWITCH DOES AND DOES NOT REVERSE. It governs which ADDRESS confirms a payment, and turning it off lets the platform-wide address
+            // confirm a company's payment as well as that company's own does. It does not govern WHOSE SIGNATURE may: whichever way this is set, a payment
+            // is confirmed on the signature of the merchant account that took it and on no other (App\Services\MyFatoorah\WebhookSigners). Nor does it
+            // reverse the conditions of App\Services\Payments\GatewayAccountDirectory::webhookUrlOf(), which answers which address an account is NAMED
+            // at: those apply whatever this switch says, because an address that is named where nothing is delivered would be recorded onto a payment as
+            // the address its confirmation is expected at.
             'one_confirmation_address' => filter_var(env('GCC_PAYMENT_ONE_CONFIRMATION_ADDRESS', false), FILTER_VALIDATE_BOOLEAN),
             // Whether a market's gateway account stops answering for that market's sales when the account belongs to ANOTHER legal
             // company (D1-03). Off by default, and the default is the whole point: the account the registry holds for a market takes the
@@ -1214,9 +1228,9 @@ return [
         // never from `decimal_point_settings`: that is a display choice whose own admin field allows 0, and reading it as a money unit is
         // the defect `ATopUpCreditsWhatWasPaidTest` already measures on the top-up path.
         //
-        // What this does NOT reach, each because it is the owner's: the point-of-sale tills, which debit unrounded (half of D18); the four
-        // writers of the one balance and the top-up's double conversion (open financial decision 1); and the points, refund and referral
-        // CREDITS (LF-1, LF-2, RF-10).
+        // What this does NOT reach: the point-of-sale tills, which debit unrounded (half of D18, the owner's); what a point is worth (LF-1,
+        // LF-2, `loyalty.point_value`); and how the order edits, the refund desk, the referral reward and the points reach the wallet, which
+        // is `how_a_stored_figure_reaches_the_wallet` below.
         'debit_in_the_markets_minor_unit' => filter_var(env('GCC_WALLET_DEBIT_IN_THE_MARKETS_MINOR_UNIT', false), FILTER_VALIDATE_BOOLEAN),
 
         // The same question on the CREDIT side (E-16). There are FIVE writers of a wallet balance -- CustomerWalletWriter,
@@ -1232,11 +1246,34 @@ return [
         // every other request -- a panel, a queue worker, a console command, and every request while the storefronts are off -- rounds at
         // two, which is Saudi Arabia, the United Arab Emirates and Qatar whatever this says.
         //
-        // What it does NOT settle, each because it is the owner's: WHAT a point is worth, which is still two formulas and is LF-1 and LF-2
-        // of open financial decision 1 -- this rounds whatever they answer; the add-fund BONUS, which is added to the balance beside the
-        // credit and keeps its own double conversion; and the DEBIT of any writer that does not come through WalletOrderDebit, the
-        // point-of-sale tills among them (half of D18).
+        // What it does NOT settle: WHAT a point is worth, which is still two formulas and is LF-1 and LF-2 of open financial decision 1 --
+        // this rounds whatever they answer; the add-fund BONUS, which is added to the balance beside the credit and is not rounded here; and
+        // the DEBIT of any writer that does not come through WalletOrderDebit, the point-of-sale tills among them (half of D18).
         'credits_in_the_markets_minor_unit' => filter_var(env('GCC_WALLET_CREDITS_IN_THE_MARKETS_MINOR_UNIT', false), FILTER_VALIDATE_BOOLEAN),
+
+        // How a figure the platform STORES reaches the wallet (e:396, e:397). The balance is kept in the platform's own money, and so are the
+        // two amounts an order edit leaves behind, a refund request's amount, the referral reward, and points while the rule in force counts
+        // them in dollars. The writer divides what it is handed by the default currency's rate, and each path answered that in its own way.
+        // The measured table is in `App\Services\Customer\HowAStoredFigureReachesTheWallet`: in a store of several currencies with the riyal
+        // at 3.75, an edit that gave 40 back credited the customer 10.67 while the seller's earning fell by 40, and a due of 60 took 16 out of
+        // the wallet while the platform booked 60. The refund desk and the referral reward multiplied by the rate first, through a floor at
+        // the decimals the shop SHOWS, so a refund of 33.3355 credited 33.33 in a riyal store that shows two.
+        //
+        //   'order_edits_as_stored'    the default: the two movements of an order edit go in as stored, every other path as today
+        //   'as_each_path_does_today'  every path exactly as before, to the digit
+        //   'every_path_as_stored'     every path goes in as stored, and the points, refund and referral credits come out of one helper
+        //
+        // IN FORCE for the reason decisions 4 and 11 are: on a store that sells in one currency the rate is 1, so the default and today are
+        // one figure there, which `HowAStoredFigureReachesTheWalletTest` measures over a spread of amounts and displayed decimals. No Saudi
+        // wallet moves. `every_path_as_stored` does not ship, because the floor it ends is taken in a store of one currency too: it moves an
+        // amount finer than the decimals shown by less than one unit of the last of them.
+        //
+        // An UNRECOGNISED value is read as `as_each_path_does_today`: a typo must not carry a decision. To reverse:
+        // GCC_HOW_A_STORED_FIGURE_REACHES_THE_WALLET=as_each_path_does_today. The record is docs/gcc/DECISIONS.md.
+        'how_a_stored_figure_reaches_the_wallet' => env(
+            'GCC_HOW_A_STORED_FIGURE_REACHES_THE_WALLET',
+            App\Services\Customer\HowAStoredFigureReachesTheWallet::ORDER_EDITS_AS_STORED,
+        ),
     ],
 
     'refunds' => [
@@ -1340,11 +1377,13 @@ return [
         //   'as_each_writer_does_today'    the table as it runs, site by site: 10.00 or 2.67 by which surface delivered
         //
         // DECIDED 2026-12-21, under the owner's delegation of the open decisions, and it changes nothing on this platform as it is
-        // configured: on a single-currency store the rate is 1 and all five writers already agree, which
-        // `EveryReferralWriterPaysOneFigureTest::test_the_two_readings_agree_on_a_single_currency_store` measures at every site. No
-        // Saudi referrer's wallet moves. What it ends is a referrer being paid 10.00 or 2.67 for the same order, the same referrer and
-        // the same setting, according to which surface marked the order delivered -- and in the two routes that call BOTH writers, by
-        // which call happens to come first.
+        // configured: on a single-currency store the rate is 1 and all five writers agree on every reward the decimals it shows can
+        // hold, which `EveryReferralWriterPaysOneFigureTest::test_the_two_readings_agree_on_a_single_currency_store` measures at every
+        // site. A reward typed finer than that is the one exception: the shared writer's figure is cut at those decimals and the raw
+        // setting is not (33.33 against 33.3355), until `gcc.wallet.how_a_stored_figure_reaches_the_wallet` says every path goes in as
+        // stored. What it ends is a referrer being paid 10.00 or 2.67 for the same order, the same referrer and the same setting,
+        // according to which surface marked the order delivered -- and in the two routes that call BOTH writers, by which call happens
+        // to come first.
         //
         // An UNRECOGNISED value is still read as `as_each_writer_does_today`, deliberately: a typo must not carry a decision. Here that
         // costs consistency rather than money -- the fallback pays LESS, never more. To reverse:
@@ -1426,11 +1465,20 @@ return [
         // migrated every non-default market reads as a DRAFT -- so switching this on before that migration would withhold every
         // market-targeted broadcast. Turning it on is the operator's decision, taken once their markets carry real lifecycle records.
         //
-        // An UNMARKED broadcast is never narrowed by this, whatever the switch says. It goes to the one platform-wide topic it has always
-        // gone to, which is also what a customer app older than the market topics subscribes to, so there is no per-market topic to drop;
-        // filtering it could only mean suppressing the broadcast for everybody because one market is paused, which would change the
-        // behaviour of a Saudi installation, where every broadcast is unmarked.
+        // An UNMARKED broadcast goes to the platform-wide topic and, while storefronts are on, to the own topic of each market that may sell:
+        // a market that may not is left out of it whatever this switch says. The platform-wide topic belongs to the default market, so it is
+        // withheld only while this is on AND the default market may not sell; another market that is paused never keeps a broadcast from it.
         'broadcast_asks_the_marketing_stop' => filter_var(env('GCC_NOTIFICATION_BROADCAST_ASKS_THE_MARKETING_STOP', false), FILTER_VALIDATE_BOOLEAN),
+
+        // Whether a broadcast of the DEFAULT market goes to the platform's old topic (`sixvalley`) as well as to that market's own
+        // (`sixvalley_SA`), i:113. It says something only while storefronts are on. OFF, which is how it ships: the broadcast goes to the
+        // market's own topic alone, and an app build older than the market topics, which holds only the old one, does not hear it.
+        //
+        // On, both are told, and a device that holds both is told once. A build that holds only the old topic shows only the default shop,
+        // so no other market's broadcast ever goes there. IT IS A TRANSITION: switch it on together with storefronts, and off again when
+        // the oldest build still supported subscribes to its market's topic. Devices on the old topic were never asked whether they want
+        // offers, so it is not the place to keep sending from.
+        'default_market_also_on_the_platform_topic' => filter_var(env('GCC_NOTIFICATION_DEFAULT_MARKET_ALSO_ON_THE_PLATFORM_TOPIC', false), FILTER_VALIDATE_BOOLEAN),
 
         // How many attempts ONE message gets (I1-09). It ships at 1 -- one attempt, no retry, which is exactly what this platform does
         // today: `PushNotificationTrait::sendNotificationToHttp()` catches and returns false, and `EmailTemplateTrait`'s catch block is
@@ -1642,8 +1690,12 @@ return [
         // What it does NOT reach: `App\Services\MyFatoorah\Money` and the MyFatoorah initiation and verification paths that read it.
         // That class decides what a MyFatoorah invoice is created for and whether a captured payment is ACCEPTED, and it has a switch of
         // its own below (`myfatoorah_amounts_in_the_currencys_minor_unit`). The two are deliberately NOT one row: approving a change to
-        // what a customer is charged is not approving a change to what is accepted as payment, and a gateway handed a DECIMAL amount
-        // (MyFatoorah is) shares none of the arithmetic this row governs.
+        // what a customer is charged is not approving a change to what is accepted as payment, and MyFatoorah's DECIMAL amount
+        // shares none of the arithmetic this row governs. PayTabs, PayPal and Flutterwave are handed a decimal as well and do share it:
+        // theirs is the count of coins written in whole units.
+        //
+        // Turn it on while no payment in a three-decimal currency is under way: one that was started before was asked for at the old figure
+        // and would be checked at the new one.
         //
         // A second gate stands in front of this one either way: `App\Services\Storefront\GatewayCurrencyPolicy` lets a three-decimal
         // currency reach only a gateway named in `storefronts.currency.verified_three_decimal_gateways`, which is empty.
@@ -1748,8 +1800,9 @@ return [
             // absence READABLE: a readiness report names the cells an operator still has to obtain, instead of the gateway being missing
             // from the register entirely and the question going unasked. Nothing is granted by a listed cell: `confirmed` is false, no
             // provider and no date are named, and no currency is confirmed, so under `enforce` every one of these refuses, and while the
-            // register is `off` it refuses nothing and grants nothing because it is not consulted at all. Neither gateway is in the
-            // payment catalogue either, so no checkout, no app and no admin screen offers it in either mode.
+            // register is `off` it refuses nothing and grants nothing because it is not consulted at all. Buy-now-pay-later itself reads
+            // these cells whatever the register's mode (App\Services\Payments\Bnpl\BnplEligibility), so an unconfirmed cell keeps the method out
+            // of every checkout in either mode; and neither gateway has a payment address until an adapter is bound for it.
             //
             // A cell is filled in only with the provider's written confirmation in hand, and an adapter is built only after Q-09.
             'gateways' => [
@@ -1762,23 +1815,35 @@ return [
         //
         // `mode` has two readings and neither of them is "on":
         //
-        //   'off'       the default, and the platform of today exactly. No gateway is offered, no provider
-        //               notification is accepted, `BnplSettlement` refuses every operation, and the two tables
-        //               (`bnpl_payment_attempts`, `bnpl_attempt_operations`) exist and stay empty.
-        //   'prepared'  the state machine, the attempt ledger and the notification path are LIVE, so an integration
-        //               test, an operator on a staging copy or a provider's own sandbox can drive them -- and
-        //               NOTHING IS GRANTED BY IT. Eligibility still needs a positively confirmed capability cell
-        //               above and a recorded amount range below, and both are empty in shipped configuration. So
-        //               turning this to 'prepared' on a production server changes nothing a customer sees, because
-        //               there is nothing yet for it to offer.
+        //   'off'       the default, and the platform of today exactly. No gateway is offered, no payment starts, no
+        //               provider notification is accepted, `BnplSettlement` refuses every operation, nothing is
+        //               scheduled, and the two tables (`bnpl_payment_attempts`, `bnpl_attempt_operations`) exist and
+        //               stay empty.
+        //   'prepared'  the payment start, the state machine, the attempt ledger, the notification path, the sweep and
+        //               the operator's actions are LIVE, so an integration test, an operator on a staging copy or a
+        //               provider's own sandbox can drive them -- and NOTHING IS GRANTED BY IT. A method is offered only
+        //               with an adapter bound, a positively confirmed capability cell above, a recorded amount range
+        //               below and the storefront's own active account of that gateway, and shipped configuration has
+        //               none of the four. So turning this to 'prepared' on a production server changes nothing a
+        //               customer sees, because there is nothing yet for it to offer.
         //
-        // Taking real money needs all four: this switch, a confirmed cell, a recorded range, AND an adapter that
-        // implements App\Services\Payments\Bnpl\BnplProvider. **No adapter exists**, deliberately: which provider,
+        // Setting it back to 'off' closes every door at once, the notification address included: do it only when
+        // `payments:reconcile-bnpl` reports nothing in flight, or a promise already made is left unanswered for as long
+        // as it stays off. The rows are kept, and turning it on again picks them up.
+        //
+        // Taking real money needs all five: this switch, a confirmed cell, a recorded range, an account, AND an adapter
+        // that implements App\Services\Payments\Bnpl\BnplProvider. **No adapter exists**, deliberately: which provider,
         // in which markets, on whose merchant account is the owner's Q-09, and the written per-market confirmation
         // is Q-33. An adapter guessed from a provider's marketing pages would be an endpoint taking real money
         // against a contract nobody read, which is worse than no endpoint.
         'bnpl' => [
             'mode' => env('GCC_BNPL_MODE', App\Services\Payments\Bnpl\BnplMode::OFF),
+
+            // Which of a company's two merchant accounts a payment is started against: 'test' or 'live'. Every other gateway takes this from its
+            // row in `addon_settings`, and these gateways have none, because the credentials belong to a company's own account
+            // (`payment_gateway_accounts`) and not to the platform. 'test' as it ships and for anything unrecognised, so that a live account is
+            // reached only by somebody writing the word. A payment keeps the account it started with whatever this says later.
+            'environment' => env('GCC_BNPL_ENVIRONMENT', App\Services\Payments\GatewayAccountRegistry::ENVIRONMENT_TEST),
 
             // The amount range each provider will take, per market and per currency -- the half of the first D2-09
             // criterion ("...enabled for the order's currency AND AMOUNT RANGE") that had no mechanism at all before
@@ -1799,6 +1864,19 @@ return [
             // A currency a market's range does not name is refused by that absence, so a provider confirmed for a
             // market in riyals does not become eligible in dinars here.
             'amount_ranges' => [],
+
+            // `payments:reconcile-bnpl`, on the schedule every ten minutes only while the mode is on: it asks the provider about payments and
+            // operations that were sent and never answered, and finishes an order release that was interrupted.
+            'reconciliation' => [
+                // Until a row has been quiet this long, the request that wrote it is still the one to answer for it. It has to be longer than the
+                // slowest request that builds an order: a customer still at the provider is only asked about once too often, but an order hook
+                // counted as stopped while it is running would be started a second time.
+                'minimum_age_minutes' => (int) env('GCC_BNPL_RECONCILIATION_MIN_AGE', 15),
+                // How long a payment nobody finished is asked about. An unanswered capture, cancel or refund has no such limit: it may be money.
+                'oldest_days' => (int) env('GCC_BNPL_RECONCILIATION_OLDEST_DAYS', 7),
+                // How many of each kind one run considers, the longest unasked first.
+                'batch' => (int) env('GCC_BNPL_RECONCILIATION_BATCH', 100),
+            ],
         ],
 
         // Finding the payments a gateway TOOK and this shop never heard about (D2-12, D2-16).
@@ -1905,16 +1983,21 @@ return [
         // of today: `unique:users` compares the string that was typed, so `05XX XXX XXX`, `+9665XX XXX XXX` and `00966 5X XXX XXX` are three
         // customers with one phone, and whichever row a later sign-in finds first decides which account the person gets.
         //
-        // With it on, a creation path asks `App\Services\Identity\CustomerPhone` whether an account already holds the same NUMBER --
-        // the market's dialling code and the national digits, compared by `SaudiPhone::isSameNumber()` across any country code and one
-        // trunk zero -- and refuses a second one in the answer shape that path already refuses a taken number with. A number that carries
-        // no country code is attached to the market being served, and to the default storefront where a request names none, which is the
-        // same rule every market-owning row is read by; a number of a country the platform has no numbering plan for is judged by nobody
-        // and the path falls back to the string comparison it made before.
+        // With it on, every path that gives a customer a number asks `App\Services\Identity\CustomerPhone` whether an account already holds
+        // the same NUMBER -- the market's dialling code and the national digits without a trunk zero -- and refuses a second one in the
+        // answer shape that path already refuses a taken number with. Whose it is is said to the platform's own staff and to nobody else. A
+        // number that carries no country code is attached to the market being served, and to the default storefront where a request names
+        // none, which is the same rule every market-owning row is read by; a number of a country the platform has no numbering plan for is
+        // judged by nobody and the path falls back to the string comparison it made before.
         //
-        // It ships off because the duplicates it would refuse may already EXIST: whether `users` gets a canonical column, a country code
-        // or a unique key is the owner's decision and needs the live duplicates counted first (A2-06's own blocker). Nothing here writes
-        // a column or a key, so turning it on is reversible and turning it off restores today's behaviour exactly.
+        // Two paths do not refuse. A one-time code PROVES a number, so a sign-in by code opens the account that holds it whichever way it is
+        // spelled; a number typed beside a provider's sign-in or at a checkout is proved by nothing and opens no account. And an order that
+        // is already paid is filed under the account that holds the number, which signs nobody in and changes nothing about that account.
+        //
+        // The number is looked up in `users.canonical_phone` (D5), which is written on every save of a customer whatever this says, so that
+        // it is right before the switch is turned on; `gcc:identity:backfill-canonical-phone` fills it for the accounts that were there
+        // before it and says how many share one number. It ships off because those duplicates have to be counted and merged by hand first,
+        // and for the same reason the column has no unique key. Turning it off restores today's behaviour exactly, and the column stays.
         'canonical_phone' => [
             'checked' => filter_var(env('GCC_CANONICAL_PHONE', false), FILTER_VALIDATE_BOOLEAN),
         ],
@@ -2068,13 +2151,21 @@ return [
 
     'sales_channels' => [
 
-        // The market a CHANNEL ORDER is stamped with when it becomes an order of this platform (M2-13).
+        // Whose order a marketplace order becomes: the market, the selling company and the currency of the channel ACCOUNT it came through
+        // (M2-13, A1-13, D1-06). `App\Services\SalesChannels\Dispatch\ChannelOrderMarket` is the rule.
         //
-        // Off by default, and off is today's behaviour exactly: the order row carries no market, as it does not now, and nothing is refused.
-        // On, the market is the one the ACCOUNT the order came through names (`ChannelAccountCountry`), and an account that names NO market
-        // has its dispatch refused with `account_names_no_market` rather than stamped with the default storefront -- guessing would put
-        // another market's order into Saudi Arabia's inventory and its figures into Saudi Arabia's reports, which is what the sale rule
-        // exists to prevent. Inert as well while `orders` has no `storefront_country` column.
+        // Off by default, and off is today's behaviour exactly: the order row names no market, no company and no currency, and the only order
+        // dispatched is one delivered in Saudi Arabia in the currency the providers are paid in.
+        //
+        // On, the order carries all three, the amounts of a market beside the default one are stored as the channel stated them, and the
+        // buyer's address and number are read as those of the country the parcel goes to: that market, or one a route is open to from there
+        // (`shipping.cross_border` above). An order that could not carry them truthfully is not dispatched, waits with the reason on its
+        // page, and nothing about its buyer is read: the account names no market (the default one is never guessed), the order is delivered in
+        // a country no route is open to, it is not in that market's own currency or that currency is not in force here
+        // (GCC_STOREFRONT_CURRENCY), or companies are registered (GCC_LEGAL_ENTITIES) and none sells there. A Saudi account is answered as
+        // it was. Inert while `orders` has no `storefront_country` column.
+        //
+        // To reverse it, turn it off: the next order is made as before, and the orders already made keep what they were made with.
         'dispatch' => [
             'stamp_market' => filter_var(env('GCC_CHANNEL_DISPATCH_STAMP_MARKET', false), FILTER_VALIDATE_BOOLEAN),
 

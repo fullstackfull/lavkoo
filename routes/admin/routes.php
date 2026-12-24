@@ -4,6 +4,8 @@ use App\Http\Controllers\Admin\AdvancedSearchController;
 use App\Http\Controllers\Admin\BusinessSettings\WebsiteSetupController;
 use App\Http\Controllers\Admin\ExpenseTransactionReportController;
 use App\Http\Controllers\Admin\Order\OrderEditController;
+use App\Http\Controllers\Admin\Order\PayLaterOrderController;
+use App\Http\Controllers\Admin\Order\PayLaterPromiseController;
 use App\Http\Controllers\Admin\Promotion\ClearanceSaleController;
 use App\Http\Controllers\Admin\Promotion\ClearanceSalePrioritySetupController;
 use App\Http\Controllers\Admin\Promotion\ClearanceSaleVendorOfferController;
@@ -479,6 +481,19 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
     Route::group(['prefix' => 'orders', 'as' => 'orders.', 'middleware' => ['module:orders']], function () {
         Route::controller(\App\Http\Controllers\Admin\Order\DeliverySyriaDispatchController::class)->group(function () {
             Route::post('delivery-syria/dispatch', 'dispatchOrder')->name('delivery-syria.dispatch');
+        });
+        // The money a buy-now-pay-later provider has promised for one order. No order has these while gcc.payments.bnpl.mode is off.
+        Route::controller(PayLaterOrderController::class)->prefix('pay-later/{id}')->name('pay-later.')->whereNumber('id')->group(function () {
+            Route::post('capture', 'capture')->name('capture');
+            Route::post('cancel', 'cancel')->name('cancel');
+            Route::post('refund', 'refund')->name('refund');
+        });
+        // The buy-now-pay-later payments that have no order to be settled at, or that nothing settles by itself. A 404 while the mode is off.
+        Route::controller(PayLaterPromiseController::class)->prefix('pay-later-promises')->name('pay-later-promises.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('{attempt}/ask-again', 'askAgain')->whereNumber('attempt')->name('ask-again');
+            Route::post('{attempt}/cancel', 'cancel')->whereNumber('attempt')->name('cancel');
+            Route::post('{attempt}/refund', 'refund')->whereNumber('attempt')->name('refund');
         });
         Route::controller(OrderController::class)->group(function () {
             Route::get('list/{status}', 'index')->name('list');

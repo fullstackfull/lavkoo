@@ -126,6 +126,7 @@
                                                    placeholder="{{ translate('Enter_url') }}">
                                         </div>
 
+                                        @include('admin-views.partials._promotion-markets-field', ['promotion' => null, 'fieldId' => 'banner-markets'])
                                     </div>
                                 </div>
                                 <div class="col-md-6 d-flex flex-column justify-content-center">
@@ -380,13 +381,17 @@
                         </thead>
                         <tbody>
                         @foreach($banners as $banner)
+                            @php $mayChangeBanner = $promotionMarkets->mayChange($banner); @endphp
                             <tr id="data-{{ $banner->id}}">
                                 <td>
                                     <img class="ratio-4-2 object-fit-cover border rounded" width="80" alt=""
                                          loading="lazy"
                                          src="{{ getStorageImages(path: $banner->photo_full_url , type: 'backend-banner') }}">
                                 </td>
-                                <td>{{ translate(str_replace('_',' ',$banner->banner_type)) }}</td>
+                                <td>
+                                    {{ translate(str_replace('_',' ',$banner->banner_type)) }}
+                                    @include('admin-views.partials._promotion-markets-badge', ['promotion' => $banner])
+                                </td>
                                 <td>
                                     @php
                                         $__placement = app(\App\Services\BannerService::class)->getPlacementTag($banner->banner_type);
@@ -433,6 +438,7 @@
                                             type="checkbox" value="1" name="status"
                                             id="banner-status{{ $banner['id'] }}"
                                             {{ $banner['published'] == 1 ? 'checked' : '' }}
+                                            @disabled(!$mayChangeBanner)
                                             data-modal-type="input-change-form"
                                             data-modal-form="#banner-status{{ $banner['id'] }}-form"
                                             data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/banner-status-on.png') }}"
@@ -448,6 +454,7 @@
                                 </form>
                                         </td>
                                 <td>
+                                    @if ($mayChangeBanner)
                                     <div class="k-table__actions">
                                         <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon"
                                            title="{{ translate('edit') }}"
@@ -460,6 +467,7 @@
                                             <x-k.icon name="trash" :size="15" />
                                         </a>
                                     </div>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach

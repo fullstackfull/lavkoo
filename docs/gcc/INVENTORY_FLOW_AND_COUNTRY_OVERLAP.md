@@ -5,9 +5,9 @@ country's stock be read, taken, held, restocked or shown to another?* For every 
 decision it waits on — never a reassurance (C-17).
 
 **How it was made.** Re-derived from the code on branch `wt/acgh` at the commit this file was added in, hop by hop, rather than copied from
-the E11 discovery report: that report is on `claude/exciting-shannon-4mh2ok`, which is not in this tree, and it predates the row-per-country
-design (`products.storefront_country`) that changed the answer at four of the eight hops. Where a finding of E11 is named below, the name is
-kept so the two can be read together; the state beside it is this tree's.
+[the E11 discovery report](audits/2026-11-12-0115-discovery-01/evidence/E11-inventory-fulfillment-shipping.md): that report predates the
+row-per-country design (`products.storefront_country`) that changed the answer at four of the eight hops. Where a finding of E11 is named
+below, the name is kept so the two can be read together; the state beside it is this tree's.
 
 ## The design in one line
 
@@ -26,7 +26,7 @@ can meet.
 | 4 | **Reservation** (a channel order holds units) | `inventory_reservations.reservation_key` (unique) + `product_id` | No — the key is unique, so a replayed webhook cannot hold the same units twice, and the row names the product of its own market. **E11-F07's duplicate-hold half is closed by the key** | `ChannelOrderReservationsTest`; `StorefrontInventoryIsolationTest::test_a_reservation_belongs_to_the_product_of_its_own_market` |
 | 5 | **Checkout** (a customer takes units) | the cart's rows, narrowed by `StorefrontCatalog` | No — a cart holds one storefront's rows and a checkout in one storefront leaves the other's alone | `StorefrontCartIsolationTest`; `StorefrontCartGuardTest` |
 | 6 | **Order** (what was sold, frozen) | `order_details.product_id`; `provider_fulfillment_items` | No — and from `2027_01_02_100000` the ownership snapshot also records the MARKET and the carrier ACCOUNT the line was placed under, so a figure can be attributed afterwards without re-reading today's product | `OwnershipSnapshotSourceTest`; `OwnershipHistory` is the written rule for a row that names neither |
-| 7 | **Fulfilment** (a carrier is told to ship) | `provider_fulfillments.provider` + `integration_settings(provider, country)` | No longer: one carrier code can hold one account per country (`2026_12_23_100000`), and the four places that tell a carrier where a parcel goes ask the DELIVERY country rather than the market that sold it (H1-13). **E11-F08's "one provider account" half is closed** | `ThirdProviderTest`; `WhereTheParcelIsGoingTest`; `ShippingScenarioMatrixTest` |
+| 7 | **Fulfilment** (a carrier is told to ship) | `provider_fulfillments.provider` + `integration_settings(provider, country)` | No longer: one carrier code can hold one account per country (`2026_12_23_100000`), and the four places that tell a carrier where a parcel goes ask the DELIVERY country rather than the market that sold it (H1-13). **E11-F08's "one provider account" half is closed** | `ThirdProviderTest`; `WhereTheParcelIsGoingTest`; `ShippingScenarioMatrixTest` Since 2026-12-22 the shipment names its account, `fulfillment_account_id` and `fulfillment_account_country` |
 | 8 | **Channel updates** (we tell a marketplace a figure) | `channel_stock_events.product_id`; the account's own market | No — the outbox row names the product, and a product of one market is never listed, drafted or priced on another market's account | `ChannelMarketPushGuardTest`; `StorefrontInventoryIsolationTest::test_an_outbox_row_names_only_the_product_of_its_own_market` |
 
 ## The risks that are NOT closed, and what each waits on

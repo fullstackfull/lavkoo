@@ -9,8 +9,8 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Narrows the promotion screens of the admin panel -- the flash deals, the deal of the day, the clearance sale, the most-demanded entries,
- * the banners and the in-house shop page -- to the countries of the signed-in employee (GCC-14c, slice 4).
+ * Narrows the promotion screens of the admin panel -- the flash and featured deals, the deal of the day, the clearance sale, the
+ * most-demanded entries, the banners and the in-house shop page -- to the countries of the signed-in employee (GCC-14c, slice 4).
  *
  * It is registered by the controllers themselves, so it runs after the sign-in check and the module permission of the route: an employee who
  * may not use a screen is told so before this ever looks at a product.
@@ -20,6 +20,9 @@ use Symfony\Component\HttpFoundation\Response;
  * (`StaffCountryProductRowScope`). For the rule of the action it then answers a path or a request that names a product, or a promotion row
  * of a product, outside those countries -- or nothing that can be checked -- like something that does not exist, and it narrows the other
  * subjects the rule names: the in-house shop page counts orders, which are reached through their lines' products and not through a column.
+ *
+ * A banner and a deal have markets of their own, in the mapping every storefront reads them through (a:234). An action that changes one is
+ * answered only for an employee every one of its markets belongs to, and a list shows the ones that run in a market of theirs.
  *
  * While the switch is off, or for an employee who is not restricted, it does nothing but let the request through.
  */

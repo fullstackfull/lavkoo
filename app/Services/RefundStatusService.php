@@ -3,15 +3,14 @@
 namespace App\Services;
 
 use App\Enums\LedgerActor;
+use App\Services\Customer\CustomerWalletWriter;
+use App\Services\Customer\HowAStoredFigureReachesTheWallet;
+use App\Services\Customer\WalletPosting;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\RefundPayout;
-use App\Traits\CustomerTrait;
-use App\Services\Customer\CustomerWalletWriter;
 
 class RefundStatusService
 {
-    use CustomerTrait;
-
     /** What a wallet credit of a refund is referenced by, with the refund's own id after it (RF-02). */
     public const REFUND_REFERENCE_PREFIX = 'refund_request_';
 
@@ -97,12 +96,10 @@ class RefundStatusService
         // refunds. The reconciliation looks for a repeated reference, so naming the refund is what lets it see one paid twice at all.
         $walletAddRefund = getWebConfig(name: 'wallet_add_refund');
         if ($walletAddRefund == 1 && $request['payment_method'] == 'customer_wallet') {
-            $this->createWalletTransaction(
-                user_id: $refund['customer_id'],
-                amount: $this->whatTheRefundGivesBack(order: $order, refund: $refund),
-                transaction_type: 'order_refund',
-                reference: self::REFUND_REFERENCE_PREFIX . $refund['id'],
-                origin: LedgerOrigin::refund(id: $refund['id'], by: LedgerActor::Admin)
+            CustomerWalletWriter::write(
+                customerId: $refund['customer_id'],
+                posting: $this->whatTheRefundGivesBack(order: $order, refund: $refund),
+                origin: LedgerOrigin::refund(id: $refund['id'], by: LedgerActor::Admin),
             );
         }
     }
@@ -118,21 +115,31 @@ class RefundStatusService
 }
 
     /**
-     * The money the buyer gets back, in the platform's own currency.
+     * The money the buyer gets back.
      *
-     * Converting the stored amount here (`usdToDefaultCurrency`) applies the rate of the day the refund is paid out to a sale made at another rate: a
-     * purchase of 375 at 3.75 gives back 300 once the rate stands at 3.00. While the switch of App\Services\Storefront\RefundPayout is on, and the
-     * payment was taken in the platform's own currency, the buyer is given back their share of what they actually paid instead. In every other case —
-     * the switch off, a cash-on-delivery order, a payment in another currency, a database that has not run the migrations — this is the figure the
-     * refund has always given back, unchanged.
+     * The refund request's stored amount is read back at the rate of the day the refund is paid out, whatever rate the sale was made at: a purchase of
+     * 375 at 3.75 gives back 300 once the rate stands at 3.00. While the switch of App\Services\Storefront\RefundPayout is on, and the payment was
+     * taken in the platform's own currency, the buyer is given back their share of what they actually paid instead: money in that currency, which the
+     * writer converts once. In every other case — the switch off, a cash-on-delivery order, a payment in another currency, a database that has not run
+     * the migrations — it is the stored amount, and how a stored figure reaches the wallet is one question for every path that holds one.
      *
      * @param object|array<string, mixed>|null $order
      */
-    private function whatTheRefundGivesBack(object|array|null $order, object $refund): float
+    private function whatTheRefundGivesBack(object|array|null $order, object $refund): WalletPosting
     {
+        $reference = self::REFUND_REFERENCE_PREFIX . $refund['id'];
         $payout = $this->payout->forRefund(order: $order, refund: $refund);
         $paid = $payout === null ? null : $this->payout->walletCredit($payout);
 
-        return $paid === null ? (float) usdToDefaultCurrency(amount: $refund['amount']) : (float) $paid;
+        if ($paid !== null) {
+            return WalletPosting::of(transactionType: 'order_refund', amount: (float) $paid, reference: $reference);
+        }
+
+        return HowAStoredFigureReachesTheWallet::posting(
+            path: HowAStoredFigureReachesTheWallet::REFUND_DESK,
+            transactionType: 'order_refund',
+            storedFigure: (float) $refund['amount'],
+            reference: $reference,
+        );
     }
 }

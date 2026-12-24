@@ -67,11 +67,14 @@ return [
     |
     |   'as_configured_today'    the default: one currency for every provider, exactly as the platform runs now
     |   'the_orders_market'      option B: the currency the customer was charged in, from the order's storefront snapshot
-    |   'the_provider_account'   option C: the currency the provider account settles in, named per provider below
+    |   'the_provider_account'   option C: the first currency the provider account settles in, from the list the account keeps
     |
-    | Converting into the chosen currency is a separate step that is NOT done yet, so while anything but the default is in force a
-    | shipment whose stamp differs from the currency its figures were converted into is held, not sent: see WhatACourierIsPaidIn.
-    | An unrecognised value is read as the default.
+    | Option B is the one that was decided. Under it the amounts of an order are stated in the order's own currency and rounded to that
+    | currency's decimals (ProviderCurrency). Neither carrier's order NAMES a currency, so under every rule a shipment goes out only on an
+    | account that settles in the currency its figures are in, and waits otherwise: five dinars sent to a riyal account would be collected
+    | as five riyals. Which currencies an account settles in is `settlement_currencies`, kept by the account itself or stated for it under
+    | `accounts` below; an account with no list settles in `currency` above and nothing else. An unrecognised value is read as the default,
+    | which is also how to go back.
     */
     'settlement_currency' => env('FULFILLMENT_SETTLEMENT_CURRENCY', App\Services\Fulfillment\Support\WhatACourierIsPaidIn::AS_CONFIGURED_TODAY),
 
@@ -197,6 +200,19 @@ return [
             // Official docs list three regional servers; this store trades in KSA only.
             'default_base_url' => 'https://m5azn.com',
             'default_country' => 'SA',
+            // What is true of ONE country's account with this carrier and of no other (c:353): the country its goods leave from, the currencies
+            // it settles in, and the country an order names when nothing says where it is going. These are not defaults of the carrier, which
+            // every account of it would inherit: an account of another country is stated under its own code, or keeps them itself on its page,
+            // and what an account keeps always wins. The platform-wide account is read as the account of the country it serves -- the default
+            // storefront's, unless its settings name another.
+            'accounts' => [
+                'SA' => [
+                    'storefront_country' => 'SA',
+                    'settlement_currencies' => ['SAR'],
+                    'country_code' => 'SA',
+                    'country_name' => 'Saudi Arabia',
+                ],
+            ],
             // The source-to-destination country routes this carrier serves, and the routes it can collect cash on (H1-02). A route
             // nobody declares is NOT served: a shipment to a country the carrier does not cover would be sent, refused by the carrier and
             // paid for by the customer first, so the dispatcher holds it (hold_route_unsupported) instead. The pairs below are exactly what
@@ -252,6 +268,10 @@ return [
             // Our LogesTechs company id (supplied by the business). It is pre-filled in the admin form
             // and must be saved there; it is not a secret. Never take this from an API example.
             'default_company_id' => 714,
+            // What is true of ONE country's account with this carrier and of no other: see the same key of M5AZN above.
+            'accounts' => [
+                'SA' => ['storefront_country' => 'SA', 'settlement_currencies' => ['SAR']],
+            ],
             'adapter' => \App\Services\Fulfillment\Providers\TorodPoint\TorodPointAdapter::class,
             /*
             | The city-list refresh (Lastmile `addresses/cities`), which the page walk reads within these limits. The

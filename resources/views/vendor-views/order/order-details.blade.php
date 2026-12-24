@@ -2015,7 +2015,7 @@
     <span id="message-deliveryman-charge-invalid-text" data-text="{{ translate("add_valid_data") }}"></span>
     <span id="add-date-update-url" data-url="{{route('vendor.orders.amount-date-update')}}"></span>
 
-    <span id="customer-name" data-text="{{$order->customer['f_name']??""}} {{$order->customer['l_name']??""}}}"></span>
+    <span id="customer-name" data-text="{{ $order->is_guest ? '' : ($order->customer['f_name'] ?? '') . ' ' . ($order->customer['l_name'] ?? '') }}}"></span>
     <span id="is-shipping-exist" data-status="{{$shippingAddress ? 'true':'false'}}"></span>
     <span id="shipping-address" data-text="{{$shippingAddress->address??''}}"></span>
     <span id="shipping-latitude" data-latitude="{{$shippingAddress->latitude??'-33.8688'}}"></span>
@@ -2025,7 +2025,7 @@
     <span id="location-icon"
           data-path="{{dynamicAsset(path: 'public/assets/front-end/img/customer_location.png')}}"></span>
     <span id="customer-image"
-          data-path="{{dynamicStorage(path: 'storage/app/public/profile/')}}{{$order->customer->image??""}}"></span>
+          data-path="{{dynamicStorage(path: 'storage/app/public/profile/')}}{{ $order->is_guest ? '' : ($order->customer->image ?? '') }}"></span>
     <span id="deliveryman-charge-alert-message"
           data-message="{{translate('when_order_status_delivered_you_can`t_update_the_delivery_man_incentive').'.'}}"></span>
     <span id="payment-status-alert-message"

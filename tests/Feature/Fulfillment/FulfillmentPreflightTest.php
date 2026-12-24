@@ -4,6 +4,7 @@ namespace Tests\Feature\Fulfillment;
 
 use App\Enums\Fulfillment\ProviderCode;
 use App\Models\ProviderSyncState;
+use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\Providers\TorodPoint\TorodPointAdapter;
 use App\Services\Fulfillment\Readiness\FulfillmentPreflight;
 use App\Services\Fulfillment\Readiness\PreflightCheck;
@@ -355,6 +356,30 @@ class FulfillmentPreflightTest extends FulfillmentTestCase
 
         $this->assertSame(PreflightCheck::WARN, $check->status);
         $this->assertStringContainsString('fulfillment_username', $check->detail);
+    }
+
+    /** Every account of a carrier is a way out of this host, so each is judged by its own switches and its own keys, and named. */
+    public function test_a_countrys_own_account_is_judged_beside_the_platform_wide_one(): void
+    {
+        config(['fulfillment.enabled' => true, 'fulfillment.providers.torod_point.adapter' => TorodPointAdapter::class]);
+        (require database_path('migrations/2026_12_23_100000_add_country_to_provider_credentials_and_cities.php'))->up();
+        app()->forgetInstance(ProviderConnectionManager::class);
+        $this->enableProvider(ProviderCode::TorodPoint, ['dry_run' => true, 'webhooks_enabled' => true, 'company_id' => '714'], [
+            'webhook_secret' => 'a-secret-value', 'fulfillment_username' => 'wh', 'fulfillment_password' => 'wh', 'lastmile_email' => 'lm', 'lastmile_password' => 'lm',
+        ]);
+        app(ProviderConnectionManager::class)->save(
+            provider: ProviderCode::TorodPoint, enabled: true, baseUrl: null, settings: ['dispatch_enabled' => true, 'dry_run' => false, 'webhooks_enabled' => true], country: 'KW',
+        );
+
+        $checks = $this->report();
+        $judged = [
+            'torod_point dispatch' => PreflightCheck::PASS, 'torod_point credentials' => PreflightCheck::PASS, 'torod webhook secret' => PreflightCheck::PASS,
+            'torod_point[KW] dispatch' => PreflightCheck::FAIL, 'torod_point[KW] credentials' => PreflightCheck::WARN, 'torod[KW] webhook secret' => PreflightCheck::FAIL,
+        ];
+
+        foreach ($judged as $name => $status) {
+            $this->assertSame($status, $this->find($checks, $name)->status, $name);
+        }
     }
 
     public function test_the_command_prints_a_report_exits_non_zero_on_a_failure_and_changes_nothing(): void

@@ -6,6 +6,7 @@ use App\Contracts\Repositories\NotificationRepositoryInterface;
 use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\NotificationRequest;
+use App\Models\Notification;
 use App\Services\Notification\BroadcastMarkets;
 use App\Services\NotificationService;
 use App\Traits\FileManagerTrait;
@@ -48,7 +49,7 @@ class NotificationController extends BaseController
         $notifications = $this->notificationRepo->getListWhere(
             orderBy: ['id' => 'desc'],
             searchValue: $searchValue,
-            filters: ['sent_to' => 'customer'],
+            filters: ['sent_to' => 'customer', 'of_the_operators_markets' => true],
             dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
         return view('admin-views.notification.index', [
@@ -87,14 +88,14 @@ class NotificationController extends BaseController
             // for every market it names, so it stays in those customers' in-app list and is theirs to read once the market sells again --
             // only the push is withheld. An operator whose markets are all stopped is told the send failed rather than left to read
             // "sent successfully" about a message that reached nobody.
-            $topics = $this->markets->topicsToPublish(markets: $markets);
+            $messages = $this->markets->messagesToPublish(markets: $markets);
 
-            if ($topics === []) {
+            if ($messages === []) {
                 ToastMagic::warning(translate('push_notification_failed'));
             }
 
-            foreach ($topics as $topic) {
-                $this->sendPushNotificationToTopic(data: $notification, topic: $topic);
+            foreach ($messages as $audience) {
+                $this->sendPushNotificationToTopic(...$audience, data: $notification);
             }
         } catch (\Exception $e) {
             ToastMagic::warning(translate('push_notification_failed'));
@@ -128,7 +129,7 @@ class NotificationController extends BaseController
      */
     public function getUpdateView(string|int $id): View
     {
-        $notification = $this->notificationRepo->getFirstWhere(params: ['id' => $id]);
+        $notification = $this->theirBroadcast(id: $id);
         return view('admin-views.notification.update-view', compact('notification'));
     }
 
@@ -139,7 +140,7 @@ class NotificationController extends BaseController
      */
     public function update(NotificationRequest $request, string|int $id): RedirectResponse
     {
-        $notification = $this->notificationRepo->getFirstWhere(params: ['id' => $id]);
+        $notification = $this->theirBroadcast(id: $id);
         $this->notificationRepo->update(id: $notification['id'],
             data: $this->notificationService->getNotificationUpdateData(
                 request: $request,
@@ -158,7 +159,7 @@ class NotificationController extends BaseController
      */
     public function updateStatus(Request $request): JsonResponse
     {
-        $notification = $this->notificationRepo->getFirstWhere(params: ['id' => $request['id']]);
+        $notification = $this->theirBroadcast(id: $request['id']);
         $this->notificationRepo->update(id: $notification['id'], data: ['status' => $request['status']]);
         return response()->json([
             'message' => translate('Status_updated_successfully')
@@ -171,7 +172,7 @@ class NotificationController extends BaseController
      */
     public function delete(Request $request): JsonResponse
     {
-        $notification = $this->notificationRepo->getFirstWhere(params: ['id' => $request['id']]);
+        $notification = $this->theirBroadcast(id: $request['id']);
         $this->deleteFile('/notification/' . $notification['image']);
         $this->notificationRepo->delete(params: ['id' => $notification['id']]);
         return response()->json();
@@ -190,14 +191,24 @@ class NotificationController extends BaseController
         }
         $data = [];
         try {
-            $notification = $this->notificationRepo->getFirstWhere(params: ['id' => $request['id']])->toArray();
+            $notification = $this->notificationRepo->getFirstWhere(params: ['id' => $request['id']])?->toArray();
+
+            // The button waits for this answer and not for a page, so a broadcast that is not there, or not this employee's to send, is
+            // answered in the words of a send that reached nobody.
+            if ($notification === null || !$this->markets->mayChange(stored: $notification[BroadcastMarkets::COLUMN] ?? null)) {
+                $data['success'] = false;
+                $data['message'] = translate("push_notification_failed");
+
+                return response()->json($data);
+            }
+
             $notification['type'] = 'notification';
             // The markets the broadcast was SENT with, not the ones the person resending it happens to be able to choose: a resend repeats
             // a message, it does not re-target it. Publishability is asked afresh, because a market that was selling when the broadcast
             // first went out may be paused now (I1-07).
-            $topics = $this->markets->topicsToPublish(markets: $this->markets->of(stored: $notification[BroadcastMarkets::COLUMN] ?? null));
+            $messages = $this->markets->messagesToPublish(markets: $this->markets->of(stored: $notification[BroadcastMarkets::COLUMN] ?? null));
 
-            if ($topics === []) {
+            if ($messages === []) {
                 // Nothing was published, so nothing is counted as a resend: the count is what a reader uses to tell how many times this
                 // message actually went out.
                 $data['success'] = false;
@@ -206,8 +217,8 @@ class NotificationController extends BaseController
                 return response()->json($data);
             }
 
-            foreach ($topics as $topic) {
-                $this->sendPushNotificationToTopic(data: $notification, topic: $topic);
+            foreach ($messages as $audience) {
+                $this->sendPushNotificationToTopic(...$audience, data: $notification);
             }
             $count = $notification['notification_count'] += 1;
             $this->notificationRepo->update(id: $notification['id'], data: ['notification_count' => $count]);
@@ -218,5 +229,17 @@ class NotificationController extends BaseController
             $data['message'] = translate("push_notification_failed");
         }
         return response()->json($data);
+    }
+
+    /**
+     * The stored broadcast a request names, which every action that opens or changes one goes through: one that is not there and one that
+     * also goes to a market this employee does not work with are answered the same.
+     */
+    private function theirBroadcast(string|int|null $id): Notification
+    {
+        $notification = $this->notificationRepo->getFirstWhere(params: ['id' => $id]);
+        abort_if($notification === null || !$this->markets->mayChange(stored: $notification[BroadcastMarkets::COLUMN]), 404);
+
+        return $notification;
     }
 }

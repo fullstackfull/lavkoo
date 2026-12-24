@@ -719,10 +719,9 @@ class CustomerController extends Controller
         ]);
 
         // The account page's half of the marketing choice (I1-05, A1-V6), through the one service the website's own account page uses:
-        // a grant per ticked channel, and a WITHDRAWAL per channel unticked that held a grant -- on this screen the customer is
-        // deciding, which is why it may withdraw where registration may not. A save that changes nothing writes nothing, because the
-        // store is append-only and a row per save is noise rather than a trail. It answers 0 before reading anything while the consent
-        // gate or the forms switch is off, which is every installation today.
+        // a yes per ticked channel, a no per box that was shown and left empty, and nothing for a channel whose field was not posted. A
+        // save that changes nothing writes nothing, because the store is append-only and a row per save is noise rather than a trail. It
+        // answers 0 before reading anything while the consent gate or the forms switch is off, which is every installation today.
         app(MarketingConsentChoice::class)->recordOnTheAccountPage(customerId: (int) $request->user()->id, input: $request->all());
 
         return response()->json(['message' => translate('successfully_updated')], 200);

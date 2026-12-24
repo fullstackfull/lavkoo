@@ -11,7 +11,6 @@ use App\Models\ExternalOrderMapping;
 use App\Models\FulfillmentRoutingDecision;
 use App\Models\ProviderProductMapping;
 use App\Models\SalesChannelAccount;
-use App\Services\Fulfillment\Support\ProviderCurrency;
 use App\Services\SalesChannels\Support\ChannelOperations;
 use Illuminate\Support\Facades\DB;
 
@@ -34,7 +33,7 @@ class DispatchGate
     ];
 
     public function __construct(
-        private readonly ProviderCurrency $currency,
+        private readonly ChannelOrderMarket $market,
         private readonly OrderPlacedAfterTheStop $afterTheStop,
     ) {
     }
@@ -118,14 +117,8 @@ class DispatchGate
             // The order is made as already paid: that is only said when the channel said how it was paid.
             $blockers[] = 'payment_method_unknown';
         }
-        if (strtoupper((string) (((array) $mapping->snapshot)['destination']['country'] ?? '')) !== 'SA') {
-            $blockers[] = 'destination_not_supported';
-        }
-        if (strtoupper((string) $mapping->currency) !== strtoupper($this->currency->code()) || $this->currency->toStored(1) === null) {
-            $blockers[] = 'currency_not_supported';
-        }
 
-        return $blockers;
+        return [...$blockers, ...$this->market->blockersOf($mapping)];
     }
 
     /** @return list<string> */

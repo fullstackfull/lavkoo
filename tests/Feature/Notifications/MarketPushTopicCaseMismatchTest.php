@@ -28,8 +28,8 @@ use Tests\TestCase;
  *     `StorefrontPushTopics::customerMaintenance()` had no caller in `app`, `Modules`, `routes` or `config`, measured that morning, and
  *     `StorefrontLifecycle` published the SELLER market topic only, so a Kuwaiti customer's shop closed silently. The lifecycle now tells
  *     both audiences on the same edge (`StorefrontMaintenancePushTest`), and the customer app subscribes to this name on
- *     `origin/gcc/r13-customer-market-maintenance` (`lavkooapp` pull request 27). Neither half is on either released line, which is
- *     claims 4 to 6 of the cross-repo case below.
+ *     `origin/gcc/r13-customer-market-maintenance` (`lavkooapp` pull request 27), which its `main` has held since 2026-12-06: claims 4 to
+ *     6 of the cross-repo case below.
  *   - `sixvalley_XX`: the one that disagreed.
  *
  * The suffix is an ISO 3166 code, upper case everywhere else the platform writes one -- this `strtoupper`, the seller app's
@@ -39,11 +39,9 @@ use Tests\TestCase;
  * Still latent on both sides: `gcc.storefronts.enabled` ships off, so no market topic is published or subscribed today. That is why the
  * repair cost no migration in either direction, and it is part of what is pinned below.
  *
- * **AND THE REPAIR IS ON A BRANCH, WHICH THIS FILE USED TO HIDE FROM ITSELF.** `lavkooapp` pull request 23 is NOT merged: the one-line
- * change is on `origin/gcc/r13-customer-topic-case` alone, and `origin/main`, `origin/gcc/development` and `origin/gcc/integration` all
- * still build the suffix with `.toLowerCase()` (measured 2026-12-04 by `git show <ref>:lib/push_notification/storefront_topics.dart` on
- * each). Nor does merging PR 23 end it: its base is `gcc/r12-customer-app`, a development branch, so the released line changes only when
- * that chain reaches `main` -- which is the owner's, not this session's. The cross-repo case below USED to read the sibling checkout's WORKING TREE, so its verdict was an accident of which branch that
+ * **THE REPAIR IS ON THE APP'S `main`, AND THE APP'S HALF IS READ FROM NAMED REFS.** It was made on `origin/gcc/r13-customer-topic-case`
+ * (`lavkooapp` pull request 23) and has been on `origin/main` since 2026-12-06 (`92ebd6d`). Which build a device runs is not something this
+ * file can read. The cross-repo case below USED to read the sibling checkout's WORKING TREE, so its verdict was an accident of which branch that
  * clone happened to be on: it was written while the clone sat on the repair branch and was green, and it turned red -- with no change in
  * either repository -- the moment another task checked that clone out on `gcc/r13-customer-server-refusal-text`. A guard whose answer
  * depends on a neighbour's current branch is the same "both repositories green and apart" failure described above, one level up, so the
@@ -52,10 +50,8 @@ use Tests\TestCase;
 class MarketPushTopicCaseMismatchTest extends TestCase
 {
     /**
-     * What the customer app subscribes to **on the branch that carries the repair**, read from its source rather than remembered:
+     * What the customer app subscribes to, read from its source rather than remembered:
      * `lavkooapp/lib/push_notification/storefront_topics.dart` builds `'${AppConstants.topic}_${storefront.code.trim().toUpperCase()}'`.
-     *
-     * It is NOT what the app's released line subscribes to. That still lower-cases, and the case below says so.
      */
     private const WHAT_THE_APP_SUBSCRIBES_TO = 'sixvalley_KW';
 
@@ -65,11 +61,11 @@ class MarketPushTopicCaseMismatchTest extends TestCase
     /** The ref whose answer decides whether this platform's markets work: the app's released line. */
     private const THE_APPS_RELEASED_LINE = 'origin/main';
 
-    /** Where the one-line repair lives, which is `lavkooapp` pull request 23, and it is not merged. */
+    /** Where the one-line repair was made, which is `lavkooapp` pull request 23. */
     private const THE_BRANCH_THE_REPAIR_IS_ON = 'origin/gcc/r13-customer-topic-case';
 
     /**
-     * Where the customer half of the market MAINTENANCE pair lives, which is `lavkooapp` pull request 27, and it is not merged either.
+     * Where the customer half of the market MAINTENANCE pair was made, which is `lavkooapp` pull request 27.
      *
      * It is stacked on {@see THE_BRANCH_THE_REPAIR_IS_ON} deliberately, so that both families take their market suffix from one shared
      * `_suffix()` in the app rather than from two copies of one rule -- which is how the case mismatch this file is named for arose.

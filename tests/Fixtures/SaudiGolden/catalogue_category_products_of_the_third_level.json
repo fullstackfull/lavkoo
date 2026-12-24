@@ -1,0 +1,166 @@
+{
+    "body": {
+        "limit": 10,
+        "offset": 1,
+        "products": [
+            {
+                "added_by": "admin",
+                "attributes": [
+                    1
+                ],
+                "barcode": null,
+                "brand_id": 1,
+                "category_id": 10,
+                "category_ids": [
+                    {
+                        "id": "10",
+                        "position": 1
+                    },
+                    {
+                        "id": "11",
+                        "position": 2
+                    },
+                    {
+                        "id": "12",
+                        "position": 3
+                    }
+                ],
+                "choice_options": [
+                    {
+                        "name": "choice_1",
+                        "options": [
+                            "500 mg",
+                            "1000 mg"
+                        ],
+                        "title": "Strength"
+                    }
+                ],
+                "clearance_sale": null,
+                "code": null,
+                "color_image": "[]",
+                "color_images_full_url": [],
+                "colors": [],
+                "colors_formatted": [],
+                "created_at": "<time>",
+                "current_stock": 40,
+                "details": "<p>For pain and fever.</p>",
+                "digital_file_ready": null,
+                "digital_file_ready_full_url": {
+                    "key": null,
+                    "path": null,
+                    "status": 404
+                },
+                "digital_file_ready_storage_type": null,
+                "digital_product_extensions": null,
+                "digital_product_file_types": null,
+                "digital_product_type": null,
+                "discount": 10,
+                "discount_type": "percent",
+                "featured": 0,
+                "flash_deal_end_date": 0,
+                "flash_deal_products": [],
+                "flash_deal_status": 0,
+                "id": 1,
+                "images": "[]",
+                "images_full_url": [],
+                "is_shop_temporary_close": 0,
+                "meta_description": null,
+                "meta_image": null,
+                "meta_image_full_url": {
+                    "key": null,
+                    "path": null,
+                    "status": 404
+                },
+                "meta_title": null,
+                "minimum_order_qty": 1,
+                "multiply_qty": 0,
+                "name": "Paracetamol tablets",
+                "order_details_count": 0,
+                "preview_file_full_url": {
+                    "key": null,
+                    "path": null,
+                    "status": 404
+                },
+                "product_type": "physical",
+                "purchase_price": 4,
+                "rating": [
+                    {
+                        "attachment_full_url": [],
+                        "average": 4,
+                        "product_id": 1
+                    }
+                ],
+                "request_status": 1,
+                "reviews": [
+                    {
+                        "attachment": null,
+                        "attachment_full_url": [],
+                        "comment": "It worked.",
+                        "created_at": "<time>",
+                        "customer_id": 1,
+                        "delivery_man_id": null,
+                        "id": 1,
+                        "is_saved": false,
+                        "order_id": null,
+                        "product_id": 1,
+                        "rating": 4,
+                        "status": 1,
+                        "updated_at": null
+                    }
+                ],
+                "reviews_avg_rating": 4,
+                "reviews_count": 1,
+                "scan_code": null,
+                "seller": null,
+                "shipping_cost": 0,
+                "slug": "product-1",
+                "status": 1,
+                "sub_category_id": 11,
+                "sub_sub_category_id": 12,
+                "tags": [
+                    {
+                        "id": 1,
+                        "pivot": {
+                            "product_id": 1,
+                            "tag_id": 1
+                        },
+                        "tag": "fever"
+                    }
+                ],
+                "tax": null,
+                "tax_model": null,
+                "tax_type": null,
+                "thumbnail": null,
+                "thumbnail_full_url": {
+                    "key": null,
+                    "path": null,
+                    "status": 404
+                },
+                "translations": [],
+                "unit": "pc",
+                "unit_price": 12.5,
+                "updated_at": null,
+                "user_id": null,
+                "variation": [
+                    {
+                        "price": 12.5,
+                        "qty": 25,
+                        "sku": "PAR-500",
+                        "type": "500mg"
+                    },
+                    {
+                        "price": 18.75,
+                        "qty": 15,
+                        "sku": "PAR-1000",
+                        "type": "1000mg"
+                    }
+                ],
+                "video_provider": null,
+                "video_url": null,
+                "wish_list_count": 0
+            }
+        ],
+        "total_size": 1
+    },
+    "status": 200
+}

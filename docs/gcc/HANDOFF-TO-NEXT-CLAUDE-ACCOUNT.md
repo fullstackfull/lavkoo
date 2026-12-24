@@ -114,7 +114,7 @@ now name the test and the run. Two evidence corrections on measurement, one of t
    migration to production without separate approval; and **if the type cannot be read, the item stays open and no
    money rule moves on a guess**). This session has no production access, so condition 6 governs.
    `docs/gcc/OPEN-VENDOR-LEDGER-REFERENCE-ID-TYPE.md`.
-2. **The push topic case** — the server publishes `sixvalley_KW`, the app subscribes `sixvalley_kw`. An FCM topic
+2. **The push topic case** (settled: the customer app's `main` writes the code in capitals since 2026-12-06) — the server publishes `sixvalley_KW`, the app subscribes `sixvalley_kw`. An FCM topic
    admits both and nothing folds them: a Kuwaiti push is accepted, delivered to a topic with no subscribers, and
    **reported as sent**. Latent only because the flag is off. Must be settled before
    `GCC_STOREFRONTS_ENABLED` goes on anywhere. `docs/gcc/OPEN-PUSH-TOPIC-CASE-MISMATCH.md`, and

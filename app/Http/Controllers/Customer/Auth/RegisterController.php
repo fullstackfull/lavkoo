@@ -102,8 +102,8 @@ class RegisterController extends Controller
         $referralConfig = getWebConfig(name: 'ref_earning_customer');
         $referralEarningRate = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'ref_earning_exchange_rate']);
         $user = $this->customerRepo->add(data: $this->customerAuthService->getCustomerRegisterData($request, $referUser));
-        // The marketing choice the form offered, filed as a grant per ticked channel and nothing for the rest (A2-13). It writes nothing
-        // while `marketing.consent.ask_on_the_forms` is off, which is how it ships, so registration is unchanged until it is turned on.
+        // The answers to the marketing boxes the form showed, a yes or a no per channel (A2-13). It writes nothing while
+        // `marketing.consent.ask_on_the_forms` is off, which is how it ships, so registration is unchanged until it is turned on.
         app(MarketingConsentChoice::class)->recordAtRegistration(customerId: (int) $user['id'], input: $request->all());
         if (!empty($referUser) && isset($referralConfig['ref_earning_discount_status']) && $referralConfig['ref_earning_discount_status'] == 1) {
             $referralCustomer = $this->referByEarnCustomerService->addReferralCustomerData(referralData: $referralConfig, referralEarningRate: $referralEarningRate, referUser: $referUser, userId: $user->id);

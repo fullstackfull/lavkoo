@@ -23,7 +23,9 @@ use Illuminate\Support\Facades\Schema;
  *    `layla@example.test` and `layla@example.test.` are two strings and one mailbox. No key on the raw column refuses these, which is why
  *    `canonical_phone` and `canonical_email` exist, and the figure is what turning either of those switches on would start refusing. The
  *    comparison is PHP's, because the canonical rule is PHP's: `CustomerPhone::canonical()` and `CustomerEmail::canonical()`, read and not
- *    restated, so the report and the gate cannot disagree about what one identity is.
+ *    restated, so the report and the gate cannot disagree about what one identity is. A phone number that has been read already is counted as
+ *    `users.canonical_phone` holds it, which is where the gate looks for it: the market a number with no country code was read in is written
+ *    nowhere else.
  *
  * **NOTHING IT RETURNS IS AN IDENTITY.** A duplicate group is reported as a count and the row ids that hold it, never as the number or the
  * address: the report is meant to be run on a live platform and read in a terminal, pasted into a ticket and kept in a log, and a list of
@@ -38,6 +40,10 @@ class DuplicateIdentityReport
     public const GROUPS_LISTED = 25;
 
     private const CHUNK = 2000;
+
+    public function __construct(private readonly CustomerColumns $columns)
+    {
+    }
 
     /**
      * @return array{
@@ -54,8 +60,14 @@ class DuplicateIdentityReport
             return ['migrated' => false, 'accounts' => 0, 'phone' => $this->emptySide('phone'), 'email' => $this->emptySide('email'), 'clean' => false];
         }
 
-        $phone = $this->side(column: 'phone', canonical: static fn (string $raw): ?string => CustomerPhone::canonical($raw, $servedMarket));
-        $email = $this->side(column: 'email', canonical: static fn (string $raw): ?string => CustomerEmail::canonical($raw));
+        $phone = $this->side(column: 'phone', canonical: $this->sharedPhoneNumbers($servedMarket));
+        $email = $this->side(
+            column: 'email',
+            canonical: $this->canonicalDuplicates(
+                columns: ['email'],
+                canonical: static fn (object $account): ?string => CustomerEmail::canonical((string) $account->email),
+            ),
+        );
 
         return [
             'migrated' => true,
@@ -66,6 +78,21 @@ class DuplicateIdentityReport
         ];
     }
 
+    /**
+     * The accounts that share one phone number, whatever each of them typed. The backfill of the canonical column prints it too, so an
+     * operator reads one figure and not two that were counted differently.
+     *
+     * @return array{groups: int, accounts: int, listed: list<list<int>>, unjudged: int}
+     */
+    public function sharedPhoneNumbers(?string $servedMarket = null): array
+    {
+        return $this->canonicalDuplicates(
+            columns: $this->columns->has(CustomerColumns::CANONICAL_PHONE) ? ['phone', CustomerColumns::CANONICAL_PHONE] : ['phone'],
+            canonical: static fn (object $account): ?string => $account->{CustomerColumns::CANONICAL_PHONE}
+                ?? CustomerPhone::canonical((string) $account->phone, $servedMarket),
+        );
+    }
+
     /** @param array<string, mixed> $side */
     private function isClean(array $side): bool
     {
@@ -73,17 +100,17 @@ class DuplicateIdentityReport
     }
 
     /**
-     * @param callable(string): ?string $canonical
+     * @param array{groups: int, accounts: int, listed: list<list<int>>, unjudged: int} $canonical
      * @return array<string, mixed>
      */
-    private function side(string $column, callable $canonical): array
+    private function side(string $column, array $canonical): array
     {
         return [
             'column' => $column,
             'unique_key' => $this->uniqueKeyOn($column),
             'filled' => (int) DB::table('users')->whereNotNull($column)->where($column, '<>', '')->count(),
             'exact' => $this->exactDuplicates($column),
-            'canonical' => $this->canonicalDuplicates($column, $canonical),
+            'canonical' => $canonical,
         ];
     }
 
@@ -135,23 +162,24 @@ class DuplicateIdentityReport
      * numbering plan for, a value that is not an address. They are reported rather than counted as unique: nothing proves they are not
      * duplicates of each other, and a key would compare their raw strings, which `exact` already covers.
      *
-     * @param callable(string): ?string $canonical
+     * @param non-empty-list<string> $columns the identity's own column first, and what else the rule reads
+     * @param callable(object): ?string $canonical
      * @return array{groups: int, accounts: int, listed: list<list<int>>, unjudged: int}
      */
-    private function canonicalDuplicates(string $column, callable $canonical): array
+    private function canonicalDuplicates(array $columns, callable $canonical): array
     {
         /** @var array<string, list<int>> $byIdentity */
         $byIdentity = [];
         $unjudged = 0;
 
         DB::table('users')
-            ->select('id', $column)
-            ->whereNotNull($column)
-            ->where($column, '<>', '')
+            ->select('id', ...$columns)
+            ->whereNotNull($columns[0])
+            ->where($columns[0], '<>', '')
             ->orderBy('id')
-            ->chunk(self::CHUNK, function ($rows) use ($column, $canonical, &$byIdentity, &$unjudged): void {
+            ->chunk(self::CHUNK, function ($rows) use ($canonical, &$byIdentity, &$unjudged): void {
                 foreach ($rows as $row) {
-                    $key = $canonical((string) $row->{$column});
+                    $key = $canonical($row);
                     if ($key === null) {
                         $unjudged++;
 

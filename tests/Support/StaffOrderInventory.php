@@ -17,6 +17,8 @@ use App\Http\Controllers\Admin\OperationalCosts\ProfitabilityController;
 use App\Http\Controllers\Admin\Order\DeliverySyriaDispatchController;
 use App\Http\Controllers\Admin\Order\OrderController;
 use App\Http\Controllers\Admin\Order\OrderEditController;
+use App\Http\Controllers\Admin\Order\PayLaterOrderController;
+use App\Http\Controllers\Admin\Order\PayLaterPromiseController;
 use App\Http\Controllers\Admin\Order\RefundController;
 use App\Http\Controllers\Admin\OrderReportController;
 use App\Http\Controllers\Admin\POS\POSController;
@@ -82,6 +84,14 @@ final class StaffOrderInventory
         DeliverySyriaDispatchController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 2',
             'reason' => 'Dispatches an order to the Delivery Syria courier by its id: an order route like the order screens. Every action has a rule in StaffOrderRoutes.',
+        ],
+        PayLaterOrderController::class => [
+            'class' => self::SCOPED, 'slice' => 'slice 2',
+            'reason' => 'Takes, sends back or gives up the money a buy-now-pay-later provider promised for one order, by the id of the order. Every action has a rule in StaffOrderRoutes.',
+        ],
+        PayLaterPromiseController::class => [
+            'class' => self::SCOPED, 'slice' => 'slice 3',
+            'reason' => 'The buy-now-pay-later payments nobody\'s order explains: most have no order, so there is nothing to judge a restricted employee\'s countries by, and every action answers them that it is unavailable.',
         ],
         RefundController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 2',
@@ -157,7 +167,7 @@ final class StaffOrderInventory
         ],
         TorodMatchingController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
-            'reason' => 'The Torod matching reads orders twice through the helpers of its own services: the city review reads the shipping-address snapshots of the HELD shipments whose city is unmapped (ProviderCityReview), and approving a match counts the orders still depending on the provider the product has now (ProductProviderAssignmentService::activeOperations). Both belong to the default storefront, like the catalogue they are about: every one of its thirteen actions is `default_market` in StaffIntegrationRoutes.',
+            'reason' => 'The Torod matching reads orders twice through the helpers of its own services: the city review reads the shipping-address snapshots of the HELD shipments whose city is unmapped (ProviderCityReview), and approving a match counts the orders still depending on the provider the product has now (ProductProviderAssignmentService::activeOperations). Both belong to the ACCOUNT the page is for, like the list they are about: every one of its thirteen actions is `carrier_account` in StaffIntegrationRoutes.',
         ],
         AbandonedCartSettingsController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,

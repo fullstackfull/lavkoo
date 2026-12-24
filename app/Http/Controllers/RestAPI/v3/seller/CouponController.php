@@ -14,6 +14,7 @@ use App\Services\Marketplace\SellerMarketScope;
 use App\Services\CouponService;
 use App\Utils\Convert;
 use App\Services\Money\TheStoresExchangeRate;
+use App\Services\Pos\TillCustomers;
 use App\Utils\Helpers;
 use App\Utils\OrderManager;
 use Carbon\Carbon;
@@ -106,6 +107,10 @@ class CouponController extends Controller
             return response()->json(['message' => translate($refusal)], 403);
         }
 
+        if (!CouponService::namesACustomerOfTheShop(request: $request, sellerId: $seller->id)) {
+            return response()->json(['message' => translate('no_customer_found')], 403);
+        }
+
         if (!TheStoresExchangeRate::isUsable()) {
             return response()->json(['message' => translate('no_exchange_rate_is_recorded_for_this_store')], 403);
         }
@@ -176,6 +181,10 @@ class CouponController extends Controller
         $coupon = $this->findOwnCoupon(sellerId: $seller->id, id: $id);
         if (!$coupon) {
             return response()->json(['message' => translate('coupon_not_found')], 403);
+        }
+
+        if (!CouponService::namesACustomerOfTheShop(request: $request, sellerId: $seller->id, coupon: $coupon)) {
+            return response()->json(['message' => translate('no_customer_found')], 403);
         }
 
         if (!TheStoresExchangeRate::isUsable()) {
@@ -251,6 +260,10 @@ class CouponController extends Controller
 
         $seller = $request->seller;
         $user_id = $request->user_id;
+        // The answer says something about the customer at the counter, so it is given for one this shop's till may sell to (A2-10).
+        if (!app(TillCustomers::class)->maySellTo(customerId: $user_id, sellerId: $seller->id)) {
+            return response()->json(['message' => translate('coupon_invalid')], 202);
+        }
         if ($user_id != 0) {
             // The one usage count (I1-14): this customer's OWN orders, one use per checkout rather than one per order row, and the
             // redemption ledger's own figure where that is in use. The query it replaces counted by `customer_id` alone -- a guest id
@@ -301,11 +314,14 @@ class CouponController extends Controller
     {
         $mayServe = app(CustomersASellerMayServe::class);
         $customers = User::when($request['name'], function ($query) use ($request) {
-            $name_array = explode(' ', $request->name);
-            foreach ($name_array as $name) {
-                $query->orWhere('f_name', 'like', "%{$name}%")
-                    ->orWhere('l_name', 'like', "%{$name}%");
-            }
+            // One condition of its own, so that a name found narrows the list and never widens the conditions beside it.
+            $query->where(function ($query) use ($request) {
+                $name_array = explode(' ', $request->name);
+                foreach ($name_array as $name) {
+                    $query->orWhere('f_name', 'like', "%{$name}%")
+                        ->orWhere('l_name', 'like', "%{$name}%");
+                }
+            });
         })
             ->whereNotNull(['f_name', 'l_name', 'phone'])
             ->whereNotIn('id', [0])

@@ -1,0 +1,17 @@
+{
+    "body": {
+        "products": [
+            {
+                "id": 2,
+                "name": "Vitamin C serum",
+                "slug": "product-2"
+            },
+            {
+                "id": 3,
+                "name": "Vitamin D drops",
+                "slug": "product-3"
+            }
+        ]
+    },
+    "status": 200
+}

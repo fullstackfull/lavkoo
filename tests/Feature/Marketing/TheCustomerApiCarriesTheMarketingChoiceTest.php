@@ -25,9 +25,9 @@ use Tests\Support\BuildsMarketingConsentSchema;
  * it reads any unknown field: not at all.
  *
  * Now the same service is asked by the customer API's own registration paths and by its account page, so there is ONE rule and not a
- * second for the app: a grant per ticked channel, nothing for a box left unticked (an untouched box is not a decision), a WITHDRAWAL only
- * on the account page where the customer is deciding, and nothing at all while the consent gate or the forms switch is off -- which is
- * every installation today.
+ * second for the app: a ticked box is a yes to every marketing message of its channel, a box shown and left empty is a no that is written
+ * down, a box the build did not show is no answer, and nothing at all is read while the consent gate or the forms switch is off -- which
+ * is every installation today.
  *
  * What this suite does NOT claim: the app's SCREENS. Showing the boxes is `fullstackfull/lavkooapp`'s work and the criterion's last
  * clause; this is the half that had to exist first, because a screen that can send a choice no endpoint reads is a screen that does
@@ -94,6 +94,12 @@ class TheCustomerApiCarriesTheMarketingChoiceTest extends ApiAddressTestCase
         return app(MarketingConsentChoice::class)->fieldFor($channel);
     }
 
+    /** @return list<string> the decisions of answers given one after the other, each filed once per marketing purpose */
+    private function oneRowPerPurpose(string ...$answers): array
+    {
+        return array_merge(...array_map(static fn (string $answer): array => array_fill(0, count(MarketingConsent::PURPOSES), $answer), $answers));
+    }
+
     /** @param array<string, mixed> $extra */
     private function saveTheAccountPage(User $customer, array $extra = []): \Illuminate\Testing\TestResponse
     {
@@ -113,7 +119,7 @@ class TheCustomerApiCarriesTheMarketingChoiceTest extends ApiAddressTestCase
         $this->saveTheAccountPage($customer, [$this->fieldFor(self::CHANNEL) => 1])->assertOk();
 
         $this->assertSame(
-            [CustomerMarketingConsent::DECISION_GRANTED],
+            $this->oneRowPerPurpose(CustomerMarketingConsent::DECISION_GRANTED),
             $this->decisionsOf((int) $customer->id),
             'the app\'s account page could not file a choice at all before this: the endpoint read no such field',
         );
@@ -125,10 +131,10 @@ class TheCustomerApiCarriesTheMarketingChoiceTest extends ApiAddressTestCase
         $customer = $this->makeCustomer();
 
         $this->saveTheAccountPage($customer, [$this->fieldFor(self::CHANNEL) => 1])->assertOk();
-        $this->saveTheAccountPage($customer)->assertOk();
+        $this->saveTheAccountPage($customer, [$this->fieldFor(self::CHANNEL) => 0])->assertOk();
 
         $this->assertSame(
-            [CustomerMarketingConsent::DECISION_GRANTED, CustomerMarketingConsent::DECISION_WITHDRAWN],
+            $this->oneRowPerPurpose(CustomerMarketingConsent::DECISION_GRANTED, CustomerMarketingConsent::DECISION_WITHDRAWN),
             $this->decisionsOf((int) $customer->id),
             'on the account page the customer is deciding, so unticking is a withdrawal and not a silence',
         );
@@ -143,20 +149,32 @@ class TheCustomerApiCarriesTheMarketingChoiceTest extends ApiAddressTestCase
         $this->saveTheAccountPage($customer, [$this->fieldFor(self::CHANNEL) => 1])->assertOk();
 
         $this->assertSame(
-            [CustomerMarketingConsent::DECISION_GRANTED],
+            $this->oneRowPerPurpose(CustomerMarketingConsent::DECISION_GRANTED),
             $this->decisionsOf((int) $customer->id),
             'the store is append-only, so a row per save would be noise rather than a trail',
         );
     }
 
-    public function test_a_channel_nobody_ticked_is_not_a_decision(): void
+    /** A build that shows no box posts no field, and somebody who was never asked has refused nothing. */
+    public function test_a_channel_the_build_did_not_ask_about_is_not_a_decision(): void
     {
         $this->askOnTheForms();
         $customer = $this->makeCustomer();
 
         $this->saveTheAccountPage($customer)->assertOk();
 
-        $this->assertSame([], $this->decisionsOf((int) $customer->id), 'an untouched box is not a decision, on any surface');
+        $this->assertSame([], $this->decisionsOf((int) $customer->id), 'a box nobody was shown is not a decision, on any surface');
+    }
+
+    /** What the app posts for a box it showed and the customer left empty is '0', and a no is written down. */
+    public function test_a_box_the_build_showed_and_the_customer_left_empty_is_filed_as_a_refusal(): void
+    {
+        $this->askOnTheForms();
+        $customer = $this->makeCustomer();
+
+        $this->saveTheAccountPage($customer, [$this->fieldFor(self::CHANNEL) => '0'])->assertOk();
+
+        $this->assertSame($this->oneRowPerPurpose(CustomerMarketingConsent::DECISION_WITHDRAWN), $this->decisionsOf((int) $customer->id));
     }
 
     public function test_the_api_writes_nothing_while_the_forms_switch_is_off(): void
@@ -197,10 +215,15 @@ class TheCustomerApiCarriesTheMarketingChoiceTest extends ApiAddressTestCase
         $answer = app(MarketingConsentChoice::class)->apiAsk();
 
         $this->assertTrue($answer['marketing_consent']['ask']);
-        $this->assertSame(MarketingConsent::PURPOSE_NEWSLETTER, $answer['marketing_consent']['purpose']);
-        $this->assertSame([self::CHANNEL], $answer['marketing_consent']['channels'], 'the channels the store asks about, in its own order');
+        $this->assertSame(MarketingConsent::PURPOSE_NEWSLETTER, $answer['marketing_consent']['purpose'], 'the builds in use were made against this one name');
+        $this->assertSame(MarketingConsent::PURPOSES, $answer['marketing_consent']['purposes'], 'and the answer in a box is filed for all of these');
         $this->assertSame(
-            [self::CHANNEL => $this->fieldFor(self::CHANNEL)],
+            ['email', 'whatsapp', 'push'],
+            $answer['marketing_consent']['channels'],
+            'the channels the store asks about, in its own order',
+        );
+        $this->assertSame(
+            ['email' => 'marketing_consent_email', 'whatsapp' => 'marketing_consent_whatsapp', 'push' => 'marketing_consent_push'],
             $answer['marketing_consent']['fields'],
             'the field name is the server\'s, so an app that reads it cannot post one the endpoint does not read',
         );
@@ -235,6 +258,7 @@ class TheCustomerApiCarriesTheMarketingChoiceTest extends ApiAddressTestCase
     public function test_the_profile_answer_says_which_choices_the_customer_holds(): void
     {
         $this->askOnTheForms();
+        Config::set('marketing.consent.channels_on_the_forms', [self::CHANNEL]);
         $customer = $this->makeCustomer();
 
         $this->assertSame(
@@ -251,7 +275,7 @@ class TheCustomerApiCarriesTheMarketingChoiceTest extends ApiAddressTestCase
             'and a grant shows as held, which is what the box must be ticked from',
         );
 
-        $this->saveTheAccountPage($customer)->assertOk();
+        $this->saveTheAccountPage($customer, [$this->fieldFor(self::CHANNEL) => 0])->assertOk();
 
         $this->assertSame(
             [self::CHANNEL => false],

@@ -72,6 +72,7 @@ class LedgerRowsAreAppendOnlyTest extends TestCase
      */
     private const EDITS_A_TABLE_NAMED_AT_RUN_TIME = [
         'app/Console/Commands/AnalyticsRollup.php' => 'prunes rows past their retention from the four analytics_* tables its own callers name as literals',
+        'app/Console/Commands/IdentityBackfillCanonicalPhoneCommand.php' => 'writes users.canonical_phone alone, and only with --write: the table is named as CustomerColumns::TABLE -- a constant of another class whose value is the literal \'users\', which this one-file reader does not resolve',
         'app/Http/Controllers/Admin/Settings/DatabaseSettingController.php' => 'empties the tables an admin ticks, and both ledgers are in TABLES_NEVER_EMPTIED, which LedgerTablesAreNeverEmptiedTest proves it honours',
         'app/Services/Catalog/ProductCodeIndex.php' => 'writes the unique code and barcode indexes of one table, named as self::TABLE -- a constant of this same class whose value is the literal \'products\', which this one-file reader does not resolve. Checked: the file names no other table and neither ledger appears in it anywhere',
         'app/Services/SalesChannels/Dispatch/BuyerEchoScrubber.php' => 'scrubs the buyer\'s words out of the three provider_* tables its own callers name as literals',

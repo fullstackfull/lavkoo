@@ -20,17 +20,16 @@ use Illuminate\Container\Attributes\Singleton;
  * Nothing is recorded while payment accounts are off, before the migration has run, for a gateway the owner has not listed, or for a market with no
  * active account — which is every payment today, including every Saudi one, so a payment starts, settles and refunds exactly as it does now.
  *
- * What a payment is read as is what it was stamped with, never a fresh resolution: `accountOf()` goes to the stamped id. A payment stamped with the
- * Kuwait account is started, verified and settled through the Kuwait account after that account has been edited, after it has been disabled, and after
- * another market's account has become the only active one.
+ * What a payment is read as is what it was stamped with, never a fresh resolution: `accountOf()` goes to the stamped id. So a payment stamped with the
+ * Kuwait account stays the Kuwait account's after that account has been edited, after it has been disabled, and after another market's account has
+ * become the only active one. Who acts on that is the gateway's own code. MyFatoorah starts, verifies, looks up, reconciles and refunds the payment
+ * through the stamped account, or refuses with a reason (App\Services\MyFatoorah\AccountThatTookThePayment). Paymob starts it with the stamped
+ * account's credentials and verifies its return against that account's secret (App\Services\Payments\GatewayReturnVerification).
  *
  * The stamp also records the ADDRESS this payment's confirmation is expected at (GCC-21): the company account's own notification address, or none,
  * which is read as the platform-wide address. It is the address and not the account id, because an account row can be deleted and `accountOf()` then
  * answers null — see PaymentTransactionRecord. Initiation sends that address to the gateway, and a gateway's platform-wide address reads it through
  * App\Services\Payments\ConfirmationAddresses to decide whether the payment in front of it is one it is expected to confirm.
- *
- * The gateway refund path does NOT read this yet (D2-16): it still goes to the one platform settings row, so a refund of a company's payment is not
- * drawn on that company's account. This is the single reader of the stamp that is missing, and it is named here rather than implied.
  *
  * WHICH account is stamped is App\Services\Payments\AccountOfTheSellingCompany's answer and not the registry's raw one: the market's account has to
  * belong to the company that sells in that market, which is the company the order of those same lines is stamped with. Its switch ships off, so the
@@ -61,7 +60,7 @@ final class PaymentAccountBinding
      */
     public function record(array $additionalData, string $gateway, string $currencyCode): array
     {
-        if (isset($additionalData[self::KEY]) || !$this->registry->isEnabled() || !$this->registry->covers(gateway: $gateway)) {
+        if (isset($additionalData[self::KEY]) || !$this->registry->isEnabled()) {
             return $additionalData;
         }
 
@@ -71,16 +70,38 @@ final class PaymentAccountBinding
             return $additionalData;
         }
 
-        // Not the registry's own answer: the account a market's money goes through has to be the account of the company that SELLS in that
-        // market, which is the company the order of those same lines is stamped with (AccountOfTheSellingCompany). The two readers answer
-        // from one place so that an order can never name one company while its money is drawn on another's merchant account.
-        $account = $this->accountOfTheSellingCompany->of(country: $market, gateway: $gateway, environment: $this->environmentFor(gateway: $gateway));
+        $account = $this->accountForANewPayment(gateway: $gateway);
 
         if ($account === null) {
             return $additionalData;
         }
 
         return $additionalData + [self::KEY => $this->recordFor(account: $account, market: $market, currencyCode: $currencyCode)->toStored()];
+    }
+
+    /**
+     * The account a payment of this gateway would be stamped with if it started in this request, or null for a payment that would carry no stamp.
+     *
+     * One answer for the payment that starts and for the checkout that offers it (App\Services\MyFatoorah\GatewayAvailability,
+     * App\Services\Storefront\GatewayCurrencyPolicy), so a gateway is offered on the strength of the very account that would take the money. Any
+     * spelling of the gateway's key names the same account.
+     */
+    public function accountForANewPayment(string $gateway): ?PaymentGatewayAccount
+    {
+        $gateway = PaymentGatewayCatalog::canonicalKey($gateway);
+
+        if (!$this->registry->isEnabled() || !$this->registry->covers(gateway: $gateway)) {
+            return null;
+        }
+
+        $market = StorefrontCatalog::country();
+
+        // Not the registry's own answer: the account a market's money goes through has to be the account of the company that SELLS in that
+        // market, which is the company the order of those same lines is stamped with (AccountOfTheSellingCompany). The two readers answer
+        // from one place so that an order can never name one company while its money is drawn on another's merchant account.
+        return $market === null
+            ? null
+            : $this->accountOfTheSellingCompany->of(country: $market, gateway: $gateway, environment: $this->environmentFor(gateway: $gateway));
     }
 
     /** What this payment was stamped with, or null for a payment that carries no stamp — which is every payment placed before the switch was thrown. */
@@ -145,9 +166,10 @@ final class PaymentAccountBinding
      *   NO STAMP AT ALL — every payment placed before any of this existed, every payment while accounts are off, and every payment of a market with no
      *   account of its own, the Saudi ones included.
      *
-     *   A STAMP WITH NO ADDRESS ON IT — a payment taken through a company account of a gateway that is notified at no address of its own, which is
-     *   every payment of the one gateway the owner's shipped list holds. It belongs to a company account and still expects the platform address,
-     *   because its gateway has no other to be told about. `toStored()` leaves the key out rather than storing a null.
+     *   A STAMP WITH NO ADDRESS ON IT — a payment taken through a company account that is notified at no address of its own: every Paymob account,
+     *   because that gateway sends no such notification, and a MyFatoorah account nobody has given a webhook token. It belongs to a company account and
+     *   still expects the platform address, because its gateway has no other to be told about. `toStored()` leaves the key out rather than storing a
+     *   null.
      *
      *   A STAMP WHOSE ADDRESS IS NOT USABLE TEXT — an empty string, a stored null, a list or a boolean under the key, which
      *   `PaymentTransactionRecord` reads as no address. `additional_data` is a JSON column this application is not the only writer of, so the shape is

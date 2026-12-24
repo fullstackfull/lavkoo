@@ -1,7 +1,7 @@
 # GCC-21 — Payment confirmation isolated per company and gateway account
 
 **Approved:** owner instruction of 2026-11-22 (see [DECISIONS.md](./DECISIONS.md), "Owner decisions, 2026-11-22").
-**Status:** approved intent, staged. Not started as code. **The new refusal must not be switched on before the initiation-side binding is complete** — that ordering is part of the approval, not an implementation choice.
+**Status, 2026-12-22:** stages A, B and C are in the code; the refusal ships off behind `GCC_PAYMENT_ONE_CONFIRMATION_ADDRESS`. Beside it, and behind no switch, a notification is believed only about a payment its own signer took (`App\Services\MyFatoorah\WebhookSigners`). What follows is the text as approved, written before the code. **The new refusal must not be switched on before the initiation-side binding is complete** — that ordering is part of the approval, not an implementation choice.
 
 ## What was approved
 

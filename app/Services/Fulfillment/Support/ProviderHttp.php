@@ -5,6 +5,7 @@ namespace App\Services\Fulfillment\Support;
 use App\Enums\Fulfillment\ProviderCode;
 use App\Models\ProviderApiLog;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
+use App\Services\Fulfillment\FulfillmentSchema;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -33,6 +34,7 @@ class ProviderHttp
      * @param array<string, string> $headers
      * @param array<string, mixed>|null $json
      * @param array<string, mixed> $query
+     * @param int|null $accountId the country's own account the call is made on, null for the platform-wide one: kept beside the call
      */
     public function send(
         ProviderCode $provider,
@@ -43,6 +45,7 @@ class ProviderHttp
         ?array $json = null,
         array $query = [],
         ?int $fulfillmentId = null,
+        ?int $accountId = null,
     ): HttpResult {
         if (!config('fulfillment.enabled', false)) {
             throw new ProviderUnavailableException('Fulfillment integrations are disabled (FULFILLMENT_INTEGRATIONS_ENABLED is off); nothing was sent.');
@@ -92,7 +95,7 @@ class ProviderHttp
             $result = $this->fromConnectionFailure($exception, $correlationId, $this->elapsedMs($started));
         }
 
-        $this->log($provider, $operation, $method, $url, $headers, $json, $query, $fulfillmentId, $result);
+        $this->log($provider, $operation, $method, $url, $headers, $json, $query, $fulfillmentId, $accountId, $result);
 
         return $result;
     }
@@ -166,6 +169,7 @@ class ProviderHttp
         ?array $json,
         array $query,
         ?int $fulfillmentId,
+        ?int $accountId,
         HttpResult $result,
     ): void {
         try {
@@ -198,7 +202,7 @@ class ProviderHttp
                 'error_class' => $result->ok() ? null : $result->kind,
                 'error_message' => $result->ok() ? null : SecretRedactor::truncate(PiiRedactor::redactText($result->message()), 500),
                 'duration_ms' => $result->durationMs,
-            ]);
+            ] + ($accountId !== null && FulfillmentSchema::shipmentsNameTheirAccount() ? ['fulfillment_account_id' => $accountId] : []));
         } catch (Throwable $exception) {
             Log::warning('Provider API call could not be logged.', ['operation' => $operation, 'error' => PiiRedactor::scrub($exception->getMessage())]);
         }

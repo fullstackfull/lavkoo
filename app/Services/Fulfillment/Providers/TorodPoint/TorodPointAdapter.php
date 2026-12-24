@@ -17,6 +17,7 @@ use App\Services\Fulfillment\Contracts\HandlesWebhooks;
 use App\Services\Fulfillment\Contracts\ProviderAdapter;
 use App\Services\Fulfillment\Contracts\ProvidesShippingLabel;
 use App\Services\Fulfillment\Contracts\ReconcilesSubmissions;
+use App\Services\Fulfillment\Contracts\ServesOneAccount;
 use App\Services\Fulfillment\Data\CancellationResult;
 use App\Services\Fulfillment\Data\CapabilityState;
 use App\Services\Fulfillment\Data\ConnectionTestResult;
@@ -30,9 +31,13 @@ use App\Services\Fulfillment\FieldMapStore;
 use App\Services\Fulfillment\InventorySyncService;
 use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\ProviderMappingService;
+use App\Services\Fulfillment\ShipmentAccounts;
 use App\Services\Fulfillment\Support\AppTime;
 use App\Services\Fulfillment\Support\FieldMap;
 use App\Services\Fulfillment\Support\HttpResult;
+use App\Services\Fulfillment\Support\PricesOfAnAccount;
+use App\Services\Fulfillment\Support\ProductsOfAnAccount;
+use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\ProviderCurrency;
 use App\Services\Fulfillment\Support\ProviderSyncRecorder;
@@ -41,6 +46,7 @@ use App\Services\Fulfillment\Support\DestinationCountry;
 use App\Services\Fulfillment\Support\MarketPhone;
 use App\Services\Fulfillment\Support\PiiRedactor;
 use App\Services\Fulfillment\Support\SecretRedactor;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -62,8 +68,12 @@ use Throwable;
  * Not documented, so not claimed: any inventory/stock-level endpoint, whether the product list returns
  * stock, the Add Order response shape, a warehouse-order cancel, a warehouse-order status lookup, the
  * `codCollectionMethod` values. Each is gated, verified, or left to a human.
+ *
+ * It speaks for ONE company's account: the one `forAccount()` built it for, and the platform-wide one as the container builds it. Its settings,
+ * its credentials, its field maps, its city list and its reading times are that account's; what it reads is written on the products that account
+ * serves; and a webhook handed to it is about a shipment that account sent, or about none.
  */
-class TorodPointAdapter implements ProviderAdapter, ReconcilesSubmissions, HandlesWebhooks, ProvidesShippingLabel
+class TorodPointAdapter implements ProviderAdapter, ReconcilesSubmissions, HandlesWebhooks, ProvidesShippingLabel, ServesOneAccount
 {
     /** How long a warehouse figure on a mapping stays the word on that product's stock (longer when the sync interval is: see stockFreshSince). */
     public const STOCK_FRESH_HOURS = 6;
@@ -97,7 +107,26 @@ class TorodPointAdapter implements ProviderAdapter, ReconcilesSubmissions, Handl
         private readonly ProviderSyncRecorder $sync,
         private readonly TorodInvoiceRoundTrip $invoiceRoundTrip,
         private readonly TorodStockConfirmation $stockConfirmation,
+        private readonly ?ProviderAccount $account = null,
     ) {
+    }
+
+    public function forAccount(ProviderAccount $account): self
+    {
+        return new self(
+            connections: $this->connections->forAccount($account),
+            fulfillment: $this->fulfillment->forAccount($account),
+            lastmile: $this->lastmile->forAccount($account),
+            cities: $this->cities->forAccount($account),
+            payloads: $this->payloads,
+            fieldMaps: $this->fieldMaps->forAccount($account),
+            staging: $this->staging,
+            inventory: $this->inventory,
+            sync: $this->sync->ofAccount($account->country),
+            invoiceRoundTrip: $this->invoiceRoundTrip->forAccount($account),
+            stockConfirmation: $this->stockConfirmation->forAccount($account),
+            account: $account,
+        );
     }
 
     /** @return array<string, mixed> */
@@ -223,7 +252,7 @@ class TorodPointAdapter implements ProviderAdapter, ReconcilesSubmissions, Handl
             if ($mapping === null || !$mapping->isApproved()) {
                 return PreflightResult::hold(HoldReason::MAPPING_NOT_APPROVED, '#' . $item->product_id);
             }
-            if ($this->knownToBeOutOfStock($mapping, $item->quantity)) {
+            if ($mapping->isStillTheOneOf($item, $config->country) && $this->knownToBeOutOfStock($mapping, $item->quantity)) {
                 return PreflightResult::hold(HoldReason::STOCK_UNAVAILABLE, '#' . $item->product_id);
             }
         }
@@ -481,6 +510,9 @@ class TorodPointAdapter implements ProviderAdapter, ReconcilesSubmissions, Handl
      * The ids of OUR shipments that carry this value in one of the given columns — every one of them, so a value two
      * shipments share is seen as the ambiguity it is rather than resolving to the first row.
      *
+     * Only of the shipments this account sent: a reference is a number of one company's account, and what one account says is never about a
+     * shipment of another.
+     *
      * @param list<string> $columns
      * @return list<int>
      */
@@ -490,7 +522,7 @@ class TorodPointAdapter implements ProviderAdapter, ReconcilesSubmissions, Handl
             return [];
         }
 
-        return ProviderFulfillment::where('provider', $this->code()->value)
+        return $this->shipmentsOfThisAccount()
             ->where(static function ($query) use ($columns, $value): void {
                 foreach ($columns as $column) {
                     $query->orWhere($column, $value);
@@ -544,10 +576,22 @@ class TorodPointAdapter implements ProviderAdapter, ReconcilesSubmissions, Handl
     private function unclaimed(ProviderFulfillment $fulfillment, string $column, string $value): bool
     {
         return $fulfillment->{$column} === null
-            && !ProviderFulfillment::where('provider', $this->code()->value)
+            && !$this->shipmentsOfThisAccount()
                 ->where($column, $value)
                 ->whereKeyNot($fulfillment->id)
                 ->exists();
+    }
+
+    /** @return Builder<ProviderFulfillment> */
+    private function shipmentsOfThisAccount(): Builder
+    {
+        return ShipmentAccounts::narrow(ProviderFulfillment::where('provider', $this->code()->value), $this->speaksFor());
+    }
+
+    /** The account it was built for, and the platform-wide one as the container builds it. */
+    private function speaksFor(): ProviderAccount
+    {
+        return $this->account ?? ProviderAccount::ofCountry(provider: $this->code(), country: ProviderConnectionManager::PLATFORM_WIDE);
     }
 
     /**
@@ -694,7 +738,7 @@ class TorodPointAdapter implements ProviderAdapter, ReconcilesSubmissions, Handl
             ];
         }
 
-        $stats = $this->staging->stage($this->code(), 'api', $records) + ['unidentified' => $unidentified];
+        $stats = $this->staging->stage($this->code(), 'api', $records, $this->speaksFor()->country) + ['unidentified' => $unidentified];
         $this->sync->succeeded($this->code()->value, ProviderSyncRecorder::PRODUCTS, $stats);
 
         return ['ok' => true, 'stats' => $stats, 'verified' => $stored->verified];
@@ -752,7 +796,7 @@ class TorodPointAdapter implements ProviderAdapter, ReconcilesSubmissions, Handl
             $figures[$id] = array_key_exists($id, $figures) && $figures[$id] !== $figure ? null : $figure;
         }
 
-        $stats = $this->inventory->applyToAssignedProducts($this->code(), $figures, $readStartedAt);
+        $stats = $this->inventory->applyToAssignedProducts($this->code(), $figures, $readStartedAt, $config);
         if ($stats['invalid'] + $stats['unsupported'] + $stats['absent'] > 0 && $stats['updated'] + $stats['unchanged'] === 0) {
             return $this->failed(ProviderSyncRecorder::INVENTORY, 'No product assigned to the warehouse received a usable quantity at the confirmed stock path (missing, unusable or no longer matching); no stock was changed.');
         }
@@ -837,7 +881,12 @@ class TorodPointAdapter implements ProviderAdapter, ReconcilesSubmissions, Handl
                 $skipped[(int) $product->id] = 'variants_not_supported';
                 continue;
             }
-            $price = app(ProviderCurrency::class)->fromStored($product->unit_price);
+            // Nor one that is sold in a shop another account serves: this warehouse would be holding another country's goods.
+            if (!$config->servesTheShopOf(ProductsOfAnAccount::marketOf($product))) {
+                $skipped[(int) $product->id] = 'sold_in_a_shop_of_another_account';
+                continue;
+            }
+            $price = PricesOfAnAccount::of(currency: app(ProviderCurrency::class), account: $config, market: ProductsOfAnAccount::marketOf($product))->fromStored($product->unit_price);
             $list[] = array_replace(array_filter([
                 'externalId' => (int) $product->id,
                 'name' => $product->name,
@@ -882,6 +931,7 @@ class TorodPointAdapter implements ProviderAdapter, ReconcilesSubmissions, Handl
                     externalName: $source['name'] ?? null,
                     approvedBy: $adminId,
                     source: 'warehouse_push',
+                    account: $config,
                 );
             } catch (InvalidArgumentException $refusal) {
                 // The warehouse has the product but this store may not map it (it changed owner meanwhile): say so, and carry on with the rest.
@@ -996,7 +1046,7 @@ class TorodPointAdapter implements ProviderAdapter, ReconcilesSubmissions, Handl
 
         return new NormalizedEvent(
             type: 'lastmile',
-            dedupeKey: hash('sha256', implode('|', ['torod_point', 'lastmile', (string) $barcode, $status, $this->scalarText($payload['time'] ?? null) ?? '', (string) $postponed])),
+            dedupeKey: hash('sha256', implode('|', [$this->sender(), 'lastmile', (string) $barcode, $status, $this->scalarText($payload['time'] ?? null) ?? '', (string) $postponed])),
             references: [
                 'barcode' => (string) $barcode,
                 'package_id' => $this->scalarText($payload['packageid'] ?? null),
@@ -1026,13 +1076,21 @@ class TorodPointAdapter implements ProviderAdapter, ReconcilesSubmissions, Handl
 
         return new NormalizedEvent(
             type: 'fulfillment',
-            dedupeKey: hash('sha256', implode('|', ['torod_point', 'fulfillment', (string) $barcode, $status, (string) $package])),
+            dedupeKey: hash('sha256', implode('|', [$this->sender(), 'fulfillment', (string) $barcode, $status, (string) $package])),
             references: ['barcode' => (string) $barcode, 'package_barcode' => $package],
             providerStatus: $status,
             occurredAt: null,
             informational: true,
             warehouseStatus: $status,
         );
+    }
+
+    /** Who said it, for telling an event from its repetition: two accounts can report the same package number, and neither report is the other's. */
+    private function sender(): string
+    {
+        $account = $this->speaksFor();
+
+        return $this->code()->value . ($account->isPlatformWide() ? '' : ':' . $account->country);
     }
 
     /**

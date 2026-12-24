@@ -1,0 +1,9 @@
+{
+    "body": {
+        "limit": 10,
+        "offset": 1,
+        "products": null,
+        "total_size": 0
+    },
+    "status": 200
+}

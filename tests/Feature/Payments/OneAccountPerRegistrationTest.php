@@ -133,6 +133,37 @@ class OneAccountPerRegistrationTest extends TestCase
         );
     }
 
+    /**
+     * While numbers are compared a claim is made on the NUMBER, so two deliveries that spell it two ways wait on one key; while strings are
+     * compared each spelling is a claim of its own, which is what the lookup beside it can find.
+     */
+    public function test_two_spellings_of_one_number_are_one_claim_exactly_while_the_lookup_compares_numbers(): void
+    {
+        $this->installTheRegister();
+        $claimOf = function (string $phone): array {
+            DB::table(OneAccountPerRegistration::TABLE)->delete();
+            $this->register->registerOnce(
+                email: null,
+                phone: $phone,
+                find: static fn () => null,
+                create: static fn () => User::create(['f_name' => 'Sara', 'phone' => $phone]),
+            );
+
+            return DB::table(OneAccountPerRegistration::TABLE)->pluck('identity')->all();
+        };
+
+        config(['gcc.identity.canonical_phone.checked' => true]);
+        foreach ([self::PHONE, '+966 55 765 4321', '00966557654321', '٠٥٥٧٦٥٤٣٢١'] as $spelling) {
+            $this->assertSame(['phone:+966557654321'], $claimOf($spelling));
+        }
+        $this->assertSame(['phone:+447911123456'], $claimOf('+447911123456'), 'a number no market can judge is claimed as it was typed');
+
+        config(['gcc.identity.canonical_phone.checked' => false]);
+        foreach ([self::PHONE, '+966 55 765 4321'] as $spelling) {
+            $this->assertSame(["phone:{$spelling}"], $claimOf($spelling));
+        }
+    }
+
     public function test_a_registration_naming_neither_an_email_nor_a_phone_keeps_todays_behaviour(): void
     {
         $this->installTheRegister();

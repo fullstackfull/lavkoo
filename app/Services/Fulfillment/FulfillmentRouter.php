@@ -2,14 +2,14 @@
 
 namespace App\Services\Fulfillment;
 
-use App\Services\Fulfillment\ProviderRegistry;
 use App\Services\Fulfillment\Contracts\ProviderIdentity;
 use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Enums\Fulfillment\HoldReason;
 use App\Models\Order;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentItem;
-use App\Services\Fulfillment\Support\WhatACourierIsPaidIn;
+use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
+use App\Services\Fulfillment\Support\ProviderConfig;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -33,6 +33,7 @@ class FulfillmentRouter
         private readonly FulfillmentMoney $money,
         private readonly FulfillmentQueue $queue,
         private readonly ProviderRegistry $registry,
+        private readonly ShipmentAccounts $accounts,
     ) {
     }
 
@@ -64,14 +65,15 @@ class FulfillmentRouter
                 if ($provider === null) {
                     continue;
                 }
-                if (!$this->eligibility->isEligible($order, $this->connections->config($provider))) {
+                $account = $this->accountOf($items, $provider);
+                if (!$this->eligibility->isEligible($order, $account ?? $this->connections->config($provider))) {
                     continue;
                 }
                 if ($this->hasLiveFulfillment($orderId, $provider)) {
                     continue;
                 }
 
-                $fulfillment = $this->create($order, $provider, $items, $allItems);
+                $fulfillment = $this->create($order, $provider, $items, $allItems, $account);
                 if ($fulfillment !== null) {
                     $created[] = $fulfillment->id;
                     if ($fulfillment->status === FulfillmentStatus::Pending) {
@@ -110,7 +112,12 @@ class FulfillmentRouter
                 return;
             }
 
-            $money = $this->money->assess($order, $provider, $fulfillment->items()->get(), $this->money->allItems($order->id));
+            $account = $this->accounts->settingsOf($fulfillment);
+            if ($account === null) {
+                return;
+            }
+
+            $money = $this->money->assess($order, $provider, $fulfillment->items, $this->money->allItems($order->id), $account);
             if ($money->blockedReason !== null) {
                 return;
             }
@@ -133,28 +140,46 @@ class FulfillmentRouter
     }
 
     /**
+     * The account these lines were placed under, or null when it cannot be used. The shipment is made all the same and held, where a person
+     * sees it: an order whose account has gone must not wait where nobody looks.
+     *
+     * @param Collection<int, ProviderFulfillmentItem> $lines
+     */
+    private function accountOf(Collection $lines, ProviderIdentity $provider): ?ProviderConfig
+    {
+        try {
+            return $this->accounts->placedUnder(lines: $lines, provider: $provider);
+        } catch (ProviderUnavailableException) {
+            return null;
+        }
+    }
+
+    /**
      * @param Collection<int, ProviderFulfillmentItem> $items
      * @param Collection<int, ProviderFulfillmentItem> $allItems
+     * @param ProviderConfig|null $account the account the shipment goes out on, null when it cannot be used
      */
-    private function create(Order $order, ProviderIdentity $provider, Collection $items, Collection $allItems): ?ProviderFulfillment
+    private function create(Order $order, ProviderIdentity $provider, Collection $items, Collection $allItems, ?ProviderConfig $account): ?ProviderFulfillment
     {
         $generation = (int) ProviderFulfillment::where('order_id', $order->id)->where('provider', $provider->code())->max('generation') + 1;
         $itemIds = $items->pluck('id')->sort()->values()->all();
-        $money = $this->money->assess($order, $provider, $items, $allItems);
+        $money = $this->money->assess($order, $provider, $items, $allItems, $account);
+        $hold = $account === null ? HoldReason::ACCOUNT_MISSING : $money->blockedReason;
+        // Named from the first moment, so a shipment that waits for something is seen on the page of its own account and of no other.
+        $under = $account === null ? [] : ShipmentAccounts::stamp($account);
 
         try {
-            $fulfillment = DB::transaction(static function () use ($order, $provider, $generation, $itemIds, $money): ProviderFulfillment {
+            $fulfillment = DB::transaction(static function () use ($order, $provider, $generation, $itemIds, $money, $hold, $under): ProviderFulfillment {
                 return ProviderFulfillment::create([
                     'reference' => $order->id . '-' . $provider->referenceCode() . $generation,
                     'order_id' => $order->id,
                     'provider' => $provider->code(),
                     'generation' => $generation,
                     'idempotency_key' => hash('sha256', implode('|', ['v1', $order->id, $provider->code(), $generation, implode(',', $itemIds)])),
-                    'status' => $money->blockedReason === null ? FulfillmentStatus::Pending : FulfillmentStatus::Held,
-                    'hold_reason' => $money->blockedReason,
-                    'currency' => WhatACourierIsPaidIn::forOrder($order, $provider->code()),
+                    'status' => $hold === null ? FulfillmentStatus::Pending : FulfillmentStatus::Held,
+                    'hold_reason' => $hold,
                     'created_by_type' => 'system',
-                ] + $money->columns());
+                ] + $money->columns() + $under);
             });
         } catch (UniqueConstraintViolationException) {
             // A concurrent router created this exact fulfillment first. Nothing to do.

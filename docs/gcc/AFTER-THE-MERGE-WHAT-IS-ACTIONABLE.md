@@ -63,7 +63,8 @@ can start on, read from the tracker rather than guessed:
 - **E** — admin-cancelled non-POS wallet-paid order returning its debit once; one rule for points across admin, vendor, seller
   API and delivery-man deliveries; points per LINE on delivery and refund; one helper for points-to-wallet, refund and referral.
 - **D** — BNPL has no code on any branch (the order created only after an authorised payment, and capture/cancel/partial refund
-  recorded per attempt and idempotent). This is the largest unwritten block in the list.
+  recorded per attempt and idempotent). This is the largest unwritten block in the list. (2026-12-22: the
+  platform's half is built and ships off; one provider's adapter and account are what is missing.)
 - **A** — a storefront identity distinct from its country; owner scope on ledgers, coupons, banners, shipping methods, flash
   deals and theme versions.
 - **G** — every sensitive action writing an audit line with actor, country scope and before-and-after, failing closed when it

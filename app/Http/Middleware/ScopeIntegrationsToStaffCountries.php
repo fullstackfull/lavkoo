@@ -77,7 +77,7 @@ class ScopeIntegrationsToStaffCountries
      * Whether the employee may work with everything one part of a rule named. Each kind is answered by the method of `StaffCountryScope`
      * that owns that question, so the rule of which market a thing belongs to stays in one place per thing.
      *
-     * @param array{products?: list<int>, orders?: list<int>, locations?: list<int>, accounts?: list<int>, countries?: list<string>, default_market?: bool} $claim
+     * @param array{products?: list<int>, orders?: list<int>, locations?: list<int>, accounts?: list<int>, countries?: list<string>} $claim
      */
     private function answers(array $claim): bool
     {
@@ -90,7 +90,6 @@ class ScopeIntegrationsToStaffCountries
         return $this->scope->coversEveryProduct(productIds: $claim['products'] ?? [])
             && $this->scope->coversEveryOrder(orderIds: $claim['orders'] ?? [])
             && $this->scope->coversEveryInventoryLocation(locationIds: $claim['locations'] ?? [])
-            && $this->scope->coversEveryChannelAccount(accountIds: $claim['accounts'] ?? [])
-            && (!($claim['default_market'] ?? false) || $this->scope->coversTheDefaultMarket());
+            && $this->scope->coversEveryChannelAccount(accountIds: $claim['accounts'] ?? []);
     }
 }

@@ -548,12 +548,14 @@ trait PushNotificationTrait
 
 
     /**
-     * Device wise notification send
+     * One push to the holders of a topic, or of the combination of topics a condition names.
+     *
      * @param array|object $data
      * @param string $topic
+     * @param string|null $condition an expression over at most five topics ({@see \App\Services\Notification\OnePushPerDevice}), instead of the topic
      * @return bool|string
      */
-    protected function sendPushNotificationToTopic(array|object $data, string $topic = 'sixvalley'): bool|string
+    protected function sendPushNotificationToTopic(array|object $data, string $topic = 'sixvalley', ?string $condition = null): bool|string
     {
         $postData = [
             'message' => [
@@ -585,6 +587,13 @@ trait PushNotificationTrait
                 ]
             ]
         ];
+
+        // One message has one address: the push service refuses a message that names both.
+        if ($condition !== null) {
+            unset($postData['message']['topic']);
+            $postData['message']['condition'] = $condition;
+        }
+
         return $this->sendNotificationToHttp($postData);
     }
 
@@ -612,11 +621,13 @@ trait PushNotificationTrait
         // no screen and no counter, and the only way to find out was for a customer to say the push never arrived. What FAILED is this
         // channel's own judgement rather than an exception -- FCM answers an HTTP 401 for a revoked account without throwing anything --
         // so the predicate below is what decides, and whatever it calls a failure is logged and retried as one.
+        [$recipientType, $sentTo] = is_array($data) ? $this->addressOfAPush((array) ($data['message'] ?? [])) : [null, null];
+
         return app(SendsWithinABudget::class)->send(
             channel: NotificationAttemptLog::CHANNEL_PUSH,
             templateKey: is_array($data) ? (string) ($data['message']['data']['type'] ?? 'push') : 'push',
-            recipientType: is_array($data) ? (isset($data['message']['topic']) ? 'topic' : 'device') : null,
-            sentTo: is_array($data) ? (string) ($data['message']['topic'] ?? $data['message']['token'] ?? '') : null,
+            recipientType: $recipientType,
+            sentTo: $sentTo,
             send: fn (): mixed => $this->postOnePush($data),
             succeeded: static fn (mixed $answer): bool => is_object($answer) && method_exists($answer, 'successful')
                 ? (bool) $answer->successful()
@@ -626,6 +637,23 @@ trait PushNotificationTrait
             // marketing blast, a broadcast -- is a replay of nothing and is never suppressed.
             about: MessageIdentity::subjectOf(is_array($data) ? (array) ($data['message']['data'] ?? []) : []),
         );
+    }
+
+    /**
+     * What a push is addressed to, as the attempt log files it: a topic, a condition over several topics, or one device.
+     *
+     * @param array<string, mixed> $message
+     * @return array{string, string}
+     */
+    private function addressOfAPush(array $message): array
+    {
+        foreach (['topic', 'condition'] as $kind) {
+            if (isset($message[$kind])) {
+                return [$kind, (string) $message[$kind]];
+            }
+        }
+
+        return ['device', (string) ($message['token'] ?? '')];
     }
 
     /**

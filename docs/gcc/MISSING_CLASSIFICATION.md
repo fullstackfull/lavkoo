@@ -101,7 +101,7 @@ production data, or a legal review — not on effort here.
 |---|---|---|
 | A Storefront has an identity distinct from its Country | `axis-a-six-country-base-and-customer-identity.md`:209 | GCC-01's design decision: storefront identity needs a new key across the whole schema |
 | Ledgers, coupons, banners, shipping methods, flash deals and theme versions carry an owner scope -- FOUR of the six do, and what is left is exactly th | `axis-a-six-country-base-and-customer-identity.md`:232 | giving either a column is GCC-17's decision -- who owns a promotion's market |
-| Fulfillment and Delivery Syria webhooks, the POS and the marketplace order materializer resolve their storefront from their account or order | `axis-a-six-country-base-and-customer-identity.md`:300 | two of the four surfaces are the owner's; waits on I2-09.0 (I2-09.1 was answered 2026-12-22, DECISIONS.md, d:383) |
+| Fulfillment and Delivery Syria webhooks, the POS and the marketplace order materializer resolve their storefront from their account or order | `axis-a-six-country-base-and-customer-identity.md`:300 | built, all four surfaces, and decided on 2026-12-22 (DECISIONS.md, `a:302`) |
 | A second account for the same canonical number is refused in every creation path -- **the five self-service paths are built and proven and every other | `axis-a-six-country-base-and-customer-identity.md`:574 | the canonical column needs the owner's open decision and a migration over live data |
 | Deleting an account retires it without orphaning orders or ledger rows, and refuses while balances are unsettled | `axis-a-six-country-base-and-customer-identity.md`:772 | the orders clause is the retention-versus-anonymisation decision, the owner's and legal's |
 | A seller's customer search returns only customers they may serve | `axis-a-six-country-base-and-customer-identity.md`:773 | the card names an owner decision in its own words |
@@ -112,7 +112,7 @@ production data, or a legal review — not on effort here.
 | The Saudi account keeps today's values as explicit per-account defaults and its provider output stays byte for byte the same -- half of it is done: th | `axis-c-inventory-and-fulfillment.md`:349 | the card names an owner decision in its own words |
 | The unit of the stored amounts is explicit and equals the order currency | `axis-d-orders-checkout-and-payments.md`:141 | the card names an owner decision in its own words |
 | KWD, BHD and OMR amounts keep three decimals through order, wallet and commission -- the **commission** half is now done and the **order** and **walle | `axis-d-orders-checkout-and-payments.md`:143 | the card names an owner decision in its own words |
-| A guest order, cart or address cannot be reached by knowing or guessing the guest id | `axis-d-orders-checkout-and-payments.md`:354 | the card names an owner decision in its own words |
+| A guest order, cart or address cannot be reached by knowing or guessing the guest id | `axis-d-orders-checkout-and-payments.md`:354 | the card names an owner decision in its own words the owner's delegation decided it on 2026-12-22, and the criterion is met |
 | A BNPL method is offered only where the storefront's account has it enabled for the order's currency and amount range | `axis-d-orders-checkout-and-payments.md`:458 | blocked on the owner's Q-09 and Q-33, the written provider confirmation per market |
 | A BNPL order is created only after the provider reports an authorised payment whose amount and currency match the stored payment | `axis-d-orders-checkout-and-payments.md`:459 | owner-blocked: the adapter is forbidden before Q-09 and Q-33 are answered |
 | Capture, cancel and partial refund are recorded per attempt and are idempotent | `axis-d-orders-checkout-and-payments.md`:460 | owner-blocked: the same adapter, the same Q-09 and Q-33 |
@@ -128,8 +128,8 @@ production data, or a legal review — not on effort here.
 | One reward is one amount on a multi-currency store | `axis-e-wallets-loyalty-and-financial-records.md`:350 | a financial decision with three costed options, not a coding task |
 | The reward is credited to the wallet of the market where the order was placed | `axis-e-wallets-loyalty-and-financial-records.md`:352 | the card names an owner decision in its own words |
 | Admin, vendor and seller-app POS debit the same cent amount as checkout | `axis-e-wallets-loyalty-and-financial-records.md`:370 | the card names an owner decision in its own words |
-| The four wallet writers apply one conversion, with no double conversion | `axis-e-wallets-loyalty-and-financial-records.md`:371 | what a stored unit is worth is open financial decision 1; measured, not fixed |
-| Points-to-wallet, refund and referral credits are computed with the same helper | `axis-e-wallets-loyalty-and-financial-records.md`:372 | the card names an owner decision in its own words |
+| The four wallet writers apply one conversion, with no double conversion | `axis-e-wallets-loyalty-and-financial-records.md`:371 | decided and built on 2026-12-22 (financial decision 12); what is left is behind its setting |
+| Points-to-wallet, refund and referral credits are computed with the same helper | `axis-e-wallets-loyalty-and-financial-records.md`:372 | the card names an owner decision in its own words; built on 2026-12-22 behind the setting of financial decision 12 |
 | A conversion credits what was paid | `axis-e-wallets-loyalty-and-financial-records.md`:412 | the mechanism is dormant and the policy is the owner's |
 | The credit goes to the wallet of the market where it was made | `axis-e-wallets-loyalty-and-financial-records.md`:413 | waits on E-01, which balance is the authority |
 | A publish in AE does not clear SA's cached theme and does not wake SA's apps | `axis-f-themes-and-brand.md`:45 | that restatement is the owner's to accept; the wake half is documented as global |
@@ -198,7 +198,7 @@ production data, or a legal review — not on effort here.
 | Each step is rehearsed on a disposable copy before it touches live data | `axis-m-security-tests-and-deployment.md`:994 | the card names production, a provider, a device or human review |
 | No migration is created and run on live data | `axis-m-security-tests-and-deployment.md`:995 | the card names production, a provider, a device or human review |
 | Each finding names a file, a line and VERIFIED or INFERRED | `axis-m-security-tests-and-deployment.md`:1086 | another Claude account's audit report, usable only with the author's agreement |
-| The lost verifiers finished and the checker is in the repository | `axis-m-security-tests-and-deployment.md`:1298 | neither can be re-run from here |
+| The lost verifiers finished and the checker is in the repository | `axis-m-security-tests-and-deployment.md`:1298 | corrected 2026-12-22: both can be run. The CI re-read is finished ([`CI_OF_THE_BATCH_OF_2026-11-17.md`](CI_OF_THE_BATCH_OF_2026-11-17.md)); the completeness pass is one reading of every row that is not MET, and its answers are awaited |
 | A per-head CI table is published on GitHub and every head has a run | `axis-m-security-tests-and-deployment.md`:1407 | dispatching runs is not this round's to do: eight app heads lack runs |
 
 ## How to use this
@@ -226,7 +226,7 @@ are held by, which is why they are listed here and not only on their cards:
 
 | what holds it | rows |
 |---|---|
-| an **owner decision** (C in this file's buckets) | `axis-i`:329 (waits on Q-04, both halves built and driven), `axis-d`:53 (needs a writer for `products.legal_entity_id`, and what a product's company should be is the owner's), `axis-m`:775 (needs the list of document types) |
+| an **owner decision** (C in this file's buckets) | `axis-i`:329 (waits on Q-04, both halves built and driven), `axis-d`:53 (left this bucket on 2026-12-22: the writer exists and stamps the company registered for the product's country), `axis-m`:775 (needs the list of document types) |
 | **another of our own repositories' CI** (D, and the kind this file's round-12 note asked to be checked) | `axis-m`:130 and M2-14's first clause, whose five Dart tests belong to the app track |
 | **production or staging access** (D) | `axis-m`:288, :332, :1011, :1148 |
 | a **process fact no repository test can see** (D) | `axis-m`:24, :45, :46, :48, :428, :1382, :1402 -- what somebody typed at a shell, the order of approvals in git history |

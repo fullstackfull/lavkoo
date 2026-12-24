@@ -37,6 +37,8 @@ class User extends Authenticatable
      */
     protected $hidden = [
         'password', 'remember_token',
+        // The platform's own bookkeeping about an account, hidden here as `App\Models\User` hides it.
+        'canonical_phone', 'added_by_seller_id',
     ];
 
     /**

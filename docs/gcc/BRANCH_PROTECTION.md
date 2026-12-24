@@ -1,31 +1,65 @@
 # Protecting `main`: the exact rule, for a person to apply
 
-Register item DR-4 and requirement M1-16 of the master tracker. **Nothing here is applied.** Branch protection, rulesets and repository settings are not something the autonomous sessions may change (charter section 4); this file is the exact rule so that the owner, or an administrator the owner names, can apply it in a few minutes and so that the result can be checked. The reading side IS possible and was done: **measured 2026-12-18**, `repos/{owner}/{repo}/rules/branches/main` answers 0 rules and `repos/{owner}/{repo}/branches/main` answers `protected: false` with `required_status_checks.enforcement_level: off`, in `lavkoo`, `lavkooapp` and `lavkooappseller` alike -- so `main` has no ruleset and no classic protection in any of the three, and the rule below is unapplied rather than unknown. This passage used to say the reading was not possible from the session's network because "the proxy refuses the settings endpoints"; that was wrong twice over. The proxy allows `api.github.com`. The single endpoint that refuses is `branches/main/protection` (403 `Resource not accessible by integration` -- GitHub's own answer, carrying GitHub's `documentation_url`, not a proxy error), and it refuses because it returns the detail OF a protection rule and needs admin to do it, while `branches/main` reports whether there is one at all and needs no admin. Applying the rule is still an administrator's act, so read those two endpoints again to check the result rather than trusting this paragraph.
+Register item DR-4 and requirement M1-16 of the master tracker. The owner approved this rule on 2026-12-19 ([decision 40](DECISIONS.md)). **Nothing here is applied.** Branch protection, rulesets and repository settings are not something the autonomous sessions may change (charter section 4); this file is the exact rule so that the owner, or an administrator the owner names, can apply it in a few minutes and so that the result can be checked.
+
+What is in force is read and not remembered:
+
+```bash
+php docs/gcc/tools/compare_branch_protection.php
+```
+
+It reads the live rule of `main` and the checks its head really reported, in `lavkoo`, `lavkooapp` and `lavkooappseller`, and says what differs from this file. It changes nothing: every call is a GET that needs no administrator. **Read 2026-12-22: no rule is in force in any of the three**, the same answer as on 2026-12-18. The one endpoint that refuses a reader is `branches/main/protection` (403 `Resource not accessible by integration`, GitHub's own answer): it returns the detail of a rule of the older kind and is for administrators, as is the list of who may bypass a rule.
+
+## The order that does not lock `main`
+
+Applied in one go today, the approved rule would stop every merge, for two reasons:
+
+- **One of its checks is reported by nobody yet.** `Every test and gate passed or was skipped` is a job of the branch of pull request 233. The workflow of `main` does not hold it, and a required check that nobody reports stays pending for ever.
+- **Nobody is named who could give the approval it asks for.** One account opened all 297 pull requests of the three repositories, the same account is the only code owner, and GitHub does not take the approval of a pull request from its own author. A second account can write to the customer app, where it pushed onto `main` on 2026-11-21, 2026-11-25 and 2026-12-22; whether the person behind it reviews anything is for the owner to say.
+
+So it goes on in three steps. Each of them is the owner's act:
+
+| Step | What | Where | When |
+|---|---|---|---|
+| **1** | merge pull request 233, which brings the job and this file | `lavkoo` | when the owner decides it |
+| **2** | the ruleset bodies below: a pull request, no force push, no deletion, an up-to-date branch and the named checks. **No approval yet** | all three | in `lavkoo` after step 1. In the two apps on any day: the head of their `main` reports every check of their lists |
+| **3** | one approving review, from a code owner, given after the last push | all three | when a second person has write access and is named in `.github/CODEOWNERS` |
+
+**Step 2 is less than what the owner approved, and it is not the end of it.** Until step 3 a change can go into `main` without anybody having approved it. The other way out is a bypass for the administrator, which would let the one account merge without an approval: a conscious choice, written in the table below by whoever makes it. Nobody has made it.
+
+**Step 2 also ends pushing straight onto `main`**, in all three and for everybody. Whoever does it today is told before the rule goes on, above all the second account of the customer app: from then on the push is refused, and the work comes as a pull request.
+
+If the rule is wanted in `lavkoo` before pull request 233 is merged, leave the first name out of `required_status_checks` and add it after the merge. The two others are reported by `main` today. Take the body from this branch: until the merge, the copy of this file on `main` holds an older list of ten names, and three of those exist no more.
+
+**What the rule asks of each open pull request when another one is merged.** The branch has to take the new `main` in ("Require branches to be up to date"), and from then on it holds a merge that has no row in [REVIEW_GATES.md](REVIEW_GATES.md) yet, so the check `The review gates this change touches are named` is red until the branch writes it: `php docs/gcc/tools/build_review_merge_table.php`, and a commit. GitHub's own *Update branch* button does the first half alone. `main` is not made red by this: two merges one after the other leave a row to write, and its run names it and passes.
+
+Run the comparison before each step and after it. A rule that stops something it should not is switched off in one place: Settings, Rules, Rulesets, *protect main*, enforcement *Disabled*.
 
 ## Before the rule is switched on
 
-1. **`main` must be green first.** A required check that is already red blocks every pull request. **This is now met:** run [`49930026615`](https://github.com/fullstackfull/lavkoo/actions/runs/49930026615) on `1684e835`, the current `main`, finished on 2026-12-17 with 65 jobs, 60 success and 5 skipped, no failure. (The earlier reading here was that `main` was red on `Tests\Feature\SalesChannels\TorodShipmentDiscoveryTest`, whose order was stamped at a fixed instant; that one-line repair landed long ago.)
+1. **`main` must be green first.** A required check that is already red blocks every pull request. **This is now met:** run [`49930026615`](https://github.com/fullstackfull/lavkoo/actions/runs/49930026615) on `1684e835`, the current `main`, finished on 2026-12-17 with 65 jobs, 60 success and 5 skipped, no failure. `main` has not moved since (2026-12-22). (The earlier reading here was that `main` was red on `Tests\Feature\SalesChannels\TorodShipmentDiscoveryTest`, whose order was stamped at a fixed instant; that one-line repair landed long ago.)
 2. **Decide what the required check costs.** The one check below waits for every job of the workflow, the sales-channel ones included, and those are the long ones: 52 to 108 minutes on the slowest engine against a 110-minute ceiling. That is the cost of a merge gate that means "everything passed". If the owner does not want to wait for them, they come out of the `needs:` list of the `every-gate-passed` job in the same change -- which is then the one visible place that decision lives, instead of a list of names a reader has to compare with a workflow.
 
 ## The rule for `main` (repository ruleset, target branch `main`)
 
-| Setting | Value |
-|---|---|
-| Require a pull request before merging | on, **1** approving review |
-| Dismiss stale approvals when new commits are pushed | on |
-| Require review from Code Owners | on (reads `.github/CODEOWNERS`, in the tree since `faa06167`; the file does nothing until this setting is on) |
-| Require approval of the most recent push | on (the pusher cannot approve their own last push) |
-| Require conversation resolution before merging | on |
-| Require status checks to pass | on, with the checks below |
-| Require branches to be up to date before merging | on |
-| Block force pushes | on |
-| Restrict deletions | on |
-| Require linear history | off (the repository merges with merge commits; the integration branches rely on it) |
-| Bypass | nobody; if an administrator must be able to bypass, that is a conscious choice written down here |
+| Setting | Value | From step |
+|---|---|---|
+| Require a pull request before merging | on | 2 |
+| Required approving reviews | **1** (0 until step 3) | 3 |
+| Dismiss stale approvals when new commits are pushed | on | 2 |
+| Require review from Code Owners | on (reads `.github/CODEOWNERS`, in the tree since `faa06167`; the file does nothing until this setting is on) | 3 |
+| Require approval of the most recent push | on (the pusher cannot approve their own last push) | 3 |
+| Require conversation resolution before merging | on | 2 |
+| Require status checks to pass | on, with the checks below | 2 |
+| Require branches to be up to date before merging | on | 2 |
+| Block force pushes | on | 2 |
+| Restrict deletions | on | 2 |
+| Require linear history | off (the repository merges with merge commits; the integration branches rely on it) | |
+| Bypass | nobody; if an administrator must be able to bypass, that is a conscious choice written down here | 2 |
 
 ## Required status checks (the names GitHub shows)
 
-Three names, from the jobs of `.github/workflows/ci.yml` on `main`:
+Three names, from the jobs of `.github/workflows/ci.yml` on the branch of pull request 233. Until that is merged, `main` reports the last two and not the first (read on `1684e835`, 2026-12-22):
 
 - `Every test and gate passed or was skipped`
 - `No secret or personal data added`
@@ -44,7 +78,9 @@ Applied as it stood, in other words, the old list would have made `main` unmerge
 
 ## Applying it
 
-In the repository: Settings, Rules, Rulesets, New ruleset, New branch ruleset, target `main`, then the table above. The same as a ruleset body (the `integration_id` of the checks is left out so that any app that reports the name counts):
+In each repository: Settings, Rules, Rulesets, New ruleset, New branch ruleset, target `main`, then the table above up to step 2. The same as a ruleset body, for `POST /repos/{owner}/{repo}/rulesets` (the `integration_id` of the checks is left out so that any app that reports the name counts):
+
+### `fullstackfull/lavkoo`, after pull request 233
 
 ```json
 {
@@ -56,10 +92,10 @@ In the repository: Settings, Rules, Rulesets, New ruleset, New branch ruleset, t
     { "type": "deletion" },
     { "type": "non_fast_forward" },
     { "type": "pull_request", "parameters": {
-        "required_approving_review_count": 1,
+        "required_approving_review_count": 0,
         "dismiss_stale_reviews_on_push": true,
-        "require_code_owner_review": true,
-        "require_last_push_approval": true,
+        "require_code_owner_review": false,
+        "require_last_push_approval": false,
         "required_review_thread_resolution": true } },
     { "type": "required_status_checks", "parameters": {
         "strict_required_status_checks_policy": true,
@@ -72,17 +108,108 @@ In the repository: Settings, Rules, Rulesets, New ruleset, New branch ruleset, t
 }
 ```
 
-Repeat for the customer app (`lavkooapp`) and the seller app (`lavkooappseller`): their `main` has no workflow today, so the rule there is pull request, one review and no force push, with no required checks until a workflow exists (M1-16, step 5 of "what remains").
+### `fullstackfull/lavkooapp`, the customer app
+
+Six checks, and they are all the jobs of its workflow on `main`. The workflow runs on every pull request, no job of it carries an `if:`, and the head of `main` (`e5134be2`) reported all six green on 2026-12-22:
+
+- `storefront-header`
+- `analyze-whole-project`
+- `test-whole-suite (off)`
+- `test-whole-suite (on)`
+- `Changed Dart files are formatted`
+- `No secret or personal data added`
+
+```json
+{
+  "name": "protect main",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": { "ref_name": { "include": ["refs/heads/main"], "exclude": [] } },
+  "rules": [
+    { "type": "deletion" },
+    { "type": "non_fast_forward" },
+    { "type": "pull_request", "parameters": {
+        "required_approving_review_count": 0,
+        "dismiss_stale_reviews_on_push": true,
+        "require_code_owner_review": false,
+        "require_last_push_approval": false,
+        "required_review_thread_resolution": true } },
+    { "type": "required_status_checks", "parameters": {
+        "strict_required_status_checks_policy": true,
+        "required_status_checks": [
+          { "context": "storefront-header" },
+          { "context": "analyze-whole-project" },
+          { "context": "test-whole-suite (off)" },
+          { "context": "test-whole-suite (on)" },
+          { "context": "Changed Dart files are formatted" },
+          { "context": "No secret or personal data added" } ] } }
+  ],
+  "bypass_actors": []
+}
+```
+
+### `fullstackfull/lavkooappseller`, the seller app
+
+Five checks, and they are all the jobs of its workflow on `main` (`60b3efb4`), green on 2026-12-18. `build-android` waits for `analyze-and-test` and is skipped when that one is red. GitHub counts a skipped check as passed, so the build is never required without the other:
+
+- `analyze-and-test`
+- `The whole suite with storefronts on`
+- `build-android`
+- `No analyzer finding added`
+- `No secret or personal data added`
+
+```json
+{
+  "name": "protect main",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": { "ref_name": { "include": ["refs/heads/main"], "exclude": [] } },
+  "rules": [
+    { "type": "deletion" },
+    { "type": "non_fast_forward" },
+    { "type": "pull_request", "parameters": {
+        "required_approving_review_count": 0,
+        "dismiss_stale_reviews_on_push": true,
+        "require_code_owner_review": false,
+        "require_last_push_approval": false,
+        "required_review_thread_resolution": true } },
+    { "type": "required_status_checks", "parameters": {
+        "strict_required_status_checks_policy": true,
+        "required_status_checks": [
+          { "context": "analyze-and-test" },
+          { "context": "The whole suite with storefronts on" },
+          { "context": "build-android" },
+          { "context": "No analyzer finding added" },
+          { "context": "No secret or personal data added" } ] } }
+  ],
+  "bypass_actors": []
+}
+```
+
+### Step 3, in all three
+
+The values the owner approved, in the `pull_request` rule of the same ruleset, on the day a second person can give the approval:
+
+```json
+{
+  "required_approving_review_count": 1,
+  "require_code_owner_review": true,
+  "require_last_push_approval": true
+}
+```
+
+Neither app has a `.github/CODEOWNERS` on `main`, so the second value asks nothing there until it has one.
 
 ## How to check it afterwards
 
-1. `GET /repos/fullstackfull/lavkoo/rules/branches/main` lists the active rules; the four rule types above must be there.
+1. `php docs/gcc/tools/compare_branch_protection.php`. After step 2 it names the three values of step 3 and nothing else; after step 3 it names nothing and ends with status 0.
 2. Open a draft pull request from a branch with a failing test: it cannot be merged.
 3. Push directly to `main` from a clone: it is refused. Do not try this with a branch that has anything to lose.
-4. The next time a job is renamed, the list above and the ruleset change together. `EveryRequiredCheckNamesAJobTheWorkflowProducesTest` fails the build if they do not.
+4. The next time a job is renamed, the list above and the ruleset change together. `EveryRequiredCheckNamesAJobTheWorkflowProducesTest` fails the build if they do not. It reads this repository's workflow; for the two apps, and for what `main` itself reports, the comparison is what says so.
 
 ## What stays open
 
 - DR-3 and DR-5 (a private repository costs runner minutes). The path filter for documentation-only changes is built (`scripts/ci/documentation-only-change.php`, `d7d7cfb8`) and `sales channels A-M` is now two jobs cut at `Ad`, so M1-16 step 3 is done in the workflow; what is still open is the owner's answer on the minutes.
+- **The second person of step 3.** Nobody is named, in `CODEOWNERS` or here, and naming somebody is the owner's act. The named reviewers of [REVIEW_GATES.md](REVIEW_GATES.md) are the same question asked for the content of a change.
 - Whether an administrator may bypass the rule.
 - Auto-merge and merge queues, which are not turned on and not recommended before the rule has held for some time.

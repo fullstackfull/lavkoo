@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\Concerns\MarketOfTheWork;
 use App\Models\DeliverySyriaParcel;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
@@ -27,6 +28,9 @@ use Illuminate\Support\Facades\Log;
  *     terminal state.
  * It never moves an order to delivered/canceled from an external call — finalizing an order, and moving
  * marketplace money, stays with the platform's own order flow by design.
+ *
+ * The courier reports every country's parcels to this one address, so the request names no market. What it writes is written in the
+ * market the ORDER records ({@see MarketOfTheWork}), which is what anything that listens to those writes is then told.
  */
 class DeliverySyriaWebhookController extends Controller
 {
@@ -61,11 +65,34 @@ class DeliverySyriaWebhookController extends Controller
         }
 
         $label = DeliverySyriaStatus::label($code);
-        $note = $validated['note'] ?? null;
+        $applied = MarketOfTheWork::runForOrder(
+            orderId: $order->id,
+            work: fn (): bool => $this->record(
+                order: $order,
+                parcel: $parcel,
+                reference: $validated['product_order_id'],
+                code: $code,
+                label: $label,
+                note: $validated['note'] ?? null,
+            ),
+        );
 
+        return response()->json([
+            'success' => true,
+            'message' => 'Order status recorded successfully in Lavkoo',
+            'order_id' => $order->id,
+            'status_code' => $code,
+            'status_label' => $label,
+            'order_status_applied' => $applied,
+        ], 200);
+    }
+
+    /** Everything one report writes. True when the report moved the order's own status. */
+    private function record(Order $order, ?DeliverySyriaParcel $parcel, string $reference, int $code, string $label, ?string $note): bool
+    {
         // 1) Record the courier status in the integration's own ledger (create the row if this order was
         //    not dispatched through us but the courier still reports on it).
-        $this->recordParcel($order->id, $parcel, $validated['product_order_id'], $code, $label, $note);
+        $this->recordParcel($order->id, $parcel, $reference, $code, $label, $note);
 
         // 2) Reflect into order_status only for the safe intermediate states, and only when the order is
         //    not already terminal (so a webhook can never resurrect a canceled/delivered order).
@@ -90,14 +117,7 @@ class DeliverySyriaWebhookController extends Controller
             'cause' => trim('Delivery Syria: ' . $label . ($note ? ' — ' . $note : '')),
         ]);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Order status recorded successfully in Lavkoo',
-            'order_id' => $order->id,
-            'status_code' => $code,
-            'status_label' => $label,
-            'order_status_applied' => $applied,
-        ], 200);
+        return $applied;
     }
 
     /**

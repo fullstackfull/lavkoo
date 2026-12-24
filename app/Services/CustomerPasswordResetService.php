@@ -7,6 +7,7 @@ use App\Contracts\Repositories\PasswordResetRepositoryInterface;
 use App\Contracts\Repositories\PhoneOrEmailVerificationRepositoryInterface;
 use App\Models\User;
 use App\Services\Fulfillment\Support\SaudiPhone;
+use App\Services\Identity\OneTimeCodeNumber;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -115,7 +116,10 @@ class CustomerPasswordResetService
      */
     public function resetPassword(User $customer, string $password, array $alsoSet = []): void
     {
-        $identities = array_filter([$customer['phone'], $customer['email']], static fn (?string $identity): bool => $identity !== null && $identity !== '');
+        $identities = array_unique(array_filter(
+            [$customer['phone'], $customer['email'], OneTimeCodeNumber::sentTo((string)$customer['phone'])],
+            static fn (?string $identity): bool => $identity !== null && $identity !== '',
+        ));
 
         DB::transaction(function () use ($customer, $password, $alsoSet, $identities): void {
             $this->customerRepo->updateWhere(

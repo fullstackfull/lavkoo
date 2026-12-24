@@ -6,8 +6,11 @@ use App\Enums\Fulfillment\ProviderCode;
 use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\Providers\TorodPoint\TorodFulfillmentClient;
 use App\Services\Fulfillment\Providers\TorodPoint\TorodLastmileClient;
+use App\Services\Fulfillment\ShipmentAccounts;
 use App\Services\Fulfillment\Support\FieldMap;
 use App\Services\Fulfillment\Support\HttpResult;
+use App\Services\Fulfillment\Support\ProviderAccount;
+use App\Services\Fulfillment\Support\RowsOfAnAccount;
 
 /**
  * The read-only questions that settle Torod Point's field maps and the one open question behind automatic inventory: which field of the
@@ -27,7 +30,14 @@ final class TorodChecks
     public function __construct(
         private readonly TorodFulfillmentClient $fulfillment,
         private readonly TorodLastmileClient $lastmile,
+        private readonly ?ProviderAccount $account = null,
     ) {
+    }
+
+    /** The same questions, asked under this one account. */
+    public function forAccount(ProviderAccount $account): self
+    {
+        return new self(fulfillment: $this->fulfillment->forAccount($account), lastmile: $this->lastmile->forAccount($account), account: $account);
     }
 
     /** @return list<VerificationCheck> */
@@ -90,19 +100,31 @@ final class TorodChecks
                 operation: 'lastmile_package_status',
                 request: ['method' => 'GET', 'path' => '/guests/packages/status', 'query' => ['barcode' => '{the newest package of ours}']],
                 call: function (CheckContext $context): ?HttpResult {
-                    $barcode = ProviderFulfillment::where('provider', ProviderCode::TorodPoint->value)->whereNotNull('provider_secondary_reference')->latest('id')->value('provider_secondary_reference');
+                    $barcode = $this->newestPackage();
                     if ($barcode === null) {
                         $context->cannotRunBecause('No package of ours exists yet (a warehouse order creates its package later), so there is nothing to ask about.');
 
                         return null;
                     }
 
-                    return $this->lastmile->packageStatus((string) $barcode);
+                    return $this->lastmile->packageStatus($barcode);
                 },
                 strict: true,
                 expectsList: false,
             ),
         ];
+    }
+
+    /** The newest package this account carried: the courier knows no other account's. */
+    private function newestPackage(): ?string
+    {
+        $account = $this->account ?? ProviderAccount::ofCountry(provider: ProviderCode::TorodPoint, country: RowsOfAnAccount::PLATFORM_WIDE);
+        $barcode = ShipmentAccounts::narrow(ProviderFulfillment::where('provider', ProviderCode::TorodPoint->value), $account)
+            ->whereNotNull('provider_secondary_reference')
+            ->latest('id')
+            ->value('provider_secondary_reference');
+
+        return $barcode === null ? null : (string) $barcode;
     }
 
     /** @return list<array<array-key, mixed>> */

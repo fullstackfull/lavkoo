@@ -5,6 +5,7 @@ namespace App\Services\Fulfillment\Providers\TorodPoint;
 use App\Enums\Fulfillment\ProviderCode;
 use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\Support\HttpResult;
+use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\ProviderHttp;
 
@@ -21,6 +22,8 @@ use App\Services\Fulfillment\Support\ProviderHttp;
  *
  * The document specifies no response schema for the list endpoints or for order creation; callers read
  * the raw JSON through verified field maps.
+ *
+ * Every call is made on ONE company's account: the one this client was built for, and the platform-wide one where it was built for none.
  */
 class TorodFulfillmentClient
 {
@@ -28,6 +31,11 @@ class TorodFulfillmentClient
         private readonly ProviderHttp $http,
         private readonly ProviderConnectionManager $connections,
     ) {
+    }
+
+    public function forAccount(ProviderAccount $account): self
+    {
+        return new self(http: $this->http, connections: $this->connections->forAccount($account));
     }
 
     public function listProducts(int $page = 1, int $pageSize = 100): HttpResult
@@ -82,6 +90,7 @@ class TorodFulfillmentClient
             json: $json,
             query: $query,
             fulfillmentId: $fulfillmentId,
+            accountId: $config->idOfACountrysOwnAccount(),
         );
     }
 

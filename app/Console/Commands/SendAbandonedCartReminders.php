@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Mail\AbandonedCartReminderMail;
 use App\Models\AbandonedCartReminder;
 use App\Services\Marketing\MarketingConsent;
+use App\Services\Marketing\MarketingStorefront;
 use App\Services\Marketing\MarketingUnsubscribeLink;
 use App\Services\Retention\AbandonedCartService;
 use Carbon\Carbon;
@@ -26,6 +27,8 @@ use Illuminate\Support\Facades\Mail;
  *  - A cart whose storefront may not sell is skipped before anything is written for it, so it is reminded
  *    once the storefront sells again. The storefront is asked again just before each send, because a stop
  *    can be made while a run is under way.
+ *  - While storefronts are on, each message is sent as the shop it speaks for (MarketingStorefront): its
+ *    account, its language and money, its name in the subject, and its own lines of the cart.
  *
  * Schedule it hourly once configured; the idle threshold, not the cron frequency, decides when a
  * cart is old enough to chase.
@@ -118,11 +121,18 @@ class SendAbandonedCartReminders extends Command
             }
 
             try {
-                Mail::to($row['email'])->send(new AbandonedCartReminderMail(
-                    reminder: $reminder,
-                    recoveryUrl: $service->recoveryUrl(reminder: $reminder),
-                    unsubscribeUrl: $this->unsubscribeUrl(reminder: $reminder, market: $row['market'] ?? null),
-                ));
+                $storefront = $row['storefront'] ?? null;
+
+                MarketingStorefront::mail(
+                    country: $storefront,
+                    email: $row['email'],
+                    send: fn () => Mail::to($row['email'])->send(new AbandonedCartReminderMail(
+                        reminder: $reminder,
+                        recoveryUrl: $service->recoveryUrl(reminder: $reminder, storefront: $storefront),
+                        unsubscribeUrl: $this->unsubscribeUrl(reminder: $reminder, market: $row['market'] ?? null),
+                        storefront: $storefront,
+                    )),
+                );
                 $sent++;
             } catch (\Throwable $exception) {
                 $failed++;
@@ -176,6 +186,7 @@ class SendAbandonedCartReminders extends Command
                 market: $market,
                 channel: MarketingConsent::CHANNEL_EMAIL,
                 purpose: MarketingConsent::PURPOSE_ABANDONED_CART,
+                sentTo: (string) $reminder->email,
             );
         }
 

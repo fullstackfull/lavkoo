@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\Marketing\MarketingConsentChoice;
 use App\Rules\OneAccountPerEmail;
 use App\Rules\OneAccountPerPhone;
+use App\Services\Identity\CustomerPhone;
 use App\Services\Identity\RegistrationProof;
 use App\Services\SocialLoginConfirmationService;
 use App\Utils\CartManager;
@@ -202,6 +203,19 @@ class SocialAuthController extends Controller
         }
 
         $user = User::where(['temporary_token' => $request->temporary_token])->first();
+        if (!$user) {
+            return response()->json(['errors' => [
+                ['code' => 'temporary_token', 'message' => translate('invalid_request')]
+            ]], 403);
+        }
+
+        // An account is opened here with no phone at all, so this is where its number arrives, and nothing has proved it yet.
+        if (CustomerPhone::takenBy($request->phone, exceptId: $user->id) !== null) {
+            return response()->json(['errors' => [
+                ['code' => 'phone', 'message' => OneAccountPerPhone::alreadyRegistered()]
+            ]], 403);
+        }
+
         $user->phone = $request->phone;
         $user->save();
 
@@ -377,7 +391,7 @@ class SocialAuthController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
             'email' => ['required', 'email', 'max:255', new OneAccountPerEmail()],
-            'phone' => ['required', 'min:6', 'max:20', new OneAccountPerPhone()],
+            'phone' => ['required', 'min:6', 'max:20', new OneAccountPerPhone(message: OneAccountPerPhone::ALREADY_REGISTERED)],
         ]);
 
         if ($validator->fails()) {
@@ -418,8 +432,8 @@ class SocialAuthController extends Controller
             'login_medium' => 'social',
         ]);
 
-        // The marketing choice this form offered, through the one service the website's registration uses (I1-05, A1-V6):
-        // a grant per ticked channel, nothing for a box left unticked, and 0 before anything is read while the gate or the
+        // The marketing choice this form offered, through the one service the website's registration uses (I1-05, A1-V6): a yes
+        // per ticked channel, a no per box that was shown and left empty, and 0 before anything is read while the gate or the
         // forms switch is off. A SOCIAL LOGIN that creates an account is not this: it shows no boxes, so it files no choice.
         app(MarketingConsentChoice::class)->recordAtRegistration(customerId: (int) $user['id'], input: $request->all());
 

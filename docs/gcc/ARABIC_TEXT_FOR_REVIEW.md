@@ -598,6 +598,80 @@ holds no usable exchange rate.
 | `resources/lang/ks/new-messages.php` | `no_exchange_rate_is_recorded_for_this_store` | لا يوجد سعر صرف مسجّل لهذا المتجر، فلا يمكن تحويل المبالغ |
 | `resources/lang/sa/new-messages.php` | `no_exchange_rate_is_recorded_for_this_store` | لا يوجد سعر صرف مسجّل لهذا المتجر، فلا يمكن تحويل المبالغ |
 
+## Held by pull request 233, the base this branch stands on
+
+These 65 lines are not on `main`. They are the lines of pull request 233, which is open, and this branch is stacked on it. They stand above the
+open-pull-requests heading because the gate of a stacked pull request asks where the lines its BASE holds are filed, and its base is 233's branch.
+No reader has been given them. **When 233 is merged, delete this part and extend the merged part's range over it.**
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `no_exchange_rate_is_recorded_for_this_store` | لا يوجد سعر صرف مسجّل لهذا المتجر، فلا يمكن تحويل المبالغ |
+| `resources/lang/ae/new-messages.php` | `customers_with_points_below_zero` | عملاء رصيد نقاطهم أقل من الصفر |
+| `resources/lang/ae/new-messages.php` | `one_customer_has_a_points_balance_below_zero` | لدى عميل واحد رصيد نقاط أقل من الصفر، بمقدار :points من النقاط. |
+| `resources/lang/ae/new-messages.php` | `n_customers_have_a_points_balance_below_zero` | لدى :count من العملاء رصيد نقاط أقل من الصفر، بمجموع :points من النقاط. |
+| `resources/lang/ae/new-messages.php` | `a_refund_took_back_more_points_than_the_customer_still_had` | سُحبت من العميل عند استرداد أحد طلباته نقاط أكثر مما بقي لديه، والنقاط الجديدة تسدّد هذا الفرق أولًا. |
+| `resources/lang/ae/new-messages.php` | `one_more_customer_is_below_zero` | وهناك عميل واحد آخر رصيده أقل من الصفر. |
+| `resources/lang/ae/new-messages.php` | `n_more_customers_are_below_zero` | وهناك :count من العملاء الآخرين رصيدهم أقل من الصفر. |
+| `resources/lang/ae/new-messages.php` | `your_points_balance_is_below_zero_because_an_order_was_refunded` | رصيد نقاطك أقل من الصفر لأن مبلغ أحد طلباتك استُرد بعد استخدام نقاطه. النقاط من طلباتك القادمة تعيد الرصيد إلى الصفر أولًا. |
+| `resources/lang/ae/new-messages.php` | `attention_source_orders_after_a_stop` | طلبات أُنشئت بعد إيقاف السوق |
+| `resources/lang/ae/new-messages.php` | `attention_why_orders_after_a_stop` | لم يُرسل شيء لهذا الطلب. طلبه المشتري بعد إيقاف السوق، فاسمح بمروره من هنا أو ألغِه لدى القناة. وإن عاد السوق إلى البيع أكمل الطلب طريقه تلقائيًا. |
+| `resources/lang/ae/new-messages.php` | `attention_state_new` | جديد |
+| `resources/lang/ae/new-messages.php` | `attention_state_processing` | قيد التجهيز |
+| `resources/lang/ae/new-messages.php` | `attention_state_awaiting_review` | بانتظار المراجعة |
+| `resources/lang/ae/new-messages.php` | `attention_fact_market` | السوق |
+| `resources/lang/ae/new-messages.php` | `attention_fact_stopped_since` | وقت إيقاف السوق |
+| `resources/lang/ae/new-messages.php` | `attention_fact_ordered_at` | وقت طلب المشتري |
+| `resources/lang/ae/new-messages.php` | `attention_a_release_needs_a_reason` | اكتب لماذا يجوز أن يكمل هذا الطلب: السبب هو السجل. |
+| `resources/lang/ae/new-messages.php` | `attention_this_order_is_no_longer_held` | لم يعد هذا الطلب موقوفًا: سُمح بمروره، أو أُلغي، أو عاد سوقه إلى البيع. |
+| `resources/lang/ae/new-messages.php` | `why_may_this_order_go_on` | لماذا يجوز أن يكمل هذا الطلب؟ |
+| `resources/lang/ae/new-messages.php` | `let_this_order_through` | السماح بمرور الطلب |
+| `resources/lang/ae/new-messages.php` | `dispatch_reason_placed_after_the_market_stopped` | طلب المشتري بعد إيقاف السوق. يسمح إنسان بمرور الطلب من صفحة «يحتاج إنسانًا»، أو يُلغى لدى القناة |
+| `resources/lang/ks/new-messages.php` | `invoice_number` | رقم الفاتورة |
+| `resources/lang/ks/new-messages.php` | `tax_registration_number` | رقم التسجيل الضريبي |
+| `resources/lang/ks/new-messages.php` | `no_exchange_rate_is_recorded_for_this_store` | لا يوجد سعر صرف مسجّل لهذا المتجر، فلا يمكن تحويل المبالغ |
+| `resources/lang/ks/new-messages.php` | `customers_with_points_below_zero` | عملاء رصيد نقاطهم أقل من الصفر |
+| `resources/lang/ks/new-messages.php` | `one_customer_has_a_points_balance_below_zero` | لدى عميل واحد رصيد نقاط أقل من الصفر، بمقدار :points من النقاط. |
+| `resources/lang/ks/new-messages.php` | `n_customers_have_a_points_balance_below_zero` | لدى :count من العملاء رصيد نقاط أقل من الصفر، بمجموع :points من النقاط. |
+| `resources/lang/ks/new-messages.php` | `a_refund_took_back_more_points_than_the_customer_still_had` | سُحبت من العميل عند استرداد أحد طلباته نقاط أكثر مما بقي لديه، والنقاط الجديدة تسدّد هذا الفرق أولًا. |
+| `resources/lang/ks/new-messages.php` | `one_more_customer_is_below_zero` | وهناك عميل واحد آخر رصيده أقل من الصفر. |
+| `resources/lang/ks/new-messages.php` | `n_more_customers_are_below_zero` | وهناك :count من العملاء الآخرين رصيدهم أقل من الصفر. |
+| `resources/lang/ks/new-messages.php` | `your_points_balance_is_below_zero_because_an_order_was_refunded` | رصيد نقاطك أقل من الصفر لأن مبلغ أحد طلباتك استُرد بعد استخدام نقاطه. النقاط من طلباتك القادمة تعيد الرصيد إلى الصفر أولًا. |
+| `resources/lang/ks/new-messages.php` | `attention_source_orders_after_a_stop` | طلبات أُنشئت بعد إيقاف السوق |
+| `resources/lang/ks/new-messages.php` | `attention_why_orders_after_a_stop` | لم يُرسل شيء لهذا الطلب. طلبه المشتري بعد إيقاف السوق، فاسمح بمروره من هنا أو ألغِه لدى القناة. وإن عاد السوق إلى البيع أكمل الطلب طريقه تلقائيًا. |
+| `resources/lang/ks/new-messages.php` | `attention_state_new` | جديد |
+| `resources/lang/ks/new-messages.php` | `attention_state_processing` | قيد التجهيز |
+| `resources/lang/ks/new-messages.php` | `attention_state_awaiting_review` | بانتظار المراجعة |
+| `resources/lang/ks/new-messages.php` | `attention_fact_market` | السوق |
+| `resources/lang/ks/new-messages.php` | `attention_fact_stopped_since` | وقت إيقاف السوق |
+| `resources/lang/ks/new-messages.php` | `attention_fact_ordered_at` | وقت طلب المشتري |
+| `resources/lang/ks/new-messages.php` | `attention_a_release_needs_a_reason` | اكتب لماذا يجوز أن يكمل هذا الطلب: السبب هو السجل. |
+| `resources/lang/ks/new-messages.php` | `attention_this_order_is_no_longer_held` | لم يعد هذا الطلب موقوفًا: سُمح بمروره، أو أُلغي، أو عاد سوقه إلى البيع. |
+| `resources/lang/ks/new-messages.php` | `why_may_this_order_go_on` | لماذا يجوز أن يكمل هذا الطلب؟ |
+| `resources/lang/ks/new-messages.php` | `let_this_order_through` | السماح بمرور الطلب |
+| `resources/lang/ks/new-messages.php` | `dispatch_reason_placed_after_the_market_stopped` | طلب المشتري بعد إيقاف السوق. يسمح إنسان بمرور الطلب من صفحة «يحتاج إنسانًا»، أو يُلغى لدى القناة |
+| `resources/lang/sa/new-messages.php` | `no_exchange_rate_is_recorded_for_this_store` | لا يوجد سعر صرف مسجّل لهذا المتجر، فلا يمكن تحويل المبالغ |
+| `resources/lang/sa/new-messages.php` | `customers_with_points_below_zero` | عملاء رصيد نقاطهم أقل من الصفر |
+| `resources/lang/sa/new-messages.php` | `one_customer_has_a_points_balance_below_zero` | لدى عميل واحد رصيد نقاط أقل من الصفر، بمقدار :points من النقاط. |
+| `resources/lang/sa/new-messages.php` | `n_customers_have_a_points_balance_below_zero` | لدى :count من العملاء رصيد نقاط أقل من الصفر، بمجموع :points من النقاط. |
+| `resources/lang/sa/new-messages.php` | `a_refund_took_back_more_points_than_the_customer_still_had` | سُحبت من العميل عند استرداد أحد طلباته نقاط أكثر مما بقي لديه، والنقاط الجديدة تسدّد هذا الفرق أولًا. |
+| `resources/lang/sa/new-messages.php` | `one_more_customer_is_below_zero` | وهناك عميل واحد آخر رصيده أقل من الصفر. |
+| `resources/lang/sa/new-messages.php` | `n_more_customers_are_below_zero` | وهناك :count من العملاء الآخرين رصيدهم أقل من الصفر. |
+| `resources/lang/sa/new-messages.php` | `your_points_balance_is_below_zero_because_an_order_was_refunded` | رصيد نقاطك أقل من الصفر لأن مبلغ أحد طلباتك استُرد بعد استخدام نقاطه. النقاط من طلباتك القادمة تعيد الرصيد إلى الصفر أولًا. |
+| `resources/lang/sa/new-messages.php` | `attention_source_orders_after_a_stop` | طلبات أُنشئت بعد إيقاف السوق |
+| `resources/lang/sa/new-messages.php` | `attention_why_orders_after_a_stop` | لم يُرسل شيء لهذا الطلب. طلبه المشتري بعد إيقاف السوق، فاسمح بمروره من هنا أو ألغِه لدى القناة. وإن عاد السوق إلى البيع أكمل الطلب طريقه تلقائيًا. |
+| `resources/lang/sa/new-messages.php` | `attention_state_new` | جديد |
+| `resources/lang/sa/new-messages.php` | `attention_state_processing` | قيد التجهيز |
+| `resources/lang/sa/new-messages.php` | `attention_state_awaiting_review` | بانتظار المراجعة |
+| `resources/lang/sa/new-messages.php` | `attention_fact_market` | السوق |
+| `resources/lang/sa/new-messages.php` | `attention_fact_stopped_since` | وقت إيقاف السوق |
+| `resources/lang/sa/new-messages.php` | `attention_fact_ordered_at` | وقت طلب المشتري |
+| `resources/lang/sa/new-messages.php` | `attention_a_release_needs_a_reason` | اكتب لماذا يجوز أن يكمل هذا الطلب: السبب هو السجل. |
+| `resources/lang/sa/new-messages.php` | `attention_this_order_is_no_longer_held` | لم يعد هذا الطلب موقوفًا: سُمح بمروره، أو أُلغي، أو عاد سوقه إلى البيع. |
+| `resources/lang/sa/new-messages.php` | `why_may_this_order_go_on` | لماذا يجوز أن يكمل هذا الطلب؟ |
+| `resources/lang/sa/new-messages.php` | `let_this_order_through` | السماح بمرور الطلب |
+| `resources/lang/sa/new-messages.php` | `dispatch_reason_placed_after_the_market_stopped` | طلب المشتري بعد إيقاف السوق. يسمح إنسان بمرور الطلب من صفحة «يحتاج إنسانًا»، أو يُلغى لدى القناة |
+
 ## Open pull requests
 
 Generated on 2026-12-14 by `docs/gcc/tools/list_arabic_strings.py <checkout of lavkoo>` against `main` at `1a47e320`, from the pull request refs of `lavkoo`
@@ -613,12 +687,12 @@ head `gcc/r15-bnpl-platform-core`), and GitHub reports no open pull request on t
 those 71 lines are not on `main`, no reader has been given them, and a branch reopened or cherry-picked would bring them in with
 nothing having asked. Read the heading as "text that unmerged pull request branches add", open or not.
 
-136 lines in 2 pull requests.
+244 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 71 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 233 | 65 | the branch of rounds 23 onward, read from its local head before each push |
+| 234 | 173 | stacked on 233: the payments, wallet and review work after it |
 
 ## PR 220
 
@@ -696,75 +770,183 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/sa/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
 | `resources/lang/sa/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
 
-## PR 233
+## PR 234
 
 | File | Key | Text |
 |---|---|---|
-| `resources/lang/ae/new-messages.php` | `no_exchange_rate_is_recorded_for_this_store` | لا يوجد سعر صرف مسجّل لهذا المتجر، فلا يمكن تحويل المبالغ |
-| `resources/lang/ae/new-messages.php` | `customers_with_points_below_zero` | عملاء رصيد نقاطهم أقل من الصفر |
-| `resources/lang/ae/new-messages.php` | `one_customer_has_a_points_balance_below_zero` | لدى عميل واحد رصيد نقاط أقل من الصفر، بمقدار :points من النقاط. |
-| `resources/lang/ae/new-messages.php` | `n_customers_have_a_points_balance_below_zero` | لدى :count من العملاء رصيد نقاط أقل من الصفر، بمجموع :points من النقاط. |
-| `resources/lang/ae/new-messages.php` | `a_refund_took_back_more_points_than_the_customer_still_had` | سُحبت من العميل عند استرداد أحد طلباته نقاط أكثر مما بقي لديه، والنقاط الجديدة تسدّد هذا الفرق أولًا. |
-| `resources/lang/ae/new-messages.php` | `one_more_customer_is_below_zero` | وهناك عميل واحد آخر رصيده أقل من الصفر. |
-| `resources/lang/ae/new-messages.php` | `n_more_customers_are_below_zero` | وهناك :count من العملاء الآخرين رصيدهم أقل من الصفر. |
-| `resources/lang/ae/new-messages.php` | `your_points_balance_is_below_zero_because_an_order_was_refunded` | رصيد نقاطك أقل من الصفر لأن مبلغ أحد طلباتك استُرد بعد استخدام نقاطه. النقاط من طلباتك القادمة تعيد الرصيد إلى الصفر أولًا. |
-| `resources/lang/ae/new-messages.php` | `attention_source_orders_after_a_stop` | طلبات أُنشئت بعد إيقاف السوق |
-| `resources/lang/ae/new-messages.php` | `attention_why_orders_after_a_stop` | لم يُرسل شيء لهذا الطلب. طلبه المشتري بعد إيقاف السوق، فاسمح بمروره من هنا أو ألغِه لدى القناة. وإن عاد السوق إلى البيع أكمل الطلب طريقه تلقائيًا. |
-| `resources/lang/ae/new-messages.php` | `attention_state_new` | جديد |
-| `resources/lang/ae/new-messages.php` | `attention_state_processing` | قيد التجهيز |
-| `resources/lang/ae/new-messages.php` | `attention_state_awaiting_review` | بانتظار المراجعة |
-| `resources/lang/ae/new-messages.php` | `attention_fact_market` | السوق |
-| `resources/lang/ae/new-messages.php` | `attention_fact_stopped_since` | وقت إيقاف السوق |
-| `resources/lang/ae/new-messages.php` | `attention_fact_ordered_at` | وقت طلب المشتري |
-| `resources/lang/ae/new-messages.php` | `attention_a_release_needs_a_reason` | اكتب لماذا يجوز أن يكمل هذا الطلب: السبب هو السجل. |
-| `resources/lang/ae/new-messages.php` | `attention_this_order_is_no_longer_held` | لم يعد هذا الطلب موقوفًا: سُمح بمروره، أو أُلغي، أو عاد سوقه إلى البيع. |
-| `resources/lang/ae/new-messages.php` | `why_may_this_order_go_on` | لماذا يجوز أن يكمل هذا الطلب؟ |
-| `resources/lang/ae/new-messages.php` | `let_this_order_through` | السماح بمرور الطلب |
-| `resources/lang/ae/new-messages.php` | `dispatch_reason_placed_after_the_market_stopped` | طلب المشتري بعد إيقاف السوق. يسمح إنسان بمرور الطلب من صفحة «يحتاج إنسانًا»، أو يُلغى لدى القناة |
-| `resources/lang/ks/new-messages.php` | `invoice_number` | رقم الفاتورة |
-| `resources/lang/ks/new-messages.php` | `tax_registration_number` | رقم التسجيل الضريبي |
-| `resources/lang/ks/new-messages.php` | `no_exchange_rate_is_recorded_for_this_store` | لا يوجد سعر صرف مسجّل لهذا المتجر، فلا يمكن تحويل المبالغ |
-| `resources/lang/ks/new-messages.php` | `customers_with_points_below_zero` | عملاء رصيد نقاطهم أقل من الصفر |
-| `resources/lang/ks/new-messages.php` | `one_customer_has_a_points_balance_below_zero` | لدى عميل واحد رصيد نقاط أقل من الصفر، بمقدار :points من النقاط. |
-| `resources/lang/ks/new-messages.php` | `n_customers_have_a_points_balance_below_zero` | لدى :count من العملاء رصيد نقاط أقل من الصفر، بمجموع :points من النقاط. |
-| `resources/lang/ks/new-messages.php` | `a_refund_took_back_more_points_than_the_customer_still_had` | سُحبت من العميل عند استرداد أحد طلباته نقاط أكثر مما بقي لديه، والنقاط الجديدة تسدّد هذا الفرق أولًا. |
-| `resources/lang/ks/new-messages.php` | `one_more_customer_is_below_zero` | وهناك عميل واحد آخر رصيده أقل من الصفر. |
-| `resources/lang/ks/new-messages.php` | `n_more_customers_are_below_zero` | وهناك :count من العملاء الآخرين رصيدهم أقل من الصفر. |
-| `resources/lang/ks/new-messages.php` | `your_points_balance_is_below_zero_because_an_order_was_refunded` | رصيد نقاطك أقل من الصفر لأن مبلغ أحد طلباتك استُرد بعد استخدام نقاطه. النقاط من طلباتك القادمة تعيد الرصيد إلى الصفر أولًا. |
-| `resources/lang/ks/new-messages.php` | `attention_source_orders_after_a_stop` | طلبات أُنشئت بعد إيقاف السوق |
-| `resources/lang/ks/new-messages.php` | `attention_why_orders_after_a_stop` | لم يُرسل شيء لهذا الطلب. طلبه المشتري بعد إيقاف السوق، فاسمح بمروره من هنا أو ألغِه لدى القناة. وإن عاد السوق إلى البيع أكمل الطلب طريقه تلقائيًا. |
-| `resources/lang/ks/new-messages.php` | `attention_state_new` | جديد |
-| `resources/lang/ks/new-messages.php` | `attention_state_processing` | قيد التجهيز |
-| `resources/lang/ks/new-messages.php` | `attention_state_awaiting_review` | بانتظار المراجعة |
-| `resources/lang/ks/new-messages.php` | `attention_fact_market` | السوق |
-| `resources/lang/ks/new-messages.php` | `attention_fact_stopped_since` | وقت إيقاف السوق |
-| `resources/lang/ks/new-messages.php` | `attention_fact_ordered_at` | وقت طلب المشتري |
-| `resources/lang/ks/new-messages.php` | `attention_a_release_needs_a_reason` | اكتب لماذا يجوز أن يكمل هذا الطلب: السبب هو السجل. |
-| `resources/lang/ks/new-messages.php` | `attention_this_order_is_no_longer_held` | لم يعد هذا الطلب موقوفًا: سُمح بمروره، أو أُلغي، أو عاد سوقه إلى البيع. |
-| `resources/lang/ks/new-messages.php` | `why_may_this_order_go_on` | لماذا يجوز أن يكمل هذا الطلب؟ |
-| `resources/lang/ks/new-messages.php` | `let_this_order_through` | السماح بمرور الطلب |
-| `resources/lang/ks/new-messages.php` | `dispatch_reason_placed_after_the_market_stopped` | طلب المشتري بعد إيقاف السوق. يسمح إنسان بمرور الطلب من صفحة «يحتاج إنسانًا»، أو يُلغى لدى القناة |
-| `resources/lang/sa/new-messages.php` | `no_exchange_rate_is_recorded_for_this_store` | لا يوجد سعر صرف مسجّل لهذا المتجر، فلا يمكن تحويل المبالغ |
-| `resources/lang/sa/new-messages.php` | `customers_with_points_below_zero` | عملاء رصيد نقاطهم أقل من الصفر |
-| `resources/lang/sa/new-messages.php` | `one_customer_has_a_points_balance_below_zero` | لدى عميل واحد رصيد نقاط أقل من الصفر، بمقدار :points من النقاط. |
-| `resources/lang/sa/new-messages.php` | `n_customers_have_a_points_balance_below_zero` | لدى :count من العملاء رصيد نقاط أقل من الصفر، بمجموع :points من النقاط. |
-| `resources/lang/sa/new-messages.php` | `a_refund_took_back_more_points_than_the_customer_still_had` | سُحبت من العميل عند استرداد أحد طلباته نقاط أكثر مما بقي لديه، والنقاط الجديدة تسدّد هذا الفرق أولًا. |
-| `resources/lang/sa/new-messages.php` | `one_more_customer_is_below_zero` | وهناك عميل واحد آخر رصيده أقل من الصفر. |
-| `resources/lang/sa/new-messages.php` | `n_more_customers_are_below_zero` | وهناك :count من العملاء الآخرين رصيدهم أقل من الصفر. |
-| `resources/lang/sa/new-messages.php` | `your_points_balance_is_below_zero_because_an_order_was_refunded` | رصيد نقاطك أقل من الصفر لأن مبلغ أحد طلباتك استُرد بعد استخدام نقاطه. النقاط من طلباتك القادمة تعيد الرصيد إلى الصفر أولًا. |
-| `resources/lang/sa/new-messages.php` | `attention_source_orders_after_a_stop` | طلبات أُنشئت بعد إيقاف السوق |
-| `resources/lang/sa/new-messages.php` | `attention_why_orders_after_a_stop` | لم يُرسل شيء لهذا الطلب. طلبه المشتري بعد إيقاف السوق، فاسمح بمروره من هنا أو ألغِه لدى القناة. وإن عاد السوق إلى البيع أكمل الطلب طريقه تلقائيًا. |
-| `resources/lang/sa/new-messages.php` | `attention_state_new` | جديد |
-| `resources/lang/sa/new-messages.php` | `attention_state_processing` | قيد التجهيز |
-| `resources/lang/sa/new-messages.php` | `attention_state_awaiting_review` | بانتظار المراجعة |
-| `resources/lang/sa/new-messages.php` | `attention_fact_market` | السوق |
-| `resources/lang/sa/new-messages.php` | `attention_fact_stopped_since` | وقت إيقاف السوق |
-| `resources/lang/sa/new-messages.php` | `attention_fact_ordered_at` | وقت طلب المشتري |
-| `resources/lang/sa/new-messages.php` | `attention_a_release_needs_a_reason` | اكتب لماذا يجوز أن يكمل هذا الطلب: السبب هو السجل. |
-| `resources/lang/sa/new-messages.php` | `attention_this_order_is_no_longer_held` | لم يعد هذا الطلب موقوفًا: سُمح بمروره، أو أُلغي، أو عاد سوقه إلى البيع. |
-| `resources/lang/sa/new-messages.php` | `why_may_this_order_go_on` | لماذا يجوز أن يكمل هذا الطلب؟ |
-| `resources/lang/sa/new-messages.php` | `let_this_order_through` | السماح بمرور الطلب |
-| `resources/lang/sa/new-messages.php` | `dispatch_reason_placed_after_the_market_stopped` | طلب المشتري بعد إيقاف السوق. يسمح إنسان بمرور الطلب من صفحة «يحتاج إنسانًا»، أو يُلغى لدى القناة |
+| `resources/lang/ae/new-messages.php` | `hold_account_missing` | حساب المزوّد الذي تتبعه هذه الشحنة لم يعد متاحًا، ولا يُستخدم حساب آخر بدلًا منه. |
+| `resources/lang/ae/new-messages.php` | `provider_account_missing` | حساب المزوّد هذا لم يعد موجودًا، فلم يُرسل شيء |
+| `resources/lang/ae/new-messages.php` | `provider_account_lines_disagree` | سُجّلت بنود هذا الطلب على أكثر من حساب لدى المزوّد، والشحنة الواحدة تُرسل على حساب واحد |
+| `resources/lang/ae/new-messages.php` | `provider_account_not_supported` | لا يمكن لهذا المزوّد العمل بحساب خاص بدولة واحدة على هذا التثبيت بعد |
+| `resources/lang/ae/new-messages.php` | `provider_account_does_not_serve_this_product` | حساب المزوّد هذا لا يخدم المتجر الذي يُباع فيه هذا المنتج |
+| `resources/lang/ae/new-messages.php` | `provider_account_opened_switched_off` | فُتح الحساب، وهو متوقف وفي وضع التشغيل التجريبي إلى أن تفعّله. |
+| `resources/lang/ae/new-messages.php` | `provider_account_not_opened_yet_help` | لا تملك هذه الدولة حسابًا خاصًا لدى هذا المزوّد بعد، ويخدمها الحساب المشترك. يفتح الحفظ حسابًا لها، متوقفًا وفي وضع التشغيل التجريبي ولا يحمل إلا المفاتيح التي تكتبها هنا. ومنذ ذلك الوقت تُسجَّل عليه طلبات هذه الدولة الجديدة وتنتظر حتى تفعّله، وتبقى الطلبات السابقة على الحساب الذي سُجّلت عليه. |
+| `resources/lang/ae/new-messages.php` | `currencies_this_account_settles_in` | العملات التي يُسوّي بها هذا الحساب |
+| `resources/lang/ae/new-messages.php` | `currencies_this_account_settles_in_help` | العملات التي يحوّل بها هذا الحساب المبالغ ويُحاسَب بها. الشحنة التي يكون طلبها بعملة أخرى تُعلَّق ولا تُرسل. وإذا لم تُحدَّد أي عملة فالحساب يُسوّي بعملة المزوّدين المضبوطة للمنصة وحدها. |
+| `resources/lang/ae/new-messages.php` | `dispatch_problem_phone_not_of_the_market` | الرقم ليس رقم جوال في البلد الذي يُسلَّم إليه الطلب |
+| `resources/lang/ae/new-messages.php` | `dispatch_reason_account_names_no_market` | لا يحدد الحساب السوق الذي يبيع فيه |
+| `resources/lang/ae/new-messages.php` | `dispatch_reason_delivered_outside_the_accounts_market` | يُسلَّم الطلب خارج السوق الذي يبيع فيه حسابه، ولا يوجد مسار مفتوح إلى ذلك البلد |
+| `resources/lang/ae/new-messages.php` | `dispatch_reason_currency_is_not_the_markets_own` | عملة الطلب ليست عملة سوق حسابه |
+| `resources/lang/ae/new-messages.php` | `dispatch_reason_market_currency_not_in_force` | عملة هذا السوق غير مفعّلة هنا بعد، فلا يمكن تسجيل الطلب بها |
+| `resources/lang/ae/new-messages.php` | `dispatch_reason_market_has_no_selling_company` | لا توجد شركة نشطة مسجّلة لسوق هذا الحساب |
+| `resources/lang/ae/new-messages.php` | `dispatch_reason_order_mixes_selling_companies` | سيجمع الطلب بين سوقين أو شركتين بائعتين |
+| `resources/lang/ae/new-messages.php` | `your_countries_grant_no_market_to_run_a_promotion_in` | دولك لا تمنحك أي سوق لتشغيل عرض فيه |
+| `resources/lang/ae/new-messages.php` | `this_would_switch_off_a_live_promotion_that_also_runs_in_a_market_you_do_not_work_with` | سيوقف هذا عرضًا نشطًا يعمل أيضًا في سوق لا تعمل به |
+| `resources/lang/ae/new-messages.php` | `the_gateway_account_that_took_this_payment_no_longer_exists` | حساب البوابة الذي استلم هذه الدفعة لم يعد موجودًا، ولا يجوز استخدام حساب آخر |
+| `resources/lang/ae/new-messages.php` | `the_gateway_account_that_took_this_payment_holds_no_api_key` | حساب البوابة الذي استلم هذه الدفعة لا يحتوي على مفتاح API، ولا يجوز استخدام حساب آخر |
+| `resources/lang/ae/new-messages.php` | `this_payment_belongs_to_an_account_of_another_gateway` | هذه الدفعة تخص حسابًا لدى بوابة دفع أخرى |
+| `resources/lang/ae/new-messages.php` | `no_myfatoorah_host_is_listed_for_the_country_of_this_gateway_account` | لا يوجد عنوان لماي فاتورة مدرج لدولة حساب البوابة هذا وبيئته، لذلك لا يُرسل أي طلب باسمه |
+| `resources/lang/ae/new-messages.php` | `switch_on_exact_gateway_refunds_before_refunding_a_currency_with_three_decimals` | لهذه العملة ثلاث خانات عشرية: فعّل الاسترداد الدقيق عبر البوابة (GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT) قبل رد المبلغ |
+| `resources/lang/ae/new-messages.php` | `stop_offers_and_news_by_email` | أوقفوا العروض والأخبار بالبريد الإلكتروني |
+| `resources/lang/ae/new-messages.php` | `this_store_will_no_longer_send_you_offers_and_news_this_way` | لن يرسل إليك هذا المتجر العروض والأخبار بهذه الوسيلة بعد الآن |
+| `resources/lang/ae/new-messages.php` | `you_receive_this_newsletter_because_you_signed_up_for_it` | تصلك هذه النشرة لأنك اشتركت فيها في متجرنا |
+| `resources/lang/ae/new-messages.php` | `this_whatsapp_template_has_no_unsubscribe_link` | لا يحتوي قالب واتساب هذا على رابط إلغاء الاشتراك، ولا تُرسل الرسائل التسويقية من دونه. اختر قالبًا يحتوي عليه، أو اربط أحد متغيرات القالب بالحقل Marketing Unsubscribe Link (marketing.unsubscribe_url) |
+| `resources/lang/ae/new-messages.php` | `buy_now_pay_later` | اشترِ الآن وادفع لاحقًا |
+| `resources/lang/ae/new-messages.php` | `promised_by_the_provider` | تعهّد به المزوّد |
+| `resources/lang/ae/new-messages.php` | `partly_captured` | محصَّل جزئيًا |
+| `resources/lang/ae/new-messages.php` | `captured_in_full` | محصَّل بالكامل |
+| `resources/lang/ae/new-messages.php` | `cancelled_at_the_provider` | أُلغيت لدى المزوّد |
+| `resources/lang/ae/new-messages.php` | `captured_so_far` | المحصَّل حتى الآن |
+| `resources/lang/ae/new-messages.php` | `refunded_so_far` | المُعاد حتى الآن |
+| `resources/lang/ae/new-messages.php` | `left_to_capture` | المتبقي للتحصيل |
+| `resources/lang/ae/new-messages.php` | `left_to_refund` | المتبقي للاسترداد |
+| `resources/lang/ae/new-messages.php` | `capture_of_a_payment` | تحصيل |
+| `resources/lang/ae/new-messages.php` | `capture_this_amount` | تحصيل هذا المبلغ |
+| `resources/lang/ae/new-messages.php` | `cancel_this_payment_at_the_provider` | إلغاء هذه الدفعة لدى المزوّد |
+| `resources/lang/ae/new-messages.php` | `waiting_for_the_provider` | بانتظار المزوّد |
+| `resources/lang/ae/new-messages.php` | `other_orders_this_payment_covers` | طلبات أخرى تشملها هذه الدفعة |
+| `resources/lang/ae/new-messages.php` | `the_provider_confirmed_it` | أكّد المزوّد العملية. |
+| `resources/lang/ae/new-messages.php` | `the_provider_refused_it` | رفض المزوّد العملية. |
+| `resources/lang/ae/new-messages.php` | `this_was_asked_before_and_nothing_was_sent_again` | سبق إرسال هذا الطلب، ولم يُرسل مرة أخرى. |
+| `resources/lang/ae/new-messages.php` | `the_provider_has_not_answered_yet_and_will_be_asked_what_became_of_it` | لم يردّ المزوّد بعد. يبقى المبلغ محجوزًا، وسيُسأل المزوّد عمّا آل إليه الطلب. |
+| `resources/lang/ae/new-messages.php` | `this_is_more_than_is_left` | هذا المبلغ أكبر من المتبقي. |
+| `resources/lang/ae/new-messages.php` | `an_earlier_request_to_the_provider_has_no_answer_yet` | لا يزال طلب سابق لدى المزوّد بلا ردّ. |
+| `resources/lang/ae/new-messages.php` | `this_provider_cannot_be_asked_right_now` | يتعذّر التواصل مع هذا المزوّد حاليًا. |
+| `resources/lang/ae/new-messages.php` | `this_is_not_possible_for_this_payment_now` | لا يمكن إجراء ذلك على هذه الدفعة الآن. |
+| `resources/lang/ae/new-messages.php` | `the_provider_moved_another_amount_than_was_asked` | حرّك المزوّد مبلغًا غير المبلغ المطلوب. سُجِّل ما حرّكه فعلًا، ويبقى الفرق لقرار شخص. |
+| `resources/lang/ae/new-messages.php` | `no_money_is_promised_for_this_order_any_more` | انتهت دفعة «اشترِ الآن وادفع لاحقًا» لهذا الطلب، وما حُصِّل منها لا يغطّيه. لا يمكن إرساله حتى يُدفع ثمنه. |
+| `resources/lang/ae/new-messages.php` | `pay_later_payments_that_need_a_person` | الدفع لاحقًا: يحتاج إلى شخص |
+| `resources/lang/ae/new-messages.php` | `ask_the_provider_again` | اسأل المزوّد مرة أخرى |
+| `resources/lang/ae/new-messages.php` | `the_order_of_this_payment_is_there_now` | تأكّدت الدفعة، وطلبها موجود الآن. |
+| `resources/lang/ae/new-messages.php` | `the_provider_was_asked_and_this_payment_has_no_order_yet` | سُئل المزوّد، ولا تزال هذه الدفعة بلا طلب. |
+| `resources/lang/ae/new-messages.php` | `this_promise_is_not_the_one_that_was_asked_for` | ليست الدفعة المطلوبة |
+| `resources/lang/ks/new-messages.php` | `hold_account_missing` | حساب المزوّد الذي تتبعه هذه الشحنة لم يعد متاحًا، ولا يُستخدم حساب آخر بدلًا منه. |
+| `resources/lang/ks/new-messages.php` | `provider_account_missing` | حساب المزوّد هذا لم يعد موجودًا، فلم يُرسل شيء |
+| `resources/lang/ks/new-messages.php` | `provider_account_lines_disagree` | سُجّلت بنود هذا الطلب على أكثر من حساب لدى المزوّد، والشحنة الواحدة تُرسل على حساب واحد |
+| `resources/lang/ks/new-messages.php` | `provider_account_not_supported` | لا يمكن لهذا المزوّد العمل بحساب خاص بدولة واحدة على هذا التثبيت بعد |
+| `resources/lang/ks/new-messages.php` | `provider_account_does_not_serve_this_product` | حساب المزوّد هذا لا يخدم المتجر الذي يُباع فيه هذا المنتج |
+| `resources/lang/ks/new-messages.php` | `provider_account_opened_switched_off` | فُتح الحساب، وهو متوقف وفي وضع التشغيل التجريبي إلى أن تفعّله. |
+| `resources/lang/ks/new-messages.php` | `provider_account_not_opened_yet_help` | لا تملك هذه الدولة حسابًا خاصًا لدى هذا المزوّد بعد، ويخدمها الحساب المشترك. يفتح الحفظ حسابًا لها، متوقفًا وفي وضع التشغيل التجريبي ولا يحمل إلا المفاتيح التي تكتبها هنا. ومنذ ذلك الوقت تُسجَّل عليه طلبات هذه الدولة الجديدة وتنتظر حتى تفعّله، وتبقى الطلبات السابقة على الحساب الذي سُجّلت عليه. |
+| `resources/lang/ks/new-messages.php` | `currencies_this_account_settles_in` | العملات التي يُسوّي بها هذا الحساب |
+| `resources/lang/ks/new-messages.php` | `currencies_this_account_settles_in_help` | العملات التي يحوّل بها هذا الحساب المبالغ ويُحاسَب بها. الشحنة التي يكون طلبها بعملة أخرى تُعلَّق ولا تُرسل. وإذا لم تُحدَّد أي عملة فالحساب يُسوّي بعملة المزوّدين المضبوطة للمنصة وحدها. |
+| `resources/lang/ks/new-messages.php` | `your_countries_grant_no_market_to_run_a_promotion_in` | دولك لا تمنحك أي سوق لتشغيل عرض فيه |
+| `resources/lang/ks/new-messages.php` | `this_would_switch_off_a_live_promotion_that_also_runs_in_a_market_you_do_not_work_with` | سيوقف هذا عرضًا نشطًا يعمل أيضًا في سوق لا تعمل به |
+| `resources/lang/ks/new-messages.php` | `dispatch_reason_account_names_no_market` | لا يحدد الحساب السوق الذي يبيع فيه |
+| `resources/lang/ks/new-messages.php` | `dispatch_reason_delivered_outside_the_accounts_market` | يُسلَّم الطلب خارج السوق الذي يبيع فيه حسابه، ولا يوجد مسار مفتوح إلى ذلك البلد |
+| `resources/lang/ks/new-messages.php` | `dispatch_reason_currency_is_not_the_markets_own` | عملة الطلب ليست عملة سوق حسابه |
+| `resources/lang/ks/new-messages.php` | `dispatch_reason_market_currency_not_in_force` | عملة هذا السوق غير مفعّلة هنا بعد، فلا يمكن تسجيل الطلب بها |
+| `resources/lang/ks/new-messages.php` | `dispatch_reason_market_has_no_selling_company` | لا توجد شركة نشطة مسجّلة لسوق هذا الحساب |
+| `resources/lang/ks/new-messages.php` | `dispatch_reason_order_mixes_selling_companies` | سيجمع الطلب بين سوقين أو شركتين بائعتين |
+| `resources/lang/ks/new-messages.php` | `dispatch_problem_phone_not_of_the_market` | الرقم ليس رقم جوال في البلد الذي يُسلَّم إليه الطلب |
+| `resources/lang/ks/new-messages.php` | `the_gateway_account_that_took_this_payment_no_longer_exists` | حساب البوابة الذي استلم هذه الدفعة لم يعد موجودًا، ولا يجوز استخدام حساب آخر |
+| `resources/lang/ks/new-messages.php` | `the_gateway_account_that_took_this_payment_holds_no_api_key` | حساب البوابة الذي استلم هذه الدفعة لا يحتوي على مفتاح API، ولا يجوز استخدام حساب آخر |
+| `resources/lang/ks/new-messages.php` | `this_payment_belongs_to_an_account_of_another_gateway` | هذه الدفعة تخص حسابًا لدى بوابة دفع أخرى |
+| `resources/lang/ks/new-messages.php` | `no_myfatoorah_host_is_listed_for_the_country_of_this_gateway_account` | لا يوجد عنوان لماي فاتورة مدرج لدولة حساب البوابة هذا وبيئته، لذلك لا يُرسل أي طلب باسمه |
+| `resources/lang/ks/new-messages.php` | `switch_on_exact_gateway_refunds_before_refunding_a_currency_with_three_decimals` | لهذه العملة ثلاث خانات عشرية: فعّل الاسترداد الدقيق عبر البوابة (GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT) قبل رد المبلغ |
+| `resources/lang/ks/new-messages.php` | `this_payment_method_is_not_available_for_this_order` | وسيلة الدفع هذه غير متاحة لهذا الطلب |
+| `resources/lang/ks/new-messages.php` | `send_me_offers_and_news_by_email` | أرسلوا لي العروض والأخبار بالبريد الإلكتروني |
+| `resources/lang/ks/new-messages.php` | `send_me_offers_and_news_by_sms` | أرسلوا لي العروض والأخبار برسالة نصية |
+| `resources/lang/ks/new-messages.php` | `send_me_offers_and_news_by_whatsapp` | أرسلوا لي العروض والأخبار على واتساب |
+| `resources/lang/ks/new-messages.php` | `send_me_offers_and_news_by_push` | أرسلوا لي العروض والأخبار كإشعارات |
+| `resources/lang/ks/new-messages.php` | `stop_offers_and_news_by_email` | أوقفوا العروض والأخبار بالبريد الإلكتروني |
+| `resources/lang/ks/new-messages.php` | `this_store_will_no_longer_send_you_offers_and_news_this_way` | لن يرسل إليك هذا المتجر العروض والأخبار بهذه الوسيلة بعد الآن |
+| `resources/lang/ks/new-messages.php` | `you_receive_this_newsletter_because_you_signed_up_for_it` | تصلك هذه النشرة لأنك اشتركت فيها في متجرنا |
+| `resources/lang/ks/new-messages.php` | `this_whatsapp_template_has_no_unsubscribe_link` | لا يحتوي قالب واتساب هذا على رابط إلغاء الاشتراك، ولا تُرسل الرسائل التسويقية من دونه. اختر قالبًا يحتوي عليه، أو اربط أحد متغيرات القالب بالحقل Marketing Unsubscribe Link (marketing.unsubscribe_url) |
+| `resources/lang/ks/new-messages.php` | `buy_now_pay_later` | اشترِ الآن وادفع لاحقًا |
+| `resources/lang/ks/new-messages.php` | `promised_by_the_provider` | تعهّد به المزوّد |
+| `resources/lang/ks/new-messages.php` | `partly_captured` | محصَّل جزئيًا |
+| `resources/lang/ks/new-messages.php` | `captured_in_full` | محصَّل بالكامل |
+| `resources/lang/ks/new-messages.php` | `cancelled_at_the_provider` | أُلغيت لدى المزوّد |
+| `resources/lang/ks/new-messages.php` | `captured_so_far` | المحصَّل حتى الآن |
+| `resources/lang/ks/new-messages.php` | `refunded_so_far` | المُعاد حتى الآن |
+| `resources/lang/ks/new-messages.php` | `left_to_capture` | المتبقي للتحصيل |
+| `resources/lang/ks/new-messages.php` | `left_to_refund` | المتبقي للاسترداد |
+| `resources/lang/ks/new-messages.php` | `capture_of_a_payment` | تحصيل |
+| `resources/lang/ks/new-messages.php` | `capture_this_amount` | تحصيل هذا المبلغ |
+| `resources/lang/ks/new-messages.php` | `cancel_this_payment_at_the_provider` | إلغاء هذه الدفعة لدى المزوّد |
+| `resources/lang/ks/new-messages.php` | `waiting_for_the_provider` | بانتظار المزوّد |
+| `resources/lang/ks/new-messages.php` | `other_orders_this_payment_covers` | طلبات أخرى تشملها هذه الدفعة |
+| `resources/lang/ks/new-messages.php` | `the_provider_confirmed_it` | أكّد المزوّد العملية. |
+| `resources/lang/ks/new-messages.php` | `the_provider_refused_it` | رفض المزوّد العملية. |
+| `resources/lang/ks/new-messages.php` | `this_was_asked_before_and_nothing_was_sent_again` | سبق إرسال هذا الطلب، ولم يُرسل مرة أخرى. |
+| `resources/lang/ks/new-messages.php` | `the_provider_has_not_answered_yet_and_will_be_asked_what_became_of_it` | لم يردّ المزوّد بعد. يبقى المبلغ محجوزًا، وسيُسأل المزوّد عمّا آل إليه الطلب. |
+| `resources/lang/ks/new-messages.php` | `this_is_more_than_is_left` | هذا المبلغ أكبر من المتبقي. |
+| `resources/lang/ks/new-messages.php` | `an_earlier_request_to_the_provider_has_no_answer_yet` | لا يزال طلب سابق لدى المزوّد بلا ردّ. |
+| `resources/lang/ks/new-messages.php` | `this_provider_cannot_be_asked_right_now` | يتعذّر التواصل مع هذا المزوّد حاليًا. |
+| `resources/lang/ks/new-messages.php` | `this_is_not_possible_for_this_payment_now` | لا يمكن إجراء ذلك على هذه الدفعة الآن. |
+| `resources/lang/ks/new-messages.php` | `the_provider_moved_another_amount_than_was_asked` | حرّك المزوّد مبلغًا غير المبلغ المطلوب. سُجِّل ما حرّكه فعلًا، ويبقى الفرق لقرار شخص. |
+| `resources/lang/ks/new-messages.php` | `no_money_is_promised_for_this_order_any_more` | انتهت دفعة «اشترِ الآن وادفع لاحقًا» لهذا الطلب، وما حُصِّل منها لا يغطّيه. لا يمكن إرساله حتى يُدفع ثمنه. |
+| `resources/lang/ks/new-messages.php` | `pay_later_payments_that_need_a_person` | الدفع لاحقًا: يحتاج إلى شخص |
+| `resources/lang/ks/new-messages.php` | `ask_the_provider_again` | اسأل المزوّد مرة أخرى |
+| `resources/lang/ks/new-messages.php` | `the_order_of_this_payment_is_there_now` | تأكّدت الدفعة، وطلبها موجود الآن. |
+| `resources/lang/ks/new-messages.php` | `the_provider_was_asked_and_this_payment_has_no_order_yet` | سُئل المزوّد، ولا تزال هذه الدفعة بلا طلب. |
+| `resources/lang/ks/new-messages.php` | `this_promise_is_not_the_one_that_was_asked_for` | ليست الدفعة المطلوبة |
+| `resources/lang/sa/new-messages.php` | `hold_account_missing` | حساب المزوّد الذي تتبعه هذه الشحنة لم يعد متاحًا، ولا يُستخدم حساب آخر بدلًا منه. |
+| `resources/lang/sa/new-messages.php` | `provider_account_missing` | حساب المزوّد هذا لم يعد موجودًا، فلم يُرسل شيء |
+| `resources/lang/sa/new-messages.php` | `provider_account_lines_disagree` | سُجّلت بنود هذا الطلب على أكثر من حساب لدى المزوّد، والشحنة الواحدة تُرسل على حساب واحد |
+| `resources/lang/sa/new-messages.php` | `provider_account_not_supported` | لا يمكن لهذا المزوّد العمل بحساب خاص بدولة واحدة على هذا التثبيت بعد |
+| `resources/lang/sa/new-messages.php` | `provider_account_does_not_serve_this_product` | حساب المزوّد هذا لا يخدم المتجر الذي يُباع فيه هذا المنتج |
+| `resources/lang/sa/new-messages.php` | `provider_account_opened_switched_off` | فُتح الحساب، وهو متوقف وفي وضع التشغيل التجريبي إلى أن تفعّله. |
+| `resources/lang/sa/new-messages.php` | `provider_account_not_opened_yet_help` | لا تملك هذه الدولة حسابًا خاصًا لدى هذا المزوّد بعد، ويخدمها الحساب المشترك. يفتح الحفظ حسابًا لها، متوقفًا وفي وضع التشغيل التجريبي ولا يحمل إلا المفاتيح التي تكتبها هنا. ومنذ ذلك الوقت تُسجَّل عليه طلبات هذه الدولة الجديدة وتنتظر حتى تفعّله، وتبقى الطلبات السابقة على الحساب الذي سُجّلت عليه. |
+| `resources/lang/sa/new-messages.php` | `currencies_this_account_settles_in` | العملات التي يُسوّي بها هذا الحساب |
+| `resources/lang/sa/new-messages.php` | `currencies_this_account_settles_in_help` | العملات التي يحوّل بها هذا الحساب المبالغ ويُحاسَب بها. الشحنة التي يكون طلبها بعملة أخرى تُعلَّق ولا تُرسل. وإذا لم تُحدَّد أي عملة فالحساب يُسوّي بعملة المزوّدين المضبوطة للمنصة وحدها. |
+| `resources/lang/sa/new-messages.php` | `dispatch_problem_phone_not_of_the_market` | الرقم ليس رقم جوال في البلد الذي يُسلَّم إليه الطلب |
+| `resources/lang/sa/new-messages.php` | `dispatch_reason_account_names_no_market` | لا يحدد الحساب السوق الذي يبيع فيه |
+| `resources/lang/sa/new-messages.php` | `dispatch_reason_delivered_outside_the_accounts_market` | يُسلَّم الطلب خارج السوق الذي يبيع فيه حسابه، ولا يوجد مسار مفتوح إلى ذلك البلد |
+| `resources/lang/sa/new-messages.php` | `dispatch_reason_currency_is_not_the_markets_own` | عملة الطلب ليست عملة سوق حسابه |
+| `resources/lang/sa/new-messages.php` | `dispatch_reason_market_currency_not_in_force` | عملة هذا السوق غير مفعّلة هنا بعد، فلا يمكن تسجيل الطلب بها |
+| `resources/lang/sa/new-messages.php` | `dispatch_reason_market_has_no_selling_company` | لا توجد شركة نشطة مسجّلة لسوق هذا الحساب |
+| `resources/lang/sa/new-messages.php` | `dispatch_reason_order_mixes_selling_companies` | سيجمع الطلب بين سوقين أو شركتين بائعتين |
+| `resources/lang/sa/new-messages.php` | `your_countries_grant_no_market_to_run_a_promotion_in` | دولك لا تمنحك أي سوق لتشغيل عرض فيه |
+| `resources/lang/sa/new-messages.php` | `this_would_switch_off_a_live_promotion_that_also_runs_in_a_market_you_do_not_work_with` | سيوقف هذا عرضًا نشطًا يعمل أيضًا في سوق لا تعمل به |
+| `resources/lang/sa/new-messages.php` | `the_gateway_account_that_took_this_payment_no_longer_exists` | حساب البوابة الذي استلم هذه الدفعة لم يعد موجودًا، ولا يجوز استخدام حساب آخر |
+| `resources/lang/sa/new-messages.php` | `the_gateway_account_that_took_this_payment_holds_no_api_key` | حساب البوابة الذي استلم هذه الدفعة لا يحتوي على مفتاح API، ولا يجوز استخدام حساب آخر |
+| `resources/lang/sa/new-messages.php` | `this_payment_belongs_to_an_account_of_another_gateway` | هذه الدفعة تخص حسابًا لدى بوابة دفع أخرى |
+| `resources/lang/sa/new-messages.php` | `no_myfatoorah_host_is_listed_for_the_country_of_this_gateway_account` | لا يوجد عنوان لماي فاتورة مدرج لدولة حساب البوابة هذا وبيئته، لذلك لا يُرسل أي طلب باسمه |
+| `resources/lang/sa/new-messages.php` | `switch_on_exact_gateway_refunds_before_refunding_a_currency_with_three_decimals` | لهذه العملة ثلاث خانات عشرية: فعّل الاسترداد الدقيق عبر البوابة (GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT) قبل رد المبلغ |
+| `resources/lang/sa/new-messages.php` | `stop_offers_and_news_by_email` | أوقفوا العروض والأخبار بالبريد الإلكتروني |
+| `resources/lang/sa/new-messages.php` | `this_store_will_no_longer_send_you_offers_and_news_this_way` | لن يرسل إليك هذا المتجر العروض والأخبار بهذه الوسيلة بعد الآن |
+| `resources/lang/sa/new-messages.php` | `you_receive_this_newsletter_because_you_signed_up_for_it` | تصلك هذه النشرة لأنك اشتركت فيها في متجرنا |
+| `resources/lang/sa/new-messages.php` | `this_whatsapp_template_has_no_unsubscribe_link` | لا يحتوي قالب واتساب هذا على رابط إلغاء الاشتراك، ولا تُرسل الرسائل التسويقية من دونه. اختر قالبًا يحتوي عليه، أو اربط أحد متغيرات القالب بالحقل Marketing Unsubscribe Link (marketing.unsubscribe_url) |
+| `resources/lang/sa/new-messages.php` | `buy_now_pay_later` | اشترِ الآن وادفع لاحقًا |
+| `resources/lang/sa/new-messages.php` | `promised_by_the_provider` | تعهّد به المزوّد |
+| `resources/lang/sa/new-messages.php` | `partly_captured` | محصَّل جزئيًا |
+| `resources/lang/sa/new-messages.php` | `captured_in_full` | محصَّل بالكامل |
+| `resources/lang/sa/new-messages.php` | `cancelled_at_the_provider` | أُلغيت لدى المزوّد |
+| `resources/lang/sa/new-messages.php` | `captured_so_far` | المحصَّل حتى الآن |
+| `resources/lang/sa/new-messages.php` | `refunded_so_far` | المُعاد حتى الآن |
+| `resources/lang/sa/new-messages.php` | `left_to_capture` | المتبقي للتحصيل |
+| `resources/lang/sa/new-messages.php` | `left_to_refund` | المتبقي للاسترداد |
+| `resources/lang/sa/new-messages.php` | `capture_of_a_payment` | تحصيل |
+| `resources/lang/sa/new-messages.php` | `capture_this_amount` | تحصيل هذا المبلغ |
+| `resources/lang/sa/new-messages.php` | `cancel_this_payment_at_the_provider` | إلغاء هذه الدفعة لدى المزوّد |
+| `resources/lang/sa/new-messages.php` | `waiting_for_the_provider` | بانتظار المزوّد |
+| `resources/lang/sa/new-messages.php` | `other_orders_this_payment_covers` | طلبات أخرى تشملها هذه الدفعة |
+| `resources/lang/sa/new-messages.php` | `the_provider_confirmed_it` | أكّد المزوّد العملية. |
+| `resources/lang/sa/new-messages.php` | `the_provider_refused_it` | رفض المزوّد العملية. |
+| `resources/lang/sa/new-messages.php` | `this_was_asked_before_and_nothing_was_sent_again` | سبق إرسال هذا الطلب، ولم يُرسل مرة أخرى. |
+| `resources/lang/sa/new-messages.php` | `the_provider_has_not_answered_yet_and_will_be_asked_what_became_of_it` | لم يردّ المزوّد بعد. يبقى المبلغ محجوزًا، وسيُسأل المزوّد عمّا آل إليه الطلب. |
+| `resources/lang/sa/new-messages.php` | `this_is_more_than_is_left` | هذا المبلغ أكبر من المتبقي. |
+| `resources/lang/sa/new-messages.php` | `an_earlier_request_to_the_provider_has_no_answer_yet` | لا يزال طلب سابق لدى المزوّد بلا ردّ. |
+| `resources/lang/sa/new-messages.php` | `this_provider_cannot_be_asked_right_now` | يتعذّر التواصل مع هذا المزوّد حاليًا. |
+| `resources/lang/sa/new-messages.php` | `this_is_not_possible_for_this_payment_now` | لا يمكن إجراء ذلك على هذه الدفعة الآن. |
+| `resources/lang/sa/new-messages.php` | `the_provider_moved_another_amount_than_was_asked` | حرّك المزوّد مبلغًا غير المبلغ المطلوب. سُجِّل ما حرّكه فعلًا، ويبقى الفرق لقرار شخص. |
+| `resources/lang/sa/new-messages.php` | `no_money_is_promised_for_this_order_any_more` | انتهت دفعة «اشترِ الآن وادفع لاحقًا» لهذا الطلب، وما حُصِّل منها لا يغطّيه. لا يمكن إرساله حتى يُدفع ثمنه. |
+| `resources/lang/sa/new-messages.php` | `pay_later_payments_that_need_a_person` | الدفع لاحقًا: يحتاج إلى شخص |
+| `resources/lang/sa/new-messages.php` | `ask_the_provider_again` | اسأل المزوّد مرة أخرى |
+| `resources/lang/sa/new-messages.php` | `the_order_of_this_payment_is_there_now` | تأكّدت الدفعة، وطلبها موجود الآن. |
+| `resources/lang/sa/new-messages.php` | `the_provider_was_asked_and_this_payment_has_no_order_yet` | سُئل المزوّد، ولا تزال هذه الدفعة بلا طلب. |
+| `resources/lang/sa/new-messages.php` | `this_promise_is_not_the_one_that_was_asked_for` | ليست الدفعة المطلوبة |
 
 ## The Flutter apps
 

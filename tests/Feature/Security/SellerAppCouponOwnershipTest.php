@@ -27,6 +27,8 @@ use Tests\TestCase;
  * check-coupon: how often the customer has used the code, which is the one thing this route reads about the customer. It counted by `customer_id`
  * alone and counted order ROWS, so a stranger's guest order spent the customer's allowance and one checkout of several vendors spent several uses;
  * both are the one rule's business now (A2-10, I1-14), and the two cases at the end are what hold it.
+ * store, update and check-coupon, for WHOM: while `gcc.seller.customers_served_only` is on, a coupon names everybody or a customer this shop may
+ * serve, and a code is checked for nobody else (A2-10). The panel's form is in VendorPanelShowsOnlyTheShopsOwnCustomersTest.
  *
  * A staff member or an API key reaches these routes with the same shop id; only the owner's token is built here.
  */
@@ -326,6 +328,103 @@ class SellerAppCouponOwnershipTest extends TestCase
 
         $this->anOrderCarrying(code: 'MINE', customerId: 1, group: 'another-checkout');
         $this->assertCouponInvalid($this->checkCoupon(code: 'MINE', customerId: 1));
+    }
+
+    // ---- whom a coupon may name -----------------------------------------------------------------------------------------------------
+
+    private const OWN_CUSTOMER = 1;
+
+    private const STRANGER = 2;
+
+    /** Customer 1 has an order of their own in this shop, and customer 2 in the other vendor's. */
+    private function eachVendorHasServedOneCustomer(): void
+    {
+        DB::table('users')->insert(['id' => self::STRANGER, 'f_name' => 'Dana', 'l_name' => 'Khalil', 'phone' => '0500000001']);
+        foreach ([self::OWN_CUSTOMER => self::VENDOR, self::STRANGER => self::OTHER_VENDOR] as $customer => $vendor) {
+            DB::table('orders')->insert([
+                'id' => $customer, 'customer_id' => $customer, 'is_guest' => 0, 'seller_is' => 'seller', 'seller_id' => $vendor,
+            ]);
+        }
+    }
+
+    private function onlyCustomersTheShopMayServe(): void
+    {
+        config()->set('gcc.seller.customers_served_only', true);
+    }
+
+    private function storeACouponFor(int $customer): TestResponse
+    {
+        $aCoupon = ['customer_id' => $customer, 'code' => 'FOR' . $customer] + $this->editOf('ANY');
+
+        return $this->asVendor()->postJson('/api/v3/seller/coupon/store', $aCoupon);
+    }
+
+    private function editMineToName(int $customer): TestResponse
+    {
+        $edited = ['customer_id' => $customer] + $this->editOf('MINE');
+
+        return $this->asVendor()->putJson('/api/v3/seller/coupon/update/' . $this->couponId('MINE'), $edited);
+    }
+
+    private function customerOf(string $code): ?int
+    {
+        return DB::table('coupons')->where('code', $code)->value('customer_id');
+    }
+
+    private function assertNoSuchCustomer(TestResponse $response): void
+    {
+        $response->assertStatus(403)->assertExactJson(['message' => translate('no_customer_found')]);
+    }
+
+    public function test_a_new_coupon_names_everybody_or_a_customer_of_the_shop(): void
+    {
+        $this->eachVendorHasServedOneCustomer();
+        $this->onlyCustomersTheShopMayServe();
+
+        foreach ([self::STRANGER, 999] as $notACustomerOfTheShop) {
+            $this->assertNoSuchCustomer($this->storeACouponFor($notACustomerOfTheShop));
+            $this->assertNull($this->customerOf('FOR' . $notACustomerOfTheShop));
+        }
+        foreach ([0, self::OWN_CUSTOMER] as $named) {
+            $this->storeACouponFor($named)->assertOk();
+            $this->assertSame($named, $this->customerOf('FOR' . $named));
+        }
+    }
+
+    public function test_an_edited_coupon_takes_no_stranger_and_keeps_the_customer_it_names_already(): void
+    {
+        $this->eachVendorHasServedOneCustomer();
+        $this->onlyCustomersTheShopMayServe();
+
+        $this->assertNoSuchCustomer($this->editMineToName(self::STRANGER));
+        $this->assertSame(0, $this->customerOf('MINE'));
+        $this->editMineToName(self::OWN_CUSTOMER)->assertOk();
+        $this->assertSame(self::OWN_CUSTOMER, $this->customerOf('MINE'));
+
+        DB::table('coupons')->where('code', 'MINE')->update(['customer_id' => self::STRANGER]);
+        $this->editMineToName(self::STRANGER)->assertOk();
+        $this->assertSame(self::STRANGER, $this->customerOf('MINE'), 'a coupon that names somebody from before the switch may be saved again');
+    }
+
+    public function test_a_code_is_checked_for_the_walk_in_and_for_a_customer_of_the_shop_alone(): void
+    {
+        $this->eachVendorHasServedOneCustomer();
+        $this->onlyCustomersTheShopMayServe();
+
+        foreach ([0, self::OWN_CUSTOMER] as $atTheCounter) {
+            $this->checkCoupon(code: 'MINE', customerId: $atTheCounter)->assertOk()->assertExactJson(['coupon_discount_amount' => 10]);
+        }
+        $this->assertCouponInvalid($this->checkCoupon(code: 'MINE', customerId: self::STRANGER));
+    }
+
+    public function test_with_the_switch_off_a_coupon_names_and_a_code_is_checked_for_whoever_is_posted(): void
+    {
+        $this->eachVendorHasServedOneCustomer();
+
+        $this->storeACouponFor(self::STRANGER)->assertOk();
+        $this->editMineToName(self::STRANGER)->assertOk();
+        $this->assertSame([self::STRANGER, self::STRANGER], [$this->customerOf('FOR' . self::STRANGER), $this->customerOf('MINE')]);
+        $this->checkCoupon(code: 'MINE', customerId: self::STRANGER)->assertOk();
     }
 
     // ---- the two routes axis-i:259 names as driven by nothing: the coupon a vendor creates, and the code it checks ----------------

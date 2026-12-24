@@ -2,6 +2,7 @@
 
 namespace App\Services\Fulfillment;
 
+use App\Services\Fulfillment\Support\ProviderConfig;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -52,11 +53,33 @@ final class ProviderCityCountry
      */
     public function narrow(Builder $query, string $provider, ?string $country): Builder
     {
-        if (!$this->applies()) {
-            return $query;
-        }
+        return $this->only($query, $this->listFor(provider: $provider, country: $country));
+    }
 
-        return $query->where($query->getModel()->qualifyColumn(self::COLUMN), $this->listFor(provider: $provider, country: $country));
+    /**
+     * Narrows a city query to one list that has been chosen already: the one the account that is being worked for imports and reads.
+     *
+     * @param Builder<covariant \Illuminate\Database\Eloquent\Model> $query
+     * @param string $list the country whose list it is, '' for the platform-wide one
+     */
+    public function only(Builder $query, string $list): Builder
+    {
+        return $this->applies() ? $query->where($query->getModel()->qualifyColumn(self::COLUMN), $list) : $query;
+    }
+
+    /**
+     * Narrows a city query to the lists one account answers for: a country's own to the one it imported, and the platform-wide one to every list
+     * that is not another account's. Without an account nothing is narrowed.
+     *
+     * @param Builder<covariant \Illuminate\Database\Eloquent\Model> $query
+     */
+    public function ofAccount(Builder $query, ?ProviderConfig $account): Builder
+    {
+        return match (true) {
+            $account === null || $account->servesEveryShop() => $query,
+            $account->country !== self::PLATFORM_WIDE => $this->applies() ? $this->only($query, $account->country) : $query->whereRaw('1 = 0'),
+            default => $this->applies() ? $query->whereNotIn($query->getModel()->qualifyColumn(self::COLUMN), $account->countriesWithTheirOwnAccount) : $query,
+        };
     }
 
     /**

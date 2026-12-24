@@ -12,6 +12,7 @@ use App\Http\Controllers\Customer\PaymentController;
 use App\Http\Controllers\Customer\RewardPointController;
 use App\Http\Controllers\Customer\SystemController;
 use App\Http\Controllers\Payment_Methods\BkashPaymentController;
+use App\Http\Controllers\Payment_Methods\BnplPaymentController;
 use App\Http\Controllers\Payment_Methods\FlutterwaveV3Controller;
 use App\Http\Controllers\Payment_Methods\LiqPayController;
 use App\Http\Controllers\Payment_Methods\MercadoPagoController;
@@ -492,6 +493,13 @@ Route::controller(PaymentController::class)->group(function () {
     Route::get('web-payment', 'web_payment_success')->name('web-payment-success');
     Route::get('payment-success', 'success')->name('payment-success');
     Route::get('payment-fail', 'fail')->name('payment-fail');
+});
+
+// Paying later (D2-09), the same two pages for every provider. Outside the group of gateways below because those are this platform's own and give
+// way to the Gateways add-on, which brings none of these. Both are a 404 while `gcc.payments.bnpl.mode` is off, which is how it ships.
+Route::group(['prefix' => 'payment/bnpl', 'as' => 'bnpl.', 'middleware' => ['throttle:public-payment-endpoints', EnsureGatewayTakesThisPayment::class]], function () {
+    Route::get('pay', [BnplPaymentController::class, 'pay'])->name('pay');
+    Route::get('return', [BnplPaymentController::class, 'comeBack'])->name('return');
 });
 
 $isGatewayPublished = 0;

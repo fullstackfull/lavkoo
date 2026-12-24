@@ -4,7 +4,7 @@ Master tracker requirement D1-10, criteria 2 and 4 ("a refund is computed in the
 
 ## What happens today
 
-A refund request keeps one amount, in the amounts the order is stored in. When the administrator refunds it to the customer's wallet (`RefundStatusService::getRefundStatusProcessData`) the credit is `usdToDefaultCurrency($refund['amount'])`: the stored amount converted **at the rate of the day of the refund**. A customer who paid 100 SAR when the riyal stood at 3.75 to the base unit, and is refunded when it stands at 3.50, gets 35.00 back for a refund that is 37.50 of the payment. The stored amount says which share of the order is given back; it does not say how much money that was.
+A refund request keeps one amount, in the amounts the order is stored in. When the administrator refunds it to the customer's wallet (`RefundStatusService::getRefundStatusProcessData`) the credit is `usdToDefaultCurrency($refund['amount'])`: the stored amount converted **at the rate of the day of the refund**. A customer who paid 100 SAR when the riyal stood at 3.75 to the base unit, and is refunded when it stands at 3.50, gets 35.00 back for a refund that is 37.50 of the payment. The stored amount says which share of the order is given back; it does not say how much money that was. **2026-12-22:** financial decision 12 is in force for the order edits and the top-up only; the refund desk's credit is as before until `every_path_as_stored` is chosen.
 
 ## The computation
 

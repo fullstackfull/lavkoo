@@ -113,7 +113,9 @@ class EveryCiIdTheTrackerCitesIsRealAndGreenTest extends TestCase
     // were raised to MET: thirteen jobs of runs 51020544869 and 51138791200 of this repository, three jobs of run 51149338439 of the
     // customer app, and the three runs themselves. Every one of the sixteen jobs is recorded `success`. The two runs of this repository
     // are cited beside their jobs and are not proof by themselves: the two by-design deployment jobs make them conclude `failure`.
-    private const IDS_COLLECTED = 390;
+    // 2026-12-22, last: 390 -> 395. axis-m:281 names the four jobs that read the newer heads of the hotfix line (134602504342, 134602504271,
+    // 134602504178, 134602504192) and axis-m:1172 the run that tested the merge order (44277028272). All five are recorded `success`.
+    private const IDS_COLLECTED = 395;
 
     private const REPOSITORIES = ['fullstackfull/lavkoo', 'fullstackfull/lavkooapp', 'fullstackfull/lavkooappseller'];
 

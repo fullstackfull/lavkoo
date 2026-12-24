@@ -41,6 +41,7 @@
                                         type="checkbox" value="1" name="homepage-status"
                                         id="clearance-sale-vendor-offer-status"
                                         {{  $showInHomepage == 1 ? 'checked':'' }}
+                                        @disabled(!$promotionMarkets->mayChangeWhatEveryMarketShares())
                                         data-modal-type="input-change-form"
                                         data-modal-form="#clearance-sale-vendor-offer-status-form"
                                         data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/clearance-sale-on.png') }}"
@@ -105,6 +106,7 @@
                             </thead>
                             <tbody>
                                 @foreach($vendorList as $key => $vendor)
+                                    @php($mayChangeSale = $promotionMarkets->mayChange($vendor))
                                     <tr>
                                         <td>{{ $key + 1 }}</td>
                                         <td>
@@ -142,6 +144,7 @@
                                                             type="checkbox" value="1" name="status"
                                                             id="vendor-status{{ $vendor['id']}}"
                                                             {{ $vendor['show_in_homepage'] == 1 ? 'checked' : '' }}
+                                                            @disabled(!$mayChangeSale)
                                                             data-modal-type="input-change-form"
                                                             data-modal-form="#vendor-status{{ $vendor['id']}}-form"
                                                             data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/clearance-sale-on.png') }}"
@@ -159,18 +162,22 @@
                                         </td>
                                         <td>
                                             <div class="d-flex justify-content-center gap-2">
+                                                @if ($mayChangeSale)
                                                 <a title="Delete" class="btn btn-outline-danger icon-btn delete-data" data-id="vendor-{{ $vendor['id']}}" href="javascript:">
                                                     <i class="fi fi-rr-trash"></i>
                                                 </a>
+                                                @endif
                                                 <a class="btn btn-outline-primary icon-btn" title="View"
                                                    href="{{ route('admin.vendors.view', ['id' => $vendor['user_id'], 'tab' => 'clearance_sale']) }}">
                                                     <i class="fi fi-sr-eye"></i>
                                                 </a>
                                             </div>
+                                            @if ($mayChangeSale)
                                             <form action="{{ route('admin.deal.clearance-sale.vendor-delete',[$vendor['id']]) }}"
                                                   method="post" id="vendor-{{ $vendor['id']}}">
                                                 @csrf @method('delete')
                                             </form>
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach

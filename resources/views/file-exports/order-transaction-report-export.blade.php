@@ -14,7 +14,7 @@
             <br>
             {{translate('store')}} - {{ucwords($data['vendor'] != 'all' && $data['vendor'] !='inhouse' ? $data['vendor']?->shop->name : $data['vendor'])}}
             <br>
-            {{translate('customer')}} - {{ucwords($data['customer'] != 'all' ? ($data['customer']->f_name.' '.$data['customer']->l_name) : translate('all'))}}
+            {{translate('customer')}} - {{ucwords($data['customer'] === null ? translate('no_customer_found') : ($data['customer'] != 'all' ? ($data['customer']->f_name.' '.$data['customer']->l_name) : translate('all')))}}
             <br>
             {{translate('date_type').' '.'-'.' '.translate($data['dateType'])}}
             <br>

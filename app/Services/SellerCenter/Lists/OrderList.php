@@ -64,6 +64,7 @@ class OrderList
             ], static fn ($value) => $value !== null),
             relations: ['customer', 'shipping', 'deliveryMan', 'orderDetails'],
             dataLimit: $this->pageSize($request),
+            servedBySeller: $sellerId,
         );
 
         return $result instanceof LengthAwarePaginator

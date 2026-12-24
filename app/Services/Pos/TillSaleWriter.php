@@ -2,7 +2,6 @@
 
 namespace App\Services\Pos;
 
-use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\DigitalProductVariationRepositoryInterface;
 use App\Contracts\Repositories\OrderDetailRepositoryInterface;
 use App\Contracts\Repositories\OrderRepositoryInterface;
@@ -61,7 +60,7 @@ final class TillSaleWriter
 
     public function __construct(
         private readonly ProductRepositoryInterface                 $productRepo,
-        private readonly CustomerRepositoryInterface                $customerRepo,
+        private readonly TillCustomers                              $tillCustomers,
         private readonly OrderRepositoryInterface                   $orderRepo,
         private readonly OrderDetailRepositoryInterface              $orderDetailRepo,
         private readonly DigitalProductVariationRepositoryInterface $digitalProductVariationRepo,
@@ -96,6 +95,13 @@ final class TillSaleWriter
             return response()->json();
         }
         $userId = $this->cartService->getUserId();
+        $shop = $this->tillCustomers->shopOf(panel: $panel);
+        // The counter is named after its customer in the session, and a tab is resumed under a name the browser posts, so the sale asks
+        // again whether this till may sell to them. Nothing has been written or charged here.
+        if (!$this->tillCustomers->maySellTo(customerId: $userId, sellerId: $shop)) {
+            ToastMagic::error(translate('no_customer_found'));
+            return response()->json();
+        }
         if ($userId == 0 && $fulfillment == 'delivery') {
             return response()->json(['checkProductTypeForWalkingCustomer' => true, 'message' => translate('To_place_a_delivery_order') . ',' . translate('_kindly_select_a_customer_or_fill_up_the_“Add_New_Customer”_form') . '.']);
         }
@@ -174,7 +180,7 @@ final class TillSaleWriter
         // leave the customer's wallet lighter, which is what a debit taken before the stock was checked would do.
         $payByWallet = $request['type'] == 'wallet' && $userId != 0;
         if ($payByWallet) {
-            $customerBalance = $this->customerRepo->getFirstWhere(params: ['id' => $userId]) ?? 0;
+            $customerBalance = $this->tillCustomers->withId(customerId: $userId, sellerId: $shop) ?? 0;
             // A sale that does not cost a positive amount cannot be paid for out of a wallet, and the balance
             // comparison alone does not say so: `$balance < -100` is false of every balance, so a cart discounted past
             // its own lines would pass it and then CREDIT the customer — CustomerWalletWriter treats `order_place`

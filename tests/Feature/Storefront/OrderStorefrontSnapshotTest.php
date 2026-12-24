@@ -397,6 +397,9 @@ class OrderStorefrontSnapshotTest extends TestCase
             // proving that by comparing the sum of order_amount before and after. Those four properties are why a backfill does not make the
             // record stop meaning what it says -- it fills rows that said nothing, and says so where it cannot know.
             'app/Services/Checkout/OrderCurrencyBackfill.php',
+            // READS it to decide whether an order's amounts are stated to a courier in the currency the order names: at a rate of one they are,
+            // and at any other the shipment is held, because what such a rate means is not for a courier's request to guess. Writes nothing.
+            'app/Services/Fulfillment/Support/ProviderCurrency.php',
             // READS it to decide whether a stored amount may be counted as money of the recorded currency: an amount is priced only while the
             // rate is one, and any other rate is counted UNPRICED rather than re-scaled by a conversion rule nobody has approved.
             'app/Services/PlatformAdmin/PlatformMarketFigures.php',
@@ -421,7 +424,7 @@ class OrderStorefrontSnapshotTest extends TestCase
             // `StorefrontCurrency::currencyOfSales()`, and only while storefront currencies are on and the column is there -- in the insert
             // itself, and writes the rate on no row it did not just make. A market that trades in no currency of its own records none, which
             // is what keeps a single-currency platform exactly as it was.
-            'app/Services/SalesChannels/Dispatch/ChannelOrderMaterializer.php',
+            'app/Services/SalesChannels/Dispatch/ChannelOrderMarket.php',
             // The WRITER of orders.currency_rate on an order that already exists, which is every path but the channel order above, and the
             // subject of this class.
             'app/Services/Storefront/OrderStorefrontSnapshot.php',

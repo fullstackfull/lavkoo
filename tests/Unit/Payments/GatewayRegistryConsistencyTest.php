@@ -3,6 +3,7 @@
 namespace Tests\Unit\Payments;
 
 use App\Services\MyFatoorah\GatewayConfigRepository;
+use App\Services\Payments\PaymentGatewayCatalog;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -79,8 +80,12 @@ class GatewayRegistryConsistencyTest extends TestCase
      * build or a bookmark still holding it resolves (GatewayConfigRepository::ALIASES). Registered on
      * purpose and unused by the route map on purpose — pinned so that an entry path registered for a
      * gateway no registry knows about cannot hide behind it.
+     *
+     * PAY_LATER_START is where paying later starts, whichever provider it is with (D2-09). No key leads there
+     * as shipped, and the page answers 404: a provider's key joins the route map while
+     * `gcc.payments.bnpl.mode` is on and there is an adapter that speaks to it (tests/Feature/Payments/Bnpl).
      */
-    private const REGISTERED_ENTRY_PATHS_THE_ROUTE_MAP_DOES_NOT_USE = ['payment/fatoorah/pay'];
+    private const REGISTERED_ENTRY_PATHS_THE_ROUTE_MAP_DOES_NOT_USE = [PaymentGatewayCatalog::PAY_LATER_START, 'payment/fatoorah/pay'];
 
     /** D2-04: every key of the route map that has a route is in the default list and the currency map. */
     public function test_every_routed_gateway_key_is_in_both_default_lists_and_in_the_currency_map(): void

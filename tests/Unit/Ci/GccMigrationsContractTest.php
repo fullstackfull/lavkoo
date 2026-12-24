@@ -115,6 +115,24 @@ class GccMigrationsContractTest extends TestCase
             . 'code creates still collides on the WIDE key exactly as it did on the narrow one, and the market is backfilled only by '
             . 'sales-channels:account-market-backfill. The column is an empty string and not NULL for the reason the inventory-pool entry '
             . 'records: two keys containing NULL do not collide on MySQL or MariaDB',
+        '2027_02_21_143800_number_myfatoorah_payments_per_merchant_account.php'
+            => 'the fifth of this shape, decided under the owner\'s delegation of 2026-12-20 on 2026-12-22. It replaces the key (payment_id) '
+            . 'with (payment_id, gateway_account_id, mode) so two merchant accounts may each keep their own payment of one number, which the '
+            . 'narrow key refuses, so the drop cannot be left out of the plan, only moved. Wide key added BEFORE the narrow one is dropped '
+            . 'and each step asks hasIndex() first, as the entries above do. Code running before the deploy is unaffected: the account '
+            . 'column defaults to 0 and not NULL, so a row that code writes still collides on the wide key, measured on SQLite and on '
+            . 'MariaDB by TwoMerchantsMayNumberTwoPaymentsAlikeTest',
+        '2027_02_22_100000_record_the_account_a_shipment_is_sent_under.php'
+            => 'the sixth of this shape. It replaces the key (provider, provider_reference) of a shipment with (provider, '
+            . "fulfillment_account_country, provider_reference), because two companies are two customers of one carrier and each is given "
+            . 'its order numbers from the beginning, so the narrow key would refuse the second company a number the first one has. Wide '
+            . 'key added BEFORE the narrow one is dropped and each step asks hasIndex() first. Code running before the deploy sends every '
+            . "shipment under the platform-wide account, whose country is '', so a reference such code stores twice is still refused",
+        '2027_02_22_100100_keep_each_accounts_lists_apart.php'
+            => 'the same shape for the four lists an account of a carrier keeps: what it calls its items, what they are matched to, the '
+            . 'spellings of its cities and when it was last heard from. Two accounts number their items from the same beginning, so the '
+            . 'narrow keys would let one overwrite the other. Wide key added BEFORE the narrow one is dropped, each step asks hasIndex() '
+            . "first, and the country defaults to '', under which every row that older code writes still collides as it did",
     ];
 
     /**

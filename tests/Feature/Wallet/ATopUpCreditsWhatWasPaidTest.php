@@ -4,30 +4,38 @@ namespace Tests\Feature\Wallet;
 
 use App\Events\AddFundToWalletEvent;
 use App\Exceptions\PaymentConversionNotSettledException;
+use App\Services\Customer\HowAStoredFigureReachesTheWallet;
+use App\Services\Customer\WalletMinorUnit;
+use App\Services\Customer\WalletPosting;
 use App\Services\Payments\WhatAPaymentIsWorth;
 use App\Utils\Convert;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsWalletTopUpWorld;
+use Tests\Support\Wallet\WalletTables;
 use Tests\TestCase;
 
 /**
  * E-V1: a gateway top-up credits the wallet the amount the gateway took, to the minor unit.
  *
- * It did not. `add_fund_to_wallet_success` puts the payment through three conversions, and the middle one -- `usdToDefaultCurrency` --
- * ended in `floor($value * $factor) / $factor`. `floor()` of a binary double is not idempotent: the double nearest 0.58 sits a shade
- * below it, so `0.58 * 100` is 57.99999999999999289 and the floor made it 0.57. A top-up could therefore credit a minor unit LESS than
- * the customer was charged, on a single-currency platform too, and nothing anywhere said so.
+ * It did not. `add_fund_to_wallet_success` used to put the payment through three conversions, and the middle one --
+ * `usdToDefaultCurrency` -- ended in `floor($value * $factor) / $factor`. `floor()` of a binary double is not idempotent: the double
+ * nearest 0.58 sits a shade below it, so `0.58 * 100` is 57.99999999999999289 and the floor made it 0.57. A top-up could therefore credit
+ * a minor unit LESS than the customer was charged, on a single-currency platform too, and nothing anywhere said so.
  *
  * The repair -- rounding at six digits below the minor unit before flooring, the grain `PosSaleTotal` already uses -- is in place. This
  * is the measurement of it, and it is a measurement rather than a claim: the sweep counts how many figures the bare floor loses and
  * then asserts the function in force loses none of them, and the hook itself is driven on the figures the bare floor lost so the
  * caller, not only the helper, is what the credit is read from.
  *
- * `multi_currency` is a different and LARGER defect, measured and pinned at the foot of this file rather than fixed: a 100 riyal
- * top-up stores 100 and reads back as 375 riyals. Nothing here changes it, because the function that does it is shared with every
- * order payment on the platform and moving it is the owner's call.
+ * One conversion is left of the three (e:396). What the payment is worth is asked once, and it is in the wallet's unit already, so it goes
+ * in as it is under every reading of the wallet's own setting. What the other two cost while they were there -- the decimals a shop shows,
+ * and a rate moved while the customer was paying -- is at the foot of this file.
+ *
+ * `multi_currency` was a different and LARGER defect: a 100 riyal top-up stored 100 and read back as 375 riyals. That was decided on
+ * 2026-12-20 and 26.67 is what it stores now; the case that selects the old reading is kept below.
  */
 class ATopUpCreditsWhatWasPaidTest extends TestCase
 {
@@ -144,13 +152,7 @@ class ATopUpCreditsWhatWasPaidTest extends TestCase
     public function test_put_back_to_the_old_reading_a_riyal_top_up_is_refused_rather_than_stored_as_though_the_riyals_were_dollars(): void
     {
         config(['gcc.payments.what_a_payment_is_worth' => WhatAPaymentIsWorth::AS_TODAY]);
-        DB::table('currencies')->where('code', 'SAR')->update(['exchange_rate' => 3.75]);
-        DB::table('currencies')->insert([
-            'name' => 'US Dollar', 'symbol' => '$', 'code' => 'USD', 'exchange_rate' => 1, 'status' => 1, 'created_at' => now(), 'updated_at' => now(),
-        ]);
-        DB::table('business_settings')->updateOrInsert(['type' => 'currency_model'], ['value' => 'multi_currency', 'updated_at' => now()]);
-        Cache::flush();
-        session()->flush();
+        $this->sellInRiyals(perDollar: 3.75);
 
         $wouldStore = round((float) Convert::usdPaymentModule(100.0, 'SAR'), 2);
         $this->assertSame(100.0, $wouldStore, 'the reading takes the riyals it was paid as though they were dollars');
@@ -181,10 +183,10 @@ class ATopUpCreditsWhatWasPaidTest extends TestCase
      * credited 100.
      *
      * The repair is in the CALLER and not in the writer, which is why it is narrow enough to make: the hook hands the writer the
-     * figure the writer stores and says so with `amountInUsd`, exactly as the checkout debit already hands it one
-     * (`WalletOrderDebit::amountInUsd()`). No till, no admin page and no checkout changes, the writer's arithmetic is untouched, and
-     * what a stored unit is worth -- open financial decision 1 -- is not answered here. The case below is the control that says so:
-     * at the two decimals this platform runs on, the figure is the same one it has always been.
+     * figure the writer stores and names it as one (`WalletPosting::ofAStoredFigure()`). No till, no admin page and no checkout changes,
+     * the writer's arithmetic is untouched, and what a stored unit is worth -- open financial decision 1 -- is not answered here. The
+     * last case of the three is the control that says so: at the two decimals this platform runs on, the figure is the same one it has
+     * always been.
      */
     public function test_a_top_up_credits_every_halala_even_when_the_operator_displays_no_decimals(): void
     {
@@ -244,6 +246,152 @@ class ATopUpCreditsWhatWasPaidTest extends TestCase
         add_fund_to_wallet_success($this->aPaidTopUp(customer: $this->customer, amount: 100.5));
 
         $this->assertSame(100.5, round((float) DB::table('users')->where('id', $this->customer)->value('wallet_balance'), 2));
+    }
+
+    /**
+     * An operator moves the rate while a customer is at the gateway's page (e:396).
+     *
+     * The session goes on answering the rate its first price was shown at, and the writer reads the row. So multiplying by the one for
+     * the writer to divide by the other was a pair that came apart: a payment worth 25 was credited 23.4375.
+     */
+    public function test_a_rate_moved_while_the_customer_was_paying_is_applied_once(): void
+    {
+        $this->sellInRiyals(perDollar: 3.75);
+        $this->assertSame(3.75, usdToDefaultCurrency(amount: 1.0), 'a price shown before the payment, which is when the session takes the rate');
+
+        DB::table('currencies')->where('code', 'SAR')->update(['exchange_rate' => 4.0]);
+        Cache::flush();
+        $this->assertSame(3.75, usdToDefaultCurrency(amount: 1.0), 'and the session goes on answering it');
+
+        add_fund_to_wallet_success($this->aPaidTopUp(customer: $this->customer, amount: 100.0));
+
+        $this->assertTheTopUpPut(credit: 25.0, bonus: 0.0);
+    }
+
+    /** @return iterable<string, array{string, ?float, float, float}> the setting, the riyals to the dollar or none, what is paid, what it is worth */
+    public static function everyReadingInBothKindsOfStore(): iterable
+    {
+        $readings = [
+            HowAStoredFigureReachesTheWallet::AS_EACH_PATH_DOES_TODAY,
+            HowAStoredFigureReachesTheWallet::ORDER_EDITS_AS_STORED,
+            HowAStoredFigureReachesTheWallet::EVERY_PATH_AS_STORED,
+            'a reading nobody declared',
+        ];
+
+        foreach ($readings as $reading) {
+            yield "riyals, {$reading}" => [$reading, 3.75, 100.0, 100.0 / 3.75];
+            yield "one currency, {$reading}" => [$reading, null, 100.58, 100.58];
+        }
+    }
+
+    /** The wallet's setting is about figures that used to be converted on the way in, and this one has nothing left to convert. */
+    #[DataProvider('everyReadingInBothKindsOfStore')]
+    public function test_the_wallets_setting_has_no_say_in_a_top_up(string $reading, ?float $riyalsPerDollar, float $paid, float $worth): void
+    {
+        config([HowAStoredFigureReachesTheWallet::SETTING => $reading]);
+        if ($riyalsPerDollar !== null) {
+            $this->sellInRiyals(perDollar: $riyalsPerDollar);
+        }
+
+        add_fund_to_wallet_success($this->aPaidTopUp(customer: $this->customer, amount: $paid));
+
+        $this->assertTheTopUpPut(credit: $worth, bonus: 0.0);
+    }
+
+    public function test_a_top_up_is_counted_in_the_smallest_coin_where_that_switch_is_on(): void
+    {
+        config([WalletMinorUnit::CREDITS_SWITCH => true]);
+        $this->sellInRiyals(perDollar: 3.75);
+
+        add_fund_to_wallet_success($this->aPaidTopUp(customer: $this->customer, amount: 100.0));
+
+        $this->assertTheTopUpPut(credit: 26.67, bonus: 0.0);
+    }
+
+    /** Two bands in dollars: five from 40, and a tenth from 100 with no more than fifteen. */
+    private function aFlatBandAndAPercentage(): void
+    {
+        WalletTables::addFundBonus(bonusType: 'fixed', amount: 5.0, minimumAmount: 40.0, maximumBonus: 0.0);
+        WalletTables::addFundBonus(bonusType: 'percentage', amount: 10.0, minimumAmount: 100.0, maximumBonus: 15.0);
+    }
+
+    /** @return iterable<string, array{?float, float, float, float}> the riyals to the dollar or none, what is paid, its worth, its bonus */
+    public static function paymentsOnBothSidesOfEachBand(): iterable
+    {
+        yield 'riyals, a halala short of the flat band' => [3.75, 149.99, 149.99 / 3.75, 0.0];
+        yield 'riyals, on its edge' => [3.75, 150.0, 40.0, 5.0];
+        yield 'riyals, a halala short of the percentage' => [3.75, 374.99, 374.99 / 3.75, 5.0];
+        yield 'riyals, on its edge as well' => [3.75, 375.0, 100.0, 10.0];
+        yield 'riyals, past its ceiling' => [3.75, 1000.0, 1000.0 / 3.75, 15.0];
+        yield 'one currency, a halala short of the flat band' => [null, 39.99, 39.99, 0.0];
+        yield 'one currency, on its edge' => [null, 40.0, 40.0, 5.0];
+        yield 'one currency, a halala short of the percentage' => [null, 99.99, 99.99, 5.0];
+        yield 'one currency, inside the percentage' => [null, 100.01, 100.01, 10.001];
+    }
+
+    #[DataProvider('paymentsOnBothSidesOfEachBand')]
+    public function test_the_bonus_is_read_off_what_the_payment_is_worth(?float $riyalsPerDollar, float $paid, float $worth, float $bonus): void
+    {
+        if ($riyalsPerDollar !== null) {
+            $this->sellInRiyals(perDollar: $riyalsPerDollar);
+        }
+        $this->aFlatBandAndAPercentage();
+
+        add_fund_to_wallet_success($this->aPaidTopUp(customer: $this->customer, amount: $paid));
+
+        $this->assertTheTopUpPut(credit: $worth, bonus: $bonus);
+    }
+
+    /** @return array<string, array{?float}> */
+    public static function bothKindsOfStore(): array
+    {
+        return ['riyals at 3.75' => [3.75], 'one currency' => [null]];
+    }
+
+    /** What was dropped was a pair, so nobody's credit and nobody's bonus moved: the posting it used to make is made again beside the new one. */
+    #[DataProvider('bothKindsOfStore')]
+    public function test_the_credit_and_the_bonus_are_the_ones_the_pair_of_conversions_gave(?float $riyalsPerDollar): void
+    {
+        if ($riyalsPerDollar !== null) {
+            $this->sellInRiyals(perDollar: $riyalsPerDollar);
+        }
+        $this->aFlatBandAndAPercentage();
+
+        $earned = [];
+        for ($halalas = 1; $halalas <= 60000; $halalas += 149) {
+            $worth = (float) WhatAPaymentIsWorth::storedUnitsWhereMoneyMoves(amount: $halalas / 100, currency: 'SAR', path: 'a test');
+            $asItIs = WalletPosting::ofAStoredFigure(transactionType: 'add_fund', amount: $worth);
+            $thereAndBack = WalletPosting::of(transactionType: 'add_fund', amount: $worth * defaultCurrencyRate());
+
+            $this->assertEqualsWithDelta($thereAndBack->credit, $asItIs->credit, 0.000000001, "{$halalas} halalas: the credit");
+            $this->assertEqualsWithDelta($thereAndBack->bonus, $asItIs->bonus, 0.000000001, "{$halalas} halalas: the bonus");
+            $earned[] = $asItIs->bonus;
+        }
+
+        $this->assertContains(0.0, $earned, 'the spread starts below the bands');
+        $this->assertContains(5.0, $earned, 'and crosses the flat one');
+        $this->assertContains(15.0, $earned, 'and the ceiling of the percentage');
+    }
+
+    private function sellInRiyals(float $perDollar): void
+    {
+        DB::table('currencies')->where('code', 'SAR')->update(['exchange_rate' => $perDollar]);
+        WalletTables::addCurrency(code: 'USD', exchangeRate: 1.0);
+        WalletTables::setSetting('currency_model', 'multi_currency');
+        session()->flush();
+    }
+
+    private function assertTheTopUpPut(float $credit, float $bonus): void
+    {
+        $row = DB::table('wallet_transactions')->where('user_id', $this->customer)->sole();
+        $held = $credit + $bonus;
+
+        $this->assertSame('add_fund', $row->transaction_type);
+        $this->assertEqualsWithDelta($credit, (float) $row->credit, 0.000000001, 'what the ledger row credits');
+        $this->assertEqualsWithDelta($bonus, (float) $row->admin_bonus, 0.000000001, 'and the bonus beside it');
+        $this->assertSame(0.0, (float) $row->debit);
+        $this->assertEqualsWithDelta($held, (float) $row->balance, 0.000000001, 'what the ledger row says the wallet holds');
+        $this->assertEqualsWithDelta($held, $this->walletBalanceOf($this->customer), 0.000000001, 'and what it holds');
     }
 
     /** A customer of their own per amount, so each credit is read from an account that started at nothing. */

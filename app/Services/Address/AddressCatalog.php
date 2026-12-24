@@ -78,14 +78,15 @@ class AddressCatalog
     }
 
     /**
+     * @param string|null $country the market whose cities are looked through, for a panel page that works for one market; null for the market being served
      * @return Collection<int, AddressCity> cities of the region (or of the whole country when no region is given), best matches first
      */
-    public function searchCities(?int $regionId = null, ?string $query = null, ?int $limit = null, bool $onlyActive = true): Collection
+    public function searchCities(?int $regionId = null, ?string $query = null, ?int $limit = null, bool $onlyActive = true, ?string $country = null): Collection
     {
         $limit = max(1, min((int) ($limit ?? config('address.search.limit', 25)), (int) config('address.search.max_limit', 100)));
         $keys = AddressText::searchKeys($query);
 
-        $builder = $this->citiesOfTheMarketBeingServed(AddressCity::query())
+        $builder = $this->citiesOf(market: $country ?? StorefrontCatalog::country(), cities: AddressCity::query())
             ->when($regionId !== null, static fn (Builder $query) => $query->where('region_id', $regionId))
             ->when($onlyActive, static fn (Builder $query) => $query->where('is_active', true)->whereHas('region', static fn (Builder $region) => $region->where('is_active', true)));
 
@@ -96,7 +97,7 @@ class AddressCatalog
         // The spellings of the storefront being served (H1-10). One market has one namespace and a one-country platform asks the default
         // one, so this is the same query it has always been; a second market's spellings are simply not its own.
         $aliasNamespace = app(CityAliasNamespace::class);
-        $matchingAliases = $aliasNamespace->narrow(AddressCityAlias::query(), $aliasNamespace->ofTheRequest())
+        $matchingAliases = $aliasNamespace->narrow(AddressCityAlias::query(), $country === null ? $aliasNamespace->ofTheRequest() : $aliasNamespace->of($country))
             ->where(static function (Builder $query) use ($keys): void {
                 foreach ($keys as $key) {
                     $query->orWhere('normalized_alias', 'like', '%' . $key . '%');
@@ -145,13 +146,12 @@ class AddressCatalog
      * The same bound for a list of cities, which take their country from their region: the master keeps the country in one place, so
      * a city cannot disagree with the region it is in.
      *
+     * @param string|null $market the market the list is for, null for every one
      * @param Builder<AddressCity> $cities
      * @return Builder<AddressCity>
      */
-    private function citiesOfTheMarketBeingServed(Builder $cities): Builder
+    private function citiesOf(?string $market, Builder $cities): Builder
     {
-        $market = StorefrontCatalog::country();
-
         return $market === null
             ? $cities
             : $cities->whereHas('region', static fn (Builder $region) => $region->where('country_code', $market));

@@ -15,6 +15,7 @@ use App\Http\Controllers\Controller;
 use App\Services\DeveloperPortal\ApiDoc;
 use App\Services\Referral\WhatAReferralRewardPays;
 use App\Services\SellerInvoiceService;
+use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Storefront\OrderStorefront;
 use App\Http\Requests\API\v3\DigitalProductFileUploadAfterSell;
@@ -135,7 +136,9 @@ class OrderController extends Controller
             relations: ['customer', 'shipping', 'deliveryMan', 'orderDetails', 'offlinePayments'],
             dataLimit: $request['limit'],
             offset: $request['offset'],
+            servedBySeller: (int) $seller['id'],
         );
+        app(CustomersASellerMayServe::class)->leaveGuestsWithoutACustomer(orders: $orders, sellerId: (int) $seller['id']);
 
         $orders?->map(function ($data) {
             if (isset($data['offlinePayments'])) {
@@ -285,6 +288,8 @@ class OrderController extends Controller
                 ['code' => 'order', 'message' => translate('order_not_found')],
             ]], 404);
         }
+
+        app(CustomersASellerMayServe::class)->leaveGuestsWithoutACustomer(orders: $detailsList->pluck('order'), sellerId: (int) $seller['id']);
 
         $productList = $this->getProductListWithAllDetails(ids: $detailsList->pluck('product_id')->toArray());
 
@@ -638,7 +643,15 @@ class OrderController extends Controller
                     refereeId: $customer->id,
                     beneficiaryId: $referredByUser->id,
                     orderId: $order->id,
-                    credit: fn () => CustomerManager::create_wallet_transaction($referredByUser->id, WhatAReferralRewardPays::amountFor(site: WhatAReferralRewardPays::SELLER_API_V3_ORDER_DETAIL_STATUS, setting: $refEarningExchangeRate), 'add_fund_by_admin', 'earned_by_referral', origin: LedgerOrigin::order(id: $order->id)),
+                    credit: fn () => CustomerWalletWriter::write(
+                        customerId: $referredByUser->id,
+                        posting: WhatAReferralRewardPays::postingFor(
+                            site: WhatAReferralRewardPays::SELLER_API_V3_ORDER_DETAIL_STATUS,
+                            setting: $refEarningExchangeRate,
+                            reference: 'earned_by_referral',
+                        ),
+                        origin: LedgerOrigin::order(id: $order->id),
+                    ),
                 );
             }
         }
@@ -971,7 +984,15 @@ class OrderController extends Controller
                             refereeId: $customer->id,
                             beneficiaryId: $referredByUser->id,
                             orderId: $order['id'],
-                            credit: fn () => CustomerManager::create_wallet_transaction($referredByUser->id, WhatAReferralRewardPays::amountFor(site: WhatAReferralRewardPays::SELLER_API_V3_UPDATE_ORDER_DETAILS, setting: $refEarningExchangeRate), 'add_fund_by_admin', 'earned_by_referral', origin: LedgerOrigin::order(id: $order['id'])),
+                            credit: fn () => CustomerWalletWriter::write(
+                                customerId: $referredByUser->id,
+                                posting: WhatAReferralRewardPays::postingFor(
+                                    site: WhatAReferralRewardPays::SELLER_API_V3_UPDATE_ORDER_DETAILS,
+                                    setting: $refEarningExchangeRate,
+                                    reference: 'earned_by_referral',
+                                ),
+                                origin: LedgerOrigin::order(id: $order['id']),
+                            ),
                         );
                     }
                 }

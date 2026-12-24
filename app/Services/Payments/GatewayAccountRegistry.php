@@ -5,6 +5,7 @@ namespace App\Services\Payments;
 use App\Models\PaymentGatewayAccount;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Container\Attributes\Singleton;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -93,7 +94,19 @@ final class GatewayAccountRegistry
      */
     public function byId(int|string $id): ?PaymentGatewayAccount
     {
-        if (!$this->isEnabled() || !$this->tableReady()) {
+        return $this->isEnabled() ? $this->ofRecord(id: $id) : null;
+    }
+
+    /**
+     * The account a payment already RECORDED, whatever its status is now and whether or not the registry is still switched on.
+     *
+     * The switch decides which account a NEW payment is taken through. It does not decide who holds the money of an old one: a payment that began
+     * through a merchant is confirmed by that merchant and given back by it after the switch is off as before, and answering nothing here would leave
+     * its reader the choice between another company's account and no answer. Null when the table is not there or does not hold the id.
+     */
+    public function ofRecord(int|string $id): ?PaymentGatewayAccount
+    {
+        if (!$this->tableReady()) {
             return null;
         }
 
@@ -108,6 +121,19 @@ final class GatewayAccountRegistry
         $this->accounts[$key] = ['account' => $account, 'at' => time()];
 
         return $account;
+    }
+
+    /**
+     * Every account registered for a gateway, whatever its status is now and whether or not the registry is still switched on, for the one question that
+     * has to be asked of all of them: which merchant signed this delivery (App\Services\MyFatoorah\WebhookSigners). Empty when the table is not there.
+     *
+     * @return Collection<int, PaymentGatewayAccount>
+     */
+    public function everyAccountOf(string $gateway): Collection
+    {
+        return $this->tableReady()
+            ? PaymentGatewayAccount::query()->where('gateway', $gateway)->orderBy('id')->get()
+            : new Collection();
     }
 
     /**

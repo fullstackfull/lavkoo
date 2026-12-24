@@ -8,6 +8,8 @@ use App\Services\Fulfillment\Readiness\GoLiveAdmission;
 use App\Services\Fulfillment\Readiness\GoLiveItem;
 use App\Services\Fulfillment\Readiness\GoLiveOverride;
 use App\Services\Fulfillment\Readiness\GoLiveReadiness;
+use App\Services\Fulfillment\Support\ProviderAccount;
+use App\Services\Fulfillment\Support\ProviderConfig;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -18,13 +20,25 @@ use Illuminate\Support\Facades\DB;
  * state that really exists (so a prerequisite the same request removes counts against it, and one it restores counts for it), and only
  * then is automatic sending switched on. All of it is one transaction under the provider's row lock: nobody else can change the settings
  * between the judgement and the switch.
+ *
+ * The save that OPENS a country's own account never sends anything: whatever was ticked, the account starts disabled and in dry run, holding
+ * the keys that were typed for it and none of another account's. It is switched on by a second save, once a person has seen what was stored.
  */
 class ProviderSettingsSaver
 {
+    /** The switches of an account that has just been opened, whatever was submitted for them. */
+    private const NOTHING_IS_SENT = ['dispatch_enabled' => false, 'auto_dispatch' => false, 'dry_run' => true];
+
     public function __construct(
         private readonly ProviderConnectionManager $connections,
         private readonly GoLiveReadiness $readiness,
     ) {
+    }
+
+    /** The same, for the page of one account. */
+    public function forAccount(ProviderAccount $account): self
+    {
+        return new self(connections: $this->connections->forAccount($account), readiness: $this->readiness->forAccount($account));
     }
 
     /**
@@ -33,8 +47,13 @@ class ProviderSettingsSaver
     public function save(ProviderCode $provider, array $submitted, ?GoLiveOverride $override = null): GoLiveAdmission
     {
         return DB::transaction(function () use ($provider, $submitted, $override): GoLiveAdmission {
-            IntegrationSetting::where('provider', $provider->value)->lockForUpdate()->first();
+            IntegrationSetting::where('provider', $provider->value)->lockForUpdate()->get();
             $stored = $this->connections->config($provider);
+            if (self::isYetToBeOpened($stored)) {
+                $this->write($provider, ['enabled' => false] + $submitted, array_replace($submitted['settings'], self::NOTHING_IS_SENT));
+
+                return new GoLiveAdmission();
+            }
 
             $becomesLive = !ProviderConnectionManager::isLive($stored->enabled, $stored->settings())
                 && ProviderConnectionManager::isLive($submitted['enabled'], array_replace($stored->settings(), $submitted['settings']));
@@ -61,6 +80,12 @@ class ProviderSettingsSaver
 
             return new GoLiveAdmission(overridden: $unmetKeys);
         });
+    }
+
+    /** Is this a country's own account nobody has saved yet? The platform-wide one is every installation's first and is set up as it always was. */
+    public static function isYetToBeOpened(ProviderConfig $account): bool
+    {
+        return $account->accountId === null && !$account->account()->isPlatformWide();
     }
 
     /**

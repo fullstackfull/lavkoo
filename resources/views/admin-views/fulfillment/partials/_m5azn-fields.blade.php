@@ -1,4 +1,4 @@
-{{-- M5AZN specific settings. Variables from provider.blade.php: $config, $secrets, $secretField, $importCategories. --}}
+{{-- M5AZN specific settings. Variables from provider.blade.php: $config, $secrets, $secretField, $importCategories, $homeCountry, $page. --}}
 <div class="col-md-6">
     <label class="form-label" for="email">{{ translate('m5azn_seller_email') }}</label>
     <input class="form-control" type="text" id="email" name="email" autocomplete="off" placeholder="{{ $secretField('email') }}">
@@ -13,9 +13,9 @@
 <div class="col-md-4"><label class="form-label" for="platform_name">{{ translate('platform_name_sent_to_m5azn') }}</label>
     <input class="form-control" id="platform_name" name="platform_name" value="{{ $config->string('platform_name') }}"></div>
 <div class="col-md-2"><label class="form-label" for="country_code">{{ translate('country_code') }}</label>
-    <input class="form-control" id="country_code" name="country_code" value="{{ $config->string('country_code', 'SA') }}" maxlength="2"></div>
+    <input class="form-control" id="country_code" name="country_code" value="{{ $config->string('country_code', $homeCountry['code']) }}" maxlength="2"></div>
 <div class="col-md-3"><label class="form-label" for="country_name">{{ translate('country_name') }}</label>
-    <input class="form-control" id="country_name" name="country_name" value="{{ $config->string('country_name', 'Saudi Arabia') }}"></div>
+    <input class="form-control" id="country_name" name="country_name" value="{{ $config->string('country_name', (string) $homeCountry['name']) }}"></div>
 <div class="col-md-3"><label class="form-label" for="language">{{ translate('api_language') }}</label>
     <select class="form-select" id="language" name="language">@foreach (['en', 'ar'] as $lang)<option value="{{ $lang }}" @selected($config->string('language', 'en') === $lang)>{{ $lang }}</option>@endforeach</select></div>
 <div class="col-md-3"><label class="form-label" for="device">X-Device</label><input class="form-control" id="device" name="device" value="{{ $config->string('device', 'Android') }}"></div>

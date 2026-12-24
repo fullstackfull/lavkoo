@@ -10,10 +10,9 @@ use Tests\TestCase;
 /**
  * D1-01, last criterion: every path that writes an order either records the market it sold in, or is exempt on the record.
  *
- * The criterion names five creators outside the customer checkout and asks for one of two things from each. Four of them stamp; the
- * marketplace dispatcher deliberately does not, because whether a sale made on somebody else's marketplace is a sale of one of OUR
- * storefronts is the owner's question and not a technical one. What was missing was not the stamping -- that is in the code -- but
- * anything that could TELL the two apart, or notice a sixth creator.
+ * The criterion names five creators outside the customer checkout. None of them is exempt: the tills record the market of the goods they
+ * sell, and the marketplace dispatcher the market of the channel account the order was sold through, behind a switch of its own. What this
+ * guards is that the register goes on saying which is which, and that a sixth creator is noticed.
  *
  * So this reads `OrderCreatorRegister` against the repository, in both directions:
  *
@@ -23,17 +22,16 @@ use Tests\TestCase;
  *     {@see filesThatWriteAnOrder} for the construct that used to walk past these nine tests untouched;
  *   - every file the register says records its market actually calls the recorder, so a stamp taken out of a till during a tidy-up
  *     fails here too;
- *   - every exemption says why it is one and names the owner decision it waits on, because an exemption with no reason is
- *     indistinguishable from an oversight, which is the whole thing this criterion is about.
+ *   - the file it says records the market of its account asks the class that reads one, and the entry names the switch that is behind and
+ *     why the account is asked and not the goods. What is written then is `ChannelOrderLandsInItsMarketTest`'s business.
  *
  * It also reads the SALE RULE half of the register (D1-16): a till says it asks `PointOfSaleSaleRule` and must call it, a creator behind
- * the route gate must be one whose routes carry `storefront.sellable`, and a creator that materialises an obligation rather than making a
- * new sale must say why -- which I2-09 settled for the sales channels: an order placed before the stop goes on being processed, and one
- * placed after it is held for a person where the setting of `OrderPlacedAfterTheStop` says so.
+ * the route gate must be one whose routes carry `storefront.sellable`, and a creator that takes in an order somebody else has already sold
+ * must say why it is not asked (M2-06), and with it what a stop of its market does: one placed before the stop is processed to the end, and
+ * one placed after it is held for a person behind a setting of its own.
  *
- * The till half asserts that the CALL is there, not that it refuses anything: `gcc.storefronts.sale_gate.at_the_till` ships off and
- * `config/gcc.php` says why, so these assertions hold for the wiring while the behaviour stays today's. What the rule does once the key is
- * on is `TheTillOfAStoppedMarketSellsNothingTest`'s business.
+ * The till half asserts that the CALL is there, not that it refuses anything. What the rule does, with
+ * `gcc.storefronts.sale_gate.at_the_till` on as it ships, is `TheTillOfAStoppedMarketSellsNothingTest`'s business.
  *
  * It is a STRUCTURAL test and says so. That the checkout's stamp reaches every sub-order is proved behaviourally next door, by
  * `EachSubOrderCarriesItsOwnMarketTest`; the tills have their own tests. What cannot be proved behaviourally is the negative -- that
@@ -44,9 +42,10 @@ use Tests\TestCase;
  * `$customer->orders()->create([...])` -> 1 red (it used to be 0, while `StorefrontOrderWritersTest` named it). The same class asking the
  * shared creator through a property called something other than `$orderRepo` -> 2 red, the census and the shared-creator test together.
  * `Order::create(` -> 1 red, which is the check that the constructs the patterns DID catch are still caught. Then the four this class
- * already had: the stamp taken out of the administrator's till -> 1 red; the exempt marketplace dispatcher stamping after all -> 1 red; the
- * rule's call taken out of the seller app's till -> 1 red here (and 2 more in the till's own test); and two on the new test: the shared
- * creator added as a register ENTRY as well as an exclusion -> 1 red, and the shared creator no longer making a row at all -> 1 red.
+ * already had: the stamp taken out of the administrator's till -> 1 red; the marketplace dispatcher writing no column of its account's
+ * market -> 1 red; the rule's call taken out of the seller app's till -> 1 red here (and 2 more in the till's own test); and two on the
+ * new test: the shared creator added as a register ENTRY as well as an exclusion -> 1 red, and the shared creator no longer making a row
+ * at all -> 1 red.
  *
  * One attempt came back INERT and the mutation was at fault rather than the test, which is worth writing down because the next person will
  * try the same one: `$this->order->create($data)` changed to `->newInstance($data)` left all ten green, because `newInstance` is ON the
@@ -54,7 +53,7 @@ use Tests\TestCase;
  * `->save()` away from a row, so it is flagged. A mutation of that line has to use a method on none of the scanner's lists
  * (`->getFirstWhere($data)` does, and reddens).
  *
- * 10 tests / 30 assertions, and it needs no database, so it is the same answer on every engine.
+ * 10 tests / 29 assertions, and it needs no database, so it is the same answer on every engine.
  */
 class OrderCreatorsAreAccountedForTest extends TestCase
 {
@@ -178,7 +177,7 @@ class OrderCreatorsAreAccountedForTest extends TestCase
         $this->assertSame([], $unaccounted, implode("\n", [
             'A path writes an order row and is in no register entry, so nothing says whether it records the market it sold in:',
             ...$unaccounted,
-            'Add it to App\Services\Checkout\OrderCreatorRegister as records_its_market or as exempt with its reason (D1-01).',
+            'Have it record the market it sells in, and add it to App\Services\Checkout\OrderCreatorRegister (D1-01).',
         ]));
     }
 
@@ -263,23 +262,30 @@ class OrderCreatorsAreAccountedForTest extends TestCase
         }
     }
 
-    public function test_every_exempt_creator_records_nothing_and_says_whose_decision_that_is(): void
+    public function test_a_creator_that_records_the_market_of_its_account_asks_the_reader_of_it_and_says_which_switch_that_is_behind(): void
     {
-        $exempt = OrderCreatorRegister::exempt();
+        [$reader, $method] = explode('::', OrderCreatorRegister::ACCOUNT_RECORDER);
+        $this->assertTrue(method_exists($reader, $method), OrderCreatorRegister::ACCOUNT_RECORDER . ' is what such a creator is checked against and it does not exist.');
+        $this->assertFalse(config(OrderCreatorRegister::ACCOUNT_RECORDER_SWITCH), OrderCreatorRegister::ACCOUNT_RECORDER_SWITCH . ' is a setting, and it ships off.');
 
-        $this->assertNotSame([], $exempt, 'the register is expected to hold the marketplace dispatcher as the one exemption');
+        $creators = OrderCreatorRegister::thatRecordTheMarketOfTheirAccount();
+        $this->assertNotSame([], $creators, 'the marketplace dispatcher is expected to be the creator whose market is its channel account\'s');
 
-        foreach ($exempt as $file => $creator) {
+        foreach ($creators as $file => $creator) {
             $code = $this->withoutComments((string) file_get_contents(base_path($file)));
 
-            $this->assertDoesNotMatchRegularExpression(
-                '#->record\(\s*orderId#',
+            $this->assertMatchesRegularExpression('#\bChannelOrderMarket \$market\b#', $code, $file . ' does not hold ' . $reader . '.');
+            $this->assertStringContainsString(
+                '$this->market->' . $method . '(',
                 $code,
-                $file . ' is registered as exempt from recording its market and records it anyway. One of the two is wrong.',
+                $file . ' says it records the market of its channel account, and does not ask ' . OrderCreatorRegister::ACCOUNT_RECORDER . ' for it.',
             );
-
-            $this->assertNotEmpty($creator['reason'] ?? '', $file . ' is exempt with no reason, which cannot be told from an oversight.');
-            $this->assertNotEmpty($creator['decision'] ?? '', $file . ' is exempt and names no owner decision it waits on.');
+            $this->assertStringContainsString(
+                OrderCreatorRegister::ACCOUNT_RECORDER_SWITCH,
+                $creator['reason'] ?? '',
+                $file . ' does not say which switch its record waits for, which cannot be told from an oversight while the switch is off.',
+            );
+            $this->assertNotEmpty($creator['decision'] ?? '', $file . ' does not say whose decision it records.');
         }
     }
 
@@ -292,12 +298,12 @@ class OrderCreatorsAreAccountedForTest extends TestCase
         $this->assertSame([
             'app/Http/Controllers/RestAPI/v3/seller/POSController.php' => OrderCreatorRegister::RECORDS_ITS_MARKET,
             'app/Services/Pos/TillSaleWriter.php' => OrderCreatorRegister::RECORDS_ITS_MARKET,
-            'app/Services/SalesChannels/Dispatch/ChannelOrderMaterializer.php' => OrderCreatorRegister::EXEMPT,
+            'app/Services/SalesChannels/Dispatch/ChannelOrderMaterializer.php' => OrderCreatorRegister::RECORDS_THE_MARKET_OF_ITS_ACCOUNT,
             'app/Utils/OrderManager.php' => OrderCreatorRegister::RECORDS_ITS_MARKET,
         ], collect(OrderCreatorRegister::CREATORS)->map(fn (array $creator): string => $creator['state'])->sortKeys()->all());
 
-        // The auction claim the criterion also names: there is no Auction module in this repository, so there is nothing to account for
-        // and nothing to exempt. Asserted rather than assumed, because a module appearing later must bring its own entry with it.
+        // The auction claim the criterion also names: there is no Auction module in this repository, so there is nothing to account for.
+        // Asserted rather than assumed, because a module appearing later must bring its own entry with it.
         $this->assertDirectoryDoesNotExist(base_path('Modules/Auction'));
     }
 
@@ -358,7 +364,7 @@ class OrderCreatorsAreAccountedForTest extends TestCase
         );
     }
 
-    /** Every entry says something about the sale rule, and an obligation that is not gated says why -- the D1-16 half of this register. */
+    /** Every entry says something about the sale rule, and a creator that is not gated says why -- the D1-16 half of this register. */
     public function test_every_creator_states_its_sale_rule_and_an_ungated_one_says_why(): void
     {
         foreach (OrderCreatorRegister::CREATORS as $file => $creator) {

@@ -2,6 +2,8 @@
 
 namespace App\Services\Payments;
 
+use App\Services\Payments\Bnpl\BnplAdapters;
+use App\Services\Payments\Bnpl\BnplMode;
 use App\Traits\PaymentGatewayTrait;
 use App\Utils\Helpers;
 
@@ -44,10 +46,17 @@ class PaymentGatewayCatalog
     ];
 
     /**
+     * Where paying later starts, whichever provider it is with (D2-09): one page for all of them, because what differs from one to the next is
+     * an adapter and not a page, and the payment's own row says which one it is for.
+     */
+    public const PAY_LATER_START = 'payment/bnpl/pay';
+
+    /**
      * The URL a payment of each method starts at, relative to the application root.
      *
      * Moved here verbatim from Payment::generate_link(), which now reads it from this method, so the
-     * link a customer is sent to is unchanged for every key.
+     * link a customer is sent to is unchanged for every key. The pay-later gateways are not in it as shipped: each joins while
+     * `gcc.payments.bnpl.mode` is on and there is an adapter that speaks to its provider.
      *
      * @return array<string, string> gateway key => start path
      */
@@ -96,7 +105,13 @@ class PaymentGatewayCatalog
             'cashfree' => 'payment/cashfree/pay',
             'instamojo' => 'payment/instamojo/pay',
             'mercadopago_pix' => 'payment/mercadopago_pix/pay',
-        ];
+        ] + self::payLaterStartRoutes();
+    }
+
+    /** @return array<string, string> */
+    private static function payLaterStartRoutes(): array
+    {
+        return app(BnplMode::class)->isOn() ? array_fill_keys(app(BnplAdapters::class)->registered(), self::PAY_LATER_START) : [];
     }
 
     /** The gateway a key names: itself, or, for an older spelling, the gateway it is an alias of. */

@@ -15,12 +15,12 @@
         {
             "name": "fullstackfull/lavkooapp",
             "role": "customer Flutter app",
-            "main": "6fc98da3",
-            "main_merged": "the app-version fix, merged on the owner's approval of 2026-12-18 as a true merge commit of 5389391d and cf6860fc; pubspec 3.0.6+48 -> 16.2.1+49",
+            "main": "e5134be2",
+            "main_merged": "a direct push of 2026-12-22 (12:42 UTC, by the account that keeps the app) on top of the app-version fix 6fc98da3, which was merged on the owner's approval of 2026-12-18; pubspec 16.2.1+49",
             "working_branch": "claude/adoring-davinci-xtmecg",
-            "working_head": "cf6860fc",
-            "open_pull_requests": 0,
-            "ci": "Run 50182388820 on cf6860fc CONCLUDED SUCCESS, read per job on 2026-12-18: all six jobs green (formatting of the changed files, analyze-whole-project, storefront-header, the secret scan, and the whole suite with the storefront switch off and on). `main` carries the identical tree -- `git diff --stat origin/claude/adoring-davinci-xtmecg HEAD` is empty -- so that proof carries across the merge. main's own push run 50373442312 on 6fc98da3 has since CONCLUDED SUCCESS and was read per job on 2026-12-18: the same six jobs green on the merge commit itself, so the merged tree is proved twice over -- once on the branch head and once on `main`."
+            "working_head": "dabe4f8a",
+            "open_pull_requests": 1,
+            "ci": "Run 50182388820 on cf6860fc CONCLUDED SUCCESS, read per job on 2026-12-18: all six jobs green (formatting of the changed files, analyze-whole-project, storefront-header, the secret scan, and the whole suite with the storefront switch off and on). `main` carries the identical tree -- `git diff --stat origin/claude/adoring-davinci-xtmecg HEAD` is empty -- so that proof carries across the merge. main's own push run 50373442312 on 6fc98da3 has since CONCLUDED SUCCESS and was read per job on 2026-12-18: the same six jobs green on the merge commit itself, so the merged tree is proved twice over -- once on the branch head and once on `main`. Since the push of 2026-12-22 main's head is e5134be2, and its own run 51060195307 concluded success. The working branch is at dabe4f8a (draft pull request 36), and its run 51149338439 concluded success with every job green."
         },
         {
             "name": "fullstackfull/lavkooappseller",

@@ -61,7 +61,7 @@ class EveryWalletWriterRowSaysWhatTheAccountHoldsTest extends TestCase
     public static function theWriters(): array
     {
         return [
-            'CustomerManager::create_wallet_transaction (the gateway top-up)' => [
+            'CustomerManager::create_wallet_transaction (the checkout and the app)' => [
                 static fn () => CustomerManager::create_wallet_transaction(self::CUSTOMER_ID, 100.0, 'add_fund', 'add_funds_to_wallet'),
             ],
             'OrderManager::createWalletTransaction' => [

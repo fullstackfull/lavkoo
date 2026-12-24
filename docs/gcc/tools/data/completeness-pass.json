@@ -1,0 +1,807 @@
+{
+ "commit": "e24afea439da6e1606c612a19ef8c8a76e43bf23",
+ "readers": "Automated readers, two for each row on 2026-12-22: one answered from the tracker, the code, the tests and DECISIONS.md, and a second, who had not seen the row before, tried to refute the answer. Neither had written the row or the code it speaks of. No person has read these answers yet.",
+ "what_was_not_read": "No production server or database, no provider's account and no store console. Nothing was run on a phone. A row's Arabic was not judged by a native reader. The names in `outcome` are the work packages of that day; each outcome is as of 2026-12-22, 21:30 UTC, and the tracker is what says where a row stands today.",
+ "rows": [
+  {
+   "row": "a:62",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: openmarket."
+  },
+  {
+   "row": "a:211",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built and reviewed, under repair: identity."
+  },
+  {
+   "row": "a:230",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: ownership."
+  },
+  {
+   "row": "a:234",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built and reviewed, under repair: markets."
+  },
+  {
+   "row": "a:302",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built and reviewed, under repair: markets."
+  },
+  {
+   "row": "a:430",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: openmarket."
+  },
+  {
+   "row": "a:431",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: seventhmarket."
+  },
+  {
+   "row": "a:466",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: customers. Written down as a task, not begun: uniqueidentity."
+  },
+  {
+   "row": "a:576",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: customers."
+  },
+  {
+   "row": "a:734",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built, reviewed and repaired, not yet on those branches: consent."
+  },
+  {
+   "row": "a:737",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: proofs."
+  },
+  {
+   "row": "a:780",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: customers."
+  },
+  {
+   "row": "b:29",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: auctions."
+  },
+  {
+   "row": "b:52",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built and reviewed, under repair: prices."
+  },
+  {
+   "row": "b:75",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: appmoney."
+  },
+  {
+   "row": "b:214",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: pair."
+  },
+  {
+   "row": "b:363",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built and reviewed, under repair: prices."
+  },
+  {
+   "row": "b:404",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built and reviewed, under repair: identity."
+  },
+  {
+   "row": "c:350",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built and reviewed, under repair: couriers."
+  },
+  {
+   "row": "c:353",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built and reviewed, under repair: couriers."
+  },
+  {
+   "row": "d:55",
+   "verdict": "Built, and a proof, a run or a migration is missing. The second reader found the first answer sound.",
+   "outcome": "Built and on the branches under review: paymobreturns."
+  },
+  {
+   "row": "d:77",
+   "verdict": "A commercial, legal or financial choice of the owner is missing. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: papers. Waits outside the repositories for the owner's choice of the number's format and of the moment it is issued."
+  },
+  {
+   "row": "d:144",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built, reviewed and repaired, not yet on those branches: moneyrows. Built and reviewed, under repair: statements."
+  },
+  {
+   "row": "d:145",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: d145, taxreports. Built and reviewed, under repair: tills."
+  },
+  {
+   "row": "d:146",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: decimals. Built, reviewed and repaired, not yet on those branches: onemoney. Built and reviewed, under repair: statements."
+  },
+  {
+   "row": "d:238",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built and reviewed, under repair: payback."
+  },
+  {
+   "row": "d:241",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built and reviewed, under repair: payback."
+  },
+  {
+   "row": "d:360",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "MET since, on a job that passed (e4549630)."
+  },
+  {
+   "row": "d:382",
+   "verdict": "Built, and a proof, a run or a migration is missing. The second reader corrected the first answer.",
+   "outcome": "MET since, on a job that passed (e4549630)."
+  },
+  {
+   "row": "d:383",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: stop. Built and reviewed, under repair: tills."
+  },
+  {
+   "row": "d:466",
+   "verdict": "A commercial, legal or financial choice of the owner is missing. The second reader corrected the first answer.",
+   "outcome": "Built and reviewed, under repair: bnpl. Waits outside the repositories for a provider, its markets and a merchant account."
+  },
+  {
+   "row": "d:467",
+   "verdict": "A commercial, legal or financial choice of the owner is missing. The second reader corrected the first answer.",
+   "outcome": "Built and reviewed, under repair: bnpl. Written down as a task, not begun: bnplrefund. Waits outside the repositories for a provider, its markets and a merchant account."
+  },
+  {
+   "row": "d:468",
+   "verdict": "A commercial, legal or financial choice of the owner is missing. The second reader corrected the first answer.",
+   "outcome": "Built and reviewed, under repair: bnpl. Written down as a task, not begun: bnplrefund. Waits outside the repositories for a provider, its markets and a merchant account."
+  },
+  {
+   "row": "d:553",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: myfatoorah, paymobreturns. Written down as a task, not begun: newmerchant."
+  },
+  {
+   "row": "d:614",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built, reviewed and repaired, not yet on those branches: moneyrows. Built and reviewed, under repair: gatewaysleft."
+  },
+  {
+   "row": "d:637",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: paymobreturns."
+  },
+  {
+   "row": "d:811",
+   "verdict": "Built, and a proof, a run or a migration is missing. The second reader found the first answer sound.",
+   "outcome": "Being built: blankcurrency."
+  },
+  {
+   "row": "d:812",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built, reviewed and repaired, not yet on those branches: onemoney."
+  },
+  {
+   "row": "e:28",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: marketaccounts."
+  },
+  {
+   "row": "e:48",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: marketaccounts."
+  },
+  {
+   "row": "e:49",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: marketaccounts."
+  },
+  {
+   "row": "e:119",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built and reviewed, under repair: statements. Waits outside the repositories for an accountant who reads pack R6."
+  },
+  {
+   "row": "e:257",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built and reviewed, under repair: tills. Being built: sellerbooks."
+  },
+  {
+   "row": "e:305",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: auctions."
+  },
+  {
+   "row": "e:331",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built and reviewed, under repair: payback. Being built: e331."
+  },
+  {
+   "row": "e:350",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: loyalty."
+  },
+  {
+   "row": "e:351",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built, reviewed and repaired, not yet on those branches: e351. Written down as a task, not begun: loyalty."
+  },
+  {
+   "row": "e:352",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: loyalty."
+  },
+  {
+   "row": "e:353",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: loyalty."
+  },
+  {
+   "row": "e:375",
+   "verdict": "Built and proven by a test; the mark was behind. The second reader found the first answer sound.",
+   "outcome": "MET since, on a job that passed (e4549630)."
+  },
+  {
+   "row": "e:377",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: marketaccounts."
+  },
+  {
+   "row": "e:395",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built and reviewed, under repair: tills. Being built: sellerbooks."
+  },
+  {
+   "row": "e:396",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: e396. Being built: e331."
+  },
+  {
+   "row": "e:397",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: e396."
+  },
+  {
+   "row": "e:415",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Being built: sellerbooks. Written down as a task, not begun: payoutmarket."
+  },
+  {
+   "row": "e:438",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: marketaccounts."
+  },
+  {
+   "row": "f:71",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: themesurface."
+  },
+  {
+   "row": "f:144",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: pair."
+  },
+  {
+   "row": "g:254",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Being built: roles."
+  },
+  {
+   "row": "g:255",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Being built: roles."
+  },
+  {
+   "row": "g:297",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built and reviewed, under repair: approvals."
+  },
+  {
+   "row": "g:298",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: couriercash."
+  },
+  {
+   "row": "g:341",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built and reviewed, under repair: accounts. Waits outside the repositories for the owner's run on the live database after a backup."
+  },
+  {
+   "row": "g:342",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built and reviewed, under repair: accounts."
+  },
+  {
+   "row": "h:105",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: addresses."
+  },
+  {
+   "row": "h:189",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: taxregime. Waits outside the repositories for a tax reading for each route."
+  },
+  {
+   "row": "h:213",
+   "verdict": "Built and proven by a test; the mark was behind. The second reader found the first answer sound.",
+   "outcome": "MET since, on a job that passed (e4549630)."
+  },
+  {
+   "row": "h:365",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: channels2."
+  },
+  {
+   "row": "h:483",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: channelmaps. Waits outside the repositories for three vendors' public pages, read by a person."
+  },
+  {
+   "row": "h:484",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: channels2."
+  },
+  {
+   "row": "h:715",
+   "verdict": "Built, and a proof, a run or a migration is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: mapdocs."
+  },
+  {
+   "row": "h:751",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: channelmaps."
+  },
+  {
+   "row": "h:752",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: channelmaps."
+  },
+  {
+   "row": "h:753",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: channelmaps."
+  },
+  {
+   "row": "i:113",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built, reviewed and repaired, not yet on those branches: consent."
+  },
+  {
+   "row": "i:140",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: couriercash."
+  },
+  {
+   "row": "i:181",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built, reviewed and repaired, not yet on those branches: consent."
+  },
+  {
+   "row": "i:184",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built, reviewed and repaired, not yet on those branches: consent."
+  },
+  {
+   "row": "i:261",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: coupons."
+  },
+  {
+   "row": "i:282",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: coupons."
+  },
+  {
+   "row": "i:332",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: coupons."
+  },
+  {
+   "row": "i:357",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: coupons."
+  },
+  {
+   "row": "i:386",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: proofs."
+  },
+  {
+   "row": "i:412",
+   "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: arabiclist. Waits outside the repositories for a native Arabic reader."
+  },
+  {
+   "row": "i:455",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: legal. Waits outside the repositories for the owner's permission to run it on the authorised copy, with the pages' dates, author and approver."
+  },
+  {
+   "row": "i:588",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: legal."
+  },
+  {
+   "row": "i:590",
+   "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
+   "outcome": "Waits outside the repositories for a lawyer for each of the five countries."
+  },
+  {
+   "row": "i:636",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: stop."
+  },
+  {
+   "row": "i:659",
+   "verdict": "Built, and a proof, a run or a migration is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: proofs."
+  },
+  {
+   "row": "i:856",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: legal."
+  },
+  {
+   "row": "i:857",
+   "verdict": "Built, and a proof, a run or a migration is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: proofs."
+  },
+  {
+   "row": "i:858",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: legal."
+  },
+  {
+   "row": "j:109",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: appmoney."
+  },
+  {
+   "row": "j:329",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: appmoney."
+  },
+  {
+   "row": "j:393",
+   "verdict": "Built, and a proof, a run or a migration is missing. The second reader found the first answer sound.",
+   "outcome": "Written down as a task, not begun: pair."
+  },
+  {
+   "row": "j:426",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: marketaccounts."
+  },
+  {
+   "row": "j:427",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: marketaccounts."
+  },
+  {
+   "row": "k:206",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: sellerscopes, sellerreads."
+  },
+  {
+   "row": "k:207",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: sellerscopes, sellerreads."
+  },
+  {
+   "row": "k:208",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: sellerscopes."
+  },
+  {
+   "row": "k:298",
+   "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: mapdocs. Waits outside the repositories for a native Arabic reader."
+  },
+  {
+   "row": "k:299",
+   "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: mapdocs. Waits outside the repositories for a native Arabic reader."
+  },
+  {
+   "row": "k:318",
+   "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
+   "outcome": "Waits outside the repositories for the live minimum version and a store release."
+  },
+  {
+   "row": "k:319",
+   "verdict": "Something no repository can supply is missing. The second reader found the first answer sound.",
+   "outcome": "Written down as a task, not begun: mapdocs. Waits outside the repositories for the live values and the store versions, read by the shop."
+  },
+  {
+   "row": "k:391",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: sellerphones."
+  },
+  {
+   "row": "k:413",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: sellerapp."
+  },
+  {
+   "row": "k:451",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: payoutmarket."
+  },
+  {
+   "row": "k:467",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: sellerapp."
+  },
+  {
+   "row": "k:468",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: sellerapp."
+  },
+  {
+   "row": "l:231",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built and reviewed, under repair: platformapp."
+  },
+  {
+   "row": "l:252",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built and reviewed, under repair: platformapp."
+  },
+  {
+   "row": "l:329",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built and reviewed, under repair: platformapp."
+  },
+  {
+   "row": "l:330",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built and reviewed, under repair: platformapp."
+  },
+  {
+   "row": "l:331",
+   "verdict": "Built and proven by a test; the mark was behind. The second reader corrected the first answer.",
+   "outcome": "Stays open by decision: Level 3 of the platform app is not authorised, and a test holds its door shut."
+  },
+  {
+   "row": "l:332",
+   "verdict": "Built and proven by a test; the mark was behind. The second reader found the first answer sound.",
+   "outcome": "MET since, on a job that passed (e4549630)."
+  },
+  {
+   "row": "l:333",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: twopeople."
+  },
+  {
+   "row": "m:29",
+   "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
+   "outcome": "Waits outside the repositories for a read-only check on the server."
+  },
+  {
+   "row": "m:287",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: gates."
+  },
+  {
+   "row": "m:310",
+   "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: gates. Waits outside the repositories for named reviewers."
+  },
+  {
+   "row": "m:311",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: arabiclist."
+  },
+  {
+   "row": "m:313",
+   "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: gates. Waits outside the repositories for branch protection by the repository administrator."
+  },
+  {
+   "row": "m:332",
+   "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: staging. Waits outside the repositories for a staging server and its address."
+  },
+  {
+   "row": "m:333",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: staging."
+  },
+  {
+   "row": "m:334",
+   "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: staging. Waits outside the repositories for a staging server."
+  },
+  {
+   "row": "m:335",
+   "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: staging. Waits outside the repositories for a staging server and the person who releases."
+  },
+  {
+   "row": "m:376",
+   "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: gates. Waits outside the repositories for branch protection by the repository administrator."
+  },
+  {
+   "row": "m:427",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: registers."
+  },
+  {
+   "row": "m:430",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: directsql."
+  },
+  {
+   "row": "m:450",
+   "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: evidence. Waits outside the repositories for the owner's answers on DR-7 and DR-8."
+  },
+  {
+   "row": "m:451",
+   "verdict": "Built, and a proof, a run or a migration is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: proofs."
+  },
+  {
+   "row": "m:452",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: evidence."
+  },
+  {
+   "row": "m:453",
+   "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
+   "outcome": "Waits outside the repositories for a named security reader."
+  },
+  {
+   "row": "m:491",
+   "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: rehearsal. Waits outside the repositories for a structure-only copy of the real database."
+  },
+  {
+   "row": "m:618",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: stop. Written down as a task, not begun: channels2."
+  },
+  {
+   "row": "m:666",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built and reviewed, under repair: prices."
+  },
+  {
+   "row": "m:686",
+   "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
+   "outcome": "Waits outside the repositories for a courier for each of the five countries, with its city list."
+  },
+  {
+   "row": "m:688",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: taxregime. Waits outside the repositories for a carrier and a tax reading for each route."
+  },
+  {
+   "row": "m:712",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: pair."
+  },
+  {
+   "row": "m:757",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: ownstock."
+  },
+  {
+   "row": "m:758",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: stop. Built and reviewed, under repair: markets. Written down as a task, not begun: channels2."
+  },
+  {
+   "row": "m:780",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built, reviewed and repaired, not yet on those branches: consent."
+  },
+  {
+   "row": "m:860",
+   "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: rehearsal. Waits outside the repositories for a structure-only copy of the real database."
+  },
+  {
+   "row": "m:881",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Being built: backfill."
+  },
+  {
+   "row": "m:882",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Being built: backfill. Waits outside the repositories for a run on the authorised copy."
+  },
+  {
+   "row": "m:883",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Being built: backfill. Written down as a task, not begun: rollback."
+  },
+  {
+   "row": "m:927",
+   "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: rehearsal. Waits outside the repositories for the pilot server's structure."
+  },
+  {
+   "row": "m:930",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: myfatoorah. Built and reviewed, under repair: couriers, markets."
+  },
+  {
+   "row": "m:949",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: registers. Written down as a task, not begun: reuseorder."
+  },
+  {
+   "row": "m:997",
+   "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: rehearsal. Waits outside the repositories for a run on the authorised copy."
+  },
+  {
+   "row": "m:998",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: rehearsal. Waits outside the repositories for one read-only query on the live server."
+  },
+  {
+   "row": "m:1014",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: rollback."
+  },
+  {
+   "row": "m:1015",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: sixmarkets. Waits outside the repositories for a lawyer on where the data may stay."
+  },
+  {
+   "row": "m:1090",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Written down as a task, not begun: annex."
+  },
+  {
+   "row": "m:1152",
+   "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
+   "outcome": "Waits outside the repositories for one read-only query on the servers."
+  },
+  {
+   "row": "m:1172",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: evidence."
+  },
+  {
+   "row": "m:1193",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: registers."
+  },
+  {
+   "row": "m:1259",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: registers."
+  },
+  {
+   "row": "m:1303",
+   "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: registers."
+  },
+  {
+   "row": "m:1387",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: evidence."
+  },
+  {
+   "row": "m:1389",
+   "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
+   "outcome": "Built and on the branches under review: evidence."
+  }
+ ]
+}

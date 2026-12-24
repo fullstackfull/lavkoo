@@ -3,11 +3,17 @@
 namespace App\Services\Fulfillment;
 
 use App\Enums\Fulfillment\EventOutcome;
+use App\Jobs\Concerns\MarketOfTheWork;
 use App\Services\Fulfillment\Contracts\ProviderIdentity;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentEvent;
 use App\Services\Fulfillment\Contracts\HandlesWebhooks;
+use App\Services\Fulfillment\Contracts\ProviderAdapter;
+use App\Services\Fulfillment\Data\NormalizedEvent;
+use App\Services\Fulfillment\Exceptions\ProviderAccountMissingException;
+use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\Support\AppTime;
+use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\ProviderSyncRecorder;
 use App\Services\Fulfillment\Support\PiiRedactor;
 use App\Services\Fulfillment\Support\SecretRedactor;
@@ -24,6 +30,9 @@ use Illuminate\Support\Facades\DB;
  *
  * An event that matches nothing is kept, not discarded: it is retried while it is young, because the
  * reference that identifies it (a barcode we learn later) may simply not be known yet.
+ *
+ * An event is the word of ONE account of the carrier, the one whose secret signed it, and it keeps which one that was. It is read, confirmed
+ * and applied as that account's, and it can move no shipment another account sent, whatever reference it names.
  */
 class WebhookEventProcessor
 {
@@ -39,11 +48,16 @@ class WebhookEventProcessor
 
     /**
      * @param array<array-key, mixed> $payload
+     * @param ProviderConfig|null $signer the account whose secret the call carried; the platform-wide one where the caller names none
      * @return array{status: string, event_id: int|null}
      */
-    public function ingest(ProviderIdentity $provider, string $type, array $payload): array
+    public function ingest(ProviderIdentity $provider, string $type, array $payload, ?ProviderConfig $signer = null): array
     {
-        $adapter = $this->registry->adapter($provider);
+        try {
+            $adapter = $this->registry->adapter($provider, $signer?->account());
+        } catch (ProviderUnavailableException) {
+            $adapter = null;
+        }
         if (!$adapter instanceof HandlesWebhooks) {
             return ['status' => 'unsupported', 'event_id' => null];
         }
@@ -53,7 +67,7 @@ class WebhookEventProcessor
             return ['status' => 'invalid', 'event_id' => null];
         }
 
-        $this->sync->received($provider->code(), ProviderSyncRecorder::WEBHOOKS);
+        $this->sync->ofAccount($signer->country ?? ProviderConnectionManager::PLATFORM_WIDE)->received($provider->code(), ProviderSyncRecorder::WEBHOOKS);
 
         try {
             $event = ProviderFulfillmentEvent::create([
@@ -67,7 +81,7 @@ class WebhookEventProcessor
                 'received_at' => now(),
                 'outcome' => EventOutcome::RECEIVED,
                 'payload' => SecretRedactor::redact($adapter->storablePayload($payload)),
-            ]);
+            ] + ($signer === null ? [] : ShipmentAccounts::stamp($signer)));
         } catch (UniqueConstraintViolationException) {
             return ['status' => 'duplicate', 'event_id' => null];
         }
@@ -94,11 +108,21 @@ class WebhookEventProcessor
             return $this->close($event, EventOutcome::FAILED, 'provider_no_longer_configured');
         }
 
-        $adapter = $this->registry->adapter($provider);
+        $adapter = $this->registry->adapter($provider, $event->accountOf($provider));
         if (!$adapter instanceof HandlesWebhooks) {
             return $this->close($event, EventOutcome::FAILED, 'adapter_cannot_handle_webhooks');
         }
 
+        try {
+            return $this->apply(event: $event, provider: $provider, adapter: $adapter);
+        } catch (ProviderAccountMissingException) {
+            // Nobody is left to confirm the claim with, and no other account may be asked about it.
+            return $this->close($event, EventOutcome::FAILED, 'account_no_longer_configured');
+        }
+    }
+
+    private function apply(ProviderFulfillmentEvent $event, ProviderIdentity $provider, HandlesWebhooks&ProviderAdapter $adapter): string
+    {
         $normalized = $adapter->normalizeWebhook($event->event_type, (array) $event->payload);
         if ($normalized === null) {
             return $this->close($event, EventOutcome::FAILED, 'payload_not_understood');
@@ -112,7 +136,26 @@ class WebhookEventProcessor
             // Never apply one provider's event to another provider's fulfillment.
             return $this->close($event, EventOutcome::IGNORED_UNMATCHED, 'provider_mismatch');
         }
+        if (!ShipmentAccounts::sentIt(account: $event->accountOf($provider), shipment: $fulfillment)) {
+            return $this->close($event, EventOutcome::IGNORED_UNMATCHED, 'account_mismatch');
+        }
 
+        return MarketOfTheWork::runForFulfillment(
+            fulfillmentId: $fulfillment->id,
+            work: fn (): string => $this->applyTo(fulfillment: $fulfillment, event: $event, normalized: $normalized, adapter: $adapter),
+        );
+    }
+
+    /**
+     * What the event does to the shipment it was found to be about, in the market of that shipment's order: the address a provider calls, the
+     * worker and the sweep all serve every country, so nothing before this point knows whose it is.
+     */
+    private function applyTo(
+        ProviderFulfillment $fulfillment,
+        ProviderFulfillmentEvent $event,
+        NormalizedEvent $normalized,
+        HandlesWebhooks&ProviderAdapter $adapter,
+    ): string {
         $adapter->learnReferences($fulfillment, $normalized);
         $fulfillment = ProviderFulfillment::findOrFail($fulfillment->id);
 

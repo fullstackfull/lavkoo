@@ -10,6 +10,7 @@ parties each asked for the full amount.**
 | COD, **two providers** | **Held** (`hold_mixed_cod_blocked`) unless the exception below applies. |
 | COD, one provider **plus in-house** lines | **Always held.** The in-house flow books the whole `order_amount` as the delivery man's cash in hand, so a split can never be made safely. |
 | Amount cannot be converted to the provider currency | Held (`hold_currency_unconvertible`). Nothing is sent. |
+| The provider account the shipment goes out on does not settle in the shipment's currency | Held (`hold_currency_unconvertible`). Neither provider's request names a currency, so the figure would be collected in the account's own. |
 
 **The exception (mixed COD between providers).** Allowed only when *all* of these are true:
 `FULFILLMENT_ALLOW_MIXED_COD=true` in the environment, **and** every provider involved has *Cash-on-delivery

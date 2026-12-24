@@ -8,6 +8,7 @@ use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\Contracts\HandlesWebhooks;
 use App\Services\Fulfillment\Contracts\ProviderAdapter;
 use App\Services\Fulfillment\Contracts\ReconcilesSubmissions;
+use App\Services\Fulfillment\Contracts\ServesOneAccount;
 use App\Services\Fulfillment\Data\CancellationResult;
 use App\Services\Fulfillment\Data\CapabilityState;
 use App\Services\Fulfillment\Data\ConnectionTestResult;
@@ -16,6 +17,7 @@ use App\Services\Fulfillment\Data\PreflightResult;
 use App\Services\Fulfillment\Data\ReadinessReport;
 use App\Services\Fulfillment\Data\StatusSnapshot;
 use App\Services\Fulfillment\Data\SubmissionResult;
+use App\Services\Fulfillment\Support\ProviderAccount;
 use Carbon\Carbon;
 
 /**
@@ -23,8 +25,11 @@ use Carbon\Carbon;
  * reconcile, webhooks) use it so they exercise OUR logic and never a real provider; the real adapters are
  * tested separately against faked HTTP.
  */
-abstract class FakeProviderAdapter implements ProviderAdapter, HandlesWebhooks, ReconcilesSubmissions
+abstract class FakeProviderAdapter implements ProviderAdapter, HandlesWebhooks, ReconcilesSubmissions, ServesOneAccount
 {
+    /** @var list<string> the country of every account this adapter was built for, '' for the platform-wide one, in order */
+    public array $builtFor = [];
+
     /** @var list<SubmissionResult> results returned by submit(), consumed in order */
     public array $submitQueue = [];
 
@@ -61,6 +66,14 @@ abstract class FakeProviderAdapter implements ProviderAdapter, HandlesWebhooks, 
     }
 
     abstract public function code(): ProviderCode;
+
+    /** The one instance speaks for every account, so a script written before the code asked for it is still the one that answers. */
+    public function forAccount(ProviderAccount $account): ProviderAdapter
+    {
+        $this->builtFor[] = $account->country;
+
+        return $this;
+    }
 
     public function readiness(): ReadinessReport
     {

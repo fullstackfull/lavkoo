@@ -2061,7 +2061,7 @@ class PaymentsPanel implements Panel
                 'gateway_latency' => Metric::notConfigured(
                     source: 'monitoring_dependency_buckets',
                     remedy: 'Register one Http::globalMiddleware in MonitoringServiceProvider::boot() and increment MetricSink under BucketWriter::DEPENDENCY_PREFIX. The table, its writer, its rollup and the Overview cards that read it are already built.',
-                    note: 'Nothing times an outbound call to a gateway. Thirteen of the fourteen payment controllers are invisible to an Http:: middleware, but not for one reason: nine use raw curl_exec, three drive a vendor SDK (Stripe, Razorpay, MercadoPago) and SenangPay makes no outbound call at all. Only Paymera goes out through Http::, so the other twelve need instrumenting one at a time even after the middleware exists — and wrapping an SDK is not the same job as wrapping curl.',
+                    note: 'Nothing on this page times an outbound call to a gateway. Five of the fourteen payment controllers go out through Http:: and one middleware sees them (FlutterwaveV3, Paymera, PayPal, Paystack and PayTabs). The others are invisible to it, but not for one reason: four use raw curl_exec, three drive a vendor SDK (Stripe, Razorpay, MercadoPago), and Paytm and SenangPay make no outbound call at all. So seven need instrumenting one at a time even after the middleware exists — and wrapping an SDK is not the same job as wrapping curl.',
                 ),
                 'webhook_receipts' => Metric::notConfigured(
                     source: 'no table',

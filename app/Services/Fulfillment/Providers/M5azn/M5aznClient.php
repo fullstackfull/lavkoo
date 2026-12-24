@@ -5,6 +5,7 @@ namespace App\Services\Fulfillment\Providers\M5azn;
 use App\Enums\Fulfillment\ProviderCode;
 use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\Support\HttpResult;
+use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\ProviderHttp;
 
@@ -28,6 +29,9 @@ use App\Services\Fulfillment\Support\ProviderHttp;
  *
  * The documentation gives no response schema for most of these, so this class returns raw decoded JSON and
  * leaves interpretation to field maps an administrator verifies.
+ *
+ * Every call is made on ONE seller account: the one this client was built for, and the platform-wide one where it was built for none. The
+ * address, the token and the login that renews it are all that account's, and so is the row a renewed token is written to.
  */
 class M5aznClient
 {
@@ -38,6 +42,11 @@ class M5aznClient
         private readonly ProviderHttp $http,
         private readonly ProviderConnectionManager $connections,
     ) {
+    }
+
+    public function forAccount(ProviderAccount $account): self
+    {
+        return new self(http: $this->http, connections: $this->connections->forAccount($account));
     }
 
     public function login(): HttpResult
@@ -51,6 +60,7 @@ class M5aznClient
             url: $config->baseUrl . self::LOGIN_PATH,
             headers: $this->baseHeaders($config),
             json: ['email' => $config->secret('email'), 'password' => $config->secret('password')],
+            accountId: $config->idOfACountrysOwnAccount(),
         );
     }
 
@@ -138,6 +148,7 @@ class M5aznClient
             json: $json,
             query: $query,
             fulfillmentId: $fulfillmentId,
+            accountId: $config->idOfACountrysOwnAccount(),
         );
     }
 
@@ -150,9 +161,11 @@ class M5aznClient
             return null;
         }
 
-        $this->connections->putRuntimeSecret(ProviderCode::M5azn, 'access_token', $token);
         $expiresAt = $this->tokenExpiry($token);
-        $this->connections->putRuntimeSecret(ProviderCode::M5azn, 'token_expires_at', $expiresAt === null ? null : (string) $expiresAt);
+        $this->connections->putRuntimeSecrets(ProviderCode::M5azn, [
+            'access_token' => $token,
+            'token_expires_at' => $expiresAt === null ? null : (string) $expiresAt,
+        ]);
 
         return $token;
     }

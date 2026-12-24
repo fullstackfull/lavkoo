@@ -4,6 +4,10 @@ namespace App\Services\MyFatoorah;
 
 use App\Enums\MyFatoorah\GatewayStatus;
 use App\Models\Currency;
+use App\Models\MyFatoorahPaymentAttempt;
+use App\Services\Payments\PaymentAccountBinding;
+use App\Services\Payments\ThreeDecimalGateways;
+use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontPaymentMethods;
 use Illuminate\Support\Facades\Cache;
 
@@ -15,6 +19,11 @@ use Illuminate\Support\Facades\Cache;
  * never be offered a method the server would then refuse — the bug that makes a customer pick a payment
  * method and get an error.
  *
+ * It is asked of ONE connection at a time. A payment goes through one merchant account, so a storefront
+ * whose company has an account of its own is judged by that account -- its key, its webhook secret, its
+ * currency -- and by nothing the platform's account can or cannot do. Every other storefront is judged
+ * by the platform's connection, as all of them were before a company could have its own.
+ *
  * Reading a payment's status is NOT gated by this. Verification, webhooks and reconciliation must keep
  * working after the gateway is switched off, or money already taken would never reach an order.
  */
@@ -22,16 +31,23 @@ class GatewayAvailability
 {
     private const CURRENCY_CACHE_KEY = 'myfatoorah.active_currencies';
 
-    public function __construct(private readonly GatewayConfigRepository $configRepo)
-    {
+    public function __construct(
+        private readonly GatewayConfigRepository $configRepo,
+        private readonly PaymentAccountBinding $accounts,
+        private readonly CompanyConnection $companies,
+        private readonly StorefrontCurrency $currencies,
+        private readonly ThreeDecimalGateways $threeDecimals,
+    ) {
     }
 
     /**
+     * @param GatewayConfig|null $connection the company account to judge, or null for the platform's own connection
+     *
      * @return array{ready: bool, status: GatewayStatus, reason_key: string}
      */
-    public function check(): array
+    public function check(?GatewayConfig $connection = null): array
     {
-        $status = $this->configRepo->get()->status(
+        $status = ($connection ?? $this->configRepo->get())->status(
             environmentEnabled: $this->environmentEnabled(),
             digitalPaymentOn: $this->digitalPaymentOn(),
             activeCurrencies: $this->activeCurrencies(),
@@ -51,9 +67,29 @@ class GatewayAvailability
         ];
     }
 
+    /**
+     * May a payment started in the storefront being served be taken?
+     *
+     * Judged by the account that payment would be stamped with, or by the platform's connection where it would carry no stamp.
+     */
     public function isReady(): bool
     {
-        return $this->check()['ready'];
+        $account = $this->accounts->accountForANewPayment(gateway: GatewayConfigRepository::KEY);
+        $connection = $account === null ? $this->configRepo->get() : $this->companies->of(account: $account);
+
+        return $connection instanceof GatewayConfig
+            && $this->check(connection: $connection)['ready']
+            && $this->isChargedByThisStorefront(connection: $connection)
+            && ($account === null || ($this->takesAmountsIn(currency: $connection->currency) && MyFatoorahPaymentAttempt::sayWhoseTheyAre()));
+    }
+
+    /**
+     * May an amount in this currency be sent to MyFatoorah at all? A currency with three decimals waits for the owner's list of gateways
+     * verified for one (ThreeDecimalGateways); every other may.
+     */
+    public function takesAmountsIn(string $currency): bool
+    {
+        return $this->threeDecimals->mayBeHandedAnAmountIn(gateway: GatewayConfigRepository::KEY, currencyCode: $currency);
     }
 
     /** May an outbound call be made at all? False also switches off the admin connection test. */
@@ -70,6 +106,22 @@ class GatewayAvailability
     public function verificationAllowed(): bool
     {
         return $this->environmentEnabled() || (bool) config('myfatoorah.verify_when_disabled', true);
+    }
+
+    /**
+     * Is a payment of the storefront being served in the currency this account settles in? One that is not would be refused after the customer had
+     * chosen the method, so the method is not offered.
+     *
+     * A storefront that does not trade in a currency of its own charges in the platform's money, which is the default storefront's and no other
+     * country's: the platform's account takes it, and a Kuwaiti company's does not.
+     */
+    private function isChargedByThisStorefront(GatewayConfig $connection): bool
+    {
+        $inForce = $this->currencies->currencyCodeInForce();
+
+        return $inForce !== null
+            ? strtoupper($inForce) === $connection->currency
+            : !$connection->isACompanyAccount() || $this->currencies->storefrontInForce() === null;
     }
 
     /**

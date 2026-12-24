@@ -4,8 +4,17 @@ namespace App\Http\Controllers\Payment_Methods;
 
 use App\Models\PaymentRequest;
 use App\Models\User;
+use App\Services\Payments\ConcludesAGatewayReturn;
+use App\Services\Payments\CurrencyMinorUnit;
+use App\Services\Payments\GatewayAnswer;
+use App\Services\Payments\GatewayTransactionState;
+use App\Services\Payments\PaymentAttemptReference;
+use App\Services\Payments\WhatAGatewayTook;
 use App\Traits\Processor;
+use Closure;
 use Illuminate\Foundation\Application;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,17 +22,23 @@ use Illuminate\Routing\Controller;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class PaystackController extends Controller
 {
     use Processor;
+
+    /** The key this shop stores Paystack's settings and its payments under. */
+    private const GATEWAY = 'paystack';
+
+    private const HOST = 'https://api.paystack.co';
 
     private PaymentRequest $payment;
     private $user;
 
     public function __construct(PaymentRequest $payment, User $user)
     {
-        $config = $this->payment_config('paystack', 'payment_config');
+        $config = $this->payment_config(self::GATEWAY, 'payment_config');
         $values = false;
         if (!is_null($config) && $config->mode == 'live') {
             $values = json_decode($config->live_values);
@@ -56,103 +71,105 @@ class PaystackController extends Controller
         }
 
         $data = $this->payment::where(['id' => $request['payment_id']])->where(['is_paid' => 0])->first();
-        if (!isset($data)) {
+        // A payment that names no currency is not asked for at all: any currency put in its place would be a guess about somebody's money.
+        if (blank($data?->currency_code)) {
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
 
         $payer = json_decode($data['payer_information'], true);
 
-        $url = "https://api.paystack.co/transaction/initialize";
-
-        $fields = [
+        $page = $this->ask(call: fn (PendingRequest $http): Response => $http->asForm()->post(self::HOST . '/transaction/initialize', [
             'email' => $payer['email'] ?? "customer@email.com",
-            'amount' => ($data['payment_amount'] ?? 0) * 100,
-            'currency' => $data['currency_code'] ?? 'XOF',
-            'reference' => (string)('REF' . time() . 'RANDOM'),
+            'amount' => (int) CurrencyMinorUnit::of(amount: $data['payment_amount'], currencyCode: $data['currency_code']),
+            'currency' => $data['currency_code'],
+            'reference' => PaymentAttemptReference::for(payment: $data),
             'callback_url' => route('paystack.callback', ['payment_id' => $data['id']]),
             'metadata' => [
                 'payment_id' => $data['id'],
             ]
-        ];
+        ]))->text('data.authorization_url');
 
-        $fields_string = http_build_query($fields);
-        $ch = curl_init();
-
-        //set the url, number of POST vars, POST data
-        curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $fields_string);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-            "Authorization: Bearer " . Config::get('paystack.secretKey'),
-            "Cache-Control: no-cache",
-        ));
-
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        $response = json_decode(curl_exec($ch), true);
-
-        if ($response['status'] && isset($response['data']['authorization_url'])) {
-            return redirect($response['data']['authorization_url']);
-        }
-
-        return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
+        return $page === '' ? response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200) : redirect()->away($page);
     }
 
-    public function handleGatewayCallback(Request $request): Redirector|RedirectResponse
+    /** Where Paystack sends the customer. The address names a transaction, and what became of it is what Paystack answers when the server asks. */
+    public function handleGatewayCallback(Request $request): Application|JsonResponse|Redirector|RedirectResponse
     {
-        $paymentDetails = self::getPayStackPaymentData(request: $request);
-
-        if ($paymentDetails['status'] == true) {
-            $this->payment::where(['id' => $paymentDetails['data']['metadata']['payment_id']])->update([
-                'payment_method' => 'paystack',
-                'is_paid' => 1,
-                'transaction_id' => $request['trxref'],
-            ]);
-            $data = $this->payment::where(['id' => $paymentDetails['data']['metadata']['payment_id']])->first();
-            if (isset($data) && function_exists($data->success_hook)) {
-                call_user_func($data->success_hook, $data);
-            }
-            return $this->payment_response($data, 'success');
+        $payment = $this->payment::where(['id' => $request->input('payment_id')])->first();
+        if ($payment === null) {
+            return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
 
-        $payment_data = $this->payment::where(['id' => $paymentDetails['data']['metadata']['payment_id']])->first();
-        if (isset($payment_data) && function_exists($payment_data->failure_hook)) {
-            call_user_func($payment_data->failure_hook, $payment_data);
-        }
-        return $this->payment_response($payment_data, 'fail');
+        $reference = $this->referenceNamedIn(request: $request);
+        $state = $this->stateOf(transaction: $this->transaction(reference: $reference), asked: $reference);
+
+        return $this->payment_response($payment, app(ConcludesAGatewayReturn::class)->pageFor(gateway: self::GATEWAY, payment: $payment, state: $state));
     }
 
+    /** Where a customer who turned back lands. That is the customer's word and not Paystack's, so it fails no payment. */
     public function cancel(Request $request): Application|JsonResponse|Redirector|RedirectResponse
     {
-        $payment_data = $this->payment::where(['id' => $request['payments_id']])->first();
-        if (isset($payment_data) && function_exists($payment_data->failure_hook)) {
-            call_user_func($payment_data->failure_hook, $payment_data);
-        }
-        return $this->payment_response($payment_data, 'fail');
+        $payment = Str::isUuid($request['payments_id'])
+            ? $this->payment::where(['id' => $request['payments_id'], 'payment_method' => self::GATEWAY])->first()
+            : null;
+
+        return $payment === null
+            ? response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200)
+            : $this->payment_response($payment, ConcludesAGatewayReturn::FAIL);
     }
 
-    protected function getPayStackPaymentData(object|array $request): array
+    /** The reference the customer is sent back with, empty for anything that is none. */
+    private function referenceNamedIn(Request $request): string
     {
         $reference = $request->query('reference');
-        $curl = curl_init();
 
-        curl_setopt_array($curl, array(
-            CURLOPT_URL => "https://api.paystack.co/transaction/verify/$reference",
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_ENCODING => "",
-            CURLOPT_MAXREDIRS => 10,
-            CURLOPT_TIMEOUT => 30,
-            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-            CURLOPT_CUSTOMREQUEST => "GET",
-            CURLOPT_HTTPHEADER => array(
-                "Authorization: Bearer " . Config::get('paystack.secretKey'),
-                "Cache-Control: no-cache",
+        // Letters, digits and these three signs are all a reference may hold at Paystack.
+        return is_string($reference) && preg_match('/\A[A-Za-z0-9][A-Za-z0-9.=-]{0,99}\z/', $reference) === 1 ? $reference : '';
+    }
+
+    /** What Paystack says of the transaction that was started under this reference. */
+    private function transaction(string $reference): GatewayAnswer
+    {
+        if ($reference === '') {
+            return GatewayAnswer::of(decoded: null);
+        }
+
+        return $this->ask(call: fn (PendingRequest $http): Response => $http->get(self::HOST . '/transaction/verify/' . rawurlencode($reference)));
+    }
+
+    /**
+     * PAID and REFUSED on Paystack's own word for the transaction, which is the status among its data. The one beside the data says only that the call
+     * was carried out.
+     */
+    private function stateOf(GatewayAnswer $transaction, string $asked): GatewayTransactionState
+    {
+        $status = $transaction->text('data.status');
+        $reference = $transaction->text('data.reference');
+        $named = PaymentAttemptReference::paymentIdIn(reference: $reference);
+        $payment = $named !== '' ? $named : $transaction->text('data.metadata.payment_id');
+
+        // A payment started before its reference named it was settled under that reference, and that is what its transaction goes on being known by.
+        $known = $named !== '' ? $transaction->text('data.id') : $reference;
+
+        $isOfThisShop = Str::isUuid($payment) && $known !== '';
+
+        return match (true) {
+            $isOfThisShop && $status === 'success' => GatewayTransactionState::paid(
+                reference: $known,
+                minorUnits: $transaction->text(WhatAGatewayTook::fieldOf(answer: $transaction, asked: 'data.requested_amount', taken: 'data.amount')),
+                currency: $transaction->text('data.currency'),
+                merchantReference: $payment,
             ),
+            $isOfThisShop && $status === 'failed' => GatewayTransactionState::refused(reference: $known, merchantReference: $payment),
+            default => GatewayTransactionState::unknown(reference: $asked, said: $status, saysTaken: $status === 'success'),
+        };
+    }
+
+    /** @param Closure(PendingRequest): Response $call */
+    private function ask(Closure $call): GatewayAnswer
+    {
+        return GatewayAnswer::to(gateway: self::GATEWAY, call: fn (PendingRequest $http): Response => $call(
+            $http->withToken((string) Config::get('paystack.secretKey'))->withHeaders(['Cache-Control' => 'no-cache']),
         ));
-
-        $response = curl_exec($curl);
-        $err = curl_error($curl);
-
-        curl_close($curl);
-        return json_decode($response, true);
     }
 }

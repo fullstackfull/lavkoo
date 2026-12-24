@@ -17,7 +17,7 @@ use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\FakesThePushService;
 
 /**
- * I1-04: an admin broadcast that is for one market reaches that market and no other.
+ * I1-04: an admin broadcast that is for one market reaches that market and no other, and one that is for every market reaches each of them.
  *
  * A broadcast went to every customer the platform had, on one topic, and was listed in every app inbox -- which is right for one market and
  * wrong in both directions for six: a Saudi customer is shown a Kuwaiti promotion that does not apply to them and whose prices are in
@@ -37,6 +37,9 @@ class BroadcastMarketTest extends ApiAddressTestCase
     use FakesThePushService;
 
     private const PLATFORM_WIDE_TOPIC = 'sixvalley';
+
+    /** Whoever holds the default market's own topic and is not told through the platform-wide one. */
+    private const THE_REST_OF_THE_DEFAULT_MARKET = "'sixvalley_SA' in topics && !('sixvalley' in topics)";
 
     protected function setUp(): void
     {
@@ -91,15 +94,20 @@ class BroadcastMarketTest extends ApiAddressTestCase
 
         // In the order the markets are CONFIGURED, not the order the form listed them: the stored list and the topics published to are one
         // list, and a list whose order depends on which checkbox was ticked first is a list two readings of one broadcast can disagree on.
-        $this->assertSame(['sixvalley_AE', 'sixvalley_KW'], $this->topicsPublished());
+        // The second message leaves out who the first one told, so that a device on both topics is told once.
+        $this->assertSame(['sixvalley_AE', "'sixvalley_KW' in topics && !('sixvalley_AE' in topics)"], $this->topicsPublished());
         $this->assertNotContains(self::PLATFORM_WIDE_TOPIC, $this->topicsPublished(), 'a broadcast for two markets also reached every device');
     }
 
-    public function test_a_broadcast_for_no_market_goes_to_the_platform_wide_topic_exactly_as_before(): void
+    /**
+     * A broadcast for every market goes to the platform-wide topic as it always has, and to the own topic of each market that may sell: a
+     * device of a newer build holds only its market's. The Emirates and Kuwait are drafts here and are not told about offers.
+     */
+    public function test_a_broadcast_for_no_market_goes_to_the_platform_wide_topic_and_to_each_market_that_sells(): void
     {
         $this->broadcast(title: 'Platform news', markets: []);
 
-        $this->assertSame([self::PLATFORM_WIDE_TOPIC], $this->topicsPublished());
+        $this->assertSame([self::PLATFORM_WIDE_TOPIC, self::THE_REST_OF_THE_DEFAULT_MARKET], $this->topicsPublished());
         $this->assertNull(DB::table('notifications')->value(BroadcastMarkets::COLUMN));
     }
 
@@ -233,6 +241,25 @@ class BroadcastMarketTest extends ApiAddressTestCase
         $this->assertNotContains('warning:' . translate('push_notification_failed'), $this->toastsQueued());
     }
 
+    /**
+     * The same two broadcasts while the old builds of the default market hold only the platform-wide topic: it is told through that one too,
+     * a device that holds both is told once, and Kuwait, which is not the default market, gains nothing by it.
+     */
+    public function test_with_the_transition_on_the_default_markets_broadcast_goes_to_the_platform_wide_topic_too(): void
+    {
+        config(['gcc.notifications.default_market_also_on_the_platform_topic' => true]);
+        $this->askTheMarketingStop();
+
+        $this->broadcast(title: 'Saudi weekend sale', markets: ['SA']);
+        $this->assertSame([self::PLATFORM_WIDE_TOPIC, self::THE_REST_OF_THE_DEFAULT_MARKET], $this->topicsPublished());
+
+        $this->broadcast(title: 'Gulf weekend sale', markets: ['SA', 'KW']);
+        $this->assertSame([self::PLATFORM_WIDE_TOPIC, self::THE_REST_OF_THE_DEFAULT_MARKET], array_slice($this->topicsPublished(), 2));
+
+        $this->broadcast(title: 'Kuwaiti weekend sale', markets: ['KW']);
+        $this->assertCount(4, $this->topicsPublished(), 'a market that may not sell was told about offers through the topic of another');
+    }
+
     public function test_with_the_stop_on_a_broadcast_of_two_markets_reaches_only_the_one_that_may_sell(): void
     {
         $this->askTheMarketingStop();
@@ -256,12 +283,11 @@ class BroadcastMarketTest extends ApiAddressTestCase
     }
 
     /**
-     * An UNMARKED broadcast is deliberately not narrowed, and this is the case that pins it.
+     * An UNMARKED broadcast is not kept from every market because one of them is paused.
      *
-     * It goes to the one platform-wide topic it has always gone to, which is also what a customer app older than the market topics
-     * subscribes to -- so there is no per-market topic to drop, and filtering it could only mean suppressing the broadcast for EVERY market
-     * because one is paused. On a Saudi installation every broadcast is unmarked, so narrowing this would be a change to the behaviour of
-     * the platform that runs today, which this criterion is not a licence to make.
+     * The platform-wide topic belongs to the default market: it is what a customer app older than the market topics subscribes to, and that
+     * app shows the default shop. So the stop asks about that market alone before it withholds this topic, and each other market is
+     * answered for on its own.
      */
     public function test_with_the_stop_on_an_unmarked_broadcast_still_goes_to_the_platform_wide_topic(): void
     {
@@ -269,7 +295,7 @@ class BroadcastMarketTest extends ApiAddressTestCase
 
         $this->broadcast(title: 'Platform news', markets: []);
 
-        $this->assertSame([self::PLATFORM_WIDE_TOPIC], $this->topicsPublished());
+        $this->assertSame([self::PLATFORM_WIDE_TOPIC, self::THE_REST_OF_THE_DEFAULT_MARKET], $this->topicsPublished());
     }
 
     /**
@@ -343,10 +369,10 @@ class BroadcastMarketTest extends ApiAddressTestCase
         return array_map(static fn (array $row): string => (string) $row['title'], $this->inboxOf($market)['notification']);
     }
 
-    /** @return list<string> */
+    /** @return list<string> the topic each message was published to, or the condition over several */
     private function topicsPublished(): array
     {
-        return array_map(static fn ($push): string => $push['message']['topic'], $this->pushesSent());
+        return array_map(static fn ($push): string => $push['message']['topic'] ?? $push['message']['condition'], $this->pushesSent());
     }
 
     private function createTheBroadcastTables(): void

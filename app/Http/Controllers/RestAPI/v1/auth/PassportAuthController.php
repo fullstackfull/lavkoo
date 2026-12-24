@@ -8,6 +8,7 @@ use App\Models\BusinessSetting;
 use App\Models\LoginSetup;
 use App\Models\PhoneOrEmailVerification;
 use App\Models\User;
+use App\Rules\OneAccountPerPhone;
 use App\Utils\CartManager;
 use App\Utils\Helpers;
 use Carbon\Carbon;
@@ -34,7 +35,7 @@ class PassportAuthController extends Controller
             'f_name' => 'required',
             'l_name' => 'required',
             'email' => 'required|unique:users',
-            'phone' => 'required|unique:users',
+            'phone' => ['required', 'unique:users', new OneAccountPerPhone()],
             'password' => app(PasswordPolicy::class)->ruleString(),
         ], [
             'f_name.required' => translate('The_first_name_field_is_required'),

@@ -140,6 +140,8 @@ trait BuildsMyFatoorahSchema
             '2026_12_15_100000_carry_three_decimals_on_myfatoorah_refund_money.php',
             // The order GROUP a refund belongs to, so a multi-vendor payment's refund is findable from the purchase (D2-15, 7A).
             '2026_12_21_100000_carry_the_order_group_on_a_gateway_refund.php',
+            // Whose merchant account an attempt was made through, and the payment number unique within it.
+            '2027_02_21_143800_number_myfatoorah_payments_per_merchant_account.php',
         ] as $file) {
             (require database_path('migrations/' . $file))->up();
         }

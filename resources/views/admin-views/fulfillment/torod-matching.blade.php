@@ -6,17 +6,18 @@
     <div class="content container-fluid">
         <x-k.page-header :title="translate('torod_product_matching')" :subtitle="translate('torod_product_matching_subtitle')">
             <x-slot:actions>
-                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.fulfillment-providers.show', 'torod-point') }}">{{ translate('settings') }}</a>
-                <form method="POST" action="{{ route('admin.fulfillment-providers.sync', ['torod-point', 'products']) }}" class="d-inline">@csrf
+                <a class="btn btn-outline-secondary btn-sm" href="{{ $page->url('admin.fulfillment-providers.show', ['torod-point']) }}">{{ translate('settings') }}</a>
+                <form method="POST" action="{{ $page->url('admin.fulfillment-providers.sync', ['torod-point', 'products']) }}" class="d-inline">@csrf
                     <button class="btn btn-primary btn-sm" type="submit">{{ translate('sync_warehouse_products_now') }}</button></form>
             </x-slot:actions>
         </x-k.page-header>
 
+        @include('admin-views.fulfillment.partials._account-choice', ['route' => 'admin.fulfillment-providers.torod.matching'])
         <div class="alert alert-warning fs-12">{{ translate('torod_matching_rules') }}</div>
 
         <div class="d-flex flex-wrap gap-2 mb-3">
             @foreach (['unmatched', 'matched', 'all'] as $tab)
-                <a class="btn btn-sm {{ $status === $tab ? 'btn-primary' : 'btn-outline-secondary' }}" href="{{ route('admin.fulfillment-providers.torod.matching', ['status' => $tab]) }}">{{ translate('matching_tab_' . $tab) }}</a>
+                <a class="btn btn-sm {{ $status === $tab ? 'btn-primary' : 'btn-outline-secondary' }}" href="{{ $page->url('admin.fulfillment-providers.torod.matching', ['status' => $tab]) }}">{{ translate('matching_tab_' . $tab) }}</a>
             @endforeach
             <span class="ms-auto fs-12 text-muted align-self-center">{{ translate('warehouse_products_staged') }}: {{ $counts['staged'] }} · {{ translate('mapped') }}: {{ $counts['mapped'] }}</span>
         </div>
@@ -41,7 +42,7 @@
                             </td>
                             <td>
                                 @unless ($row['matched'])
-                                    <form method="POST" action="{{ route('admin.fulfillment-providers.torod.approve') }}" class="d-flex flex-column gap-1">@csrf
+                                    <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.approve') }}" class="d-flex flex-column gap-1">@csrf
                                         <input type="hidden" name="catalog_item_id" value="{{ $item->id }}">
                                         <input class="form-control form-control-sm" type="number" min="1" name="product_id" placeholder="{{ translate('store_product_id') }}"
                                                value="{{ $row['suggestions'][0]['product_id'] ?? '' }}" required>
@@ -76,14 +77,14 @@
                             <td>{{ ($product->fulfillment_provider ?? null) === 'torod_point' ? translate('torod_point') : translate('not_assigned_to_torod_point') }}</td>
                             <td>
                                 {{ $mapping->provider_stock ?? '—' }}<div class="fs-10 text-muted">{{ translate('stock_source_' . $mapping->stock_source->value) }}</div>
-                                <form method="POST" action="{{ route('admin.fulfillment-providers.torod.stock') }}" class="d-flex gap-1 mt-1">@csrf
+                                <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.stock') }}" class="d-flex gap-1 mt-1">@csrf
                                     <input type="hidden" name="mapping_id" value="{{ $mapping->id }}">
                                     <input class="form-control form-control-sm" style="width:90px" type="number" min="0" name="quantity" placeholder="{{ translate('manual_stock') }}">
                                     <button class="btn btn-outline-secondary btn-sm" type="submit">{{ translate('save') }}</button></form>
                             </td>
                             <td><x-k.badge :tone="$mapping->status->value === 'approved' ? 'success' : 'neutral'">{{ translate('mapping_status_' . $mapping->status->value) }}</x-k.badge></td>
                             <td>@if ($mapping->status->value === 'approved')
-                                    <form method="POST" action="{{ route('admin.fulfillment-providers.torod.retire', $mapping->id) }}" onsubmit="return confirm(@js(translate('are_you_sure')))">@csrf
+                                    <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.retire', [$mapping->id]) }}" onsubmit="return confirm(@js(translate('are_you_sure')))">@csrf
                                         <button class="btn btn-outline-danger btn-sm" type="submit">{{ translate('retire') }}</button></form>@endif</td>
                         </tr>
                     @empty
@@ -107,20 +108,20 @@
                         <div class="mb-2 fs-12"><strong>{{ translate('cities_waiting_for_a_match') }}:</strong>
                             @foreach ($unmappedCities as $city)<x-k.badge tone="warning">{{ $city }}</x-k.badge>@endforeach</div>
                     @endif
-                    <form method="POST" action="{{ route('admin.fulfillment-providers.torod.alias') }}" class="row g-2">@csrf
+                    <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.alias') }}" class="row g-2">@csrf
                         <div class="col-md-5"><input class="form-control form-control-sm" name="alias" placeholder="{{ translate('city_as_customers_write_it') }}" required></div>
                         <div class="col-md-4"><input class="form-control form-control-sm" name="external_city_id" placeholder="{{ translate('torod_city_id') }}" required list="city-ids"></div>
                         <div class="col-md-3"><button class="btn btn-primary btn-sm w-100" type="submit">{{ translate('save') }}</button></div>
                     </form>
                     <datalist id="city-ids"></datalist>
-                    <input class="form-control form-control-sm mt-2" id="city-search" placeholder="{{ translate('search_torod_cities') }}" data-url="{{ route('admin.fulfillment-providers.torod.cities.search') }}">
+                    <input class="form-control form-control-sm mt-2" id="city-search" placeholder="{{ translate('search_torod_cities') }}" data-url="{{ $page->url('admin.fulfillment-providers.torod.cities.search') }}">
                     <div class="fs-12 mt-1" id="city-results"></div>
                 </x-k.card>
             </div>
             <div class="col-lg-6">
                 <x-k.card :title="translate('push_products_to_warehouse')">
                     <p class="fs-12 text-muted">{{ translate('push_products_help') }}</p>
-                    <form method="POST" action="{{ route('admin.fulfillment-providers.torod.push') }}" class="d-flex gap-2">@csrf
+                    <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.push') }}" class="d-flex gap-2">@csrf
                         <input class="form-control form-control-sm" name="product_ids[]" type="number" min="1" placeholder="{{ translate('store_product_id') }}" required>
                         <button class="btn btn-outline-primary btn-sm" type="submit" @disabled(!$config->bool('push_products_enabled'))>{{ translate('push') }}</button>
                     </form>
@@ -140,7 +141,7 @@
             input.addEventListener('input', function () {
                 clearTimeout(timer);
                 timer = setTimeout(function () {
-                    fetch(input.dataset.url + '?q=' + encodeURIComponent(input.value), {headers: {'Accept': 'application/json'}})
+                    fetch(input.dataset.url + (input.dataset.url.indexOf('?') === -1 ? '?q=' : '&q=') + encodeURIComponent(input.value), {headers: {'Accept': 'application/json'}})
                         .then(function (response) { return response.json(); })
                         .then(function (cities) {
                             var box = document.getElementById('city-results');
@@ -174,7 +175,7 @@
                         latest++;
                         timer = setTimeout(function () {
                             var current = ++latest;
-                            fetch(input.dataset.url + '?q=' + encodeURIComponent(input.value), {headers: {'Accept': 'application/json'}})
+                            fetch(input.dataset.url + (input.dataset.url.indexOf('?') === -1 ? '?q=' : '&q=') + encodeURIComponent(input.value), {headers: {'Accept': 'application/json'}})
                                 .then(function (response) {
                                     if (!response.ok) { throw new Error('status ' + response.status); }
                                     return response.json();

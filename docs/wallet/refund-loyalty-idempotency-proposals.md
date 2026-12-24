@@ -142,6 +142,8 @@ assertions, and 12 feature tests green on SQLite and on MariaDB 10.11.
 
 ## RF-08
 
+**Closed, 2026-12-22:** the admin's handler rolls its transaction back before it answers, and a test pins it.
+
 **The return-amount flow can leave a transaction open.** It calls `DB::beginTransaction()` and then returns early when
 `wallet_status != 1` without rolling back (`Admin\Order\OrderController.php:261-266`). The vendor copy has no such early return.
 
@@ -160,6 +162,8 @@ assertions, and 12 feature tests green on SQLite and on MariaDB 10.11.
 - **Owner decision:** confirm which wallet a return amount should reduce for a vendor order.
 
 ## RF-10
+
+**2026-12-22:** built as `every_path_as_stored` and not in force (DECISIONS.md, financial decision 12). The floor at the shown decimals applies to a store of one currency too.
 
 **Refund credits round twice.** The refund credit is `usdToDefaultCurrency(refund.amount)`, which floors to the configured decimals,
 and the writer converts it back to dollars with `currencyConverter`. Under `multi_currency` the stored credit can be a fraction of a

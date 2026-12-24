@@ -59,8 +59,8 @@ could be believed.
 | the directive's list | what it holds | criteria |
 |---|---|---:|
 | **A — remaining development** | work in one of our own three repositories (0), and the criteria whose text names no blocker of any kind (0) -- every one of those has now been read, and each named a ruling of the owner's | **0** |
-| **B — verification and testing** | waiting on a CI run that reads a test already written (0), and behind a switch that ships off or a migration not yet run (12) | **12** |
-| **C — owner decisions** | a decision that is the owner's (85), a human reviewer in law, accounting or translation (14) | **99** |
+| **B — verification and testing** | waiting on a CI run that reads a test already written (11), and behind a switch that ships off or a migration not yet run (12) | **23** |
+| **C — owner decisions** | a decision that is the owner's (74), a human reviewer in law, accounting or translation (14) | **88** |
 | **D — launch and operations** | production data or the deployed schema (27), a staging or pilot host (5), a device or an app store (6), the source of an add-on this repository does not hold (6) | **44** |
 | | **the four lists** | **155** |
 | | **total not MET** | **155** |
@@ -71,14 +71,14 @@ and that re-audit is now finished for all 155: what every axis of it found is th
 
 **List B was re-audited criterion by criterion on 2026-12-18, and it read 19.** The directive asks that a criterion not be assumed
 non-executable because an earlier report classified it so, and reading all 19 moved seven of them. Twelve say in their own words that
-a switch ships off or a migration has not run, and stay, so list B is 12. Four name an answer only the owner can give -- an
+a switch ships off or a migration has not run, and stay. List B is 23 today. Four name an answer only the owner can give -- an
 architectural key (`a:211`), a report's layout (`d:145`), what a refund owes after a rate change (`d:241`), and what counts as a large
 refund with who may be a second approver (`g:297`). One needs a second market with a shelf in a real installation (`m:757`), which is
 the deployed install. One needs a legal reading nobody has given (`m:1015`). The seventh, `d:143`, said it stays CODED because the
 per-row decimal places are "still read from the platform setting at print time", which "no run can close" -- and reading the CODE showed
 that sentence was false when it was written, and that the run the row itself cites had already run green on the three tests that
 disprove it. It was corrected and raised to MET, which is why the criteria not MET are 155 and not 186. No criterion of list B
-turned out to have code left in it, and the blocked list's `closable by code` table is empty again.
+turned out to have code left in it, and the blocked list's `closable by code` table was empty again that day.
 
 **List D was read the same way the next day, and it read 28.** One row was standing on a reason already answered: `m:979` said it
 stayed CODED on "ten undecided scopes, which no run can decide", and the register it is read from had FOUR of those the day that was
@@ -111,7 +111,7 @@ proved by reverting the service and watching three of eight cases go red. The la
 nothing at all, so there is no rate in them to take out. `d:553` was NOT real: this page said the gateway refund path still reads the one
 platform settings row, which that row had already struck out itself -- "what the row still waits on is therefore not the refund". It
 waited on a real engine and on settlement, and the engine half is retired too, by the same run 49193607120 whose `Payment tests` jobs run
-`tests/Feature/MyFatoorah` against bytes identical to `origin/main`. It stays CODED on settlement alone. So read list B as 12 with
+`tests/Feature/MyFatoorah` against bytes identical to `origin/main`. It stays CODED on settlement alone. So read list B as 23 with
 one row of list A inside it, and read this page as a thing that can be wrong about a row by quoting the oldest sentence the row holds.
 `e:415` named a record error this repository could fix: it said a stated test count "is false for one of two
 counts", and it was false for BOTH. Asking PHPUnit for the count of every `ClassName (N)` claim written under `docs/` found 25 stale
@@ -124,7 +124,8 @@ counting `public function test_`, because a `#[DataProvider]` method is as many 
 blocked list filed under `nothing of the kinds above` were counted here as REMAINING DEVELOPMENT, and that class says only that no
 pattern recognised the blocker -- never that there is work. Thirteen of the seventeen are not development. Nine are a question only
 the owner can answer: who owns a promotion's market (`a:234`), whether an Amazon listing gets a row per marketplace rather than one
-per account (`h:484`), whether report 10's test packages B14 to B17 and A14 are approved (`m:1193`), which branch each authorization
+per account (`h:484`), whether report 10's test packages B14 to B17 and A14 are approved (`m:1193`, decided on 2026-12-22 under the
+delegation: the one axis that was missing is written, and the packages are packages of tests and not axes), which branch each authorization
 covers (`m:1387`), whether a pull request is opened for the hotfix line so its tip can get a run at all (`m:287`), and four criterion
 restatements where the behaviour was chosen deliberately and the wording was never updated (`i:137`, `i:683`, `m:963`, `m:24`), which
 took that family in the register from five to nine. One needs the cast of `live_values` changed to `encrypted:array`, which rewrites
@@ -143,9 +144,11 @@ this repository's own CI. The row stays CODED because no machine can check the d
 **Then the seven rows of `one of the two app repositories` were read the same way, which took list A from 11 to 5.** That
 class is the other half of list A, and it says only that the criterion's sentence names an app repository -- never that the work is
 in one. Six of the seven were not. Four are an answer only the owner can give: branch protection on the apps, which is a
-repository-admin action nobody here can take (`m:376`); two verifier passes a container restart lost, neither re-runnable from here
-because the heads they ran on have moved (`m:1303`); whether "requests that leave" means the paths that START a sale, where five
-do leave and each was chosen deliberately (`i:660`); and one line to repoint once it is settled whether the seller app follows a
+repository-admin action nobody here can take (`m:376`); two verifier passes a container restart lost (`m:1303`), which this reading
+took for passes nobody could run again. Neither is written off, decided on 2026-12-22: GitHub still answers for every head of that
+batch, so the CI pass is finished; the completeness pass over the rows that were not MET at one commit is finished as well, and its
+answers are `docs/gcc/tools/data/completeness-pass.json`; whether "requests that leave" means the paths that START
+a sale, where five do leave and each was chosen deliberately (`i:660`); and one line to repoint once it is settled whether the seller app follows a
 storefront theme at all, which is risk R-117 (`k:413`). One needs production's own schema: 70 of the 166 tables the code names are
 created by no migration, and the baseline dump is in no ref, so the shape cannot be built from this repository alone (`b:214`).
 One was filed as a device (`d:382`) and is MET since 2026-12-22: its sentence asks for none. **The seventh is real code and stays** -- `i:285`, the
@@ -153,7 +156,7 @@ vendor and seller coupon tools, which are still not given the storefront's money
 reclassification is anchored on a sentence quoted from the criterion itself and recorded in a tracker note, and each owner question
 went into the register, which is why the restatements family there is ten rows and not nine.
 
-**And the seventh was then written, the same day, which is what took list A from 5 to 0.** `i:285`'s last clause --
+**And the seventh was then written, the same day, which is what took list A from 5 to 4.** `i:285`'s last clause --
 the vendor and seller coupon tools not being given the storefront's money -- was measured before it was believed: a shop granted
 Kuwait alone, typing a minimum purchase of 10.505 dinars and a discount of 1.505, had both figures stored divided by the RIYAL's
 rate of 3.75 and the coupon stamped as the default storefront's, on BOTH seller surfaces -- so the market it was typed for would
@@ -183,7 +186,7 @@ share of the original payment is the owner's question, which is the class that r
 | repository | what it holds | `main` | working branch | open PRs | CI |
 |---|---|---|---|---:|---|
 | [`fullstackfull/lavkoo`](https://github.com/fullstackfull/lavkoo) | backend, admin, website, the planning documents | `1684e835` (round 23, pull request 232, 2026-12-16T23:17:58Z) | `claude/r23-citations-and-the-blocked-list-grouping` at `e3a94997` | 0 | Run 50469525046, dispatched on `35431a9d`, was still IN PROGRESS when this was written: 59 success, 6 skipped, 0 failures, and one job running -- `Storefront tests, MySQL 8`, started 2026-12-19T10:04:25Z. That head carries the leak-guard fix but NOT the key-order fix, so its MySQL 8 storefront job is expected to go red on the `audit_logs` contract fixture; the head that fixes it is `e3a94997`. Run 50478176983 was dispatched on `e3a94997` at 10:48:54Z and is PENDING with zero jobs, queued behind 50469525046 by `concurrency: ci-${{ github.ref }}`. **A dispatch does not cancel a run that is already in progress.** `cancel-in-progress` in `.github/workflows/ci.yml` is `${{ github.event_name == 'pull_request' }}`, so a branch dispatch QUEUES, which is what was observed today at 10:48 against a run started at 10:04. What a newer dispatch does cancel is a run still PENDING in the same group, because GitHub holds only one. The note that stood here before -- that a dispatch cancels a run in flight, citing 50377893017 on `3c47e937` -- is not what this workflow's own configuration does, and two of the three runs it grouped with that one, 50370444209 and 50375744889, were cancelled deliberately. `e3a94997` is proved locally: the net over the 12 directories its own tool names, in two parts, 9,988 tests / 161,953 assertions and 6,192 tests / 36,309 assertions, 0 failures after the register was regenerated; ten `--check` tools at rc=0; the four revision gates at rc=0; citations unresolved 0 of 11,720 across all three repositories. `main` itself is GREEN on its own push run 49930026615 of 1684e835, read on 2026-12-18: 65 check runs, 60 success and 5 skipped. One thing to know before trusting any run id written in THIS file: they are checked by nothing. `docs/gcc/tools/collect_cited_ci_ids.php` and `tests/Unit/Ci/EveryCiIdTheTrackerCitesIsRealAndGreenTest` read `docs/gcc/tracker/*.md` only. Read a run id cited here against GitHub itself before resting anything on it. |
-| [`fullstackfull/lavkooapp`](https://github.com/fullstackfull/lavkooapp) | customer Flutter app | `6fc98da3` (the app-version fix, merged on the owner's approval of 2026-12-18 as a true merge commit of 5389391d and cf6860fc; pubspec 3.0.6+48 -> 16.2.1+49) | `claude/adoring-davinci-xtmecg` at `cf6860fc` | 0 | Run 50182388820 on cf6860fc CONCLUDED SUCCESS, read per job on 2026-12-18: all six jobs green (formatting of the changed files, analyze-whole-project, storefront-header, the secret scan, and the whole suite with the storefront switch off and on). `main` carries the identical tree -- `git diff --stat origin/claude/adoring-davinci-xtmecg HEAD` is empty -- so that proof carries across the merge. main's own push run 50373442312 on 6fc98da3 has since CONCLUDED SUCCESS and was read per job on 2026-12-18: the same six jobs green on the merge commit itself, so the merged tree is proved twice over -- once on the branch head and once on `main`. |
+| [`fullstackfull/lavkooapp`](https://github.com/fullstackfull/lavkooapp) | customer Flutter app | `e5134be2` (a direct push of 2026-12-22 (12:42 UTC, by the account that keeps the app) on top of the app-version fix 6fc98da3, which was merged on the owner's approval of 2026-12-18; pubspec 16.2.1+49) | `claude/adoring-davinci-xtmecg` at `dabe4f8a` | 1 | Run 50182388820 on cf6860fc CONCLUDED SUCCESS, read per job on 2026-12-18: all six jobs green (formatting of the changed files, analyze-whole-project, storefront-header, the secret scan, and the whole suite with the storefront switch off and on). `main` carries the identical tree -- `git diff --stat origin/claude/adoring-davinci-xtmecg HEAD` is empty -- so that proof carries across the merge. main's own push run 50373442312 on 6fc98da3 has since CONCLUDED SUCCESS and was read per job on 2026-12-18: the same six jobs green on the merge commit itself, so the merged tree is proved twice over -- once on the branch head and once on `main`. Since the push of 2026-12-22 main's head is e5134be2, and its own run 51060195307 concluded success. The working branch is at dabe4f8a (draft pull request 36), and its run 51149338439 concluded success with every job green. |
 | [`fullstackfull/lavkooappseller`](https://github.com/fullstackfull/lavkooappseller) | seller Flutter app, and GCC-20 super admin | `60b3efb4` (the app-version fix, merged on the owner's approval of 2026-12-18 as a true merge commit of f6c402b5 and fa520736; pubspec 2.0.1+4 -> 16.2.2+7) | `claude/adoring-davinci-xtmecg` at `bcfc97a5` | 0 | Run 50447881765 on `8074e712` CONCLUDED SUCCESS, read per job on 2026-12-19: all five jobs green (analyze-and-test, "No analyzer finding added", "No secret or personal data added", "The whole suite with storefronts on" and build-android). Run 50478177713 on `bcfc97a5` -- the audit-trail contract fixture, copied byte for byte from the backend's regenerated answer -- was IN PROGRESS when this was written, with three of its five jobs already green. Locally that head runs 1,199 passed / 1 skipped under `flutter test --dart-define=GCC_PLATFORM_ADMIN_ENABLED=true test/platform_admin`, and all 34 contract fixtures are byte-identical to the backend's (`cmp -s`, 0 diffs). main's own push run 50373357401 on 60b3efb4 CONCLUDED SUCCESS and was read per job on 2026-12-18: the same five jobs green on the merge commit itself, build-android included. So `test/app_version_gate_test.dart` is green on this repository's own `main`, which is what axis-k:413 said it was not. |
 
 `main` of record, as `docs/gcc/EXECUTION_STATE.md` states it: **`1684e835 — round 23, pull request [232](https://github.com/fullstackfull/lavkoo/pull/232), merged`**
@@ -208,7 +211,7 @@ the whole six-country body of work is written to be switched on a market at a ti
 
 | # | item | verdict | what it waits for |
 |---|---|---|---|
-| 1 | CI for all three repositories | **PARTLY MET** | the apps' secret scan reaches `main` only by a MERGE, which is forbidden; see C2 |
+| 1 | CI for all three repositories | **PARTLY MET** | the scan reads what a change adds: the history of this repository has not been swept, and the histories of the two apps, scanned once on 2026-11-25, still hold nine findings; see C2 |
 | 2 | Security tests | **PARTLY MET** | the 222-row SEC triage still reads OPEN end to end and no row maps to a stage (C10 / M1-V1) |
 | 3 | Integration tests | **PARTLY MET** | each repository passing alone is not integration; the cross-repo run needs a host (item 6) |
 | 4 | Concurrency tests | **MET** | nothing |
@@ -243,9 +246,8 @@ One list, with the effect of each, rather than a question at the end of each tas
 ## 9. What "development complete" would mean
 
 The directive's point 9 sets the conditions, and this page exists so that nobody has to guess whether they are met. They are not
-met today. What is left, in the terms of section 3: list A is 0 criteria, of which 0 name no single blocking reason
-the classes above can carry. Those are not UNREAD, which is what this sentence said until round 25-S: round 25-P read all seventeen of that class one
-at a time and the ones that remain were kept there deliberately, each because more than one thing stands between it and MET. List B is 12.
+met today. What is left, in the terms of section 3: list A is 0 and list B is 23. In list A, criteria that name no blocker of the
+classes above: 0, and unread among them: 0. The blocked list says under `closable by code` what each one that was read still needs.
 A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and
 lists C and D are each written down in full against their owner, and not before.
 

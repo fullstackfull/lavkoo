@@ -7,6 +7,7 @@ use App\Models\Theme;
 use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
+use App\Services\Storefront\BannerMarkets;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Storefront\StorefrontVisibility;
 use Illuminate\Support\Facades\Storage;
@@ -30,13 +31,21 @@ use Illuminate\Support\Str;
  *  - a builder edit PUSHED into a linked row rewrote the row for every storefront that shows it. A push now happens only where the row
  *    belongs to the market of the theme being edited, so editing the Emirati draft cannot change a banner a Saudi section shows.
  *
- * Neither rule applies while themes do not belong to storefronts ({@see StorefrontThemeResolver::keepsThemesByStorefront()}), where there is
- * one theme and the question does not arise, so the platform of today behaves exactly as it does.
+ * **The builder is a second door to a row Banner Setup guards, so it asks the same question of the employee (a:234).** A banner is changed
+ * only by staff who work with every market it runs in, and only they mint one that names no market ({@see BannerMarkets}).
+ *
+ * Neither rule about the draft's market applies while themes do not belong to storefronts
+ * ({@see StorefrontThemeResolver::keepsThemesByStorefront()}), where there is one theme and the question does not arise, and the third narrows
+ * no employee without a country scope, so the platform of today behaves exactly as it does.
  */
 class ThemeBannerLink
 {
     /** The banner_type auto-registered rows get. No built-in storefront slot renders this type. */
     public const THEME_BANNER_TYPE = 'Theme Banner';
+
+    public function __construct(private readonly BannerMarkets $bannerMarkets)
+    {
+    }
 
     /** Picker choices for a `banner` schema field: every banner of the storefront theme. */
     public function choices(): array
@@ -138,15 +147,21 @@ class ThemeBannerLink
      * had published -- appeared on the Saudi storefront the moment the builder autosaved. The assignment is written with the same service the
      * catalogue mapping uses, so a banner the builder minted and one an operator assigned by hand are the same kind of row.
      *
-     * Nothing is written while themes do not belong to storefronts, or for a theme of the default market: an unassigned row is shown by every
-     * storefront, which for a one-market platform is the right answer and the answer it already gives.
+     * While themes do not belong to storefronts, and for a theme of the default market, the row stays unassigned: it is shown by every
+     * storefront, which for a one-market platform is the right answer and the answer it already gives. Running everywhere is a reach only an
+     * employee of every market has, so what anybody else mints there is kept to the default market, or to their own where it is not theirs.
      */
     private function keepTheBannerInsideItsMarket(Banner $banner, ThemeBlock $block): void
     {
         $market = $this->marketOfTheThemeBehind($block);
+        $markets = match (true) {
+            $market !== null => [$market],
+            $this->bannerMarkets->mayChangeWhatEveryMarketShares() => [],
+            default => $this->bannerMarkets->accepted(chosen: StorefrontResolver::fromConfig()->defaultCountry()),
+        };
 
-        if ($market !== null) {
-            StorefrontVisibility::set(entityType: StorefrontVisibility::BANNER, entityId: $banner->id, countries: [$market]);
+        if ($markets !== []) {
+            StorefrontVisibility::set(entityType: StorefrontVisibility::BANNER, entityId: $banner->id, countries: $markets);
         }
     }
 
@@ -155,9 +170,8 @@ class ThemeBannerLink
      *
      * While themes do not belong to storefronts there is one theme and one answer: yes, which is the platform of today. With themes per
      * market, a draft may rewrite a row assigned to ITS market and nothing else -- not a row assigned to another market, and not an
-     * unassigned row, which every storefront shows and which is therefore nobody's to rewrite from one market's draft. The default market is
-     * the exception in the other direction: its unassigned rows are its own, because an unassigned row is exactly what a one-market platform
-     * writes and what Banner Setup still writes today.
+     * unassigned row, which every storefront shows and which is therefore nobody's to rewrite from one market's draft. The default market has
+     * its unassigned rows as well as the ones assigned to it alone, because an unassigned row is exactly what a one-market platform writes.
      */
     private function theDraftsMarketOwnsThisBanner(Banner $banner, ThemeBlock $block): bool
     {
@@ -170,7 +184,9 @@ class ThemeBannerLink
         $assigned = StorefrontVisibility::storefrontsOf(entityType: StorefrontVisibility::BANNER, entityId: $banner->id);
         $market = $this->marketOfTheThemeBehind($block);
 
-        return $market === null ? $assigned === [] : $assigned === [$market];
+        return $market === null
+            ? $assigned === [] || $assigned === [StorefrontResolver::fromConfig()->defaultCountry()]
+            : $assigned === [$market];
     }
 
     /**
@@ -197,8 +213,8 @@ class ThemeBannerLink
 
         $market = $resolver->storefrontOf(theme: $theme);
 
-        // The default market's rows are the UNASSIGNED ones -- that is what every banner on this platform already is -- so a theme of the
-        // default market mints and rewrites unassigned rows exactly as Banner Setup does, and gets no assignment of its own.
+        // A banner of this platform is unassigned until somebody chooses its markets, and an unassigned row is what the default market has
+        // always shown -- so a theme of the default market names no market here, and its two callers say what that means to each.
         return $market === StorefrontResolver::fromConfig()->defaultCountry() ? null : $market;
     }
 
@@ -239,8 +255,9 @@ class ThemeBannerLink
         // without this the Emirati draft's autosave changed the title, the link and the picture of a banner the Saudi storefront renders.
         // Measured against the row's ASSIGNMENT rather than against the theme alone: a row assigned to this market is this market's, a row
         // assigned to no market is every market's and so nobody's to rewrite from one draft, and the default market keeps its unassigned
-        // rows because an unassigned row is exactly what a one-market platform writes.
-        if (!$this->theDraftsMarketOwnsThisBanner(banner: $banner, block: $block)) {
+        // rows because an unassigned row is exactly what a one-market platform writes. The employee is asked as well as the draft: who may
+        // open this banner in Banner Setup is who may change it here (a:234).
+        if (!$this->theDraftsMarketOwnsThisBanner(banner: $banner, block: $block) || !$this->bannerMarkets->mayChange($banner)) {
             return;
         }
 

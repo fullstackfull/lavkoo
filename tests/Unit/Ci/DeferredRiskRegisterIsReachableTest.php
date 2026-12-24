@@ -6,13 +6,14 @@ use FilesystemIterator;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use Tests\Support\ReadsTheP0ClosureMap;
 use Tests\Support\WalksTheDocsHub;
 
 /**
  * The register of deferred risks can be found by following links from the hub, and each of its rows still says what it has to (M1-15).
  *
- * The risks the owner decided not to act on -- tracked credentials, the live application key, the public repositories, unprotected `main`,
- * the CI cost of a private repository -- are only a register if somebody reading the canonical documents arrives at them. For a while it
+ * The risks nobody has repaired -- tracked credentials, the live application key, the public repositories, unprotected `main`, and the
+ * P0 security ids no change closes -- are only a register if somebody reading the canonical documents arrives at them. For a while it
  * was linked from the owner guide and from a handoff and from nothing a new reader opens, which is the same as not being written down:
  * whoever read the hub, the decisions and the status could finish believing the key material had been dealt with.
  *
@@ -24,23 +25,57 @@ use Tests\Support\WalksTheDocsHub;
  * The walk is also made to say NO: the same reader, asked for a document nothing links, must not find it. A reachability check that
  * reaches everything proves nothing.
  *
+ * What a row has to say is WHO decided WHAT, and WHEN (M1-V1, "the owner's accepted risks are recorded as accepted"). The register's
+ * header called every row a risk "the owner has decided not to act on", while one row said "Not decided", one had been deferred under his
+ * delegation, one cannot be described at all, and one was closed. So the rows stand in three tables, each row opens its status with one
+ * word, a decided row carries its date, and the P0 ids the closure map does not close are exactly the ids the rows name. A risk that left
+ * under a condition leaves the condition behind, as a step somebody has to take.
+ *
  * It reads files and runs no database, so it sits with the other guards in tests/Unit/Ci rather than in a directory of its own -- a new
  * test directory has to be declared in two CI guards, and this does not need one.
  */
 class DeferredRiskRegisterIsReachableTest extends TestCase
 {
+    use ReadsTheP0ClosureMap;
     use WalksTheDocsHub;
 
     private const REGISTER = 'DEFERRED_RISKS.md';
 
-    /** The rows the requirement names. A row that is dropped, renamed or added is a change to what the owner decided and is not silent. */
+    private const ASSESSMENT = 'EXECUTIVE_ASSESSMENT.md';
+
+    private const GO_NO_GO = 'GO_NO_GO_TODAY.md';
+
+    private const SWITCH_OF_THE_SCOPES = 'GCC_STAFF_COUNTRY_SCOPES';
+
+    private const A_RANGE_OF_ROWS = '/\bDR-\d+\s*(?:to|through|–|—|\.{2,3}|…)\s*DR-\d+\b/u';
+
     /**
-     * DR-6, DR-7 and DR-8 were added on 2026-12-21 under point 6 of the owner's delegation, which asks that no P0 security row be
-     * left open without either a named closure or a dated entry here. They are the rows of the closure map that no code change
-     * closes: the integration centre's missing country scope, the two residual halves of the POS sale's money, and the 16 ids no
-     * source in these three repositories can describe.
+     * The rows, by the table each stands in. A row that is dropped, added or moved to another table is a change to what somebody decided,
+     * and it is not silent.
+     *
+     * DR-7 and DR-8 were added on 2026-12-21 under point 6 of the owner's delegation, which asks that no P0 security row be left open
+     * without either a named closure or a dated entry here. DR-6 was added with them and is not in this list any more:
+     * {@see self::LEFT_THE_REGISTER}.
      */
-    private const RISKS = ['DR-1', 'DR-2', 'DR-3', 'DR-4', 'DR-5', 'DR-6', 'DR-7', 'DR-8'];
+    private const RISKS_BY_WHO_DECIDED = [
+        'Decided by the owner himself' => ['DR-1', 'DR-2', 'DR-4'],
+        'Deferred under the owner\'s delegation' => ['DR-7'],
+        'Not decided, or not knowable' => ['DR-3', 'DR-5', 'DR-8'],
+    ];
+
+    /** The words a row of the first two tables may open its status with: each is a decision, so each needs a date. */
+    private const WORDS_OF_A_DECISION = ['Accepted', 'Deferred', 'Approved'];
+
+    /** The words a row of the third table may open its status with. "Closed" is in neither list: a closed row leaves the register. */
+    private const WORDS_OF_NO_DECISION = ['Not decided', 'Unknowable'];
+
+    /**
+     * The rows that left the register, and the SEC id the closure map now records as closed with a test.
+     *
+     * DR-6 deferred the integration centre's missing country scope on a reading of the wrong rule set; PR 219 and PR 228 had put the scope
+     * on `main`. Its number is not used again, so that a sentence written while it stood here cannot come to mean another risk.
+     */
+    private const LEFT_THE_REGISTER = ['DR-6' => 'SEC-E11-17'];
 
     /**
      * Where each row's "where it is described" pointer leads, and the words that make that text a description of THAT risk.
@@ -81,19 +116,14 @@ class DeferredRiskRegisterIsReachableTest extends TestCase
             'path' => 'docs/gcc/SECURITY_RELEASE_PLAN.md',
             'says' => 'decision 15',
         ],
-        'DR-6' => [
-            'document' => 'closure map',
-            'path' => 'docs/gcc/audits/2026-11-25-p0-security-id-closure-map.md',
-            'says' => 'SEC-E11-17',
-        ],
         'DR-7' => [
             'document' => 'closure map',
-            'path' => 'docs/gcc/audits/2026-11-25-p0-security-id-closure-map.md',
+            'path' => self::CLOSURE_MAP,
             'says' => 'SEC-E20-04',
         ],
         'DR-8' => [
             'document' => 'closure map',
-            'path' => 'docs/gcc/audits/2026-11-25-p0-security-id-closure-map.md',
+            'path' => self::CLOSURE_MAP,
             'says' => 'NOT-RECOVERABLE',
         ],
     ];
@@ -137,7 +167,11 @@ class DeferredRiskRegisterIsReachableTest extends TestCase
     {
         $rows = $this->registerRows();
 
-        $this->assertSame(self::RISKS, array_keys($rows), 'the register no longer holds exactly the rows RISKS names');
+        $this->assertSame(
+            array_merge(...array_values(self::RISKS_BY_WHO_DECIDED)),
+            array_keys($rows),
+            'the register no longer holds exactly the rows RISKS_BY_WHO_DECIDED names',
+        );
 
         foreach ($rows as $id => $cells) {
             $this->assertCount(5, $cells, $id . ' must give the risk, the owner decision, the status and where it is described');
@@ -152,6 +186,203 @@ class DeferredRiskRegisterIsReachableTest extends TestCase
                 $id . ' is in a register of risks that are open and not remediated; a row that is closed belongs somewhere else',
             );
         }
+    }
+
+    public function test_every_row_stands_in_the_table_that_says_who_decided_it(): void
+    {
+        $tables = array_keys(self::RISKS_BY_WHO_DECIDED);
+
+        $this->assertSame(
+            array_values(self::RISKS_BY_WHO_DECIDED),
+            array_values($this->rowsUnderEachHeading(headings: $tables)),
+            'a row has moved to a table that says somebody else decided it. The tables, in order: ' . implode(' / ', $tables),
+        );
+
+        foreach ($this->registerRows() as $id => $cells) {
+            $theOwnerHimself = in_array($id, self::RISKS_BY_WHO_DECIDED[$tables[0]], true);
+            $underTheDelegation = in_array($id, self::RISKS_BY_WHO_DECIDED[$tables[1]], true);
+
+            $this->assertSame(
+                $theOwnerHimself,
+                preg_match('/^20\d\d-\d\d-\d\d, the owner\b/', $cells[2]) === 1,
+                $id . ' must open its decision with the date and "the owner" exactly when he answered it in his own words: ' . $cells[2],
+            );
+            $this->assertSame(
+                $underTheDelegation,
+                preg_match('/^20\d\d-\d\d-\d\d, under the delegation\b/', $cells[2]) === 1,
+                $id . ' must open its decision with the date and "under the delegation" exactly when the delegation answered it: ' . $cells[2],
+            );
+        }
+    }
+
+    /**
+     * One word at the head of a status, out of a list that has no "closed" in it, and a date beside every word that is a decision.
+     *
+     * The first half is what makes "recorded as accepted" readable at all: a status that says "Deferred. Open" in one row and "Open" in the
+     * next leaves a reader to work out which of them somebody decided.
+     */
+    public function test_every_status_opens_with_one_word_and_a_decision_carries_its_date(): void
+    {
+        foreach ($this->registerRows() as $id => $cells) {
+            $found = preg_match('/^\*\*([^*.]+)\.\*\* Open\b/', $cells[3], $status);
+
+            $this->assertSame(1, $found, $id . ' must open its status with one word in bold and then say Open: ' . $cells[3]);
+
+            $undecided = in_array($id, self::RISKS_BY_WHO_DECIDED['Not decided, or not knowable'], true);
+            $this->assertContains(
+                $status[1],
+                $undecided ? self::WORDS_OF_NO_DECISION : self::WORDS_OF_A_DECISION,
+                $id . ' carries a word its table does not allow. A closed risk has no word here: it leaves the register.',
+            );
+        }
+    }
+
+    /**
+     * The register and the closure map hold the same open ids, both ways.
+     *
+     * One way is what the owner's delegation asked: no P0 id is left open without a closure or an entry here. The other way is what went
+     * wrong with DR-6: an entry kept a closed id open, and a person deciding whether to launch reads this page.
+     */
+    public function test_the_p0_ids_the_rows_name_are_exactly_the_ones_the_closure_map_does_not_close(): void
+    {
+        $open = array_keys(array_filter(
+            $this->closureMapStates(),
+            static fn (string $state): bool => $state !== self::CLOSED_WITH_TEST,
+        ));
+        sort($open);
+
+        $named = [];
+        foreach ($this->registerRows() as $cells) {
+            preg_match_all('/SEC-E\d+-\d+/', $cells[1], $ids);
+            $named = array_merge($named, $ids[0]);
+        }
+        sort($named);
+
+        $this->assertNotSame([], $open, 'the closure map closes every id, so this case compares nothing and the register needs re-reading');
+        $this->assertSame(
+            $open,
+            $named,
+            'the ids named in the "Risk" cells and the ids the closure map does not close are different lists. An id only the map holds has '
+            . 'neither a closure nor an entry; an id only the register holds is closed and is still being deferred.',
+        );
+    }
+
+    public function test_a_row_that_left_the_register_is_closed_where_the_register_says_it_went(): void
+    {
+        $register = $this->contentsOf(document: self::REGISTER);
+        $states = $this->closureMapStates();
+
+        foreach (self::LEFT_THE_REGISTER as $risk => $securityId) {
+            $this->assertArrayNotHasKey($risk, $this->registerRows(), $risk . ' left the register and its number is in use again');
+            $this->assertSame(
+                self::CLOSED_WITH_TEST,
+                $states[$securityId] ?? null,
+                $securityId . ' is not closed in the map any more, so ' . $risk . ' has nowhere to have gone: the risk needs an entry again',
+            );
+            $this->assertMatchesRegularExpression(
+                '/^- \*\*' . $risk . '\*\* \(' . $securityId . '\b.*closure map/m',
+                $register,
+                'the register no longer says where ' . $risk . ' went, so whoever follows an older reference finds nothing',
+            );
+        }
+    }
+
+    /**
+     * SEC-E11-17 is conditional: it becomes a P0 when a second country is activated before the scopes are applied. The code that closed it
+     * ships switched off, so the person who opens that country has to meet the step here, and in the document that says what may be opened.
+     */
+    public function test_the_condition_of_the_risk_that_left_is_a_step_before_a_second_country_opens(): void
+    {
+        $this->assertStringContainsString(
+            "env('" . self::SWITCH_OF_THE_SCOPES . "', false)",
+            (string) file_get_contents(dirname(__DIR__, 3) . '/config/gcc.php'),
+            'the switch no longer ships off, so what the two documents say below is not true any more',
+        );
+
+        foreach ([self::REGISTER => "\n", self::GO_NO_GO => "\n\n"] as $document => $betweenItsParagraphs) {
+            $about = preg_grep('/\bSEC-E11-17\b/', explode($betweenItsParagraphs, $this->contentsOf(document: $document)));
+            $step = (string) preg_replace('/\s+/', ' ', implode(' ', $about));
+
+            $said = [
+                'ship off (`' . self::SWITCH_OF_THE_SCOPES . '`)',
+                'Before a second',
+                'opens, a person assigns each employee',
+                'switches the scopes on',
+            ];
+
+            foreach ($said as $words) {
+                $this->assertStringContainsString(
+                    $words,
+                    $step,
+                    $document . ' speaks of SEC-E11-17 without the step that keeps it closed when a second market opens',
+                );
+            }
+        }
+    }
+
+    /** The summary a person reads instead of the tables: it has to account for every row of them, and claim no acceptance none records. */
+    public function test_the_one_line_that_says_who_decided_what_accounts_for_every_row(): void
+    {
+        $this->assertSame(
+            1,
+            preg_match('/^\*\*Who decided what, in one line: (.+)\*\*$/m', $this->contentsOf(document: self::REGISTER), $line),
+            'the register no longer says in one line who decided what',
+        );
+
+        $rows = $this->registerRows();
+        preg_match_all('/\bDR-\d+\b/', $line[1], $named);
+        $accounted = $named[0];
+        $held = array_keys($rows);
+        sort($accounted);
+        sort($held);
+
+        $this->assertSame($held, $accounted, 'the one line names different rows than the tables hold: ' . $line[1]);
+        $this->assertSame(
+            [],
+            array_filter($rows, static fn (array $cells): bool => str_starts_with($cells[3], '**Accepted.')),
+            'a risk has been accepted, and the one line still says that none is. Say which, by whom and on what date.',
+        );
+        $this->assertStringContainsString('No risk here is accepted as safe', $line[1]);
+    }
+
+    /** The assessment is what a person reads instead of the register, so it names the rows the register holds: no more and no fewer. */
+    public function test_the_executive_assessment_names_the_rows_the_register_holds(): void
+    {
+        $this->assertSame(
+            1,
+            preg_match('/^\*\*VERIFIED\.\*\* \[`DEFERRED_RISKS\.md`\].*?(?=\n\n)/ms', $this->contentsOf(document: self::ASSESSMENT), $paragraph),
+            self::ASSESSMENT . ' no longer has a paragraph that says what the register holds',
+        );
+        preg_match_all('/\bDR-\d+\b/', $paragraph[0], $named);
+        $described = array_unique($named[0]);
+        $held = array_keys($this->registerRows());
+        sort($described);
+        sort($held);
+
+        $this->assertSame($held, $described, self::ASSESSMENT . ' names other rows than the register holds: ' . $paragraph[0]);
+    }
+
+    /**
+     * "DR-1 to DR-5" was said of the register in seven documents for as long as it held more, and a range goes wrong again as soon as a
+     * number in the middle of it leaves. The dated records under `audits/` and `handoffs/` say what was true on their day and are not read.
+     */
+    public function test_no_document_of_the_hub_gives_the_rows_as_a_range(): void
+    {
+        $documents = glob($this->repositoryRoot() . '/' . self::DOCS . '/*.md') ?: [];
+        $ranges = [];
+
+        $this->assertContains($this->repositoryRoot() . '/' . self::DOCS . '/' . self::HUB, $documents, 'the hub itself was not read');
+
+        foreach ($documents as $path) {
+            foreach (explode("\n", (string) file_get_contents($path)) as $index => $line) {
+                if (preg_match(self::A_RANGE_OF_ROWS, $line, $range) === 1) {
+                    $ranges[] = basename($path) . ':' . ($index + 1) . ' says "' . $range[0] . '"';
+                }
+            }
+        }
+
+        $this->assertSame([], $ranges, 'say what the rows are, or who decided them, and link the register for the list');
+        $this->assertSame(1, preg_match(self::A_RANGE_OF_ROWS, 'the deferred risks DR-1 to DR-5 are open'), 'the pattern finds no range at all');
     }
 
     public function test_every_pointer_that_names_a_document_leads_to_one_that_is_there(): void
@@ -263,7 +494,7 @@ class DeferredRiskRegisterIsReachableTest extends TestCase
         $this->assertSame(
             [],
             $claims,
-            'a document claims the system is secure while DR-1 to DR-5 are open, which is the one thing the register says nothing may do. '
+            'a document claims the system is secure while the risks of the register are open, which is the one thing it says nothing may do. '
             . 'Either the risk was closed -- close its row and say so -- or the sentence has to go.',
         );
     }
@@ -353,7 +584,30 @@ class DeferredRiskRegisterIsReachableTest extends TestCase
     }
 
     /**
-     * The rows of the register's table, by risk id.
+     * The ids of the rows under each of these headings, in the order they stand.
+     *
+     * @param list<string> $headings the words a heading has to hold
+     * @return array<string, list<string>>
+     */
+    private function rowsUnderEachHeading(array $headings): array
+    {
+        $rows = array_fill_keys($headings, []);
+        $under = null;
+
+        foreach (explode("\n", $this->contentsOf(document: self::REGISTER)) as $line) {
+            if (str_starts_with($line, '## ')) {
+                $under = array_values(array_filter($headings, static fn (string $heading): bool => str_contains($line, $heading)))[0] ?? null;
+            }
+            if ($under !== null && preg_match('/^\|\s*(DR-\d+)\s*\|/', $line, $row) === 1) {
+                $rows[$under][] = $row[1];
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * The rows of the register's tables, by risk id.
      *
      * @return array<string, list<string>>
      */

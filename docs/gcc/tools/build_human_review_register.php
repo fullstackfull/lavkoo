@@ -81,6 +81,9 @@ const PROPOSALS = [
             Ask the lawyer, per market: is that text a valid and informed basis for marketing consent under that market's law --
             does it name the purposes, the controller and the way to withdraw, in the terms that market requires?
             Ask the native Arabic reader: the sa and ae wording of the same text.
+            Both read, since 2026-12-22, three boxes and not one (e-mail, WhatsApp, notifications); that a box stands for every marketing
+            message of its channel at that shop and an empty one is a refusal; the link that stops offers, the page after it, and the
+            reason in the newsletter's footer.
             The row names a third reason and it is NOT a reviewer's: the clause says "the app" and this is the customer app, the
             seller app having no marketing screen. That reading is this track's and not the plan's, so it is the owner's to settle,
             and it is in the owner register rather than here.

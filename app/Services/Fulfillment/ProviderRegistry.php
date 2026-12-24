@@ -5,6 +5,9 @@ namespace App\Services\Fulfillment;
 use App\Enums\Fulfillment\ProviderCode;
 use App\Services\Fulfillment\Contracts\ProviderAdapter;
 use App\Services\Fulfillment\Contracts\ProviderIdentity;
+use App\Services\Fulfillment\Contracts\ServesOneAccount;
+use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
+use App\Services\Fulfillment\Support\ProviderAccount;
 use Illuminate\Contracts\Container\Container;
 use InvalidArgumentException;
 
@@ -83,7 +86,12 @@ class ProviderRegistry
         return $this->identity($code) !== null;
     }
 
-    public function adapter(ProviderIdentity|string $provider): ProviderAdapter
+    /**
+     * The adapter that talks to this carrier: for the account given, and for the platform-wide one where none is.
+     *
+     * @throws ProviderUnavailableException when the account is a country's own and this carrier's adapter cannot be told whose account to use
+     */
+    public function adapter(ProviderIdentity|string $provider, ?ProviderAccount $account = null): ProviderAdapter
     {
         $identity = $this->identity($provider);
 
@@ -99,7 +107,14 @@ class ProviderRegistry
             throw new InvalidArgumentException("No adapter configured for provider '{$identity->code()}'.");
         }
 
-        return $this->container->make($class);
+        $adapter = $this->container->make($class);
+
+        return match (true) {
+            $account === null => $adapter,
+            $adapter instanceof ServesOneAccount => $adapter->forAccount($account),
+            $account->isPlatformWide() => $adapter,
+            default => throw new ProviderUnavailableException(translate('provider_account_not_supported')),
+        };
     }
 
     /** @return array<string, mixed> */

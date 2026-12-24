@@ -14,6 +14,7 @@ use App\Services\Storefront\StorefrontCategoryShippingCosts;
 use App\Services\Storefront\StorefrontMarketRows;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Storefront\StorefrontShippingMethods;
+use App\Services\Storefront\StorefrontVisibility;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -89,6 +90,9 @@ final class StaffCountryScope
 
     /** The ledger payouts a request lists (`vendor_payout_requests`), each through the market of the shop whose money it moves (G-14.2). */
     public const SUBJECT_PAYOUTS = 'payouts';
+
+    /** The banners and the deals a request lists, each by the markets it is mapped to (a:234): a promotion shown in none of the employee's is not listed. */
+    public const SUBJECT_PROMOTIONS = 'promotions';
 
     private const REQUEST_ATTRIBUTE = 'staff_country_scope';
 
@@ -474,6 +478,53 @@ final class StaffCountryScope
         }
 
         return CouponCountry::allBelongTo(couponIds: $ids, countries: $bound);
+    }
+
+    /**
+     * Whether every market each of these promotions runs in is one the current request may work with (a:234): who may CHANGE a banner or a deal.
+     *
+     * A promotion belongs to a SET of markets and the set is the mapping's (`StorefrontVisibility`), which stays the only place that says what
+     * naming none means: every market, so such a promotion needs an employee who holds them all. While no promotion can name a market --
+     * storefronts are off, or the mapping has not been migrated -- there is nothing to judge one by, and the screens answer as they always did.
+     *
+     * @param string $entityType the entity type `StorefrontVisibility` maps this kind of promotion by
+     * @param list<int> $promotionIds
+     */
+    public function coversEveryPromotion(string $entityType, array $promotionIds): bool
+    {
+        $bound = $this->boundCountries();
+
+        return $bound === null || !StorefrontVisibility::isTracked() || collect($promotionIds)->every(
+            static fn (int $promotionId): bool => array_diff(StorefrontVisibility::reachOf(entityType: $entityType, entityId: $promotionId), $bound) === [],
+        );
+    }
+
+    /**
+     * Whether each of these promotions runs in at least one market the current request may work with (a:234): who is SHOWN a banner or a deal,
+     * and so who may put a product of their own market into a deal that runs in it.
+     *
+     * @param string $entityType the entity type `StorefrontVisibility` maps this kind of promotion by
+     * @param list<int> $promotionIds
+     */
+    public function isShownEveryPromotion(string $entityType, array $promotionIds): bool
+    {
+        $bound = $this->boundCountries();
+
+        return $bound === null || !StorefrontVisibility::isTracked() || collect($promotionIds)->every(
+            static fn (int $promotionId): bool => array_intersect(StorefrontVisibility::reachOf(entityType: $entityType, entityId: $promotionId), $bound) !== [],
+        );
+    }
+
+    /**
+     * Whether the current request may write what every market shares about its promotions (a:234): the order a deal shows its products in, or
+     * whether the home page shows the shops' clearance sales. Such a setting changes all of the markets at once, as a promotion that names no
+     * market runs in all of them, so it needs an employee who holds them all -- and, like it, is judged only while a promotion can name one.
+     */
+    public function coversWhatEveryMarketShares(): bool
+    {
+        $bound = $this->boundCountries();
+
+        return $bound === null || !StorefrontVisibility::isTracked() || array_diff($this->configuredCountries(), $bound) === [];
     }
 
     /**

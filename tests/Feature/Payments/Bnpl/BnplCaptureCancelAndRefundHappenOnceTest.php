@@ -186,7 +186,7 @@ class BnplCaptureCancelAndRefundHappenOnceTest extends TestCase
         $this->assertSame(0, $provider->timesAsked('refund'));
     }
 
-    public function test_a_cancel_gives_up_the_promise_once_and_only_before_a_capture(): void
+    public function test_a_cancel_gives_up_the_promise_once(): void
     {
         $attempt = $this->anAuthorisedAttempt();
         $provider = (new ABnplProviderDouble())->willAnswer(new BnplProviderOutcome(status: AttemptStatus::Cancelled, providerReference: 'can-1'));
@@ -197,20 +197,39 @@ class BnplCaptureCancelAndRefundHappenOnceTest extends TestCase
 
         $again = $this->settlement()->cancel($attempt->refresh(), $provider, 'a-second-try');
         $this->assertFalse($again->moved);
-        $this->assertSame(BnplOperationResult::NOT_CANCELLABLE, $again->refusal, 'a cancelled promise cannot be cancelled again');
+        $this->assertSame(BnplOperationResult::NOTHING_TO_GIVE_UP, $again->refusal, 'a cancelled promise cannot be cancelled again');
         $this->assertSame(1, $provider->timesAsked('cancel'));
     }
 
-    public function test_a_captured_promise_cannot_be_cancelled_because_a_cancel_is_not_a_refund(): void
+    public function test_after_a_partial_capture_a_cancel_gives_up_the_rest_and_the_money_that_was_taken_stays(): void
+    {
+        $attempt = $this->anAuthorisedAttempt();
+        $provider = (new ABnplProviderDouble())->willAnswerTo('capture', new BnplProviderOutcome(status: AttemptStatus::Captured, providerReference: 'cap-1'))
+            ->willAnswerTo('cancel', new BnplProviderOutcome(status: AttemptStatus::Cancelled, providerReference: 'can-1'))
+            ->willAnswerTo('refund', new BnplProviderOutcome(status: AttemptStatus::Captured, providerReference: 'ref-1'));
+        $this->settlement()->capture($attempt, $provider, '30.000', 'part-shipped');
+
+        $this->assertTrue($this->settlement()->cancel($attempt->refresh(), $provider, 'the-rest-is-not-shipped')->moved);
+
+        $this->assertSame([AttemptStatus::PartlyCaptured, '30.000'], [$attempt->refresh()->statusEnum(), $attempt->captured_amount]);
+        $this->assertSame(['0.000', '30.000'], [$attempt->capturableRemainder(), $attempt->refundableRemainder()]);
+        $this->assertSame(BnplOperationResult::NOT_CAPTURABLE, $this->settlement()->capture($attempt, $provider, '1.000', 'one-more')->refusal);
+        $this->assertSame(BnplOperationResult::NOTHING_TO_GIVE_UP, $this->settlement()->cancel($attempt, $provider, 'once-more')->refusal);
+        $this->assertSame([1, 1], [$provider->timesAsked('capture'), $provider->timesAsked('cancel')]);
+        $this->assertTrue($this->settlement()->refund($attempt, $provider, '30.000', 'sent-back')->moved, 'and what was taken can still go back');
+        $this->assertSame([0, 0], [BnplPaymentAttempt::query()->capturable()->count(), BnplPaymentAttempt::query()->standing()->count()]);
+    }
+
+    public function test_a_promise_that_was_taken_in_full_cannot_be_cancelled_because_a_cancel_is_not_a_refund(): void
     {
         $attempt = $this->anAuthorisedAttempt();
         $provider = (new ABnplProviderDouble())->willAnswer(new BnplProviderOutcome(status: AttemptStatus::Captured, providerReference: 'cap-1'));
-        $this->settlement()->capture($attempt, $provider, '10.000', 'part-shipped');
+        $this->settlement()->capture($attempt, $provider, '100.000', 'all-shipped');
 
         $result = $this->settlement()->cancel($attempt->refresh(), $provider, 'try-to-cancel-after-taking-money');
 
         $this->assertFalse($result->moved);
-        $this->assertSame(BnplOperationResult::NOT_CANCELLABLE, $result->refusal);
+        $this->assertSame(BnplOperationResult::NOTHING_TO_GIVE_UP, $result->refusal);
         $this->assertSame(0, $provider->timesAsked('cancel'), 'money that has arrived goes back as a refund, with its own record');
     }
 

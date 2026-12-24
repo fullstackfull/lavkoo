@@ -2,15 +2,18 @@
 
 namespace App\Services\Referral;
 
+use App\Services\Customer\HowAStoredFigureReachesTheWallet;
+use App\Services\Customer\WalletPosting;
+
 /**
- * What the first-order referral reward pays, when five writers disagree about the unit (E-16, finding R-039).
+ * What the first-order referral reward pays, when five writers disagreed about the unit (E-16, finding R-039).
  *
  * `ref_earning_exchange_rate` is stored in USD: the admin screen labels the field in the DEFAULT currency
  * (`resources/views/admin-views/customer/customer-settings.blade.php`), shows `Convert::default($stored)` and saves
  * `currencyConverter($posted)`, which divides by the default currency's rate. The wallet ledger is stored in USD too, and
- * every wallet writer converts what it is handed with `Convert::usd()`, which divides by that same rate.
+ * every wallet writer divided what it was handed by that same rate.
  *
- * So what reaches the ledger depends on what each site hands the writer, and five sites hand it two different things.
+ * So what reached the ledger depended on what each site handed the writer, and five sites handed it two different things.
  * Measured on 2026-12-13 with the setting at 10 and a SAR default of 3.75 per USD:
  *
  * | site | hands the writer | the ledger stores |
@@ -21,9 +24,10 @@ namespace App\Services\Referral;
  * | `RestAPI\v3\seller\OrderController::updateOrderDetails` | `floatval(10)` | **2.67** |
  * | `RestAPI\v2\delivery_man\DeliveryManController::update_order_status` | `floatval(10)` | **10.00**, not its own: see below |
  *
- * The referrer is therefore paid the reward, or a little over a quarter of it, according to which surface marked the order
+ * The referrer was therefore paid the reward, or a little over a quarter of it, according to which surface marked the order
  * delivered -- for the same order, the same referrer and the same setting. On a single-currency store the rate is 1 and the
- * five agree, which is why this has never shown on the shipped configuration or in Saudi Arabia.
+ * five agree on every reward the shop's displayed decimals can hold, which is why this has never shown on the shipped
+ * configuration or in Saudi Arabia.
  *
  * Two of those routes call BOTH writers, and `ReferralRewardService::creditOnce` allows one grant row per referral, so in those
  * two **whichever call comes first pays and the other is dead code**. Seller API v3's `order_detail_status` has its inline credit
@@ -36,19 +40,20 @@ namespace App\Services\Referral;
  * The courier's site is wired here all the same, because what makes it dead is the order of two calls in one method and nothing
  * holds that order still; wired, it cannot come back to life paying the figure nobody chose.
  *
- * Which of the two figures is right is a question about the unit a wallet credit is stored in, which is E-16 and the owner's:
- * docs/gcc/OPEN-FINANCIAL-DECISIONS.md section 11. So both readings live here and the default is the platform exactly as it
- * runs today, site by site, to the halalah -- no referrer's wallet moves while the question is open. An unrecognised value is
- * read as the default.
+ * Which of the two figures is right was a question about the unit a wallet credit is stored in, and it is financial decision 11 of
+ * docs/gcc/DECISIONS.md. Both readings live here:
  *
- *   'as_each_writer_does_today'      the default: the table above, unchanged
- *   'one_figure_for_every_writer'    every site hands the writer what the shared writer hands it, so the ledger stores the
- *                                    setting itself on every surface
+ *   'one_figure_for_every_writer'    what ships: every site pays the shared writer's figure, so the ledger stores the setting itself
+ *                                    whichever surface marked the order delivered
+ *   'as_each_writer_does_today'      the table above, site by site. An unrecognised value is read as this one: a typo must not carry
+ *                                    a decision
  *
- * **The one figure is the shared writer's and not the other four's**, and that is the owner's to confirm rather than this
- * class's to assume: it is the reading the admin panel, seller API v2 and the website have always had, it is the only one that
- * pays what the admin screen's own label says it set, and it pays MORE than four of the five sites do today. It is adopted by
- * the setting and not by shipping.
+ * **The one figure is the shared writer's and not the other four's**: it is the reading the admin panel, seller API v2 and the website
+ * have always had, and the only one that pays what the admin screen's own label says it set.
+ *
+ * The one figure is a STORED figure, so how it reaches the wallet is {@see HowAStoredFigureReachesTheWallet}'s to say. The other is not:
+ * a site that hands the raw setting over has no pair of conversions to drop, only the writer's own division, and dropping that would be
+ * this class's other reading under another setting's name. So it keeps paying what this setting says it pays, whatever that one says.
  */
 final class WhatAReferralRewardPays
 {
@@ -93,19 +98,24 @@ final class WhatAReferralRewardPays
     }
 
     /**
-     * The amount this site hands its wallet writer, from the stored setting.
+     * The posting this site pays the referrer with, from the stored setting.
      *
      * A site this class does not know is paid what the shared writer is paid, because a new path that credits a referrer has
      * no history to preserve and the shared writer's figure is the one the admin screen's label promises.
      */
-    public static function amountFor(string $site, float|int|string|null $setting): float
+    public static function postingFor(string $site, float|int|string|null $setting, string $reference): WalletPosting
     {
         $stored = (float) $setting;
 
         if (self::reading() === self::AS_EACH_WRITER_DOES_TODAY && in_array($site, self::PAY_THE_STORED_FIGURE_TODAY, true)) {
-            return $stored;
+            return WalletPosting::of(transactionType: 'add_fund_by_admin', amount: $stored, reference: $reference);
         }
 
-        return (float) usdToDefaultCurrency(amount: $stored);
+        return HowAStoredFigureReachesTheWallet::posting(
+            path: HowAStoredFigureReachesTheWallet::REFERRAL_REWARD,
+            transactionType: 'add_fund_by_admin',
+            storedFigure: $stored,
+            reference: $reference,
+        );
     }
 }

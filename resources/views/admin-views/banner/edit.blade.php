@@ -140,6 +140,7 @@
                                                    placeholder="{{ translate('enter_url') }}" value="{{ $banner['url'] }}">
                                         </div>
 
+                                        @include('admin-views.partials._promotion-markets-field', ['promotion' => $banner, 'fieldId' => 'banner-markets'])
                                     </div>
                                 </div>
                                 <div class="col-md-6 d-flex flex-column justify-content-center">

@@ -25,12 +25,12 @@ use App\Services\Storefront\StorefrontCurrency;
  * console command, and every request while the storefronts are off -- rounds at two, which is Saudi Arabia, the United Arab Emirates and
  * Qatar whatever the switch says.
  *
- * **What this deliberately does NOT touch**, because each is the owner's and not this class's:
+ * **What this deliberately does NOT touch**, because none of it is this class's to answer:
  *
+ *  - whether the figure it rounds is in the unit the balance is kept in, which is {@see HowAStoredFigureReachesTheWallet}'s;
  *  - WHAT a point is worth. The web and the API still convert points by two different formulas ({@see \App\Services\Loyalty\WhatAPointIsWorth});
  *    this rounds whatever they answer, so the two formulas stay two formulas. That is LF-1 and LF-2, open financial decision 1;
- *  - the add-fund BONUS, which is added to the balance beside the credit and is already in store currency, and whose own double conversion
- *    is the same open decision;
+ *  - the add-fund BONUS, which is added to the balance beside the credit and is in the unit the balance is kept in already;
  *  - the DEBIT of a writer that does not come through `WalletOrderDebit`, the point-of-sale tills among them (half of D18).
  */
 final class WalletMinorUnit

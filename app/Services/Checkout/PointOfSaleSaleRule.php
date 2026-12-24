@@ -24,8 +24,8 @@ use Illuminate\Container\Attributes\Singleton;
  *
  * WHAT IT REFUSES, AND WHEN IT CANNOT REFUSE ANYTHING:
  *
- *  - while `gcc.storefronts.sale_gate.at_the_till` is off, which is how it ships, it answers null without asking anything. See
- *    {@see self::isEnabled()} for the measurement behind that default;
+ *  - while `gcc.storefronts.sale_gate.at_the_till` is off it answers null without asking anything. It ships ON: see
+ *    {@see self::isEnabled()};
  *  - while storefronts are off, which is every installation today, `StorefrontSellingGate::maySell()` answers true for every market and
  *    this answers null. A Saudi till is unchanged, to the line;
  *  - products that name no market, or that name more than one, are answered null. The first is every product before the country migration
@@ -34,7 +34,9 @@ use Illuminate\Container\Attributes\Singleton;
  *  - the default market is active without a record, so it is refused only once a person has paused it.
  *
  * It decides nothing about an order that already exists. A till refund, a cancellation and the collection of money owed on a sale already
- * made are obligations and are never refused here, exactly as the customer-facing gate never refuses them.
+ * made are obligations and are never refused here, exactly as the customer-facing gate never refuses them. Nor is a marketplace order
+ * asked here, which somebody else has already sold: {@see OrderCreatorRegister} says what a stop of its market does to one placed before
+ * the stop and to one placed after it.
  */
 #[Singleton]
 final class PointOfSaleSaleRule
@@ -48,11 +50,9 @@ final class PointOfSaleSaleRule
     /**
      * Whether a till asks the gate at all.
      *
-     * OFF as it ships, and the reason is measured rather than cautious: a market whose lifecycle record is absent is a DRAFT and not an
-     * active market, so adopting this refuses a till sale in any market nobody has made active -- and six existing test worlds sell at a
-     * till in exactly such a market, several of them the evidence for other criteria. Those worlds are legitimately incomplete, since a
-     * CUSTOMER could not check out in them either, and completing them is cross-lane work that has to come before the switch is thrown.
-     * `config/gcc.php` carries the same note beside the key.
+     * ON as it ships (C-16), and the measurement that let it be turned on stands beside the key in `config/gcc.php`. It activates no market:
+     * one whose lifecycle record is absent is a DRAFT and not an active market, so what it refuses, once storefronts are on, is a till sale
+     * in a market nobody has opened or somebody has stopped.
      */
     public function isEnabled(): bool
     {

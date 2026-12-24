@@ -1,14 +1,14 @@
 # Security release plan: 24 open pull requests, two ways to ship them
 
 > **Status: prepared, not executed.** Nothing in this document has been run against the live server, the live database or a provider. The
-> hotfix described in section 1B is the branch `gcc/release/security-hotfix`, pushed to GitHub as the draft pull request [#78](https://github.com/fullstackfull/lavkoo/pull/78) (a deployment branch: it is not merged and not deployed). Every statement about the server
+> hotfix described in section 1B is the branch `gcc/release/security-hotfix`, pushed to GitHub as the draft pull request [#78](https://github.com/fullstackfull/lavkoo/pull/78) (a deployment branch: it is not deployed. Its commits are in the history of `main`: section 1B). Every statement about the server
 > is a statement about the tree it is said to run (commit `698aa1e`, 2026-11-06, *Hotfix 1 runbook: name the PHP binary*); what the server
 > answers is not known until the steps below are run. **Nothing is merged, deployed or switched on without the owner's explicit approval.**
 >
 > **The title counts pull requests that are all closed now, read 2026-12-17.** The twenty-four were open when this was written; the
 > three it names by link -- [#75](https://github.com/fullstackfull/lavkoo/pull/75) (merged 2026-11-23),
 > [#78](https://github.com/fullstackfull/lavkoo/pull/78) and [#81](https://github.com/fullstackfull/lavkoo/pull/81) (both closed
-> unmerged) -- and the rest of the set with them. A count of 2026-12-17 across the three repositories gives **zero** open pull
+> unmerged on 2026-11-24, after their heads had gone into `main`: section 1B) -- and the rest of the set with them. A count of 2026-12-17 across the three repositories gives **zero** open pull
 > requests: 232 / 35 / 29 ever, 0 open each (`docs/gcc/pull-request-landscape.json`); re-measured 2026-12-19 the first is 233
 > ever with ONE open, which is pull request 233, this programme's own review request and part of no security set. What a closed branch's work did NOT do is
 > leave the tree:
@@ -37,8 +37,8 @@ built **from the server's own commit**, not from `main`. So there are two honest
 | Rollback | the same tool, but the migrations of the 395 commits are a separate rollback story | `deploy.php rollback` for the files, by hand for the 17 files; the 3 data migrations cannot be undone (section 5) |
 
 **The two are not exclusive.** B can go out first and A later: after B the server runs the hotfix tip, and the next package is built with
-`--base=<the hotfix tip>` as every earlier hotfix was. The hotfix branch is a **deployment branch**: do not merge it into `main` (it conflicts, as
-it must, in every file where it differs from `main`: section 1B). `main` keeps the 24 pull requests as they are.
+`--base=<the hotfix tip>` as every earlier hotfix was. The hotfix branch is a **deployment branch**: it is built to be deployed, not merged into `main` (it conflicts, as
+it must, in every file where it differs from `main`; section 1B says what happened when it was merged all the same). `main` keeps the 24 pull requests as they are.
 
 **What is in this document.** Section 1B: the hotfix in facts (what it is, how every pull request was ported, what had to be adapted, what the package is). Section 2: the five stages and why they are in
 this order. Section 3: for each stage the pull requests, the files, the migrations, the `.env` and config, what people will notice, what employees must be told, smoke tests and expected log lines.
@@ -50,7 +50,7 @@ customer app (`lavkooapp#4`) and the delivery-man app are ready for stage 1, **5
 
 ## 1A. Merging on `main` and deploying `main` as a whole, in facts
 
-* The 24 pull requests are cut from `main` (`c5c04b7b`, 2026-11-12). Merged in the stage order of section 2 they merge into each other cleanly except for **one textual conflict**, #44 against #52 in `app/Http/Controllers/RestAPI/v2/seller/SellerController.php`, `shop_info()` (keep both changes: the orders count that only counts the seller's own orders, and `makeVisible(Seller::OWNER_ONLY_ATTRIBUTES)`). The integration of all 24 on `main` is pushed as `gcc/release/security-integration` (tip `47b78ab8`, draft PR 75, CI evidence only, never merged).
+* The 24 pull requests are cut from `main` (`c5c04b7b`, 2026-11-12). Merged in the stage order of section 2 they merge into each other cleanly except for **one textual conflict**, #44 against #52 in `app/Http/Controllers/RestAPI/v2/seller/SellerController.php`, `shop_info()` (keep both changes: the orders count that only counts the seller's own orders, and `makeVisible(Seller::OWNER_ONLY_ATTRIBUTES)`). The integration of all 24 on `main` is pushed as `gcc/release/security-integration` (tip `47b78ab8`, draft PR 75, made as CI evidence only; in `main` since 2026-11-23, section 1B).
 * **What the server would get besides the fixes:** the 395 commits between `698aa1e` (2026-11-06) and `main` (2026-11-12): **796 files** under `app`, `bootstrap`, `config`, `database`, `resources`, `routes` (686 added, 110 modified), five new configuration files (address, MyFatoorah, Odoo, operational costs, sales channels) and changes to four others (`app`, `deeplinks`, `fulfillment`, `system-addons`), and **32 migration files**. An overlay does not run migrations; the new code is written to be dormant until its migrations run, and every behaviour behind a switch that is off. **None of it has ever run on this server.**
 * **Files an overlay cannot carry, today, before the 24 pull requests:** `build-overlay.php --base=698aa1e --head=main` refuses exactly three: `firebase-messaging-sw.js`, `public/firebase-messaging-sw.js` (the web-push project in them changes from the old Firebase project to another one: a Firebase setting) and `robots.txt` (the sitemap domain). That is why the CI job *Deployment overlay* is red on every branch cut from `main`. With the security set merged, the 17 files of section 4 join them.
 * **What the owner has to decide first:** whether the 395 commits go to the live server now, and the Firebase project and the domain of those three files. Everything else is the same procedure as section 4, with a larger package and the three extra files by hand; `main`'s own migrations are a separate decision and a separate runbook.
@@ -62,11 +62,39 @@ customer app (`lavkooapp#4`) and the delivery-man app are ready for stage 1, **5
 
 | | |
 |---|---|
-| Repository | `fullstackfull/lavkoo`; the three branches below are pushed. The draft pull request [#78](https://github.com/fullstackfull/lavkoo/pull/78) has `gcc/release/security-hotfix-base` (a branch that only points at `698aa1e`) as its base, so that its diff is exactly the hotfix; the integration of the whole set on `main` is the draft pull request [#75](https://github.com/fullstackfull/lavkoo/pull/75) (`gcc/release/security-integration`, CI evidence only, do not merge) |
+| Repository | `fullstackfull/lavkoo`; the three branches below are pushed. The draft pull request [#78](https://github.com/fullstackfull/lavkoo/pull/78) has `gcc/release/security-hotfix-base` (a branch that only points at `698aa1e`) as its base, so that its diff is exactly the hotfix; the integration of the whole set on `main` is the draft pull request [#75](https://github.com/fullstackfull/lavkoo/pull/75) (`gcc/release/security-integration`, made as CI evidence only) |
 | Branch of the fixes | `gcc/release/security-hotfix`, **26 commits** on top of `698aa1e`, tip **`fafa1a2e863579c0741a6f28e832025420fb458d`** (the 25th commit, `665057a5…`, ended the five stages; the 26th is stage 0, added 2026-11-18) |
 | Branch to build the package from | `gcc/release/security-hotfix-package`, head **`0969c157305e76bf56ba1353914f59c10d2b4f6d`**: a merge commit (first parent the earlier package commit `844bd27f…`, second parent the package commit `2bab0d1c…` built on the new tip), so that the branch moved forward without rewriting anything. Its tree is the tip with the 17 files an overlay cannot carry put back to their baseline versions, because `build-overlay.php` refuses a release that changes a file outside `app`, `bootstrap`, `config`, `database`, `resources` and `routes` (the builder's own words: *Deploy it by hand, deliberately*) |
 | Commit that is on the server afterwards | the tip: `fafa1a2e…`. The overlay files are identical in both commits; the 17 are deployed by hand **from the tip** |
 | Composer | no change (`composer.json` and `composer.lock` are identical to the baseline's and to `main`'s): no `composer install`, no `dump-autoload` |
+
+**This is the tip of the release, and nine later commits are not in it** (read and settled 2026-12-22). Everything this document states is about
+`fafa1a2e`: the stage packages, the checksums of appendix B, the rehearsal (`docs/gcc/tools/rehearse_release_stages.sh`) and the runs of section 7. Another
+branch, `gcc/release/security-hotfix-confirmations`, goes on from it with nine commits and ends at `0d3ab24d`:
+
+| Commit of 2026-11-20 | The rule it adds | What it brings besides code |
+|---|---|---|
+| `8c438e11` | a payment into the wallet is credited once | **a migration that creates a table** (`wallet_top_ups`) |
+| `f0f44fde` | a gateway's address confirms the payments of that gateway only | |
+| `d7b340ad` | a confirmation settles the payment it is for, once (Paymob) | **a migration that creates a table** (`gateway_confirmations`) |
+| `9ba1e510` | the counters that limit attempts live in a store the application does not empty | `config/cache.php` and a line of `.env` |
+| `5686b932` | staff management does not rewrite a master account | **a question of the owner's**, which the commit says it answers in the narrowest form |
+| `54da873d` | the name of whoever writes to the shop reaches the inbox as text | |
+| `b9bbfa3d` | a shop put in maintenance stays there until an admin opens it | a note that has to be read before it is deployed |
+| `1df6df91` | the activation request does nothing on a panel that is activated | |
+| `0d3ab24d` | the employees and the roles are managed by master accounts | **a question of the owner's**; the commit says it can be left out |
+
+No stage of section 2 holds them, no package, no checksum and no rehearsal. They create two tables, where the migrations of this release are data only; two of
+them say themselves that they are the owner's to decide, and [DECISIONS.md](DECISIONS.md) holds no answer; and no CI has read their head: it has no pull request
+and no check run. `main` has all nine, so route A brings them. **To take them into route B** the owner answers the two, they become a stage 6 with its own smoke
+tests, log lines and rollback, the packages are built again and this document is issued again, with the new tip in `TIP` (section 4) and in the CI job of
+section 7. Until then the tip is `fafa1a2e`.
+
+**The whole line is in the history of `main` since 2026-11-23, and nothing was deployed by that.** The synchronisation of that day merged every branch that was
+open, this one with them: `33af99f2` (head `47b78ab8`, the integration of the set), `283c77e3` (`b83fd189`, stage 0), `2829432e` (`fafa1a2e`), `0c7da1bb`
+(`0f512114`), `44b64fba` (`49e170fe`), `a08616bb` (`0d3ab24d`) and `39190d28` (`0969c157`). `main` held the work already, in the form it has on `main`. Of the
+seven only `2829432e` changed more than one blank line there: test files, words of the `en` and `sa` language files, and four blank lines in two files of `app`. The
+server still runs `698aa1e`, the release branches are where they were, and the packages are built from them.
 
 The first 25 commits are the 24 pull requests, each as **one commit with its net change** applied to the baseline, in the stage order of section 2, plus one
 that is not a pull request (the 9th, `config/app.php`, section 6). The 26th is stage 0: the change of PR 85 applied on the tip as a clean cherry-pick (the difference between the two tips is exactly the five files of PR 85, 129 insertions and 114 deletions; the route file loses 85 lines and nothing else). Each commit message names the pull request, the range it was taken from, what had
@@ -731,7 +759,29 @@ Stage 0 (PR 85) was applied on the tip of the five stages as a clean cherry-pick
 | The six packages of the staged path, applied in order on a second scratch copy of the baseline (stage 0, 1, 2, 3, 4 built from the tip of stage 3 plus stage 0, 5) | 3, 50, 97, 19, 73 and 4 files; `verify` before each: `3 CLEAN`; `36 CLEAN, 7 MERGE, 7 NEW`; `87 CLEAN, 7 MERGE, 3 NEW`; `16 CLEAN, 3 NEW`; `56 CLEAN, 3 MERGE, 14 NEW`; `3 CLEAN, 1 MERGE`; every one *every file can be applied*, **no file `DRIFTED`**. After each stage every deployable file equals the expected tree (the tip of the stage plus stage 0); after stage 5 the whole equals the all-at-once result (language files equal as arrays). Rolled back newest first, the tree equals the baseline's except the same two language files |
 | The loop of section 4 (*By stage*), run in a scratch clone exactly as printed | the same six packages: 3, 50, 97, 19, 73, 4 files |
 
-Nothing was applied to a real tree. CI of the new heads, with the baseline's workflow (PR 78, the 25-minute MySQL timeout applies), with the 45-minute timeout (PR 81), and with the two-engine matrix (PR 86), is read in the handoff of the day it finishes.
+Nothing was applied to a real tree.
+
+**What CI answered on this tip** (runs of 2026-11-18, read again on 2026-12-22). The two other heads hold the tip's code and tests: `0f512114` differs from it in one line of the workflow, `49e170fe` in the workflow and in `tests/Feature/CiDatabaseTest.php`, which at the tip knows MySQL 8 alone.
+
+| Head | The whole suite, SQLite | The engine jobs: four paths | Red |
+|---|---|---|---|
+| `fafa1a2e`, the tip (PR 78) | PHP 8.2 134602320713, PHP 8.3 134602320904: passed | MySQL 8 134602320676: **cancelled** by that workflow's own 25 minutes. No MariaDB job | `Deployment overlay` 134602320806, which refuses the 17 files by design |
+| `0f512114` (PR 81) | PHP 8.2 134602492508, PHP 8.3 134602492543: passed | MySQL 8 134602492587: passed, 5,126 tests | the same job, 134602492385 |
+| `49e170fe` (PR 86) | PHP 8.2 134602504342, PHP 8.3 134602504271: passed, 5,647 tests | MySQL 8 134602504178 and MariaDB 11.4.2 134602504192: passed, 5,126 tests on each | the same job, 134602504389 |
+
+**The engine jobs ran four paths and not the suite**: `tests/Unit/Fulfillment`, `tests/Feature/Fulfillment`, `tests/Feature/Security` and `tests/Feature/CiDatabaseTest.php`. The fifteen other test files, 521 tests, had met SQLite alone. They were run at this tip on 2026-12-22, each file by itself:
+
+| Engine | Tests | Assertions | Result |
+|---|---|---|---|
+| SQLite in memory | 521 | 1,540 | OK, 2 skipped |
+| MariaDB 10.11.14, the tip as it is | 521 | 1,508 | **13 errors**, 2 skipped: *Table 'business_settings' already exists*, in `BlogPostVisibilityTest` (6 of 7), `BusinessPageVisibilityTest` (6 of 7) and `BusinessPageListCacheTest` (1 of 2) |
+| MariaDB 10.11.14, those three files with an empty database before each test | 16 | 42 | OK, with SQLite's own assertions |
+
+The errors are the harness and not the release: a test of those files creates a table that the test before it left on the server. The other twelve files give the same counts on both engines. MariaDB 10.11 is the engine that was at hand; it is neither of the two engines in use.
+
+The whole suite was tried on it as well at this tip, in one process and with an empty database before each test, the way the job below does it. It was not carried to its end: two runs on a crowded machine got through the first 3,792 of the 5,647 tests, with no failure and 5 skipped. The 1,855 that are left belong to `tests/Feature/Security`, which the engine jobs ran, and to `tests/Feature/Web`, which the table above holds.
+
+**The whole suite on MySQL 8.0 and on MariaDB 11.4.2 is a CI job that a person asks for**: *CI*, *Run workflow*, `run_hotfix_suite` (`hotfix-tip-whole-suite` in `.github/workflows/ci.yml`). It checks out this tip and changes nothing in it; `scripts/ci/empty-database-before-each-test.php` gives each test an empty database from outside. **It has not been run yet.** Until both of its cells are green, what is known is the table above: the hotfix passes its whole suite on SQLite, and four paths of it on the two engines.
 
 ### The full runs on the tree before stage 0 (tip `665057a5`, tree `4b53b15b2628c4141073c491974fd73193245843`)
 
@@ -743,12 +793,12 @@ Nothing was applied to a real tree. CI of the new heads, with the baseline's wor
 | MySQL 8.0.46, fresh databases | `tests/Feature/Security` (105 classes, 3,813 tests), as three runs of 35 classes | **chunk 1: 1077 tests, 3854 assertions: OK †; chunk 2: 1418 tests, 7582 assertions: OK †; chunk 0, first run: 1318 tests, 14 failures**, all 14 in the new `TrackOrderByCustomerPhoneTest` (the stand-in table of the test, explained below; fixed); **chunk 0 again on a fresh database with the final tree: 1318 tests, 3750 assertions: OK** (so all 3,813 tests of the directory have passed on MySQL). Each run: 1 PHPUnit deprecation, none skipped. Includes the 13 tests that SQLite skips for its collation and its column lengths (`SearchVisibilityTest`, `SellerRegistrationGatesTest`, `SocialLoginConfirmationTest`): they ran and passed |
 | MySQL 8.0.46, fresh database, final tree | `tests/Feature/Security/TrackOrderByCustomerPhoneTest.php` after the fix | **15 tests, 31 assertions: OK** (SQLite as root with `APP_DEBUG=true`: the same 15 tests, 31 assertions: OK) |
 | MySQL 8.0.46 † | the baseline's own suites as `main`'s MySQL jobs run them: `tests/Unit/Fulfillment`, `tests/Feature/Fulfillment`, `tests/Feature/CiDatabaseTest.php` | **1308 tests, 7297 assertions: OK**; 3 skipped |
-| MySQL 8.0.46 † | the other directories the branch adds tests to: `tests/Feature/Cart`, `Payments`, `Referral`, `Web`, `Blog`, `tests/Unit/Security`, `Http`, `Utils` | **309 tests: 293 pass, 16 error**, all 16 in `tests/Feature/Web` and `tests/Feature/Blog` (the tests of #40 and #41): their schema helper creates tables without emptying the database first, so on a real server they stop with *Table 'business_settings' already exists*. They are SQLite-only tests, and `main`'s MySQL and MariaDB jobs do not run these directories either; they pass on SQLite |
+| MySQL 8.0.46 † | the other directories the branch adds tests to: `tests/Feature/Cart`, `Payments`, `Referral`, `Web`, `Blog`, `tests/Unit/Security`, `Http`, `Utils` | **309 tests: 293 pass, 16 error**, all 16 in `tests/Feature/Web` and `tests/Feature/Blog` (the tests of #40 and #41): their schema helper creates tables without emptying the database first, so on a real server they stop with *Table 'business_settings' already exists*. They pass on SQLite, and on a server when the database is emptied before each test (2026-12-22, the subsection above), which is what the base class of `main`'s tests does since `8749f0ca` |
 
 The baseline's own suites (`tests/Feature/Fulfillment`, `tests/Unit/Fulfillment`, `tests/Unit/Deploy`, `tests/Feature/Security/AdminRouteAuthenticationTest.php`) pass on the hotfix tree as they do on `698aa1e` (218 tests of the Security and Deploy suites on the untouched baseline: OK, 1 skipped).
 No test failed on the hotfix that passes on the baseline.
 
-* **Engines.** The hotfix tree ran on SQLite and MySQL 8 in its own CI; the baseline's workflow has no MariaDB job. Draft PR 86 (CI evidence only: the same tree with a two-engine matrix) ran the Fulfillment and security group on MariaDB 11.4.2 and on MySQL 8: 5,121 tests on each, all green (11 and 12 skipped, the tests that need root or another engine). Its first run failed one test, the baseline's `CiDatabaseTest`, which only knows MySQL 8; main's version of that test was taken into the evidence branch. H-0 reads the live engine and version.
+* **Engines.** The hotfix tree ran on SQLite and MySQL 8 in its own CI; the baseline's workflow has no MariaDB job. Draft PR 86 (CI evidence only: the same tree with a two-engine matrix) ran the Fulfillment and security group on MariaDB 11.4.2 and on MySQL 8: 5,121 tests on each before stage 0 and 5,126 with it (`49e170fe`, the jobs above), all green. That group is four paths of the suite. Its first run failed one test, the baseline's `CiDatabaseTest`, which only knows MySQL 8; main's version of that test was taken into the evidence branch. H-0 reads the live engine and version.
 
 **A finding of the MySQL runs, fixed in the commit of #62.** The first MySQL run of `tests/Feature/Security` (three runs of 35 classes each) failed 14 of the 15 tests of the new `TrackOrderByCustomerPhoneTest` with *Unknown column 'order_due_amount'*: the test's stand-in `order_edit_histories` table lacked the four columns that the tracking page reads through `Order::latestEditHistory()`. SQLite does not notice (it reads a double-quoted unknown column as a string, and the comparison holds), MySQL does. It was a flaw of the test's schema, not of the production code. The stand-in table now has `order_due_amount`, `order_due_payment_status`, `order_return_amount` and `order_return_payment_status`; the commit of #62 and the commits after it were re-created with that one file changed (every commit differs from its first version in that file only), and the 15 tests pass on SQLite and on a fresh MySQL database. Rows marked **†** were run on the tree before that change (tree `473e6171874e4720357075ca3dfb5714aed3b778`): its production files are identical to the final tree's, and those runs did not load the changed file (the two MySQL chunks and the two other MySQL rows) or loaded its earlier version, which passes on SQLite (the whole-suite figures given as the earlier tree's). What was run on the final tree: the whole suite in the three SQLite modes, chunk 0 of the Security directory on a fresh MySQL database (1,318 tests, 3,750 assertions: OK), the changed file on SQLite and on a fresh MySQL database, the five test files of #62 on the re-created #62 commit (green: 122 tests, 621 assertions; red without its production change: 77 of 122), the mutation pass, the overlay build and `verify`, the dry-run merges.
 
@@ -829,12 +879,12 @@ One production line at a time was changed with a script, the tests that should n
 
 ### Dry-run merge
 
-`git merge-tree --write-tree --name-only` of the hotfix tip with `origin/main` and with each of the 43 `gcc/security-*`, `gcc/p1-*` and `gcc/fix-*` branches that exist as remote-tracking refs in this repository (44 merges, nothing fetched): **all 44 conflict**, in the files where the port differs from `main`: the nine controllers and helpers the baseline and `main` differ in (44 of 44: `RestAPI/v1/ConfigController`, `RestAPI/v1/CustomerController`, `RestAPI/v1/OrderController`, `RestAPI/v3/seller/OrderController`, `RestAPI/v3/seller/POSController`, `Vendor/Order/OrderController`, `Web/UserProfileController`, `Web/WebController`, `app/Utils/module-helper.php`), `app/Services/Fulfillment/Support/SaudiPhone.php` (42 of 44) and `tests/Feature/Security/AdminRouteAuthenticationTest.php` (41 of 44); the ten branches that carry the storefront chain add `app/Utils/CartManager.php`, `app/Services/Search/ProductSearchService.php` and the two cart controllers, and a few more files conflict in one to seven branches (the language files of `bd`, `in` and `ks`, `routes/admin/routes.php`, a handful of ported tests). **That is the expected answer for a deployment branch built on the baseline: it is not meant to be merged into `main`** (section 1).
+`git merge-tree --write-tree --name-only` of the hotfix tip with `origin/main` and with each of the 43 `gcc/security-*`, `gcc/p1-*` and `gcc/fix-*` branches that exist as remote-tracking refs in this repository (44 merges, nothing fetched): **all 44 conflict**, in the files where the port differs from `main`: the nine controllers and helpers the baseline and `main` differ in (44 of 44: `RestAPI/v1/ConfigController`, `RestAPI/v1/CustomerController`, `RestAPI/v1/OrderController`, `RestAPI/v3/seller/OrderController`, `RestAPI/v3/seller/POSController`, `Vendor/Order/OrderController`, `Web/UserProfileController`, `Web/WebController`, `app/Utils/module-helper.php`), `app/Services/Fulfillment/Support/SaudiPhone.php` (42 of 44) and `tests/Feature/Security/AdminRouteAuthenticationTest.php` (41 of 44); the ten branches that carry the storefront chain add `app/Utils/CartManager.php`, `app/Services/Search/ProductSearchService.php` and the two cart controllers, and a few more files conflict in one to seven branches (the language files of `bd`, `in` and `ks`, `routes/admin/routes.php`, a handful of ported tests). **That is the expected answer for a deployment branch built on the baseline: it is not meant to be merged into `main`** (section 1). It was, on 2026-11-23, with the conflicts settled for what `main` had (section 1B).
 
 ### Not verified (it needs the live server, the devices or the engines that do not exist here)
 
 * **The server itself**: its PHP version and OPcache, its queue and cron, its web-server configuration (`.htaccess` is read by Apache only; under nginx the `.htaccess` lines do nothing), its drift in any of the 211 + 17 files. `deploy.php verify` against the real tree is what proves the files.
-* **MariaDB 11.4** (CI runs it next to MySQL 8; it is not available here). The three migrations are data only (`Schema::hasTable`, `Schema::hasColumn`, `DB::table()->delete()` and `->update()`), with no schema and no engine-specific SQL; the tests that depend on a case-insensitive collation ran on MySQL 8 and are skipped on SQLite.
+* **The whole suite on the two engines in use**, MySQL 8.0 and MariaDB 11.4.2: the job that answers it waits to be asked for (above). The three migrations are data only (`Schema::hasTable`, `Schema::hasColumn`, `DB::table()->delete()` and `->update()`), with no schema and no engine-specific SQL; the tests that depend on a case-insensitive collation ran on MySQL 8 and are skipped on SQLite.
 * **PHP 8.2** was not run, only parsed and scanned (above). CI runs it.
 * **The two Flutter apps and the delivery-man app**: nothing was run on a device. The compatibility statements are the ones of the 2026-11-17 audits.
 * **Real SMS, Firebase and social-login providers**: every provider call in the tests is faked. Whether the codes are delivered, and whether Firebase's answer matches the phone the way the tests assume, is for the smoke tests.

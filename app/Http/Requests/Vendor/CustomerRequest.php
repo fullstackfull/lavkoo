@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Vendor;
 
+use App\Rules\OneAccountPerPhone;
 use App\Traits\ResponseHandler;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -29,7 +30,7 @@ class CustomerRequest extends FormRequest
             'f_name' => 'required',
             'l_name' => 'required',
             'email' => 'required|email|unique:users',
-            'phone' => 'unique:users|min:4|max:20',
+            'phone' => (new OneAccountPerPhone(message: OneAccountPerPhone::ALREADY_REGISTERED))->before(['unique:users', 'min:4', 'max:20']),
         ];
     }
     public function messages(): array

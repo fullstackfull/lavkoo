@@ -14,7 +14,10 @@ use App\Services\Address\AddressSchema;
 use App\Services\Address\AddressSnapshot;
 use App\Services\Address\CityMatch;
 use App\Services\Address\LegacyCityMatcher;
+use App\Services\Fulfillment\Data\CityCandidate;
 use App\Services\Fulfillment\Data\CityResolution;
+use App\Services\Fulfillment\Support\ProviderConfig;
+use App\Services\Fulfillment\Support\RowsOfAnAccount;
 use App\Services\Storefront\StorefrontMarketRows;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -25,6 +28,10 @@ use Illuminate\Support\Facades\DB;
  * provider's candidates side by side), which cities have several candidates, and which mappings are approved.
  *
  * Only reads. Every change goes through ProviderCityMappingService.
+ *
+ * Each account of the provider imports a list of its own and carries its own shipments, so a screen is of ONE account: a country's own shows that
+ * country's cities and no other's, and the platform-wide one shows those of every country that has no account of its own. A caller that names no
+ * account is answered for the provider as a whole, as it was while a provider could have one account only.
  */
 class ProviderCityReview
 {
@@ -43,13 +50,14 @@ class ProviderCityReview
         private readonly LegacyCityMatcher $matcher,
         private readonly ProviderStorefrontCountry $providerCountry,
         private readonly StorefrontMarketRows $marketRows,
+        private readonly ProviderCityCountry $lists,
     ) {
     }
 
     /** @return list<int> our cities the held orders of this connection's country are waiting on, most recent first */
-    public function heldCityIds(string $provider): array
+    public function heldCityIds(string $provider, ?ProviderConfig $account = null): array
     {
-        return $this->heldShipments($provider)->pluck('city_id')->filter()->unique()->values()->map(static fn ($id): int => (int) $id)->all();
+        return $this->heldShipments($provider, $account)->pluck('city_id')->filter()->unique()->values()->map(static fn ($id): int => (int) $id)->all();
     }
 
     /**
@@ -63,12 +71,13 @@ class ProviderCityReview
      *     country: ?string
      * }
      */
-    public function overview(string $provider): array
+    public function overview(string $provider, ?ProviderConfig $account = null): array
     {
-        $country = $this->providerCountry->of($provider);
-        $held = $this->heldShipments($provider);
+        $country = $this->countryOf($provider, $account);
+        $held = $this->heldShipments($provider, $account);
         $heldByCity = $held->filter(static fn (array $shipment): bool => $shipment['city_id'] > 0)->groupBy('city_id');
-        $conflictIds = $this->mappings->conflictedCityIds($provider, self::SHOWN_CONFLICTS, $country);
+        $conflictIds = $this->mappings->conflictedCityIds($provider, self::SHOWN_CONFLICTS, $country, $this->countriesOfOtherAccounts($account));
+        $runs = $account === null ? ProviderCitySyncRun::query() : RowsOfAnAccount::narrow(ProviderCitySyncRun::query(), $account->country);
 
         $cities = AddressCity::query()->with('region')->whereIn('id', [...$heldByCity->keys()->all(), ...$conflictIds])->get()->keyBy('id');
         $candidates = $this->mappings->candidatesForMany(provider: $provider, cities: $cities);
@@ -78,7 +87,8 @@ class ProviderCityReview
         foreach ($cities as $cityId => $city) {
             $shipments = $heldByCity->get($cityId, collect());
             $cityRows = $rows->get($cityId, collect());
-            $live = $candidates[$cityId]->reject(static fn ($candidate): bool => in_array($cityRows->firstWhere('external_city_id', (string) $candidate->city->external_id)?->status, [MappingStatus::Rejected, MappingStatus::Retired], true));
+            $statusOf = static fn (CityCandidate $candidate): ?MappingStatus => $cityRows->first(static fn (ProviderCityMapping $row): bool => $row->names($candidate->city))?->status;
+            $live = $candidates[$cityId]->reject(static fn (CityCandidate $candidate): bool => in_array($statusOf($candidate), [MappingStatus::Rejected, MappingStatus::Retired], true));
 
             $blocks[] = [
                 'city' => $city,
@@ -87,23 +97,35 @@ class ProviderCityReview
                 'code' => $shipments->first()['code'] ?? null,
                 'conflict' => $live->count() > 1,
                 'approved' => $cityRows->first(static fn (ProviderCityMapping $row): bool => $row->isApproved()),
-                'candidates' => $candidates[$cityId]->map(static fn ($candidate): array => [
+                'candidates' => $candidates[$cityId]->map(static fn (CityCandidate $candidate): array => [
                     'candidate' => $candidate,
-                    'status' => $cityRows->firstWhere('external_city_id', (string) $candidate->city->external_id)?->status?->value,
+                    'status' => $statusOf($candidate)?->value,
                 ])->values()->all(),
             ];
         }
         usort($blocks, static fn (array $a, array $b): int => [$b['orders'], $b['conflict'] ? 1 : 0] <=> [$a['orders'], $a['conflict'] ? 1 : 0]);
 
         return [
-            'last_run' => ProviderCitySyncRun::query()->where('provider', $provider)->orderByDesc('id')->first(),
-            'runs' => ProviderCitySyncRun::query()->where('provider', $provider)->orderByDesc('id')->limit(self::SHOWN_RUNS)->get(),
-            'directory' => $this->directory($provider),
+            'last_run' => (clone $runs)->where('provider', $provider)->orderByDesc('id')->first(),
+            'runs' => (clone $runs)->where('provider', $provider)->orderByDesc('id')->limit(self::SHOWN_RUNS)->get(),
+            'directory' => $this->directory($provider, $account),
             'cities' => $blocks,
             'typed' => $this->typedText($held),
-            'approved' => $this->approved($provider),
+            'approved' => $this->approved($provider, $account),
             'country' => $country,
         ];
+    }
+
+    /** The country whose matches are listed: the one a country's own account belongs to, and otherwise the one the connection serves. */
+    private function countryOf(string $provider, ?ProviderConfig $account): ?string
+    {
+        return $account === null || $account->country === RowsOfAnAccount::PLATFORM_WIDE ? $this->providerCountry->of($provider) : $account->country;
+    }
+
+    /** @return list<string> the countries the platform-wide account leaves to an account of their own */
+    private function countriesOfOtherAccounts(?ProviderConfig $account): array
+    {
+        return $account?->country === RowsOfAnAccount::PLATFORM_WIDE ? $account->countriesWithTheirOwnAccount : [];
     }
 
     /**
@@ -112,13 +134,18 @@ class ProviderCityReview
      *
      * @return Collection<int, array{id: int, reference: string, city_id: int, code: ?string, text: string}>
      */
-    private function heldShipments(string $provider): Collection
+    private function heldShipments(string $provider, ?ProviderConfig $account): Collection
     {
         $shipments = ProviderFulfillment::query()
             ->where('provider', $provider)
             ->where('status', FulfillmentStatus::Held->value)
             ->where('hold_reason', HoldReason::CITY_UNMAPPED);
-        $this->ofThisCountry($shipments, $provider);
+        if ($account !== null) {
+            ShipmentAccounts::narrow($shipments, $account->account());
+        }
+        if ($account === null || $account->country === RowsOfAnAccount::PLATFORM_WIDE) {
+            $this->ofThisCountry($shipments, $provider);
+        }
 
         $held = $shipments->orderByDesc('id')->limit(self::HELD_LIMIT)->get(['id', 'order_id', 'reference', 'last_error_message']);
         $snapshots = DB::table('orders')->whereIn('id', $held->pluck('order_id')->all())->pluck('shipping_address_data', 'id');
@@ -193,6 +220,8 @@ class ProviderCityReview
      * snapshot migration has run `StorefrontMarketRows::applies()` is false -- in both cases nothing is narrowed and the screen is the one
      * this platform has always shown.
      *
+     * It is the PLATFORM-WIDE account's narrowing. A shipment of a country's own account is that country's by the account it travels under.
+     *
      * @param Builder<ProviderFulfillment> $shipments
      */
     private function ofThisCountry(Builder $shipments, string $provider): void
@@ -206,9 +235,9 @@ class ProviderCityReview
         $shipments->whereHas('items', fn ($items) => $this->marketRows->narrow($items, OwnershipHistory::TABLE, $country));
     }
 
-    private function directory(string $provider): array
+    private function directory(string $provider, ?ProviderConfig $account): array
     {
-        $cities = ProviderCity::query()->where('provider', $provider);
+        $cities = $this->lists->ofAccount(ProviderCity::query()->where('provider', $provider), $account);
 
         return [
             'total' => (clone $cities)->count(),
@@ -238,20 +267,21 @@ class ProviderCityReview
      *
      * @return list<array{mapping: ProviderCityMapping, city: ?AddressCity, provider_city: ?ProviderCity}>
      */
-    private function approved(string $provider): array
+    private function approved(string $provider, ?ProviderConfig $account): array
     {
         $mappings = ProviderCityMappingService::ofCountry(
-            ProviderCityMapping::query()->approved()->where('provider', $provider),
+            ProviderCityMappingService::exceptOfCountries(ProviderCityMapping::query()->approved()->where('provider', $provider), $this->countriesOfOtherAccounts($account)),
             $provider,
-            $this->providerCountry->of($provider),
+            $this->countryOf($provider, $account),
         )->orderByDesc('approved_at')->orderByDesc('id')->limit(self::SHOWN_APPROVED)->get();
         $cities = AddressCity::query()->with('region')->whereIn('id', $mappings->pluck('address_city_id')->all())->get()->keyBy('id');
-        $providerCities = ProviderCity::query()->where('provider', $provider)->whereIn('external_id', $mappings->pluck('external_city_id')->all())->get()->keyBy('external_id');
+        $providerCities = ProviderCity::query()->where('provider', $provider)->whereIn('external_id', $mappings->pluck('external_city_id')->all())->get()
+            ->keyBy(static fn (ProviderCity $city): string => ($city->getAttribute(ProviderCityCountry::COLUMN) ?? ProviderCityCountry::PLATFORM_WIDE) . ':' . $city->external_id);
 
         return $mappings->map(static fn (ProviderCityMapping $mapping): array => [
             'mapping' => $mapping,
             'city' => $cities->get($mapping->address_city_id),
-            'provider_city' => $providerCities->get($mapping->external_city_id),
+            'provider_city' => $providerCities->get($mapping->listOfItsCity() . ':' . $mapping->external_city_id),
         ])->all();
     }
 }

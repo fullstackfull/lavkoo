@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Customer;
 
-use App\Models\User;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
 use App\Models\ShippingMethod;
@@ -11,6 +10,7 @@ use App\Services\Shipping\DestinationShippingCost;
 use Illuminate\Support\Facades\Schema;
 use App\Models\CartShipping;
 use App\Services\Address\StorefrontAddressService;
+use App\Services\Identity\RegisteredCustomer;
 use App\Traits\CommonTrait;
 use App\Utils\CartManager;
 use App\Utils\OrderManager;
@@ -279,7 +279,7 @@ class SystemController extends Controller
                 ];
             }
 
-            if (User::where(['email' => $newCustomerAddress['email']])->orWhere(['phone' => $newCustomerAddress['phone']])->first()) {
+            if (RegisteredCustomer::under(email: $newCustomerAddress['email'], phone: $newCustomerAddress['phone'])) {
                 return response()->json(['errors' => translate('Already_registered')], 403);
             }
         }

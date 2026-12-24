@@ -58,7 +58,7 @@ class ProviderFulfillmentItem extends Model
         'unit_price' => 'decimal:6',
         'line_discount' => 'decimal:6',
         'line_tax' => 'decimal:6',
-        'line_total' => MoneyInItsCurrency::class,
+        'line_total' => MoneyInItsCurrency::class . ':snapshot',
         'unit_cost' => 'decimal:4',
         'weight_kg' => 'decimal:3',
         'snapshot' => 'array',

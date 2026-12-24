@@ -2,8 +2,14 @@
 
 namespace Tests\Unit\Architecture;
 
+use App\Services\Storefront\StorefrontVisibility;
+use App\Traits\HasStorefrontVisibility;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Scope;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\TestCase;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use ReflectionClass;
 
 /**
@@ -23,6 +29,9 @@ use ReflectionClass;
  *
  * A migration that passes a variable to `Schema::create` cannot be read statically. Such a file names its tables in the register's
  * `declares` map, and a declaration for a file that no longer needs one fails too -- an escape hatch that cannot rot into an exemption.
+ *
+ * A row shown in a SET of markets has no owner column to scan for: its owner is the mapping `storefront_entity_visibility`, and those
+ * tables are recorded in a section of their own, held to the entity types the mapping knows and to the models it narrows (a:234).
  */
 class TableOwnershipTest extends TestCase
 {
@@ -33,6 +42,21 @@ class TableOwnershipTest extends TestCase
 
     /** The section that records a table this programme gives an owner column to without creating it. */
     private const GIVEN = 'given_an_owner_by_this_programme';
+
+    /** The section that records a table whose market is a SET, kept in the one mapping table and in no column of the row's own. */
+    private const THROUGH_THE_MAPPING = 'owned_through_the_visibility_mapping';
+
+    /** The scope of a table of that section: a set of storefronts, which no owner column can hold. */
+    private const A_SET_OF_STOREFRONTS = 'storefronts';
+
+    /** The one table that carries a market column BESIDE the mapping: a coupon's three figures are typed in one market's money. */
+    private const ALSO_IN_ONE_MARKETS_MONEY = ['coupons'];
+
+    /** The section that says which code narrows a read to the owner the register records. */
+    private const ENFORCED = 'enforced_on_a_read';
+
+    /** What the plan asks an owner scope of, in its own words (a:234). Pinned here, so a kind cannot leave the register unseen. */
+    private const KINDS_ASKED_FOR = ['banners', 'coupons', 'flash deals', 'ledgers', 'shipping methods', 'theme versions'];
 
     /** The register's section for the owner columns a migration adds through a variable table name, which no scan can read. */
     private const VARIABLE_ADDS = 'adds_owner_columns_through_a_variable';
@@ -245,7 +269,138 @@ class TableOwnershipTest extends TestCase
             }
         }
 
+        // An owner that is a row of the mapping names the mapping's own column, its entity type and the migration that creates it.
+        $mapping = $this->tablesCreatedByMigrations()[StorefrontVisibility::TABLE] ?? null;
+        foreach ($register[self::THROUGH_THE_MAPPING] as $table => $axis) {
+            $entityType = $this->entityTypeNamedBy($axis);
+
+            if (($axis['scope'] ?? null) !== self::A_SET_OF_STOREFRONTS || !in_array(self::A_SET_OF_STOREFRONTS, $scopes, true)) {
+                $wrong[] = "{$table}: its market is a set kept in the mapping, so its scope is `" . self::A_SET_OF_STOREFRONTS . '`';
+            }
+            if ($entityType === null) {
+                $wrong[] = "{$table}: `by` does not name the column of the mapping and the entity type whose rows own it";
+            }
+            if ($mapping === null || ($axis['added_by'] ?? null) !== $mapping) {
+                $wrong[] = "{$table}: `added_by` names " . ($axis['added_by'] ?? 'nothing') . '; the migration that creates the mapping is ' . $mapping;
+            }
+            if (mb_strlen(trim((string) ($axis['why'] ?? ''))) < self::A_REASON_NOT_A_WORD) {
+                $wrong[] = "{$table}: gives no reason a reader could use for keeping its market in the mapping";
+            }
+        }
+
         $this->assertSame([], $wrong);
+    }
+
+    /**
+     * A table whose market is a SET is recorded, and the record is what the code does (a:234).
+     *
+     * ## The gap this closes
+     *
+     * The scans above look for an owner COLUMN. A banner, a flash deal, a brand or a category has none and is not meant to have one: a central
+     * campaign may select several markets (GCC-17), one column cannot hold several, and the mapping `storefront_entity_visibility` is where
+     * the choice is kept. So `banners` and `flash_deals` had an owner that every read asks about and no entry anywhere in this register,
+     * and "which market does a banner belong to" was a question the register answered with silence.
+     *
+     * ## Why this cannot drift
+     *
+     * Two scans are the authority, one from each side: the entity types the mapping knows, and the models whose every read is narrowed by
+     * it. A tenth entity type, or an eleventh model, fails here until it is recorded; an entry for a type or a model that is gone fails too.
+     */
+    public function test_every_table_whose_market_is_kept_in_the_mapping_is_recorded_with_the_model_that_reads_it(): void
+    {
+        $recorded = [];
+        foreach ($this->register()[self::THROUGH_THE_MAPPING] as $table => $entry) {
+            $recorded[(string) $this->entityTypeNamedBy($entry)] = [
+                'table' => $table,
+                'model' => $entry['read_through'] ?? null,
+                'a row means' => $entry['a_row_means'] ?? null,
+            ];
+        }
+
+        $narrowed = [];
+        foreach ($this->modelsNarrowedByTheMapping() as $model) {
+            $entityType = $model::STOREFRONT_ENTITY_TYPE;
+            $narrowed[$entityType] = [
+                'table' => $this->tableOf($model),
+                'model' => $model,
+                'a row means' => StorefrontVisibility::modeOf($entityType),
+            ];
+        }
+
+        $types = StorefrontVisibility::entityTypes();
+        sort($types);
+        ksort($recorded);
+        ksort($narrowed);
+
+        $this->assertNotEmpty($narrowed, 'the scan found no model the mapping narrows, so this guard would pass by proving nothing');
+        $this->assertSame($types, array_keys($narrowed), 'an entity type of the mapping is read by no model, or a model names a type the mapping has not got');
+        $this->assertSame($narrowed, $recorded, 'The tables, models and meanings recorded under `' . self::THROUGH_THE_MAPPING . '` are not the ones the code has.');
+    }
+
+    /**
+     * One fact, one owner: a table whose market is a set of the mapping gains no market column beside it.
+     *
+     * The option refused for a:234 was exactly that, a `storefront_country` on each table. It cannot hold two markets, and a second place
+     * for the same fact is a second answer. A coupon is the exception, for a reason of its own: its column says which market's MONEY its
+     * figures are typed in, which is one market whatever the mapping says about where it is shown.
+     */
+    public function test_a_table_whose_market_is_kept_in_the_mapping_gains_no_market_column_beside_it(): void
+    {
+        $given = $this->ownerColumnsGivenToTablesNoMigrationCreates() + $this->ownerColumnsGivenToTablesMigrationsCreate();
+
+        $twice = [];
+        foreach (array_keys($this->register()[self::THROUGH_THE_MAPPING]) as $table) {
+            if (array_intersect(array_keys($given[$table] ?? []), self::MARKET_COLUMNS) !== []) {
+                $twice[] = $table;
+            }
+        }
+
+        $this->assertSame(self::ALSO_IN_ONE_MARKETS_MONEY, $twice, 'A table has its market in the mapping AND in a column of its own.');
+    }
+
+    /**
+     * For each of the six kinds the plan asks an owner of, the register says which code narrows a read to it (a:234).
+     *
+     * An owner that is written and never read keeps nobody's rows apart, so the entry names a METHOD: it has to exist, something in the
+     * application has to call it, and the table it speaks for has to have an owner recorded above -- its own, the mapping's, or the parent's
+     * for a theme version, which belongs to its theme. That the method really keeps two markets apart is not a thing a scan can show: it is
+     * driven, table by table, by `EveryPromotionLedgerAndThemeIsReadInItsOwnMarketTest`, which refuses a table recorded here and not driven.
+     */
+    public function test_the_six_kinds_the_plan_asks_an_owner_of_name_the_code_that_enforces_it_on_a_read(): void
+    {
+        $register = $this->register();
+        $kinds = array_keys($register[self::ENFORCED]);
+        sort($kinds);
+
+        $this->assertSame(self::KINDS_ASKED_FOR, $kinds, 'the plan asks an owner scope of these six kinds, by name');
+
+        $wrong = [];
+        foreach ($register[self::ENFORCED] as $kind => $tables) {
+            $this->assertNotEmpty($tables, "`{$kind}` names no table");
+
+            foreach ($tables as $table => $readers) {
+                $owner = $readers['derived_through'] ?? $table;
+                unset($readers['derived_through']);
+
+                if (!$this->hasARecordedMarketOrCompany((string) $owner, $register)) {
+                    $wrong[] = "{$table}: no section of the register names a market or a company as the owner of `{$owner}`";
+                }
+                if ($readers === []) {
+                    $wrong[] = "{$table}: names nobody who reads it";
+                }
+                foreach ($readers as $reader => $method) {
+                    [$class, $name] = array_pad(explode('::', (string) $method, 2), 2, '');
+
+                    if (!class_exists($class) || !method_exists($class, $name)) {
+                        $wrong[] = "{$table}: what narrows the read of the {$reader} is {$method}, and it is not in the tree";
+                    } elseif (!$this->isReached($class, $name)) {
+                        $wrong[] = "{$table}: {$method} narrows the read of the {$reader} and nothing in the application calls it";
+                    }
+                }
+            }
+        }
+
+        $this->assertSame([], $wrong, "An owner is recorded and not enforced on a read:\n  " . implode("\n  ", $wrong));
     }
 
     /**
@@ -833,6 +988,74 @@ class TableOwnershipTest extends TestCase
         return $given;
     }
 
+    /** The entity type whose rows of the mapping own a table, as its `by` writes it, or null when `by` does not name the mapping. */
+    private function entityTypeNamedBy(array $entry): ?string
+    {
+        $pattern = '/^' . preg_quote(StorefrontVisibility::TABLE, '/') . "\.storefront_country where entity_type = '([a-z_]+)'$/";
+
+        return preg_match($pattern, (string) ($entry['by'] ?? ''), $found) === 1 ? $found[1] : null;
+    }
+
+    /** @return list<class-string> every model whose reads the mapping narrows, found by the trait and not by a list */
+    private function modelsNarrowedByTheMapping(): array
+    {
+        $models = [];
+        foreach (glob($this->basePath() . '/app/Models/*.php') ?: [] as $file) {
+            $model = 'App\\Models\\' . basename($file, '.php');
+            if (class_exists($model) && in_array(HasStorefrontVisibility::class, class_uses($model) ?: [], true)) {
+                $models[] = $model;
+            }
+        }
+
+        return $models;
+    }
+
+    /** The table a model reads, by the framework's own rule and without booting the model. */
+    private function tableOf(string $model): string
+    {
+        $class = new ReflectionClass($model);
+
+        return $class->getDefaultProperties()['table'] ?? Str::snake(Str::pluralStudly($class->getShortName()));
+    }
+
+    /** Whether one of the register's sections gives the table a market or a selling company of its own. */
+    private function hasARecordedMarketOrCompany(string $table, array $register): bool
+    {
+        $scopes = [
+            $register['tables'][$table]['scope'] ?? null,
+            ...array_column($register['tables'][$table]['also_owned_by'] ?? [], 'scope'),
+            ...array_column($register[self::GIVEN][$table]['owners'] ?? [], 'scope'),
+            $register[self::THROUGH_THE_MAPPING][$table]['scope'] ?? null,
+        ];
+
+        return array_intersect(array_filter($scopes), [...self::MARKET_SCOPES, self::A_SET_OF_STOREFRONTS]) !== [];
+    }
+
+    /**
+     * Whether a file of the application other than the class's own calls the method: `->name(` or `::name(` where the class is named, or --
+     * for a query scope, which the framework calls -- a model that adds it.
+     */
+    private function isReached(string $class, string $method): bool
+    {
+        $short = (new ReflectionClass($class))->getShortName();
+        $call = is_subclass_of($class, Scope::class)
+            ? '/addGlobalScope\(new ' . $short . '\(/'
+            : '/(?:->|::)' . preg_quote($method, '/') . '\(/';
+
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($this->basePath() . '/app')) as $file) {
+            if ($file->getExtension() !== 'php' || $file->getBasename('.php') === $short) {
+                continue;
+            }
+
+            $source = (string) file_get_contents($file->getPathname());
+            if (str_contains($source, $short) && preg_match($call, $source) === 1) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /** The path of the migration with this file name, or null when no migration of this repository has it. */
     private function migrationNamed(string $name): ?string
     {
@@ -1024,7 +1247,7 @@ class TableOwnershipTest extends TestCase
 
         $register = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
 
-        foreach (['tables', 'scopes', 'declares', self::VARIABLE_ADDS, 'inherited_frozen_at'] as $key) {
+        foreach (['tables', 'scopes', 'declares', self::VARIABLE_ADDS, 'inherited_frozen_at', self::THROUGH_THE_MAPPING, self::ENFORCED] as $key) {
             $this->assertArrayHasKey($key, $register, self::REGISTER . " must hold a '{$key}' key");
         }
 

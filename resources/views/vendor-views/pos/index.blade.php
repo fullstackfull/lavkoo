@@ -124,7 +124,7 @@
                             <div class="position-relative custom_dropdown_wrapper">
                                 <div class="form-control custom_dropdown_toggle d-flex gap-2 justify-content-between align-items-center min-h-40 h-auto overflow-wrap-anywhere">
                                     <span class="selected_text">
-                                        {{ $userId == 0 ? translate('Walk-In-Customer') : ($customers->firstWhere('id', $userId)->f_name ?? '') . ' ' . ($customers->firstWhere('id', $userId)->l_name ?? '') }}
+                                        {{ $userId == 0 ? translate('Walk-In-Customer') : ($summaryData['currentCustomerData']->f_name ?? '') . ' ' . ($summaryData['currentCustomerData']->l_name ?? '') }}
                                     </span>
                                     <i class="fi fi-sr-angle-down fs-12"></i>
                                 </div>
@@ -193,6 +193,9 @@
     <span id="route-vendor-pos-view-hold-orders" data-url="{{ route('vendor.pos.view-hold-orders') }}"></span>
     <span id="route-vendor-products-search-product" data-url="{{ route('vendor.pos.search-product') }}"></span>
     <span id="route-vendor-pos-change-customer" data-url="{{ route('vendor.pos.change-customer') }}"></span>
+    @if($findsCustomersByNumber)
+        <span id="route-vendor-pos-customer-by-number" data-url="{{ route('vendor.pos.customer-by-number') }}"></span>
+    @endif
     <span id="route-vendor-pos-update-discount" data-url="{{ route('vendor.pos.update-discount') }}"></span>
     <span id="route-vendor-pos-coupon-discount" data-url="{{ route('vendor.pos.coupon-discount') }}"></span>
     <span id="route-vendor-pos-cancel-order" data-url="{{ route('vendor.pos.cancel-order') }}"></span>

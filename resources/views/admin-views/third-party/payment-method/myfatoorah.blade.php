@@ -422,6 +422,8 @@
                                 </tr>
 
                                 @if($attempt->status === 'paid')
+                                    {{-- A payment in dinars is given back in fils, whatever currency the platform itself trades in. --}}
+                                    @php($smallestRefund = \App\Services\MyFatoorah\RefundMoney::smallestUnitOf($attempt->captured_currency ?? $attempt->expected_currency))
                                     <tr class="collapse" id="refund-{{ $attempt->id }}">
                                         <td colspan="9" class="bg-light">
                                             <form action="{{ route('admin.third-party.payment-method.myfatoorah.attempts.refund', $attempt->id) }}"
@@ -429,7 +431,7 @@
                                                 @csrf
                                                 <div class="col-md-2">
                                                     <label class="form-label">{{ translate('amount') }}</label>
-                                                    <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="0.01" name="amount" class="form-control form-control-sm"
+                                                    <input type="number" step="{{ min($smallestRefund, smallestUnitOfTheDefaultCurrency()) }}" min="{{ $smallestRefund }}" name="amount" class="form-control form-control-sm"
                                                            value="{{ $attempt->captured_amount ?? $attempt->expected_amount }}" required>
                                                 </div>
                                                 <div class="col-md-6">

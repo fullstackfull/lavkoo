@@ -6,7 +6,9 @@ use App\Models\ProviderFulfillmentItem;
 use App\Models\ProviderProductMapping;
 use App\Services\Fulfillment\Contracts\ProviderIdentity;
 use App\Services\Fulfillment\Exceptions\UnknownFulfillmentSourceException;
+use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\ProviderCurrency;
+use App\Services\Fulfillment\Support\RowsOfAnAccount;
 use App\Services\Fulfillment\Support\WhatAMarketsOwnGoodsAreFulfilledBy;
 use App\Services\Fulfillment\Support\WhatAnUnknownSourceDoes;
 use App\Services\Storefront\StorefrontCatalog;
@@ -34,7 +36,9 @@ use Illuminate\Support\Facades\Schema;
  *
  * The snapshot also records WHERE it was placed: the market of the product and the id of the carrier account that market's shipments run
  * against (C-04). Both are nullable and both are written only from the day the migration runs; a row that carries neither is an order
- * placed before markets existed, and the rule for reading one is {@see OwnershipHistory}.
+ * placed before markets existed, and the rule for reading one is {@see OwnershipHistory}. The codes frozen beside that account are read from
+ * ITS list, because two accounts of one carrier number their items from the same beginning, and the total is stated in the money that market
+ * sells in ({@see ProviderCurrency::forMarket()}): the order itself says which money that is only after its lines are written.
  */
 class OrderItemOwnershipSnapshotter
 {
@@ -89,15 +93,16 @@ class OrderItemOwnershipSnapshotter
             return null;
         }
 
+        $market = $this->marketOf($product);
+        $account = $provider === null ? null : $this->accountOf($provider, $market);
         $variantKey = (string) ($variant ?? '');
-        $mapping = $provider === null ? null : $this->mappingFor($provider, (int) $product['id'], $variantKey);
+        $mapping = $provider === null ? null : $this->mappingFor($provider, $account, (int) $product['id'], $variantKey);
         $variation = $this->variationEntry($product, $variantKey);
         $lineTotalStored = $netAmount + ($taxModel === 'exclude' ? $lineTax : 0.0);
-        $lineTotal = $this->currency->fromStored($lineTotalStored);
+        $currency = $this->currency->forMarket($market);
+        $lineTotal = $currency->fromStored($lineTotalStored);
 
-        $market = $this->marketOf($product);
-
-        return ProviderFulfillmentItem::create($this->whereItWasPlaced($market, $provider) + [
+        return ProviderFulfillmentItem::create($this->whereItWasPlaced($market, $account) + [
             'order_id' => $orderId,
             'order_detail_id' => $orderDetailId,
             'product_id' => (int) $product['id'],
@@ -135,6 +140,7 @@ class OrderItemOwnershipSnapshotter
                     'supplier_cost' => $mapping->supplier_cost,
                     'supplier_cost_currency' => $mapping->supplier_cost_currency,
                 ],
+                'currency' => $currency->code(),
                 'currency_converted' => $lineTotal !== null,
             ],
         ]);
@@ -169,8 +175,9 @@ class OrderItemOwnershipSnapshotter
         $variantKey = (string) ($variant ?? '');
         $variation = $this->variationEntry($product, $variantKey);
         $lineTotalStored = $netAmount + ($taxModel === 'exclude' ? $lineTax : 0.0);
-        $lineTotal = $this->currency->fromStored($lineTotalStored);
         $market = $this->marketOf($product);
+        $currency = $this->currency->forMarket($market);
+        $lineTotal = $currency->fromStored($lineTotalStored);
 
         return ProviderFulfillmentItem::create($this->whereItWasPlaced($market, null) + [
             'order_id' => $orderId,
@@ -204,6 +211,7 @@ class OrderItemOwnershipSnapshotter
                 ],
                 'variation' => $variation,
                 'mapping' => null,
+                'currency' => $currency->code(),
                 'currency_converted' => $lineTotal !== null,
             ],
         ]);
@@ -276,7 +284,7 @@ class OrderItemOwnershipSnapshotter
      *
      * @return array<string, mixed>
      */
-    private function whereItWasPlaced(?string $market, ?ProviderIdentity $provider): array
+    private function whereItWasPlaced(?string $market, ?ProviderConfig $account): array
     {
         $row = [];
 
@@ -284,19 +292,27 @@ class OrderItemOwnershipSnapshotter
             $row[OwnershipHistory::MARKET] = $market;
         }
 
-        if (Schema::hasColumn('provider_fulfillment_items', OwnershipHistory::ACCOUNT)) {
-            $row[OwnershipHistory::ACCOUNT] = $provider === null
-                ? null
-                : $this->connections->accountIdFor(provider: $provider, country: $market);
+        if ($account !== null) {
+            $row[OwnershipHistory::ACCOUNT] = $account->accountId;
         }
 
         return $row;
     }
 
-    /** The variant's own mapping first, then the whole-product mapping, never another provider's. */
-    private function mappingFor(ProviderIdentity $provider, int $productId, string $variantKey): ?ProviderProductMapping
+    /**
+     * The account this market's shipments run against, or null where the table has no column to name one: such a line will be read as the
+     * platform-wide account's, so that account's list is also the one its codes come from.
+     */
+    private function accountOf(ProviderIdentity $provider, ?string $market): ?ProviderConfig
     {
-        $candidates = ProviderProductMapping::where('provider', $provider->code())
+        return Schema::hasColumn('provider_fulfillment_items', OwnershipHistory::ACCOUNT) ? $this->connections->config($provider, $market) : null;
+    }
+
+    /** The variant's own mapping first, then the whole-product mapping, never another provider's and never from another account's list. */
+    private function mappingFor(ProviderIdentity $provider, ?ProviderConfig $account, int $productId, string $variantKey): ?ProviderProductMapping
+    {
+        $candidates = RowsOfAnAccount::narrow(ProviderProductMapping::query(), $account?->country ?? RowsOfAnAccount::PLATFORM_WIDE)
+            ->where('provider', $provider->code())
             ->where('product_id', $productId)
             ->whereIn('variant_key', array_unique([$variantKey, '']))
             ->get();

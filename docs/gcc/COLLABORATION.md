@@ -81,6 +81,14 @@ Explicit approvals still required:
 
 **PRODUCTION**: requires separate explicit approval. A pushed commit or merged PR is *not* permission to deploy.
 
+**ORDER**: an approval is committed before the merge it allows. Write the owner's words into `DECISIONS.md` or
+`OWNER_DECISION_REGISTER.md`, push that commit, and merge only then. A date typed into a text proves no order; the commit does. An
+approval that is written down afterwards is still recorded, as a later confirmation.
+[`WHAT-EACH-MERGE-RESTS-ON.md`](./WHAT-EACH-MERGE-RESTS-ON.md) reads the history by this rule and names the merges that broke it. A new
+dated heading in `DECISIONS.md`, `OWNER_DECISION_REGISTER.md` or `STATUS.md` needs an entry in
+`tools/data/approvals-and-merges.json`: the commits it allowed, the reason the history cannot place it, or that it approves nothing. CI
+fails without one. An approval that names one branch allows no merge of another branch.
+
 ## Shared project resume instruction
 
 "Open `fullstackfull/lavkoo/docs/gcc/README.md`, read the decisions/status/collaboration rules and last handoffs, check current repo/PR SHAs, then continue only the currently approved phase. Save every deliverable to GitHub and push immediately. Never assume a previous Claude chat is authoritative over the repository."

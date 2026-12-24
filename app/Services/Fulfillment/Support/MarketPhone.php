@@ -138,7 +138,7 @@ final class MarketPhone
     }
 
     /** The digits of a spelling, Arabic-Indic, Persian and full-width ones included, as ASCII digits. */
-    private static function asciiDigits(string $raw): string
+    public static function asciiDigits(string $raw): string
     {
         $ascii = strtr($raw, [
             '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',

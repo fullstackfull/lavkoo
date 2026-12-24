@@ -10,6 +10,9 @@ use Throwable;
  * Keeps the four operational timestamps per provider capability that the Integration Center shows:
  * last received update, last success, last failure, last reconciliation. Bookkeeping only — it never
  * throws into the work it describes.
+ *
+ * Each account of a carrier has its own: a country whose account cannot be reached must not read as reached because another country's was.
+ * This recorder writes the platform-wide account's, and `ofAccount()` gives the one that writes a country's.
  */
 final class ProviderSyncRecorder
 {
@@ -25,6 +28,17 @@ final class ProviderSyncRecorder
     /** Not a provider: the per-minute sweep's heartbeat is recorded under this owner so a stopped scheduler is visible. */
     public const SYSTEM = 'system';
     public const SWEEP = 'sweep';
+
+    private string $country = RowsOfAnAccount::PLATFORM_WIDE;
+
+    /** The recorder of the account of this country, '' being the platform-wide one. */
+    public function ofAccount(string $country): self
+    {
+        $recorder = clone $this;
+        $recorder->country = $country;
+
+        return $recorder;
+    }
 
     public function attempted(string $provider, string $capability): void
     {
@@ -65,7 +79,7 @@ final class ProviderSyncRecorder
     private function touch(string $provider, string $capability, array $values): void
     {
         try {
-            ProviderSyncState::updateOrCreate(['provider' => $provider, 'capability' => $capability], $values);
+            ProviderSyncState::updateOrCreate(['provider' => $provider, 'capability' => $capability] + RowsOfAnAccount::stamp($this->country), $values);
         } catch (Throwable $exception) {
             Log::warning('Provider sync state not recorded', [
                 'provider' => $provider,

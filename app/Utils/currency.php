@@ -504,6 +504,22 @@ if (!function_exists('walletBalanceMoney')) {
     }
 }
 
+if (!function_exists('webWalletBalanceMoney')) {
+    /**
+     * The same balance for the customer it belongs to, written while one market is being served: a top-up is settled, and its e-mail is written, in the
+     * storefront it was paid in. A balance over every market is in the platform's own money there too, and not in that market's.
+     *
+     * @param object|array<string, mixed>|null $movement
+     */
+    function webWalletBalanceMoney(object|array|null $movement, string|int|float|null $amount = 0): string
+    {
+        return app(StorefrontCurrency::class)->withinOrder(
+            order: [],
+            callback: fn (): string => webOrderMoney(order: WalletRowMoney::ofTheBalance($movement), amount: $amount),
+        );
+    }
+}
+
 if (!function_exists('productMoney')) {
     /**
      * One amount of one product, written in the money that product's catalogue is priced in.
