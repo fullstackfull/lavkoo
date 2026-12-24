@@ -91,7 +91,9 @@ class BusinessPageRepository implements BusinessPageRepositoryInterface
     public function update(string $id, array $data): bool
     {
         cacheRemoveByType(type: 'business_pages');
-        return $this->businessPage->find($id)->update($data);
+        $businessPage = $this->businessPage->find($id);
+
+        return $businessPage ? $businessPage->update($data) : false;
     }
 
     public function updateWhere(array $params, array $data): bool

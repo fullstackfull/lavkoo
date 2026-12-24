@@ -367,8 +367,16 @@ class ASummaryOfTheTransactionReportTotalsItsOwnColumnsTest extends TestCase
                 [...$sources, 'app/Services/Admin/Reports/TransectionReportPdfService.php'],
             ));
 
+            // BOTH ways a figure reaches these views, because the money moved and this guard had to follow it: `$data[...]` is the order
+            // COUNTS, and `$block['totals'][...]` is every money row, one block per currency -- the decision recorded at
+            // App\Services\Admin\Reports\HowATotalOverManyCurrenciesIsPrinted. Reading only the first would leave all 27 money cells
+            // of the two documents guarded by nothing.
             preg_match_all("/\\\$data\['([a-z_]+)'\]/", $view, $read);
+            preg_match_all("/\\\$block\['totals'\]\['([a-z_]+)'\]/", $view, $readFromBlock);
+            $read[1] = [...$read[1], ...$readFromBlock[1]];
+
             $this->assertNotEmpty($read[1], "no figure was read out of the {$panel} document, so this guard measures nothing");
+            $this->assertNotEmpty($readFromBlock[1], "no money was read out of the {$panel} document, so this guard measures nothing");
 
             foreach (array_unique($read[1]) as $figure) {
                 $this->assertStringContainsString(

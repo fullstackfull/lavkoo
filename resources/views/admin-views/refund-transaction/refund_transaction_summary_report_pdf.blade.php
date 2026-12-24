@@ -355,13 +355,23 @@
                 </tr>
                 </thead>
                 <tbody>
+@foreach($data['total_refund_blocks'] as $block)
+@if(count($data['total_refund_blocks']) > 1)
+                <tr>
+                    <td class="pl-0 pr-0"></td>
+                    <td colspan="2" class="bold black">{{ translate('totals') }} &mdash; {{ orderCurrencyCode(order: $block) }}</td>
+                </tr>
+@endif
                 <tr>
                     <td class="text-center">1</td>
                     <td>{{translate('total_refund_amount')}}</td>
                     <td class="text-right">
-                        {{ \App\Utils\BackEndHelper::set_symbol(\App\Utils\BackEndHelper::usd_to_currency($data['total_refund'])) }}
+                        {{ $block['currency_code'] === null
+                            ? \App\Utils\BackEndHelper::set_symbol(\App\Utils\BackEndHelper::usd_to_currency($block['total_refund']))
+                            : orderMoney(order: $block, amount: $block['total_refund']) }}
                     </td>
                 </tr>
+@endforeach
                 </tbody>
             </table>
         </td>

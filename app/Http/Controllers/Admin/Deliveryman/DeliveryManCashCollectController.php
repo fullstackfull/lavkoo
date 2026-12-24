@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin\Deliveryman;
 
 use App\Contracts\Repositories\DeliveryManRepositoryInterface;
 use App\Contracts\Repositories\DeliveryManTransactionRepositoryInterface;
-use App\Enums\WebConfigKey;
+use App\Enums\PagedList;
 use App\Events\CashCollectEvent;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\DeliveryManCashCollectRequest;
@@ -42,7 +42,7 @@ class DeliveryManCashCollectController extends BaseController
         $transactions = $this->deliveryManTransactionRepo->getListWhere(
             orderBy: ['id'=>'desc'],
             filters: ['delivery_man_id'=>$request['id']],
-            dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT),
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
 
         return view('admin-views.delivery-man.earning-statement.collect-cash', compact('deliveryMan', 'transactions'));

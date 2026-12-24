@@ -55,7 +55,9 @@ class RefundStatusRepository implements RefundStatusRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->refundStatus->find($id)->update($data);
+        $refundStatus = $this->refundStatus->find($id);
+
+        return $refundStatus ? $refundStatus->update($data) : false;
     }
 
     public function delete(array $params): bool

@@ -45,18 +45,18 @@
             @csrf
 
             <div class="row g-3 mb-4">
-                @foreach (json_decode($companyReliabilityData?->value ?? '') as  $key => $value)
-                    <input type="hidden" name="item_{{ $key + 1 }}" value="{{ $value->item }}">
+                @foreach (settingRowList($companyReliabilityData) as $key => $value)
+                    <input type="hidden" name="item_{{ $key + 1 }}" value="{{ $value['item'] }}">
                     <div class="col-lg-6">
                         <div class="card">
                             <div class="card-body">
                                 <div
                                     class="d-flex gap-3 flex-wrap justify-content-between align-items-center mb-3 mb-sm-20">
-                                    <h3 class="mb-0">{{ translate($value->item) }}</h3>
+                                    <h3 class="mb-0">{{ translate($value['item']) }}</h3>
                                     <div class="d-flex align-items-center gap-2">
                                         <label class="text-dark" for="">{{ translate('show_this_card') }}</label>
                                         <input class="form-check-input checkbox--input checkbox--input_lg"
-                                               type="checkbox" name="status_{{ $key + 1 }}" id="" value="1" {{ $value->status == 1 ? 'checked' : '' }}>
+                                               type="checkbox" name="status_{{ $key + 1 }}" id="" value="1" {{ $value['status'] == 1 ? 'checked' : '' }}>
                                     </div>
                                 </div>
                                 <div class="bg-section rounded p-12 p-sm-20 d-flex flex-column gap-sm-20 gap-3">
@@ -71,7 +71,7 @@
                                             <input type="file" name="image_{{ $key + 1 }}"
                                                    class="upload-file__input single_file_input"
                                                    data-max-size="{{ getFileUploadMaxSize() }}"
-                                                   data-required-msg="{{ translate($value->item . '_image_field_name_is_required') }}"
+                                                   data-required-msg="{{ translate($value['item'] . '_image_field_name_is_required') }}"
                                                    accept="{{ getFileUploadFormats(skip: '.svg') }}" value="">
                                             <div
                                                 class="upload-file__wrapper bg-section">
@@ -89,8 +89,8 @@
                                                 </div>
                                                 @php
                                                     $imageArray = [
-                                                        'image_name' => $value?->image->image_name ?? $value?->image,
-                                                        'storage' => $value?->image?->storage ?? 'public',
+                                                        'image_name' => is_array($value['image'] ?? null) ? ($value['image']['image_name'] ?? '') : ($value['image'] ?? ''),
+                                                        'storage' => is_array($value['image'] ?? null) ? ($value['image']['storage'] ?? 'public') : 'public',
                                                     ];
                                                     $imagePath = storageLink('company-reliability',$imageArray['image_name'],$imageArray['storage']);
                                                 @endphp
@@ -123,7 +123,7 @@
                                             <i class="fi fi-sr-info"></i>
                                         </span>
                                         </label>
-                                        <input type="text" class="form-control" name="title_{{ $key + 1 }}" value="{{$value->title}}"
+                                        <input type="text" class="form-control" name="title_{{ $key + 1 }}" value="{{$value['title']}}"
                                                placeholder="{{ translate('type_your_title_text') }}"
                                                data-required-msg="{{ translate('title_field_name_is_required') }}"
                                                data-maxlength="40">

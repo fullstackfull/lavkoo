@@ -8,6 +8,7 @@ use App\Models\CategoryShippingCost;
 use App\Models\ShippingType;
 use App\Traits\SellerOwnedRecords;
 use App\Utils\Convert;
+use App\Services\Money\TheStoresExchangeRate;
 use App\Utils\Helpers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -129,6 +130,10 @@ class shippingController extends Controller
 
         if ($validator->errors()->count() > 0) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)]);
+        }
+
+        if (!TheStoresExchangeRate::isUsable()) {
+            return response()->json(['message' => translate('no_exchange_rate_is_recorded_for_this_store')], 403);
         }
         if (isset($request->ids)) {
             $categoryShippingCosts = CategoryShippingCost::where('seller_id', $seller_id)->whereIn('id', $request->ids)->get()->keyBy('id');

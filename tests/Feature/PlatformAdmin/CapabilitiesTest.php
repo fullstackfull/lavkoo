@@ -37,13 +37,34 @@ class CapabilitiesTest extends PlatformAdminTestCase
         'platform_admin.sessions.list' => 'sessions',
         'platform_admin.sessions.end_others' => 'sessions',
         'platform_admin.session.revoke' => 'sessions',
+        // Daily operations (GCC-20 level 2): a capability of its own per action, never a read's. The READ of a part and the ACT on it share one key --
+        // an operator who may assign an issue may see what they assign -- and the level is what tells the two classes apart, not the key.
+        'platform_admin.support_issues.view' => PlatformAdminGrant::CAPABILITY_SUPPORT_ASSIGNMENT,
+        'platform_admin.support_issues.assign' => PlatformAdminGrant::CAPABILITY_SUPPORT_ASSIGNMENT,
+        'platform_admin.stock_reviews.view' => PlatformAdminGrant::CAPABILITY_STOCK_REVIEWS,
+        'platform_admin.stock_reviews.ask' => PlatformAdminGrant::CAPABILITY_STOCK_REVIEWS,
+        'platform_admin.alerts.acknowledge' => PlatformAdminGrant::CAPABILITY_ALERT_ACKNOWLEDGEMENT,
+        'platform_admin.market_notes.view' => PlatformAdminGrant::CAPABILITY_MARKET_NOTES,
+        'platform_admin.market_notes.write' => PlatformAdminGrant::CAPABILITY_MARKET_NOTES,
+        'platform_admin.market_settings.view' => PlatformAdminGrant::CAPABILITY_MARKET_SETTINGS,
+        'platform_admin.market_settings.write' => PlatformAdminGrant::CAPABILITY_MARKET_SETTINGS,
+        'platform_admin.seller_task_approvals.view' => PlatformAdminGrant::CAPABILITY_SELLER_TASK_APPROVALS,
+        'platform_admin.seller_task_approvals.decide' => PlatformAdminGrant::CAPABILITY_SELLER_TASK_APPROVALS,
     ];
 
     /** What every admin who holds a grant may always do: say who they are, sign out, and prove the second factor again; and the two steps of the sign-in, which come before there is a grant to read. */
     private const NEVER_GATED = ['platform_admin.me.view', 'platform_admin.auth.logout', 'platform_admin.auth.step_up', 'platform_admin.auth.login', 'platform_admin.auth.mfa'];
 
-    /** The routes that carry a second guard on top of their capability: a second factor proved minutes ago (L-15). */
-    private const STEP_UP_ROUTES = ['platform_admin.exports.orders'];
+    /** The routes that carry a second guard on top of their capability: a second factor proved minutes ago (L-15, and every act of level 2 that writes). */
+    private const STEP_UP_ROUTES = [
+        'platform_admin.exports.orders',
+        'platform_admin.support_issues.assign',
+        'platform_admin.stock_reviews.ask',
+        'platform_admin.alerts.acknowledge',
+        'platform_admin.market_notes.write',
+        'platform_admin.market_settings.write',
+        'platform_admin.seller_task_approvals.decide',
+    ];
 
     public function test_every_route_of_the_api_is_either_gated_by_one_capability_or_never_gated(): void
     {
@@ -80,6 +101,12 @@ class CapabilitiesTest extends PlatformAdminTestCase
             $middleware = $route->gatherMiddleware();
             $expected = ['platform_admin', 'platform_admin_auth', 'platform_admin_can:' . self::CAPABILITY_OF[$route->getName()]];
 
+            // The CAPABILITY comes before the level, and this test is the one that says so: an operator who does not hold the key is told which key,
+            // and this walk keeps meaning what it meant before a second class of act existed.
+            if ($this->levelAskedBy($route) > PlatformAdminGrant::LEVEL_MONITOR) {
+                $expected[] = 'platform_admin_level:' . $this->levelAskedBy($route);
+            }
+
             if (in_array($route->getName(), self::STEP_UP_ROUTES, true)) {
                 $expected[] = 'platform_admin_step_up';
             }
@@ -92,12 +119,15 @@ class CapabilitiesTest extends PlatformAdminTestCase
     {
         $this->mintToken($this->platformAdmin());
         foreach (PlatformAdminGrant::CAPABILITIES as $granted) {
-            $admin = $this->platformAdmin(grantOverrides: ['capabilities' => json_encode([$granted])]);
-            $token = $this->mintToken($admin);
+            // One token per grantable LEVEL, each holding that one capability, so every route is asked at the level it declares. A walk that held one
+            // level-1 token would read an act of daily operations refusing for its CLASS as the capability refusal this test is about -- which is a
+            // test passing for the wrong reason, not a test.
+            $tokens = $this->tokensForEveryLevel(capabilities: [$granted]);
 
             foreach ($this->routesToWalk() as $route) {
                 [$method, $uri] = $this->requestTo($route);
                 $needs = self::CAPABILITY_OF[$route->getName()] ?? null;
+                $token = $this->tokenReaching($route, $tokens);
 
                 $response = $this->json($method, $uri, [], $this->bearer($token));
 
@@ -114,12 +144,12 @@ class CapabilitiesTest extends PlatformAdminTestCase
     public function test_a_grant_that_names_every_capability_is_refused_nothing(): void
     {
         $this->mintToken($this->platformAdmin());
-        $token = $this->mintToken($this->platformAdmin(grantOverrides: ['capabilities' => json_encode(PlatformAdminGrant::CAPABILITIES)]));
+        $tokens = $this->tokensForEveryLevel();
 
         foreach ($this->routesToWalk() as $route) {
             [$method, $uri] = $this->requestTo($route);
 
-            $status = $this->json($method, $uri, [], $this->bearer($token))->getStatusCode();
+            $status = $this->json($method, $uri, [], $this->bearer($this->tokenReaching($route, $tokens)))->getStatusCode();
 
             $this->assertNotContains($status, [401, 403], "{$method} {$uri}");
         }

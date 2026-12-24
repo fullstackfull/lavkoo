@@ -4,6 +4,7 @@ namespace App\Http\Controllers\RestAPI\v3\seller;
 
 use App\Contracts\Repositories\OrderRepositoryInterface;
 use App\Services\Marketplace\SellerMarketScope;
+use App\Services\Money\TheStoresExchangeRate;
 use App\Services\Marketplace\PayoutService;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\ReviewRepositoryInterface;
@@ -255,6 +256,14 @@ class SellerController extends Controller
     public function shop_info_update(ShopInfoUpdateRequest $request): JsonResponse
     {
         $seller = $request->seller;
+
+        // Before the banners are uploaded, not after: a refused request must not leave files on the disk it then does nothing with,
+        // which is the shape `AsellersKycSubmitTest` records as wrong one surface over. Narrowed to the two fields that are CONVERTED,
+        // so a seller changing only a logo or a shop name is not refused for a rate they are not asking the platform to use.
+        if (($request->has('minimum_order_amount') || $request->has('free_delivery_over_amount')) && !TheStoresExchangeRate::isUsable()) {
+            return response()->json(['message' => translate('no_exchange_rate_is_recorded_for_this_store')], 403);
+        }
+
         $shop = Shop::where(['seller_id' => $seller['id']])->first();
 
         $old_bottom_banner = $shop->bottom_banner;

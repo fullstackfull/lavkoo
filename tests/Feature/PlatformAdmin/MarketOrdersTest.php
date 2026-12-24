@@ -6,6 +6,7 @@ use App\Console\Commands\PlatformAdminGrantCommand;
 use App\Models\PlatformAdminGrant;
 use App\Services\PlatformAdmin\PlatformMarketFigures;
 use Carbon\Carbon;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
@@ -24,7 +25,10 @@ use Tests\Support\SeedsPlatformMarketData;
  *  - NO CUSTOMER is in it. An order gives its id, its status, when it was placed and how many lines it has, and nothing else: the owner has not yet
  *    decided what personal data a list of this API may show (L-13, open decision), so none is shown and none is even read;
  *  - reading the rows one by one is a capability of its own. A grant that names no capability does NOT include it, so nobody acquired the right to
- *    read a market's orders because a release shipped.
+ *    read a market's orders because a release shipped;
+ *  - WHOSE each order is, and one company at a time. The company is the order's own `legal_entity_id`, the column the sales and tax figures group by
+ *    and the export already writes, so a Saudi report showing two companies' rows and the list beneath it cannot disagree about who sold an order
+ *    (L-13's entity partition). A market records exactly ONE company, so the ids a list may be narrowed to are the ones its own orders name.
  */
 class MarketOrdersTest extends PlatformAdminTestCase
 {
@@ -32,6 +36,12 @@ class MarketOrdersTest extends PlatformAdminTestCase
     use SeedsPlatformMarketData;
 
     private const URL = self::PREFIX . '/orders';
+
+    /** The company Saudi Arabia sells through, as `legal_entities` records it: one row for the country, which is the rule the table enforces. */
+    private const SAUDI_COMPANY = 1;
+
+    /** The Emirates' company, which sold one of Saudi Arabia's orders -- a cross-border sale, and the only way a market's figures name two companies. */
+    private const EMIRATES_COMPANY = 2;
 
     private ?string $owner = null;
 
@@ -48,12 +58,12 @@ class MarketOrdersTest extends PlatformAdminTestCase
 
         $response->assertOk();
         $this->assertSame([
-            ['id' => 16, 'status' => 'processing', 'placed_at' => $this->zulu('2026-11-17 18:00:00'), 'lines' => 1],
-            ['id' => 1, 'status' => 'pending', 'placed_at' => $this->zulu('2026-11-17 09:00:00'), 'lines' => 1],
-            ['id' => 2, 'status' => 'confirmed', 'placed_at' => $this->zulu('2026-11-15 10:00:00'), 'lines' => 2],
-            ['id' => 3, 'status' => 'delivered', 'placed_at' => $this->zulu('2026-11-10 10:00:00'), 'lines' => 1],
-            ['id' => 14, 'status' => 'delivered', 'placed_at' => $this->zulu('2026-10-19 00:00:00'), 'lines' => 1],
-        ], $response->json('data.orders'));
+            ['id' => 16, 'status' => 'processing', 'placed_at' => $this->zulu('2026-11-17 18:00:00'), 'lines' => 1, 'legal_entity_id' => null],
+            ['id' => 1, 'status' => 'pending', 'placed_at' => $this->zulu('2026-11-17 09:00:00'), 'lines' => 1, 'legal_entity_id' => null],
+            ['id' => 2, 'status' => 'confirmed', 'placed_at' => $this->zulu('2026-11-15 10:00:00'), 'lines' => 2, 'legal_entity_id' => null],
+            ['id' => 3, 'status' => 'delivered', 'placed_at' => $this->zulu('2026-11-10 10:00:00'), 'lines' => 1, 'legal_entity_id' => null],
+            ['id' => 14, 'status' => 'delivered', 'placed_at' => $this->zulu('2026-10-19 00:00:00'), 'lines' => 1, 'legal_entity_id' => null],
+        ], $response->json('data.orders'), 'this world runs no legal entity migration, so every order records no company and says so');
         $this->assertSame('SA', $response->json('data.market'));
         $this->assertSame(PlatformMarketFigures::ORDER_ATTRIBUTION, $response->json('data.attribution'));
         $this->assertSame(['page' => 1, 'per_page' => 25, 'has_more' => false], $response->json('meta'));
@@ -318,6 +328,280 @@ class MarketOrdersTest extends PlatformAdminTestCase
         $line = DB::table('platform_admin_audit_logs')->orderByDesc('id')->first();
         $this->assertSame('orders.view', $line->action);
         $this->assertSame('SA', $line->market, 'the trail says which market was asked for, which is the point of auditing a refusal');
+    }
+
+
+    public function test_an_installation_whose_orders_record_no_company_answers_null_for_every_one_and_never_reads_the_column(): void
+    {
+        $this->assertFalse(Schema::hasColumn('orders', 'legal_entity_id'), 'this world is the installation whose legal entity migration has not run');
+
+        $statements = $this->statementsRunBy(function (): void {
+            $response = $this->orders('?market=SA');
+
+            $response->assertOk();
+            $this->assertSame(
+                [null, null, null, null, null],
+                array_column((array) $response->json('data.orders'), 'legal_entity_id'),
+                'null is "no company is recorded here" and never a claim that nobody sold the order',
+            );
+            $this->assertSame([
+                'id' => null,
+                'name' => null,
+                'recorded' => false,
+                'attribution' => PlatformMarketFigures::ORDER_COMPANY_ATTRIBUTION,
+            ], $response->json('data.legal_entity'), 'the answer says the column is not recorded rather than leaving a reader to guess');
+        });
+
+        $reads = $this->withoutAuditTrail($this->withoutSchemaChecks($statements));
+        $this->assertNotEmpty($reads);
+
+        foreach ($reads as $sql) {
+            $this->assertStringNotContainsString('orders.legal_entity_id', $sql, 'a column this installation has not got is never quoted at it: ' . $sql);
+        }
+        $this->assertStringContainsString(
+            'NULL AS legal_entity_id',
+            implode(' | ', $reads),
+            'the answer carries the key all the same, as the constant NULL: an alias is not an identifier, and a page that simply left the key out would read as a page of an older server',
+        );
+    }
+
+    public function test_an_empty_legal_entity_is_no_company_asked_for_and_not_a_company_that_is_not_one(): void
+    {
+        $this->recordTheCompanies();
+
+        $response = $this->orders('?market=SA&legal_entity=');
+
+        $response->assertOk();
+        $this->assertNull($response->json('data.legal_entity.id'), 'an empty value is absent here, because this application converts every empty string of every request to null (ConvertEmptyStringsToNull), exactly as an empty market is absent');
+        $this->assertCount(5, (array) $response->json('data.orders'), 'so nothing is narrowed');
+    }
+
+    public function test_a_company_id_written_with_a_space_around_it_is_still_that_company(): void
+    {
+        $this->recordTheCompanies();
+
+        $response = $this->orders('?market=SA&legal_entity=%20' . self::SAUDI_COMPANY . '%20');
+
+        $response->assertOk();
+        $this->assertSame(self::SAUDI_COMPANY, $response->json('data.legal_entity.id'), 'the value is trimmed before it is read, as this API trims the severity and the market');
+        $this->assertSame([1, 2], array_map('intval', array_column((array) $response->json('data.orders'), 'id')));
+    }
+
+    public function test_every_order_names_the_company_that_sold_it_and_the_answer_names_the_rule(): void
+    {
+        $this->recordTheCompanies();
+
+        $response = $this->orders('?market=SA');
+
+        $response->assertOk();
+        $this->assertSame([
+            16 => self::EMIRATES_COMPANY,
+            1 => self::SAUDI_COMPANY,
+            2 => self::SAUDI_COMPANY,
+            3 => null,
+            14 => null,
+        ], $this->companiesOfTheListedOrders(response: $response), 'every row carries whose order it is, and an order that records no company carries null');
+
+        $this->assertSame([
+            'id' => null,
+            'name' => null,
+            'recorded' => true,
+            'attribution' => PlatformMarketFigures::ORDER_COMPANY_ATTRIBUTION,
+        ], $response->json('data.legal_entity'), 'nothing was asked for, so nothing is narrowed, and the rule is named all the same');
+        $this->assertSame(
+            ['rule' => 'order_legal_entity', 'via' => 'orders.legal_entity_id'],
+            PlatformMarketFigures::ORDER_COMPANY_ATTRIBUTION,
+            'the rule is the ORDER\'s own company and never the registry\'s one row for the country',
+        );
+    }
+
+    public function test_a_market_is_narrowed_to_one_selling_company_and_the_other_companys_orders_are_not_on_the_page(): void
+    {
+        $this->recordTheCompanies();
+
+        $saudi = $this->orders('?market=SA&legal_entity=' . self::SAUDI_COMPANY);
+        $emirates = $this->orders('?market=SA&legal_entity=' . self::EMIRATES_COMPANY);
+
+        $saudi->assertOk();
+        $this->assertSame([1, 2], array_map('intval', array_column((array) $saudi->json('data.orders'), 'id')));
+        $this->assertSame([
+            'id' => self::SAUDI_COMPANY,
+            'name' => 'Lavkoo Trading Company',
+            'recorded' => true,
+            'attribution' => PlatformMarketFigures::ORDER_COMPANY_ATTRIBUTION,
+        ], $saudi->json('data.legal_entity'), 'the answer names the company it was narrowed to, by the id and by the name the registry holds');
+
+        $emirates->assertOk();
+        $this->assertSame([16], array_map('intval', array_column((array) $emirates->json('data.orders'), 'id')), 'the cross-border sale, and only it');
+        $this->assertSame('Lavkoo Emirates', $emirates->json('data.legal_entity.name'));
+
+        $this->assertSame(
+            [16, 1, 2, 3, 14],
+            array_map('intval', array_column((array) $this->orders('?market=SA')->json('data.orders'), 'id')),
+            'narrowing narrows the page and changes no order\'s market: the unfiltered list is what it was',
+        );
+    }
+
+    public function test_the_narrowed_list_is_as_long_as_the_markets_own_sales_figure_for_that_company(): void
+    {
+        $this->recordTheCompanies();
+        DB::table('orders')->whereIn('id', [1, 2, 16])->update(['storefront_country' => 'SA', 'currency_code' => 'SAR', 'currency_rate' => '1']);
+
+        $sales = collect($this->getJson(self::PREFIX . '/reports?market=SA', $this->bearer($this->ownerToken()))->json('data.sales.by_currency'))
+            ->keyBy('legal_entity_id');
+
+        foreach ([self::SAUDI_COMPANY => 2, self::EMIRATES_COMPANY => 1] as $company => $expected) {
+            $listed = (array) $this->orders('?market=SA&legal_entity=' . $company)->json('data.orders');
+
+            $this->assertCount($expected, $listed, "the list of company {$company}");
+            $this->assertSame($expected, $sales[$company]['orders'] ?? null, "and the money figure above it counts the same orders for company {$company}");
+        }
+    }
+
+    public function test_a_company_no_order_of_this_market_names_is_a_422_that_names_the_ones_they_do(): void
+    {
+        $this->recordTheCompanies();
+
+        $response = $this->orders('?market=SA&legal_entity=4040');
+
+        $response->assertStatus(422);
+        $this->assertSame('invalid_legal_entity', $response->json('errors.0.code'));
+        $this->assertSame([self::SAUDI_COMPANY, self::EMIRATES_COMPANY], $response->json('errors.0.valid'), 'the valid ids are the ones this market\'s own orders name');
+        $this->assertNull($response->json('data'), 'a refused read lists nothing');
+    }
+
+    public function test_a_company_only_another_markets_orders_name_is_refused_for_this_one(): void
+    {
+        $this->recordTheCompanies();
+
+        $response = $this->orders('?market=KW&legal_entity=' . self::SAUDI_COMPANY);
+
+        $response->assertStatus(422);
+        $this->assertSame('invalid_legal_entity', $response->json('errors.0.code'));
+        $this->assertSame([], $response->json('errors.0.valid'), 'no order of Kuwait names a company, so there is nothing to narrow it to');
+    }
+
+    #[DataProvider('companiesThatAreNotOne')]
+    public function test_a_legal_entity_that_is_not_an_id_is_the_same_422(string $asked): void
+    {
+        $this->recordTheCompanies();
+
+        $response = $this->orders('?market=SA&legal_entity=' . $asked);
+
+        $response->assertStatus(422);
+        $this->assertSame('invalid_legal_entity', $response->json('errors.0.code'), "[{$asked}]");
+    }
+
+    /** @return array<string, list<string>> */
+    public static function companiesThatAreNotOne(): array
+    {
+        return [
+            'a word' => ['lavkoo'],
+            'a negative id' => ['-1'],
+            'a fraction' => ['1.5'],
+            'zero' => ['0'],
+            'a company of no market at all' => ['9999'],
+            'an id with something after it' => ['1x'],
+        ];
+    }
+
+    public function test_dividing_by_company_is_refused_where_an_order_records_none(): void
+    {
+        $this->assertFalse(Schema::hasColumn('orders', 'legal_entity_id'));
+
+        $response = $this->orders('?market=SA&legal_entity=1');
+
+        $response->assertStatus(409);
+        $this->assertSame('order_legal_entity_not_recorded', $response->json('errors.0.code'));
+        $this->assertNull($response->json('data.orders'), 'the narrowing is refused rather than ignored: the whole market under one company\'s name would be a claim this installation cannot make');
+        $this->orders('?market=SA')->assertOk();
+    }
+
+    public function test_a_market_records_one_company_so_the_ids_a_list_takes_are_its_orders_own(): void
+    {
+        $this->recordTheCompanies();
+
+        $second = null;
+
+        try {
+            DB::table('legal_entities')->insert(['country' => 'SA', 'legal_name' => 'A second Saudi company', 'status' => true, 'created_at' => now(), 'updated_at' => now()]);
+        } catch (QueryException $refused) {
+            $second = $refused;
+        }
+
+        $this->assertNotNull($second, 'legal_entities.country is unique: a market holding two companies is never two rows of the registry');
+        $this->assertSame(
+            [self::SAUDI_COMPANY, self::EMIRATES_COMPANY],
+            $this->figures()->orderCompaniesOfMarket(market: 'SA', from: Carbon::parse('2026-10-19 00:00:00'), before: Carbon::parse('2026-11-18 00:00:00')),
+            'so the set a Saudi list may be narrowed to is read from the orders and holds the Emirates company that sold one of them',
+        );
+    }
+
+    public function test_narrowing_by_company_is_one_statement_too(): void
+    {
+        $this->recordTheCompanies();
+        $this->addSaudiOrders(count: 60);
+        DB::table('orders')->where('id', '>', 2000)->update(['legal_entity_id' => self::SAUDI_COMPANY]);
+
+        $this->orders('?market=SA&legal_entity=' . self::SAUDI_COMPANY)->assertOk();
+        $this->app->forgetScopedInstances();
+        $statements = $this->statementsRunBy(fn () => $this->orders('?market=SA&legal_entity=' . self::SAUDI_COMPANY)->assertOk());
+
+        $reads = array_values(array_filter(
+            $this->withoutAuditTrail($this->withoutSchemaChecks($statements)),
+            static fn (string $sql): bool => str_contains($sql, 'order_details'),
+        ));
+
+        $this->assertCount(2, $reads, 'the page and the set of ids it is validated against, and nothing else: ' . implode(' | ', $reads));
+        foreach ($reads as $sql) {
+            $this->assertStringContainsString('legal_entity_id', $sql);
+        }
+    }
+
+    /**
+     * The world the entity partition needs: the two columns production gets from their own migrations, one company recorded for each of two
+     * countries, and a Saudi list whose orders name both of them.
+     *
+     * Orders 1 and 2 were sold by the Saudi company, order 16 by the Emirates company -- which is what a cross-border sale looks like in the one
+     * place it can: the order's own column. Orders 3 and 14 record no company, as every order of an installation does before the migration runs.
+     */
+    private function recordTheCompanies(): void
+    {
+        foreach (['2026_11_26_100000_add_storefront_snapshot_to_orders_table', '2026_11_27_100100_add_legal_entity_to_orders_table', '2026_11_27_100000_create_legal_entities_table'] as $migration) {
+            (require database_path("migrations/{$migration}.php"))->up();
+        }
+
+        $this->assertTrue(Schema::hasColumn('orders', 'legal_entity_id'), 'the column under test has to be here, or the test proves nothing');
+
+        DB::table('legal_entities')->insert([
+            ['id' => self::SAUDI_COMPANY, 'country' => 'SA', 'legal_name' => 'Lavkoo Trading Company', 'trade_name' => 'Lavkoo Trading Co.', 'status' => true, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => self::EMIRATES_COMPANY, 'country' => 'AE', 'legal_name' => 'Lavkoo Emirates', 'trade_name' => null, 'status' => true, 'created_at' => now(), 'updated_at' => now()],
+        ]);
+        DB::table('orders')->whereIn('id', [1, 2])->update(['legal_entity_id' => self::SAUDI_COMPANY]);
+        DB::table('orders')->where('id', 16)->update(['legal_entity_id' => self::EMIRATES_COMPANY]);
+
+        $this->app->forgetScopedInstances();
+    }
+
+    /**
+     * The listed orders as id => company, in the order they were answered, so that a test asserts both who sold each and the order they came in.
+     *
+     * @return array<int, ?int>
+     */
+    private function companiesOfTheListedOrders(TestResponse $response): array
+    {
+        $listed = [];
+
+        foreach ((array) $response->json('data.orders') as $order) {
+            $listed[(int) $order['id']] = $order['legal_entity_id'] === null ? null : (int) $order['legal_entity_id'];
+        }
+
+        return $listed;
+    }
+
+    private function figures(): PlatformMarketFigures
+    {
+        return $this->app->make(PlatformMarketFigures::class);
     }
 
     /** @return list<int> */

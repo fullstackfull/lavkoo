@@ -8,7 +8,13 @@ lists where they live and states, for each id, whether an answer is recorded in 
 nothing: an id is ANSWERED here only because a file in this tree says so, and the file is named so the answer can be read rather than
 trusted.
 
-- **Questions and decisions:** 60, of which **59 are OPEN** and **1 have a recorded answer**.
+- **Questions and decisions:** 60, of which **57 are OPEN**, **2 are answered in PART** by a decision recorded against a criterion, and
+  **1 have a recorded answer** against their own id.
+- **PART** is not a softer OPEN. It names the question's own id beside the decision record that settles some of it, and the map that
+  joins the two says in writing what is settled and what is not:
+  [`which-decisions-answer-which-questions.json`](tools/data/which-decisions-answer-which-questions.json). A decision recorded under the
+  owner's delegation is headed by the CRITERION it changes, not by a Q- id, so without that map this register reported every one of them
+  as nothing at all.
 - **P0 entries of the gap register:** 29, of which **0 are named by at least one pull request** in [`PR_LEDGER.md`](PR_LEDGER.md).
 - Sources: [`04-owner-questions-q01-q50.md`](audits/2026-11-12-1240-discovery-02-followup/04-owner-questions-q01-q50.md) (Q-01..Q-50 and
   the D-01..D-10 decision pack), [`05-gap-risk-register.md`](audits/2026-11-12-0115-discovery-01/05-gap-risk-register.md) (the R- ids and
@@ -24,10 +30,10 @@ trusted.
 | Q-02 | P1 | هوية البائع عبر الدول: هوية عالمية، أم حساب مستقل لكل دولة | **OPEN** | — |
 | Q-03 | P1 | تفرّد الباركود وSKU وslug، وما يُنسخ عند نسخ منتج بين الدول | **OPEN** | — |
 | Q-04 | P1 | حدود الكوبونات و"أول طلب": لكل متجر أم لكل هوية عبر الدول | **OPEN** | — |
-| Q-05 | P1 | مكافأة الإحالة والنقاط: قواعد ومعدل وصرف لكل سوق | **OPEN** | — |
+| Q-05 | P1 | مكافأة الإحالة والنقاط: قواعد ومعدل وصرف لكل سوق | **PART** | `docs/gcc/DECISIONS.md` — Financial decision 1 — what a loyalty point is worth; Financial decision 5 — what happens when a refund takes back more loyalty points than the customer still holds; Financial decision 11 — what the first-order referral reward pays, when five writers disagree about the unit |
 | Q-06 | P0 | أساس الأرصدة التاريخية السعودية: إعادة بناء من الدفتر أم العمود الحالي | **OPEN** | — |
 | Q-07 | P0 | التقريب وعدد الخانات لكل عملة، وبقاء عرض السعودية بصفر خانات | **OPEN** | — |
-| Q-08 | P0 | تحويل العملة للمتاجر الجديدة في العرض أو الدفع | **OPEN** | — |
+| Q-08 | P0 | تحويل العملة للمتاجر الجديدة في العرض أو الدفع | **PART** | `docs/gcc/DECISIONS.md` — Financial decision 9 — whether a payment a gateway cannot take in the cart's currency is refused or converted |
 | Q-09 | P1 | Tabby وTamara: دراسة فقط أم تنفيذ مبدئي | **OPEN** | — |
 | Q-10 | P0 | نموذج الكيان القانوني الأول: هل يُعرَّف الكيان السعودي الحالي كأول كيان، وكم كياناً | **OPEN** | — |
 | Q-11 | P0 | الضريبة والفوترة لكل كيان: شاملة أم لا، والترقيم، والإشعارات الدائنة | **OPEN** | — |

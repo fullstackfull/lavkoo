@@ -61,9 +61,18 @@ final class ReadOnlyRunner
             !is_array($settings) => $this->refused('connection', "there is no database connection named '{$connection}'"),
             !in_array($settings['driver'] ?? null, self::SUPPORTED_DRIVERS, true) => $this->refused('connection', "the '" . ($settings['driver'] ?? 'unknown') . "' driver cannot be locked read-only here, so the check will not run on it"),
             app()->environment('production') && !$options->allowProduction => $this->refused('environment', 'APP_ENV is production. This check is meant for a restored COPY; pass --allow-production-read-only only if you accept that it will read (never write) the live database.'),
-            $options->expectDatabase !== null && (string) ($settings['database'] ?? '') !== $options->expectDatabase => $this->refused('database', "the connection points at a different database than the one you expected ('{$options->expectDatabase}'); nothing was read"),
+            $options->expectDatabase !== null && $this->databaseTheConnectionOpens($connection) !== $options->expectDatabase => $this->refused('database', "the connection points at a different database than the one you expected ('{$options->expectDatabase}'); nothing was read"),
             default => null,
         };
+    }
+
+    /**
+     * The name in the settings the connection is really opened with: a `url` replaces the `database` written beside it, and so does a
+     * write host's own. Building the connection opens nothing until something is asked of it.
+     */
+    private function databaseTheConnectionOpens(string $connection): string
+    {
+        return (string) DB::connection($connection)->getDatabaseName();
     }
 
     private function refused(string $name, string $detail): CompatibilityCheck

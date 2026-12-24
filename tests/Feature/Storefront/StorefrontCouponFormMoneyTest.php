@@ -328,8 +328,15 @@ class StorefrontCouponFormMoneyTest extends TestCase
      *
      * The form field is floored to `decimal_point_settings` (`usdToDefaultCurrencyForEditing`), so a dinar coupon of 50.505 is shown as
      * 50.5 while the platform setting is 2 -- which is what the platform falls back to when the setting is absent. The field is not a
-     * read-out: it posts back what it shows, so the save writes 50.5 and five fils of the minimum purchase are gone from the row. The
-     * vendor form also hard-codes `step=".01"`, so the seller could not type the third decimal back in even having noticed.
+     * read-out: it posts back what it shows, so the save writes 50.5 and five fils of the minimum purchase are gone from the row.
+     *
+     * WHICH REPAIR WAS CHOSEN, as this case asked to be told: **(ب), refuse the mismatch** -- Owner-register decision §3.18 of 2026-12-21.
+     * A market whose currency uses more decimals than the platform shows is not ready to sell, behind
+     * `gcc.storefronts.sale_gate.needs_the_decimals_its_currency_uses`, which ships OFF. So the loss this case measures is UNCHANGED and the
+     * figures below still stand: the decision stops such a market being opened, it does not teach the field a third decimal. What did
+     * change is the third assertion -- the vendor form's hard-coded `step=".01"` is now `smallestUnitOfTheDefaultCurrency()`, the same
+     * setting the value is filled from, so that raising the setting is not a lie. At the two decimals this case runs on it renders 0.01,
+     * which is the figure the form has always carried.
      */
     public function test_a_three_decimal_coupon_loses_its_third_decimal_when_the_platform_shows_two(): void
     {
@@ -352,10 +359,10 @@ class StorefrontCouponFormMoneyTest extends TestCase
             'and the loss is spent, not only displayed: posting the form back unchanged wrote the floored figures over the typed ones',
         );
         $this->assertStringContainsString(
-            'step=".01"',
+            'step="0.01"',
             $this->get(route('vendor.coupon.update', ['id' => $id]))->assertOk()->getContent(),
-            'the seller cannot type the third decimal back either: the vendor form fixes its step at two decimals whatever the currency '
-            . 'is, where the admin form uses step="any"',
+            'the step follows the decimals the field is filled with, which at this platform setting is two -- so the seller still cannot '
+            . 'type the third decimal back in, and that is now a consequence of the setting rather than of a hard-coded form',
         );
     }
 
@@ -624,6 +631,8 @@ class StorefrontCouponFormMoneyTest extends TestCase
     {
         session()->flush();
         Cache::forget('active_currency_list');
+        // A view is a request of its own, and the application of a test keeps between two of them what a request reads for itself.
+        $this->app->forgetScopedInstances();
         DB::enableQueryLog();
         DB::flushQueryLog();
 

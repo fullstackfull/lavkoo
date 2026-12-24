@@ -53,7 +53,7 @@
                                     <td><input type="text" name="items[0][description]" class="form-control form-control-sm"></td>
                                     <td><input type="text" name="items[0][sku]" class="form-control form-control-sm"></td>
                                     <td><input type="number" name="items[0][qty_ordered]" class="form-control form-control-sm" min="1" value="1" required></td>
-                                    <td><input type="number" step="0.01" name="items[0][unit_cost]" class="form-control form-control-sm" min="0" value="0"></td>
+                                    <td><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="items[0][unit_cost]" class="form-control form-control-sm" min="0" value="0"></td>
                                     <td class="text-center"><button type="button" class="btn btn-sm btn-link text-danger remove-line">&times;</button></td>
                                 </tr>
                             </tbody>
@@ -80,7 +80,7 @@
                     <td><input type="text" name="items[${i}][description]" class="form-control form-control-sm"></td>
                     <td><input type="text" name="items[${i}][sku]" class="form-control form-control-sm"></td>
                     <td><input type="number" name="items[${i}][qty_ordered]" class="form-control form-control-sm" min="1" value="1" required></td>
-                    <td><input type="number" step="0.01" name="items[${i}][unit_cost]" class="form-control form-control-sm" min="0" value="0"></td>
+                    <td><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="items[${i}][unit_cost]" class="form-control form-control-sm" min="0" value="0"></td>
                     <td class="text-center"><button type="button" class="btn btn-sm btn-link text-danger remove-line">&times;</button></td>`;
                 body.appendChild(tr);
                 i++;

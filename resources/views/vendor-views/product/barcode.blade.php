@@ -126,7 +126,7 @@
                             {{ Str::limit($product->name, 20) }}
                         </span>
                         <div class="barcode_price text-capitalize">
-                            {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $product->unit_price), currencyCode: getCurrencyCode()) }}
+                            {{ productMoney(product: $product, amount: $product->unit_price) }}
                         </div>
 
                         @if ($product->code !== null)

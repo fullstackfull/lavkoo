@@ -17,9 +17,12 @@ use Modules\AI\app\Http\Requests\GenerateProductTitleSuggestionRequest;
 use Modules\AI\app\Services\AIContentGeneratorService;
 use Modules\AI\app\Services\AIUsageManagerService;
 use Modules\AI\app\Services\Auction\AuctionAIResponseParser;
+use Modules\AI\app\Traits\AnswersACaughtException;
 
 class AIAuctionProductController extends Controller
 {
+    use AnswersACaughtException;
+
     public function __construct(
         private readonly AuctionAIContract $auctionAIService,
         private readonly AuctionAIResponseParser $auctionAIResponseParser,
@@ -39,8 +42,7 @@ class AIAuctionProductController extends Controller
 
             return $this->sectionSuccessResponse($this->auctionAIResponseParser->parseTitle($result));
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
     }
 
@@ -54,8 +56,7 @@ class AIAuctionProductController extends Controller
 
             return $this->sectionSuccessResponse($this->auctionAIResponseParser->parseDescription($result));
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
     }
 
@@ -69,8 +70,7 @@ class AIAuctionProductController extends Controller
 
             return $this->sectionSuccessResponse($this->auctionAIResponseParser->parseGeneralSetup($result));
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
     }
 
@@ -84,8 +84,7 @@ class AIAuctionProductController extends Controller
 
             return $this->sectionSuccessResponse($this->auctionAIResponseParser->parseShippingPolicy($result));
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
     }
 
@@ -94,8 +93,7 @@ class AIAuctionProductController extends Controller
         try {
             return $this->buildAuctionInfoResponse($request['name'], $request['description']);
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
     }
 
@@ -109,8 +107,7 @@ class AIAuctionProductController extends Controller
 
             return $this->sectionSuccessResponse($this->auctionAIResponseParser->parseSeo($result));
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
     }
 
@@ -126,8 +123,7 @@ class AIAuctionProductController extends Controller
 
             return $this->sectionSuccessResponse($this->auctionAIResponseParser->parseTitle($result));
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
     }
 
@@ -142,8 +138,7 @@ class AIAuctionProductController extends Controller
 
             return $this->sectionSuccessResponse(json_decode($result, true));
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
     }
 

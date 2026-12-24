@@ -64,7 +64,9 @@ class PhoneOrEmailVerificationRepository implements PhoneOrEmailVerificationRepo
 
     public function update(string $id, array $data): bool
     {
-        return $this->phoneOrEmailVerification->find($id)->update($data);
+        $phoneOrEmailVerification = $this->phoneOrEmailVerification->find($id);
+
+        return $phoneOrEmailVerification ? $phoneOrEmailVerification->update($data) : false;
     }
 
     public function updateOrCreate(array $params, array $value): mixed

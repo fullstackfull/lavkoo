@@ -20,8 +20,15 @@ namespace App\Services\Customer;
  *
  * **What this deliberately does NOT do, because each of the three is the owner's and not this class's** (E-16, tracker):
  *
- *  - the point-of-sale tills (admin, vendor, seller app) debit `currencyConverter(posted amount)` UNROUNDED and do not come through here, so
- *    one order amount is still debited differently depending on the till. Whether the tills follow the checkout's rule is half of D18;
+ *  - the point-of-sale tills (admin, vendor, seller app) debit `currencyConverter(the server-computed sale total)` UNROUNDED and do not
+ *    come through here. Two things in that sentence were stale and are corrected here: the POSTED figure stopped deciding it when
+ *    `PosSaleTotal` landed, and the tills do not disagree with EACH OTHER -- two writers apply the one rule, `Pos\TillSaleWriter` for both
+ *    panels and `RestAPI/v3/seller/POSController` for the app. What they disagree with is this class. Measured in
+ *    `WalletDebitBoundaryCharacterizationTest::test_a_till_sale_and_a_checkout_of_one_stored_amount_currently_debit_two_figures`: under
+ *    the multi-currency model a stored 10.01 is debited 10.008 at a till and 10.01 here, because the till converts into the store's money
+ *    to charge it -- floored, 37.53 and not 37.54 -- and the posting converts that back, while the checkout never leaves the stored unit.
+ *    Under the single-currency model, which is every installation today, the two are the same figure. Whether the tills follow the
+ *    checkout's rule is half of D18;
  *  - the four SHAPES of the one write still apply their own conversions, and the gateway top-up's double conversion loses money at a
  *    `decimal_point_settings` of 0 (measured in `ATopUpCreditsWhatWasPaidTest`). What a stored unit is worth is open financial decision 1;
  *  - WHAT a point is worth, and what a stored unit is worth, are still two formulas and a double conversion: LF-1, LF-2 and RF-10 are

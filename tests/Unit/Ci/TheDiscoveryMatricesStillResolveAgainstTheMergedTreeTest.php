@@ -71,6 +71,23 @@ class TheDiscoveryMatricesStillResolveAgainstTheMergedTreeTest extends TestCase
 
     private const SUBSYSTEMS = 17;
 
+    /**
+     * The census of the reuse matrix, which is what axis-m:946 ("Every existing feature carries a class") states of it and what nothing
+     * held until round 25-T. The row's own figures -- 252 components, 215 carrying a bare class, 36 a class with a qualifier, one
+     * deferred -- were re-counted on 2026-12-18 by this test's own reading of the document and came out identical, so they are written
+     * here as counts rather than as a floor. A FLOOR CANNOT SEE A DELETION: the case below asked only for more than 150 components, so
+     * a hundred rows could have been removed from a dated audit report and it would still have passed.
+     */
+    private const COMPONENTS = 252;
+
+    private const COMPONENTS_WITH_A_BARE_CLASS = 215;
+
+    /** `Refactor (محدود)`, `Preserve ثم Extend`: the class is the first word and the rest narrows it or says what comes after. */
+    private const COMPONENTS_WITH_A_QUALIFIED_CLASS = 36;
+
+    /** How the 252 fall by leading class, which is what a phase plan reads off the matrix. */
+    private const COMPONENTS_BY_CLASS = ['Preserve' => 88, 'Extend' => 80, 'Refactor' => 52, 'New' => 21, 'Dependent-On-PR' => 10];
+
     /** The ownership matrix's eight groups, plus the roll-up that has to agree with them. */
     private const OWNERSHIP_GROUPS = ['3.1', '3.2', '3.3', '3.4', '3.5', '3.6', '3.7'];
 
@@ -331,6 +348,10 @@ class TheDiscoveryMatricesStillResolveAgainstTheMergedTreeTest extends TestCase
         $missing = [];
         $unclassified = [];
         $components = 0;
+        $deferred = 0;
+        $bare = 0;
+        $qualified = 0;
+        $byClass = array_fill_keys(self::CLASSES, 0);
 
         for ($subsystem = 1; $subsystem <= self::SUBSYSTEMS; $subsystem++) {
             $body = $this->reportSection(self::REUSE_MATRIX, '3.' . $subsystem);
@@ -346,11 +367,16 @@ class TheDiscoveryMatricesStillResolveAgainstTheMergedTreeTest extends TestCase
                 $class = trim($row[1] ?? '');
 
                 if ((self::DEFERRED_TO_THE_OWNER[$component] ?? null) === $class) {
+                    $deferred++;
                     continue;
                 }
                 if (!in_array($this->classWord($class), self::CLASSES, true)) {
                     $unclassified[] = '3.' . $subsystem . ': ' . $component . ' => "' . $class . '"';
+                    continue;
                 }
+
+                $byClass[$this->classWord($class)]++;
+                $class === $this->classWord($class) ? $bare++ : $qualified++;
             }
         }
 
@@ -363,10 +389,25 @@ class TheDiscoveryMatricesStillResolveAgainstTheMergedTreeTest extends TestCase
             . "and no phase plan knows how to read:\n  " . implode("\n  ", $unclassified),
         );
 
-        $this->assertGreaterThanOrEqual(
-            150,
+        $this->assertSame(
+            self::COMPONENTS,
             $components,
-            'The reuse matrix classified far more than ' . $components . ' components across its seventeen subsystems.',
+            'The reuse matrix classifies ' . self::COMPONENTS . ' components across its seventeen subsystems, and it is a dated audit '
+            . 'report that is not rewritten. ' . $components . ' means rows were added or removed, and axis-m:946 states the old count.',
+        );
+
+        $this->assertSame(
+            [self::COMPONENTS_WITH_A_BARE_CLASS, self::COMPONENTS_WITH_A_QUALIFIED_CLASS, 1],
+            [$bare, $qualified, $deferred],
+            'The census axis-m:946 states of the matrix: ' . self::COMPONENTS_WITH_A_BARE_CLASS . ' bare classes, '
+            . self::COMPONENTS_WITH_A_QUALIFIED_CLASS . ' qualified, and exactly one row deferred to the owner. Read now: '
+            . $bare . ', ' . $qualified . ', ' . $deferred . '.',
+        );
+
+        $this->assertSame(
+            self::COMPONENTS_BY_CLASS,
+            array_filter($byClass),
+            'How the matrix falls by leading class is what a phase plan reads off it, and axis-m:946 states these figures.',
         );
     }
 

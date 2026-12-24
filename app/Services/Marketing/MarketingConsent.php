@@ -9,10 +9,11 @@ namespace App\Services\Marketing;
  * agreeing to a newsletter is not agreeing to a WhatsApp template, and agreeing to be reminded about a cart is not
  * agreeing to a campaign.
  *
- * All four channels are listed, not only the two that have a gated sender today: a decision is stored against the
- * channel it was given for, and MarketingUnsubscribeLink refuses a token naming anything outside these lists. On main
- * there is no SMS marketing sender at all, and the push broadcast goes to one global topic with no per-customer
- * recipient to ask the gate about (tracker I1-05), so neither is gated yet.
+ * All four channels are listed, not only the three that have a gated sender today: a decision is stored against the
+ * channel it was given for, and MarketingUnsubscribeLink refuses a token naming anything outside these lists. SMS has
+ * no marketing sender on main at all, so it is listed and ungated. PUSH has exactly one send with a person to ask
+ * about -- the referral notice, gated by SendReferralRegistrationNotificationListener -- and one without: the admin's
+ * topic broadcast goes to a global topic, so there is no recipient to look a decision up for (tracker I1-05).
  */
 final class MarketingConsent
 {
@@ -34,7 +35,20 @@ final class MarketingConsent
 
     public const PURPOSE_BROADCAST = 'broadcast';
 
-    public const PURPOSES = [self::PURPOSE_NEWSLETTER, self::PURPOSE_ABANDONED_CART, self::PURPOSE_CART_MARKETING, self::PURPOSE_BROADCAST];
+    /**
+     * The push that tells a referrer their code was used: a marketing message about one person's own referral, which is not any of the four
+     * above. A fifth purpose rather than a fourth overloaded, because a purpose is half the key a decision is filed under: filing it as
+     * `broadcast` would make withdrawing from the admin's campaign also stop this notice, and agreeing to one agreeing to the other.
+     */
+    public const PURPOSE_REFERRAL = 'referral';
+
+    public const PURPOSES = [
+        self::PURPOSE_NEWSLETTER,
+        self::PURPOSE_ABANDONED_CART,
+        self::PURPOSE_CART_MARKETING,
+        self::PURPOSE_BROADCAST,
+        self::PURPOSE_REFERRAL,
+    ];
 
     public const POLICY_OPT_IN = 'opt_in';
 

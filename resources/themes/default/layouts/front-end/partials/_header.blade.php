@@ -83,7 +83,7 @@
 
                     <div class="topbar-text dropdown disable-autohide  __language-bar text-capitalize">
                         <a class="topbar-link dropdown-toggle border-0 fs-14 d-flex align-items-center gap-1 fw-normal bg-transparent text-capitalize" href="#" data-toggle="dropdown">
-                            @foreach($web_config['language'] as $data)
+                            @foreach((is_array($web_config['language']) ? $web_config['language'] : []) as $data)
                                 @if($data['code'] == getDefaultLanguage())
                                         <?php
                                         $langFlagCode = $data['code'];
@@ -100,7 +100,7 @@
                             @endforeach
                         </a>
                         <ul class="text-align-direction dropdown-menu dropdown-menu-{{Session::get('direction') === "rtl" ? 'right' : 'left'}}">
-                            @foreach($web_config['language'] as $key =>$data)
+                            @foreach((is_array($web_config['language']) ? $web_config['language'] : []) as $key =>$data)
                                 @if($data['status'] == 1)
                                         <?php
                                         $langFlagCode = $data['code'];
@@ -499,21 +499,21 @@
                             </li>
                         @endif
 
-                        @if ($web_config['digital_product_setting'] && count($web_config['publishing_houses_header']) == 1)
+                        @if ($web_config['digital_product_setting'] && count($web_config['publishing_houses_header'] ?? []) == 1)
                             @php($firstPublisherID = is_array($web_config['publishing_houses_header']) && isset($web_config['publishing_houses_header']['id']) ? $web_config['publishing_houses_header']['id'] : $web_config['publishing_houses_header']?->first()?->id)
                             <li class="nav-item dropdown {{request()->is('/')?'active':''}}">
                                 <a class="nav-link fw-semibold" href="{{ route('products',['data_from' => 'publishing_house', 'publishing_house_id' => $firstPublisherID, 'product_type' => 'digital', 'page'=>1]) }}">
                                     {{ translate('Publication_House') }}
                                 </a>
                             </li>
-                        @elseif ($web_config['digital_product_setting'] && count($web_config['publishing_houses_header']) > 1)
+                        @elseif ($web_config['digital_product_setting'] && count($web_config['publishing_houses_header'] ?? []) > 1)
                             <li class="nav-item dropdown">
                                 <a class="nav-link fw-semibold dropdown-toggle" href="#" data-toggle="dropdown">
                                     {{ translate('Publication_House') }}
                                 </a>
                                 <ul class="text-align-direction dropdown-menu __dropdown-menu-sizing dropdown-menu-{{Session::get('direction') === "rtl" ? 'right' : 'left'}} scroll-bar">
                                     @php($publishingHousesIndex=0)
-                                    @foreach($web_config['publishing_houses_header'] as $publishingHouseItem)
+                                    @foreach(($web_config['publishing_houses_header'] ?? []) as $publishingHouseItem)
                                         @if($publishingHousesIndex < 10 && $publishingHouseItem['name'] != 'Unknown')
                                             @php($publishingHousesIndex++)
                                             <li class="__inline-17">

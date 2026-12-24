@@ -10,7 +10,10 @@ use App\Models\User;
 use App\Services\Coupon\CouponDiscount;
 use App\Services\Coupon\CouponFigures;
 use App\Services\Marketplace\CustomersASellerMayServe;
+use App\Services\Marketplace\SellerMarketScope;
+use App\Services\CouponService;
 use App\Utils\Convert;
+use App\Services\Money\TheStoresExchangeRate;
 use App\Utils\Helpers;
 use App\Utils\OrderManager;
 use Carbon\Carbon;
@@ -103,6 +106,10 @@ class CouponController extends Controller
             return response()->json(['message' => translate($refusal)], 403);
         }
 
+        if (!TheStoresExchangeRate::isUsable()) {
+            return response()->json(['message' => translate('no_exchange_rate_is_recorded_for_this_store')], 403);
+        }
+
         $coupon = new Coupon();
         $coupon->added_by = 'seller';
         $coupon->coupon_type = $request->coupon_type;
@@ -113,9 +120,10 @@ class CouponController extends Controller
         $coupon->status = 1;
         $coupon->coupon_bearer = 'seller';
         $coupon->seller_id = $seller->id;
-        // Its own update() writes this only inside the two type branches below; a `first_order` coupon stored NULL here, where the admin
-        // panel stores 0 for the same type. See CouponService::customerOfACouponOfType().
-        $coupon->customer_id = in_array($request->coupon_type, ['discount_on_purchase', 'free_delivery'], true) ? $request->customer_id : 0;
+        // Which storefront offers it: the market this request was narrowed to (i:285). Nothing while coupons are untracked, so the
+        // insert is the one it always was. Only here -- update() leaves a coupon's country alone, as both panels' edits do.
+        $coupon->forceFill(app(SellerMarketScope::class)->newCouponAttributes());
+        $coupon->customer_id = CouponService::customerOfACouponOfType(request: $request);
         $coupon->limit = $request->limit;
         $coupon->min_purchase = Convert::usd($request->min_purchase);
 
@@ -169,6 +177,11 @@ class CouponController extends Controller
         if (!$coupon) {
             return response()->json(['message' => translate('coupon_not_found')], 403);
         }
+
+        if (!TheStoresExchangeRate::isUsable()) {
+            return response()->json(['message' => translate('no_exchange_rate_is_recorded_for_this_store')], 403);
+        }
+
         $coupon->coupon_type = $request->coupon_type;
         $coupon->title = $request->title;
         $coupon->code = $request->code;
@@ -176,14 +189,16 @@ class CouponController extends Controller
         $coupon->expire_date = $request->expire_date;
         $coupon->limit = $request->limit;
         $coupon->min_purchase = Convert::usd($request->min_purchase);
+        // Outside the branches below on purpose: they used to carry this line each, so an edit that CHANGED the type to one they do not
+        // cover left the previous type's customer id in place -- a coupon offered to everybody and in fact scoped to one person. The two
+        // panels never had that hole, because `CouponService::getUpdateData()` ends with a direct `customer_id = 0` for `first_order`.
+        $coupon->customer_id = CouponService::customerOfACouponOfType(request: $request);
 
         if ($request->coupon_type == 'discount_on_purchase') {
-            $coupon->customer_id = $request->customer_id;
             $coupon->discount_type = $request->discount_type;
             $coupon->discount = $request->discount_type == 'amount' ? Convert::usd($request->discount) : $request['discount'];
             $coupon->max_discount = Convert::usd($request->max_discount != null ? $request->max_discount : $request->discount);
         } elseif ($request->coupon_type == 'free_delivery') {
-            $coupon->customer_id = $request->customer_id;
             $coupon->discount_type = 'percentage';
             $coupon->discount = 0;
             $coupon->max_discount = 0;

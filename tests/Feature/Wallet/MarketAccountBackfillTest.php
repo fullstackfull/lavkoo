@@ -25,18 +25,50 @@ class MarketAccountBackfillTest extends TestCase
 
     private const OTHER_CUSTOMER = 42;
 
+    /** The connection a rehearsal host gives the restored copy, beside the one its application runs on. */
+    private const THE_COPY = 'the_copy';
+
+    private string $copy;
+
     protected function setUp(): void
     {
         parent::setUp();
 
+        $this->copy = (string) tempnam(sys_get_temp_dir(), 'market_copy_test_');
         $this->buildMarketAccountSchema();
     }
 
     protected function tearDown(): void
     {
         $this->startFromAnEmptyMarketAccountDatabase();
+        DB::purge(self::THE_COPY);
+        @unlink($this->copy);
 
         parent::tearDown();
+    }
+
+    /** A second database with the same tables, seeded by the given steps; the application goes on running on its own. */
+    private function aRestoredCopy(callable $seed): void
+    {
+        config(['database.connections.' . self::THE_COPY => ['driver' => 'sqlite', 'database' => $this->copy, 'prefix' => '']]);
+
+        $this->onTheCopy(function () use ($seed): void {
+            $this->buildMarketAccountSchema();
+            $this->runMarketAccountMigration();
+            $seed();
+        });
+    }
+
+    private function onTheCopy(callable $work): mixed
+    {
+        $applications = DB::getDefaultConnection();
+        DB::setDefaultConnection(self::THE_COPY);
+
+        try {
+            return $work();
+        } finally {
+            DB::setDefaultConnection($applications);
+        }
     }
 
     /**
@@ -57,7 +89,9 @@ class MarketAccountBackfillTest extends TestCase
     /** @param array<string, mixed> $options */
     private function backfill(array $options = []): int
     {
-        return $this->artisan('wallet:backfill-market-accounts', $options + ['--market' => 'SA'])->run();
+        $names = ($options['--write'] ?? false) ? ['--expect-database' => DB::connection()->getDatabaseName()] : [];
+
+        return $this->artisan('wallet:backfill-market-accounts', $options + ['--market' => 'SA'] + $names)->run();
     }
 
     /** @return array<string, float|null> what both account tables hold for the customer in the market */
@@ -191,6 +225,102 @@ class MarketAccountBackfillTest extends TestCase
         $this->assertSame(1, $this->artisan('wallet:backfill-market-accounts', ['--market' => 'ZZ', '--write' => true])->run());
 
         $this->assertSame(0, DB::table('customer_market_wallet_accounts')->count());
+    }
+
+    // ---- which database a run is on: the one it names, for every read and every write -----------------------------------
+
+    /**
+     * The two databases hold the same customer with different money, and only the copy's reconciles. A run that checked one and filled the
+     * other would show in either: the application's own accounts would be opened, or the copy's would stay empty.
+     */
+    public function test_it_fills_the_database_it_was_pointed_at_and_leaves_the_applications_own_alone(): void
+    {
+        $this->withMarketAccountsOn();
+        $this->runMarketAccountMigration();
+        $this->seedCustomer(self::CUSTOMER, walletBalance: 999, loyaltyPoints: 888);
+        $this->aRestoredCopy(fn () => $this->aReconcilingCustomer(self::CUSTOMER, wallet: 150.5, points: 300));
+
+        $this->assertSame(0, $this->backfill(['--write' => true, '--connection' => self::THE_COPY, '--expect-database' => $this->copy]));
+
+        $this->assertSame(['wallet' => 150.5, 'loyalty' => 300.0], $this->onTheCopy(fn (): array => $this->accounts(self::CUSTOMER)));
+        $this->assertSame(
+            [0, 0],
+            [DB::table('customer_market_wallet_accounts')->count(), DB::table('customer_market_loyalty_accounts')->count()],
+            'not one account was opened in the database the application runs on',
+        );
+        $this->assertSame($this->app['config']->get('database.default'), DB::getDefaultConnection(), 'and the application is on its own database again');
+    }
+
+    /** The mirror of it: what the application's own database would allow says nothing about the copy, so neither is written. */
+    public function test_a_copy_that_does_not_reconcile_is_not_filled_although_the_applications_own_database_does(): void
+    {
+        $this->withMarketAccountsOn();
+        $this->runMarketAccountMigration();
+        $this->aReconcilingCustomer(self::CUSTOMER, wallet: 150.5, points: 300);
+        $this->aRestoredCopy(fn () => $this->seedCustomer(self::CUSTOMER, walletBalance: 999, loyaltyPoints: 888));
+
+        $this->assertSame(1, $this->backfill(['--write' => true, '--connection' => self::THE_COPY, '--expect-database' => $this->copy]));
+
+        $this->assertSame(0, $this->onTheCopy(fn (): int => DB::table('customer_market_wallet_accounts')->count()));
+        $this->assertSame(0, DB::table('customer_market_wallet_accounts')->count());
+    }
+
+    /** The tables are looked for where the run is, so a copy the migration has not reached is refused even when the application has them. */
+    public function test_the_tables_are_looked_for_in_the_database_it_was_pointed_at(): void
+    {
+        $this->withMarketAccountsOn();
+        $this->runMarketAccountMigration();
+        $this->aRestoredCopy(function (): void {
+            $this->aReconcilingCustomer(self::CUSTOMER, wallet: 150.5, points: 300);
+            Schema::drop('customer_market_wallet_accounts');
+        });
+
+        $this->artisan('wallet:backfill-market-accounts', ['--market' => 'SA', '--write' => true, '--connection' => self::THE_COPY, '--expect-database' => $this->copy])
+            ->expectsOutputToContain('customer_market_wallet_accounts is not there yet')
+            ->assertExitCode(1);
+    }
+
+    public function test_a_run_that_writes_has_to_name_its_database(): void
+    {
+        $this->withMarketAccountsOn();
+        $this->runMarketAccountMigration();
+        $this->aReconcilingCustomer(self::CUSTOMER, wallet: 150.5, points: 300);
+
+        $this->artisan('wallet:backfill-market-accounts', ['--market' => 'SA', '--write' => true])
+            ->expectsOutputToContain('has to name the database it writes to')
+            ->assertExitCode(1);
+
+        $this->assertSame(0, DB::table('customer_market_wallet_accounts')->count());
+        $this->assertSame(0, $this->artisan('wallet:backfill-market-accounts', ['--market' => 'SA'])->run(), 'a run that writes nothing may leave it out');
+    }
+
+    public function test_it_refuses_a_connection_nobody_configured(): void
+    {
+        $this->withMarketAccountsOn();
+        $this->runMarketAccountMigration();
+
+        $this->artisan('wallet:backfill-market-accounts', ['--market' => 'SA', '--connection' => 'nowhere'])
+            ->expectsOutputToContain("no database connection named 'nowhere'")
+            ->assertExitCode(1);
+    }
+
+    /** A `url` replaces the `database` written beside it, so the name in the settings can be the copy's while the connection is not on it. */
+    public function test_the_name_it_compares_is_the_database_the_connection_really_opens(): void
+    {
+        $this->withMarketAccountsOn();
+        $this->aRestoredCopy(fn () => $this->aReconcilingCustomer(self::CUSTOMER, wallet: 150.5, points: 300));
+        DB::purge(self::THE_COPY);
+        config(['database.connections.' . self::THE_COPY => ['driver' => 'sqlite', 'url' => 'sqlite://localhost/' . $this->copy, 'database' => 'the_name_in_the_settings', 'prefix' => '']]);
+        $opened = DB::connection(self::THE_COPY)->getDatabaseName();
+
+        $this->assertNotSame('the_name_in_the_settings', $opened, 'the url decides');
+        $this->assertSame(1, $this->backfill(['--connection' => self::THE_COPY, '--expect-database' => 'the_name_in_the_settings']), 'the check refuses it');
+        $this->artisan('wallet:backfill-market-accounts', ['--market' => 'SA', '--write' => true, '--connection' => self::THE_COPY, '--expect-database' => 'the_name_in_the_settings'])
+            ->expectsOutputToContain("would write to the database '{$opened}'")
+            ->assertExitCode(1);
+        $this->assertSame(0, $this->onTheCopy(fn (): int => DB::table('customer_market_wallet_accounts')->count()));
+        $this->assertSame(0, $this->backfill(['--write' => true, '--connection' => self::THE_COPY, '--expect-database' => $opened]));
+        $this->assertSame(150.5, $this->onTheCopy(fn (): ?float => $this->marketWalletBalance(self::CUSTOMER, 'SA')));
     }
 
     /**

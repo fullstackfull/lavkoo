@@ -22,7 +22,7 @@ class PlatformAdminGrantCommand extends Command
     protected $signature = 'gcc:platform-admin:grant
         {admin_id : The id of the admin}
         {--countries= : Comma-separated country codes. Leave it out for every market (the platform owner), which needs --confirm-owner}
-        {--capabilities= : Comma-separated parts of the API the grant includes: overview, markets, alerts, audit, sessions, health, reports, export, orders, returns, products, inventory, sellers, logistics, configuration. Leave it out for every one a grant holds by default (not health, reports, export, orders, returns, products, inventory, sellers, logistics or configuration)}
+        {--capabilities= : Comma-separated parts of the API the grant includes: overview, markets, alerts, audit, sessions, health, reports, export, orders, returns, products, inventory, sellers, logistics, configuration, support_assignment, stock_reviews, alert_acknowledgement, market_notes, market_settings, seller_task_approvals. Leave it out for every one a grant holds by default (not health, reports, export, orders, returns, products, inventory, sellers, logistics, configuration, support_assignment, stock_reviews, alert_acknowledgement, market_notes, market_settings or seller_task_approvals)}
         {--expires= : The last day the grant is good for, written YYYY-MM-DD. Leave it out for no end}
         {--confirm-owner : Says that a grant for every market, the platform owner\'s, is what is meant. Refused beside --countries}
         {--level=1 : 1 is monitor, the only level there is}';
@@ -51,7 +51,8 @@ class PlatformAdminGrantCommand extends Command
             return self::FAILURE;
         }
 
-        $this->info(sprintf('Admin %d may use the platform admin API at level %d (monitor) for %s.', $adminId, $level, $this->describedGrant(grant: $grant)));
+        $named = $level === PlatformAdminGrant::LEVEL_DAILY_OPERATIONS ? 'daily operations, which buys what monitor buys until an action reads it' : 'monitor';
+        $this->info(sprintf('Admin %d may use the platform admin API at level %d (%s) for %s.', $adminId, $level, $named, $this->describedGrant(grant: $grant)));
 
         if ($grant->wasChanged('admin_fingerprint')) {
             $this->warn('The grant that existed had been made for another admin row that carried this id. It now belongs to the row that carries the id, and the sessions of the old row have ended.');
@@ -182,7 +183,7 @@ class PlatformAdminGrantCommand extends Command
         $given = (string) $this->option('level');
 
         if (preg_match('/^[0-9]+$/', $given) !== 1) {
-            $this->error('The level must be a whole number, and only level 1 (monitor) exists.');
+            $this->error('The level must be a whole number: 1 (monitor) or 2 (daily operations, which buys what 1 buys until an action reads it).');
 
             return null;
         }

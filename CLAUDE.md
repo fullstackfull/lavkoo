@@ -44,7 +44,7 @@ This instruction is **active now**. The historical restrictions and existing aud
 - API v3 seller: `routes/rest_api/v3/seller.php`
 - Each `Modules/` dir has its own RouteServiceProvider.
 
-**Modules** (`nwidart/laravel-modules`): `Modules/AI`, `Modules/Auction`, `Modules/Blog`, `Modules/TaxModule` — each is a self-contained mini-app.
+**Modules** (`nwidart/laravel-modules`): each is a self-contained mini-app. `modules_statuses.json` enables five — `Blog`, `Gateways`, `TaxModule`, `AI`, `Auction` — but only `Modules/AI`, `Modules/Blog` and `Modules/TaxModule` are in this repository. `Modules/Gateways` is gitignored (`.gitignore:25`); `Modules/Auction` was never committed on any ref, so its classes exist in no checkout and `getCheckAddonPublishedStatus(moduleName: 'Auction')` answers 0. Every reference to an absent add-on's code asks that helper first — `tests/Unit/Architecture/EveryCallOfAnAbsentAddonsCodeAsksWhetherItIsPublishedTest.php` pins all 83, excepting the two dormant `auctionProduct()` relations on `Brand` and `Category`.
 
 **Bootstrap:** `AppServiceProvider` loads themes, settings, payment configs, and add-on states from DB at boot. Many behaviors are DB-driven, not code-driven.
 

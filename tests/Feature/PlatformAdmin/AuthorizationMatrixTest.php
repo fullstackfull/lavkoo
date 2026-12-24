@@ -46,8 +46,9 @@ class AuthorizationMatrixTest extends PlatformAdminTestCase
 
     public function test_a_valid_token_is_accepted_by_every_route_that_only_reads(): void
     {
-        $admin = $this->platformAdminWithEveryCapability();
-        $token = $this->mintToken($admin);
+        // One token per grantable LEVEL, because a read of the daily-operations class is reached by a grant of that class and by no other: a walk
+        // holding one level-1 token would read its 403 as the thing this test is about (GCC-20 level 2).
+        $tokens = $this->tokensForEveryLevel();
         $reads = array_filter($this->platformRoutes(), static fn ($route): bool => in_array('GET', $route->methods(), true));
         $this->assertNotEmpty($reads);
 
@@ -57,7 +58,7 @@ class AuthorizationMatrixTest extends PlatformAdminTestCase
             // answers about all of them and is asked as it always was, so the market is added rather than sent to everything.
             $asked = in_array($route->getName(), self::ONE_MARKET_ROUTES, true) ? $uri . '?market=SA' : $uri;
 
-            $this->json($method, $asked, [], $this->bearer($token))->assertOk();
+            $this->json($method, $asked, [], $this->bearer($this->tokenReaching($route, $tokens)))->assertOk();
         }
     }
 

@@ -21,18 +21,24 @@ class GeneralController extends Controller
     /**
      * A guest of the mobile API, and the identifier it is known by.
      *
-     * The identifier is the whole of that guest's identity -- it scopes their cart, their saved addresses and their orders -- so with
-     * `gcc.identity.guest_id.unguessable` on it is minted at random rather than taken from the auto-increment counter (A2-07).
-     * `GuestIdentifier` is the one place that decides; the response shape is the same either way, so no app build changes.
+     * The identifier scopes that guest's cart, their saved addresses and their orders, so with `gcc.identity.guest_id.unguessable` on it is
+     * minted at random rather than taken from the auto-increment counter (A2-07). `GuestIdentifier` is the one place that decides.
+     *
+     * An app that can keep a secret says so with `keeps_a_secret=1` and is told one, this once, as `guest_secret`: it sends it back in the
+     * `X-Guest-Secret` header, and whether anybody is asked for it is `gcc.identity.guest_id.proof`. It is given whatever that setting says,
+     * so that guests are ready before they are asked. A build that does not know the parameter cannot send it, and is answered as it always
+     * was. The answer that carries a secret is kept by no cache on the way.
      */
     public function get_guest_id(Request $request, GuestIdentifier $identifiers): JsonResponse
     {
-        $guest = $identifiers->create([
-            'ip_address' => $request->ip(),
-            'created_at' => now(),
-        ]);
+        $keepsASecret = $request->boolean('keeps_a_secret');
+        $secret = $keepsASecret ? $identifiers->newSecret() : null;
+        $guest = $identifiers->create(attributes: ['ip_address' => $request->ip(), 'created_at' => now()], secret: $secret);
 
-        return response()->json(['guest_id' => $guest->id], 200);
+        return response()->json(
+            data: ['guest_id' => $guest->id] + ($secret === null ? [] : ['guest_secret' => $secret]),
+            headers: $keepsASecret ? ['Cache-Control' => 'no-store, private'] : [],
+        );
     }
 
     public function contact_store(Request $request): JsonResponse

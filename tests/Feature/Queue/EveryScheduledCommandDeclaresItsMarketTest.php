@@ -41,11 +41,11 @@ use Tests\TestCase;
  *
  * **The PAUSE, corrected in round 13.** This file used to say that no scheduled command consults the market pause,
  * and it asserted that in a test that was green because it read each command's own file rather than what the
- * command calls. ONE of the thirty-eight does consult it -- `cart:remind-abandoned`, through
+ * command calls. `cart:remind-abandoned` does consult it, through
  * `AbandonedCartService` -> `StorefrontMarketingStop` -> `StorefrontSellingGate` -> `StorefrontLifecycle` -- and
  * `MarketingStopAbandonedCartTest` had been driving it in all three pause modes since I1-07.2. The register is now
- * {@see self::WHICH_COMMANDS_CONSULT_THE_PAUSE}, measured over the whole call chain, and the other thirty-seven
- * are asserted to run whether their market is paused or not, which is the half the tracker rows are about.
+ * {@see self::WHICH_COMMANDS_CONSULT_THE_PAUSE}, measured over the whole call chain, and the others are asserted to
+ * run whether their market is paused or not, which is the half the tracker rows are about.
  */
 class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
 {
@@ -475,9 +475,9 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
      * Each entry is a CHAIN, because the question is never answered in a command's own file: a command finds work and hands it to a
      * service, and the service is where a market is consulted or is not. Two mechanisms answer it, and they are different gates --
      * {@see \App\Services\Storefront\StorefrontMarketingStop} for a send to a market's customers and
-     * {@see \App\Services\SalesChannels\Support\ChannelAccountMarketStop} for a call out to a market's marketplaces -- both reaching the
-     * same decision, `StorefrontSellingGate::maySell` -> `StorefrontLifecycle::isOpenForSale`, which refuses a market paused in any of
-     * the three modes.
+     * {@see \App\Services\SalesChannels\Support\ChannelAccountMarketStop} for a call out to a market's marketplaces, and for an order one
+     * of them brings after the stop -- both reaching the same decision, `StorefrontSellingGate::maySell` ->
+     * `StorefrontLifecycle::isOpenForSale`, which refuses a market paused in any of the three modes.
      *
      * @var array<string, array{through: list<string>, driven_by: class-string, drives: string, reason: string}>
      */
@@ -499,16 +499,34 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
             ],
             'driven_by' => \Tests\Feature\SalesChannels\ChannelMarketStopTest::class,
             'drives' => self::DRIVES_THE_MECHANISM,
-            'reason' => 'It pulls Amazon reports for an account, and every call out passes ChannelHttp, which refuses an account whose market may not sell (H2-12, I2-09). Its chain names an Amazon client directly, which is how this scan can see the gate at all.',
+            'reason' => 'It pulls Amazon reports for an account, and every call out passes ChannelHttp, which asks the per-market stop of a '
+                . 'write that changes what is offered for sale (H2-12, I2-09). A report is a read and is asked for while its market is '
+                . 'paused. Its chain names an Amazon client directly, which is how this scan can see the gate at all.',
         ],
         'channels:decisions' => [
             'through' => [
                 'app/Services/SalesChannels/Support/ChannelAccountMarketStop.php',
                 'app/Services/Storefront/StorefrontSellingGate.php',
             ],
-            'driven_by' => \Tests\Feature\SalesChannels\ChannelMarketStopTest::class,
+            'driven_by' => \Tests\Feature\SalesChannels\AStoppedMarketFinishesItsChannelOrdersTest::class,
             'drives' => self::DRIVES_THE_MECHANISM,
-            'reason' => 'It acts on a marketplace decision by calling the channel, and every call out passes ChannelHttp, which refuses an account whose market may not sell (H2-12, I2-09). A paused market therefore has no decision pushed to its marketplaces.',
+            'reason' => 'It sends the decisions taken on returns and on package splits to the marketplace, and every call out passes '
+                . 'ChannelHttp, which asks the per-market stop only of a write that changes what is offered for sale (H2-12). Both finish '
+                . 'an order that was already placed, so a paused market goes on sending them (I2-09, GCC-12), which the named suite '
+                . 'drives.',
+        ],
+        'channels:dispatch' => [
+            'through' => [
+                'app/Services/SalesChannels/Dispatch/OrderPlacedAfterTheStop.php',
+                'app/Services/SalesChannels/Support/ChannelAccountMarketStop.php',
+                'app/Services/Storefront/StorefrontSellingGate.php',
+            ],
+            'driven_by' => \Tests\Feature\SalesChannels\AnOrderPlacedAfterTheStopWaitsForAPersonTest::class,
+            'drives' => self::DRIVES_THE_COMMAND,
+            'reason' => 'It turns an open marketplace order into a shipment, and every order passes DispatchGate, which asks whether its '
+                . 'buyer ordered after the market of the account had stopped (I2-09, GCC-12). Only such an order is held, and only where '
+                . 'gcc.sales_channels.dispatch.an_order_placed_after_the_stop says held_for_a_person: one placed before the stop is '
+                . 'dispatched while its market is paused, and in the default reading so is every other.',
         ],
         'odoo:drain' => [
             'through' => [
@@ -517,7 +535,9 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
             ],
             'driven_by' => \Tests\Feature\SalesChannels\ChannelMarketStopTest::class,
             'drives' => self::DRIVES_THE_MECHANISM,
-            'reason' => 'It drains the accounting outbox to Odoo through OdooClient, which calls out through ChannelHttp and so passes the same per-market stop as a marketplace call (H2-12, I2-09). What it cannot send stays in the outbox for the market resuming.',
+            'reason' => 'It drains the accounting outbox to Odoo through OdooClient, which calls out through ChannelHttp (H2-12). The journal '
+                . 'entry it writes records a cost that was incurred and says of itself that it finishes what was already placed, and an '
+                . 'accounting account names no market, so a paused market holds back no entry (I2-09, A1-02).',
         ],
         'odoo:reconcile' => [
             'through' => [
@@ -526,7 +546,9 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
             ],
             'driven_by' => \Tests\Feature\SalesChannels\ChannelMarketStopTest::class,
             'drives' => self::DRIVES_THE_MECHANISM,
-            'reason' => 'It reads back from Odoo to reconcile what was sent, through the same OdooClient and so the same ChannelHttp stop (H2-12, I2-09). A paused market is not reconciled while it is paused, which is the same answer its sends got.',
+            'reason' => 'It reads back from Odoo to reconcile what was sent, through the same OdooClient and the same ChannelHttp. It writes '
+                . 'nothing there, and the per-market stop is asked only of a write that changes what is offered for sale, so a paused '
+                . 'market is reconciled like any other (H2-12, I2-09).',
         ],
     ];
 
@@ -548,7 +570,7 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
      * Measured and not assumed, by `test_the_readers_matched_on_their_own_are_the_lifecycles_alone`, so a second class declaring an
      * `apiPause()` tomorrow fails that test rather than quietly widening this rule.
      */
-    private const READERS_THE_LIFECYCLE_ALONE_DECLARES = ['isOpenForSale', 'stopModeOf', 'customerMessageOf', 'apiPause'];
+    private const READERS_THE_LIFECYCLE_ALONE_DECLARES = ['isOpenForSale', 'stopModeOf', 'customerMessageOf', 'apiPause', 'stopsOf'];
 
     /**
      * A reader whose NAME is common property, so the lifecycle has to be named beside it -- and the reason the bare class name is not
@@ -577,7 +599,7 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
      * `AbandonedCartService`, and `MarketingStopAbandonedCartTest` had been driving it in all three pause modes since I1-07.2. So the
      * census asserted a gap that the suite beside it disproved, and the assertion passed because it looked in the wrong file.
      *
-     * The measured answer is FIVE of the thirty-eight, through two gates. The register is enforced in both directions: a command that
+     * The measured answer is SIX of the thirty-eight, through two gates. The register is enforced in both directions: a command that
      * starts consulting the pause fails this test until it is entered, and an entry naming a command that does not fails until it goes.
      */
     public function test_which_scheduled_commands_consult_the_market_pause_is_measured_through_what_they_call(): void
@@ -599,13 +621,13 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
         );
     }
 
-    /** The other thirty-three run whether their market is paused or not, which is the half the tracker rows that cite this census are about. */
+    /** The other thirty-two run whether their market is paused or not, which is the half the tracker rows that cite this census are about. */
     public function test_the_other_scheduled_commands_run_whether_their_market_is_paused_or_not(): void
     {
         $doNot = array_values(array_diff($this->scheduledCommands(), array_keys(self::WHICH_COMMANDS_CONSULT_THE_PAUSE)));
 
-        $this->assertCount(5, self::WHICH_COMMANDS_CONSULT_THE_PAUSE, 'the count the tracker rows quote');
-        $this->assertCount(33, $doNot, 'the schedule has changed size: this count is what the tracker rows quote');
+        $this->assertCount(6, self::WHICH_COMMANDS_CONSULT_THE_PAUSE, 'the count the tracker rows quote');
+        $this->assertCount(32, $doNot, 'the schedule has changed size: this count is what the tracker rows quote');
 
         foreach ($doNot as $command) {
             $this->assertSame(
@@ -617,12 +639,13 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
     }
 
     /**
-     * WHAT THIS SCAN DOES NOT SAY, stated here rather than left for a reader to assume: that the thirty-three CANNOT reach the pause.
+     * WHAT THIS SCAN DOES NOT SAY, stated here rather than left for a reader to assume: that the thirty-two CANNOT reach the pause.
      *
      * The closure follows what a class NAMES. A marketplace connector is chosen per channel at runtime, so `channels:sync`,
      * `channels:publish` and the rest reach `ChannelHttp` -- and therefore the same per-market stop -- through a client this scan cannot
-     * see from their source. The five above are the commands whose chains name a client outright. So "does not consult" here means "by no
-     * path this scan can follow", and the gate itself is the thing to read: every call out passes it, whichever command made the call.
+     * see from their source. The entries above that go through `ChannelHttp` are the commands whose chains name a client outright. So "does
+     * not consult" here means "by no path this scan can follow", and the gate itself is the thing to read: every call out passes it,
+     * whichever command made the call.
      */
     public function test_the_gate_the_scan_cannot_always_see_is_the_one_every_marketplace_call_passes(): void
     {
@@ -638,7 +661,7 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
 
         $this->assertTrue(
             $this->namesThePause((string) file_get_contents(base_path('app/Services/SalesChannels/Support/ChannelAccountMarketStop.php'))),
-            'the per-market channel stop no longer reaches the market pause, so the four channel entries above prove nothing',
+            'the per-market channel stop no longer reaches the market pause, so the channel entries above prove nothing',
         );
     }
 
@@ -690,7 +713,7 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
     }
 
     /**
-     * The four readers this rule matches on their own really are the lifecycle's own, measured rather than assumed.
+     * The readers this rule matches on their own really are the lifecycle's own, measured rather than assumed.
      *
      * This is what lets `isOpenForSale` count without `StorefrontLifecycle` beside it. A second class declaring an `apiPause()` or a
      * `stopModeOf()` would make that shortcut answer about something else entirely, and it fails here the day it is written.

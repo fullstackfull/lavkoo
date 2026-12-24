@@ -29,7 +29,7 @@
                     <li>
                         <div class="language-dropdown text-capitalize">
                             <button class="border-0 fs-14 d-flex align-items-center gap-1 fw-normal bg-transparent dropdown-toggle text-capitalize" data-bs-toggle="dropdown">
-                                @foreach($web_config['language'] as $data)
+                                @foreach((is_array($web_config['language']) ? $web_config['language'] : []) as $data)
                                     @if($data['code'] == getDefaultLanguage())
                                             <?php
                                             $langFlagCode = $data['code'];
@@ -46,7 +46,7 @@
                                 @endforeach
                             </button>
                             <ul class="dropdown-menu">
-                                @foreach($web_config['language'] as $key =>$data)
+                                @foreach((is_array($web_config['language']) ? $web_config['language'] : []) as $key =>$data)
                                     @if($data['status'] == 1)
                                         <?php
                                             $langFlagCode = $data['code'];

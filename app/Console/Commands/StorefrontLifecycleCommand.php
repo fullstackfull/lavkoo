@@ -161,6 +161,14 @@ class StorefrontLifecycleCommand extends Command
         if (($found['seller_products'] ?? 0) > 0) {
             $this->line(sprintf('  advisory: %d products of sellers, which are unsupported there until sellers have markets', $found['seller_products']));
         }
+
+        if ($found['invoice_series_shared_with'] !== []) {
+            $this->line(sprintf(
+                '  advisory: its company shares its invoice series with the company of %s, so their invoices would be numbered in one sequence:'
+                    . ' php artisan gcc:legal-entity:upsert',
+                implode(', ', $found['invoice_series_shared_with']),
+            ));
+        }
     }
 
     private function text(string $option): string

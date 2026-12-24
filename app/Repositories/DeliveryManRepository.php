@@ -110,7 +110,9 @@ class DeliveryManRepository implements DeliveryManRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->deliveryMan->find($id)->update($data);
+        $deliveryMan = $this->deliveryMan->find($id);
+
+        return $deliveryMan ? $deliveryMan->update($data) : false;
     }
 
     public function delete(array $params): bool

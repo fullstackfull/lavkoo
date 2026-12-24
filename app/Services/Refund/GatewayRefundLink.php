@@ -4,6 +4,7 @@ namespace App\Services\Refund;
 
 use App\Models\MyFatoorahPaymentAttempt;
 use Illuminate\Container\Attributes\Singleton;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -23,6 +24,12 @@ use Illuminate\Support\Facades\Schema;
  *    has an order ({@see \App\Services\Payments\PaymentSettlementScope::hasOrderFor()}). A payment that produced SEVERAL orders -- a
  *    multi-vendor basket becomes one order per vendor under one payment -- answers null, because a single `order_id` column cannot say
  *    "these three" and naming one of three would file the refund against an arbitrary vendor's sale;
+ *  - the ORDER GROUP is what answers the multi-vendor case instead (open financial decision 7, option 7A, taken 2026-12-21). The orders
+ *    of one checkout share `orders.order_group_id`, so where `order_id` must refuse, the group can still say which PURCHASE the money
+ *    went back for. It is answered only when EVERY order of the payment carries the same group and that group is a real one: the column
+ *    is a string defaulting to `def-order-group` (`2021_10_04_153201_add_col_to_order_table.php`), which every order written outside a
+ *    multi-vendor checkout carries, and a refund filed against that placeholder would name no purchase while looking as though it named
+ *    one. A single-order payment answers BOTH its order and its group, because both are then certain;
  *  - the REFUND REQUEST is found among that order's own requests, by the amount being refunded, and only when exactly one request of
  *    that order asks for exactly that amount and has been approved or paid. Two lines returned for the same amount answer null: which of
  *    them the money is for is not a thing to deduce, and recording the wrong one is worse than recording none.
@@ -45,42 +52,85 @@ final class GatewayRefundLink
     private const TOLERANCE = 0.005;
 
     /**
-     * The order of this payment attempt, or null when the payment produced no order or more than one.
+     * The placeholder `orders.order_group_id` carries when the order belongs to no multi-vendor checkout, which is most orders.
      *
-     * @return array{order_id: ?int, refund_request_id: ?int}
+     * It is the column's own database default, so it is not absence -- it is a value every such row really holds, which is exactly why
+     * it must never be recorded as a link.
+     */
+    private const NO_GROUP = 'def-order-group';
+
+    /**
+     * The order, the order group and the refund request this refund belongs to; each one null wherever it is not certain.
+     *
+     * @return array{order_id: ?int, order_group_id: ?string, refund_request_id: ?int}
      */
     public function of(MyFatoorahPaymentAttempt $attempt, float $amount): array
     {
-        $orderId = $this->orderOf($attempt);
+        $reference = $this->referenceOf($attempt);
+        $orders = $this->ordersOf($reference);
+
+        if ($orders->count() > 1) {
+            Log::info('refund.gateway_payment_has_several_orders', [
+                'attempt' => $attempt->getKey(),
+                'reference' => $reference,
+                'orders' => $orders->pluck('id')->all(),
+            ]);
+        }
+
+        $orderId = $orders->count() === 1 ? (int) $orders->first()->id : null;
 
         return [
             'order_id' => $orderId,
+            'order_group_id' => $this->theOneGroupOf($orders),
             'refund_request_id' => $orderId === null ? null : $this->refundRequestOf(orderId: $orderId, amount: $amount),
         ];
     }
 
-    private function orderOf(MyFatoorahPaymentAttempt $attempt): ?int
+    /**
+     * Every order of this payment, with the checkout group each belongs to: ONE query, so the order and the group cannot be read from
+     * two different pictures of the table.
+     *
+     * @return Collection<int, object>
+     */
+    private function ordersOf(?string $reference): Collection
     {
-        $reference = $this->referenceOf($attempt);
-
         if ($reference === null || !Schema::hasTable('orders')) {
-            return null;
+            return collect();
         }
+
+        // `order_group_id` has been on `orders` since 2021, but this class reads nothing it has not asked for: an installation whose
+        // table predates it is answered no group rather than a SQL error.
+        $columns = Schema::hasColumn('orders', 'order_group_id') ? ['id', 'order_group_id'] : ['id'];
 
         // The query builder, not the Order model: a staff country scope on the model would hide an order that exists, and a refund
         // recorded against nothing because the operator is scoped to another market is a worse record than one recorded against nothing
         // because the payment really has no order.
-        $orders = DB::table('orders')->where('transaction_ref', $reference)->orderBy('id')->pluck('id');
+        return DB::table('orders')->where('transaction_ref', $reference)->orderBy('id')->get($columns);
+    }
 
-        if ($orders->count() === 1) {
-            return (int) $orders->first();
+    /**
+     * The checkout group every order of this payment shares, or null when they do not share one or the one they share is the placeholder.
+     *
+     * The value is taken exactly as the orders carry it and never trimmed or normalised: a group recorded here is a string somebody will
+     * later search the orders by, so anything but the stored bytes would be a link to a group that does not exist.
+     *
+     * @param Collection<int, object> $orders
+     */
+    private function theOneGroupOf(Collection $orders): ?string
+    {
+        if ($orders->isEmpty()) {
+            return null;
         }
 
-        if ($orders->count() > 1) {
-            Log::info('refund.gateway_payment_has_several_orders', ['attempt' => $attempt->getKey(), 'reference' => $reference, 'orders' => $orders->all()]);
+        $groups = $orders->map(static fn (object $order): string => (string) ($order->order_group_id ?? ''))->unique();
+
+        if ($groups->count() !== 1) {
+            return null;
         }
 
-        return null;
+        $group = (string) $groups->first();
+
+        return $group === '' || $group === self::NO_GROUP ? null : $group;
     }
 
     /** The gateway reference the orders of this payment carry, read from the payment row the attempt was made for. */

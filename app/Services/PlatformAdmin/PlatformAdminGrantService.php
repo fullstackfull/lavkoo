@@ -174,10 +174,22 @@ final class PlatformAdminGrantService
         return $admin;
     }
 
+    /**
+     * Refuses a level no grant may be written at, whoever calls this.
+     *
+     * Levels 1 (monitor) and 2 (daily operations) may be granted; 2 was added on 2026-12-20 when the owner authorised that class alone, and it buys
+     * exactly what 1 buys because no route reads the level. **Level 3 is refused exactly as 2 was until that day**: it is the critical-actions level,
+     * the owner authorised level 2 ALONE, and GCC-20 says not to turn level 3 on. A level below 1 is refused too -- a grant at level 0 is a withdrawn
+     * grant and opens nothing.
+     */
     private function requireKnownLevel(int $level): void
     {
-        if ($level !== PlatformAdminGrant::LEVEL_MONITOR) {
-            throw new PlatformAdminGrantRefusedException("Only level 1 (monitor) exists; level {$level} is not available.");
+        if (!in_array($level, PlatformAdminGrant::LEVELS_THAT_MAY_BE_GRANTED, true)) {
+            $available = implode(' and ', PlatformAdminGrant::LEVELS_THAT_MAY_BE_GRANTED);
+
+            throw new PlatformAdminGrantRefusedException(
+                "Only levels {$available} may be granted; level {$level} is not available."
+            );
         }
     }
 

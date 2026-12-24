@@ -55,7 +55,9 @@ class ProductTagRepository implements ProductTagRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->productTag->find($id)->update($data);
+        $productTag = $this->productTag->find($id);
+
+        return $productTag ? $productTag->update($data) : false;
     }
 
     public function delete(array $params): bool

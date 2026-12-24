@@ -102,14 +102,22 @@ class DeliveryManController extends BaseController
     }
 
     /**
-     * @param string|int $id
-     * @return RedirectResponse|View
-     * @function updateView ,showing the deliveryMan update view
+     * The edit form of one of this seller's delivery men, or a refusal if the seller has no such man.
+     *
+     * The return type already read `RedirectResponse|View` and no redirect was ever written. The row was handed to
+     * the view whatever the ownership clause answered, and `vendor-views.delivery-man.update-view` reads
+     * `$deliveryMan['id']` on its first line, so another seller's id -- or a stale link to a man since deleted -- was
+     * a 500 instead of the refusal `update()`, `updateStatus()` and `delete()` in this same file all make.
      */
     public function getUpdateView(string|int $id): RedirectResponse|View
     {
-        $telephoneCodes = TELEPHONE_CODES;
         $deliveryMan = $this->deliveryManRepo->getFirstWhere(params: ['seller_id' => auth('seller')->id(), 'id' => $id]);
+        if (!$deliveryMan) {
+            ToastMagic::error(translate('delivery_man_not_found') . '!');
+            return redirect()->route('vendor.delivery-man.list');
+        }
+
+        $telephoneCodes = TELEPHONE_CODES;
         return view('vendor-views.delivery-man.update-view', compact('deliveryMan', 'telephoneCodes'));
     }
 

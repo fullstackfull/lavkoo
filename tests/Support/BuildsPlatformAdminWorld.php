@@ -2,6 +2,7 @@
 
 namespace Tests\Support;
 
+use App\Services\PlatformAdmin\PlatformAdminAuditChain;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -39,6 +40,22 @@ trait BuildsPlatformAdminWorld
         '2026_12_31_100100_create_platform_admin_devices_table.php',
     ];
 
+    /**
+     * Level 2 -- daily operations (GCC-20), authorised by the owner on 2026-12-20 -- and additive like every phase before it.
+     *
+     * Each of these gives a table the platform already had what an ACT of this API needs of it: the market an issue was raised in, the employee it
+     * belongs to, and so on. They are listed apart so that a test can build the world WITHOUT them and see this part of the API answer 503 rather than
+     * narrowing by a column that is not there, which is the property every phase of this API has kept.
+     */
+    private const PLATFORM_ADMIN_LEVEL_TWO_MIGRATIONS = [
+        '2027_02_20_100000_add_market_and_assignee_to_support_tickets_table.php',
+        '2027_02_20_100100_create_platform_stock_reviews_table.php',
+        '2027_02_20_100200_create_platform_alert_acknowledgements_table.php',
+        '2027_02_20_100300_create_platform_market_notes_table.php',
+        '2027_02_20_100400_create_platform_market_settings_table.php',
+        '2027_02_20_100500_create_platform_seller_task_approvals_table.php',
+    ];
+
     /** The store tables and the admin sign-in columns, without the tables of the platform admin API. */
     protected function buildStoreTables(): void
     {
@@ -69,9 +86,32 @@ trait BuildsPlatformAdminWorld
     {
         $this->buildStoreTables();
         $this->buildSellerTables();
+        $this->buildDailyOperationsTables();
         $this->runPlatformAdminMigrations();
         $this->runPlatformAdminPhaseTwoMigrations();
         $this->runPlatformAdminPhaseThreeMigrations();
+        $this->runPlatformAdminLevelTwoMigrations();
+    }
+
+    /**
+     * The store tables the ACTS of level 2 work on, as the installation dump declares them. They are built here rather than in one test, because the
+     * walks of this suite ask every route of the API and a route whose table is missing answers 503 -- which would make a walk prove nothing about the
+     * route it was asking about.
+     */
+    protected function buildDailyOperationsTables(): void
+    {
+        Schema::create('support_tickets', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('customer_id')->nullable();
+            $table->string('subject')->nullable();
+            $table->string('type')->nullable();
+            $table->string('priority')->nullable();
+            $table->text('description')->nullable();
+            $table->text('reply')->nullable();
+            $table->string('status')->default('open');
+            $table->json('attachment')->nullable();
+            $table->timestamps();
+        });
     }
 
     /** What the seller credentials need: a seller, its staff, their roles and the keys it issued. Inferred, like the rest of the store tables. */
@@ -165,6 +205,38 @@ trait BuildsPlatformAdminWorld
         }
     }
 
+    /** @param list<string> $except */
+    protected function runPlatformAdminLevelTwoMigrations(?string $only = null, array $except = []): void
+    {
+        foreach (self::PLATFORM_ADMIN_LEVEL_TWO_MIGRATIONS as $file) {
+            if (($only === null || $only === $file) && !in_array($file, $except, true)) {
+                (require database_path("migrations/{$file}"))->up();
+            }
+        }
+
+        \App\Services\PlatformAdmin\PlatformSupportIssues::forgetTheSchema();
+        \App\Services\PlatformAdmin\PlatformStockReviews::forgetTheSchema();
+        \App\Services\PlatformAdmin\PlatformAlertAcknowledgements::forgetTheSchema();
+        \App\Services\PlatformAdmin\PlatformMarketNotes::forgetTheSchema();
+        \App\Services\PlatformAdmin\PlatformMarketOperationalSettings::forgetTheSchema();
+        \App\Services\PlatformAdmin\PlatformSellerTaskApprovals::forgetTheSchema();
+    }
+
+    /** Takes level 2's columns off again, for a test that asks what this part of the API answers before its migration has run. */
+    protected function rollBackPlatformAdminLevelTwoMigrations(): void
+    {
+        foreach (array_reverse(self::PLATFORM_ADMIN_LEVEL_TWO_MIGRATIONS) as $file) {
+            (require database_path("migrations/{$file}"))->down();
+        }
+
+        \App\Services\PlatformAdmin\PlatformSupportIssues::forgetTheSchema();
+        \App\Services\PlatformAdmin\PlatformStockReviews::forgetTheSchema();
+        \App\Services\PlatformAdmin\PlatformAlertAcknowledgements::forgetTheSchema();
+        \App\Services\PlatformAdmin\PlatformMarketNotes::forgetTheSchema();
+        \App\Services\PlatformAdmin\PlatformMarketOperationalSettings::forgetTheSchema();
+        \App\Services\PlatformAdmin\PlatformSellerTaskApprovals::forgetTheSchema();
+    }
+
     /** Everything of the API, newest first, because what phase 2 added refers to what level 1 made. */
     protected function rollBackPlatformAdminMigrations(): void
     {
@@ -184,7 +256,8 @@ trait BuildsPlatformAdminWorld
 
     /**
      * A JSON column is read back with its keys in the order the engine keeps them (MySQL sorts them by length, then by name), so
-     * contexts are compared with every level sorted by key.
+     * a context read straight off a row is compared with every level sorted by key. The application's own canonicalisation does
+     * the sorting, so a test cannot be comparing by one rule while the code answers by another.
      *
      * @param array<array-key, mixed> $value
      *
@@ -192,16 +265,7 @@ trait BuildsPlatformAdminWorld
      */
     protected function sortedByKey(array $value): array
     {
-        foreach ($value as $key => $item) {
-            if (is_array($item)) {
-                $value[$key] = $this->sortedByKey($item);
-            }
-        }
-        if (!array_is_list($value)) {
-            ksort($value);
-        }
-
-        return $value;
+        return PlatformAdminAuditChain::keysSortedAtEveryDepth(value: $value);
     }
 
     /** @return array<array-key, mixed> the context of an audit line, sorted by key */

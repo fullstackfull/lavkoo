@@ -52,8 +52,68 @@ class EveryCiIdTheTrackerCitesIsRealAndGreenTest extends TestCase
      * cited it corrected twenty-six lines that still said no CI run had read their head. The run itself is cited on seven axis files
      * and the six jobs on three of them -- two concurrency jobs for the reminder that survives a killed run, and the two engine pairs
      * that ran the seller API's market-bound census and its driven half.
+     *
+     * 339 on 2026-12-17: run 49889156771 and three of its jobs, the run round 23 merged on. The RUN is recorded `failure` and every
+     * line citing it says so and says what failed -- the two deployment-overlay jobs that are red by design, and seventeen test jobs
+     * a Docker Hub outage stopped on attempt 1 before any test in them ran, all green on a re-run. The three jobs are green and are
+     * the real-engine jobs `.github/workflows/ci.yml` names the directories in: 153855254434 for `tests/Unit/Ci`, and 153855257449
+     * with 153855256976 for `tests/Feature/Storefront`. They are what five criteria were raised to MET on.
      */
-    private const IDS_COLLECTED = 335;
+    /**
+     * 341 on 2026-12-17: the two runs that prove the app-version decision was carried out, both recorded `success` --
+     * lavkooappseller 50167059414 on fa520736 (16.2.2+7) and lavkooapp 50168171344 on 24422d69 (16.2.1+49). Each was read per
+     * job and per step before it was cited, and each is the only run of its repository on that head.
+     *
+     * 350 on 2026-12-17: nine added, none removed, by the pass that answered eleven "no CI run" claims with runs that had already
+     * happened. Six are jobs of backend run 49193607120, the branch's first completed green run -- 151334303878, 151334304029,
+     * 151334395496, 151334396017, 151334396267 and 151334396268 -- cited one per class by the criteria whose stale claim they answer.
+     * Two are the jobs whose expanded-reporter logs were read case by case: lavkooappseller 154704958690, which printed 2,216 distinct
+     * case names over 137 files, and lavkooapp 154735963971, which printed the charter step's two. The ninth is lavkooapp run
+     * 50175941898 itself, green on df0e5e5e. All nine are recorded `success`.
+     *
+     * 352 on 2026-12-18: two added, none removed, by the third reading of the blocked list's `a switch that ships off, or a migration
+     * not run` class. Both are jobs of backend run 49193607120 -- 151334396071 (Payment tests, MySQL 8) and 151334396122 (Payment tests,
+     * MariaDB 11.4.2) -- cited by axis-d:637, whose second reason was that its two gateway-verification tests had never been executed on
+     * a real engine. They had: both jobs are recorded `success`, and the five ids that criterion now carries were each read per job
+     * before the note was written. No conclusion of the 350 already held changed between the two collections.
+     *
+     * 353 on 2026-12-18: one added, none removed. Backend run 49930026615 is `main`'s own run of `1684e835`, recorded `success` -- 60
+     * jobs success and 5 skipped of 65, finished 2026-12-17 00:48Z -- and it is cited by axis-m:368 because that card said `main is red`
+     * on a test repaired long ago. It is the citation for the first precondition of the protection rule, that main must be green before
+     * a required check exists. No conclusion of the 352 already held changed.
+     *
+     * 354 and 355 on 2026-12-17, written down here late: lavkooapp run 50182388820 and its `storefront-header` job 154758401387,
+     * both `success`, both cited by axis-m. The pass that added each raised the constant and left this list alone, which is the one
+     * thing a reader of the list cannot catch -- the constant and the record agreed, so every case passed.
+     *
+     * 362 on 2026-12-21: six added, none removed. They are run 50713690716 -- the branch's second fully concluded run, recorded
+     * `failure` because the two deployment-overlay jobs are red by design and are its only two failures of 67 -- and five of its jobs:
+     * the Payment and Wallet pairs on MySQL 8 and MariaDB 11.4.2 that open financial decision 4's criterion was raised to MET on, and
+     * the strict-mode money job. Every line citing the run says the run itself did not pass and why, which is what
+     * ::test_a_cited_run_or_job_that_did_not_pass_says_so_on_the_line_that_cites_it asks.
+     *
+     * 356 on 2026-12-18: one added, none removed. lavkooappseller run 50373357401 is that repository's own `main` run of `60b3efb4`,
+     * the commit the owner-approved app-version merge produced, recorded `success` -- all five jobs green, `build-android` among them,
+     * read per job before it was cited. It is cited by axis-k:318 and axis-k:413, where the proof of the version fix rested until now on
+     * the merged tree being byte for byte the tree an earlier branch run went green on. It no longer has to. No conclusion of the 355
+     * already held changed between the two collections.
+     *
+     * 366 on 2026-12-22: four added, none removed, and the four are a correction this guard itself forced. axis-m:949 said its
+     * classification gate "has never run on a real event"; it has, four times, on pull request 233's heads. A first draft cited the four
+     * RUNS -- 50925060472, 50925410862, 50931656614, 50932025496 -- and this guard refused them, rightly: three of the four runs were
+     * CANCELLED by the next push, and a cancelled run is not proof of anything. What was measured was one JOB of each run, "The pull
+     * request says which reuse class it works on", and those four job ids (157203030600, 157204604743, 157225525565, 157226873127) are
+     * each recorded `success`. They are what the criterion now cites. No conclusion of the 362 already held changed between the two
+     * collections.
+     */
+    // 2026-12-22: 366 -> 371. Five ids joined when axis-i:285 was raised to MET on the branch's first SETTLED run: the four green jobs
+     // that read its three tests (157297956016, 157297956017, 157297956087, 157297956303) and run 50953227333 itself, whose own
+     // conclusion is `failure` and is cited as such, because the two by-design deployment jobs fail on every pull request here.
+     // 2026-12-22, later: 371 -> 390. Nineteen ids joined and none left when axis-e:375, axis-l:332, axis-h:213, axis-d:382 and axis-d:360
+    // were raised to MET: thirteen jobs of runs 51020544869 and 51138791200 of this repository, three jobs of run 51149338439 of the
+    // customer app, and the three runs themselves. Every one of the sixteen jobs is recorded `success`. The two runs of this repository
+    // are cited beside their jobs and are not proof by themselves: the two by-design deployment jobs make them conclude `failure`.
+    private const IDS_COLLECTED = 390;
 
     private const REPOSITORIES = ['fullstackfull/lavkoo', 'fullstackfull/lavkooapp', 'fullstackfull/lavkooappseller'];
 

@@ -223,8 +223,11 @@ auction auto-fill and the tax module, read no catalog and say nothing).
 - Orders carry no country. It follows from their lines (`order_details` to `products.storefront_country`); a product never changes country.
 - Wishlist and compare adds accept another country's product id and store a row for the customer's own list; they are not shown in another
   storefront. The quick view answers HTTP 500 for an id the storefront cannot see (it did so for hidden products already).
-- The seller and admin POS, the marketplace order materializer and the sales-channel webhooks are not behind the sale gate. Whether a
-  point-of-sale sale is a storefront sale is an owner decision.
+- The three tills ask the sale gate for the market of the goods on the counter (`gcc.storefronts.sale_gate.at_the_till`, on by default). The
+  marketplace order materializer is not behind it on purpose, because it finishes an order that was already placed; what becomes of one placed
+  after the market stopped is said by `gcc.sales_channels.dispatch.an_order_placed_after_the_stop`, which ships as `dispatched_as_today`.
+  Webhooks receive while a market is stopped. A pause stops the writes that change what a channel account offers for sale, and none that
+  finishes an order.
 - Currency display, an order's own currency, tax by country and three-decimal currencies (KWD, BHD, OMR) are separate work (GCC-05); see the
   first step above. A product row is not converted from one country's price to another's, but nothing yet makes a country's amount display in
   that country's currency.

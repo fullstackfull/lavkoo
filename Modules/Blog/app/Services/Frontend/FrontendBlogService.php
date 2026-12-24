@@ -63,6 +63,35 @@ class FrontendBlogService
         return $blogLinks;
     }
 
+    /**
+     * Which of the blog's two surfaces is being served, and the four route names that surface links with.
+     *
+     * The answer is the ROUTE that matched, not the address. It was `strpos(url()->current(), '/app')` at twelve
+     * sites -- these four lines, copied three times -- and `strpos` asks whether '/app' appears ANYWHERE in the
+     * address. `/blog/apple-watch-review` contains it, inside the slug, so the website's reader was handed the
+     * application's shell: no site header, no footer, the "download our app" card suppressed, and every link in
+     * the page pointing at `app.blog.*`. Slugs are made from titles, so "Apple" is an ordinary word for a shop's
+     * blog rather than a contrived one, and an install served from any path holding "app" did the same to every
+     * post it has.
+     *
+     * The three addresses under `/app` are named `app.blog.*` and nothing else is, so the route name is the only
+     * thing that actually distinguishes the two surfaces. The admin's draft preview renders the details view
+     * through `admin.blog.draft-preview` and so gets the website's surface, which is the answer it got before.
+     *
+     * @return array<string, string>
+     */
+    public function platformViewData(): array
+    {
+        $isApplicationSurface = request()->routeIs('app.blog.*');
+
+        return [
+            'blogPlatform' => $isApplicationSurface ? 'app' : 'web',
+            'blogListRoute' => $isApplicationSurface ? 'app.blog.index' : 'frontend.blog.index',
+            'popularBlogListRoute' => $isApplicationSurface ? 'app.blog.popular-blog' : 'frontend.blog.popular-blog',
+            'blogDetailsRoute' => $isApplicationSurface ? 'app.blog.details' : 'frontend.blog.details',
+        ];
+    }
+
     /** The details page of one post as it is live. The public and the admin preview both render through here. */
     public function detailsView(Blog $blogData): View
     {
@@ -77,10 +106,7 @@ class FrontendBlogService
             'popularBlogList' => $popularBlogList,
             'articleLinks' => $articleLinks,
             'updatedDescription' => $updatedDescription,
-            'blogPlatform' => strpos(url()->current(), '/app') ? 'app' : 'web',
-            'blogListRoute' => strpos(url()->current(), '/app') ? 'app.blog.index' : 'frontend.blog.index',
-            'popularBlogListRoute' => strpos(url()->current(), '/app') ? 'app.blog.popular-blog' : 'frontend.blog.popular-blog',
-            'blogDetailsRoute' => strpos(url()->current(), '/app') ? 'app.blog.details' : 'frontend.blog.details',
+            ...$this->platformViewData(),
         ]);
     }
 

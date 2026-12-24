@@ -17,6 +17,7 @@ use App\Services\Marketplace\ReturnLogisticsService;
 use App\Services\Storefront\LedgerOrigin;
 use App\Traits\SellerOwnedRecords;
 use App\Utils\Helpers;
+use App\Utils\OrderManager;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -81,18 +82,12 @@ class RefundController extends Controller
 
             $order = Order::find($order_details->order_id);
 
-            $total_product_price = 0;
-            $refund_amount = 0;
+            // The subtotal and the line's share of the coupon come from the one reader, as v3's own refund_details already
+            // takes them: the copy that stood here divided the order's product total without asking whether it was zero.
             $data = [];
-            foreach ($order->details as $key => $or_d) {
-                $total_product_price += ($or_d->qty*$or_d->price) + $or_d->tax - $or_d->discount;
-            }
-
-            $subtotal = ($order_details->price * $order_details->qty) - $order_details->discount + $order_details->tax;
-
-            $coupon_discount = ($order->discount_amount*$subtotal)/$total_product_price;
-
-            $refund_amount = $subtotal - $coupon_discount;
+            $refundDetailsSummery = OrderManager::getRefundDetailsForSingleOrderDetails(orderDetailsId: $order_details['id']);
+            $subtotal = $refundDetailsSummery['sub_total'];
+            $coupon_discount = $refundDetailsSummery['coupon_discount'];
 
             $data['product_price'] = $order_details->price;
             $data['quntity'] = $order_details->qty;
@@ -100,7 +95,7 @@ class RefundController extends Controller
             $data['product_total_tax'] = $order_details->tax;
             $data['subtotal'] = $subtotal;
             $data['coupon_discount'] = $coupon_discount;
-            $data['refund_amount'] = $refund_amount;
+            $data['refund_amount'] = $subtotal - $coupon_discount;
             $data['refund_request']=$refund_request->map(function($data){
                 $data['images']=json_decode($data['images']);
                 return $data;

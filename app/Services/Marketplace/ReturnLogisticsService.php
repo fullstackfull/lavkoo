@@ -133,6 +133,10 @@ class ReturnLogisticsService
             // unrecorded -- a missing record is not a disagreement.
             $wrongShelf = $this->crossBorder()->restockRefusal(orderId: $rma->order_id, productId: $rma->product_id);
 
+            // Why nothing went back, when that is the answer. Starts as the cross-border refusal and may become the no-line refusal
+            // below, which cannot be known until the line has been looked for under its lock.
+            $refused = $wrongShelf;
+
             if ($rma->restock && $rma->product_id && $wrongShelf === null && Schema::hasTable('products')) {
                 // Coordinate with the legacy order-status restock (getStockUpdateOnOrderStatusChange) so a
                 // line is never restocked twice — once here and once when the order is marked returned, and
@@ -187,6 +191,16 @@ class ReturnLogisticsService
                             'line_held' => (int) $line->qty,
                         ];
                     }
+                } elseif (app(WhatAReturnWithNoLineRestocks::class)->restocksNothing()) {
+                    // NO LINE, SO NO BUDGET, SO NOTHING GOES BACK (the owner's delegated decision of 2026-12-21). The resolver one
+                    // function up answers null rather than guess which of two lines of one product came back; the receipt used to take
+                    // the typed quantity at its word anyway, which is how 14 units went back against an order of 13. There is nothing to
+                    // cap against -- the line's quantity IS the cap -- so the goods are received, the shelf is left alone, and the reason
+                    // is reported. Off as it ships: with the default reading this branch is not reached and the typed quantity goes back
+                    // exactly as before.
+                    $mayRestock = false;
+                    $restockedUnits = 0;
+                    $refused = WhatAReturnWithNoLineRestocks::NO_LINE_NAMES_THE_UNITS;
                 }
 
                 $locked = $mayRestock ? DB::table('products')->where('id', $rma->product_id)->lockForUpdate()->first() : null;
@@ -230,7 +244,7 @@ class ReturnLogisticsService
             $this->audit?->record(
                 action: 'returns.received',
                 subject: ['type' => 'return_shipment', 'id' => $rma->id],
-                after: ['restocked' => $restocked, 'balance_after' => $balanceAfter, 'restocked_units' => $restocked ? $restockedUnits : 0, 'clamped' => $clamped, 'refused' => $wrongShelf],
+                after: ['restocked' => $restocked, 'balance_after' => $balanceAfter, 'restocked_units' => $restocked ? $restockedUnits : 0, 'clamped' => $clamped, 'refused' => $refused],
             );
 
             return [
@@ -243,9 +257,9 @@ class ReturnLogisticsService
                 // clamped ALL THE WAY TO ZERO is the clamp's worst case and the one the operator most needs
                 // to hear about: goods are on the receiving desk that the shelf will not take.
                 'clamped' => $clamped,
-                // Why no shelf would take them at all, when that is the answer (H1-13). Null on every
-                // return of a one-market shop.
-                'refused' => $wrongShelf,
+                // Why no shelf would take them at all, when that is the answer: another market's goods (H1-13), or no order line to
+                // say how many units may go back. Null on every return of a one-market shop that names its line.
+                'refused' => $refused,
             ];
         });
     }

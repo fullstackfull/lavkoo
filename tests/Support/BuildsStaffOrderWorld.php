@@ -31,23 +31,11 @@ trait BuildsStaffOrderWorld
         $this->runStaffScopeMigration();
         $this->addStaffOrderRoles();
 
-        foreach (['digital_product_variations', 'colors', 'stock_clearance_products', 'stock_clearance_setups', 'currencies', 'refund_statuses', 'order_details_rewards', 'delivery_men', 'refund_requests', 'order_edit_histories', 'order_status_histories', 'order_expected_delivery_histories', 'order_transactions', 'refund_transactions', 'orders', 'users'] as $table) {
+        foreach (['digital_product_variations', 'colors', 'stock_clearance_products', 'stock_clearance_setups', 'currencies', 'refund_statuses', 'order_details_rewards', 'delivery_men', 'refund_requests', 'order_edit_histories', 'order_status_histories', 'order_expected_delivery_histories', 'order_transactions', 'refund_transactions', 'orders'] as $table) {
             Schema::dropIfExists($table);
         }
         Schema::dropIfExists('order_details');
-
-        Schema::create('users', function (Blueprint $table) {
-            $table->id();
-            $table->string('f_name')->nullable();
-            $table->string('l_name')->nullable();
-            $table->string('phone')->nullable();
-            $table->string('email')->nullable();
-            $table->integer('referred_by')->nullable();
-            $table->decimal('loyalty_point', 40, 20)->default(0);
-            $table->boolean('is_active')->default(true);
-            $table->timestamps();
-        });
-        DB::table('users')->insert([['id' => 1, 'f_name' => 'Customer', 'l_name' => 'One', 'phone' => '500000001', 'email' => 'c1@example.test']]);
+        $this->buildStaffCustomersTable();
 
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
@@ -214,6 +202,7 @@ trait BuildsStaffOrderWorld
             $table->unsignedBigInteger('order_id')->nullable();
             $table->unsignedBigInteger('order_details_id')->nullable();
             $table->string('reward_type')->nullable();
+            $table->json('reward_details')->nullable();
             $table->decimal('reward_amount', 40, 20)->default(0);
             $table->boolean('reward_delivered')->default(false);
             $table->timestamps();
@@ -287,6 +276,24 @@ trait BuildsStaffOrderWorld
             $table->string('created_by_type', 24)->nullable();
             $table->timestamps();
         });
+    }
+
+    /** The customers alone, for a screen that reads them and no order. */
+    protected function buildStaffCustomersTable(): void
+    {
+        Schema::dropIfExists('users');
+        Schema::create('users', function (Blueprint $table) {
+            $table->id();
+            $table->string('f_name')->nullable();
+            $table->string('l_name')->nullable();
+            $table->string('phone')->nullable();
+            $table->string('email')->nullable();
+            $table->integer('referred_by')->nullable();
+            $table->decimal('loyalty_point', 40, 20)->default(0);
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+        DB::table('users')->insert([['id' => 1, 'f_name' => 'Customer', 'l_name' => 'One', 'phone' => '500000001', 'email' => 'c1@example.test']]);
     }
 
     /** The list of customers a screen offers is written in MySQL (IF, CONCAT) and is not what these tests are about: it is answered empty. */

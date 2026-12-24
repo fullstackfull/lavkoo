@@ -60,7 +60,7 @@ class PaymentController extends Controller
     }
 
     /**
-     * Whether the guest this request says it is paying for is an identity the shop issued (A2-07), asked for the APP's channel only.
+     * Whether the guest this request says it is paying for is not the caller's own (A2-07), asked for the APP's channel only.
      *
      * The channel is chosen by `payment_request_from` in the BODY, and `payment()` answers two routes: `api/v1/digital-payment`, which
      * carries `apiGuestCheck`, and `customer/web-payment-request`, which carries the storefront gates and no identity gate -- the
@@ -69,11 +69,11 @@ class PaymentController extends Controller
      *
      * The check therefore sits beside the identity it guards rather than on one of the two routes. On the API route it repeats what the
      * middleware already said, which costs one shape check and keeps the two doors from drifting apart; `GuestIdentifier` remains the one
-     * place that decides what an identifier is, so a policy turned on there is honoured here without this file changing.
+     * place that decides whose an identifier is, so a policy turned on there is honoured here without this file changing.
      */
-    private function theGuestNamedIsNotOneTheShopIssued(Request $request, mixed $user): bool
+    private function theGuestNamedIsNotTheCallers(Request $request, mixed $user): bool
     {
-        return $user === 'offline' && !$this->identifiers->isIssued($request['guest_id']);
+        return $user === 'offline' && !$this->identifiers->belongsToTheCaller($request['guest_id']);
     }
 
     /** Why the address this payment is for cannot be ordered with (not the payer's, gone, or an old Saudi address to complete first), or null when it can. */
@@ -104,8 +104,16 @@ class PaymentController extends Controller
 
         // Before anything is read on this identity's behalf, and in the wording `APIGuestMiddleware` answers with, so the refusal a
         // caller sees is the same one whichever of the two routes they came through.
-        if (in_array($request['payment_request_from'], ['app']) && $this->theGuestNamedIsNotOneTheShopIssued(request: $request, user: $user)) {
+        if (in_array($request['payment_request_from'], ['app']) && $this->theGuestNamedIsNotTheCallers(request: $request, user: $user)) {
             return response()->json(['message' => 'Unauthorized', 'errors' => [['code' => 'guest_id', 'message' => 'Unauthorized']]], 401);
+        }
+
+        // Every other payer is somebody already -- a customer by their token, the website's shopper by its session -- so a guest the request
+        // names beside that has to be theirs too. The website's form carries the shopper's id as `customer_id`, and the payer's name, phone
+        // and address are read by it below.
+        $this->identifiers->forgetAGuestTheCallerCannotProve(request: $request);
+        if ($user === 'offline' && !in_array($request['payment_request_from'], ['app'])) {
+            $this->identifiers->forgetAGuestTheCallerCannotProve(request: $request, namedIn: 'customer_id');
         }
 
         $orderAdditionalData = [];

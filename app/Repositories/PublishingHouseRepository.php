@@ -55,7 +55,9 @@ class PublishingHouseRepository implements PublishingHouseRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->publishingHouse->find($id)->update($data);
+        $publishingHouse = $this->publishingHouse->find($id);
+
+        return $publishingHouse ? $publishingHouse->update($data) : false;
     }
 
     public function updateOrCreate(array $params, array $value): mixed

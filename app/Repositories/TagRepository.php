@@ -53,7 +53,9 @@ class TagRepository implements TagRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->tag->find($id)->update($data);
+        $tag = $this->tag->find($id);
+
+        return $tag ? $tag->update($data) : false;
     }
 
     public function delete(array $params): bool

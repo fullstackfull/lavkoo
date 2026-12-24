@@ -158,3 +158,1766 @@ One finding from that attempt stands whatever the decision, and is recorded so n
 narrowing must never be extended to `StorefrontCatalog::offers`, the cart's own gate. It compares a column
 on a row the caller already holds in memory, so a row loaded without that column would be refused — which
 would stop a Saudi installation selling its own products.
+
+## 2026-12-19 — Owner decision: the five of the closure report, approved as recommended («ابدأ بالخمسة»)
+
+Put to the owner as the five highest-impact items of [`OWNER_DECISIONS_AR.md`](OWNER_DECISIONS_AR.md) §8, each with its options
+and a recommendation; he answered **«ابدأ بالخمسة»** — start with the five — which approves the recommendation in each, and
+nothing wider. Every row below states what that approval covers and, where it is less than the whole decision, what it does not.
+
+| # | What was approved | What it does NOT authorise |
+|---|---|---|
+| **40** | **Branch protection on `main` in all three repositories**, exactly as [`BRANCH_PROTECTION.md`](BRANCH_PROTECTION.md) sets it out: a pull request with one approving review and code-owner review, no deletion, no force push, and the THREE required checks named there — never the two deployment-overlay jobs, which are red on every pull request by design | **It cannot be applied from a session.** The ruleset endpoint answers `Write access to this GitHub API path is not permitted through this proxy` (403), and `branches/main/protection` needs repository admin. It is an administrator's act, approved and waiting |
+| **37** | **Restate the eleven criteria** whose behaviour was chosen deliberately and whose wording was never updated, each to the wording its own row recommends | A restated criterion is **not** thereby MET. The ruling settles the WORDING; a mark moves only where the evidence already covers the new words |
+| **56** | **Withdraw the nine criteria whose subject no longer exists** — the conflicts, stacked bases, merge order and read CI state of a set of open pull requests — with the reason recorded on each. The denominator becomes **1,766** | Not a raise to MET. They are withdrawn as unmeetable, which is why the denominator moves rather than the numerator |
+| **46** | **The APPROACH to GCC-20's write levels 2 and 3**: an authorised class of actions is to be named one by one rather than the door opened wholesale | **No class is named yet, so nothing opens.** «ابدأ بالخمسة» approves the method and not a list, and a session may not invent one: that would weaken a security gate without authorisation. What follows is the enumerated candidate list for the owner to tick |
+| **1** | **E-01 option 2 — the per-market account becomes the authority MARKET BY MARKET**, reversibly, with the customer column kept as the SUM throughout. This agrees with the per-country wallet decision of 2026-11-23 | **The backfill on real data is a separate authorisation and was not given.** `writes_for` ships EMPTY, so no balance moves until a market is listed, and listing one is still the owner's act |
+
+**The column stays the sum for as long as any market is listed.** That is in the design and is not an optimisation to drop later:
+it is the whole reason option 2 is reversible, and dropping it turns option 2 into option 3, which is not what was approved.
+
+---
+
+## 2026-12-20 — Decision 37 carried out: the eleven criteria are restated, and all eleven then went to MET
+
+Decision 37 of the closure report, approved above, ruled that the eleven criteria whose behaviour was chosen deliberately and whose
+wording was never updated be **restated, each to the wording its own row of [`OWNER_DECISION_REGISTER.md`](OWNER_DECISION_REGISTER.md)
+recommended**. That is now done, in the tracker, with **the wording each replaced quoted verbatim on its own row** and the ruling named
+on it by date — so a reader can see exactly what changed, and undo it, rather than find a criterion that has quietly become true.
+
+**All eleven then moved to MET, which is the part to check hardest.** The ruling settles the WORDING and proves nothing; a mark was
+allowed to move only where the evidence **already** covered the new words, and each row names the test that covers them and what the
+restatement does *not* buy. Nine were CODED and two — `f:47` and `m:1412` — were MISSING.
+
+| | before | now |
+|---|---:|---:|
+| criteria (the denominator) | 1,766 | **1,766** (unchanged — nothing left or joined the count) |
+| MET | 1,593 | **1,604** |
+| CODED | 96 | **87** |
+| MISSING | 77 | **75** |
+| proven by a passing test | 90.2% | **90.8%** |
+| open questions / criteria they unblock | 55 / 108 | **54 / 97** |
+
+**The proven share rose because eleven criteria were re-worded on the owner's ruling, not because anything was built.** That sentence is
+in [`STATUS.md`](STATUS.md) and in the register's answered section as well, because a figure that moved for a bookkeeping reason has to
+say so wherever it is quoted.
+
+**What makes the move checkable rather than merely asserted.** `tests/Unit/Ci/TheElevenRestatedCriteriaCarryTheWordingTheOwnerRuledTest.php`
+holds each of the eleven to the exact wording ruled **together with its MET mark** — either can be moved without the other, and this one
+ruling moved both — to the old wording still being quoted on the row, and to the row still naming the ruling that moved it. It also
+holds the register's section to its ANSWERED form, so the question cannot read as open while the marks read as moved. It caught two real
+gaps on its first run: `m:541` and `i:660` had quoted only the clause that changed rather than the whole wording they replaced, and both
+were corrected rather than the guard relaxed. **Editing a criterion's text until it becomes true is the one move that would make the
+completion percentage meaningless**, so what the guard buys is that these eleven cannot be re-worded a second time without another
+ruling, and that a session which touches one of them must touch the guard too and say why.
+
+**What this decision does NOT do.** It closes no gap in the platform: every behaviour described by the eleven is exactly what it was
+before the ruling. `d:424`'s failure hook is still off the unauthenticated path; `i:683`'s console command still takes the four steps
+and still files `system` as the actor, with its `--as` switch OFF; `m:963`'s deletions and dependency-manifest changes are still
+refusals the overlay will not carry; `m:541` still has no column keyed by legal entity, and the day a country may hold two companies
+that row goes back to MISSING by its own test's assertion; and `m:946`'s 231 open coverage gaps are untouched.
+
+---
+
+## 2026-12-20 — Decision 1 carried out: E-01 option 2 is the design, and it moved no mark
+
+Decision 1, approved above, chose **option 2** of [`OPEN-E01-WHICH-BALANCE-IS-THE-AUTHORITY.md`](OPEN-E01-WHICH-BALANCE-IS-THE-AUTHORITY.md):
+the per-market account becomes the authority for a WRITE, market by market, reversibly, with the `users` column kept as the SUM throughout.
+Carried out means recorded, measured and corrected — not built, because **it was already built**.
+
+**The step a session could take was step 4 of the brief's plan, and it was taken before the decision arrived.**
+`app/Services/Wallet/MarketBalanceAuthority.php` is the write authority and enforces all three rules of `config/gcc.php`'s `writes_for` in
+code rather than trusting the configuration: a market reads its own account before it writes to it, the account must already be open or the
+movement is REFUSED and logged as the configuration error it is, and the mirror stands down for a listed market. It is driven by
+`MarketWritesToItsOwnAccountTest`, `EveryWalletWriterWritesToTheMarketsAccountTest` and `MarketPointsStayInTheirMarketTest`, and it ships
+OFF — `writes_for` is empty, so every movement still goes to the one column exactly as it does today.
+
+**Two documents said that slice did not exist, and both are corrected.** The brief and the question paper each stated that the plan "names
+no slice in which a market's account becomes the authority for a WRITE" and that the six criteria below were MISSING for that reason. Both
+sentences were false when the decision was taken; five of the six read CODED. The question paper now carries the row-by-row table and the
+brief now carries the plan measured step by step against today.
+
+**THE APPROVAL MOVED NO MARK, AND THAT IS THE MEASUREMENT, NOT A HEDGE.** Each of the five CODED rows says in its own words that it is
+CODED for two reasons: `writes_for` ships empty, and listing a market needs the backfill rehearsed on a disposable copy of the real
+database with `wallet:reconcile` reporting zero unexplained. **That rehearsal is exactly the authorisation the approval withheld** — "the
+backfill on real data is a separate authorisation and was not given". So choosing option 2 settled the design and unblocked nothing.
+
+| the brief's id | the criterion | mark | moved? |
+|---|---|---|---|
+| E-26 | `e:28` a gateway top-up of legal entity X credits only entity X's wallet | CODED | no |
+| E-46 | `e:48` points earned on a KW order leave the SA points balance unchanged | CODED | no |
+| E-47 | `e:49` converting KW points credits only the KW wallet at the KW exchange rate | CODED | no |
+| E-352 | `e:377` the reward is credited to the wallet of the market where the order was placed | CODED | no |
+| E-413 | `e:438` the credit goes to the wallet of the market where it was made | CODED | no |
+| E-350 | `e:375` one reward is one amount on a multi-currency store | MISSING | no — but **its stated blocker is answered**, and the row now says so and names what replaced it |
+
+**What one further word would do.** Authorising the structure-and-data copy and the rehearsal on it — steps 1 to 3 of the brief's plan,
+which touch no live system — is what turns these six from "waiting on the owner" into work. Steps 5 to 7 then follow on the copy, and the
+first real market is a separate decision again, with Saudi Arabia switched over last or never. Nothing in this entry asks for that word; it
+records what it would unlock.
+
+---
+
+## 2026-12-20 — Decision 46 carried out: the candidate list exists, and nothing is open
+
+Decision 46 approved **the approach** to GCC-20's write levels 2 and 3 — name an authorised class of actions one by one
+rather than open the door wholesale — and **named no class**. The deliverable that approval asks for is now written:
+[`GCC-20-WRITE-LEVELS-CANDIDATE-LIST.md`](GCC-20-WRITE-LEVELS-CANDIDATE-LIST.md), thirteen candidate actions with a tick
+box each (six at level 2, seven at level 3), every one carrying the backend it would reuse, what it changes, and the
+safety it needs. **It names no class and opens nothing**, because inventing one would weaken a security gate without
+authorisation.
+
+**What the enumeration found, and it was not what the question assumed.** Read from `routes/rest_api/platform_admin.php`
+on 2026-12-20: the Super Admin API serves **24 routes and every route that touches the business is a GET**. The only
+writes are the operator's own session (`login`, `mfa`, `step-up`, `logout`, session revocation) and their own push device
+(`POST devices`, `DELETE devices/{id}`). So **there was never a level-2 or level-3 action switched off waiting to be
+switched on** — each candidate is work that would have to be built. The tick is cheap; the work is not.
+
+**And all fifteen capability keys are reads.** `App\Models\PlatformAdminGrant::CAPABILITIES` holds
+`overview, markets, alerts, audit, sessions, health, reports, export, orders, returns, products, inventory, sellers,
+logistics, configuration`, and the list's own docblock says why a write must never reuse one: a grant that names no
+capability holds every one of them, so adding a key hands it to every such grant retroactively. Each ticked row therefore
+needs a key of its own, added as not-given-by-default.
+
+**Two rows the list says to consider refusing outright on a phone**, and this entry repeats it rather than leaving it in a
+table: altering a payment account, credential or settlement destination (**where money arrives**), and changing an
+employee's permissions (**who may do everything else**). Neither needs to be on a phone for the platform to run, and both
+are reversible only by somebody who still has access.
+
+Until a row is ticked the API stays as measured: reads, plus the operator's own session and device.
+
+---
+
+## 2026-12-20 — Owner decision: the structure-and-data copy is authorised («أصرّح بنسخة البيانات»)
+
+Put to the owner as the one word that would turn E-01's six criteria from *waiting on him* into work; he answered
+**«أصرّح بنسخة البيانات»**. This is **step 1** of the transition plan in
+[`OPEN-E01-DECISION-BRIEF.md`](OPEN-E01-DECISION-BRIEF.md), and it was the step every one of the six was stopped at.
+
+| | |
+|---|---|
+| **Authorised** | A structure-and-data copy of the real database onto a disposable host, and, **on that copy only**, the reconciliation (step 2), the backfill rehearsal dry-then-write (step 3), the read switch for one market (step 5) and the write switch for the same market (step 6) |
+| **NOT authorised, and unchanged** | **Step 7** — listing a real market in `writes_for` so real balances move. It is a separate decision, it comes after the rehearsal reports, and **Saudi Arabia is switched over last, or never** |
+| **Also unchanged** | No deployment, no migration on production, no real payment, and the column stays maintained as the SUM of the accounts for as long as any market is listed |
+
+**This session cannot take the copy, and the runbook says so first rather than last.** Three reasons, each sufficient:
+the session's network reaches no production database host, and widening its allowlist for a rehearsal is not a thing to
+do; a production credential handed to a session exists in one more place than it did; and real customer financial
+records must not land in an ephemeral container, which would be an export of production data in all but name and needs
+its own approval separately from this one. So the act is an operator's.
+
+**What was written instead:** [`E01-REHEARSAL-RUNBOOK.md`](E01-REHEARSAL-RUNBOOK.md) — the runbook for a person with a
+shell, with the exact commands, the figure each step must report before the next starts, the way back per step, and the
+two guards that make a mistake hard: every command takes **`--expect-database=`**, which refuses to run unless the
+connected database has exactly the name given, and **`wallet:backfill-market-accounts` refuses to write unless the
+balances reconcile with nothing unexplained**, running that proof itself rather than trusting a flag.
+
+**The runbook names the one way the rehearsal can lie**: `--explained=<file>` takes user ids whose difference an
+operator has investigated, and an id put in that file without evidence turns the gate into a formality. It is written
+there in those words.
+
+**No mark moves on this decision either.** `e:28`, `e:48`, `e:49`, `e:377` and `e:438` stay CODED and `e:375` stays
+MISSING. What they waited on was *permission for the rehearsal*; now they wait on *the rehearsal's report*, which is a
+different sentence and not a smaller one. The rows are updated to say exactly that.
+
+**Corrected on 2026-12-22, on the owner's instruction of that day that MET keeps its definition of 2026-11-22 and no other.** The
+rehearsal's report is a condition for LISTING A REAL MARKET, which is step 7, and never for a mark: by that definition a behaviour that
+ships switched off is proved by a named test on a named commit. So the paragraph above gives the wrong reason for all six. `e:375` waits on
+nobody: its rule is decided and its test passes (financial decision 11, below). `e:28`, `e:48`, `e:49`, `e:377` and `e:438` stay CODED because
+CODE is missing, and it was measured: a listed market's wallet does not open, a market that is not listed still reads the whole column, and
+no writer opens an account for a customer's first credit. Their rows name it. Nothing else moves: `writes_for` ships empty, and step 7 is
+still a decision of its own.
+
+**And the runbook itself could not be followed as printed**, which was found the same day by walking it: the command that fills the accounts
+checked the database it was given and wrote through the application's own connection. Both are corrected, with the date, in the runbook.
+
+---
+
+## 2026-12-20 — GCC-20's write levels: the groundwork is done and NO CLASS WAS NAMED
+
+The owner answered **«أحدد فئة GCC-20»** — *I specify the GCC-20 class*. **No class is in that message**, so none is
+authorised and none was invented here. Decision 46's own record says why that matters: «ابدأ بالخمسة» approved the
+METHOD and not a list, and a session inventing one would weaken a security gate without authorisation. What was done
+instead is the groundwork any ticked row needs, measured rather than assumed.
+
+**The list's worst fault was found and fixed: it never named the door.**
+[`GCC-20-WRITE-LEVELS-CANDIDATE-LIST.md`](GCC-20-WRITE-LEVELS-CANDIDATE-LIST.md) handed over thirteen rows to tick
+without saying that levels 2 and 3 are held shut by a NAMED TEST, so a reader could have thought a tick was a decision
+rather than a deliberate change to a guard. `tests/Feature/PlatformAdmin/LevelsTwoAndThreeAreNotBuiltTest` (9 tests,
+149 assertions) holds it three ways — only level 1 can be granted; a grant row carrying a higher level buys nothing
+because no route reads the level as a permission; and a write route added later must carry the step-up. The list now
+carries that table and says, per way, what a ticked row has to change in it.
+
+**One figure was wrong on that door, and it is corrected.** Its docblock said *"Nine routes change anything today"*.
+Counted from the route file on 2026-12-20: **eight** — four under `auth/`, two session revocations, two device rows —
+and the test's own `SESSION_AND_DEVICE_WRITES` names those eight and no ninth. The docblock now reads eight and says how
+it was counted. A reader counting the bolts on this door is entitled to the right number. The test stays green (8 / 131).
+
+**The five safeties every row names, measured: four exist, one does not.** The capability key
+(`NOT_GIVEN_BY_DEFAULT`, already holding ten of fifteen keys, so only `overview, markets, alerts, audit, sessions` come
+by default), the market scope (`countryList()`, where a damaged value grants NO market), the fresh second factor
+(`platform_admin_step_up`, in use today on `GET exports/orders` alone) and the audit line (`AuditLogger`) all exist and
+would be reused. **Dual approval exists nowhere** — searched across `app/`, `database/` and `tests/`, the only hits
+being the sales-channel returns policy, a different thing. **Five of the seven level-3 rows name it as a safety they
+need, so those five carry a second piece of work that is not written in their row: building it.** It was not built
+speculatively here, because a mechanism with no caller is dead code and this programme does not ship that.
+
+**Nothing was opened.** The API still serves what it served: reads, plus the operator's own session and push device.
+The tick is still the owner's, and it is now a tick with the real cost of each row visible beside it.
+
+---
+
+## 2026-12-20 — Owner decision: GCC-20 **level 2 only** («المستوى 2 فقط»), and the first slice of it
+
+Put to the owner as the one decision left of the five; he answered **«المستوى 2 فقط»**, then **«اكمل حتى تنهي لا تسالني»** — carry
+on to the end and do not ask. So the engineering calls below were taken under the standing delegation and are recorded rather than
+put back to him.
+
+| | |
+|---|---|
+| **Authorised** | **GCC-20 level 2, daily operations** — the class as a whole. The six candidate rows L2-1 to L2-6 of [`GCC-20-WRITE-LEVELS-CANDIDATE-LIST.md`](GCC-20-WRITE-LEVELS-CANDIDATE-LIST.md), subject to the narrowing of L2-5 below |
+| **NOT authorised** | **Level 3, critical actions — every one of its seven rows.** Switching a storefront, altering a payment account or settlement destination, publishing a legal policy, releasing stock, changing permissions, approving or refunding above a threshold, enabling an integration. GCC-20 says of them: *"Do not turn these on in the discovery task"*, and the owner authorised level 2 **alone** |
+| **Unchanged** | No merge to `main`, no deployment, no production data, no country activation. Every row still ships behind a switch that is off, and turning one on in a market is a separate act |
+
+**L2-5 is narrowed, and this is the engineering call the list itself demanded.** The row read *"change a market's non-financial
+operational setting"*, and the list warned in its own words that this *"is the clause that can quietly become anything, because
+`BusinessSetting` is where the platform keeps settings that are not operational as well. A tick on L2-5 should name the settings, or
+it is a tick on the table."* Rather than invent a list of keys that would drift, **L2-5 is bounded by a three-part rule, and a setting
+is in its scope only if all three hold**:
+
+1. it is **per-market** — changing it changes one market and no other;
+2. changing it moves **no money**, grants **no permission**, publishes **no legal text** and does not alter whether a market may
+   **sell**; and
+3. it is **already writable from the admin panel** by an employee holding the same market scope — so the phone grants no power that
+   the panel does not already grant to the same person.
+
+A setting failing any one of the three is a level-3 question or a new decision, not an L2-5 setting. The rule is closed and
+checkable, which a list of keys is not, and the test that ships with L2-5 will assert it per setting.
+
+### The first slice, done today: level 2 can be granted, and it buys nothing
+
+By the door's first rule, **nothing else in level 2 can be reached until a level-2 grant can exist**: the console and the service
+both refused every level but 1. So the slice is the grant path and only that:
+
+- `PlatformAdminGrant::LEVEL_DAILY_OPERATIONS = 2` and `LEVELS_THAT_MAY_BE_GRANTED = [1, 2]`, so widening the API later is a change
+  in **one list** and nowhere else.
+- `PlatformAdminGrantService::requireKnownLevel()` refuses anything outside that list, **whoever calls it** — so **level 3 is refused
+  by the service and not merely by a console somebody could bypass**.
+- The console's two messages now tell the truth about what level 2 buys.
+
+**It buys nothing, and that is the property that was kept rather than weakened.** No route and no answer of this API reads the level
+as a permission, so a level-2 grant is answered byte for byte as a level-1 grant is — which
+`LevelsTwoAndThreeAreNotBuiltTest`'s second rule asserts, with level 2 still in its data set. **The grant path was opened ahead of
+the first action on purpose: two changes, two reviews, rather than a new power and a new door in one breath.**
+
+The door's first rule was retargeted deliberately, not relaxed: it was *"only level 1 can be granted"* and is now
+`test_level_three_cannot_be_granted_whoever_asks_and_the_two_that_can_are_written` — the five refusals (0, 3, 4, 99, −1) with the
+message asserted, both grantable levels actually granted and counted, and a reflection check that the class carries exactly two level
+constants plus the list, **so nobody reads it and believes level 3 is implemented**. 8 tests, 134 assertions, green.
+
+---
+
+## 2026-12-20 — GCC-20 level 2, slice L2-1: a support issue is assigned, and the class is a second question
+
+The owner wrote **«اعتمد التنفيذ الحالي كأساس للمستوى الثاني. استمر الآن دون الرجوع إليّ لتنفيذ جميع الوظائف الست المعتمدة L2-1 إلى L2-6»**, with eight
+requirements: the backend APIs; **a capability of its own per action, never given to the old capabilities**; isolation by country, company and the
+EMPLOYEE's scope; step-up, audit and the security controls; **the six wired to the Super Admin screens of `lavkooappseller`, not the backend alone**; no
+level-2 function granting a permission or reaching level 3; tests from the interface through the API to the database, the security refusals and an
+attempt on another country included; and level 1 and the ordinary seller functions untouched.
+
+**L2-1 is built, end to end.** `GET platform-admin/v1/support-issues?market=` and `POST platform-admin/v1/support-issues/{id}/assignee`, the
+`support_assignment` capability, the Super Admin tab and screen, and 17 cases driving the act through the API to the row.
+
+### The four engineering calls this slice settled, and why each is where it is
+
+**1. The CLASS is asked for by a middleware of its own, and a level nobody implemented is REFUSED rather than read as a higher one.**
+`platform_admin_level:2` asks two things: that the grant's level is one that MAY be granted
+(`PlatformAdminGrant::LEVELS_THAT_MAY_BE_GRANTED`), and only then that it is at least the level the route names. Without the first half a row at
+level 3 — which the console and the service both refuse to make, so one exists only where somebody wrote it straight into the table — would have bought
+every act of level 2 by arithmetic. The day level 3 is authorised it goes in that list and the middleware needs no change at all.
+
+**2. The order is the capability, then the class, then the second factor.** An operator who does not hold the key is told which key they lack, which is
+the answer they can act on, and every walk of this API's capabilities keeps meaning what it meant. The class then refuses the operator who DOES hold
+the key and is not of the class — which is exactly the owner's second requirement: **a daily-operations key added to a monitoring grant does not make a
+monitor an operator**, and `LevelsTwoAndThreeAreNotBuiltTest` now proves it with a grant holding EVERY capability at level 1 reaching not one act. The
+factor is asked for last, so nobody proves one for an act they may not make at any freshness.
+
+**3. A capability key is added in the change that GATES a route with it, and in no other.** Six keys were written and five were taken out again before
+this was committed: a capability that gates no route is a grant nobody can use for anything, which reads as a power that exists. So
+`CAPABILITIES_OF_DAILY_OPERATIONS` holds one entry today and grows one act at a time, and `CapabilitiesTest` fails on any key that gates nothing.
+
+**4. A support issue had no market, and the market had to become a recorded fact before an act could be isolated by it.** `support_tickets` carried no
+country and no assignee; four nullable columns were added, with no backfill, and a row that records no market is the DEFAULT market's — the rule every
+market-bearing table of this platform follows, because every issue raised before the column existed was raised in the only storefront there was. The
+narrowing only narrows: no other market reads an unmarked row, even for an operator who may see every market.
+
+### What the slice refuses, measured
+
+| | |
+|---|---|
+| An issue of a market the operator may not see | `403 market_not_allowed`, and nothing is written |
+| A monitoring grant holding every capability | `403 level_not_allowed`, naming the level required and the level held |
+| A grant at level 3, 4 or 99 | the same refusal, because a level this build does not implement opens nothing at all |
+| No `support_assignment` in the grant | `403 capability_not_allowed`, before the class is even asked |
+| No second factor proved minutes ago | `403 step_up_required` on the ACT; the read of the same part asks for none |
+| **An employee whose own country scope does not include the issue's market** | `422 assignee_not_in_market` — so one market's work cannot be put on another market's employee by an operator who may see both |
+| An employee who does not exist, or whose account is off | one `422 assignee_not_available` for both, so a list of ids cannot be sorted into "exists" and "does not" from a phone |
+| Before the migration has run | `503 support_issues_not_migrated`, as the API's own gate answers before its tables exist |
+
+**It grants nobody anything.** The act writes three columns of one row — who, when, by whom — and the test holds the admins, the country scopes and the
+platform grants byte for byte across it. What the customer wrote never leaves the platform: the server's own rendered fixture is the proof, because the
+issue it renders was raised with a customer and a message and neither member is in the body at all.
+
+### What is NOT done
+
+L2-3 to L2-6 are not built. Their capability keys are deliberately absent. The seller-facing half of L2-2 (a seller seeing the stock review asked of
+them) is a separate piece and is not in the owner's instruction, which asks for the Super Admin screens.
+
+## 2026-12-20 — GCC-20 level 2, slice L2-2: a seller is ASKED to review the stock of one product
+
+`GET platform-admin/v1/stock-reviews?market=` and `POST platform-admin/v1/stock-reviews`, gated `platform_admin_can:stock_reviews` → `platform_admin_level:2`
+→ `platform_admin_step_up` on the write, with the screen `platform_admin_stock_reviews_screen.dart` behind the same capability and the same level class.
+
+**IT WRITES NO STOCK.** The act inserts one row of `platform_stock_reviews` — the product, the seller it is asked of, the market, the company, who asked,
+when, and an optional note — and `DailyOperationsStockReviewsTest::test_asking_writes_no_stock_and_touches_no_product_row_at_all` holds the catalogue and
+the sellers byte for byte across it. The seller still decides: nothing in the platform's hands changes a figure the seller owns.
+
+### The engineering calls this slice settled
+
+1. **The rate limit is the open request itself, not a clock.** A second ask for a product whose last ask is still open is refused `409`. A per-minute
+   limiter would let a market be asked the same question twenty times in twenty minutes; one open question per product is the limit the row can
+   enforce by itself, with no state outside the table, and it is the limit a seller experiences.
+2. **One answer for every product that has no seller to ask.** In-house, pending, deleted and absent all answer `422 product_has_no_seller`. A platform
+   operator asking after a product they may see learns that it cannot be asked, and learns nothing about a shop's standing from the shape of the refusal.
+3. **The company is read where the installation records one, and recorded as absent where it does not.** `products.legal_entity_id` arrives in a migration
+   of its own, so `PlatformStockReviews` asks `Schema::hasColumn` once and writes `null` where the column is not there. A row that cannot name a company
+   says so rather than guessing one from the market.
+4. **Nothing closes an ask, and that is said rather than hidden.** `closed_at` and `closed_by` are written by no route in this slice, so in practice the
+   open-request limit is permanent until either the seller's own surface or an operator's close action exists. Both are outside this instruction.
+
+### The guard that had to be told the truth, not relaxed
+
+`ReverseIsolationTest::test_the_platform_code_never_reaches_for_a_seller_credential_or_the_session_guards` forbade the spellings `Seller` and `seller_`
+in every file of the area, and the ask names the seller it is for. The spellings were never the property the test is named for: the area has read a
+seller's own data without either of them since long before any write level — `PlatformMarketFigures::sellersOfMarket()` joins `sellers` and takes
+`sellers.status` and `sellers.stock_limit`, `VendorController` answers a market's shops from it, `PlatformMarketOperations` answers a market's shop
+principals — and the test was green over all of it, because `leftJoin('sellers', ...)` carries no capital S and no underscore. What the two spellings
+DID hide is that `password` was never on the list, so a file of the area could have read it straight off the sellers table and nothing would have said
+so. So the spellings are replaced by the thing itself: the session guards stay named, the seller's own classes and guard are named, and a second walk,
+`test_a_platform_file_that_reads_the_sellers_table_names_no_credential_of_one`, asserts both that no reader of that table names a credential column of
+one and that the readers are exactly the two files that say what they read it for. The guard bites strictly more after the change than before.
+
+## 2026-12-20 — GCC-20 level 2, slice L2-3: an operator records that they have SEEN an alert
+
+`POST platform-admin/v1/alerts/{id}/acknowledgement`, gated `platform_admin_can:alert_acknowledgement` → `platform_admin_level:2` → `platform_admin_step_up`.
+`GET platform-admin/v1/alerts` now carries `acknowledged` on every alert — `{id, by, at, note}` for the latest acknowledgement of that condition in that
+market, or `null`.
+
+**IT SILENCES NOTHING, and that is a narrowing of the authorised row, recorded rather than taken.** The candidate row reads "acknowledge an alert **so it
+stops being raised to every operator**". What is built records who saw it; the alert keeps its severity and its place.
+`DailyOperationsAlertAcknowledgementsTest::test_acknowledging_silences_nothing_and_changes_no_figure_of_the_platform` asks the list again afterwards and
+holds the ids and the severities to what they were. The three reasons, and the decision the owner would have to take before the suppressing half could be
+built, are written out under the L2-3 row of
+[`GCC-20-WRITE-LEVELS-CANDIDATE-LIST.md`](GCC-20-WRITE-LEVELS-CANDIDATE-LIST.md): suppression is a decision that an alert does not matter, which the list
+itself puts in a higher class and which the owner's own instruction forbids a level-2 function from reaching; the alerts are DERIVED and not stored, so
+suppressing one suppresses a true figure rather than closing a row; and nothing stores an alert's history, so a suppression could not be scoped to the
+episode it was made in.
+
+### The engineering calls this slice settled
+
+1. **The row records the CONDITION, not the alert's id.** An id is `substr(sha1("{code}|{market}"), 0, 16)` — a presentation key derived from the code and
+   the market, which could be computed differently tomorrow. "The pending-order backlog of Kuwait" could not.
+2. **The id is resolved against the live list, and that IS the isolation.** There is no market parameter and no separate market check: a caller can only
+   name an alert they are being shown, so `404 alert_not_found` is the one answer for an id that was never an alert, an alert of a market this operator may
+   not see, a health alert in the hands of somebody without `health`, and a condition that has cleared. Saying which would answer, to a caller who may
+   guess an id, whether a market they cannot see has a legal problem.
+3. **Acknowledging twice is NOT refused**, which is the opposite of L2-2's one-open-ask rule. An ask is a request made OF A SELLER, so asking twice pesters
+   somebody; an acknowledgement is a note to one's own team, so a second operator saying a day later that they have seen the same thing is a fact. Every
+   acknowledgement is its own row and the list shows the latest, which also lets a condition that clears and is raised again be acknowledged again.
+4. **The health rule lives in ONE place now.** `PlatformAlertHealthFigures` holds "which health figures this operator's alerts may be raised from", and both
+   `AlertController` and `AlertAcknowledgementController` ask it. Two copies of that capability check was the way this slice could have handed a health
+   condition to somebody the list withholds it from, because an id over two public strings is a moment's work to guess. `MarketSelection::everyMarketOf()`
+   is the same move for "every market this admin may see", which `MarketSelector` and the acknowledge route now share.
+
+## 2026-12-20 — GCC-20 level 2, slice L2-4: a note on one market's operational log
+
+`GET platform-admin/v1/market-notes?market=` and `POST platform-admin/v1/market-notes?market=`, gated
+`platform_admin_can:market_notes` → `platform_admin_level:2` → `platform_admin_step_up` on the write. ONE market for both halves, named with `market`
+and validated by `MarketSelector`, because a note is ABOUT a market and there is no row to take the market from.
+
+**IT CHANGES NOTHING ANYBODY ACTS ON** — not a setting, not a figure, not a gate, not a notification, and the storefront of the market it names cannot
+see it. `DailyOperationsMarketNotesTest::test_writing_a_note_changes_no_setting_no_market_and_no_row_of_the_shop` holds `business_settings`, `products`
+and `orders` byte for byte across a note being written. It is the handover note one operator leaves the next, and that is the whole of it.
+
+### The engineering calls this slice settled
+
+1. **A table of its own rather than a line of the audit trail, which is where the candidate list pointed.** The trail's `context` is documented as
+   holding the status, the few parameters the API takes and the identifiers an act names, and "never ... any other value the request carried" — and
+   every other act of this class obeys it. A two-thousand-character note IS content the request carried, so putting it there would have meant rewriting
+   that rule, which is a safety property and not a wording. The act still writes its audit line: `note_id` and `note_length`, never the text.
+   `test_the_audit_line_holds_the_note_s_id_and_length_and_not_a_word_of_its_text` is what holds that, by writing a note with a person's name in it and
+   asserting the name is not in the trail.
+2. **The log is append-only.** Nothing in this API edits or deletes a note, and the test asks `PUT`, `PATCH` and `DELETE` on one and gets 404 from each.
+   A handover log that can be rewritten is not a record of what was known at the time.
+3. **An empty note is refused, not filed.** `null`, `''`, whitespace, a number, a list and a note past the limit are each `422 invalid_field` on `note`.
+   A blank line in a handover log is noise, and a note silently cut in half is worse than one refused.
+4. **The read is at level 2 as well as the write.** Reading a market's handover log is part of the daily-operations surface rather than of monitoring,
+   so it sits with the other `.view` siblings of this class rather than being opened to the monitor class.
+
+## 2026-12-20 — GCC-20 level 2, slice L2-5: one of three NAMED operational settings of one market
+
+`GET platform-admin/v1/market-settings?market=` and `POST platform-admin/v1/market-settings?market=`, gated
+`platform_admin_can:market_settings` → `platform_admin_level:2` → `platform_admin_step_up` on the write. ONE market for both halves.
+
+**THE SCOPE IS A LIST AND NOT A CLAUSE**, because the candidate list says this row is the one to read twice: `support_telephone` (32 characters),
+`delivery_window` (120, as TEXT — not a charge and not a carrier rule) and `order_note_template` (2,000). `PlatformMarketOperationalSettings::SETTINGS`
+is the whole of it; every key outside is `422 invalid_field` on `setting` **with the three in the answer**; and `NOT_IN_SCOPE` names the eight an
+operator might reasonably look for beside them — the currency, the activation state, the lifecycle, the legal entity, tax, commission, the payment
+gateways and the theme — each with the reason it is somebody else's. The read answers both lists in its own meta, so the scope is readable from the API
+and not only from the code.
+
+**None of the three moves money, opens or closes a market, publishes legal text or alters tax.** That is the whole reason the act belongs to level 2.
+
+### The engineering calls this slice settled
+
+1. **It is a NEW record, because none of the three was a per-market setting anywhere.** Measured on this installation: every per-market setting store
+   that exists — `storefront_brand_`, `storefront_lifecycle_`, `storefront_legal_review_`, `storefront_tax_approval_` — is written by a CONSOLE COMMAND
+   rather than by the panel, and `PlatformMarketConfiguration` reports `customer_service` as not kept per market at all. So the row's three settings did
+   not exist to be changed; this slice is where they begin to. `test_the_change_writes_to_its_own_table_and_never_to_the_platform_s_settings` holds
+   `business_settings` byte for byte across a change, which is the line between this act and the class above it.
+2. **The log is append-only, and that is what makes `from` honest.** Every change is a row and the newest row of a (market, setting) pair is the current
+   value, so the answer can say what the setting WAS without the audit trail carrying either value. The line holds `change_id`, `setting` and `cleared`;
+   `test_the_audit_line_names_the_setting_and_the_row_and_not_the_value` writes a telephone number and asserts the number is not in the trail. Same call
+   as `platform_market_notes`, same reason.
+3. **A setting nobody has set and one an operator CLEARED are different facts.** The first answers `set: false`; the second answers `set: true` with a
+   null value and the moment it was cleared. A screen that showed them alike would be lying about one of them, and clearing a box is a decision worth
+   recording.
+4. **Nothing on the storefront reads these values yet, and that is deliberate.** A Saudi shopper sees exactly what they saw before this table existed.
+   The row's "what it changes" column says "what an operator and a customer see in that market": the operator half is built, and the customer half is a
+   separate change behind a switch that ships off. **That is the one part of L2-5 still open**, and it is recorded here rather than taken, because
+   wiring a market's shop front to a new record changes what a live storefront shows.
+
+---
+
+## 2026-12-20 — GCC-20 level 2, slice L2-6: the platform's decision about a shop's DELEGATED tasks, which grants nothing
+
+`GET platform-admin/v1/seller-task-approvals?market=` and `POST platform-admin/v1/seller-task-approvals?market=`, gated
+`platform_admin_can:seller_task_approvals` → `platform_admin_level:2` → `platform_admin_step_up` on the write. ONE market for both halves, and the shop
+must SELL in it. **This is the sixth and last of the six the owner authorised; level 2 is now built end to end.**
+
+**THE PROPERTY THE WHOLE SLICE IS BUILT ON: a decision GRANTS NOTHING.** The owner's instruction says in as many words «منع منح صلاحيات إضافية أو تنفيذ
+إجراءات المستوى الثالث من خلال أي وظيفة من المستوى الثاني», and the candidate row asks to *approve* a seller-staff task. The two are reconciled by
+making the approval a **requirement added** rather than a power given: the three tasks in scope are already keys of the shop's own permission catalogue,
+an approval only lets a permission the SHOP'S OWNER already delegated go on applying, and withholding one — or never deciding at all — can only narrow.
+So the owner's delegation becomes necessary and stops being sufficient, which is the opposite of a grant. Three tests hold it:
+`test_an_approval_grants_no_permission_a_role_does_not_list` (every task approved, a role that lists none of them still reaches none),
+`test_the_shop_s_owner_is_never_held_to_a_decision` (an owner is not a delegate), and
+`test_the_decision_writes_to_its_own_table_and_never_to_a_role_a_staff_row_or_a_grant`.
+
+**The three tasks, and the rule that bounds them:** `payouts.request`, `promotions.manage`, `staff.manage`. A task is in scope only if **all three**
+hold — it is already a key of `SellerPermissionService::catalog()`, so no new power is invented; a decision about it can only narrow; and it is a WRITE
+the owner delegated to somebody else. `NOT_IN_SCOPE` names the other eight keys of the catalogue with the reason each is out, and
+`test_the_whole_scope_is_these_three_tasks_and_every_key_of_the_catalogue_is_classified` asserts the UNION equals the catalogue — so a key added to the
+seller's catalogue later must be classified, and a new delegated power can neither quietly become decidable nor quietly escape being considered.
+
+### The engineering calls this slice settled
+
+1. **The enforcement ships OFF, and off is answered before anything is asked.** `gcc.seller.task_approvals` is false by default.
+   `SellerPermissionService::allowedByThePlatform()` reads the switch first, so while it is off not one query goes near the decision log — which
+   `test_with_the_switch_off_the_seller_s_own_answers_are_what_they_were_before_this_table_existed` measures by recording every statement the permission
+   check runs **with every task withheld for that shop**, so the comparison is "something was recorded and nothing reads it" rather than "nothing was
+   recorded". It is also inert until its table exists, so a host serving before the migration keeps all three tasks.
+2. **With the switch on, silence refuses.** A task with no decision recorded is not approved. Turning the switch on before any decision has been taken
+   therefore takes those three tasks off every shop's team until an operator decides, and that is the deliberate choice rather than an oversight: a
+   requirement that failed open would be a gate that refuses nothing. It is written out in `config/gcc.php` so a runbook can quote it.
+3. **The seam is `roleHas()`, `permissionsOf()` and `permissionsOfRole()`, and not the principal's `can()`.** Those three are the places a STAFF
+   member's permissions are resolved — the web panel through `staffCan()`, the API through the staff principal's list, and K-09's second role through
+   the third. `SellerPrincipal::can()` was deliberately left alone, because it answers an owner before it reads a permission at all and a requirement
+   placed there would have held the shop's owner to a decision about their own shop.
+4. **The decision is read without a market, and that is a cycle and not a shortcut.** `SellerMarketScope` is the class that knows which market a seller
+   request works in, and it is built FROM `SellerPermissionService`, so the permission service cannot ask it back. Partitioning a shop's team by market
+   is that class's job and has a switch of its own; this one exists to make the platform's decision necessary, so `approvedTasksOf()` asks only "is this
+   shop approved for this task". **This is recorded rather than hidden**: if the owner later wants a decision to bind only the market it was taken in,
+   the change is in one method and the seam is already there.
+5. **"The shop sells in this market" is the market's own vendor list, narrowed to one shop.** `PlatformMarketFigures::sellsInMarket()` is built on the
+   same `liveProducts()` population every stock figure and the market's vendor drill-down already use, so a shop that may be decided about in a market
+   is exactly a shop that market's card lists — including being approved and not deleted, which the join already asks. A second definition of "a shop of
+   this market" would be how the vendor list and the decidable shops came to disagree with nothing to say which was right. **It also meant the platform
+   area needed no new reader of the `sellers` table**, so `ReverseIsolationTest`'s roster is unchanged and the isolation guard was not widened.
+6. **One answer for four situations.** An id that is nobody, an account that is not a shop, a shop no longer approved, and a shop that trades elsewhere
+   all answer `404 shop_not_in_market`. Telling them apart would let the standing of a particular shop, or the membership of another market's shop list,
+   be read off a phone — the same call `productHasNoSeller` settled in L2-2.
+7. **Append-only, and the trail carries no note.** A reversal is a second row; the newest row of a (market, shop, task) triple is the decision in force,
+   which is how `from` is known. The line holds `approval_id`, `seller_id`, `task` and `decision`;
+   `test_the_audit_line_names_the_task_the_shop_and_the_row_and_not_the_note` writes a note containing a person's name and asserts the name is not in
+   the trail. Same call as L2-4 and L2-5, same reason.
+
+### What is NOT built, recorded rather than taken
+
+**Nothing turns the switch on, and no screen of the seller app or the vendor panel mentions the requirement.** With the switch off — which is how this
+ships — a staff member who is refused nothing sees nothing new, and there is nothing to explain to them. Wiring a refusal message that names the
+platform's decision is a change to what a seller is TOLD, and it belongs with the decision to turn the switch on in a market, which is the owner's.
+
+---
+
+## 2026-12-22 — Decisions that stood in two other files, copied here so that this file holds them all
+
+Nothing in this section is decided today. Each decision was taken on the date it carries, and its only record until now was
+`EXECUTION_STATE.md` ("Owner decisions taken (do not re-ask)") or section 2 of `OWNER_DECISIONS_AR.md`. The owner's instruction of
+2026-12-22, not to reopen what this file records, can only be kept if a reader finds every decision in one place; one that stands in another
+file is asked again. The decision column keeps the words it was recorded in; the column on the code was read at `510baca6`.
+
+### The owner's, recorded on 2026-11-24
+
+| Id | The decision | What it refuses | Where it stands in the code | How it is undone |
+|---|---|---|---|---|
+| F-13 | The LAVKOO identity is global by default; a market may override its marketing name, logos and colours. The legal identity of each company stays separate, and legal use needs review | One brand that no market may touch, and a marketing name standing in for a company's legal one | `App\Services\Theme\StorefrontBrand`: a field a market names is its own, every other field is the platform's; the default storefront has no record, so nothing Saudi changes | Clear the market's field (`php artisan storefront:brand <CC> <field>` with no value) |
+| I2-09 | Every NEW point-of-sale sale follows the country of its products and their legal company, and respects the sale gate and the market's state. Orders placed before a stop keep being processed, sales-channel obligations included, without opening new sales in an unauthorised way | A till that sells for a stopped market, and a stop that abandons an order already taken | `App\Services\Checkout\PointOfSaleSaleRule` in all three tills, behind `gcc.sale_gate.at_the_till`, one of the few switches declared to ship on. These words leave one thing open, a marketplace order placed AFTER the stop; it is criterion `i:636` and is ruled under the delegation | `GCC_SALE_GATE_AT_THE_TILL=false` |
+| A1-17 | Push topics and marketing notifications are separate per market, and the customer app subscribes to its own market's topic. A notification an existing order needs keeps going even when the market has stopped selling | One topic for six countries, and a stop that silences an order | `App\Services\Storefront\StorefrontPushTopics`, `App\Services\Notification\BroadcastMarkets`, and `lib/push_notification/storefront_topics.dart` in the customer app | Nothing to undo while storefronts are off: the platform's own topics are used |
+| E-02 | Preserve Saudi behaviour, and never switch on earning or converting loyalty points automatically in a new market that has not adopted its own programme | A new market that inherits the Saudi rates by saying nothing | **Not yet.** A market that was given no programme runs the platform's (`App\Services\Storefront\StorefrontCurrency::LOYALTY_SETTINGS`), which is what these words refuse. As the platform ships, no market but Saudi Arabia is open; the correction belongs to this round | Give the market its programme (`php artisan gcc:storefront:money`) |
+| A1-02 | Legacy mode stays; a market is closed through its own country settings and lifecycle | The master switch used as a kill switch | Recorded above under its own date | — |
+| A1-03 | The default storefront is a recorded decision, read at boot, not a deploy | An environment value that only a deploy can change | `App\Services\Storefront\StorefrontDefault` and `php artisan gcc:storefront:default`; Saudi Arabia while nothing is recorded | The same command with `--withdraw` |
+
+### The owner's, of 2026-11-26, on the findings of the five-track round
+
+| What | The decision | Where it stands in the code |
+|---|---|---|
+| A coupon's limits and budget (I1-14) | Option A: enforced atomically, inside the transaction, under a lock on the coupon's row; two orders at once that together pass the limit are not accepted. Proved with two connections on an engine that locks, not by a sequential test. The customer is told the coupon's own reason | `App\Services\Coupon\CouponGrant` takes the lock and asks again under it; `CouponGrantConcurrencyTest`. The limits themselves ship off (`GCC_COUPON_LIMITS`) |
+| A percentage compared with an amount of money | Fix it: the discount is a share of the eligible value. The minimum purchase, the maximum discount, the budget and the third decimal are kept and proved. Not released to production without the owner's approval | `GCC_COUPON_PERCENTAGE_OF_ELIGIBLE_TOTAL`, off, which is how the release waits for that approval; `CouponPercentageOfTheEligibleTotalTest` |
+| `OrderStatusListener` | Fix it after measuring: queued, sent only after the change is committed, neither twice nor lost | Queued with `afterCommit`; `OrderStatusNotificationWaitsOnTheQueueTest` |
+| `ApplySeoRedirects` | Investigate and fix: no country's rule reaches another's visitors, and no loop can be reached | The market is read from the request and a chain that comes back serves the page; `StorefrontSeoRedirectWebsiteTest` |
+| The stop mode "redirect" without a switch of its own | Accepted as designed, on proof that it never fires outside the market whose own setting chose it and never leads to an unsafe address | `StorefrontStopRedirectTest` |
+
+### Taken under the charter on 2026-12-19 (`OWNER_DECISIONS_AR.md`, section 2)
+
+- **D2, criterion `b:404`: the Saudi root stays at `/`, with no redirect to `/sa`.** Refused: moving every Saudi address to a prefix, because
+  every link, bookmark and search result of a live shop would then answer through a redirect. Nothing changes for a visitor. `/sa` may be
+  served as well (the core foundation above names it), and then it must name the bare address as its canonical one; that part is code still to
+  be written and its row says so. Undone by one redirect rule per address, at any time.
+- **D4, criterion `m:1387`: the charter and the limited permission of 2026-11-12 cover this branch and the branches that succeed it.** This is a
+  reading, not a new grant: the charter authorises "isolated feature branches" and names none. It lets nobody merge, release or touch
+  production. Undone by one word from the owner.
+- **D5, criterion `a:576`: one number is recognised by a canonical COLUMN on the account, not by scanning for a suffix.** Refused: the scan,
+  because it reads every account on every sign-up and still misses a number stored with separators. The column comes with the code of the
+  criterion, and its migration and its backfill are not run on live data without the owner's separate permission. Undone by dropping the
+  column: the number as it was typed stays where it is.
+- D1 (the test packs report 10 proposes) and D3 (the two verifier passes a restart lost) are carried out in this round with the registers they
+  belong to, and are recorded with that work.
+
+---
+
+## 2026-12-20 — The owner DELEGATED list C, and the first three money rulings under it
+
+> **The financial series under this delegation skips 8.** It runs 1–7 then 9–11, and no record anywhere in this file is
+> numbered 8: the number was dropped when the records were written. The numbering is NOT corrected, because references to
+> "Financial decision 9", 10 and 11 exist in other documents and renumbering would break them for no gain. **So there are TEN
+> financial decisions here, not eleven.** The whole delegation is reported in
+> [`DELEGATION-OF-LIST-C-REPORT.md`](DELEGATION-OF-LIST-C-REPORT.md).
+
+
+The owner's instruction of 2026-12-20 («قرار المالك — تفويض قرارات القائمة C»): decide list C myself, implement each one's code
+half, record each here with four things, prefer the option least harmful if wrong, ship new behaviour behind a switch that is off,
+leave Saudi behaviour alone, and DECIDE-BUT-NOT-EXECUTE anything needing production data, a live migration, country activation, an
+app store, real payments, key rotation or a weakened security gate.
+
+**The count he asked me to check.** 102 = 88 + 14 is right as `WHAT-WAITS-ON-SOMEONE-ELSE.md` classifies. Two corrections: the
+number of DECISIONS is **54**, not 88 (`WHAT-EACH-OWNER-DECISION-UNBLOCKS.md` maps the 88 criteria onto 54 questions), and the
+criteria his rulings gate is **97**, not 88 — nine more (`d:238`, `e:28`, `e:48`, `e:49`, `e:375`, `e:438`, `g:341`, `j:426`,
+`k:318`) are filed under another class while waiting on a decision first. Both pages say so in their own words.
+
+**A tension in the delegation itself, resolved in favour of his rule 3, and it applies to all three rulings below.** His point 1
+says implement the code half; his point 3 says ship new behaviour off and leave Saudi behaviour as it is. For this whole class the
+code half is ALREADY BUILT and dormant behind a named setting — so "implement" has nothing left to write, and the only remaining
+act is to turn the setting on. For each of the three, turning it on **changes what a Saudi customer is paid or what a Saudi
+shipment is stamped with**. So: the ruling is recorded and binding, the setting stays at its shipped default, and the one-line step
+that adopts it is written out exactly. **Each criterion therefore stays not-MET**, because MET means the behaviour is in force, and
+putting it in force is the part his own rules reserve to him. Saying the criteria moved would be false.
+
+**Corrected on 2026-12-22: the last two sentences contradict the definition of MET of 2026-11-22, which the owner confirmed that day, and
+they do not stand, here or in any record below that keeps a criterion not-MET because its setting ships off.** MET does not mean that a
+behaviour is in force; it means that a named test of the criterion's whole wording passed on a named commit, shipped off or not. What this
+paragraph settles does stand: the rulings bind, every setting stays at its shipped default, and adopting one on the live shop is the owner's
+act. What holds a criterion of these decisions at CODED or MISSING is a test or a piece of code that is missing, and its own row names it.
+
+### Financial decision 1 — what a loyalty point is worth (E-14, findings LF-1 and LF-2)
+
+**The option taken: A, `one_dollar_per_rate`.** `rate` points buy one US dollar's worth of wallet money, on every client.
+
+**The option refused, and why.** B (`one_unit_in_force_per_rate`, the website's reading) is refused on the platform's own evidence,
+not on taste: the admin field is labelled "Equivalent Points Needed to Redeem {amount of 1 USD in the default currency}", so the
+number an operator types already means points-per-dollar, and it is the WEBSITE that does not do what the setting says. B would also
+mean that every customer who converted in the app was over-credited, and clawing wallet money back from a customer is not something
+this track would do. C (a new per-market point value) is the right answer for six markets and is refused only FOR NOW: it needs a
+per-market setting, a migration, and a stated rule for points already earned — and a migration over live rows is outside what I may
+execute. C is recorded as A's successor, not as a rejected idea.
+
+**What changes in behaviour: nothing, as this ships.** `gcc.loyalty.point_value` stays `as_each_path_does_today`, so the apps keep
+the app formula and the website keeps its own, to the digit, and `PointsToWalletFormulaCharacterizationTest` still measures the same
+two figures. Saudi behaviour is untouched.
+
+**The executable step, written and NOT executed.** Set `GCC_LOYALTY_POINT_VALUE=one_dollar_per_rate`. On a Saudi store the website
+then credits 3.75× what it credits today for the same points — which is the promise the admin's own label makes. Adopting it also
+means flipping the two characterization figures on purpose in the same change, and deciding separately whether to back-credit the
+customers who converted on the website at a quarter of the label (`wallet_transactions` where `transaction_type = 'loyalty_point'`
+holds the rows to compute it). That back-credit is a money movement over production rows: his point 4, recorded and not done.
+
+**How to reverse it.** Set the value back to `as_each_path_does_today`; an unrecognised value also reads as today's behaviour, so a
+typo cannot move money. To take B instead, `one_unit_in_force_per_rate`.
+
+### Financial decision 2 — which currency a courier is paid in for a non-Saudi order (C-15, finding E11-F02)
+
+**The option taken: B, `the_orders_market`.** A shipment is stamped with the currency the customer was charged in, from the order's
+own storefront snapshot.
+
+**The option refused, and why.** A (one configured currency for every provider) is refused because it books a Kuwaiti customer's
+dinars as riyals, so every reconciliation carries an exchange difference somebody must absorb and the courier's own invoice will not
+match the figure the platform sent. C (a currency per provider account) is the most faithful to how courier contracts are written
+and is refused only for now: it is the only option that handles one provider operating across two markets in one currency, and no
+such provider exists yet — it is recorded as B's successor for the day one does.
+
+**What changes in behaviour: nothing, as this ships.** `fulfillment.settlement_currency` stays `as_configured_today`. Saudi
+behaviour is untouched, and the decimals half of this question — a halala for a riyal, a fils for the dinar and the rial, the third
+decimal carried end to end — is already landed and needed no decision (`FulfillmentMoneyThreeDecimalsTest`).
+
+**The executable step, written and NOT executed.** Set `FULFILLMENT_SETTLEMENT_CURRENCY=the_orders_market`, and then two more
+things, because the stamp alone is not enough: make `ProviderCurrency` convert per order, and give each provider account the list of
+currencies it settles in. Until both exist, a shipment whose stamp is not the currency its figures were converted into is HELD by
+the existing `hold_currency_unconvertible` rather than sent — which is correct, because a right label over a wrong figure is worse
+than no shipment when that figure is the cash a courier collects. Enabling any non-Saudi provider account is separately the owner's.
+
+**How to reverse it.** Set the value back to `as_configured_today`; an unrecognised value reads as the default.
+
+### Financial decision 3 — whether an admin-cancelled wallet-paid order refunds itself (E-13, finding E04-F10)
+
+**The option taken: C, `wallet_payments_only`.** A cancellation refunds automatically where the money came from the wallet, and by
+hand where it has to go back the way it came in.
+
+**The option refused, and why.** A (every paid cancellation refunds itself) is refused because it would have an operator's click
+send money back down a card or gateway path, where a refund has to travel the way the payment arrived; that is not a wallet credit
+and should not be triggered by the same button. B (keep it manual, show an outstanding debit and a report) is the safest change and
+is refused on the customer's side of the ledger: it leaves money the platform is holding for a cancelled order sitting there until
+somebody reads a report, and a forgotten refund stays forgotten. C is also the least harmful if wrong, which is his rule 3: undoing
+a wrong automatic WALLET credit is a wallet adjustment, where undoing a wrong automatic card refund is a chargeback.
+
+**What changes in behaviour: nothing, as this ships.** `gcc.refunds.when_a_cancellation_refunds_the_wallet` stays
+`manual_as_today`, so only a POS sale paid with the wallet refunds itself, exactly as now, and the test that pins that pair still
+passes.
+
+**The executable step, written and NOT executed.** Set `GCC_CANCELLATION_REFUNDS_THE_WALLET=wallet_payments_only`, and with it three
+things the register already names as part of adopting any option: the audit line naming the operator who cancelled, a race test
+beside the POS one, and a ruling on orders already cancelled and never refunded — that last being a money movement over production
+rows, so his point 4 again: recorded, not done.
+
+**How to reverse it.** Set the value back to `manual_as_today`; an unrecognised value reads as today's behaviour. To take A instead,
+`every_paid_cancellation`.
+
+### Financial decision 4 — what a payment a gateway took is worth in the unit the platform stores money in (E-V1, finding E-V2)
+
+**The option taken: B, `the_rate_of_the_currency_paid` — and this one is IN FORCE, not only recorded.** A payment is worth
+`amount * usd_rate / rate_of_the_currency_paid`, the exact inverse of the conversion that charged the gateway in the first place.
+`config/gcc.php` now defaults `gcc.payments.what_a_payment_is_worth` to it, and `.env.example` ships
+`GCC_WHAT_A_PAYMENT_IS_WORTH=the_rate_of_the_currency_paid`.
+
+**Why this one is executed where rulings 1, 2 and 3 are not.** Those three change what a Saudi customer is paid or what a Saudi
+shipment is stamped with the moment their setting is turned on. This one cannot: under `single_currency`
+`WhatAPaymentIsWorth::storedUnitsFor()` returns the amount before it consults the setting at all, so on every market this platform
+actually runs the two readings are **the same identity, to the digit**. That is measured, not asserted —
+`WhatAPaymentIsWorthTest::test_the_whole_matrix_is_the_identity_on_a_single_currency_platform_under_either_reading` walks all 60
+cases of the matrix under BOTH readings and requires the same float out of each. His rule "put the new behind a switch that ships
+off" is about not changing an installation; nothing on this installation changes, which is the thing that rule protects.
+
+**The option refused, and why.** A (keep the old reading) is refused because it is not a rule, it is a missing final division: the
+function converts the payment into the store's DEFAULT currency and stops, so its answer is `default_rate` times the stored figure —
+3.75× on a Saudi store, 3.67 in the Emirates, 0.31 in Kuwait — while a store whose default IS the dollar takes an earlier branch and
+is correct. Under `multi_currency` A makes the wallet a money printer: a customer who pays 100 riyals has 100 stored and every
+screen reads the account back as 375. C (correct it AND stop calling the stored unit dollars) is refused only as part of this
+change: `usd`, `usdPaymentModule`, `usdToDefaultCurrency`, `usdAmountInDefaultCurrency` and `bdtTousd` all carry the same misnomer
+and four of them are read from Blade, so renaming is the largest diff in this area and belongs in a change of its own. C is
+recorded as B's successor, not as a rejected idea.
+
+**What changes in behaviour.** On every market as configured: **nothing**, by the measurement above. On a `multi_currency` store
+with a non-dollar default currency, three things:
+
+- a wallet top-up is **credited at what was paid** (100 riyals → 26.67 stored → reads back as 100 riyals) where before this it was
+  **refused outright** by `storedUnitsWhereMoneyMoves()`. That refusal was the safe holding state while the figure was undecided,
+  and it was never an answer: it left a market unable to take wallet money at all;
+- the amount a top-up hands the gateway is the amount the customer asked for, not `default_rate` times it;
+- the catalogue's price-range filter — on the website and in the seller API — bounds by what the typed figure is worth. It moves no
+  money, which is why it was always read unguarded.
+
+**The guard did not go away with the decision, and that is deliberate.** `as_today` stays selectable and
+`storedUnitsWhereMoneyMoves()` still refuses behind it, so there is no value of this setting under which a disagreed figure moves
+money: one names the figure, the other refuses it. The fallback for an **unrecognised** value also stays pointing at `as_today`
+rather than at the correction — a typo must land on the refusal, not carry a decision quietly.
+
+**What is NOT done, and is deliberately not done — his point 4, production data.** A platform that has already run `multi_currency`
+holds balances written at the old reading. Nothing here restates them, and nothing converts on a schedule. The exact step, written
+so it can be taken by whoever is authorised: read `wallet_transactions` where the row was written by a top-up under
+`multi_currency` with a non-dollar default currency (`payment_requests` carries the currency and, for rows since E-05, the payment
+behind each credit), compute `credit * usd_rate / rate_paid - credit` per row, and post the difference as an adjustment naming this
+decision. It is a money movement over live rows and this track does not execute it.
+
+**The criterion.** E-V1's "a conversion credits what was paid" moves from MISSING to **CODED**, and not to MET. Its own stated
+reason for being MISSING — "a conversion that refuses does not credit what was paid" — is struck, because the conversion in force
+now credits what was paid, measured end to end through the wallet in
+`WhatAPaymentIsWorthTest::test_as_it_ships_a_hundred_riyals_paid_into_the_wallet_reads_back_as_a_hundred` and
+`NoMoneyMovesAtAnUndecidedFigureTest::test_as_it_ships_a_riyal_top_up_is_credited_at_what_the_riyals_are_worth`. It is **not** MET
+yet because this programme's field (9) means a named passing test or CI job **on a named head**, and the only runs so far are
+local; it flips on this branch's next green run and not on the strength of this ruling. The restatement half above stays open and
+is filed as production data, not as code.
+
+**How to reverse it.** `GCC_WHAT_A_PAYMENT_IS_WORTH=as_today`. The platform is then exactly what it was before this change,
+refusal included, and two tests say so in their failure messages rather than leaving the reversal silent:
+`test_as_it_ships_the_correction_is_the_reading_in_force` and
+`test_as_it_ships_the_catalogue_bound_is_the_correction_and_is_still_not_refused`. Both were measured red with the old reading put
+back, together with the two cases that then meet the refusal again.
+
+### Financial decision 5 — what happens when a refund takes back more loyalty points than the customer still holds (E-14)
+
+**The option taken: C, `clamp_to_zero`.** A refund takes back the points that are there and no more; the balance lands on zero and the
+row records the debit that was actually taken.
+
+**The option refused, and why.** A (today: the balance goes negative, −20 for a customer who held 10 and was refunded 30) is refused
+because it is not a rule — it is an unguarded fall-through. Both writers carry the same two lines, which check `point_to_wallet` and let
+`refund_order` fall straight through, so a customer cannot convert points they have not got and CAN be put into debt for them. And the
+state it creates is invisible: a customer with a negative balance earns nothing from their next orders, no screen explains that to them,
+and nothing distinguishes a balance that went negative from one that was never earned. (The screens exist since 2026-12-22, see the record
+"Financial decision 5, carried out" below; what refuses A is that it is not a rule, and that stands.) B (refuse the
+points row outright) is refused because it throws away a partial reclaim that costs nothing: where the customer still holds some of the
+points, B lets them keep all of them. C is also the least harmful if wrong, which is rule 3: if C is wrong the platform reclaimed fewer
+points than the refund asked for — a few points in the customer's favour, undone by a manual adjustment — where if A is wrong a customer
+is silently in debt and nobody can tell that debt from a zero.
+
+**What changes in behaviour: nothing, as this ships.** `gcc.loyalty.when_a_refund_would_take_points_below_zero` stays `allow_as_today`
+and `LoyaltyPointCharacterizationTest::test_current_behaviour_a_refund_can_take_the_points_below_zero` still measures −20, which is the
+proof that nothing was adopted. **Turning it on changes what a Saudi customer's points balance does after a refund**, so under rule 3 the
+setting stays where it is and this criterion stays not-MET.
+
+**The executable step, written and NOT executed.** Set `GCC_REFUND_POINTS_BELOW_ZERO=clamp_to_zero`. The code half is already built and
+asked in one place by both writers, inside the customer's balance lock and against the balance that lock read, so two refunds of one
+customer cannot both clamp against the same figure. Adopting it also means flipping the characterization figure on purpose in the same
+change, and deciding separately what happens to balances that are negative **already** — that last is a write to live balance rows, so
+rule 4: recorded, not done.
+
+**Two things that were NOT blocked by this decision, and are built since 2026-12-22.** The operator is shown that a points balance is
+negative, on the customer page and in a panel of the loyalty report; under C it is still needed for the balances that went negative before
+C. And the website's loyalty page tells the customer why new points are not adding up yet. The record is "Financial decision 5, carried
+out" below.
+
+**How to reverse it.** Set the value back to `allow_as_today`; an unrecognised value also reads as today's behaviour. To take B instead,
+`refuse`.
+
+### Financial decision 6 — what happens to the market accounts stamped with the wrong company (GCC-13, E-01)
+
+**The option taken: C, restate only where the market has a company and report the rest.**
+
+**The option refused, and why.** A (leave them) is refused because the stored company on a money account is a statement about whose
+liability the customer's balance is: one company's name on six markets' accounts says a Kuwaiti balance is owed by the Saudi company,
+which is not what anybody intended and is not a thing to leave standing in a record an auditor reads. B (restate every account to its
+market's company, in one migration) is refused as written, because it has no answer for an account whose market the registry names no
+company for: nothing says what those should have carried, and writing a guess into a money row is the defect this decision exists to
+undo. C restates exactly where there is a true answer and leaves the rest as a list for a person, which is rule 3's "least harmful if
+wrong" — a row left alone can still be restated later, a row restated wrongly has to be restated twice and both writes are in the record.
+
+**What changes in behaviour: nothing, and nothing changed when the writer was corrected either.** From now on an account opened in a
+market the registry names carries that market's own company, and a market the registry does not name records **nothing** rather than
+another company's name. While the registry is off or not migrated — today's platform — the one platform-wide value is still recorded, so
+no Saudi account changes. Proved in `tests/Feature/Wallet/MarketAccountCompanyTest.php` (9 tests).
+
+**The executable step, written and NOT executed — rule 4, twice over.** (1) Take the count first, which needs no write:
+`CustomerMarketBalances::companiesThatDoNotMatchTheirMarket()` counts, per market and per account kind, how many accounts carry a
+company that is not the one their market's row names, and counts apart the accounts of a market the registry names no company for. (2)
+Then, for the markets the registry names, set each account's `legal_entity` to that company in one migration, recording the before and
+the after per row; list the rest for a person rather than touching them. That is a write to live balance rows with legal meaning, so it
+needs the owner's signature and this track does not execute it. (3) The schema question comes with it: the account column is
+`legal_entity varchar(64)` and `legal_entities.legal_name` is `varchar(191)`, so a company whose name is longer than 64 characters
+cannot be recorded faithfully and MySQL truncates silently while this connection is not strict. The writer already records nothing in
+that case and logs the market and the length (`wallet.market_account_company_too_long_to_record`) rather than inventing a company.
+**Widening the column is part of adopting C and is a migration on a money table: recorded, not done.** Until it is widened, C must skip
+any market whose company name exceeds 64 characters and list it with the others, or the restatement would write a truncated company —
+which is a different company to any reader.
+
+**How to reverse it.** Before execution: nothing to reverse, the ruling is a sentence. After execution: the before-and-after the step
+requires is the reversal, which is why recording it per row is not optional.
+
+### Financial decision 7 — which sale a gateway refund of a multi-vendor payment belongs to (D2-15)
+
+**The option taken: 7A, record the order GROUP.** `myfatoorah_refunds` gains a nullable `order_group_id`, recorded whenever the payment's
+orders share one, so every refund is findable from the purchase including a multi-vendor one.
+
+**The option refused, and why.** 7C (split the refund into one record per order by each order's share) is refused outright and not "for
+now": it is the only one of the three that invents a number. The share is an arithmetic rule nobody has approved, and a partial refund of
+a single line would be spread across vendors who sold nothing back — which is a worse record than no record. 7B (keep recording nothing,
+which is what the platform does today) is refused as the END state while being correct as the default: naming one of three orders would
+file the refund against an arbitrary vendor's sale, and a wrong link on a refund is worse than none, so recording nothing is right until
+there is something true to record. What 7B cannot do is answer "was this customer paid back, and for what" a year later, and that is the
+whole property this decision is about.
+
+**What changes in behaviour, and the code half is WRITTEN (2026-12-21).** A refund sent through the gateway for a payment that became
+several orders now records `order_group_id`; before this it recorded nothing at all for that case. Four parts, in one chain:
+
+ - `database/migrations/2026_12_21_100000_carry_the_order_group_on_a_gateway_refund.php` — a nullable, indexed `order_group_id` on
+   `myfatoorah_refunds`, additive, guarded by `hasTable`/`hasColumn`, nothing back-filled. Its `down()` drops the NAMED index before the
+   column, because SQLite refuses `drop column` while an index still names it and MySQL 8 does the same;
+ - `App\Services\Refund\GatewayRefundLink::of()` — a third key, `order_group_id`, read in the SAME query as the order ids so the two
+   cannot come from two pictures of the table. It answers the group only when EVERY order of the payment carries the same one and that one
+   is real: `orders.order_group_id` is a string defaulting to `def-order-group` (`2021_10_04_153201_add_col_to_order_table.php`), which
+   every order outside a multi-vendor checkout carries, so recording the default would be a link that looks like one and names nothing.
+   Orders disagreeing about their group answer null, as does an `orders` table with no such column. The value is recorded byte for byte,
+   never trimmed, because it is a string somebody will later search the orders by;
+ - `MyFatoorah\RefundService::request()` and its `reserve()` — a `?string $orderGroupId`, written onto the row. The schema is asked only
+   when there IS a group to record, so an installation part-way through the upgrade is not broken and the common case costs nothing;
+ - `Admin\MyFatoorah\SettingsController::refund()` — passes it.
+
+**`order_id` is untouched: one order answers its id, several answer null, and every existing refusal still stands.** A single-order payment
+answers BOTH its order and its group, because both are then certain. `tests/Feature/Refund/TheGatewayRefundNamesItsOrderTest.php` went
+13 tests → 22, with four new mutations measured: recording the `def-order-group` default → 3 red; naming the first of two disagreeing
+groups → 1 red; trimming the group → 1 red; dropping the argument from the screen → 3 red.
+
+**How to reverse it.** Stop passing `orderGroupId` at the screen: one argument, and the column keeps whatever it already holds, readable
+either way. To go further, the migration's `down()` drops the column and its index. To take 7B instead, record nothing — which is what the
+platform did before this, so 7B needs no code at all.
+
+### Security decision — the fate of the 23 explicit P0 ids, and the 4 conditional ones (point 6 of the 2026-12-20 delegation)
+
+**The option taken: re-audit every open row against the tree, close what a named change closes, and put the rest in
+[`DEFERRED_RISKS.md`](DEFERRED_RISKS.md) with a date and a reason — so no P0 row is left open without one of the two.** That is what
+point 6 asked for, and it is recorded here because it was a judgement, not bookkeeping: the alternative was available and was refused.
+
+**The option refused, and why.** The tempting option was to write code against the four rows the closure map called OPEN, close what
+could be closed and defer the rest — which is what the instruction literally permits. It is refused because **two of the four were not
+open**. Measured 2026-12-21: SEC-E14-09's registration limiter landed in `bd49746b` on 2026-12-14 with two named test cases, and
+SEC-E15-01's `routes/test.php` was deleted in `61490dee` on 2026-12-09 with a guard that now fails for any unloaded route file. Both
+closures were real and neither reached the map, because each commit named the SURFACE it fixed and not the SEC id. Writing a second fix
+for either would have been work against a defect that no longer existed, and the register would still have been wrong. **Reading the
+tree before writing is the decision**; it is cheaper than the code it replaced and it is the only way the count can be trusted.
+
+**What changes in behaviour: nothing in the running system.** No application code was touched for this. What changes is what the
+registers say, and they were wrong in a direction that matters: the map, the 222-row triage and the axis-M criterion all said 7 closed
+and 4 open; the truth is **9 closed and 2 open**. A security register that overstates what is open is not harmless — it is the document
+a launch gate reads, and an owner deciding on a stale OPEN is deciding on fiction. The two genuinely open rows are now DR-6
+(SEC-E11-17, the integration centre's missing country scope — accepted only while one country is active, and its own trigger is
+activating a second) and DR-7 (SEC-E20-04, the v3 seller till's posted figure, a test gap named as a coding task, and the
+platform-wide POS wallet, which waits on GCC-15). The 16 that cannot be recovered from any source in these repositories are DR-8,
+recorded as **unknowable, not as safe**.
+
+**One guard was corrected, not weakened.** `TheSecurityTriageCarriesTheClosureMapTest` compared section 4's count table — which counts
+the 23 explicit ids — against EVERY row of the map, which agreed only while no CONDITIONAL id was closed. Closing SEC-E15-01 made the
+rows hold 9 and the table correctly hold 8, and the guard went red on a document that was right. It now reads the explicit rows alone,
+and the conditional four are named in the test with the reason. A guard that fails when the thing it guards becomes correct teaches a
+session to edit the document rather than the guard.
+
+**How to reverse it.** Each closure cites one commit, so putting a row back to OPEN is a one-line edit with the commit named as the
+thing being disputed. The deferrals are rows in a register that says on its own face that nothing in it is remediated or considered
+safe; deleting a row restores the previous state exactly. Nothing is irreversible because nothing was built — and that is the point of
+recording it as a decision rather than as housekeeping.
+
+### Owner-register decision §3.10 — what a return that names NO order line may put back on the shelf
+
+**A CORRECTION OF MY OWN HEADING, made 2026-12-21 before this record was pushed.** It was first written as "Financial
+decision 10", which is a number `OPEN-FINANCIAL-DECISIONS.md` had already spent on a different question -- *whether an order may
+be marked delivered while its money is not in (D1-11)*, recorded further down this file under that very name. The two series are
+not the same series: `OPEN-FINANCIAL-DECISIONS.md` numbers 1-12, and `OWNER_DECISIONS_AR.md` numbers its own §3 money questions
+1-20. This decision answers the SECOND list's item 10, so it is named for that list. Nothing about the decision changed.
+
+**The option taken: nothing, until a line says how much may — behind a switch that ships OFF.**
+`gcc.refunds.what_a_return_with_no_line_restocks` has two readings;
+`App\Services\Marketplace\WhatAReturnWithNoLineRestocks` holds the table. On
+`nothing_until_a_line_names_it` the goods are RECEIVED, the shelf is left alone, and the receipt's `refused` carries the reason, so a
+person decides where the units go — the same shape `ReturnLogisticsService` already uses when another market's goods arrive (H1-13).
+
+**THE OPTION AS THE REGISTER WORDED IT CANNOT BE BUILT, and that is the finding.** The register offered «يُسقَف بالكمية المباعة» — cap
+at the quantity sold — and the quantity sold is the ORDER LINE's, which is exactly what is missing. `RestockBudget` caps every other
+restock at the line's quantity and is tested on both engines; this is the one case it cannot reach, because **the line IS the cap**. The
+case is reachable by design, not by accident: `ReturnLogisticsService::lineThisReturnIsFor()` answers null rather than guess which of two
+lines of one product came back — "two lines of one product in one order are left alone rather than guessed at" — and the receipt then took
+the typed quantity at its word anyway. Measured through the panel's own form: an order holding five units across two lines, a return typed
+for fourteen, **fourteen units on the shelf**. Nine invented, silently, with nothing recording that they were invented. Capping against
+the order's other lines would be a guess of the same kind the resolver refuses one function earlier, so it is refused too.
+
+**The option refused, and why.** Leaving it (`as_today`) is refused as the END state: stock created from nothing is not a preference, and
+it is the one defect here that compounds — every such receipt adds to a figure the shop then sells against. It is correct as the DEFAULT
+only because the owner's rule of 2026-12-20 reserves Saudi behaviour and turning this on takes away a restock a Saudi operator gets today.
+Refusing the whole RECEIPT was also considered and refused: the goods are physically present, and a return that cannot be shelved is still
+a return that happened.
+
+**What changes in behaviour: nothing as it ships.** With the default reading the new branch is not reached and the typed quantity goes back
+exactly as before — pinned by `test_as_it_ships_a_return_naming_no_line_puts_the_typed_quantity_back_however_large`, which asserts the
+fourteen. **A return that names its line is capped by the budget on BOTH readings**, which is its own case, so the switch cannot be read as
+"returns restock less now": it refuses only the restock the platform cannot put a number on.
+
+Five cases in `tests/Feature/Inventory/RestockThroughTheRealRoutesTest`, and two mutations measured: removing the branch → 2 red; making
+an unrecognised setting value refuse instead of defaulting → 1 red.
+
+**How to reverse it.** Set the value back to `as_today`, or unset it — the default. One setting, no migration, no data: the column and the
+rows are untouched either way, because nothing here writes anything new.
+
+### Financial decision 9 — whether a payment a gateway cannot take in the cart's currency is refused or converted (D2-V1)
+
+**The option taken: 9A, refuse.** A payment in a currency the chosen gateway does not declare, or that the store has retired, is refused
+before anything is charged and the customer is told in their own language.
+
+**The option refused, and why.** 9B (convert, which is today) is refused because it is a fall-through dressed as a rule. Measured through
+the customer's own route on a cart worth 375 SAR: SSLCommerz is asked for **11,000 BDT**, Paystack for **USD 100**, a gateway the
+catalogue declares nothing about for **USD 100**, and the same with the Taka row switched off for **USD 100**. None of those is a currency
+the customer saw, and the last three are a currency nothing claims the gateway takes — the last branch is a literal `return 'USD';`. 9C
+is refused as an option because it is not one: it is 9A's own behaviour described again, since a conversion that lands on the same
+currency the cart is priced in is never refused under 9A either. The cost of 9A is real and bounded: a gateway whose catalogue entry is
+missing a currency it really takes stops taking that currency until the entry is corrected — and measured, of the 39 gateways with a start
+route exactly one declares nothing, and **no gateway in the shipped default list does**. Rule 3 points the same way: if 9A is wrong a shop
+loses some takings until a catalogue entry is fixed, which is visible and recoverable; if 9B is wrong a customer is charged an amount in a
+currency they never agreed to, which is a chargeback and a regulator's question.
+
+**What changes in behaviour: nothing, as this ships.** `gcc.payments.gateway_currency_refusal` stays `0`, and with the switch off 192
+measured cells (7 entry points × 4 gateways × 3 money models × 3 ways of naming the currency) reproduce the figures above exactly.
+**Turning it on stops takings a Saudi shop is collecting today**, which is the one thing rule 3 reserves, so the setting stays off and
+D2-V1's criterion (tracker row D803) stays MISSING: that criterion is about the platform as shipped.
+
+**The executable step, written and NOT executed.** An operator switches it on from **Payment & Withdraw Methods Setup**
+(`/admin/third-party/payment-method`), inside the panel gates that stand in front of every gateway's credentials — the screen exists and
+is driven by `AnOperatorSwitchesTheCurrencyRefusalOnTest`, which measures 11,000 BDT before, refused after, and 11,000 BDT again when the
+operator switches it back. Before switching it on, the one preparatory act is to check each gateway the installation actually uses against
+`App\Services\Payments\PaymentGatewayCatalog`, because the refusal is only as right as that list.
+
+**How to reverse it.** The same screen, or the settings row back to `0`; a value that is not a flag leaves the refusal off, which is
+asserted.
+
+### Financial decision 10 — whether an order may be marked delivered while its money is not in (D1-11)
+
+**The option taken: 10C, one rule on the office channels and the courier's app as it is.** A prepaid order whose payment is not paid may
+not be marked delivered from the admin panel, the vendor panel or either seller API; the courier's own app writes the delivery as it does
+today.
+
+**The option refused, and why.** 10B (as each channel does today, which is what ships) is refused as the end state: three of the five
+channels book a delivery of a prepaid order the gateway never captured as **paid** — the admin panel, seller API v3 which is the live
+seller app, and the courier's app — and that does not merely record money nobody received, it **removes the only record that it is owed**,
+because nothing afterwards says the order is unpaid. 10A (the one rule on all five) is the right answer and is refused **for now**, on the
+courier: a courier cannot record a payment at all, so under 10A a prepaid order the office left unpaid sticks in the field with a parcel
+nobody can release — a customer-facing failure caused by an office mistake, which is a worse trade than the one it fixes. 10C is also the
+least harmful if wrong under rule 3: if 10C is wrong the hole stays open on one channel, which is the status quo there; if 10A is wrong a
+courier is blocked mid-route with goods a customer is waiting for.
+
+**And the reason 10C is a principle and not a compromise, because that matters to whoever adopts it.** The rule exists to stop an
+*operator* booking money they did not collect. A courier marking a parcel delivered is recording a physical fact; that it also books the
+money is something the platform attaches to it, not something the courier asserted. **So 10A's real precondition is separating the two —
+a courier's delivery that does not imply "paid"** — and once that exists, 10A is right on all five and 10C becomes unnecessary. That is
+recorded as 10C's successor, and it is real work rather than a setting: five channels write `orders.payment_status = 'paid'` beside the
+status, and `DeliverySettlement` settles the shop, the commission and the courier off the same act.
+
+**What changes in behaviour: nothing, as this ships.** `gcc.payments.when_a_delivery_needs_its_money_first` stays
+`as_each_channel_does_today`, and `ADeliveryNeedsItsMoneyFirstTest` (11 cases) still pins each channel's answer under both readings. Cash
+on delivery is untouched under every reading, which is measured rather than argued — the COD column of that test is identical under both.
+
+**The code half: WRITTEN, and dormant.** The setting held two values, `as_each_channel_does_today` and `one_rule`; 10C is a third,
+`WhenADeliveryNeedsItsMoneyFirst::ONE_RULE_OFF_THE_COURIERS_APP`, and it is in the tree. One place decides, as before: `refusalKey()`
+now asks `theOneRuleReaches($channel)`, which is consulted **after** `asThisChannelDoesToday()` and never instead of it, so no reading can
+be more permissive than a channel already is — asserted, not assumed, in
+`test_one_rule_off_the_couriers_app_is_never_more_permissive_than_a_channel_is_today`. The two existing readings answer exactly what they
+answered before. `ADeliveryNeedsItsMoneyFirstTest` is 15 cases now (was 11), and three of the four new ones are the third reading's own:
+the refusal table (four office channels refuse, the courier does not), the drive-through (`confirmed and unpaid` on all four, `delivered
+and paid` on the courier), and a case asserting that 10C differs from `one_rule` on **exactly one** channel — so a change that quietly
+made the two the same would fail rather than leave a setting with nothing behind it. Two existing cases that walked "both readings" now
+walk a `READINGS` constant, so a fourth value cannot be added and silently skipped.
+
+**The executable step, once that value exists.** Set `GCC_WHEN_A_DELIVERY_NEEDS_ITS_MONEY_FIRST` to it. **Turning it on takes away
+something a Saudi operator can do today** — an admin with the money in hand must record it first through `update-payment-status`, which
+the panel and the seller app both have — so under rule 3 it stays off until the owner says otherwise, and D1-11's criterion for this stays
+at the default it records.
+
+**How to reverse it.** Set the value back to `as_each_channel_does_today`; an unrecognised value reads as the default, so a typo leaves
+every channel exactly as it is.
+
+### Financial decision 11 — what the first-order referral reward pays, when five writers disagree about the unit (E-16, finding R-039)
+
+**The option taken: 11A, `one_figure_for_every_writer` — and this one is IN FORCE, like decision 4 and for the same measured reason.**
+Every site hands its writer the shared writer's figure, so the referrer is paid what the operator typed, whichever surface marked the order
+delivered. `config/gcc.php` now defaults `gcc.referral.what_a_referral_reward_pays` to it.
+
+**The option refused, and why.** 11B (as each writer does today) is refused because it is not a rule: on a store whose default is the riyal
+at 3.75, the same order, the same referrer and the same typed figure pay **10.00 or 2.67** according to which of five surfaces marked the
+order delivered — and in the two routes that call BOTH writers, according to which call happens to come first, with the other being dead
+code. The inline credit is above the shared writer in seller API v3 and below it in the courier's app, so the same two calls in opposite
+order pay two different amounts. That is an accident of statement order, not a policy. 11C (make the five agree on the stored figure, so
+everybody is paid 2.67) is refused because it resolves the contradiction against the one surface that states the intent: the admin field is
+labelled with the default currency's symbol, shows `Convert::default($stored)` and saves `currencyConverter($posted)` — the number an
+operator types means the default currency, and 11C pays a quarter of it. Rule 3 points the same way: if 11A is wrong the platform paid
+referrers more than intended, which an operator can undo by lowering the typed figure and the owner by reversing the setting; if 11B
+stands, referrers are paid unequally for the same thing and nobody can say why.
+
+**What changes in behaviour: nothing on any market as configured.** On a single-currency store the rate is 1 and all five writers already
+agree — `EveryReferralWriterPaysOneFigureTest::test_the_two_readings_agree_on_a_single_currency_store` measures that at every site, which
+is the whole reason no shipped installation moves when this is answered. No Saudi referrer's wallet moves by a halala. On a
+`multi_currency` store with a non-dollar default, the vendor panel and the two seller API v3 routes pay the full figure instead of a
+quarter of it, from the next delivery onwards and retroactively for nobody.
+
+**Why this one is executed where 1, 2, 3, 5, 9 and 10 are not** — the same test as decision 4: those change what a Saudi customer is paid or
+told the moment their setting is turned on; this cannot, because the readings are arithmetically identical wherever the rate is 1.
+
+**The fallback did not move with the default, deliberately.** An unrecognised value still reads as `as_each_writer_does_today`: a typo must
+not carry a decision. Here that costs consistency rather than money — the fallback pays LESS, never more.
+
+**What is NOT done, and is named rather than left to be rediscovered.** The two routes that call both writers still call both; 11A makes
+the amount the same either way, so the double call no longer changes what a referrer is paid, but one of the two calls is still dead code
+and collapsing it is a separate change. And nothing restates a referral already credited at a quarter of the figure — that is a money
+movement over production rows, so rule 4: recorded, not done.
+
+**The criterion.** This is the referral instance of E-16 ("one currency unit and rounding for wallet debits and credits"), not a separate
+question, and it does not close E-16 on its own: the axis's other instances are still open and an answer here is an answer about the unit a
+wallet credit is stored in.
+
+**How to reverse it.** `GCC_WHAT_A_REFERRAL_REWARD_PAYS=as_each_writer_does_today`. The platform is then the five-way split again, to the
+halala, and `test_as_it_ships_one_figure_for_every_writer_is_the_reading_in_force` says so in its failure message rather than letting the
+reversal pass silently. The four cases that are records of the split now select it in their first line, so each says which reading it is
+about.
+
+### Owner-register decision §3.7 — how a labelled total over six currencies is printed
+
+**The option taken: a BLOCK PER CURRENCY, in the two transaction-report summary documents, shipped off** (and since, under the same switch, the expense documents, the earning cards and the cards and payment panels of nine report screens: the report screens record below, 2026-12-22)**.** The register's own
+recommendation (`OWNER_DECISIONS_AR.md` §3 item 7, column توصيتي) was "سلسلة لكل عملة وكتلة لكل عملة", and this is the block half of it
+for the surface the register itself calls small, well understood and prepared: `TransectionReportPdfService` accumulated sixteen totals
+in one loop, so grouping that loop by the order's currency reuses all thirteen of its calculators untouched.
+
+**The option refused, and why it is refusable on arithmetic rather than on taste: ONE NUMBER, CONVERTED.** There is no rate that makes
+it true. An order's `currency_rate` is 1 by construction -- `StorefrontCurrency::currencyRecordedOn()` honours a recorded currency only
+at that rate, because what any other rate means for a stored amount is itself an open decision and an order is not re-scaled by a guess
+-- so the platform holds no rate between two markets' money to convert WITH. A single converted figure would have to invent one. The
+register says it in one line and it is the whole of the reasoning: **a mixed total is not a smaller truth, it is a different and false
+one.**
+
+**What changes in behaviour.** On the decision, each of the two documents prints its labelled totals once per currency the period's
+orders were sold in -- 14 rows on the admin's, 13 on the vendor's -- each block captioned with its currency code and each figure printed
+through `orderMoney()`, the same helper every money cell of the SCREEN those documents summarise already uses. A block's caption and its
+figures are read through one call path (`withinOrderCurrency`), so they cannot name different money: a block whose recorded pair the
+platform will not honour is captioned in the panel's currency AND printed in it. Blocks are ordered for a reader -- recorded currencies
+first in code order, the orders recording none last -- and not by the database. One currency is one block whatever case or padding the
+row recorded, because the renderer upper-cases and trims; but one currency recorded at TWO rates is two blocks, because those two states
+print in two different currencies and merging them would recreate the defect under a per-currency heading.
+
+**What this closes, measured.** The page was internally contradictory and had been since D1-06 landed: `admin-views.transaction.order-list`
+prints every row with `orderMoney(order: $transaction, ...)`, and the two documents summarising it added riyals to dinars and multiplied
+the sum by one more rate. The register names five surfaces for this question; **this record closes the fourth, which is 27 of its 32
+cells.** The expense summary document (5 cells), the vendor earning page's chart, and the two scalars above it are the same decision and
+are NOT yet built -- they are named here so the remainder is not mistaken for finished. *Since built, the chart excepted: the report screens record below, 2026-12-22.*
+
+**THE EXPENSE DOCUMENT IS NOW BUILT TOO, 2026-12-22, and this paragraph is corrected rather than left reading as it did.** Both halves of
+it: the operator's 5 cells and the vendor's 4, through `ExpenseReportService::expenseBorneByInBlocks()`, which groups the orders by the
+same block key this record's order half uses and then calls the EXISTING `expenseBorneBy()` once per group -- so the grouped answer and
+the ungrouped one accumulate by the same four questions and cannot drift. Proven by
+`tests/Feature/Reports/TheExpenseDocumentTotalsEachCurrencyOnItsOwnTest`, 8 cases and no database, including that all five figures are
+grouped and that the four parts of each block sum to that block's own total. **The EARNING CARD is now built too, 2026-12-22**, by
+`WhatTheStoreEarnedInBlocks`, the third service in this family and deliberately the same shape as the other two: it groups by the same
+block key and totals each block with the same four sums, and the controller hands it three builders carrying the date and seller filters
+and no select of their own, so the sums live in one place. Proven by `tests/Feature/Reports/WhatTheShopEarnedIsTotalledOneCurrencyAtATimeTest`,
+7 cases on `blocksFromRows()`, the grouping and arithmetic with no database in them. **MEASURED while building it: this report, `seller-product-sale`,
+holds ONE earning card** -- `total_store_earning` is the whole of it. *Corrected 2026-12-22:* the sentence that stood here said that the
+earlier note naming two cards was therefore wrong. It was not: the vendor EARNING page is another screen, and it does print a
+`total_earning` card, added across currencies (`seller-earning.blade.php:101`). That card prints a block per currency since the same day (the report screens record below, 2026-12-22). `RefundTransaction` carries `currency_code` and `currency_rate`, so all
+three aggregates group consistently.
+
+**THE CHART IS DECIDED AND DELIBERATELY NOT BUILT, 2026-12-22, and here is the whole of why.**
+
+*Measured first.* `_apexcharts.blade.php` hands the figures over as ONE attribute, `data-statistics-value`, and
+`public/assets/back-end/js/apexcharts-data-show.js:26` plots them as `series: [ { data: Object.values(statisticsValue) } ]` --
+**exactly one series, hard-coded**. That file is shared: `public/assets/back-end/js/admin/dashboard.js` and
+`public/assets/back-end/js/vendor/dashboard.js` both drive charts through the same partial and the same reader.
+
+*The option taken:* **leave the chart plotting one series, and say in this record that its line is a sum across currencies.** The
+figures BESIDE it -- the earning card and both summary documents -- are per-currency and correct; the chart's line is not, and
+a reader of this record now knows it.
+
+*The alternative rejected, and why:* giving the chart one line per currency means changing `apexcharts-data-show.js`, which
+every chart in both panels reads, so a defect in it reaches the admin dashboard and the vendor dashboard, neither of which this
+decision is about. It also means a legend and N lines where there was one -- a change to what the screen LOOKS like, not to a
+figure's truth. The repository's own standing rules reserve that: the frontend is "intentionally legacy, be conservative", and
+UI work is to "inject logic/conditional rendering only, never alter layout, structure, or design". Under the owner's rule of
+2026-12-20, where two options are close the less harmful if wrong is taken, and a wrong answer here is wrong on four screens.
+
+*What changes in behaviour:* nothing. The chart renders exactly as it did.
+
+*How it is reversed:* the executable step, for whoever takes it, is three parts in this order -- (1) `seller_report_chart_filter`
+returns a series per block key instead of one map, (2) `_apexcharts.blade.php` carries a list of series rather than one
+attribute, and (3) `apexcharts-data-show.js` maps that list into `series`, keeping the single-series shape when it is handed
+one, so the admin and vendor dashboards are untouched. It belongs behind the same `aBlockPerCurrency()` reading as the rest of
+this decision, shipped off.
+
+So §3.7 is **closed on its figures (since the report screens record below) and open on one chart's appearance**, which is a design decision, not a technical one.
+
+**It ships OFF**, under the owner's rule of 2026-12-20 that new behaviour goes behind a switch shipped off and that Saudi behaviour stays
+as it is. On a Saudi-only platform there is one currency and therefore one block, so no figure moves -- but the symbol beside it would,
+wherever the panel's default currency is not the one its orders were sold in, and a change to a Saudi document is what that rule reserves.
+The default reading returns exactly ONE block whose currency is null, and a null currency makes `withinOrderCurrency()` run its callback
+untouched, which is byte for byte the `setCurrencySymbol(amount: usdToDefaultCurrency(...), currencyCode: getCurrencyCode())` both blades
+held before. That is measured by
+`ASummaryDocumentTotalsEachCurrencyOnItsOwnTest::test_a_block_with_no_currency_puts_nothing_in_force`, not asserted in prose.
+
+**How to reverse it.** `GCC_HOW_A_TOTAL_OVER_MANY_CURRENCIES_IS_PRINTED=as_today`, or no such variable at all, which is what ships.
+Nothing is written, no column is added and no stored figure is touched, so the reversal costs one setting and takes effect on the next
+document rendered and the next report page opened. Both the absent value and an unrecognised one are measured as the default, so a typo never reshapes a money document.
+
+**The proof.** `App\Services\Admin\Reports\HowATotalOverManyCurrenciesIsPrinted`, `TransectionReportPdfService::totalsInBlocks()`, the new
+`orderCurrencyCode()` beside `orderCurrencySymbol()`, and both summary blades.
+`Tests\Feature\Reports\ASummaryDocumentTotalsEachCurrencyOnItsOwnTest` (13 cases), plus the extended figure guard in
+`ASummaryOfTheTransactionReportTotalsItsOwnColumnsTest::test_both_documents_are_handed_every_figure_their_view_reads`, which had to learn
+to read `$block['totals'][...]` or all 27 money cells would have been guarded by nothing. Teeth, each applied and restored: dropping the
+code normalisation → 1 red; dropping the rate from the group key → 1 red; putting the no-currency group first → 1 red; defaulting the
+decision ON → 2 red; captioning a block from the panel instead of the block → 1 red.
+
+### Owner-register decision §3.7, sixth surface — the four cards above the admin earning table
+
+**The option taken: A BLOCK PER CURRENCY, shipped off, for the four money cards of the admin earning report.** This is the surface
+`axis-d:145` names as what keeps it open -- *"the platform `total_earning` card above its table"* and its three companions -- and the
+decision is §3.7's, already recorded above and not reopened. What is added here is the code half for this surface and the measurement
+that found it was a SIXTH surface, not one of the five the register listed.
+
+**What was measured first, at `067d255b`, before anything was written.** `ReportController::inhouseEarningPerCurrency()` already ran
+the earning filter ONCE PER CURRENCY and the table beneath the cards already carried `currency_code` and `currency_rate` on every
+row. What was still joined was the ADDITION: `addEarningStatistics()` added every pass's statistics into one set, and four cards of
+`admin-views/report/admin-earning.blade.php` printed that sum through
+`setCurrencySymbol(amount: usdToDefaultCurrency(amount: ...), currencyCode: getCurrencyCode())` -- line 57 the period total
+(`array_sum(total_earning_statistics)`), line 63 the commission, line 67 the in-house earning, line 71 the shipping earning. So the
+page contradicted itself exactly as the transaction report did before §3.7: its table said each sale's own money line by line, and the
+four figures above it added riyals to dinars under one symbol.
+
+**The option refused, and why.** The same one §3.7 refuses: ONE NUMBER, CONVERTED. There is no rate to convert with -- an order's
+`currency_rate` is 1 by construction, so the platform holds no rate between two markets' money -- and a single figure would have to
+invent one. Refusing it costs nothing here, because the pass-per-currency reads already exist; only the addition had to stop.
+
+**What changes in behaviour.** On the decision, the card block repeats once per currency the window's orders were sold in, each
+figure printed through `orderMoney(order: $block, ...)` -- the helper every money cell of the table below already uses -- and each
+block captioned with `orderCurrencyCode(order: $block)` when, and only when, there is more than one. The counts beside them
+(`total_in_house_products`, `total_stores`) do NOT repeat and are NOT added: they count products and shops, every pass returns the
+same ones, and adding them would multiply them by the number of currencies. **The chart below the cards does not move**: it still
+plots one series, which was decided and deliberately not built on 2026-12-22 for the reason recorded above, and it reads the SUM,
+which this change keeps and proves equal under either reading.
+
+**How to reverse it.** `GCC_HOW_A_TOTAL_OVER_MANY_CURRENCIES_IS_PRINTED=as_today`, or no such variable at all, which is what ships --
+the same one setting as the rest of §3.7. On the default reading the service returns exactly ONE block whose currency is null, holding
+the sum the cards have always shown, and a null currency makes `orderMoney()` run
+`setCurrencySymbol(amount: usdToDefaultCurrency(...), currencyCode: getCurrencyCode())` untouched, which is byte for byte the
+expression those four cards held before. Nothing is written, no column is added and no stored figure is touched. **A Saudi install
+sees what it saw under EITHER reading**, because one currency is one pass, so the sum and the single block are the same figures --
+measured, not asserted in prose.
+
+**The proof.** `App\Services\Admin\Reports\WhatThePlatformEarnedInBlocks`, the fourth service of this family and deliberately the same
+shape as `WhatTheStoreEarnedInBlocks`: it owns both the addition and the choice of reading, so the controller keeps only the passes.
+`ReportController::addEarningStatistics()` and its `EARNING_COUNTS_NOT_MONEY` constant moved into it and are gone from the controller,
+which is why the addition can now be proved with no database at all.
+`Tests\Feature\Reports\TheEarningCardsTotalOneCurrencyAtATimeTest`, 12 cases. Teeth, each applied and restored: defaulting the decision
+ON -> 1 red; making the two counts money -> 1 red; dropping the empty-window block -> 1 red; taking `return_amount` out of the money keys,
+so the panel's total stops being the four groups less the return -> 2 red; dropping `inEarningCurrency()` from ONE of the payment
+method's five reads -> 1 red. That last tooth is why the test reads the method's source as well as its figures: the service is handed
+passes already separated, so a read that forgot to narrow would leave every figure assertion green while each pass totalled the whole
+window.
+
+**THE SEVENTH SURFACE IS BUILT TOO, in the same change: the PAYMENT STATISTICS panel beside these cards.**
+`getAdminEarningPaymentFormattedData()` summed `init_order_amount` over four payment groups and the order-edit history's
+`order_due_amount` over four more, with no currency in any of them, and the view printed six of those figures. It now takes an
+`?array $earningCurrency` and narrows all five of its reads through the same `inEarningCurrency()` the earning filter uses, so every one
+of its nine accumulations stays exactly where it was; narrowing the ORDERS narrows their edit history with them, because an edit row's
+money is the money of the order it edits. `paymentPerCurrency()` then hands the passes to the SAME service the cards use, so the panel
+and the cards cannot disagree about what a block is, and every one of its six keys is money, so every one is added. `total_payment` is
+the four groups less the amount returned, and the test asserts that identity survives the addition.
+
+**WHAT ON THIS SCREEN IS DELIBERATELY NOT PER-CURRENCY:** the two CHARTS. The earning chart plots one series and the payment pie draws
+one set of slices, both for the reason recorded above -- `apexcharts-data-show.js` is shared by the admin and vendor dashboards, and a
+legend with N series is a change to what four screens LOOK like, not to a figure's truth. Both read the SUM, which both services keep,
+and the five `data-text` spans at the foot of `admin-earning.blade.php` that feed the pie still read `$payment_data`. A reader of this
+record now knows those two lines are sums across currencies while every figure printed as text beside them is not.
+
+**CORRECTED 2026-12-22: as it was first pushed (`23b230fe`), this panel did NOT look the same with the setting off.** The total inside the
+ring had always been abbreviated from a thousand, with two decimals and the symbol on the left; the change printed it in full, with the store's
+own decimals and its symbol position, so that a long total ran over the ring on a narrow screen. It also read the panel once per currency and
+added the passes, and that sum is not always the figure of one read: an order recorded under an oddly spelled currency code, and one inside a
+custom window longer than the 1,096 days the list of currencies is looked up over, were in none of the passes. With the setting off the panel
+is again the single read and the text it has always been. `ThePaymentPanelReadsOnceAndAbbreviatesItsTotalTest` (39 cases, SQLite and MariaDB 10.11 strict) holds the
+panel to the markup `067d255b` printed, byte for byte. An independent review of the repair then found three more faults of the reading with one
+block per currency, each corrected with a case that fails without it: the ring cut a dinar total to two decimals beside a legend with three; a
+currency code with an unusual spelling could be in no block or in two, because PHP named the blocks and the database's collation filled them (the
+recorded spellings are compared as bytes now); and a currency that is in the period only through a tax or a refund row was printed as riyals.
+That last one was older, and the in-house table and its export are corrected with the setting off as well.
+
+**THE FAMILY IS NOT CLOSED, and the first count of it here was wrong.** It said that `$payment_data` has six producers, that all six build the
+same six keys and that two of them come from a service. Read again: `Admin/ReportController:1176`, the vendor earning page, builds FOUR OTHER
+keys from `seller_wallets`, a table that carries no currency at all (E-01), so a block per currency cannot be made from it; only
+`Vendor/OrderReportController:53` comes from a service; and the four panels that do share these six keys are `Admin/OrderReportController:103`,
+`Admin/TransactionReportController:108`, `Vendor/OrderReportController:53` and `Vendor/TransactionReportController:98`. Beside the panels stand
+more cards that add currencies than this record named. They are the remaining work of `axis-d:145`.
+
+### axis-d:146's last clause — how many decimals a figure converted into the default currency keeps
+
+**The option taken: THE DEFAULT CURRENCY'S OWN DECIMALS, never fewer than two, behind a setting that ships at the two of today.**
+`Convert::default()` ends in a rounding to two decimals in both currency models. `gcc.storefronts.currency.how_many_decimals_a_conversion_keeps`
+now says how many: `two_as_today`, which is what ships, or `the_currencys_own`, read from `gcc.storefronts.currency.decimals` by the same
+`StorefrontCurrency::decimalsOf()` the commission figure asks, so one table answers for the whole platform.
+
+**The options refused, and why.** LEAVING IT AT TWO FOR EVER: the owner's own principle is that each currency's minor unit and decimals are
+respected, and ISO 4217 gives the Kuwaiti dinar, the Bahraini dinar and the Omani rial three. CHANGING IT WITHOUT A SETTING: this is what the
+first version of this record did, and it was wrong; the correction below says how.
+
+**What changes in behaviour: nothing, as this ships.** With the setting on, a store whose default currency has three decimals keeps the third:
+at 0.307 a dollar's worth of points credits 0.307 dinars instead of 0.31. Where the default currency has two decimals, as the riyal has, nothing
+moves under either reading. A currency the configuration names no decimals for keeps the two this has always kept.
+
+**It moves money, so it is part of the question financial decision 1 answers.** That decision is RECORDED above (option A,
+`one_dollar_per_rate`, shipped off), and its arithmetic runs through this function: `WhatAPointIsWorth` multiplies by `Convert::default(1)`. The
+two settings are therefore turned on together, after a finance reading, in a market whose currency has three decimals.
+
+**CORRECTED 2026-12-22, the day it was written.** The change was first pushed without a setting, in `e1059a24`, on the reasoning that on
+riyals it is the same expression. Three things in that reasoning were false, and they are kept here because a reader should know how they were
+found:
+
+1. *"It is not financial decision 1, which stays the owner's."* Decision 1 had already been taken, and it says that what a point credits does
+   not move until its setting is turned on. The unswitched change moved it in every three-decimal multi-currency store. It moved four more kinds
+   of figure beside it: the money a delivery's points are counted from, the check of a refund request against the customer's points, two
+   thresholds the seller app is told, and what the admin's customer-settings form shows.
+2. *"In the single-currency model it costs one primary-key read."* It cost more than that: a store that has no `currencies` table at all, which
+   that branch had never needed, answered with an error. CI run 51016242698 on MariaDB 11.4.2 found it, and `510baca6` took the read out.
+3. *"There is no setting to turn, because there is nothing to turn off on today's platform."* The rule of 2026-12-20 is that new behaviour ships
+   behind a switch that ships off, and it does not ask whether anybody would notice.
+
+**How to reverse it.** `GCC_HOW_MANY_DECIMALS_A_CONVERSION_KEEPS=two_as_today`, or no such variable at all, which is what ships. Nothing is
+written, no column is added, and an unrecognised value is read as today's two.
+
+**The proof.** `App\Services\Money\HowManyDecimalsAConversionKeeps`, `App\Utils\Convert::default()`, whose body is again the one it had before
+`e1059a24`. `AConvertedFigureKeepsItsCurrencysDecimalsTest` (27 cases: both currency models, both readings, a store with
+no `currencies` table) and `WalletCurrencyConsistencyTest` (62) on SQLite and on MariaDB 10.11 in strict mode. An independent reviewer compared
+every answer of `Convert::default()` with `067d255b`'s, and found no difference with the setting as it ships.
+
+### Owner-register decision §3.19 — whose coupon a `first_order` coupon is, when one write path left the column unanswered
+
+**The option taken: (أ), THE WRITE PATHS ANSWER THE COLUMN WITH 0** — the register's own recommendation
+(`OWNER_DECISIONS_AR.md` §3 item 19, column توصيتي). `coupons.customer_id` is nullable and its own migration,
+`2022_12_17_035723_few_field_add_to_coupons_table.php:20`, carries the comment `0 = all customer`. So 0 is not a convention chosen here:
+it is the platform's own answer for "anyone", written into the schema before this programme existed, and NULL is a third state the two
+readers of the column disagree about.
+
+**The register's row 19 was STALE when the delegation arrived, and the correction is part of the decision.** It says "both seller write
+paths" write NULL. Measured against the tree: **four of the five write paths already wrote 0**, and one of them says in its own docblock
+that it "used to" write NULL and was fixed. What was left was the seller API's own `update()`, which assigned `customer_id` inside its
+`discount_on_purchase` and `free_delivery` branches ONLY — so an edit that CHANGED a coupon's type to `first_order` left the previous
+type's customer id on the row, producing a coupon that claims to be everybody's first-order coupon and is in fact scoped to one person.
+That is a narrower and a different defect from the one the register describes, and it is the one this record closes.
+
+**The option refused, and why: (ب), WIDEN THE THREE CUSTOMER LISTS TO READ NULL AS EVERYBODY.** It reaches the same visible outcome with
+no write change, which is its whole appeal, and it is refused for two reasons that are measurable rather than aesthetic. First, it writes
+the looser reading into three further places and **keeps two meanings for one column** — the thing that made this a defect at all.
+Second, under delegation point 3 it is the MORE harmful of the two if it is wrong: (أ) changes what a coupon written from now on holds,
+and nothing else; (ب) changes what every coupon already written is offered as, in three lists, at once, with no switch. The test that
+would have had to move under (ب) is
+`Tests\Feature\Storefront\StorefrontCouponCustomerViewTest::test_no_list_offers_a_coupon_whose_customer_is_unset`, and it stands
+untouched, so the refusal is recorded in the suite and not only here.
+
+**What changes in behaviour.** One route, `PUT /api/v3/seller/coupon/update/{id}`, now writes `customer_id` for every coupon type instead
+of for two of them. For the two types whose form names a customer the written value is the posted one, exactly as before — pinned by a
+data-provider case over both, because answering the column unconditionally would be a worse defect than the one it fixes if it answered
+with 0 for every type. For any other type, `first_order` included, the column is answered 0. Nothing else moves: the four add paths
+already did this, the two panels' edits already did this, no list query changes, no stored row is rewritten, and **Saudi behaviour is
+unchanged** — the vendor panel's form offers only the two types that name a customer, so on that surface this type needs a POST made by
+hand.
+
+**Not behind a switch, and the reason is the rule's own exception.** Delegation point 3 asks for new behaviour behind a switch shipped
+off "where possible". A switch here would mean shipping, as the default, a route that writes a coupon one of the two readers calls
+nobody's and the other calls everybody's — i.e. keeping the defect reachable on purpose. The repair restores the platform's existing
+answer at the one site that had drifted from it rather than introducing a behaviour of its own, so there is nothing for a switch to
+protect.
+
+**How it is reversed if the owner disagrees.** Put the two assignments back inside the two type branches of
+`RestAPI/v3/seller/CouponController::update()` and delete the `CouponService::customerOfACouponOfType()` call above them; the reader stays
+where it is for the four add paths. Three cases of
+`Tests\Feature\Coupon\AFirstOrderCouponIsEveryonesOnEverySurfaceTest` go red and name the behaviour that was wanted back, which is the
+point of writing them. No data is migrated by the change and none is migrated by the reversal.
+
+**THE BACK-FILL OF THE EXISTING NULL ROWS IS WRITTEN OUT AND NOT RUN**, under delegation point 4: it is a write to production data.
+The executive step, precisely, for whoever is authorised to take it:
+
+```sql
+-- Count first, on a read-only connection. If this is 0 there is nothing to do and nothing to authorise.
+SELECT COUNT(*) FROM coupons WHERE customer_id IS NULL;
+-- The rows themselves, to be read before anything is written: a row whose type DOES name a customer must not be touched by this.
+SELECT id, code, coupon_type, added_by, seller_id, status, created_at
+  FROM coupons WHERE customer_id IS NULL ORDER BY id;
+-- The write, bounded to the types whose form asks for no customer. It is deliberately NOT `WHERE customer_id IS NULL` alone.
+UPDATE coupons SET customer_id = 0, updated_at = NOW()
+ WHERE customer_id IS NULL AND coupon_type NOT IN ('discount_on_purchase', 'free_delivery');
+```
+
+Its effect, stated so that it is authorised knowingly and not as a tidy-up: **every affected coupon becomes spendable by, and visible to,
+every customer of its market.** Today those rows are offered by no list and already deduct at checkout for anyone who types the code
+(`OrderManager::getTotalCouponAmount()` asks `$coupon['customer_id'] != 0 && ... != $user['id']`, and in PHP `null != 0` is false), so the
+back-fill does not create the spending — it makes it discoverable, which for a live coupon is a change in how much of it is spent. A row
+left out of the three `NOT IN` types is a coupon whose own form asked for a customer and got none, which is a different question and is
+not answered by this decision. **Without the back-fill nothing is wrong and nothing is lost:** the rows stay as they are, and the only
+thing that changes one is its own seller editing it, which is
+`AFirstOrderCouponIsEveryonesOnEverySurfaceTest::test_an_existing_unset_customer_is_answered_the_next_time_its_seller_edits_the_coupon`.
+
+**The proof.** `CouponService::customerOfACouponOfType()` is now the one reader — made public, with the decision in its docblock — and
+both seller API halves ask it instead of carrying the rule inline, which is how they came to disagree. **`CouponService::getUpdateData()`
+is deliberately untouched**: it builds its array with `+=`, which does not overwrite a key already set, and then ends with a direct
+`customer_id = 0` for `first_order`, so its apparent triple assignment of that column is correct and must not be tidied; the admin edit is
+driven through its own route here so that a later tidying shows up in the suite. `Tests\Feature\Coupon\AFirstOrderCouponIsEveryonesOnEverySurfaceTest`,
+11 cases / 20 assertions / 0 failures, driving all six write paths. Teeth, each applied and restored: putting the `update()` hole back → 3
+red; answering the column with 0 for every type → 2 red.
+
+### Owner-register decision §3.18 — a coupon typed with three decimals loses the third, wherever the platform shows two
+
+**The option taken: (ب), REFUSE THE CONFLICT — a market whose currency uses more decimals than the platform SHOWS is not ready to sell**,
+and the readiness report names the number to raise. That is the register's own recommendation (`OWNER_DECISIONS_AR.md` §3 item 18,
+column توصيتي) and its own reason: **«بوابة إعداد أوضح من حساب»** — a settings gate is clearer than arithmetic.
+
+**The loss, measured rather than described.** `coupons.min_purchase` is `decimal(40,20)`, so a seller's 50.505 dinars is STORED whole —
+`SellerCouponIsStoredAtFaceValueTest` has proved that since round 17. What is lost is the ROUND TRIP, and at a platform setting of 2 one
+coupon has three amounts:
+
+| | figure | why |
+|---|---|---|
+| the column | **50.505** | what the seller typed and what is charged |
+| the edit field | **50.50** | `usdToDefaultCurrencyForEditing()` FLOORS at the decimals in force |
+| the list beside it | **50.51** | `number_format()` ROUNDS at the same setting |
+
+A form posts back the figure it shows, so the next save writes **50.5** over the 50.505. The seller is shown an amount they never typed,
+in two different wrong versions, and loses the third decimal by pressing a button that says Update. The two helpers' arithmetic was run
+rather than read: 10.555 → 10.55 and 10.56; 0.125 → 0.12 and 0.13.
+
+**Why the operator's surfaces are where it bites, and a market's own pages are not.** `decimal_point_settings` is one of the three
+settings a market overrides (`StorefrontCurrency::CURRENCY_SETTINGS`), so a page served AS Kuwait already shows three decimals. Both
+panels and the seller API see every country, so they read the PLATFORM's value — which is why the gate had to be given
+`platformDecimals()`, a reader that deliberately looks past the override. A gate built on `decimalsInForce()` would be handed the market's
+own 3 and would find itself satisfied by the very market it exists to refuse; that is pinned from inside the market by
+`AMarketIsNotOpenedWhileThePlatformHidesItsThirdDecimalTest::test_from_inside_the_market_the_override_answers_three_and_the_gate_still_refuses`,
+and it is the single mistake that would have made this decision a decoration.
+
+**The options refused.** **(أ) show and store by the CURRENCY's decimals** — refused because it makes the currencies table the master of
+money in place of the platform setting, and the table has no decimals column to be master with (`defaultCurrencyDecimalPoints()` says so
+in its own docblock: the platform has ONE notion of an exponent, this setting). Its real cost is breadth: thirty-one view files carry a
+hard two-decimal `step`, and each would have to learn the currency. **(ج) leave it and record that a three-decimal market runs at a
+setting of 3** — refused because that is a trap for the operator rather than an answer: nothing enforces it, so the market opens and the
+loss is silent, which is the state this record found.
+
+**What changes in behaviour.** One prerequisite, in the place the preflight already asks the currency question — not a tenth one.
+`StorefrontCurrency::isReady()` now answers false for a market that trades in its own currency whose code needs more decimals than the
+platform shows, and `StorefrontPreflight::unmet()` reports it under `currency`. The readiness report's status gains a fourth refusal
+beside its three, naming the figure: *"decimals: raise decimal_point_settings to 3 (the platform shows 2, and KWD needs 3)"*. More
+decimals than the currency needs is not the conflict — the gate asks for enough, not for exactly as many.
+
+**SAUDI ARABIA IS UNAFFECTED, whatever the switch holds**, as the register says of all three options. SAR uses two decimals, the platform
+default is two, and the default market is answered ready before its currency is looked at. Asserted at five settings (0, 1, 2, 3, 4), not
+asserted about.
+
+**IT SHIPS OFF, and I am recording that I wrote it ON first and the measurement withdrew it**, because the reasoning was plausible and
+wrong and the next reader deserves the correction rather than the conclusion. The argument for ON was that nothing could reach the gate:
+`isReady()` answers true for the default market and while `gcc.storefronts.currency.enabled` is off, that switch ships off, SA is the only
+market shipped active, and SAR uses two decimals against a platform default of two. **Every clause of that is true of PRODUCTION and none
+of it is true of the test suite, which is where everything in this programme is proven.** Dozens of worlds switch storefront currency on
+for KW, BH or OM and leave the platform at two decimals, because until now nothing asked. Measured over `tests/Feature/Currency` and
+`tests/Feature/Storefront`, as two runs of the same 6,216 tests: **GREEN with the gate off; 591 failures and 12 errors with it on.**
+
+So the owner's rule of 2026-12-20 — new behaviour behind a switch that ships off, where possible — was right, and the departure from it
+was not. It ships off like the four prerequisites beside it (`needs_a_payment_account`, `needs_a_catalogue`, `needs_a_theme`,
+`needs_shipping`), though for a different reason: theirs is D1-16's open question, mine is that turning it on is a deliberate act with a
+known cost. **What that cost is, exactly:** the worlds above have to raise their own decimals first — which is precisely what the gate asks
+of an operator, so the suite's own figure is the migration estimate for the decision. The least-harmful reading of delegation point 3 also
+comes out this way once the figure is known: a change that reds 591 tests on the day it ships is not the less harmful error.
+
+**How it is reversed.** `GCC_SALE_GATE_NEEDS_THE_DECIMALS_ITS_CURRENCY_USES=false`. Nothing is stored, no column is added, no market's
+record changes, so the reversal costs one setting and takes effect on the next request. One case asserts exactly that.
+
+**THE HALF THIS DOES NOT CLOSE, named so the remainder is not mistaken for finished.** A gate that says "raise the setting" is a lie if
+raising it changes nothing on the form. The vendor panel's coupon edit carried `step=".01"` on all three money fields — a hard
+two-decimal floor in the BROWSER, which would have rejected the third decimal the field was filled with. Those three now read
+`smallestUnitOfTheDefaultCurrency()`, the same setting the value is filled from, so the step and the value cannot disagree. That is the
+one form the register names. **Thirty other view files carry the same hard step and are NOT closed** — they are the same family and a
+later round's work, and the admin coupon form needs none of it because it already carries `step="any"`.
+
+**The proof.** `StorefrontCurrency::platformDecimals()`, `showsEnoughDecimalsFor()`, the clause in `isReady()`, the fourth status in
+`statusOf()`, the new `smallestUnitOfTheDefaultCurrency()` beside `defaultCurrencyDecimalPoints()`, and the vendor coupon edit form.
+`Tests\Feature\Currency\AMarketIsNotOpenedWhileThePlatformHidesItsThirdDecimalTest`, 21 cases. Teeth, each applied and restored: reading
+`decimalsInForce()` in place of `platformDecimals()` → 1 red, and only from inside the market, which is why that case exists; putting one
+hard `step=".01"` back on the form → 1 red. **`StorefrontCouponFormMoneyTest::test_a_three_decimal_coupon_loses_its_third_decimal_when_the_platform_shows_two`
+asked, in its own docblock, to be told which repair was chosen if it ever changed; it now says (ب), and its measurement of the loss is
+deliberately unchanged, because (ب) stops such a market being OPENED and does not teach the field a third decimal.**
+
+### Owner-register decision K-06/K-12 — how long an unsent offline sale may sit, and who may remove a failed one
+
+**The two options taken, which are the register's own recommendation (`OWNER_DECISIONS_AR.md` §2, `k:467` `k:468`, توصيتي
+«يومان + مدير المتجر»): a queued POS sale becomes OVERDUE after two days — not deleted, not dropped, not stopped — and an overdue sale
+is no longer the seller's to take off the device.**
+
+**WHAT THE TREE HELD, MEASURED BEFORE ANYTHING WAS WRITTEN.** The register says of this row *"Until answered there is no behaviour for a
+test to assert"*, and that was exactly right.
+
+ - **`k:467`: there was NO rule in time at all.** `OutboxPolicy.maxAttempts = 10` bounds how many times a sale is REPLAYED and says
+   nothing about how long it may wait. `PendingPosOrder.createdAt` was recorded, written to the disk, printed in the failed-sales sheet
+   — and read by nothing for a limit. Grepped across the outbox files for a duration, an expiry or an age check: none.
+ - **`k:468`: the signed-in seller removed their own.** `OfflineSalesController.remove()` and `clear()` filter by `_isOwnSale`, so a
+   seller reaches their own sales and no other seller's. Nothing consulted a role, a permission or the platform.
+
+**THE OPTIONS REFUSED, for `k:467`.** **(أ) delete a sale older than two days** — refused, and it is the one option that must never be
+taken: `OutboxPolicy`'s own docblock records that an earlier version deleted a sale after its tenth failure *"without a word, and the
+seller never learned that a sale had not been recorded"*. A queued sale is the only record of money taken at the counter. An age rule
+that deletes is the same fault with a clock on it. **(ج) no rule at all, which is today** — refused because a sale that represents money
+can then sit unsent for a month with nothing escalating, and the only signal is a count the seller has to go and read.
+
+**THE OPTIONS REFUSED, for `k:468`.** **(أ) the seller may remove any failed sale of their own, which is today** — refused as the whole
+answer, because once a sale is overdue it is precisely the one the shop has not accounted for, and letting the person who rang it up
+discard it unobserved is the gap the criterion names. **(ج) nobody may remove one; it leaves only when the server records it** — refused
+because a sale the server will never accept (a product deleted, a customer gone) would sit for ever with no way out, and a banner that
+can never be cleared is a banner the seller learns to ignore, which is the same harm as deleting.
+
+**WHAT CHANGES IN BEHAVIOUR.** `OutboxPolicy` gains `overdueAfter = Duration(days: 2)` and three readers: `isOverdue`, `overdueAmong`
+and `mayBeRemovedBySeller`. The controller gains a clock it can be given (`now`), `overdueSales` and `mayRemove`; `remove()` refuses an
+overdue sale **and now answers whether it removed one**, because a dialog that says yes and then does nothing is the silence this outbox
+exists to end; `clear()` keeps an overdue sale, since a rule that a sale cannot be discarded one at a time but can be discarded in a
+batch is not a rule. The failed-sales sheet shows no delete button on an overdue sale and says why instead, in both languages
+(`sale_overdue`, `sale_overdue_explained`).
+
+**Nothing is deleted, nothing stops being sent, and no request changes.** An overdue sale is still queued, still listed, still retried by
+the seller and still SENT the moment the server will take it — pinned by its own case. The two limits are deliberately read from
+different things, and a case says so: a minute of bad signal can use all ten attempts on a sale that is perfectly fresh, and a server
+unreachable for a week leaves a sale with one attempt that is the one the shop needs to see.
+
+**THE MANAGER HALF IS NOT BUILT, AND THIS REFUSAL IS NOT IT.** The owner's answer is «مدير المتجر», and **this app has no manager, staff
+member or role of any kind**: grepped over `lib/` for role, permission and staff, and the only hits are the `permission_handler` package
+and the platform-admin shell, which is a different principal entirely. The authority has to come from the SERVER. What is buildable here
+is the refusal, and the refusal is all that was built. **The executive step, written out and deliberately not run:** the seller API would
+have to answer, on a route a till can reach, whether the signed-in principal may write off an unsent sale — a permission beside the
+delegable ones `SellerStaffAccessMiddleware` already reads — the app would have to carry it in the session and ask it in
+`mayBeRemovedBySeller`, and the sheet would have to offer the button again when it is held. That is a backend change, a contract change
+and an app release, so it is three approvals away and none of them is this round's.
+
+**SAUDI ARABIA IS UNAFFECTED, and so is every market**: this is a rule about a queue on one device, with no market dimension, no setting
+and no server call. It is the same in every storefront and with storefronts off.
+
+**IT SHIPS IN NO RELEASE, which is this decision's "off".** Delegation point 3 asks for new behaviour behind a switch that ships off
+where possible. Here the lever is ONE constant and the long value is the off position: `isOverdue` is a single comparison against
+`overdueAfter`, so raising it to a duration nothing reaches leaves the outbox exactly as every build before this one — asserted as
+arithmetic in its own case, not described. A second boolean beside it would be two levers for one rule. And the release itself is the
+owner's: **no seller-app version change and no app-store release without his approval**, so this code reaches no real till until he says
+so. What I am NOT claiming, because I made exactly that mistake with §3.18 four hours ago: I have not measured this against a real till,
+only against the suite. What the suite says is in the proof below.
+
+**How it is reversed.** Raise `OutboxPolicy.overdueAfter`. Nothing is stored, no column is added, no sale's record changes and no server
+is told, so the reversal is one constant and one build. If the owner's figure is not two days, that same constant is where it changes.
+
+**The proof.** `lib/features/pos/domain/models/outbox_policy.dart`, `offline_sales_controller.dart`, `failed_sales_sheet.dart`, and two
+words in `assets/language/{en,ar}.json`. `test/offline_outbox_overdue_test.dart`, 10 cases. Teeth, each applied and restored: reading the
+attempts in place of the clock → 6 red; `remove()` stopping asking → 1 red; `clear()` sweeping the overdue away with the rest → 1 red;
+`overdueAfter` raised to a week → 5 red. The two existing outbox files were given a clock pinned to their own sale's moment, with the
+reason written in each: every sale in them is dated 18 November 2026, so against the real clock all of them are overdue and those files
+would have been measuring THIS rule by accident instead of the behaviour they were written for. CI's own POS step plus the new file:
+**132 tests, 0 failures.**
+
+### Owner-register decision h:105 — which postal-code pattern each market enforces, and in which markets it is enforced at all
+
+**The option taken: the PATTERNS stand exactly as they are, and enforcement becomes PER MARKET, shipping off in every one of them.**
+Nothing about which markets to turn on is decided here, and the reason is point 4 of the delegation: it cannot be decided without
+reading production data.
+
+**WHAT WAS ALREADY BUILT, measured before anything was written.** This criterion names four checks, and all four exist on `main`:
+the phone format (`MarketPhone`, round 10), regions and cities for the other five markets (`ShippingAddressService::placeOfAnotherMarket()`,
+round 10, dormant), and the postal code (`MarketPostalCode` + `assertPostalCode()`, round 15, dormant). The register's own note,
+*«No market has a postal-code rule at all, Saudi included»*, was the state at Discovery and has been out of date since round 15.
+**So there was no missing check to write, and I wrote none.**
+
+**THE PATTERNS ARE NOT MINE TO CHANGE, and (ج) "narrow them to allocated ranges" is refused.** Five digits in Saudi Arabia and
+Kuwait, three in Oman, three or four in Bahrain, and **no postal code at all in the Emirates and Qatar** are the Universal Postal
+Union's published addressing formats, which is why the last two are `null` rather than a pattern nobody could satisfy. Which
+*ranges* inside a length are allocated is not a fact that holds still — a new district gets a code — so compiling one in would make
+the platform refuse a real address the week after a release. An operator with a licensed gazetteer narrows a pattern in
+configuration, which is where it already lives.
+
+**THE GAP THAT WAS REAL, and it is the code half of this decision.** The class's own docblock and the configuration beside it both
+promised that the rule *"is adopted market by market after the stored codes have been read"* — **and `enforced` is ONE boolean over
+all six markets.** The only two settings were *judge nothing anywhere* and *judge everything everywhere*. The owner's question is
+literally WHICH MARKETS, and the code could not express the answer. `gcc.storefronts.postal_code.enforced_in` is now that answer's
+shape: a list of ISO codes, each enforcing the rule in that market alone, read by `MarketPostalCode::enforcedIn()`, which
+`answersItsMarket()` asks in place of the old global.
+
+**It is the narrower lever, not a second one.** `enforced` still enforces all six, so nothing that reads the old switch changes
+meaning, and a case asserts exactly that. An unnamed country is read as the default storefront here too, by the same reader
+`patternOf()` uses, so the two cannot disagree about which market an unnamed address is in.
+
+**The option refused for the switch: a per-market PATTERN override instead of a per-market SWITCH.** Refused because it answers the
+wrong question — the patterns are published facts and are already overridable in configuration; what was impossible was turning the
+rule on in one market and not another, which is the thing the owner was asked about.
+
+**IT SHIPS OFF IN EVERY MARKET**, which is today's behaviour everywhere. `enforced` is false and `enforced_in` is empty, so not one
+code is judged in any market, and with the unified address off the check is unreachable as well. Saudi Arabia is unaffected in
+particular, and that is the whole value of the narrower lever: it is the market whose stored codes hold free text, so it is the one
+that must be left alone while another is adopted.
+
+**WHICH MARKETS TO NAME IS NOT DECIDED, AND THIS IS A POINT-4 ITEM.** A market with stored addresses cannot be judged until its
+stored codes have been read, because turning the rule on refuses an address a customer can save today. **The executive step, written
+out precisely and deliberately NOT run:** on the production database, `SELECT country, COUNT(*) AS addresses, SUM(CASE WHEN zip IS
+NULL OR TRIM(zip) = '' THEN 1 ELSE 0 END) AS without_a_code, SUM(CASE WHEN zip REGEXP '^[0-9]{5}$' THEN 1 ELSE 0 END) AS five_digits
+FROM shipping_addresses GROUP BY country` — one row per market, the pattern in the third column replaced by that market's own from
+`gcc.storefronts.postal_code.markets`, and the answer read against the market's own length. A market whose `without_a_code` plus
+`matches_its_pattern` equals its `addresses` can be named in `enforced_in` and nothing a customer has saved is refused; any other
+market needs the mismatching codes looked at first. **That is a read of production data, so it is recorded and not run.** The same
+query against a market with no stored addresses answers zero of everything, which is why a NEW market is the safe first name on
+that list.
+
+**How it is reversed.** Empty `GCC_POSTAL_CODE_ENFORCED_IN`. Nothing is stored, no column is added, no address is changed, so the
+reversal is one setting and takes effect on the next request.
+
+**The proof.** `MarketPostalCode::enforcedMarkets()` and `enforcedIn()`, `answersItsMarket()` asking the second instead of the
+global, the configuration entry and its `.env.example` line.
+`Tests\Feature\Address\AMarketJudgesItsPostalCodeByItsOwnRuleTest` grew from 33 cases to **41 / 101 assertions**: the ships-off
+state by name as well as globally, one market named and the other five untouched, the case and spacing an operator types, the old
+switch still meaning all six, an unnamed country read as the default market, a list that is not a list, and a named market that
+operates no postal code judging nothing all the same. Teeth, each applied and restored: `answersItsMarket()` back on the global
+switch → 1 red; `enforcedIn()` no longer reading the default market → 1 red; a typed code not normalised → 2 red.
+
+### Owner-register decision d:146 (the rate clause) — what a delivery credits in points when the store holds no factor to convert at
+
+**The option taken: the points question is SET ASIDE AND RECORDED, and the order's own business goes ahead.** A parcel that has arrived
+is recorded as delivered, the shop is settled and the courier is paid, and the one thing that could not be worked out — how much money
+the points are counted from — is written to the log naming the order, so it can be credited by hand or by a later pass. Nothing is
+refused and nothing is guessed.
+
+**WHY THIS WAS OPEN, in the code's own words.** `Convert::default()`'s docblock has carried the question since the typed-money writers
+were settled: *"The three loyalty credits do NOT yet ask, and that is written down rather than quietly patched, because where their
+refusal belongs — refusing an order-status change for want of a rate, or crediting nothing and recording it — is a decision to make and
+state, not to guess."* `App\Services\Money\TheStoresExchangeRate` is the one reader of whether the two rows of `currencies` yield an
+honest factor, and eight writers of a seller's typed money ask it. The loyalty credit asked nothing.
+
+**WHAT IT DID INSTEAD, MEASURED BY DRIVING IT, not assumed.** `Convert::default(100)` in the four stores that reader calls unusable, on
+2026-12-21:
+
+| the store | `Convert::default(100)` answered |
+|---|---|
+| no `system_default_currency` setting at all | **ErrorException**, "Trying to access array offset on null" |
+| the setting names a currency row that is not there | **ErrorException**, the same |
+| no `USD` row | **375.0** — the default rate applied as though a dollar stood at one riyal, silently |
+| the `USD` row holds a rate of 0 | **DivisionByZeroError**, "Division by zero" |
+
+So three of the four were a 500 and the fourth was a figure 3.75 times the one meant. **And the 500 arrives LATE.** At all three
+delivery sites the order's status, its stock movement, `payment_status = 'paid'`, the shop's settlement and the courier's credit are
+written BEFORE the conversion is reached, so the throw left a delivered and settled order whose status history was never written and
+whose referral bonus never ran — and whose retry the delivery claim then refuses as already delivered.
+
+**FIVE channels credit points, and they convert through TWO different helpers.** Found while this was being settled and not known
+before: the three seller-API sites convert with `Convert::default()` (rounds to two decimals) and the admin and vendor panels convert
+with `usdToDefaultCurrency()` (multiplies by `defaultCurrencyRate()` and FLOORS at the default currency's own decimals). *(How many decimals
+`Convert::default()` keeps is since 2026-12-22 a setting of its own, shipped at two: "axis-d:146's last clause" above.)* The panels
+never threw — `defaultCurrencyRate()` falls back to `1.0` where the USD rate is zero and to `?? 1` where the default row is absent — so
+a panel credited at a factor the store does not hold in all four stores, quietly, measured at **37 points for a 100-riyal order where
+10 were meant**. Worse, `defaultCurrencyRate()` reads the USD row through `exchangeRate(USD)` with the LOWERCASE `const USD = 'usd'`
+while every other read uses `'USD'`, so on a case-sensitive collation the panels find no USD row where MySQL finds one: the same store
+credits a different number of points on the two engines.
+
+**THE OPTION REFUSED: refusing the status change for want of a rate.** It is what the eight typed-money writers do, and here it is the
+wrong shape twice over. It cannot be done where the conversion is, because the books have already moved by then, so it would have to be
+a gate above the save — which means a delivery that physically happened cannot be recorded because a row of `currencies` is missing.
+Stock, settlement, the courier's charge and the buyer's parcel would all wait on a loyalty rate. Crediting nothing costs a customer
+points that a log line names; refusing costs the platform its fulfilment record, and nothing names that.
+
+**ALSO REFUSED: crediting at a rate of 1**, the shape `Convert::usd()`'s `?? 1` has and the shape the third store above already falls
+into. It writes a wrong figure into a balance in silence, which is the one outcome no log can repair: nothing downstream can tell a
+credit of 375 from a credit of 375.
+
+**ALSO REFUSED: collapsing the two conversions into one.** The seller API rounds and the panels floor, and which is right is the
+two-decimal clause of `d:146` and financial decision 1 — not this decision. Collapsing them would change what a panel credits in every
+store that converts perfectly well. So each channel keeps its own arithmetic, through its own method, and what all five now share is
+the QUESTION.
+
+**WHAT CHANGES IN BEHAVIOUR.** A new `App\Services\Loyalty\WhatPointsAreCountedFrom` asks `TheStoresExchangeRate::isUsable()` once,
+records the refusal once (`Log::warning('loyalty.the_store_holds_no_rate_to_count_points_from', ['order' => …, 'surface' => …])`) and
+answers either the converted figure or nothing. Six call sites ask it:
+
+ - `RestAPI/v2/seller/OrderController::order_detail_status` and `RestAPI/v3/seller/OrderController::order_detail_status` and
+   `::updateOrderDetails` — the three delivery credits, through `theOrdersMoney()`;
+ - `Admin/Order/OrderController` and `Vendor/Order/OrderController` — the two panel credits, through
+   `theOrdersMoneyAsAPanelConvertsIt()`, which keeps `usdToDefaultCurrency()`;
+ - `CustomerManager::countLoyaltyPointForAmount()` — **the fourth site, and the only one that is a GATE rather than a credit.** Both
+   refund-request paths (`RestAPI/v1/OrderController` and `Web/UserProfileController`) compare its answer against the customer's
+   balance and refuse the request when it is the larger, so in the store with no `USD` row a customer holding points enough for the
+   real figure was told they had not got enough, and in the other three it was a 500 on the refund-request page. It answers **zero**
+   there, which is what it already answers when the loyalty programme is off: a gate with nothing to say lets the request through, and
+   the points half of the refund is judged downstream by `WhenARefundWouldTakePointsBelowZero`, which allows the debit in full today
+   whatever the balance.
+
+**NOTHING CHANGES FOR A STORE THAT CAN CONVERT**, which is every store that can convert at all: `isUsable()` answers true for the whole
+single-currency model without reading a row, and true for a multi-currency store whose two rows are there. The Saudi platform is
+untouched, and four cases say so with the figure. **No switch**, and point 3's "behind a switch that ships off" is met another way: the
+new branch is reachable only in the four broken stores, where today's answer is a crash or a wrong figure, so it ships dormant by
+construction. That is the same shape, for the same reason, as the eight writers of
+`Tests\Feature\Money\TheConvertUsdWritersAskWhetherTheStoreHoldsARateTest`, which were given a refusal and not a setting.
+
+**HOW IT IS REVERSED.** Delete `WhatPointsAreCountedFrom` and put `Convert::default($order->order_amount - $order->shipping_cost)` back
+at the three seller-API sites, `usdToDefaultCurrency(amount: …)` back at the two panels and `Convert::default($subtotal)` back in
+`countLoyaltyPointForAmount()`. That restores the four answers in the table above exactly, crash for crash. Nothing else reads it, no
+stored figure differs in a store that can convert, and there is no data to migrate either way.
+
+**WHAT THIS DOES NOT SETTLE, and is not to be read as settled.** (a) The two-decimal clause of `d:146` itself — `Convert::default()`
+still rounds to two decimals, which on a three-decimal default currency loses a tenth of a fils per unit; that is financial decision 1
+and the owner's own priority 2, and it changes what a customer earns. (b) The two conversions disagreeing. (c)
+`RestAPI/v3/seller/SellerController::getSellerInfo()`, which converts the shop's two thresholds with `Convert::default()` for DISPLAY
+and asks nothing, so a shop-info read is still a 500 in three of the four stores; what a seller's app should SHOW when the rate cannot
+be worked out is a product question and not this one, and it is named here rather than answered. (d) The lowercase `exchangeRate(USD)`
+read inside `defaultCurrencyRate()`.
+
+**HOW IT WAS PROVED.** `Tests\Feature\Loyalty\WhatPointsAreCountedFromTest`, **16 cases**, driving the real channels through the world
+the referral characterization uses — the only fixture in this repository that reaches all five. Four unusable stores against the
+reader; a converting store and the single-currency model answering the figure they always have; the log line asserted by its message,
+its order and its surface; all three seller-API sites and both panels delivering the order and crediting nothing; all five crediting
+their usual figure where the store converts; the refund gate at zero and at 75. Teeth, each applied and restored: the question made to
+answer yes always → **6 errors and 4 failures**; the v2 site's null check dropped → 2 red; the admin panel's dropped → 1 red; the refund
+gate ignoring the answer → 1 red; the log line removed → 1 red.
+
+### Financial decision 5, carried out — the two screens it named (E-14)
+
+**This carries out what financial decision 5 already recorded and decides nothing new.** That record named two screens that wait on no
+ruling: one that shows an operator that a points balance is negative, and one that tells a customer why. Both are built. The rule is
+untouched: `clamp_to_zero` is still the option taken, and `gcc.loyalty.when_a_refund_would_take_points_below_zero` still ships as
+`allow_as_today`.
+
+**The option taken.** Three places, all silent unless a balance is below zero:
+
+- The admin customer page says under the points figure that a refund took back more points than the customer still had, and that new points
+  pay it off first.
+- The admin loyalty report has a panel with the number of customers below zero, the points that is in all, and at most ten of them by name,
+  the furthest below first, each with a link to their page, and a line for how many more there are
+  (`App\Services\Loyalty\CustomersWhosePointsAreBelowZero`).
+- The website's loyalty page tells the customer why the balance is below zero and that points from the next orders bring it back to zero
+  first.
+
+An employee restricted to some countries sees neither operator text and nothing is read for them, because the balance is one figure for
+every market. That includes a finance reader who holds the every-country transactions permission.
+
+**The options refused, and why.** A screen of its own: the report already is the place for points, and a panel that is absent when there is
+nobody costs an ordinary shop nothing. An index on `users.loyalty_point`: it would take the panel's statement from 1.0 to 1.5 seconds to
+about 8 ms on 1,000,000 customers, but it alters the largest table, and the page's own customer picker already costs as much. Following the
+report's date and type filters: a balance is how things stand now. A new API field: both API answers already carry the negative number.
+
+**What changes in behaviour.** At zero or above nothing: the three pages are byte for byte what they were. Below zero the three texts
+appear. There is no setting, no migration and no write. It restates no balance that is already below zero, and the customer app says
+nothing yet: it holds the figure already and needs a release.
+
+**A correction this work found.** Decision 5 and OPEN-FINANCIAL-DECISIONS.md call below zero a state the ordinary path reaches: earn points,
+use them, be refunded. All four refund doors (admin panel, vendor panel, seller API v2 and v3) compare the points first and refuse the
+WHOLE refund, money included, when the customer holds fewer than it would take back. That check runs before the balance lock, so below zero
+is reached when points are used between the check and the write, or it is a balance older than the check. Measured through the admin route:
+5 points held and 20 wanted back is refused; 50 points that fall to 5 during the request end at -15.
+
+**One thing to look at before a market is given its own points account.** The backfill of market accounts carries positive balances only, so
+a customer below zero would start that market at 0 while the panel still shows the old figure. No market is listed today.
+
+**How to reverse it.** Remove the include line from `admin-views/customer/loyalty/report.blade.php`, the conditional block from
+`customer-view.blade.php` and the storefront's `user-loyalty.blade.php`, and the service with its repository method and its controller
+argument. No data and no setting is involved.
+
+### Owner-register decision PERM-05 (`d:360`) — a guest of the customer app is asked for a secret of its own
+
+Taken on 2026-12-22 under the owner's delegation of 2026-12-20. It is decision 9 of `docs/address/README.md` and A2-07.
+
+**The option taken.** A guest of the mobile API can hold a SECRET beside its id. The app says it can keep one when it asks for an id
+(`GET /api/v1/get-guest-id?keeps_a_secret=1`), is told 32 random bytes once, in an answer marked `no-store`, and sends them back in the header
+`X-Guest-Secret`. The server keeps their SHA-256 in `guest_users.secret_hash` (nullable, additive) and compares in constant time.
+`gcc.identity.guest_id.proof` (`GCC_GUEST_ID_PROOF`) says whom the shop asks: `not_asked`, **the shipped default**;
+`asked_of_guests_who_hold_one`; `asked_of_every_guest`. A value nobody wrote here reads as `not_asked`, and so does every value until the
+migration has run. One method asks, `GuestIdentifier::belongsToTheCaller()`, of every id a caller names. The website's visitor is proven by its
+session and is never asked; while the setting is on, a guest minted into a session holds a secret nobody is told, so its id opens nothing over
+the API.
+
+**The options refused, and why.** Asking everybody at once: the guests of today's builds would lose their carts. A signed id in place of the
+number: it is a bigint in every `customer_id` column and an integer in every app build. Telling builds apart by version number: a version is no
+promise to keep a secret. Giving a secret later to an id already issued: whoever names the id could then claim it, so a guest who should hold
+one is a new guest.
+
+**What changes in behaviour.** As shipped, nothing for a caller but three answers that were wrong: the lines of a guest's order are answered (a
+server error before), a push token for a guest who does not exist is a 404 (a server error before), and the parcels of an order answer a
+signed-in customer for orders of their own account only. With the second value, a guest who holds a secret is reached only with it, and a guest
+without one is served as today. With the third, an id without its secret is nobody. A signed-in customer who names a guest they cannot prove is
+served as though they had named nobody. The customer app keeps the secret with the id, sends it from the one place that builds headers, and is
+given a new guest once when the shop turns the old one away; that guest's cart is not carried over.
+
+**How to reverse it.** `GCC_GUEST_ID_PROOF=not_asked` restores today's answers at once, and the secrets already given stay good. The app needs no
+change either way. The migration's rollback refuses while a guest holds a secret, because dropping the column would leave that guest to whoever
+knows its id.
+
+**The order an operator turns it on in**, one step at a time, each undone by setting its value back:
+
+1. Deploy the server and run the migration. Nothing changes for anybody.
+2. Release the build of the customer app that keeps a secret. Only the customer app has guests, so the seller app needs no release for this.
+3. `GCC_UNGUESSABLE_GUEST_ID=true`, once nobody relies on a guest id being small: it protects the guests of every build.
+4. `GCC_GUEST_ID_MUST_BE_ISSUED=true`, once no older build still holds an id from a database that was restored.
+5. `GCC_GUEST_ID_PROOF=asked_of_guests_who_hold_one`, possible while older builds are in use, because they never hold a secret.
+6. `GCC_GUEST_ID_PROOF=asked_of_every_guest`, when the older builds are retired: the guests they still hold lose their cart and addresses.
+
+After step 5 the rule holds for every guest the new build and the website made from then on; after step 6 it holds for all.
+
+### Owner-register decision d:383, the marketplace half — what becomes of a marketplace order whose buyer ordered after our market had stopped
+
+Taken on 2026-12-22 under the owner's delegation of 2026-12-20. It settles the open remainder of I2-09 and H2-12.
+
+**THE OPTION TAKEN: such an order is HELD FOR A PERSON.** A marketplace goes on selling what it last knew of us, so a stopped market goes on receiving orders. One placed BEFORE the stop is an obligation and is dispatched as it is today: that is I2-09, the owner's own ruling, and it stands as he wrote it. One placed AFTER the stop is imported and its units are reserved like any other, and no shipment is made of it by itself. It stands in the list of what needs a person (`/admin/sales-channels/attention`) with its market, the time of the stop and the time the buyer ordered, until somebody who may dispatch lets it through, saying why, or cancels it at the marketplace. When the market sells again, the orders still held go on by themselves. `App\Services\SalesChannels\Dispatch\OrderPlacedAfterTheStop` is the rule and `DispatchGate` asks it, under the blocker `placed_after_the_market_stopped`.
+
+What is not known HOLDS the order, because letting one through is one action and a parcel does not come back. (1) A stop whose beginning nobody recorded holds every order that has no shipment yet: a market that was never opened, one that stopped because something it needs to sell lapsed, and a pause recorded before the record kept its stops. (2) An order whose channel gave no time is judged by when we first imported it. (3) A channel's clock is believed to within five minutes; Trendyol's to three hours more, because the shift its documents describe has not been confirmed on a real order; noon's to the platform's own offset from UTC more, because its text names no time zone; and an equal instant is after. (4) An order placed during an earlier stop is still held when its market was resumed and stopped again before it went. What settles it the other way is our own clock: an order of which any package had been imported before the stop began was placed before it. One limit is known: a lapse that began and ended without anybody pausing leaves no record, so an order placed inside it is judged as placed while the market sold.
+
+**THE OPTIONS REFUSED.** Dispatching it as if nothing had happened, because the market was stopped, perhaps for the very reason that its company may not sell, and the shipment would complete the sale the stop was there to prevent. Refusing it for good, because the buyer has paid and the marketplace counts the refusal against the shop. And, inside the option taken, judging an order by the `changed_at` of the lifecycle record alone: that moment moves when a pause is put into another mode, and the memory of one stop would let go an order placed during the one before it. So the record remembers its stops (the last twenty; beyond that the two oldest are joined, which holds more and never less).
+
+**WHAT CHANGES IN BEHAVIOUR.** As it ships, nothing. The setting `gcc.sales_channels.dispatch.an_order_placed_after_the_stop` (`GCC_CHANNEL_ORDER_PLACED_AFTER_THE_STOP`) stands on `dispatched_as_today`, every value but `held_for_a_person` is read as that, and the gate then asks the database nothing more about an order. While storefronts are off no market can stop, so a Saudi shop is what it is today in both readings, and so is an account that names no market. On `held_for_a_person`: the order's page, the scheduled run and a person's own dispatch give the same answer, and the gate is asked again inside the transaction that makes the order; an order held at that second question spends none of its automatic attempts, because a hold is a decision about the order and no failure of it, so the scheduled run still carries it afterwards; the scheduled run leaves held orders out of its selection, so that they take nobody's place; and the list of what needs a person has a twelfth source with one action, a release of one order. A release asks for the module permission a dispatch asks for, needs a signed-in person and a reason, writes a row of `channel_attention_reviews` and an audit line filed under the market, and sends nothing by itself. It is of the ORDER, so the other packages of it go with it, and it outlives a later stop. An employee of some markets is shown, and may release, the orders of those markets and of no other.
+
+**HOW IT IS REVERSED.** Name `dispatched_as_today`, or remove the line. Every order still held goes on at the next run of `channels:dispatch`, and what people let through stays recorded. No migration and no column came with it; the lifecycle record keeps its list of stops, which nothing else reads.
+
+**The proof.** `OrderPlacedAfterTheStop` (the rule), `DispatchGate::evaluate()` (the one place that asks it), `ChannelOrderDispatcher` (a hold spends no attempt), `StorefrontLifecycle::stopsOf()` (since when a market is stopped), `OrdersHeldAfterAStop` and `AttentionActions::release()` (the list, the decision and its record). `AnOrderPlacedAfterTheStopWaitsForAPersonTest` drives the real import, the webhook's endpoint, the gate, the dispatcher, the materializer, the scheduled run and the release for Amazon, Trendyol and noon with their clients faked; `AnOrderHeldAfterAStopOnTheScreensTest` the list and the order's page over HTTP; `AHeldMarketplaceOrderWaitsForAnEmployeeOfItsMarketTest` the employee of some markets; `StorefrontLifecycleTest` the record of the stops; `AttentionConcurrencyTest`, on MariaDB, four people releasing one order at once. `ChannelOrderSaleGateTest` and `ChannelDispatchTest` go on holding the shipped reading with their assertions unchanged. Each clause of the rule was broken on purpose and turned a test red.
+
+**Part one carries out what was already decided and is no new decision.** I2-09 says that orders placed before a stop keep being processed, sales-channel obligations included; GCC-12 that a pause preserves prior orders, payments, refunds, support and webhook processing; A1-02 that orders, payments and refunds that already exist are completed even when a market takes no new orders. `ChannelHttp` therefore asks whether the market of an account sells only of a write that changes what is offered for sale. Which of the two a write is, its own entry in `ChannelOperations` says (`ChannelWriteSide`), and there is no default: 19 finish an order that was placed (the shipment confirmation, picking, tracking, an invoice link, a line that cannot be supplied, the four ways to split a package, a shipment made or cancelled, airway bills, the two answers to a return, how orders are announced to us, and the cost booked in Odoo) and 20 change what is offered (prices, quantities, listings, their content, groups and codes). It has no setting, because no market can stop while storefronts are off. Every other gate is asked as before, and what a stop had held back goes with the next run of its own pipeline.
+
+### Owner-register decision §3.7, the report screens: every total above a table, and the payment panel
+
+Taken on 2026-12-22 under the owner's delegation of 2026-12-20.
+
+**Decided already and not reopened.** A labelled total over several currencies is one block per currency and never one converted number, because an order's `currency_rate` is 1 by construction and the platform holds no rate between two markets' money. One switch carries it, shipped off. Its charts stay one series that reads the sum.
+
+**Built now.** The summary documents, the vendor-sale page's earning card and the admin earning page followed the decision. Nine report screens did not, and added riyals to dinars above tables whose rows say their own money: the order report of both panels (three cards and six panel figures each), the order transactions of both panels (six panel figures each), the expense list (four cards in the admin panel, three in the vendor's), the discount card of both product reports, and `total_earning` on the admin's page of what the vendors earned. Two classes carry it. `App\Services\Reports\TotalsInCurrencyBlocks` owns the key and the order of a block, for the screens and for the two document services that each had a copy. `App\Services\Reports\HowTheOrdersWerePaid` works the payment panel out once from the query it is handed, where three controllers each had a copy.
+
+**Refused, and why.** One read per currency: the currencies would need a read of their own, an order it missed would fall outside every block, SQLite and MySQL disagree on whether 'kwd' is 'KWD', and the reads would grow with the currencies. `SellerReportService::orderMoneyByCurrency()` for the seller's screen: it is the seller app's shape, grouped by code alone, with an order that records none read as the platform's own currency. Printing the ring's big figure in full: it keeps its abbreviation (1.5K+), in the money of its block. Joining `SellerReportService::paymentBreakdown()`: a seller API figure could move in its last digit.
+
+**What changes in behaviour.** With the setting off, these totals print what they printed, byte for byte, with the same number of reads. With it on, each figure is printed once per recorded code and rate, at that currency's own decimals, captioned only when there is more than one block, with the orders that record none last; an empty period is one block of zeros. The ring, its labels and the charts keep the sum. The vendor order report takes its card and panel reads a second time. Vendor wallet balances have no currency column and stay as they are.
+
+**How to reverse it.** Set `GCC_HOW_A_TOTAL_OVER_MANY_CURRENCIES_IS_PRINTED=as_today`, or remove the variable. Nothing is written and no column is added, so the next page opened is as before.
+
+**The rows need no decision.** A row or page of one sale, or of one product, prints the money its record names (D1-06, GCC-05). That is a correction and has no switch: the seller's copies of the transaction and expense tables, the refund screens of both panels, a customer's and a vendor's orders, couriers' charges, and the product screens, with the product search a clearance sale is filled from in both panels. That search keeps the shop's rounding and does not cut, so a Saudi product reads the figure it read. A row that records no currency prints exactly what it printed. To reverse this part, revert the change.
+
+**What it costs.** Printing an amount in a market's money puts that market in force and takes it out again. The `currencies` rows this needs are read once for a request by `App\Services\Storefront\CurrenciesReadForAMarket`, so a longer list does not read them more often. A saved currency drops them, each queue job starts without them, and nothing is kept outside a market. Refused: a singleton, which would let a queue worker print at a rate hours old. To reverse it, let the four helpers in `app/Utils/currency.php` read the table directly again; no printed figure depends on it.
+
+**Proof.** `EveryReportScreenTotalsOneCurrencyAtATimeTest`, `EveryOrderOfAPeriodFallsInOneBlockOfItsTotalsTest`, `ARowOfOneSalePrintsTheMoneyItWasSoldInTest`, `AProductIsPricedInItsOwnMoneyOnEveryScreenTest`, three counting tests in `OrderCurrencyOnEverySurfaceTest`, three tests in `StorefrontCurrencyTest`, and the staff case in `StaffReportScreensTest`.
+
+### Owner-register decision §3.7, the tax reports of Modules/TaxModule: each order in its own money, each total once per currency
+
+Taken on 2026-12-22 under the owner's delegation of 2026-12-20.
+
+**The option taken.** A cell of ONE order prints the money that order was sold in, with no setting. A figure over MANY orders follows the setting of §3.7, `gcc.reports.how_a_total_over_many_currencies_is_printed`, which ships on `as_today`; on `a_block_per_currency` it is one figure per currency, and a tax rate multiplies each currency's own taxable base. No new setting, no migration, no new word. The rule is held in one class, `Modules\TaxModule\app\Services\TaxReportMoney`, for four controllers, five screens, four sheets (xlsx and csv) and `GET /api/v3/seller/get-vat-tax-report-list`.
+
+**What was measured first, at `510baca6`.** A Kuwaiti order of 12.619 dinars with 1.646 of tax printed 47.32SR and 6.17SR. The platform's own report added 7.111 dinars to the riyals as if they were one money and printed 164.21SR of income; `AdminTaxReportController::getReportList()` then multiplied that mixed sum by each rate and printed 32.84SR of tax. In the seller app `total_vat_amount` beside an order was not that order's tax.
+
+**What was a defect, corrected with no setting.** (1) Every cell of one order, and every line of its tax, was in the panel's currency and cut to two decimals. (2) The lines of one order's tax could come to less than the tax above them; for an order that names its currency they add up now. (3) The app's `total_vat_amount`: every row is answered its own order's tax, as text, whatever the setting says, with `currency_code` beside it only when the platform honours the recorded currency. (4) SECURITY: the words of a search stand in brackets of their own, so the shop, the status, the order type and the period of a report hold for each of them, on the vendor's screen, the admin's three lists and the exports that share those queries; the sheet of one vendor looks for what the screen it is taken from looks for; and an account that has no shop is shown no sale, on its panel, its sheet and its app. (5) The admin's one-vendor screen printed a tax of zero for an order that filed no tax rows; it prints the order's own tax, as its sheet and the vendor's panel do.
+
+**What was a choice, and stays behind the setting.** The totals. On `as_today` they are the sums of before, and the rate still multiplies the mixed sum. On `a_block_per_currency` nothing in these reports adds two currencies, and no currency is printed that nothing was sold in.
+
+**The options refused, and why.** ONE NUMBER, CONVERTED: §3.7 refuses it, since no rate exists between two markets' money. A CURRENCY COLUMN ON `order_taxes`: the transaction and the order already say it. NULL FOR THE APP'S OLD KEYS where currencies differ: the released app formats `total_amount` with `price!` and would crash, so the old keys carry the platform's own money alone and the other currencies stand in new keys. CONVERTING AN ORDER WITHOUT A RECORD on a platform that converts: no recorded rate says how, so with the setting on it is a figure of its own; on a platform of one currency it and a recorded order of that currency are one figure. KEEPING `total_vat_amount` AS IT WAS FOR ORDERS WITHOUT A RECORD: it was not the tax of the order it stood beside.
+
+**What changes in behaviour.** With the setting off, a report about orders that record no currency is the same page from the same queries (19 of 20 captured answers in each of three worlds). The exceptions are the app's `total_vat_amount`, from one query fewer per row; what a search lists; and the tax of an order without tax rows on the one-vendor screen (0.00SR became 37.49SR in the measured case). An order that records a currency prints in it; a Saudi order that records SAR can move by one halala in a tax line so that the lines add up. With the setting on, a second currency is one more line in the place the one figure had.
+
+**How to reverse it.** The totals: `GCC_HOW_A_TOTAL_OVER_MANY_CURRENCIES_IS_PRINTED=as_today`, or no such variable, which is what ships. The cells of one order, the app's row tax, the search and the one-vendor tax have no switch and are reversed only by reverting the change, and the search must not be. Nothing is written and no stored figure is touched, so a revert needs no repair of data.
+
+**The proof.** `ATaxReportPrintsEachOrderInItsOwnMoneyTest` (11 cases), `ATaxReportTotalsEachCurrencyOnItsOwnTest` (16), `TheSearchOfATaxReportStaysInsideItTest` (6) and `TheVatReportKeepsEachCurrencyApartTest` (14), over the real routes, sheets read back from the files, green on SQLite and on MariaDB 10.11 strict.
+
+**What stays open beside it.** The seller app reads none of the new keys yet. Counter sales are counted in one list and not behind it, card and wallet counter sales and marketplace orders are in no tax report, and refunds are never subtracted.
+
+### Invoice numbers on every copy, one series per company, and the last papers that added currencies (`d:77`, D1-03, D1-06, §3.7)
+
+Taken on 2026-12-22 under the owner's delegation of 2026-12-20. It decides nothing about the FORMAT of an invoice number, about switching a series on, or about the moment a number is given: those are the owner's (`OWNER_DECISION_REGISTER.md`, `d:77`). Today the first rendering of an invoice gives the number, whatever the state of the order.
+
+**The options taken.** (1) Every copy of an order's invoice prints the selling company's number: the customer's own copy on the website, in the app and in the order e-mail, both panels' invoices, both panels' till receipts, and the answer the seller app prints its receipt from (`invoice_number` and `invoice_issuer`, there only when the order has them). (2) One series belongs to one company: the registering command refuses a series another company holds or has sold under, compared without case or spaces, two commands name the ones already shared, and a migration adds a unique key where the rows allow it. (3) The copy for the order e-mail is made right after the checkout commits. (4) A movement of a wallet is printed in the currency of its row only where the row's figure is known to be in it: a sale, a due payment, a refund, a return, a top-up. The platform's own figures (referral reward, bonus, hand-made credit, points) and the running balance print as before until the market keeps its own balances. (5) The totals of the wallet export and of the refund summary paper follow the setting of §3.7.
+
+**The options refused, and why.** Making the copy for the e-mail inside the checkout's transaction, as before: with numbering on, simultaneous checkouts wait for one another's series and some are refused. Reading `currency_code` of a wallet row as the unit of every figure on it: the row says which market moved, and a figure the platform worked out in its own money would be relabelled and not converted. Renumbering or repairing a series two companies share: a number already on a tax document is not a program's to change.
+
+**What changes in behaviour.** As shipped, nothing about numbers: numbering ships off and Saudi order numbers stay as they are. A till receipt names the selling company when the order records one. A wallet line made in dinars reads in dinars on the customers' export, the operator's wallet screen and the top-up e-mail, where it read in riyals; a row that names no currency prints what it printed. If making the e-mail's copy fails, only the attachment is lost.
+
+**How to reverse it.** Numbers: `gcc.invoice.series.enabled`. The company's lines: the legal-entity switch. The totals: `GCC_HOW_A_TOTAL_OVER_MANY_CURRENCIES_IS_PRINTED=as_today`, or no such variable. The unique key: roll back `2027_03_01_100000`, which loses no row. The money of a wallet line, the moment the e-mail's copy is made, the refusal of a shared series and the pause between two attempts at a number have no switch and are reversed by reverting the change.
+
+**What stays open beside it.** The seller app does not read the two new keys yet, so its receipt still prints the order id. The rule of (4) for a platform that converts currencies honours only the checkout's own debit, and must be widened when wallet writes stop being converted (`e:396`). A row written before its market kept its own balances carries the old mixed balance and cannot say so, which matters before a market is listed in `writes_for`.
+
+**Proof.** `InvoiceSeriesNumberOnTheScreenTest`, `TheTillsReceiptNamesTheCompanyAndItsNumberTest`, `OneInvoiceSeriesPerCompanyTest`, `InvoiceNumberConcurrencyTest`, `ACustomersSheetPrintsEachMovementInItsOwnMoneyTest`, `AWalletMailIsWrittenInTheMoneyOfItsMovementTest`, `TheRefundPaperTotalsEachCurrencyOnItsOwnTest`.

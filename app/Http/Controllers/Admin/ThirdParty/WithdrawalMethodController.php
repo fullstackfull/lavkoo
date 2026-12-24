@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin\ThirdParty;
 
 use App\Contracts\Repositories\WithdrawalMethodRepositoryInterface;
-use App\Enums\WebConfigKey;
+use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\WithdrawalMethodRequest;
 use App\Services\WithdrawalMethodService;
@@ -39,7 +39,7 @@ class WithdrawalMethodController extends BaseController
         $withdrawalMethods = $this->withdrawalMethodRepo->getListWhere(
             orderBy: ['id'=>'desc'],
             searchValue: requestString('searchValue') ?: null,
-            dataLimit:getWebConfig(name: WebConfigKey::PAGINATION_LIMIT)
+            dataLimit:PagedList::sizeOrTheShopsDefault()
         );
 
         return view('admin-views.vendor.withdraw-methods-list', compact('withdrawalMethods'));

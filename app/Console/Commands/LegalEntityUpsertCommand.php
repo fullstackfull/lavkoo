@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\LegalEntity;
 use App\Services\Storefront\LegalEntityRegistry;
+use App\Services\Storefront\OneInvoiceSeriesPerCompany;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Console\Command;
 
@@ -20,7 +21,7 @@ class LegalEntityUpsertCommand extends Command
         {--trade-name= : the name it trades under}
         {--tax-number= : the tax (VAT) registration number}
         {--registration-number= : the commercial registration number}
-        {--invoice-series= : the key of its invoice series: up to 16 letters, digits or dashes}
+        {--invoice-series= : the key of its invoice series: up to 16 letters, digits or dashes, and not the series of another company}
         {--address= : the registered address}
         {--activate : make the company active, so that new orders of the country are stamped with it}
         {--deactivate : make the company inactive: new orders of the country carry none, the orders already stamped keep theirs}';
@@ -36,11 +37,11 @@ class LegalEntityUpsertCommand extends Command
         'address' => ['column' => 'address', 'limit' => 1000],
     ];
 
-    public function handle(LegalEntityRegistry $registry): int
+    public function handle(LegalEntityRegistry $registry, OneInvoiceSeriesPerCompany $oneSeries): int
     {
         $country = strtoupper(trim((string) $this->argument('country')));
 
-        $error = $this->refusal(registry: $registry, country: $country);
+        $error = $this->refusal(registry: $registry, oneSeries: $oneSeries, country: $country);
         if ($error !== null) {
             $this->error($error);
 
@@ -69,13 +70,13 @@ class LegalEntityUpsertCommand extends Command
         return self::SUCCESS;
     }
 
-    private function refusal(LegalEntityRegistry $registry, string $country): ?string
+    private function refusal(LegalEntityRegistry $registry, OneInvoiceSeriesPerCompany $oneSeries, string $country): ?string
     {
         return match (true) {
             !in_array($country, StorefrontResolver::fromConfig()->configuredCountries(), true) => "{$country} is not one of the configured storefront countries (" . implode(', ', StorefrontResolver::fromConfig()->configuredCountries()) . ').',
             !$registry->isMigrated() => 'The legal_entities table does not exist yet: run the migrations first.',
             (bool) $this->option('activate') && (bool) $this->option('deactivate') => '--activate and --deactivate cannot be given together.',
-            default => $this->invalidOption(),
+            default => $this->invalidOption() ?? $this->seriesOfAnotherCompany(oneSeries: $oneSeries, country: $country),
         };
     }
 
@@ -102,6 +103,18 @@ class LegalEntityUpsertCommand extends Command
         }
 
         return null;
+    }
+
+    /** Why the invoice series that was given cannot be this company's, or null: a second company in one series would leave gaps in both. */
+    private function seriesOfAnotherCompany(OneInvoiceSeriesPerCompany $oneSeries, string $country): ?string
+    {
+        $series = trim((string) $this->option('invoice-series'));
+        $holder = $series === '' ? null : $oneSeries->otherHolderOf(series: $series, country: $country);
+
+        return $holder === null
+            ? null
+            : "The invoice series {$series} belongs to the company of {$holder}, which has it or has sold under it."
+                . ' Two companies cannot share one: their invoices would be numbered in one sequence.';
     }
 
     /** @return array<string, string|null> the columns the operator gave, an empty value clearing an optional one */

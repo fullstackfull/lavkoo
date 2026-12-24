@@ -44,7 +44,9 @@ class EmergencyContactRepository  implements EmergencyContactRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->emergencyContact->find($id)->update($data);
+        $emergencyContact = $this->emergencyContact->find($id);
+
+        return $emergencyContact ? $emergencyContact->update($data) : false;
     }
 
     public function updateWhere(array $params, array $data): bool

@@ -29,9 +29,9 @@
                                     <option value="prefer">{{ translate('prefer') }}</option>
                                 </select></div>
                             <div class="col-6"><label class="form-label fs-12">{{ translate('min_amount') }}</label>
-                                <input type="number" step="0.01" name="min_amount" class="form-control form-control-sm" min="0" placeholder="—"></div>
+                                <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="min_amount" class="form-control form-control-sm" min="0" placeholder="—"></div>
                             <div class="col-6"><label class="form-label fs-12">{{ translate('max_amount') }}</label>
-                                <input type="number" step="0.01" name="max_amount" class="form-control form-control-sm" min="0" placeholder="—"></div>
+                                <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="max_amount" class="form-control form-control-sm" min="0" placeholder="—"></div>
                             <div class="col-8"><label class="form-label fs-12">{{ translate('destination_country') }}</label>
                                 <input type="text" name="country" class="form-control form-control-sm" placeholder="{{ translate('any') }}"></div>
                             <div class="col-4"><label class="form-label fs-12">{{ translate('priority') }}</label>
@@ -54,7 +54,7 @@
                     <div class="card-header"><h5 class="mb-0">{{ translate('resolution_preview') }}</h5></div>
                     <div class="card-body">
                         <form method="get" class="row g-2">
-                            <div class="col-6"><input type="number" step="0.01" name="amount" value="{{ $preview['input']['amount'] ?? '' }}" class="form-control form-control-sm" placeholder="{{ translate('order_amount') }}"></div>
+                            <div class="col-6"><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="amount" value="{{ $preview['input']['amount'] ?? '' }}" class="form-control form-control-sm" placeholder="{{ translate('order_amount') }}"></div>
                             <div class="col-6"><input type="text" name="country" value="{{ $preview['input']['country'] ?? '' }}" class="form-control form-control-sm" placeholder="{{ translate('country') }}"></div>
                             <div class="col-12 d-flex justify-content-end"><button class="btn btn-outline-primary btn-sm">{{ translate('preview') }}</button></div>
                         </form>

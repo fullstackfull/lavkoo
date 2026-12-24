@@ -42,6 +42,191 @@ class PlatformAdminApiException extends RuntimeException implements ShouldntRepo
         return new self(errorCode: 'market_not_allowed', message: 'This account may not see that market.', status: 403);
     }
 
+    /**
+     * The grant is good and holds the capability, and its LEVEL is not the class the action belongs to (`platform_admin_level`).
+     *
+     * The answer names the level asked for and the level held, because a shell that knows both can tell the operator which of the two
+     * sentences is true -- "this account monitors, it does not act" or "this row is at a level this build does not implement" -- and a
+     * shell told only "refused" would have to guess.
+     */
+    public static function levelNotAllowed(int $asked, int $held): self
+    {
+        return new self(
+            errorCode: 'level_not_allowed',
+            message: 'This account is not at the level that action belongs to.',
+            status: 403,
+            extra: ['level_required' => $asked, 'level_held' => $held],
+        );
+    }
+
+    /**
+     * A field of the body is not what the action needs (GCC-20 level 2, {@see \App\Services\PlatformAdmin\PlatformAdminBody}).
+     *
+     * The answer names the field and what was expected of it, and never what was sent: echoing a value back is how an error body comes to carry what a
+     * caller put in it, and this API's answers are read by a phone that renders them.
+     *
+     * @param array<string, mixed> $extra
+     */
+    public static function invalidField(string $field, string $expected, array $extra = []): self
+    {
+        return new self(
+            errorCode: 'invalid_field',
+            message: 'A field of this request is not what the action needs.',
+            status: 422,
+            extra: ['field' => $field, 'expected' => $expected] + $extra,
+        );
+    }
+
+    /**
+     * The migration that gives a support issue a market and an assignee has not run on this host (L2-1).
+     *
+     * 503 and not 500, the same answer the API's own gate gives before its tables exist: the code of an action may be deployed before the migration
+     * that it needs, and a part of the API that cannot answer yet says so rather than narrowing by a column that is not there.
+     */
+    public static function supportIssuesNotMigrated(): self
+    {
+        return new self(
+            errorCode: 'support_issues_not_migrated',
+            message: 'Support issues do not yet record the market they were raised in on this installation.',
+            status: 503,
+        );
+    }
+
+    /** The support issue a request named is in no market this operator may see, or is not there at all (L2-1). */
+    public static function supportIssueNotFound(): self
+    {
+        return new self(errorCode: 'support_issue_not_found', message: 'No such support issue.', status: 404);
+    }
+
+    /**
+     * The employee a request would assign an issue to cannot take it: no such employee, or an account that is switched off (L2-1).
+     *
+     * One message for both, because the two are the same answer to the operator -- this person cannot take work -- and telling a caller which of them
+     * it is would let an unassigned list of employee ids be sorted into "exists" and "does not" from a phone.
+     */
+    public static function assigneeNotAvailable(): self
+    {
+        return new self(errorCode: 'assignee_not_available', message: 'That employee cannot be given work.', status: 422);
+    }
+
+    /** The product a request named is not there at all (L2-2). */
+    public static function productNotFound(): self
+    {
+        return new self(errorCode: 'product_not_found', message: 'No such product.', status: 404);
+    }
+
+    /**
+     * The product is not a seller's, or its seller is no longer a shop, so there is nobody to ask (L2-2).
+     *
+     * One message for all of it, because the answer to the operator is the same -- nobody can be asked about this product -- and telling a caller which
+     * of the three it is would let the state of a particular shop be read off a phone.
+     */
+    public static function productHasNoSeller(): self
+    {
+        return new self(errorCode: 'product_has_no_seller', message: 'That product has no seller to ask.', status: 422);
+    }
+
+    /**
+     * A stock review of that product is already open, and one is as many as may be (L2-2).
+     *
+     * 409 and not 429: nothing is throttled and no waiting will change it. The ask stands until somebody closes it, and asking again over the top of it
+     * would be the platform writing to a seller twice about one shelf.
+     */
+    public static function stockReviewAlreadyOpen(): self
+    {
+        return new self(errorCode: 'stock_review_already_open', message: 'A stock review of that product is already open.', status: 409);
+    }
+
+    /** The migration that holds the stock reviews has not run on this host (L2-2). */
+    public static function stockReviewsNotMigrated(): self
+    {
+        return new self(
+            errorCode: 'stock_reviews_not_migrated',
+            message: 'Stock reviews are not yet recorded on this installation.',
+            status: 503,
+        );
+    }
+
+    /**
+     * No alert of that id is being shown to this operator right now (L2-3).
+     *
+     * ONE answer for four different situations, deliberately: an id that was never an alert, an alert of a market this operator may not see, a health
+     * alert asked for by somebody who does not hold `health`, and a condition that was raised and has since cleared. Saying which would answer, to a
+     * caller who may guess an id, whether a market they cannot see has a legal problem -- and an id is a sha1 of a code and a country, so guessing one
+     * is a moment's work. The alerts endpoint is where an operator learns which alerts exist for them.
+     */
+    public static function alertNotFound(): self
+    {
+        return new self(errorCode: 'alert_not_found', message: 'That alert is not among the ones raised for you right now.', status: 404);
+    }
+
+    /** The migration that holds the alert acknowledgements has not run on this host (L2-3). */
+    public static function alertAcknowledgementsNotMigrated(): self
+    {
+        return new self(
+            errorCode: 'alert_acknowledgements_not_migrated',
+            message: 'Alert acknowledgements are not yet recorded on this installation.',
+            status: 503,
+        );
+    }
+
+    /** The migration that holds the market notes has not run on this host (L2-4). */
+    public static function marketNotesNotMigrated(): self
+    {
+        return new self(
+            errorCode: 'market_notes_not_migrated',
+            message: 'Market notes are not yet recorded on this installation.',
+            status: 503,
+        );
+    }
+
+    /** The migration that holds the per-market operational settings has not run on this host (L2-5). */
+    public static function marketSettingsNotMigrated(): self
+    {
+        return new self(
+            errorCode: 'market_settings_not_migrated',
+            message: 'Market operational settings are not yet recorded on this installation.',
+            status: 503,
+        );
+    }
+
+    /** The migration that holds the platform's decisions about a shop's delegated tasks has not run on this host (L2-6). */
+    public static function sellerTaskApprovalsNotMigrated(): self
+    {
+        return new self(
+            errorCode: 'seller_task_approvals_not_migrated',
+            message: 'Decisions about a shop\'s delegated tasks are not yet recorded on this installation.',
+            status: 503,
+        );
+    }
+
+    /**
+     * No shop of this market answers to that id, so there is nothing of this market to decide about (L2-6).
+     *
+     * One message for all of it -- the account does not exist, it is not a shop, it is no longer approved, or it sells in another market -- because the
+     * answer to the operator is the same and because which of the four it is must not be readable off a phone: a 404 that said "this shop exists but
+     * sells elsewhere" would let somebody enumerate another market's shops through an id they may not see.
+     */
+    public static function shopNotInMarket(string $market): self
+    {
+        return new self(
+            errorCode: 'shop_not_in_market',
+            message: 'No shop of ' . $market . ' answers to that id.',
+            status: 404,
+        );
+    }
+
+    /** The employee is restricted to markets that do not include the issue's, so the issue is not theirs to take (L2-1). */
+    public static function assigneeNotInMarket(string $market): self
+    {
+        return new self(
+            errorCode: 'assignee_not_in_market',
+            message: "That employee does not work in that market.",
+            status: 422,
+            extra: ['market' => $market],
+        );
+    }
+
     /** @param list<string> $valid */
     public static function invalidSeverity(array $valid): self
     {
@@ -56,6 +241,39 @@ class PlatformAdminApiException extends RuntimeException implements ShouldntRepo
             message: 'This action needs the second factor proved again.',
             status: 403,
             extra: ['within_minutes' => $withinMinutes],
+        );
+    }
+
+    /**
+     * A market's list was asked for one company and the value is not one of the companies that market's orders name (L-13).
+     *
+     * The valid ids are the ones the list itself holds orders of, over the window that was asked for, and not the one company the registry records
+     * for the country: a market shows the figures of two companies only because an order of it names another country's company, so the registry
+     * would answer one value where the figures under it show two.
+     *
+     * @param list<int> $valid
+     */
+    public static function invalidLegalEntity(array $valid): self
+    {
+        return new self(
+            errorCode: 'invalid_legal_entity',
+            message: 'The legal entity must be the id of a company this market\'s orders were sold by.',
+            status: 422,
+            extra: ['valid' => $valid],
+        );
+    }
+
+    /**
+     * A market's orders cannot be divided by the company that sold them on an installation where an order records no company (the legal entity
+     * migration has not run). The list itself is still answered -- this refuses only the narrowing, which would otherwise look as though every
+     * order of the market had been sold by the company asked for.
+     */
+    public static function orderLegalEntityNotRecorded(): self
+    {
+        return new self(
+            errorCode: 'order_legal_entity_not_recorded',
+            message: 'Orders do not record which company sold them on this installation, so there is nothing to divide by company.',
+            status: 409,
         );
     }
 

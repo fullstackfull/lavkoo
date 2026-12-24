@@ -7,7 +7,7 @@
             <div>
                 <h5 class="mb-1 product-name">{{$product['name']}}{{ app(\App\Services\Catalog\ProductCodeScope::class)->countryTag(product: $product) }}</h5>
             </div>
-            <div class="fs-10">{{translate('price').' '.':'.' '}} <span>{{setCurrencySymbol(usdToDefaultCurrency(amount: $product['unit_price']))}}</span></div>
+            <div class="fs-10">{{translate('price').' '.':'.' '}} <span>{{productMoney(product: $product, amount: $product['unit_price'])}}</span></div>
             @if ($product->added_by == "seller")
                 <div class="fs-10">{{translate('shop').' '.':'.' '}} <span class="text-primary">{{ isset($product->seller) ? $product->seller->shop->name : translate('shop_not_found') }}</span></div>
             @else

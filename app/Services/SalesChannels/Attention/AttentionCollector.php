@@ -119,23 +119,22 @@ class AttentionCollector
     /**
      * This source's rows that are still waiting for somebody.
      *
-     * The operation's state puts a row on the list; a CLOSED review takes it off. Both halves matter: filtering on the
-     * operation's state alone would show a row for ever after a person dealt with it, and filtering on the review alone
-     * would show rows the pipeline has since settled by itself.
+     * The operation's state puts a row on the list, together with the source's own rule where it has one; a CLOSED review takes
+     * it off. Both halves matter: filtering on the operation's state alone would show a row for ever after a person dealt with
+     * it, and filtering on the review alone would show rows the pipeline has since settled by itself.
      *
      * @return Builder<Model>
      */
     private function query(AttentionSource $source): Builder
     {
-        /** @var Model $model */
-        $model = new $source->model();
-        $query = $model->newQuery()->whereIn($source->stateColumn, $source->states);
+        $query = $source->rowsForAPerson();
+        $key = $query->getModel()->getQualifiedKeyName();
 
         if (Schema::hasTable('channel_attention_reviews')) {
-            $query->whereNotIn($model->getQualifiedKeyName(), ChannelAttentionReview::closedRowIdsFor($source->key));
+            $query->whereNotIn($key, ChannelAttentionReview::closedRowIdsFor($source->key));
         }
 
-        return $query->orderBy($model->getQualifiedKeyName());
+        return $query->orderBy($key);
     }
 
     private function itemOf(AttentionSource $source, Model $row): AttentionItem
@@ -164,6 +163,7 @@ class AttentionCollector
             orderReference: ($order = $read($source->column('order'))) === null ? null : (string) $order,
             reviewedBy: $review === null ? null : (int) $review->reviewed_by,
             reviewOutcome: $review?->outcome,
+            facts: $source->factsOf($row),
         );
     }
 }

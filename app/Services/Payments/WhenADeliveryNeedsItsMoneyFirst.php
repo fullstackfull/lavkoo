@@ -46,6 +46,22 @@ final class WhenADeliveryNeedsItsMoneyFirst
 
     public const ONE_RULE = 'one_rule';
 
+    /**
+     * 10C, decided 2026-12-20 under the owner's delegation: the one rule on the OFFICE channels, the courier's app as it is.
+     *
+     * The rule exists to stop an operator booking money they did not collect. A courier marking a parcel delivered is recording a
+     * physical fact; that it also books the money is something this platform attaches to the act, not something the courier asserted.
+     * And a courier cannot record a payment at all -- there is no `update-payment-status` on their app -- so under {@see ONE_RULE} a
+     * prepaid order the office left unpaid sticks in the field with a parcel nobody can release. So this reading refuses on the admin
+     * panel, the vendor panel and both seller APIs, and leaves the courier where they are.
+     *
+     * It is the narrowest answer that stops an operator booking uncollected money, and it leaves the hole open on exactly one channel.
+     * Its successor is {@see ONE_RULE} on all five, which becomes right once a courier's delivery no longer implies "paid" -- five
+     * channels write `orders.payment_status = 'paid'` beside the status and `DeliverySettlement` settles off the same act, so separating
+     * the two is work rather than a setting. Recorded in `docs/gcc/DECISIONS.md`.
+     */
+    public const ONE_RULE_OFF_THE_COURIERS_APP = 'one_rule_off_the_couriers_app';
+
     public const ADMIN_PANEL = 'admin_panel';
 
     public const VENDOR_PANEL = 'vendor_panel';
@@ -63,7 +79,7 @@ final class WhenADeliveryNeedsItsMoneyFirst
     public const ANY_UNPAID = 'Before delivered you need to make payment status paid!';
 
     /** @var list<string> */
-    private const READINGS = [self::AS_EACH_CHANNEL_DOES_TODAY, self::ONE_RULE];
+    private const READINGS = [self::AS_EACH_CHANNEL_DOES_TODAY, self::ONE_RULE, self::ONE_RULE_OFF_THE_COURIERS_APP];
 
     public static function reading(): string
     {
@@ -85,7 +101,23 @@ final class WhenADeliveryNeedsItsMoneyFirst
         }
 
         return self::asThisChannelDoesToday(channel: $channel, facts: $facts)
-            ?? (self::reading() === self::ONE_RULE && !$facts->isCashOnDelivery() ? self::PREPAID_UNPAID : null);
+            ?? (self::theOneRuleReaches(channel: $channel) && !$facts->isCashOnDelivery() ? self::PREPAID_UNPAID : null);
+    }
+
+    /**
+     * Whether the reading in force applies the one rule to THIS channel.
+     *
+     * It is asked after {@see asThisChannelDoesToday()} and never instead of it, so no reading can be more permissive than a channel
+     * already is -- that is asserted, not assumed. Cash on delivery is unpaid until it is delivered, so the caller excludes it from
+     * every reading and this method never sees the question.
+     */
+    private static function theOneRuleReaches(string $channel): bool
+    {
+        return match (self::reading()) {
+            self::ONE_RULE => true,
+            self::ONE_RULE_OFF_THE_COURIERS_APP => $channel !== self::DELIVERY_MAN_APP,
+            default => false,
+        };
     }
 
     private static function asThisChannelDoesToday(string $channel, DeliveryMoneyFacts $facts): ?string

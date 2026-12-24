@@ -40,13 +40,55 @@ class RoutesTest extends PlatformAdminTestCase
         // A device of this session, and never business data: the row says which phone the admin is alerted on (L-16).
         'platform_admin.devices.register' => 'POST',
         'platform_admin.device.forget' => 'DELETE',
+        // THE FIRST ROUTE OF THIS API THAT CHANGES BUSINESS DATA, and the one line of this list that was not true before 2026-12-20: the owner
+        // authorised GCC-20's daily operations, recorded in docs/gcc/DECISIONS.md, and assigning one market's support issue to a named employee is its
+        // first action. It is here because a route that WRITES has to be declared, read and argued for -- which is what
+        // `LevelsTwoAndThreeAreNotBuiltTest` exists to force -- and not because the list was relaxed.
+        'platform_admin.support_issues.assign' => 'POST',
+        // The second act of the class: asking a seller to review the stock of one of their products. It writes a request and no stock (L2-2).
+        'platform_admin.stock_reviews.ask' => 'POST',
+        // The third: recording that an operator has SEEN one of a market's alerts. It writes one row of its own and SILENCES NOTHING -- the alert keeps
+        // its severity and its place in the list -- which is why it is an act of level 2 and not of the class above (L2-3).
+        'platform_admin.alerts.acknowledge' => 'POST',
+        // The fourth: writing a note on one market's operational log. The mildest act of the class -- nothing is derived from a note (L2-4).
+        'platform_admin.market_notes.write' => 'POST',
+        // The fifth: one of three NAMED operational settings of one market. The scope is a list and not a clause, which is what the candidate
+        // list asks for; none of the three moves money, opens or closes a market, publishes legal text or alters tax (L2-5).
+        'platform_admin.market_settings.write' => 'POST',
+        // The sixth and last of the class: the platform's own decision about one shop's DELEGATED tasks. It writes a REQUIREMENT and never a grant --
+        // no row of its table gives a member of a shop's team anything their own role does not list, and the shop's owner is not held to it at
+        // all (L2-6).
+        'platform_admin.seller_task_approvals.decide' => 'POST',
     ];
 
     /** The two steps of the sign-in: the only routes that are not behind a token, because they are how one is got. */
     private const SIGN_IN_ROUTES = ['platform_admin.auth.login', 'platform_admin.auth.mfa'];
 
-    /** The routes that ask for the second factor again, minutes before the request, on top of the token (L-15). */
-    private const STEP_UP_ROUTES = ['platform_admin.exports.orders'];
+    /** The routes that ask for the second factor again, minutes before the request, on top of the token (L-15, and every act of level 2 that writes). */
+    private const STEP_UP_ROUTES = [
+        'platform_admin.exports.orders',
+        'platform_admin.support_issues.assign',
+        'platform_admin.stock_reviews.ask',
+        'platform_admin.alerts.acknowledge',
+        'platform_admin.market_notes.write',
+        'platform_admin.market_settings.write',
+        'platform_admin.seller_task_approvals.decide',
+    ];
+
+    /** The routes that belong to the daily-operations CLASS (GCC-20 level 2), each carrying `platform_admin_level:2` as well as its capability. */
+    private const DAILY_OPERATIONS_ROUTES = [
+        'platform_admin.support_issues.view',
+        'platform_admin.support_issues.assign',
+        'platform_admin.stock_reviews.view',
+        'platform_admin.stock_reviews.ask',
+        'platform_admin.alerts.acknowledge',
+        'platform_admin.market_notes.view',
+        'platform_admin.market_notes.write',
+        'platform_admin.market_settings.view',
+        'platform_admin.market_settings.write',
+        'platform_admin.seller_task_approvals.view',
+        'platform_admin.seller_task_approvals.decide',
+    ];
 
     /** The contract the seller app's admin shell is built on. Section 5 of it is the list of endpoints, and it must be the route table's own list. */
     private const CONTRACT_DOCUMENT = 'docs/gcc/GCC-20-PLATFORM-ADMIN-API.md';
@@ -84,6 +126,9 @@ class RoutesTest extends PlatformAdminTestCase
         'platform_admin.devices.list' => 'the server names the topics from the grant, never from a parameter',
         'platform_admin.devices.register' => 'the server names the topics from the grant, never from a parameter',
         'platform_admin.device.forget' => 'the server names the topics from the grant, never from a parameter',
+        // The alert's market is the ALERT'S, and the id in the path is resolved against the live list for the markets the grant allows, so there is
+        // nothing for a caller to claim and nothing for a selector to validate: the resolution IS the market check (L2-3).
+        'platform_admin.alerts.acknowledge' => "the market is the alert's own, resolved from the live list for this grant",
     ];
 
     public function test_the_aliases_point_at_the_three_middleware(): void
@@ -111,14 +156,20 @@ class RoutesTest extends PlatformAdminTestCase
     public function test_every_route_runs_the_gate_first_and_only_the_two_steps_of_the_sign_in_run_without_the_authentication(): void
     {
         foreach ($this->platformRoutes() as $route) {
-            $expected = match (true) {
-                in_array($route->getName(), self::SIGN_IN_ROUTES, true) => ['platform_admin'],
-                // The export is the one route that also asks for a second factor proved minutes ago, because it takes a market's rows OFF
-                // the platform. It is named here rather than allowed everywhere, so a route that acquires the step-up is noticed, and a
-                // route that LOSES it is noticed too.
-                in_array($route->getName(), self::STEP_UP_ROUTES, true) => ['platform_admin', 'platform_admin_auth', 'platform_admin_step_up'],
-                default => ['platform_admin', 'platform_admin_auth'],
-            };
+            // Built up in the order a request meets them, from the two the sign-in has to the four an act of daily operations has (the capability is
+            // taken off below and asked for by CapabilitiesTest). Each part is named rather than allowed everywhere, so a route that ACQUIRES one is
+            // noticed and a route that LOSES one is noticed too.
+            $expected = in_array($route->getName(), self::SIGN_IN_ROUTES, true) ? ['platform_admin'] : ['platform_admin', 'platform_admin_auth'];
+
+            if (in_array($route->getName(), self::DAILY_OPERATIONS_ROUTES, true)) {
+                $expected[] = 'platform_admin_level:2';
+            }
+
+            // The export asks for a second factor proved minutes ago because it takes a market's rows OFF the platform; an act of daily operations asks
+            // for one because it changes business data.
+            if (in_array($route->getName(), self::STEP_UP_ROUTES, true)) {
+                $expected[] = 'platform_admin_step_up';
+            }
             $withoutCapability = array_values(array_filter($route->gatherMiddleware(), static fn ($middleware): bool => !(is_string($middleware) && str_starts_with($middleware, 'platform_admin_can:'))));
 
             $this->assertSame($expected, $withoutCapability, $route->uri());

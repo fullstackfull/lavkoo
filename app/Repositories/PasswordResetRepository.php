@@ -59,7 +59,9 @@ class PasswordResetRepository implements PasswordResetRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->passwordReset->find($id)->update($data);
+        $passwordReset = $this->passwordReset->find($id);
+
+        return $passwordReset ? $passwordReset->update($data) : false;
     }
 
     public function updateOrCreate(array $params, array $value): mixed

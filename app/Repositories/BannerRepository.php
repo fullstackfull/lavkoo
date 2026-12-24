@@ -85,7 +85,12 @@ class BannerRepository implements BannerRepositoryInterface
     public function update(string $id, array $data): bool
     {
         cacheRemoveByType(type: 'banners');
-        $this->banner->find($id)->update($data);
+        $banner = $this->banner->find($id);
+        if (!$banner) {
+            return false;
+        }
+
+        $banner->update($data);
         return true;
     }
 

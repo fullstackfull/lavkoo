@@ -8,6 +8,7 @@ use App\Http\Controllers\Vendor\Product\ProductController as VendorProductContro
 use App\Models\Seller;
 use App\Utils\Helpers;
 use Illuminate\Contracts\View\View as ViewContract;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -85,6 +86,15 @@ class AProductPageIsServedWhereNoPageSizeIsConfiguredTest extends TestCase
         return app(VendorProductController::class);
     }
 
+    private function sizeOfTheProductsOn(ViewContract $page): int
+    {
+        $products = $page->getData()['products'];
+
+        $this->assertInstanceOf(LengthAwarePaginator::class, $products, 'the product list is no longer a page, so its size proves nothing');
+
+        return $products->perPage();
+    }
+
     private function sizeOfTheReviewsOn(ViewContract $page): int
     {
         $reviews = $page->getData()['reviews'];
@@ -147,6 +157,48 @@ class AProductPageIsServedWhereNoPageSizeIsConfiguredTest extends TestCase
         $this->withPageSize('7');
 
         $this->assertSame(7, Helpers::pagination_limit());
+    }
+
+    /**
+     * The LIST behind each of those views, which named the setting a second way and so were never moved with them.
+     *
+     * Both halves wrote it as `getWebConfig(name: WebConfigKey::PAGINATION_LIMIT)` -- the class constant rather than the
+     * quoted literal -- and {@see \Tests\Unit\Architecture\EveryPageSizeComesFromTheOneOwnerTest} matched the first
+     * argument only as a literal, so its census read as green while these and thirty-six other reads stood.
+     *
+     * The two halves then failed differently, which is why both are driven here rather than only the one that broke:
+     *
+     * | half | what the absent setting did |
+     * | --- | --- |
+     * | `Vendor/Product/ProductController::index` | `TypeError: ProductRepository::getWebListWithScope(): Argument #11
+     *   ($dataLimit) must be of type string|int, null given`, measured by reverting this file -- the seller's own product
+     *   list was a 500 on a shop that had never saved the page |
+     * | `Admin/Product/ProductController::index` | answered 25, because it read the setting TWICE inside a ternary of its
+     *   own -- `getWebConfig(...) ? getWebConfig(...) : 25` -- so the operator's half was never broken. What it held was a
+     *   third copy of the floor, beside `DEFAULT_DATA_LIMIT` and beside the owner, which is the state `Helpers::
+     *   pagination_limit()` was taken out of in round 20 |
+     *
+     * So the first case below reddens on the seller's half alone, and the second pins both: a shop that HAS saved a size is
+     * still paged by it, which is what a hand-written floor can quietly stop being true.
+     */
+    public function test_both_product_lists_are_served_where_the_shop_has_configured_no_page_size(): void
+    {
+        $operators = app(AdminProductController::class)->index(new Request(), 'in_house');
+        $sellers = $this->asTheSeller()->index(new Request());
+
+        $this->assertInstanceOf(ViewContract::class, $operators, 'an operator cannot open the product list on a shop with no page size saved');
+        $this->assertInstanceOf(ViewContract::class, $sellers, 'a seller cannot open their product list on a shop with no page size saved');
+        $this->assertSame(self::THE_APPLICATIONS_OWN_DEFAULT, $this->sizeOfTheProductsOn($operators));
+        $this->assertSame(self::THE_APPLICATIONS_OWN_DEFAULT, $this->sizeOfTheProductsOn($sellers));
+    }
+
+    /** And a shop that HAS saved a size pages both lists by it, so the fallback has not become the answer there either. */
+    public function test_the_size_the_shop_saved_is_the_size_both_product_lists_hold(): void
+    {
+        $this->withPageSize('7');
+
+        $this->assertSame(7, $this->sizeOfTheProductsOn(app(AdminProductController::class)->index(new Request(), 'in_house')));
+        $this->assertSame(7, $this->sizeOfTheProductsOn($this->asTheSeller()->index(new Request())));
     }
 
     /** The owner, asked directly, with and without a size of the caller's own. */

@@ -799,6 +799,7 @@ function describe(string $path, array $tests): array
     $class = match (true) {
         $creates !== [] && $alters !== [] => 'new table + column',
         $creates !== [] => 'new table',
+        $alters !== [] && $addedToExisting === [] && $changesIndexes => 'index on an existing table',
         $alters !== [] => 'column on an existing table',
         $writesData => 'data only',
         $changesIndexes => 'index on an existing table',

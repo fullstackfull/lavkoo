@@ -37,7 +37,7 @@ class RefundOriginalPaymentPreviewCommand extends Command
         $this->line(sprintf('Refund request %d: order %d, %s in the amounts the order is stored in; the earlier refunds of the order gave back %s.', $refund->id, $order->id, $refund->amount, $alreadyRefunded));
 
         if ($worked === null) {
-            $this->line(sprintf('No original payment is recorded for this order (no paid gateway record and no recorded currency), so there is nothing to work from. The conversion the platform makes today stays what decides: %s %s.', $this->number($today), getCurrencyCode()));
+            $this->line(sprintf('No original payment can be worked out for this order: %s. The conversion the platform makes today stays what decides: %s %s.', $computation->refusalFor(order: $order), $this->number($today), getCurrencyCode()));
         } else {
             $this->line(sprintf('Original payment: %s %s (%s%s).', $worked['paid'], $worked['currency'], str_replace('_', ' ', $worked['basis']), $worked['transaction'] === null ? '' : ', transaction ' . $worked['transaction']));
             $this->line(sprintf('Worked out from the original payment, this refund gives back %s %s%s.', $worked['amount'], $worked['currency'], $worked['capped'] ? ' (capped: the refunds of the order would take more than its amount)' : ''));

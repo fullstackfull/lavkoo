@@ -296,6 +296,77 @@ class WalletDebitBoundaryCharacterizationTest extends TestCase
         $this->assertSame(37.53, usdToDefaultCurrency(amount: 10.01), 'floored to the decimal setting');
     }
 
+    // ---- what a till debits against what the checkout debits, for one stored amount ---
+
+    /**
+     * The figure each path debits for the same goods, the till first and the checkout second, with the order tables emptied between them.
+     *
+     * The till is handed the charged figure as its posted `amount` and the stored figure as its line price, which is the shape
+     * `placePosWalletSale` documents: the posted figure decides none of the money, so what it is set to only has to be what a real panel
+     * would have sent.
+     *
+     * @return array{till: array{debit: float, order_amount: float}, checkout: array{debit: float, order_amount: float}}
+     */
+    private function whatEachPathDebits(float $stored, float $chargedAtTheTill): array
+    {
+        $atTheTill = $this->makeCustomer(overrides: ['wallet_balance' => 1000]);
+        $this->putPosProductOnTheShelf();
+        DB::table('products')->where('id', 1)->update(['unit_price' => $stored]);
+        $this->placePosWalletSale(customer: $atTheTill, amount: $chargedAtTheTill, linePrice: $stored)->assertOk();
+        $till = [
+            'debit' => (float) DB::table('wallet_transactions')->value('debit'),
+            'order_amount' => (float) DB::table('orders')->value('order_amount'),
+        ];
+
+        DB::table('wallet_transactions')->delete();
+        DB::table('order_details')->delete();
+        DB::table('orders')->delete();
+
+        $shopper = $this->shopperWithCart(walletBalance: 1000, price: $stored);
+        $this->asApiCustomer($shopper)->getJson(self::API_WALLET)->assertOk();
+
+        return [
+            'till' => $till,
+            'checkout' => [
+                'debit' => (float) DB::table('wallet_transactions')->value('debit'),
+                'order_amount' => (float) DB::table('orders')->value('order_amount'),
+            ],
+        ];
+    }
+
+    /**
+     * The measured difference behind the owner's D18, as a figure rather than a sentence (axis-e:395).
+     *
+     * The till converts the stored price INTO the store's money to charge it -- floored at the decimal setting, 10.01 becoming 37.53 and
+     * not 37.54, which `test_the_two_default_currency_conversions_currently_disagree_on_a_checkout_amount` pins -- and the posting then
+     * converts that figure BACK to debit the wallet, which lands at 10.008. The checkout never leaves the stored unit: it rounds the
+     * stored amount once at the wallet's unit ({@see \App\Services\Customer\WalletOrderDebit}) and debits 10.01. So the same goods cost
+     * the customer 0.002 less at the counter than on the website, and the two `orders` rows disagree by the same amount.
+     *
+     * Whether the tills follow the checkout's rule is D18 and is the owner's; this test states what the disagreement IS, so the answer is
+     * applied to a measured figure. It is today's behaviour and not necessarily the intended one.
+     */
+    public function test_a_till_sale_and_a_checkout_of_one_stored_amount_currently_debit_two_figures(): void
+    {
+        $this->useMultiCurrency();
+
+        $measured = $this->whatEachPathDebits(stored: 10.01, chargedAtTheTill: 37.53);
+
+        $this->assertSame([
+            'till' => ['debit' => 10.008, 'order_amount' => 10.008],
+            'checkout' => ['debit' => 10.01, 'order_amount' => 10.01],
+        ], $measured);
+    }
+
+    /** And they agree exactly under the single-currency model, which is every installation today: the disagreement above needs a rate to appear. */
+    public function test_a_till_sale_and_a_checkout_of_one_stored_amount_agree_under_the_single_currency_model(): void
+    {
+        $measured = $this->whatEachPathDebits(stored: 10.01, chargedAtTheTill: 10.01);
+
+        $this->assertSame($measured['checkout'], $measured['till']);
+        $this->assertSame(['debit' => 10.01, 'order_amount' => 10.01], $measured['till']);
+    }
+
     public function test_api_wallet_order_in_another_default_currency_debits_the_usd_order_amount(): void
     {
         $this->useMultiCurrency();

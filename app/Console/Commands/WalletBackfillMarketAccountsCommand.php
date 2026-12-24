@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\PrintsInspectionReports;
 use App\Console\Commands\Concerns\ReadsExplainedUserIds;
+use App\Console\Commands\Concerns\WorksOnTheDatabaseItNames;
 use App\Enums\Wallet\MarketBalanceKind;
 use App\Models\User;
 use App\Services\Fulfillment\Readiness\Compatibility\CompatibilityOptions;
@@ -33,7 +34,9 @@ use Illuminate\Support\Facades\Schema;
  *   - the balances reconcile against their ledgers with nothing unexplained, which is the same proof `wallet:reconcile` prints and is run
  *     here through the same reconciler, on a session locked read-only. A copy that does not reconcile is a copy where nobody knows which
  *     side is right, and filling accounts from it would carry the difference into the new shape;
- *   - `--write` was asked for. Without it nothing is written and the report says what would have been.
+ *   - `--write` was asked for, together with the name of the database it writes to. Without `--write` nothing is written and the report says
+ *     what would have been. The whole run, the check and the filling alike, is on the database `--connection` names
+ *     ({@see WorksOnTheDatabaseItNames}).
  *
  * It is safe to run again: a customer who already has an account in the market is left alone, whatever that account holds, so a second run
  * cannot double anybody's money. That is also why it credits rather than sets — the one writer of these accounts is
@@ -45,6 +48,7 @@ class WalletBackfillMarketAccountsCommand extends Command
 {
     use PrintsInspectionReports;
     use ReadsExplainedUserIds;
+    use WorksOnTheDatabaseItNames;
 
     private const LEDGERS = ['wallet', 'loyalty', 'both'];
 
@@ -56,7 +60,7 @@ class WalletBackfillMarketAccountsCommand extends Command
         {--tolerance=0.000001 : passed to the reconciliation: the largest difference that is called float residue}
         {--explained= : passed to the reconciliation: path of a file with one user id per line, whose difference an operator has explained}
         {--connection= : database connection to work on (default: the application default)}
-        {--expect-database= : refuse to run unless the connected database has exactly this name}
+        {--expect-database= : refuse to run unless the connected database has exactly this name; --write needs it}
         {--allow-production : run although APP_ENV is production}
         {--json : print the report as JSON}';
 
@@ -98,9 +102,34 @@ class WalletBackfillMarketAccountsCommand extends Command
             default => [MarketBalanceKind::Wallet, MarketBalanceKind::Loyalty],
         };
 
-        $dormant = $this->dormancy($balances, $kinds);
-        if ($dormant !== null) {
-            $this->error($dormant);
+        return $this->onTheDatabaseItNames(fn (): int => $this->fillWhatReconciles(
+            runner: $runner,
+            reconciler: $reconciler,
+            balances: $balances,
+            kinds: $kinds,
+            market: $market,
+            explained: $explained,
+        ));
+    }
+
+    /**
+     * The proof and then the filling, both on the one database this run was told to work on.
+     *
+     * @param list<MarketBalanceKind> $kinds
+     * @param list<int> $explained
+     */
+    private function fillWhatReconciles(
+        ReadOnlyRunner $runner,
+        BalanceReconciler $reconciler,
+        CustomerMarketBalances $balances,
+        array $kinds,
+        string $market,
+        array $explained,
+    ): int {
+        $written = (bool) $this->option('write');
+        $refusal = $this->dormancy($balances, $kinds) ?? ($written ? $this->refusalToWriteHere() : null);
+        if ($refusal !== null) {
+            $this->error($refusal);
 
             return self::FAILURE;
         }
@@ -137,10 +166,9 @@ class WalletBackfillMarketAccountsCommand extends Command
             return self::FAILURE;
         }
 
-        $written = (bool) $this->option('write');
         $counts = [];
         foreach ($kinds as $kind) {
-            $counts[$kind->value] = $this->fill(balances: $balances, kind: $kind, market: $market, chunk: (int) $chunk, write: $written);
+            $counts[$kind->value] = $this->fill(balances: $balances, kind: $kind, market: $market, chunk: (int) $this->option('chunk'), write: $written);
         }
 
         $this->printCounts($counts, $market, $written);

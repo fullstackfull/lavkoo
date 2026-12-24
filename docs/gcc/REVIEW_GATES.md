@@ -6,7 +6,7 @@ As of 2026-11-18. The register of the reviews that a change needs before it merg
 
 A pull request that changes seller money access, privileged administrator authentication, or the Arabic text that people read does not merge and does not ship before the named reviewer has read it and the outcome is written (1) in the pull request's conversation by the reviewer, and (2) in the row of this register, with a date. A review of one head says nothing about the next: when the head moves after a review, the row says which head was read. The reviewer is a person; Claude sessions and CI do not fill an outcome.
 
-What stops a merge mechanically is not this document. It is the rule for `main` in `docs/gcc/BRANCH_PROTECTION.md` (in draft [PR 91](https://github.com/fullstackfull/lavkoo/pull/91): one approving review, code owners, approval of the last push, no force push) and its `CODEOWNERS`, which a person applies. Until they are applied, `main` is unprotected and this register is the only record of what was read (deferred risk DR-4 in [DEFERRED_RISKS.md](DEFERRED_RISKS.md)).
+What stops a merge mechanically is not this document. It is the rule for `main` in `docs/gcc/BRANCH_PROTECTION.md` (one approving review, code owners, approval of the last push, no force push), which a person applies. Its `CODEOWNERS` landed with [PR 91](https://github.com/fullstackfull/lavkoo/pull/91) and is in the tree; the file does nothing until the rule is on. Until the rule is applied, `main` is unprotected and this register is the only record of what was read (deferred risk DR-4 in [DEFERRED_RISKS.md](DEFERRED_RISKS.md)).
 
 ## The register
 

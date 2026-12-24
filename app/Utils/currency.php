@@ -2,9 +2,11 @@
 
 use App\Models\Currency;
 use App\Services\Loyalty\WhatAPointIsWorth;
+use App\Services\Storefront\CurrenciesReadForAMarket;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
+use App\Services\Wallet\WalletRowMoney;
 use Illuminate\Support\Facades\Cache;
 
 if (!function_exists('getActiveCurrencies')) {
@@ -32,14 +34,14 @@ if (!function_exists('loadCurrency')) {
         $currentCurrencyInfo = session('system_default_currency_info');
         if (!session()->has('system_default_currency_info') || $defaultCurrency != $currentCurrencyInfo['id']) {
             $id = getWebConfig(name: 'system_default_currency');
-            $currency = Currency::find($id);
+            $currency = app(CurrenciesReadForAMarket::class)->ofId(id: $id);
             session()->put('system_default_currency_info', $currency);
             session()->put('currency_code', $currency->code);
             session()->put('currency_symbol', $currency->symbol);
             session()->put('currency_exchange_rate', $currency->exchange_rate);
             session()->forget('usd');
             session()->forget('default');
-            $usd = exchangeRate(USD);
+            $usd = app(CurrenciesReadForAMarket::class)->rateOf(currencyCode: USD);
             session()->put('usd', $usd);
         }
     }
@@ -56,9 +58,17 @@ if (!function_exists('currencyConverter')) {
         $amount = is_null($amount) ? 0 : $amount;
         $currencyModel = getWebConfig('currency_model');
         if ($currencyModel == MULTI_CURRENCY) {
-            $default = Currency::find(getWebConfig('system_default_currency'))->exchange_rate;
+            // The display shape, and it is `BackEndHelper::usd_to_currency()`'s, whose docblock carries the reason: a page that
+            // prints an unconverted figure is wrong, a page that is a 500 prints nothing at all. The USD side has read a missing
+            // rate as 1 all along through `exchangeRate()`; THIS side was a bare property on a `find()` that answers null where
+            // `system_default_currency` names a currency with no row, so every storefront price was a 500 in such a store.
+            $default = Currency::find(getWebConfig('system_default_currency'))?->exchange_rate ?? 1;
             $exchangeRate = exchangeRate($to);
-            $rate = $default / $exchangeRate;
+            // ASK BEFORE DIVIDING, which is what this function's own test file is named for and what the round that gave the
+            // default-currency read its `?? 1` did NOT finish. `exchangeRate()` coalesces a row that is NOT THERE to 1; a row that IS
+            // there holding a rate of 0 comes back as 0, and this line divided by it. The guard below reads the QUOTIENT, so it could
+            // never run -- the division had already raised `DivisionByZeroError`. Measured on MySQL 8 by run 50701401548.
+            $rate = floatval($exchangeRate) == 0.0 ? 0 : $default / $exchangeRate;
             if ($amount == 0 || floatval($rate) == 0.0) {
                 $value = $amount;
             } else {
@@ -88,15 +98,23 @@ if (!function_exists('usdAmountInDefaultCurrency')) {
         if (session()->has('default')) {
             $default = session('default');
         } else {
-            $default = Currency::find(getWebConfig('system_default_currency'))->exchange_rate;
+            // The same display shape as currencyConverter() above, and the session keeps whatever it is given, so the shape the
+            // key `default` is written in does not change: `usd_to_currency()` reads the same two keys.
+            $default = app(CurrenciesReadForAMarket::class)->ofId(id: getWebConfig('system_default_currency'))?->exchange_rate ?? 1;
             session()->put('default', $default);
         }
 
         if (session()->has('usd')) {
             $usd = session('usd');
         } else {
-            $usd = exchangeRate(USD);
+            $usd = app(CurrenciesReadForAMarket::class)->rateOf(currencyCode: USD);
             session()->put('usd', $usd);
+        }
+
+        // The same zero as in currencyConverter(): a USD row holding 0 is not a missing row, so `exchangeRate()` does not coalesce it.
+        // A display answers rather than raises, and the figure it answers where no rate can be worked out is the amount itself.
+        if (floatval($usd) == 0.0) {
+            return $amount ?? 0;
         }
 
         return $amount * ($default / $usd);
@@ -355,7 +373,7 @@ if (!function_exists('getCurrencyCode')) {
                 $currencyCode = session('system_default_currency_info')->code;
             } else {
                 $currencyId = getWebConfig('system_default_currency');
-                $currencyCode = Currency::where('id', $currencyId)->first()->code;
+                $currencyCode = app(CurrenciesReadForAMarket::class)->ofId(id: $currencyId)->code;
             }
         }
         return $currencyCode;
@@ -377,6 +395,22 @@ if (!function_exists('orderMoney')) {
         return app(StorefrontCurrency::class)->withinOrderCurrency(
             order: $order,
             callback: fn (): string => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $amount), currencyCode: getCurrencyCode()),
+        );
+    }
+}
+
+if (!function_exists('webOrderMoney')) {
+    /**
+     * `orderMoney()` where a page of the website or an e-mail would have asked `webCurrencyConverter()`: an amount whose record names no currency is written by that
+     * same helper, exactly as it was.
+     *
+     * @param object|array<string, mixed>|null $order
+     */
+    function webOrderMoney(object|array|null $order, string|int|float|null $amount = 0): string
+    {
+        return app(StorefrontCurrency::class)->withinOrderCurrency(
+            order: $order,
+            callback: fn (): string => (string) webCurrencyConverter(amount: $amount),
         );
     }
 }
@@ -420,6 +454,56 @@ if (!function_exists('orderCurrencySymbol')) {
     }
 }
 
+if (!function_exists('orderCurrencyCode')) {
+    /**
+     * The CODE of the money one order was sold in -- `SAR`, `KWD` -- for a caption that names a block of figures rather than standing beside
+     * one: the heading over a per-currency total in a report document.
+     *
+     * It is the code and not the symbol because a caption's whole job here is to tell one block from another, and two markets can print the
+     * same sign. Read through the same scope as `orderMoney()`, so a block's caption and its figures cannot name different money: an order
+     * whose recorded currency the platform will not honour is captioned in the panel's own currency AND printed in it.
+     *
+     * @param object|array<string, mixed>|null $order
+     */
+    function orderCurrencyCode(object|array|null $order): string
+    {
+        return app(StorefrontCurrency::class)->withinOrderCurrency(
+            order: $order,
+            callback: fn (): string => getCurrencyCode(),
+        );
+    }
+}
+
+if (!function_exists('walletMoney')) {
+    /**
+     * The credit or the debit of one movement of a customer's wallet, written in the money that movement was made in.
+     *
+     * `orderMoney()` for a row of `wallet_transactions`, for a document that lists the movements of more than one market at once. {@see WalletRowMoney} knows
+     * whether the currency the row names is the one its amount is counted in; an amount that is not prints exactly what it printed before.
+     *
+     * @param object|array<string, mixed>|null $movement
+     */
+    function walletMoney(object|array|null $movement, string|int|float|null $amount = 0): string
+    {
+        return orderMoney(order: WalletRowMoney::of($movement), amount: $amount);
+    }
+}
+
+if (!function_exists('walletBalanceMoney')) {
+    /**
+     * The balance one movement of a customer's wallet leaves, or a bonus the platform adds to it, written in the money that balance is kept in.
+     *
+     * Not `walletMoney()`: 100 riyals and a refund of 5.505 dinars are one balance of 105.505 until the market keeps a balance of its own, and the row of the refund
+     * would name all of it dinars ({@see WalletRowMoney::ofTheBalance()}).
+     *
+     * @param object|array<string, mixed>|null $movement
+     */
+    function walletBalanceMoney(object|array|null $movement, string|int|float|null $amount = 0): string
+    {
+        return orderMoney(order: WalletRowMoney::ofTheBalance($movement), amount: $amount);
+    }
+}
+
 if (!function_exists('productMoney')) {
     /**
      * One amount of one product, written in the money that product's catalogue is priced in.
@@ -437,12 +521,28 @@ if (!function_exists('productMoney')) {
      */
     function productMoney(object|array|null $product, string|int|float|null $amount = 0): string
     {
-        $money = fn (): string => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $amount), currencyCode: getCurrencyCode());
-        $country = ProductCountry::isTracked() ? data_get($product, StorefrontCatalog::COLUMN) : null;
+        return withinTheMarketOfProduct(
+            product: $product,
+            callback: fn (): string => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $amount), currencyCode: getCurrencyCode()),
+        );
+    }
+}
 
-        return is_string($country) && trim($country) !== ''
-            ? app(StorefrontCurrency::class)->within(country: $country, callback: $money)
-            : $money();
+if (!function_exists('withinTheMarketOfProduct')) {
+    /**
+     * Runs a callback with the money of one product's own market in force, or untouched when the product names none.
+     *
+     * The half of `productMoney()` that decides whose money it is, for a figure of a product that is not one plain amount: its discount is
+     * a share of the price or an amount off it, and only the second is money.
+     *
+     * @param object|array<string, mixed>|null $product
+     */
+    function withinTheMarketOfProduct(object|array|null $product, Closure $callback): mixed
+    {
+        return withinTheMarketOf(
+            market: ProductCountry::isTracked() ? data_get($product, StorefrontCatalog::COLUMN) : null,
+            callback: $callback,
+        );
     }
 }
 
@@ -534,9 +634,10 @@ if (!function_exists('cartCurrencySymbol')) {
 if (!function_exists('getFormatCurrency')) {
     /**
      * @param string|int|float $amount
+     * @param int $decimals how many a figure below a thousand is written out with
      * @return string
      */
-    function getFormatCurrency(string|int|float $amount): string
+    function getFormatCurrency(string|int|float $amount, int $decimals = 2): string
     {
         $suffixes = ["1t+" => 1000000000000, "B+" => 1000000000, "M+" => 1000000, "K+" => 1000];
         foreach ($suffixes as $suffix => $factor) {
@@ -548,13 +649,32 @@ if (!function_exists('getFormatCurrency')) {
         }
 
         if (!isset($formattedValue)) {
-            $formattedValue = number_format($amount, 2);
+            $formattedValue = number_format($amount, $decimals);
         }
 
         return $formattedValue;
     }
 }
 
+if (!function_exists('orderMoneyAbbreviated')) {
+    /**
+     * The same figure as `orderMoney()` where there is room for a few characters, as in the middle of a ring chart: `SR7.2K+` from a thousand
+     * up, with its symbol always in front.
+     *
+     * Below a thousand it is written out, with the decimals of the currency it is in: the dinars and the Omani rial have three, and a total
+     * cut to two is not the sum of the amounts listed beside it. An order that records no currency keeps the two it has always been written with.
+     *
+     * @param object|array<string, mixed>|null $order
+     */
+    function orderMoneyAbbreviated(object|array|null $order, string|int|float|null $amount = 0): string
+    {
+        $decimals = blank(data_get($order, 'currency_code'))
+            ? 2
+            : app(StorefrontCurrency::class)->decimalsOf(currencyCode: orderCurrencyCode(order: $order));
+
+        return orderCurrencySymbol(order: $order) . getFormatCurrency(amount: orderAmount(order: $order, amount: $amount), decimals: $decimals);
+    }
+}
 
 if (!function_exists('getProductPriceByType')) {
     function getProductPriceByType($product, $type, $result = 'value', $price = 0, $from = 'web'): float|int|string
@@ -647,15 +767,22 @@ if (!function_exists('defaultCurrencyRate')) {
         if (session()->has('default')) {
             $default = session('default');
         } else {
-            $default = Currency::find(getWebConfig('system_default_currency'))->exchange_rate;
+            // The third and last copy of this read, same display shape, same session keys.
+            $default = app(CurrenciesReadForAMarket::class)->ofId(id: getWebConfig('system_default_currency'))?->exchange_rate ?? 1;
             session()->put('default', $default);
         }
 
         if (session()->has('usd')) {
             $usd = session('usd');
         } else {
-            $usd = exchangeRate(USD);
+            $usd = app(CurrenciesReadForAMarket::class)->rateOf(currencyCode: USD);
             session()->put('usd', $usd);
+        }
+
+        // The third site of the same zero. This function already answers 1.0 where there is nothing to convert (single currency), so
+        // that is the honest answer where the rate cannot be worked out either -- and it is a float, as the return type says.
+        if (floatval($usd) == 0.0) {
+            return 1.0;
         }
 
         return $default / $usd;
@@ -682,5 +809,22 @@ if (!function_exists('defaultCurrencyDecimalPoints')) {
     function defaultCurrencyDecimalPoints(): int
     {
         return (int) (getWebConfig('decimal_point_settings') ?? 2);
+    }
+}
+
+if (!function_exists('smallestUnitOfTheDefaultCurrency')) {
+    /**
+     * The smallest amount a money field may be typed in, as an HTML `step`: "0.01" at two decimals, "0.001" at three, "1" at none.
+     *
+     * It reads the same setting {@see usdToDefaultCurrencyForEditing()} fills the field from, so the step and the value can never
+     * disagree: a form whose field is filled with three decimals accepts three. A hard `step=".01"` beside a three-decimal figure is the
+     * other half of the loss Owner-register decision §3.18 refuses -- the browser rejects the third decimal the field was filled with, so
+     * the seller cannot save the amount they are looking at.
+     */
+    function smallestUnitOfTheDefaultCurrency(): string
+    {
+        $decimals = max(0, defaultCurrencyDecimalPoints());
+
+        return $decimals === 0 ? '1' : '0.' . str_repeat('0', $decimals - 1) . '1';
     }
 }

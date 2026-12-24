@@ -83,6 +83,7 @@ trait BuildsPanelOrderEditTables
             $table->unsignedBigInteger('order_details_id')->nullable();
             $table->boolean('reward_delivered')->default(false);
             $table->string('reward_type')->nullable();
+            $table->json('reward_details')->nullable();
             $table->decimal('reward_amount', 40, 20)->default(0);
         });
         $this->createTableUnlessItExists('order_taxes', static function (Blueprint $table): void {

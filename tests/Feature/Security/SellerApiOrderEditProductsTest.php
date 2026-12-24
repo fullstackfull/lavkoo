@@ -942,6 +942,7 @@ class SellerApiOrderEditProductsTest extends TestCase
             $table->unsignedBigInteger('order_details_id')->nullable();
             $table->boolean('reward_delivered')->default(false);
             $table->string('reward_type')->nullable();
+            $table->json('reward_details')->nullable();
             $table->decimal('reward_amount', 16, 2)->default(0);
             $table->timestamps();
         });

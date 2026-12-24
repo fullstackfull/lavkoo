@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
+use Tests\Support\AssertsNarrowedOrderReads;
 use Tests\Support\BuildsStaffOrderWorld;
 use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\RendersNoViews;
@@ -32,6 +33,7 @@ use Tests\TestCase;
  */
 class StaffLedgerScopeTest extends TestCase
 {
+    use AssertsNarrowedOrderReads;
     use BuildsStaffOrderWorld;
     use BuildsStaffScopeWorld;
     use RendersNoViews;
@@ -58,6 +60,7 @@ class StaffLedgerScopeTest extends TestCase
         Http::preventStrayRequests();
         $this->buildStaffAdminTables();
         $this->buildStaffProductTables();
+        $this->buildStaffCustomersTable();
         $this->buildTheTwoLedgers();
         $this->buildThePeopleEmployee();
         $this->switchTheWalletOn();
@@ -71,6 +74,7 @@ class StaffLedgerScopeTest extends TestCase
         $this->restoreLanguageFiles();
         Schema::dropIfExists('wallet_transactions');
         Schema::dropIfExists('loyalty_point_transactions');
+        Schema::dropIfExists('users');
 
         parent::tearDown();
     }
@@ -265,6 +269,41 @@ class StaffLedgerScopeTest extends TestCase
 
         $this->signInAsStaff(adminId: 1);
         $this->assertSame([self::KUWAITI, self::SAUDI, self::NO_MARKET], $this->idsOfTheReport(url: '/admin/customer/loyalty/report'));
+    }
+
+    /**
+     * The points of a customer are one figure for every market together, so there is no share of it that belongs to an employee's markets:
+     * a restricted employee is told of nobody below zero, and the customers are not searched for them either.
+     */
+    public function test_the_loyalty_report_searches_the_customers_below_zero_for_nobody_but_an_unrestricted_employee(): void
+    {
+        $this->renderNoViews();
+        $this->answerNoCustomers();
+        DB::table('users')->where('id', self::CUSTOMER)->update(['loyalty_point' => -20]);
+        $this->giveCountries(self::PEOPLE_STAFF, ['KW']);
+
+        $this->signInAsStaff(self::PEOPLE_STAFF);
+        $forTheEmployee = $this->searchesForPointsBelowZero(reported: null);
+        $this->signInAsStaff(adminId: 1);
+        $forTheMasterAdmin = $this->searchesForPointsBelowZero(reported: [self::CUSTOMER]);
+
+        $this->assertSame(0, $forTheEmployee);
+        $this->assertSame(1, $forTheMasterAdmin, 'one statement, for the count, the sum and the list together');
+    }
+
+    /**
+     * Opens the loyalty report and answers how many statements searched the customers by their points.
+     *
+     * @param list<int>|null $reported the customers the page is expected to be handed, or null for none
+     */
+    private function searchesForPointsBelowZero(?array $reported): int
+    {
+        $statements = $this->statementsOf(function () use ($reported): void {
+            $belowZero = $this->get('/admin/customer/loyalty/report')->assertOk()->viewData('customersBelowZero');
+            $this->assertSame($reported, $belowZero === null ? null : array_column($belowZero['listed'], 'id'));
+        });
+
+        return count(preg_grep('/where [`"]loyalty_point[`"] < /', $statements));
     }
 
     /** @return list<int> */

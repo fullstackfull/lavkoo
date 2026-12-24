@@ -65,8 +65,8 @@ class FlashDealController extends BaseController
 
     public function getAddView(Request $request): View
     {
-        $language = getWebConfig(name: 'pnc_language') ?? null;
-        $defaultLanguage = $language[0];
+        $language = webConfigList(name: 'pnc_language');
+        $defaultLanguage = $language[0] ?? getDefaultLanguage();
         return view('admin-views.deal.flash-add', compact('language', 'defaultLanguage'));
     }
 
@@ -89,8 +89,8 @@ class FlashDealController extends BaseController
 
     public function getUpdateView($deal_id): View
     {
-        $language = getWebConfig(name: 'pnc_language') ?? null;
-        $defaultLanguage = $language[0];
+        $language = webConfigList(name: 'pnc_language');
+        $defaultLanguage = $language[0] ?? getDefaultLanguage();
         $deal = $this->flashDealRepo->getFirstWhereWithoutGlobalScope(params: ['id' => $deal_id], relations: ['translations', 'seo']);
         return view('admin-views.deal.flash-update', compact('language', 'defaultLanguage', 'deal'));
     }

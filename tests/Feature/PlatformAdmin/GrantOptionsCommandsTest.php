@@ -301,9 +301,10 @@ class GrantOptionsCommandsTest extends TestCase
         $this->assertSame('grant.updated', $this->auditLines()->last()->action);
     }
 
+    /** The level in the third of these was 2 until 2026-12-20; it is 3 now, because that is the level the owner did not authorise. */
     public function test_the_refusals_of_level_one_still_hold_beside_the_new_options(): void
     {
-        foreach ([['admin_id' => 99, '--confirm-owner' => true], ['admin_id' => 9, '--confirm-owner' => true], ['admin_id' => 7, '--confirm-owner' => true, '--level' => '2'], ['admin_id' => 7, '--countries' => 'XX']] as $arguments) {
+        foreach ([['admin_id' => 99, '--confirm-owner' => true], ['admin_id' => 9, '--confirm-owner' => true], ['admin_id' => 7, '--confirm-owner' => true, '--level' => '3'], ['admin_id' => 7, '--countries' => 'XX']] as $arguments) {
             [$exit] = $this->runCommand($arguments);
 
             $this->assertSame(1, $exit, json_encode($arguments));

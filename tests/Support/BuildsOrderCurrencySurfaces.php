@@ -136,6 +136,24 @@ trait BuildsOrderCurrencySurfaces
         });
     }
 
+    /** What a courier is owed and holds. Built only by a test that opens a page printing it, and for all of them in the one shape production has. */
+    protected function givenTheCourierWalletTable(): void
+    {
+        if (Schema::hasTable('deliveryman_wallets')) {
+            return;
+        }
+
+        Schema::create('deliveryman_wallets', function ($table): void {
+            $table->id();
+            $table->unsignedBigInteger('delivery_man_id');
+            $table->decimal('current_balance', 40, 20)->default(0);
+            $table->decimal('cash_in_hand', 40, 20)->default(0);
+            $table->decimal('pending_withdraw', 40, 20)->default(0);
+            $table->decimal('total_withdraw', 40, 20)->default(0);
+            $table->timestamps();
+        });
+    }
+
     /** The master administrator and the panel's own middleware, so the panel's routes can be called as an administrator calls them. */
     protected function openTheAdminPanel(): static
     {

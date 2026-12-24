@@ -44,7 +44,7 @@ Whether to restate the rows of the orders already placed, to leave them and note
 
 ## Tests
 
-`OrderTaxRecordedAtPlacementTest` (12): the earlier characterization, with the one case that pinned the defect now stating the corrected rows on purpose, and two new cases (lines that do not share their rates; the shipping tax of each line), each of which fails on the code before the change. `OrderTaxRowsReconcileTest` (17): the classes, the output, the exit code, the rounding tolerance, the period, the list limit, JSON, refused options, a database without the table, that every statement is a select and no row changes, and an order placed through the checkout that reconciles next to one that kept the old rows, which is listed and left alone.
+`OrderTaxRecordedAtPlacementTest` (13): the earlier characterization, with the one case that pinned the defect now stating the corrected rows on purpose, and two new cases (lines that do not share their rates; the shipping tax of each line), each of which fails on the code before the change. `OrderTaxRowsReconcileTest` (17): the classes, the output, the exit code, the rounding tolerance, the period, the list limit, JSON, refused options, a database without the table, that every statement is a select and no row changes, and an order placed through the checkout that reconciles next to one that kept the old rows, which is listed and left alone.
 
 ## Open for the finance review
 

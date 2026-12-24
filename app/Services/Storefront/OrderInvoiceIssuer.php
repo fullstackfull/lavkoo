@@ -52,6 +52,15 @@ final class OrderInvoiceIssuer
         return $lines === [] ? null : $lines;
     }
 
+    /** The words of a line's label in the reader's language, written out so that a translator can find each of them. */
+    public static function wordsOf(string $label): string
+    {
+        return match ($label) {
+            'tax_registration_number' => translate('tax_registration_number'),
+            'commercial_registration_number' => translate('commercial_registration_number'),
+        };
+    }
+
     /**
      * The name of the company that sold this order, for a message that says who it comes from (A1-17), or null when the platform's own
      * settings are the answer -- which is every order the invoice above also prints the shop's settings for: legal entities off, an order

@@ -205,12 +205,32 @@ class ReviewController extends BaseController
         return Excel::download(new CustomerReviewListExport($data), 'Product-Review-List.xlsx');
     }
 
+    /**
+     * `vendor_review_reply_status` is the operator's switch for whether a seller may answer a review at all. Both screens that offer the reply
+     * -- this panel's list and the product's own page -- hide the button behind it, and the customer app is handed the same flag by the
+     * configuration answer; nothing on the server read it, so a posted form reached the website and the app, which render `review->reply`
+     * whatever the switch says. Read exactly as the views read it: `getWebConfig()` answers null for a setting with no row, which is off.
+     *
+     * The reply text itself was required by nothing, where the admin's twin refuses an empty one -- and `updateOrInsert()` writes the empty
+     * value OVER a reply already filed, so a second, empty submit erased the answer the seller had written.
+     */
     public function addReviewReply(Request $request): RedirectResponse
     {
+        if (!getWebConfig(name: 'vendor_review_reply_status')) {
+            ToastMagic::error(translate('access_Denied'));
+            return back();
+        }
+
         if (!$this->getOwnReview(id: $request['review_id'])) {
             ToastMagic::error(translate('review_not_found'));
             return back();
         }
+
+        if (!$request->filled('reply_text')) {
+            ToastMagic::error(translate('reply_text_is_required') . '!');
+            return back();
+        }
+
         $this->reviewReplyRepo->updateOrInsert(params: [
             'review_id' => $request['review_id'],
             'added_by' => 'seller',

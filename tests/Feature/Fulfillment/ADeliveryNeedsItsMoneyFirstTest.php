@@ -30,6 +30,9 @@ class ADeliveryNeedsItsMoneyFirstTest extends TestCase
     /** @var list<string> */
     private const CHANNELS = [Rule::ADMIN_PANEL, Rule::VENDOR_PANEL, Rule::SELLER_API_V2, Rule::SELLER_API_V3, Rule::DELIVERY_MAN_APP];
 
+    /** Every reading the setting knows. A case about all of them walks this rather than naming two and silently skipping the third. */
+    private const READINGS = [Rule::AS_EACH_CHANNEL_DOES_TODAY, Rule::ONE_RULE, Rule::ONE_RULE_OFF_THE_COURIERS_APP];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -110,7 +113,7 @@ class ADeliveryNeedsItsMoneyFirstTest extends TestCase
     {
         $nothing = array_fill_keys(self::CHANNELS, null);
 
-        foreach ([Rule::AS_EACH_CHANNEL_DOES_TODAY, Rule::ONE_RULE] as $reading) {
+        foreach (self::READINGS as $reading) {
             $this->assertSame($nothing, $this->answersWithReading($reading, $this->facts(paymentMethod: 'paymob', paid: true)));
             $this->assertSame($nothing, $this->answersWithReading($reading, $this->facts(paymentMethod: 'paymob', status: 'processing')));
         }
@@ -131,6 +134,84 @@ class ADeliveryNeedsItsMoneyFirstTest extends TestCase
                 }
             }
         }
+    }
+
+    /**
+     * 10C, the owner's ruling of 2026-12-20: the one rule on the office channels, the courier's app as it is.
+     *
+     * The four office channels refuse a prepaid order whose money is not in; the courier, who cannot record a payment and is holding
+     * the parcel, writes the delivery as today. The seller API v2 cell is its own older refusal, which no reading loosens.
+     */
+    public function test_one_rule_off_the_couriers_app_refuses_the_office_channels_and_leaves_the_courier(): void
+    {
+        $this->reading(Rule::ONE_RULE_OFF_THE_COURIERS_APP);
+
+        $this->assertSame([
+            Rule::ADMIN_PANEL => Rule::PREPAID_UNPAID,
+            Rule::VENDOR_PANEL => Rule::PREPAID_UNPAID,
+            Rule::SELLER_API_V2 => Rule::ANY_UNPAID,
+            Rule::SELLER_API_V3 => Rule::PREPAID_UNPAID,
+            Rule::DELIVERY_MAN_APP => null,
+        ], $this->answersOf($this->facts(paymentMethod: 'paymob')));
+    }
+
+    public function test_one_rule_off_the_couriers_app_is_never_more_permissive_than_a_channel_is_today(): void
+    {
+        foreach (['paymob', 'cash_on_delivery', 'offline_payment'] as $method) {
+            foreach ([true, false] as $paid) {
+                $facts = $this->facts(paymentMethod: $method, paid: $paid);
+                $today = $this->answersWithReading(Rule::AS_EACH_CHANNEL_DOES_TODAY, $facts);
+                $narrower = $this->answersWithReading(Rule::ONE_RULE_OFF_THE_COURIERS_APP, $facts);
+
+                foreach (self::CHANNELS as $channel) {
+                    if ($today[$channel] !== null) {
+                        $this->assertSame($today[$channel], $narrower[$channel], "{$channel} was loosened for {$method}");
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * And it is narrower than the one rule on exactly one channel, which is the whole of what 10C is.
+     *
+     * Asserted as a difference rather than as two tables, so a change that quietly made the two readings the same would fail here
+     * instead of leaving a setting with nothing behind it.
+     */
+    public function test_one_rule_off_the_couriers_app_differs_from_the_one_rule_on_the_couriers_app_alone(): void
+    {
+        $facts = $this->facts(paymentMethod: 'paymob');
+        $oneRule = $this->answersWithReading(Rule::ONE_RULE, $facts);
+        $narrower = $this->answersWithReading(Rule::ONE_RULE_OFF_THE_COURIERS_APP, $facts);
+
+        $differ = [];
+        foreach (self::CHANNELS as $channel) {
+            if ($oneRule[$channel] !== $narrower[$channel]) {
+                $differ[] = $channel;
+            }
+        }
+
+        $this->assertSame([Rule::DELIVERY_MAN_APP], $differ);
+        $this->assertSame(Rule::PREPAID_UNPAID, $oneRule[Rule::DELIVERY_MAN_APP]);
+        $this->assertNull($narrower[Rule::DELIVERY_MAN_APP]);
+    }
+
+    public function test_under_one_rule_off_the_couriers_app_only_the_courier_delivers_a_prepaid_order(): void
+    {
+        $this->reading(Rule::ONE_RULE_OFF_THE_COURIERS_APP);
+
+        $delivered = [];
+        foreach (self::CHANNELS as $channel) {
+            $delivered[$channel] = $this->attemptThrough(channel: $channel, paymentMethod: 'paymob');
+        }
+
+        $this->assertSame([
+            Rule::ADMIN_PANEL => 'confirmed and unpaid',
+            Rule::VENDOR_PANEL => 'confirmed and unpaid',
+            Rule::SELLER_API_V2 => 'confirmed and unpaid',
+            Rule::SELLER_API_V3 => 'confirmed and unpaid',
+            Rule::DELIVERY_MAN_APP => 'delivered and paid',
+        ], $delivered, 'the office channels stop booking uncollected money and the parcel still leaves the courier');
     }
 
     public function test_a_reading_the_platform_does_not_know_is_the_default(): void
@@ -171,10 +252,10 @@ class ADeliveryNeedsItsMoneyFirstTest extends TestCase
         $this->assertSame(array_fill_keys(self::CHANNELS, 'confirmed and unpaid'), $delivered);
     }
 
-    public function test_a_cash_on_delivery_order_is_delivered_under_both_readings_wherever_it_is_today(): void
+    public function test_a_cash_on_delivery_order_is_delivered_under_every_reading_wherever_it_is_today(): void
     {
         $answers = [];
-        foreach ([Rule::AS_EACH_CHANNEL_DOES_TODAY, Rule::ONE_RULE] as $reading) {
+        foreach (self::READINGS as $reading) {
             $this->reading($reading);
             foreach (self::CHANNELS as $channel) {
                 $answers[$reading][$channel] = $this->attemptThrough(channel: $channel, paymentMethod: 'cash_on_delivery');
@@ -189,6 +270,11 @@ class ADeliveryNeedsItsMoneyFirstTest extends TestCase
             Rule::DELIVERY_MAN_APP => 'delivered and paid',
         ], $answers[Rule::AS_EACH_CHANNEL_DOES_TODAY]);
         $this->assertSame($answers[Rule::AS_EACH_CHANNEL_DOES_TODAY], $answers[Rule::ONE_RULE], 'the one rule costs cash on delivery nothing');
+        $this->assertSame(
+            $answers[Rule::AS_EACH_CHANNEL_DOES_TODAY],
+            $answers[Rule::ONE_RULE_OFF_THE_COURIERS_APP],
+            'and so does the one rule off the courier\'s app',
+        );
     }
 
     /** Every channel that writes `delivered` asks the one reader, so a sixth cannot be added without answering the question. */

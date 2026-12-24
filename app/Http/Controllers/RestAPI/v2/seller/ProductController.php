@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\RestAPI\v2\seller;
 
 use App\Http\Controllers\Controller;
-use App\Models\BusinessSetting;
 use App\Models\Color;
 use App\Models\DealOfTheDay;
 use App\Models\FlashDealProduct;
@@ -13,6 +12,7 @@ use App\Rules\DisallowedExtension;
 use App\Rules\StoredFileNames;
 use App\Services\DigitalProductFileService;
 use App\Utils\Convert;
+use App\Services\Money\TheStoresExchangeRate;
 use App\Utils\Helpers;
 use App\Traits\SellerOwnedRecords;
 use App\Utils\ImageManager;
@@ -167,6 +167,12 @@ class ProductController extends Controller
             'discount_type'         => 'required|in:percent,flat',
             'tax'                   => 'required|numeric|min:0',
             'lang'                  => 'required',
+            // Every write below indexes `description` by the position of a locale inside `lang`, and nothing declared it: a post
+            // without it reached `null[...]`, which PHP 8 raises through HandleExceptions as an ErrorException -- a 500 -- and one
+            // shorter than the locale list was the same 500 inside the translation loop. Both PANEL forms already refuse a product
+            // posted with no description (RefusesWhatBothProductFormsRefuse::refuseADescriptionThatIsOnlyMarkup); this is that
+            // refusal, in the words that form uses. An entry may be empty: the loop asks whether there is one before writing it.
+            'description'           => 'required|array',
             // `numeric` is what makes a bound measure the figure's VALUE. Without it Laravel measures the string's LENGTH, so
             // the `min:1` these three carried refused a one-character post and nothing else: `abc`, `-7` and `0` were all taken
             // as money. `unit_price` now asks what the panel's two forms have always asked; the cost and the tax keep the zero
@@ -203,7 +209,7 @@ class ProductController extends Controller
 
         app(ProductVariantSku::class)->guard(validator: $validator, request: $request, country: $codeScope->countryOfNewProduct(addedBy: 'seller'));
 
-        $brand_setting = BusinessSetting::where('type', 'product_brand')->first()->value;
+        $brand_setting = getWebConfig(name: 'product_brand');
         if ($brand_setting && empty($request->brand_id)) {
             $validator->after(function ($validator) {
                 $validator->errors()->add(
@@ -231,8 +237,20 @@ class ProductController extends Controller
         // a list of language codes is a 500 or a half-written product rather than a refusal -- the shapes, and what each one does
         // today, are measured in {@see \App\Services\Catalog\TheLocaleListAProductFormPosts}. Answered here, where the list is
         // first needed, and not at this method's own refusal return, which stands below the indexing.
-        if (app(TheLocaleListAProductFormPosts::class)->listPostedIn($request['lang']) === null) {
+        $locales = app(TheLocaleListAProductFormPosts::class)->listPostedIn($request['lang']);
+        if ($locales === null) {
             $validator->errors()->add('lang', app(TheLocaleListAProductFormPosts::class)->theRefusalForAListThatIsNotOne());
+
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)]);
+        }
+
+        // And the text list the writes below index BY THAT POSITION has to reach every one of those positions, or the index that
+        // is not there is the same 500 one line further on.
+        if (!app(TheLocaleListAProductFormPosts::class)->coversEveryLocale($request['description'], $locales)) {
+            $validator->errors()->add(
+                'description',
+                app(TheLocaleListAProductFormPosts::class)->theRefusalForADescriptionThatDoesNotCoverIt(),
+            );
 
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)]);
         }
@@ -299,6 +317,10 @@ class ProductController extends Controller
         // is the same refusal; it is only produced before the figures are added up instead of after.
         if ($validator->errors()->count() > 0) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)]);
+        }
+
+        if (!TheStoresExchangeRate::isUsable()) {
+            return response()->json(['message' => translate('no_exchange_rate_is_recorded_for_this_store')], 403);
         }
 
         $variants = app(TheVariantsASellerFormPosts::class)->variantsPostedFor(
@@ -405,6 +427,12 @@ class ProductController extends Controller
             'discount_type'         => 'required|in:percent,flat',
             'tax'                   => 'required|numeric|min:0',
             'lang'                  => 'required',
+            // Every write below indexes `description` by the position of a locale inside `lang`, and nothing declared it: a post
+            // without it reached `null[...]`, which PHP 8 raises through HandleExceptions as an ErrorException -- a 500 -- and one
+            // shorter than the locale list was the same 500 inside the translation loop. Both PANEL forms already refuse a product
+            // posted with no description (RefusesWhatBothProductFormsRefuse::refuseADescriptionThatIsOnlyMarkup); this is that
+            // refusal, in the words that form uses. An entry may be empty: the loop asks whether there is one before writing it.
+            'description'           => 'required|array',
             // `numeric` is what makes a bound measure the figure's VALUE. Without it Laravel measures the string's LENGTH, so
             // the `min:1` these three carried refused a one-character post and nothing else: `abc`, `-7` and `0` were all taken
             // as money. `unit_price` now asks what the panel's two forms have always asked; the cost and the tax keep the zero
@@ -440,7 +468,7 @@ class ProductController extends Controller
 
         app(ProductVariantSku::class)->guard(validator: $validator, request: $request, country: $codeScope->countryOfProduct($product), ignoreProductId: (int) $product->id);
 
-        $brand_setting = BusinessSetting::where('type', 'product_brand')->first()->value;
+        $brand_setting = getWebConfig(name: 'product_brand');
         if ($brand_setting && empty($request->brand_id)) {
             $validator->after(function ($validator) {
                 $validator->errors()->add(
@@ -468,8 +496,20 @@ class ProductController extends Controller
         // a list of language codes is a 500 or a half-written product rather than a refusal -- the shapes, and what each one does
         // today, are measured in {@see \App\Services\Catalog\TheLocaleListAProductFormPosts}. Answered here, where the list is
         // first needed, and not at this method's own refusal return, which stands below the indexing.
-        if (app(TheLocaleListAProductFormPosts::class)->listPostedIn($request['lang']) === null) {
+        $locales = app(TheLocaleListAProductFormPosts::class)->listPostedIn($request['lang']);
+        if ($locales === null) {
             $validator->errors()->add('lang', app(TheLocaleListAProductFormPosts::class)->theRefusalForAListThatIsNotOne());
+
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)]);
+        }
+
+        // And the text list the writes below index BY THAT POSITION has to reach every one of those positions, or the index that
+        // is not there is the same 500 one line further on.
+        if (!app(TheLocaleListAProductFormPosts::class)->coversEveryLocale($request['description'], $locales)) {
+            $validator->errors()->add(
+                'description',
+                app(TheLocaleListAProductFormPosts::class)->theRefusalForADescriptionThatDoesNotCoverIt(),
+            );
 
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)]);
         }
@@ -550,6 +590,10 @@ class ProductController extends Controller
         // is the same refusal; it is only produced before the figures are added up instead of after.
         if ($validator->errors()->count() > 0) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)]);
+        }
+
+        if (!TheStoresExchangeRate::isUsable()) {
+            return response()->json(['message' => translate('no_exchange_rate_is_recorded_for_this_store')], 403);
         }
 
         $variants = app(TheVariantsASellerFormPosts::class)->variantsPostedFor(

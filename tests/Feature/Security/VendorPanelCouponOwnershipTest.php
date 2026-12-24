@@ -287,4 +287,30 @@ class VendorPanelCouponOwnershipTest extends TestCase
             return true;
         });
     }
+
+    /**
+     * A switch has two states, and a third is not a request this application answers.
+     *
+     * `updateStatus(string|int $id, string|int $status)` took the segment faithfully -- which is the half the admin twin did NOT do, it
+     * read `$request->get('status', 0)` and so never saw its own route's `{status}` at all -- and handed it straight to
+     * `couponRepo->update(data: ['status' => $status])` with nothing asking what it was. Every fixture of this suite declares the column
+     * numeric (boolean in five, integer in three), so a word is an `Incorrect integer value` on MySQL in strict mode and a stored string
+     * on SQLite. The route now names the two values a switch has, which is the same refusal on both panels and on the review switch.
+     */
+    #[DataProvider('whatIsNotAStatus')]
+    public function test_the_switch_refuses_a_status_that_is_not_one_of_the_two(string $status): void
+    {
+        $couponId = $this->couponId('MINE');
+        $before = $this->storedCoupons();
+
+        $this->get('/vendor/coupon/update-status/' . $couponId . '/' . $status)->assertNotFound();
+
+        $this->assertSame(expected: $before, actual: $this->storedCoupons());
+    }
+
+    /** @return array<string, array{string}> */
+    public static function whatIsNotAStatus(): array
+    {
+        return ['a word' => ['banana'], 'a third state' => ['2'], 'a negative' => ['-1'], 'a number with a tail' => ['0abc']];
+    }
 }

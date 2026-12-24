@@ -99,7 +99,9 @@ class RefundTransactionRepository implements RefundTransactionRepositoryInterfac
 
     public function update(string $id, array $data): bool
     {
-        return $this->refundTransaction->find($id)->update($data);
+        $refundTransaction = $this->refundTransaction->find($id);
+
+        return $refundTransaction ? $refundTransaction->update($data) : false;
     }
 
     public function updateWhere(array $params, array $data): bool

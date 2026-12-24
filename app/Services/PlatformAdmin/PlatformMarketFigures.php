@@ -48,6 +48,17 @@ final class PlatformMarketFigures
     /** How a PRODUCT, and so the stock it holds, is put in a market: its own recorded market. */
     public const PRODUCT_ATTRIBUTION = ['rule' => 'product_market', 'via' => 'products.storefront_country'];
 
+    /**
+     * How an order is put under a COMPANY, which is a different question from which market it is in (L-13).
+     *
+     * A market records exactly ONE selling company -- `legal_entities.country` is unique, and that is the approved rule -- so a market that shows
+     * the figures of two companies is never two rows of the registry. It is an order whose own `legal_entity_id` is another country's company,
+     * which is what a cross-border sale is, and the partition is therefore the ORDER's own company and never the registry's
+     * ({@see \Tests\Feature\PlatformAdmin\SalesByEntityAndCurrencyTest}). The sales and tax figures already group by it and the export already
+     * writes it in every row; this is the same column read by the list under them, so the three cannot disagree about whose an order is.
+     */
+    public const ORDER_COMPANY_ATTRIBUTION = ['rule' => 'order_legal_entity', 'via' => 'orders.legal_entity_id'];
+
     private const COUNTRY_COLUMN = 'storefront_country';
 
     private const ENTITY_COLUMN = 'legal_entity_id';
@@ -129,16 +140,25 @@ final class PlatformMarketFigures
      * who the order was for is not what an operator watching a market needs, and the owner has not yet decided what personal data a list of this API
      * may show (L-13, open decision). A line count answers "how big was it" without one.
      *
+     * **Whose the order is, in every row.** `legal_entity_id` is the company that sold it, the column the sales and tax figures group by and the
+     * export already writes, so an operator who reads "one order, 40.00 SAR, Lavkoo Emirates" in a Saudi report can find that order in the list
+     * beneath it. Null is an order that records no company, and an installation that has not run the column's migration answers null for every row
+     * ({@see self::ORDER_COMPANY_ATTRIBUTION}).
+     *
+     * **One company at a time, when asked for one.** `$company` narrows the page to the orders that name it -- the drill-down of one row of the money
+     * figures. It narrows and never widens: an order of the market that names another company, or none, is simply not on the page.
+     *
      * One page is one statement over the bounded range, and the page is read one row longer than it is answered so that `has_more` costs no count of
      * the whole table.
      *
-     * @return array{orders: list<array{id: int, status: string, placed_at: ?string, lines: int}>, has_more: bool}
+     * @return array{orders: list<array{id: int, status: string, placed_at: ?string, lines: int, legal_entity_id: ?int}>, has_more: bool}
      */
-    public function ordersOfMarket(string $market, CarbonInterface $from, CarbonInterface $before, int $offset, int $limit): array
+    public function ordersOfMarket(string $market, CarbonInterface $from, CarbonInterface $before, int $offset, int $limit, ?int $company = null): array
     {
         $rows = DB::query()
-            ->fromSub($this->ordersWithTheirMarket(from: $from, before: $before, statuses: null), 'attributed')
+            ->fromSub($this->ordersWithTheirMarket(from: $from, before: $before, statuses: null, withCompany: true), 'attributed')
             ->where('attributed.market', $market)
+            ->when($company !== null, static fn (Builder $query): Builder => $query->where('attributed.legal_entity_id', $company))
             ->orderByDesc('attributed.created_at')
             ->orderByDesc('attributed.order_id')
             ->offset($offset)
@@ -151,9 +171,45 @@ final class PlatformMarketFigures
                 'status' => (string) $row->status,
                 'placed_at' => $row->created_at === null ? null : PlatformAdminPresenter::timestamp(moment: Carbon::parse(time: $row->created_at)),
                 'lines' => (int) $row->lines_count,
+                'legal_entity_id' => self::anIdOrNone(given: $row->legal_entity_id ?? null),
             ])->values()->all(),
             'has_more' => $rows->count() > $limit,
         ];
+    }
+
+    /**
+     * The companies ONE market's orders of the window actually name, smallest id first: the values its list may be narrowed to (L-13).
+     *
+     * Read from the list's OWN attribution and not from the registry, for two reasons. A market records exactly one company, so the registry would
+     * answer one value where the figures under it show two; and the two reads put an order in a market by different rules on purpose -- the list by
+     * every line being of one market, the sales figure by the order's own recorded country -- so a set taken from anywhere but this subquery could
+     * name a company that the list it narrows holds no order of.
+     *
+     * An order recording NO company is not a value here: null is the absence of an answer, not one more company to ask for, and those orders are on
+     * the unfiltered page with a null of their own.
+     *
+     * @return list<int>
+     */
+    public function orderCompaniesOfMarket(string $market, CarbonInterface $from, CarbonInterface $before): array
+    {
+        if (!$this->orderEntityRecorded()) {
+            return [];
+        }
+
+        $companies = DB::query()
+            ->fromSub($this->ordersWithTheirMarket(from: $from, before: $before, statuses: null, withCompany: true), 'attributed')
+            ->where('attributed.market', $market)
+            ->whereNotNull('attributed.legal_entity_id')
+            ->distinct()
+            ->pluck('attributed.legal_entity_id')
+            ->map(static fn (mixed $id): int => (int) $id)
+            ->filter(static fn (int $id): bool => $id > 0)
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
+
+        return $companies;
     }
 
     /**
@@ -812,6 +868,26 @@ final class PlatformMarketFigures
     }
 
     /**
+     * Does one shop sell in one market? The market's own vendor list, narrowed to one account (L2-6).
+     *
+     * It is built on the SAME `liveProducts()` population every stock figure and the vendor drill-down of this market already use, for the reason
+     * {@see \App\Services\Marketplace\MarketShopFigures} gives about its own population: a second definition of "a shop of this market" here is how
+     * the market's vendor list and the shops the platform may decide about would come to disagree, with nothing to say which was right. So a shop this
+     * answers true for is exactly a shop `sellersOfMarket()` lists, which includes being approved and not deleted -- the join already asks both.
+     *
+     * A shop with no live product in the market answers false, and that is the honest answer rather than a gap: the platform knows a shop is of a
+     * market because the market's catalogue holds its products, and this installation records a shop's market nowhere else.
+     */
+    public function sellsInMarket(int|string $sellerId, string $market): bool
+    {
+        return $this->liveProducts()
+            ->where('products.added_by', 'seller')
+            ->where('products.user_id', $sellerId)
+            ->whereRaw($this->productCountry() . ' = ?', [$market])
+            ->exists();
+    }
+
+    /**
      * How the market's live products divide between the sources they would ship from, by `ProductSource`'s own reading rather than a second one, so
      * that this and the products list cannot disagree about where a product comes from.
      *
@@ -898,12 +974,27 @@ final class PlatformMarketFigures
             ->all();
     }
 
-    /** One row per order of the range, with the market the order belongs to or null. An order without a line has no country to compare, so it has no market. */
-    private function ordersWithTheirMarket(CarbonInterface $from, CarbonInterface $before, ?array $statuses): Builder
+    /**
+     * One row per order of the range, with the market the order belongs to or null. An order without a line has no country to compare, so it has no market.
+     *
+     * The order's own company comes out with it, so that the list under a market's money figures can be narrowed to the company those figures name
+     * ({@see self::ORDER_COMPANY_ATTRIBUTION}). It is selected and grouped only where the column exists: `legal_entity_id` is added by its own
+     * migration, and an installation that has not run it must not have that identifier quoted at it -- the constant NULL is what "no company is
+     * recorded here" means, and it is not a claim that an order was sold by nobody. It joins the GROUP BY rather than being wrapped in MIN(),
+     * because it is a column of the order and the order's id is already grouped: MariaDB's ONLY_FULL_GROUP_BY matches the two structurally.
+     *
+     * The company comes out only when a caller asks for it (`$withCompany`), and the counted figures do not. Asking is not free: whether the column
+     * is there at all is a look-up of the table's own shape, which on SQLite is two more statements, and the alerts read -- which counts stuck
+     * orders through this same subquery -- is held to ONE read of the orders by a test of its own. Paying for the list's column in a count that
+     * never shows it would have bought nothing and broken that. The `&&` short-circuits, so an unasked caller does not look at the schema.
+     */
+    private function ordersWithTheirMarket(CarbonInterface $from, CarbonInterface $before, ?array $statuses, bool $withCompany = false): Builder
     {
         $country = $this->productCountry();
         $codes = $this->markets->codes();
         $configured = $codes === [] ? 'NULL' : implode(', ', array_fill(0, count($codes), '?'));
+        $entityRecorded = $withCompany && $this->orderEntityRecorded();
+        $entity = $withCompany ? ($entityRecorded ? 'orders.' . self::ENTITY_COLUMN : 'NULL') . ' AS legal_entity_id,' : '';
 
         $orders = DB::table('orders')
             ->leftJoin('order_details', 'order_details.order_id', '=', 'orders.id')
@@ -911,8 +1002,10 @@ final class PlatformMarketFigures
             ->where('orders.created_at', '>=', $from->format(self::DATE_FORMAT))
             ->where('orders.created_at', '<', $before->format(self::DATE_FORMAT))
             ->groupBy('orders.id', 'orders.order_status', 'orders.created_at')
+            ->when($entityRecorded, static fn (Builder $query): Builder => $query->groupBy('orders.' . self::ENTITY_COLUMN))
             ->selectRaw(
                 "orders.id AS order_id, orders.order_status AS status, orders.created_at AS created_at, COUNT(order_details.id) AS lines_count,
+                {$entity}
                 CASE WHEN COUNT(products.id) = COUNT(order_details.id) AND MIN({$country}) = MAX({$country}) AND MIN({$country}) IN ({$configured})
                     THEN MIN({$country}) END AS market",
                 $codes,

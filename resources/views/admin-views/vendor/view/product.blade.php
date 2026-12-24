@@ -162,7 +162,7 @@
                                     {{translate(str_replace('_',' ',$product['product_type']))}}
                                 </td>
                                 <td class="k-table__num">
-                                    <span class="k-num">{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $product['unit_price']))}}</span>
+                                    <span class="k-num">{{productMoney(product: $product, amount: $product['unit_price'])}}</span>
                                 </td>
                                 <td>
                                     <div class="d-flex justify-content-center gap-3 align-items-center lh-1">

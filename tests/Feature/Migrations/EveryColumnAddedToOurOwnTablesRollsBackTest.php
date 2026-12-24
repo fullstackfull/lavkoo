@@ -68,6 +68,7 @@ class EveryColumnAddedToOurOwnTablesRollsBackTest extends TestCase
         '2026_11_30_100100_add_hash_chain_to_platform_admin_audit_logs_table.php',
         '2026_12_05_140000_add_sharing_key_to_market_balance_accounts.php',
         '2026_12_20_100300_add_clearance_reference_to_product_destination_permissions.php',
+        '2026_12_21_100000_carry_the_order_group_on_a_gateway_refund.php',
         '2026_12_23_100000_add_country_to_provider_credentials_and_cities.php',
         '2026_12_27_100000_add_market_and_company_to_inventory_locations.php',
         '2026_12_28_100000_add_country_to_address_city_aliases.php',

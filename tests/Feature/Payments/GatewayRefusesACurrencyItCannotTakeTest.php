@@ -287,6 +287,7 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
     {
         $this->aMultiCurrencyStore();
         $this->switchTheRefusalOn();
+        $this->theOldReadingOfAPaymentIsPutBack();
         $customer = $this->makeCustomer();
 
         $this->topsUpTheWallet(self::GATEWAY_THAT_TAKES_RIYAL, 'SAR', customer: $customer)
@@ -371,6 +372,7 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
     public function test_with_the_switch_off_all_three_callers_convert_exactly_as_they_do_today(): void
     {
         $this->aMultiCurrencyStore();
+        $this->theOldReadingOfAPaymentIsPutBack();
         $this->assertFalse(app(GatewayCurrencySupport::class)->enabled(), 'the refusal is not off in the shipped state');
 
         $this->startsAppPayment(self::ONE_CURRENCY_GATEWAY, 'SAR')->assertOk();
@@ -389,7 +391,7 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
         $this->theStoredUnitOfAPaymentIsSettled();
         $this->topsUpTheWallet(self::ONE_CURRENCY_GATEWAY, 'SAR')->assertOk();
         $this->assertSame(['currency' => 'BDT', 'amount' => 2933.33], $this->theCharge(), 'the wallet top-up no longer converts as it did');
-        config(['gcc.payments.what_a_payment_is_worth' => WhatAPaymentIsWorth::AS_TODAY]);
+        $this->theOldReadingOfAPaymentIsPutBack();
 
         DB::table('payment_requests')->delete();
         $this->paysTheDueAmount(self::ONE_CURRENCY_GATEWAY, 'SAR')->assertOk();
@@ -1306,6 +1308,18 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
     private function theStoredUnitOfAPaymentIsSettled(): void
     {
         config(['gcc.payments.what_a_payment_is_worth' => WhatAPaymentIsWorth::THE_RATE_OF_THE_CURRENCY_PAID]);
+    }
+
+    /**
+     * The reading the platform ran on until 2026-12-20, put back on purpose.
+     *
+     * The owner settled open financial decision 4 on that date and the correction became the shipped default, so a case that is
+     * about the refusal behind the OLD reading has to select it. The refusal did not go away with the decision: it is what a
+     * store put back to the old reading still meets instead of storing `default_rate` times what was paid.
+     */
+    private function theOldReadingOfAPaymentIsPutBack(): void
+    {
+        config(['gcc.payments.what_a_payment_is_worth' => WhatAPaymentIsWorth::AS_TODAY]);
     }
 
     // ---------------------------------------------------------------- nothing half-written

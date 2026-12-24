@@ -38,6 +38,14 @@ class OrderReportController extends Controller
         $search = $this->search($request);
 
         $report = $this->reports->orderReport(sellerId: $sellerId, window: $window, search: $search);
+        $payments = [
+            'cash_payment' => $report['payments']['cash'],
+            'wallet_payment' => $report['payments']['wallet'],
+            'digital_payment' => $report['payments']['digital'],
+            'offline_payment' => $report['payments']['offline'],
+            'total_payment' => $report['payments']['total'],
+            'return_amount' => $report['payments']['returned'],
+        ];
         $orders = $this->reports->orderQuery(sellerId: $sellerId, window: $window, search: $search)
             ->paginate(Helpers::pagination_limit())
             ->appends($this->queryParams($request));
@@ -50,18 +58,11 @@ class OrderReportController extends Controller
                 'delivered_order' => $report['counts']['delivered'],
                 'total_order' => $report['counts']['total'],
             ],
-            'payment_data' => [
-                'cash_payment' => $report['payments']['cash'],
-                'wallet_payment' => $report['payments']['wallet'],
-                'digital_payment' => $report['payments']['digital'],
-                'offline_payment' => $report['payments']['offline'],
-                'total_payment' => $report['payments']['total'],
-                'return_amount' => $report['payments']['returned'],
-            ],
+            'payment_data' => $payments,
+            'payment_blocks' => $this->reports->paymentsInBlocks(sellerId: $sellerId, window: $window, payments: $payments),
             'chart_data' => ['order_amount' => $report['chart']],
             'chartDataOrderAmountLabel' => $report['chart_labels'],
-            'due_amount' => $report['amounts']['due'],
-            'settled_amount' => $report['amounts']['settled'],
+            'order_amount_blocks' => $this->reports->amountsInBlocks(sellerId: $sellerId, window: $window, amounts: $report['amounts']),
             'search' => $search,
             'date_type' => $window->type,
             'from' => $request['from'],

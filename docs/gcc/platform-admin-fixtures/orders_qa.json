@@ -1,0 +1,35 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "market": "QA",
+            "generated_at": "2026-11-17T06:00:00Z",
+            "window": {
+                "from": "2026-10-19",
+                "to": "2026-11-17",
+                "days": 30,
+                "clamped": false,
+                "timezone": "Asia/Dhaka"
+            },
+            "orders": [],
+            "attribution": {
+                "rule": "all_lines_one_market",
+                "via": "order_details.product_id > products.storefront_country"
+            },
+            "legal_entity": {
+                "id": null,
+                "name": null,
+                "recorded": false,
+                "attribution": {
+                    "rule": "order_legal_entity",
+                    "via": "orders.legal_entity_id"
+                }
+            }
+        },
+        "meta": {
+            "page": 1,
+            "per_page": 25,
+            "has_more": false
+        }
+    }
+}

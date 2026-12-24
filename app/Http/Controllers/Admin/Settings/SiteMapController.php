@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin\Settings;
 
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\ShopRepositoryInterface;
-use App\Enums\WebConfigKey;
+use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Models\BusinessPage;
@@ -61,7 +61,7 @@ class SiteMapController extends BaseController
         }
         $siteMapList = self::getAllSitemapFiles(directory: storage_path('app/public/sitemap'));
         $collection = new Collection($siteMapList);
-        $dataLimit = !empty(getWebConfig(name: WebConfigKey::PAGINATION_LIMIT)) ? getWebConfig(name: WebConfigKey::PAGINATION_LIMIT) : 25;
+        $dataLimit = PagedList::sizeOrTheShopsDefault();
         $currentPage = $offset ?? Paginator::resolveCurrentPage('page');
         $totalSize = $collection->count();
         $results = $collection->forPage($currentPage, $dataLimit);

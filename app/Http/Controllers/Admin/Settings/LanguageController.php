@@ -268,7 +268,7 @@ class LanguageController extends BaseController
 
         $languages = array();
         $pncLanguage = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'pnc_language']);
-        foreach (json_decode($pncLanguage['value'], true) as $key => $data) {
+        foreach (settingRowList($pncLanguage) as $data) {
             if ($data != $lang) {
                 $languages[] = $data;
             }

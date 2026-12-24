@@ -2731,9 +2731,9 @@
   "merged_at": null,
   "number": 171,
   "sha": "c31df56220c47fd833635d1be196c89c8d8975a1",
-  "state": "open",
+  "state": "closed",
   "title": "Round 13: CI 717 and 718 read per job, their failures fixed at the root, and I2-16's four undriven flows closed",
-  "updated": "2026-12-04T05:25:09Z"
+  "updated": "2026-12-06T21:35:23Z"
  },
  {
   "additions": null,
@@ -2747,9 +2747,9 @@
   "merged_at": null,
   "number": 172,
   "sha": "00b682421ecd30f51f4cb5a4b54ad505a4b781f4",
-  "state": "open",
+  "state": "closed",
   "title": "d:802: require the arithmetic as well as the list before a dinar reaches a gateway",
-  "updated": "2026-12-04T07:36:05Z"
+  "updated": "2026-12-06T21:35:21Z"
  },
  {
   "additions": null,
@@ -2763,9 +2763,9 @@
   "merged_at": null,
   "number": 173,
   "sha": "be5cfc7c28673af603f64b8fcc73479d9c4084f8",
-  "state": "open",
+  "state": "closed",
   "title": "MyFatoorah: count the invoice and the acceptance check in the currency's own coin, behind a closed switch",
-  "updated": "2026-12-04T11:09:27Z"
+  "updated": "2026-12-06T21:35:18Z"
  },
  {
   "additions": null,
@@ -2779,9 +2779,9 @@
   "merged_at": null,
   "number": 174,
   "sha": "7a7a03a4a0be9cc11eee5e0488c061bb649087ac",
-  "state": "open",
+  "state": "closed",
   "title": "Delete the unrouted duplicate Paystack controller, and retire the overlay prediction a job has now read",
-  "updated": "2026-12-04T19:16:17Z"
+  "updated": "2026-12-06T21:35:16Z"
  },
  {
   "additions": null,
@@ -2795,9 +2795,9 @@
   "merged_at": null,
   "number": 175,
   "sha": "8816b17457d36fac5750b56c4d94005cbec53f9f",
-  "state": "open",
+  "state": "closed",
   "title": "Close the CI blocker on three CODED cards, and pin the marketplace obligation that was only declared",
-  "updated": "2026-12-04T09:30:25Z"
+  "updated": "2026-12-06T21:35:14Z"
  },
  {
   "additions": null,
@@ -2811,9 +2811,9 @@
   "merged_at": null,
   "number": 176,
   "sha": "47348017e503755a986cca7aa3b770ed8653cd9d",
-  "state": "open",
+  "state": "closed",
   "title": "Make the push-topic agreement guard name the ref it read, not whichever branch sits beside it",
-  "updated": "2026-12-04T17:41:59Z"
+  "updated": "2026-12-06T21:35:12Z"
  },
  {
   "additions": null,
@@ -2827,9 +2827,9 @@
   "merged_at": null,
   "number": 177,
   "sha": "8912fda9e8c8991e8f335f83eca783368a125f27",
-  "state": "open",
+  "state": "closed",
   "title": "Collect every schema change since the baseline into one generated, guarded register",
-  "updated": "2026-12-04T10:06:26Z"
+  "updated": "2026-12-06T21:35:09Z"
  },
  {
   "additions": null,
@@ -2843,9 +2843,9 @@
   "merged_at": null,
   "number": 178,
   "sha": "eae8f44bc64fcc6a3fe9f3947d8e5d6f0adf3120",
-  "state": "open",
+  "state": "closed",
   "title": "Ask the engine whether the products column locks the table, instead of timing it",
-  "updated": "2026-12-04T15:49:21Z"
+  "updated": "2026-12-06T21:35:07Z"
  },
  {
   "additions": null,
@@ -2859,9 +2859,9 @@
   "merged_at": null,
   "number": 179,
   "sha": "cf4d4e1679ab471daf773ec44a763df168075daf",
-  "state": "open",
+  "state": "closed",
   "title": "Tell a paused market's customers, not only its sellers",
-  "updated": "2026-12-04T11:06:08Z"
+  "updated": "2026-12-06T21:35:05Z"
  },
  {
   "additions": null,
@@ -2875,9 +2875,9 @@
   "merged_at": null,
   "number": 180,
   "sha": "f762a75a4aced2c9a3ee25d007aeb08790a850fb",
-  "state": "open",
+  "state": "closed",
   "title": "The seller is told which market stopped — and the row that said so already",
-  "updated": "2026-12-04T11:24:03Z"
+  "updated": "2026-12-06T21:35:02Z"
  },
  {
   "additions": null,
@@ -2891,9 +2891,9 @@
   "merged_at": null,
   "number": 181,
   "sha": "3ef567bd746c727d7b69fc73d988cbdc8c119022",
-  "state": "open",
+  "state": "closed",
   "title": "Stop the wallet guard skipping files its own scanner would flag",
-  "updated": "2026-12-04T18:26:51Z"
+  "updated": "2026-12-06T21:35:00Z"
  },
  {
   "additions": null,
@@ -2907,9 +2907,9 @@
   "merged_at": null,
   "number": 182,
   "sha": "3bf0364f6e9391bc632de8a85458c6f10ef49a87",
-  "state": "open",
+  "state": "closed",
   "title": "Stop the write reader deleting what the engine executes",
-  "updated": "2026-12-05T03:35:39Z"
+  "updated": "2026-12-06T21:34:58Z"
  },
  {
   "additions": null,
@@ -2923,9 +2923,9 @@
   "merged_at": null,
   "number": 183,
   "sha": "b38f501b4cf23194fe78dc93faa250ff31ed7905",
-  "state": "open",
+  "state": "closed",
   "title": "Make the limiter case say which of its two failures happened",
-  "updated": "2026-12-05T07:25:29Z"
+  "updated": "2026-12-06T21:34:56Z"
  },
  {
   "additions": null,
@@ -2939,9 +2939,9 @@
   "merged_at": null,
   "number": 184,
   "sha": "ad145dbc4be8f0bbf591159860dc7e6b8c820ab8",
-  "state": "open",
+  "state": "closed",
   "title": "Read a column name assembled into SQL, not only interpolated (e:71, third hole)",
-  "updated": "2026-12-05T04:05:25Z"
+  "updated": "2026-12-06T21:34:54Z"
  },
  {
   "additions": null,
@@ -2955,9 +2955,9 @@
   "merged_at": null,
   "number": 185,
   "sha": "27d64a6425814c357be723bb81f88dc2bac63553",
-  "state": "open",
+  "state": "closed",
   "title": "Drive the rendered invoice and the operator's screens (d:75)",
-  "updated": "2026-12-05T04:15:50Z"
+  "updated": "2026-12-06T21:34:51Z"
  },
  {
   "additions": null,
@@ -2971,9 +2971,9 @@
   "merged_at": null,
   "number": 186,
   "sha": "c06949cd3da61d655c5e5ca52f4277e237333abb",
-  "state": "open",
+  "state": "closed",
   "title": "Name what \"one running pair\" is actually waiting for (b:73, b:211)",
-  "updated": "2026-12-04T15:48:56Z"
+  "updated": "2026-12-06T21:34:49Z"
  },
  {
   "additions": null,
@@ -2987,9 +2987,9 @@
   "merged_at": null,
   "number": 187,
   "sha": "0321cb4fb679fac4b587db88983f3b0007526b2e",
-  "state": "open",
+  "state": "closed",
   "title": "Make the channel rate limiter hold the limit it says it holds",
-  "updated": "2026-12-04T13:39:55Z"
+  "updated": "2026-12-06T21:34:47Z"
  },
  {
   "additions": null,
@@ -3003,9 +3003,9 @@
   "merged_at": null,
   "number": 188,
   "sha": "5d3f20652379486acb47089396aab6bd72ff2793",
-  "state": "open",
+  "state": "closed",
   "title": "No middleware is left where nothing can reach it",
-  "updated": "2026-12-04T22:44:51Z"
+  "updated": "2026-12-06T21:34:45Z"
  },
  {
   "additions": null,
@@ -3019,9 +3019,9 @@
   "merged_at": null,
   "number": 189,
   "sha": "ccfb004c8269cd380b2bb3a398b7320ed8617c90",
-  "state": "open",
+  "state": "closed",
   "title": "Pin the clock where a test and the code it tests must agree on the instant",
-  "updated": "2026-12-04T13:48:51Z"
+  "updated": "2026-12-06T21:34:43Z"
  },
  {
   "additions": null,
@@ -3035,9 +3035,9 @@
   "merged_at": null,
   "number": 190,
   "sha": "885039fb7f0fddd87a34a0f62fe52cdc6e09d16e",
-  "state": "open",
+  "state": "closed",
   "title": "Take the vendor staff area from the route, not from the path the client typed",
-  "updated": "2026-12-04T14:14:14Z"
+  "updated": "2026-12-06T21:34:41Z"
  },
  {
   "additions": null,
@@ -3051,9 +3051,9 @@
   "merged_at": null,
   "number": 191,
   "sha": "198613e6d71d8962f573354ccf0c60d2db8482bd",
-  "state": "open",
+  "state": "closed",
   "title": "A random identifier is not a Saudi dialling code",
-  "updated": "2026-12-04T14:16:41Z"
+  "updated": "2026-12-06T21:34:39Z"
  },
  {
   "additions": null,
@@ -3067,9 +3067,9 @@
   "merged_at": null,
   "number": 192,
   "sha": "b02bb3543b2b08802e94e305291a83bce39b8870",
-  "state": "open",
+  "state": "closed",
   "title": "Census every log call for a secret, instead of banning three named files",
-  "updated": "2026-12-04T18:26:52Z"
+  "updated": "2026-12-06T21:34:37Z"
  },
  {
   "additions": null,
@@ -3083,9 +3083,9 @@
   "merged_at": null,
   "number": 193,
   "sha": "ad01db8f1e5dbba3455a4a7fb089bdb0d3a5edad",
-  "state": "open",
+  "state": "closed",
   "title": "Say that the four refund races are fixed and proven, because they are",
-  "updated": "2026-12-04T18:26:52Z"
+  "updated": "2026-12-06T21:34:34Z"
  },
  {
   "additions": null,
@@ -3099,9 +3099,9 @@
   "merged_at": null,
   "number": 194,
   "sha": "cdae06f22f606ae4a7d0f8dc30b5152917c508df",
-  "state": "open",
+  "state": "closed",
   "title": "Count the release path's deletions again, and say why the second pair differs",
-  "updated": "2026-12-04T18:26:53Z"
+  "updated": "2026-12-06T21:34:32Z"
  },
  {
   "additions": null,
@@ -3115,9 +3115,9 @@
   "merged_at": null,
   "number": 195,
   "sha": "cc810dacc7be6c28aa0335d3fc08ce2af24a4601",
-  "state": "open",
+  "state": "closed",
   "title": "Say what j:424 is waiting for, which is a decision and not a branch",
-  "updated": "2026-12-04T18:26:55Z"
+  "updated": "2026-12-06T21:34:30Z"
  },
  {
   "additions": null,
@@ -3131,9 +3131,9 @@
   "merged_at": null,
   "number": 196,
   "sha": "215b93c780ba75b2b3a017712784fbd43cc90d59",
-  "state": "open",
+  "state": "closed",
   "title": "Catch the handoff up with the work, which is fifteen pull requests ahead of it",
-  "updated": "2026-12-05T03:56:30Z"
+  "updated": "2026-12-06T21:34:28Z"
  },
  {
   "additions": null,
@@ -3147,9 +3147,9 @@
   "merged_at": null,
   "number": 197,
   "sha": "da998ef4b535ccf3e32f895528af541ae8f187e6",
-  "state": "open",
+  "state": "closed",
   "title": "Prove the three MET rows that said nothing tested them, and fix the 500 one of them exposed",
-  "updated": "2026-12-04T15:36:01Z"
+  "updated": "2026-12-06T21:34:25Z"
  },
  {
   "additions": null,
@@ -3163,9 +3163,9 @@
   "merged_at": null,
   "number": 198,
   "sha": "005e637b12f8f3dc681b8e42e85ca694b2d1b8e1",
-  "state": "open",
+  "state": "closed",
   "title": "Take the freshness window from the stamp the server wrote, not from a second clock read (run 737)",
-  "updated": "2026-12-04T15:39:27Z"
+  "updated": "2026-12-06T21:34:23Z"
  },
  {
   "additions": null,
@@ -3179,9 +3179,9 @@
   "merged_at": null,
   "number": 199,
   "sha": "a198f83fc69770a6dab31caf1dc5274e2200889e",
-  "state": "open",
+  "state": "closed",
   "title": "A constant and a string are spellings of a writer too (i:629)",
-  "updated": "2026-12-04T18:26:56Z"
+  "updated": "2026-12-06T21:34:21Z"
  },
  {
   "additions": null,
@@ -3195,9 +3195,9 @@
   "merged_at": null,
   "number": 200,
   "sha": "6544570e278b341cd591c04439eb11617d096014",
-  "state": "open",
+  "state": "closed",
   "title": "A page's robots and meta row belongs to one market (a:445)",
-  "updated": "2026-12-04T18:26:57Z"
+  "updated": "2026-12-06T21:34:19Z"
  },
  {
   "additions": null,
@@ -3211,9 +3211,9 @@
   "merged_at": null,
   "number": 201,
   "sha": "20f3b04c097d5d365b1a4f50c746e7a1f950942e",
-  "state": "open",
+  "state": "closed",
   "title": "The fallback page-meta row is read before any market is known (a:445)",
-  "updated": "2026-12-04T18:26:58Z"
+  "updated": "2026-12-06T21:34:17Z"
  },
  {
   "additions": null,
@@ -3227,9 +3227,9 @@
   "merged_at": null,
   "number": 202,
   "sha": "48a0d4175e26e4465e5d5a8fec2ce5774d78c06d",
-  "state": "open",
+  "state": "closed",
   "title": "The shared page carried no address at all on a cached install",
-  "updated": "2026-12-04T18:26:59Z"
+  "updated": "2026-12-06T21:34:15Z"
  },
  {
   "additions": null,
@@ -3243,9 +3243,9 @@
   "merged_at": null,
   "number": 203,
   "sha": "bb71ac35032c6eeb5aea47b08f4e4f1f098733bb",
-  "state": "open",
+  "state": "closed",
   "title": "One host, one robots file, and it now names every market (a:445)",
-  "updated": "2026-12-05T06:24:45Z"
+  "updated": "2026-12-06T21:34:12Z"
  },
  {
   "additions": null,
@@ -3259,9 +3259,9 @@
   "merged_at": null,
   "number": 204,
   "sha": "61a563f3fb9afacece8c4eeb6017b5ae5b456d73",
-  "state": "open",
+  "state": "closed",
   "title": "The operator's screen prints the order's own money, like its invoice already did",
-  "updated": "2026-12-05T03:27:50Z"
+  "updated": "2026-12-06T21:34:10Z"
  },
  {
   "additions": null,
@@ -3275,9 +3275,9 @@
   "merged_at": null,
   "number": 205,
   "sha": "e70548a25d8803442332f355051eb8ce549d8538",
-  "state": "open",
+  "state": "closed",
   "title": "Price the till's cart in the market of its goods",
-  "updated": "2026-12-05T03:27:51Z"
+  "updated": "2026-12-06T21:34:08Z"
  },
  {
   "additions": null,
@@ -3291,9 +3291,9 @@
   "merged_at": null,
   "number": 206,
   "sha": "3afd6aca11c0706a5b97070162c2f3015f74f273",
-  "state": "open",
+  "state": "closed",
   "title": "Print the till's receipt and its held carts in their own money",
-  "updated": "2026-12-05T03:35:58Z"
+  "updated": "2026-12-06T21:34:06Z"
  },
  {
   "additions": null,
@@ -3307,9 +3307,9 @@
   "merged_at": null,
   "number": 207,
   "sha": "1a4fe0b7cde64e033c41e22a597b6b920ca09e1d",
-  "state": "open",
+  "state": "closed",
   "title": "No tax module meant no till, not no tax",
-  "updated": "2026-12-05T06:24:46Z"
+  "updated": "2026-12-06T21:34:03Z"
  },
  {
   "additions": null,
@@ -3323,9 +3323,9 @@
   "merged_at": null,
   "number": 208,
   "sha": "4a5aa34d5b4d45795ea84d29ac28806f0e7680f7",
-  "state": "open",
+  "state": "closed",
   "title": "The order-edit picker had two handlers, one of them dead",
-  "updated": "2026-12-05T03:27:52Z"
+  "updated": "2026-12-06T21:34:01Z"
  },
  {
   "additions": null,
@@ -3339,9 +3339,9 @@
   "merged_at": null,
   "number": 209,
   "sha": "357e4a3da92fa21ae3e248ac712a12274b6ea84a",
-  "state": "open",
+  "state": "closed",
   "title": "A variable called a summary was one order's total",
-  "updated": "2026-12-05T03:34:26Z"
+  "updated": "2026-12-06T21:33:59Z"
  },
  {
   "additions": null,
@@ -3355,9 +3355,9 @@
   "merged_at": null,
   "number": 210,
   "sha": "7b5de1f874cb23a2bb4feae6fbeb06719a3bebef",
-  "state": "open",
+  "state": "closed",
   "title": "Twenty dinars typed became five and a third",
-  "updated": "2026-12-05T03:34:48Z"
+  "updated": "2026-12-06T21:32:46Z"
  },
  {
   "additions": null,
@@ -3371,9 +3371,9 @@
   "merged_at": null,
   "number": 211,
   "sha": "7816d3073cb03ce091a6cc8c95fe90460eca23fb",
-  "state": "open",
+  "state": "closed",
   "title": "Refuse an order notification sent outside its order's market",
-  "updated": "2026-12-05T03:34:47Z"
+  "updated": "2026-12-06T21:32:48Z"
  },
  {
   "additions": null,
@@ -3387,9 +3387,9 @@
   "merged_at": null,
   "number": 212,
   "sha": "78b2affa0b5485650f47a5ec04b397481041b5c5",
-  "state": "open",
+  "state": "closed",
   "title": "A census that could not see two of its own writes",
-  "updated": "2026-12-05T06:24:47Z"
+  "updated": "2026-12-06T21:32:50Z"
  },
  {
   "additions": null,
@@ -3403,9 +3403,9 @@
   "merged_at": null,
   "number": 213,
   "sha": "5965e5868e35383998f6373537189ca632da8a6e",
-  "state": "open",
+  "state": "closed",
   "title": "The test named for the whole seller API read one prefix of three",
-  "updated": "2026-12-05T07:20:47Z"
+  "updated": "2026-12-06T21:32:51Z"
  },
  {
   "additions": null,
@@ -3419,9 +3419,9 @@
   "merged_at": null,
   "number": 214,
   "sha": "a7742b8b7eee827a668ec4b7d215511d0619e076",
-  "state": "open",
+  "state": "closed",
   "title": "Take the money block off the route, and commit it as the app's contract (B-03 end to end)",
-  "updated": "2026-12-05T06:26:25Z"
+  "updated": "2026-12-06T21:32:53Z"
  },
  {
   "additions": null,
@@ -3434,10 +3434,10 @@
   "merged": false,
   "merged_at": null,
   "number": 215,
-  "sha": "30f1c81802d5a164ae9d947dab81c12164f3c309",
-  "state": "open",
+  "sha": "ec7e00d134cd918c1471c43386a2637fea4cab22",
+  "state": "closed",
   "title": "Let the seller contract see the whole row the app is sent, and guard the fixtures that make it",
-  "updated": "2026-12-05T08:35:37Z"
+  "updated": "2026-12-06T21:32:55Z"
  },
  {
   "additions": null,
@@ -3451,8 +3451,280 @@
   "merged_at": null,
   "number": 216,
   "sha": "352e5ad5b94a8c19df1a3ef2fd24430a82f99abc",
-  "state": "open",
+  "state": "closed",
   "title": "Ask what one change needs from a deployment, beside the package that measures the server",
-  "updated": "2026-12-05T04:35:46Z"
+  "updated": "2026-12-06T21:32:57Z"
+ },
+ {
+  "additions": null,
+  "base": "main",
+  "changed_files": null,
+  "created": "2026-12-05T11:34:11Z",
+  "deletions": null,
+  "draft": true,
+  "head": "gcc/r14-the-points-stay-in-their-market",
+  "merged": false,
+  "merged_at": null,
+  "number": 217,
+  "sha": "67d67219d59e691f1d7b31edbdb0d8c661669117",
+  "state": "closed",
+  "title": "Every writer of this money obeys the market switch, and a sixth cannot appear quietly",
+  "updated": "2026-12-06T21:32:59Z"
+ },
+ {
+  "additions": null,
+  "base": "main",
+  "changed_files": null,
+  "created": "2026-12-05T11:46:12Z",
+  "deletions": null,
+  "draft": true,
+  "head": "gcc/r14-a-top-up-credits-what-was-paid",
+  "merged": false,
+  "merged_at": null,
+  "number": 218,
+  "sha": "b518b047a626d18df42aa21c4214d38f01537e6d",
+  "state": "closed",
+  "title": "A display setting was taking the halalas off every top-up",
+  "updated": "2026-12-06T21:33:28Z"
+ },
+ {
+  "additions": null,
+  "base": "main",
+  "changed_files": null,
+  "created": "2026-12-06T13:15:17Z",
+  "deletions": null,
+  "draft": false,
+  "head": "gcc/r14-integration",
+  "merged": true,
+  "merged_at": "2026-12-06T20:42:07Z",
+  "number": 219,
+  "sha": "764d29fbb5cbe3759c6ad30adf86bfaa4f8f8253",
+  "state": "closed",
+  "title": "Round 14 integration: the pool-mark deadlock fixed, and the Saudi is_pause representation corrected [saudi-baseline-change]",
+  "updated": "2026-12-06T20:42:08Z"
+ },
+ {
+  "additions": null,
+  "base": "gcc/r14-integration",
+  "changed_files": null,
+  "created": "2026-12-06T16:41:54Z",
+  "deletions": null,
+  "draft": true,
+  "head": "gcc/r15-bnpl-platform-core",
+  "merged": false,
+  "merged_at": null,
+  "number": 220,
+  "sha": "db634bedb596476f223293361e1e844d494880ca",
+  "state": "closed",
+  "title": "feat(payments): BNPL platform core -- authorise, capture, cancel, refund, all of it closed",
+  "updated": "2026-12-07T11:55:36Z"
+ },
+ {
+  "additions": null,
+  "base": "main",
+  "changed_files": null,
+  "created": "2026-12-07T08:43:46Z",
+  "deletions": null,
+  "draft": false,
+  "head": "gcc/r15-on-main",
+  "merged": true,
+  "merged_at": "2026-12-07T11:55:20Z",
+  "number": 221,
+  "sha": "eea5897a730f3714e4e63e0248a3e234def7ea6a",
+  "state": "closed",
+  "title": "Round 15 into main: BNPL platform half, per-market notifications, the audit trail, and three capabilities that had no caller [saudi-baseline-change]",
+  "updated": "2026-12-07T11:55:20Z"
+ },
+ {
+  "additions": null,
+  "base": "main",
+  "changed_files": null,
+  "created": "2026-12-07T09:26:16Z",
+  "deletions": null,
+  "draft": true,
+  "head": "gcc/r16-referral-push-asks-the-stop",
+  "merged": false,
+  "merged_at": null,
+  "number": 222,
+  "sha": "070090c5fe96ba848ca10d519b1245d2dc1fd76d",
+  "state": "closed",
+  "title": "The referral push asks the marketing stop (I 160, server side)",
+  "updated": "2026-12-07T16:51:33Z"
+ },
+ {
+  "additions": null,
+  "base": "main",
+  "changed_files": null,
+  "created": "2026-12-07T09:46:16Z",
+  "deletions": null,
+  "draft": true,
+  "head": "gcc/r16-two-vendor-pushes-that-cannot-arrive",
+  "merged": false,
+  "merged_at": null,
+  "number": 223,
+  "sha": "24a7583e81080ceb6443a64ee36e4ab5d51b07cb",
+  "state": "closed",
+  "title": "Owner-decisions item 18: the two vendor messages nobody could receive, written and dormant",
+  "updated": "2026-12-07T16:51:35Z"
+ },
+ {
+  "additions": null,
+  "base": "main",
+  "changed_files": null,
+  "created": "2026-12-07T11:20:09Z",
+  "deletions": null,
+  "draft": true,
+  "head": "gcc/r16-five-defects",
+  "merged": false,
+  "merged_at": null,
+  "number": 224,
+  "sha": "18deaee3bd59f84f8c1cb9036bf96120118ec024",
+  "state": "closed",
+  "title": "Five defects this platform was serving: a bulk route that 500ed on every batch, nine routes that could not answer, a modal nobody could open, a line labelled in the viewer's money, and a push nobody named",
+  "updated": "2026-12-07T16:51:37Z"
+ },
+ {
+  "additions": null,
+  "base": "main",
+  "changed_files": null,
+  "created": "2026-12-07T12:40:26Z",
+  "deletions": null,
+  "draft": false,
+  "head": "gcc/r16-integration",
+  "merged": true,
+  "merged_at": "2026-12-07T16:51:07Z",
+  "number": 225,
+  "sha": "0ccd50c11d7146304352175e7fae5d5cb4db4c5c",
+  "state": "closed",
+  "title": "Round 16 as one tree: the referral stop, the two dormant vendor messages, five served defects, and the route baseline retaken",
+  "updated": "2026-12-07T16:51:08Z"
+ },
+ {
+  "additions": null,
+  "base": "main",
+  "changed_files": null,
+  "created": "2026-12-07T17:47:01Z",
+  "deletions": null,
+  "draft": false,
+  "head": "gcc/r17-stop-notifications",
+  "merged": true,
+  "merged_at": "2026-12-08T09:05:42Z",
+  "number": 226,
+  "sha": "cffeb829b2ec15a7cd8a36eb5c29be6216cbe801",
+  "state": "closed",
+  "title": "Round 17: the id a device sends, asked on seven surfaces that decide money",
+  "updated": "2026-12-08T09:05:42Z"
+ },
+ {
+  "additions": null,
+  "base": "main",
+  "changed_files": null,
+  "created": "2026-12-08T09:10:03Z",
+  "deletions": null,
+  "draft": false,
+  "head": "gcc/r18-close-the-development-phase",
+  "merged": true,
+  "merged_at": "2026-12-08T20:01:46Z",
+  "number": 227,
+  "sha": "fc039affe85e0c0e8696c7c16442042ab8329bb4",
+  "state": "closed",
+  "title": "Round 18: eight findings, the broadcast that asked nothing, and the record of what is left",
+  "updated": "2026-12-08T20:01:46Z"
+ },
+ {
+  "additions": null,
+  "base": "main",
+  "changed_files": null,
+  "created": "2026-12-08T21:15:27Z",
+  "deletions": null,
+  "draft": false,
+  "head": "gcc/r19-finish-the-remaining-code",
+  "merged": true,
+  "merged_at": "2026-12-13T09:31:53Z",
+  "number": 228,
+  "sha": "75cf9f0de9d5f34feb2aa2d3ec4b73b948e46c66",
+  "state": "closed",
+  "title": "Round 19: seventeen passes, every one a claim this programme had already made, measured",
+  "updated": "2026-12-13T09:31:53Z"
+ },
+ {
+  "additions": null,
+  "base": "main",
+  "changed_files": null,
+  "created": "2026-12-13T15:20:03Z",
+  "deletions": null,
+  "draft": true,
+  "head": "claude/r20-the-stock-census-main-went-red-on-179717513021789",
+  "merged": true,
+  "merged_at": "2026-12-14T22:25:38Z",
+  "number": 229,
+  "sha": "9600aaf187a194fc985483f317cb075e14c893c6",
+  "state": "closed",
+  "title": "The stock census main is red on, and a posted lang that is not a list in all four seller halves",
+  "updated": "2026-12-14T22:25:39Z"
+ },
+ {
+  "additions": null,
+  "base": "main",
+  "changed_files": null,
+  "created": "2026-12-14T22:44:55Z",
+  "deletions": null,
+  "draft": false,
+  "head": "claude/r21-the-record-names-the-head-it-merged",
+  "merged": true,
+  "merged_at": "2026-12-15T08:08:24Z",
+  "number": 230,
+  "sha": "c101383ffab8dd5d0bff5776fe8388ff40d46633",
+  "state": "closed",
+  "title": "Round 21: the record names the head it merged, and the inline census closes its json group",
+  "updated": "2026-12-15T08:08:24Z"
+ },
+ {
+  "additions": null,
+  "base": "main",
+  "changed_files": null,
+  "created": "2026-12-15T18:49:07Z",
+  "deletions": null,
+  "draft": false,
+  "head": "claude/r22-seven-keys-the-widest-family-left",
+  "merged": true,
+  "merged_at": "2026-12-16T05:59:52Z",
+  "number": 231,
+  "sha": "1f05b27726a6993a29e43d0846009dd7a803ed9c",
+  "state": "closed",
+  "title": "Round 22 — the spelling census learns to read, and three owner answers close it",
+  "updated": "2026-12-16T05:59:52Z"
+ },
+ {
+  "additions": null,
+  "base": "main",
+  "changed_files": null,
+  "created": "2026-12-16T16:13:46Z",
+  "deletions": null,
+  "draft": false,
+  "head": "claude/r23-close-the-code-that-is-left",
+  "merged": true,
+  "merged_at": "2026-12-16T23:17:58Z",
+  "number": 232,
+  "sha": "cdb194dcd130223c0160d5459246e9680b30669c",
+  "state": "closed",
+  "title": "Round 23 — close the code that is left",
+  "updated": "2026-12-16T23:17:59Z"
+ },
+ {
+  "additions": null,
+  "base": "main",
+  "changed_files": null,
+  "created": "2026-12-19T22:02:53Z",
+  "deletions": null,
+  "draft": false,
+  "head": "claude/r23-citations-and-the-blocked-list-grouping",
+  "merged": false,
+  "merged_at": null,
+  "number": 233,
+  "sha": "6a9f0219b09a678340194efd8202d73c1b12f256",
+  "state": "open",
+  "title": "Rounds 24-26 - the crash families closed at every site, and the completion measured",
+  "updated": "2026-12-19T22:02:53Z"
  }
 ]

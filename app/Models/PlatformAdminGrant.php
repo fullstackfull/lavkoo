@@ -9,8 +9,28 @@ use Illuminate\Database\Eloquent\Model;
  */
 class PlatformAdminGrant extends Model
 {
-    /** Read-only monitoring. The only level that exists; a later level includes it. */
+    /** Read-only monitoring. The level everything in this API is reached at today; a later level includes it. */
     public const LEVEL_MONITOR = 1;
+
+    /**
+     * Daily operations (GCC-20 level 2), **authorised by the owner on 2026-12-20 and BUILT BY NOTHING YET.** The decision and its exact words are
+     * in `docs/gcc/DECISIONS.md`; they are not repeated here, because application source is not where a sentence a native reader owns belongs.
+     *
+     * A grant may now carry it, and carrying it buys exactly what level 1 buys, because **no route and no answer of this API reads the level as a
+     * permission** -- which is the property `LevelsTwoAndThreeAreNotBuiltTest` pins and which this constant does not touch. It exists so that the
+     * operator who will hold the first level-2 action can be given their row BEFORE that action is written, rather than the grant path being changed
+     * in the same breath as the first write: two changes, two reviews.
+     *
+     * Level 3 (critical actions) is NOT here on purpose. The owner authorised level 2 ALONE, so {@see LEVELS_THAT_MAY_BE_GRANTED} refuses 3 exactly as
+     * it refused 2 until today, and GCC-20 says of level 3: "Do not turn these on in the discovery task."
+     */
+    public const LEVEL_DAILY_OPERATIONS = 2;
+
+    /**
+     * The levels a grant may be written at, in order. A level outside this list is refused by the service, whoever calls it, and no grant row is
+     * written -- so widening the API is a change HERE and in nothing else, which is the point of keeping it a list rather than a comparison.
+     */
+    public const LEVELS_THAT_MAY_BE_GRANTED = [self::LEVEL_MONITOR, self::LEVEL_DAILY_OPERATIONS];
 
     /**
      * The parts of the API a grant may include, in the order the API reports them. A grant that names none (SQL NULL) has every one of these EXCEPT the ones
@@ -22,6 +42,8 @@ class PlatformAdminGrant extends Model
         self::CAPABILITY_HEALTH, self::CAPABILITY_REPORTS, self::CAPABILITY_EXPORT,
         self::CAPABILITY_ORDERS, self::CAPABILITY_RETURNS, self::CAPABILITY_PRODUCTS, self::CAPABILITY_INVENTORY,
         self::CAPABILITY_SELLERS, self::CAPABILITY_LOGISTICS, self::CAPABILITY_CONFIGURATION,
+        self::CAPABILITY_SUPPORT_ASSIGNMENT, self::CAPABILITY_STOCK_REVIEWS, self::CAPABILITY_ALERT_ACKNOWLEDGEMENT,
+        self::CAPABILITY_MARKET_NOTES, self::CAPABILITY_MARKET_SETTINGS, self::CAPABILITY_SELLER_TASK_APPROVALS,
     ];
 
     /** Operational health: payment attempts that never came back, and integrations that have stopped syncing (L-09). */
@@ -95,6 +117,88 @@ class PlatformAdminGrant extends Model
     public const CAPABILITY_CONFIGURATION = 'configuration';
 
     /**
+     * Assigning a support issue of one market to a named employee (GCC-20 level 2, L2-1).
+     *
+     * The first capability of this API that is not a read, and a key of its own rather than a part of any read, for the reason the list above gives: a
+     * grant naming no capability holds every key that is not withheld, so a write folded into a read would be handed to every such grant the moment it
+     * shipped. It is also apart from the READ of the support issues, which carries the same key -- an operator who may assign may see what they assign.
+     */
+    public const CAPABILITY_SUPPORT_ASSIGNMENT = 'support_assignment';
+
+
+
+
+
+
+    /**
+     * Asking a seller to review the stock of one of their products (GCC-20 level 2, L2-2).
+     *
+     * A REQUEST and never a write of stock, so it is not folded into `products` or `inventory`: an operator trusted to READ a market's shelves has not
+     * thereby been trusted to write to its sellers about them, and the two are different trusts even though the rows are the same rows.
+     */
+    public const CAPABILITY_STOCK_REVIEWS = 'stock_reviews';
+
+    /**
+     * Recording that an operator has SEEN one of a market's alerts (GCC-20 level 2, L2-3).
+     *
+     * Separate from `alerts`, which is the READ, because the two are different trusts and the difference is the point of the class: an operator put on
+     * a rota to watch a market may be exactly the right person to see every alert and the wrong person to put their name against one. It silences
+     * nothing either way -- an acknowledged alert keeps its severity and its place in the list -- so this key buys the recording and never a power to
+     * decide that an alert does not matter, which is a higher class of decision and is not built.
+     */
+    public const CAPABILITY_ALERT_ACKNOWLEDGEMENT = 'alert_acknowledgement';
+
+    /**
+     * Writing and reading one market's operational log -- the handover note one operator leaves the next (GCC-20 level 2, L2-4).
+     *
+     * The mildest act of the class: nothing is derived from a note, no gate consults it, no notification is sent for it, and the storefront of the
+     * market it names cannot see it. The key is still its own, and still withheld by default, because a log a stranger can write into is not a log.
+     */
+    public const CAPABILITY_MARKET_NOTES = 'market_notes';
+
+    /**
+     * Changing one of a market's OPERATIONAL settings -- the three of
+     * {@see \App\Services\PlatformAdmin\PlatformMarketOperationalSettings::SETTINGS} and no other (GCC-20 level 2, L2-5).
+     *
+     * Separate from `configuration`, which READS a market's setup: being shown how a market is configured is not being trusted to change part of it.
+     * None of the three moves money, opens or closes a market, publishes legal text or alters tax -- which is the whole reason the act is of this
+     * class, and why the capability's scope is a named list rather than a clause.
+     */
+    public const CAPABILITY_MARKET_SETTINGS = 'market_settings';
+
+    /**
+     * Deciding whether one shop's own DELEGATED tasks may be carried out by its team, in one market
+     * ({@see \App\Services\PlatformAdmin\PlatformSellerTaskApprovals::TASKS} and no other) (GCC-20 level 2, L2-6).
+     *
+     * **The key buys a requirement and never a grant**, which is why it is of this class. A decision here cannot give a member of a shop's team
+     * anything their own role does not already list: an approval lets a permission the shop's OWNER delegated go on applying, and withholding one, or
+     * never taking a decision at all, only narrows. Separate from `sellers`, which READS a market's shops: being shown which shops sell in a market is
+     * not being trusted to decide what their teams may do in it.
+     */
+    public const CAPABILITY_SELLER_TASK_APPROVALS = 'seller_task_approvals';
+
+    /**
+     * The capabilities that are an ACT of daily operations rather than a read (GCC-20 level 2), in the order of {@see CAPABILITIES}.
+     *
+     * A list and not a naming convention, because the property worth having is checkable: every key here is in {@see NOT_GIVEN_BY_DEFAULT}, and every
+     * route that carries one also carries `platform_admin_level:2`. A key added to this list and to nothing else fails those tests, which is how an
+     * action cannot be shipped as though it were a read.
+     *
+     * **It grows one action at a time, and a key is added in the change that GATES something with it.** All six actions the owner authorised on
+     * 2026-12-20 are built, and these are their six keys. The rule stands for the seventh, whenever one is authorised: a capability that gates no
+     * route is a grant nobody can use for anything, which is dead code of the worst kind -- it reads as a power that exists. `CapabilitiesTest` fails
+     * on any key that gates nothing, which is what keeps that true.
+     */
+    public const CAPABILITIES_OF_DAILY_OPERATIONS = [
+        self::CAPABILITY_SUPPORT_ASSIGNMENT,
+        self::CAPABILITY_STOCK_REVIEWS,
+        self::CAPABILITY_ALERT_ACKNOWLEDGEMENT,
+        self::CAPABILITY_MARKET_NOTES,
+        self::CAPABILITY_MARKET_SETTINGS,
+        self::CAPABILITY_SELLER_TASK_APPROVALS,
+    ];
+
+    /**
      * Capabilities a grant has only when it NAMES them.
      *
      * The rule for everything above is that naming none means all, which is right for a list that was fixed when the first grant was made and wrong for a
@@ -107,6 +211,7 @@ class PlatformAdminGrant extends Model
         self::CAPABILITY_HEALTH, self::CAPABILITY_REPORTS, self::CAPABILITY_EXPORT,
         self::CAPABILITY_ORDERS, self::CAPABILITY_RETURNS, self::CAPABILITY_PRODUCTS, self::CAPABILITY_INVENTORY,
         self::CAPABILITY_SELLERS, self::CAPABILITY_LOGISTICS, self::CAPABILITY_CONFIGURATION,
+        ...self::CAPABILITIES_OF_DAILY_OPERATIONS,
     ];
 
     protected $fillable = ['admin_id', 'admin_fingerprint', 'level', 'countries', 'capabilities', 'granted_by', 'granted_at', 'revoked_at', 'expires_at'];

@@ -84,7 +84,7 @@
                                     <label for="name"
                                            class="title-color text-capitalize">{{ translate('discount_Amount') }} <span
                                             id="discount_percent"> (%)</span></label>
-                                    <input type="number" min="0" max="1000000" step=".01" name="discount"
+                                    <input type="number" min="0" max="1000000" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="discount"
                                            class="form-control" id="discount"
                                            value="{{$coupon['discount_type']=='amount' ? usdToDefaultCurrencyForEditing(amount: $coupon['discount']) : $coupon['discount']}}"
                                            placeholder="{{ translate('ex') }}: 500" required>
@@ -95,7 +95,7 @@
                                         {{ translate('minimum_purchase') }}
                                         ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})
                                     </label>
-                                    <input type="number" min="0" max="1000000" step=".01" name="min_purchase"
+                                    <input type="number" min="0" max="1000000" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="min_purchase"
                                            class="form-control" id="minimum purchase"
                                            value="{{ usdToDefaultCurrencyForEditing(amount:$coupon['min_purchase']) }}"
                                            placeholder="{{ translate('minimum purchase') }}" required>
@@ -106,7 +106,7 @@
                                         {{ translate('maximum_discount') }}
                                         ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})
                                     </label>
-                                    <input type="number" min="0" max="1000000" step=".01" name="max_discount"
+                                    <input type="number" min="0" max="1000000" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="max_discount"
                                            class="form-control" id="maximum discount"
                                            value="{{ usdToDefaultCurrencyForEditing(amount:$coupon['max_discount']) }}"
                                            placeholder="{{ translate('maximum discount') }}">

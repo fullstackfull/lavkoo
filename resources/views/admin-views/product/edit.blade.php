@@ -329,7 +329,7 @@
                                     </span>
                                 </div>
 
-                                <input type="number" min="0" step="0.01"
+                                <input type="number" min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}"
                                        placeholder="{{ translate('unit_price') }}"
                                        name="unit_price" class="form-control"
                                        value={{usdToDefaultCurrency($product->unit_price) }} required>

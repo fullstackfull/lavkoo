@@ -1,0 +1,17 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "market": "QA",
+            "generated_at": "2026-11-17T06:00:00Z",
+            "delivery": {
+                "methods_kept_per_market": false,
+                "has_methods_of_its_own": null,
+                "can_quote_a_delivery_charge": true,
+                "reason": "not_asked",
+                "asked_before_a_market_may_sell": false
+            },
+            "fulfillment_sources": null
+        }
+    }
+}

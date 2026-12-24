@@ -11,7 +11,6 @@ use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
-use App\Models\BusinessSetting;
 use App\Models\Order;
 use App\Models\OrderTransaction;
 use App\Models\Product;
@@ -144,14 +143,14 @@ class ExpenseTransactionReportController extends Controller
 
         $expenseTransactionsTable = self::getExpenseTransactionTable(request: $request, query: $baseQuery->get());
 
-        $expenseTransactionSummary = $this->getExpenseTransactionSummary(query: $baseQuery->get());
+        $expenseBlocks = $this->expenseReportService->expenseBorneByInBlocks(orders: $baseQuery->get(), couponBearer: 'inhouse');
 
         $expenseTransactionChart = self::getExpenseTransactionChartFilter($request);
 
         return view('admin-views.transaction.expense-list', [
             'expenseTransactionsTable' => $expenseTransactionsTable,
             'expenseTransactionChart' => $expenseTransactionChart,
-            'expenseTransactionSummary' => $expenseTransactionSummary,
+            'expenseBlocks' => $expenseBlocks,
             'search' => $search,
             'from' => $from,
             'to' => $to,
@@ -161,18 +160,17 @@ class ExpenseTransactionReportController extends Controller
 
     public function generateOrderWiseExpenseTransactionPdf(Request $request)
     {
-        $company_phone = BusinessSetting::where('type', 'company_phone')->first()->value;
-        $company_email = BusinessSetting::where('type', 'company_email')->first()->value;
-        $company_name = BusinessSetting::where('type', 'company_name')->first()->value;
-        $company_web_logo = getWebConfig('company_web_logo');
+        $company_phone = getWebConfig(name: 'company_phone');
+        $company_email = getWebConfig(name: 'company_email');
+        $company_name = getWebConfig(name: 'company_name');
 
         $transaction = Order::with(['orderTransaction', 'coupon'])->where('id', $request['id'])->first();
         // One order's document, so one order's money is in force for all of it -- the same scoping
         // `Admin\Order\OrderController::generateInvoice` puts around an invoice, rather than a call per cell: every figure in this PDF
         // belongs to this one sale, including the sums the view computes from it, and a figure added to the document later is right
         // without being found first. An order that records no currency is printed exactly as it was.
-        app(StorefrontCurrency::class)->withinOrderCurrency(order: $transaction, callback: function () use ($request, $company_phone, $company_name, $company_email, $company_web_logo, $transaction): void {
-            $mpdf_view = View::make('admin-views.transaction.order_wise_expense_pdf', compact('company_phone', 'company_name', 'company_email', 'company_web_logo', 'transaction'));
+        app(StorefrontCurrency::class)->withinOrderCurrency(order: $transaction, callback: function () use ($request, $company_phone, $company_name, $company_email, $transaction): void {
+            $mpdf_view = View::make('admin-views.transaction.order_wise_expense_pdf', compact('company_phone', 'company_name', 'company_email', 'transaction'));
             Helpers::gen_mpdf($mpdf_view, 'expense_transaction_', $request['id']);
         });
     }
@@ -199,10 +197,9 @@ class ExpenseTransactionReportController extends Controller
 
     public function generateExpenseTransactionSummaryPDF(Request $request)
     {
-        $company_phone = BusinessSetting::where('type', 'company_phone')->first()->value;
-        $company_email = BusinessSetting::where('type', 'company_email')->first()->value;
-        $company_name = BusinessSetting::where('type', 'company_name')->first()->value;
-        $company_web_logo = getWebConfig('company_web_logo');
+        $company_phone = getWebConfig(name: 'company_phone');
+        $company_email = getWebConfig(name: 'company_email');
+        $company_name = getWebConfig(name: 'company_name');
 
         $search = $request['search'];
         $from = $request['from'];
@@ -227,11 +224,15 @@ class ExpenseTransactionReportController extends Controller
             'company_phone' => $company_phone,
             'company_name' => $company_name,
             'company_email' => $company_email,
-            'company_web_logo' => $company_web_logo,
             'duration' => $duration,
         ];
 
-        $mpdf_view = View::make('admin-views.transaction.expense_transaction_summary_report_pdf', compact('data'));
+        // Owner-register decision §3.7: the labelled totals print once per currency the period's orders were sold in. On the default
+        // reading this is exactly one block whose currency is null, which the view renders through `orderMoney()` with a null currency
+        // -- byte for byte the expression this document has always used -- so it does not move until the setting does.
+        $expenseBlocks = $this->expenseReportService->expenseBorneByInBlocks(orders: $baseQuery ?: [], couponBearer: 'inhouse');
+
+        $mpdf_view = View::make('admin-views.transaction.expense_transaction_summary_report_pdf', compact('data', 'expenseBlocks'));
         Helpers::gen_mpdf($mpdf_view, 'expense_transaction_summary_report_', $date_type);
     }
 

@@ -90,8 +90,8 @@ class SeoTemplateController extends BaseController
     /** Language options: the installed locales, falling back to en/ar. */
     private function languageOptions(): array
     {
-        $languages = getWebConfig(name: 'pnc_language');
-        if (is_array($languages) && $languages !== []) {
+        $languages = webConfigList(name: 'pnc_language');
+        if ($languages !== []) {
             return $languages;
         }
         return ['en', 'ar'];

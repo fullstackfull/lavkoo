@@ -80,7 +80,13 @@ class EmergencyContactController extends BaseController
      */
     public function updateStatus(Request $request): JsonResponse
     {
-        $contact = $this->emergencyContactRepo->getFirstWhere(params: ['user_id' => auth('seller')->id(), 'id' => $request['id']]);
+        $contact = $this->getOwnEmergencyContact(id: $request['id']);
+        if (!$contact) {
+            return response()->json([
+                'message' => translate('access_Denied') . '!',
+                'fail' => 1]
+            );
+        }
         $status = $this->emergencyContactRepo->update(id: $contact['id'], data: ['status' => $request['status'] ?? 0]);
         if ($status === true) {
             return response()->json([
@@ -109,7 +115,7 @@ class EmergencyContactController extends BaseController
         return redirect()->back();
     }
 
-    private function getOwnEmergencyContact(string|int $id): ?Model
+    private function getOwnEmergencyContact(string|int|null $id): ?Model
     {
         return $this->emergencyContactRepo->getFirstWhere(params: ['user_id' => auth('seller')->id(), 'id' => $id]);
     }

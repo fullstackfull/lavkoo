@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
+use Tests\Support\BuildsBlogSchema;
 use Tests\TestCase;
 
 /**
@@ -25,6 +26,8 @@ use Tests\TestCase;
  */
 class BlogPostVisibilityTest extends TestCase
 {
+    use BuildsBlogSchema;
+
     private const ACTIVE = 1;
     private const INACTIVE = 0;
     private const MARKETING_MODULE = 'marketing';
@@ -64,70 +67,20 @@ class BlogPostVisibilityTest extends TestCase
             $table->boolean('status')->default(true);
             $table->timestamps();
         });
-        Schema::create('blog_categories', function (Blueprint $table) {
-            $table->id();
-            $table->string('name')->nullable();
-            $table->tinyInteger('status')->default(1);
-            $table->integer('priority')->default(0);
-            $table->integer('click_count')->default(0);
-            $table->timestamps();
-        });
-        Schema::create('blogs', function (Blueprint $table) {
-            $table->id();
-            $table->mediumText('slug');
-            $table->string('readable_id')->nullable();
-            $table->unsignedBigInteger('category_id')->nullable();
-            $table->string('writer')->nullable();
-            $table->string('title');
-            $table->longText('description');
-            $table->string('image')->nullable();
-            $table->string('image_storage_type', 15)->nullable();
-            $table->string('draft_image')->nullable();
-            $table->string('draft_image_storage_type', 15)->nullable();
-            $table->datetime('publish_date')->nullable();
-            $table->tinyInteger('is_published')->default(0);
-            $table->tinyInteger('status')->default(0);
-            $table->tinyInteger('is_draft')->default(0);
-            $table->text('draft_data')->nullable();
-            $table->integer('click_count')->default(0);
-            $table->timestamps();
-        });
-        Schema::create('blog_translations', function (Blueprint $table) {
-            $table->id();
-            $table->string('translation_type');
-            $table->unsignedBigInteger('translation_id');
-            $table->string('key');
-            $table->text('value')->nullable();
-            $table->string('locale', 10)->nullable();
-            $table->tinyInteger('is_draft')->default(0);
-            $table->timestamps();
-        });
-        Schema::create('blog_seos', function (Blueprint $table) {
-            $table->id();
-            $table->integer('blog_id');
-            $table->timestamps();
-        });
+        $this->buildBlogSchema();
     }
 
     private function insertPost(string $slug, int $status, int $isPublished, string $liveTitle, ?string $draftTitle = null): int
     {
         $draftData = $draftTitle === null ? null : json_encode(['title' => $draftTitle, 'description' => 'Draft body']);
 
-        return DB::table('blogs')->insertGetId([
-            'slug' => $slug,
-            'readable_id' => $slug,
-            'writer' => 'Writer',
-            'title' => $liveTitle,
-            'description' => '<p>Live body</p>',
-            'publish_date' => now()->subDay(),
-            'is_published' => $isPublished,
-            'status' => $status,
-            'is_draft' => 0,
-            'draft_data' => $draftData,
-            'click_count' => 0,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        return $this->insertBlogPost(
+            slug: $slug,
+            status: $status,
+            isPublished: $isPublished,
+            title: $liveTitle,
+            draftData: $draftData,
+        );
     }
 
     private function adminWithModules(array $modules): Admin

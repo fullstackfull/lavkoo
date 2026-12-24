@@ -8,7 +8,6 @@ use App\Http\Controllers\Controller;
 use App\Traits\FileManagerTrait;
 use App\Traits\SettingsTrait;
 use Brian2694\Toastr\Facades\Toastr;
-use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -23,6 +22,7 @@ use Modules\Blog\app\Models\BlogCategory;
 use Modules\Blog\app\Models\Blog;
 use Illuminate\Support\Str;
 use App\Models\Storage as StorageModel;
+use App\Utils\DateRangeFilter;
 
 class BlogController extends Controller
 {
@@ -59,8 +59,8 @@ class BlogController extends Controller
 
         $categories = $this->blogCategory->with('translations')->get();
         $searchValue = $request['searchValue'];
-        $languages = getWebConfig(name: 'pnc_language') ?? null;
-        $defaultLanguage = $languages[0];
+        $languages = webConfigList(name: 'pnc_language');
+        $defaultLanguage = $languages[0] ?? getDefaultLanguage();
 
         $titleData = getWebConfig(name: 'blog_feature_title') ?? [];
         $subTitleData = getWebConfig(name: 'blog_feature_sub_title') ?? [];
@@ -70,6 +70,7 @@ class BlogController extends Controller
             $blogId = $this->blogCategory->orderBy('id', 'DESC')->first()->id + 1;
         }
 
+        $publishedBetween = DateRangeFilter::fromMDY(value: $filters['publish_date']);
         $blogs = $this->blog
             ->with('category')
             ->when($searchValue, function ($query) use ($searchValue) {
@@ -77,11 +78,8 @@ class BlogController extends Controller
                     ->orWhereHas('category', function ($query) use ($searchValue) {
                         return $query->where('name', 'like', "%{$searchValue}%");
                     });
-            })->when(!empty($filters['publish_date']), function ($query) use ($filters) {
-                $dates = explode(' - ', $filters['publish_date']);
-                $startDate = Carbon::createFromFormat('m/d/Y', $dates[0])->startOfDay();
-                $endDate = Carbon::createFromFormat('m/d/Y', $dates[1])->endOfDay();
-                $query->whereBetween('publish_date', [$startDate, $endDate]);
+            })->when($publishedBetween, function ($query) use ($publishedBetween) {
+                $query->whereBetween('publish_date', $publishedBetween);
             })->when(!empty($filters['category_id']) && $filters['category_id'] != 'all', function ($query) use ($filters) {
                 return $query->where(['category_id' => $filters['category_id']]);
             })->paginate(PagedList::sizeOrTheShopsDefault());
@@ -103,8 +101,8 @@ class BlogController extends Controller
             ->with('translations')
             ->orderBy('updated_at', 'desc')
             ->paginate(PagedList::sizeOrTheShopsDefault());
-        $languages = getWebConfig(name: 'pnc_language') ?? null;
-        $defaultLanguage = $languages[0];
+        $languages = webConfigList(name: 'pnc_language');
+        $defaultLanguage = $languages[0] ?? getDefaultLanguage();
         return view('blog::admin-views.blog.create', compact('categories', 'languages', 'defaultLanguage'));
     }
 
@@ -191,11 +189,19 @@ class BlogController extends Controller
         ] : []);
     }
 
-    public function getUpdateView(Request $request): View
+    public function getUpdateView(Request $request): View|RedirectResponse
     {
-        $languages = getWebConfig(name: 'pnc_language') ?? null;
-        $defaultLanguage = $languages[0];
         $blog = $this->blog->withoutGlobalScopes()->where('id', $request['id'])->with('translations', 'seoInfo')->first();
+
+        // `admin-views.blog.edit` reads `$blog['slug']` into `route('frontend.blog.details', ...)` on its first line and
+        // `$blog->publish_date->format('Y-m-d')` further down, so a stale link rendered a 500 rather than the list.
+        if (!$blog) {
+            Toastr::error(translate('Blog_not_found'));
+            return redirect()->route('admin.blog.view');
+        }
+
+        $languages = webConfigList(name: 'pnc_language');
+        $defaultLanguage = $languages[0] ?? getDefaultLanguage();
         $categories = $this->blogCategory->withoutGlobalScopes()
             ->with('translations')
             ->orderBy('updated_at', 'desc')
@@ -222,13 +228,15 @@ class BlogController extends Controller
             : $this->preparePublishedData($request, $blog, $storage);
         $blog->update($data);
         $this->updateBlogTranslation(request: $request, id: $blog->id);
-        if (($request->is_draft && !$blog) || (!$request->is_draft && $blog)) {
-            if ($request->has('meta_title') || $request->has('meta_description')) {
-                $this->blogSeo->updateOrInsert(
-                    params: ['blog_id' => $blog->id],
-                    data: $this->getBlogSeoData(request: $request, blog: $blog)
-                );
-            }
+        // The outer arm this guard used to carry, `($request->is_draft && !$blog) || (!$request->is_draft && $blog)`,
+        // read as a rule and worked as none: `$blog` is always truthy here, the refusal above sees to that, so it
+        // reduced to `!$request->is_draft` and a draft's meta title and description went nowhere. `addBlog()` writes
+        // the row for draft and published alike, and `clearDraft()` deletes a draft's, so a draft is meant to have one.
+        if ($request->has('meta_title') || $request->has('meta_description')) {
+            $this->blogSeo->updateOrInsert(
+                params: ['blog_id' => $blog->id],
+                data: $this->getBlogSeoData(request: $request, blog: $blog)
+            );
         }
 
         return response()->json([
@@ -260,8 +268,12 @@ class BlogController extends Controller
             if ($blog?->seoInfo?->image != '') {
                 $this->deleteFile('blog/meta/' . $blog?->seoInfo?->image);
             }
+
+            // The seo row first, and only if there is one: the relation answers null for a post that has none -- which the
+            // line above already allows for -- and `->delete()` on null was a fatal AFTER the post had been removed, so the
+            // operator saw a 500 for an action that had half happened. In this order a failure leaves the post, not an orphan.
+            $blog->seoInfo?->delete();
             $blog->delete();
-            $blog->seoInfo->delete();
         }
 
         return response()->json([
@@ -347,18 +359,32 @@ class BlogController extends Controller
     public function updateBlogStatus(Request $request, $id): JsonResponse
     {
         $blog = $this->blog->find($id);
+
+        // `find()` answers null for an id no row matches, and `->update()` on that is a fatal -- the switch is a POST with the
+        // id in the path, so a stale list is enough. `update()` above refuses with this word and `delete()` below flashes it.
+        if (!$blog) {
+            return response()->json(['status' => 0, 'message' => translate('Blog_not_found')]);
+        }
         $blog->update(['status' => $request->status ?? 0]);
 
         return response()->json([
+            'status' => 1,
             'message' => translate('status_update_successfully')
         ]);
     }
 
-    public function draftEdit($blogId): View
+    public function draftEdit($blogId): View|RedirectResponse
     {
-        $languages = getWebConfig(name: 'pnc_language') ?? null;
-        $defaultLanguage = $languages[0];
         $blog = $this->blog->withoutGlobalScopes()->where('id', $blogId)->with('translations')->first();
+
+        // The same dereference in `admin-views.blog.draft-edit`, and `draftPreview()` below has always had `abort_unless()`.
+        if (!$blog) {
+            Toastr::error(translate('Blog_not_found'));
+            return redirect()->route('admin.blog.view');
+        }
+
+        $languages = webConfigList(name: 'pnc_language');
+        $defaultLanguage = $languages[0] ?? getDefaultLanguage();
         $categories = $this->blogCategory->withoutGlobalScopes()
             ->with('translations')
             ->orderBy('updated_at', 'desc')

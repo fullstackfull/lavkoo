@@ -328,7 +328,11 @@ trait InstallationTrail
         ];
 
         if (BusinessSetting::where(['type' => 'company_reliability'])->first() == false) {
-            BusinessSetting::insert(['type' => 'company_reliability'], [
+            // One array, not two: `insert()` takes a single set of values and silently dropped the second, so every
+            // install and every upgrade wrote a company_reliability row whose `value` was never set -- and the accessor
+            // that reads it walks the decode of that value.
+            BusinessSetting::insert([
+                'type' => 'company_reliability',
                 'value' => json_encode($data),
             ]);
         }

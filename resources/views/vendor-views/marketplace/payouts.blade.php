@@ -42,7 +42,7 @@
                     @csrf
                     <div class="{{ $hasPayoutCurrencies ? 'col-sm-3' : 'col-sm-4' }}">
                         <label class="form-label" for="amount">{{ translate('amount') }}</label>
-                        <input type="number" step="0.01" min="0.01" max="{{ $withdrawable }}"
+                        <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="0.01" max="{{ $withdrawable }}"
                                class="form-control" id="amount" name="amount"
                                {{ ($withdrawable <= 0 || $inCoolingPeriod) ? 'disabled' : '' }} required>
                     </div>

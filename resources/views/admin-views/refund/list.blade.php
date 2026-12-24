@@ -113,7 +113,7 @@
                             @endif
                         </td>
                         <td class="k-table__num">
-                            <span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $refund->amount), currencyCode: getCurrencyCode()) }}</span>
+                            <span class="k-num">{{ orderMoney(order: $refund, amount: $refund->amount) }}</span>
                         </td>
                         <td>
                             <div class="k-table__actions">

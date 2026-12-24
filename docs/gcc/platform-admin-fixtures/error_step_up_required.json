@@ -1,0 +1,12 @@
+{
+    "status": 403,
+    "body": {
+        "errors": [
+            {
+                "code": "step_up_required",
+                "message": "This action needs the second factor proved again.",
+                "within_minutes": 5
+            }
+        ]
+    }
+}

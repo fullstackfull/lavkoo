@@ -35,8 +35,8 @@ class AttributeController extends BaseController
     public function index(Request|null $request, ?string $type = null): View
     {
         $attributes = $this->attributeRepo->getListWhere(searchValue: requestString('searchValue') ?: null, dataLimit: PagedList::sizeOrTheShopsDefault());
-        $language = getWebConfig(name: 'pnc_language') ?? null;
-        $defaultLanguage = $language[0];
+        $language = webConfigList(name: 'pnc_language');
+        $defaultLanguage = $language[0] ?? getDefaultLanguage();
         return view('admin-views.attribute.view', compact('attributes', 'language', 'defaultLanguage'));
     }
 
@@ -49,8 +49,8 @@ class AttributeController extends BaseController
     public function getUpdateView(string|int $id): View
     {
         $attribute = $this->attributeRepo->getFirstWhere(params: ['id' => $id], relations: ['translations']);
-        $language = getWebConfig(name: 'pnc_language') ?? null;
-        $defaultLanguage = $language[0];
+        $language = webConfigList(name: 'pnc_language');
+        $defaultLanguage = $language[0] ?? getDefaultLanguage();
         return view('admin-views.attribute.edit', compact('attribute', 'language', 'defaultLanguage'));
     }
 

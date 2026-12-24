@@ -275,7 +275,9 @@ what matters is not which build is installed but whether it understands the answ
 | 404 | `device_not_found` | The device is not one of THIS session's own (another session's id, a forgotten one and an unknown one all answer alike) |
 | 404 | (router's own) | The API is switched off, or the path does not exist |
 | 409 | `order_market_not_recorded` | An export of a market's orders was asked for on an installation where an order records no market (the GCC-05 migration has not run), so there is nothing to export BY market. 409 rather than 503: the API is serving, this one answer cannot be given |
+| 409 | `order_legal_entity_not_recorded` | A market's orders were asked to be divided by the company that sold them, on an installation where an order records no company (the GCC-13 migration has not run). 409 for the reason above: the list itself is served, this one narrowing cannot be |
 | 422 | `invalid_market` | `market` is not `all` or a configured code; the error carries `valid` |
+| 422 | `invalid_legal_entity` | `legal_entity` is not the id of a company this market's orders were sold by, in this window: another market's company, a value that is not a whole number, or one no order names. The error carries `valid`, the ids that would have been taken |
 | 422 | `invalid_window` | `from` or `to` is not a date written `YYYY-MM-DD`, or `from` is after `to` |
 | 422 | `invalid_severity` | `severity` is not `info`, `warning` or `critical`; the error carries `valid` |
 | 422 | `one_market_only` | `market=all` was asked of an answer that is of ONE market: the report, the export and the orders list. The message names none of the three, because it is read by whoever asked |
@@ -407,15 +409,22 @@ button for a lost phone. It is audited (`sessions.end_others`, with `ended` in i
 
 ```json
 {"data": {"scope": "all", "generated_at": "2026-11-17T06:00:00Z", "markets": [
-  {"code": "SA", "path": "sa", "currency": "SAR", "active": true,  "storefront_enabled": false, "legal_ready": true,  "legal_entity": null},
-  {"code": "AE", "path": "ae", "currency": "AED", "active": false, "storefront_enabled": false, "legal_ready": false, "legal_entity": null}
+  {"code": "SA", "path": "sa", "currency": "SAR", "active": true,  "storefront_enabled": false, "legal_ready": true,  "legal_entity": "Lavkoo Arabia Trading Co.", "legal_entity_id": 1, "legal_entity_trade_name": "Lavkoo"},
+  {"code": "AE", "path": "ae", "currency": "AED", "active": false, "storefront_enabled": false, "legal_ready": false, "legal_entity": null, "legal_entity_id": null, "legal_entity_trade_name": null}
 ]}}
 ```
 
 The configured countries in configuration order, limited to the admin's. `active` is the country's own switch (`gcc.storefronts.countries.XX.active`); `storefront_enabled` is the
 platform switch (`gcc.storefronts.enabled`), repeated on each market so each is self-contained: a market serves customers when both are true. `legal_ready` is the answer of
 `StorefrontLegalReadiness`, the code that decides whether a storefront may sell, and is `false` rather than an error when its table is missing; the default storefront is
-grandfathered there. `legal_entity` is `gcc.storefronts.legal.legal_entity` (one value for every market today) or null.
+grandfathered there. The three `legal_entity*` members are the company that sells in that market, read from `legal_entities` by the market's own country
+(`PlatformLegalEntities`, through `PlatformMarketDirectory`): `legal_entity` is its registered name, `legal_entity_id` its id, and `legal_entity_trade_name` the
+name it trades under, or null where the registry records none. They are **not** `gcc.storefronts.legal.legal_entity`, which is ONE value for the whole platform:
+repeating it under six markets would say that one company sells in six countries, the opposite of the approved plan that each country has a selling company of
+its own. A market the registry records no company for answers null for all three rather than borrowing another market's, and a row that belongs to no market
+belongs to no company. `legal_entity_id` is the id a FIGURE of the past names its company by (`/reports` and `/overview` carry it on each `sales.by_currency`
+row), because an order sold by a company that has since been closed was still sold by it; here it is the company selling TODAY, which is the registry's active
+row for that country. `legal_entities.country` is UNIQUE -- one company per country is the approved rule -- so this member is one company and never a list.
 
 ### `GET /overview?market=all|SA|AE|KW|QA|BH|OM&from=YYYY-MM-DD&to=YYYY-MM-DD`
 
@@ -493,7 +502,7 @@ At most 50 to a page (default 25); a page or size that is not a positive whole n
 The counts and the age are in `config/gcc.php` (`platform_admin.alerts`). A critical count below its warning count is raised to it, and a value that makes no sense is the default.
 `deep_link` is a path the app can route; at level 1 every alert links to the market (`markets/XX`). A message carries only a count and a market, never a name.
 
-### `GET /orders?market=SA&from=YYYY-MM-DD&to=YYYY-MM-DD&page=&per_page=`
+### `GET /orders?market=SA&from=YYYY-MM-DD&to=YYYY-MM-DD&legal_entity=&page=&per_page=`
 
 One market's orders as a LIST rather than as a count: the first drill-down under a market card (L-13). Capability `orders`, which **a grant has only when it names it**.
 
@@ -502,8 +511,10 @@ One market's orders as a LIST rather than as a count: the first drill-down under
   "market": "SA",
   "generated_at": "2026-11-17T09:00:00Z",
   "window": {"from": "2026-10-19", "to": "2026-11-17", "days": 30, "clamped": false, "timezone": "Asia/Riyadh"},
-  "orders": [{"id": 16, "status": "processing", "placed_at": "2026-11-17T15:00:00Z", "lines": 1}],
-  "attribution": {"rule": "all_lines_one_market", "via": "order_details.product_id > products.storefront_country"}
+  "orders": [{"id": 16, "status": "processing", "placed_at": "2026-11-17T15:00:00Z", "lines": 1, "legal_entity_id": 2}],
+  "attribution": {"rule": "all_lines_one_market", "via": "order_details.product_id > products.storefront_country"},
+  "legal_entity": {"id": null, "name": null, "recorded": true,
+    "attribution": {"rule": "order_legal_entity", "via": "orders.legal_entity_id"}}
 }, "meta": {"page": 1, "per_page": 25, "has_more": false}}
 ```
 
@@ -515,7 +526,20 @@ One market's orders as a LIST rather than as a count: the first drill-down under
   personal data a list of this API may show is an open owner decision (section 10), so until it is answered none is shown.
 * Newest first (`placed_at` then id, both descending, so paging cannot drop or repeat a row). At most **50** to a page, default 25, page at most 1000; a page or size that is not a
   positive whole number is the default. `has_more` is read by taking one row more than the page, so nothing counts the table.
-* One page is **one statement** over the bounded range, whatever the market holds.
+* **Each order names the company that sold it**, and `legal_entity` narrows the list to one of them. The company is the ORDER's own `legal_entity_id`, which is what the sales and
+  tax figures of `GET /reports` and the rows of `GET /exports/orders` are already divided by -- not the company the market's registry records. Those are not the same question:
+  `legal_entities.country` is UNIQUE, so a market's registry holds exactly one company and narrowing by it would answer the whole list every time. A market shows two companies
+  through an order whose own company is another country's, which is what a cross-border sale is, and that is the division an operator reading this list is asking for.
+* The ids `legal_entity` takes are **this market's orders' own**, in this window: a company that only another market's orders name is `invalid_legal_entity` (422), whose body carries
+  `valid`, the ids that would have been taken. So is a value that is not a whole number, and a company no order anywhere names. An empty `legal_entity=` is no company asked for, as an
+  empty `market=` is no market asked for (the application converts an empty query value to none before the route sees it).
+* On an installation whose orders record no company at all -- the GCC-13 migration has not run -- asking to divide by one is `order_legal_entity_not_recorded` (409) rather than a list
+  answered as though every order had been sold by the company asked for. `legal_entity.recorded` says which installation this is, and `legal_entity_id` is then `null` on every row;
+  the column is not read at all, so an older server answers the same shape.
+* One page is **one statement** over the bounded range, whatever the market holds, and narrowing by company is **two**: the page, and the ids that may be asked for.
+* The other four drill-downs (`/returns`, `/products`, `/inventory`, `/sellers`) take no `legal_entity`, and for the same measured reason: their rows are not orders, no report figure
+  divides them by company, and the registry they would have to be divided by holds one company for the market. A return belongs to the market of the product it was made for; a
+  product and a seller to the market they are configured in.
 
 **Every route of the API is described in this section**, and `RoutesTest::test_the_contract_document_describes_every_route_of_the_api` reads the ROUTE TABLE and fails when one is not --
 which is what this section lacked while `GET /health`, `GET /reports`, `GET /exports/orders`, the three `devices` routes and `POST /auth/step-up` were built, tested and left
@@ -836,9 +860,184 @@ page, at most 100, and the page number is at most 1000. The **platform owner rea
 of `auth.login` (a session was opened; its context says how: `mfa` is `totp` or `recovery_code` when the second factor was passed), `auth.login_failed`, `auth.logout`, `auth.mfa_challenge` (a good password, a challenge given),
 `auth.mfa_failed`, `auth.mfa_locked`, `mfa.recovery_code_used` (its context holds `recovery_codes_left`), `me.view`, `sessions.list`, `session.revoke`, `sessions.end_others`, `session.evicted`, `session.idle_ended`, `session.grant_expired`, `markets.view`, `overview.view`, `orders.view`, `returns.view`, `products.view`, `inventory.view`, `sellers.view`, `logistics.view`, `configuration.view`, `alerts.view`,
 `audit_logs.view`, `health.view`, `reports.view`, `exports.orders` (its context holds `rows`, `file`, `from`, `to`), `devices.list`, `devices.register` (context: `device_id`, `platform`, `topics`),
-`device.forget` (context: `device_id`, `removed`), `auth.step_up` (context: `method`, `fresh_minutes`), `grant.created`, `grant.updated`, `grant.reactivated`, `grant.revoked`, `tokens.revoked`, and the console's `mfa.enrolled`, `mfa.confirmed`, `mfa.confirm_failed`, `mfa.reset`, `mfa.status`, `audit.pruned`. The hashes of the chain are not part of a line as the API shows it.
+`device.forget` (context: `device_id`, `removed`), `auth.step_up` (context: `method`, `fresh_minutes`), the daily-operations actions of section 5a -- `support_issues.view`, `support_issues.assign` (context: `issue_id`, `from`, `to`), `stock_reviews.view`, `stock_reviews.ask` (context: `review_id`, `product_id`, `seller_id`), `alerts.acknowledge` (context: `acknowledgement_id`, `alert_code`, `severity`), `market_notes.view`, `market_notes.write` (context: `note_id`, `note_length` -- never the text), `market_settings.view`, `market_settings.write` (context: `change_id`, `setting`, `cleared` -- never a value), `seller_task_approvals.view`, `seller_task_approvals.decide` (context: `approval_id`, `seller_id`, `task`, `decision` -- never the note) -- `grant.created`, `grant.updated`, `grant.reactivated`, `grant.revoked`, `tokens.revoked`, and the console's `mfa.enrolled`, `mfa.confirmed`, `mfa.confirm_failed`, `mfa.reset`, `mfa.status`, `audit.pruned`. The hashes of the chain are not part of a line as the API shows it.
 `context` of a request holds the status and the few parameters the API takes (`id`, `market`, `from`, `to`, `severity`, `page`, `per_page`; `ended` for `sessions.end_others`); never a password, a token, a challenge, a code, an e-mail or
-any other value the request carried. `ip` is as sent; `user_agent` is cut at 255 characters. A line of the console carries `operator` (`user`, `host`) in its context, which only the platform owner is shown.
+any other value the request carried. `ip` is as sent; `user_agent` is cut at 255 characters. A line of the console carries `operator` (`user`, `host`) in its context, which only the platform owner is shown. **The keys of a `context` are sorted at every depth**, and a list inside it keeps its order: the stored value is the one part of a line that no presenter builds, and MySQL 8's `json` type gives an object's keys back ordered by length and then bytewise, so sorting them is what makes the answer the same bytes whichever engine the platform runs on. It is the same canonicalisation the line's own hash is taken over.
+
+## 5a. Daily operations (level 2)
+
+**Authorised by the owner on 2026-12-20 — «المستوى 2 فقط» — and recorded in [`DECISIONS.md`](DECISIONS.md). Level 3 is NOT authorised and no route below reaches one of its seven
+actions.** These are the only routes of this API that change business data. Each carries three things no read above carries:
+
+| | |
+|---|---|
+| `platform_admin_level:2` | The CLASS of act. The grant's level must be **one that may be granted** (`PlatformAdminGrant::LEVELS_THAT_MAY_BE_GRANTED`) and at least 2 — so a row carrying level 3, which only a restored dump or a SQL client could have written, is REFUSED rather than read as "higher than 2". The answer is `403 level_not_allowed`, with `level_required` and `level_held`. It is asked FIRST, so an operator whose class does not reach the action is never asked to prove a second factor for something they may not do at any freshness |
+| a capability of its own | One per action, none of them given to a grant that names no capability (`PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT`). A write never reuses a read's key: a grant naming no capability holds every key that is not withheld, so a key folded into a read would be handed to every such grant retroactively |
+| `platform_admin_step_up` | On every route that WRITES. The second factor was proved within the last few minutes, the same freshness the export asks for, answered `403 step_up_required` with `within_minutes` |
+
+Every one of them also writes its own audit line, with the market it concerned and what it changed, through the middleware that records every request of this API.
+
+**None of them grants a permission, changes who may do what, moves money, publishes legal text, releases stock or alters whether a market may sell.**
+
+### `GET /support-issues?market=SA&page=&per_page=`, `POST /support-issues/{id}/assignee`
+
+Capability `support_assignment`. ONE market (`market`, required; `all` is `422 one_market_only`).
+
+`{"data": [{"id", "market", "subject", "type", "priority", "status", "assigned_to", "assigned_by", "assigned_at", "created_at", "updated_at"}], "meta": {"scope", "market", "generated_at", "page", "per_page", "total", "has_more"}}`.
+Newest first, 25 to a page, at most 50. **What the customer wrote is not in it, and neither is the customer**: no name, no address, no telephone number, no e-mail, and not the message either. An operator
+deciding who takes an issue needs its kind and its age; what personal data a phone may show is the owner's decision and has not been taken. An issue that records no market is the **default market's**, the
+rule every market-bearing table of this platform follows, so the default market reads its own and the unmarked ones and no other market reads an unmarked one.
+
+`POST /support-issues/{id}/assignee` takes `assignee_id` and answers `{"data": {"id", "market", "from", "to"}}`. **The market is the issue's and is never sent**, so there is nothing for a caller to claim.
+Three refusals besides the three above: `404 support_issue_not_found` for an issue that is not there; `403 market_not_allowed` for an issue of a market this operator may not see; `422 assignee_not_available`
+for an employee who does not exist or whose account is switched off (one answer for both, so a list of ids cannot be sorted into "exists" and "does not" from a phone); and `422 assignee_not_in_market` for an
+employee whose own country scope does not include the issue's market — **so one market's work cannot be put on another market's employee by an operator who may see both.** It writes who, when and by whom, and
+nothing else. Until the migration that gives an issue a market has run, every one of these answers `503 support_issues_not_migrated`, as the API's own gate answers before its tables exist.
+
+### `GET /stock-reviews?market=SA&page=&per_page=`, `POST /stock-reviews`
+
+Capability `stock_reviews`. ONE market for the read (`market`, required; `all` is `422 one_market_only`); the ask sends no market at all.
+
+`{"data": [{"id", "product_id", "seller_id", "market", "legal_entity_id", "requested_by", "requested_at", "note", "open", "closed_at"}], "meta": {"scope", "market", "generated_at", "page", "per_page", "total", "has_more"}}`.
+Open asks first, newest first within each, at most 50 to a page. **Nothing of the stock itself is in it**: what the shelf says is the seller's answer and
+is read through `inventory` and `products`, each behind its own capability.
+
+`POST /stock-reviews` takes `product_id` and optionally a `note` of at most 2000 characters, and answers
+`{"data": {"id", "product_id", "seller_id", "market", "legal_entity_id"}}`. **It writes no stock** -- not `products.current_stock`, not a variation, not
+a hold, not a pool: the row records that the platform asked, and the seller still decides. The market and the company are COPIED from the product onto
+the row, because a product may be moved to another market afterwards and the ask was made about the market it was in.
+
+Its refusals, besides the three the class carries: `404 product_not_found`; `403 market_not_allowed` for a product of a market this operator may not
+see; `422 product_has_no_seller` for an in-house product, a pending or deleted shop, or a seller id that names nobody -- **one answer for all four**, so
+the state of a particular shop cannot be read off a phone; and `409 stock_review_already_open`. That last is **this action's rate limit**, and it is
+stricter than a count per hour: one open ask per product stands until somebody closes it, whoever asks, which needs no clock and cannot be released by
+emptying a cache. Until the migration that holds the asks has run, both routes answer `503 stock_reviews_not_migrated`.
+
+### `POST /alerts/{id}/acknowledgement`
+
+Capability `alert_acknowledgement`. It takes NO market: the alert's market is the alert's own.
+
+The body may carry a `note` of at most 2000 characters. It answers `{"data": {"id", "alert_id", "alert_code", "market", "severity", "acknowledged": {"id", "by", "at", "note"}}}`.
+
+**It silences nothing.** The alert keeps its severity and its place in `GET /alerts`, and gains the member `acknowledged` -- `{"id", "by", "at", "note"}`
+for the latest acknowledgement of that condition in that market, or `null`. The member is on EVERY alert, null included, and null where the migration has
+not run, because a client that has to ask whether a key exists reads two questions as one. Deciding that an alert does not MATTER is a different power of
+a higher class and is not built; nothing of this one may be read as that decision.
+
+**The row records the CONDITION, not the id.** An alert's id is `substr(sha1("{code}|{market}"), 0, 16)`, a presentation key derived from the code and the
+market; the thing an operator acknowledged is "the pending-order backlog of Kuwait", which is those two columns.
+
+**The id is resolved against the alerts of the markets you may see, as they are right now** -- which is the whole of the isolation, because a caller can
+only name an alert they are being shown. So `404 alert_not_found` is the ONE answer for: an id that was never an alert; an alert of a market this operator
+may not see; a health alert asked for by somebody who does not hold `health` (the same `PlatformAlertHealthFigures` rule the list uses, in one place for
+exactly this reason -- an id over two public strings is a moment's work to guess); and a condition that was raised and has since cleared. Saying which
+would answer, to a caller who may guess an id, whether a market they cannot see has a legal problem.
+
+**Acknowledging a second time is NOT refused**, which is the opposite of `POST /stock-reviews` and for a reason: an ask is a request made of a seller, so
+asking twice pesters somebody; an acknowledgement is a note to one's own team, so a second operator saying a day later that they have seen the same thing
+is a fact worth keeping. Every acknowledgement is a row and the list shows the latest. It also lets a condition that clears and is raised again be
+acknowledged again, which no one-row rule could manage here: nothing stores an alert's history, so there is no episode to scope such a rule to.
+
+Until the migration that holds the acknowledgements has run, this route answers `503 alert_acknowledgements_not_migrated`.
+
+### `GET /market-notes?market=SA&page=&per_page=`, `POST /market-notes?market=SA`
+
+Capability `market_notes`. ONE market for both halves (`market`, required; `all`, and no `market` at all, are `422 one_market_only`), because a note is
+ABOUT a market and there is no row to take the market from.
+
+`{"data": [{"id", "market", "written_by", "written_at", "note"}], "meta": {"scope", "market", "generated_at", "page", "per_page", "total", "has_more"}}`.
+Newest first, 25 to a page, at most 50.
+
+`POST /market-notes` takes `note`, of at most 2000 characters and never empty, and answers the note as the list gives it. **It changes nothing anybody
+acts on**: not a setting, not a figure, not a gate, not a notification, and the storefront of the market it names cannot see it. It is the handover note
+one operator leaves the next.
+
+**The log is append-only.** Nothing in this API edits or deletes a note, because a handover log that can be rewritten is not a record of what was known
+at the time.
+
+**The audit line holds the note's id and its LENGTH and never its text.** The trail's `context` has always held the status, the few parameters the API
+takes and the identifiers an act names, and never a value the request carried; a note is a value the request carried. That rule is why this slice has a
+table of its own rather than writing into the trail, which is where the candidate list pointed: the alternative was to rewrite the rule, and the rule is
+a safety property rather than a wording.
+
+An empty note, a note that is not text, and one past the limit are each `422 invalid_field` on `note` -- refused rather than filed as a blank line or
+silently cut in half. Until the migration that holds the notes has run, both routes answer `503 market_notes_not_migrated`.
+
+### `GET /market-settings?market=SA`, `POST /market-settings?market=SA`
+
+Capability `market_settings`. ONE market for both halves (`market`, required; `all`, and no `market` at all, are `422 one_market_only`).
+
+**THE SCOPE IS A LIST OF THREE AND NOT A CLAUSE**, because the candidate row's "selected local operational settings" is the phrase that can quietly
+become anything -- `business_settings` is where this platform keeps settings that are not operational as well:
+
+| setting | what it is for | longest |
+|---|---|---|
+| `support_telephone` | the number this market shows a customer who needs help | 32 |
+| `delivery_window` | what this market tells a customer about when an order arrives, as TEXT -- not a charge and not a carrier rule | 120 |
+| `order_note_template` | the wording an order note starts from in this market | 2000 |
+
+**None of the three moves money, opens or closes a market, publishes legal text or alters tax.** The read's meta carries both lists: `settings_in_scope`
+and `not_in_scope`, the second naming the currency, the activation state, the lifecycle, the legal entity, tax, commission, the payment gateways and the
+theme, each with the reason it is somebody else's. Every key outside the scope is `422 invalid_field` on `setting` **with the three in the answer**, so a
+caller never has to guess.
+
+`{"data": [{"setting", "means", "limit", "set", "value", "changed_by", "changed_at"}], "meta": {..., "settings_in_scope", "not_in_scope"}}`. Every
+setting of the scope is answered whether or not it has ever been set. **`set: false` and a null value means nobody has ever set it; `set: true` with a
+null value means an operator CLEARED it** -- two different facts, and a screen that showed them alike would be lying about one.
+
+`POST /market-settings` takes `setting` and `value` (null, or absent, or an empty string, all CLEAR the setting) and answers
+`{"data": {"id", "market", "setting", "from", "to"}}`. **The log is append-only**: every change is a row and the newest row of a pair is the current
+value, which is how `from` is known without the audit trail having to carry either value. The line carries `change_id`, `setting` and `cleared`, and
+neither the old value nor the new one -- the rule the trail has always followed. A value past that setting's own limit is `422 invalid_field` on
+`value`.
+
+**Nothing on the storefront reads these values yet.** A Saudi shopper sees exactly what they saw before: the three keys are recorded and answered here
+and nowhere else, and wiring a market's shop front to them is a separate change behind a switch that ships off. Until the migration has run, both routes
+answer `503 market_settings_not_migrated`.
+
+### `GET /seller-task-approvals?market=SA&page=&per_page=`, `POST /seller-task-approvals?market=SA`
+
+Capability `seller_task_approvals`. ONE market for both halves (`market`, required; `all`, and no `market` at all, are `422 one_market_only`), and the
+shop must SELL in that market.
+
+**A DECISION HERE GRANTS NOTHING, and that is the whole of this route.** The three tasks in scope are already keys of the shop's own permission
+catalogue. An approval lets a permission the SHOP'S OWNER already delegated go on applying; withholding one, or never deciding at all, only narrows. So
+the platform's decision becomes necessary and the owner's delegation stops being sufficient -- a requirement added, which is the opposite of granting,
+and the reason this act is of level 2 rather than of the class above it. No row of its table, and no value of its switch, gives a member of a shop's team
+a task their own role does not list, and **the shop's owner is never held to it**, because an owner is not a delegate and is answered before any
+permission is read.
+
+| task | what it is |
+|---|---|
+| `payouts.request` | a member of the shop's team asking for the shop's money to be paid out |
+| `promotions.manage` | a member of the shop's team creating or changing the shop's discounts and coupons |
+| `staff.manage` | a member of the shop's team adding, changing or switching off another member of it |
+
+A task is in scope only if all three hold: it is already a key of the shop's catalogue, so no new power is invented; a decision about it can only
+narrow; and it is a WRITE the owner delegated to somebody else. The read's meta carries both lists -- `tasks_in_scope` and `not_in_scope`, the second
+naming the four reads of the catalogue and `products.manage`, `orders.manage`, `inventory.manage` and `shop_settings.manage`, each with its reason -- so
+a missing task can be told from a forbidden one. Every key outside the scope is `422 invalid_field` on `task` **with the three in the answer**.
+
+`{"data": [{"id", "market", "seller_id", "task", "means", "decision", "decided_by", "decided_at", "note"}], "meta": {"scope", "market", "generated_at",
+"page", "per_page", "total", "has_more", "tasks_in_scope", "decisions", "not_in_scope", "enforced"}}`. Newest first, 25 to a page, at most 50. It is the
+WHOLE log and not only what is in force, because a decision that was reversed is what a reader most wants to see. **`enforced` says whether a decision
+bites today**: the switch `gcc.seller.task_approvals` ships OFF, and off means a shop's team is held to exactly what its owner delegated and to nothing
+else.
+
+`POST /seller-task-approvals` takes `seller_id`, `task`, `decision` -- `approved` or `withheld`, and there is no third value -- and an optional `note`
+of at most 2000 characters, and answers `{"data": {"id", "market", "seller_id", "task", "from", "to"}}`. **The log is append-only**: a reversal is a
+second row and the newest row of a (market, shop, task) triple is the decision in force, which is how `from` is known without the audit trail having to
+carry the note. The line carries `approval_id`, `seller_id`, `task` and `decision`, and **not a word of the note** -- the rule the trail has always
+followed, and the reason this slice has a table of its own.
+
+A shop that does not sell in the market is `404 shop_not_in_market`, and that is ONE answer for four situations -- the id is nobody, it is not a shop, it
+is no longer approved, or it trades elsewhere -- because telling them apart would let the standing of a particular shop, or the membership of another
+market's shop list, be read off a phone. "Sells in the market" is the market's own vendor list narrowed to one shop, so a shop that may be decided about
+in a market is exactly a shop that market's card lists.
+
+**With the switch on, silence refuses.** A task with no decision recorded is not approved, so turning it on before any decision has been taken takes
+those three tasks off every shop's team until an operator decides; that is deliberate, because a requirement that failed open would be a gate that
+refuses nothing. It is inert until its table exists. Until the migration has run, both routes answer `503 seller_task_approvals_not_migrated`.
 
 ## 6. How a figure is put in a market, and what the schema cannot say
 
@@ -932,7 +1131,11 @@ one country, `products.storefront_country` (default `SA`), and never changes it.
 6. **`token` storage.** A token is 64 random characters, so a fast SHA-256 is enough and a lookup is one indexed read. A bcrypt per request would add nothing against a random secret.
 7. **`GET /sessions` and `DELETE /sessions/{id}` work on open sessions only** (not revoked, not expired), so what is listed is exactly what can be ended.
 8. **`storefront_enabled`** is the platform switch repeated on each market; there is no separate per-market storefront switch in the configuration.
-9. **`legal_entity`** is the one value of `gcc.storefronts.legal.legal_entity`; the configuration has no per-market entity yet.
+9. **`legal_entity` is the company of the market, not one name for the platform.** It was `gcc.storefronts.legal.legal_entity` repeated under every
+   market until 2026-11-25; since then `GET /markets` reads it from `legal_entities` by the market's own country, and `/reports` and `/overview` carry
+   the id of the company that SOLD a figure beside the figure. The section on `GET /markets` above says what the three members are and where they come
+   from. This item said the old thing until 2026-12-19, which is the second place in this document that did; the rendered answers under
+   `docs/gcc/platform-admin-fixtures/` are what a reader should believe over either, because they are the server's own.
 10. **Day boundaries are in the process time zone, not in `app.timezone`.** Laravel stamps `created_at` with the wall clock of PHP's default zone, and `ConfigServiceProvider` sets that
     zone at boot from the merchant's `timezone` setting (`business_settings`), while `config('app.timezone')` stays at the repository's `Asia/Dhaka`. A window cut at `app.timezone`
     midnight would be hours away from the orders it counts, so the window is cut in the zone the rows are stamped in, and the answer reports it (`window.timezone`). It is the one

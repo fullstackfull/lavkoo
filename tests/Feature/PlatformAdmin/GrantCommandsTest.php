@@ -132,8 +132,11 @@ class GrantCommandsTest extends TestCase
             'an inactive admin' => [['admin_id' => 9, '--confirm-owner' => true], 'not active'],
             'an unknown country code' => [['admin_id' => 7, '--countries' => 'KW,XX'], 'Unknown country code: XX'],
             'a list with no country in it' => [['admin_id' => 7, '--countries' => ' , '], 'no country code'],
-            'a level that does not exist' => [['admin_id' => 7, '--confirm-owner' => true, '--level' => '2'], 'level 1'],
-            'a level that is not a number' => [['admin_id' => 7, '--confirm-owner' => true, '--level' => 'high'], 'level 1'],
+            // Level 2 stood here until 2026-12-20, when the owner authorised that class («المستوى 2 فقط») and it became grantable. The refusal did not
+            // go away -- it MOVED, to level 3, the critical-actions level the owner did not authorise -- so this data set follows it rather than
+            // being deleted. Deleting it would have left the console with no case proving it refuses any level at all.
+            'the level the owner did not authorise' => [['admin_id' => 7, '--confirm-owner' => true, '--level' => '3'], 'Only levels 1 and 2 may be granted'],
+            'a level that is not a number' => [['admin_id' => 7, '--confirm-owner' => true, '--level' => 'high'], 'The level must be a whole number'],
         ];
     }
 

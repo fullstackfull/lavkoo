@@ -29,7 +29,8 @@
                     <div class="col-md-4 col-xl-3">
                         <div class="d-flex justify-content-between align-items-center border rounded px-3 py-2">
                             <h5 class="mb-0 font-weight-normal">{{ translate('Activate_Blog') }}</h5>
-                            <form action="{{ route('admin.blog.status-update') }}" method="post" class="blog-status-form"
+                            <form action="{{ route('admin.blog.status-update') }}" method="post"
+                                  class="blog-status-form no-reload-form"
                                   id="blog-custom-status-form" data-id="blog-custom-status-form">
                                 @csrf
                                 <label class="switcher" for="blog-update-status">
@@ -110,18 +111,3 @@
         </div>
     </div>
 @endsection
-@push('script')
-    <script>
-        $('.blog-status-form, .single-blog-status-form').on('submit', function (event) {
-            event.preventDefault();
-            $.ajax({
-                url: $(this).attr('action'),
-                method: 'POST',
-                data: $(this).serialize(),
-                success: function (response) {
-                    toastMagic.success(response.message);
-                },
-            });
-        });
-    </script>
-@endpush

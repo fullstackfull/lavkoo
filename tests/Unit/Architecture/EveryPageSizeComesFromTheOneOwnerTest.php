@@ -39,6 +39,20 @@ class EveryPageSizeComesFromTheOneOwnerTest extends TestCase
     private const THE_SETTING = 'pagination_limit';
 
     /**
+     * The same setting, by the name `WebConfigKey` holds it under: `WebConfigKey::PAGINATION_LIMIT`.
+     *
+     * Every read this census missed was written this way. The reader matched the first argument only as a quoted literal,
+     * and the four shapes its own self-check listed were all quoted literals too, so the self-check was blind in exactly the
+     * same way as the reader.
+     *
+     * A word of this spelling inside the call's brackets is a read whether it is reached through a class or stands as a
+     * global constant: being the argument is what makes it one, and a reader that insisted on the double colon would be
+     * blind to the bare form in the same way it was blind to this one. Outside a call of `getWebConfig()` the word is not
+     * read at all, which is what keeps `WebConfigKey`'s own declaration of it from counting.
+     */
+    private const THE_SETTINGS_CONSTANT = 'PAGINATION_LIMIT';
+
+    /**
      * The two files that may read it, and why each one may.
      *
      * `PagedList` is the owner: it reads the setting, casts it, and answers `DEFAULT_DATA_LIMIT` where the row is absent or
@@ -102,18 +116,52 @@ class EveryPageSizeComesFromTheOneOwnerTest extends TestCase
                     $lines[] = $token[2];
                     break;
                 }
+
+                if (is_array($next) && $next[0] === T_STRING && $next[1] === self::THE_SETTINGS_CONSTANT) {
+                    $lines[] = $token[2];
+                    break;
+                }
             }
         }
 
         return $lines;
     }
 
-    /** @return array<int, string> */
+    /**
+     * A file's PHP, with a Blade template's expressions turned into statements first.
+     *
+     * `token_get_all()` reads a `.blade.php` file as one lump of `T_INLINE_HTML`, because `{{ ... }}` is not PHP, so a read
+     * inside a Blade expression was invisible to this census however widely it walked. Comments go first, so a call named in
+     * `{{-- ... --}}` does not become a statement; then `{{ }}`, `{!! !!}` and `@php`/`@endphp` become PHP tags.
+     */
+    private function asPhp(string $source, string $file): string
+    {
+        if (!str_ends_with($file, '.blade.php')) {
+            return $source;
+        }
+
+        $source = (string) preg_replace('/\{\{--.*?--\}\}/s', '', $source);
+        $source = (string) preg_replace('/\{!!(.*?)!!\}/s', '<?php $1; ?>', $source);
+        $source = (string) preg_replace('/\{\{(.*?)\}\}/s', '<?php $1; ?>', $source);
+        $source = str_replace(['@php', '@endphp'], ['<?php', '?>'], $source);
+
+        return $source;
+    }
+
+    /**
+     * Every file that could hold a read, by repository-relative path.
+     *
+     * `resources/views` and `resources/themes` are walked as well as `app` and `Modules`, because a screen reads the setting
+     * from a Blade template as readily as from a controller, and one did. `resources/lang` is not: it holds the refusal
+     * sentences about the field, which name it and call nothing.
+     *
+     * @return array<int, string>
+     */
     private function everyPhpFile(): array
     {
         $found = [];
 
-        foreach (['app', 'Modules'] as $directory) {
+        foreach (['app', 'Modules', 'resources/views', 'resources/themes'] as $directory) {
             $iterator = new \RecursiveIteratorIterator(
                 new \RecursiveDirectoryIterator($this->repositoryRoot() . '/' . $directory, \FilesystemIterator::SKIP_DOTS),
             );
@@ -135,7 +183,9 @@ class EveryPageSizeComesFromTheOneOwnerTest extends TestCase
         $readers = [];
 
         foreach ($this->everyPhpFile() as $file) {
-            $lines = $this->readsOfTheSetting((string) file_get_contents($this->repositoryRoot() . '/' . $file));
+            $lines = $this->readsOfTheSetting(
+                $this->asPhp((string) file_get_contents($this->repositoryRoot() . '/' . $file), $file),
+            );
 
             if ($lines !== []) {
                 $readers[$file] = $lines;
@@ -198,7 +248,7 @@ class EveryPageSizeComesFromTheOneOwnerTest extends TestCase
         $missing = [];
 
         foreach ($this->everyPhpFile() as $file) {
-            if ($file === 'app/Enums/PagedList.php') {
+            if ($file === 'app/Enums/PagedList.php' || str_ends_with($file, '.blade.php')) {
                 continue;
             }
 
@@ -225,6 +275,9 @@ class EveryPageSizeComesFromTheOneOwnerTest extends TestCase
             'the positional argument' => "<?php \$a = f(dataLimit: getWebConfig('pagination_limit'));",
             'inside paginate' => "<?php \$a = \$q->paginate(getWebConfig(name: 'pagination_limit'));",
             'the ternary floor' => "<?php \$a = (int)(getWebConfig(name: 'pagination_limit') ? getWebConfig(name: 'pagination_limit') : 20);",
+            'the named class constant' => '<?php $a = f(dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT));',
+            'the positional class constant' => '<?php $a = f(dataLimit: getWebConfig(WebConfigKey::PAGINATION_LIMIT));',
+            'the constant with no class at all' => '<?php $a = f(dataLimit: getWebConfig(PAGINATION_LIMIT));',
         ];
 
         foreach ($shapes as $name => $source) {
@@ -238,10 +291,49 @@ class EveryPageSizeComesFromTheOneOwnerTest extends TestCase
             'a docblock' => "<?php /** Was `getWebConfig(name: 'pagination_limit')`. */\n\$a = 1;",
             'another setting' => "<?php \$a = getWebConfig(name: 'pagination_type');",
             'the name without a call' => "<?php \$a = ['pagination_limit' => 25];",
+            'the constant declared rather than read' => "<?php class K { const PAGINATION_LIMIT = 'pagination_limit'; }",
+            'the constant of another setting' => '<?php $a = getWebConfig(WebConfigKey::PAGINATION_TYPE);',
         ];
 
         foreach ($blind as $name => $source) {
             $this->assertSame([], $this->readsOfTheSetting($source), "the reader reads {$name} as a read of the setting");
         }
+    }
+
+    /**
+     * A read inside a Blade expression is seen, and one inside a Blade comment is not.
+     *
+     * `token_get_all()` reads a template as one lump of inline HTML, so before this the reader could walk
+     * `resources/views` all day and see nothing. The template this found -- the translation screen's `data-page-length`
+     * attribute -- wrote the setting as the quoted literal the reader had always matched; only the file it was in was
+     * out of reach.
+     */
+    public function test_the_reader_sees_a_read_inside_a_blade_expression(): void
+    {
+        $seen = [
+            'an echo' => "<span data-page-length=\"{{ getWebConfig(name:'pagination_limit') }}\"></span>",
+            'an unescaped echo' => '<span>{!! getWebConfig(name: WebConfigKey::PAGINATION_LIMIT) !!}</span>',
+            'a php block' => "@php \$size = getWebConfig(name: 'pagination_limit'); @endphp",
+        ];
+
+        foreach ($seen as $name => $source) {
+            $this->assertNotSame(
+                [],
+                $this->readsOfTheSetting($this->asPhp($source, 'x.blade.php')),
+                "the reader no longer sees {$name} in a template",
+            );
+        }
+
+        $this->assertSame(
+            [],
+            $this->readsOfTheSetting($this->asPhp("{{-- getWebConfig(name:'pagination_limit') is what this used to do --}}", 'x.blade.php')),
+            'the reader reads a Blade comment as a read of the setting',
+        );
+
+        $this->assertSame(
+            "<span data-page-length=\"{{ getWebConfig(name:'pagination_limit') }}\"></span>",
+            $this->asPhp("<span data-page-length=\"{{ getWebConfig(name:'pagination_limit') }}\"></span>", 'Controller.php'),
+            'a file that is not a template is rewritten before it is read',
+        );
     }
 }

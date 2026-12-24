@@ -399,6 +399,82 @@ class TheCharterStillSaysWhatItGrantsAndWhatItKeepsTest extends TestCase
         );
     }
 
+    /**
+     * The hub does not tell a session that GCC-20 code is unapproved (`m:1387`).
+     *
+     * The criterion is that README, STATUS and CLAUDE.md no longer contradict the charter. Round 19 measured one contradiction left
+     * and did not correct it: README's GCC-20 paragraph ended "Discovery only; no application-code changes approved", which the
+     * charter's section 3 item 2 answers by naming GCC-20 among the code a session may write in a feature branch. A session that
+     * read that sentence would write none of it. The correction keeps the superseded wording, as this hub keeps every other
+     * superseded instruction, so what is guarded is the ORDER and the MARKING, not the absence of the phrase: the grant must be
+     * read before the limit it replaced, and the limit must say it is history. STATUS is swept the same way -- it carries the
+     * charter at its own "Current instruction" line, and a future edit that put a bare prohibition back would turn this red.
+     */
+    public function test_the_hub_does_not_tell_a_session_that_gcc_20_code_is_unapproved(): void
+    {
+        $superseded = 'no application-code changes approved';
+        $charterName = basename(self::CHARTER);
+
+        foreach (['docs/gcc/README.md', 'docs/gcc/STATUS.md'] as $relative) {
+            $path = dirname(__DIR__, 3) . '/' . $relative;
+            $this->assertFileExists($path, $relative . ' is read before anything else in this programme');
+
+            $text = (string) file_get_contents($path);
+            $limitAt = strpos($text, $superseded);
+
+            if ($limitAt === false) {
+                continue;
+            }
+
+            $charterAt = strpos($text, $charterName);
+
+            $this->assertNotFalse(
+                $charterAt,
+                $relative . ' says code changes are unapproved and names the charter nowhere, so a session reads the limit alone',
+            );
+            $this->assertLessThan(
+                $limitAt,
+                $charterAt,
+                $relative . ' puts "' . $superseded . '" before the charter that supersedes it, and a session reads in order',
+            );
+
+            $line = $this->lineHolding($text, $limitAt);
+
+            $this->assertMatchesRegularExpression(
+                '/\b(Historical|superseded)\b/i',
+                $line,
+                $relative . ' still states "' . $superseded . '" as a live limit: the line does not mark it as superseded',
+            );
+        }
+
+        $readme = (string) file_get_contents(dirname(__DIR__, 3) . '/docs/gcc/README.md');
+        $sectionAt = strpos($readme, '## New scope: GCC-20');
+
+        $this->assertNotFalse($sectionAt, 'the hub no longer carries the GCC-20 section this criterion is about');
+
+        $section = substr($readme, $sectionAt, 1600);
+
+        $this->assertStringContainsString(
+            $charterName,
+            $section,
+            'the GCC-20 paragraph names the charter nowhere, so it cannot say which of its words still stand',
+        );
+        $this->assertStringContainsString(
+            'merge and release stay unapproved',
+            $section,
+            'the GCC-20 paragraph grants isolated-branch work without keeping merge and release out, which reads as more than the charter gives',
+        );
+    }
+
+    private function lineHolding(string $text, int $offset): string
+    {
+        $start = strrpos(substr($text, 0, $offset), "\n");
+        $start = $start === false ? 0 : $start + 1;
+        $end = strpos($text, "\n", $offset);
+
+        return substr($text, $start, ($end === false ? strlen($text) : $end) - $start);
+    }
+
     private function charter(): string
     {
         $path = dirname(__DIR__, 3) . '/' . self::CHARTER;

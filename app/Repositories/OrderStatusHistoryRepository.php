@@ -41,7 +41,9 @@ class OrderStatusHistoryRepository implements OrderStatusHistoryRepositoryInterf
 
     public function update(string $id, array $data): bool
     {
-        return $this->orderStatusHistory->find($id)->update($data);
+        $orderStatusHistory = $this->orderStatusHistory->find($id);
+
+        return $orderStatusHistory ? $orderStatusHistory->update($data) : false;
     }
 
     public function delete(array $params): bool

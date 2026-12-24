@@ -20,12 +20,14 @@
                                         <span class="opacity-75">
                                             {{ translate('Price') }}:
                                         </span>
-                                        <strong>{{ webCurrencyConverter(amount:
-                                            $product->unit_price-(getProductDiscount(product: $product, price: $product->unit_price))) }}
+                                        <strong>{{ withinTheMarketOfProduct(
+                                            product: $product,
+                                            callback: fn () => webCurrencyConverter(amount: $product->unit_price - getProductDiscount(product: $product, price: $product->unit_price)),
+                                        ) }}
                                         </strong>
                                          @if($product->discount > 0)
                                             <del class="opacity-75">
-                                            {{ webCurrencyConverter(amount: $product->unit_price) }}
+                                            {{ withinTheMarketOfProduct(product: $product, callback: fn () => webCurrencyConverter(amount: $product->unit_price)) }}
                                         </del>
                                         @endif
                                     </span>

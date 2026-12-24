@@ -28,7 +28,8 @@ use Tests\TestCase;
  *
  * It also reads the SALE RULE half of the register (D1-16): a till says it asks `PointOfSaleSaleRule` and must call it, a creator behind
  * the route gate must be one whose routes carry `storefront.sellable`, and a creator that materialises an obligation rather than making a
- * new sale must say why -- which I2-09 settled for the sales channels and left open only for a PAUSED country.
+ * new sale must say why -- which I2-09 settled for the sales channels: an order placed before the stop goes on being processed, and one
+ * placed after it is held for a person where the setting of `OrderPlacedAfterTheStop` says so.
  *
  * The till half asserts that the CALL is there, not that it refuses anything: `gcc.storefronts.sale_gate.at_the_till` ships off and
  * `config/gcc.php` says why, so these assertions hold for the wiring while the behaviour stays today's. What the rule does once the key is

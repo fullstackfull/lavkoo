@@ -43,7 +43,8 @@ class EmergencyContactRequest extends FormRequest
                 $id = $this->route('id');
                 $exists = EmergencyContact::where('country_code', $this->input('country_code'))
                     ->where('phone', $this->input('phone'))
-                    ->where('user_id', auth('admin')->id())
+                    // `user_id` 0 is the platform's own contact: what this screen adds and updates, and what its list reads.
+                    ->where('user_id', 0)
                     ->when($id, function ($query) use ($id) {
                         $query->where('id', '!=', $id);
                     })

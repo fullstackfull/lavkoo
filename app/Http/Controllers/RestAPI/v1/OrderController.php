@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\RestAPI\v1;
 
+use App\Services\Identity\GuestIdentifier;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Services\Payments\CheckoutCurrency;
 use App\Enums\Address\AddressChannel;
@@ -69,6 +70,7 @@ class OrderController extends Controller
         private readonly DigitalProductFileService $digitalFiles,
         private readonly DigitalFileAddressService $digitalFileAddresses,
         private readonly StorefrontCurrency $storefrontCurrency,
+        private readonly GuestIdentifier $guests,
     )
     {
     }
@@ -525,6 +527,10 @@ class OrderController extends Controller
 
     public function placeOrderByWallet(Request $request): JsonResponse
     {
+        // This route asks for a customer's token and for no guest, so `APIGuestMiddleware` does not stand in front of it, and the address
+        // of a guest the request names is read below all the same.
+        $this->guests->forgetAGuestTheCallerCannotProve(request: $request);
+
         $cartGroupIds = CartManager::get_cart_group_ids(request: $request, type: 'checked');
         $carts = Cart::whereHas('product', function ($query) {
             return $query->active();
@@ -653,24 +659,19 @@ class OrderController extends Controller
         }
 
         if ($order_details->delivery_status == 'delivered') {
-            $order = Order::find($order_details->order_id);
-            $total_product_price = 0;
+            // The line's subtotal and its share of the order's coupon come from the one reader that asks whether the order's
+            // product total is greater than zero. The copy of that arithmetic which stood here divided by the total without
+            // asking, so a fully discounted order -- a coupon with no minimum on a cart that totals nothing -- was a
+            // DivisionByZeroError and a 500. This method already called the reader for the refundable amount.
             $data = [];
-            foreach ($order->details as $key => $or_d) {
-                $total_product_price += ($or_d->qty * $or_d->price) + $or_d->tax - $or_d->discount;
-            }
-
-            $subtotal = ($order_details->price * $order_details->qty) - $order_details->discount + $order_details->tax;
-            $coupon_discount = ($order->discount_amount * $subtotal) / $total_product_price;
-
             $refundInfo = OrderManager::getRefundDetailsForSingleOrderDetails(orderDetailsId: $request['order_details_id']);
 
             $data['product_price'] = $order_details->price;
             $data['quntity'] = $order_details->qty;
             $data['product_total_discount'] = $order_details->discount;
             $data['product_total_tax'] = $order_details->tax;
-            $data['subtotal'] = $subtotal;
-            $data['coupon_discount'] = $coupon_discount;
+            $data['subtotal'] = $refundInfo['sub_total'];
+            $data['coupon_discount'] = $refundInfo['coupon_discount'];
             $data['refund_amount'] = $refundInfo['total_refundable_amount'];
             $data['referral_discount'] = $refundInfo['referral_discount'];
 
@@ -776,22 +777,18 @@ class OrderController extends Controller
 
         $order = Order::find($orderDetails->order_id);
 
-        $total_product_price = 0;
+        // One read of the one reader, for the three figures it works out: the copy of its arithmetic that stood here divided
+        // the order's product total without asking whether it was zero, which it is for a fully discounted order.
         $data = [];
-        foreach ($order->details as $key => $or_d) {
-            $total_product_price += ($or_d->qty * $or_d->price) + $or_d->tax - $or_d->discount;
-        }
-
-        $subtotal = ($orderDetails->price * $orderDetails->qty) - $orderDetails->discount + $orderDetails->tax;
-        $coupon_discount = ($order->discount_amount * $subtotal) / $total_product_price;
+        $refundInfo = OrderManager::getRefundDetailsForSingleOrderDetails(orderDetailsId: $orderDetails['id']);
 
         $data['product_price'] = $orderDetails->price;
         $data['quntity'] = $orderDetails->qty;
         $data['product_total_discount'] = $orderDetails->discount;
         $data['product_total_tax'] = $orderDetails->tax;
-        $data['subtotal'] = $subtotal;
-        $data['coupon_discount'] = $coupon_discount;
-        $data['refund_amount'] = OrderManager::getRefundDetailsForSingleOrderDetails(orderDetailsId: $orderDetails['id'])['total_refundable_amount'];
+        $data['subtotal'] = $refundInfo['sub_total'];
+        $data['coupon_discount'] = $refundInfo['coupon_discount'];
+        $data['refund_amount'] = $refundInfo['total_refundable_amount'];
         $data['refund_request'] = $refund;
         $data['order_place_date'] = $order->created_at;
         $data['referral_discount'] = $order?->refer_and_earn_discount ?? 0;

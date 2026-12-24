@@ -25,7 +25,6 @@ use App\Contracts\Repositories\TranslationRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Contracts\Repositories\WishlistRepositoryInterface;
 use App\Enums\PagedList;
-use App\Enums\WebConfigKey;
 use App\Events\ProductRequestStatusUpdateEvent;
 use App\Exports\ProductListExport;
 use App\Exports\RestockProductListExport;
@@ -56,8 +55,8 @@ use App\Services\Catalog\ProductCopyToCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Utils\CartManager;
 use App\Utils\ProductManager;
+use App\Utils\DateRangeFilter;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
-use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -142,7 +141,7 @@ class ProductController extends BaseController
 
         $subCategories = collect();
         $subSubCategories = collect();
-        $paginationLimit = getWebConfig(name: WebConfigKey::PAGINATION_LIMIT) ? getWebConfig(name: WebConfigKey::PAGINATION_LIMIT) : 25;
+        $paginationLimit = PagedList::sizeOrTheShopsDefault();
 
         $filterWhereIn = ProductManager::getSortFilterWhereInArrays(request: $request);
         $products = $this->productRepo->getWebListWithScope(
@@ -190,8 +189,8 @@ class ProductController extends BaseController
             orderBy: ['name' => 'desc'],
             dataLimit: 'all',
         );
-        $languages = getWebConfig(name: 'pnc_language') ?? null;
-        $defaultLanguage = $languages[0];
+        $languages = webConfigList(name: 'pnc_language');
+        $defaultLanguage = $languages[0] ?? getDefaultLanguage();
         $digitalProductFileTypes = ['audio', 'video', 'document', 'software'];
         $digitalProductAuthors = $this->authorRepo->getListWhere(dataLimit: 'all');
         $publishingHouseList = $this->publishingHouseRepo->getListWhere(dataLimit: 'all');
@@ -345,7 +344,7 @@ class ProductController extends BaseController
         $brands = $this->brandRepo->getListWhere(dataLimit: 'all');
         $brandSetting = getWebConfig(name: 'product_brand');
         $digitalProductSetting = getWebConfig(name: 'digital_product');
-        $languages = getWebConfig(name: 'pnc_language') ?? null;
+        $languages = webConfigList(name: 'pnc_language');
         $colors = $this->colorRepo->getList(orderBy: ['name' => 'desc'], dataLimit: 'all');
         $attributes = $this->attributeRepo->getListOfferedIn(
             storefrontCountry: ProductCountry::countryOfForm(product: $product),
@@ -353,7 +352,7 @@ class ProductController extends BaseController
             orderBy: ['name' => 'desc'],
             dataLimit: 'all',
         );
-        $defaultLanguage = $languages[0];
+        $defaultLanguage = $languages[0] ?? getDefaultLanguage();
         $digitalProductFileTypes = ['audio', 'video', 'document', 'software'];
         $digitalProductAuthors = $this->authorRepo->getListWhere(dataLimit: 'all');
         $publishingHouseList = $this->publishingHouseRepo->getListWhere(dataLimit: 'all');
@@ -862,7 +861,7 @@ class ProductController extends BaseController
         } elseif ($sortOrderQty == 'default') {
             $orderBy = ['id' => 'asc'];
         }
-        $products = $this->productRepo->getStockLimitListWhere(orderBy: $orderBy, searchValue: $searchValue, filters: $filters, withCount: $withCount, dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT));
+        $products = $this->productRepo->getStockLimitListWhere(orderBy: $orderBy, searchValue: $searchValue, filters: $filters, withCount: $withCount, dataLimit: PagedList::sizeOrTheShopsDefault());
         return view('admin-views.product.stock-limit-list', compact('products', 'searchValue', 'status', 'sortOrderQty', 'stockLimit'));
     }
 
@@ -1040,12 +1039,12 @@ class ProductController extends BaseController
 
         $subCategories = collect();
         $subSubCategories = collect();
-        $paginationLimit = getWebConfig(name: WebConfigKey::PAGINATION_LIMIT) ? getWebConfig(name: WebConfigKey::PAGINATION_LIMIT) : 25;
+        $paginationLimit = PagedList::sizeOrTheShopsDefault();
         $sellers = $this->sellerRepo->getByStatusExcept(status: 'pending', relations: ['shop'], paginateBy: $paginationLimit);
         $brands = $this->brandRepo->getListWhere(orderBy: ['id' => 'desc'], dataLimit: 'all');
         $categories = $this->categoryRepo->getListWhere(filters: ['position' => 0], relations: ['childes.childes'], dataLimit: 'all');
 
-        $products = $this->productRepo->getListWhere(orderBy: ['id' => 'desc'], searchValue: $searchValue, filters: $filters, dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT));
+        $products = $this->productRepo->getListWhere(orderBy: ['id' => 'desc'], searchValue: $searchValue, filters: $filters, dataLimit: $paginationLimit);
         return view('admin-views.product.updated-product-list', compact(
             'products',
             'searchValue',
@@ -1228,7 +1227,7 @@ class ProductController extends BaseController
                 return $query->with(['tax'])->wherehas('tax', function ($query) {
                     return $query->where('is_active', 1);
                 });
-            }], dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT));
+            }], dataLimit: PagedList::sizeOrTheShopsDefault());
 
         $products->map(function ($product) {
             if ($product->product_type == 'physical' && count(json_decode($product->choice_options)) > 0 || count(json_decode($product->colors)) > 0) {
@@ -1323,19 +1322,13 @@ class ProductController extends BaseController
         $endDate = '';
         $subCategories = collect();
 
-        try {
-            if (!empty($restockDate)) {
-                $dates = explode(' - ', $restockDate);
-                if (count($dates) !== 2 || !checkDateFormatInMDY($dates[0]) || !checkDateFormatInMDY($dates[1])) {
-                    ToastMagic::error(translate('Invalid_date_range_format'));
-                    return redirect()->back();
-                }
-                $startDate = Carbon::createFromFormat('d M Y', $dates[0])->startOfDay();
-                $endDate = Carbon::createFromFormat('d M Y', $dates[1])->endOfDay();
+        if (!empty($restockDate)) {
+            $range = DateRangeFilter::fromMDY(value: $restockDate);
+            if (!$range) {
+                ToastMagic::error(translate('Invalid_date_range_format'));
+                return redirect()->back();
             }
-        } catch (\Exception $exception) {
-            ToastMagic::error(translate('Invalid_date_range_format'));
-            return redirect()->back();
+            [$startDate, $endDate] = $range;
         }
 
         $restockProducts = $this->restockProductRepo->getListWhereBetween(
@@ -1345,7 +1338,7 @@ class ProductController extends BaseController
             relations: ['product'],
             whereBetween: 'created_at',
             whereBetweenFilters: $startDate && $endDate ? [$startDate, $endDate] : [],
-            dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT),
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
         $brands = $this->brandRepo->getListWhere(filters: ['status' => 1], dataLimit: 'all');
         $categories = $this->categoryRepo->getListWhere(filters: ['position' => 0], dataLimit: 'all');
@@ -1379,10 +1372,9 @@ class ProductController extends BaseController
         $restockDate = $this->stringOr($request['restock_date']);
         $startDate = '';
         $endDate = '';
-        if (!empty($restockDate)) {
-            $dates = explode(' - ', $restockDate);
-            $startDate = Carbon::createFromFormat('m/d/Y', $dates[0])->startOfDay();
-            $endDate = Carbon::createFromFormat('m/d/Y', $dates[1])->endOfDay();
+        $range = DateRangeFilter::fromMDY(value: $restockDate);
+        if ($range) {
+            [$startDate, $endDate] = $range;
         }
 
         $restockProducts = $this->restockProductRepo->getListWhereBetween(

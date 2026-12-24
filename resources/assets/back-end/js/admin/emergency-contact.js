@@ -20,28 +20,12 @@ $("#customFileEg1").change(function () {
     readURL(this);
 });
 
-$('.contact_status_form').on('submit', function (event){
-    event.preventDefault();
-    $.ajaxSetup({
-        headers: {
-            'X-CSRF-TOKEN': $('meta[name="_token"]').attr('content')
-        }
-    });
-    $.ajax({
-        url:$(this).attr('action'),
-        method: 'POST',
-        data: $(this).serialize(),
-        success: function (data) {
-            if(data.fail === 1 )
-            {
-                toastMagic.info(data.message);
-            }else{
-                toastMagic.success(data.message);
-            }
-
-        }
-    });
-});
+/*
+ * The admin page's switch is a `.no-reload-form`, submitted by the shared handler in
+ * public/assets/backend/admin/js/custom.js, which reads the `fail` key this screen answers. The
+ * `.contact_status_form` handler that used to live here was bound to a class no admin view carries;
+ * the vendor page still carries it, so its own file keeps that handler.
+ */
 $('.emergency-contact-update-view').on('click',function (){
     $.ajax({
         url: $(this).data('action'),

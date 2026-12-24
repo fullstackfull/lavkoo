@@ -36,7 +36,7 @@ final class PlatformAdminAuditChain
             'token_id' => $tokenId,
             'ip' => $ip,
             'user_agent' => $userAgent,
-            'context' => $context === null ? null : self::sortedByKey(value: $context),
+            'context' => $context === null ? null : self::keysSortedAtEveryDepth(value: $context),
             'created_at' => $createdAt,
             'prev_hash' => $previousHash,
         ], self::JSON_FLAGS));
@@ -71,13 +71,20 @@ final class PlatformAdminAuditChain
     }
 
     /**
+     * The same object with the keys of every map in it sorted, and the order of every list left alone.
+     *
+     * Public because the hash is not the only thing that has to be the same whichever engine stored the line: MySQL 8's
+     * `json` type hands an object's keys back ordered by length and then bytewise, whatever order they were written in,
+     * so an answer that passes a stored context on to a client reads differently there than on SQLite or MariaDB unless
+     * it comes through here first.
+     *
      * @param array<array-key, mixed> $value
      *
      * @return array<array-key, mixed>
      */
-    private static function sortedByKey(array $value): array
+    public static function keysSortedAtEveryDepth(array $value): array
     {
-        $sorted = array_map(static fn (mixed $item): mixed => is_array($item) ? self::sortedByKey(value: $item) : $item, $value);
+        $sorted = array_map(static fn (mixed $item): mixed => is_array($item) ? self::keysSortedAtEveryDepth(value: $item) : $item, $value);
 
         if (!array_is_list($sorted)) {
             ksort($sorted, SORT_STRING);

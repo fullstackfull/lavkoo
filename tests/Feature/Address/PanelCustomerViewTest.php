@@ -4,13 +4,24 @@ namespace Tests\Feature\Address;
 
 use App\Models\User;
 use App\Services\Address\AddressSchema;
+use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\RendersAPageWithoutItsAddedLines;
 
 /**
  * The saved addresses on a customer's page in the admin panel: the structured fields of the new addresses, a flag on the old Saudi ones
- * that must be completed before they can ship again, and nobody else's addresses.
+ * that must be completed before they can ship again, and nobody else's addresses. And the points figure beside them, which says why it is
+ * below zero when it is.
  */
 class PanelCustomerViewTest extends PanelAddressTestCase
 {
+    use RendersAPageWithoutItsAddedLines;
+
+    private const VIEW = 'admin-views.customer.customer-view';
+
+    /** The lines the page's view gained under the points figure, the whole of each line taken. */
+    private const REASON_LINES = '/^[ \t]*@if \([^\n]* < 0\)\n.*?^[ \t]*@endif\n/ms';
+
     private int $customerId;
 
     protected function setUp(): void
@@ -22,6 +33,11 @@ class PanelCustomerViewTest extends PanelAddressTestCase
         $this->customerId = User::unguarded(static fn () => User::create(['f_name' => 'Sara', 'l_name' => 'Alharbi', 'email' => 'sara@example.test', 'phone' => '0551234567']))->id;
     }
 
+    private function pageOfTheCustomer(): string
+    {
+        return (string) $this->get(route('admin.customer.view', ['user_id' => $this->customerId]))->assertOk()->getContent();
+    }
+
     /**
      * The addresses listed on the page, oldest first: the label and value of each row, and whether it carries the "needs completion" flag.
      *
@@ -29,7 +45,7 @@ class PanelCustomerViewTest extends PanelAddressTestCase
      */
     private function savedAddresses(): array
     {
-        $html = (string) $this->get(route('admin.customer.view', ['user_id' => $this->customerId]))->assertOk()->getContent();
+        $html = $this->pageOfTheCustomer();
         $start = strpos($html, 'id="savedAddressOffcanvas"');
         $this->assertNotFalse($start);
         $blocks = array_slice(explode('<div class="p-2 bg-section rounded mb-3 mb-sm-20">', substr($html, $start)), 1);
@@ -108,5 +124,52 @@ class PanelCustomerViewTest extends PanelAddressTestCase
 
         $this->assertCount(1, $listed);
         $this->assertSame('Mine 1', $listed[0]['rows']['Address']);
+    }
+
+    // ---- the points figure -------------------------------------------------------------------------------------------------------
+
+    private function givePoints(float|int|null $points): void
+    {
+        DB::table('users')->where('id', $this->customerId)->update(['loyalty_point' => $points]);
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function languagesOfThePanel(): array
+    {
+        return [
+            'English' => ['en', 'A refund took back more points than the customer still had. New points pay it off first.'],
+            'Arabic' => ['sa', 'سُحبت من العميل عند استرداد أحد طلباته نقاط أكثر مما بقي لديه، والنقاط الجديدة تسدّد هذا الفرق أولًا.'],
+        ];
+    }
+
+    #[DataProvider('languagesOfThePanel')]
+    public function test_a_points_balance_below_zero_says_why_under_its_figure(string $language, string $reason): void
+    {
+        $this->givePoints(-20);
+        $this->withSession(['local' => $language]);
+
+        $page = $this->pageOfTheCustomer();
+
+        $figureLabelAndReason = '/<h2[^>]*>-20<\/h2>\s*<p[^>]*>[^<]+<\/p>\s*<p[^>]*>\s*<i[^>]*><\/i>\s*<span>' . preg_quote($reason, '/') . '<\/span>/u';
+        $this->assertMatchesRegularExpression($figureLabelAndReason, $page);
+        $this->assertSame(1, substr_count($page, $reason), 'and nowhere else on the page');
+    }
+
+    /** @return array<string, array{float|int|null}> */
+    public static function pointsThatAreNotBelowZero(): array
+    {
+        return ['above zero' => [50], 'a part of a point' => [0.5], 'zero' => [0], 'none recorded' => [null]];
+    }
+
+    /** What the page of every other customer was before the reason was written is what it still is. */
+    #[DataProvider('pointsThatAreNotBelowZero')]
+    public function test_a_points_balance_that_is_not_below_zero_leaves_the_page_byte_for_byte_as_it_was(float|int|null $points): void
+    {
+        $this->givePoints($points);
+
+        $before = $this->pageWithoutTheAddedLines(view: self::VIEW, addedLines: self::REASON_LINES, page: $this->pageOfTheCustomer(...));
+
+        $this->assertStringContainsString('Loyalty point', $before);
+        $this->assertSame($before, $this->pageOfTheCustomer());
     }
 }

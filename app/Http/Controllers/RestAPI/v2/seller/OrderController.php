@@ -5,6 +5,7 @@ namespace App\Http\Controllers\RestAPI\v2\seller;
 use App\Services\DigitalProductFileService;
 use App\Services\Loyalty\DeliveryEarnFacts;
 use App\Services\Loyalty\TheOrdersLoyaltyReward;
+use App\Services\Loyalty\WhatPointsAreCountedFrom;
 use App\Services\Loyalty\WhenADeliveryEarnsPoints;
 use App\Services\DeliveryManWalletService;
 use App\Services\Refund\RefundClaims;
@@ -17,7 +18,6 @@ use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\ReferralCustomer;
 use App\Traits\CommonTrait;
-use App\Utils\Convert;
 use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use App\Utils\OrderManager;
@@ -239,7 +239,11 @@ class OrderController extends Controller
         if (!$order) {
             return response()->json(['success' => 0, 'message' => translate('Order_not_found')], 404);
         }
-        if (empty($order->customer)) {
+        // `Order::customer()` is `belongsTo(User::class, 'customer_id')` and a guest order carries a guest id in that column, so the relation
+        // is null for every guest order as well as for a customer whose account was deleted. Asking `empty($order->customer)` alone told a
+        // seller that the account of a buyer who never had one had been deleted, and no guest order could be moved out of pending at all.
+        // v3's `order_detail_status` has always asked both halves.
+        if (!$order->is_guest && empty($order->customer)) {
             return response()->json(['success' => 0, 'message' => translate("Customer account has been deleted. you can't update status!")], 202);
         }
 
@@ -345,8 +349,17 @@ class OrderController extends Controller
             hasSeller: $order->seller_id !== null,
         ));
 
-        if ($earns) {
-            $credit = static fn (): bool => CustomerManager::create_loyalty_point_transaction($order->customer_id, $order->id, Convert::default($order->order_amount - $order->shipping_cost), 'order_place', origin: LedgerOrigin::order(id: $order->id));
+        // The money the points are counted from, or nothing where the store holds no factor to convert at: see
+        // {@see \App\Services\Loyalty\WhatPointsAreCountedFrom}. The order is delivered, settled and the courier paid by the lines
+        // above, so a missing rate sets the points aside and records them rather than undoing a delivery that happened.
+        $earnedOn = WhatPointsAreCountedFrom::theOrdersMoney(
+            orderId: $order->id,
+            beforeConversion: $order->order_amount - $order->shipping_cost,
+            surface: 'seller_api_v2.order_detail_status',
+        );
+
+        if ($earns && $earnedOn !== null) {
+            $credit = static fn (): bool => CustomerManager::create_loyalty_point_transaction($order->customer_id, $order->id, $earnedOn, 'order_place', origin: LedgerOrigin::order(id: $order->id));
 
             // Behind `gcc.loyalty.a_seller_delivery_claims_its_reward_row` the reward row is CLAIMED first, and inside the transaction that
             // pays, so one order earns once and a credit that fails gives the claim back (IDEM-08, RefundClaims). The row is known to be

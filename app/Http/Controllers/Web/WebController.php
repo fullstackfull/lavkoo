@@ -46,7 +46,6 @@ use App\Services\Marketing\MarketingMarket;
 use App\Models\OrderDetail;
 use App\Models\Review;
 use App\Models\Brand;
-use App\Models\BusinessSetting;
 use App\Models\Cart;
 use App\Models\CartShipping;
 use App\Models\Category;
@@ -1337,7 +1336,7 @@ class WebController extends Controller
 
     public function viewWishlist(Request $request): View
     {
-        $brand_setting = BusinessSetting::where('type', 'product_brand')->first()->value;
+        $brand_setting = getWebConfig(name: 'product_brand');
 
         $wishlists = Wishlist::with([
                 'productFullInfo' => function ($query) {
@@ -1423,7 +1422,7 @@ class WebController extends Controller
         $this->wishlist->where(['product_id' => $request['id'], 'customer_id' => auth('customer')->id()])->delete();
         $data = translate('product_has_been_remove_from_wishlist') . '!';
         $wishlists = $this->wishlist->where('customer_id', auth('customer')->id())->paginate(15);
-        $brand_setting = BusinessSetting::where('type', 'product_brand')->first()->value;
+        $brand_setting = getWebConfig(name: 'product_brand');
         session()->forget('wish_list');
         session()->put('wish_list', $this->wishlist->whereHas('product', function ($query) {
             return $query->active();

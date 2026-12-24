@@ -54,7 +54,11 @@ class ProductReportController extends Controller
                 'pending_product_count' => $report['counts']['pending'],
             ],
             'total_product_sale' => $report['totals']['sold_quantity'],
-            'total_discount_given' => $report['totals']['discount_given'],
+            'discount_blocks' => $this->reports->discountGivenInBlocks(
+                sellerId: $sellerId,
+                window: $window,
+                discountGiven: $report['totals']['discount_given'],
+            ),
             'chart_data' => ['total_product' => $report['chart']],
             'chartDataTotalProductLabel' => $report['chart_labels'],
             'search' => $search,

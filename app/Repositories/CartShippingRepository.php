@@ -42,7 +42,9 @@ class CartShippingRepository implements CartShippingRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->cartShipping->find($id)->update($data);
+        $cartShipping = $this->cartShipping->find($id);
+
+        return $cartShipping ? $cartShipping->update($data) : false;
     }
 
     public function updateWhere(array $params, array $data): bool

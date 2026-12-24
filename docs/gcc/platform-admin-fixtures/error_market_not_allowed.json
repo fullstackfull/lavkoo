@@ -1,0 +1,11 @@
+{
+    "status": 403,
+    "body": {
+        "errors": [
+            {
+                "code": "market_not_allowed",
+                "message": "This account may not see that market."
+            }
+        ]
+    }
+}

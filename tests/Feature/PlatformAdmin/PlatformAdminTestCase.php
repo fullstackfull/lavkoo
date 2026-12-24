@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\BuildsPlatformAdminWorld;
@@ -34,7 +35,25 @@ abstract class PlatformAdminTestCase extends TestCase
      * Declared here and not once per test file. Two files kept their own copy, and adding the three drill-downs of L-13 made one of them fail with a 422
      * where its subject was what a read WRITES -- a failure that says nothing about the thing the test is for. The next one-market route is declared once.
      */
+    /**
+     * The store tables an act of level 2 writes to (GCC-20 daily operations), read by {@see ownTables} so that a comparison of "before" and "after"
+     * covers the business rows this API can now change and not only its own.
+     */
+    protected const SUBJECTS_OF_DAILY_OPERATIONS = [
+        'support_tickets',
+        'platform_stock_reviews',
+        'platform_alert_acknowledgements',
+        'platform_market_notes',
+        'platform_market_settings',
+        'platform_seller_task_approvals',
+    ];
+
     protected const ONE_MARKET_ROUTES = [
+        'platform_admin.support_issues.view',
+        'platform_admin.stock_reviews.view',
+        'platform_admin.market_notes.view',
+        'platform_admin.market_settings.view',
+        'platform_admin.seller_task_approvals.view',
         'platform_admin.reports.view',
         'platform_admin.exports.orders',
         'platform_admin.orders.view',
@@ -140,11 +159,13 @@ abstract class PlatformAdminTestCase extends TestCase
      * (`PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT`), so a walk of every route with such a token meets a 403 on the newest parts. A test about
      * routes rather than about capabilities wants this one.
      *
+     * @param array<string, mixed> $adminOverrides columns of `admins`, for a test whose answer carries one of them (ContractFixturesTest pins the name)
+     *
      * @return array<string, mixed>
      */
-    protected function platformAdminWithEveryCapability(?array $countries = null): array
+    protected function platformAdminWithEveryCapability(?array $countries = null, array $adminOverrides = []): array
     {
-        return $this->platformAdmin($countries, grantOverrides: ['capabilities' => json_encode(PlatformAdminGrant::CAPABILITIES)]);
+        return $this->platformAdmin($countries, adminOverrides: $adminOverrides, grantOverrides: ['capabilities' => json_encode(PlatformAdminGrant::CAPABILITIES)]);
     }
 
     /** An admin with a grant: every market unless countries are given. */
@@ -205,6 +226,61 @@ abstract class PlatformAdminTestCase extends TestCase
         return $routes;
     }
 
+    /**
+     * The LEVEL a route's own middleware asks for (`platform_admin_level:2`), or {@see PlatformAdminGrant::LEVEL_MONITOR} for a route that carries none.
+     *
+     * Read from the route rather than kept in a list beside it, so that a walk of the route table reaches a route added later at the level that route
+     * itself declares. A walk that minted one token at level 1 would read a level-2 route's 403 as the thing it was testing, which is how a test comes
+     * to pass for the wrong reason.
+     */
+    protected function levelAskedBy(RoutingRoute $route): int
+    {
+        foreach ($route->gatherMiddleware() as $middleware) {
+            if (is_string($middleware) && str_starts_with($middleware, 'platform_admin_level:')) {
+                return (int) substr($middleware, strlen('platform_admin_level:'));
+            }
+        }
+
+        return PlatformAdminGrant::LEVEL_MONITOR;
+    }
+
+    /**
+     * One bearer token per grantable level, each for its own admin, so a walk of the route table can ask every route at the level it needs and no
+     * higher -- which is what keeps such a walk a statement about the thing it is for and not about the level.
+     *
+     * @param list<string>|null $countries null is every market
+     * @param list<string>|null $capabilities null names every capability there is
+     * @param array<string, mixed> $grantOverrides
+     *
+     * @return array<int, string> the level, to the token of an admin at that level
+     */
+    protected function tokensForEveryLevel(?array $countries = null, ?array $capabilities = null, array $grantOverrides = []): array
+    {
+        $tokens = [];
+
+        foreach (PlatformAdminGrant::LEVELS_THAT_MAY_BE_GRANTED as $level) {
+            $tokens[$level] = $this->mintToken($this->platformAdmin($countries, grantOverrides: array_merge([
+                'level' => $level,
+                'capabilities' => json_encode($capabilities ?? PlatformAdminGrant::CAPABILITIES),
+            ], $grantOverrides)));
+        }
+
+        return $tokens;
+    }
+
+    /**
+     * The token of {@see tokensForEveryLevel} that reaches this route: the one at the level the route asks for.
+     *
+     * @param array<int, string> $tokensByLevel
+     */
+    protected function tokenReaching(RoutingRoute $route, array $tokensByLevel): string
+    {
+        $level = $this->levelAskedBy($route);
+        $this->assertArrayHasKey($level, $tokensByLevel, 'a route asks for a level no grant may be made at: ' . $route->uri());
+
+        return $tokensByLevel[$level];
+    }
+
     /** @return array{0: string, 1: string} the method and the address of a request to the route, its parameters filled with an id */
     protected function requestTo(RoutingRoute $route): array
     {
@@ -241,6 +317,14 @@ abstract class PlatformAdminTestCase extends TestCase
             $rows[$table] = DB::table($table)->orderBy('id')->get();
         }
         $rows['admins'] = DB::table('admins')->orderBy('id')->get();
+
+        // The tables the ACTS of level 2 write to (GCC-20), so that "a refused request wrote nothing" means what it says now that this API has acts.
+        // Before these were here, a walk could have shown every route refusing while one of them quietly assigned a support issue.
+        foreach (self::SUBJECTS_OF_DAILY_OPERATIONS as $table) {
+            if (Schema::hasTable($table)) {
+                $rows[$table] = DB::table($table)->orderBy('id')->get();
+            }
+        }
 
         return json_encode($rows);
     }

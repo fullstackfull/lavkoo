@@ -1,0 +1,50 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "market": "SA",
+            "generated_at": "2026-11-17T06:00:00Z",
+            "window": {
+                "from": "2026-10-19",
+                "to": "2026-11-17",
+                "days": 30,
+                "clamped": false,
+                "timezone": "Asia/Dhaka"
+            },
+            "legal_entity": {
+                "id": 1,
+                "name": "Lavkoo Arabia Trading Co.",
+                "trade_name": "Lavkoo"
+            },
+            "orders": {
+                "total": 5,
+                "by_status": {
+                    "confirmed": 1,
+                    "delivered": 2,
+                    "pending": 1,
+                    "processing": 1
+                }
+            },
+            "returns": {
+                "refund_requests": 2,
+                "pending": 1
+            },
+            "sales": {
+                "by_currency": null,
+                "reason": "order_currency_not_recorded"
+            },
+            "payments": {
+                "by_method": null,
+                "reason": "order_payment_not_recorded"
+            },
+            "tax": {
+                "by_currency": null,
+                "reason": "order_tax_not_recorded"
+            },
+            "settlements": {
+                "by_currency": null,
+                "reason": "settlement_ledger_not_present"
+            }
+        }
+    }
+}

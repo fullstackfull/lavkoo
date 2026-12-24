@@ -293,9 +293,14 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
             // Coupons cost the shop money, which is why they are not a catalogue permission.
             Route::middleware('seller_can:promotions.manage')->group(function () {
                 Route::controller(CouponController::class)->group(function () {
-                    Route::get('list', 'list');
-                    Route::post('store', 'store');
-                    Route::put('update/{id}', 'update');
+                    // A seller's coupon is typed, read and re-typed in the money of the market they work in, and offered by that
+                    // market's storefront (i:285). The till's own `check-coupon` is deliberately not one of these: it reads a
+                    // coupon against a cart that is already in the till's money.
+                    Route::middleware('money.market:seller-coupon')->group(function () {
+                        Route::get('list', 'list');
+                        Route::post('store', 'store');
+                        Route::put('update/{id}', 'update');
+                    });
                     Route::put('status-update/{id}', 'status_update');
                     Route::delete('delete/{id}', 'delete');
                     Route::post('check-coupon', 'check_coupon');

@@ -484,7 +484,9 @@ class ProductRepository implements ProductRepositoryInterface
     public function update(string $id, array $data): bool
     {
         cacheRemoveByType(type: 'products');
-        return $this->product->find($id)->update($data);
+        $product = $this->product->find($id);
+
+        return $product ? $product->update($data) : false;
     }
 
     public function updateByParams(array $params, array $data): bool

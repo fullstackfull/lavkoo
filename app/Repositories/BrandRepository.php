@@ -104,7 +104,9 @@ class BrandRepository implements BrandRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->brand->find($id)->update($data);
+        $brand = $this->brand->find($id);
+
+        return $brand ? $brand->update($data) : false;
     }
 
     public function delete(array $params): bool

@@ -91,6 +91,9 @@ final class Scanner
     /** Laravel validation rules such as `required|string|max:255`. */
     private const RULE_GRAMMAR = '/^[a-z_]+(:[^|]*)?(\|[a-z_]+(:[^|]*)?)*$/';
 
+    /** A date or a moment in time, whole: `2026-11-17`, `2026-11-17T14:00:00Z`, `2026-11-17 14:00:00`, with an offset or fractions. */
+    private const MOMENT = '/^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d{1,9})?)?(?:Z|[+\-]\d{2}:?\d{2})?)?$/';
+
     /** @var list<string> domains whose addresses are not people */
     private const HARMLESS_DOMAINS = ['example.com', 'example.org', 'example.net', 'example.test', 'localhost', 'anthropic.com', 'noreply.github.com'];
 
@@ -392,7 +395,15 @@ final class Scanner
         // and one of this guard's own test secrets contains two of them; stripping it would hide them.
         $value = (string) preg_replace('/\{\$[^}]*\}/', '', $value);
 
-        if (strlen($value) < 8 || preg_match(self::PLACEHOLDER, $value) === 1 || preg_match(self::RULE_GRAMMAR, $value) === 1) {
+        // A moment in time is never a secret, and `token_expires_at` is a key the SECRET_WORDS list matches. The finding that sent me
+        // here: the "No secret or personal data added" job of run 50443771623 refused `docs/gcc/platform-admin-fixtures/me.json:17`,
+        // whose whole value is `2026-11-17T14:00:00Z` -- digits and letters, so the first entropy branch below passed it as a credential.
+        // The expiry of a token is part of this API's contract and cannot be renamed, and the committed fixture is the server's own
+        // answer, so neither side could be spelled differently to avoid the match.
+        //
+        // ANCHORED whole, and kept out of PLACEHOLDER on purpose: PLACEHOLDER matches anywhere in the value, so a `2026-11-17` entry
+        // there would excuse `2026-11-17-Zq81-mailbox-pass-4417` as well. `LeakGuardTest` holds that line, still refused.
+        if (strlen($value) < 8 || preg_match(self::PLACEHOLDER, $value) === 1 || preg_match(self::RULE_GRAMMAR, $value) === 1 || preg_match(self::MOMENT, $value) === 1) {
             return false;
         }
         if ($value[0] === '$' || str_contains($value, '(') || str_contains($value, '::') || preg_match('#^[a-z][a-z0-9+.\-]*://[^@\s]*$#i', $value) === 1) {

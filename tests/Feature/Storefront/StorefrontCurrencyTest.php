@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Storefront;
 
+use App\Contracts\Repositories\CurrencyRepositoryInterface;
 use App\Exceptions\StorefrontNotSellableException;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontCurrency;
@@ -236,6 +237,52 @@ class StorefrontCurrencyTest extends TestCase
         $this->assertSame($platformMoney, $this->moneyKeptInTheSession());
         $this->assertSame('SAR', getCurrencyCode());
         $this->assertSame(1 / 3.75, localToDefaultCurrency(amount: 1), 'a converter that reads the rate out of the session without reloading it answers the platform rate');
+    }
+
+    /** The rate the session holds once an amount of Kuwait's has been printed: 0.307 to the dollar until an operator changes it. */
+    private function rateLoadedForKuwait(): float
+    {
+        return app(StorefrontCurrency::class)->within(country: 'KW', callback: function (): float {
+            setCurrencySymbol(amount: 1, currencyCode: getCurrencyCode());
+
+            return (float) session('currency_exchange_rate');
+        });
+    }
+
+    public function test_a_currency_read_for_a_market_is_read_once_and_again_after_it_is_saved(): void
+    {
+        $this->assertSame(0.307, $this->rateLoadedForKuwait());
+        DB::enableQueryLog();
+        $this->assertSame(0.307, $this->rateLoadedForKuwait());
+        $this->assertSame([], preg_grep('/from \W?currencies/', array_column(DB::getQueryLog(), 'query')));
+
+        app(CurrencyRepositoryInterface::class)->update(id: '4', data: ['exchange_rate' => 0.31]);
+
+        $this->assertSame(0.31, $this->rateLoadedForKuwait(), 'the request that changed the rate prints at the rate it changed');
+    }
+
+    /** A queue worker is one application for hours, and a rate it read for one job is not the rate of the next. */
+    public function test_a_currency_read_for_a_market_is_not_kept_from_one_job_to_the_next(): void
+    {
+        $this->rateLoadedForKuwait();
+        DB::table('currencies')->where('code', 'KWD')->update(['exchange_rate' => 0.31]);
+        $this->app->forgetScopedInstances();
+
+        $this->assertSame(0.31, $this->rateLoadedForKuwait());
+    }
+
+    public function test_nothing_is_kept_of_a_currency_read_outside_a_market(): void
+    {
+        $riyalsPerDollar = function (): float {
+            session()->forget(['default', 'usd']);
+
+            return (float) usdToDefaultCurrency(amount: 100);
+        };
+
+        $this->assertSame(375.0, $riyalsPerDollar());
+        DB::table('currencies')->where('code', 'SAR')->update(['exchange_rate' => 3.8]);
+
+        $this->assertSame(380.0, $riyalsPerDollar());
     }
 
     public function test_a_market_whose_work_throws_puts_back_the_market_and_the_money_of_the_one_before_it(): void

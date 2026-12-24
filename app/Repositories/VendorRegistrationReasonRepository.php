@@ -51,7 +51,9 @@ class VendorRegistrationReasonRepository implements VendorRegistrationReasonInte
 
     public function update(string $id, array $data): bool
     {
-        return $this->vendorRegistrationReason->find($id)->update($data);
+        $vendorRegistrationReason = $this->vendorRegistrationReason->find($id);
+
+        return $vendorRegistrationReason ? $vendorRegistrationReason->update($data) : false;
     }
 
     public function delete(array $params): bool

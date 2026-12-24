@@ -63,4 +63,41 @@ final class TheLocaleListAProductFormPosts
     {
         return translate('The_languages_a_product_is_posted_in_must_be_a_list_of_language_codes') . '!';
     }
+
+    /**
+     * Does a posted text list carry an entry for every locale of [$locales]?
+     *
+     * The four halves index the text lists by the POSITION of a locale inside the posted `lang` list, so a list shorter than
+     * that one is an `Undefined array key` -- a 500 -- at the index it does not reach, and a value that is not a list at all is
+     * the same reading error the locale list itself had. The entries may be empty: the translation loops already ask
+     * `if ($request->description[$index])` before writing one, so a locale with nothing written for it is a real case.
+     *
+     * @param list<string> $locales the locales {@see listPostedIn} answered for this post
+     */
+    public function coversEveryLocale(mixed $posted, array $locales): bool
+    {
+        if (!is_array($posted) || !array_is_list($posted)) {
+            return false;
+        }
+
+        foreach (array_keys($locales) as $index) {
+            if (!array_key_exists($index, $posted)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * What to say when the description does not cover the locale list.
+     *
+     * It is the key BOTH PANEL FORMS already use for a product posted without a description
+     * ({@see \App\Http\Requests\Concerns\RefusesWhatBothProductFormsRefuse::refuseADescriptionThatIsOnlyMarkup}), so a seller
+     * refused by the API reads the sentence the panel would have shown them, in their own language, rather than a new one.
+     */
+    public function theRefusalForADescriptionThatDoesNotCoverIt(): string
+    {
+        return translate('Product_description_is_required') . '!';
+    }
 }

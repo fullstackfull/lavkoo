@@ -55,7 +55,9 @@ class NotificationSeenRepository implements NotificationSeenRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->notificationSeen->find($id)->update($data);
+        $notificationSeen = $this->notificationSeen->find($id);
+
+        return $notificationSeen ? $notificationSeen->update($data) : false;
     }
 
     public function delete(array $params): bool

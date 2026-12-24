@@ -13,11 +13,11 @@
                         <br>
                     @endif
                     @if (isset($data['totalOrderAmount']))
-                        {{ translate('total_order_amount') . ' - ' }}{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['totalOrderAmount']), currencyCode: getCurrencyCode()) }}
+                        {{ translate('total_order_amount') . ' - ' }}{{ $data['reportMoney']->printed(figures: $data['totalOrderAmount']) }}
                         <br>
                     @endif
                     @if (isset($data['totalTax']))
-                        {{ translate('total_tax') . ' - ' }}{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['totalTax']), currencyCode: getCurrencyCode()) }}
+                        {{ translate('total_tax') . ' - ' }}{{ $data['reportMoney']->printed(figures: $data['totalTax']) }}
                         <br>
                     @endif
                     @if (isset($data['startDate']))
@@ -52,10 +52,10 @@
                     </td>
                     <td>{{ count($shopTaxItem) }}</td>
                     <td>
-                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $shopTaxItem->sum('order_amount')), currencyCode: getCurrencyCode()) }}
+                        {{ $data['reportMoney']->printed(figures: $data['reportMoney']->totalOf(transactions: $shopTaxItem, column: 'order_amount')) }}
                     </td>
                     <td>
-                        {{ translate('Total') . ' : ' }}{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $shopTaxItem?->sum('tax') ?? 0), currencyCode: getCurrencyCode()) }}
+                        {{ translate('Total') . ' : ' }}{{ $data['reportMoney']->printed(figures: $data['reportMoney']->totalOf(transactions: $shopTaxItem, column: 'tax')) }}
                         @foreach($shopTaxItem?->pluck('orderTaxes')->flatten()->groupBy('tax_on')->sortKeys() as $orderTaxItemKey => $orderTaxItem)
                             @if($orderTaxItemKey == 'basic')
                                 @php($groupLabel = ucwords('Order Tax'))
@@ -66,7 +66,7 @@
                             {{ $groupLabel . ' : ' }}
                             @foreach($orderTaxItem->groupBy('tax_name') as $taxItemKey => $taxGroup)
                                 <br>
-                                {{ ucwords($taxItemKey) . ' : ' }}{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $taxGroup->sum('tax_amount')), currencyCode: getCurrencyCode()) }}
+                                {{ ucwords($taxItemKey) . ' : ' }}{{ $data['reportMoney']->printed(figures: $data['reportMoney']->totalOfTaxes(orderTaxes: $taxGroup, transactions: $shopTaxItem)) }}
                             @endforeach
                         @endforeach
                     </td>

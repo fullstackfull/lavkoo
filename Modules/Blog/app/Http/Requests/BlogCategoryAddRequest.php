@@ -6,6 +6,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Validator;
 use Modules\Blog\app\Models\BlogCategory;
+use Modules\Blog\app\Traits\BlogLocalePayloadTrait;
 use Modules\Blog\app\Traits\BlogResponseHandlerTrait;
 
 /**
@@ -13,6 +14,7 @@ use Modules\Blog\app\Traits\BlogResponseHandlerTrait;
  */
 class BlogCategoryAddRequest extends FormRequest
 {
+    use BlogLocalePayloadTrait;
     use BlogResponseHandlerTrait;
 
     protected $stopOnFirstFailure = true;
@@ -24,12 +26,13 @@ class BlogCategoryAddRequest extends FormRequest
 
     public function rules(): array
     {
+        $locales = $this->localesToValidate();
         $this->merge([
-            'lang' => array_combine(array_keys($this['lang']), array_keys($this['lang']))
+            'lang' => array_combine($locales, $locales)
         ]);
 
         $rules = [];
-        foreach (array_keys($this['lang']) as $locale) {
+        foreach ($locales as $locale) {
             $rules["name.$locale"] = $locale == 'en' ? 'required|string|max:255' : 'nullable|string|max:255';
         }
 
@@ -47,7 +50,7 @@ class BlogCategoryAddRequest extends FormRequest
             'name.max' => translate('The_name_may_not_be_greater_than_255_characters'),
         ];
 
-        foreach (array_keys($this['lang']) as $locale) {
+        foreach ($this->localesToValidate() as $locale) {
             $languageName = $this->getLanguageName(code: $locale);
             if ($locale == 'en') {
                 $messages["name.$locale.required"] = translate("The_name_in_{$languageName}_is_required");
@@ -59,22 +62,15 @@ class BlogCategoryAddRequest extends FormRequest
         return $messages;
     }
 
-    public function getLanguageName($code): mixed
-    {
-        $name = 'english';
-        foreach (getWebConfig('language') as $language) {
-            if ($language['code'] == $code) {
-                $name = $language['name'];
-            }
-        }
-        return $name;
-    }
-
     public function after(): array
     {
         return [
             function (Validator $validator) {
-                if (BlogCategory::where('name', $this['name']['en'])->exists()) {
+                $name = $this->englishValueOf('name');
+
+                // No name at all is what `name.en => required` is for; probing the table for null would ask the database
+                // a question with one answer and then say the wrong thing about it.
+                if ($name !== null && BlogCategory::where('name', $name)->exists()) {
                     $validator->errors()->add(
                         'name', translate('The_name_must_be_unique')
                     );

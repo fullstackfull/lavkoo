@@ -4,6 +4,17 @@
 > hotfix described in section 1B is the branch `gcc/release/security-hotfix`, pushed to GitHub as the draft pull request [#78](https://github.com/fullstackfull/lavkoo/pull/78) (a deployment branch: it is not merged and not deployed). Every statement about the server
 > is a statement about the tree it is said to run (commit `698aa1e`, 2026-11-06, *Hotfix 1 runbook: name the PHP binary*); what the server
 > answers is not known until the steps below are run. **Nothing is merged, deployed or switched on without the owner's explicit approval.**
+>
+> **The title counts pull requests that are all closed now, read 2026-12-17.** The twenty-four were open when this was written; the
+> three it names by link -- [#75](https://github.com/fullstackfull/lavkoo/pull/75) (merged 2026-11-23),
+> [#78](https://github.com/fullstackfull/lavkoo/pull/78) and [#81](https://github.com/fullstackfull/lavkoo/pull/81) (both closed
+> unmerged) -- and the rest of the set with them. A count of 2026-12-17 across the three repositories gives **zero** open pull
+> requests: 232 / 35 / 29 ever, 0 open each (`docs/gcc/pull-request-landscape.json`); re-measured 2026-12-19 the first is 233
+> ever with ONE open, which is pull request 233, this programme's own review request and part of no security set. What a closed branch's work did NOT do is
+> leave the tree:
+> `docs/gcc/closed-pull-request-files.json` records every file those branches added and a CI guard requires each to still be there.
+> So read the title as the set this plan was written for, and section 1's choice of route as the record of a decision taken while
+> that set was open, not as a live count.
 
 ## 1. The two ways to ship
 

@@ -194,10 +194,23 @@ class ReviewController extends BaseController
     }
 
 
+    /**
+     * The screen's publish switch. The refusal is 200 with `status` 0 and not the vendor twin's 404, because that is the contract the panel's
+     * `.no-reload-form` forms share: their shared handler was written with a `success` callback and nothing else, so a non-2xx answer showed
+     * the operator nothing at all. A falsy `status` is how it is told a 200 is a refusal, and the handler now reads it.
+     */
     public function updateStatus(Request $request): RedirectResponse|JsonResponse
     {
-        $status = $request['status'] ?? 0;
-        $this->reviewRepo->update(id: $request['id'], data: ['status' => $status]);
+        $review = $this->reviewRepo->getFirstWhere(params: ['id' => $request['id']]);
+        if (!$review) {
+            if ($request->ajax()) {
+                return response()->json(['status' => 0, 'message' => translate('review_not_found')]);
+            }
+            ToastMagic::error(translate('review_not_found'));
+            return back();
+        }
+
+        $this->reviewRepo->update(id: $review['id'], data: ['status' => $request['status'] ?? 0]);
 
         if ($request->ajax()) {
             return response()->json([
@@ -284,18 +297,30 @@ class ReviewController extends BaseController
         ]);
     }
 
+    /**
+     * `ReviewReplyRepository::updateOrInsert()` runs the statement and answers a hard-coded `true`, and `review_replies.review_id` carries no
+     * foreign key, so the review has to be read here or a posted id that matches nothing files a reply keyed to nothing.
+     *
+     * The rule was `required_without_all:attachments`, and `attachments` is posted by no form, stored in no column and named nowhere else in
+     * this application: it read as `required` for the two modals and as "optional" for anyone who sent the field by hand.
+     */
     public function addReviewReply(Request $request): RedirectResponse
     {
+        if (!$this->reviewRepo->getFirstWhere(params: ['id' => $request['review_id']])) {
+            ToastMagic::error(translate('review_not_found'));
+            return back();
+        }
+
         $validator = Validator::make($request->all(), [
-            'reply_text' => 'required_without_all:attachments',
+            'reply_text' => 'required',
         ], [
-            'required_without_all' => translate('reply_text_is_required') . '!',
+            'required' => translate('reply_text_is_required') . '!',
         ]);
 
         if ($validator->fails()) {
             $errors = Helpers::validationErrorProcessor($validator);
             foreach ($errors as $value) {
-                ToastMagic::error(translate($value['message']));
+                ToastMagic::error($value['message']);
             }
             return back();
         }

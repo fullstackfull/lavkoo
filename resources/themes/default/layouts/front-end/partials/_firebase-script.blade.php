@@ -9,7 +9,7 @@
       data-csrf-token="{{ csrf_token() }}"
       data-route="{{ route('system.subscribeToTopic') }}"
       data-recaptcha-store="{{ route('g-recaptcha-response-store') }}"
-      data-favicon="{{ $web_config['fav_icon']['path'] }}"
+      data-favicon="{{ $web_config['fav_icon']['path'] ?? '' }}"
       data-firebase-service-worker-file="{{ dynamicAsset(path: 'firebase-messaging-sw.js') }}"
       data-firebase-service-worker-scope="{{ dynamicAsset(path: 'firebase-cloud-messaging-push-scope') }}"
 >

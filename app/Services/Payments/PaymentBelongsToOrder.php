@@ -70,7 +70,7 @@ final class PaymentBelongsToOrder
     /** Whether the orders carrying this reference are one cart. A database that cannot answer says nothing, and silence is not disagreement. */
     public function oneCartUnder(string $reference): bool
     {
-        return $this->cartRow(reference: $reference) !== false;
+        return !is_string($this->cartRow(reference: $reference));
     }
 
     /**
@@ -82,11 +82,27 @@ final class PaymentBelongsToOrder
     {
         $row = $this->cartRow(reference: $reference);
 
-        return $row === false ? null : $row;
+        return is_object($row) ? $row : null;
     }
 
-    /** The aggregate for the reference, `false` when a signal disagrees and null when there is nothing to judge by. */
-    private function cartRow(string $reference): object|false|null
+    /**
+     * Which signal says the orders under this reference are not one cart, for a reader that has to tell somebody why.
+     *
+     * The four have four different remedies -- an edit to reconcile, a company, a market or a cart to separate -- so a diagnostic that said only "not one
+     * cart" would send its reader looking at all four. Null when they ARE one cart and when nothing answers for them, which is the same null `cartUnder`
+     * gives: silence is not disagreement here either.
+     *
+     * @return string|null one of the keys of self::CART_SIGNALS
+     */
+    public function whyNotOneCartUnder(string $reference): ?string
+    {
+        $row = $this->cartRow(reference: $reference);
+
+        return is_string($row) ? $row : null;
+    }
+
+    /** The aggregate for the reference, the name of the signal that disagrees, or null when there is nothing to judge by. */
+    private function cartRow(string $reference): object|string|null
     {
         if (!Schema::hasTable('orders')) {
             return null;
@@ -100,7 +116,7 @@ final class PaymentBelongsToOrder
 
         foreach (self::CART_SIGNALS as $signal => $rule) {
             if (isset($row->{$signal}) && (int) $row->{$signal} > $rule['most']) {
-                return false;
+                return $signal;
             }
         }
 

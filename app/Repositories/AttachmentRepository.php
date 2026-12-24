@@ -86,7 +86,9 @@ class AttachmentRepository implements AttachmentRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->attachment->find($id)->update($data);
+        $attachment = $this->attachment->find($id);
+
+        return $attachment ? $attachment->update($data) : false;
     }
 
     public function updateWhere(array $params, array $data): bool

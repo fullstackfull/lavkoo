@@ -26,7 +26,10 @@
                         <div
                             class="d-flex gap-1 align-items-center rounded-pill px-2 py-1 text-primary bg-primary bg-opacity-10">
                             <span class="fs-12">
-                               -{{ getProductPriceByType(product: $product, type: 'discount', result: 'string') }}
+                               -{{ app(\App\Services\Storefront\StorefrontCurrency::class)->withinOrderCurrency(
+                                   order: $order,
+                                   callback: fn () => getProductPriceByType(product: $product, type: 'discount', result: 'string'),
+                               ) }}
                             </span>
                         </div>
                     @endif

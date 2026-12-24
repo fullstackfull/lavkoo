@@ -1,0 +1,53 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "admin_id": 4,
+            "name": "The platform owner",
+            "level": 2,
+            "scope": "all",
+            "markets": [
+                "SA",
+                "AE",
+                "KW",
+                "QA",
+                "BH",
+                "OM"
+            ],
+            "token_expires_at": "2026-11-17T14:00:00Z",
+            "capabilities": [
+                "overview",
+                "markets",
+                "alerts",
+                "audit",
+                "sessions",
+                "health",
+                "reports",
+                "export",
+                "orders",
+                "returns",
+                "products",
+                "inventory",
+                "sellers",
+                "logistics",
+                "configuration",
+                "support_assignment",
+                "stock_reviews",
+                "alert_acknowledgement",
+                "market_notes",
+                "market_settings",
+                "seller_task_approvals"
+            ],
+            "grant_expires_at": null,
+            "mfa": {
+                "enrolled": false,
+                "verified": false,
+                "method": null
+            },
+            "contract": {
+                "version": 1,
+                "min_supported": null
+            }
+        }
+    }
+}

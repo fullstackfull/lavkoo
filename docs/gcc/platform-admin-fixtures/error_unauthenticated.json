@@ -1,0 +1,11 @@
+{
+    "status": 401,
+    "body": {
+        "errors": [
+            {
+                "code": "platform_admin_auth",
+                "message": "Authentication failed."
+            }
+        ]
+    }
+}

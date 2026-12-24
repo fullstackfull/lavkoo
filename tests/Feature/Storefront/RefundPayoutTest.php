@@ -4,6 +4,7 @@ namespace Tests\Feature\Storefront;
 
 use App\Services\Payments\PaymentAccountBinding;
 use App\Services\Payments\PaymentTransactionRecord;
+use App\Services\Storefront\RefundFromOriginalPayment;
 use App\Services\Storefront\RefundPayout;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -323,6 +324,93 @@ class RefundPayoutTest extends TestCase
         $order = (object) ['id' => 1, 'order_amount' => '100.00', 'transaction_ref' => self::REFERENCE];
 
         $this->assertNull($this->payout()->forRefund(order: $order, refund: $this->refundOf('10.00')));
+    }
+
+    /**
+     * Refusing the gateway record is not answering null, and this is the measurement that says so (round 25-Z).
+     *
+     * `axis-d:238` recorded these shapes as criteria that "answer null and keep the OLD figure rather than the paid one". They answer null only for an
+     * order that records no currency and rate of its own, which is what the three tests above give them. An order that records both -- which is every
+     * order a storefront places -- falls through to the second source and IS answered, on the ORDER_RECORD basis, at the rate the order was sold at and
+     * not at the rate of the day of the refund. Which is the criterion's own subject, so these shapes do not leave it unsatisfied; the switch does.
+     *
+     * The account is refused independently and stays null in all three, so a refund can never take its money from the order's own record and its
+     * merchant account from a payment that answers for a different cart.
+     */
+    public function test_the_three_shapes_answer_the_orders_own_record_when_it_has_one_rather_than_nothing(): void
+    {
+        $recorded = ['currency_code' => 'SAR', 'currency_rate' => '3.75'];
+        $answers = [];
+
+        $order = $this->order('50.00', ['transaction_ref' => self::REFERENCE, 'edited_status' => 1] + $recorded);
+        $this->paid('375.00', 'SAR', accountId: 7, companyId: 1);
+        $answers['edited since it was paid for'] = $this->payout()->forRefund(order: $order, refund: $this->refundOf('50.00'));
+        $this->emptyTheWorld();
+
+        $order = $this->order('100.00', ['transaction_ref' => self::REFERENCE] + $recorded);
+        $this->paid('375.00', 'SAR', accountId: 7, companyId: 1);
+        $this->paid('375.00', 'SAR', accountId: 7, companyId: 1);
+        $answers['paid twice under one reference'] = $this->payout()->forRefund(order: $order, refund: $this->refundOf('10.00'));
+        $this->emptyTheWorld();
+
+        $order = $this->order('100.00', ['transaction_ref' => self::REFERENCE, 'legal_entity_id' => 1, 'order_group_id' => 'cart-1'] + $recorded);
+        DB::table('orders')->insert(['id' => 2, 'order_amount' => '250.00', 'transaction_ref' => self::REFERENCE, 'legal_entity_id' => 2, 'order_group_id' => 'cart-2']);
+        $this->paid('10000.00', 'SAR', accountId: 7, companyId: 2);
+        $answers['not one cart'] = $this->payout()->forRefund(order: $order, refund: $this->refundOf('10.00'));
+
+        $this->assertSame([
+            // 50 of the order's own 50, at the 3.75 it was sold at: not a share of the 375 the gateway took, and not today's conversion.
+            'edited since it was paid for' => ['SAR', '187.50', RefundFromOriginalPayment::ORDER_RECORD, null, null],
+            'paid twice under one reference' => ['SAR', '37.50', RefundFromOriginalPayment::ORDER_RECORD, null, null],
+            'not one cart' => ['SAR', '37.50', RefundFromOriginalPayment::ORDER_RECORD, null, null],
+        ], array_map(
+            static fn (?array $answer): ?array => $answer === null ? null
+                : [$answer['currency'], $answer['amount'], $answer['basis'], $answer['account_id'], $answer['company_id']],
+            $answers,
+        ));
+    }
+
+    /** And when the order records neither, the refusal says which of the four signals judged the cart, because the four have four different remedies. */
+    public function test_each_signal_that_says_the_orders_are_not_one_cart_is_named(): void
+    {
+        $computation = app(RefundFromOriginalPayment::class);
+        $named = [];
+
+        $order = $this->order('50.00', ['transaction_ref' => self::REFERENCE, 'edited_status' => 1]);
+        $this->paid('375.00', 'SAR');
+        $named['edited'] = $computation->refusalFor(order: $order);
+        $this->emptyTheWorld();
+
+        $order = $this->order('100.00', ['transaction_ref' => self::REFERENCE, 'legal_entity_id' => 1, 'order_group_id' => 'cart-1', 'storefront_country' => 'SA']);
+        DB::table('orders')->insert(['id' => 2, 'order_amount' => '250.00', 'transaction_ref' => self::REFERENCE, 'legal_entity_id' => 2, 'order_group_id' => 'cart-1', 'storefront_country' => 'SA']);
+        $this->paid('10000.00', 'SAR');
+        $named['two companies'] = $computation->refusalFor(order: $order);
+        $this->emptyTheWorld();
+
+        $order = $this->order('100.00', ['transaction_ref' => self::REFERENCE, 'legal_entity_id' => 1, 'order_group_id' => 'cart-1', 'storefront_country' => 'SA']);
+        DB::table('orders')->insert(['id' => 2, 'order_amount' => '250.00', 'transaction_ref' => self::REFERENCE, 'legal_entity_id' => 1, 'order_group_id' => 'cart-2', 'storefront_country' => 'SA']);
+        $this->paid('10000.00', 'SAR');
+        $named['two carts'] = $computation->refusalFor(order: $order);
+        $this->emptyTheWorld();
+
+        $this->order('100.00', ['transaction_ref' => self::REFERENCE]);
+        $this->paid('375.00', 'SAR');
+        $named['a cart smaller than the order'] = $computation->refusalFor(order: (object) ['id' => 1, 'order_amount' => '1000.00', 'transaction_ref' => self::REFERENCE]);
+
+        $own = '; ' . RefundFromOriginalPayment::NO_CURRENCY_OF_ITS_OWN;
+
+        $this->assertSame([
+            'edited' => RefundFromOriginalPayment::AN_ORDER_WAS_EDITED . $own,
+            'two companies' => RefundFromOriginalPayment::MORE_THAN_ONE_COMPANY . $own,
+            'two carts' => RefundFromOriginalPayment::MORE_THAN_ONE_CART . $own,
+            'a cart smaller than the order' => RefundFromOriginalPayment::A_CART_SMALLER_THAN_THE_ORDER . $own,
+        ], $named);
+    }
+
+    private function emptyTheWorld(): void
+    {
+        DB::table('orders')->delete();
+        DB::table('payment_requests')->delete();
     }
 
     /**

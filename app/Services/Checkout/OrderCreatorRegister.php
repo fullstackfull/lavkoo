@@ -78,8 +78,11 @@ final class OrderCreatorRegister
             'sale_rule_reason' => 'It materialises an obligation already incurred on somebody else\'s marketplace, and I2-09 is explicit '
                 . 'that orders placed before a stop keep being processed, sales-channel obligations included. Gating it would refuse to '
                 . 'deliver a sale the platform is already committed to, which is the opposite of what the sale gate is for: the gate '
-                . 'refuses the START of an order, never an obligation. What happens to a marketplace order of a PAUSED country is the '
-                . 'remainder of I2-09 and is still open.',
+                . 'refuses the START of an order, never an obligation. An order whose buyer ordered AFTER the market had stopped has a '
+                . 'rule of its own, OrderPlacedAfterTheStop: with gcc.sales_channels.dispatch.an_order_placed_after_the_stop on '
+                . 'held_for_a_person it is imported and reserved, and DispatchGate, which this file asks again inside its own '
+                . 'transaction, makes no shipment of it until a person lets it through, it is cancelled at the marketplace, or the '
+                . 'market sells again. As it ships, on dispatched_as_today, it is dispatched like any other.',
             'what' => 'Marketplace dispatch: an order claimed from an external sales channel and materialised here.',
             'reason' => 'It records NO market, deliberately. The question is not a technical one -- the goods of such an order have a '
                 . 'country like any others, and the same reader would answer it -- but whether a sale made on somebody else\'s '
@@ -88,7 +91,8 @@ final class OrderCreatorRegister
                 . 'left with no record, which is what every order on this platform has today, and the gap is written down here instead '
                 . 'of being closed by a guess.',
             'decision' => 'D1-01: whether point-of-sale and marketplace sales are storefront sales (STOREFRONT_FLAG_RUNBOOK). The tills '
-                . 'half was settled by the owner as I2-09; the marketplace half was not.',
+                . 'half was settled by the owner as I2-09, and so was what a stopped market does to the orders of a marketplace, which '
+                . 'is the sale rule above. Whether such an order is RECORDED as a sale of one of our storefronts was not.',
         ],
     ];
 

@@ -42,7 +42,7 @@
                                     </span>
                                 </label>
 
-                                <input type="number" min="0" step="0.01"
+                                <input type="number" min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}"
                                        placeholder="{{ translate('Unit_Price') }}" name="unit_price" id="unit_price"
                                        value="{{ old('unit_price') }}" class="form-control"  data-required-msg="{{ translate('unit_price_is_required') }}" required>
                             </div>

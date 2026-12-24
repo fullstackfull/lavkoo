@@ -12,12 +12,19 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * handlers of the same controllers (the contact's status switch and delete, the delivery man's pages) already scope on the signed-in seller;
  * the contact's edit form and update, and the status history, did not: any seller could open and rewrite another seller's emergency contact,
  * and read the status timeline of any order of any seller, or of the in-house shop, by guessing its number.
+ *
+ * The status switch scopes its READ on the seller and then indexes the answer -- `$contact['id']` -- so a contact that is not the seller's, and a
+ * number with no contact behind it, were a 500 rather than a refusal: an ErrorException raised from "Trying to access array offset on null". The
+ * `$status === true` arm below it answers `contact_status_change_failed`, which cannot be reached while the only way `update()` returns false is
+ * the row not being there, which is the case that crashed above it; the refusal added here says `access_Denied`, the word this controller's own
+ * save uses, which unlike that one has text in all seven locales. The delete beside it already reads what the repository answers.
  */
 class VendorDeliveryTeamOwnershipTest extends VendorPanelTestCase
 {
     private const OWN_CONTACT = 1;
     private const OTHER_SELLERS_CONTACT = 2;
     private const IN_HOUSE_CONTACT = 3;
+    private const NO_SUCH_CONTACT = 987654;
 
     private const OWN_ORDER = 100001;
     private const OTHER_SELLERS_ORDER = 100002;
@@ -63,6 +70,12 @@ class VendorDeliveryTeamOwnershipTest extends VendorPanelTestCase
             'another seller contact' => [self::OTHER_SELLERS_CONTACT],
             'in-house contact' => [self::IN_HOUSE_CONTACT],
         ];
+    }
+
+    /** @return array<string, array{int}> every contact id a seller's own writes must refuse: the two that are not theirs, and one with no row at all */
+    public static function contactsNoSellerWriteMayTouch(): array
+    {
+        return self::contactsThatAreNotTheSellers() + ['no such contact' => [self::NO_SUCH_CONTACT]];
     }
 
     /** @return array<string, array{int, string}> the two orders a seller reaches by number that are not theirs, with the status each one's timeline ends on */
@@ -114,6 +127,44 @@ class VendorDeliveryTeamOwnershipTest extends VendorPanelTestCase
         $this->assertContains('success', $this->toastTypes());
     }
 
+    #[DataProvider('contactsNoSellerWriteMayTouch')]
+    public function test_a_seller_cannot_flip_the_status_of_an_emergency_contact_that_is_not_theirs(int $contactId): void
+    {
+        $before = $this->storedContacts();
+
+        $response = $this->signInAs(self::SELLER)->patchJson('/vendor/delivery-man/emergency-contact/index', ['id' => $contactId, 'status' => 0]);
+
+        $response->assertOk()->assertJson(['fail' => 1]);
+        $this->assertSame($before, $this->storedContacts());
+    }
+
+    public function test_a_seller_can_still_flip_the_status_of_their_own_emergency_contact(): void
+    {
+        $this->signInAs(self::SELLER)->patchJson('/vendor/delivery-man/emergency-contact/index', ['id' => self::OWN_CONTACT, 'status' => 0])
+            ->assertOk()->assertJsonMissing(['fail' => 1]);
+
+        $this->assertSame('0', $this->contactRow(self::OWN_CONTACT)[3]);
+    }
+
+    #[DataProvider('contactsNoSellerWriteMayTouch')]
+    public function test_a_seller_cannot_delete_an_emergency_contact_that_is_not_theirs(int $contactId): void
+    {
+        $before = $this->storedContacts();
+
+        $this->signInAs(self::SELLER)->delete('/vendor/delivery-man/emergency-contact/index', ['id' => $contactId])->assertRedirect();
+
+        $this->assertSame($before, $this->storedContacts());
+        $this->assertContains('error', $this->toastTypes());
+    }
+
+    public function test_a_seller_can_still_delete_their_own_emergency_contact(): void
+    {
+        $this->signInAs(self::SELLER)->delete('/vendor/delivery-man/emergency-contact/index', ['id' => self::OWN_CONTACT])->assertRedirect();
+
+        $this->assertFalse(DB::table('emergency_contacts')->where('id', self::OWN_CONTACT)->exists());
+        $this->assertContains('success', $this->toastTypes());
+    }
+
     // ---- the status history of an order ----
 
     #[DataProvider('ordersThatAreNotTheSellers')]
@@ -144,6 +195,13 @@ class VendorDeliveryTeamOwnershipTest extends VendorPanelTestCase
     {
         DB::table('orders')->insert(['id' => $id, 'customer_id' => 7, 'seller_is' => $sellerIs, 'seller_id' => $sellerId, 'order_status' => $status, 'created_at' => now(), 'updated_at' => now()]);
         DB::table('order_status_histories')->insert(['order_id' => $id, 'user_id' => $sellerId, 'user_type' => 'seller', 'status' => $status, 'created_at' => now(), 'updated_at' => now()]);
+    }
+
+    /** @return array<int, array<string, mixed>> every contact row as stored, by id: what a refused request must leave exactly as it found it */
+    private function storedContacts(): array
+    {
+        return DB::table('emergency_contacts')->orderBy('id')->get()
+            ->mapWithKeys(static fn (object $row): array => [$row->id => (array) $row])->all();
     }
 
     /** @return list<string> the name, country code, phone and switch of a contact */

@@ -40,8 +40,11 @@ use Tests\TestCase;
  *    app's `store` has no such check and takes the coupon. That is the admin rule the coupon notes warn against confusing with
  *    eligibility, and it is recorded here on the surface where it is absent.
  *
- * Not covered, deliberately: a `first_order` coupon on these surfaces, where the app and the panel write `customer_id` differently --
- * that is an open owner question in docs/gcc/OWNER_DECISION_REGISTER.md and a test asserting either answer would be taking it.
+ * Not covered here, and no longer open: a `first_order` coupon on these surfaces, where the app and the panel used to write `customer_id`
+ * differently. The owner delegated that question and it was decided on 2026-12-21 -- every write path stores 0, "Owner-register decision
+ * §3.19" in docs/gcc/DECISIONS.md -- so the answer is pinned by
+ * {@see \Tests\Feature\Coupon\AFirstOrderCouponIsEveryonesOnEverySurfaceTest} rather than by a case added to this file, whose subject is
+ * the three money figures and not whose coupon it is.
  */
 class SellerCouponIsStoredAtFaceValueTest extends TestCase
 {
@@ -150,6 +153,12 @@ class SellerCouponIsStoredAtFaceValueTest extends TestCase
     public function test_a_percentage_is_a_share_and_not_money_so_the_converting_model_leaves_it_alone(): void
     {
         DB::table('currencies')->where('id', 1)->update(['code' => 'SAR', 'exchange_rate' => 3.75]);
+        // The row this world renames to SAR is the installation's own USD row, so renaming it left the store with no USD row at all --
+        // and `Convert::usd()` then invented a dollar rate of 1 through its `?? 1`. The figures asserted below are that arithmetic, and
+        // they are unchanged by putting the shipped row back at 1: the factor is 3.75 / 1 either way. What changes is that the store is
+        // now one the platform actually offers, rather than one whose dollar rate nothing declares, which
+        // {@see \App\Services\Money\TheStoresExchangeRate} refuses.
+        DB::table('currencies')->insert(['id' => 3, 'name' => 'US Dollar', 'code' => 'USD', 'symbol' => '$', 'exchange_rate' => 1, 'status' => 1]);
         DB::table('business_settings')->where('type', 'currency_model')->update(['value' => json_encode(value: 'multi_currency')]);
 
         $stored = $this->storeThroughTheApp(coupon: [

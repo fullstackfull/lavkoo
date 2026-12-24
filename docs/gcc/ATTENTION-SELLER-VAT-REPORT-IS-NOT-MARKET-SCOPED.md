@@ -99,7 +99,7 @@ describe, in the same commit.
 ## What is NOT claimed
 
 * This is a market-scope leak **inside one shop's own data**, not a cross-tenant one: the query is bound to the
-  caller's own `shop_id`, so no other seller's figures are reachable. That is what makes it a K-09 question rather
+  caller's own `shop_id`, so no other seller's figures are reachable (2026-12-22: each row now also names its own order's tax and its currency). That is what makes it a K-09 question rather
   than an emergency.
 * The nineteen AI routes were read, not just counted: they are writing helpers over the request's own text and
   images. They carry no market gate and read no market-scoped rows. If one of them is ever given a product id to read

@@ -8,8 +8,8 @@ repository, without asking for approval per feature or per technical decision. F
 production deploy, production data, real balance migration, activating a country before G0 closes, weakening a security
 or financial control. A pending owner decision stops its own task, never the project.
 
-**`main` of record: `d6ab662b`** — round 21, pull request [230](https://github.com/fullstackfull/lavkoo/pull/230), merged
-2026-12-15. This one line is where this programme states what `main` IS, so that a merge has a single place to be written down.
+**`main` of record: `1684e835`** — round 23, pull request [232](https://github.com/fullstackfull/lavkoo/pull/232), merged
+2026-12-16T23:17:58Z. This one line is where this programme states what `main` IS, so that a merge has a single place to be written down.
 `tests/Unit/Ci/TheHubAndStatusDescribeTodayTest` reads it and goes red unless `docs/gcc/README.md`'s opening and the "What is true
 today" section of `docs/gcc/STATUS.md` name the same head: the commit that records a merge is therefore the commit that updates all
 three. A head that WAS `main` belongs in the round section that was true when it was written, never here.
@@ -499,9 +499,9 @@ Mechanically bucketed from each row's own text, then checked by reading the rows
 | external evidence | 12 | a staging environment, a physical device, a provider's contract, production data |
 | this tree, no owner, no external | 49 | the only bucket this session can close by itself |
 
-**And the 49 are mostly not what the number suggests**, which is the useful finding. Reading them: `d:801` and `e:255` are owner-blocked
+**And the 49 are mostly not what the number suggests**, which is the useful finding. Reading them: `d:811` and `e:257` are owner-blocked
 in substance although their text names no owner -- both end in a deliberate, test-pinned design choice plus work living on a draft PR;
-`f:69` is blocked on an admin screen that does not exist; `m:309`'s honest closure needs a tool re-run against 134 remote refs that CI
+`f:71` is blocked on an admin screen that does not exist; `m:311`'s honest closure needs a tool re-run against 134 remote refs that CI
 cannot reach. Roughly twenty of the 49 are documentation-correspondence rows whose evidence is a document and whose closure needs a
 dated re-run or a named reader, not code. The rows this session could close were the three above, and they were found by the same signal
 every time: **a row whose text makes a claim about the tree, which is no longer true of the tree.**
@@ -1668,6 +1668,12 @@ and the audit README. Never type a number that script can print.
 
 ## Owner decisions still open (build the mechanism dormant, move on)
 
+**This is the list of 2026-11-26 and most of it is settled since; read `DECISIONS.md`, which holds every decision, before asking any of
+these again.** LF-1 is financial decision 1, E11-F02 is financial decision 2 and E04-F10 is financial decision 3, all three taken on
+2026-12-20 under the owner's delegation and shipped off. The remainder of I2-09 is criterion `i:636`, ruled under the same delegation. Q-33
+(carriers, contracts and company ids) and Q-13 (who may clear a regulated product, and where) are still open and wait on contracts and on a
+qualified reviewer, not on code.
+
 - **LF-1** — what a loyalty point is worth. Seam ready (`WhatAPointIsWorth`, `gcc.loyalty.point_value`), nothing adopted.
 - **E11-F02** — which currency a courier settles in. Seam ready (`WhatACourierIsPaidIn`), nothing adopted; a mislabelled
   shipment is held rather than sent.
@@ -2083,6 +2089,16 @@ criteria names more signals than are built -- which is the honest record and is 
   the OLD assertion shape fails while the NEW one passes, with the values identical — that is the whole of the claim,
   and it bit for both failing cases. For the export line, `status, params, rows, file, from, to` as written comes back
   as `to, file, from, rows, params, status`.
+- **An ANSWER can be engine-dependent too, not only an assertion, and that is the third time this order has cost a CI
+  round.** 2026-12-19: the one red of `Storefront tests, MySQL 8` on `8df0043e` was `ContractFixturesTest` at
+  `audit_logs` -- not a test comparing keys in a written order, but the platform admin API handing a stored `context`
+  (a `json` column, cast to `array`) straight into its answer, so the server's own bytes differed by engine while the
+  committed fixture could only be true of one. **Where a stored json object reaches a client, canonicalise it in the
+  code, not in the test**: `PlatformAuditLogReader` now sorts it through `PlatformAdminAuditChain::keysSortedAtEveryDepth`,
+  which the line's own hash was already taken over for the same reason. Measured scope before writing anything: `context`
+  is the only json OBJECT column in the platform admin schema (`countries`, `capabilities`, `topics` and `recovery_codes`
+  are arrays, which MySQL does not reorder), and regenerating all 34 fixtures changed that one file and nothing else --
+  which is the proof that the rest of an answer is built from PHP array literals and no engine touches it.
 - **`apt-get install mysql-server-8.0` REMOVES `mariadb-server` here** (`apt-get install -s` says so without doing it),
   so the two engines cannot be had together from apt. A criterion needing MySQL 8 is answered by the CI job, not
   locally — or by a standalone tarball, which was not needed.
@@ -4109,13 +4125,13 @@ stays green, and the device simply never hears a maintenance notice again. Both 
 seller app also asserts that the files touching a topic are exactly one — it had proved what `SellerPushTopics`
 ANSWERS and nothing about who asks it.
 
-**Two tracker rows were already proven and nobody had looked.** `m:350` pointed at a table on a docs branch while the
+**Two tracker rows were already proven and nobody had looked.** `m:352` pointed at a table on a docs branch while the
 register has been in `origin/main` for weeks, and the case that asserts its clause exactly — the five rows, the four
 non-empty cells, the status still Open — was written for the siblings on the same card. Nothing was built; the row was
 stale. That is worth saying plainly because it is the cheapest kind of progress available and it needs somebody to
 re-read a criterion against the tests that exist rather than against the note beside it.
 
-**`m:351` was the opposite: cheap to raise and wrong to raise cheaply.** Its clause is that the register SAYS no
+**`m:353` was the opposite: cheap to raise and wrong to raise cheaply.** Its clause is that the register SAYS no
 document may claim the system is secure while a risk is open, and a test asserted exactly that. But a register can say
 it while a document three directories away says the opposite, and then the register is the thing that is wrong. So the
 sentence is checked for truth too, over all 311 Markdown documents. There are none — the three matches are the refusal
@@ -6178,7 +6194,7 @@ They are not minor. Between them they are the A2-10 family's last reads, and eac
 Each citation was written from the test, not from the task that produced it, and each went into the row whose own
 claim the defect broke rather than into a row that merely mentions the subject. `axis-d`:354 does **not** move: its
 remainder is the word KNOWING, and the census proves only that an id the shop never issued is refused -- a LEAKED id
-still works, which needs the per-guest secret and both app releases.
+still works, which needs the per-guest secret (built 2026-12-22, ships off: DECISIONS.md, PERM-05) and the customer app's release.
 
 **What this pass says about the method.** Two measurements were needed to see this, taken from opposite ends, and
 neither finds what the other does: a row citing nothing is invisible to a scan of test files, and a test nobody cites
@@ -17242,3 +17258,91 @@ leaves behind.
 **If the round is ever resumed rather than merged**, the first row with a real test gap is `axis-i:111`, whose
 rendered browser page `PushTopicNamesTest` reaches by text scan only. `axis-i:681` is NOT one, and the correction in
 the twelfth pass above says why.
+
+## Round 22 is on `main` — the merge this record never carried (2026-12-17)
+
+**Why this is written two days late.** The record stopped at "Round 22 is HELD at `1d12a02f`". Both rounds have since merged and
+neither was written down here, so for two days this file declared `main` to be `d6ab662b` while GitHub had moved twice. That is
+exactly the failure `TheHubAndStatusDescribeTodayTest` exists to catch and it did not catch it, because a merge moves no figure,
+no round and no refusal: every other check stayed green while the three documents a session opens first agreed with each other
+about a head that was two merges old. The guard reads the newest `## Round N` section and the declared head, and both were
+internally consistent and wrong together.
+
+**Round 22.** The hold of 2026-12-15 was lifted by the owner's "Merge round 22". Pull request
+[231](https://github.com/fullstackfull/lavkoo/pull/231) merged at **2026-12-16T05:59:52Z** as
+**`07699b5a6f98c1b9b2c8d34a5ba0d7929374abd0`**, parents `d6ab662b` (the previous `main`) and `1f05b277` (the branch): 23 commits
+over twelve passes, 169 files, +5,159/-478. `git diff --stat 1f05b277 07699b5a` was **empty**, so the tree `main` received is the
+tree CI measured. It merged on run [49679238590](https://github.com/fullstackfull/lavkoo/actions/runs/49679238590), head
+`1f05b277`: **62 jobs successful, 2 deliberately skipped, 1 failure**, the failure being `Deployment overlay (artifact, deploys
+nothing)`, which is OWNER_DECISION_REGISTER section 0 row 12 and cannot go green on any pull request until a pilot deployment
+moves `PILOT_BASELINE`. The owner then said **"Leave the branch"** about `claude/r22-merge-record`, the branch that carried this
+round's merge record: it has no pull request and must get none, which is why that record is written here instead and not there.
+
+**`main`'s own run on `07699b5a` was wholly clean, as `main`'s runs are when they pass:**
+[49730974276](https://github.com/fullstackfull/lavkoo/actions/runs/49730974276) — **60 jobs successful, 5 skipped, no failure of
+any kind.** The five skips are worth naming, because a reader who sees "60 green on `main`" and "1 failure on the branch that
+became it" will otherwise think one of the two is wrong: `Deployment overlay (artifact, deploys nothing)`, `What this change asks
+of a deployment`, `Saudi baseline expectations unchanged`, `The six release stage packages build, apply and roll back on a copy of
+the baseline` and `The storefront-flag ALTER on ${{ matrix.engine }}` are **pull-request jobs**. On a push to `main` they are
+skipped, so the overlay red that stands on every branch neither passes nor fails on `main` at all. The deployment backlog is
+unchanged by a merge; what the merge changed is only which jobs ran.
+
+## Round 23 — twelve commits, a Docker Hub outage, and the merge at `1684e835` (2026-12-17)
+
+**What it was.** The owner's instruction of 2026-12-16 ("ابدأ التنفيذ الفعلي للجولة 23") asked for the remaining work that is code
+rather than a commercial decision, in connected batches with targeted tests, and explicitly not another long audit cycle. Twelve
+commits: a business setting with no row answering 500 to a guest at eleven reads (`f4d6431e`); pressing Update on a paused coupon
+publishing it, and one coupon writer of four naming no customer (`17b85947`); the blog layout and the invoice rendering in a test
+at last (`ef6f89d0`); an admin PDF route that 500s on every request, and a footer condition that was an assignment (`d35a479f`);
+nine reads that index a setting with no row, and the dead trait that was the tenth (`52e528f9`); one generated list of what waits
+on somebody, replacing the stale summary that said coding was over (`f5994e91`); a category an operator maps reaching no channel
+payload (`14029f8a`); four criteria whose documents were read by nobody, each now read by a guard (`7bb00900`); three more whose
+evidence had to be read by a person, now read by a guard and a tool (`7d3bb40b`); the correction that there were TWO reds on the
+round and not one (`7a35c5f3`); a decimal column coming back from MySQL with its twenty zeros, which the coupon pin compared as a
+string (`8638fc2a`); and a source pin that named the unguarded spelling of three payment flags this round had just guarded
+(`cdb194dc`).
+
+**What round 23 merged on, and the outage in the middle of it.** Run
+[49889156771](https://github.com/fullstackfull/lavkoo/actions/runs/49889156771) on `cdb194dc`, three attempts. Attempt 1:
+**44 successful, 2 skipped, 19 failures** — of which **17 were a Docker Hub outage and not this change.** Each of the seventeen
+has an 80-line log, three `docker pull` attempts and the same `failed to authorize: failed to fetch oauth token: unexpected status
+from POST request to https://auth.docker.io/token`, then `Could not open input file: scripts/ci/language-files-unchanged.php`
+because the step that would have run the tests never started. Probed from the session's own container at the time, Docker Hub
+answered a token request with HTTP 200 and a real JWT, so Docker Hub itself was up and GitHub's runners could not authorize
+against it. `rerun-failed-jobs` twice: attempt 2 came back **56/2/7** as the outage cleared mid-attempt, attempt 3 **61
+successful, 2 skipped, 2 failures**, and the two are the two deployment jobs that are red by design. The seventeen were reported
+to the owner as a comment on the pull request
+([issuecomment-7784772938](https://github.com/fullstackfull/lavkoo/pull/232#issuecomment-7784772938)) with the verbatim log, the
+job ids and the contrast jobs that passed on the same head, rather than left to read as this round's reds. **An earlier reading
+of that window as "three and a half minutes" was wrong and was corrected to the owner:** no database job had STARTED after
+20:20:44Z, so the window was an artefact of scheduling; the first re-run at 21:17:41Z failed with the identical error, which puts
+the outage at an hour or more.
+
+**The merge.** The owner answered the merge question with **"ادمج عند الأخضر"** — merge when green — and the condition was met by
+attempt 3. Pull request [232](https://github.com/fullstackfull/lavkoo/pull/232) was taken out of draft
+(`ccr/ready_for_review`), then merged with `merge_method=merge` at **2026-12-16T23:17:58Z** as
+**`1684e83551e238898bcc3666676e0773af9a07b6`**, parents `07699b5a` (the previous `main`) and `cdb194dc` (the branch). 12 commits,
+55 files, +3,279/-204. `git diff --name-only cdb194dc 1684e835` is **empty**: a true merge commit, not a squash. The session
+unsubscribed from the pull request's activity after the merge. **`main`'s own run on `1684e835` is
+[49930026615](https://github.com/fullstackfull/lavkoo/actions/runs/49930026615), and it has now been read: it concluded
+`success`** at 2026-12-17T00:48:15Z -- **60 jobs successful, 5 skipped, 0 failures**, counted from the jobs API rather than
+taken from the run's own conclusion field. The five skipped are the five jobs `.github/workflows/ci.yml` runs only for a pull
+request, so a `push` to `main` never starts them: `Deployment overlay (artifact, deploys nothing)`, `What this change asks of a
+deployment`, `Saudi baseline expectations unchanged`, the six-release-stage rehearsal and the storefront-flag ALTER measurement.
+**So this run does not clear the two reds the round carried, and must not be read as doing so:** the two overlay jobs are among
+the five that did not run. What it does say is that every job a merge to `main` runs is green on the merged tree. The overlay
+still cannot delete `app/Traits/RecaptchaTrait.php` from a server that holds it, which is a deployment's work and not a merge's.
+
+**What this pass itself did, and the thing it found.** Run 49889156771's green jobs were cited into the tracker and five criteria
+were raised CODED -> MET on them: `i:434`, `m:27`, `m:407` and `m:1344` on job 153855254434 (`Strict-mode tests, MariaDB 11.4.2
+(fulfillment, costs and the rest)`, the job `.github/workflows/ci.yml` names `tests/Unit/Ci` in), and `a:447` on jobs 153855257449
+and 153855256976 (`Storefront tests` on MariaDB 11.4.2 and MySQL 8, where all six tests that row cites live). **Three of the eight
+rows that said they were waiting on a run were not waiting on a run at all**, which only reading them one by one showed:
+`i:589` names three places and one of them is pull request 38's body, which is not in the tree, so no test can ever be written for
+that half; `m:949` says in its own words that no CI step rejects a pull-request template with empty boxes and that GitHub does not
+require one; `m:1387` that the charter and the D-01B authorization name no branch of their own, so the commits they cover cannot
+be identified from history. All three said "the mark waits on a run" because that is what the round-23 note had written on them,
+and `build_blocked_list.php` classifies a criterion by what its own text says. The three sentences were corrected, the tool's
+docblock now records the mistake, and its "a CI run reading a test already written" class is back to **0** of 187 — five left by
+being proven and three by being filed where they belong. Counter after the flips: **359 requirements, 1,775 criteria, 1,588 MET,
+109 CODED, 78 MISSING**, in code 1,697 of 1,775 (96%), proven 1,588 of 1,775 (89%).

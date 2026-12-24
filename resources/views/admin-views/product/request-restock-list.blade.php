@@ -62,7 +62,7 @@
                                     </a>
                                 </td>
                                 <td class="k-table__num">
-                                    <span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $restockProduct->product['unit_price'] ?? 0), currencyCode: getCurrencyCode()) }}</span>
+                                    <span class="k-num">{{ productMoney(product: $restockProduct->product, amount: $restockProduct->product['unit_price'] ?? 0) }}</span>
                                 </td>
                                 <td>
                                     <span class="k-num">{{ $restockProduct->updated_at->format('d F Y, h:i A') }}</span>

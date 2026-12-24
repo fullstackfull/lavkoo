@@ -78,8 +78,8 @@ class CategoryController extends BaseController
             dataLimit: PagedList::sizeOrTheShopsDefault()
         );
 
-        $languages = getWebConfig(name: 'pnc_language') ?? null;
-        $defaultLanguage = $languages[0];
+        $languages = webConfigList(name: 'pnc_language');
+        $defaultLanguage = $languages[0] ?? getDefaultLanguage();
         return view('admin-views.category.view', [
             'categories' => $categories,
             'categoriesWithTrans' => $categoriesWithTrans,
@@ -103,8 +103,8 @@ class CategoryController extends BaseController
             return redirect()->route('admin.category.view');
         }
 
-        $languages = getWebConfig(name: 'pnc_language') ?? null;
-        $defaultLanguage = $languages[0];
+        $languages = webConfigList(name: 'pnc_language');
+        $defaultLanguage = $languages[0] ?? getDefaultLanguage();
 
         return view('admin-views.category.category-edit', [
             'category' => $category,

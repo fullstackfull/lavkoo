@@ -234,6 +234,9 @@ class SettingsController extends Controller
         // created and this screen passed neither, so every refund the platform sent through a gateway was filed against a payment attempt
         // and against nothing a customer, an accountant or a seller could find it by. Worked out rather than asked for, and null wherever
         // the answer is not certain -- a payment that became several orders, or an amount that matches two returned lines.
+        //
+        // The order GROUP is the third link (decision 7A): where a multi-vendor basket makes `order_id` refuse, the group still says
+        // which purchase the money went back for.
         $link = $gatewayRefundLink->of(attempt: $row, amount: $amount);
 
         $result = $this->refunds->request(
@@ -243,6 +246,7 @@ class SettingsController extends Controller
             requestedBy: auth('admin')->id(),
             refundRequestId: $link['refund_request_id'],
             orderId: $link['order_id'],
+            orderGroupId: $link['order_group_id'],
             // Keyed on the attempt, the amount and the comment: resubmitting the same form is one refund,
             // while a deliberate second partial refund of the same amount needs a different comment —
             // which the form asks for, so the operator states their intent rather than guessing.

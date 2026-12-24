@@ -43,7 +43,7 @@ final class InvoiceNumberAllocator
      */
     private const TRIES = 8;
 
-    /** The floor of the pause between tries, in microseconds. Multiplied by the try number and randomised within the first interval. */
+    /** The floor of the pause between tries, in microseconds. The pause is random, between this and a ceiling that doubles with every try. */
     private const LEAST_PAUSE_MICROSECONDS = 2000;
 
     /** The number this order's invoice prints, or null when the invoice prints the order id as it always has. Reads; never writes. */
@@ -135,6 +135,10 @@ final class InvoiceNumberAllocator
      * large: an allocation that cannot get a number after this many tries is a genuinely pathological contention and a failure is the
      * honest answer, not a number nobody can account for.
      *
+     * **Why the span doubles.** One that grows by a step ends after about a tenth of a second in all, which a busy machine outruns: a single
+     * try can take longer there, so the losers were still in step at the eighth. Of 3,600 first invoices of eight companies started together
+     * on MariaDB 10.11.14, at a load of about 60 on four processors, 107 got no number. With a span that doubles, 9 did.
+     *
      * The work is idempotent, which is what makes a retry safe: each try re-reads the order's own row first (and returns the number the
      * winner wrote, if there is one) and then the highest number of the series, both of which the winner has committed by then.
      *
@@ -155,7 +159,7 @@ final class InvoiceNumberAllocator
                 $lastFailure = $failure;
 
                 if ($try < self::TRIES) {
-                    usleep(random_int(self::LEAST_PAUSE_MICROSECONDS, self::LEAST_PAUSE_MICROSECONDS * 2) * $try);
+                    usleep(random_int(self::LEAST_PAUSE_MICROSECONDS, self::LEAST_PAUSE_MICROSECONDS * 2 ** $try));
                 }
             }
         }

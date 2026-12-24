@@ -260,6 +260,20 @@ and deciding what happens to orders already cancelled and never refunded.
 
 ## 4. What a payment a gateway took is worth in the unit the platform stores money in (E-V1)
 
+### DECIDED 2026-12-20 — B, `the_rate_of_the_currency_paid`, and IN FORCE
+
+Under the owner's delegation of the open decisions, option **B** was taken and the shipped default moved: `config/gcc.php` now
+defaults `gcc.payments.what_a_payment_is_worth` to `the_rate_of_the_currency_paid` and `.env.example` ships the same. It changed
+nothing on any market as configured -- every market is single-currency, where the setting is never consulted, measured by
+`WhatAPaymentIsWorthTest::test_the_whole_matrix_is_the_identity_on_a_single_currency_platform_under_either_reading` over all 60
+matrix cases under both readings. What it ended is the state a `multi_currency` non-dollar store was left in, where a wallet
+top-up was refused outright rather than credited at a figure nobody had decided. `as_today` stays selectable and still refuses
+behind the guard, and an unrecognised value still falls back to it, so a typo lands on the refusal rather than on either figure.
+Reverse with `GCC_WHAT_A_PAYMENT_IS_WORTH=as_today`. **Deliberately NOT done, because it is production data:** restating balances
+already written at the old reading. The four required elements of the ruling -- the option taken, the option refused and why, what
+changes in behaviour, and how to reverse it -- are in [`DECISIONS.md`](./DECISIONS.md), and the sections below are kept as the
+costing the decision was taken from.
+
 ### What the platform does today
 
 Under `multi_currency`, a customer who pays **100 riyals** into the wallet has **100** stored, and every screen reads that account back as
@@ -340,7 +354,7 @@ Reading the catalogue is deliberately not refused: a price-range bound that misr
 filter keeps the plain reading. What this costs, said plainly: on a store running `multi_currency` with a non-dollar default, **adding funds
 to a wallet is unavailable** until this decision is taken. That is the safe state, not the answer.
 
-Proven in `tests/Feature/Payments/NoMoneyMovesAtAnUndecidedFigureTest` (10 tests), which includes an inventory so a new money path cannot
+Proven in `tests/Feature/Payments/NoMoneyMovesAtAnUndecidedFigureTest` (13 tests), which includes an inventory so a new money path cannot
 reach the conversion quietly. Teeth: neutering the comparison fails 6 cases across three files; putting a money path back on the unguarded
 conversion fails 6 of the 10.
 
@@ -385,8 +399,9 @@ if ($transactionType == 'point_to_wallet' && $currentBalance < 0) {
 }
 ```
 
-It is a reachable state and not a theoretical one: a customer earns points on an order, converts them to wallet money, and the
-order is then refunded. The points are already spent and the refund reclaims them anyway.
+It is a reachable state, by a narrower path than this section said until 2026-12-22. All four refund doors compare the points first
+and refuse the whole refund when the customer holds fewer than it would take back, so the balance goes below zero when points are used
+between that check and the write, or it is a balance older than the check.
 
 The criterion itself was written with the three answers in it -- *"refuse, clamp or allow and report: owner choice"* -- so this
 section is the costing of those three rather than a new question.
@@ -395,8 +410,8 @@ section is the costing of those three rather than a new question.
 
 | | What it means | What it costs |
 |---|---|---|
-| **A. Allow and report** | Today's behaviour, kept on purpose, with the negative balance made visible to an operator rather than left to be discovered. | No money and no points move. But a customer with a negative balance earns nothing from their next orders until it is paid off, which no screen explains to them, and nothing distinguishes a balance that went negative from one that was never earned. |
-| **B. Refuse** | The points row is refused and nothing is written. The refund's **money** is unaffected -- only the points side is refused. | The customer keeps points they were paid for goods they returned, which is a cost to the platform and the one case where it cannot reclaim them. It is also the shape the conversion guard already has, so the code is consistent with itself. The refund's money still moves, so an operator never sees a refund blocked by this. |
+| **A. Allow and report** | Today's behaviour, kept on purpose, with the negative balance made visible to an operator rather than left to be discovered. | No money and no points move. But a customer with a negative balance earns nothing from their next orders until it is paid off, which the website's loyalty page explains to them since 2026-12-22, when the operator's two screens were built as well. |
+| **B. Refuse** | The points row is refused and nothing is written. The refund's **money** is unaffected -- only the points side is refused. | The customer keeps points they were paid for goods they returned, which is a cost to the platform and the one case where it cannot reclaim them. It is also the shape the conversion guard already has, so the code is consistent with itself. This rule leaves the refund's money alone; the check at each refund door, which is older, already refuses the whole refund, money included, when the customer holds fewer points. |
 | **C. Clamp to zero** (recommended) | The refund takes what is there and no more; the balance lands on zero and the row records the debit that was **actually taken**. | The platform reclaims everything it still can, no customer is ever in debt for points, and the ledger still adds up to the balance -- which a negative balance does too, but only if every reader expects one. The cost is that the figure on the points row is no longer the figure the refund asked for, so a reconciliation between a refund and its points has to read the row rather than recompute it. |
 
 ### What is blocked until it is answered
@@ -426,8 +441,8 @@ unrecognised value reads as today's behaviour.
 A refund the customer **can** afford behaves identically under all three, which is asserted rather than assumed, and the
 conversion guard is unreachable from this setting, which is asserted too.
 
-**What is deliberately NOT done, and is part of adopting an option:** the "report" half of option A -- no screen shows an
-operator that a balance is negative -- and nothing restates a balance that is negative already.
+**What is deliberately NOT done, and is part of adopting an option:** nothing restates a balance that is negative already. The "report"
+half of option A is built since 2026-12-22: the operator sees it on the customer page and in a panel of the loyalty report.
 
 ---
 
@@ -473,6 +488,12 @@ table and is not done here.
 
 ## 7. Which sale a gateway refund of a multi-vendor payment belongs to (D2-15)
 
+> **DECIDED 2026-12-21 under the owner's delegation of 2026-12-20 — option 7A, and its code half is written and in force.**
+> `myfatoorah_refunds.order_group_id` is added by `2026_12_21_100000_carry_the_order_group_on_a_gateway_refund.php` (nullable, additive,
+> indexed), `App\Services\Refund\GatewayRefundLink::of()` answers it as a third key, and the gateway refund screen records it. A refund
+> of a multi-vendor payment still names no ORDER — that refusal is unchanged and still tested — and now names the PURCHASE. The record is
+> `docs/gcc/DECISIONS.md`, "Financial decision 7". The options and reasoning below are kept as written.
+
 ### What the platform does today
 
 Nothing could answer the question at all until this batch: `MyFatoorah\RefundService::request()` has always taken `$orderId` and
@@ -512,7 +533,7 @@ The single-order case, which is every order of a one-vendor basket: the order an
 amount, the refund request are both recorded. The refusals are deliberate and tested — two identical returned lines record no request, a
 `pending` or `denied` line is not treated as agreed, an order of another payment is never named, and an installation whose
 `refund_requests` table has not been migrated records the order alone. `tests/Feature/Refund/TheGatewayRefundNamesItsOrderTest.php`,
-13 tests, green on SQLite and MariaDB 10.11.14.
+22 tests since the group half landed (13 before it), green on SQLite and MariaDB 10.11.14.
 
 ### One thing this decision does NOT include
 

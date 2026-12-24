@@ -3,10 +3,26 @@
 namespace App\Utils;
 
 use App\Models\Currency;
+use App\Services\Money\HowManyDecimalsAConversionKeeps;
 use App\Services\Payments\WhatAPaymentIsWorth;
 
 class Convert
 {
+    /**
+     * A figure a seller typed, in the base money this platform stores figures in.
+     *
+     * THE DEFAULT-CURRENCY READ BELOW IS DELIBERATELY BARE, and so is `default()`'s. Both feed MONEY WRITES -- the seller product
+     * and coupon forms, the category shipping cost, a withdrawal, a loyalty credit -- and the identity fallback a display may take
+     * is the one thing this family forbids there: converting at an invented rate of 1 stores a figure `default_rate` times wrong
+     * in silence, which is what {@see \App\Services\Money\TheStoresExchangeRate} exists to say. The answer is for the CALLER to
+     * ask that question and refuse in its own surface's words, as the eight writers of
+     * {@see \Tests\Feature\Money\TheConvertUsdWritersAskWhetherTheStoreHoldsARateTest} now do. Do not "tidy" this into
+     * `?->exchange_rate ?? 1`: the three display copies in `app/Utils/currency.php` take that shape BECAUSE they only print.
+     *
+     * The `?? 1` on the USD rate is older than this reading and is left as it is: it is what makes a store with no USD row convert
+     * at the default rate rather than raise, and that difference is recorded by
+     * {@see \Tests\Feature\Money\TheCurrencyConversionHelperAnswersBeforeItDividesTest}.
+     */
     public static function usd($amount): float|int|null
     {
         $currency_model = getWebConfig(name: 'currency_model');
@@ -36,6 +52,25 @@ class Convert
         return WhatAPaymentIsWorth::storedUnitsFor(amount: $amount, currency: $currency);
     }
 
+    /**
+     * The other direction, and NOT a display despite the name: its callers decide money.
+     *
+     * Every caller that does now asks {@see \App\Services\Money\TheStoresExchangeRate::isUsable()} first, which is what the read
+     * below stays bare for: see `usd()`'s docblock. `RestAPI/v3/seller/SellerController` converts the shop's two thresholds and has
+     * asked since the typed-money writers were settled. The three loyalty credits -- seller API v2's and v3's `order_detail_status`
+     * and v3's `updateOrderDetails` -- and the refund-request gate in `CustomerManager::countLoyaltyPointForAmount()` ask through
+     * {@see \App\Services\Loyalty\WhatPointsAreCountedFrom}, which holds the decision of 2026-12-21: where the store holds no
+     * factor, the points are set aside and recorded and the order's own business goes ahead, because at all three delivery sites the
+     * books have already moved by the time the conversion is reached. What this function did before that -- a 500 in three of the
+     * four unusable stores and 3.75 times the figure meant in the fourth -- is tabulated in that class.
+     *
+     * Two callers remain that only PRINT: `SellerController::getSellerInfo()`'s two threshold fields. A display that converts at a
+     * factor the store does not hold shows a wrong number and writes nothing, and it is reached on every shop-info read, so it is
+     * deliberately not refused here.
+     *
+     * How many decimals the answer keeps is {@see HowManyDecimalsAConversionKeeps}, a setting: two for every currency as it ships, or the
+     * default currency's own.
+     */
     public static function default($amount): float|int
     {
         $currency_model = getWebConfig(name: 'currency_model');
@@ -47,7 +82,7 @@ class Convert
         } else {
             $value = floatval($amount);
         }
-        return round($value, 2);
+        return round($value, HowManyDecimalsAConversionKeeps::forTheDefaultCurrency());
     }
 
     public static function bdtTousd($amount): float|int

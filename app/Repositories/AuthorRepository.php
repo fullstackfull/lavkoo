@@ -55,7 +55,9 @@ class AuthorRepository implements AuthorRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->author->find($id)->update($data);
+        $author = $this->author->find($id);
+
+        return $author ? $author->update($data) : false;
     }
 
     public function updateOrCreate(array $params, array $value): mixed

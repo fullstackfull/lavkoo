@@ -57,7 +57,9 @@ class OrderDetailsRewardsRepository implements OrderDetailsRewardsRepositoryInte
 
     public function update(string $id, array $data): bool
     {
-        return $this->orderRewardDetails->find($id)->update($data);
+        $orderRewardDetails = $this->orderRewardDetails->find($id);
+
+        return $orderRewardDetails ? $orderRewardDetails->update($data) : false;
     }
 
     public function delete(array $params): bool

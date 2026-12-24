@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DeliveryMan;
 use App\Models\DeliveryManTransaction;
 use App\Services\DeliveryManWalletService;
+use App\Services\Money\TheStoresExchangeRate;
 use App\Utils\BackEndHelper;
 use App\Utils\Helpers;
 use Illuminate\Http\JsonResponse;
@@ -71,6 +72,10 @@ class DeliveryManCashCollectController extends Controller
 
         if ($validator->fails()) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
+        if (!TheStoresExchangeRate::isUsable()) {
+            return response()->json(['message' => translate('no_exchange_rate_is_recorded_for_this_store')], 403);
         }
 
         $deliveryManId = $request->deliveryman_id;

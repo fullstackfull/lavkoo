@@ -5,6 +5,7 @@ namespace Modules\Blog\app\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Validator;
+use Modules\Blog\app\Traits\BlogLocalePayloadTrait;
 use Modules\Blog\app\Traits\BlogResponseHandlerTrait;
 
 /**
@@ -12,6 +13,7 @@ use Modules\Blog\app\Traits\BlogResponseHandlerTrait;
  */
 class BlogUpdateRequest extends FormRequest
 {
+    use BlogLocalePayloadTrait;
     use BlogResponseHandlerTrait;
 
     protected $stopOnFirstFailure = false;
@@ -51,7 +53,7 @@ class BlogUpdateRequest extends FormRequest
             'publish_date.date' => translate('The_publish_date_is_not_a_valid_date'),
         ];
 
-        foreach (array_keys($this['lang']) as $locale) {
+        foreach ($this->localesToValidate() as $locale) {
             $languageName = $this->getLanguageName(code: $locale);
             if ($locale == 'en') {
                 $messages["title.$locale.required"] = translate("The_title_in_{$languageName}_is_required");
@@ -75,7 +77,7 @@ class BlogUpdateRequest extends FormRequest
                 } else {
                     $cleanedDescription = is_string($description) ? trim(strip_tags($description)) : null;
                 }
-                if (is_null($this['title'][array_search('en', $this['lang'])])) {
+                if (is_null($this->englishValueOf('title'))) {
                     $validator->errors()->add(
                         'title', translate('title_field_is_required') . '!'
                     );
@@ -88,16 +90,6 @@ class BlogUpdateRequest extends FormRequest
                 }
             }
         ];
-    }
-    public function getLanguageName($code): mixed
-    {
-        $name = 'english';
-        foreach (getWebConfig('language') as $language) {
-            if ($language['code'] == $code) {
-                $name = $language['name'];
-            }
-        }
-        return $name;
     }
 
     /**

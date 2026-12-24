@@ -483,6 +483,80 @@ jobs:
       - name: Check the Arabic lines this change adds against docs/gcc/ARABIC_TEXT_FOR_REVIEW.md
         run: php scripts/ci/arabic-review-guard.php --base="${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}"
 
+  # Runs what every other job skips. A test that reads the history of this repository, or a file of one of the two app repositories, skips
+  # itself where it finds neither, and every other job that runs tests clones one commit of one repository. So sixteen cases of four classes
+  # were skipped on every run while the tracker cited those runs as their proof (axis-m: 287, 1172, 1303, 1387). Here the clone is whole, both
+  # apps stand beside it (public repositories, read with no token), and `--fail-on-skipped` makes a skip a failure, so the job cannot go
+  # quiet. tests/Unit/Ci/EveryTestThatNeedsTheHistoryRunsWhereThereIsOneTest holds the list to the tests that need it.
+  history-and-app-repositories:
+    name: Tests that read the whole history and the two app repositories
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: The two app repositories beside this one
+        run: |
+          for repository in lavkooapp lavkooappseller; do
+            git clone --quiet "https://github.com/fullstackfull/$repository.git" "../$repository"
+          done
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-8.3-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-8.3-
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist --no-scripts
+      - name: Environment (the example file carries a throwaway APP_KEY; no secret is used)
+        run: cp .env.example .env
+      - name: The tests that skip themselves everywhere else
+        env:
+          EXPECT_DB_DRIVER: sqlite
+        run: |
+          status=0
+          timeout --signal=TERM --kill-after=60 600 vendor/bin/phpunit --display-skipped --fail-on-skipped \
+            tests/Feature/Notifications/MarketPushTopicCaseMismatchTest.php \
+            tests/Unit/Ci/ActionOnSecretDetectionIsWrittenDownTest.php \
+            tests/Unit/Ci/AuditCitationsResolveTest.php \
+            tests/Unit/Ci/EachApprovalPrecedesTheWorkItEnablesTest.php || status=$?
+          if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            echo "::error::TIMEOUT after 600s: not a pass and not a test failure."
+          fi
+          exit "$status"
+      - name: The run left the language files as they were
+        # translate() appends a key the language files do not know, and they are tracked: a key written by a test is indistinguishable
+        # from one a feature added. `if: always()` so a dirty tree is reported even when a test above it failed.
+        if: always()
+        run: php scripts/ci/language-files-unchanged.php
+
+  # Refuses a pull request that leaves its own template's reuse-class question unanswered (M2-V1, axis-m:949). The template ASKED from
+  # 2026-12-01 and nothing checked, so an empty one passed: this is the half that was missing. It reads the six classes out of the
+  # template, requires exactly one, and requires the "where the class was recorded, and when" field to carry an answer -- "Decided here"
+  # is one, silence is not. The body is untrusted text written by whoever opens the pull request, so it goes through `env:` and never
+  # through the shell text of the step.
+  reuse-class-declared:
+    name: The pull request says which reuse class it works on
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: Read the class and where it was recorded out of this pull request's body
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: php scripts/ci/pull-request-declares-its-reuse-class.php
+
   # The six stage packages of the release plan, built, applied and taken back on a scratch copy of the baseline. Off unless a dispatch
   # asks for it, deliberately: every input is a frozen commit and every tool it runs is the copy its own release carries, so the answer
   # cannot differ between two heads of this repository, and running it per push would re-prove the same fact for several minutes each
@@ -1212,3 +1286,60 @@ jobs:
         # from one a feature added. `if: always()` so a dirty tree is reported even when a test above it failed.
         if: always()
         run: php scripts/ci/language-files-unchanged.php
+
+  # The ONE check branch protection requires. Everything above either passed, or was skipped because the change could not affect it, or
+  # this job is red. Three failures it exists against, each measured in this repository and not imagined:
+  #
+  #   - A RENAME. A required check names a job's DISPLAY name, and a required check that nothing reports stays pending for ever, which
+  #     blocks every merge. `Tests, SQLite (PHP 8.2)` stopped existing the day that job gained its `shard` axis and
+  #     `Strict-mode tests, MariaDB 11.4.2` the day that one gained `group`; both were still in the rule a person was told to apply, two
+  #     months later. One name that no rename or matrix can move cannot go stale that way.
+  #   - A SKIPPED MATRIX. On the check-runs endpoint of `1684e835`, `alter-time-measurement` was skipped by its `if:` and GitHub reported
+  #     ONE check run named `The storefront-flag ALTER on ${{ matrix.engine }} (measurement, migrates nothing)` -- the template, with the
+  #     placeholder unfilled. So on a documentation-only change, where the path filter above skips `tests-mysql`, not one of that job's
+  #     32 names exists, and a rule requiring them by name would block exactly the cheap pull requests the filter was added for.
+  #   - A CANCELLED job. GitHub reports a job killed by its own ceiling as cancelled, which names no test and is never a pass
+  #     (`tests/Unit/Ci/CiNoJobIsCancelledByItsOwnCeilingTest`). Only `success` and `skipped` pass here; `failure`, `cancelled` and
+  #     anything GitHub adds later do not.
+  #
+  # `if: always()` is what makes it report when a job it needs failed or was skipped. Without it this job would itself be skipped, and a
+  # skipped required check counts as satisfied -- the same hole one level up.
+  #
+  # `build-overlay` and `overlay-signal` are deliberately NOT needed here: the overlay job compares a head with the server baseline and is
+  # red by design for every branch that is not the baseline hotfix line, so it decides how a release is packaged and not whether a change
+  # is correct (docs/gcc/BRANCH_PROTECTION.md says the same). Every other job is needed, the long sales-channel ones included, which is
+  # what makes this check mean "everything". Taking a job out of this list is taking it out of the merge gate.
+  every-gate-passed:
+    name: Every test and gate passed or was skipped
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: always()
+    needs:
+      - decide
+      - lint
+      - tests-sqlite
+      - tests-mysql
+      - tests-mysql-sales-channels
+      - tests-strict-mode
+      - tests-strict-mode-wallet
+      - tests-strict-mode-staff-scope
+      - tests-strict-mode-migrations
+      - tests-strict-mode-storefront
+      - saudi-baseline-expectations
+      - leak-guard
+      - arabic-review-guard
+      - history-and-app-repositories
+      - reuse-class-declared
+      - release-stage-rehearsal
+      - alter-time-measurement
+    steps:
+      - name: How every job this change had to pass ended
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          printf '%s' "$RESULTS" | jq -r 'to_entries[] | "\(.value.result)\t\(.key)"' | sort
+          notPassed=$(printf '%s' "$RESULTS" | jq -r 'to_entries[] | select(.value.result != "success" and .value.result != "skipped") | "\(.key) (\(.value.result))"')
+          if [ -n "$notPassed" ]; then
+            echo "::error::Not every gate passed: $(printf '%s' "$notPassed" | tr '\n' ' ')"
+            exit 1
+          fi

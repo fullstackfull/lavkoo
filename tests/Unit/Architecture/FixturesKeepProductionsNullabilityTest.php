@@ -25,18 +25,18 @@ use Tests\TestCase;
  *
  *  - **Laxer** -- the fixture allows NULL where production does not. A test can write a row the live database refuses,
  *    so whatever the test then proves is proved of data that cannot exist. This is the `order_details_id` case, and it
- *    is 702 of the 948 below.
+ *    is 692 of the 936 below, and was 693 of 937 until 2026-12-18.
  *  - **Stricter** -- the fixture refuses NULL where production allows it. A test cannot build a row production has, so
- *    a path that runs only for such a row is unreachable in the suite and reads as covered when it is not. 246.
+ *    a path that runs only for such a row is unreachable in the suite and reads as covered when it is not. 244.
  *
  * On SQLite a NOT NULL is enforced, so both directions bite in the half of the suite that runs there as well as on
  * MySQL and MariaDB -- unlike a decimal's precision, which SQLite does not implement at all.
  *
  * ## Why a census and not an inventory
  *
- * 948 divergences over 200 files, measured by `ColumnTypeFidelity::nullabilityDivergencesIn('tests')`. An inventory
- * naming each with its reason, as the shared type guard does, would be 948 entries nobody reads, and closing them is
- * 200 files of work that cannot be one increment. So this is a ratchet, in the shape its inline sibling already uses:
+ * 936 divergences over 195 files, measured by `ColumnTypeFidelity::nullabilityDivergencesIn('tests')`. An inventory
+ * naming each with its reason, as the shared type guard does, would be 936 entries nobody reads, and closing them is
+ * 195 files of work that cannot be one increment. So this is a ratchet, in the shape its inline sibling already uses:
  * a count that rises fails, a file that appears fails, and a file that is cleaned must have its row lowered or
  * deleted. The backlog can only shrink, and today's state cannot grow quietly while it does.
  *
@@ -65,11 +65,11 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
     private const PRODUCTION_COLUMNS_AT_LEAST = 1800;       // 1,914 today
 
     /** The sum of the census below, asserted against it so the figures in the docblock cannot drift from the rows. */
-    private const DIVERGENCES_TODAY = 942;
+    private const DIVERGENCES_TODAY = 936;   // 937 until 2026-12-18, when one laxer row was closed by a fixture built from its migration
 
-    /** How the 942 split by direction, so the docblock's two numbers are checked and not just written. */
-    private const LAXER_TODAY = 696;
-    private const STRICTER_TODAY = 246;
+    /** How the 936 split by direction, so the docblock's two numbers are checked and not just written. */
+    private const LAXER_TODAY = 692;
+    private const STRICTER_TODAY = 244;
 
     /**
      * What each file disagrees with production about by, measured 2026-12-09, largest first.
@@ -102,7 +102,7 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
         // 16 -> 15 on 2026-12-13: the five-column `digital_product_variations` this schema declared is now the owner's seven.
         // 15 -> 14 on 2026-12-14: and its own `taxes` now comes from `TaxesTable::createOnceAndWiden()` (d42b91cf).
         'tests/Support/BuildsStorefrontAddressSchema.php'                                             => 14,
-        'tests/Feature/Security/SellerApiPosOwnershipTest.php'                                        => 14,
+        'tests/Feature/Security/BuildsSellerApiPosWorld.php'                                          => 14,
         'tests/Feature/Storefront/OrderNotificationTestCase.php'                                      => 13,
         'tests/Support/BuildsMarketingConsentSchema.php'                                              => 13,
         'tests/Support/BuildsSellerApiOrders.php'                                                     => 13,
@@ -141,14 +141,19 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
         'tests/Feature/Security/SellerApiV2ProductListTest.php'                                       => 7,
         'tests/Feature/Storefront/StorefrontBannerTest.php'                                           => 7,
         'tests/Support/BuildsOrderCurrencySurfaces.php'                                               => 7,
-        'tests/Support/BuildsStorefrontRefundWorld.php'                                               => 7,
+        // 6 and not 7 since 2026-12-18: the world now builds `order_details_rewards` from its own migration rather than from a
+        // hand-written copy, and the copy was the one declaring `order_details_id` nullable where production does not.
+        'tests/Support/BuildsStorefrontRefundWorld.php'                                               => 6,
         'tests/Support/BuildsStorefrontSeoWorld.php'                                                  => 7,
         'tests/Feature/Address/StorefrontOrderCompletionTest.php'                                     => 6,
         'tests/Feature/Permissions/OrderActionPermissionCharacterizationTest.php'                     => 6,
         'tests/Feature/Security/SellerApiPayoutOwnershipTest.php'                                     => 6,
         'tests/Feature/Storefront/StorefrontByIdReadsTest.php'                                        => 6,
         'tests/Support/BuildsPanelAddressSchema.php'                                                  => 6,
-        'tests/Feature/Blog/BlogPostVisibilityTest.php'                                               => 5,
+        // BlogPostVisibilityTest held 5 until 2026-12-17: `blog_categories.name`, `blogs.readable_id`,
+        // `blog_translations.locale`, `.key` and `.is_draft`, the same five ae8d685b corrected in the copy next to it.
+        // Both copies are gone -- one declaration serves them, in Tests\Support\BuildsBlogSchema, with production's own
+        // nullability off Modules/Blog/database/migrations.
         'tests/Feature/Concurrency/RestockBudgetConcurrencyTest.php'                                  => 5,
         'tests/Feature/Fulfillment/ADigitalLineWithNoFileIsNotDeliveredTest.php'                      => 5,
         'tests/Feature/Reports/EarningReportFiguresPerDateFilterTest.php'                             => 5,

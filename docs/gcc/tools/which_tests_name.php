@@ -46,6 +46,33 @@
  * script runs another. This pass reads the change WHOLE -- test files included -- and a change that is nothing but a new test file is now
  * answered with the three guards it moves, where it used to print `No changed ... files outside tests/ to look up` and exit 0.
  *
+ * The two defects of 2026-12-17, which between them made the net answer THE WHOLE SUITE for a change to one seller API controller --
+ * 1,560 files, which is no answer at all, and the shape that had cost a session a hand-built run of 3,079 tests the day before.
+ *
+ * The first is the bare class name. `OrderController` is declared by seven files of this codebase and `ProductController` by seven more,
+ * so a test holding the bare word may be about any of the seven, and the answer for a change to one held all 76 files holding the word.
+ * The tests here name the one they mean by its path, so the tail that tells the namesakes apart is looked up as well: 12 test files hold
+ * `RestAPI/v2/seller/OrderController` and 5 the same with backslashes, against 76 for the bare name. That list is printed as a command of
+ * its own, and the ambiguity is reported, because the bare name is kept -- a test that names the class and nothing else is still evidence.
+ *
+ * The second is that the helper expansion was a CLOSURE and not one hop. It ran until nothing new appeared, which is until it reached
+ * `tests/TestCase.php`, and every test in this suite extends that. The chain printed beside one Odoo screen was
+ * `tests/TestCase.php (BuildsAdminEmployees.php (BuildsFulfillmentSchema.php (GrantsSellerMarkets.php (OrderController))))` -- four hops
+ * from a seller order controller to an Odoo screen, whose first hop is a sentence in a docblock. Measured that day: unbounded 1,560 rows,
+ * three hops 438, two 206, one 113. Every one of the 1,560 was selected through a nested chain, so there was no part of that answer the
+ * degeneration had not reached. The expansion now follows the helpers a NEEDLE found and reports the rest with their own reach, so a
+ * reader who finds one hop too thin can follow a named chain by hand.
+ *
+ * The guard over the expansion, `test_a_helper_that_names_the_change_is_replaced_by_the_tests_that_name_the_helper`, had been green
+ * throughout: it asserts that every user of one helper trait is in the answer, which an answer of every test file satisfies the way a
+ * haystack satisfies a needle. It now also asserts the answer is under half the suite, which is the assertion that would have failed.
+ *
+ * One measurement was taken and NOT acted on. Matching only outside comments, as `namedAsAPathIn()` does for a path, would drop the
+ * docblock hop that starts the chain above -- and also 14 of the 76 `OrderController` namers, among them
+ * `WhoMayMoveADeliveredOrderTest` and `AnEditedOrdersMoneyIsSettledBeforeItMovesTest`, whose docblocks cite the controller by name while
+ * their bodies drive its routes. A citation in a docblock is how the tests of this programme say what they are about, so for a CLASS name
+ * prose is evidence, where for a PATH it is not. The rule was measured, rejected, and is written down here so it is not tried again.
+ *
  * It is a suggestion, not a gate: a test can exercise code without naming it -- through a route, a container binding or a string the
  * scan cannot connect to a class -- so a green net here is not proof that nothing else broke. The suite in CI is that.
  */
@@ -105,6 +132,12 @@ if ($changed === [] && $generators === []) {
 
 $needles = [];
 
+/** @var array<string, list<string>> a class name several files declare => the files that declare it */
+$ambiguous = [];
+
+/** @var array<string, true> the needles that are a PATH fragment, which are looked up with either separator */
+$precise = [];
+
 foreach ($changed as $path) {
     $source = (string) file_get_contents($path);
 
@@ -122,6 +155,37 @@ foreach ($changed as $path) {
 
     if ($declared !== null) {
         $needles[$declared] = $path;
+
+        // A bare class name is ambiguous whenever more than one file declares it, and in this codebase that is the normal case for a
+        // controller: `OrderController` is declared by seven files and `ProductController` by seven more. A test file holding the bare
+        // word may be about any of the seven, so the answer for a change to one of them held all 76 files that hold the word -- and a
+        // helper holding it in a docblock started the chain that made the answer the whole suite. The tests of this programme name the
+        // one they mean by its PATH, in a string or in a namespace, so the tail that tells the namesakes apart is looked up as well:
+        // measured on 2026-12-17, `RestAPI/v2/seller/OrderController` selects 12 test files and `RestAPI/v3/seller/ProductController`
+        // 26, against 76 and 60 for the bare names. The bare name is kept -- a test that names the class and nothing else is still
+        // evidence -- and the ambiguity is reported, so a reader knows which rows are certainly about this file.
+        $declarers = filesDeclaring($declared);
+
+        if (count($declarers) > 1) {
+            $ambiguous[$declared] = $declarers;
+            $fragment = whatTellsThemApart(path: $path, declarers: $declarers);
+
+            if ($fragment !== null) {
+                $needles[$fragment] = $path;
+                $precise[$fragment] = true;
+            }
+        }
+
+        // A CONTROLLER is also named by the URL it serves, and a Feature test that drives a route by URL names no class at all. That
+        // blind spot cost a CI round: `V3PosPaidAmountGuardTest` posts to `/api/v3/seller/pos/place-order` and holds the word
+        // `POSController` nowhere, so DR-7(a) -- a change to that very controller -- ran a green local net of 2,024 tests and then went
+        // red in five CI shards on that one file. Measured over that change: **20 test files drive a v3 seller POS route by URL and the
+        // net named 13 of them**, the three real test files missed being `TheTillOfAStoppedMarketSellsNothingTest`,
+        // `ATillWalletDebitNamesItsSaleTest` and `V3PosPaidAmountGuardTest`.
+        foreach (routeUrlsServedBy($declared) as $url) {
+            $needles[$url] = $path;
+            $precise[$url] = true;
+        }
 
         continue;
     }
@@ -153,7 +217,9 @@ foreach (array_keys($generators) as $generator) {
 $hits = [];
 
 foreach ($needles as $needle => $from) {
-    foreach (namedIn((string) $needle) as $file) {
+    $found = isset($precise[$needle]) ? namedByEitherSeparatorIn((string) $needle) : namedIn((string) $needle);
+
+    foreach ($found as $file) {
         $hits[$file][(string) $needle] = true;
     }
 }
@@ -213,41 +279,76 @@ foreach (array_keys($byPath ?? []) as $path) {
 // records that as a green net. So each helper is expanded to the test files that name IT, which are the tests that `use` the trait and
 // therefore the tests that exercise the changed code through it. The signal is kept; only the unrunnable path leaves the command.
 $throughAHelper = [];
-$seen = [];
+$notFollowed = [];
 
-while (true) {
-    $helpers = array_filter(
-        array_keys($hits),
-        static fn (string $file): bool => !str_ends_with($file, 'Test.php') && !isset($seen[$file]),
-    );
+// ONE HOP, not a closure, and this is the whole of the second defect of 2026-12-17. The argument for expanding a helper is one hop long:
+// a trait that names a changed class is named in turn by the tests that `use` it, and those tests exercise the change through it. The
+// loop that did the expanding was unbounded for a different reason -- one helper's expansion can name another, which put it back in the
+// table after its own turn had passed and left an unrunnable support file in the printed command -- and the sweep below already answers
+// that. Following the chain further is sound in logic and useless in fact: `tests/TestCase.php` names `BuildsAdminEmployees`, which is
+// reached from `BuildsFulfillmentSchema`, which is reached from a helper that names the change, and EVERY test extends `TestCase`. So
+// the answer became the suite. The chain the tool printed for one Odoo screen was, verbatim:
+//
+//     tests/TestCase.php (BuildsAdminEmployees.php (BuildsFulfillmentSchema.php (GrantsSellerMarkets.php (OrderController))))
+//
+// Four hops from a seller order controller to an Odoo screen, and the first hop is a sentence in a docblock. Measured for a change to
+// `RestAPI/v2/seller/OrderController.php`: unbounded 1,560 rows -- the whole suite, every one of them selected through a nested chain --
+// three hops 438, two hops 206, one hop 113. So the helpers a NEEDLE found are expanded, and a helper that arrives in an expansion is
+// reported with its own reach instead, where a reader can follow it by hand if the one hop was not enough.
+$namedTheChange = array_values(array_filter(
+    array_keys($hits),
+    static fn (string $file): bool => !str_ends_with($file, 'Test.php'),
+));
 
-    if ($helpers === []) {
-        break;
-    }
+foreach ($namedTheChange as $helper) {
+    $why = implode(', ', array_keys($hits[$helper]));
+    unset($hits[$helper]);
 
-    foreach ($helpers as $helper) {
-        $seen[$helper] = true;
-        $why = implode(', ', array_keys($hits[$helper]));
-        unset($hits[$helper]);
+    $name = declaredNameIn((string) file_get_contents($helper)) ?? $helper;
 
-        $name = declaredNameIn((string) file_get_contents($helper)) ?? $helper;
+    foreach (namedIn($name) as $file) {
+        if ($file === $helper) {
+            continue;
+        }
 
-        foreach (namedIn($name) as $file) {
-            if ($file === $helper) {
-                continue;
+        if (!str_ends_with($file, 'Test.php')) {
+            // Unless it named the change itself, in which case its own turn in this loop has expanded it already and reporting it as a
+            // chain not followed would be false: three of the nine lines of the first run said that of a helper standing in the
+            // expansion report two sections above.
+            if (!in_array($file, $namedTheChange, true)) {
+                $notFollowed[$file][$helper] = true;
             }
 
-            $hits[$file][$helper . ' (' . $why . ')'] = true;
-            $throughAHelper[$helper][$file] = true;
+            continue;
         }
+
+        $hits[$file][$helper . ' (' . $why . ')'] = true;
+        $throughAHelper[$helper][$file] = true;
     }
 }
 
-// One helper's expansion can name ANOTHER helper, which puts it back in the table after its own turn has passed -- so the table is
-// swept once more at the end. Without this two support files survived into the printed command, which is the whole defect again.
+// A support file can still be in the table from a needle of its own -- the directory fallback greps all of `tests` -- so the table is
+// swept once more at the end. Without this two support files survived into the printed command, which is the whole first defect again.
 foreach (array_keys($hits) as $file) {
     if (!str_ends_with((string) $file, 'Test.php')) {
         unset($hits[$file]);
+    }
+}
+
+/*
+ * The change's OWN test files, which until round 25-U were among this tool's needles and never in its answer.
+ *
+ * Measured that day on the one test file R25-U edited: `php docs/gcc/tools/which_tests_name.php
+ * tests/Feature/Catalogue/OnePriceWriteTouchesOneRowTest.php` printed twenty-five test files and not that one. A session that runs the
+ * printed command and nothing else therefore does not run the test it has just written, which is a net narrower than the change -- the
+ * defect this tool was written for -- in the one place nobody thought to look. It has cost nothing so far only because every round of
+ * this programme has run the edited file by hand as well, and two of them ran it only because another test happened to name its
+ * directory. `$allChanged` is already filtered by `is_file`, so a DELETED test file cannot reach this: phpunit is handed paths, and one
+ * that is gone makes it refuse the whole run rather than skip the file.
+ */
+foreach ($allChanged as $changedPath) {
+    if (str_starts_with($changedPath, 'tests/') && str_ends_with($changedPath, 'Test.php')) {
+        $hits[$changedPath]['the change itself'] = true;
     }
 }
 
@@ -284,6 +385,27 @@ if ($throughAHelper !== []) {
     }
 }
 
+if ($ambiguous !== []) {
+    echo "\nDeclared by several files (a row found by the bare name alone may be about any of them):\n";
+
+    foreach ($ambiguous as $name => $declarers) {
+        printf("  %-24s declared by %d files: %s\n", $name, count($declarers), implode(', ', $declarers));
+    }
+}
+
+if ($notFollowed !== []) {
+    echo "\nNot followed (reached THROUGH a helper, so one hop from the change already; follow one by hand if the list above is thin):\n";
+
+    foreach ($notFollowed as $file => $from) {
+        $reach = array_filter(
+            namedIn(declaredNameIn((string) file_get_contents((string) $file)) ?? (string) $file),
+            static fn (string $named): bool => str_ends_with($named, 'Test.php'),
+        );
+
+        printf("  %-56s %4d test file(s) name it, via %s\n", $file, count($reach), array_key_first($from));
+    }
+}
+
 $directories = array_keys($directories);
 sort($directories);
 
@@ -291,6 +413,26 @@ echo "\nDirectories: " . implode(' ', $directories) . "\n";
 echo "\n  ./vendor/bin/phpunit " . implode(' ', array_keys($hits)) . "\n";
 echo "\n  ./vendor/bin/phpunit " . implode(' ', $directories) . "\n";
 echo "\nA phpunit run that prints no `Tests:` line ran nothing, whatever it exited with.\n";
+
+// The rows a PATH needle found, which for a class several files declare are the only rows certainly about the changed one. Printed as a
+// command of its own because that is the list a session runs first when the bare name's answer is too wide to run at all.
+$certainly = array_keys(array_filter(
+    $hits,
+    static function (array $names) use ($precise): bool {
+        foreach (array_keys($names) as $name) {
+            if (isset($precise[$name])) {
+                return true;
+            }
+        }
+
+        return false;
+    },
+));
+
+if ($certainly !== []) {
+    echo "\nNamed by the path that tells the namesakes apart, so certainly about THIS file:\n";
+    echo "\n  ./vendor/bin/phpunit " . implode(' ', $certainly) . "\n";
+}
 
 // Both commands above run on SQLite, because phpunit.xml pins it with `<server name="DB_CONNECTION" value="sqlite"/>`, and a
 // <server> entry WINS over the environment. So `DB_CONNECTION=mysql ... ./vendor/bin/phpunit` is still SQLite, silently, and a
@@ -304,6 +446,83 @@ echo "    DB_STRICT_TESTS=1 EXPECT_DB_DRIVER=mysql ./vendor/bin/phpunit -c phpun
 echo "\nWithout `-c phpunit.mysql.xml` that run is SQLite whatever DB_CONNECTION says: phpunit.xml pins it.\n";
 
 /** @return string|null the class, trait, interface or enum this PHP source declares, if it declares one */
+/**
+ * The route URLs a controller serves, so a test that drives one by URL is in the net for a change to that controller.
+ *
+ * Read in two steps, and NEITHER of them parses braces -- a brace-counting reader of PHP source is the kind of fragile pattern this
+ * tool's own history argues against:
+ *
+ *  1. In each route file, the lines after `Route::controller(<Class>::class)` up to the next `Route::controller(` or `Route::group(`
+ *     give the SEGMENTS: the first string argument of each `Route::get|post|put|patch|delete|match|any(`. Over-collecting a segment that
+ *     belongs to the next block only WIDENS the net, which is the safe direction for a net; under-collecting is the defect being fixed.
+ *  2. Each segment is resolved against `tests/Fixtures/routes-on-main.txt` -- the route list this repository already keeps and guards --
+ *     by taking every URI that ENDS with `/<segment>`. So the prefixes are not assembled here either; they come from the live list.
+ *
+ * A segment that resolves to no URI is dropped rather than guessed at, and one that resolves to several contributes all of them: a
+ * `products` under two prefixes is two real URLs and a test naming either is about this controller.
+ *
+ * @return list<string>
+ */
+function routeUrlsServedBy(string $class): array
+{
+    $segments = [];
+
+    foreach (glob(dirname(__DIR__, 3) . '/routes/{,*/,*/*/,*/*/*/}*.php', GLOB_BRACE) ?: [] as $routeFile) {
+        $lines = file($routeFile) ?: [];
+        $inside = false;
+
+        foreach ($lines as $line) {
+            if (preg_match('/Route::controller\\(\\s*(?:[\\w\\\\]+\\\\)?' . preg_quote($class, '/') . '::class/', $line) === 1) {
+                $inside = true;
+
+                continue;
+            }
+
+            if ($inside && preg_match('/Route::(?:controller|group)\(/', $line) === 1) {
+                $inside = false;
+            }
+
+            if ($inside && preg_match('/Route::(?:get|post|put|patch|delete|match|any)\\(\\s*[\'"]([^\'"]+)[\'"]/', $line, $found) === 1) {
+                $segment = trim($found[1], '/');
+
+                // A segment must be DISTINCTIVE, which here means hyphenated, and that is the same argument this tool already makes
+                // about a bare class name and a bare tree name. Measured on POSController before the rule: its segments include
+                // `products`, `customers` and `/`, and resolving those against the route list gave 23 needles -- `products`, `/`,
+                // `admin/reviews/search-product`, `api/platform-admin/v1/products` -- of which `products` alone selects most of the
+                // suite. That is the whole-suite non-answer the tool was written to stop giving. `place-order`, `get-invoice`,
+                // `get-categories`, `product-list` and `customer-store` survive the rule and are what a test about this till holds.
+                if (!str_contains($segment, '-')) {
+                    continue;
+                }
+
+                $segments[$segment] = true;
+            }
+        }
+    }
+
+    if ($segments === []) {
+        return [];
+    }
+
+    $urls = [];
+    $routeList = @file(dirname(__DIR__, 3) . '/tests/Fixtures/routes-on-main.txt') ?: [];
+
+    foreach ($routeList as $row) {
+        $uri = trim(explode('|', $row, 2)[0]);
+        $uri = trim((string) preg_replace('/^[A-Z|]+\s+/', '', $uri));
+
+        foreach (array_keys($segments) as $segment) {
+            if ($uri !== $segment && !str_ends_with($uri, '/' . $segment)) {
+                continue;
+            }
+
+            $urls[$uri] = true;
+        }
+    }
+
+    return array_keys($urls);
+}
+
 function declaredNameIn(string $source): ?string
 {
     $found = preg_match('/^\s*(?:final\s+|abstract\s+|readonly\s+)*(?:class|trait|interface|enum)\s+(\w+)/m', $source, $m) === 1;
@@ -315,6 +534,78 @@ function declaredNameIn(string $source): ?string
 function namedIn(string $needle): array
 {
     exec('grep -rl --include=*.php ' . escapeshellarg($needle) . ' tests 2>/dev/null', $files);
+
+    return $files;
+}
+
+/**
+ * The files of this codebase that declare a class, trait, interface or enum of this name.
+ *
+ * `app` and `Modules` only, because those are where this codebase declares the kind of thing a test names: a class under `database`,
+ * `scripts` or `docs/gcc/tools` is a migration, a gate or a generator, and those are looked up by their path, not by a name.
+ *
+ * @return list<string>
+ */
+function filesDeclaring(string $name): array
+{
+    $pattern = '^\\s*(final\\s+|abstract\\s+|readonly\\s+)*(class|trait|interface|enum)\\s+' . $name . '\\b';
+
+    exec('grep -rlE --include=*.php ' . escapeshellarg($pattern) . ' app Modules 2>/dev/null', $files);
+
+    return $files;
+}
+
+/**
+ * The tail of a path that tells it from its namesakes: the path without its extension, minus the directory every declarer shares.
+ *
+ * The seven files declaring `OrderController` all live under `app/Http/Controllers`, so the tail of
+ * `app/Http/Controllers/RestAPI/v2/seller/OrderController.php` is `RestAPI/v2/seller/OrderController` -- which is how the tests of this
+ * programme name the one they mean. Null when nothing is left to tell them apart: two files of the same name in one directory cannot
+ * happen, but a declarer list of one would leave the bare name, and that is the needle we already have.
+ *
+ * @param list<string> $declarers
+ */
+function whatTellsThemApart(string $path, array $declarers): ?string
+{
+    $shared = explode('/', dirname((string) reset($declarers)));
+
+    foreach ($declarers as $declarer) {
+        $segments = explode('/', dirname((string) $declarer));
+        $common = [];
+
+        foreach ($shared as $depth => $segment) {
+            if (($segments[$depth] ?? null) !== $segment) {
+                break;
+            }
+
+            $common[] = $segment;
+        }
+
+        $shared = $common;
+    }
+
+    $tail = (string) preg_replace('/\\.php$/', '', $path);
+
+    if ($shared !== []) {
+        $tail = (string) preg_replace('#^' . preg_quote(implode('/', $shared), '#') . '/#', '', $tail);
+    }
+
+    return str_contains($tail, '/') ? $tail : null;
+}
+
+/**
+ * The test files that name a path fragment with EITHER separator, which is how a namespace and a string spell the same class.
+ *
+ * `RestAPI/v2/seller/OrderController` in a census row and `RestAPI2\seller\OrderController` in a `use` statement or a docblock name
+ * the same file. Measured on 2026-12-17: 12 test files hold the first spelling for that controller and 5 hold the second.
+ *
+ * @return list<string>
+ */
+function namedByEitherSeparatorIn(string $fragment): array
+{
+    $pattern = str_replace(['.', '/'], ['\\.', '[\\\\/]'], $fragment);
+
+    exec('grep -rlE --include=*.php ' . escapeshellarg($pattern) . ' tests 2>/dev/null', $files);
 
     return $files;
 }

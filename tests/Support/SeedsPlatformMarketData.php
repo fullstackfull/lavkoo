@@ -4,6 +4,7 @@ namespace Tests\Support;
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * A small world with known numbers, for the tests of what the platform admin API reports: products of four countries and one that is not
@@ -125,5 +126,40 @@ trait SeedsPlatformMarketData
     protected function refund(string $status, string $at, int $product): void
     {
         DB::table('refund_requests')->insert(['status' => $status, 'product_id' => $product, 'created_at' => $at, 'updated_at' => $at]);
+    }
+
+    /**
+     * Payment attempts started two hours ago against orders of one market, never paid, which is what the health service calls stuck.
+     *
+     * Shared rather than private to one test because two now need a health alert to exist: `AlertsTest`, which asks what the alerts endpoint raises,
+     * and `DailyOperationsAlertAcknowledgementsTest`, which asks who may acknowledge one. A second copy of this seeder would be a second answer to
+     * "what makes a payment stuck", and the whole point of the health alerts is that the endpoint and the alert agree about the figure.
+     *
+     * It needs {@see \Tests\Support\BuildsPaymentRequestsTable}, which the test class brings in.
+     */
+    protected function giveStuckSaudiPayments(int $attempts, int $from = 0, ?string $market = 'SA'): void
+    {
+        $this->createPaymentRequestsTable();
+
+        if (!Schema::hasColumn('orders', 'storefront_country')) {
+            (require database_path('migrations/2026_11_26_100000_add_storefront_snapshot_to_orders_table.php'))->up();
+        }
+
+        for ($index = $from; $index < $from + $attempts; $index++) {
+            $orderId = 9100 + $index;
+
+            DB::table('orders')->updateOrInsert(
+                ['id' => $orderId],
+                ['customer_id' => 1, 'order_status' => 'pending', 'payment_status' => 'unpaid', 'storefront_country' => $market, 'order_amount' => 100, 'created_at' => now(), 'updated_at' => now()],
+            );
+            DB::table('payment_requests')->updateOrInsert(
+                ['id' => 'stuck-' . $index],
+                [
+                    'attribute' => 'order', 'attribute_id' => (string) $orderId, 'is_paid' => false,
+                    'payment_amount' => 10, 'currency_code' => 'SAR', 'payment_method' => 'Visa',
+                    'created_at' => now()->subHours(2), 'updated_at' => now()->subHours(2),
+                ],
+            );
+        }
     }
 }

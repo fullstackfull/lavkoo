@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\ReturnShipment;
 use App\Models\Seller;
 use App\Services\Marketplace\ReturnLogisticsService;
+use App\Services\Marketplace\WhatAReturnWithNoLineRestocks;
 use App\Models\StockMovement;
 use App\Utils\OrderManager;
 use Illuminate\Database\Schema\Blueprint;
@@ -76,6 +77,7 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
             // real engine is the only one that reports this.
             $table->unsignedBigInteger('order_details_id')->nullable();
             $table->string('reward_type')->nullable();
+            $table->json('reward_details')->nullable();
             $table->decimal('reward_amount', 40, 20)->default(0);
             $table->boolean('reward_delivered')->default(false);
             $table->timestamps();
@@ -579,6 +581,98 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
         $rma = $this->authorizeThroughThePanel(['product_id' => self::PRODUCT, 'qty' => 1]);
 
         $this->assertNull($rma->order_details_id);
+    }
+
+    // ---- a return that names NO line: the one case the budget cannot cap (decision of 2026-12-21) ---------------------------
+    //
+    // TEETH, each mutation applied and restored: removing the no-line branch from ReturnLogisticsService -> 2 red; making an
+    // unrecognised setting value refuse instead of reading as the default -> 1 red.
+
+    /**
+     * A return with two candidate lines, so the resolver names none. Built through the panel's own form, which is how the shape arises.
+     */
+    private function aReturnNamingNoLine(int $quantity): ReturnShipment
+    {
+        $this->soldLine(3, variant: 'Red');
+        DB::table('order_details')->insert([
+            'order_id' => self::ORDER, 'product_id' => self::PRODUCT, 'qty' => 2, 'price' => 10, 'variant' => 'Blue',
+            'is_stock_decreased' => 1, 'delivery_status' => 'confirmed', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $rma = $this->authorizeThroughThePanel(['order_id' => self::ORDER, 'product_id' => self::PRODUCT, 'qty' => $quantity]);
+        $this->assertNull($rma->order_details_id, 'the world is only worth testing while no line is named');
+
+        return $rma;
+    }
+
+    /**
+     * AS IT SHIPS: the typed quantity goes on the shelf, however much the order actually held.
+     *
+     * The order holds five units of this product across two lines and the return is typed for fourteen; fourteen go back. This is the
+     * defect the owner's register names -- stock created from nothing -- and it is pinned here rather than left to be rediscovered,
+     * because the decision ships behind a switch that is OFF and this is therefore still what a shop gets.
+     */
+    public function test_as_it_ships_a_return_naming_no_line_puts_the_typed_quantity_back_however_large(): void
+    {
+        $rma = $this->aReturnNamingNoLine(14);
+
+        $this->receiveThroughThePanel($rma);
+
+        $this->assertSame(64, $this->reading()['current_stock'], 'fourteen went back onto a shelf that had let five out: nine invented');
+        $this->assertSame(ReturnShipment::STATUS_RESTOCKED, $rma->fresh()->status);
+    }
+
+    /** With the decision in force the goods are RECEIVED and the shelf is left alone -- the same shape as the cross-border refusal. */
+    public function test_with_the_decision_in_force_a_return_naming_no_line_restocks_nothing(): void
+    {
+        config(['gcc.refunds.what_a_return_with_no_line_restocks' => WhatAReturnWithNoLineRestocks::NOTHING_UNTIL_A_LINE_NAMES_IT]);
+        $rma = $this->aReturnNamingNoLine(14);
+
+        $this->receiveThroughThePanel($rma);
+
+        $this->assertSame(50, $this->reading()['current_stock'], 'nothing was invented');
+        $this->assertSame([], $this->reading()['movements'], 'and no movement claims units reached the shelf');
+        $this->assertSame(ReturnShipment::STATUS_RECEIVED, $rma->fresh()->status, 'the goods ARE received; it is the shelf that is refused');
+    }
+
+    /** And the operator is told why, by name, rather than left to wonder where the units went. */
+    public function test_the_receipt_reports_why_no_shelf_would_take_a_return_that_names_no_line(): void
+    {
+        config(['gcc.refunds.what_a_return_with_no_line_restocks' => WhatAReturnWithNoLineRestocks::NOTHING_UNTIL_A_LINE_NAMES_IT]);
+        $rma = $this->aReturnNamingNoLine(4);
+
+        $result = app(ReturnLogisticsService::class)->receive($rma);
+
+        $this->assertTrue($result['ok']);
+        $this->assertFalse($result['restocked']);
+        $this->assertSame(WhatAReturnWithNoLineRestocks::NO_LINE_NAMES_THE_UNITS, $result['refused']);
+        $this->assertSame(0, $result['restocked_units']);
+    }
+
+    /**
+     * THE SWITCH TOUCHES NOTHING ELSE: a return that names its line is capped by the budget on either reading.
+     *
+     * Without this case the decision could be read as "returns restock less now", which it is not -- it refuses only the restock the
+     * platform cannot put a number on.
+     */
+    public function test_with_the_decision_in_force_a_return_that_names_its_line_is_still_capped_by_the_budget(): void
+    {
+        config(['gcc.refunds.what_a_return_with_no_line_restocks' => WhatAReturnWithNoLineRestocks::NOTHING_UNTIL_A_LINE_NAMES_IT]);
+        $lineId = $this->soldLine(2);
+
+        $this->receiveThroughThePanel($rma = $this->authorizedReturn(5, $lineId));
+
+        $this->assertSame(52, $this->reading()['current_stock'], 'the line held two, so two came back, exactly as on the default reading');
+        $this->assertSame(ReturnShipment::STATUS_RESTOCKED, $rma->fresh()->status);
+    }
+
+    /** A typo in the setting reads as the default, so a misspelling never silently refuses a restock a shop expects. */
+    public function test_an_unrecognised_reading_is_the_default_and_not_a_refusal(): void
+    {
+        config(['gcc.refunds.what_a_return_with_no_line_restocks' => 'nothing_untill_a_line_names_it']);
+
+        $this->assertSame(WhatAReturnWithNoLineRestocks::AS_TODAY, app(WhatAReturnWithNoLineRestocks::class)->reading());
+        $this->assertFalse(app(WhatAReturnWithNoLineRestocks::class)->restocksNothing());
     }
 
     // ---- (c) a return for more units than the line held --------------------------------------------------------------------

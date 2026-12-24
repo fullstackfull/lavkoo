@@ -75,12 +75,25 @@ trait BuildsMyFatoorahSchema
                 $t->string('transaction_ref')->nullable();
                 $t->decimal('order_amount', 40, 20)->default(0);
                 $t->string('seller_is')->default('admin');
+                // The checkout an order belongs to: a multi-vendor basket becomes one order per vendor under one group, which is what a
+                // gateway refund of such a payment is filed against (decision 7A). A string with that default, exactly as
+                // 2021_10_04_153201_add_col_to_order_table declares it -- NOT an integer, and the default is a value every ordinary order
+                // really carries, which is why the reader refuses to record it.
+                $t->string('order_group_id')->default('def-order-group');
                 $t->timestamps();
             });
-        } elseif (!Schema::hasColumn('orders', 'transaction_ref')) {
-            Schema::table('orders', function (Blueprint $t): void {
-                $t->string('transaction_ref')->nullable();
-            });
+        } else {
+            if (!Schema::hasColumn('orders', 'transaction_ref')) {
+                Schema::table('orders', function (Blueprint $t): void {
+                    $t->string('transaction_ref')->nullable();
+                });
+            }
+
+            if (!Schema::hasColumn('orders', 'order_group_id')) {
+                Schema::table('orders', function (Blueprint $t): void {
+                    $t->string('order_group_id')->default('def-order-group');
+                });
+            }
         }
 
         $this->runMyFatoorahMigrations();
@@ -125,6 +138,8 @@ trait BuildsMyFatoorahSchema
             '2026_11_08_100007_add_live_slot_to_myfatoorah_attempts.php',
             // The money columns carry a third decimal, so a fils refund is not rounded away by the column (D2-10).
             '2026_12_15_100000_carry_three_decimals_on_myfatoorah_refund_money.php',
+            // The order GROUP a refund belongs to, so a multi-vendor payment's refund is findable from the purchase (D2-15, 7A).
+            '2026_12_21_100000_carry_the_order_group_on_a_gateway_refund.php',
         ] as $file) {
             (require database_path('migrations/' . $file))->up();
         }

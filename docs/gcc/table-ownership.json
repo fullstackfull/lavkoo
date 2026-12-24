@@ -733,6 +733,31 @@
             "scope": "global",
             "why": "as above"
         },
+        "platform_alert_acknowledgements": {
+            "scope": "country",
+            "by": "storefront_country (2027_02_20_100200), taken from the ALERT the id resolves to",
+            "why": "GCC-20 level 2, L2-3: an operator records having SEEN one of a market's alerts. The alerts of this platform are DERIVED and not stored, so the row is keyed by `alert_code` and the market the alert was raised in, resolved from the live list for the asking grant -- there is no parent row to inherit from. Acknowledging silences nothing: the alert keeps its severity and its place in the list."
+        },
+        "platform_market_notes": {
+            "scope": "country",
+            "by": "storefront_country (2027_02_20_100300), named with `market` and validated by MarketSelector",
+            "why": "GCC-20 level 2, L2-4: the handover note one operator leaves the next, on ONE market's operational log. Nothing is derived from a note -- no figure, no gate, no notification -- and the storefront of the market it names cannot see it. Append-only: nothing in the API edits or deletes a row, because a handover log that can be rewritten is not a record of what was known at the time."
+        },
+        "platform_market_settings": {
+            "scope": "country",
+            "by": "storefront_country (2027_02_20_100400), named with `market` and validated by MarketSelector",
+            "why": "GCC-20 level 2, L2-5: the three OPERATIONAL settings of one market an operator of the daily-operations class may change -- `support_telephone`, `delivery_window`, `order_note_template` and no other, which `App\\Services\\PlatformAdmin\\PlatformMarketOperationalSettings::SETTINGS` holds as the whole scope. None of the three moves money, opens or closes a market, publishes legal text or alters tax. Append-only change log: the newest row of a (market, setting) pair is the current value, which is how a change answers what the setting WAS without the audit trail carrying either value. Nothing on the storefront reads it."
+        },
+        "platform_seller_task_approvals": {
+            "scope": "country",
+            "by": "storefront_country (2027_02_20_100500), named with `market` and validated by MarketSelector; `seller_id` names the shop the decision is about",
+            "why": "GCC-20 level 2, L2-6: the platform's decision about one DELEGATED task of one shop. A row is a REQUIREMENT and never a grant -- the three tasks are already keys of the shop's own permission catalogue, an approved row only lets a permission the shop's OWNER delegated go on applying, and withholding one, or writing none, can only narrow. It carries the market in a column of its own rather than inheriting the shop's, because this platform records no market on `sellers`: a shop is of a market because that market's catalogue holds its products. Append-only: a reversal is a second row, so the trail carries the row's id and never the operator's note. Nothing reads it while `gcc.seller.task_approvals` is off, which is how the platform ships."
+        },
+        "platform_stock_reviews": {
+            "scope": "country",
+            "by": "storefront_country (2027_02_20_100100), taken from the PRODUCT and never from the request",
+            "why": "GCC-20 level 2, L2-1's sibling L2-2: an operator asks the seller of one product to review its stock. The market is the product's own (`products.storefront_country`, the default storefront's where the row carries none), checked against the markets the asking grant allows; the ask writes a request row and no stock at all. `legal_entity_id` is copied beside it where the installation records one, so a reader can tell which company's shop was asked."
+        },
         "pos_sale_idempotency_keys": {
             "scope": "seller",
             "by": "seller_id"

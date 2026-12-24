@@ -102,7 +102,9 @@ class CategoryRepository implements CategoryRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->category->find($id)->update($data);
+        $category = $this->category->find($id);
+
+        return $category ? $category->update($data) : false;
     }
 
     public function delete(array $params): bool

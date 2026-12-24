@@ -58,7 +58,9 @@ class ShopRepository implements ShopRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->shop->find($id)->update($data);
+        $shop = $this->shop->find($id);
+
+        return $shop ? $shop->update($data) : false;
     }
 
     public function updateWhere(array $params, array $data): bool

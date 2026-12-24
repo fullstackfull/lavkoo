@@ -324,6 +324,25 @@ return [
         //
         // It narrows WHICH customers and never which fields. What one row says is `PosCustomerResource`'s, and that is not switched.
         'customers_served_only' => filter_var(env('GCC_SELLER_CUSTOMERS_SERVED_ONLY', false), FILTER_VALIDATE_BOOLEAN),
+
+        // Whether the platform's own decision is ALSO needed before a member of a shop's team may carry out one of three delegated tasks --
+        // `payouts.request`, `promotions.manage`, `staff.manage` (GCC-20 level 2, L2-6).
+        //
+        // **Off by default, and off is today's platform in every detail.** A staff member may do exactly what the role their owner gave them lists,
+        // on the web panel and through the seller app alike; not one query goes near `platform_seller_task_approvals`, because
+        // `App\Services\Marketplace\SellerPermissionService` reads this switch before it asks anything else -- which is what
+        // DailyOperationsSellerTaskApprovalsTest measures, byte for byte, against the behaviour before the table existed.
+        //
+        // With it on, the shop's own permission becomes NECESSARY AND NO LONGER SUFFICIENT for those three: a staff member whose role lists
+        // `payouts.request` reaches it only while the platform has also recorded an approval for that shop and that task. It is a REQUIREMENT ADDED
+        // and never a grant -- there is no row of that table, and no value of this switch, that gives a staff member a task their own role does not
+        // list, and the shop's OWNER is not touched at all, because an owner is not a delegate and is answered before any permission is read.
+        //
+        // **With it on, silence refuses.** A task with no decision recorded is not approved, so turning this on before any decision has been taken
+        // takes those three tasks off every shop's team until an operator decides. That is the deliberate choice of this switch, and the reason it is
+        // a switch: a requirement that failed open would be a screen that looks like a gate and refuses nothing. It is inert until the table exists,
+        // so a host serving before the L2-6 migration is untouched whatever this says.
+        'task_approvals' => filter_var(env('GCC_SELLER_TASK_APPROVALS', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'storefronts' => [
@@ -413,6 +432,16 @@ return [
             'enabled' => filter_var(env('GCC_STOREFRONT_CURRENCY', false), FILTER_VALIDATE_BOOLEAN),
             // The currencies that do not use two decimals (ISO 4217). Every other currency uses two.
             'decimals' => ['KWD' => 3, 'BHD' => 3, 'OMR' => 3],
+            // How many decimals Convert::default() keeps of a figure it converts into the platform's default currency. It moves money: in a
+            // multi_currency store whose default currency has three decimals it also moves what a loyalty point credits (at 0.307 a dollar's
+            // worth of points goes from 0.31 dinars to 0.307), so it is part of the same question as financial decision 1 (docs/gcc/DECISIONS.md)
+            // and it ships off. Where the default currency has two decimals, as the riyal has, nothing moves.
+            //
+            //   'two_as_today'        the default: two decimals, whatever the currency
+            //   'the_currencys_own'   the default currency's own decimals from the list above, and never fewer than two
+            //
+            // An unrecognised value is read as the default.
+            'how_many_decimals_a_conversion_keeps' => env('GCC_HOW_MANY_DECIMALS_A_CONVERSION_KEEPS', App\Services\Money\HowManyDecimalsAConversionKeeps::TWO_AS_TODAY),
             // A payment gateway takes the amount of a storefront with its own currency only when that currency exists in the gateway's list of currencies
             // (App\Traits\PaymentGatewayTrait) and has two decimals. A currency with three (KWD, BHD, OMR) goes only to a gateway listed here, after
             // somebody has read what that gateway does with a third decimal. Empty until then: a payment in such a currency is refused before it starts.
@@ -461,8 +490,23 @@ return [
         // even with it on, because `zip` is optional on every path that writes an address and two markets have no code to give. It is
         // a switch rather than a default because turning it on refuses an address a customer can save today -- a Saudi address whose
         // `zip` holds free text -- so it is adopted after the stored codes have been read, not on the day the code lands.
+        //
+        // `enforced_in` is the narrower lever, EMPTY as the platform ships: the markets the rule is judged in while `enforced` is off,
+        // one ISO code at a time. It was added on 2026-12-21 under the owner's delegation of list C, because the sentence above and the
+        // class's own docblock both promised an adoption "market by market" that the code could not express -- `enforced` is one
+        // boolean over all six, so the only two settings were judge nothing anywhere and judge everything everywhere, and the owner's
+        // question (`h:105`) is literally WHICH MARKETS. A code here enforces that market alone; `enforced` still enforces all six, so
+        // nothing that reads the old switch changes meaning. `docs/gcc/DECISIONS.md`, "Owner-register decision h:105".
+        //
+        // WHICH MARKETS TO NAME IS NOT ANSWERED HERE, and deliberately: a market with stored addresses cannot be judged until its
+        // stored codes have been read, and reading them is a production data read, which that record writes out as the executive step
+        // and does not run.
         'postal_code' => [
             'enforced' => filter_var(env('GCC_POSTAL_CODE_ENFORCED', false), FILTER_VALIDATE_BOOLEAN),
+            'enforced_in' => array_values(array_filter(array_map(
+                'trim',
+                explode(',', (string) env('GCC_POSTAL_CODE_ENFORCED_IN', '')),
+            ))),
             'markets' => [
                 'SA' => '/^\\d{5}$/',
                 'AE' => null,
@@ -606,6 +650,30 @@ return [
             // says, because while `shipping_methods` carries no market there is one set for the whole platform -- which is the Saudi
             // platform of today. With it off it costs one config read and asks the database nothing.
             'needs_shipping' => filter_var(env('GCC_SALE_GATE_NEEDS_SHIPPING', false), FILTER_VALIDATE_BOOLEAN),
+
+            // `needs_the_decimals_its_currency_uses` is Owner-register decision §3.18 of 2026-12-21, its second option: a market whose currency
+            // uses more decimals than the platform SHOWS is not ready to sell, and the readiness report names the number to raise. The
+            // conflict it refuses is measured, not supposed: the operator-facing surfaces see every country, so they read the platform's
+            // own `decimal_point_settings`, and at 2 a figure typed in dinars with three decimals is shown with two and the next save
+            // writes the shown figure -- `usdToDefaultCurrencyForEditing()` floors, so a stored 50.505 fills the field as 50.50 and saving
+            // stores 50.5, while the list beside it prints 50.51 because `number_format()` rounds. One coupon, three amounts.
+            //
+            // OFF BY DEFAULT, like the four above. IT WAS WRITTEN ON, AND THE MEASUREMENT WITHDREW IT, which is worth recording because the
+            // reasoning for on was plausible and wrong. The claim was that nothing could reach the gate: `isReady()` answers true for the
+            // default market and while `gcc.storefronts.currency.enabled` is off, that switch ships off, SA is the only market shipped
+            // active, and SAR uses two decimals. Every clause of that is true of PRODUCTION and none of it is true of the test suite, which
+            // is where everything in this programme is proven: dozens of worlds switch storefront currency on for KW, BH or OM and leave
+            // the platform at two decimals, because until now nothing asked. Measured over `tests/Feature/Currency` and
+            // `tests/Feature/Storefront`: 6,216 tests GREEN with the gate off, and 591 failures with 12 errors with it on. The owner's own
+            // rule -- new behaviour behind a switch that ships off -- was right and the departure from it was not.
+            //
+            // So the decision is recorded and reachable, and turning it on is a deliberate act with a known cost: the worlds above have to
+            // raise their own decimals first. What the gate asks of them is exactly what it asks of an operator.
+            //
+            // It does NOT make a raised setting reach every form: the vendor panel's coupon edit carried `step=".01"` in the browser, and
+            // so do thirty other view files. The three fields of that one form now follow the decimals in force (§3.18's own surface,
+            // changed whatever this switch holds); the rest are named in DECISIONS.md and are not closed.
+            'needs_the_decimals_its_currency_uses' => filter_var(env('GCC_SALE_GATE_NEEDS_THE_DECIMALS_ITS_CURRENCY_USES', false), FILTER_VALIDATE_BOOLEAN),
 
             // Whether a TILL asks the sale gate before it opens a new sale (D1-16; `App\Services\Checkout\PointOfSaleSaleRule`).
             //
@@ -1172,6 +1240,24 @@ return [
     ],
 
     'refunds' => [
+        // How many units a return that names NO order line may put back on the shelf. `RestockBudget` caps every other restock at the
+        // order line's own quantity; this is the one case it cannot reach, because the line IS the cap. The case is reachable by design:
+        // `ReturnLogisticsService::lineThisReturnIsFor()` answers null rather than guess which of two lines of one product came back, and
+        // the receipt then restocked the TYPED quantity in full -- 14 units put back against an order of 13, one unit of stock created
+        // from nothing. The table and the reasoning are in `App\Services\Marketplace\WhatAReturnWithNoLineRestocks`.
+        //
+        //   'as_today'                       the default: the typed quantity goes on the shelf, uncapped
+        //   'nothing_until_a_line_names_it'  the goods are RECEIVED and nothing is restocked; `refused` carries the reason so a person
+        //                                    decides where the units go -- the same shape as the cross-border refusal beside it (H1-13)
+        //
+        // It ships on the default because turning it on REFUSES a restock a Saudi operator gets today, which is what the owner's rule of
+        // 2026-12-20 reserves, even though what it refuses is the invention of stock. A return that names its line is capped by the
+        // budget on both readings. An unrecognised value is read as the default, so a typo never silently refuses a restock.
+        'what_a_return_with_no_line_restocks' => env(
+            'GCC_WHAT_A_RETURN_WITH_NO_LINE_RESTOCKS',
+            App\Services\Marketplace\WhatAReturnWithNoLineRestocks::AS_TODAY,
+        ),
+
         // Whether cancelling an order pays the customer's wallet back (E-13, finding E04-F10). Today a POS sale paid with the wallet refunds
         // itself and any other wallet-paid order does not: the customer keeps waiting until somebody refunds it by hand. Each answer has a
         // cost -- automatic means an operator's click moves money, manual means a forgotten refund stays with the platform -- so it is the
@@ -1249,14 +1335,24 @@ return [
         // stored in USD, every wallet writer divides by the default currency's rate, and only the shared writer multiplies by it
         // first. The referrer is paid the reward or a quarter of it according to which surface marked the order delivered.
         //
-        //   'as_each_writer_does_today'    the default: the table as it runs, site by site, unchanged
-        //   'one_figure_for_every_writer'  every site hands the writer the shared writer's figure, so the ledger stores the setting
+        //   'one_figure_for_every_writer'  the default since 2026-12-21: every site hands the writer the shared writer's figure,
+        //                                  so the ledger stores the setting and the referrer is paid what the operator typed
+        //   'as_each_writer_does_today'    the table as it runs, site by site: 10.00 or 2.67 by which surface delivered
         //
-        // Which figure is right is a question about the unit a wallet credit is stored in, which is E-16 and the owner's:
-        // docs/gcc/OPEN-FINANCIAL-DECISIONS.md section 11. An unrecognised value is read as the default.
+        // DECIDED 2026-12-21, under the owner's delegation of the open decisions, and it changes nothing on this platform as it is
+        // configured: on a single-currency store the rate is 1 and all five writers already agree, which
+        // `EveryReferralWriterPaysOneFigureTest::test_the_two_readings_agree_on_a_single_currency_store` measures at every site. No
+        // Saudi referrer's wallet moves. What it ends is a referrer being paid 10.00 or 2.67 for the same order, the same referrer and
+        // the same setting, according to which surface marked the order delivered -- and in the two routes that call BOTH writers, by
+        // which call happens to come first.
+        //
+        // An UNRECOGNISED value is still read as `as_each_writer_does_today`, deliberately: a typo must not carry a decision. Here that
+        // costs consistency rather than money -- the fallback pays LESS, never more. To reverse:
+        // GCC_WHAT_A_REFERRAL_REWARD_PAYS=as_each_writer_does_today. The record is docs/gcc/DECISIONS.md and
+        // docs/gcc/OPEN-FINANCIAL-DECISIONS.md section 11.
         'what_a_referral_reward_pays' => env(
             'GCC_WHAT_A_REFERRAL_REWARD_PAYS',
-            App\Services\Referral\WhatAReferralRewardPays::AS_EACH_WRITER_DOES_TODAY,
+            App\Services\Referral\WhatAReferralRewardPays::ONE_FIGURE_FOR_EVERY_WRITER,
         ),
     ],
 
@@ -1502,16 +1598,28 @@ return [
         // riyals shows 375: the customer paid 100 and the account reads 375. The same conversion sets the amount a top-up hands the
         // gateway, the minimum and maximum top-up checks, and the catalogue's price-range filter on the website and in the seller API.
         //
-        //   'as_today'                       the default: the module's own arithmetic, branch for branch, to the digit
-        //   'the_rate_of_the_currency_paid'  the correction: `amount * usd_rate / rate_paid`, the inverse of what charged the gateway
+        //   'the_rate_of_the_currency_paid'  the default since 2026-12-20: `amount * usd_rate / rate_paid`, the exact inverse of the
+        //                                    conversion that charged the gateway
+        //   'as_today'                       the module's own arithmetic, branch for branch, to the digit -- and under
+        //                                    `multi_currency` a money path then REFUSES rather than store it
         //
-        // Today's platform is single-currency, where both readings are the identity and nothing can differ. Switching it changes what
-        // a stored unit is worth -- the same question as what a loyalty point is worth -- and a platform that has already run
-        // `multi_currency` holds balances written at the old reading, so what happens to those is part of the answer. The owner's
-        // decision and nobody else's: docs/gcc/OPEN-FINANCIAL-DECISIONS.md section 4. An unrecognised value is read as the default.
+        // DECIDED 2026-12-20, under the owner's delegation of the open decisions: the correction is what ships. It changes nothing on
+        // this platform as it is configured -- every market is single-currency, where `storedUnitsFor()` returns the amount before it
+        // consults this setting at all, so the two readings are the same identity to the digit. Saudi behaviour is unchanged, and
+        // `WhatAPaymentIsWorthTest::test_the_whole_matrix_is_the_identity_on_a_single_currency_platform_under_either_reading` is the
+        // measurement of that. What it does change is the state a `multi_currency` non-dollar store was left in: a wallet top-up there
+        // was REFUSED rather than credited at a figure nobody had decided, and that refusal was a holding state, not an answer.
+        //
+        // `as_today` stays reachable and still refuses: put it back and a money path under `multi_currency` meets
+        // `PaymentConversionNotSettledException` again instead of storing `default_rate` times what was paid. An UNRECOGNISED value is
+        // still read as `as_today`, deliberately, so a typo lands on the refusal rather than on either figure.
+        //
+        // To reverse: GCC_WHAT_A_PAYMENT_IS_WORTH=as_today. The reasoning is docs/gcc/DECISIONS.md and
+        // docs/gcc/OPEN-FINANCIAL-DECISIONS.md section 4. NOT done and deliberately not done, because it is production data:
+        // restating balances already written at the old reading on a store that has already run `multi_currency`.
         'what_a_payment_is_worth' => env(
             'GCC_WHAT_A_PAYMENT_IS_WORTH',
-            App\Services\Payments\WhatAPaymentIsWorth::AS_TODAY,
+            App\Services\Payments\WhatAPaymentIsWorth::THE_RATE_OF_THE_CURRENCY_PAID,
         ),
 
         // Whether an amount handed to a gateway, and the confirmation that amount is checked against, are counted in the smallest coin
@@ -1866,17 +1974,16 @@ return [
         // inserts a row and hands back `guest_users.id`, an auto-increment counter -- so a guest id is the number before it plus one, and
         // anybody can guess every guest the shop has ever had. That number is the whole of a guest's identity: it is what the mobile app
         // sends back, it is written into `carts.customer_id`, `orders.customer_id` and `shipping_addresses.customer_id` beside `is_guest`,
-        // and every guest route is scoped to it and to nothing else. So a guessed id lists, edits and deletes that guest's saved
-        // addresses -- including the region, city, district and National Address -- and a signed-in customer who names one in a request
-        // can have an order delivered to it (`docs/address/README.md` decision 9, which records it as the one hole that branch could not
-        // close).
+        // and every guest route is scoped to it. So a guest's orders, cart and addresses -- the region, city, district and National
+        // Address among them -- are as private as that number is, and `docs/address/README.md` decision 9 asks for two things: that it
+        // cannot be guessed, and that knowing it is not enough.
         //
         // With it on, `get-guest-id` mints a CRYPTOGRAPHICALLY RANDOM id instead of taking the counter's next value, and nothing else
         // changes: it is still one integer, still the primary key, still what every `customer_id` column holds, so no column, no payload
-        // and no app build has to change -- which is why this is the fix rather than the per-guest secret the address notes propose, and
-        // that secret would have needed a release of both apps before it could be enforced. `App\Services\Identity\GuestIdentifier`
-        // mints it, retries on the primary key rather than checking first, and gives up after a bounded number of attempts rather than
-        // handing out an id it could not prove free.
+        // and no app build has to change. It closes GUESSING for every build at once. It does nothing about KNOWING, because the id is
+        // still all a guest shows: `proof` below asks for the per-guest secret the address notes propose, and it can ask the guests who
+        // hold one while older builds are in use. `App\Services\Identity\GuestIdentifier` mints the id, retries on the primary key rather
+        // than checking first, and gives up after a bounded number of attempts rather than handing out an id it could not prove free.
         //
         // The ceiling is 2^52 and not PHP_INT_MAX on purpose: a JSON number above 2^53 cannot be read back exactly by a JavaScript
         // client, and the website's own scripts read this value, so a larger id would be silently rounded to a DIFFERENT guest's. 52 bits
@@ -1902,6 +2009,30 @@ return [
             // and not before the installation knows that no app build still holds an id from a database that was restored or re-seeded --
             // those callers would be refused a cart they are given today.
             'must_be_issued' => filter_var(env('GCC_GUEST_ID_MUST_BE_ISSUED', false), FILTER_VALIDATE_BOOLEAN),
+
+            // Whom the shop asks to PROVE that they are the guest they name (A2-07, `docs/address/README.md` decision 9). The two settings
+            // above are for an id that is guessed; this one is for an id that is KNOWN. With it an id says who the guest is, and no longer
+            // that the caller is that guest.
+            //
+            // The proof is a secret of 32 random bytes given once, beside the id, to an app that says it can keep one
+            // (`GET api/v1/get-guest-id?keeps_a_secret=1`) and sent back in the `X-Guest-Secret` header. The table holds its SHA-256 and
+            // nothing else. It is given whatever this setting says, so guests are ready before anybody is asked. The website's visitor is
+            // its session and is never asked; while this is on, a guest minted into a session holds a secret nobody was told, so that its
+            // id opens nothing over the API.
+            //
+            //   'not_asked'                    the default: every id works as it does today;
+            //   'asked_of_guests_who_hold_one' a guest who was given a secret is reached only with it, a guest without one as today. An
+            //                                  app build from before the secret never asks for one and so never holds one, which is why
+            //                                  this can be turned on while such builds are in use;
+            //   'asked_of_every_guest'         an id without its secret is nobody. For when those builds are retired: they lose the cart
+            //                                  and the addresses of the guest they hold, and the placeholder `guest_id=1` some of their
+            //                                  catalogue calls carry is refused with the rest.
+            //
+            // Turned on after `unguessable` and `must_be_issued`, and one reading at a time. A signed-in customer who names a guest they
+            // cannot prove is served as though they had named nobody, because older builds send a guest id with nearly every request.
+            // An unrecognised value is 'not_asked', and so is every value until the migration that adds `guest_users.secret_hash` has
+            // run. Setting it back to 'not_asked' restores today's answers at once, and the secrets already given stay good.
+            'proof' => env('GCC_GUEST_ID_PROOF', App\Services\Identity\GuestIdentifier::NOT_ASKED),
         ],
     ],
 
@@ -1946,6 +2077,24 @@ return [
         // exists to prevent. Inert as well while `orders` has no `storefront_country` column.
         'dispatch' => [
             'stamp_market' => filter_var(env('GCC_CHANNEL_DISPATCH_STAMP_MARKET', false), FILTER_VALIDATE_BOOLEAN),
+
+            // What becomes of a marketplace order whose buyer ordered AFTER our market had stopped (I2-09, GCC-12). A marketplace goes on
+            // selling what it last knew of us, so a stopped market goes on receiving orders. One placed BEFORE the stop is dispatched in
+            // both readings.
+            //
+            //  - `dispatched_as_today`, the default: nobody asks when the buyer ordered, and the order is dispatched like any other.
+            //  - `held_for_a_person`: the order is imported and reserved like any other, and no shipment is made of it by itself. It stands
+            //    in the list of what needs a person with its market, the time of the stop and the time the buyer ordered, until somebody
+            //    who may dispatch lets it through, saying why, or cancels it at the marketplace. When the market sells again the orders
+            //    still held go on by themselves. What is not known (a stop or an order without a time, a channel's clock) holds the order.
+            //
+            // Anything else is read as the default. To reverse it, name `dispatched_as_today`: every order still held goes on at the next
+            // run, and what people let through stays recorded. Inert while storefronts are off, and for an account that names no market,
+            // because neither has a market that can stop. `App\Services\SalesChannels\Dispatch\OrderPlacedAfterTheStop` is the rule.
+            'an_order_placed_after_the_stop' => env(
+                'GCC_CHANNEL_ORDER_PLACED_AFTER_THE_STOP',
+                App\Services\SalesChannels\Dispatch\OrderPlacedAfterTheStop::DISPATCHED_AS_TODAY,
+            ),
         ],
         'amazon' => [
             'marketplace_of_the_write' => filter_var(env('GCC_AMAZON_MARKETPLACE_OF_THE_WRITE', false), FILTER_VALIDATE_BOOLEAN),
@@ -2077,6 +2226,26 @@ return [
             'enabled' => filter_var(env('GCC_INVOICE_SERIES_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
             'format' => env('GCC_INVOICE_SERIES_FORMAT'),
         ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Reports
+    |--------------------------------------------------------------------------
+    |
+    | How a report prints a labelled total covering orders sold in more than one currency. Each row of a report is already in the
+    | money its own order was sold in; the total adds every row into one scalar and prints it in the panel's currency, which on a
+    | six-market platform is a figure in no currency at all. One switch for all of them: the summary documents, the earning cards, and
+    | the cards and payment panel above the order, transaction, expense, product and vendor-earning screens of both panels, and the tax reports of
+    | Modules/TaxModule, their sheets and the seller app's list of them included. See
+    | App\Services\Admin\Reports\HowATotalOverManyCurrenciesIsPrinted for the decision and what reverses it.
+    |
+    */
+    'reports' => [
+        'how_a_total_over_many_currencies_is_printed' => env(
+            'GCC_HOW_A_TOTAL_OVER_MANY_CURRENCIES_IS_PRINTED',
+            App\Services\Admin\Reports\HowATotalOverManyCurrenciesIsPrinted::AS_TODAY,
+        ),
     ],
 
 ];

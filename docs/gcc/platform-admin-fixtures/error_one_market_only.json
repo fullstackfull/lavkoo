@@ -1,0 +1,11 @@
+{
+    "status": 422,
+    "body": {
+        "errors": [
+            {
+                "code": "one_market_only",
+                "message": "This answer is of one market. Name it with the market parameter."
+            }
+        ]
+    }
+}

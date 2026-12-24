@@ -4,6 +4,7 @@ namespace Tests\Feature\Wallet;
 
 use App\Events\AddFundToWalletEvent;
 use App\Exceptions\PaymentConversionNotSettledException;
+use App\Services\Payments\WhatAPaymentIsWorth;
 use App\Utils\Convert;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -127,15 +128,22 @@ class ATopUpCreditsWhatWasPaidTest extends TestCase
      * The wallet then stores 100 where 26.67 is what 100 riyals is worth, and every reader that puts a stored amount back into the
      * currency in force multiplies by 3.75 again: the customer paid 100 and the account is worth 375.
      *
-     * It is pinned and not fixed on purpose. `usdPaymentModule` is the conversion EVERY gateway payment on this platform goes
+     * It was pinned and not fixed on purpose. `usdPaymentModule` is the conversion EVERY gateway payment on this platform goes
      * through, not only a top-up, so changing it moves money on paths nobody has asked about -- the lesson of the `shipping_method`
-     * default in docs/gcc/EXECUTION_STATE.md. What it is NOT allowed to do is reach a wallet: the credit of a top-up asks for its
+     * default in docs/gcc/EXECUTION_STATE.md. What it was NOT allowed to do is reach a wallet: the credit of a top-up asks for its
      * figure through {@see \App\Services\Payments\WhatAPaymentIsWorth::storedUnitsWhereMoneyMoves()}, which refuses a figure the
      * two readings disagree about (E-V2). So the figures below are still read -- off the arithmetic, where they are unchanged -- and
      * the account is not written at them. Today's platform is single-currency, where the guard is dormant and nothing is refused.
+     *
+     * **The owner settled this on 2026-12-20 and the correction is now the shipped default.** The old reading did not stop being
+     * reachable, so the refusal behind it has to keep standing, and that is what this case is: the first line selects the old
+     * reading, because a case that selects nothing is a case about what ships.
+     * {@see \Tests\Feature\Payments\NoMoneyMovesAtAnUndecidedFigureTest::test_as_it_ships_a_riyal_top_up_is_credited_at_what_the_riyals_are_worth}
+     * is the same world under the default, where the top-up is credited at 26.67 instead of refused.
      */
-    public function test_under_multi_currency_a_riyal_top_up_is_refused_rather_than_stored_as_though_the_riyals_were_dollars(): void
+    public function test_put_back_to_the_old_reading_a_riyal_top_up_is_refused_rather_than_stored_as_though_the_riyals_were_dollars(): void
     {
+        config(['gcc.payments.what_a_payment_is_worth' => WhatAPaymentIsWorth::AS_TODAY]);
         DB::table('currencies')->where('code', 'SAR')->update(['exchange_rate' => 3.75]);
         DB::table('currencies')->insert([
             'name' => 'US Dollar', 'symbol' => '$', 'code' => 'USD', 'exchange_rate' => 1, 'status' => 1, 'created_at' => now(), 'updated_at' => now(),

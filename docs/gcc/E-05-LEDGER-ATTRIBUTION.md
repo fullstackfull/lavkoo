@@ -10,7 +10,7 @@ Seven nullable columns on `wallet_transactions` and six on `loyalty_point_transa
 |---|---|
 | `source_type`, `source_id` | what the movement came from: `order` (`orders.id`), `order_group` (`orders.order_group_id`: one wallet debit pays every order of a checkout), `refund` (`refund_requests.id`) or `payment` (`payment_requests.id`, a gateway top-up) |
 | `actor_type`, `actor_id` | the staff member who made a manual movement: `admin` or `seller` and the id of whoever is signed in under that guard, never a value of the request |
-| `storefront_country`, `currency_code`, `legal_entity_id` | the market of the movement. `currency_code` is the currency of the market, not a statement of the unit of `credit`, `debit` and `balance` (E04-F02 is open) |
+| `storefront_country`, `currency_code`, `legal_entity_id` | the market of the movement. `currency_code` is the currency of the market, not a statement of the unit of `credit`, `debit` and `balance` (E04-F02 is open). The customers' export, the operator's wallet screen and the top-up e-mail read it as the unit only for the amount of a sale, a due payment, a refund, a return or a top-up, or once the market keeps its own balances (`WalletRowMoney`) |
 
 `reference` is untouched: reports translate it and the REST filters read `add_funds_to_wallet` and `earned_by_referral`. Old rows keep the columns empty (no backfill); the rollback is refused while any row carries a record. Both models hide the columns, so the REST statements keep the keys they had.
 
@@ -37,7 +37,7 @@ The market is the order's own record (through the refund's order for a refund); 
 - E-05.3 replay safety: `source_id` makes a unique key possible, none is added; a replayed credit still writes twice.
 - E-05.4: the ledger `balance` column still leaves out the add-fund bonus.
 - A movement made by a customer or by the system has no actor; the seller app's point of sale has no staff guard to read; a points conversion names nothing (the loyalty row's `reference` already is the wallet row's id).
-- No screen, report or export shows the new columns.
+- The customers' export, the operator's wallet screen and the top-up e-mail use `currency_code` to print a movement (2026-12-22); no other screen, report or export shows the new columns.
 - Run the migration on a rehearsal copy first: appended nullable columns are an instant add on MySQL 8 and MariaDB 11.4, but the production table size is UNKNOWN.
 
 ## Tests
@@ -47,7 +47,7 @@ The market is the order's own record (through the refund's order for a refund); 
 ## Open owner decisions
 
 1. Whether customer-made and system-made movements record an actor.
-2. The unit of the ledger amounts against `currency_code` (E04-F02), and whether points should carry a currency.
+2. The unit of the ledger amounts against `currency_code` (E04-F02), and whether points should carry a currency. `App\Services\Wallet\WalletRowMoney` is the interim rule for printing, and is what must change when this is settled.
 3. Whether a point-of-sale debit should name its order (the debit would have to follow the order, or the row be completed after it).
 4. The idempotency key (E-05.3), and whether `source_type` plus `source_id` is it.
 5. Which reports and screens show the columns, and whether a customer may see who credited their wallet.

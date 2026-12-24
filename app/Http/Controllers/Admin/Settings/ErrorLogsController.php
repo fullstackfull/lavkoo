@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Settings;
 
-use App\Enums\WebConfigKey;
+use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Repositories\ErrorLogsRepository;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -22,7 +22,7 @@ class ErrorLogsController extends BaseController
 
     public function index(?Request $request, ?string $type = null): View|Collection|LengthAwarePaginator|null|callable|RedirectResponse
     {
-        $errorLogs = $this->errorLogsRepo->getListWhere(orderBy: ['id' => 'desc'], dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT));
+        $errorLogs = $this->errorLogsRepo->getListWhere(orderBy: ['id' => 'desc'], dataLimit: PagedList::sizeOrTheShopsDefault());
         return view('admin-views.seo-settings.error-logs', compact('errorLogs'));
     }
 

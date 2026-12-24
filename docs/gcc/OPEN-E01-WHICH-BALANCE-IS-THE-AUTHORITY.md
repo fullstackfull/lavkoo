@@ -68,12 +68,45 @@ any one writer fails that writer's case alone.
 
 So five of the six later slices the plan named (`docs/gcc/GCC-15-MARKET-ACCOUNTS.md`) exist.
 
-## The question the plan never answered
+## ANSWERED 2026-12-19 — option 2, the account becomes the authority market by market («ابدأ بالخمسة»)
 
-**The plan stops at the read switch.** It names no slice in which a market's account becomes the authority for a WRITE, and that is the
-one thing the following criteria wait on: E-26 (a gateway top-up of entity X credits only X's wallet), E-46 and E-47 (points earned and
-converted per market), E-352 and E-350 (a reward credited to the market's wallet, one reward one amount), E-413 (the credit goes to the
-market where it was made). Each is MISSING for the same reason and none of them is a coding question until this is decided:
+**The owner chose option 2 on 2026-12-19**, decision 1 of the closure report, recorded in [`DECISIONS.md`](DECISIONS.md): the per-market
+account becomes the authority for a WRITE, market by market, reversibly, **with the `users` column kept as the SUM throughout**. What the
+approval does NOT give is the one thing that would make it visible: *the backfill on real data is a separate authorisation and was not
+given*, so `writes_for` ships EMPTY and no balance moves until a market is listed, which is still the owner's act.
+
+**Two sentences of the section below were already false when this was answered, and are corrected here rather than left standing.** It said
+the plan "names no slice in which a market's account becomes the authority for a WRITE" and that the criteria below are "MISSING for the
+same reason". Measured 2026-12-20: that slice is BUILT. `app/Services/Wallet/MarketBalanceAuthority.php` is the write authority, it
+enforces all three rules of `config/gcc.php`'s `writes_for` in code rather than trusting the configuration (a market reads its own account
+before it writes to it; the account must already be open or the movement is REFUSED; the mirror stands down for a listed market), and
+`tests/Feature/Wallet/MarketWritesToItsOwnAccountTest`, `EveryWalletWriterWritesToTheMarketsAccountTest` and
+`MarketPointsStayInTheirMarketTest` drive it. Five of the six criteria read **CODED**, not MISSING.
+
+**And the measured consequence of the answer is that it moved no mark.** Each of the five says, in its own words, that it is CODED for two
+reasons: `writes_for` ships empty, and listing a market needs the backfill rehearsed on a disposable copy of the real database with
+`wallet:reconcile` reporting zero unexplained — **which is precisely the authorisation the approval withheld**. So choosing option 2
+settled the DESIGN and unblocked nothing. **That further word came on 2026-12-20** — «أصرّح بنسخة البيانات», the structure-and-data copy
+authorised — so these rows now wait on the rehearsal's report rather than on permission for it, and
+[`E01-REHEARSAL-RUNBOOK.md`](E01-REHEARSAL-RUNBOOK.md) is that rehearsal written out. Still no mark has moved, because nothing has been run.
+
+| the brief's id | the criterion today | mark | what it waits on now |
+|---|---|---|---|
+| E-26 | `e:28` a gateway top-up of legal entity X credits only entity X's wallet | CODED | **the rehearsal's REPORT** — its authorisation was given on 2026-12-20 — and then, separately, a market listed |
+| E-46 | `e:48` points earned on a KW order leave the SA points balance unchanged | CODED | the same |
+| E-47 | `e:49` converting KW points credits only the KW wallet at the KW exchange rate | CODED | the same |
+| E-352 | `e:377` the reward is credited to the wallet of the market where the order was placed | CODED | the same |
+| E-413 | `e:438` the credit goes to the wallet of the market where it was made | CODED | the same |
+| E-350 | `e:375` one reward is one amount on a multi-currency store | MET, 2026-12-22 | financial decision 11 (`one_figure_for_every_writer`, in force) ended the 10.0-against-2.67 split, and `EveryReferralWriterPaysOneFigureTest` holds every writer to one figure |
+
+---
+
+## What the section below asked, kept for the record
+
+**The plan stopped at the read switch** when this was written. It named no slice in which a market's account becomes the authority for a
+WRITE, and that was the one thing the following criteria waited on: E-26 (a gateway top-up of entity X credits only X's wallet), E-46 and
+E-47 (points earned and converted per market), E-352 and E-350 (a reward credited to the market's wallet, one reward one amount), E-413
+(the credit goes to the market where it was made). None of them was a coding question until it was decided:
 
 **While `users.wallet_balance` is the authority and the accounts are mirrors, a credit cannot "go to one market's wallet only" — it goes to
 the one balance, and the mirror records which market it named.** Making the account the authority means the platform has two sources of

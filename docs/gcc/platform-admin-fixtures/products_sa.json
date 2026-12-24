@@ -1,0 +1,74 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "market": "SA",
+            "generated_at": "2026-11-17T06:00:00Z",
+            "products": [
+                {
+                    "id": 1,
+                    "name": "Product 1",
+                    "stock": 0,
+                    "stock_limit": 5,
+                    "low": false,
+                    "oversold": false,
+                    "fulfillment_source": null
+                },
+                {
+                    "id": 2,
+                    "name": "Product 2",
+                    "stock": 1,
+                    "stock_limit": 5,
+                    "low": true,
+                    "oversold": false,
+                    "fulfillment_source": null
+                },
+                {
+                    "id": 5,
+                    "name": "Product 5",
+                    "stock": 2,
+                    "stock_limit": 2,
+                    "low": true,
+                    "oversold": false,
+                    "fulfillment_source": null
+                },
+                {
+                    "id": 6,
+                    "name": "Product 6",
+                    "stock": 3,
+                    "stock_limit": 2,
+                    "low": false,
+                    "oversold": false,
+                    "fulfillment_source": null
+                },
+                {
+                    "id": 3,
+                    "name": "Product 3",
+                    "stock": 5,
+                    "stock_limit": 5,
+                    "low": true,
+                    "oversold": false,
+                    "fulfillment_source": null
+                },
+                {
+                    "id": 4,
+                    "name": "Product 4",
+                    "stock": 6,
+                    "stock_limit": 5,
+                    "low": false,
+                    "oversold": false,
+                    "fulfillment_source": null
+                }
+            ],
+            "attribution": {
+                "rule": "product_market",
+                "via": "products.storefront_country"
+            }
+        },
+        "meta": {
+            "page": 1,
+            "per_page": 25,
+            "has_more": false
+        }
+    }
+}

@@ -67,7 +67,9 @@ class OrderDetailRepository implements OrderDetailRepositoryInterface
     public function update(string $id, array $data): bool
     {
         cacheRemoveByType(type: 'order_details');
-        return $this->orderDetail->find($id)->update($data);
+        $orderDetail = $this->orderDetail->find($id);
+
+        return $orderDetail ? $orderDetail->update($data) : false;
     }
 
     public function delete(array $params): bool

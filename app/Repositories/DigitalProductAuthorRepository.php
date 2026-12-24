@@ -84,7 +84,9 @@ class DigitalProductAuthorRepository implements DigitalProductAuthorRepositoryIn
 
     public function update(string $id, array $data): bool
     {
-        return $this->digitalProductAuthor->find($id)->update($data);
+        $digitalProductAuthor = $this->digitalProductAuthor->find($id);
+
+        return $digitalProductAuthor ? $digitalProductAuthor->update($data) : false;
     }
 
     public function updateOrCreate(array $params, array $value): mixed

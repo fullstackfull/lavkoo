@@ -60,6 +60,7 @@ class ApiCustomerOrderOwnershipTest extends ApiAddressTestCase
             'track' => ['get', '/api/v1/order/track', ['order_id' => 'order']],
             'get order by id' => ['get', '/api/v1/customer/order/get-order-by-id', ['order_id' => 'order']],
             'invoice' => ['get', '/api/v1/customer/order/generate-invoice', ['order_id' => 'order']],
+            'parcels' => ['get', '/api/v1/customer/order/fulfillments', ['order_id' => 'order']],
         ];
     }
 
@@ -209,9 +210,12 @@ class ApiCustomerOrderOwnershipTest extends ApiAddressTestCase
 
         Schema::create('order_details_rewards', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('order_id');
             $table->unsignedBigInteger('order_details_id');
             $table->string('reward_type')->nullable();
+            $table->json('reward_details')->nullable();
             $table->decimal('reward_amount', 16, 2)->default(0);
+            $table->boolean('reward_delivered')->default(0);
             $table->timestamps();
         });
     }

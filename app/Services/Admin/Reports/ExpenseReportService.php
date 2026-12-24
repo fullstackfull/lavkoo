@@ -2,14 +2,15 @@
 
 namespace App\Services\Admin\Reports;
 
+use App\Services\Reports\TotalsInCurrencyBlocks;
 use InvalidArgumentException;
 
 /**
  * What a storefront's own discounts COST the party that bore them -- the one owner of every figure the expense report shows.
  *
- * This arithmetic was written five times: the operator's expense screen and its summary document, which share
+ * This arithmetic was written five times: the operator's expense screen and its summary document, which shared
  * {@see \App\Http\Controllers\Admin\ExpenseTransactionReportController::getExpenseTransactionSummary()}; the vendor's
- * expense screen and the vendor's summary document, which share nothing; and a whole fifth copy of the operator's
+ * expense screen and the vendor's summary document, which shared nothing; and a whole fifth copy of the operator's
  * report in {@see \App\Http\Controllers\Admin\TransactionReportController}, which no route reaches. The four
  * divergences below were measured over the same orders before they were collapsed here.
  *
@@ -95,6 +96,49 @@ class ExpenseReportService
             'free_over_amount_discount' => $freeOverAmountDiscount,
             'referral_discount' => $referralDiscount,
         ];
+    }
+
+    /**
+     * The same five figures, once per currency the period's orders were sold in -- or once in all, as today.
+     *
+     * This is the expense half of owner-register decision §3.7, whose order half is
+     * {@see \App\Services\Admin\Reports\TransectionReportPdfService::totalsInBlocks()} and whose recorded reasoning is
+     * `DECISIONS.md`, "Owner-register decision §3.7 -- how a labelled total over six currencies is printed". The two summary
+     * documents had the same defect: the screen they summarise prints every row in the money its own order was sold in, and the
+     * documents added riyals to dinars. **On the default reading this returns exactly one block whose currency is null**, which
+     * the view renders through `orderMoney()` with a null currency -- byte for byte the expression the document has always used.
+     * So the document does not move until the setting does.
+     *
+     * Grouping costs nothing here: `expenseBorneBy()` walks the orders once and this walks them once, and every figure is
+     * accumulated by the SAME four questions -- `isBorneBy`, the coupon's type, `is_shipping_free` with its bearer, and the
+     * referral discount -- so neither answer can drift from the other. The one thing that is not shared is the addition itself,
+     * and the four parts are disjoint by construction in both.
+     *
+     * Each block carries the currency as a pseudo-order (`currency_code` and `currency_rate`), which is what
+     * {@see \App\Services\Storefront\StorefrontCurrency::withinOrderCurrency()} reads, so a block's caption and its figures
+     * are read through one call path and cannot name different money. Which block an order belongs in, and the order the blocks
+     * print in, is {@see TotalsInCurrencyBlocks::groupsOf()}'s, for this document, for the order summary and for the screens.
+     *
+     * @param iterable $orders delivered orders of the report's own filter, each with its `coupon` relation loaded
+     * @param string $couponBearer `inhouse` for the platform's own expense, `seller` for one vendor's
+     *
+     * @return array<int, array{currency_code: ?string, currency_rate: float|int|string|null, totals: array<string, float>}>
+     */
+    public function expenseBorneByInBlocks(iterable $orders, string $couponBearer): array
+    {
+        if (!app(HowATotalOverManyCurrenciesIsPrinted::class)->aBlockPerCurrency()) {
+            return [[
+                'currency_code' => null,
+                'currency_rate' => null,
+                'totals' => $this->expenseBorneBy(orders: $orders, couponBearer: $couponBearer),
+            ]];
+        }
+
+        return array_values(array_map(fn (array $sameCurrency): array => [
+            'currency_code' => $sameCurrency['currency_code'],
+            'currency_rate' => $sameCurrency['currency_rate'],
+            'totals' => $this->expenseBorneBy(orders: $sameCurrency['rows'], couponBearer: $couponBearer),
+        ], TotalsInCurrencyBlocks::groupsOf(rows: $orders)));
     }
 
     /**

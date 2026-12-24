@@ -201,7 +201,7 @@ class InlineTablesDoNotDivergeFurtherFromProductionTest extends TestCase
      */
     private const CENSUS = [
         'tests/Feature/Security/SellerProductOwnershipTest.php'                            => 13,
-        'tests/Feature/Security/SellerApiPosOwnershipTest.php'                             => 3,
+        'tests/Feature/Security/BuildsSellerApiPosWorld.php'                               => 3,
         'tests/Feature/Permissions/NonApprovedSellerCannotDecideRefundsThroughApiV2Test.php' => 1,
         'tests/Feature/Security/SellerApiOrderScopingTest.php'                             => 1,
         'tests/Feature/Permissions/OrderActionPermissionCharacterizationTest.php'          => 1,

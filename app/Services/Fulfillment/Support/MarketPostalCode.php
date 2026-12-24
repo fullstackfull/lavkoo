@@ -24,15 +24,18 @@ namespace App\Services\Fulfillment\Support;
  * address today, several markets have no code to give, and refusing an address for a field it never had would stop a sale. And it
  * judges nothing for a country outside the six markets -- an address in Egypt is in none of them, and guessing a foreign plan is
  * how a platform refuses a customer it has no rule for.
+ *
+ * **Enforcement is per market, and both levers ship off.** `enforced` judges every market; `enforced_in` names the markets judged
+ * on their own. The second was added under the owner's delegation of list C on 2026-12-21 because his question is WHICH MARKETS,
+ * and until then the only two settings were nothing and everything -- see {@see enforcedMarkets}.
  */
 final class MarketPostalCode
 {
     /**
-     * Whether a postal code is judged at all. Off as the platform ships, and off is today's behaviour in every market.
+     * Whether a postal code is judged in EVERY market. Off as the platform ships, and off is today's behaviour in every market.
      *
      * It is a switch and not a default because turning it on refuses an address a customer can save today -- a Saudi address whose
-     * `zip` holds free text, which nothing has ever stopped -- so it is adopted market by market after the stored codes have been
-     * read, not on the day the code lands.
+     * `zip` holds free text, which nothing has ever stopped.
      */
     public static function enforced(): bool
     {
@@ -40,14 +43,65 @@ final class MarketPostalCode
     }
 
     /**
+     * The markets the rule is enforced in while {@see enforced} is off: a list of ISO codes, empty as the platform ships.
+     *
+     * **This exists because the adoption path this class has always described was not expressible.** The docblock above and the
+     * configuration beside it both said the rule "is adopted market by market after the stored codes have been read" -- and the
+     * switch was ONE boolean over all six, so the only two settings were "judge nothing anywhere" and "judge everything
+     * everywhere". The owner's question, recorded in `OWNER_DECISION_REGISTER.md` as `h:105`, is literally WHICH MARKETS to
+     * enforce it in, and there was no way to answer it. Added 2026-12-21 under his delegation of list C --
+     * `docs/gcc/DECISIONS.md`, "Owner-register decision h:105".
+     *
+     * It is the narrower lever and not a second one: a code here enforces the rule in that market alone, and `enforced` above
+     * still enforces it in all of them, so nothing that reads the old switch changes meaning.
+     *
+     * @return list<string>
+     */
+    public static function enforcedMarkets(): array
+    {
+        $markets = config('gcc.storefronts.postal_code.enforced_in');
+
+        if (!is_array($markets)) {
+            return [];
+        }
+
+        return array_values(array_filter(array_map(
+            static fn (mixed $code): string => is_scalar($code) ? strtoupper(trim((string) $code)) : '',
+            $markets,
+        )));
+    }
+
+    /**
+     * Whether a postal code is judged in THIS market: the whole-platform switch, or this market named on its own.
+     *
+     * A caller that names no country is read as the default storefront, exactly as {@see patternOf} reads it, so the two cannot
+     * disagree about which market an unnamed address is in.
+     */
+    public static function enforcedIn(?string $country): bool
+    {
+        if (self::enforced()) {
+            return true;
+        }
+
+        $code = strtoupper(trim((string) $country));
+
+        if ($code === '') {
+            $code = self::defaultCountry();
+        }
+
+        return $code !== '' && in_array($code, self::enforcedMarkets(), true);
+    }
+
+    /**
      * Does this postal code answer the plan of this market?
      *
-     * True whenever there is nothing to judge: the switch is off, the code is empty, the country is not one of the six markets, or
-     * the market operates no postal code. A caller gets a refusal only where a market's own published length is not met.
+     * True whenever there is nothing to judge: the rule is not enforced in this market, the code is empty, the country is not one
+     * of the six markets, or the market operates no postal code. A caller gets a refusal only where a market's own published
+     * length is not met.
      */
     public static function answersItsMarket(?string $country, mixed $zip): bool
     {
-        if (!self::enforced()) {
+        if (!self::enforcedIn($country)) {
             return true;
         }
 

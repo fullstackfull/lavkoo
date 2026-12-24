@@ -63,7 +63,9 @@ class FlashDealRepository implements FlashDealRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->flashDeal->find($id)->update($data);
+        $flashDeal = $this->flashDeal->find($id);
+
+        return $flashDeal ? $flashDeal->update($data) : false;
     }
 
     public function updateWhere(array $params, array $data): bool

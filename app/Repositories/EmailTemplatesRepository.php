@@ -46,7 +46,9 @@ class EmailTemplatesRepository implements EmailTemplatesRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->emailTemplate->find($id)->update($data);
+        $emailTemplate = $this->emailTemplate->find($id);
+
+        return $emailTemplate ? $emailTemplate->update($data) : false;
 
     }
 

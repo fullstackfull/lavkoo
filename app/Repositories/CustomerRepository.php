@@ -5,6 +5,7 @@ namespace App\Repositories;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Models\User;
 use App\Services\Marketplace\CustomersASellerMayServe;
+use App\Utils\DateRangeFilter;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -97,6 +98,8 @@ class CustomerRepository implements CustomerRepositoryInterface
 
     public function getListWhereBetween(array $orderBy = [], ?string $searchValue = null, array $filters = [], array $relations = [], ?string $whereBetween = null, array $whereBetweenFilters = [], int|string|null $takeItem = null, int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null, array|object $appends = []): Collection|LengthAwarePaginator
     {
+        $orderedBetween = DateRangeFilter::fromMDY(value: $filters['order_date'] ?? null);
+
         $query = $this->user
             ->with($relations)
             ->when($searchValue, function ($query) use ($searchValue) {
@@ -108,13 +111,9 @@ class CustomerRepository implements CustomerRepositoryInterface
                         ->orWhereRaw("CONCAT(f_name, ' ', l_name) LIKE ?", ["%$searchValue%"]);
                 })->where('email', '!=', 'abc@gm.com');
             })
-            ->when(isset($filters['order_date']) && !empty($filters['order_date']), function ($query) use ($filters) {
-                $dates = explode(' - ', $filters['order_date']);
-                $orderStartDate = Carbon::createFromFormat('m/d/Y', $dates[0])->startOfDay();
-                $orderEndDate = Carbon::createFromFormat('m/d/Y', $dates[1])->endOfDay();
-
-                return $query->whereHas('orders', function ($query) use ($orderStartDate, $orderEndDate) {
-                    $query->whereBetween('created_at', [$orderStartDate, $orderEndDate]);
+            ->when($orderedBetween, function ($query) use ($orderedBetween) {
+                return $query->whereHas('orders', function ($query) use ($orderedBetween) {
+                    $query->whereBetween('created_at', $orderedBetween);
                 });
             })
             ->when(isset($filters['is_active']) && in_array($filters['is_active'], ['0', '1']), function ($query) use ($filters) {
@@ -163,7 +162,9 @@ class CustomerRepository implements CustomerRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->user->find($id)->update($data);
+        $user = $this->user->find($id);
+
+        return $user ? $user->update($data) : false;
     }
 
     public function updateWhere(array $params, array $data): bool
@@ -217,6 +218,25 @@ class CustomerRepository implements CustomerRepositoryInterface
             ->when($dataLimit != "all", function ($query) use ($dataLimit) {
                 return $query->limit($dataLimit);
             })->get([DB::raw("id, IF(id <> '0', CONCAT(f_name, ' ', COALESCE(l_name, ''), ' (', phone ,')'), CONCAT(f_name, ' ', COALESCE(l_name, ''))) as text")]);
+    }
+
+    /**
+     * One statement, so the rows and the two totals they carry describe the same moment. No index covers `loyalty_point`, so the statement
+     * reads the whole table twice, once for the totals and once for the rows, and keeps no more than `$dataLimit` rows of it.
+     */
+    public function getListWithPointsBelowZero(int $dataLimit): Collection
+    {
+        $inAll = $this->user->newQuery()
+            ->where('loyalty_point', '<', 0)
+            ->selectRaw('COUNT(*) AS customers_below_zero, SUM(loyalty_point) AS points_below_zero');
+
+        return $this->user
+            ->crossJoinSub($inAll, 'in_all')
+            ->where('loyalty_point', '<', 0)
+            ->orderBy('loyalty_point')
+            ->orderBy('id')
+            ->limit($dataLimit)
+            ->get(['id', 'f_name', 'l_name', 'loyalty_point', 'customers_below_zero', 'points_below_zero']);
     }
 
     public function deleteAuthAccessTokens(string|int $id): bool

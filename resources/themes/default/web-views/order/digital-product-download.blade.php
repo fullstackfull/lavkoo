@@ -3,7 +3,7 @@
 @section('title', translate('download_Digital_Product'))
 
 @push('css_or_js')
-    <meta property="og:image" content="{{$web_config['web_logo']['path']}}"/>
+    <meta property="og:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
     <meta property="og:title" content="{{$web_config['company_name']}} "/>
     <meta property="og:url" content="{{url()->current()}}">
     <meta property="og:description" content="{{ $web_config['meta_description'] }}">

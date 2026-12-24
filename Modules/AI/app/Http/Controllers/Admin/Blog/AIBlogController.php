@@ -13,9 +13,12 @@ use Modules\AI\app\Http\Requests\Blog\GenerateBlogTitleFromImageRequest;
 use Modules\AI\app\Http\Requests\GenerateTitleFromImageRequest;
 use Modules\AI\app\Http\Requests\ProductSeoSectionAutoFillRequest;
 use Modules\AI\app\Services\AIContentGeneratorService;
+use Modules\AI\app\Traits\AnswersACaughtException;
 
 class AIBlogController extends Controller
 {
+    use AnswersACaughtException;
+
     protected AIContentGeneratorService $aiContentGeneratorService;
     public function __construct(AIContentGeneratorService $AIContentGeneratorService)
     {
@@ -29,8 +32,7 @@ class AIBlogController extends Controller
             $result = $this->aiContentGeneratorService->generateContent(contentType: "blog_title", context: $request['title'], langCode: $request['langCode']);
             return $this->successResponse(data: json_decode($result,true), status: 200);
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
     }
 
@@ -40,8 +42,7 @@ class AIBlogController extends Controller
             $result = $this->aiContentGeneratorService->generateContent(contentType: "blog_description", context: $request['title'], langCode: $request['langCode']);
             return $this->successResponse(data: $result, status: 200);
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
     }
     public function seoSectionAutoFill(BlogSeoSectionRequest $request): JsonResponse
@@ -50,8 +51,7 @@ class AIBlogController extends Controller
             $result = $this->aiContentGeneratorService->generateContent(contentType: "blog_seo_section", context: $request['title'], description: $request['description']);
             return $this->successResponse(data: json_decode($result,true), status: 200);
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
     }
     public function generateBlogTitleSuggestion(BlogTitleSuggestionRequest $request): JsonResponse
@@ -61,8 +61,7 @@ class AIBlogController extends Controller
             $response = json_decode($result,true);
             return $this->successResponse(data: $response, status: 200);
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
     }
 
@@ -75,8 +74,7 @@ class AIBlogController extends Controller
             $this->aiContentGeneratorService->deleteAiImage($imagePath['imageName'],'blog');
             return $this->successResponse(data: $result, status: 200);
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
     }
 

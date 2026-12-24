@@ -4,7 +4,9 @@ namespace Modules\TaxModule\app\Http\Controllers\Vendor\Reports;
 
 use App\Contracts\Repositories\ShopRepositoryInterface;
 use App\Models\OrderTransaction;
+use App\Models\Shop;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Routing\Controller;
@@ -14,6 +16,7 @@ use Modules\TaxModule\app\Models\SystemTaxSetup;
 use Modules\TaxModule\app\Models\Tax;
 use Modules\TaxModule\app\Models\TaxAdditionalSetup;
 use Modules\TaxModule\app\Services\SystemTaxSetupService;
+use Modules\TaxModule\app\Services\TaxReportMoney;
 use Modules\TaxModule\app\Services\TaxService;
 use Modules\TaxModule\app\Traits\AdminTaxReportManagement;
 use Modules\TaxModule\app\Traits\VatTaxConfiguration;
@@ -29,7 +32,8 @@ class TaxReportController extends Controller
         private readonly TaxService              $taxService,
         private readonly SystemTaxSetupService   $systemTaxSetupService,
         private readonly TaxAdditionalSetup      $taxAdditionalSetup,
-        private readonly ShopRepositoryInterface $shopRepo
+        private readonly ShopRepositoryInterface $shopRepo,
+        private readonly TaxReportMoney          $reportMoney
     )
     {
     }
@@ -48,24 +52,7 @@ class TaxReportController extends Controller
 
         $shop = $this->shopRepo->getFirstWhere(params: ['seller_id' => $seller['id']]);
 
-        $orderTransactions = OrderTransaction::with(['seller', 'shop.seller', 'orderTaxes.tax', 'order'])
-            ->where(['status' => 'disburse'])
-            ->whereHas('order', function ($query) {
-                return $query->where(['order_status' => 'delivered', 'order_type' => 'default_type']);
-            })
-            ->when($shop, function ($query) use ($request, $shop) {
-                return $query->where('shop_id', $shop['id']);
-            })
-            ->when(isset($request['search']) & !empty($request['search']), function ($query) use ($request) {
-                return $query->whereHas('order', function ($query) use ($request) {
-                    return $query->where('id', 'like', "%{$request['search']}%");
-                })->orWhereHas('orderTaxes', function ($query) use ($request) {
-                    return $query->where('tax_name', 'like', "%{$request['search']}%");
-                });
-            })
-            ->when(!empty($startDate) && !empty($endDate), function ($query) use ($startDate, $endDate) {
-                return $query->whereBetween('updated_at', [$startDate, $endDate]);
-            })
+        $orderTransactions = $this->settledSalesOf(shop: $shop, search: $request['search'], startDate: $startDate, endDate: $endDate)
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -77,15 +64,15 @@ class TaxReportController extends Controller
                 $typeWiseTaxesList[$typeName][] = [
                     'name' => ucwords($taxItemKey),
                     'tax_rate' => $orderTax->first()->tax_rate,
-                    'total_amount' => $orderTax->sum('tax_amount'),
+                    'total_amount' => $this->reportMoney->totalOfTaxes(orderTaxes: $orderTax, transactions: $orderTransactions),
                 ];
             }
         }
 
 
         $totalOrders = count($orderTransactions);
-        $totalOrderAmount = $orderTransactions->sum('order_amount');
-        $totalTax = $orderTransactions->sum('tax');
+        $totalOrderAmount = $this->reportMoney->totalOf(transactions: $orderTransactions, column: 'order_amount');
+        $totalTax = $this->reportMoney->totalOf(transactions: $orderTransactions, column: 'tax');
 
         $page = request('page', 1);
         $perPage = 10;
@@ -110,6 +97,8 @@ class TaxReportController extends Controller
             'orderTransactions' => $orderTransactions,
             'typeWiseTaxesList' => $typeWiseTaxesList,
             'search' => $request->search ?? null,
+            'taxLines' => $this->reportMoney->taxLinesOf(transactions: $orderTransactions),
+            'reportMoney' => $this->reportMoney,
         ]);
     }
 
@@ -126,27 +115,12 @@ class TaxReportController extends Controller
         $seller = auth()->guard('seller')->user();
         $shop = $this->shopRepo->getFirstWhere(params: ['seller_id' => $seller['id']]);
 
-        $orderTransactions = OrderTransaction::with(['seller', 'shop.seller', 'orderTaxes.tax', 'order'])
-            ->where(['status' => 'disburse'])
-            ->whereHas('order', function ($query) {
-                return $query->where(['order_status' => 'delivered', 'order_type' => 'default_type']);
-            })
-            ->when($shop, function ($query) use ($request, $shop) {
-                return $query->where('shop_id', $shop['id']);
-            })
-            ->when(isset($request['search']) & !empty($request['search']), function ($query) use ($request) {
-                return $query->whereHas('shop', function ($query) use ($request) {
-                    return $query->where('name', 'like', "%{$request['search']}%");
-                });
-            })
-            ->when(!empty($startDate) && !empty($endDate), function ($query) use ($startDate, $endDate) {
-                return $query->whereBetween('updated_at', [$startDate, $endDate]);
-            })
+        $orderTransactions = $this->settledSalesOf(shop: $shop, search: $request['search'], startDate: $startDate, endDate: $endDate)
             ->latest('updated_at')->get();
 
         $totalOrders = count($orderTransactions);
-        $totalOrderAmount = $orderTransactions->sum('order_amount');
-        $totalTax = $orderTransactions->sum('tax');
+        $totalOrderAmount = $this->reportMoney->totalOf(transactions: $orderTransactions, column: 'order_amount');
+        $totalTax = $this->reportMoney->totalOf(transactions: $orderTransactions, column: 'tax');
 
         $data = [
             'startDate' => $startDate,
@@ -157,13 +131,36 @@ class TaxReportController extends Controller
             'totalOrderAmount' => $totalOrderAmount,
             'orderTransactions' => $orderTransactions,
             'search' => $request->search ?? null,
+            'taxLines' => $this->reportMoney->taxLinesOf(transactions: $orderTransactions),
+            'reportMoney' => $this->reportMoney,
         ];
 
         if ($request->export_type == 'excel') {
-            return Excel::download(new VendorTaxExport($data), $shop['name'] . 's TaxExport.xlsx');
+            return Excel::download(new VendorTaxExport($data), ($shop['name'] ?? '') . 's TaxExport.xlsx');
         } else if ($request->export_type == 'csv') {
-            return Excel::download(new VendorTaxExport($data), $shop['name'] . 's TaxExport.csv');
+            return Excel::download(new VendorTaxExport($data), ($shop['name'] ?? '') . 's TaxExport.csv');
         }
     }
 
+    /** The sales of the shop that were paid out in the period, narrowed to the order number or the name of a tax: the screen's rows and the sheet's. */
+    private function settledSalesOf(?Shop $shop, ?string $search, Carbon $startDate, Carbon $endDate): Builder
+    {
+        return OrderTransaction::with(['seller', 'shop.seller', 'orderTaxes.tax', 'order'])
+            ->where(['status' => 'disburse'])
+            ->whereHas('order', function ($query) {
+                return $query->where(['order_status' => 'delivered', 'order_type' => 'default_type']);
+            })
+            // A vendor who has no shop has sold nothing, and is shown nothing.
+            ->when($shop, fn ($query) => $query->where('shop_id', $shop['id']), fn ($query) => $query->whereRaw('1 = 0'))
+            ->when(!empty($search), function ($query) use ($search) {
+                return $query->where(function ($query) use ($search) {
+                    return $query->whereHas('order', function ($query) use ($search) {
+                        return $query->where('id', 'like', "%{$search}%");
+                    })->orWhereHas('orderTaxes', function ($query) use ($search) {
+                        return $query->where('tax_name', 'like', "%{$search}%");
+                    });
+                });
+            })
+            ->whereBetween('updated_at', [$startDate, $endDate]);
+    }
 }

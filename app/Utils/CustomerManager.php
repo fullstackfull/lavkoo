@@ -12,6 +12,7 @@ use App\Models\WalletTransaction;
 use App\Services\Customer\WalletPosting;
 use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Customer\CustomerPointsWriter;
+use App\Services\Loyalty\WhatPointsAreCountedFrom;
 use App\Services\Referral\ReferralDiscount;
 use App\Services\Storefront\LedgerOrigin;
 
@@ -105,6 +106,19 @@ class CustomerManager
         );
     }
 
+    /**
+     * How many points a refund of this order line would take back, as the two refund-request gates ask it.
+     *
+     * The conversion asks whether the store holds a factor to convert at, and answers NOTHING where it does not
+     * ({@see \App\Services\Loyalty\WhatPointsAreCountedFrom}). This is the fourth site of that decision and the only one that is a
+     * GATE rather than a credit: both callers compare the answer against the customer's balance and refuse the refund REQUEST when it
+     * is the larger. In the store with no `USD` row the conversion answered 3.75 times the figure meant, so a customer holding points
+     * enough for the real figure was told they had not got enough; in the other three unusable stores it threw, which was a 500 on the
+     * refund-request page and on the v1 endpoint. Zero is the answer the decision gives here, which is what this method already returns
+     * when the loyalty programme is off: a gate with nothing to say lets the request through, and the points half of the refund is
+     * judged downstream by {@see \App\Services\Loyalty\WhenARefundWouldTakePointsBelowZero}, which allows the debit in full today
+     * whatever the balance.
+     */
     public static function countLoyaltyPointForAmount($id): int
     {
         $orderDetails = OrderDetail::find($id);
@@ -113,7 +127,13 @@ class CustomerManager
         if ($loyaltyPointStatus == 1) {
             $loyaltyPointItemPurchasePoint = getWebConfig(name: 'loyalty_point_item_purchase_point');
             $subtotal = ($orderDetails->price * $orderDetails->qty) - $orderDetails->discount + $orderDetails->tax;
-            return (int)(Convert::default($subtotal) * $loyaltyPointItemPurchasePoint / 100);
+            $countedFrom = WhatPointsAreCountedFrom::theOrdersMoney(
+                orderId: $orderDetails?->order_id,
+                beforeConversion: $subtotal,
+                surface: 'refund_request_gate',
+            );
+
+            return $countedFrom === null ? 0 : (int)($countedFrom * $loyaltyPointItemPurchasePoint / 100);
         }
         return $loyaltyPoint;
     }

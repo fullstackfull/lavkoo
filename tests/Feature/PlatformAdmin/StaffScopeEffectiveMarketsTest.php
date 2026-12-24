@@ -495,7 +495,10 @@ class StaffScopeEffectiveMarketsTest extends PlatformAdminTestCase
      */
     public function test_every_read_route_that_takes_a_market_refuses_one_the_staff_scope_forbids(): void
     {
-        $capabilities = ['capabilities' => json_encode(PlatformAdminGrant::CAPABILITIES)];
+        // The LEVEL of the grant is the daily-operations one, so that the walk reaches the reads of that class as well as the monitoring reads. It is
+        // the market that must refuse here and nothing else, and a level-1 grant would have refused the newest reads for their class instead -- which
+        // would have read as this test's own claim while proving none of it (GCC-20 level 2).
+        $capabilities = ['capabilities' => json_encode(PlatformAdminGrant::CAPABILITIES), 'level' => PlatformAdminGrant::LEVEL_DAILY_OPERATIONS];
         $narrowed = $this->mintToken($this->employeeWithGrant(grantCountries: null, staffCountries: ['KW'], grantOverrides: $capabilities));
         $unrestricted = $this->mintToken($this->employeeWithGrant(grantCountries: null, staffCountries: null, grantOverrides: $capabilities));
         $walked = [];

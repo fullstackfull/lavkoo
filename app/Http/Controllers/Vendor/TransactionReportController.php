@@ -9,7 +9,6 @@ use App\Exports\ExpenseTransactionReportExport;
 use App\Exports\OrderTransactionReportExport;
 use App\Http\Controllers\Controller;
 use App\Services\Storefront\StorefrontCurrency;
-use App\Models\BusinessSetting;
 use App\Models\Order;
 use App\Models\OrderTransaction;
 use App\Models\Product;
@@ -18,6 +17,7 @@ use App\Models\User;
 use App\Services\Admin\Reports\ExpenseReportService;
 use App\Services\Admin\Reports\TransactionReportService;
 use App\Services\Admin\Reports\TransectionReportPdfService;
+use App\Services\Reports\HowTheOrdersWerePaid;
 use App\Utils\BackEndHelper;
 use App\Utils\Helpers;
 use Carbon\Carbon;
@@ -37,6 +37,7 @@ class TransactionReportController extends Controller
         private readonly CustomerRepositoryInterface $customerRepo,
         private readonly TransactionReportService    $transactionReportService,
         private readonly ExpenseReportService        $expenseReportService,
+        private readonly HowTheOrdersWerePaid        $payments,
     )
     {
     }
@@ -86,7 +87,9 @@ class TransactionReportController extends Controller
             'pending_products' => $pending_products,
         ];
 
-        $payment_data = self::getVendorOrderTransactionPaymentFormattedData(request: $request);
+        $payments = $this->payments->ofOrders(orders: self::order_transaction_piechart_query($request, Order::query()));
+        $payment_data = $payments['statistics'];
+        $payment_blocks = $payments['statistics_blocks'];
         $transactionsTableData = $this->transactionReportService->getOrderTransactionListFormatedData($transactions);
         $chartTransactionOrderLabel = array_values(collect(array_keys($order_transaction_chart['order_amount']))->map(function ($item) use ($request) {
             if ($request['date_type'] == 'this_month') {
@@ -96,79 +99,8 @@ class TransactionReportController extends Controller
         })->toArray());
 
         return view('vendor-views.transaction.order-list', compact('transactionsTableData', 'customers', 'transactions', 'product_data', 'search',
-            'order_transaction_chart', 'payment_data', 'status', 'date_type', 'from', 'to', 'customer_id', 'chartTransactionOrderLabel'));
-    }
-
-    public function getVendorOrderTransactionPaymentFormattedData(object|array $request): array
-    {
-        $digitalPaymentQuery = Order::whereNotIn('payment_method', ['cash', 'cash_on_delivery', 'pay_by_wallet', 'offline_payment']);
-        $digitalPayment = self::order_transaction_piechart_query($request, $digitalPaymentQuery)->sum('init_order_amount');
-
-        $cashPaymentQuery = Order::whereIn('payment_method', ['cash', 'cash_on_delivery']);
-        $cashPayment = self::order_transaction_piechart_query($request, $cashPaymentQuery)->sum('init_order_amount');
-
-        $walletPaymentQuery = Order::where(['payment_method' => 'pay_by_wallet']);
-        $walletPayment = self::order_transaction_piechart_query($request, $walletPaymentQuery)->sum('init_order_amount');
-
-        $offlinePaymentQuery = Order::where(['payment_method' => 'offline_payment']);
-        $offlinePayment = self::order_transaction_piechart_query($request, $offlinePaymentQuery)->sum('init_order_amount');
-
-        $orderEditHistory = self::order_transaction_piechart_query($request, Order::with(['orderEditHistory']))->get();
-        $orderEditDigitalPayment = 0;
-        $orderEditCashPayment = 0;
-        $orderEditWalletPayment = 0;
-        $orderEditOfflinePayment = 0;
-        $orderEditReturnAmount = 0;
-
-        foreach ($orderEditHistory as $editHistory) {
-
-            $orderEditDigitalPayment += $editHistory?->orderEditHistory?->filter(function ($item) use ($request) {
-                if ($item?->order_due_payment_method != null && $item?->order_due_payment_status == 'paid' && !in_array($item->order_due_payment_method, ['cash_on_delivery', 'wallet', 'offline_payment'])) {
-                    return $item;
-                }
-                return null;
-            })->sum('order_due_amount');
-
-            $orderEditCashPayment += $editHistory?->orderEditHistory?->filter(function ($item) use ($request) {
-                if ($item?->order_due_payment_method == 'cash_on_delivery' && $item?->order_due_payment_status == 'paid') {
-                    return $item;
-                }
-                return null;
-            })->sum('order_due_amount');
-
-            $orderEditWalletPayment += $editHistory?->orderEditHistory?->filter(function ($item) use ($request) {
-                if ($item?->order_due_payment_method == 'wallet' && $item?->order_due_payment_status == 'paid') {
-                    return $item;
-                }
-                return null;
-            })->sum('order_due_amount');
-
-            $orderEditOfflinePayment += $editHistory?->orderEditHistory?->filter(function ($item) use ($request) {
-                if ($item?->order_due_payment_method == 'offline_payment' && $item?->order_due_payment_status == 'paid') {
-                    return $item;
-                }
-                return null;
-            })->sum('order_due_amount');
-
-            $orderEditReturnAmount += $editHistory?->orderEditHistory?->filter(function ($item) use ($request) {
-                if ($item?->order_return_payment_status == 'returned') {
-                    return $item;
-                }
-                return null;
-            })->sum('order_return_amount');
-        }
-
-        $editTotalPayment = $orderEditCashPayment + $orderEditWalletPayment + $orderEditDigitalPayment + $orderEditOfflinePayment;
-        $totalPayment = $cashPayment + $walletPayment + $digitalPayment + $offlinePayment;
-
-        return [
-            'digital_payment' => $digitalPayment + $orderEditDigitalPayment,
-            'cash_payment' => $cashPayment + $orderEditCashPayment,
-            'wallet_payment' => $walletPayment + $orderEditWalletPayment,
-            'offline_payment' => $offlinePayment + $orderEditOfflinePayment,
-            'total_payment' => ($totalPayment + $editTotalPayment) - $orderEditReturnAmount,
-            'return_amount' => $orderEditReturnAmount,
-        ];
+            'order_transaction_chart', 'payment_data', 'payment_blocks', 'status', 'date_type', 'from', 'to', 'customer_id',
+            'chartTransactionOrderLabel'));
     }
 
     public function orderTransactionExportExcel(Request $request): BinaryFileResponse
@@ -207,10 +139,9 @@ class TransactionReportController extends Controller
 
     public function order_transaction_summary_pdf(Request $request)
     {
-        $company_phone = BusinessSetting::where('type', 'company_phone')->first()->value;
-        $company_email = BusinessSetting::where('type', 'company_email')->first()->value;
-        $company_name = BusinessSetting::where('type', 'company_name')->first()->value;
-        $company_web_logo = getWebConfig('company_web_logo');
+        $company_phone = getWebConfig(name: 'company_phone');
+        $company_email = getWebConfig(name: 'company_email');
+        $company_name = getWebConfig(name: 'company_name');
 
         $from = $request['from'];
         $to = $request['to'];
@@ -238,14 +169,20 @@ class TransactionReportController extends Controller
         // discounted amount the screen takes it out of, a deliveryman incentive under four conditions where the column has
         // two, and two terms of the vendor's net income that the screen no longer applies. The two names this view asks for
         // are mapped here rather than in the view, which has read them that way since it was written.
-        $totals = (new TransectionReportPdfService($transactions))->calculateTotals();
+        // One block per currency the period's orders were sold in, or one block in all on the default reading, from the one owner of
+        // these figures. The two names this view asks for are mapped per block rather than once over a mixed total, because a vendor's
+        // discount and net income are money and a document that adds riyals to dinars has no currency to print them in.
+        $moneyBlocks = array_map(
+            static fn (array $block): array => [...$block, 'totals' => $block['totals'] + [
+                'total_vendor_discount' => $block['totals']['total_seller_discount'],
+                'total_vendor_net_income' => $block['totals']['total_seller_net_income'],
+            ]],
+            (new TransectionReportPdfService($transactions))->totalsInBlocks(),
+        );
 
-        $data = array_merge($totals, [
-            'total_vendor_discount' => $totals['total_seller_discount'],
-            'total_vendor_net_income' => $totals['total_seller_net_income'],
-        ], $this->calculateOrderStats($request));
+        $data = $this->calculateOrderStats($request);
 
-        $mpdf_view = ViewFacade::make('vendor-views.transaction.order_transaction_summary_report_pdf', compact('data', 'company_phone', 'company_name', 'company_email', 'company_web_logo', 'status', 'duration', 'seller_info', 'customer_info'));
+        $mpdf_view = ViewFacade::make('vendor-views.transaction.order_transaction_summary_report_pdf', compact('data', 'moneyBlocks', 'company_phone', 'company_name', 'company_email', 'status', 'duration', 'seller_info', 'customer_info'));
         Helpers::gen_mpdf($mpdf_view, 'order_transaction_summary_report_', $date_type);
     }
 
@@ -279,10 +216,9 @@ class TransactionReportController extends Controller
 
     public function pdf_order_wise_transaction(Request $request)
     {
-        $company_phone = BusinessSetting::where('type', 'company_phone')->first()->value;
-        $company_email = BusinessSetting::where('type', 'company_email')->first()->value;
-        $company_name = BusinessSetting::where('type', 'company_name')->first()->value;
-        $company_web_logo = getWebConfig('company_web_logo');
+        $company_phone = getWebConfig(name: 'company_phone');
+        $company_email = getWebConfig(name: 'company_email');
+        $company_name = getWebConfig(name: 'company_name');
 
         $transaction = OrderTransaction::with(['seller.shop', 'customer', 'order', 'orderDetails'])
             ->withSum('orderDetails', 'price')
@@ -295,8 +231,8 @@ class TransactionReportController extends Controller
         // `Admin\Order\OrderController::generateInvoice` puts around an invoice, rather than a call per cell: every figure in this PDF
         // belongs to this one sale, including the sums the view computes from it, and a figure added to the document later is right
         // without being found first. An order that records no currency is printed exactly as it was.
-        app(StorefrontCurrency::class)->withinOrderCurrency(order: $transaction?->order, callback: function () use ($request, $company_phone, $company_name, $company_email, $company_web_logo, $transaction): void {
-            $mpdf_view = ViewFacade::make('vendor-views.transaction.order_wise_pdf', compact('company_phone', 'company_name', 'company_email', 'company_web_logo', 'transaction'));
+        app(StorefrontCurrency::class)->withinOrderCurrency(order: $transaction?->order, callback: function () use ($request, $company_phone, $company_name, $company_email, $transaction): void {
+            $mpdf_view = ViewFacade::make('vendor-views.transaction.order_wise_pdf', compact('company_phone', 'company_name', 'company_email', 'transaction'));
             Helpers::gen_mpdf($mpdf_view, 'order_transaction_', $request->order_id);
         });
 
@@ -632,10 +568,7 @@ class TransactionReportController extends Controller
 
         $expense_calculate = self::date_wise_common_filter($expense_calculate_query, $date_type, $from, $to)->latest('created_at')->get();
 
-        $expense = $this->expenseReportService->expenseBorneBy(orders: $expense_calculate, couponBearer: 'seller');
-        $total_expense = $expense['total_expense'];
-        $free_delivery = $expense['free_delivery'];
-        $coupon_discount = $expense['coupon_discount'];
+        $expense_blocks = $this->expenseReportService->expenseBorneByInBlocks(orders: $expense_calculate, couponBearer: 'seller');
 
         $expense_transaction_query = Order::with(['orderTransaction', 'coupon'])
             ->where([
@@ -678,7 +611,7 @@ class TransactionReportController extends Controller
         })->toArray());
 
         return view('vendor-views.transaction.expense-list', compact('expense_transactions_table', 'expense_transaction_chart',
-            'search', 'from', 'to', 'date_type', 'total_expense', 'free_delivery', 'coupon_discount', 'chartDataExpenseTransactionLabel'));
+            'search', 'from', 'to', 'date_type', 'expense_blocks', 'chartDataExpenseTransactionLabel'));
     }
 
     public function expense_transaction_chart_filter($request)
@@ -905,10 +838,9 @@ class TransactionReportController extends Controller
 
     public function pdf_order_wise_expense_transaction(Request $request)
     {
-        $company_phone = BusinessSetting::where('type', 'company_phone')->first()->value;
-        $company_email = BusinessSetting::where('type', 'company_email')->first()->value;
-        $company_name = BusinessSetting::where('type', 'company_name')->first()->value;
-        $company_web_logo = getWebConfig('company_web_logo');
+        $company_phone = getWebConfig(name: 'company_phone');
+        $company_email = getWebConfig(name: 'company_email');
+        $company_name = getWebConfig(name: 'company_name');
 
         $transaction = Order::with(['orderTransaction', 'coupon'])
             ->where(['id' => $request->id, 'seller_is' => 'seller', 'seller_id' => auth('seller')->id()])
@@ -918,8 +850,8 @@ class TransactionReportController extends Controller
         // `Admin\Order\OrderController::generateInvoice` puts around an invoice, rather than a call per cell: every figure in this PDF
         // belongs to this one sale, including the sums the view computes from it, and a figure added to the document later is right
         // without being found first. An order that records no currency is printed exactly as it was.
-        app(StorefrontCurrency::class)->withinOrderCurrency(order: $transaction, callback: function () use ($request, $company_phone, $company_name, $company_email, $company_web_logo, $transaction): void {
-            $mpdf_view = ViewFacade::make('vendor-views.transaction.order_wise_expense_pdf', compact('company_phone', 'company_name', 'company_email', 'company_web_logo', 'transaction'));
+        app(StorefrontCurrency::class)->withinOrderCurrency(order: $transaction, callback: function () use ($request, $company_phone, $company_name, $company_email, $transaction): void {
+            $mpdf_view = ViewFacade::make('vendor-views.transaction.order_wise_expense_pdf', compact('company_phone', 'company_name', 'company_email', 'transaction'));
             Helpers::gen_mpdf($mpdf_view, 'order_expense_transaction_', $request->id);
         });
 
@@ -927,10 +859,9 @@ class TransactionReportController extends Controller
 
     public function expense_transaction_summary_pdf(Request $request)
     {
-        $company_phone = BusinessSetting::where('type', 'company_phone')->first()->value;
-        $company_email = BusinessSetting::where('type', 'company_email')->first()->value;
-        $company_name = BusinessSetting::where('type', 'company_name')->first()->value;
-        $company_web_logo = getWebConfig('company_web_logo');
+        $company_phone = getWebConfig(name: 'company_phone');
+        $company_email = getWebConfig(name: 'company_email');
+        $company_name = getWebConfig(name: 'company_name');
         $shop_name = Shop::where(['seller_id' => auth('seller')->id()])->first()->name;
 
         $search = $request['search'];
@@ -978,12 +909,16 @@ class TransactionReportController extends Controller
             'company_phone' => $company_phone,
             'company_name' => $company_name,
             'company_email' => $company_email,
-            'company_web_logo' => $company_web_logo,
             'duration' => $duration,
             'shop_name' => $shop_name,
         );
 
-        $mpdf_view = ViewFacade::make('vendor-views.transaction.expense_transaction_summary_report_pdf', compact('data'));
+        // Owner-register decision §3.7, the vendor's half of the same document: the labelled totals print once per currency the
+        // period's orders were sold in. On the default reading this is exactly one block whose currency is null, rendered through
+        // `orderMoney()` with a null currency -- byte for byte what this document has always printed.
+        $expenseBlocks = $this->expenseReportService->expenseBorneByInBlocks(orders: $expenseTransactions, couponBearer: 'seller');
+
+        $mpdf_view = ViewFacade::make('vendor-views.transaction.expense_transaction_summary_report_pdf', compact('data', 'expenseBlocks'));
         Helpers::gen_mpdf($mpdf_view, 'order_transaction_summary_report_', $date_type);
 
     }

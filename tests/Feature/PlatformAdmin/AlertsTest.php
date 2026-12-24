@@ -65,7 +65,11 @@ class AlertsTest extends PlatformAdminTestCase
 
         $first = $this->alerts()->json('data.0');
 
-        $this->assertSame(['id', 'severity', 'market', 'code', 'message', 'deep_link', 'generated_at'], array_keys($first));
+        // `acknowledged` is the one member added since: who last recorded that they had SEEN this condition in this market, or null (L2-3). It is on
+        // EVERY alert, null included, so a client never has to ask whether the key is there -- and it SILENCES NOTHING: the alert is still in this
+        // list, at the severity it had, which is what `DailyOperationsAlertAcknowledgementsTest` holds.
+        $this->assertSame(['id', 'severity', 'market', 'code', 'message', 'deep_link', 'generated_at', 'acknowledged'], array_keys($first));
+        $this->assertNull($first['acknowledged'], 'nobody has acknowledged anything in this world');
         $this->assertSame(substr(sha1('legal_not_ready|AE'), 0, 16), $first['id']);
         $this->assertSame('markets/AE', $first['deep_link']);
         $this->assertSame(Carbon::parse('2026-11-17 12:00:00')->utc()->toIso8601ZuluString(), $first['generated_at']);
@@ -472,33 +476,6 @@ class AlertsTest extends PlatformAdminTestCase
         $alerts = array_values(array_filter($this->alerts(token: $this->healthToken())->json('data'), static fn (array $alert): bool => $alert['code'] === $code));
 
         return $alerts === [] ? null : $alerts[0]['severity'];
-    }
-
-    /** Payment attempts started two hours ago against orders of one market, never paid, which is what the health service calls stuck. */
-    private function giveStuckSaudiPayments(int $attempts, int $from = 0, ?string $market = 'SA'): void
-    {
-        $this->createPaymentRequestsTable();
-
-        if (!Schema::hasColumn('orders', 'storefront_country')) {
-            (require database_path('migrations/2026_11_26_100000_add_storefront_snapshot_to_orders_table.php'))->up();
-        }
-
-        for ($index = $from; $index < $from + $attempts; $index++) {
-            $orderId = 9100 + $index;
-
-            DB::table('orders')->updateOrInsert(
-                ['id' => $orderId],
-                ['customer_id' => 1, 'order_status' => 'pending', 'payment_status' => 'unpaid', 'storefront_country' => $market, 'order_amount' => 100, 'created_at' => now(), 'updated_at' => now()],
-            );
-            DB::table('payment_requests')->updateOrInsert(
-                ['id' => 'stuck-' . $index],
-                [
-                    'attribute' => 'order', 'attribute_id' => (string) $orderId, 'is_paid' => false,
-                    'payment_amount' => 10, 'currency_code' => 'SAR', 'payment_method' => 'Visa',
-                    'created_at' => now()->subHours(2), 'updated_at' => now()->subHours(2),
-                ],
-            );
-        }
     }
 
     /**
