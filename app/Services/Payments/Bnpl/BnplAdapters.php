@@ -13,8 +13,8 @@ use Throwable;
  * The adapter that speaks to a buy-now-pay-later provider, or null where none is registered (D2-09).
  *
  * Resolved out of the container by the gateway key, which is how an adapter is added without anything above it changing: a service provider
- * binds `bnpl.provider.<key>` to a class implementing {@see BnplProvider}. Nothing binds one on a shipped installation, and a key the
- * capability register does not list as buy-now-pay-later resolves nothing whatever is bound under it.
+ * binds `bnpl.provider.<key>` to a class implementing {@see BnplProvider}. The application binds two, and a key the capability register
+ * does not list as buy-now-pay-later resolves nothing whatever is bound under it.
  *
  * **A payment is spoken about through the merchant account it was started against**, which is the stamp every gateway's payment carries
  * ({@see PaymentAccountBinding}) and never a fresh look at who sells in that market now. An account whose row has gone answers nothing: a

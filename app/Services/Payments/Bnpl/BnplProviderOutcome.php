@@ -9,7 +9,7 @@ use App\Enums\Bnpl\AttemptStatus;
  *
  * An adapter's whole job is to produce one of these. Nothing above it sees a provider's JSON, its status words, its
  * error shapes or its field names, which is what keeps the state machine, the ledger and the order release free of
- * any one provider -- and what lets them be driven by a double before an adapter exists.
+ * any one provider -- and what lets a test drive them by a double.
  *
  * `amount` and `currency` are what the PROVIDER says, not what was asked for. The difference between the two is the
  * whole of the second criterion: an order is released only when they match the stored request, and a mismatch is a

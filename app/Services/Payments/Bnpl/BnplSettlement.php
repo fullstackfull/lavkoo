@@ -85,6 +85,9 @@ final class BnplSettlement
 
     public const TAKEN_AFTER_IT_WAS_GIVEN_UP = 'money_was_taken_after_the_promise_was_given_up';
 
+    /** The key of a capture a provider made by itself, with what it had taken in all once it was made. */
+    private const TAKEN_BY_THE_PROVIDER = 'taken-by-the-provider-';
+
     public function __construct(
         private readonly BnplMode $mode,
         private readonly BnplFigure $figure,
@@ -324,6 +327,47 @@ final class BnplSettlement
         ]);
 
         return BnplOperationResult::unanswered($operation->refresh());
+    }
+
+    /**
+     * Record what a provider took of a promise without having been asked: the rest of one nobody captured in time, which it may take for the shop
+     * some weeks later, or a part somebody took at the provider's own desk. Until it is on record nothing of it could ever be sent back.
+     *
+     * A provider names what it has taken in all, so the movement is what that is more than the total here. Not while a capture has no answer: the
+     * difference may be that one's, and it has a row of its own to be recorded on.
+     *
+     * @param string $inAll everything the provider has taken of this promise, in the currency it was authorised in
+     */
+    public function recordWhatTheProviderTook(BnplPaymentAttempt $attempt, string $inAll): void
+    {
+        DB::transaction(function () use ($attempt, $inAll): void {
+            $fresh = BnplPaymentAttempt::query()->lockForUpdate()->findOrFail($attempt->getKey());
+            $taken = BigDecimal::of($inAll)->minus((string) $fresh->getRawOriginal('captured_amount'));
+
+            if (!$taken->isPositive() || !$fresh->statusEnum()->isCapturable() || $fresh->hasUnanswered(Operation::Capture)) {
+                return;
+            }
+
+            $capture = $fresh->operations()->create([
+                'operation' => Operation::Capture->value,
+                'idempotency_key' => self::TAKEN_BY_THE_PROVIDER . $inAll,
+                'amount' => (string) $taken,
+                'currency' => (string) $fresh->authorised_currency,
+                'state' => BnplAttemptOperation::SUCCEEDED,
+                'requested_by_type' => 'provider',
+                'settled_at' => now(),
+            ]);
+            $this->moveTheTotals(attempt: $fresh, operation: Operation::Capture, amount: (string) $taken);
+
+            Log::warning('bnpl.a_provider_took_money_of_a_promise_by_itself', [
+                'attempt' => $fresh->external_identifier,
+                'provider' => $fresh->provider,
+                'amount' => $capture->amount,
+                'currency' => $capture->currency,
+            ]);
+        }, attempts: 3);
+
+        $attempt->refresh();
     }
 
     /** What the provider says this operation moved, what was asked where it names no figure, or null where what it names cannot be counted. */

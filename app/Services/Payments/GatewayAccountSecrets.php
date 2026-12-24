@@ -4,6 +4,8 @@ namespace App\Services\Payments;
 
 use App\Models\PaymentGatewayAccount;
 use App\Services\MyFatoorah\GatewayConfigRepository;
+use App\Services\Payments\Bnpl\Providers\TabbyProvider;
+use App\Services\Payments\Bnpl\Providers\TamaraProvider;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 
@@ -34,12 +36,15 @@ final class GatewayAccountSecrets
     /**
      * What a payment is started and proved with, per gateway. A payment stamped with an account is taken with the account's own credentials and with no
      * others, so one that lacks any of these takes no payment ({@see GatewayAccountWriter} does not switch it on). Paymob starts one with the first
-     * three and signs its answer with `hmac`; MyFatoorah starts and confirms one with the API key alone. A gateway that is not listed here needs every
-     * name above, until somebody writes down what it does need. What an account needs to be on is {@see neededToTakePayments()}.
+     * three and signs its answer with `hmac`; MyFatoorah starts and confirms one with the API key alone; Tabby with its secret key and the merchant
+     * code it gave the company; Tamara with its API token. A gateway that is not listed here needs every name above, until somebody writes down what
+     * it does need. What an account needs to be on is {@see neededToTakePayments()}.
      */
     public const NEEDED_FOR_A_PAYMENT = [
         'paymob_accept' => ['secret_key', 'public_key', 'integration_id', 'hmac'],
         'fatoorah' => ['api_key'],
+        TabbyProvider::GATEWAY => ['secret_key', 'merchant_id'],
+        TamaraProvider::GATEWAY => ['api_key'],
     ];
 
     /** The webhook signing secret, which lives in its own column because a webhook address resolves it without reading the credentials. */
@@ -47,17 +52,21 @@ final class GatewayAccountSecrets
 
     /**
      * What an account of this gateway holds before new payments are taken through it. MyFatoorah is not offered at the checkout for an account whose
-     * notifications cannot be checked (App\Services\MyFatoorah\GatewayConfig::status), unless this shop does not ask for signed ones.
+     * notifications cannot be checked (App\Services\MyFatoorah\GatewayConfig::status), unless this shop does not ask for signed ones. Neither pay-later
+     * provider is, on any shop: what became of a promise is often said by its notification alone, and an account with no secret believes none.
      *
      * @return list<string>
      */
     public static function neededToTakePayments(string $gateway): array
     {
         $needed = self::NEEDED_FOR_A_PAYMENT[$gateway] ?? self::NAMES;
+        $isToldWithASignature = match ($gateway) {
+            GatewayConfigRepository::KEY => (bool) config('myfatoorah.webhook.require_signature', true),
+            TabbyProvider::GATEWAY, TamaraProvider::GATEWAY => true,
+            default => false,
+        };
 
-        return $gateway === GatewayConfigRepository::KEY && (bool) config('myfatoorah.webhook.require_signature', true)
-            ? [...$needed, self::WEBHOOK_SECRET]
-            : $needed;
+        return $isToldWithASignature ? [...$needed, self::WEBHOOK_SECRET] : $needed;
     }
 
     /**

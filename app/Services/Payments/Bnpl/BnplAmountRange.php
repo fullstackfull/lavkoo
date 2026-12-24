@@ -15,8 +15,8 @@ use Illuminate\Container\Attributes\Singleton;
  * had no mechanism at all**, and that is what this is.
  *
  * Every instalment provider has a floor and a ceiling, they differ per market and per currency, and they are the
- * provider's own figures -- which is why the register's cells wait on the owner's Q-33. So this ships EMPTY, and an
- * empty range is **not eligible** rather than unbounded:
+ * provider's own figures, named in what each company signs with it. So this ships EMPTY, and an empty range is **not
+ * eligible** rather than unbounded:
  *
  *   `config('gcc.payments.bnpl.amount_ranges')` => []
  *

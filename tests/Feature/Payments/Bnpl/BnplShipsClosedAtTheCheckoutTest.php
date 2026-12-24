@@ -41,7 +41,7 @@ class BnplShipsClosedAtTheCheckoutTest extends ApiAddressTestCase
         return (require config_path('gcc.php'))['payments']['bnpl'][$setting];
     }
 
-    /** The shop of before: no adapter, no account, nothing confirmed and no limits. */
+    /** The shop of before: the adapters it ships with, no account, nothing confirmed and no limits. */
     private function nothingOfItWasEverSetUp(): void
     {
         app()->forgetInstance('bnpl.provider.tabby');

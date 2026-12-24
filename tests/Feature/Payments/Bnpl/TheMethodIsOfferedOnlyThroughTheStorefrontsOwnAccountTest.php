@@ -112,7 +112,7 @@ class TheMethodIsOfferedOnlyThroughTheStorefrontsOwnAccountTest extends TestCase
     public function test_without_an_adapter_an_account_is_not_enough(): void
     {
         $this->anAccountWithTheProvider('KW');
-        app()->forgetInstance('bnpl.provider.tabby');
+        $this->nothingSpeaksToTheProvider();
 
         $this->assertSame(BnplEligibility::NO_ADAPTER, $this->refusalIn('KW'));
     }

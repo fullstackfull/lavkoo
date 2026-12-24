@@ -77,6 +77,7 @@ class AnOperatorIsToldWhatPayingLaterStillNeedsTest extends TestCase
         $this->assertSame('KWD: not offered: this storefront has no active account of its own with this gateway', $this->whatItSaysOf('tabby', 'KW'));
 
         $this->anAccountWithTheProvider('KW');
+        $this->nothingSpeaksToTheProvider();
         $this->assertSame('KWD: not offered: no adapter is registered for this gateway', $this->whatItSaysOf('tabby', 'KW'));
 
         $this->aProvider();

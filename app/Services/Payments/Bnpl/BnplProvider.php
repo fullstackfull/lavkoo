@@ -9,18 +9,12 @@ use Illuminate\Http\Request;
 /**
  * What a buy-now-pay-later provider has to be able to do for this platform (D2-09).
  *
- * **Nothing implements this, deliberately, and that is the honest state of the work.** Which provider, in which
- * markets, on whose merchant account is the owner's **Q-09**, and the written per-market confirmation is **Q-33**.
- * Writing a Tabby or a Tamara adapter before those are answered would mean inventing an HTTP contract from a
- * provider's public marketing pages and then calling it an integration -- and a guessed endpoint that takes real
- * money is worse than no endpoint.
- *
- * What this interface IS for: it is the seam, and defining it is what let everything on this side of it be built,
- * driven and tested. The payment start, the state machine, the attempt ledger, the per-operation idempotency,
- * eligibility, the order release and the sweep all sit above it and are exercised by a double in
- * `tests/Feature/Payments/Bnpl`. When Q-09 is answered, an adapter is a class that implements these methods, one
- * container binding ({@see BnplAdapters}) and configuration; no table, no state, no guarantee and no test above it has
- * to change.
+ * This is the seam. The payment start, the state machine, the attempt ledger, the per-operation idempotency, eligibility,
+ * the order release and the sweep all sit above it and know no provider; a double exercises them in
+ * `tests/Feature/Payments/Bnpl`. Below it are the two providers this platform speaks to, {@see Providers\TabbyProvider} and
+ * {@see Providers\TamaraProvider}, each written against that provider's own documentation. One more is a class that
+ * implements these methods, one container binding ({@see BnplAdapters}) and its rows in the configuration; no table, no
+ * state, no guarantee and no test above it has to change.
  *
  * Four of the methods MOVE something -- a start, a capture, a cancel, a refund -- and three only ASK. The three exist because
  * every one of the four can be sent and never answered, and the only honest way to learn what became of it is to ask the

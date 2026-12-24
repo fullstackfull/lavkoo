@@ -22,7 +22,7 @@ use Illuminate\Container\Attributes\Singleton;
  *   3. do the provider's own limits cover this amount    {@see BnplAmountRange}, empty as it ships
  *   4. has the storefront an ACTIVE account of its own
  *      with that provider                               {@see AccountOfTheSellingCompany}, none as it ships
- *   5. is there an adapter that speaks to the provider   {@see BnplAdapters}, none as it ships
+ *   5. is there an adapter that speaks to the provider   {@see BnplAdapters}, one for each of the two listed
  *   6. has somebody verified it for a currency of three
  *      decimals, where the currency is one               {@see ThreeDecimalGateways}, empty as it ships
  *

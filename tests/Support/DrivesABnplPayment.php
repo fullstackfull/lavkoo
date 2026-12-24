@@ -42,6 +42,12 @@ trait DrivesABnplPayment
         return $provider;
     }
 
+    /** The installation of a day on which nothing speaks to this provider: neither the double nor the adapter the application binds. */
+    protected function nothingSpeaksToTheProvider(string $gateway = 'tabby'): void
+    {
+        app()->offsetUnset("bnpl.provider.{$gateway}");
+    }
+
     /** What a provider answers in writing about one market: the cell of the register, and the amounts it takes there. The figures are nobody's own. */
     protected function theProviderConfirmed(string $country, string $currency, string $minimum, string $maximum, string $gateway = 'tabby'): void
     {

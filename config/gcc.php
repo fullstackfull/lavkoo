@@ -956,10 +956,13 @@ return [
             //   fatoorah       starts, verifies, looks up, reconciles and refunds a payment as the stamped account, on the host listed for that account's
             //                  country (config/myfatoorah.php, `account_hosts`) and in that market's currency, and takes a notification about it only
             //                  when it is signed with that account's own secret (App\Services\MyFatoorah\AccountThatTookThePayment, WebhookSigners).
+            //   tabby, tamara  have no platform row at all: every call about a payment is made through the account it is stamped with, or not made
+            //                  (App\Services\Payments\Bnpl\BnplAdapters). Both write to one address of the platform, which takes a delivery only when the
+            //                  payment it names is stamped with an account whose own secret vouches for it.
             //
             // Taking a gateway off this list sends the NEW payments of every market through its platform row again. A payment already stamped keeps being
             // verified and refunded through its own account; it is only the account's own notification address that stops answering.
-            'gateways' => ['paymob_accept', 'fatoorah'],
+            'gateways' => ['paymob_accept', 'fatoorah', 'tabby', 'tamara'],
             // A customer's return from a gateway proves nothing by itself. Off by default: the return is read exactly as it is today. When it is on, a
             // return settles only after the server has confirmed the payment with the gateway itself, and a return it cannot confirm settles nothing.
             'confirm_returns' => filter_var(env('GCC_PAYMENT_CONFIRM_RETURNS', false), FILTER_VALIDATE_BOOLEAN),
@@ -2096,17 +2099,15 @@ return [
             // The cells of the register: one per gateway per market, each saying whether the PROVIDER has confirmed that gateway for that
             // market, who confirmed it, when, and in which currencies and methods. A cell is confirmed deliberately or not at all.
             //
-            // **Tabby and Tamara are listed here UNCONFIRMED on purpose (D2-09).** Buy-now-pay-later is asked for in the six markets and
-            // the platform has no adapter for either provider -- the owner's Q-09 (which provider, in which markets, on whose merchant
-            // account) and Q-33 (the written provider confirmation per market) are open. Listing them unconfirmed is what makes the
-            // absence READABLE: a readiness report names the cells an operator still has to obtain, instead of the gateway being missing
-            // from the register entirely and the question going unasked. Nothing is granted by a listed cell: `confirmed` is false, no
-            // provider and no date are named, and no currency is confirmed, so under `enforce` every one of these refuses, and while the
-            // register is `off` it refuses nothing and grants nothing because it is not consulted at all. Buy-now-pay-later itself reads
-            // these cells whatever the register's mode (App\Services\Payments\Bnpl\BnplEligibility), so an unconfirmed cell keeps the method out
-            // of every checkout in either mode; and neither gateway has a payment address until an adapter is bound for it.
+            // **Tabby and Tamara are listed here UNCONFIRMED on purpose (D2-09).** The platform speaks to both, and no company has signed with
+            // either. Listing them unconfirmed is what makes the absence READABLE: a readiness report names the cells an operator still has to
+            // obtain, instead of the gateway being missing from the register entirely and the question going unasked. Nothing is granted by a
+            // listed cell: `confirmed` is false, no provider and no date are named, and no currency is confirmed, so under `enforce` every one
+            // of these refuses, and while the register is `off` it refuses nothing and grants nothing because it is not consulted at all.
+            // Buy-now-pay-later itself reads these cells whatever the register's mode (App\Services\Payments\Bnpl\BnplEligibility), so an
+            // unconfirmed cell keeps the method out of every checkout in either mode.
             //
-            // A cell is filled in only with the provider's written confirmation in hand, and an adapter is built only after Q-09.
+            // A cell is filled in only with the provider's written confirmation in hand.
             'gateways' => [
                 'tabby' => App\Services\Payments\GatewayCapabilityRegistry::unconfirmedInEveryMarket(method: 'bnpl'),
                 'tamara' => App\Services\Payments\GatewayCapabilityRegistry::unconfirmedInEveryMarket(method: 'bnpl'),
@@ -2124,20 +2125,18 @@ return [
         //   'prepared'  the payment start, the state machine, the attempt ledger, the notification path, the sweep and
         //               the operator's actions are LIVE, so an integration test, an operator on a staging copy or a
         //               provider's own sandbox can drive them -- and NOTHING IS GRANTED BY IT. A method is offered only
-        //               with an adapter bound, a positively confirmed capability cell above, a recorded amount range
-        //               below and the storefront's own active account of that gateway, and shipped configuration has
-        //               none of the four. So turning this to 'prepared' on a production server changes nothing a
-        //               customer sees, because there is nothing yet for it to offer.
+        //               with a positively confirmed capability cell above, a recorded amount range below and the
+        //               storefront's own active account of that gateway, and an installation ships with none of the
+        //               three. So turning this to 'prepared' on a production server changes nothing a customer sees
+        //               until a company has signed with a provider.
         //
         // Setting it back to 'off' closes every door at once, the notification address included: do it only when
         // `payments:reconcile-bnpl` reports nothing in flight, or a promise already made is left unanswered for as long
         // as it stays off. The rows are kept, and turning it on again picks them up.
         //
-        // Taking real money needs all five: this switch, a confirmed cell, a recorded range, an account, AND an adapter
-        // that implements App\Services\Payments\Bnpl\BnplProvider. **No adapter exists**, deliberately: which provider,
-        // in which markets, on whose merchant account is the owner's Q-09, and the written per-market confirmation
-        // is Q-33. An adapter guessed from a provider's marketing pages would be an endpoint taking real money
-        // against a contract nobody read, which is worse than no endpoint.
+        // The platform speaks to Tabby and to Tamara (App\Services\Payments\Bnpl\Providers), each written against that
+        // provider's own documentation and tried by nobody yet: a purchase, a capture, a cancel and a refund are to be seen
+        // in its sandbox, with the company's own test account, before a live account is switched on.
         'bnpl' => [
             'mode' => env('GCC_BNPL_MODE', App\Services\Payments\Bnpl\BnplMode::OFF),
 
@@ -2158,8 +2157,8 @@ return [
             // somebody has to obtain -- exactly as the confirmation is -- and the readiness report names which of
             // the two is missing.
             //
-            // The limits are the provider's own figures and arrive with the Q-33 confirmation. The shape, when they
-            // do, is one entry per currency under each market:
+            // The limits are the provider's own figures and arrive with its confirmation. The shape, when they do, is one
+            // entry per currency under each market:
             //
             //   'tabby' => ['SA' => ['SAR' => ['minimum' => '100.00', 'maximum' => '5000.00']]],
             //

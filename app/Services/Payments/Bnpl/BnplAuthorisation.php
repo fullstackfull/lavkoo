@@ -53,6 +53,7 @@ final class BnplAuthorisation
     public function __construct(
         private readonly BnplMode $mode,
         private readonly BnplFigure $figure,
+        private readonly BnplSettlement $settlement,
     ) {
     }
 
@@ -64,6 +65,9 @@ final class BnplAuthorisation
      * provider withdraws it, the customer cancels it there. That is recorded the way every end of a promise is, as an operation, with the provider
      * named as the one who asked for it. The order is not touched: what happens to goods nobody pays for any more is a person's decision, and
      * {@see BnplOrderDesk::whyItMayNotGoOut()} keeps them from leaving meanwhile.
+     *
+     * It can also have taken some of the money by itself, and that is recorded as the capture it is
+     * ({@see BnplSettlement::recordWhatTheProviderTook()}).
      */
     public function askAgain(BnplPaymentAttempt $attempt, BnplProvider $provider): ?BnplPaymentAttempt
     {
@@ -80,9 +84,16 @@ final class BnplAuthorisation
             return null;
         }
 
-        $isAboutThisOne = $outcome->providerReference === null || $outcome->providerReference === $attempt->provider_reference;
+        if ($outcome->providerReference !== null && $outcome->providerReference !== $attempt->provider_reference) {
+            return $attempt;
+        }
 
-        return $isAboutThisOne && in_array($outcome->status, [AttemptStatus::Cancelled, AttemptStatus::Expired, AttemptStatus::Failed], true)
+        $taken = $this->takenSoFar($outcome);
+        if ($taken !== null && strcasecmp((string) $outcome->currency, (string) $attempt->authorised_currency) === 0) {
+            $this->settlement->recordWhatTheProviderTook($attempt, inAll: $taken);
+        }
+
+        return in_array($outcome->status, [AttemptStatus::Cancelled, AttemptStatus::Expired, AttemptStatus::Failed], true)
             ? $this->recordThatItEnded($attempt, $outcome)
             : $attempt;
     }
@@ -241,7 +252,7 @@ final class BnplAuthorisation
             return 'the_provider_named_no_reference_for_its_promise';
         }
 
-        $taken = $this->takenWithThePromise($outcome);
+        $taken = $this->takenSoFar($outcome);
         if ($outcome->status->saysMoneyWasTaken() && ($taken === null || BigDecimal::of($taken)->isGreaterThan($outcome->amount))) {
             // Money was taken and nobody could say how much, so nothing of it could ever be sent back.
             return 'the_provider_took_money_and_did_not_say_how_much';
@@ -250,14 +261,10 @@ final class BnplAuthorisation
         return null;
     }
 
-    /** How much the provider says it took together with the promise, or null when it took nothing or names no figure money can be counted by. */
-    private function takenWithThePromise(BnplProviderOutcome $outcome): ?string
+    /** How much the provider says it has taken of the promise so far, or null when it took nothing or names no figure money can be counted by. */
+    private function takenSoFar(BnplProviderOutcome $outcome): ?string
     {
-        $taken = match ($outcome->status) {
-            AttemptStatus::Captured => $outcome->capturedAmount ?? $outcome->amount,
-            AttemptStatus::PartlyCaptured => $outcome->capturedAmount,
-            default => null,
-        };
+        $taken = $outcome->capturedAmount ?? ($outcome->status === AttemptStatus::Captured ? $outcome->amount : null);
 
         return $taken === null || $this->figure->refusalFor($taken, (string) $outcome->currency) !== null ? null : $taken;
     }
@@ -290,7 +297,7 @@ final class BnplAuthorisation
             'last_error_message' => null,
         ]);
 
-        $taken = $this->takenWithThePromise($outcome);
+        $taken = $this->takenSoFar($outcome);
 
         if ($taken !== null) {
             $this->recordTheCaptureThatCameWithIt($attempt, $taken);
@@ -332,7 +339,7 @@ final class BnplAuthorisation
         $this->flagTheMismatch($attempt, $mismatch);
 
         $isMoneyOfThisPromise = $mismatch !== self::ANOTHER_PROMISE && $attempt->provider_reference !== null;
-        $taken = $this->takenWithThePromise($outcome);
+        $taken = $this->takenSoFar($outcome);
 
         if ($isMoneyOfThisPromise && $taken !== null && preg_match('/^[A-Z]{3}$/iD', (string) $outcome->currency) === 1) {
             $attempt->update(['authorised_currency' => strtoupper((string) $outcome->currency)]);

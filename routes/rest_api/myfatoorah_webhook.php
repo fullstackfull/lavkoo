@@ -53,10 +53,9 @@ Route::post('payments/account/{account}/webhook', [PaymentAccountWebhookControll
 | one for whatever amount the caller typed.
 |
 | It is REFUSED, with a flat 404 and no lookup, while `gcc.payments.bnpl.mode` is `off`, which is how it ships, and
-| again when no adapter is registered for the named provider -- which is the case for every provider on a shipped
-| installation, deliberately: which provider is the owner's Q-09. A signature verifier is written with the adapter,
-| against that provider's own documented scheme; the read-back above is what keeps this address from being a way to
-| move money before there is one.
+| again when nothing here speaks to the named provider. Whether a delivery is the provider's own is checked by its
+| adapter, with the credentials of the account the payment was started against and in that provider's own documented
+| way; the read-back above is what keeps this address from being a way to move money even then.
 |
 | Outside the `api` middleware group for the same reason as the two addresses above: that group records a telemetry
 | row per request. Its own rate limiter, bucketed per provider and per source address.

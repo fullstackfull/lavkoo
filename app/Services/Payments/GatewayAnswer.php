@@ -90,6 +90,31 @@ final readonly class GatewayAnswer
     }
 
     /**
+     * One field as an amount in plain decimals, whether the gateway wrote it as text or as a number; null for anything that is no amount.
+     *
+     * A number has been a float since it was decoded, and what PHP makes of one as text depends on the server's settings, so it is written out here.
+     */
+    public function amount(string $field): ?string
+    {
+        $value = Arr::get($this->fields, $field);
+        $text = is_float($value) ? rtrim(rtrim(sprintf('%.6F', $value), '0'), '.') : $this->text($field);
+
+        return preg_match('/^\d+(\.\d+)?$/D', $text) === 1 ? $text : null;
+    }
+
+    /**
+     * Every entry of a field that holds a list, each to be read the way the whole is; none for a field that is not there or holds no list.
+     *
+     * @return list<self>
+     */
+    public function entries(string $field): array
+    {
+        $entries = Arr::get($this->fields, $field);
+
+        return is_array($entries) ? array_values(array_map(self::of(...), $entries)) : [];
+    }
+
+    /**
      * Every field that holds a single value, untouched, for a signature to be computed over.
      *
      * @return array<string, string>

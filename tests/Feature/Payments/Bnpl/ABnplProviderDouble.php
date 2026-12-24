@@ -16,13 +16,12 @@ use RuntimeException;
 /**
  * A buy-now-pay-later provider, as the platform half sees one.
  *
- * It exists because **no adapter exists**, deliberately (the owner's Q-09 and Q-33), and the whole point of
- * {@see BnplProvider} being an interface is that everything above it can be driven and proved before one does. This
- * double answers whatever a test tells it to, counts the calls it was given, and remembers the idempotency keys it
- * saw -- which is how "the provider was asked once" is asserted rather than assumed.
+ * The platform half asks every provider through {@see BnplProvider} and knows none of them, so it is driven and proved
+ * without any. This double answers whatever a test tells it to, counts the calls it was given, and remembers the
+ * idempotency keys it saw -- which is how "the provider was asked once" is asserted rather than assumed.
  *
- * It is not a model of Tabby or of Tamara and must never become one: the day an adapter is written, it is written
- * against the provider's own documentation, and this file does not change.
+ * It is not a model of Tabby or of Tamara and must never become one. What each of those is sent and how its answers
+ * are read is proved with its own adapter, in `Providers/`, and this file does not change.
  */
 final class ABnplProviderDouble implements BnplProvider
 {

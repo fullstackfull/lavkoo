@@ -92,7 +92,7 @@ class AnOrderIsOfferedPayLaterOnlyWhereItCanBePaidLaterTest extends ApiAddressTe
             'minimum' => $this->theProviderConfirmed(country: 'KW', currency: 'KWD', minimum: '55.001', maximum: '500.000'),
             'maximum' => $this->theProviderConfirmed(country: 'KW', currency: 'KWD', minimum: '10.000', maximum: '54.999'),
             'account' => $this->dropTheAccountsWithTheProvider(),
-            'adapter' => app()->forgetInstance('bnpl.provider.tabby'),
+            'adapter' => $this->nothingSpeaksToTheProvider(),
             'decimals' => config([ThreeDecimalGateways::SETTING => [self::GATEWAY]]),
             'rule' => PaymentRoutingRule::create([
                 'name' => 'not for small orders', 'gateway_code' => 'tabby', 'action' => PaymentRoutingRule::ACTION_HIDE, 'max_amount' => 60, 'currency_code' => 'KWD',
