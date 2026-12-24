@@ -24,6 +24,7 @@ use App\Services\ProductService;
 use App\Services\RecaptchaService;
 use App\Services\ShopService;
 use App\Services\Storefront\StorefrontCurrency;
+use App\Services\Storefront\StorefrontLegalPages;
 use App\Services\Storefront\StorefrontPaymentMethods;
 use App\Traits\CacheManagerTrait;
 use App\Traits\InHouseTrait;
@@ -201,6 +202,7 @@ class WebController extends Controller
         private readonly DigitalFileAddressService                $digitalFileAddresses,
         private readonly StorefrontPaymentMethods                 $storefrontPaymentMethods,
         private readonly StorefrontCurrency                       $storefrontCurrency,
+        private readonly StorefrontLegalPages                     $storefrontLegalPages,
     )
     {
 
@@ -607,6 +609,8 @@ class WebController extends Controller
                 'activeMinimumMethods' => count($availablePaymentMethod) > 0,
                 // What the customer is told about customs duty before they pay (H1-09). Null on every order that crosses no border.
                 'customsDuty' => $this->customsDutyQuote($request),
+                // Read here and not from `web_config`, which is built before the request's storefront is known.
+                'acceptedDocuments' => $this->storefrontLegalPages->textsOfTheCheckout(pages: fn () => $this->cacheBusinessPagesTable()),
             ]);
         }
 

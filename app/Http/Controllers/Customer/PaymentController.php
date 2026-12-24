@@ -20,6 +20,7 @@ use App\Services\Payments\OfferedOfflinePaymentMethod;
 use App\Services\Payments\PaymentMethodsOnTheRoute;
 use App\Services\Payments\PaymentStartRefused;
 use App\Services\Payments\WhatAPaymentIsWorth;
+use App\Services\Storefront\AcceptedLegalTexts;
 use App\Services\Storefront\StorefrontPaymentMethods;
 use App\Models\AdminWallet;
 use App\Models\Cart;
@@ -60,6 +61,7 @@ class PaymentController extends Controller
     public function __construct(
         private readonly OrderAddressService $orderAddresses,
         private readonly GuestIdentifier $identifiers,
+        private readonly AcceptedLegalTexts $acceptedLegalTexts,
     ) {
     }
 
@@ -502,6 +504,8 @@ class PaymentController extends Controller
         }
         $additionalData['new_customer_id'] = $getCustomerID;
         $additionalData['is_guest_in_order'] = $isGuestUserInOrder;
+        // The order is written when the gateway reports back, in a request that knows nothing of what this customer was shown.
+        $additionalData += $this->acceptedLegalTexts->toKeepWithAPayment(request: $request);
 
         if (in_array($request['payment_request_from'], ['app'])) {
             $couponCode = $request['coupon_code'] ?? '';

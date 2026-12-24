@@ -1,0 +1,10 @@
+{
+    "currency_symbol_position": "right",
+    "decimal_point_settings": 2,
+    "storefront_money": {
+        "currency": "AED",
+        "symbol": "AED",
+        "decimals": 2,
+        "symbol_position": "right"
+    }
+}

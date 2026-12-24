@@ -49,7 +49,7 @@ class StorefrontLegalPagesApiTest extends TestCase
         $this->assertStringNotContainsString('Saudi terms', $list->getContent());
     }
 
-    public function test_only_the_body_of_a_legal_page_differs_from_the_list_of_the_default_storefront(): void
+    public function test_only_the_body_of_a_legal_page_and_the_name_of_its_text_differ_from_the_list_of_the_default_storefront(): void
     {
         $this->publishStorefrontTexts(country: 'KW');
 
@@ -58,8 +58,14 @@ class StorefrontLegalPagesApiTest extends TestCase
 
         $this->assertCount(count($saudi), $kuwait);
         foreach ($saudi as $position => $saudiPage) {
-            $expected = in_array($saudiPage['slug'], self::LEGAL_SLUGS, true) ? array_replace($saudiPage, ['description' => $kuwait[$position]['description']]) : $saudiPage;
-            $this->assertSame($expected, $kuwait[$position], $saudiPage['slug']);
+            $shown = $kuwait[$position];
+
+            if (in_array($saudiPage['slug'], self::LEGAL_SLUGS, true)) {
+                $this->assertSame('KW', $shown['legal_text']['storefront'], 'a text of the storefront says whose it is and which version');
+                unset($shown['legal_text']);
+                $saudiPage['description'] = $shown['description'];
+            }
+            $this->assertSame($saudiPage, $shown, $saudiPage['slug']);
         }
     }
 

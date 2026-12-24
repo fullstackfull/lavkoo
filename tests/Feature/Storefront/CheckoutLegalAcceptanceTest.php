@@ -60,6 +60,15 @@ class CheckoutLegalAcceptanceTest extends ApiAddressTestCase
         config(['gcc.storefronts.legal.store_identity' => true]);
     }
 
+    /** The default storefront shows the platform's own page, never a document of the legal store, so its receipt is of that page and needs the migration that lets it name one. */
+    private function theDefaultStorefrontShowsItsTerms(): void
+    {
+        foreach (['2027_03_17_103000_let_a_legal_receipt_name_the_text_that_was_shown', '2025_03_08_201607_create_business_pages_table'] as $migration) {
+            (require database_path("migrations/{$migration}.php"))->up();
+        }
+        DB::table('business_pages')->insert(['title' => 'Terms', 'slug' => 'terms-and-conditions', 'description' => '<p>The terms</p>', 'status' => 1, 'default_status' => 1]);
+    }
+
     protected function tearDown(): void
     {
         $this->restoreOrderDebugLog();
@@ -304,7 +313,7 @@ class CheckoutLegalAcceptanceTest extends ApiAddressTestCase
     {
         $this->requireAcceptanceOf('terms');
         $this->publishRequiredLegalDocuments(country: 'KW', reviewed: false);
-        $this->publishRequiredLegalDocuments(country: 'SA', reviewed: false);
+        $this->theDefaultStorefrontShowsItsTerms();
 
         [, $kuwaitiOrder] = $this->placeAnOrderOn('KW', showed: ['terms']);
         [, $saudiOrder] = $this->placeAnOrderOn('SA', showed: ['terms']);
@@ -346,7 +355,7 @@ class CheckoutLegalAcceptanceTest extends ApiAddressTestCase
     /** @return array<string, array{string}> */
     public static function codesAShopFilesItsArabicUnder(): array
     {
-        return ['its language' => ['ar'], 'the flag of Saudi Arabia' => ['sa'], 'the flag of the Emirates' => ['ae']];
+        return ['its language' => ['ar'], 'the flag of Saudi Arabia' => ['sa'], 'the flag of the Emirates' => ['ae'], 'the flag of Syria' => ['sy']];
     }
 
     /**
@@ -360,7 +369,7 @@ class CheckoutLegalAcceptanceTest extends ApiAddressTestCase
     {
         $this->requireAcceptanceOf('terms');
         $this->publishRequiredLegalDocuments(country: 'KW', reviewed: false);
-        $this->publishRequiredLegalDocuments(country: 'SA', reviewed: false);
+        $this->theDefaultStorefrontShowsItsTerms();
         [, $kuwaitiOrder] = $this->placeAnOrderOn('KW', showed: ['terms']);
         DB::table('storefront_legal_acceptances')->delete();
         $saudiOrder = $kuwaitiOrder + 1000;

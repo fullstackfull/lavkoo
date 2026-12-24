@@ -235,14 +235,24 @@ class StorefrontListApiTest extends TestCase
         $configControllerSource = (string) file_get_contents(base_path('app/Http/Controllers/RestAPI/v1/ConfigController.php'));
         $this->assertStringNotContainsString('gcc.', $configControllerSource, 'the controller reads no storefront flag of its own');
         $this->assertSame(
-            1,
-            preg_match_all('/StorefrontCurrency/', $configControllerSource) - 1,
-            'the only storefront service the controller names is the money service, and it asks it ONCE: for the money of the market. It '
-            . 'used to ask twice, the second time for the currency the payment-method list is judged against -- and that ask moved into '
+            ['apiMoney', 'apiDecimals'],
+            $this->asksOfTheMoneyService($configControllerSource),
+            'the controller asks the money service twice: for the money of the market, and for the decimals of the platform\'s currencies '
+            . 'where the platform\'s money is shown instead (B-03, J-109), which the service answers while its own switch is on. It '
+            . 'once asked for a third thing, the currency the payment-method list is judged against -- and that ask moved into '
             . '`App\\Services\\Payments\\MethodsThisMarketCanCollectWith` when the WEBSITE\'s payment page had to judge its own list '
-            . 'the same way (D:500). One rule in one place; a second ask here, or any other storefront service, is a decision somebody '
+            . 'the same way (D:500). One rule in one place; a further ask here, or any other storefront service, is a decision somebody '
             . 'should make deliberately rather than discover here.',
         );
+        $this->assertSame(1 + 2, substr_count($configControllerSource, 'StorefrontCurrency'), 'the import and the two asks, and no other use of the service');
+    }
+
+    /** @return list<string> the methods of the money service the source calls, in order */
+    private function asksOfTheMoneyService(string $source): array
+    {
+        preg_match_all('/app\(StorefrontCurrency::class\)->(\w+)\(/', $source, $asked);
+
+        return $asked[1];
     }
 
     /**

@@ -29,6 +29,9 @@ radioButtons.forEach((radioButton) => {
 function updateProceedButtonState() {
     let paymentInputCheckbox = $('.payment-input-checkbox').length === $('.payment-input-checkbox:checked').length;
 
+    // An order says which legal texts were accepted only once the box beside them is ticked, whichever way it is paid.
+    $('.accepted-document-field').prop('disabled', !paymentInputCheckbox);
+
     let radioStatus = false;
     let payOfflineSelected = false;
 

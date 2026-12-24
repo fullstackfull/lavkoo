@@ -58,6 +58,7 @@
                                                                   class="needs-validation" id="cash_on_delivery_form">
                                                                 @csrf
                                                                 <label class="m-0 pt-2 pb-1">
+                                                                    @include('web-views.partials._accepted-documents')
                                                                     <input type="hidden" name="payment_method"
                                                                            value="cash_on_delivery" checked>
                                                                     <input type="hidden" class="form-control"
@@ -179,6 +180,7 @@
                                                               id="{{ $payment_gateway->key_name }}_form"
                                                               action="{{ route('customer.web-payment-request') }}">
                                                             @csrf
+                                                            @include('web-views.partials._accepted-documents')
                                                             <input type="hidden" name="user_id"
                                                                    value="{{ auth('customer')->check() ? auth('customer')->user()->id : session('guest_id') }}">
                                                             <input type="hidden" name="customer_id"
@@ -289,6 +291,7 @@
                                 {{ translate('pay_your_bill_using_any_of_the_payment_method_below_and_input_the_required_information_in_the_form') }}
                             </p>
 
+                            @include('web-views.partials._accepted-documents')
                             <select class="form-control mx-xl-5 max-width-661" id="pay_offline_method" name="payment_by"
                                     required>
                                 <option value="" disabled>{{ translate('select_Payment_Method') }}</option>
@@ -322,6 +325,7 @@
                     @php($remain_balance = $customer_balance - $totalAmount)
                     <form action="{{ route('checkout-complete-wallet') }}" method="post" class="needs-validation">
                         @csrf
+                        @include('web-views.partials._accepted-documents')
                         <div class="modal-body">
                             <div class="form-row">
                                 <div class="form-group col-12">

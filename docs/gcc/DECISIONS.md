@@ -3165,3 +3165,41 @@ needed somebody who did not write it. The links to analytics and to social chat 
 **Proof.** `TheSevenActsThatNeedTwoPeopleTest`, `ATransferAccountChangeWaitsForASecondPersonTest`, `APageOfPoliciesWaitsForASecondPersonTest`,
 `AnOrderLetThroughWaitsForASecondPersonTest`, `AShipmentSentByHandWaitsForASecondPersonTest`, `AnIntegrationSwitchWaitsForASecondPersonTest`,
 `EveryFormOfAGuardedAddressCarriesItsFieldsTest`.
+
+### The app writes the riyal with two decimals, while a switch of the server is on (`b:75`, `j:109`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+
+**What is decided.** The customer app writes a price with the decimals of the currency it prints. Five markets already name theirs. The default storefront shows the
+platform's money, so its answer lists the decimals of every active currency by code while `GCC_STOREFRONT_APP_WRITES_DECIMALS` is on.
+
+**Refused, and why.** Whole numbers for good: a price of 12.50 is read as 13 and paid as 12.50. Changing what every Saudi customer reads today with a release of the app:
+the operator could not take it back.
+
+**What changes.** As it ships, nothing. With the switch on, the app writes 12.50 where it wrote 13. No stored or charged amount moves.
+
+**How to reverse it.** The switch off; no release of the app is needed.
+
+**What stays open.** It is switched off. When to turn it on is the owner's, and it needs a build of the app that reads the field; an older build ignores it.
+
+**Proof.** `EveryMarketsMoneyAnswerIsTheContractTheAppReadsTest`, and `every_market_writes_prices_with_its_own_decimals_test.dart` in the app.
+
+### A legal receipt names the text the customer was shown, not the one in force when the order is made (`j:329`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+
+**What is decided.** A page that stands for a legal document names its type, version, storefront and language; an order sends them back; the server checks the version and
+records it as what it is: in force, replaced, revoked or unknown. A page of the platform has no number, so its version is the hash of its words.
+
+**Refused, and why.** Recording the version in force at the moment of the order: a customer who read version 2 would be on record for version 3. Refusing the order when the
+version is old: that is a legal choice nobody has made. Taking a list another storefront's page named: it is dropped and written to the log.
+
+**What changes.** As it ships, no receipt is written, because no document type asks for acceptance. The page of a storefront's own text names its version now. Four columns
+join the receipts, and the document, its version and its hash may be empty, for a page of the platform has none.
+
+**How to reverse it.** Leave `gcc.storefronts.legal.explicit_acceptance` empty. The migration rolls back only while no receipt names what was shown.
+
+**What stays open.** It is switched off. Which documents need acceptance, and whether an order without it is refused, are the owner's and a lawyer's. No compliance is claimed.
+
+**Proof.** `AnOrderOfTheAppNamesTheLegalTextsItsCustomerWasShownTest`, `TheWebsitesCheckoutSendsTheLegalTextsItShowsTest`, `ALegalReceiptCanNameTheTextThatWasShownTest`,
+and `an_order_sends_back_the_legal_texts_it_showed_test.dart` in the app.

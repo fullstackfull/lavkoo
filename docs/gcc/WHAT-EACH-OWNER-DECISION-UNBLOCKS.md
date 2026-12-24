@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**34 criteria hang off a decision: 28 filed under the owner class and 6 filed elsewhere while waiting on one first. They are answered by 21 questions, and every one of those is in the register today.**
+**32 criteria hang off a decision: 26 filed under the owner class and 6 filed elsewhere while waiting on one first. They are answered by 21 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -33,7 +33,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 1 | Financial decision 5: what happens when a refund takes back more points than are held | 0 |
 | 1 | Financial decision 9: how a figure summed over SIX currencies is displayed | 0 |
 | 1 | The three measured arithmetic defects, which all sit behind financial decision 1 | 1 |
-| 1 | The reserved money rules of D18 and its family | 3 |
+| 1 | The reserved money rules of D18 and its family | 2 |
 | 1 | Item 11: what a return naming no order line means | 0 |
 | 1 | Item 19: which currencies this MyFatoorah account is contracted to settle | 1 |
 | 1 | Is an order edit's RETURN a share of the original payment | 0 |
@@ -50,7 +50,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 2 | POS and marketplace sales: the same storefront rule, or declared out of scope | 0 |
 | 2 | Q-04: are a coupon's limits and "first order" counted per store or per customer | 0 |
 | 2 | Q-15: the marketing consent model per channel and per market | 0 |
-| 2 | Q-16: which legal-document versions are approved, by whom and from what date | 2 |
+| 2 | Q-16: which legal-document versions are approved, by whom and from what date | 1 |
 | 2 | R-105: how long each historical table is kept | 1 |
 | 2 | Q-32 and Q-44: which Firebase project, and whether the one seller topic is retired | 0 |
 | 2 | L-13: what personal data an alert body and a platform-admin list may show | 0 |
@@ -69,7 +69,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | The order in which the security set and the GCC chain are merged | 0 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 0 |
-| | **total** | **34** |
+| | **total** | **32** |
 
 ## Criteria this page maps to no question — 0
 
@@ -144,11 +144,10 @@ Register section 1.
 
 - `e:396` — The four wallet writers apply one conversion, with no double conversion
 
-## The reserved money rules of D18 and its family — 3
+## The reserved money rules of D18 and its family — 2
 
 Register section 1.
 
-- `j:109` — SA, AE and QA prices print with two decimals and their own symbol
 - `j:427` — Point-to-wallet conversion credits the wallet of the same storefront, at that storefront's rate
 - `m:930` — Integrations
 
@@ -171,12 +170,11 @@ Register section 2.
 - `k:467` — How long a sale may wait before the app gives up on it
 - `k:468` — Who may remove a failed sale
 
-## Q-16: which legal-document versions are approved, by whom and from what date — 2
+## Q-16: which legal-document versions are approved, by whom and from what date — 1
 
 Register section 2.
 
 - `i:455` — The Saudi baseline pages exist as SA version 1 with their dates
-- `j:329` — An order carries the accepted document type, version and storefront so the server can record it
 
 ## R-105: how long each historical table is kept — 1
 

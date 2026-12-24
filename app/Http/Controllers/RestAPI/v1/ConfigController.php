@@ -15,6 +15,7 @@ use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Marketing\MarketingConsentChoice;
 use App\Services\Storefront\StorefrontCurrency;
+use App\Services\Storefront\StorefrontLegalPages;
 use App\Services\Storefront\StorefrontLifecycle;
 use App\Traits\CacheManagerTrait;
 use App\Traits\MaintenanceModeTrait;
@@ -294,6 +295,9 @@ $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
             // The money of the storefront the app asked for, so it formats prices in that currency with that currency's decimals rather
             // than working them out from a numeric setting. Absent entirely unless a storefront trades in its own currency (GCC-05).
             + app(StorefrontCurrency::class)->apiMoney()
+            // And, where the platform's own money is shown instead, the decimals each currency is written with (B-03, J-109). Absent while
+            // the money service's own switch for it is off, which is how it ships.
+            + app(StorefrontCurrency::class)->apiDecimals()
             // And WHICH markets are paused, beside the platform's one maintenance switch rather than instead of it (K-V4): with six markets,
             // a seller whose market is stopped and a seller whose market is selling were told the same thing, and a seller who works in both
             // could not tell which of them stopped. Keyed by country, because this answer resolves no storefront of its own; absent while
@@ -415,7 +419,7 @@ $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
 
     public function getBusinessPagesList(Request $request)
     {
-        $businessPages = $this->cacheBusinessPagesTable();
+        $businessPages = app(StorefrontLegalPages::class)->withVersionsNamed(pages: $this->cacheBusinessPagesTable());
         if ($request['type'] == 'default') {
             $businessPages = $businessPages?->where('default_status', 1);
         }

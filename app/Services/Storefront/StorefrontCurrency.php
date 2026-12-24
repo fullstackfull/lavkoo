@@ -445,6 +445,29 @@ final class StorefrontCurrency
         ] + ($amount === null ? [] : ['amount' => $money['amount'], 'formatted' => $money['formatted']])];
     }
 
+    /**
+     * The decimals of every active currency by its code, for the app of a storefront that keeps the platform's money: there the customer may read prices in any
+     * currency of the platform's list, so one number for the storefront would write a dinar with the decimals of the riyal. A storefront that trades in its own
+     * currency is told its decimals by {@see apiMoney()} and nothing here.
+     *
+     * Nothing at all while the switch is off, so the answer is byte for byte the one the app reads today.
+     *
+     * @return array{currency_decimals?: array<string, int>}
+     */
+    public function apiDecimals(): array
+    {
+        if (config('gcc.storefronts.currency.app_writes_decimals') !== true || $this->currencyCodeInForce() !== null) {
+            return [];
+        }
+
+        $decimals = [];
+        foreach (Currency::query()->where('status', 1)->orderBy('id')->pluck('code') as $currencyCode) {
+            $decimals[strtoupper((string) $currencyCode)] = $this->decimalsOf((string) $currencyCode);
+        }
+
+        return $decimals === [] ? [] : ['currency_decimals' => $decimals];
+    }
+
     /** How many decimals the money of this request is shown with: the currency's own while a storefront trades in it, the platform's setting otherwise. */
     public function decimalsInForce(): int
     {
