@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\ExperienceCampaign;
+use App\Services\Commerce\CampaignCoupons;
 use App\Services\Theme\StorefrontThemeRenderer;
 use App\Services\Theme\ThemeDelivery;
 use Illuminate\Console\Command;
@@ -43,6 +44,7 @@ class CommerceCampaignsTick extends Command
 
         if ($activated > 0 || $ended > 0) {
             \App\Services\Commerce\CampaignResolver::forget();
+            CampaignCoupons::forgetTheCachedLists();
             $delivery->flush();
             $renderer->flush();
             $this->info("Activated {$activated}, ended {$ended} campaign(s).");

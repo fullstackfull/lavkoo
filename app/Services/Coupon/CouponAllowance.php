@@ -11,17 +11,14 @@ use Illuminate\Support\Facades\Schema;
  *
  * `coupons.limit` is the PER-CUSTOMER limit and always has been. Nothing caps how many times a coupon may be redeemed in total, or how much
  * discount it may give away, so a code that leaks costs whatever the campaign's traffic decides. And the per-customer limit is counted over
- * EVERY order of the customer, in every market, which is one of the two readings Q-04 names -- the other is per store, and with six markets
- * they are different coupons.
+ * EVERY order of the customer, in every market.
  *
- * Three answers, and each ships as today's behaviour:
- *
- *  - `gcc.coupons.limits.enabled` OFF: nothing here is read at all. No cap, no budget, no ledger, and the limit is counted exactly as
- *    `OrderManager::countCouponUses` has always counted it.
+ *  - `gcc.coupons.limits.enabled` OFF, as it ships: nothing here is read at all. No cap, no budget, no ledger, and the limit is counted
+ *    exactly as `OrderManager::countCouponUses` has always counted it.
+ *  - ON, the limit and the first-order rule are counted in ONE STORE (GCC-17: each store has its own amounts, limits and redemption). A
+ *    customer may so use a welcome coupon once in each store, which is what a rule of each store's own means.
  *  - a coupon with no `total_uses_limit` and no `budget` is uncapped and unbudgeted, which is every coupon that exists: an administrator
  *    who has typed no cap has capped nothing, and a zero would mean the opposite.
- *  - `gcc.coupons.limits.per_store` OFF: the limit and the first-order rule count every order of the customer, as today. Whether they
- *    should count within one market is the owner's question Q-04, so the mechanism is here and the default is unchanged.
  *
  * Where this is read, and where the answer is BINDING. This class is asked at eligibility time -- the apply route and the checkout's own
  * pricing, before the order's money is computed -- and that is a READ, so two checkouts that both pass it before either records a
@@ -46,16 +43,14 @@ final class CouponAllowance
         return (bool) config('gcc.coupons.limits.enabled');
     }
 
-    /** Whether the per-customer limit and the first-order rule are counted within one market rather than over every market (Q-04). */
-    public static function countedPerStore(): bool
+    /**
+     * The store a limit is counted in, or null when it is counted over every order: while the limits are off, and while storefronts are.
+     *
+     * @param string|null $soldIn the store of the goods, for a till, which is served from no storefront; every other caller's is the request's
+     */
+    public static function marketOfTheCount(?string $soldIn = null): ?string
     {
-        return self::isOn() && (bool) config('gcc.coupons.limits.per_store');
-    }
-
-    /** The market a limit counted per store counts within: the one the request is being served from, and null when it is counted over all of them. */
-    public static function marketOfTheCount(): ?string
-    {
-        return self::countedPerStore() ? StorefrontCatalog::storefront() : null;
+        return self::isOn() ? $soldIn ?? StorefrontCatalog::storefront() : null;
     }
 
     /**

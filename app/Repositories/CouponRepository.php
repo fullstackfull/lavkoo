@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Contracts\Repositories\CouponRepositoryInterface;
 use App\Models\Coupon;
+use App\Services\Coupon\CouponsOfAShop;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -73,7 +74,7 @@ class CouponRepository implements CouponRepositoryInterface
                 });
             })
             ->when(isset($filters['added_by']) && $filters['added_by'] == 'seller', function ($query) use ($filters) {
-                return $query->whereIn('seller_id', ['0', $filters['vendorId']]);
+                return CouponsOfAShop::narrowToItsList(coupons: $query, sellerId: $filters['vendorId']);
             })
             ->when(isset($filters['added_by']) && $filters['added_by'] == 'admin', function ($query) use ($filters) {
                 return $query->where(['added_by' => $filters['added_by']]);

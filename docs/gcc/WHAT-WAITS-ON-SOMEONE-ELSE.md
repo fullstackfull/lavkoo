@@ -7,7 +7,7 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-71 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+75 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
@@ -18,12 +18,12 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 60 |
+| a CI run reading a test already written | 64 |
 | the source of an add-on this repository does not hold | 2 |
-| production data, or a schema only the deployed install has | 22 |
-| a decision that is the owner's | 42 |
+| production data, or a schema only the deployed install has | 21 |
+| a decision that is the owner's | 40 |
 | a human reviewer (legal, accounting, translation) | 10 |
-| a device, an app store or a signed build | 5 |
+| a device, an app store or a signed build | 4 |
 | a staging or pilot environment | 5 |
 | a set of open pull requests that no longer exists | 0 |
 | one of the two app repositories | 0 |
@@ -62,7 +62,7 @@ its date.
 - names a criterion now MET: `a:779` `d:360` `d:383` `d:424` `e:375` `e:437` `f:47` `g:299` `i:137` `i:285` `i:589` `i:660` `i:683` `l:332` `m:1412` `m:24` `m:308` `m:541` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
-## a CI run reading a test already written — 60
+## a CI run reading a test already written — 64
 
 - `axis-a-six-country-base-and-customer-identity.md:211` — A Storefront has an identity distinct from its Country
 - `axis-a-six-country-base-and-customer-identity.md:234` — Ledgers, coupons, banners, shipping methods, flash deals and theme versions carry an owner scope
@@ -103,6 +103,10 @@ its date.
 - `axis-i-marketing-policies-and-operations.md:140` — Amounts shown in a push
 - `axis-i-marketing-policies-and-operations.md:181` — A marketing send is skipped for a customer with no consent for that store and channel
 - `axis-i-marketing-policies-and-operations.md:184` — Withdrawing consent stops the next send of the same schedule
+- `axis-i-marketing-policies-and-operations.md:261` — A seller or vendor edits, switches and views only their own coupons; a platform coupon is not theirs
+- `axis-i-marketing-policies-and-operations.md:282` — Under the single-currency model a coupon is stored and redeemed at face value
+- `axis-i-marketing-policies-and-operations.md:332` — Limits and first order are counted per store, as the owner decides in Q-04
+- `axis-i-marketing-policies-and-operations.md:357` — Each selected market has its own coupon amounts, currency, limits, eligible products and budget
 - `axis-i-marketing-policies-and-operations.md:386` — Arabic shows right-to-left and English left-to-right on the website and in the customer app
 - `axis-i-marketing-policies-and-operations.md:659` — The list is refreshed at start and on storefront change, and the last answer survives a cold start offline
 - `axis-i-marketing-policies-and-operations.md:857` — It is where the people who need it can find it
@@ -130,7 +134,7 @@ its date.
 - `axis-d-orders-checkout-and-payments.md:55` — Checked rows spanning two countries or companies are refused at order time, with the switch off or an unbound request
 - `axis-m-security-tests-and-deployment.md:333` — A seeder creates six storefronts with invented sellers, customers, products, orders and wallets and no real personal data
 
-## production data, or a schema only the deployed install has — 22
+## production data, or a schema only the deployed install has — 21
 
 - `axis-a-six-country-base-and-customer-identity.md:230` — Every table and model has a recorded owner scope, and relations use storefront, entity or existing relations with a written reason, not a blanket ...
 - `axis-a-six-country-base-and-customer-identity.md:466` — A duplicate e-mail or phone cannot be stored: a unique key exists, or a duplicate report proves none
@@ -141,7 +145,6 @@ its date.
 - `axis-e-wallets-loyalty-and-financial-records.md:49` — Converting KW points credits only the KW wallet at the KW exchange rate
 - `axis-e-wallets-loyalty-and-financial-records.md:377` — The reward is credited to the wallet of the market where the order was placed **ROUND 14, 2026-12-05: built, and dormant until a market is listed.** ...
 - `axis-e-wallets-loyalty-and-financial-records.md:438` — The credit goes to the wallet of the market where it was made
-- `axis-i-marketing-policies-and-operations.md:261` — A seller or vendor edits, switches and views only their own coupons; a platform coupon is not theirs
 - `axis-j-flutter-customer-app.md:426` — Points are earned in the storefront the order was placed in, at that storefront's rate
 - `axis-k-flutter-seller-app.md:318` — The shipped version clears the live published minimum, so login is reachable
 - `axis-k-flutter-seller-app.md:319` — The live seller_app_version_control values and the store versions are recorded with a date
@@ -155,7 +158,7 @@ its date.
 - `axis-m-security-tests-and-deployment.md:998` — No migration is created and run on live data
 - `axis-m-security-tests-and-deployment.md:1152` — No migration has run on a real database
 
-## a decision that is the owner's — 42
+## a decision that is the owner's — 40
 
 - `axis-a-six-country-base-and-customer-identity.md:576` — A second account for the same canonical number is refused in every creation path -- **the five self-service paths are built and proven and every other ...
 - `axis-a-six-country-base-and-customer-identity.md:734` — Abandoned-cart reminders, newsletters and cart-marketing sends skip a customer without consent for that storefront and carry an unsubscribe link
@@ -171,8 +174,6 @@ its date.
 - `axis-h-shipping-and-integrations.md:365` — noon listings are read into the product-mapping table so they can be linked -- **blocked by what noon publishes, which this criterion assumed away.** ...
 - `axis-h-shipping-and-integrations.md:484` — An Amazon account with several marketplaces writes price, stock and shipment confirmation to the marketplace of the listing
 - `axis-i-marketing-policies-and-operations.md:113` — The topics Saudi apps already hold keep receiving messages
-- `axis-i-marketing-policies-and-operations.md:332` — Limits and first order are counted per store, as the owner decides in Q-04
-- `axis-i-marketing-policies-and-operations.md:357` — Each selected market has its own coupon amounts, currency, limits, eligible products and budget
 - `axis-i-marketing-policies-and-operations.md:455` — The Saudi baseline pages exist as SA version 1 with their dates
 - `axis-i-marketing-policies-and-operations.md:588` — No customer-visible string or API field says a country is legally compliant; refusals and alerts say not open for checkout or not approved
 - `axis-i-marketing-policies-and-operations.md:856` — The axis-J legal audit exists, with file evidence
@@ -213,11 +214,10 @@ its date.
 - `axis-m-security-tests-and-deployment.md:1015` — All of it is audited for SIX markets, not one
 - `axis-m-security-tests-and-deployment.md:1090` — Each finding names a file, a line and VERIFIED or INFERRED
 
-## a device, an app store or a signed build — 5
+## a device, an app store or a signed build — 4
 
 - `axis-a-six-country-base-and-customer-identity.md:431` — The apps learn their markets FROM the backend, not from a list inside themselves
 - `axis-f-themes-and-brand.md:144` — After a switch the app renders the page the real server serves for the new storefront (two themes, a device)
-- `axis-i-marketing-policies-and-operations.md:282` — Under the single-currency model a coupon is stored and redeemed at face value
 - `axis-j-flutter-customer-app.md:393` — Cart, checkout, chooser, RTL and payment return are run on a device or emulator against the backend integration tree
 - `axis-m-security-tests-and-deployment.md:712` — Seller app GCC context passes its CI; a device run confirms caches and chooser
 

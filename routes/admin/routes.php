@@ -87,6 +87,7 @@ use App\Http\Controllers\Admin\Settings\BusinessSettingsController;
 use App\Http\Controllers\Admin\Settings\RobotsMetaContentController;
 use App\Http\Controllers\Admin\Settings\RedirectController;
 use App\Http\Controllers\Admin\Commerce\CampaignController;
+use App\Http\Controllers\Admin\Commerce\CampaignCouponController;
 use App\Http\Controllers\Admin\Commerce\SegmentController;
 use App\Http\Controllers\Admin\Commerce\CollectionController;
 use App\Http\Controllers\Admin\Commerce\ExperimentController;
@@ -1742,6 +1743,11 @@ Route::post(
             Route::post('campaigns/store', 'store')->name('campaigns.store');
             Route::post('campaigns/update', 'update')->name('campaigns.update');
             Route::post('campaigns/delete', 'delete')->name('campaigns.delete');
+        });
+        // Beside the campaign's own permission, the coupon screens': a link opens and closes a coupon of a market.
+        Route::controller(CampaignCouponController::class)->middleware('module:marketing')->group(function () {
+            Route::get('campaigns/{id}/coupons', 'index')->name('campaigns.coupons.index');
+            Route::post('campaigns/{id}/coupons', 'update')->name('campaigns.coupons.update');
         });
         Route::controller(SegmentController::class)->group(function () {
             Route::get('segments', 'index')->name('segments.index');

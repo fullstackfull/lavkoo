@@ -658,6 +658,11 @@
             "scope": "derived",
             "by": "account_id"
         },
+        "experience_campaign_coupons": {
+            "scope": "derived",
+            "by": "coupon_id -> coupons.storefront_country",
+            "why": "The coupons a campaign names (i:357). A coupon belongs to one storefront, and so does the row that links it; the campaign may run in several, and holds no amount. A row whose campaign is NULL is of a campaign that was deleted, and keeps its coupon closed."
+        },
         "failed_jobs": {
             "scope": "global",
             "why": "One queue serves the whole platform, and the row carries no owner column: connection, queue, payload, exception, failed_at. The PAYLOAD of a failed job may well concern one market, but the sink deliberately is not narrowed by it -- whoever is on call must see every failure, and a per-market failure sink would hide one market's failures from the person reading another's. `jobs` beside it is `inherited`, which this register freezes, so a new companion cannot join that set."

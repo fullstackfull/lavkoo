@@ -462,4 +462,26 @@ class StorefrontCouponCustomerViewTest extends ApiAddressTestCase
 
         return $response;
     }
+
+    /**
+     * One checkout of two sellers is one use, on the list as at the checkout. The list used to count its two order rows, and took a coupon
+     * of two uses away from a customer whom the apply route still granted it.
+     */
+    public function test_the_applicable_list_counts_checkouts_and_not_their_orders(): void
+    {
+        DB::table('coupons')->where('code', self::KUWAITI)->update(['limit' => 2]);
+        $customer = $this->customerWithACartIn('KW');
+        foreach ([90001, 90002] as $orderId) {
+            DB::table('orders')->insert([
+                'id' => $orderId, 'customer_id' => $customer->id, 'is_guest' => 0, 'customer_type' => 'customer', 'order_group_id' => 'one-checkout',
+                'coupon_code' => self::KUWAITI, 'order_status' => 'pending', 'payment_status' => 'unpaid', 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+
+        $this->assertSame([self::KUWAITI], $this->codesIn($this->listFrom(self::APPLICABLE, 'KW', $customer), null));
+
+        DB::table('orders')->where('id', 90002)->update(['order_group_id' => 'another-checkout']);
+
+        $this->assertSame([], $this->codesIn($this->listFrom(self::APPLICABLE, 'KW', $customer), null), 'two checkouts are the two uses');
+    }
 }

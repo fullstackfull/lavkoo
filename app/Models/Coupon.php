@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\RecordsEveryChangeAsOneAction;
 use App\Models\Scopes\StaffCountryCouponScope;
+use App\Services\Commerce\CampaignCoupons;
 use App\Services\Storefront\CouponCountry;
 use App\Services\Storefront\StorefrontVisibility;
 use App\Traits\HasStorefrontVisibility;
@@ -117,10 +118,13 @@ class Coupon extends Model
         })->where(['status' => 1]);
     }
 
-    /** The coupons the storefront may offer (GCC-05 slice 5): its own, and the default storefront also those with no country. Off by default. */
+    /**
+     * The coupons the storefront may offer (GCC-05 slice 5): its own, and the default storefront also those with no country; and of those a
+     * campaign names, the ones whose campaign is live there (i:357). Both off by default.
+     */
     public function scopeForStorefront(Builder $query, ?string $country = null): Builder
     {
-        return CouponCountry::narrow(query: $query, country: $country);
+        return CampaignCoupons::narrow(coupons: CouponCountry::narrow(query: $query, country: $country), store: $country);
     }
 
     public function order(): HasMany

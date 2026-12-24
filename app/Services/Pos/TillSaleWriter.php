@@ -15,6 +15,7 @@ use App\Exceptions\WalletDebitFailedException;
 use App\Models\WalletTransaction;
 use App\Services\CartService;
 use App\Services\Checkout\PointOfSaleSaleRule;
+use App\Services\Coupon\CouponRedemption;
 use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Customer\WalletPosting;
 use App\Services\Marketplace\InventoryService;
@@ -383,6 +384,9 @@ final class TillSaleWriter
                 // dinars. The seller API's till already did this (RestAPI/v3/seller/POSController); these two panel tills did not. It has
                 // to come AFTER record(), which is what gives it the code to copy, and it writes nothing for an order that records none.
                 $storefrontSnapshot->stampTheRowsOfASale(orderId: $orderId);
+                // A coupon spent at a counter is a use of it like any other. Silent while the coupon limits are off, and after record() because
+                // the use is counted in the store of the sale.
+                CouponRedemption::record($orderId);
 
                 // The debit above was taken before this order existed, so the ledger row it wrote named no sale (E-05). It does now: the
                 // order is stamped onto it here, inside the same transaction, which also copies the sale's market off the order's own

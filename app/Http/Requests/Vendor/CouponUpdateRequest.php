@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Vendor;
 
 use App\Models\Coupon;
+use App\Services\CouponService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -19,12 +20,12 @@ class CouponUpdateRequest extends FormRequest
     public function rules(): array
     {
         $data = [
-            'coupon_type' => 'required',
+            'coupon_type' => ['required', Rule::in(CouponService::TYPES_A_SHOP_MAY_MAKE)],
             'customer_id' => 'required_if:coupon_type,discount_on_purchase,free_delivery',
             'limit' => ['required_if:coupon_type,discount_on_purchase,free_delivery', ...Coupon::USES_PER_CUSTOMER_RULES],
-            'discount_type' => 'required_if:coupon_type,discount_on_purchase,first_order',
+            'discount_type' => 'required_if:coupon_type,discount_on_purchase',
             // The fourth panel writer of the same three figures, and the fourth that asked nothing: Coupon::MONEY_FIGURE_RULES.
-            'discount' => ['required_if:coupon_type,discount_on_purchase,first_order', ...Coupon::MONEY_FIGURE_RULES],
+            'discount' => ['required_if:coupon_type,discount_on_purchase', ...Coupon::MONEY_FIGURE_RULES],
             'min_purchase' => ['required', ...Coupon::MONEY_FIGURE_RULES],
             'max_discount' => Coupon::MONEY_FIGURE_RULES,
             'title' => 'required',
@@ -45,6 +46,7 @@ class CouponUpdateRequest extends FormRequest
     public function messages(): array
     {
         $data = [
+            'coupon_type.in' => translate('a_shop_makes_a_coupon_for_a_purchase_or_for_free_delivery_only'),
             'coupon_bearer.required_if' => translate('coupon_bearer_is_required').'!',
             'customer_id.required_if' => translate('customer_is_required').'!',
             'limit.required_if' => translate('limit_for_same_user_is_required').'!',

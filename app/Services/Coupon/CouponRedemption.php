@@ -2,6 +2,10 @@
 
 namespace App\Services\Coupon;
 
+use App\Models\Order;
+use App\Services\Storefront\OrderStorefront;
+use App\Services\Storefront\StorefrontResolver;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -28,6 +32,12 @@ final class CouponRedemption
     /** What `orders.discount_type` says when `orders.discount_amount` is a coupon's discount and not another kind. */
     private const COUPON_DISCOUNT = 'coupon_discount';
 
+    /** The default of `orders.order_group_id`, which every till sale keeps: read as a group it would make all of them one checkout. */
+    private const NO_GROUP = 'def-order-group';
+
+    /** What names a sale that joined no group, followed by its order's number. */
+    private const SALE_OF_ITS_OWN = 'order-';
+
     /** @var bool|null whether the ledger table exists; not re-read for every order of a batch */
     private static ?bool $tableReady = null;
 
@@ -53,20 +63,36 @@ final class CouponRedemption
 
         $order = DB::table('orders')->where('id', $orderId)->first(self::orderColumns());
 
-        if ($order === null || !is_string($order->coupon_code ?? null) || trim((string) $order->coupon_code) === '' || (string) $order->coupon_code === '0') {
+        if ($order === null || !self::carriesACoupon($order)) {
             return;
         }
 
-        $groupId = (string) ($order->order_group_id ?? '');
         $coupon = DB::table('coupons')->where('code', $order->coupon_code)->first(['id']);
 
-        if ($groupId === '' || $coupon === null) {
+        if ($coupon === null) {
             return;
         }
 
-        DB::table(self::TABLE)->updateOrInsert(
-            ['coupon_id' => $coupon->id, 'order_group_id' => $groupId],
-            [
+        ['use' => $use, 'facts' => $facts] = self::rowOf(couponId: $coupon->id, order: $order);
+        DB::table(self::TABLE)->updateOrInsert($use, $facts + ['updated_at' => now(), 'created_at' => now()]);
+    }
+
+    /** Whether the order says it was given a coupon: a refused one leaves the code `0` on it. */
+    public static function carriesACoupon(object $order): bool
+    {
+        return !in_array(trim((string) ($order->coupon_code ?? '')), ['', '0'], true);
+    }
+
+    /**
+     * What the ledger holds of the checkout this order belongs to: the use, which happens once, and what is known of it.
+     *
+     * @return array{use: array{coupon_id: int|string, order_group_id: string}, facts: array<string, mixed>}
+     */
+    public static function rowOf(int|string $couponId, object $order): array
+    {
+        return [
+            'use' => ['coupon_id' => $couponId, 'order_group_id' => self::checkoutOf($order)],
+            'facts' => [
                 'coupon_code' => (string) $order->coupon_code,
                 // No customer for a GUEST checkout, which is what this column's own migration says of it: a guest order keeps an id from
                 // `guest_users`' own auto-increment counter in `orders.customer_id`, and that counter starts at 1 exactly as the
@@ -75,20 +101,23 @@ final class CouponRedemption
                 // coupon's total and its budget and against nobody's personal limit.
                 'customer_id' => ($order->is_guest ?? 0) ? null : ($order->customer_id ?? null),
                 'storefront_country' => self::marketOf($order),
-                'discount' => self::discountOfTheGroup($groupId, (string) $order->coupon_code),
+                'discount' => self::discountOfTheCheckout($order),
                 'currency_code' => self::currencyOf($order),
-                'updated_at' => now(),
-                'created_at' => now(),
             ],
-        );
+        ];
     }
 
     /**
-     * How many times this customer has redeemed this code: within one market when the counting is per store (Q-04), over every market
-     * otherwise. Null while the ledger is not in use, which tells the caller to count orders as it always has.
+     * How many times this customer has redeemed this code, in one store where one is named. Null while the ledger is not in use, which tells
+     * the caller to count orders as it always has.
+     *
+     * **The checkouts this ledger holds AND the ones their orders hold, each once.** The ledger starts empty the day the limits are switched
+     * on, so counted from it alone a coupon of one use that was used last month would work again. The orders are what cannot be forgotten to
+     * be copied; the ledger is what a locking read can ask without holding the customer's orders.
      *
      * `$locked` is for the one caller that asks inside the order's transaction ({@see CouponGrant}); see `spent()` for why a plain read
-     * there would answer from a snapshot taken before the other checkout committed.
+     * there would answer from a snapshot taken before the other checkout committed. The orders are read plainly even then: one that another
+     * checkout has just committed is in the ledger, which was written beside it.
      */
     public static function usesByCustomer(int|string|null $customerId, mixed $couponCode, ?string $market = null, bool $locked = false): ?int
     {
@@ -96,13 +125,21 @@ final class CouponRedemption
             return null;
         }
 
-        $uses = DB::table(self::TABLE)->where('customer_id', $customerId)->where('coupon_code', $couponCode);
+        $recorded = DB::table(self::TABLE)->where('customer_id', $customerId)->where('coupon_code', $couponCode);
+
+        $ordered = Order::withoutGlobalScopes()->ownedByCustomer(customerId: $customerId)->where('coupon_code', $couponCode);
 
         if ($market !== null) {
-            $uses->where('storefront_country', $market);
+            $recorded->where(static fn (Builder $inner): Builder => $market === StorefrontResolver::fromConfig()->defaultCountry()
+                ? $inner->where('storefront_country', $market)->orWhereNull('storefront_country')
+                : $inner->where('storefront_country', $market));
+            app(OrderStorefront::class)->narrow(orders: $ordered, country: $market);
         }
 
-        return (int) ($locked ? $uses->lockForUpdate()->count() : $uses->count());
+        return ($locked ? $recorded->lockForUpdate() : $recorded)->pluck('order_group_id')
+            ->merge($ordered->toBase()->get(['id', 'order_group_id'])->map(self::checkoutOf(...)))
+            ->unique()
+            ->count();
     }
 
     /** How many times this coupon has been redeemed in total, by anybody, in any market. */
@@ -152,18 +189,28 @@ final class CouponRedemption
         self::$tableReady = null;
     }
 
+    /** The checkout an order belongs to: its group's, and for a till sale, which joins none and keeps the column's default, its own. */
+    private static function checkoutOf(object $order): string
+    {
+        $group = (string) ($order->order_group_id ?? '');
+
+        return $group === '' || $group === self::NO_GROUP ? self::SALE_OF_ITS_OWN . $order->id : $group;
+    }
+
     /**
-     * The discount the whole order group was given, re-summed from the group's own rows.
+     * The discount the whole checkout was given, re-summed from its own rows.
      *
      * `orders.discount_amount` is the column, narrowed by `discount_type` -- the order has ONE discount column and it holds whichever
      * discount the group was given, with the type saying which (`OrderManager` writes `coupon_discount` only when a coupon gave it). A sum
      * that ignored the type would count a free-shipping discount as a coupon's spend.
      */
-    private static function discountOfTheGroup(string $groupId, string $couponCode): string
+    private static function discountOfTheCheckout(object $order): string
     {
+        $isASaleOfItsOwn = str_starts_with(self::checkoutOf($order), self::SALE_OF_ITS_OWN);
+
         $sum = DB::table('orders')
-            ->where('order_group_id', $groupId)
-            ->where('coupon_code', $couponCode)
+            ->where($isASaleOfItsOwn ? ['id' => $order->id] : ['order_group_id' => $order->order_group_id])
+            ->where('coupon_code', (string) $order->coupon_code)
             ->where('discount_type', self::COUPON_DISCOUNT)
             ->sum('discount_amount');
 
@@ -171,7 +218,7 @@ final class CouponRedemption
     }
 
     /** @return list<string> the order columns to read, leaving out the ones a store whose migrations have not run does not have */
-    private static function orderColumns(): array
+    public static function orderColumns(): array
     {
         $columns = ['id', 'order_group_id', 'coupon_code', 'customer_id'];
 

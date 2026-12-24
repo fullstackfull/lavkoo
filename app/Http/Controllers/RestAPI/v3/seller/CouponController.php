@@ -8,6 +8,7 @@ use App\Http\Resources\Seller\PosCustomerResource;
 use App\Models\Coupon;
 use App\Models\User;
 use App\Services\Coupon\CouponFigures;
+use App\Services\Coupon\CouponsOfAShop;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\CouponService;
@@ -20,6 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class CouponController extends Controller
 {
@@ -37,7 +39,7 @@ class CouponController extends Controller
         }
 
         $seller = $request->seller;
-        $coupons = Coupon::whereIn('seller_id', [$seller->id, '0'])
+        $coupons = CouponsOfAShop::narrowToItsList(coupons: Coupon::query(), sellerId: $seller->id)
             ->when(isset($request['search']) && !empty($request['search']), function ($query) use ($request) {
                 $key = searchTerms($request['search']);
                 $query->where(function ($query) use ($key) {
@@ -56,6 +58,12 @@ class CouponController extends Controller
         $data['limit'] = $request['limit'];
         $data['offset'] = $request['offset'];
         $data['coupons'] = $coupons->items();
+        if (CouponsOfAShop::areKeptApart()) {
+            // What the server will do with each row, so that no build of the app keeps a copy of the rule.
+            $coupons->getCollection()->each(static fn (Coupon $coupon) => $coupon->setAttribute('may_change', true));
+            $data['platform_coupons'] = CouponsOfAShop::ofThePlatform(sellerId: $seller->id)
+                ->each(static fn (Coupon $coupon) => $coupon->setAttribute('may_change', false));
+        }
 
         return response()->json($data, 200);
     }
@@ -64,7 +72,7 @@ class CouponController extends Controller
     {
         $seller = $request->seller;
         $validator = Validator::make($request->all(), [
-            'coupon_type' => 'required',
+            'coupon_type' => ['required', Rule::in(CouponService::TYPES_A_SHOP_MAY_MAKE)],
             'customer_id' => 'required_if:coupon_type,discount_on_purchase,free_delivery',
             'limit' => ['required_if:coupon_type,discount_on_purchase,free_delivery', ...Coupon::USES_PER_CUSTOMER_RULES],
             'discount_type' => 'required_if:coupon_type,discount_on_purchase',
@@ -78,6 +86,7 @@ class CouponController extends Controller
             'start_date' => 'required',
             'expire_date' => 'required',
         ], [
+            'coupon_type.in' => translate('a_shop_makes_a_coupon_for_a_purchase_or_for_free_delivery_only'),
             'coupon_bearer.required_if' => translate('coupon_bearer_is_required'),
             'seller_id.required_if' => translate('Seller is required'),
             'customer_id.required_if' => translate('customer_is_required'),
@@ -145,7 +154,7 @@ class CouponController extends Controller
     {
         $seller = $request->seller;
         $request->validate([
-            'coupon_type' => 'required',
+            'coupon_type' => ['required', Rule::in(CouponService::TYPES_A_SHOP_MAY_MAKE)],
             'customer_id' => 'required_if:coupon_type,discount_on_purchase,free_delivery',
             'limit' => ['required_if:coupon_type,discount_on_purchase,free_delivery', ...Coupon::USES_PER_CUSTOMER_RULES],
             'discount_type' => 'required_if:coupon_type,discount_on_purchase',
@@ -158,6 +167,7 @@ class CouponController extends Controller
             'start_date' => 'required',
             'expire_date' => 'required',
         ], [
+            'coupon_type.in' => translate('a_shop_makes_a_coupon_for_a_purchase_or_for_free_delivery_only'),
             'customer_id.required_if' => translate('customer_is_required'),
             'limit.required_if' => translate('limit_for_same_user_is_required'),
             'discount_type.required_if' => translate('discount_type_is_required'),
@@ -231,8 +241,9 @@ class CouponController extends Controller
     public function delete(Request $request, $id): JsonResponse
     {
         $seller = $request->seller;
-        $coupon = Coupon::where(['added_by' => 'seller', 'coupon_bearer' => 'seller'])
-            ->whereIn('seller_id', [$seller->id, '0'])->find($id);
+        $coupon = CouponsOfAShop::areKeptApart()
+            ? $this->findOwnCoupon(sellerId: $seller->id, id: $id)
+            : Coupon::where(['added_by' => 'seller', 'coupon_bearer' => 'seller'])->whereIn('seller_id', [$seller->id, '0'])->find($id);
 
         if (!$coupon) {
             return response()->json(['message' => translate('coupon_not_found')], 403);
@@ -314,7 +325,7 @@ class CouponController extends Controller
     // seller_id 0 addresses every vendor, so such a coupon is never the vendor's own to edit or switch.
     private function findOwnCoupon(int|string $sellerId, int|string|null $id): ?Coupon
     {
-        return Coupon::where(['added_by' => 'seller', 'coupon_bearer' => 'seller', 'seller_id' => $sellerId])->find($id);
+        return Coupon::where(CouponsOfAShop::whatMakesOneItsOwn(sellerId: $sellerId))->find($id);
     }
 
 }

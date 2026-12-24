@@ -170,7 +170,7 @@
                         </thead>
                         <tbody>
                         @foreach($coupons as $k=>$coupon)
-                            @php($vendorOwnsCoupon = $coupon->added_by=='seller' || ($coupon->added_by=='admin' && $coupon->coupon_bearer=='seller' && $coupon->seller_id==auth('seller')->id()))
+                            @php($vendorOwnsCoupon = \App\Services\Coupon\CouponsOfAShop::areKeptApart() || $coupon->added_by=='seller' || ($coupon->added_by=='admin' && $coupon->coupon_bearer=='seller' && $coupon->seller_id==auth('seller')->id()))
                             <tr>
                                 <td><span class="k-num">{{$coupons->firstItem() + $k}}</span></td>
                                 <td>
@@ -274,6 +274,54 @@
                         </x-slot:pager>
                     @endif
                 </x-k.data-view>
+
+                @if($platformCoupons->isNotEmpty())
+                    <div class="k-card k-view mt-3" id="platform-coupons">
+                        <div class="k-view__toolbar">
+                            <h3 class="k-card__title">
+                                {{ translate('coupons_of_the_platform_that_apply_to_your_shop') }}
+                                <span class="k-tab__count k-num">{{ $platformCoupons->count() }}</span>
+                            </h3>
+                        </div>
+                        <table class="k-table">
+                            <thead>
+                            <tr>
+                                <th>{{ translate('coupon') }}</th>
+                                <th>{{ translate('coupon_type') }}</th>
+                                <th>{{ translate('discount') }}</th>
+                                <th>{{ translate('duration') }}</th>
+                                <th>{{ translate('discount_bearer') }}</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach($platformCoupons as $platformCoupon)
+                                <tr>
+                                    <td>
+                                        <div class="k-truncate" style="max-inline-size:200px" title="{{ $platformCoupon['title'] }}">{{ $platformCoupon['title'] }}</div>
+                                        <strong class="k-num">{{ translate('code') }}: {{ $platformCoupon['code'] }}</strong>
+                                    </td>
+                                    <td>{{ $platformCoupon['coupon_type'] == 'free_delivery' ? translate('free_delivery') : ($platformCoupon['coupon_type'] == 'first_order' ? translate('first_Order') : translate('discount_on_purchase')) }}</td>
+                                    <td class="k-num">
+                                        @if($platformCoupon['coupon_type'] == 'free_delivery')
+                                            –
+                                        @elseif($platformCoupon['discount_type'] == 'percentage')
+                                            {{ (float) $platformCoupon['discount'] }}%
+                                        @else
+                                            {{ \App\Services\Storefront\CouponCountry::inMoneyOf($platformCoupon, static fn (): string => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $platformCoupon['discount']), currencyCode: getCurrencyCode())) }}
+                                        @endif
+                                    </td>
+                                    <td>
+                                        <span class="k-num">{{ date('d M, y', strtotime($platformCoupon['start_date'])) }}</span>
+                                        <span class="k-text-subtle">–</span>
+                                        <span class="k-num">{{ date('d M, y', strtotime($platformCoupon['expire_date'])) }}</span>
+                                    </td>
+                                    <td>{{ $platformCoupon['coupon_bearer'] == 'inhouse' ? translate('admin') : translate('your_shop') }}</td>
+                                </tr>
+                            @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
 
                 <div class="modal fade" id="quick-view" tabindex="-1" role="dialog"
                      aria-labelledby="exampleModalCenterTitle" aria-hidden="true">

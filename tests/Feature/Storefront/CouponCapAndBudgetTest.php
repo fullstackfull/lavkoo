@@ -292,49 +292,74 @@ class CouponCapAndBudgetTest extends ApiAddressTestCase
         $this->assertNull(CouponAllowance::spendOf(DB::table('coupons')->where('code', 'SPEND')->first(['id'])), 'a coupon with no budget has no spend to read against one');
     }
 
-    // ---- the per-store count (Q-04) --------------------------------------------------------------------------------------------------
+    // ---- each store counts its own (GCC-17) ------------------------------------------------------------------------------------------
 
     /**
-     * Q-04's two readings, measured rather than argued. The same two orders are counted differently by the same coupon: over every market
-     * the customer has used it twice and is at the limit; within one market they have used it once in each and are not.
-     *
-     * It is the ORDER's market that counts, not the request's, which is why the two orders are given different markets and the count is
-     * taken while a KUWAITI storefront is being served.
+     * The same two orders, counted in the store that asks. While no storefront is served, which is the one shop there is today, the
+     * customer has used the coupon twice and is at the limit; within one store they have used it once in each and are not.
      */
-    public function test_the_per_customer_limit_counts_every_market_by_default_and_one_market_when_the_owner_asks_for_it(): void
+    public function test_the_per_customer_limit_is_counted_in_the_store_being_served(): void
     {
         $this->switchTheLimitsOn();
         $this->giveCoupon(code: 'TWICE', country: null, attributes: ['discount' => 5, 'limit' => 2]);
         $customer = $this->makeCustomer();
         $this->redeemItOnce($customer, 'TWICE');
         $this->redeemItOnce($customer, 'TWICE');
-        DB::table('coupon_redemptions')->orderBy('id')->limit(1)->update(['storefront_country' => 'SA']);
-        DB::table('coupon_redemptions')->orderByDesc('id')->limit(1)->update(['storefront_country' => 'KW']);
+        $this->theSecondUseWasInKuwait();
 
-        $this->assertSame(2, OrderManager::countCouponUses(customerId: $customer->id, couponCode: 'TWICE'), 'every market: at the limit');
+        $this->assertSame(2, OrderManager::countCouponUses(customerId: $customer->id, couponCode: 'TWICE'), 'one shop: at the limit');
 
-        config(['gcc.coupons.limits.per_store' => true, 'gcc.storefronts.enabled' => true, 'gcc.storefronts.countries.KW.active' => true]);
-        StorefrontCatalog::flush();
-        StorefrontResolver::fromConfig()->context(explicitChoice: 'KW')->serve(function () use ($customer): void {
-            $this->assertSame('KW', CouponAllowance::marketOfTheCount());
-            $this->assertSame(1, OrderManager::countCouponUses(customerId: $customer->id, couponCode: 'TWICE'), 'one market: one of the two');
-        });
+        $this->openBothStores();
+        foreach (['KW', 'SA'] as $store) {
+            StorefrontResolver::fromConfig()->context(explicitChoice: $store)->serve(function () use ($customer, $store): void {
+                $this->assertSame($store, CouponAllowance::marketOfTheCount());
+                $this->assertSame(1, OrderManager::countCouponUses(customerId: $customer->id, couponCode: 'TWICE'), "{$store}: one of the two");
+            });
+        }
+        $this->assertSame(1, OrderManager::countCouponUses(customerId: $customer->id, couponCode: 'TWICE', soldIn: 'KW'), 'a till names the store of its goods');
+    }
+
+    /** An order from before stores were recorded names none, and is the default store's: dropping it would give an old customer the coupon again. */
+    public function test_a_use_that_records_no_store_is_the_default_stores(): void
+    {
+        $this->switchTheLimitsOn();
+        $this->giveCoupon(code: 'OLD', country: null, attributes: ['discount' => 5, 'limit' => 1]);
+        $customer = $this->makeCustomer();
+        $this->redeemItOnce($customer, 'OLD');
+        DB::table('orders')->update(['storefront_country' => null]);
+        DB::table('coupon_redemptions')->update(['storefront_country' => null]);
+        $this->openBothStores();
+
+        $this->assertSame(1, OrderManager::countCouponUses(customerId: $customer->id, couponCode: 'OLD', soldIn: 'SA'));
+        $this->assertSame(0, OrderManager::countCouponUses(customerId: $customer->id, couponCode: 'OLD', soldIn: 'KW'));
+        StorefrontResolver::fromConfig()->context(explicitChoice: 'SA')->serve(
+            fn () => $this->assertTrue(OrderManager::customerHasOrderedBefore(customerId: $customer->id), 'and it was their first order there'),
+        );
+        StorefrontResolver::fromConfig()->context(explicitChoice: 'KW')->serve(
+            fn () => $this->assertFalse(OrderManager::customerHasOrderedBefore(customerId: $customer->id)),
+        );
+    }
+
+    /** The ledger is empty the day the limits are switched on. A coupon of one use that was used the month before stays used. */
+    public function test_a_use_from_before_the_limits_were_switched_on_still_counts(): void
+    {
+        $this->giveCoupon(code: 'BEFORE', country: null, attributes: ['discount' => 5, 'limit' => 1]);
+        $customer = $this->makeCustomer();
+        $this->redeemItOnce($customer, 'BEFORE');
+        $this->switchTheLimitsOn();
+
+        $this->assertSame(0, DB::table('coupon_redemptions')->count());
+        $this->fillTheCart($customer, self::IN_HOUSE_PRODUCT);
+        $this->assertCouponRefused(
+            translate('sorry_this_coupon_is_not_valid_for_this_user') . '!',
+            $this->applyTheCoupon(customer: $customer, code: 'BEFORE'),
+        );
     }
 
     /**
-     * The other half of Q-04's sentence: a FIRST ORDER counted within one market.
-     *
-     * `limit` and `first_order` are two different questions about the same customer, and only the first was covered. A `first_order`
-     * coupon is refused once the customer has any order AT ALL, over every market -- so a customer who has bought in Saudi Arabia is not
-     * a first-time customer in Kuwait, which with six markets is not the same coupon the owner may have meant.
-     *
-     * The market the count reads is the ORDER's own record and not the request's, which is the part worth a test of its own: a customer's
-     * first order in Kuwait is a first order there whichever storefront they happen to be looking at now. The refusal half goes through
-     * the real apply route; the per-store half asks the rule's own question of the rows, because `customerHasOrderedBefore` is private and
-     * a coupon of the default storefront is not FOUND in Kuwait at all (I1-13), so driving it through the route there would be measuring
-     * the coupon's own market rather than the count's.
+     * The other half of the rule: a FIRST ORDER in one store. The market the count reads is the ORDER's own record and not the request's.
      */
-    public function test_the_first_order_rule_counts_every_market_by_default_and_one_market_when_the_owner_asks_for_it(): void
+    public function test_a_first_order_is_the_first_in_its_store(): void
     {
         $this->switchTheLimitsOn();
         $this->giveCoupon(code: 'FIRST', country: null, attributes: ['coupon_type' => 'first_order', 'discount' => 5, 'limit' => 0]);
@@ -348,9 +373,7 @@ class CouponCapAndBudgetTest extends ApiAddressTestCase
             $this->applyTheCoupon(customer: $customer, code: 'FIRST'),
         );
 
-        config(['gcc.coupons.limits.per_store' => true, 'gcc.storefronts.enabled' => true, 'gcc.storefronts.countries.KW.active' => true]);
-        StorefrontCatalog::flush();
-        CouponCountry::flush();
+        $this->openBothStores();
 
         // A coupon of the Kuwaiti market, because a coupon of the default storefront is not FOUND in Kuwait at all (I1-13) and applying one
         // there would measure the coupon's own market rather than the count's.
@@ -364,17 +387,89 @@ class CouponCapAndBudgetTest extends ApiAddressTestCase
         self::assertSame(
             'first_order',
             $applied->json('coupon_type'),
-            'the customer has bought in Saudi Arabia and never in Kuwait, so counted per store this is still their first order there',
+            'the customer has bought in Saudi Arabia and never in Kuwait, so this is still their first order there',
         );
         self::assertEqualsWithDelta(5, $applied->json('coupon_discount'), 0.000001);
+    }
+
+    // ---- the uses from before the ledger -----------------------------------------------------------------------------------------------
+
+    public function test_the_command_reports_first_and_then_writes_each_past_checkout_once(): void
+    {
+        $couponId = $this->giveCoupon(code: 'PAST', country: null, attributes: ['discount' => 5, 'total_uses_limit' => 3]);
+        $customer = $this->makeCustomer();
+        $this->redeemItOnce($customer, 'PAST');
+        $this->redeemItOnce($this->makeCustomer(), 'PAST');
+        $firstOrder = DB::table('orders')->orderBy('id')->first();
+        DB::table('orders')->where('id', $firstOrder->id)->update(['created_at' => '2026-01-02 03:04:05']);
+        DB::table('coupons')->update(['created_at' => '2026-01-01 00:00:00']);
+
+        $this->artisan('coupons:record-past-uses')->expectsOutputToContain('2 more are not')->assertSuccessful();
+        $this->assertSame(0, DB::table('coupon_redemptions')->count(), 'a report writes nothing');
+
+        $this->artisan('coupons:record-past-uses', ['--write' => true])->expectsOutputToContain('2 more were written')->assertSuccessful();
+        $this->artisan('coupons:record-past-uses', ['--write' => true])->expectsOutputToContain('0 more were written')->assertSuccessful();
+
+        $this->switchTheLimitsOn();
+        $this->assertSame(2, CouponRedemption::totalUses($couponId));
+        $this->assertEqualsWithDelta(10.0, (float) CouponRedemption::spent($couponId), 0.000001);
+        $this->assertSame(1, OrderManager::countCouponUses(customerId: $customer->id, couponCode: 'PAST'), 'in the ledger and in the orders, and counted once');
+        $this->assertSame('2026-01-02 03:04:05', DB::table('coupon_redemptions')->where('order_group_id', $firstOrder->order_group_id)->value('created_at'));
+    }
+
+    /** A code can be given to a new coupon after the first is deleted. The old orders were not uses of the new one. */
+    public function test_the_command_writes_no_use_of_a_coupon_it_cannot_name(): void
+    {
+        $this->giveCoupon(code: 'GONE', country: null, attributes: ['discount' => 5]);
+        $this->giveCoupon(code: 'REUSED', country: null, attributes: ['discount' => 5]);
+        $this->redeemItOnce($this->makeCustomer(), 'GONE');
+        $this->redeemItOnce($this->makeCustomer(), 'REUSED');
+        DB::table('coupons')->where('code', 'GONE')->delete();
+        DB::table('coupons')->where('code', 'REUSED')->update(['created_at' => now()->addDay()]);
+
+        $this->artisan('coupons:record-past-uses', ['--write' => true])->expectsOutputToContain('2 orders carry a code')->assertSuccessful();
+
+        $this->assertSame(0, DB::table('coupon_redemptions')->count());
+    }
+
+    /** Till sales join no group and share the column's default; read as one group they would be a single use of the coupon. */
+    public function test_two_sales_that_joined_no_group_are_two_uses(): void
+    {
+        $couponId = $this->giveCoupon(code: 'COUNTER', country: null, attributes: ['discount' => 5]);
+        $customer = $this->makeCustomer();
+        $this->redeemItOnce($customer, 'COUNTER');
+        $this->redeemItOnce($customer, 'COUNTER');
+        DB::table('orders')->update(['order_group_id' => 'def-order-group']);
+        $this->switchTheLimitsOn();
+
+        DB::table('orders')->pluck('id')->each(static fn (int $id) => CouponRedemption::record($id));
+
+        $this->assertSame(2, CouponRedemption::totalUses($couponId));
+        $this->assertEqualsWithDelta(10.0, (float) CouponRedemption::spent($couponId), 0.000001, 'and each carries its own discount');
+        $this->assertSame(2, OrderManager::countCouponUses(customerId: $customer->id, couponCode: 'COUNTER'));
     }
 
     // ---- the world -------------------------------------------------------------------------------------------------------------------
 
     private function switchTheLimitsOn(): void
     {
-        config(['gcc.coupons.limits.enabled' => true, 'gcc.coupons.limits.per_store' => false]);
+        config(['gcc.coupons.limits.enabled' => true]);
         CouponAllowance::forget();
+    }
+
+    private function openBothStores(): void
+    {
+        config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.countries.KW.active' => true]);
+        StorefrontCatalog::flush();
+        CouponCountry::flush();
+    }
+
+    private function theSecondUseWasInKuwait(): void
+    {
+        foreach (['orders', 'coupon_redemptions'] as $table) {
+            DB::table($table)->update(['storefront_country' => 'SA']);
+            DB::table($table)->orderByDesc('id')->limit(1)->update(['storefront_country' => 'KW']);
+        }
     }
 
     private function redeemItOnce(User $customer, string $code): void

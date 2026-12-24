@@ -46,7 +46,9 @@ use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\OrderInvoiceIssuer;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Checkout\PointOfSaleSaleRule;
+use App\Services\Coupon\CouponRedemption;
 use App\Services\Storefront\OneSellingCompanyPerOrder;
+use App\Services\Storefront\StorefrontCatalog;
 use App\Models\User;
 use App\Traits\API\v3\VendorPOSManagement;
 use App\Utils\CartManager;
@@ -456,6 +458,7 @@ class POSController extends Controller
             sellerId: $seller->id,
             customerId: $customerId,
             goodsTotal: SellerApiCartPrice::goodsTotal(lines: $cartLines),
+            soldIn: StorefrontCatalog::soleMarketOf(products: array_column($cartLines, 'product')),
         );
         // A 200 with a message and no `order_id` is the refusal the app shows a cashier, with the cart kept. It reads any other status as
         // a server it never reached: the sale is put away to be sent again and the cart is emptied.
@@ -615,6 +618,7 @@ class POSController extends Controller
                 $storefrontSnapshot = app(OrderStorefrontSnapshot::class);
                 $storefrontSnapshot->record(orderId: $generateOrderID);
                 $storefrontSnapshot->stampTheRowsOfASale(orderId: $generateOrderID);
+                CouponRedemption::record($generateOrderID);
 
                 // The debit above was taken before this order existed, so the ledger row it wrote named no sale (E-05). It does now: the
                 // order is stamped onto it here, inside the same transaction, which also copies the sale's market off the order's own
