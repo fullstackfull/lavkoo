@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Builders\CustomerBuilder;
+use App\Services\Identity\CustomerIdentityClaims;
 use App\Services\Identity\CustomerPhone;
 use App\Traits\DemoMaskingTrait;
 use App\Traits\StorageTrait;
@@ -250,6 +251,12 @@ class User extends Authenticatable
     public function newEloquentBuilder($query): CustomerBuilder
     {
         return new CustomerBuilder($query);
+    }
+
+    /** Every write of a customer passes here or through the builder, so an address or a number can be stored on one account and no second one. */
+    public function save(array $options = []): bool
+    {
+        return app(CustomerIdentityClaims::class)->whileSaving(customer: $this, save: fn (): bool => parent::save($options));
     }
 
     protected static function boot(): void

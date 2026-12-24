@@ -2,11 +2,13 @@
 
 namespace App\Models\Builders;
 
+use App\Services\Identity\CustomerIdentityClaims;
 use App\Services\Identity\CustomerPhone;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Keeps the canonical phone number right when a customer's phone is written by a MASS update (A2-06).
+ * Keeps the canonical phone number right when a customer's phone is written by a MASS update (A2-06), and the register of who holds which
+ * address and number ({@see CustomerIdentityClaims}) when one is written or an account is deleted.
  *
  * `User` writes `canonical_phone` whenever a customer is saved. A profile is also written as `User::where('id', ...)->update([...])`, which
  * makes no model and so raises no event, and a number changed that way would leave the old one behind in the column a creation path reads.
@@ -17,6 +19,29 @@ class CustomerBuilder extends Builder
 {
     /** @param array<string, mixed> $values */
     public function update(array $values): int
+    {
+        if ($this->getModel()->isDirty(CustomerIdentityClaims::KINDS)) {
+            return $this->updateWithTheCanonicalNumber($values);
+        }
+
+        return app(CustomerIdentityClaims::class)->whileUpdating(
+            rows: fn () => $this->clone()->toBase()->lockForUpdate()->get(CustomerIdentityClaims::columns()),
+            values: $values,
+            update: fn (): int => $this->updateWithTheCanonicalNumber($values),
+        );
+    }
+
+    /** A model that is deleted comes through here as well. */
+    public function delete(): mixed
+    {
+        return app(CustomerIdentityClaims::class)->whileDeleting(
+            accountIds: fn (): array => $this->clone()->toBase()->pluck('id')->map(static fn ($id): int => (int) $id)->all(),
+            delete: fn (): mixed => parent::delete(),
+        );
+    }
+
+    /** @param array<string, mixed> $values */
+    private function updateWithTheCanonicalNumber(array $values): int
     {
         $canonical = $this->isAModelSavingItself() || !array_key_exists('phone', $values)
             ? []

@@ -9,7 +9,8 @@ use App\Models\User;
  *
  * Every checkout of the website and of the app asks this before it registers a guest, and the settlement of a payment asks it again when the
  * money has arrived. The first half is the lookup they have always made, by the strings that were typed. The second half knows the phone
- * whichever way it was spelled ({@see CustomerPhone::takenBy()}), and answers nothing while its switch is off.
+ * whichever way it was spelled ({@see CustomerPhone::takenBy()}), and the address as well ({@see CustomerEmail::takenBy()}); each answers
+ * nothing while its own switch is off.
  *
  * What was left empty names nobody: an account that has no e-mail address is not the account of everybody who types none.
  *
@@ -22,7 +23,7 @@ final class RegisteredCustomer
     {
         $typed = array_filter(['email' => $email, 'phone' => $phone], filled(...));
         $registered = $typed === [] ? null : self::accountUnderAnyOf($typed);
-        $holder = $registered === null ? CustomerPhone::takenBy($phone) : null;
+        $holder = $registered === null ? CustomerPhone::takenBy($phone) ?? CustomerEmail::takenBy($email) : null;
 
         return $holder === null ? $registered : User::find($holder);
     }

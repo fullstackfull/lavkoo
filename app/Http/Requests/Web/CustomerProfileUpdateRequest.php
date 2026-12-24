@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Web;
 
+use App\Rules\OneAccountPerEmail;
 use App\Rules\OneAccountPerPhone;
 use App\Traits\CalculatorTrait;
 use App\Traits\ResponseHandler;
@@ -38,6 +39,7 @@ class CustomerProfileUpdateRequest extends FormRequest
                 'email',
                 'max:255',
                 Rule::unique('users', 'email')->ignore(auth('customer')->id(), 'id'),
+                new OneAccountPerEmail(exceptAccountId: auth('customer')->id()),
             ],
             'image' => getRulesStringForImageValidation(
                 rules: ['nullable'],

@@ -106,6 +106,33 @@ class CustomerEmail
     }
 
     /**
+     * The account a path has to stop for before it gives somebody this address, or null when nobody else holds it. Always null while the
+     * switch is off. A value that is no address is compared as the string it is, and as with {@see CustomerPhone::takenBy()} an account that
+     * holds the address already claims nothing by keeping it.
+     */
+    public static function takenBy(mixed $raw, int|string|null $exceptId = null): ?int
+    {
+        $address = is_scalar($raw) ? trim((string) $raw) : '';
+
+        if (!self::isChecked() || $address === '' || ($exceptId !== null && self::isAlreadyHeldBy(accountId: $exceptId, address: $address))) {
+            return null;
+        }
+
+        if (self::canonical($address) !== null) {
+            return app(self::class)->accountHoldingTheSameAddress(raw: $address, exceptId: $exceptId);
+        }
+
+        return collect(self::accountsWithEmailIn([$address], $exceptId))->firstWhere('email', '===', $address)?->id;
+    }
+
+    private static function isAlreadyHeldBy(int|string $accountId, string $address): bool
+    {
+        $stored = (string) DB::table(CustomerColumns::TABLE)->where('id', $accountId)->value('email');
+
+        return $stored === $address || self::isSameAddress($stored, $address);
+    }
+
+    /**
      * The id of an account that already holds this address in any spelling it is searched for, or null when none does.
      *
      * `$exceptId` is the account being edited, which holds its own address and is not a duplicate of itself.
@@ -138,6 +165,7 @@ class CustomerEmail
         return DB::table('users')
             ->whereIn('email', $spellings)
             ->when($exceptId !== null, static fn ($query) => $query->where('id', '!=', $exceptId))
+            ->orderBy('id')
             ->limit(self::CANDIDATE_LIMIT)
             ->get(['id', 'email'])
             ->all();

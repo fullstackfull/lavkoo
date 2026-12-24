@@ -142,6 +142,7 @@ class OneAccountPerRegistrationTest extends TestCase
         $this->installTheRegister();
         $claimOf = function (string $phone): array {
             DB::table(OneAccountPerRegistration::TABLE)->delete();
+            DB::table('users')->delete();
             $this->register->registerOnce(
                 email: null,
                 phone: $phone,

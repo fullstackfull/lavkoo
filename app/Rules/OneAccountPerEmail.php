@@ -25,19 +25,18 @@ final class OneAccountPerEmail implements ValidationRule
 {
     public const MESSAGE = 'email_already_has_been_taken';
 
-    /** The account being edited, which holds its own address and is not a duplicate of itself. */
-    public function __construct(private readonly int|string|null $exceptAccountId = null)
+    /**
+     * @param int|string|null $exceptAccountId the account being edited, which holds its own address and is not a duplicate of itself
+     * @param string $message the language key of the refusal
+     */
+    public function __construct(private readonly int|string|null $exceptAccountId = null, private readonly string $message = self::MESSAGE)
     {
     }
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (!CustomerEmail::isChecked() || !is_string($value) || trim($value) === '') {
-            return;
-        }
-
-        if (app(CustomerEmail::class)->accountHoldingTheSameAddress(raw: $value, exceptId: $this->exceptAccountId) !== null) {
-            $fail(translate(self::MESSAGE));
+        if (CustomerEmail::takenBy($value, exceptId: $this->exceptAccountId) !== null) {
+            $fail(translate($this->message));
         }
     }
 }

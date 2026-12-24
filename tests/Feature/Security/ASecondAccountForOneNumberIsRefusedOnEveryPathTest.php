@@ -18,7 +18,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * exactly as it was.
  *
  * Every path is walked a second time with a number nobody has, and THERE it does open an account: so what refused it was the number. And a
- * third time with the switch off, where it opens the second account as it does today.
+ * third time with the switch off, where it opens the second account as it does today. A fourth time somebody else takes the number, and then
+ * the e-mail address, after the form has asked and before the account is written: the key of the register refuses it, in the same sentence.
  *
  * Which paths there are is not this file's to say: {@see CanonicalCustomerPhoneTest} reads every write of a customer's phone out of the
  * application's code and names the case that covers it. A path where a one-time code proved the number signs in to the holder instead
@@ -50,6 +51,7 @@ final class ASecondAccountForOneNumberIsRefusedOnEveryPathTest extends CustomerA
         parent::setUp();
 
         config(['gcc.identity.canonical_phone.checked' => true]);
+        (require database_path('migrations/2026_12_28_100200_create_customer_registration_claims_table.php'))->up();
         User::query()->forceCreate([
             'id' => self::HOLDER, 'f_name' => 'Dana', 'l_name' => 'Khalil', 'name' => self::HOLDERS_NAME, 'email' => 'dana@example.test',
             'phone' => self::AS_IT_IS_STORED, 'password' => bcrypt('irrelevant'), 'is_active' => 1,
@@ -201,6 +203,71 @@ final class ASecondAccountForOneNumberIsRefusedOnEveryPathTest extends CustomerA
                 $this->assertSame($typed, $this->phoneOf(self::HOLDER), "{$path} kept the holder out of their own profile");
             }
         }
+    }
+
+    // ---- somebody else is quicker than the form ----
+
+    /** @return array<string, array{string, string}> */
+    public static function everyPathAndEachIdentity(): array
+    {
+        $cases = [];
+        foreach (self::everyPathThatOpensAnAccount() as $name => [$path]) {
+            $cases["{$name}, the number"] = [$path, 'phone'];
+            $cases["{$name}, the address"] = [$path, 'email'];
+        }
+        foreach (self::everyPathThatGivesAnAccountItsNumber() as $name => [$path]) {
+            $cases["{$name}, the number"] = [$path, 'phone'];
+        }
+
+        return $cases;
+    }
+
+    #[DataProvider('everyPathAndEachIdentity')]
+    public function test_whoever_is_second_at_one_moment_is_refused_by_the_key(string $path, string $kind): void
+    {
+        config(['gcc.identity.canonical_email.checked' => true]);
+        $this->anAccountWithoutANumber();
+        $before = DB::table('users')->orderBy('id')->get(['id', 'email', 'phone'])->all();
+        $taken = $this->somebodyElseTakes($kind, justBeforeTheNextWriteOf: self::A_NUMBER_NOBODY_HAS);
+
+        $answer = $this->{$path}(self::A_NUMBER_NOBODY_HAS);
+
+        $this->assertTrue($taken(), 'the path wrote no account, so nothing was measured');
+        $this->assertStringContainsString(OneAccountPerPhone::alreadyRegistered(), $this->whatWasSaid($answer));
+        $this->assertStringNotContainsString('Rival', $this->whatWasSaid($answer));
+        $this->assertFalse(auth('customer')->id() !== null && !in_array(auth('customer')->id(), [self::WITHOUT_A_NUMBER], true));
+        $this->assertEquals($before, DB::table('users')->orderBy('id')->get(['id', 'email', 'phone'])->all(), 'nothing of the second account is kept');
+    }
+
+    /**
+     * Another request stores the same identity after the form asked and before this one writes. It is written over the same connection, so the
+     * refusal takes it back with the rest; what is measured is that the key refused.
+     *
+     * @return callable(): bool whether it came to that
+     */
+    private function somebodyElseTakes(string $kind, string $justBeforeTheNextWriteOf): callable
+    {
+        $happened = false;
+        DB::connection()->beforeExecuting(function (string $query, array $bindings) use (&$happened, $kind, $justBeforeTheNextWriteOf): void {
+            $isTheAccount = preg_match('/^(insert into|update) .users. /i', $query) === 1 && in_array($justBeforeTheNextWriteOf, $bindings, true)
+                && preg_match('/set .canonical_phone. = \? where/i', $query) !== 1;
+
+            if ($happened || !$isTheAccount) {
+                return;
+            }
+
+            $happened = true;
+            $address = $kind === 'email' ? (string) collect($bindings)->first(static fn (mixed $value): bool => is_string($value) && str_contains($value, '@')) : 'rival@example.test';
+            $number = $kind === 'phone' ? $justBeforeTheNextWriteOf : '+966500000009';
+            $rival = DB::table('users')->insertGetId(['f_name' => 'Rival', 'email' => $address, 'phone' => $number, 'password' => 'irrelevant']);
+            DB::table('customer_registration_claims')->insert([
+                ['identity' => "email:{$address}", 'user_id' => $rival], ['identity' => "phone:{$number}", 'user_id' => $rival],
+            ]);
+        });
+
+        return static function () use (&$happened): bool {
+            return $happened;
+        };
     }
 
     // ---- what the app sends ----

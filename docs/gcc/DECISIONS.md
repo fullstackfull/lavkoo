@@ -3342,3 +3342,24 @@ maintenance this way, so nothing changes in Saudi Arabia.
 **What stays open.** Opening a market from the panel ships switched off (`GCC_LIFECYCLE_OPENS_A_MARKET`). Which market opens, and when, is the owner's.
 
 **Proof.** `EveryMarketIsOpenedAndStoppedFromThePanelTest`, `StorefrontSalesRoutesTest`, `StorefrontStopContinuityTest`.
+
+### One account owns each e-mail address and each phone number, by a unique key beside the accounts (`a:466`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+
+**What is decided.** The register of identities the platform has already, `customer_registration_claims`, holds one row for the address and one for the number of every account,
+written in the transaction that writes the account. Its unique key refuses the second. The row moves when a customer changes either, and is given back when the account is closed
+or deleted. Where two accounts share one already, the oldest owns it; the others keep working and are listed by id.
+
+**Refused, and why.** A unique key on `users`: a live table that holds one duplicate cannot take it. Merging accounts by machine: it would join two people's money. Asking in each
+path, as the forms do: two requests at one moment both read that nobody holds it, and four accounts were stored for one address in the test.
+
+**What changes.** Nothing while the two switches are off. With one on, whoever is second is told that the identity is registered, and never whose it is. An order that is already
+paid is filed under the account that is there. Changing an address asks the same question as opening an account.
+
+**How to reverse it.** Turn the switches off. The rows stay and are not read; a row left behind by an account that has changed is taken over when they are on again.
+
+**What stays open.** Both switches ship switched off (`GCC_CANONICAL_PHONE`, `GCC_CANONICAL_EMAIL`). Before either is turned on, somebody with the live database runs
+`gcc:identity:duplicate-report`, `gcc:identity:backfill-canonical-phone --write` and `gcc:identity:claim-identities --write`, and settles the accounts they list.
+
+**Proof.** `OneIdentityIsHeldByOneAccountTest`, `ASecondAccountForOneNumberIsRefusedOnEveryPathTest`, `TwoAccountsForOneIdentityAtOnceTest`, `AccountDeletionKeepsLedgerTest`.
