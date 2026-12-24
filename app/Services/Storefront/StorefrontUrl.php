@@ -41,7 +41,7 @@ final class StorefrontUrl
         }
 
         $code = strtoupper(trim((string) ($country ?? StorefrontContext::current()->storefront)));
-        $hasAnAddressOfItsOwn = $code !== $resolver->defaultCountry() && in_array($code, $resolver->reachableCountries(), true);
+        $hasAnAddressOfItsOwn = $code !== $resolver->landingStorefront() && in_array($code, $resolver->reachableCountries(), true);
 
         return $this->under(url: $url, segment: $hasAnAddressOfItsOwn ? '/' . $this->pathOf(country: $code) : '');
     }

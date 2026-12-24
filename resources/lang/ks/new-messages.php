@@ -3217,4 +3217,6 @@ return [
 	'unsent_sales.write_off' => 'شطب بيعة من نقطة البيع لم تُرسل',
 	'the_market_a_setting_is_for' => 'السوق',
 	'choose_one_of_the_markets_you_work_with' => 'اختر سوقًا من الأسواق التي تعمل عليها.',
+	'a_visitor_who_has_not_chosen_a_country_is_served_this_storefront_first_and_it_can_only_be_paused_browse_only' => 'يُعرض هذا المتجر أولًا على الزائر الذي لم يختر دولة، ولا يمكن إيقافه مؤقتًا إلا بوضع التصفح فقط.',
+	'only_visitors_who_have_not_chosen_a_country_are_moved_and_every_order_balance_invoice_customer_and_stock_stays_with_its_own_country' => 'ينتقل الزوار الذين لم يختاروا دولة فقط، ويبقى كل طلب ورصيد وفاتورة وعميل ومخزون في دولته.',
 ];

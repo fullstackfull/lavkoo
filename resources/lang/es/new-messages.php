@@ -8132,4 +8132,6 @@ return [
 	'unsent_sales.write_off' => 'Dar de baja una venta de caja que nunca se envió',
 	'the_market_a_setting_is_for' => 'Mercado',
 	'choose_one_of_the_markets_you_work_with' => 'Elija uno de los mercados con los que trabaja.',
+	'a_visitor_who_has_not_chosen_a_country_is_served_this_storefront_first_and_it_can_only_be_paused_browse_only' => 'Un visitante que no ha elegido un país ve primero esta tienda, y solo se puede pausar en modo de solo navegación.',
+	'only_visitors_who_have_not_chosen_a_country_are_moved_and_every_order_balance_invoice_customer_and_stock_stays_with_its_own_country' => 'Solo se mueven los visitantes que no han elegido un país. Cada pedido, saldo, factura, cliente y existencia se queda en su propio país.',
 ];

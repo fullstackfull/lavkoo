@@ -495,7 +495,14 @@ return [
         // before the products migration has run, because there is then no column and so no second market's row to keep out.
         'off_is_one_market' => filter_var(env('GCC_STOREFRONTS_OFF_IS_ONE_MARKET', false), FILTER_VALIDATE_BOOLEAN),
 
+        // The market the platform STARTED in: every row that names no market is this one's. It is not the way to choose which market a visitor
+        // is served first. That is `landing_country` below, moved from the panel (Storefronts > make this the default) to any market that may
+        // sell, recorded and audited, with no deploy, and it moves no order, balance, invoice, customer, warehouse or setting with it.
         'default_country' => env('GCC_DEFAULT_COUNTRY', 'SA'),
+
+        // Filled when the application boots, from the decision recorded in the panel ({@see App\Services\Storefront\StorefrontDefault}). Null: nobody
+        // moved it, so the market above is served first. Not an environment value, so that a move always leaves its audit line.
+        'landing_country' => null,
 
         // `timezone` is the market's own clock, for the times an operator of that market TYPES (F-08). `config/app.php` sets one zone for
         // the whole platform (`Asia/Dhaka`, which is the upstream vendor's), so "publish at nine" entered on the Emirati screen meant nine

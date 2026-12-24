@@ -20,6 +20,15 @@ use InvalidArgumentException;
  * What it chooses, lists and is asked about is a STOREFRONT: the key of an entry of `gcc.storefronts.countries`. Its methods say "country" because every
  * entry the platform ships with is a country's own shop, whose key is that country's code; a key is not a country, and the three answers that are about the
  * country a storefront stands in say so: {@see countryOf()}, {@see countriesServed()} and the `country` of the context it builds ({@see StorefrontCountry}).
+ *
+ * ## The default storefront is two answers, and only one of them moves
+ *
+ *  - {@see landingStorefront()} is the market a visitor who names none is served. An administrator moves it from the panel ({@see StorefrontDefault}), to any
+ *    market that may sell. It decides what such a visitor sees and which market has the bare addresses, and nothing else.
+ *  - {@see defaultCountry()} is the market the platform started in: the one every row that names no market belongs to -- an order, a balance, an invoice, a
+ *    warehouse, a theme, a setting. Nothing an administrator does moves it, because moving it would hand one country's history to another.
+ *
+ * They are one market until somebody moves the first. A new reader asks for the first only when it is about a VISITOR who has not said where they are.
  */
 final class StorefrontResolver
 {
@@ -30,15 +39,20 @@ final class StorefrontResolver
 
     private readonly string $defaultCountry;
 
+    private readonly string $landingStorefront;
+
     /**
-     * @param string $defaultCountry the default storefront. It is always a country's own shop, so its key is that country's code as well.
+     * @param string $defaultCountry the market the platform started in. It is always a country's own shop, so its key is that country's code as well.
      * @param array<string, array{path: string, currency: string, active?: bool, country?: string}> $countries keyed by storefront: a country's ISO code, or the
      *                                                                                                          key of a second shop there
+     * @param string|null $landingStorefront the market a visitor who names none is served, where an administrator moved it. One that cannot be served is
+     *                                       ignored and never refused: a recorded choice that went stale must not take the site down.
      */
     public function __construct(
         private readonly bool $enabled,
         string $defaultCountry,
         private readonly array $countries,
+        ?string $landingStorefront = null,
     ) {
         $this->defaultCountry = $this->requireCountry($defaultCountry);
 
@@ -57,6 +71,9 @@ final class StorefrontResolver
                 }
             }
         }
+
+        $landing = strtoupper(trim((string) $landingStorefront));
+        $this->landingStorefront = $this->enabled && $this->servesStorefront($landing) && $this->countryOf($landing) === $landing ? $landing : $this->defaultCountry;
     }
 
     public static function fromConfig(): self
@@ -74,7 +91,12 @@ final class StorefrontResolver
             );
         }
 
-        return new self(enabled: $enabled, defaultCountry: $defaultCountry, countries: self::alsoTheMarketsAnOperatorOpened(countries: $countries, enabled: $enabled));
+        return new self(
+            enabled: $enabled,
+            defaultCountry: $defaultCountry,
+            countries: self::alsoTheMarketsAnOperatorOpened(countries: $countries, enabled: $enabled),
+            landingStorefront: is_string($landing = config('gcc.storefronts.landing_country')) ? $landing : null,
+        );
     }
 
     /**
@@ -158,7 +180,7 @@ final class StorefrontResolver
             ?? $this->countryOfChoice($headerChoice)
             ?? $this->countryOfChoice($rememberedChoice)
             ?? $this->countryOfPath($path)
-            ?? $this->defaultCountry;
+            ?? $this->landingStorefront;
     }
 
     public function context(?string $explicitChoice = null, ?string $path = null, ?string $headerChoice = null, ?string $rememberedChoice = null): StorefrontContext
@@ -213,6 +235,12 @@ final class StorefrontResolver
         return $this->contextOf(storefront: $code, currency: $this->currencyOf(isset($this->countries[$code]) ? $code : $this->defaultCountry));
     }
 
+    /** What work that belongs to no visitor is done in -- a panel, a queue, a console command: the market the platform started in, whoever is served first. */
+    public function contextOfTheMarketItStartedIn(): StorefrontContext
+    {
+        return $this->contextOf(storefront: $this->defaultCountry, currency: $this->currencyOf($this->defaultCountry));
+    }
+
     private function contextOf(string $storefront, string $currency): StorefrontContext
     {
         return new StorefrontContext(
@@ -251,10 +279,19 @@ final class StorefrontResolver
         return isset($this->countries[$code]) && $this->isActive($code);
     }
 
-    /** The storefront a request that names none is served, and the country it stands in: one code, because the default is always a country's own shop. */
+    /**
+     * The market the platform started in, and the country it stands in: one code, because it is always a country's own shop. Every row that names no market is
+     * this one's, so it never moves. Which market a visitor is served first is {@see landingStorefront()}.
+     */
     public function defaultCountry(): string
     {
         return $this->defaultCountry;
+    }
+
+    /** The storefront a visitor who names none is served, which is also the one with the bare addresses. The market the platform started in until an administrator moves it. */
+    public function landingStorefront(): string
+    {
+        return $this->landingStorefront;
     }
 
     /**
@@ -292,7 +329,7 @@ final class StorefrontResolver
             'country' => $code,
             'path' => $this->countries[$code]['path'],
             'currency' => $this->countries[$code]['currency'],
-            'is_default' => $code === $this->defaultCountry,
+            'is_default' => $code === $this->landingStorefront,
         ], $this->reachableCountries());
     }
 

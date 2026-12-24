@@ -12194,4 +12194,6 @@ return [
 	'unsent_sales.write_off' => 'Write off a till sale that was never sent',
 	'the_market_a_setting_is_for' => 'Market',
 	'choose_one_of_the_markets_you_work_with' => 'Choose one of the markets you work with.',
+	'a_visitor_who_has_not_chosen_a_country_is_served_this_storefront_first_and_it_can_only_be_paused_browse_only' => 'A visitor who has not chosen a country is served this storefront first, and it can only be paused browse-only.',
+	'only_visitors_who_have_not_chosen_a_country_are_moved_and_every_order_balance_invoice_customer_and_stock_stays_with_its_own_country' => 'Only visitors who have not chosen a country are moved. Every order, balance, invoice, customer and stock stays with its own country.',
 ];

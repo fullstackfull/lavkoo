@@ -21,6 +21,7 @@ use App\Models\ShippingType;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontLegalPages;
+use App\Services\Storefront\StorefrontResolver;
 use App\Models\Shop;
 use App\Models\StockClearanceProduct;
 use App\Models\StockClearanceSetup;
@@ -298,7 +299,10 @@ trait CacheManagerTrait
     {
         $config = null;
         $settings = Cache::remember(CACHE_ROBOTS_META_CONTENT_TABLE, CACHE_FOR_3_HOURS, function () {
-            return app(RobotsMetaContentRepositoryInterface::class)->getList(dataLimit: 'all');
+            // One copy for every request, read at boot: the platform's own rows, whichever market the request that filled it asked for.
+            $read = static fn () => app(RobotsMetaContentRepositoryInterface::class)->getList(dataLimit: 'all');
+
+            return config('gcc.storefronts.enabled') ? StorefrontResolver::fromConfig()->contextOfTheMarketItStartedIn()->serve($read) : $read();
         });
         $data = $settings?->firstWhere('page_name', $page);
         if (!$data) {

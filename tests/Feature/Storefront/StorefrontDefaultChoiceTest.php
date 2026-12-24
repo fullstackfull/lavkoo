@@ -72,10 +72,12 @@ class StorefrontDefaultChoiceTest extends TestCase
      */
     private function theNextRequest(): string
     {
-        config(['gcc.storefronts.default_country' => self::CONFIGURED_DEFAULT]);
+        config(['gcc.storefronts.landing_country' => null]);
         $this->theDefault()->applyToConfig();
 
-        return StorefrontResolver::fromConfig()->defaultCountry();
+        $this->assertSame(self::CONFIGURED_DEFAULT, StorefrontResolver::fromConfig()->defaultCountry(), 'the market the platform started in never moves');
+
+        return StorefrontResolver::fromConfig()->landingStorefront();
     }
 
     public function test_the_platform_starts_with_saudi_arabia(): void
@@ -182,6 +184,44 @@ class StorefrontDefaultChoiceTest extends TestCase
 
         $this->assertNull($this->theDefault()->recorded());
         $this->assertSame('SA', $this->theNextRequest());
+    }
+
+    /** Six equal countries: a pause of the first shop is a pause of that shop, and not a removal of its visitors to another country. */
+    public function test_a_first_market_that_is_paused_afterwards_stays_the_first_market(): void
+    {
+        $this->marketReadyToSell('AE');
+        $this->theDefault()->change(country: 'AE', by: self::PERSON, reason: self::REASON);
+        app(StorefrontLifecycle::class)->pause(country: 'AE', mode: StorefrontLifecycle::BROWSE_ONLY, by: self::PERSON, reason: 'Stock count');
+
+        $this->assertSame('AE', $this->theNextRequest());
+    }
+
+    public function test_the_first_market_cannot_be_closed_on_its_own_visitors_and_the_one_the_platform_started_in_then_can(): void
+    {
+        $this->marketReadyToSell('AE');
+        $this->theDefault()->change(country: 'AE', by: self::PERSON, reason: self::REASON);
+        $this->theNextRequest();
+        $lifecycle = app(StorefrontLifecycle::class);
+
+        $lifecycle->pause(country: 'SA', mode: StorefrontLifecycle::MAINTENANCE, by: self::PERSON, reason: 'Stock count');
+        $this->assertSame(StorefrontLifecycle::MAINTENANCE, $lifecycle->statusOf('SA')['mode']);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('would strand its own visitors');
+        $lifecycle->pause(country: 'AE', mode: StorefrontLifecycle::MAINTENANCE, by: self::PERSON, reason: 'Stock count');
+    }
+
+    /** The way back is asked what the way there is: a withdrawal does not put visitors in front of a shop that sells nothing. */
+    public function test_the_record_is_not_withdrawn_onto_a_market_that_may_not_sell(): void
+    {
+        $this->marketReadyToSell('AE');
+        $this->theDefault()->change(country: 'AE', by: self::PERSON, reason: self::REASON);
+        $this->theNextRequest();
+        app(StorefrontLifecycle::class)->pause(country: 'SA', mode: StorefrontLifecycle::BROWSE_ONLY, by: self::PERSON, reason: 'Stock count');
+
+        $this->assertSame(1, Artisan::call('gcc:storefront:default', ['--withdraw' => true, '--by' => self::PERSON, '--reason' => 'Back']));
+        $this->assertStringContainsString('SA may not sell yet', Artisan::output());
+        $this->assertSame('AE', $this->theDefault()->recorded());
     }
 
     public function test_a_tool_or_a_change_with_no_reason_is_refused(): void

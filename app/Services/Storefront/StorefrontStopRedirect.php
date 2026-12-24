@@ -72,7 +72,7 @@ final class StorefrontStopRedirect
 
         $country = $resolver->contextForRequest($request)->storefront;
 
-        return $country !== $resolver->defaultCountry() && $this->lifecycle->stopModeOf($country) === StorefrontLifecycle::REDIRECT
+        return $country !== $resolver->landingStorefront() && $this->lifecycle->stopModeOf($country) === StorefrontLifecycle::REDIRECT
             ? $country
             : null;
     }

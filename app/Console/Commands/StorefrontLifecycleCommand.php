@@ -126,7 +126,7 @@ class StorefrontLifecycleCommand extends Command
             $code,
             $status['state'],
             $status['mode'] === null ? '' : " ({$status['mode']})",
-            $code === $resolver->defaultCountry() ? ' (the default storefront: active without a record)' : '',
+            $code === $resolver->defaultCountry() ? ' (the storefront the platform started with: active without a record)' : '',
         ));
         $this->reportItsCountry(code: $code);
 

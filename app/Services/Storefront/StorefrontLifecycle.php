@@ -17,7 +17,8 @@ use Throwable;
  * and the requests that browse it are refused), or redirect (its customers are sent to the default storefront). Every change is written with its audit line, who, from, to and why,
  * in the same transaction, so a change whose trace cannot be written is not made.
  *
- * The default storefront has always been selling, so it is active without a record and needs none; it can only be paused browse-only, because a maintenance or a redirect of
+ * The storefront the platform started with has always been selling, so it is active without a record and needs none, whichever storefront visitors are served first. The one
+ * they are served first, which an administrator moves ({@see StorefrontDefault}), can only be paused browse-only, because a maintenance or a redirect of
  * the storefront everybody falls back to would strand its own visitors. This records what a person tells it and checks what it can: it approves nothing by itself, and a tool or
  * an assistant is refused as the person. Nothing reads any of it while storefronts are off (GCC_STOREFRONTS_ENABLED).
  *
@@ -149,7 +150,7 @@ final class StorefrontLifecycle
         $state = is_array($record) ? ($record['state'] ?? null) : null;
 
         if (!in_array($state, self::RECORDED_STATES, true)) {
-            return $this->status(state: $this->isDefault($code) ? self::ACTIVE : self::DRAFT);
+            return $this->status(state: $this->isWhereThePlatformStarted($code) ? self::ACTIVE : self::DRAFT);
         }
 
         $isPaused = $state === self::PAUSED;
@@ -211,7 +212,7 @@ final class StorefrontLifecycle
         $from = $this->statusOf($code)['state'];
 
         $this->refuse(match (true) {
-            $this->isDefault($code) => "{$code} is the default storefront: it is active already, so there is nothing to prepare.",
+            $this->isWhereThePlatformStarted($code) => "{$code} is the storefront the platform started with: it is active already, so there is nothing to prepare.",
             $from !== self::DRAFT => "{$code} is {$from}: only a draft storefront can be marked ready.",
             default => $this->refusalOfAnUnsafePlatform() ?? $this->refusalOfThePerson(code: $code, by: $by, reason: $reason) ?? $this->refusalOfThePreflight($code),
         });
@@ -232,7 +233,7 @@ final class StorefrontLifecycle
         $from = $this->statusOf($code)['state'];
 
         $this->refuse(match (true) {
-            $this->isDefault($code) => "{$code} is the default storefront: it is active already.",
+            $this->isWhereThePlatformStarted($code) => "{$code} is the storefront the platform started with: it is active already.",
             $from !== self::READY => "{$code} is {$from}: only a ready storefront can be activated" . ($from === self::PAUSED ? ' (resume a paused one).' : ' (mark it ready first).'),
             default => $this->refusalOfAnUnsafePlatform() ?? $this->refusalOfThePerson(code: $code, by: $by, reason: $reason) ?? $this->refusalOfTheReference($reference) ?? $this->refusalOfThePreflight($code),
         });
@@ -257,7 +258,7 @@ final class StorefrontLifecycle
         $this->refuse(match (true) {
             !in_array($from, [self::ACTIVE, self::PAUSED], true) => "{$code} is {$from}: only an active storefront can be paused.",
             !in_array($mode, self::MODES, true) => 'Choose a stop mode: ' . implode(', ', self::MODES) . '.',
-            $this->isDefault($code) && $mode !== self::BROWSE_ONLY => "{$code} is the default storefront: stopping it in {$mode} mode would strand its own visitors, so only " . self::BROWSE_ONLY . ' is allowed.',
+            $code === StorefrontResolver::fromConfig()->landingStorefront() && $mode !== self::BROWSE_ONLY => "{$code} is the default storefront: stopping it in {$mode} mode would strand its own visitors, so only " . self::BROWSE_ONLY . ' is allowed.',
             $message !== null && mb_strlen($message) > self::MAXIMUM_MESSAGE_LENGTH => 'The message for the customers is at most ' . self::MAXIMUM_MESSAGE_LENGTH . ' characters.',
             $until !== null && !$this->isAFutureMoment($until) => 'Give the end of the stop as YYYY-MM-DD HH:MM (UTC), in the future.',
             default => $this->refusalOfThePerson(code: $code, by: $by, reason: $reason),
@@ -282,7 +283,7 @@ final class StorefrontLifecycle
             $from !== self::PAUSED => "{$code} is {$from}: only a paused storefront can be resumed.",
             default => $this->refusalOfAnUnsafePlatform()
                 ?? $this->refusalOfThePerson(code: $code, by: $by, reason: $reason)
-                ?? ($this->isDefault($code) ? null : $this->refusalOfThePreflight($code)),
+                ?? ($this->isWhereThePlatformStarted($code) ? null : $this->refusalOfThePreflight($code)),
         });
 
         return $this->change(code: $code, from: $from, state: self::ACTIVE, by: $by, reason: $reason, action: 'storefront.lifecycle.resumed');
@@ -456,7 +457,8 @@ final class StorefrontLifecycle
         }
     }
 
-    private function isDefault(string $code): bool
+    /** The one market that is open without a record, because it was open before there were records. Which market visitors are served first does not change it. */
+    private function isWhereThePlatformStarted(string $code): bool
     {
         return $code === StorefrontResolver::fromConfig()->defaultCountry();
     }

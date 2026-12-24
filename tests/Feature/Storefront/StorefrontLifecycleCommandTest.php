@@ -77,7 +77,7 @@ class StorefrontLifecycleCommandTest extends TestCase
     public function test_status_reports_every_configured_storefront_and_exits_1_while_one_is_blocked(): void
     {
         $this->artisan('gcc:storefront:state')
-            ->expectsOutputToContain('SA: active (the default storefront: active without a record)')
+            ->expectsOutputToContain('SA: active (the storefront the platform started with: active without a record)')
             ->expectsOutputToContain('KW: draft')
             ->expectsOutputToContain('QA: draft')
             ->expectsOutputToContain('record the independent review: php artisan gcc:storefront:legal-review')

@@ -23,15 +23,15 @@ final readonly class StorefrontContext
     /**
      * The market that owns the UNPREFIXED cache key: the market whose entries this platform already had cached before storefronts existed.
      *
-     * A literal, deliberately, and not {@see StorefrontResolver::defaultCountry()}. Reading the configured default market here would mean
-     * that changing it -- which owner decision A1-03 makes a recorded, changeable decision -- handed the new default market the bare key,
-     * and the bare key holds entries built from the Saudi catalogue. The new market would read another market's cached lists.
+     * A literal, deliberately, and not {@see StorefrontResolver::defaultCountry()}: a configuration that names another market there would
+     * hand that market the bare key, and the bare key holds entries built from the Saudi catalogue. The market an administrator serves
+     * visitors first ({@see StorefrontResolver::landingStorefront()}) has nothing to do with it: it keeps the key of its own.
      *
      * What it IS coupled to is the pre-migration half of {@see StorefrontCatalog}: before the `storefront_country` column exists, the
      * unmarked catalogue rows are served to the CONFIGURED default market, so the market that owns the bare key and the market that owns
      * the unmarked rows have to be the same one. They are, while the default market is Saudi Arabia.
      * `StorefrontCacheKeyOwnershipTest::test_the_unprefixed_key_belongs_to_the_market_the_platform_serves_by_default` fails on any other
-     * configuration rather than letting it ship quietly, and moving the default market means moving both halves together.
+     * configuration rather than letting it ship quietly.
      */
     private const UNSCOPED_COUNTRY = 'SA';
 
@@ -53,11 +53,11 @@ final readonly class StorefrontContext
 
     /**
      * The context the request was bound to. An address of a storefront that binds none, as `/api/v1/config` and most lists of the app do, is answered for the
-     * storefront the request names, and everything else for the default one: panels, queues, console commands and tests.
+     * storefront the request names, and everything else for the market the platform started in: panels, queues, console commands and tests.
      */
     public static function current(): self
     {
-        return app()->bound(self::class) ? app(self::class) : StorefrontCatalog::contextOfUnboundRequest() ?? StorefrontResolver::fromConfig()->context();
+        return app()->bound(self::class) ? app(self::class) : StorefrontCatalog::contextOfUnboundRequest() ?? StorefrontResolver::fromConfig()->contextOfTheMarketItStartedIn();
     }
 
     /**

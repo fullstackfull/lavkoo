@@ -706,4 +706,6 @@ return [
 	'unsent_sales.write_off' => 'काउंटर की वह बिक्री बट्टे खाते में डालना जो कभी भेजी नहीं गई',
 	'the_market_a_setting_is_for' => 'बाज़ार',
 	'choose_one_of_the_markets_you_work_with' => 'जिन बाज़ारों के साथ आप काम करते हैं, उनमें से एक चुनें।',
+	'a_visitor_who_has_not_chosen_a_country_is_served_this_storefront_first_and_it_can_only_be_paused_browse_only' => 'जिस आगंतुक ने कोई देश नहीं चुना है उसे पहले यही स्टोर दिखता है, और इसे केवल ब्राउज़-ओनली मोड में रोका जा सकता है।',
+	'only_visitors_who_have_not_chosen_a_country_are_moved_and_every_order_balance_invoice_customer_and_stock_stays_with_its_own_country' => 'केवल वे आगंतुक स्थानांतरित होते हैं जिन्होंने देश नहीं चुना है। हर ऑर्डर, बैलेंस, इनवॉइस, ग्राहक और स्टॉक अपने ही देश में रहता है।',
 ];

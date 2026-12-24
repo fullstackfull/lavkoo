@@ -84,7 +84,15 @@ class StorefrontDefaultCommand extends Command
             return self::FAILURE;
         }
 
-        if (!$default->withdraw(by: $by, reason: $reason)) {
+        try {
+            $withdrawn = $default->withdraw(by: $by, reason: $reason);
+        } catch (InvalidArgumentException $refused) {
+            $this->error($refused->getMessage());
+
+            return self::FAILURE;
+        }
+
+        if (!$withdrawn) {
             $this->line('There was no recorded default to withdraw: the configuration decides.');
 
             return self::SUCCESS;

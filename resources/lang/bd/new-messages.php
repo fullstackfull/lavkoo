@@ -867,4 +867,6 @@ return [
 	'unsent_sales.write_off' => 'কাউন্টারের যে বিক্রয় কখনো পাঠানো হয়নি তা বাতিল লেখা',
 	'the_market_a_setting_is_for' => 'বাজার',
 	'choose_one_of_the_markets_you_work_with' => 'আপনি যে বাজারগুলোর সঙ্গে কাজ করেন, তার একটি বেছে নিন।',
+	'a_visitor_who_has_not_chosen_a_country_is_served_this_storefront_first_and_it_can_only_be_paused_browse_only' => 'যে দর্শক কোনো দেশ বেছে নেননি তাঁকে প্রথমে এই স্টোরটি দেখানো হয়, এবং এটি কেবল ব্রাউজ-অনলি মোডে বিরতি দেওয়া যায়।',
+	'only_visitors_who_have_not_chosen_a_country_are_moved_and_every_order_balance_invoice_customer_and_stock_stays_with_its_own_country' => 'কেবল যে দর্শকেরা দেশ বেছে নেননি তাঁরাই স্থানান্তরিত হন। প্রতিটি অর্ডার, ব্যালেন্স, ইনভয়েস, গ্রাহক ও মজুদ নিজ দেশেই থাকে।',
 ];

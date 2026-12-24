@@ -20,7 +20,7 @@ final class StorefrontAdminBoard
     }
 
     /**
-     * @return list<array{country: string, currency: string, is_default: bool, is_reachable: bool, status: array<string, mixed>, unmet: list<string>}>
+     * @return list<array{country: string, currency: string, is_default: bool, is_where_the_platform_started: bool, is_reachable: bool, status: array<string, mixed>, unmet: list<string>}>
      */
     public function rows(): array
     {
@@ -31,7 +31,8 @@ final class StorefrontAdminBoard
             fn (string $country): array => [
                 'country' => $country,
                 'currency' => $resolver->currencyOf($country),
-                'is_default' => $country === $resolver->defaultCountry(),
+                'is_default' => $country === $resolver->landingStorefront(),
+                'is_where_the_platform_started' => $country === $resolver->defaultCountry(),
                 'is_reachable' => in_array($country, $reachable, true),
                 'status' => $this->lifecycle->statusOf($country),
                 'unmet' => $this->preflight->unmet(country: $country, currencyCode: $resolver->currencyOf($country)),

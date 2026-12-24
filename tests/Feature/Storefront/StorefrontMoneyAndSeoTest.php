@@ -917,6 +917,21 @@ class StorefrontMoneyAndSeoTest extends TestCase
         $this->assertStringNotContainsString('saudi-serum', $files['sitemap-now-ae.xml']);
     }
 
+    /** The first market has the bare addresses and the platform file, whichever country an administrator made it; the one that had them gets its own. */
+    public function test_the_platform_file_and_the_bare_addresses_belong_to_the_market_served_first(): void
+    {
+        $this->openSixMarkets();
+        config(['gcc.storefronts.landing_country' => 'KW']);
+
+        $sitemap = app(StorefrontSitemap::class);
+        $files = $sitemap->files(at: CarbonImmutable::parse('2026-11-21T09:00:00+00:00'), stamp: 'now');
+
+        $this->assertSame(['kuwaiti-serum', 'kuwaiti-balm'], $sitemap->defaultStorefrontSlugs());
+        $this->assertSame(['sitemap-now-sa.xml', 'sitemap-now-ae.xml'], array_keys($files));
+        $this->assertStringContainsString('<loc>https://lavkoo.test/sa/product/saudi-serum</loc>', $files['sitemap-now-sa.xml']);
+        $this->assertStringNotContainsString('kuwaiti-serum', $files['sitemap-now-sa.xml']);
+    }
+
     public function test_a_market_that_is_not_live_is_not_indexable_and_keeps_no_sitemap(): void
     {
         $this->openSixMarkets();
