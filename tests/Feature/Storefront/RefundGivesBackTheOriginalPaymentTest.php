@@ -610,7 +610,7 @@ class RefundGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
         DB::disableQueryLog();
 
         $this->assertSame(['orders', 'order_payment_shares', 'payment_requests'], array_map(
-            static fn (string $query): string => preg_match('/ from "(\w+)"/', $query, $table) === 1 ? $table[1] : $query,
+            static fn (string $query): string => preg_match('/ from ["`](\w+)["`]/', $query, $table) === 1 ? $table[1] : $query,
             $asked,
         ));
     }
