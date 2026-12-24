@@ -23,8 +23,8 @@
 #    Header set Access-Control-Allow-Origin "*"
 #</IfModule>
 
-# Hide a specific file
-<Files .env>
+# Hide the environment file and any private key
+<FilesMatch "^\.env|\.(p8|p12|pem|pfx|key)$|^Apple-AuthKey">
     Order allow,deny
     Deny from all
-</Files>
+</FilesMatch>

@@ -181,8 +181,7 @@ integration and none is fixed here (they are outside the change), but each affec
 
 `index.php` at the repository root defines `DOMAIN_POINTED_DIRECTORY = 'root'` and the root `.htaccess` hands any existing file to
 the browser; it only denies `.env`. If the site's document root is the application root rather than `public/`, then
-`storage/logs/laravel.log`, `storage/app/**` (KYC documents), `composer.json`, `.git/` and
-`public/assets/back-end/Apple-AuthKey.p8` and `public/assets/back-end/Apple-AuthKey (copy).txt` are downloadable by anyone who asks for their address.
+`storage/logs/laravel.log`, `storage/app/**` (KYC documents), `composer.json` and `.git/` are downloadable by anyone who asks for their address.
 **Check** with the loop in [pilot-deployment §0](pilot-deployment.md#0-look-at-the-server-first-read-only); every path must answer 403 or 404.
 **Fix** by pointing the document root at `public/`, or by denying everything except `index.php`, `public/` and `storage/app/public`.
 What this project does about it: backups and the deployment package are kept **outside** the tree (the scripts refuse a
@@ -190,16 +189,20 @@ destination inside it however the path is written, and the runbook has you name 
 the scripts cannot know where the web server's root is), and the verification-evidence directory ships an `.htaccess` that denies
 direct access (Apache).
 
-## SEC-14 — One-time passwords are constant (pre-existing, HIGH)
+## SEC-14 — One-time passwords are constant (pre-existing, HIGH) — FIXED
 
-`config('app.mode')` is never defined, so the code paths that check for `'live'` are dead and every verification code is `123456`
-(six digits) or `1234` (four). Anyone who knows a customer's phone number can pass phone verification. Unrelated to this integration;
-needs a fix by whoever owns the authentication code, or a conscious decision to accept it.
+`config('app.mode')` was never defined, so the code paths that check for `'live'` were dead and every verification code was `123456`
+(six digits) or `1234` (four). `config/app.php` now defines it and an installation that says nothing is live, so a code is random
+(`tests/Feature/Security/OneTimeCodesByAppModeTest.php`, `tests/Feature/Security/AppModeTest.php`). A server whose environment says
+`APP_MODE=demo` or `dev` keeps the constant codes: look at it before a release.
 
 ## SEC-15 — Secrets committed to the repository (pre-existing, rotate whatever is real)
 
-* Four tracked ECDSA private-key files (`Apple-AuthKey.p8` and `Apple-AuthKey (copy).txt`, each under `public/assets/back-end/` and
-  `resources/assets/back-end/`); the two under `public/` are web-served.
+* Two tracked ECDSA private-key files (`Apple-AuthKey.p8` and `Apple-AuthKey (copy).txt` under `resources/assets/back-end/`). The same two
+  under `public/assets/back-end/`, which were web-served, were taken out on 2026-12-24, and the rules of the web server refuse a key file of any
+  name (`tests/Feature/Security/NoPrivateKeyIsServedToAVisitorTest.php`). **They stay on a server that already has them until somebody removes them
+  there**, because a release never deletes a file. Nothing in the application reads them. Whether the key is real, and replacing it, waits: the owner
+  decided on 2026-12-24 that no key is rotated for now, so treat it as exposed (`docs/gcc/DEFERRED_RISKS.md`, DR-1).
 * The licence purchase key and buyer name in `config/system-addons.php`, which the platform rewrites after each licence check.
 * Three public maintenance routes (`/diag-write-xk29`, `/find-img-xk29`, `/run-fix-xk29`) guarded only by literal query keys in
   `routes/web/routes.php`: they write test files, chmod `storage/app/public` recursively, search the project tree and run `storage:link`.
