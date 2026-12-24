@@ -5,6 +5,7 @@ namespace App\Http\Controllers\RestAPI\v2\seller;
 use App\Contracts\Repositories\LoyaltyPointTransactionRepositoryInterface;
 use App\Enums\LedgerActor;
 use App\Events\OrderStatusEvent;
+use App\Exceptions\OrderPaidBackByItsCancellationException;
 use App\Http\Controllers\Controller;
 use App\Models\DeliveryMan;
 use App\Models\Order;
@@ -14,12 +15,15 @@ use App\Models\RefundStatus;
 use App\Models\User;
 use App\Services\Loyalty\TheOrdersLoyaltyReward;
 use App\Services\Marketplace\ReturnLogisticsService;
+use App\Services\Payments\Bnpl\BnplOrderDesk;
+use App\Services\Refund\MarkingARefundRequestPaid;
 use App\Services\Storefront\LedgerOrigin;
 use App\Traits\SellerOwnedRecords;
 use App\Utils\Helpers;
 use App\Utils\OrderManager;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
@@ -78,7 +82,7 @@ class RefundController extends Controller
         if (!$order_details) {
             return $this->recordNotFound(code: 'order-details', message: 'not_found');
         }
-        $refund_request = RefundRequest::with('refund_status')->where('order_details_id',$request->order_details_id)->get();
+        $refund_request = RefundRequest::with('refundStatus')->where('order_details_id',$request->order_details_id)->get();
 
             $order = Order::find($order_details->order_id);
 
@@ -95,11 +99,9 @@ class RefundController extends Controller
             $data['product_total_tax'] = $order_details->tax;
             $data['subtotal'] = $subtotal;
             $data['coupon_discount'] = $coupon_discount;
-            $data['refund_amount'] = $subtotal - $coupon_discount;
-            $data['refund_request']=$refund_request->map(function($data){
-                $data['images']=json_decode($data['images']);
-                return $data;
-            });
+            $data['cashier_discount'] = $refundDetailsSummery['cashier_discount'];
+            $data['refund_amount'] = $subtotal - $coupon_discount - $refundDetailsSummery['cashier_discount'];
+            $data['refund_request'] = $refund_request;
             $data['deliveryman_details']= DeliveryMan::find($order->delivery_man_id);
 
             return response()->json($data, 200);
@@ -163,60 +165,84 @@ class RefundController extends Controller
 
             return response()->json(['message'=>'refunded status can not be changed!! Admin already changed the status : '.$refund->status.'!!'],302);
         }
+        if ($request->refund_status == 'refunded' && app(BnplOrderDesk::class)->isThePlatformsToRefund($refund)) {
+            return response()->json(['message' => translate('this_order_was_paid_later_so_the_platform_sends_its_money_back')], 302);
+        }
         if($refund->status != 'refunded')
         {
             $order_details = OrderDetail::find($refund->order_details_id);
-            $refund_status = new RefundStatus;
-            $refund_status->refund_request_id = $refund->id;
-            $refund_status->change_by = 'seller';
-            $refund_status->change_by_id = $data['data']['id'];
-            $refund_status->status = $request->refund_status;
 
-            if($request->refund_status == 'pending')
-            {
-                $order_details->refund_request = 1;
-            }
-            elseif($request->refund_status == 'approved')
-            {
-                $order_details->refund_request = 2;
-                $refund->approved_note = $request->note;
-
-                $refund_status->message = $request->note;
-            }
-            elseif($request->refund_status == 'rejected')
-            {
-                $order_details->refund_request = 3;
-                $refund->rejected_note = $request->note;
-
-                $refund_status->message = $request->note;
-            }
-            elseif($request->refund_status == 'refunded')
-            {
-                // The fourth word of RefundRequest::STATUSES had no branch here either, so a settled refund left
-                // `order_details.refund_request` at whatever it already was while the request itself said refunded. Both panels have
-                // mapped it to 4 since the first commit.
-                $order_details->refund_request = 4;
-
-                // And the points the refund takes back were never taken. Posted through the one writer that holds the customer's row
-                // lock, exactly as the vendor panel posts it for the same actor: `refund_order` is a DEBIT and
-                // `WhenARefundWouldTakePointsBelowZero` already keeps the balance off the floor.
-                if ($loyalty_point > 0 && $loyalty_point_status == 1) {
-                    app(LoyaltyPointTransactionRepositoryInterface::class)->addLoyaltyPointTransaction(
-                        userId: $refund->customer_id,
-                        reference: $refund->order_id,
-                        amount: $loyalty_point,
-                        transactionType: 'refund_order',
-                        origin: LedgerOrigin::refund(id: $refund->id, by: LedgerActor::Seller),
-                    );
+            // The request, the points, the line and its history are one decision, and `refunded` is claimed before any of them: once, and on
+            // no order whose cancellation has already paid the customer back (e:331).
+            $decide = function () use ($request, $refund, $order_details, $loyalty_point, $loyalty_point_status, $data): bool {
+                if ($request->refund_status == 'refunded' && !app(MarkingARefundRequestPaid::class)->claim(refundId: $refund->id, orderId: $refund->order_id)) {
+                    return false;
                 }
+
+                $refund_status = new RefundStatus;
+                $refund_status->refund_request_id = $refund->id;
+                $refund_status->change_by = 'seller';
+                $refund_status->change_by_id = $data['data']['id'];
+                $refund_status->status = $request->refund_status;
+
+                if($request->refund_status == 'pending')
+                {
+                    $order_details->refund_request = 1;
+                }
+                elseif($request->refund_status == 'approved')
+                {
+                    $order_details->refund_request = 2;
+                    $refund->approved_note = $request->note;
+
+                    $refund_status->message = $request->note;
+                }
+                elseif($request->refund_status == 'rejected')
+                {
+                    $order_details->refund_request = 3;
+                    $refund->rejected_note = $request->note;
+
+                    $refund_status->message = $request->note;
+                }
+                elseif($request->refund_status == 'refunded')
+                {
+                    // The fourth word of RefundRequest::STATUSES had no branch here either, so a settled refund left
+                    // `order_details.refund_request` at whatever it already was while the request itself said refunded. Both panels have
+                    // mapped it to 4 since the first commit.
+                    $order_details->refund_request = 4;
+
+                    // And the points the refund takes back were never taken. Posted through the one writer that holds the customer's row
+                    // lock, exactly as the vendor panel posts it for the same actor: `refund_order` is a DEBIT and
+                    // `WhenARefundWouldTakePointsBelowZero` already keeps the balance off the floor.
+                    if ($loyalty_point > 0 && $loyalty_point_status == 1) {
+                        app(LoyaltyPointTransactionRepositoryInterface::class)->addLoyaltyPointTransaction(
+                            userId: $refund->customer_id,
+                            reference: $refund->order_id,
+                            amount: $loyalty_point,
+                            transactionType: 'refund_order',
+                            origin: LedgerOrigin::refund(id: $refund->id, by: LedgerActor::Seller),
+                        );
+                    }
+                }
+
+                $order_details->save();
+
+                $refund->status = $request->refund_status;
+                $refund->change_by = 'seller';
+                $refund->save();
+                $refund_status->save();
+
+                return true;
+            };
+
+            try {
+                $decided = DB::transaction($decide);
+            } catch (OrderPaidBackByItsCancellationException) {
+                return response()->json(['message' => translate('the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_refunded_again')], 302);
             }
 
-            $order_details->save();
-
-            $refund->status = $request->refund_status;
-            $refund->change_by = 'seller';
-            $refund->save();
-            $refund_status->save();
+            if (!$decided) {
+                return response()->json(['message' => 'refunded status can not be changed!!'], 302);
+            }
 
             // Approving a refund on a physical product means goods are coming back. `ReturnLogisticsService` was written to open that
             // return "from whichever surface approved it" and this route was not one of them, so a refund approved from the older seller

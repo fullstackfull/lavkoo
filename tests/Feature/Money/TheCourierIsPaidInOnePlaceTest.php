@@ -24,7 +24,13 @@ class TheCourierIsPaidInOnePlaceTest extends TestCase
 
     private const THE_CREDIT = 'creditTheDelivery(';
 
-    private const THE_CLAIM = 'claimOrderStatus';
+    /** The conditional write that moves an order's status, as a CALL: a comment that names it claims nothing. */
+    private const THE_CLAIM = '->claimOrderStatus(';
+
+    /** How a screen claims a move: by itself, or through the one service that claims it and pays back what a cancellation owes. */
+    private const THE_CLAIMS = [self::THE_CLAIM, '->claimAndPay(', '->claimAMoveThatPays('];
+
+    private const THE_SERVICE_THAT_CLAIMS_FOR_A_SCREEN = 'app/Services/Refund/CancellationRefund.php';
 
     /** How a delivery's ledger row is filed, wherever it is filed from. */
     private const FILES_A_DELIVERY_ROW = "transactionType: 'deliveryman_charge'";
@@ -60,12 +66,18 @@ class TheCourierIsPaidInOnePlaceTest extends TestCase
     public function test_every_surface_claims_the_move_before_it_pays_for_it(string $surface): void
     {
         $source = $this->sourceOf($surface);
-        $claimedAt = strpos($source, self::THE_CLAIM);
+        $claimedAt = array_filter(array_map(static fn (string $claim): int|false => strpos($source, $claim), self::THE_CLAIMS), is_int(...));
         $paidAt = strpos($source, self::THE_CREDIT);
 
-        $this->assertIsInt($claimedAt, $surface . ' pays a delivery and never claims the move that pays it');
+        $this->assertNotSame([], $claimedAt, $surface . ' pays a delivery and never claims the move that pays it');
         $this->assertIsInt($paidAt, $surface . ' does not pay a delivery at all');
-        $this->assertLessThan($paidAt, $claimedAt, $surface . ' pays the courier before it has claimed the move to delivered');
+        $this->assertLessThan($paidAt, min($claimedAt), $surface . ' pays the courier before it has claimed the move to delivered');
+    }
+
+    /** What a panel is given back as claimed has to be the same conditional write, or the panels would have stopped claiming at all. */
+    public function test_the_service_a_screen_claims_through_makes_that_claim_itself(): void
+    {
+        $this->assertStringContainsString(self::THE_CLAIM, $this->sourceOf(self::THE_SERVICE_THAT_CLAIMS_FOR_A_SCREEN));
     }
 
     #[DataProvider('everySurfaceThatPaysACourier')]

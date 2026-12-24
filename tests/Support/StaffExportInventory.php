@@ -52,8 +52,8 @@ final class StaffExportInventory
             'reason' => 'The delivery-man list and the order-history export both read orders (`list:orders`), so each file holds the employee\'s orders only.',
         ],
         'App\Http\Controllers\Admin\Deliveryman\DeliverymanWithdrawController' => [
-            'class' => self::OUT, 'slice' => 'owner',
-            'reason' => 'A delivery man\'s withdrawal names no order and no country: it is money paid to a person for work across whatever markets they delivered in, and splitting it is the owner\'s decision 15 rather than a narrowing anybody can write today.',
+            'class' => self::SCOPED, 'slice' => 'slice 3',
+            'reason' => 'With the money switch on the file holds the withdrawals of riders in the currencies whose every market is the employee\'s, by the rule their decision follows (StaffCountryRiderMoneyScope), and none that names no currency. With that switch off, as it ships, it holds every rider\'s.',
         ],
         'App\Http\Controllers\Admin\Employee\CustomRoleController' => [
             'class' => self::NOT_NEEDED, 'slice' => null,
@@ -173,7 +173,7 @@ final class StaffExportInventory
         ],
         'App\Http\Controllers\Admin\Vendor\VendorController' => [
             'class' => self::SCOPED, 'slice' => 'slice 3',
-            'reason' => 'The orders of one vendor and the vendor list are narrowed through the orders. The WITHDRAW export is not, and the rule says so (`none`): a vendor\'s withdrawal carries no country, the same open question as the delivery man\'s, so this entry names which of its three files is still every market\'s.',
+            'reason' => 'The orders of one vendor and the vendor list are narrowed through the orders. The WITHDRAW export holds, with the money switch on, the requests of the shops of the employee\'s markets, by the rule their decision follows (`list:seller_withdraws`); with that switch off, as it ships, it holds every shop\'s.',
         ],
         'Modules\Blog\app\Http\Controllers\Admin\BlogDownloadAppController' => [
             'class' => self::NOT_NEEDED, 'slice' => null,

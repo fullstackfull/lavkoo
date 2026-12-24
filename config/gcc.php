@@ -83,6 +83,12 @@ return [
         |   - a seller's withdrawal request may be opened and decided only when the shop's market is one of the employee's. Which market a
         |     shop's money belongs to is `SellerMarketScope`'s rule, read and not restated; while the seller market grants are off -- every
         |     installation today -- a shop's money is the DEFAULT storefront's, so a one-market platform keeps working;
+        |   - a rider's withdrawal request, and a hand-over of the cash a rider holds, belong to the market whose currency they name: the lists,
+        |     the export, the screens and the decision answer the employee of that market, and where two markets share a currency, the
+        |     employee who has every one of them. A request that names no currency belongs to no market and is refused, which is every one
+        |     filed while `gcc.couriers.cash_is_kept_per_currency` is off;
+        |   - the list and the export of the sellers' withdrawal requests hold the requests the employee may decide;
+        |   - the rules of a wallet bonus are refused: a bonus is one rule for every market's customers;
         |   - a hand-made wallet credit is refused. `users.wallet_balance` is ONE global balance and a customer belongs to no market in this
         |     schema, so there is no market such a credit could be checked against, and a platform-wide money write is not an act of one
         |     market. The per-market accounts of GCC-15 are what would change that answer, and they are dormant.
@@ -372,6 +378,25 @@ return [
         // currency key in `analytics_sessions`, `analytics_visitors` and `analytics_campaigns`; that is the owner's and is written up in
         // docs/gcc/SELLER-REVENUE-ACROSS-CURRENCIES.md.
         'revenue_by_currency' => filter_var(env('GCC_SELLER_REVENUE_BY_CURRENCY', false), FILTER_VALIDATE_BOOLEAN),
+
+        // Whether every person of a shop -- its owner and each staff member -- is alerted on phones and browsers of their own (K-17).
+        //
+        // Off by default, and off is today's platform in every detail: a shop has the one phone and the one browser its own row names
+        // (`sellers.cm_firebase_token`, `cm_firebase_token_web`), only the owner may register them, and a staff member who tries is refused. No
+        // push and no query differs, because `App\Services\Marketplace\SellerDevices::isOn()` reads this before it asks the database anything.
+        // The same holds with it on before the migration of `seller_devices` has run, except that this one question is then asked.
+        //
+        // With it on, the seller app and the vendor panel register the device in the hand of WHOEVER is signed in, on a row of its own, and a push
+        // goes to the devices of the people who may read what it is about: `App\Services\Notification\SellerPhones` asks each person's role and
+        // markets as the push is written. So a member who was switched off, a role that was narrowed and a market that was taken away each silence
+        // a phone at once. That holds for the owner too: a shop that is no longer approved, and a market its grant does not hold, ring nobody.
+        // Order, chat, product and payout alerts, which reach the phone of the shop's row alone today, then reach the owner's browser as well, and
+        // a request to restock a product is told to the shop for the first time.
+        //
+        // Setting it back to `false` reverses it at once: the shop's row still names the owner's phone, because it goes on being written and is
+        // never emptied. The rows of the others stay where they are and are not read. Whoever signs out while it is off is not noticed, so empty
+        // `seller_devices` before turning it on again: every phone registers itself the next time its app is opened.
+        'staff_phones' => filter_var(env('GCC_SELLER_STAFF_PHONES', false), FILTER_VALIDATE_BOOLEAN),
 
         // Whether a seller's customer lookups answer only with the customers that shop has SERVED or ADDED (A2-10).
         //
@@ -938,11 +963,15 @@ return [
             // Off by default: a refund gives back exactly what it gives back today — the stored amount of the refund converted at the rate of the day it
             // is paid out. When it is on, a refund gives back its share of the payment the customer actually made, in the currency that payment was taken
             // in, and the merchant account that took it is what the payout is worked out from (App\Services\Storefront\RefundPayout). The rate of the
-            // day is not an input while it is on.
+            // day is not an input while it is on. It acts only while `payment_accounts.enabled` is on as well.
             //
-            // Which of the two a refund SHOULD give back after the rates or the settings have moved is the owner's decision and the finance review's, and
-            // it has not been taken; nor has whether credit notes exist, nor whether a refund may only ever return to the original merchant account. The
-            // mechanism is built and left off until it is. Read docs/gcc/ for D1-10 before turning it on.
+            // A refund at the desk, the return of an order edit and a cancellation are one kind of money and give it back out of one account: what each
+            // payment of the order covered when it was taken (`order_payment_shares`), less everything that has come back since, through a gateway
+            // included. An order paid before that was recorded is worked out from the one payment its reference names, and the return of an edit of
+            // such an order stays the stored amount. The record itself is written whatever this says, because it cannot be made afterwards.
+            //
+            // The owner's rule is that a refund follows the original payment, with no loss and no duplication; turning it on for a store is still the
+            // owner's, with the finance review. To take it back, set it to false: every path is the one above again, and what was recorded stays.
             'from_original_payment' => filter_var(env('GCC_REFUND_FROM_ORIGINAL_PAYMENT', false), FILTER_VALIDATE_BOOLEAN),
         ],
         // The language a market writes in to a recipient who has chosen none (A1-17). EMPTY as it ships, so every market answers nothing and a
@@ -1155,6 +1184,14 @@ return [
         // (RefundReversalService), so this is about the rows that are already there: the `refund` and `return_adjustment` entries of each `refund_order_details` reference
         // have to carry the currency of the `order_details` earning of the same line, and be relabelled where they do not.
         'keyed_by_entity_and_currency' => filter_var(env('GCC_LEDGER_KEYED_BY_ENTITY_AND_CURRENCY', false), FILTER_VALIDATE_BOOLEAN),
+
+        // Whether the seller's ledger follows an order that is edited. Off by default, and off means the platform of today: the ledger, the statement, the
+        // reconciliation and the commission of the breakdown state a sale as it was placed, while the order, its payment and the shop's wallet state it as it was
+        // edited. When it is on, an edit that is saved writes the difference as entries of its own (the earning and the commission, a credit or a debit each), in the
+        // edit's own transaction and once per edit, and the commission recorded for the line moves with it (App\Services\Marketplace\TheLedgerFollowsAnEdit). No entry
+        // is rewritten, and an order edited while it was off is left as it stands until it is edited again. It needs the table `order_item_commission_edits`; until its
+        // migration has run it does nothing. To reverse: GCC_LEDGER_FOLLOWS_AN_EDIT=false. Entries already written stay, because the wallet was paid by them.
+        'follows_an_edit' => filter_var(env('GCC_LEDGER_FOLLOWS_AN_EDIT', false), FILTER_VALIDATE_BOOLEAN),
 
         // The same question about the PLATFORM's own wallet (E-17.3). `admin_wallets` has held one row since the platform was built -- `admin_id` 1 -- and
         // every figure on it is a running total: commission earned, inhouse earning, delivery charge earned, tax collected, pending amount and withdrawn.
@@ -1404,6 +1441,15 @@ return [
             'GCC_HOW_A_TILL_COUNTS_A_SALE',
             App\Services\Pos\HowATillCountsASale::AS_EACH_TILL_DOES_TODAY,
         ),
+
+        // Whether a sale at a shop's till that the customer paid from their wallet is owed to the shop. Off by default, and off means the platform of today: the
+        // wallet is debited, the platform keeps the money and nothing records that the shop is owed it. When it is on, the till writes what a website order paid in
+        // advance writes: a transaction row on hold and the same amount in the platform's pending money. It is settled at delivery, or at once where the goods were
+        // handed over at the counter; a cancellation closes the row and a refund charges the shop (App\Services\Settlement\AWalletSaleAtAShopsTill). No commission is
+        // taken, because no till charges one. The setting is asked only when a sale is written. Sales made before are never paid out by it:
+        // `php artisan pos:wallet-sales-owed` lists what is owed for them and changes nothing.
+        // To reverse: GCC_POS_WALLET_SALE_IS_OWED_TO_THE_SHOP=false. Rows already written still settle.
+        'a_wallet_sale_is_owed_to_the_shop' => filter_var(env('GCC_POS_WALLET_SALE_IS_OWED_TO_THE_SHOP', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'refunds' => [
@@ -1425,21 +1471,37 @@ return [
             App\Services\Marketplace\WhatAReturnWithNoLineRestocks::AS_TODAY,
         ),
 
-        // Whether cancelling an order pays the customer's wallet back (E-13, finding E04-F10). Today a POS sale paid with the wallet refunds
-        // itself and any other wallet-paid order does not: the customer keeps waiting until somebody refunds it by hand. Each answer has a
-        // cost -- automatic means an operator's click moves money, manual means a forgotten refund stays with the platform -- so it is the
-        // owner's decision: docs/gcc/OPEN-FINANCIAL-DECISIONS.md section 3.
+        // Whether cancelling an order pays the customer's wallet back (E-13, finding E04-F10; e:331). Today a POS sale paid with the wallet
+        // refunds itself and any other wallet-paid order does not: the customer keeps waiting until somebody refunds it by hand. Each answer
+        // has a cost -- automatic means an operator's click moves money, manual means a forgotten refund stays with the platform -- so it is
+        // the owner's decision: docs/gcc/OPEN-FINANCIAL-DECISIONS.md section 3.
         //
         //   'manual_as_today'          the default: only a POS wallet sale refunds itself, exactly as the platform runs now
-        //   'every_paid_cancellation'  option A: any cancelled order with money on it pays the wallet back, whatever it was paid with
-        //   'wallet_payments_only'     option C: automatic for a wallet payment, by hand where the money must return the way it came in
+        //   'every_paid_cancellation'  option A: any cancelled order that was paid gives the wallet all it still holds, whatever paid for it
+        //   'wallet_payments_only'     option C: what came out of the wallet goes back into it by itself, and what came in any other way is
+        //                              given back by hand, the way it came in
         //
-        // Paying once per cancellation holds under every value: the status claim decides it (RF-04), not the setting. An unrecognised value
-        // is read as the default.
+        // Under either option it is one rule for the six places that can cancel an order: both panels, both seller APIs (the newer one on two
+        // screens) and the delivery-man app. Under the default the seller APIs and the delivery-man app give nothing back, a counter sale
+        // included, as they never have.
+        //
+        // Four things hold under every value, because none of them is a choice: an order is paid back ONCE, so one whose payment has gone
+        // back is not reopened and no refund request on it is marked refunded; what the refund desk gave back before the cancellation comes
+        // off first; a guest's order never pays a wallet; and a credit the wallet refuses is told to whoever cancelled the order and written
+        // in the audit trail. An unrecognised value is read as the default.
         'when_a_cancellation_refunds_the_wallet' => env(
             'GCC_CANCELLATION_REFUNDS_THE_WALLET',
             App\Services\Refund\WhenACancellationRefundsTheWallet::MANUAL_AS_TODAY,
         ),
+
+        // Whether a refund gives the shop's wallet back the commission of what was refunded. Off by default, and off means the platform of today: the wallet is
+        // charged everything the customer gets back and is left paying commission on goods it took back, while its ledger is given that commission. When it is on, the
+        // wallet gets back what the ledger does, never more than the order was charged, and the platform's own commission goes down by the same amount
+        // (App\Services\Refund\TheCommissionOfARefund). The refund of a line sold with a coupon the shop bears then takes the whole line off the ledger, coupon and
+        // all, because the shop never had that money. Refunds paid before are not touched, and no later refund makes up for them. It needs the column
+        // `refund_transactions.commission_given_back`; until its migration has run it does nothing. To reverse: GCC_REFUND_GIVES_THE_COMMISSION_BACK=false. What was
+        // given back stays given.
+        'the_shop_gets_the_commission_back' => filter_var(env('GCC_REFUND_GIVES_THE_COMMISSION_BACK', false), FILTER_VALIDATE_BOOLEAN),
 
         // Whether a gateway refund is counted in the smallest coin its currency actually has (D2-10). The rule is the decision "An amount is stored
         // and compared in its own currency's minor unit (d:614)" in docs/gcc/DECISIONS.md, which covers this row and the two payment rows below.
@@ -1523,6 +1585,22 @@ return [
             'GCC_WHAT_A_REFERRAL_REWARD_PAYS',
             App\Services\Referral\WhatAReferralRewardPays::ONE_FIGURE_FOR_EVERY_WRITER,
         ),
+    ],
+
+    'couriers' => [
+        // Whether what a rider earned and the cash they hold are kept in EACH CURRENCY the orders were in (i:140, GCC-15). Off by default, and off means the
+        // platform of today: one wallet, to which every delivery adds, so 10.500 dinars and 100 riyals make 110.500 of nothing. When it is on, an order
+        // sold in another currency is added to the rider's balance in that currency (`deliveryman_balances`), and the wallet row every rider has goes on
+        // being the platform's own money, with every balance already on it left as it stands. A hand-over of cash and a withdrawal name ONE currency and are
+        // checked against, and taken off, that one; the push to the rider prints its sign and its decimals; the panels, the exports and the apps show a
+        // line for each currency held, and no figure is the sum of two.
+        //
+        // It is dormant until `2027_03_11_100000_keep_a_riders_money_in_each_currency` has run. Anything but true reads as off.
+        //
+        // To reverse it, settle first and switch after: collect the cash and decide the withdrawals of every balance in another currency, then turn it
+        // off. The screens read the wallet alone again, so a balance left behind is kept on its row but shown nowhere. A withdrawal already filed in
+        // another currency is still settled in it.
+        'cash_is_kept_per_currency' => filter_var(env('GCC_COURIERS_CASH_IS_KEPT_PER_CURRENCY', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'coupons' => [

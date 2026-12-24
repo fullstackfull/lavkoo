@@ -39,7 +39,7 @@ use App\Services\Loyalty\WhatAPointIsWorth;
  * rules of {@see WhatAPointIsWorth}; and a referral reward at the sites that hand over the raw setting, for as long as
  * {@see \App\Services\Referral\WhatAReferralRewardPays} is told to keep them apart -- that is its own setting and this one never
  * overrides it. A top-up is not here either: what a payment is worth goes in as stored under every reading, because it is the same figure.
- * And the refund of a CANCELLED order asks {@see \App\Services\Refund\WhenACancellationRefundsTheWallet}, not this class.
+ * And a CANCELLED order gives back what was taken for it, as it stands and under every reading ({@see \App\Services\Refund\CancellationRefund}).
  */
 final class HowAStoredFigureReachesTheWallet
 {

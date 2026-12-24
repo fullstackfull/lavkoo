@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Vendor\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Seller;
 use App\Models\SellerStaff;
+use App\Services\Marketplace\SellerDevices;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -75,8 +76,9 @@ class StaffLoginController extends Controller
         return redirect()->route('vendor.dashboard.index');
     }
 
-    public function logout(): RedirectResponse
+    public function logout(SellerDevices $devices): RedirectResponse
     {
+        $devices->letGoOfThisBrowser(sellerId: (int) Auth::guard('seller')->id(), staffId: session('seller_staff_id'));
         session()->forget('seller_staff_id');
         Auth::guard('seller')->logout();
 

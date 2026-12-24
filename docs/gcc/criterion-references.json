@@ -1,6 +1,9 @@
 {
     "prefix_length": 60,
     "references": {
+        "docs/gcc/D1-10-REFUND-FROM-ORIGINAL-PAYMENT.md": {
+            "d:241": "A refund made through the flow after an exchange-rate or set"
+        },
         "docs/gcc/DECISIONS.md": {
             "a:211": "A Storefront has an identity distinct from its Country (The ",
             "a:234": "Ledgers, coupons, banners, shipping methods, flash deals and",
@@ -14,8 +17,10 @@
             "b:52": "Every price writer (admin, seller v2/v3, bulk price job, aut",
             "c:350": "The currency stamped on a provider fulfillment is the order'",
             "c:353": "The Saudi account keeps today's values as explicit per-accou",
+            "d:145": "Invoice, e-mail, export and courier-cash figures use the ord",
             "d:146": "KWD, BHD and OMR amounts keep three decimals through order, ",
             "d:238": "The refund flow uses it, so that a refund is not re-converte",
+            "d:241": "A refund made through the flow after an exchange-rate or set",
             "d:360": "A guest order, cart or address cannot be reached by knowing ",
             "d:383": "Order creators outside the storefront (admin, vendor, seller",
             "d:424": "A return whose success is not 'true' marks nothing paid and ",
@@ -45,10 +50,12 @@
             "g:254": "The same employee holds module permissions per country (role",
             "g:255": "An employee is scoped by legal entity as well as by country ",
             "g:297": "A critical admin action (role or module change, staff-scope ",
+            "g:298": "Withdrawal and payout approvals, wallet adjustments and coup",
             "g:341": "Legacy gateway and SMS credentials are masked in the admin f",
             "g:342": "A restricted employee reaches only the gateway, channel, pro",
             "h:105": "An address in each of the other five countries is checked ag",
             "i:113": "The topics Saudi apps already hold keep receiving messages (",
+            "i:140": "Amounts shown in a push (cash collect, due payment, refund) ",
             "i:181": "A marketing send is skipped for a customer with no consent f",
             "i:184": "Withdrawing consent stops the next send of the same schedule",
             "i:636": "The marketplace order materializer follows the owner's rule,",
@@ -56,6 +63,7 @@
             "i:683": "Every change made through the panel is permission-gated and ",
             "j:426": "Points are earned in the storefront the order was placed in,",
             "k:318": "The shipped version clears the live published minimum, so lo",
+            "k:391": "Staff devices have their own push tokens, or the owner accep",
             "k:467": "How long a sale may wait before the app gives up on it (An o",
             "k:468": "Who may remove a failed sale (An open decision of the financ",
             "l:231": "Alerts for payment, webhook, integration, oversell and appro",
@@ -467,9 +475,12 @@
         "docs/gcc/tracker/axis-d-orders-checkout-and-payments.md": {
             "d:144": "The unit of the stored amounts is explicit and equals the or",
             "d:146": "KWD, BHD and OMR amounts keep three decimals through order, ",
+            "d:241": "A refund made through the flow after an exchange-rate or set",
             "d:383": "Order creators outside the storefront (admin, vendor, seller",
             "d:424": "A return whose success is not 'true' marks nothing paid and ",
             "d:466": "A BNPL method is offered only where the storefront's account",
+            "d:467": "A BNPL order is created only after the provider reports an a",
+            "d:468": "Capture, cancel and partial refund are recorded per attempt ",
             "d:614": "Amounts are stored and compared in each currency's minor uni",
             "d:637": "Paymob: a return is accepted only after the provider confirm",
             "d:77": "The invoice is numbered per entity, with Saudi order numbers",
@@ -510,6 +521,7 @@
         },
         "docs/gcc/tracker/axis-k-flutter-seller-app.md": {
             "g:254": "The same employee holds module permissions per country (role",
+            "k:391": "Staff devices have their own push tokens, or the owner accep",
             "k:413": "Shop banner and logo rules in registration and shop update d",
             "k:484": "Pausing one market does not replace the whole seller app (By"
         },

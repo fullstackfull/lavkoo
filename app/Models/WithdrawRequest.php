@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\StaffCountryPayoutScope;
+use App\Models\Scopes\StaffCountryRiderMoneyScope;
+use App\Services\Staff\StaffCountryScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -57,6 +60,12 @@ class WithdrawRequest extends Model
         'approved' => 'integer',
         'request_method_type' => 'string',
     ];
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new StaffCountryPayoutScope(subject: StaffCountryScope::SUBJECT_SELLER_WITHDRAWS));
+        static::addGlobalScope(new StaffCountryRiderMoneyScope());
+    }
 
     /** A delivery man's request carries the seller's id too, but it is paid out of the delivery man's wallet, not the seller's. */
     public function scopeOfSeller($query, int|string $sellerId): void

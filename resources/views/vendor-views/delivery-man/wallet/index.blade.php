@@ -35,7 +35,7 @@
                         <div class="card h-100 d-flex justify-content-center align-items-center">
                             <div class="card-body d-flex flex-column gap-10 align-items-center justify-content-center">
                                 <img width="48" src="{{dynamicAsset(path: 'public/assets/back-end/img/cc.png')}}" alt="">
-                                <h3 class="for-card-count mb-0 fz-24">{{ $deliveryMan->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount:$deliveryMan->wallet->cash_in_hand), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount: 0, currencyCode: getCurrencyCode()) }}</h3>
+                                <h3 class="for-card-count mb-0 fz-24">{{ riderMoneyOfEach(account: $riderAccount ?? null, figure: 'cash_in_hand') ?? ($deliveryMan->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount:$deliveryMan->wallet->cash_in_hand), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount: 0, currencyCode: getCurrencyCode())) }}</h3>
                                 <div class="font-weight-bold text-capitalize mb-30">
                                     {{translate('cash_in_hand')}}
                                 </div>
@@ -49,7 +49,7 @@
                                 <div class="card card-body h-100 justify-content-center py-5">
                                     <div class="d-flex gap-2 justify-content-between align-items-center">
                                         <div class="d-flex flex-column align-items-start">
-                                            <h3 class="mb-1 fz-24">{{ $deliveryMan->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount:$deliveryMan->wallet->current_balance), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount:0, currencyCode: getCurrencyCode())}}</h3>
+                                            <h3 class="mb-1 fz-24">{{ riderMoneyOfEach(account: $riderAccount ?? null, figure: 'current_balance') ?? ($deliveryMan->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount:$deliveryMan->wallet->current_balance), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount:0, currencyCode: getCurrencyCode())) }}</h3>
                                             <div class="text-capitalize mb-0">{{translate('Current_Balance')}}</div>
                                         </div>
                                         <div>
@@ -62,7 +62,7 @@
                                 <div class="card card-body h-100 justify-content-center py-5">
                                     <div class="d-flex gap-2 justify-content-between align-items-center">
                                         <div class="d-flex flex-column align-items-start">
-                                            <h3 class="mb-1 fz-24">{{ $deliveryMan->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount:$deliveryMan->wallet->total_withdraw), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount:0, currencyCode: getCurrencyCode())}}</h3>
+                                            <h3 class="mb-1 fz-24">{{ riderMoneyOfEach(account: $riderAccount ?? null, figure: 'total_withdraw') ?? ($deliveryMan->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount:$deliveryMan->wallet->total_withdraw), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount:0, currencyCode: getCurrencyCode())) }}</h3>
                                             <div class="text-capitalize mb-0">{{translate('total_withdrawn')}}</div>
                                         </div>
                                         <div>
@@ -75,7 +75,7 @@
                                 <div class="card card-body h-100 justify-content-center py-5">
                                     <div class="d-flex gap-2 justify-content-between align-items-center">
                                         <div class="d-flex flex-column align-items-start">
-                                            <h3 class="mb-1 fz-24">{{$deliveryMan->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount:$deliveryMan->wallet->pending_withdraw), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount:0, currencyCode: getCurrencyCode())}}</h3>
+                                            <h3 class="mb-1 fz-24">{{ riderMoneyOfEach(account: $riderAccount ?? null, figure: 'pending_withdraw') ?? ($deliveryMan->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount:$deliveryMan->wallet->pending_withdraw), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount:0, currencyCode: getCurrencyCode())) }}</h3>
                                             <div class="text-capitalize mb-0">{{translate('pending_withdraw')}}</div>
                                         </div>
                                         <div>
@@ -89,7 +89,7 @@
                                     <div class="d-flex gap-2 justify-content-between align-items-center">
                                         <div class="d-flex flex-column align-items-start">
                                             <h3 class="mb-1 fz-24">
-                                                {{ empty($withdrawableBalance) ? setCurrencySymbol(amount: 0, currencyCode: getCurrencyCode()) : setCurrencySymbol(amount: usdToDefaultCurrency(amount: $withdrawableBalance), currencyCode: getCurrencyCode()) }}
+                                                {{ riderMoneyOfEach(account: $riderAccount ?? null, figure: 'withdrawable_balance') ?? (empty($withdrawableBalance) ? setCurrencySymbol(amount: 0, currencyCode: getCurrencyCode()) : setCurrencySymbol(amount: usdToDefaultCurrency(amount: $withdrawableBalance), currencyCode: getCurrencyCode())) }}
                                             </h3>
                                             <div class="text-capitalize mb-0">{{translate('withdrawable_balance')}}</div>
                                         </div>
@@ -185,7 +185,7 @@
                         <div class="d-flex flex-wrap gap-2 mt-3 title-color" id="chosen_price_div">
                             <div class="product-description-label">{{translate('total_Cash_In_Hand')}}: </div>
                             <div class="product-price">
-                                <strong>{{ $deliveryMan->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount:$deliveryMan->wallet->cash_in_hand), currencyCode: getCurrencyCode()) : 0  }}</strong>
+                                <strong>{{ riderMoneyOfEach(account: $riderAccount ?? null, figure: 'cash_in_hand') ?? ($deliveryMan->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount:$deliveryMan->wallet->cash_in_hand), currencyCode: getCurrencyCode()) : 0) }}</strong>
                             </div>
                         </div>
                     </div>

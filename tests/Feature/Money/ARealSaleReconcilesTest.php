@@ -39,6 +39,7 @@ class ARealSaleReconcilesTest extends ApiAddressTestCase
 
         $this->buildOrderCurrencySurfaceWorld();
         $this->createRefundWorld();
+        $this->createTheLedgerOfTheCustomersWallet();
         $this->runOrderMoneyRowCurrencyMigration();
         $this->createPaymentRequestsTable();
     }

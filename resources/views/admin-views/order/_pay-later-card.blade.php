@@ -103,6 +103,7 @@
                                max="{{ $promise->capturableRemainder() }}" value="{{ $payLaterDesk->amountToCapture($paidLater) }}">
                         <span class="input-group-text">{{ $promiseCurrency }}</span>
                     </div>
+                    <x-k.step-up id="pay-later-capture" />
                     <button class="btn btn-primary btn-sm w-100" type="submit">{{ translate('capture_this_amount') }}</button>
                 </form>
             @endif
@@ -119,6 +120,7 @@
                         <span class="input-group-text">{{ $promiseCurrency }}</span>
                     </div>
                     <input class="form-control form-control-sm mb-1" name="reason" maxlength="255" placeholder="{{ translate('Refund_reason') }}">
+                    <x-k.step-up id="pay-later-refund" :asks="app(\App\Services\Approvals\RefundApproval::class)->aPayLaterRefundMayWait($promise)" />
                     <button class="btn btn-outline-danger btn-sm w-100" type="submit">{{ translate('refund') }}</button>
                 </form>
             @endif
@@ -128,6 +130,7 @@
                       onsubmit="return confirm(@js(translate('Are_you_sure')))">
                     @csrf
                     <input type="hidden" name="request_key" value="{{ \Illuminate\Support\Str::uuid() }}">
+                    <x-k.step-up id="pay-later-cancel" />
                     <button class="btn btn-outline-danger btn-sm w-100" type="submit">{{ translate('cancel_this_payment_at_the_provider') }}</button>
                 </form>
             @endif

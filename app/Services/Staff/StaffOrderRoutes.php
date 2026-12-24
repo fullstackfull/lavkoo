@@ -5,7 +5,9 @@ namespace App\Services\Staff;
 use App\Enums\SessionKey;
 use App\Http\Controllers\Admin\Customer\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\Deliveryman\DeliveryManCashCollectController;
 use App\Http\Controllers\Admin\Deliveryman\DeliveryManController;
+use App\Http\Controllers\Admin\Deliveryman\DeliverymanWithdrawController;
 use App\Http\Controllers\Admin\ExpenseTransactionReportController;
 use App\Http\Controllers\Admin\InhouseProductSaleController;
 use App\Http\Controllers\Admin\Order\DeliverySyriaDispatchController;
@@ -29,6 +31,7 @@ use App\Http\Controllers\Admin\VendorProductSaleReportController;
 use App\Http\Controllers\Admin\Customer\CustomerLoyaltyController;
 use App\Http\Controllers\Admin\Customer\CustomerWalletController;
 use App\Http\Controllers\Admin\Vendor\VendorController;
+use App\Services\DeliveryManBalanceService;
 use App\Services\OrderEditService;
 use Modules\TaxModule\app\Http\Controllers\Admin\Reports\AdminTaxReportController;
 use Modules\TaxModule\app\Http\Controllers\Admin\Reports\VendorTaxReportController;
@@ -60,6 +63,13 @@ use Illuminate\Support\Facades\Session;
  *   line.input:n     one order LINE id in the request: the order it belongs to must be visible; line.route:n one in the path
  *   refund.route:n   one refund request id in the path; refund.input:n one in the request
  *   product.input:n  one product id in the request: it must be one of the employee's (the product screens' rule, for the POS cart and the order edit)
+ *   list:seller_withdraws, list:rider_money
+ *                    it reads the withdrawal requests of shops, or the withdrawals and the cash hand-overs of riders: each row is narrowed by the market of the shop, or by the
+ *                    currency it names
+ *   rider_withdraw.route:n
+ *                    one withdrawal request of a rider in the path; currency.input:n the currency a request names: every market that sells in it must be the employee's
+ *   kept_per_currency
+ *                    a rider's money is kept in each currency, without which no figure of it is one market's
  *   cart             every product in the POS cart that is in use must be one of theirs
  *   edit:n           every product in the edit of the order named by input n must be one of theirs
  *
@@ -87,18 +97,21 @@ final class StaffOrderRoutes
      *   `CustomerWalletController::addFund`  credits a customer's wallet by hand
      *
      * The first two name a market through the SELLER, by the rule `StaffCountryScope::coversEverySeller()` reads from
-     * `SellerMarketScope`. The third names NO market and cannot: `users.wallet_balance` is one global balance, a customer belongs to no
+     * `SellerMarketScope`, and the list and the export of those requests hold the ones the same rule lets the employee decide. The third
+     * names NO market and cannot: `users.wallet_balance` is one global balance, a customer belongs to no
      * market in this schema, and the per-market accounts of GCC-15 are dormant -- so a hand-made credit is a platform act, and the honest
      * scope for an employee of one market is that they may not make it. That is `unavailable`, the same answer this registry already gives
      * a restricted employee for a platform total they cannot be shown a share of.
      *
-     * **Off as it ships, and what is still NOT covered when it is on**, said plainly because a half-closed money gate read as closed is
-     * worse than an open one: the withdraw LIST and its export (`getWithdrawListView`, `exportWithdrawList`) are not narrowed, so a
-     * restricted employee still SEES every market's withdrawal requests and can only decide their own; and three whole screens are outside
-     * this regime altogether, with no scope middleware on them at all -- `Admin\Marketplace\PayoutController` (approve, mark paid, mark
-     * failed, reissue, reject), `Admin\Deliveryman\DeliverymanWithdrawController` and `Admin\Deliveryman\DeliveryManCashCollectController`,
-     * which takes the cash a courier is holding. A delivery man belongs to no market in this schema either, which is why those two are named
-     * here rather than guessed at; the cash screen was the third and went unnamed until the order survey began following a service call.
+     * A rule that adds money to a wallet top-up (`addBonusSetup`, `updateStatus`, `deleteBonus`, `update`) is every market's at once, so
+     * writing one is refused in the same way; the page that shows the rules changes nothing and stays open.
+     *
+     * A RIDER belongs to no market either, but a withdrawal of theirs and a hand-over of the cash they hold name a CURRENCY once a rider's
+     * money is kept in each (`gcc.couriers.cash_is_kept_per_currency`), and a currency is the money of the markets that sell in it:
+     * `StaffCountryScope::coversTheMarketsOfCurrency()`. The lists and the export follow the same rule as the decision. A request that names no
+     * currency is refused, and so is the cash screen while a rider has one wallet for the money of every market.
+     *
+     * The ledger payouts are judged in `StaffMarketplaceRoutes`. Off as it ships.
      *
      * @var array<class-string, array<string, list<string>>>
      */
@@ -106,9 +119,26 @@ final class StaffOrderRoutes
         VendorController::class => [
             'getWithdrawView' => ['seller_payout.route:withdrawId'],
             'withdrawStatus' => ['seller_payout.route:id'],
+            'getWithdrawListView' => ['list:seller_withdraws'],
+            'exportWithdrawList' => ['list:seller_withdraws'],
         ],
         CustomerWalletController::class => [
             'addFund' => ['unavailable'],
+            'addBonusSetup' => ['unavailable'],
+            'updateStatus' => ['unavailable'],
+            'deleteBonus' => ['unavailable'],
+            'update' => ['unavailable'],
+        ],
+        DeliverymanWithdrawController::class => [
+            'index' => ['list:rider_money'],
+            'getFiltered' => ['list:rider_money'],
+            'exportList' => ['list:rider_money'],
+            'getView' => ['rider_withdraw.route:withdraw_id'],
+            'updateStatus' => ['rider_withdraw.route:id'],
+        ],
+        DeliveryManCashCollectController::class => [
+            'index' => ['kept_per_currency', 'list:rider_money'],
+            'getCashReceive' => ['kept_per_currency', 'currency.input:currency_code'],
         ],
     ];
 
@@ -243,6 +273,18 @@ final class StaffOrderRoutes
             'getOrderHistoryListExport' => ['list:orders'],
             'getRatingView' => ['unavailable'],
             'getOrderStatusHistory' => ['order.route:order'],
+        ],
+        // A rider's withdrawals and the cash they hand over name no order. `MONEY_RULES` replaces every one of these while the money switch is on.
+        DeliverymanWithdrawController::class => [
+            'index' => ['none'],
+            'getFiltered' => ['none'],
+            'exportList' => ['none'],
+            'getView' => ['none'],
+            'updateStatus' => ['none'],
+        ],
+        DeliveryManCashCollectController::class => [
+            'index' => ['none'],
+            'getCashReceive' => ['none'],
         ],
         VendorController::class => [
             'index' => ['list:orders'],
@@ -418,6 +460,8 @@ final class StaffOrderRoutes
         return match ($kind) {
             'none', 'list' => true,
             'unavailable' => false,
+            'kept_per_currency' => app(DeliveryManBalanceService::class)->isKeptPerCurrency(),
+            'currency.input' => $scope->coversTheMarketsOfCurrency(currencyCode: $request->input($name)),
             'cart' => self::productsAreCovered(productIds: self::productIdsOfCart(), scope: $scope),
             'edit' => self::productsAreCovered(productIds: self::productIdsOfOrderEdit(orderId: $request->input($name)), scope: $scope),
             default => self::namedIdsAreCovered(request: $request, kind: $kind, name: $name, scope: $scope),
@@ -439,6 +483,7 @@ final class StaffOrderRoutes
             'line' => $scope->coversEveryOrderLine(lineIds: $ids),
             'refund' => $scope->coversEveryRefund(refundIds: $ids),
             'product' => $scope->coversEveryProduct(productIds: $ids),
+            'rider_withdraw' => self::ridersMoneyIsCovered(withdrawIds: $ids, scope: $scope),
             'seller_payout' => self::sellersAreCovered(sellerIds: self::sellersOfVendorWithdraws(withdrawIds: $ids), scope: $scope),
             default => false,
         };
@@ -475,6 +520,24 @@ final class StaffOrderRoutes
         }
 
         return array_values(array_unique(array_map('intval', $sellerIds)));
+    }
+
+    /**
+     * Whether each of these is a RIDER'S withdrawal request that names a currency of the employee's. One that is missing, or is a shop's own, or names none, is
+     * answered like a request that does not exist.
+     *
+     * @param list<int> $withdrawIds
+     */
+    private static function ridersMoneyIsCovered(array $withdrawIds, StaffCountryScope $scope): bool
+    {
+        if (!Schema::hasTable('withdraw_requests') || !Schema::hasColumn('withdraw_requests', 'currency_code')) {
+            return false;
+        }
+
+        $currencies = DB::table('withdraw_requests')->whereIn('id', $withdrawIds)->whereNotNull('delivery_man_id')->pluck('currency_code');
+
+        return $currencies->count() === count($withdrawIds)
+            && $currencies->every(static fn (?string $currencyCode): bool => $scope->coversTheMarketsOfCurrency(currencyCode: $currencyCode));
     }
 
     /** @param list<int>|null $productIds */

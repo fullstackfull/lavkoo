@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\NotificationRequest;
 use App\Models\Notification;
 use App\Services\Notification\BroadcastMarkets;
 use App\Services\NotificationService;
+use App\Services\Notification\SellerPhones;
 use App\Traits\FileManagerTrait;
 use App\Traits\PushNotificationTrait;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -33,6 +34,7 @@ class NotificationController extends BaseController
         private readonly NotificationRepositoryInterface $notificationRepo,
         private readonly NotificationService             $notificationService,
         private readonly BroadcastMarkets                $markets,
+        private readonly SellerPhones                    $sellerPhones,
     )
     {
 
@@ -103,13 +105,7 @@ class NotificationController extends BaseController
 
 
  try {
-            $sellerTokens = \App\Models\Seller::where('status', 'approved')
-                ->whereNotNull('cm_firebase_token')
-                ->where('cm_firebase_token', '!=', '')
-                ->pluck('cm_firebase_token')
-                ->toArray();
-
-            $this->sendPushNotificationToMultipleDevices($sellerTokens, [
+            $this->sendPushNotificationToMultipleDevices($this->sellerPhones->tokensOfEveryShop(markets: $markets), [
                 'title'       => (string) $notification['title'],
                 'description' => (string) $notification['description'],
                 'image'       => is_string($notification['image'] ?? null) ? $notification['image'] : '',

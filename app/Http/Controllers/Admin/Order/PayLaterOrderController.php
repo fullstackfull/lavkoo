@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Order;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Models\Order;
+use App\Services\Approvals\RefundApproval;
 use App\Services\Payments\Bnpl\BnplOperationResult;
 use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Payments\Bnpl\BnplPaidOrder;
@@ -27,7 +28,7 @@ class PayLaterOrderController extends Controller
 
     private const AN_AMOUNT = ['amount' => 'required|string|max:32'];
 
-    public function __construct(private readonly BnplOrderDesk $desk)
+    public function __construct(private readonly BnplOrderDesk $desk, private readonly RefundApproval $approval)
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
     }
@@ -52,6 +53,13 @@ class PayLaterOrderController extends Controller
     {
         $paid = $this->orderPaidLater($id);
         $asked = $request->validate(self::MADE_WITH_THE_FORM + self::AN_AMOUNT + ['reason' => 'nullable|string|max:255']);
+
+        if ($this->desk->wouldAskForTheRefund(paid: $paid, amount: $asked['amount'], requestKey: $asked['request_key'])
+            && $waits = $this->approval->whyAPayLaterRefundWaits(request: $request, promise: $paid->promise, amount: $asked['amount'], order: $paid->order)) {
+            ToastMagic::warning($waits);
+
+            return back();
+        }
 
         return $this->say($this->desk->refund(
             paid: $paid,

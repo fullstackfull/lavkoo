@@ -30,9 +30,11 @@ use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Customer\HowAStoredFigureReachesTheWallet;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Services\Marketplace\RestockBudget;
+use App\Services\Marketplace\TheLedgerFollowsAnEdit;
 use App\Services\OrderEditService;
 use App\Services\Payments\GatewayCurrencySupport;
 use App\Services\Payments\PaymentMethodsOnTheRoute;
+use App\Services\Payments\WhatAPaymentCovered;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Storefront\StorefrontCurrency;
@@ -710,7 +712,7 @@ trait OrderEditManager
 
         self::addAndUpdateProductsInOrderDetails(order: $order, editedOrder: $editedOrder, taxSummary: $editOrderSummary['tax_summary']);
 
-        OrderEditHistory::create([
+        $edit = OrderEditHistory::create([
             'order_id' => $order['id'],
             'edit_by' => $data['edit_by'],
             'edited_user_id' => $data['edited_user_id'],
@@ -733,6 +735,8 @@ trait OrderEditManager
             'delivery_charge' => $orderData['shipping_cost'] - $orderData['extra_discount'],
             'tax' => $orderData['total_tax_amount'],
         ]);
+
+        app(TheLedgerFollowsAnEdit::class)->record(orderId: $order['id'], editId: $edit->id);
     }
 
     /** Sent once the edit is committed: a listener, or a queued job, that ran before it would read an order that is not edited yet, or never will be. */
@@ -951,6 +955,12 @@ trait OrderEditManager
                     'order_amount' => $lockedOrder['order_amount'] + $dueAmount,
                     'payment_status' => 'paid'
                 ]);
+                app(WhatAPaymentCovered::class)->ofADue(
+                    orderId: $lockedOrder['id'],
+                    due: $dueAmount,
+                    paidBy: WhatAPaymentCovered::WALLET,
+                    paymentId: $debit->getKey(),
+                );
 
                 return ['status' => true, 'message' => translate('Payment_Successful')];
             });

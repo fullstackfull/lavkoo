@@ -152,6 +152,8 @@ return Application::configure(basePath: dirname(__DIR__))
             // Enforced on the route, never by hiding a menu item.
             'seller_can' => \App\Http\Middleware\EnsureSellerPermission::class,
             'seller_owner' => \App\Http\Middleware\EnsureSellerIsOwner::class,
+            // Any person of the shop while each has phones of their own, and the owner alone while the shop has one.
+            'seller_phone' => \App\Http\Middleware\EnsureSellerMayRegisterAPhone::class,
             // Declared on the authenticated seller group, so a market a request names is checked against the grant on every
             // route inside it rather than on the ones somebody remembered (K-09).
             'seller_market' => \App\Http\Middleware\EnforceSellerMarketScope::class,

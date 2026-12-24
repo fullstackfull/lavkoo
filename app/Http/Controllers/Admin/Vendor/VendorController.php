@@ -8,6 +8,7 @@ use App\Contracts\Repositories\DeliveryCountryCodeRepositoryInterface;
 use App\Contracts\Repositories\OrderEditHistoryRepositoryInterface;
 use App\Enums\GlobalConstant;
 use App\Enums\PagedList;
+use App\Enums\SellerPushSubject;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Http\Requests\Admin\VendorAddRequest;
 use App\Models\VendorLedgerEntry;
@@ -16,6 +17,7 @@ use App\Services\DeliveryCountryCodeService;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\VendorLedger;
 use App\Services\Money\WhatABalanceIsCountedIn;
+use App\Services\Notification\SellerPhones;
 use App\Services\OrderEditService;
 use App\Services\OrderService;
 use App\Traits\OrderEditManager;
@@ -101,6 +103,7 @@ class VendorController extends BaseController
         private readonly SensitiveAdminAction                     $sensitive,
         private readonly AuditLogger                              $audit,
         private readonly WhatABalanceIsCountedIn                  $countedIn,
+        private readonly SellerPhones                             $sellerPhones,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -867,8 +870,14 @@ class VendorController extends BaseController
             return redirect()->route('admin.vendors.withdraw_list');
         }
 
-        if (isset($withdraw->seller->cm_firebase_token) && $withdraw->seller->cm_firebase_token) {
-            event(new WithdrawStatusUpdateEvent(key: 'withdraw_request_status_message', type: 'seller', lang: $withdraw->seller?->app_language ?? getDefaultLanguage(), status: $request['approved'], fcmToken: $withdraw->seller?->cm_firebase_token));
+        foreach ($this->sellerPhones->of(seller: $withdraw->seller, subject: SellerPushSubject::Payouts) as $phone) {
+            $this->sellerPhones->inTheLanguageOf(phone: $phone, send: fn () => event(new WithdrawStatusUpdateEvent(
+                key: 'withdraw_request_status_message',
+                type: 'seller',
+                lang: $phone->language ?? getDefaultLanguage(),
+                status: $request['approved'],
+                fcmToken: $phone->token,
+            )));
         }
 
         if ($request['approved'] == 1) {

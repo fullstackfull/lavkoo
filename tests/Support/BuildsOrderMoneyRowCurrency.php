@@ -474,4 +474,23 @@ trait BuildsOrderMoneyRowCurrency
             'approved_note' => 'Approved by the returns desk',
         ])->assertOk();
     }
+
+    /** The refund desk asks it whether a cancellation has paid the customer already. A world that sells from a wallet has made it itself. */
+    protected function createTheLedgerOfTheCustomersWallet(): void
+    {
+        $migrations = [
+            '2022_05_12_104247_create_wallet_transactions_table' => 'CreateWalletTransactionsTable',
+            '2023_08_26_173523_add_payment_method_column_to_wallet_transactions_table' => 'AddPaymentMethodColumnToWalletTransactionsTable',
+        ];
+
+        foreach ($migrations as $file => $class) {
+            // The platform's older migrations are named classes, and a process may read each of those files once.
+            if (!class_exists($class, false)) {
+                require database_path("migrations/{$file}.php");
+            }
+
+            (new $class())->up();
+        }
+        (require database_path('migrations/2026_01_22_165803_update_wallet_transactions_decimal_precision.php'))->up();
+    }
 }

@@ -7,38 +7,45 @@ use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentItem;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\Bnpl\BnplOrderDesk;
+use App\Services\Refund\WhatACancellationGaveBack;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Stops the parent order being marked delivered while a provider shipment is still outstanding — or while a
- * line owned by a provider has not even been handed over to it yet.
+ * line owned by a provider has not even been handed over to it yet — and stops a closed order that was paid back, or whose
+ * provider shipments were closed with it, being made live again.
  *
- * Called by the admin status endpoint only for the "delivered" transition, and by the order-edit funnel. An order with no provider
+ * Asked by the six places that write an order's status, and by the order-edit funnel. An open order with no provider
  * fulfillments (every existing order, and any all-in-house order) is never blocked, so the existing
  * flow is unchanged for it. A provider that cannot report delivery (M5AZN documents no status webhook)
  * is handled by an operator marking that one fulfillment delivered, with a reason, which is audited.
  */
 class FulfillmentOrderGuard
 {
-    /** Statuses of an order that is live again: moving a closed order into one of them would revive it. */
+    /** Statuses of an order that is live again: moving a closed order into one of them would revive it, and so would delivering it. */
     private const REOPENING_STATUSES = ['pending', 'confirmed', 'processing', 'out_for_delivery'];
 
     public function __construct(
         private readonly FulfillmentAggregator $aggregator,
         private readonly BnplMode $payLater,
+        private readonly WhatACancellationGaveBack $cancellationRefunds,
     ) {
     }
 
     /**
      * Why this order may not move to `$newStatus`, or null when it may. The one question every place that writes an
-     * order's status asks before writing: the admin and vendor panels, the seller and delivery-man apps, and the
-     * delivery webhooks.
+     * order's status asks before writing: the admin and vendor panels, both seller APIs (the newer one on two screens)
+     * and the delivery-man app. A courier's webhook asks nothing here, because it never moves a closed order.
      */
     public function statusChangeBlockedReason(int $orderId, string $newStatus): ?string
     {
         return match (true) {
-            $newStatus === 'delivered' => $this->paymentBlockedReason($orderId) ?? $this->deliveryBlockedReason($orderId),
-            in_array($newStatus, self::REOPENING_STATUSES, true) => $this->paymentBlockedReason($orderId) ?? $this->reopenBlockedReason($orderId),
+            $newStatus === 'delivered' => $this->paymentBlockedReason($orderId)
+                ?? $this->deliveryBlockedReason($orderId)
+                ?? $this->paidBackBlockedReason($orderId),
+            in_array($newStatus, self::REOPENING_STATUSES, true) => $this->paymentBlockedReason($orderId)
+                ?? $this->reopenBlockedReason($orderId)
+                ?? $this->paidBackBlockedReason($orderId),
             default => null,
         };
     }
@@ -114,6 +121,22 @@ class FulfillmentOrderGuard
         $closed = DB::table('orders')->where('id', $orderId)->whereIn('order_status', OrderEligibility::CLOSED_STATUSES)->exists();
 
         return $closed ? translate('closed_order_with_provider_items_cannot_be_reopened') : null;
+    }
+
+    /**
+     * A closed order whose payment a cancellation has already given back stays closed, whatever closed word it carries now: made
+     * live again it would hand over the goods and the money (e:331). An order cancelled while nothing was owed is not held here.
+     *
+     * The ledger has no index on the reference, so it is asked about a closed order only and never on an ordinary move.
+     */
+    private function paidBackBlockedReason(int $orderId): ?string
+    {
+        $closed = DB::table('orders')->where('id', $orderId)->whereIn('order_status', OrderEligibility::CLOSED_STATUSES)
+            ->first(['id', 'customer_id', 'is_guest']);
+
+        return $closed !== null && $this->cancellationRefunds->forOrder((array) $closed) !== null
+            ? translate('the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_reopened')
+            : null;
     }
 
     /** True once any line of the order belongs to a provider, whether or not it has been handed over yet. */

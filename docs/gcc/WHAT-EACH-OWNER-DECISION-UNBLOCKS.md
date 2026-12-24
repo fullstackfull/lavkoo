@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**59 criteria hang off a decision: 52 filed under the owner class and 7 filed elsewhere while waiting on one first. They are answered by 35 questions, and every one of those is in the register today.**
+**53 criteria hang off a decision: 47 filed under the owner class and 6 filed elsewhere while waiting on one first. They are answered by 30 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -28,16 +28,16 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 0 | G1-13: does a payment gateway or a payout destination belong to a market at all | 1 |
 | 1 | Financial decision 1: what a loyalty point is worth | 0 |
 | 1 | Financial decision 2: which currency a courier is paid in for a non-Saudi order | 0 |
-| 1 | Financial decision 3: whether an admin-cancelled wallet-paid order refunds itself | 1 |
+| 1 | Financial decision 3: whether an admin-cancelled wallet-paid order refunds itself | 0 |
 | 1 | Financial decision 4: what a payment a gateway took is worth in the stored unit (E-V1) | 0 |
 | 1 | Financial decision 5: what happens when a refund takes back more points than are held | 1 |
-| 1 | Financial decision 9: how a figure summed over SIX currencies is displayed | 1 |
+| 1 | Financial decision 9: how a figure summed over SIX currencies is displayed | 0 |
 | 1 | The three measured arithmetic defects, which all sit behind financial decision 1 | 1 |
 | 1 | The reserved money rules of D18 and its family | 6 |
 | 1 | Item 11: what a return naming no order line means | 0 |
 | 1 | Item 19: which currencies this MyFatoorah account is contracted to settle | 1 |
-| 1 | Is an order edit's RETURN a share of the original payment | 2 |
-| 1 | Whose money is a rider's cash-in-hand figure | 1 |
+| 1 | Is an order edit's RETURN a share of the original payment | 0 |
+| 1 | Whose money is a rider's cash-in-hand figure | 0 |
 | 2 | Does a storefront need an identity distinct from its country | 0 |
 | 2 | The canonical phone column, or a suffix scan | 1 |
 | 2 | The chosen canonical URL form, and whether the Saudi root stays at `/` | 0 |
@@ -54,7 +54,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 2 | Q-32 and Q-44: which Firebase project, and whether the one seller topic is retired | 2 |
 | 2 | L-13: what personal data an alert body and a platform-admin list may show | 0 |
 | 2 | Whether the seller app's VAT and tax surface is bound to the granted markets, or retired | 2 |
-| 2 | Whether a shop's staff get push tokens of their own | 1 |
+| 2 | Whether a shop's staff get push tokens of their own | 0 |
 | 2 | Whether the four tax-template help sentences that claim compliance may stand | 1 |
 | 2 | GCC-17: who owns a promotion's market | 0 |
 | 2 | Does an Amazon listing get a row per marketplace, or stay one row per account | 1 |
@@ -69,7 +69,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | The order in which the security set and the GCC chain are merged | 1 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 1 |
-| | **total** | **59** |
+| | **total** | **53** |
 
 ## Criteria this page maps to no question — 0
 
@@ -89,12 +89,11 @@ be removed rather than left standing as a question somebody still owes an answer
 
 _None._
 
-## Where the decision is only part of what the row waits on — 3
+## Where the decision is only part of what the row waits on — 2
 
 Read these before reading the rest as "nothing to do until an answer comes". A class name answers "what has to move FIRST", and on
 these rows something else has to move as well.
 
-- `d:238` — the payout it would use ships behind two switches, both off
 - `i:588` — the claim scan reads English and Arabic phrase lists over source files only, so a claim in another language under a neutral key, the JavaScript assets, text held in the database and the two Flutter apps are all outside it
 - `k:318` — reading the live `seller_app_version_control`, and the store build numbers, are production reads
 
@@ -147,23 +146,11 @@ Register section 0.
 
 - `k:451` — Those actions are scoped by MARKET as well as by owner
 
-## Financial decision 3: whether an admin-cancelled wallet-paid order refunds itself — 1
-
-Register section 1.
-
-- `e:331` — An admin-cancelled non-POS wallet-paid order returns its debit exactly once -- deliberately: a POS cancel refu ...
-
 ## Financial decision 5: what happens when a refund takes back more points than are held — 1
 
 Register section 1.
 
 - `e:351` — A refund cannot take points below zero (refuse, clamp or allow and report: owner choice)
-
-## Financial decision 9: how a figure summed over SIX currencies is displayed — 1
-
-Register section 1.
-
-- `d:145` — Invoice, e-mail, export and courier-cash figures use the order's own currency, not the session or default
 
 ## The three measured arithmetic defects, which all sit behind financial decision 1 — 1
 
@@ -187,19 +174,6 @@ Register section 1.
 Register section 1.
 
 - `d:811` — No payment path falls back to USD or to the first active currency
-
-## Is an order edit's RETURN a share of the original payment — 2
-
-Register section 1.
-
-- `d:238` — The refund flow uses it, so that a refund is not re-converted at the refund-time rate
-- `d:241` — A refund made through the flow after an exchange-rate or settings change returns exactly the amount paid
-
-## Whose money is a rider's cash-in-hand figure — 1
-
-Register section 1.
-
-- `i:140` — Amounts shown in a push
 
 ## The canonical phone column, or a suffix scan — 1
 
@@ -255,12 +229,6 @@ Register section 2.
 
 - `k:206` — A seller or staff token carries the markets and entities it may use; a request for a market outside the grant ...
 - `k:207` — Choosing a market in the app never grants access: X-Storefront outside the grant gets 403 and no data
-
-## Whether a shop's staff get push tokens of their own — 1
-
-Register section 2.
-
-- `k:391` — Staff devices have their own push tokens, or the owner accepts owner-only registration
 
 ## Whether the four tax-template help sentences that claim compliance may stand — 1
 

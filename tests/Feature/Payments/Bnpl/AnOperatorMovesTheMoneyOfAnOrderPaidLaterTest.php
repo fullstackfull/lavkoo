@@ -108,7 +108,7 @@ class AnOperatorMovesTheMoneyOfAnOrderPaidLaterTest extends ApiAddressTestCase
             'finer than the currency' => ['capture', ['amount' => '10.0005'], 'error: Please enter a valid amount'],
             'a word' => ['capture', ['amount' => 'all of it'], 'error: Please enter a valid amount'],
             'nothing' => ['capture', ['amount' => '0'], 'error: Please enter a valid amount'],
-            'money that was never taken' => ['refund', ['amount' => '1.000'], 'error: This is not possible for this payment now.'],
+            'money that was never taken' => ['refund', ['amount' => '1.000'], 'error: Nothing has been taken of this promise yet, so there is nothing to send back.'],
             'a promise that pays for an order that stands' => ['cancel', [], 'error: This is not possible for this payment now.'],
         ];
     }

@@ -111,6 +111,7 @@ class EveryMoneyHelperSaysOneFigureOfAnOrderTest extends ApiAddressTestCase
         parent::setUp();
 
         $this->buildTheWorldOfASellersSale();
+        $this->createTheLedgerOfTheCustomersWallet();
     }
 
     protected function tearDown(): void

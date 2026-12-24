@@ -2,6 +2,8 @@
 
 namespace App\Services\Payments;
 
+use App\Services\Refund\WhatEachPaymentStillHolds;
+use App\Services\Storefront\RefundPayout;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -30,6 +32,10 @@ use Illuminate\Support\Facades\Schema;
  * (PaymentBelongsToOrder): its stamp must name the market the order was sold from, and the orders carrying the reference must be one cart. A refund can
  * otherwise come to name the merchant account of a company that never sold to this buyer. That second question is one more read of `orders` while
  * per-company accounts are on, and it is the only statement this adds.
+ *
+ * While a refund follows the payments that recorded what they covered (App\Services\Storefront\RefundPayout), the payments of the order are the ones
+ * that record names and not the ones its reference finds. An order that was edited since, or that a second payment paid the due of, is answered then as
+ * well: by the one account that took all of its gateway payments, and by none where two accounts did.
  */
 #[Singleton]
 final class OrderPaymentAccount
@@ -38,6 +44,7 @@ final class OrderPaymentAccount
         private readonly GatewayAccountRegistry $registry,
         private readonly PaymentAccountBinding $binding,
         private readonly PaymentBelongsToOrder $belongsToOrder,
+        private readonly WhatEachPaymentStillHolds $held,
     ) {
     }
 
@@ -48,6 +55,15 @@ final class OrderPaymentAccount
             return null;
         }
 
+        $orderId = data_get($order, 'id');
+        $recorded = $orderId !== null && config(RefundPayout::SETTING) ? $this->held->gatewayPaymentsOf($orderId) : null;
+
+        return $recorded === null ? $this->underTheReferenceOf($order) : $this->thatTookAllOf($recorded);
+    }
+
+    /** @param object|array<string, mixed> $order */
+    private function underTheReferenceOf(object|array $order): ?PaymentTransactionRecord
+    {
         $reference = trim((string) data_get($order, 'transaction_ref', ''));
 
         if ($reference === '' || !Schema::hasTable('payment_requests')) {
@@ -67,5 +83,16 @@ final class OrderPaymentAccount
         }
 
         return $stamp;
+    }
+
+    /** @param list<string> $paymentIds ids of `payment_requests` that are known to be the order's own */
+    private function thatTookAllOf(array $paymentIds): ?PaymentTransactionRecord
+    {
+        $stamps = DB::table('payment_requests')->whereIn('id', $paymentIds)->get(['additional_data'])
+            ->map(fn (object $payment): ?PaymentTransactionRecord => $this->binding->of(payment: (array) $payment));
+        $first = $stamps->first();
+
+        return $stamps->every(static fn (?PaymentTransactionRecord $stamp): bool => $stamp?->accountId === $first?->accountId
+            && $stamp?->companyId === $first?->companyId) ? $first : null;
     }
 }

@@ -8,10 +8,13 @@ use App\Services\Loyalty\TheOrdersLoyaltyReward;
 use App\Services\Loyalty\WhatPointsAreCountedFrom;
 use App\Services\Loyalty\WhenADeliveryEarnsPoints;
 use App\Services\DeliveryManWalletService;
+use App\Services\Payments\Bnpl\BnplOrderDesk;
+use App\Services\Refund\CancellationRefund;
 use App\Services\Refund\RefundClaims;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Storefront\LedgerOrigin;
+use App\Enums\LedgerActor;
 use App\Events\OrderStatusEvent;
 use App\Http\Controllers\Controller;
 use App\Models\DeliveryMan;
@@ -298,9 +301,18 @@ class OrderController extends Controller
         }
 
         // The move to delivered IS the claim on everything that move pays -- the shop's earnings, the courier's charge, the buyer's points
-        // (E-12, RF-04). The check above is a READ, which two taps on one order both pass before either writes, so both paid.
-        if ($request->order_status == 'delivered' && !app(RefundClaims::class)->claimOrderStatus(orderId: $order->id, status: 'delivered')) {
-            return response()->json(['success' => 0, 'message' => translate('order_is_already_delivered')], 200);
+        // (E-12, RF-04). The check above is a READ, which two taps on one order both pass before either writes, so both paid. A cancellation
+        // pays too, where the owner has chosen that it does, and is claimed and paid back here under the same rule as in the panels (e:331).
+        $move = app(CancellationRefund::class)->claimAMoveThatPays(
+            order: $order,
+            status: (string) $request->order_status,
+            channel: WhenADeliveryNeedsItsMoneyFirst::SELLER_API_V2,
+            by: LedgerActor::Seller,
+        );
+        if ($request->order_status == 'delivered' && !$move->claimed) {
+            $blockedReason = app(FulfillmentOrderGuard::class)->statusChangeBlockedReason(orderId: (int) $order->id, newStatus: 'delivered');
+
+            return response()->json(['success' => 0, 'message' => $blockedReason ?? translate('order_is_already_delivered')], 200);
         }
 
         OrderStatusEvent::dispatch($request['order_status'], 'customer', $order);
@@ -319,6 +331,7 @@ class OrderController extends Controller
         }
 
         $order->save();
+        app(BnplOrderDesk::class)->afterTheMove(orderId: $order->id, status: $request->order_status);
 
         if ($order->delivery_man_id && $request->order_status == 'delivered') {
             // Both figures are base money as they stand -- `order_amount` is computed at checkout from base-money prices and
@@ -330,6 +343,7 @@ class OrderController extends Controller
                 cashInHandInBaseMoney: $order->payment_method == 'cash_on_delivery' ? $order->order_amount : 0,
                 creditedBy: 'seller',
                 creditorId: $seller->id,
+                order: $order,
             );
         }
 
@@ -382,7 +396,7 @@ class OrderController extends Controller
         }
         self::add_order_status_history($order->id, $seller->id, $request->order_status, 'seller');
 
-        return response()->json(['success' => 1, 'message' => translate('order_status_updated_successfully')], 200);
+        return response()->json(['success' => 1, 'message' => $move->told(translate('order_status_updated_successfully'))], 200);
     }
 
     public function assign_third_party_delivery(Request $request):JsonResponse

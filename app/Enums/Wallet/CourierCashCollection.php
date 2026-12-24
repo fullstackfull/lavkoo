@@ -24,6 +24,9 @@ enum CourierCashCollection: string
     /** Nothing to collect: an amount that is not a positive number. */
     case NotAnAmount = 'not_an_amount';
 
+    /** No currency was named and the rider holds none of the platform's own money, only another currency's, which has to be named to be collected. */
+    case NameTheCurrency = 'name_the_currency';
+
     public function wasCollected(): bool
     {
         return $this === self::Collected;

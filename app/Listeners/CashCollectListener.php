@@ -33,6 +33,13 @@ class CashCollectListener
         $lang = $event->lang;
         $amount = $event->amount;
         $fcmToken = $event->fcmToken;
-        $this->cashCollectNotification(key: $key, type: $type, lang: $lang, amount: $amount, fcmToken: $fcmToken);
+        $this->cashCollectNotification(
+            key: $key,
+            type: $type,
+            lang: $lang,
+            amount: $amount,
+            fcmToken: $fcmToken,
+            currencyCode: $event->currencyCode,
+        );
     }
 }

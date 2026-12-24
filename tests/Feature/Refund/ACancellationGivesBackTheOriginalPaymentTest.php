@@ -59,8 +59,8 @@ class ACancellationGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
             });
         }
         $this->turnCompanyAccountsOn();
-        // The owner's answer to E04-F10 is not taken here; the option that reaches a card-paid order is the one under which a
-        // cancellation returns money at all, and the default is measured on its own below.
+        // The option that reaches a card-paid order. It is not the one that was taken: under `wallet_payments_only` a cancellation returns the
+        // wallet's own payment, and ARefundReturnsExactlyTheAmountPaidTest is where that rule gives back exactly what was paid.
         config(['gcc.refunds.when_a_cancellation_refunds_the_wallet' => WhenACancellationRefundsTheWallet::EVERY_PAID_CANCELLATION]);
     }
 
@@ -85,10 +85,6 @@ class ACancellationGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
         $this->anAccountFor('SA', $this->aCompanyIn('SA')->id);
 
         [$customer, $orderId] = $this->payFrom('SA', [1], $transaction, self::GATEWAY, $currentCurrency);
-
-        // What the customer handed over, which is what a cancellation has to give back. The gateway hook records the payment; the amount
-        // paid on the order is what the panels read, and a paid order is what every option of the rule covers.
-        DB::table('orders')->where('id', $orderId)->update(['paid_amount' => DB::table('orders')->where('id', $orderId)->value('order_amount')]);
 
         return [$customer, (int) $orderId];
     }
@@ -155,6 +151,18 @@ class ACancellationGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
         $this->cancelItThroughTheAdminScreen($orderId);
 
         $this->assertSame([], $this->theWalletCreditsOf($customer), 'the rule in force refunds a POS wallet sale and nothing else');
+    }
+
+    /** Nor does the owner's answer to it reach this order: what a gateway took goes back the way it came in, and a person sends it. */
+    public function test_option_c_leaves_a_gateways_payment_to_a_person_whether_the_payout_is_on_or_off(): void
+    {
+        config(['gcc.refunds.when_a_cancellation_refunds_the_wallet' => WhenACancellationRefundsTheWallet::WALLET_PAYMENTS_ONLY]);
+        [$customer, $orderId] = $this->aPaidSaudiOrder('TXN-CANCEL-OPTION-C');
+
+        $this->turnTheOriginalPaymentPayoutOn();
+        $this->cancelItThroughTheAdminScreen($orderId)->assertOk()->assertJsonPath('status', 1);
+
+        $this->assertSame([], $this->theWalletCreditsOf($customer));
     }
 
     // ---- the switch on: what the buyer actually paid ---------------------------------------------------------------------------------
@@ -226,11 +234,33 @@ class ACancellationGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
     }
 
     /**
-     * What that same sequence does with the switch off, measured rather than described: the cancellation credits the whole order amount a
-     * SECOND time, into a wallet that has already had the payment. Nothing here is changed by this work -- it is the figure the platform
-     * gives today, and the reason the share of the original payment is worth switching on.
+     * And a payment the desk has given back in PART comes back whole and once, however unevenly it was split: the cancellation is handed
+     * what the desk has not given back, the payout takes the desk's part off the payment itself, and the part is not taken off twice.
      */
-    public function test_with_the_switch_off_the_same_order_is_paid_back_twice(): void
+    public function test_a_part_the_desk_gave_back_and_the_rest_a_cancellation_does_add_up_to_the_payment(): void
+    {
+        [$customer, $orderId] = $this->aPaidSaudiOrder('TXN-CANCEL-PARTLY');
+        $this->turnTheOriginalPaymentPayoutOn();
+        $this->theRateOfBecomes('SAR', self::RATE_AT_THE_CANCELLATION);
+        $this->askForRefund($customer, 'SA', (int) DB::table('order_details')->where('order_id', $orderId)->value('id'));
+        DB::table('refund_requests')->where('order_id', $orderId)->update(['amount' => 33.33]);
+        $this->refundItThroughTheAdminScreen((int) DB::table('refund_requests')->where('order_id', $orderId)->value('id'))->assertOk();
+
+        $this->cancelItThroughTheAdminScreen($orderId)->assertOk();
+
+        $riyals = array_map(
+            static fn (array $credit): float => round((float) $credit['credit'] * self::RATE_AT_THE_CANCELLATION, 6),
+            $this->theWalletCreditsOf($customer),
+        );
+        $this->assertSame([124.99, 250.01], $riyals, 'the 375.00 SAR that was paid, in the two parts it went back in');
+    }
+
+    /**
+     * The same sequence with the switch off. It used to credit the whole order a SECOND time, into a wallet that already had the payment,
+     * and this test held that figure down as what the platform gave. Nobody owed it: what the desk has given back comes off first now,
+     * whatever the switches say (e:331).
+     */
+    public function test_with_the_switch_off_the_same_order_is_paid_back_once_too(): void
     {
         [$customer, $orderId] = $this->aPaidSaudiOrder('TXN-CANCEL-TWICE-OFF');
         $this->refundTheWholeOrderThroughTheDesk($customer, $orderId);
@@ -239,22 +269,16 @@ class ACancellationGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
         $this->cancelItThroughTheAdminScreen($orderId);
 
         $credits = $this->theWalletCreditsOf($customer);
-        $this->assertCount(2, $credits, 'the cancellation credited the order a second time');
-        $this->assertEqualsWithDelta(
-            2 * $this->theStoredAmountOf($orderId),
-            array_sum(array_map(static fn (array $row): float => (float) $row['credit'], $credits)),
-            0.000001,
-            'twice the order, for one payment',
-        );
+        $this->assertCount(1, $credits, 'the cancellation found nothing left to give back');
+        $this->assertEqualsWithDelta($this->theStoredAmountOf($orderId), (float) $credits[0]['credit'], 0.000001, 'one order, for one payment');
     }
 
     /**
      * The same property under the rule the platform SHIPS with, which refunds a POS sale paid with the wallet and nothing else.
      *
-     * That rule asks nothing at all about the amount, so a sale whose money has already gone back used to be credited its whole amount a
-     * second time. A till sale carries no gateway record -- it was paid at the counter -- so the share is worked out from the order's own
-     * record of what it was sold in, which is why the order carries a currency and a rate here. With the share deciding, nothing further
-     * is owed and nothing is written: not a second payment, and not a ledger row worth zero either.
+     * A sale whose money has already gone back used to be credited its whole amount a second time under that rule, which asked nothing at
+     * all about the amount. Nothing further is owed and nothing is written: not a second payment, and not a ledger row worth zero either.
+     * With both switches off the same is held in {@see ACancelledCounterSaleGivesBackTodaysFigureTest}.
      */
     public function test_a_till_sale_already_given_back_is_not_credited_again_under_the_rule_as_shipped(): void
     {

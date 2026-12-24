@@ -269,6 +269,7 @@ const READ_RATHER_THAN_MATCHED = [
     'd:812' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'e:257' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'e:305' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'e:331' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'e:395' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:666' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'b:214' => [
@@ -279,10 +280,12 @@ const READ_RATHER_THAN_MATCHED = [
     'c:350' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'c:353' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'd:144' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
-    'd:145' => ["a decision that is the owner's", 'this is a LAYOUT question for the owner rather than a dependency'],
-    'd:238' => ['a switch that ships off, or a migration not run', 'the payout ships behind two switches, both off'],
-    'd:241' => ["a decision that is the owner's", "the question it raises is new and the owner's"],
+    'd:145' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'd:238' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'd:241' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'g:297' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'g:298' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'i:140' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'd:553' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'd:614' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'f:71' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
@@ -309,6 +312,7 @@ const READ_RATHER_THAN_MATCHED = [
         'production data, or a schema only the deployed install has',
         'That is a production read, which the charter reserves to the owner',
     ],
+    'k:391' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'k:413' => [
         "a decision that is the owner's",
         'What remains is one line to repoint once risk R-117 (whether the seller app follows a storefront theme at all) is answered'
@@ -356,7 +360,6 @@ const READ_RATHER_THAN_MATCHED = [
  * saying this, the entry fails rather than quietly standing.
  */
 const ALSO_WAITS_ON_AN_OWNER_DECISION = [
-    'd:238' => "whether an order edit's return is a share of the original payment is the owner's question and not a wiring decision",
     'e:28' => "neither of which a run touches: `writes_for` ships EMPTY, and listing a market needs the backfill rehearsed on a disposable copy of the real database, which is the owner's separate authorisation",
     'e:48' => "`writes_for` ships EMPTY, and listing a market needs the backfill rehearsal, which is the owner's separate authorisation. No CI job has read this head yet",
     'e:49' => "listing a market is the owner",

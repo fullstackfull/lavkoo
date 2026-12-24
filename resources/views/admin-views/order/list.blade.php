@@ -404,11 +404,22 @@
                         // Partial success is normal — an order failing its own guards is
                         // skipped, and the operator needs to know which and why.
                         var skipped = body.skipped || [];
+                        var skippedOrders = skipped.length
+                            ? labels.skipped + ': #' + skipped.map(function (s) { return asksWhy ? s.id + ' ' + s.reason : s.id; }).join(', #')
+                            : null;
+
+                        // Money somebody still has to give back by hand stays on the screen until it is read: a toast leaves with the page.
+                        if (body.refund_is_owed) {
+                            Swal.fire({
+                                icon: 'warning',
+                                text: skippedOrders ? body.message + '. ' + skippedOrders : body.message,
+                            }).then(function () { location.reload(); });
+                            return;
+                        }
+
                         Kohl.toast({
                             title: body.message || labels.failed,
-                            text: skipped.length
-                                ? labels.skipped + ': #' + skipped.map(function (s) { return asksWhy ? s.id + ' ' + s.reason : s.id; }).join(', #')
-                                : null,
+                            text: skippedOrders,
                             tone: body.status === 1 ? (skipped.length ? 'warning' : 'success') : 'danger',
                         });
                         if (body.updated) setTimeout(function () { location.reload(); }, 1200);

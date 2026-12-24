@@ -22,7 +22,7 @@ trait HoldsTheWalletLock
 
         $held = false;
         DB::listen(static function (QueryExecuted $query) use (&$held, $microseconds): void {
-            if ($held || !str_contains($query->sql, 'deliveryman_wallets') || DB::transactionLevel() === 0) {
+            if ($held || !preg_match('/deliveryman_(wallets|balances)/', $query->sql) || DB::transactionLevel() === 0) {
                 return;
             }
 

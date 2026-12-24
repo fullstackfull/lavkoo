@@ -808,6 +808,20 @@ things the register already names as part of adopting any option: the audit line
 beside the POS one, and a ruling on orders already cancelled and never refunded — that last being a money movement over production
 rows, so his point 4 again: recorded, not done.
 
+**Added on 2026-12-23, when the rule was built for real orders.** The rule above looked for the payment method `wallet`, which only a till
+writes, and capped the refund at `orders.paid_amount`, which only a till fills, so option C would have refunded no website and no app order.
+It now knows both words and works out what the wallet was debited from what the order recorded: its share of the one debit of its checkout,
+with the dues paid and the returns given since, and less what the refund desk gave back. Six places cancel a paid order (both panels, both
+seller APIs, the combined edit of the newer one, the courier's app) and all ask one service, which writes the credit and its audit line in
+the transaction that moves the order. Under the shipped setting the last four still give nothing back, as they never have.
+
+Four things hold under every setting, because they are defects and not choices: an order is paid back ONCE, so one whose money went back
+cannot be reopened and no refund request on it is marked refunded; what the desk gave back first comes off; a guest's order pays no wallet,
+because its number may be another customer's; and a credit the wallet refuses is told to whoever cancelled the order and kept in the audit
+trail as money owed. The second person of a refund (G-14) is asked by the same figure the cancellation pays.
+
+The race test is `RefundConcurrencyTest`. Orders cancelled earlier and never refunded stay a movement of production money: not done.
+
 **How to reverse it.** Set the value back to `manual_as_today`; an unrecognised value reads as today's behaviour. To take A instead,
 `every_paid_cancellation`.
 
@@ -2148,7 +2162,7 @@ Taken on 2026-12-22 under the owner's delegation of 2026-12-20. Everything on ou
 
 **What an operator supplies, per market and provider.** The company's merchant account, activated; the provider's written confirmation in the capability register; its published limits in `gcc.payments.bnpl.amount_ranges`; the verified three-decimal list for KWD, BHD and OMR; and last `GCC_BNPL_MODE=prepared`. `payment:check` names the first one that is missing.
 
-**What stays open.** The provider, the markets and the merchant account (Q-09, Q-33), and with them one adapter. Whether money is captured on shipment or by hand, and whether a seller may decide a refund that leaves the platform's account. The refund desk and the cancellations do not call the provider yet (`BnplOrderDesk::refundWasDecided()` is ready for them), so the mode must stay off until they do.
+**What stays open.** The provider, the markets and the merchant account (Q-09, Q-33), and with them one adapter. Whether money is captured on shipment or by hand, and whether a seller may decide a refund that leaves the platform's account. The refund desk and the cancellations did not call the provider when this was written. Since 2026-12-23 they do, by the record of that date (`d:467`, `d:468`) at the end of this file.
 
 **Proof.** The classes of `tests/Feature/Payments/Bnpl`, on SQLite and MariaDB, against a double of a provider and never a real one; the races on MariaDB with two processes.
 
@@ -2633,3 +2647,145 @@ Taken on 2026-12-23 under the owner's delegation of 2026-12-20. Both corrections
 **What stays open.** Sales settled before this are not repaired; taking money back from a shop is the owner's word, and the read-only queries that find them are given privately. A sale paid from a customer's wallet at a shop's till pays the shop nothing today, which has its own record and a setting that ships off. A refund of a discounted counter sale gives back the price before the discount.
 
 **Proof.** `TheSettlementOfADeliveryTest`, `AShopWithdrawsWhatItsCounterSaleWasPaidTest`, `ASummaryOfTheTransactionReportTotalsItsOwnColumnsTest` and `V3PosPaidAmountGuardTest`, on SQLite and on MariaDB 10.11.
+
+### A rider's money is kept in each currency of the orders it came from, and an employee reaches it by that currency (`i:140`, `g:298`, `d:145`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+
+**What is decided.** What a rider earned, the cash they hold, what they asked for and what they were paid are kept per currency, under GCC-15 of the numbered table (balances and ledgers separate by store, company and currency) and section 3.7. The wallet row stays the platform's own money; `deliveryman_balances` holds every other currency, one row for a rider and a currency. `delivery_man_transactions` gains a nullable `currency_code`; a row that names none is the platform's own money. A hand-over and a withdrawal name one currency and move that one only. A rider belongs to no market, so an employee restricted to some markets is judged by the currency a request names: they need every market that sells in it, and a request that names none is refused.
+
+**Refused, and why.** One figure in the operator's money, which adds dinars to riyals. Converting a dinar into a riyal to keep one wallet: the rider carries dinars. Guessing the market of a rider from an address or a last order: one rider serves several markets. Rewriting the balances of before: their split was never recorded.
+
+**What changes.** No balance moves as it ships: `gcc.couriers.cash_is_kept_per_currency` and `gcc.staff.money_actions.scoped` are both off, and a test compares a rider's whole day (rows, answers, screens, files, pushes and statements) with a record made on the commit before. With the first on, screens, exports and answers show a line for each currency held; answers keep every field they had, which is the platform's own money, and gain `balances_by_currency`. With the second on, the rider and shop withdrawal lists, their exports, the views, the decisions and the hand-over follow the employee's markets, and the wallet's bonus rules are written only by an employee who is not restricted. An amount of ONE order on a rider's screen or file is always in that order's currency, whatever the settings.
+
+**How to reverse it.** Settle first and switch after: collect the cash and decide the withdrawals of every balance in another currency, then set `GCC_COURIERS_CASH_IS_KEPT_PER_CURRENCY=false`. A balance left behind stays on its row and is shown nowhere until the setting is on again. The table and the column stay; the migration refuses to be rolled back while either names a currency.
+
+**What stays open.** Both settings are switched off. The rider's own app is not in the three repositories: until it names a currency, a request it sends means the platform's own money. Changing the platform's default currency later changes which currency the old wallet row is read as, and no tool converts it.
+
+**Proof.** `ARidersMoneyIsKeptInEachCurrencyTest`, `ARidersOneWalletIsWhatItWasTest`, `ARidersDinarsConcurrencyTest`, `ARidersMoneyInEachCurrencyMigrationTest`, `StaffMoneyActionsTest` and, in the seller app, `a_riders_money_in_each_currency_test.dart`.
+
+### A refund gives back what each payment took, an edit's return included, and only once (`d:241`, `d:238`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20, from the owner's rule that a refund follows the original payment with no loss and no
+duplication. It answers how `d:238` and `d:241` are to be met: an order edit's return IS a refund.
+
+**What is decided.** With `gcc.storefronts.refunds.from_original_payment` and `gcc.storefronts.payment_accounts.enabled` both on, the refund desk, the
+return of an order edit on both panels and a cancellation give back the share of the money that was TAKEN, in its own currency and decimals, whatever
+the rate or the settings are today: 40 of 100 paid as 375.00 riyals give 150.00 back. What a payment covered is written when it is taken, whatever the
+settings (`order_payment_shares`), and what each return took out of it beside it (`order_payment_returns`), so an edited order and an order paid twice
+are answered as well. The oldest payment gives back first. A payment in the currency of a market that keeps its own account is credited there exactly;
+where the wallet cannot hold the currency it keeps the figure it had, and what is owed is recorded in the currency it was paid in. A credit the wallet
+refuses takes the whole decision back.
+
+Money that a gateway sends and money that a person records are one give-back, counted once, whichever comes first and in parts too. A refund recorded
+as digitally paid comes out of gateway payments only, and one for more than they hold is refused with the amount they can send. Money the gateway sent
+that names no refund is first recorded for what it was, and money that names a request waits for that request.
+
+**Refused, and why.** Converting the stored amount at the rate of the day: the customer receives more or less than was paid. Working out later what a
+payment covered: an edit has changed the order since. Filling the record in for old orders: the rate of that day cannot be proved. Newest payment
+first, or a part of each: nothing is gained and a wallet debit cannot be sent by a gateway. Any conversion of one currency into another, and any sum of
+two. Crediting the rest of a digital refund to the wallet unasked: it may be a bank transfer already made.
+
+**What changes.** Two tables, and one row for each payment of an order. No figure changes while the settings are off, which a test holds against the
+figures of before. With them on, two refusals can be read on the refund desk and on both order pages.
+
+**How to reverse it.** `GCC_REFUND_FROM_ORIGINAL_PAYMENT=false`. The rows stay; the migrations refuse to be rolled back while there are any.
+
+**What stays open.** Both settings are switched off. An order paid before the record existed is answered from the one payment it names, and the return
+of an edit of one keeps the figure of the day. A return really given in cash beside a smaller gateway refund of the same order that names nothing
+cannot be told apart from one give-back. The gateway's own screen counts two decimals until `gcc.refunds.gateway_refunds_in_the_currencys_minor_unit` is on. Payments in
+Bahraini dinars and Omani rials, and the answers of real gateways, are not exercised.
+
+**Proof.** `ARefundReturnsExactlyTheAmountPaidTest`, `WhatAPaymentCoveredIsRecordedOnceTest`, `RefundGivesBackTheOriginalPaymentTest` and
+`RefundConcurrencyTest`, on SQLite and on MariaDB 10.11.
+
+### A shop's books follow an edited order, a refund gives the commission back, and a till sale paid from a wallet is owed to its shop (`e:257`, `e:395`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. Three rules, each behind a setting of its own.
+
+**What is decided.**
+
+1. `gcc.ledgers.follows_an_edit`: an edit that is saved writes the difference between what a line is worth now and what is recorded of it, as an earning
+   entry and a commission entry of its own, in the currency and company of the sale, inside the edit's transaction and once per edit. The recorded
+   commission moves with it, and `order_item_commission_edits` keeps the figure before and after. The entries mature with their sale.
+2. `gcc.refunds.the_shop_gets_the_commission_back`: a refund paid at the admin desk gives the shop's wallet back its own line's part of the commission
+   the order was charged, and takes the same off the platform's. The refund that returns the last of the money gives back all that is left, so a sale
+   refunded whole leaves the wallet where it was. The refund of a line sold with a coupon the shop bears takes the whole line off the ledger; a discount
+   the platform bears was paid to the shop and stays with it.
+3. `gcc.pos.a_wallet_sale_is_owed_to_the_shop`: the till writes what a website order paid in advance writes, a transaction on hold and the same amount in
+   the platform's pending money. It is settled at delivery, or at once for an instant sale in the seller app. A cancellation closes the row and takes
+   back from the shop what it was paid. The shop is credited no more than left the customer's wallet.
+
+**Refused, and why.** Rewriting entries already written, because the ledger only grows. A second commission record for a line, because every reader
+expects one. Restating past orders the day a setting is turned on. Making up for refunds paid while the second setting was off: their part stays with the
+platform. Paying commission on cash the shop collected itself: it is only counted back. Paying past till sales automatically:
+`php artisan pos:wallet-sales-owed` lists them and writes nothing. A commission on a till sale: no till charges one.
+
+**What changes.** With all three off, no row of a sale, a refund or a wallet sale at a till differs from the rows of before, which fixtures recorded before
+the change hold. Corrected without a setting, because they are arithmetic: the refund of a till sale that never paid its shop is
+the platform's to bear and is recorded so; a line of a counter sale with a cashier's discount gives back its share of
+what was paid; the refund paper adds all its refunds and not its first page; points are compared with points; a courier's pay is its own figure over long
+periods; the vendor's refund page takes the line's share of the referral discount.
+
+**How to reverse it.** `GCC_LEDGER_FOLLOWS_AN_EDIT`, `GCC_REFUND_GIVES_THE_COMMISSION_BACK` and `GCC_POS_WALLET_SALE_IS_OWED_TO_THE_SHOP`, each `false`.
+What was written stays and is settled. The two migrations refuse to be rolled back while they hold anything.
+
+**What stays open.** All three are switched off. What becomes of the till sales already made and never paid to their shops is the owner's to say, and so is
+whether such a sale should carry a commission. Between a sale and its last refund, the wallet and the ledger of a sale with a coupon still differ by the
+coupon's effect on the lines still sold; they meet when it is refunded whole.
+
+**Proof.** `TheLedgerFollowsAnEditTest`, `TheShopGetsTheCommissionOfARefundBackTest`, `AWalletSaleAtAShopsTillIsOwedToTheShopTest`,
+`ACounterSaleGivesBackWhatItsCashierChargedTest`, `TheRefundDeskReadsItsOwnLineTest` and `TheBooksOfAnEditedSaleRaceTest`, on SQLite and on MariaDB 10.11.
+
+### Each person of a shop is alerted on a device of their own, and only of what they may read (`k:391`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. The criterion offers two ways: staff devices with push tokens of their own, or the
+owner's acceptance that only the account holder's device is registered. Nobody has recorded that acceptance, so the first way is built.
+
+**What is decided.** With `gcc.seller.staff_phones` on, one row of `seller_devices` is one phone or browser, found by the hash of its push token under a
+unique key, with the token encrypted. A phone that signs in as somebody else moves to that person. Every sender to a shop asks one reader
+(`App\Services\Notification\SellerPhones`), which asks each person's role and markets as the push is written, so a role that was narrowed, a market
+that was taken away and a member who was switched off each silence a phone at once. Signing out, a new password and the closing of the shop drop the
+devices they concern. The shop's own column goes on being written and is never emptied.
+
+**Refused, and why.** Registering the owner alone for good: the person who prepares the order stays unalerted, and accepting that is the owner's to do. A
+token column on `seller_staff`: one person may hold two devices, and a phone that changes hands would ring twice.
+
+**What changes.** Off, no push and no query differs from before, which a recording of 14 pushes and 174 queries holds. On, staff devices ring for what
+their role and markets allow; order, chat, product and payout alerts also reach the owner's browser; a request to restock is told to the shop for the
+first time; a shop that is not approved, and a market its grant does not hold, ring nobody, the owner included.
+
+**How to reverse it.** `GCC_SELLER_STAFF_PHONES=false`: the shop's row still names the owner's phone and rings as before. Empty `seller_devices` before
+turning it on again and before rolling the migration back, because whoever signs out while it is off is not noticed.
+
+**What stays open.** It is switched off and needs its migration first. No push was sent to the real push service and no real phone was tried.
+
+**Proof.** `EachPersonOfAShopHasTheirOwnPhoneTest`, `TheShopHasOnePhoneUntilTheSettingIsOnTest`, `EachPersonsBrowserIsTheirOwnTest` and
+`OnlyOneReaderAnswersTheShopsPhonesTest`, on SQLite and on MariaDB 10.11.
+
+### An order paid later is refunded and cancelled through its provider, by the platform's refund desk, and never into a wallet (`d:467`, `d:468`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. It finishes what the record of 2026-12-22 on paying later left open. The customer owes the
+provider and not the shop, so money put in their wallet is money they still owe.
+
+**What is decided.** (1) The platform's refund desk asks the provider before it writes anything. Done, it records the refund as paid digitally. Refused or
+unanswered, it shows the provider's words and records nothing, and the next press finds the same question instead of asking a second one. (2) No other way
+of paying is taken for such an order at that desk, and the return of an edited order is not put in the wallet: the difference goes back with the refund form
+of the order's page. (3) A shop decides on the return and does not call its money sent, from the panel or from either seller API. (4) Whoever cancels the
+order, its promise is given up as soon as the cancellation is stored, and no wallet is credited. A provider that cannot be reached holds up nobody's
+cancellation: the sweep asks again. (5) A refund on the order's page and on the page of waiting promises asks for the password again and, above the shop's
+amount, for a second person, counted together with what the refund desk gave back.
+
+**Refused, and why.** Letting the shop send the money back: it leaves the platform's account at the provider, and the shop's share is settled between the two
+afterwards. Recording first and asking the provider later: a refusal would leave a refund written down that nobody received. Undoing a cancellation the
+provider did not confirm: the parcel is not sent either way.
+
+**What changes.** With paying later switched off, as it ships, nothing: no promise is read and every door does what it did.
+
+**How to reverse it.** `GCC_BNPL_MODE=off`, once the sweep reports nothing in flight. There is no migration.
+
+**What stays open.** Paying later is switched off, and no provider was asked: the provider, the markets and the merchant account are the owner's to name
+(Q-09, Q-33). Whether a seller may ever decide such a refund is built as no, and is the owner's to change.
+
+**Proof.** `ARefundOfAnOrderPaidLaterGoesThroughItsProviderTest` and `ARefundOfAPromiseWaitsForASecondPersonTest`, over the real routes, on SQLite and on
+MariaDB 10.11, against a double of a provider.

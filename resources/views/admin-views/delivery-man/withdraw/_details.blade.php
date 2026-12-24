@@ -10,7 +10,7 @@
             <h4 class="mb-3 text-capitalize">{{translate('withdraw_information')}}</h4>
             <div class="d-flex gap-2 align-items-center mb-1 flex-wrap">
                 <span class="text-capitalize">{{translate('withdraw_Amount').' : '}}</span>
-                <span class="font-semibold">{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $details['amount']), currencyCode: getCurrencyCode())}}</span>
+                <span class="font-semibold">{{ riderMoney(currencyCode: $details['currency_code'], amount: $details['amount']) }}</span>
                 <label class="badge {{$details['approved'] == 1 ? 'badge-success-2' : ($details['approved'] == 0 ? 'badge--primary-2':'badge--danger-2')}} mb-0">{{translate($details['approved'] == 1 ? 'approved' : ($details['approved'] == 0 ? 'pending':'denied'))}}</label>
             </div>
             <div class="d-flex gap-2 align-items-center fs-12">

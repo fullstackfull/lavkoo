@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Request;
 use App\Models\Seller;
+use App\Services\Marketplace\SellerDevices;
+use App\Services\Marketplace\SellerPermissionService;
 use App\Utils\Helpers;
 use App\Models\BusinessSetting;
 use App\Models\User;
@@ -16,8 +18,11 @@ class FirebaseController extends Controller
 {
     protected mixed $messaging;
 
-    public function __construct(private readonly BrowserPushTopics $browserTopics)
-    {
+    public function __construct(
+        private readonly BrowserPushTopics $browserTopics,
+        private readonly SellerPermissionService $permissions,
+        private readonly SellerDevices $devices,
+    ) {
         $this->messaging = app('firebase.messaging');
     }
 
@@ -58,8 +63,15 @@ class FirebaseController extends Controller
         $request->validate(['token' => 'required|string']);
 
         $seller = Auth::guard('seller')->user();
-        if ($seller) {
+        // A staff member is signed in as the shop, and reaches this only while they have devices of their own: the shop's row is its owner's.
+        $staffId = session('seller_staff_id');
+        if ($seller && !$staffId) {
             Seller::where('id', $seller->id)->update(['cm_firebase_token_web' => $request->input('token')]);
+        }
+
+        if ($seller && $this->devices->isOn()) {
+            $person = $this->permissions->principalForSeller(sellerId: $seller->id, staffId: $staffId);
+            $person && $this->devices->registerThisBrowser(person: $person, pushToken: $request->input('token'), language: getDefaultLanguage());
         }
 
         return response()->json(['message' => 'Token saved'], 200);

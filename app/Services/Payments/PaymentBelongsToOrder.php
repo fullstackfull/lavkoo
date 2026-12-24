@@ -11,9 +11,9 @@ use Illuminate\Support\Facades\Schema;
  * Whether a paid gateway payment is the payment of the order being asked about, and what that payment covered (D1-10).
  *
  * An order is joined to its payment by one mutable text column: `orders.transaction_ref` against `payment_requests.transaction_id`. Nothing else binds
- * them, and nothing records what a payment covered when it was taken. Two orders of different companies that come to carry one reference are therefore
- * read as one cart, and the refund of either is worked out from — and recorded against — whichever payment answers: another company's merchant account,
- * and a share of money that buyer never handed over.
+ * the two for an order paid before App\Services\Payments\WhatAPaymentCovered recorded what a payment covered. Two orders of different companies that come
+ * to carry one reference are therefore read as one cart, and the refund of either is worked out from — and recorded against — whichever payment answers:
+ * another company's merchant account, and a share of money that buyer never handed over.
  *
  * Two questions are asked here, and a "no" to either means the flow does for this refund what it does for an order with no payment at all: the figure it
  * has always used.
@@ -29,15 +29,21 @@ use Illuminate\Support\Facades\Schema;
  * difference to a second payment this reference does not name, and either of those once gave a buyer back money that was never paid, or kept back money
  * that was.
  *
+ * Where what the payment covered WAS recorded, an edit moves nothing: the record names the orders and what each of them stood for on the day it was
+ * paid, and the due of an edit is a payment of its own beside it. So of the second question only the edit falls away (`oneCartOf()`). A payment that
+ * was started for another market, or that paid for orders of two companies, two markets or two carts, is refused there as it is here.
+ *
  * Silence is not disagreement. A payment with no stamp, an order placed before the storefront columns existed, a database without the column: none of
  * them says whose payment this is, so none refuses on its own. What refuses is two recorded values that differ.
  */
 #[Singleton]
 final class PaymentBelongsToOrder
 {
+    private const EDITED = 'edited';
+
     /** What the orders under one reference have to agree on to be one cart, and the most each may answer. Read only where the database has the column. */
     private const CART_SIGNALS = [
-        'edited' => ['column' => 'edited_status', 'select' => 'max(edited_status)', 'most' => 0],
+        self::EDITED => ['column' => 'edited_status', 'select' => 'max(edited_status)', 'most' => 0],
         'companies' => ['column' => 'legal_entity_id', 'select' => 'count(distinct legal_entity_id)', 'most' => 1],
         'markets' => ['column' => 'storefront_country', 'select' => 'count(distinct storefront_country)', 'most' => 1],
         'carts' => ['column' => 'order_group_id', 'select' => 'count(distinct order_group_id)', 'most' => 1],
@@ -103,6 +109,19 @@ final class PaymentBelongsToOrder
         return is_string($row) ? $row : null;
     }
 
+    /**
+     * Whether the orders one payment is RECORDED to have paid for are one cart. Whether any was edited since is not asked: what it covered is written
+     * down.
+     *
+     * @param list<int|string> $orderIds
+     */
+    public function oneCartOf(array $orderIds): bool
+    {
+        $row = DB::table('orders')->whereIn('id', $orderIds)->selectRaw($this->cartSelect())->first();
+
+        return $row === null || $this->disagreementIn($row, beside: self::EDITED) === null;
+    }
+
     /** The aggregate for the reference, the name of the signal that disagrees, or null when there is nothing to judge by. */
     private function cartRow(string $reference): object|string|null
     {
@@ -112,17 +131,19 @@ final class PaymentBelongsToOrder
 
         $row = DB::table('orders')->where('transaction_ref', $reference)->selectRaw($this->cartSelect())->first();
 
-        if ($row === null) {
-            return null;
-        }
+        return $row === null ? null : $this->disagreementIn($row) ?? $row;
+    }
 
+    /** The first signal that says these orders are not one cart, or null when none does. */
+    private function disagreementIn(object $row, ?string $beside = null): ?string
+    {
         foreach (self::CART_SIGNALS as $signal => $rule) {
-            if (isset($row->{$signal}) && (int) $row->{$signal} > $rule['most']) {
+            if ($signal !== $beside && isset($row->{$signal}) && (int) $row->{$signal} > $rule['most']) {
                 return $signal;
             }
         }
 
-        return $row;
+        return null;
     }
 
     /** The one aggregate that answers for the cart, asking only for the signals the database has a column for. */

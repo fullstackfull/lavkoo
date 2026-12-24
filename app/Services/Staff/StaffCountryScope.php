@@ -12,6 +12,7 @@ use App\Services\Storefront\CouponCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCategoryShippingCosts;
 use App\Services\Storefront\StorefrontCountry;
+use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontMarketRows;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Storefront\StorefrontShippingMethods;
@@ -110,6 +111,12 @@ final class StaffCountryScope
 
     /** The ledger payouts a request lists (`vendor_payout_requests`), each through the market of the shop whose money it moves (G-14.2). */
     public const SUBJECT_PAYOUTS = 'payouts';
+
+    /** The withdrawal requests of shops a request lists (`withdraw_requests`), each through the market of the shop, as a payout is (G-14.2). */
+    public const SUBJECT_SELLER_WITHDRAWS = 'seller_withdraws';
+
+    /** The withdrawal requests and the cash hand-overs of riders a request lists, each through the currency its row names (G-14.2, i:140). */
+    public const SUBJECT_RIDER_MONEY = 'rider_money';
 
     /** The banners and the deals a request lists, each by the markets it is mapped to (a:234): a promotion shown in none of the employee's is not listed. */
     public const SUBJECT_PROMOTIONS = 'promotions';
@@ -738,7 +745,8 @@ final class StaffCountryScope
     }
 
     /**
-     * The shops whose money the current request may list, for a screen that was narrowed to `SUBJECT_PAYOUTS` (G-14, second criterion).
+     * The shops whose money the current request may list, for a screen that was narrowed to `SUBJECT_PAYOUTS`, or to the other subject whose
+     * rows are a shop's money, `SUBJECT_SELLER_WITHDRAWS` (G-14, second criterion).
      *
      * The two states are `coversEverySeller()`'s and are not restated: while the seller market grants are off -- every installation today
      * -- no shop names a market, so every shop's money is the DEFAULT storefront's, and the answer is "every shop" or "no shop" with
@@ -753,9 +761,9 @@ final class StaffCountryScope
      * @return list<int>|null null when nothing is to be narrowed (the request is not narrowed to this subject, or every shop's money is
      *                       this employee's); an empty list when no shop's money is
      */
-    public function sellerIdsOfPayoutsOfTheRequest(): ?array
+    public function sellerIdsOfPayoutsOfTheRequest(string $subject = self::SUBJECT_PAYOUTS): ?array
     {
-        $countries = $this->narrowedCountries(subject: self::SUBJECT_PAYOUTS);
+        $countries = $this->narrowedCountries(subject: $subject);
 
         if ($countries === null) {
             return null;
@@ -781,6 +789,67 @@ final class StaffCountryScope
             ->map(static fn ($sellerId): int => (int) $sellerId)
             ->values()
             ->all();
+    }
+
+    /**
+     * Whether a rider's money of this currency is the business of the markets the current request may work with (G-14, second criterion).
+     *
+     * A rider belongs to no market and carries orders of several, so what says whose money a withdrawal or a hand-over of cash is, is the
+     * CURRENCY it names: dinars were earned and collected in the market that sells in dinars. Where two markets sell in one currency nobody can
+     * say which of them it came from, so the employee needs both. A currency no market sells in is the default storefront's when it is the
+     * platform's own, and nobody's otherwise. Money that names no currency is refused: it may be any market's.
+     */
+    public function coversTheMarketsOfCurrency(mixed $currencyCode): bool
+    {
+        if ($this->boundCountries() === null) {
+            return true;
+        }
+
+        $markets = $this->marketsOfCurrency(currencyCode: $currencyCode);
+
+        return $markets !== [] && $this->narrow(countries: $markets) === $markets;
+    }
+
+    /**
+     * The currencies a rider's money may be listed in for the current request, or null when it is not narrowed to `SUBJECT_RIDER_MONEY`.
+     *
+     * @return list<string>|null
+     */
+    public function currenciesOfRiderMoneyOfTheRequest(): ?array
+    {
+        if (!$this->narrows(subject: self::SUBJECT_RIDER_MONEY)) {
+            return null;
+        }
+
+        $resolver = StorefrontResolver::fromConfig();
+
+        return collect($resolver->configuredCountries())
+            ->map(static fn (string $country): string => strtoupper($resolver->currencyOf($country)))
+            ->push(strtoupper((string) app(StorefrontCurrency::class)->platformCurrencyCode()))
+            ->unique()
+            ->filter(fn (string $currencyCode): bool => $this->coversTheMarketsOfCurrency(currencyCode: $currencyCode))
+            ->values()
+            ->all();
+    }
+
+    /** @return list<string> */
+    private function marketsOfCurrency(mixed $currencyCode): array
+    {
+        $code = is_string($currencyCode) ? strtoupper(trim($currencyCode)) : '';
+
+        if ($code === '') {
+            return [];
+        }
+
+        $resolver = StorefrontResolver::fromConfig();
+        $markets = array_values(array_filter(
+            $resolver->configuredCountries(),
+            static fn (string $country): bool => strcasecmp($resolver->currencyOf($country), $code) === 0,
+        ));
+
+        return $markets === [] && strcasecmp((string) app(StorefrontCurrency::class)->platformCurrencyCode(), $code) === 0
+            ? [$resolver->defaultCountry()]
+            : $markets;
     }
 
     /**

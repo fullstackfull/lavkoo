@@ -74,14 +74,18 @@ final class DeliveryManWithdrawOperations
      * stale read to arrange any more -- the controller reads nothing before the service's transaction -- so what has to be shown is that
      * the second worker WAITS for the row and then sees what the first reserved.
      *
-     * @param array{delivery_man_id: int, amount: float|int|string, note?: string, hold_microseconds?: int} $args
+     * @param array{delivery_man_id: int, amount: float|int|string, currency_code?: string, note?: string, hold_microseconds?: int} $args
      * @return array{status: int, body: mixed}
      */
     public static function file(array $args): array
     {
         self::pauseWhileHoldingTheWalletLock((int) ($args['hold_microseconds'] ?? 0));
 
-        $request = Request::create('/', 'POST', ['amount' => $args['amount'], 'note' => $args['note'] ?? 'please pay me']);
+        self::keepMoneyPerCurrencyWhereOneIsNamed($args);
+
+        $request = Request::create('/', 'POST', [
+            'amount' => $args['amount'], 'note' => $args['note'] ?? 'please pay me', 'currency_code' => $args['currency_code'] ?? null,
+        ]);
         $request['delivery_man'] = DeliveryMan::query()->find($args['delivery_man_id']);
 
         $response = app(CourierWithdrawController::class)->sendWithdrawRequest($request, app(DeliveryManWithdrawService::class));
@@ -95,12 +99,14 @@ final class DeliveryManWithdrawOperations
      * The same shape as `file()` above: the hold is INSIDE the transaction, after the locking read, so what is shown is that the second
      * worker WAITS for the row and then sees the cash the first took.
      *
-     * @param array{delivery_man_id: int, seller_id: int, amount: float|int|string, hold_microseconds?: int} $args
+     * @param array{delivery_man_id: int, seller_id: int, amount: float|int|string, currency_code?: string, hold_microseconds?: int} $args
      * @return array{collection: string}
      */
     public static function collectCash(array $args): array
     {
         self::pauseWhileHoldingTheWalletLock((int) ($args['hold_microseconds'] ?? 0));
+
+        self::keepMoneyPerCurrencyWhereOneIsNamed($args);
 
         $collection = app(DeliveryManWalletService::class)->collect(
             deliveryManId: $args['delivery_man_id'],
@@ -108,9 +114,18 @@ final class DeliveryManWithdrawOperations
             collectorId: $args['seller_id'],
             forSellerId: $args['seller_id'],
             amountInBaseMoney: $args['amount'],
+            currencyCode: $args['currency_code'] ?? null,
         );
 
         return ['collection' => $collection->value];
+    }
+
+    /** A worker is a process of its own and has the settings the platform ships with, so one that names a currency turns the setting on for itself. */
+    private static function keepMoneyPerCurrencyWhereOneIsNamed(array $args): void
+    {
+        if (isset($args['currency_code'])) {
+            config(['gcc.couriers.cash_is_kept_per_currency' => true]);
+        }
     }
 
     /** @param array{approved: int, note?: string} $args */

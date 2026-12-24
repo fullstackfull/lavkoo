@@ -38,6 +38,7 @@ use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Services\DigitalProductFileService;
 use App\Services\Fulfillment\ProductFormProviderSelection;
 use App\Services\Fulfillment\ProviderStockOwnership;
+use App\Services\Notification\SellerPhones;
 use App\Services\ProductBarcodeSheetService;
 use App\Services\ProductService;
 use App\Services\StockClearanceProductService;
@@ -108,6 +109,7 @@ class ProductController extends BaseController
         private readonly ProductService                             $productService,
         private readonly DigitalProductFileService                  $digitalFiles,
         private readonly ProductCopyToCountry                       $productCopyToCountry,
+        private readonly SellerPhones                               $sellerPhones,
     )
     {
         $this->middleware(ScopeProductsToStaffCountries::class);
@@ -1083,10 +1085,7 @@ class ProductController extends BaseController
         ];
         $this->productRepo->update(id: $request['id'], data: $dataArray);
         $product = $this->productRepo->getFirstWhereWithoutGlobalScope(params: ['id' => $request['id']]);
-        $vendor = $this->sellerRepo->getFirstWhere(params: ['id' => $product['user_id']]);
-        if ($vendor['cm_firebase_token']) {
-            ProductRequestStatusUpdateEvent::dispatch('product_request_rejected_message', 'seller', $vendor['app_language'] ?? getDefaultLanguage(), $vendor['cm_firebase_token']);
-        }
+        $this->tellTheShopAboutItsProduct(product: $product, key: 'product_request_rejected_message');
         return response()->json(['message' => translate('product_request_denied') . '.']);
     }
 
@@ -1097,11 +1096,20 @@ class ProductController extends BaseController
             'request_status' => ($product['request_status'] == 0) ? 1 : 0
         ];
         $this->productRepo->update(id: $request['id'], data: $dataArray);
-        $vendor = $this->sellerRepo->getFirstWhere(params: ['id' => $product['user_id']]);
-        if ($vendor['cm_firebase_token']) {
-            ProductRequestStatusUpdateEvent::dispatch('product_request_approved_message', 'seller', $vendor['app_language'] ?? getDefaultLanguage(), $vendor['cm_firebase_token']);
-        }
+        $this->tellTheShopAboutItsProduct(product: $product, key: 'product_request_approved_message');
         return response()->json(['message' => translate('product_request_approved') . '.']);
+    }
+
+    private function tellTheShopAboutItsProduct(object $product, string $key): void
+    {
+        $vendor = $this->sellerRepo->getFirstWhere(params: ['id' => $product['user_id']]);
+
+        foreach ($this->sellerPhones->ofProduct(seller: $vendor, product: $product) as $phone) {
+            $this->sellerPhones->inTheLanguageOf(
+                phone: $phone,
+                send: fn () => ProductRequestStatusUpdateEvent::dispatch($key, 'seller', $phone->language ?? getDefaultLanguage(), $phone->token),
+            );
+        }
     }
 
     public function getSearchedProductsView(Request $request): JsonResponse

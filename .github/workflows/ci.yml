@@ -248,7 +248,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: ['MySQL 8', 'MariaDB 11.4.2']
-        group: ['Customer API answer shapes', 'Fulfillment + security tests', 'Address tests', 'Storefront tests', 'Storefront tests (St)', 'Catalog tests', 'Staff scope tests', 'Checkout, payment and permission tests', 'Saudi baseline pack', 'Report pagination tests', 'Notification and localization tests', 'Wallet tests', 'Marketplace and ledger tests', 'Marketing consent tests', 'Payment tests', 'Fulfillment, security and customer tests', 'Till stock tests']
+        group: ['Customer API answer shapes', 'Fulfillment, seller API and payment tests', 'Address tests', 'Storefront tests', 'Storefront tests (St)', 'Catalog tests', 'Staff scope tests', 'Checkout, payment and permission tests', 'Saudi baseline pack', 'Report pagination tests', 'Notification and localization tests', 'Wallet tests', 'Marketplace and ledger tests', 'Marketing consent tests', 'Payment tests', 'Fulfillment, security and customer tests', 'Till stock tests']
         include:
           - engine: MySQL 8
             image: mysql:8.0
@@ -265,9 +265,12 @@ jobs:
             # MariaDB hand PHP the string '1.000000' where SQLite hands it the integer 1, and a device is served the
             # first. The SQLite run checks the keys; only this job can check the types a device really gets.
             paths: tests/Feature/CustomerApi
-          - group: Fulfillment + security tests
-            # tests/Feature/SellerV3 is the seller v3 answer-shape drift guard (K-V1.3). It belongs beside tests/Feature/Security,
-            # where the rest of the seller API lives, and it belongs on a real engine because the shapes it records are the types the
+          - group: Fulfillment, seller API and payment tests
+            # It was `Fulfillment + security tests` and also held tests/Feature/Security, which the group below runs whole on the same two
+            # engines: 5,686 of its 10,393 tests ran twice. Run 51319149165 on ee32508a stopped it at its bound on MySQL 8 with 9,204 run and
+            # none failed, on a runner 1.7 times slower than the one before. Nothing left the matrix: the group below has every one of them.
+            #
+            # tests/Feature/SellerV3 is the seller v3 answer-shape drift guard (K-V1.3). It belongs on a real engine because the shapes it records are the types the
             # columns answer: SQLite hands back a string where MySQL hands back an int, and a shape recorded on SQLite alone would be
             # a contract the app was never served.
             #
@@ -277,7 +280,7 @@ jobs:
             # DECIMAL columns: SQLite answers a decimal as a number and MySQL answers it as a string, so a crediting test that only
             # ever met SQLite has not met the arithmetic the platform does. Measured before it was named here: 13 tests, 89
             # assertions, nothing skipped, 4.1s on MariaDB 10.11.14 with DB_STRICT_TESTS=1.
-            paths: tests/Unit/Fulfillment tests/Feature/Fulfillment tests/Feature/Security tests/Feature/SellerV3 tests/Feature/Money tests/Feature/Payments tests/Unit/Payments tests/Feature/CiDatabaseTest.php
+            paths: tests/Unit/Fulfillment tests/Feature/Fulfillment tests/Feature/SellerV3 tests/Feature/Money tests/Feature/Payments tests/Unit/Payments tests/Feature/CiDatabaseTest.php
           - group: Fulfillment, security and customer tests
             # tests/Feature/Customer is the customer's two money ledgers and what closing an account does to them: a money question, so it
             # is answered by a real engine and not only by SQLite. Its source scan (tests/Unit/Customer) reads text and touches no database.
@@ -1087,15 +1090,23 @@ jobs:
     # THE FIRST MOVE ACROSS, 2026-12-23. In run 51219066511 the channels cell reached its bound at 97% (6,039 of 6,170) with no failure named,
     # while the other cell finished in 36 minutes. `Marketplace`, whose job of its own takes 29 minutes on this engine, went to the other
     # cell, both halves of it. No bound was raised.
+    #
+    # AND A THIRD CELL, 2026-12-24. The move bought one round: on 5bebec1e (job 158955777864) the channels cell was stopped at its bound with 104
+    # of 6,936 tests still to run, while the same cell took 72 and 88 minutes on the two heads above it. A cell whose pass depends on which
+    # runner it was given is a cell that is too long. The sales channels, almost half of its tests, are now a cell of their own. No bound was
+    # raised.
     timeout-minutes: 120
     strategy:
       # Each cell is a read of its own half, so one half's failure must not take the other half's answer away with it.
       fail-fast: false
       matrix:
         include:
-          - group: channels, money and catalogue
+          - group: sales channels
             paths: >-
-              tests/Feature/SalesChannels tests/Unit/SalesChannels tests/Feature/Money tests/Feature/Marketing tests/Feature/Auth tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Pos tests/Feature/Refund tests/Unit/Http tests/Unit/Loyalty tests/Unit/PlatformAdmin tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/CustomerApi
+              tests/Feature/SalesChannels tests/Unit/SalesChannels
+          - group: money and catalogue
+            paths: >-
+              tests/Feature/Money tests/Feature/Marketing tests/Feature/Auth tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Pos tests/Feature/Refund tests/Unit/Http tests/Unit/Loyalty tests/Unit/PlatformAdmin tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/CustomerApi
           - group: fulfillment, costs and the rest
             paths: >-
               tests/Feature/StrictModeTest.php tests/Feature/Fulfillment tests/Unit/Fulfillment tests/Feature/OperationalCosts tests/Unit/OperationalCosts tests/Feature/Payments tests/Unit/Payments tests/Feature/Accounting tests/Unit/Accounting tests/Feature/SellerV3 tests/Feature/Shipping tests/Feature/Customer tests/Unit/Customer tests/Feature/Loyalty tests/Feature/Api tests/Feature/Blog tests/Feature/Inventory tests/Feature/Permissions tests/Feature/Marketplace tests/Unit/Marketplace tests/Feature/Referral tests/Feature/Web tests/Unit/Architecture tests/Unit/Security tests/Feature/Catalogue tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Feature/Seeders tests/Feature/Currency tests/Unit/Localization

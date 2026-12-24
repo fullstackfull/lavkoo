@@ -14,6 +14,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Http\Requests\Admin\DeliveryManAddRequest;
 use App\Http\Requests\Admin\DeliveryManUpdateRequest;
+use App\Services\DeliveryManBalanceService;
 use App\Services\DeliveryManService;
 use App\Traits\CommonTrait;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -208,7 +209,8 @@ class DeliveryManController extends Controller
     {
         $deliveryMan = $this->deliveryManRepo->getFirstWhere(params: ['id' => $id], relations: ['wallet']);
         $withdrawalableBalance = isset($deliveryMan->wallet) ? self::delivery_man_withdrawable_balance($id) : null;
-        return view('admin-views.delivery-man.earning-statement.overview', compact('deliveryMan', 'withdrawalableBalance'));
+        $riderAccount = app(DeliveryManBalanceService::class)->accountOf(deliveryManId: $id);
+        return view('admin-views.delivery-man.earning-statement.overview', compact('deliveryMan', 'withdrawalableBalance', 'riderAccount'));
     }
 
     public function getOrderHistoryList(Request $request, $id): View
@@ -271,7 +273,14 @@ class DeliveryManController extends Controller
         );
         $totalEarn = self::delivery_man_total_earn($id);
         $withdrawalableBalance = self::delivery_man_withdrawable_balance($id);
-        return view('admin-views.delivery-man.earning-statement.earning', compact('deliveryMan', 'totalEarn', 'withdrawalableBalance', 'orders'));
+        $riderAccount = app(DeliveryManBalanceService::class)->accountOf(deliveryManId: $id);
+        return view('admin-views.delivery-man.earning-statement.earning', compact(
+            'deliveryMan',
+            'totalEarn',
+            'withdrawalableBalance',
+            'orders',
+            'riderAccount',
+        ));
     }
 
     public function getOrderWiseEarningListByFilter(Request $request, $id): JsonResponse

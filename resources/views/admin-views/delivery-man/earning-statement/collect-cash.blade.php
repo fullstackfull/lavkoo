@@ -26,11 +26,23 @@
                                         <div class="product-description-label">{{translate('total_Cash_In_Hand')}}:
                                         </div>
                                         <div class="product-price">
-                                            <strong>{{ $deliveryMan['wallet'] ? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $deliveryMan->wallet->cash_in_hand), currencyCode: getCurrencyCode(type: 'default')) : 0  }}</strong>
+                                            <strong>{{ riderMoneyOfEach(account: $riderAccount ?? null, figure: 'cash_in_hand') ?? ($deliveryMan['wallet'] ? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $deliveryMan->wallet->cash_in_hand), currencyCode: getCurrencyCode(type: 'default')) : 0) }}</strong>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="col-md-12">
+@if (isset($riderAccount) && $riderAccount->count() > 1)
+                                    <div class="form-group">
+                                        <select name="currency_code" class="form-control" aria-label="{{ translate('which_money_is_handed_over') }}" required>
+                                            <option value="">{{ translate('which_money_is_handed_over') }}</option>
+                                            @foreach ($riderAccount as $held)
+                                                <option value="{{ $held['currency_code'] }}">{{ $held['currency_code'] }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+@elseif (isset($riderAccount))
+                                    <input type="hidden" name="currency_code" value="{{ $riderAccount->first()['currency_code'] ?? '' }}">
+@endif
                                     <div class="form-group">
                                         <input type="number" name="amount" class="form-control" step="any" placeholder="{{translate('enter_withdraw_amount')}}" required>
                                     </div>
@@ -67,7 +79,7 @@
                                         {{ $deliveryMan['f_name']. ' ' .$deliveryMan['l_name']  }}
                                     </td>
                                     <td>
-                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['credit']), currencyCode: getCurrencyCode(type: 'default')) }}
+                                        {{ riderMoney(currencyCode: $transaction['currency_code'], amount: $transaction['credit']) }}
                                     </td>
                                     <td>
                                         {{ date_format( $transaction['created_at'], 'd-M-Y, h:i:s A') }}

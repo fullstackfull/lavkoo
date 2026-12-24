@@ -8,6 +8,7 @@ use App\Services\Fulfillment\CheckoutCodGuard;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Services\Fulfillment\FulfillmentRouter;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\Wallet\WalletTables;
 
 /**
  * The questions every place that writes an order's status, or offers cash on delivery, must ask before it does.
@@ -76,6 +77,7 @@ class StatusAndCheckoutGuardsTest extends FulfillmentTestCase
 
     public function test_a_closed_order_without_provider_lines_may_be_reopened_as_before(): void
     {
+        WalletTables::createLedger();
         $this->makeOrder(100, ['order_status' => 'canceled']);
         $this->addLine(100, 3, 1, 40);
 
@@ -101,8 +103,11 @@ class StatusAndCheckoutGuardsTest extends FulfillmentTestCase
         }
         $this->assertSame(
             2,
-            substr_count((string) file_get_contents(base_path('app/Http/Controllers/RestAPI/v3/seller/OrderController.php')), 'statusChangeBlockedReason'),
-            'the seller API has two status endpoints (single and combined update)',
+            substr_count(
+                (string) file_get_contents(base_path('app/Http/Controllers/RestAPI/v3/seller/OrderController.php')),
+                'if ($blockedReason = app(FulfillmentOrderGuard::class)->statusChangeBlockedReason(',
+            ),
+            'the seller API has two status endpoints (single and combined update), and each stops on the answer before it moves anything',
         );
     }
 

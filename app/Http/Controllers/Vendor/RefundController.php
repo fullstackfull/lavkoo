@@ -15,11 +15,14 @@ use App\Enums\LedgerActor;
 use App\Enums\PagedList;
 use App\Enums\ViewPaths\Vendor\Refund;
 use App\Events\RefundEvent;
+use App\Exceptions\OrderPaidBackByItsCancellationException;
 use App\Exports\RefundRequestExport;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Vendor\RefundStatusRequest;
 use App\Repositories\VendorRepository;
 use App\Services\Marketplace\ReturnLogisticsService;
+use App\Services\Payments\Bnpl\BnplOrderDesk;
+use App\Services\Refund\MarkingARefundRequestPaid;
 use App\Services\RefundStatusService;
 use App\Services\Storefront\LedgerOrigin;
 use App\Traits\CustomerTrait;
@@ -31,6 +34,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -51,6 +55,7 @@ class RefundController extends BaseController
         // being injected, so that path was a fatal rather than a refund.
         private readonly LoyaltyPointTransactionRepositoryInterface $loyaltyPointTransactionRepo,
         private readonly ReturnLogisticsService                 $returnLogistics,
+        private readonly MarkingARefundRequestPaid              $markingPaid,
     )
     {
     }
@@ -117,11 +122,15 @@ class RefundController extends BaseController
         $subtotal = $refundSummary['sub_total'];
         $couponDiscount = $refundSummary['coupon_discount'];
 
-        $referralDiscount = $order?->refer_and_earn_discount ?? 0;
-        $refundAmount = $subtotal - $couponDiscount - $referralDiscount;
+        // The line's own share of what the referral took off, as the refund itself takes it, and not the whole order's.
+        $referralDiscount = $refundSummary['referral_discount'];
+        $cashierDiscount = $refundSummary['cashier_discount'];
+        $refundAmount = $refundSummary['total_refundable_amount'];
 
-
-        return view(Refund::DETAILS[VIEW], compact('refund', 'order', 'refundAmount', 'subtotal', 'couponDiscount', 'refundAmount', 'referralDiscount'));
+        return view(
+            Refund::DETAILS[VIEW],
+            compact('refund', 'order', 'refundAmount', 'subtotal', 'couponDiscount', 'referralDiscount', 'cashierDiscount'),
+        );
     }
 
     /**
@@ -157,37 +166,62 @@ class RefundController extends BaseController
             ]);
         }
 
+        if ($request['refund_status'] == 'refunded' && app(BnplOrderDesk::class)->isThePlatformsToRefund($refund)) {
+            return response()->json(['error' => translate('this_order_was_paid_later_so_the_platform_sends_its_money_back')]);
+        }
+
         if ($refund['status'] != 'refunded') {
-            if ($request['refund_status'] == 'refunded' && $loyaltyPoint > 0 && getWebConfig(name: 'loyalty_point_status') == 1) {
-                $this->loyaltyPointTransactionRepo->addLoyaltyPointTransaction(userId: $refund['customer_id'], reference: $refund['order_id'], amount: $loyaltyPoint, transactionType: 'refund_order', origin: LedgerOrigin::refund(id: $refund['id'], by: LedgerActor::Seller));
+            // The request, the points, the line and its history are one decision, and `refunded` is claimed before any of them: once, and on
+            // no order whose cancellation has already paid the customer back (e:331).
+            $decide = function () use ($request, $refund, $orderDetails, $loyaltyPoint): bool {
+                if ($request['refund_status'] == 'refunded' && !$this->markingPaid->claim(refundId: $refund['id'], orderId: $refund['order_id'])) {
+                    return false;
+                }
+
+                if ($request['refund_status'] == 'refunded' && $loyaltyPoint > 0 && getWebConfig(name: 'loyalty_point_status') == 1) {
+                    $this->loyaltyPointTransactionRepo->addLoyaltyPointTransaction(userId: $refund['customer_id'], reference: $refund['order_id'], amount: $loyaltyPoint, transactionType: 'refund_order', origin: LedgerOrigin::refund(id: $refund['id'], by: LedgerActor::Seller));
+                }
+
+                $statusMapping = [
+                    'pending' => 1,
+                    'approved' => 2,
+                    'rejected' => 3,
+                    'refunded' => 4,
+                ];
+                $this->orderDetailRepo->update(
+                    id: $orderDetails['id'],
+                    data: ['refund_request' => $statusMapping[$request['refund_status']]]
+                );
+                $this->refundStatusRepo->add($this->refundStatusService->getRefundStatusData(
+                    request: $request,
+                    refund: $refund,
+                    changeBy: 'seller'
+                ));
+                $this->refundRequestRepo->update(
+                    id: $refund['id'],
+                    data: [
+                        'status' => $request['refund_status'],
+                        'approved_count' => $request['refund_status'] == 'approved' ? ($refund['approved_count'] + 1) : $refund['approved_count'],
+                        'denied_count' => $request['refund_status'] == 'rejected' ? ($refund['denied_count'] + 1) : $refund['denied_count'],
+                        'rejected_note' => $request['refund_status'] == 'rejected' ? $request['rejected_note'] : null,
+                        'approved_note' => $request['refund_status'] == 'approved' ? $request['approved_note'] : null,
+                        'change_by' => 'seller',
+                    ]
+                );
+
+                return true;
+            };
+
+            try {
+                $decided = DB::transaction($decide);
+            } catch (OrderPaidBackByItsCancellationException) {
+                return response()->json(['error' => translate('the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_refunded_again')]);
             }
 
-            $statusMapping = [
-                'pending' => 1,
-                'approved' => 2,
-                'rejected' => 3,
-                'refunded' => 4,
-            ];
-            $this->orderDetailRepo->update(
-                id: $orderDetails['id'],
-                data: ['refund_request' => $statusMapping[$request['refund_status']]]
-            );
-            $this->refundStatusRepo->add($this->refundStatusService->getRefundStatusData(
-                request: $request,
-                refund: $refund,
-                changeBy: 'seller'
-            ));
-            $this->refundRequestRepo->update(
-                id: $refund['id'],
-                data: [
-                    'status' => $request['refund_status'],
-                    'approved_count' => $request['refund_status'] == 'approved' ? ($refund['approved_count'] + 1) : $refund['approved_count'],
-                    'denied_count' => $request['refund_status'] == 'rejected' ? ($refund['denied_count'] + 1) : $refund['denied_count'],
-                    'rejected_note' => $request['refund_status'] == 'rejected' ? $request['rejected_note'] : null,
-                    'approved_note' => $request['refund_status'] == 'approved' ? $request['approved_note'] : null,
-                    'change_by' => 'seller',
-                ]
-            );
+            if (!$decided) {
+                return response()->json(['message' => translate('refunded_status_can_not_be_changed') . '!!']);
+            }
+
             // Approving a refund on a physical product means goods are coming back. The seller app
             // has opened the return for that since it shipped; the panel did not, so the same
             // decision taken at a desk gave the money back and quietly lost the units too.

@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\RestAPI\v3\seller;
 
 use App\Contracts\Repositories\OrderRepositoryInterface;
+use App\Http\Middleware\SellerApiAuthMiddleware;
+use App\Services\Marketplace\SellerDevices;
 use App\Services\Marketplace\SellerMarketScope;
+use App\Services\Marketplace\SellerPrincipal;
 use App\Services\Money\TheStoresExchangeRate;
 use App\Services\Marketplace\PayoutService;
 use App\Contracts\Repositories\ProductRepositoryInterface;
@@ -36,6 +39,7 @@ use App\Utils\ImageManager;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -58,6 +62,7 @@ class SellerController extends Controller
         private readonly WithdrawRequestService     $withdrawRequestService,
         private readonly SellerMarketScope          $markets,
         private readonly WhatABalanceIsCountedIn    $countedIn,
+        private readonly SellerDevices              $devices,
     )
     {
     }
@@ -431,6 +436,7 @@ class SellerController extends Controller
         if ($request['password'] != null) {
             $token = Str::random(50);
             Seller::where(['id' => $seller['id']])->update(['auth_token' => $token]);
+            $this->devices->letGoOfThePerson(sellerId: (int) $seller['id'], staffId: null);
         }
 
         return response()->json([
@@ -678,17 +684,22 @@ class SellerController extends Controller
     public function update_cm_firebase_token(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'cm_firebase_token' => 'required',
+            'cm_firebase_token' => $this->devices->isOn() ? 'required|string' : 'required',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
         }
-        $seller = $request->seller;
+        $person = $request->attributes->get(SellerApiAuthMiddleware::PRINCIPAL);
 
-        DB::table('sellers')->where('id', $seller->id)->update([
-            'cm_firebase_token' => $request['cm_firebase_token'],
-        ]);
+        // The shop's own row keeps naming its owner's phone whatever the setting says, so that turning it off finds the phone it always rang.
+        if ($person->isOwner()) {
+            DB::table('sellers')->where('id', $person->sellerId())->update([
+                'cm_firebase_token' => $request['cm_firebase_token'],
+            ]);
+        }
+
+        $this->devices->register(person: $person, pushToken: $request['cm_firebase_token'], platform: $request['platform'], language: App::getLocale());
 
         return response()->json(['message' => translate('successfully_updated')], 200);
     }
@@ -818,6 +829,15 @@ class SellerController extends Controller
     public function language_change(Request $request): JsonResponse
     {
         $seller = $request->seller;
+        $person = $request->attributes->get(SellerApiAuthMiddleware::PRINCIPAL);
+
+        // The shop's row holds the language its owner reads. A staff member with a phone of their own has a language of their own to change.
+        if ($person instanceof SellerPrincipal && $person->staffId() !== null && $this->devices->isOn()) {
+            $this->devices->speakTo(person: $person, language: $request['current_language']);
+
+            return response()->json(['message' => 'Successfully change'], 200);
+        }
+
         Seller::where('id', $seller['id'])->update([
            'app_language' => $request['current_language'],
         ]);

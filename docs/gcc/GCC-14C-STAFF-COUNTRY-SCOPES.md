@@ -559,6 +559,13 @@ constructors, after the sign-in check and the module permission of the route (th
 | `GET admin/delivery-man/order-history-log-export/{id}` | `DeliveryManController::getOrderHistoryListExport` | `list:orders` | module:people |
 | `GET admin/delivery-man/rating/{id}` | `DeliveryManController::getRatingView` | `unavailable` | module:people |
 | `GET admin/delivery-man/ajax-order-status-history/{order}` | `DeliveryManController::getOrderStatusHistory` | `order.route:order` | module:people |
+| `GET admin/delivery-man/collect-cash/{id}` | `DeliveryManCashCollectController::index` | `none` | module:people |
+| `POST admin/delivery-man/cash-receive/{id}` | `DeliveryManCashCollectController::getCashReceive` | `none` | module:people |
+| `GET admin/delivery-man/withdraw-list` | `DeliverymanWithdrawController::index` | `none` | module:people |
+| `POST admin/delivery-man/withdraw-list` | `DeliverymanWithdrawController::getFiltered` | `none` | module:people |
+| `GET admin/delivery-man/withdraw-list-export` | `DeliverymanWithdrawController::exportList` | `none` | module:people |
+| `GET admin/delivery-man/withdraw-view/{withdraw_id}` | `DeliverymanWithdrawController::getView` | `none` | module:people |
+| `POST admin/delivery-man/withdraw-update-status/{id}` | `DeliverymanWithdrawController::updateStatus` | `none` | module:people |
 | `GET admin/business-settings/customer-settings` | `CustomerController::getCustomerSettingsView` | `none` | module:business_settings |
 | `POST admin/business-settings/customer-settings` | `CustomerController::updateCustomer` | `none` | module:business_settings |
 | `GET admin/report/get-tax-report` | `AdminTaxReportController::getTaxReport` | `list:orders` + `list:order_transactions` | module:reports |
@@ -1178,6 +1185,8 @@ still an admin controller, nothing more), with what is done about them:
 | `Admin\Order\PayLaterPromiseController` | scoped in slice 3 | The buy-now-pay-later payments that wait for a person, unavailable to a restricted employee (StaffOrderRoutes). It reads no product. |
 | `Admin\Customer\CustomerLoyaltyController` | scoped in slice 3 | A customer's loyalty movements, narrowed the same way (StaffCountryLedgerScope; StaffOrderRoutes). It reads no product. |
 | `Admin\Deliveryman\DeliveryManController` | scoped in slice 3 | Lists the orders, the earnings and the status history of a delivery man (StaffOrderRoutes). It reads no product. |
+| `Admin\Deliveryman\DeliveryManCashCollectController` | scoped in slice 3 | The cash a rider holds and its collection, by the currency of the cash (StaffOrderRoutes). It reads no product. |
+| `Admin\Deliveryman\DeliverymanWithdrawController` | scoped in slice 3 | The withdrawal requests of riders, by the currency each names (StaffOrderRoutes). It reads no product. |
 | `Modules\TaxModule\Admin\Reports\AdminTaxReportController` | scoped in slice 3 | The tax report sums the taxes of the orders of the employee's countries (StaffOrderRoutes). It reads no product. |
 | `Modules\TaxModule\Admin\Reports\VendorTaxReportController` | scoped in slice 3 | The vendor tax reports sum the orders and taxes of the employee's countries (StaffOrderRoutes). They read no product. |
 | `Admin\OrderReportController` | scoped in slice 3 | The order report sums the orders of the employee's countries (StaffOrderRoutes). It reads no product. |
@@ -1202,8 +1211,8 @@ It walks the real route table and fails for an admin controller that reads any o
 The scan reads the models, the repositories, the tables, the relations, the services that hold the sums, the wallets, and an order id in a request, in the source of each action and
 in the file of each controller. The scoped controllers are exactly the ones that have rules in `StaffOrderRoutes`, and a test keeps this document in step.
 
-**38 controllers: 7 scoped in slice 2, 15 scoped in slice 3, 1 scoped in slice 4, 3 scoped in slice 5, 5 scoped in slice 6, 5 not needed, 2 out of slice 6.**
-**129 routes read or name an order: 39 scoped in slice 2, 53 scoped in slice 3, 1 scoped in slice 4, 5 scoped in slice 5, 15 scoped in slice 6, 14 not needed, 2 out of slice 6.**
+**38 controllers: 7 scoped in slice 2, 17 scoped in slice 3, 1 scoped in slice 4, 3 scoped in slice 5, 5 scoped in slice 6, 5 not needed, 0 out of slice 6.**
+**130 routes read or name an order: 39 scoped in slice 2, 56 scoped in slice 3, 1 scoped in slice 4, 5 scoped in slice 5, 15 scoped in slice 6, 14 not needed, 0 out of slice 6.**
 
 | Slice | What it takes |
 |---|---|
@@ -1251,8 +1260,8 @@ in the file of each controller. The scoped controllers are exactly the ones that
 | `Admin\OperationalCosts\ProfitabilityController` | 3 | 1 | scoped in slice 6 | The profit page of ONE sale names an order of ours or a channel order and is judged by whichever it names. The LIST and its export are read by SaleDocumentReader with the query builder and the rollup has no market dimension, so both are refused together rather than narrowing a page whose export hands over every market. Every action has a rule in StaffCostRoutes. |
 | `Admin\Fulfillment\TorodMatchingController` | 13 | 2 | scoped in slice 6 | The Torod matching reads orders twice through the helpers of its own services: the city review reads the shipping-address snapshots of the HELD shipments whose city is unmapped (ProviderCityReview), and approving a match counts the orders still depending on the provider the product has now (ProductProviderAssignmentService::activeOperations). Both belong to the ACCOUNT the page is for, like the list they are about: every one of its thirteen actions is `carrier_account` in StaffIntegrationRoutes. |
 | `Admin\MyFatoorah\SettingsController` | 10 | 4 | scoped in slice 6 | A payment ATTEMPT names a payment_request_id and not an order -- the order does not exist yet when the attempt is made -- so no row of this monitor can be told apart by market, while its actions refund money and re-run webhooks. Settled in slice 6 by a REFUSAL: every action is `unavailable` in StaffIntegrationRoutes. |
-| `Admin\Deliveryman\DeliveryManCashCollectController` | 2 | 1 | out of slice 6 (owner) | The platform takes the cash a courier is holding, and the figure it acts on is the courier's wallet balance: the cash of every market's orders they delivered, in one column, with no market of its own. A courier belongs to no market in this schema either, so there is nothing to narrow the screen BY, and narrowing it by the orders behind the balance would show a restricted employee a share of a total the balance cannot be split into. StaffOrderRoutes names this family in its own note on the money switch; what a restricted employee may see or collect of a courier's cash is the owner's to say, and until then no scope middleware runs on this screen. |
-| `Admin\Deliveryman\DeliverymanWithdrawController` | 5 | 1 | out of slice 6 (owner) | Deciding a courier's withdrawal request moves the same wallet balance, and is out for the same reason: StaffOrderRoutes' note on the money switch already names this controller as outside that regime, with no scope middleware on it at all, because a courier belongs to no market. |
+| `Admin\Deliveryman\DeliveryManCashCollectController` | 2 | 2 | scoped in slice 3 | The platform takes the cash a rider is holding. A rider belongs to no market, so what is judged is the currency of the cash: with the money switch on an employee sees and collects a rider's cash in the currencies whose every market is theirs, and nothing of it while a rider has one wallet for the money of every market. With that switch off the screen names no order and is not narrowed. Every action has a rule in StaffOrderRoutes. |
+| `Admin\Deliveryman\DeliverymanWithdrawController` | 5 | 1 | scoped in slice 3 | The withdrawal requests of riders: with the money switch on the list, its export, the details and the decision follow the currency the request names, and a request that names none is refused to a restricted employee. With that switch off they are not narrowed. Every action has a rule in StaffOrderRoutes. |
 
 ### Routes that read or name an order, of the controllers scoped in slice 3
 
@@ -1304,7 +1313,7 @@ A restricted employee who has the permission of one of these screens still sees 
 | `Admin\OperationalCosts\ProfitabilityController` | `GET admin/operational-costs/profit/orders/{type}/{id}` |
 | `Admin\MyFatoorah\SettingsController` | `POST admin/third-party/payment-method/myfatoorah/attempts/{attempt}/refund`<br>`POST admin/third-party/payment-method/myfatoorah/attempts/{attempt}/reverify`<br>`POST admin/third-party/payment-method/myfatoorah/attempts/{attempt}/rerun-hook`<br>`POST admin/third-party/payment-method/myfatoorah/refunds/{refund}/executed` |
 | `Admin\Fulfillment\TorodMatchingController` | `GET admin/fulfillment-providers/torod-point/matching`<br>`POST admin/fulfillment-providers/torod-point/matching/approve` |
-| `Admin\Deliveryman\DeliveryManCashCollectController` | `POST admin/delivery-man/cash-receive/{id}` |
+| `Admin\Deliveryman\DeliveryManCashCollectController` | `GET admin/delivery-man/collect-cash/{id}`<br>`POST admin/delivery-man/cash-receive/{id}` |
 | `Admin\Deliveryman\DeliverymanWithdrawController` | `POST admin/delivery-man/withdraw-update-status/{id}` |
 
 ### Blind spots of the order scan, found by hand
@@ -1383,7 +1392,7 @@ to a country is the gateway ACCOUNT of its company (DECISIONS.md): `admin/third-
 
 ## The panel's money actions, behind a switch of their own (G-14, second criterion)
 
-`gcc.staff.money_actions.scoped`, from `GCC_STAFF_MONEY_ACTIONS_SCOPED`, **off as it ships**. Three actions of the screens listed above
+`gcc.staff.money_actions.scoped`, from `GCC_STAFF_MONEY_ACTIONS_SCOPED`, **off as it ships**. These actions of the screens listed above
 carried the rule `none` -- which in this registry means "names nothing that belongs to a market" -- while each of them moves money, and for
 a money action that was a false reassurance rather than a fact:
 
@@ -1398,6 +1407,12 @@ a money action that was a false reassurance rather than a fact:
 | `PayoutController::reject` | `seller_payout.route:id` | the same, for the refusal that releases the reservation |
 | `PayoutController::index` | `list:payouts` | the markets of the shops whose payouts it lists (`StaffCountryPayoutScope`) |
 | `CustomerWalletController::addFund` | `unavailable` | nothing: a hand-made wallet credit names no market and is refused |
+| `CustomerWalletController::addBonusSetup`, `updateStatus`, `deleteBonus`, `update` | `unavailable` | nothing: a rule that adds money to a top-up is every market's at once |
+| `VendorController::getWithdrawListView`, `exportWithdrawList` | `list:seller_withdraws` | the markets of the shops whose requests it lists, by the rule their decision uses |
+| `DeliverymanWithdrawController::index`, `getFiltered`, `exportList` | `list:rider_money` | the currency each request names |
+| `DeliverymanWithdrawController::getView`, `updateStatus` | `rider_withdraw.route` | the same, for one request |
+| `DeliveryManCashCollectController::index` | `kept_per_currency` + `list:rider_money` | the currency of each hand-over, once a rider's money is kept in each |
+| `DeliveryManCashCollectController::getCashReceive` | `kept_per_currency` + `currency.input:currency_code` | the currency handed over |
 
 With the switch OFF `StaffOrderRoutes::rulesOf()` returns the rules above unchanged, so every guard, inventory and row of this document
 reads exactly what it read before and not one extra query is made.
@@ -1434,20 +1449,15 @@ no SQL can ask the question. The scope narrows only a request the LIST narrowed,
 the real row -- `PayoutService` releases a reservation, writes a ledger entry and marks a transfer failed -- so whether an employee may act
 is the guard's answer and never the model quietly failing to find a row.
 
-**What is still NOT covered when the switch is on**, said plainly because a half-closed money gate read as closed is worse than an open one:
+**A rider's money is judged by its currency.** A delivery man belongs to no market in this schema, so nothing about the PERSON can be
+checked. Once `gcc.couriers.cash_is_kept_per_currency` is on, a withdrawal and a hand-over of cash each name a currency, and a currency is the
+money of the markets that sell in it: `StaffCountryScope::coversTheMarketsOfCurrency()`. Where two markets share a currency the employee
+needs both, because the row does not say which of them it is about. A request that names none -- every request made while a rider had one
+wallet -- is refused to a restricted employee, and so is the cash screen while that is still so. The list, its filter and its export hold the
+requests the same employee may decide (`App\Models\Scopes\StaffCountryRiderMoneyScope`).
 
-- the withdraw LIST and its export (`getWithdrawListView`, `exportWithdrawList`) are **not narrowed**, so a restricted employee still sees
-  every market's withdrawal requests and can only decide their own;
-- `Admin\Deliveryman\DeliverymanWithdrawController` has **no scope middleware at all** and is in no registry, so a restricted employee
-  reaches its list, its filter, its export, its one request's screen and its status POST on the module permission (`module:people`) alone.
-  **This one is the owner's and is not guessed at:** a delivery man belongs to no market in this schema -- `delivery_men` carries no country
-  and no storefront, and a delivery man is not a shop, so `SellerMarketScope` has nothing to say about one. There is no rule to READ here,
-  only a rule somebody decides.
-
-Neither is left as prose. `StaffMoneyActionsTest::test_the_money_screens_that_no_staff_country_scope_covers_are_exactly_these` walks the real
-route table and pins the five routes still outside -- `admin/delivery-man/withdraw-list` and its four others -- so a money screen that gains
-a scope has to come off the list and one that loses a scope has to go on it. Neither can happen silently. Its twin asserts that the screens
-already inside really are inside, the six payout routes among them.
+`StaffMoneyActionsTest::test_the_money_screens_that_no_staff_country_scope_covers_are_exactly_these` walks the real route table and holds
+the list of money screens still outside, which is now empty: a money screen added without a scope fails it.
 
 ## Out of slices 1 to 3: the rule that would apply
 

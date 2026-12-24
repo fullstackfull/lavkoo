@@ -9,6 +9,9 @@ use Illuminate\Database\Eloquent\Model;
  *
  * Written once at order time and never recalculated. Settlements and statements read this rather
  * than re-deriving from live rules, so editing a rule tomorrow cannot restate yesterday's accounts.
+ *
+ * One thing moves it, and only where `gcc.ledgers.follows_an_edit` is on: an edit of the order, which changes what the line was
+ * sold for. The row then says what the line is worth now and {@see OrderItemCommissionEdit} keeps what it was worth before.
  */
 class OrderItemCommission extends Model
 {

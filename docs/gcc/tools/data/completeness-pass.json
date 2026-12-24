@@ -121,7 +121,7 @@
   {
    "row": "d:145",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built and on the branches under review: d145, taxreports. Built and reviewed, under repair: tills."
+   "outcome": "Built, waiting for a CI run: couriercash, d145, taxreports, tills."
   },
   {
    "row": "d:146",
@@ -131,12 +131,12 @@
   {
    "row": "d:238",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built and reviewed, under repair: payback."
+   "outcome": "Built, waiting for a CI run: payback."
   },
   {
    "row": "d:241",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built and reviewed, under repair: payback."
+   "outcome": "Built, waiting for a CI run: payback."
   },
   {
    "row": "d:360",
@@ -156,17 +156,17 @@
   {
    "row": "d:466",
    "verdict": "A commercial, legal or financial choice of the owner is missing. The second reader corrected the first answer.",
-   "outcome": "Built and reviewed, under repair: bnpl. Waits outside the repositories for a provider, its markets and a merchant account."
+   "outcome": "Built: bnpl. Waits outside the repositories for a provider, its markets and a merchant account."
   },
   {
    "row": "d:467",
    "verdict": "A commercial, legal or financial choice of the owner is missing. The second reader corrected the first answer.",
-   "outcome": "Built and reviewed, under repair: bnpl. Written down as a task, not begun: bnplrefund. Waits outside the repositories for a provider, its markets and a merchant account."
+   "outcome": "Built: bnpl, bnplrefund. Waits outside the repositories for a provider, its markets and a merchant account."
   },
   {
    "row": "d:468",
    "verdict": "A commercial, legal or financial choice of the owner is missing. The second reader corrected the first answer.",
-   "outcome": "Built and reviewed, under repair: bnpl. Written down as a task, not begun: bnplrefund. Waits outside the repositories for a provider, its markets and a merchant account."
+   "outcome": "Built: bnpl, bnplrefund. Waits outside the repositories for a provider, its markets and a merchant account."
   },
   {
    "row": "d:553",
@@ -226,7 +226,7 @@
   {
    "row": "e:331",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built and reviewed, under repair: payback. Being built: e331."
+   "outcome": "Built, waiting for a CI run: e331."
   },
   {
    "row": "e:350",
@@ -266,7 +266,7 @@
   {
    "row": "e:396",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built and on the branches under review: e396. Being built: e331."
+   "outcome": "Built, waiting for a CI run: e396, e331."
   },
   {
    "row": "e:397",
@@ -276,7 +276,7 @@
   {
    "row": "e:415",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Being built: sellerbooks. Written down as a task, not begun: payoutmarket."
+   "outcome": "Its first half is built, waiting for a CI run: sellerbooks. Written down as a task, not begun: payoutmarket."
   },
   {
    "row": "e:438",
@@ -311,7 +311,7 @@
   {
    "row": "g:298",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: couriercash."
+   "outcome": "Built, waiting for a CI run: couriercash."
   },
   {
    "row": "g:341",
@@ -381,7 +381,7 @@
   {
    "row": "i:140",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: couriercash."
+   "outcome": "Built, waiting for a CI run: couriercash."
   },
   {
    "row": "i:181",
@@ -526,7 +526,7 @@
   {
    "row": "k:391",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: sellerphones."
+   "outcome": "Built, waiting for a CI run: sellerphones."
   },
   {
    "row": "k:413",

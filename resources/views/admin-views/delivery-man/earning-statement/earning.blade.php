@@ -33,7 +33,7 @@
                                     class="mb-2" alt="">
                                 <h4 class="text-capitalize mb-2">{{ translate('total_Earning') }}</h4>
                                 <h2 class="business-analytics__title h1 fw-bold">
-                                    {{ $totalEarn ? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $totalEarn), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount: 0, currencyCode: getCurrencyCode()) }}
+                                    {{ riderMoneyOfEach(account: $riderAccount ?? null, figure: 'total_earn') ?? ($totalEarn ? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $totalEarn), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount: 0, currencyCode: getCurrencyCode())) }}
                                 </h2>
                             </div>
                         </div>
@@ -50,7 +50,7 @@
                                     class="mb-2" alt="">
                                 <h4 class="text-capitalize mb-2">{{ translate('withdrawable_balance') }}</h4>
                                 <h2 class="business-analytics__title h1 fw-bold">
-                                    {{ $withdrawalableBalance <= 0 ? setCurrencySymbol(amount: 0, currencyCode: getCurrencyCode()) : setCurrencySymbol(amount: usdToDefaultCurrency(amount: $withdrawalableBalance), currencyCode: getCurrencyCode()) }}
+                                    {{ riderMoneyOfEach(account: $riderAccount ?? null, figure: 'withdrawable_balance') ?? ($withdrawalableBalance <= 0 ? setCurrencySymbol(amount: 0, currencyCode: getCurrencyCode()) : setCurrencySymbol(amount: usdToDefaultCurrency(amount: $withdrawalableBalance), currencyCode: getCurrencyCode())) }}
                                 </h2>
                             </div>
                         </div>
@@ -67,7 +67,7 @@
                                     class="mb-2" alt="">
                                 <h4 class="text-capitalize mb-2">{{ translate('already_withdrawn') }}</h4>
                                 <h2 class="business-analytics__title h1 fw-bold">
-                                    {{ $deliveryMan->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $deliveryMan->wallet->total_withdraw), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount: 0, currencyCode: getCurrencyCode()) }}
+                                    {{ riderMoneyOfEach(account: $riderAccount ?? null, figure: 'total_withdraw') ?? ($deliveryMan->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $deliveryMan->wallet->total_withdraw), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount: 0, currencyCode: getCurrencyCode())) }}
                                 </h2>
                             </div>
                         </div>
@@ -84,7 +84,7 @@
                                     class="mb-2" alt="">
                                 <h4 class="text-capitalize mb-2">{{ translate('cash_in_hand') }}</h4>
                                 <h2 class="business-analytics__title h1 fw-bold">
-                                    {{ $deliveryMan->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $deliveryMan->wallet->cash_in_hand), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount: 0, currencyCode: getCurrencyCode()) }}
+                                    {{ riderMoneyOfEach(account: $riderAccount ?? null, figure: 'cash_in_hand') ?? ($deliveryMan->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $deliveryMan->wallet->cash_in_hand), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount: 0, currencyCode: getCurrencyCode())) }}
                                 </h2>
                             </div>
                         </div>

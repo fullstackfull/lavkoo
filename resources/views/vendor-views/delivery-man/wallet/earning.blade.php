@@ -31,7 +31,7 @@
                         <div class="business-analytics">
                             <h5 class="business-analytics__subtitle">{{ translate('total_Earning') }}</h5>
                             <h2 class="business-analytics__title">
-                                {{ $totalEarn ? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $totalEarn), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount: 0, currencyCode: getCurrencyCode()) }}
+                                {{ riderMoneyOfEach(account: $riderAccount ?? null, figure: 'total_earn') ?? ($totalEarn ? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $totalEarn), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount: 0, currencyCode: getCurrencyCode())) }}
                             </h2>
                             <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/aw.png') }}" width="40" class="business-analytics__img" alt="">
                         </div>
@@ -39,14 +39,14 @@
                     <div class="col-sm-6 col-lg-4">
                         <div class="business-analytics">
                             <h5 class="business-analytics__subtitle">{{ translate('withdrawable_balance') }}</h5>
-                            <h2 class="business-analytics__title">{{ $withdrawableBalance? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $withdrawableBalance)) : setCurrencySymbol(amount: 0) }}</h2>
+                            <h2 class="business-analytics__title">{{ riderMoneyOfEach(account: $riderAccount ?? null, figure: 'withdrawable_balance') ?? ($withdrawableBalance? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $withdrawableBalance)) : setCurrencySymbol(amount: 0)) }}</h2>
                             <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/pw.png') }}" width="40" class="business-analytics__img" alt="">
                         </div>
                     </div>
                     <div class="col-sm-6 col-lg-4">
                         <div class="business-analytics">
                             <h5 class="business-analytics__subtitle">{{ translate('withdrawn') }}</h5>
-                            <h2 class="business-analytics__title">{{ $deliveryMan->wallet? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $deliveryMan->wallet->total_withdraw), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount: 0, currencyCode: getCurrencyCode()) }}</h2>
+                            <h2 class="business-analytics__title">{{ riderMoneyOfEach(account: $riderAccount ?? null, figure: 'total_withdraw') ?? ($deliveryMan->wallet? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $deliveryMan->wallet->total_withdraw), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount: 0, currencyCode: getCurrencyCode())) }}</h2>
                             <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/withdraw.png') }}" width="40" class="business-analytics__img" alt="">
                         </div>
                     </div>

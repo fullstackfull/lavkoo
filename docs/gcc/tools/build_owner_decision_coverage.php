@@ -113,9 +113,6 @@ const ANSWERED_BY = [
     'a:734' => 'consent-model',
     'a:780' => 'seller-customer-search',
     'd:77' => 'invoice-number',
-    'd:145' => 'six-currency-layout',
-    'd:238' => 'order-edit-return',
-    'd:241' => 'order-edit-return',
     // `d:360` left on 2026-12-22: PERM-05 is decided and built, and the row is MET. What is left of it is an operator's.
     'd:466' => 'bnpl',
     'd:467' => 'bnpl',
@@ -124,7 +121,6 @@ const ANSWERED_BY = [
     'e:28' => 'list-a-market',
     'e:48' => 'list-a-market',
     'e:49' => 'list-a-market',
-    'e:331' => 'cancellation-refund',
     'e:350' => 'e-01',
     'e:351' => 'points-below-zero',
     'e:352' => 'd18',
@@ -140,7 +136,6 @@ const ANSWERED_BY = [
     'h:189' => 'tax-regime',
     'h:365' => 'noon-listings',
     'i:113' => 'push-topics',
-    'i:140' => 'cash-in-hand',
     'i:332' => 'coupon-limits',
     'i:357' => 'coupon-limits',
     'i:455' => 'legal-versions',
@@ -154,7 +149,6 @@ const ANSWERED_BY = [
     'k:206' => 'seller-vat-surface',
     'k:207' => 'seller-vat-surface',
     'k:318' => 'seller-version',
-    'k:391' => 'staff-push-tokens',
     'k:451' => 'gateway-market',
     'k:413' => 'seller-theme-scope',
     'k:467' => 'offline-sale',
@@ -183,7 +177,6 @@ const ANSWERED_BY = [
  * these have code or coverage in them that no answer from the owner would supply.
  */
 const THE_DECISION_IS_NOT_THE_WHOLE_OF_IT = [
-    'd:238' => 'the payout it would use ships behind two switches, both off',
     'i:588' => 'the claim scan reads English and Arabic phrase lists over source files only, so a claim in another language under a neutral key, the JavaScript assets, text held in the database and the two Flutter apps are all outside it',
     'k:318' => 'reading the live `seller_app_version_control`, and the store build numbers, are production reads',
 ];

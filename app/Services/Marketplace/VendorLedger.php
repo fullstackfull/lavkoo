@@ -3,6 +3,7 @@
 namespace App\Services\Marketplace;
 
 use App\Models\OrderItemCommission;
+use App\Models\OrderItemCommissionEdit;
 use App\Models\VendorLedgerEntry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -422,8 +423,30 @@ class VendorLedger
                     });
             });
         }
+        $this->holdTheEntriesOfAnEditWithTheirSale($query);
 
         return $query->update(['status' => VendorLedgerEntry::STATUS_AVAILABLE, 'updated_at' => now()]);
+    }
+
+    /**
+     * What an edit added to a sale, or took off it, matures with that sale and never before it: only once the order is delivered, and not at all where the edit
+     * dropped the line, whose own earning then stays pending beside it. The two add up to nothing, and either of them alone would be paid out.
+     */
+    private function holdTheEntriesOfAnEditWithTheirSale(Builder $query): void
+    {
+        if (!Schema::hasTable('order_item_commission_edits') || !Schema::hasTable('order_details') || !Schema::hasTable('orders')) {
+            return;
+        }
+
+        $query->where(function (Builder $entries): void {
+            $entries->whereNull('reference_type')
+                ->orWhere('reference_type', '!=', OrderItemCommissionEdit::LEDGER_REFERENCE)
+                ->orWhereIn('reference_id', OrderItemCommissionEdit::query()
+                    ->join('order_details', 'order_details.id', '=', 'order_item_commission_edits.order_details_id')
+                    ->join('orders', 'orders.id', '=', 'order_details.order_id')
+                    ->where('orders.order_status', 'delivered')
+                    ->select('order_item_commission_edits.id'));
+        });
     }
 
     /**

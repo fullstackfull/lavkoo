@@ -31,6 +31,7 @@ class WithdrawController extends Controller
             parentId: $deliveryMan->seller_id,
             amount: $request['amount'],
             note: $request['note'],
+            currencyCode: is_string($request['currency_code']) ? $request['currency_code'] : null,
         );
 
         if ($filing->wasFiled()) {
@@ -39,6 +40,7 @@ class WithdrawController extends Controller
 
         return response()->json(['message' => translate(match ($filing) {
             CourierWithdrawalFiling::BalanceDoesNotCover => 'withdraw_request_amount_can_not_be_more_than_withdrawable_balance',
+            CourierWithdrawalFiling::NameTheCurrency => 'your_earnings_are_in_another_currency_choose_which_one_to_withdraw',
             default => 'Invalid_withdraw_request',
         })], 403);
     }

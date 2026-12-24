@@ -112,7 +112,8 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
         'tests/Support/BuildsStaffReportWorld.php'                                                    => 11,
         'tests/Support/GrantsSellerMarkets.php'                                                       => 11,
         'tests/Feature/Inventory/RestockThroughTheRealRoutesTest.php'                                 => 10,
-        'tests/Feature/Money/TwoApiVersionsCreditARidersWalletAlikeTest.php'                          => 10,
+        // The same ten columns, in the file they moved to when a second test came to need the tables: no column was added.
+        'tests/Support/BuildsARidersDelivery.php'                                                     => 10,
         'tests/Feature/Security/SellerApiOrderEditProductsTest.php'                                   => 10,
         'tests/Feature/Security/WebCustomerOrderOwnershipTest.php'                                    => 10,
         'tests/Support/BuildsAdvancedSearchSchema.php'                                                => 10,

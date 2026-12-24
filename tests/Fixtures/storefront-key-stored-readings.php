@@ -65,7 +65,7 @@ return [
     'app/Rules/NewProductCountryInStaffScope.php' => ['STOREFRONT' => ['validate' => 1]],
     'app/Services/Accounting/Odoo/OdooConnections.php' => ['COUNTRY' => ['attributeTo' => 2]],
     'app/Services/Approvals/PanelChange.php' => ['COUNTRY' => ['countryOf' => 1]],
-    'app/Services/Approvals/RefundApproval.php' => ['COUNTRY' => ['marketOf' => 1]],
+    'app/Services/Approvals/RefundApproval.php' => ['COUNTRY' => ['whyAPayLaterRefundWaits' => 1, 'marketOf' => 1]],
     'app/Services/AuditLogger.php' => ['STOREFRONT' => ['marketOf' => 1, 'trailNamesItsMarket' => 1]],
     'app/Services/AuditTrail.php' => ['COUNTRY' => ['-' => 1, 'market' => 1]],
     'app/Services/CartService.php' => ['STOREFRONT' => ['calculateCartItemsData' => 2]],
@@ -106,6 +106,7 @@ return [
     'app/Services/Customer/CustomerPointsWriter.php' => ['COUNTRY' => ['write' => 1]],
     'app/Services/Customer/CustomerSheetTotals.php' => ['COUNTRY' => ['marketOf' => 1]],
     'app/Services/Customer/CustomerWalletWriter.php' => ['COUNTRY' => ['write' => 1]],
+    'app/Services/Customer/WalletOrderDebit.php' => ['STOREFRONT' => ['placesOfTheCheckoutOf' => 1]],
     'app/Services/Fulfillment/OrderItemOwnershipSnapshotter.php' => ['STOREFRONT' => ['marketOf' => 3, 'whereItWasPlaced' => 2]],
     'app/Services/Fulfillment/OrderPaymentStatusByHand.php' => ['STOREFRONT' => ['marketOfTheOrder' => 2]],
     'app/Services/Fulfillment/OwnershipHistory.php' => ['STOREFRONT' => ['-' => 1, 'marketNamedBy' => 1]],
@@ -156,6 +157,7 @@ return [
             'finalFailureCountsByChannel' => 1,
         ],
     ],
+    'app/Services/Notification/SellerPhones.php' => ['STOREFRONT' => ['marketOfOrder' => 1, 'marketOfProduct' => 1]],
     'app/Services/Orders/Reconciliation/OrderJudge.php' => ['STOREFRONT' => ['againstOnePayment' => 1]],
     'app/Services/Orders/Reconciliation/OrderMoney.php' => ['STOREFRONT' => ['from' => 1]],
     'app/Services/Orders/Reconciliation/OrderMoneyReader.php' => ['STOREFRONT' => ['-' => 3]],
@@ -194,6 +196,8 @@ return [
     'app/Services/PlatformAdmin/PlatformWebhookFailures.php' => ['STOREFRONT' => ['courierEvents' => 2]],
     'app/Services/Pos/TillCart.php' => ['STOREFRONT' => ['applyExtraDiscount' => 1]],
     'app/Services/ProductService.php' => ['STOREFRONT' => ['getAddProductData' => 2, 'getImportBulkProductData' => 3]],
+    'app/Services/Refund/CancellationRefund.php' => ['STOREFRONT' => ['record' => 1]],
+    'app/Services/Refund/HowAReturnReachesTheWallet.php' => ['STOREFRONT' => ['posting' => 1]],
     'app/Services/Returns/CrossBorderReturn.php' => ['COUNTRY' => ['marketOfOrder' => 1, 'marketOfProduct' => 1]],
     'app/Services/SalesChannels/ChannelAccountService.php' => [
         'STOREFRONT' => [

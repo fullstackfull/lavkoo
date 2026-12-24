@@ -196,8 +196,10 @@ class CiNoJobIsCancelledByItsOwnCeilingTest extends TestCase
      */
     private const MEASURED_IN_RUN_947 = [
         'Storefront tests, MySQL 8' => ['job' => 'tests-mysql', 'minutes' => 79.1],
+        // Since 2026-12-23 `Fulfillment, seller API and payment tests`, without the security tests it shared with the group beside it.
         'Fulfillment + security tests, MySQL 8' => ['job' => 'tests-mysql', 'minutes' => 64.8],
         'Marketplace and ledger tests, MySQL 8' => ['job' => 'tests-mysql', 'minutes' => 64.2],
+        // Since 2026-12-24 two cells, `(sales channels)` and `(money and catalogue)`: a slow runner stopped the one cell at its bound.
         'Strict-mode tests, MariaDB 11.4.2 (channels, money and catalogue)' => ['job' => 'tests-strict-mode', 'minutes' => 75.3],
         'Strict-mode tests, MariaDB 11.4.2 (fulfillment, costs and the rest)' => ['job' => 'tests-strict-mode', 'minutes' => 34.7],
         'Strict-mode storefront tests, MariaDB 11.4.2' => ['job' => 'tests-strict-mode-storefront', 'minutes' => 50.3],

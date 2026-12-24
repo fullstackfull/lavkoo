@@ -322,7 +322,8 @@ class APromiseCanEndAtTheProviderTest extends ApiAddressTestCase
 
         $this->assertNull($this->whyNot('confirmed'));
 
-        $this->assertSame([], preg_grep('/bnpl_|from [`"]orders/', array_column(DB::getQueryLog(), 'query')));
+        // The one read of the order is the ledger's question, whether a cancellation has paid it back, and it is asked of a CLOSED order alone.
+        $this->assertSame([], preg_grep('/bnpl_|from [`"]orders[`"](?!.*order_status[`"] in)/', array_column(DB::getQueryLog(), 'query')));
         DB::disableQueryLog();
     }
 

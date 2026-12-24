@@ -144,14 +144,14 @@ class ACancellationThatRefundsWaitsForASecondPersonTest extends TestCase
 
     public function test_a_refund_already_made_on_the_order_counts_towards_the_amount(): void
     {
-        $this->aSecondPersonApprovesFrom(RefundFlows::ORDER_AMOUNT + 20);
+        $this->aSecondPersonApprovesFrom(RefundFlows::ORDER_AMOUNT);
         RefundFlows::seedRefundRequest();
         DB::table('refund_requests')->update(['status' => 'refunded', 'amount' => 20]);
 
         $this->makeTheChange($this->theirReason());
 
         $this->assertFalse($this->theChangeIsMade());
-        $this->assertSame(['amount' => 100.0, 'currency' => 'SAR', 'country' => 'SA'], $this->whatTheLastRequestIsWorth());
+        $this->assertSame(['amount' => 80.0, 'currency' => 'SAR', 'country' => 'SA'], $this->whatTheLastRequestIsWorth());
     }
 
     /** Under the rule that pays every cancelled order back, a card order is a refund like the counter sale is. */

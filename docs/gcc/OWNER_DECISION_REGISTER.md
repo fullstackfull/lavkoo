@@ -301,10 +301,14 @@ changed.
   of the original payment would CHANGE what an order edit refunds, which is a money rule and not a wiring decision.
   **No recommendation:** today's behaviour is at least consistent, and which of the two an order edit is meant to be is a
   business answer. `D1-10-REFUND-FROM-ORIGINAL-PAYMENT.md` holds the measurement.
+  **Decided under the delegation on 2026-12-23, and not by the owner:** yes, it is a refund and gives back its share of what was paid, behind the two
+  settings that ship off (`DECISIONS.md`, `d:241`).
 - **`i:140` — whose money is a rider's cash-in-hand figure?** `CashCollectEvent` carries no order: it carries a rider's
   cash across many orders, so by construction the figure is the collecting operator's money and not one market's.
   **The recommendation is today's behaviour**, which the card already pins with tests: leave it as the operator's,
   because giving it another owner would be asserting that a rider's float belongs to a market.
+  **Decided on 2026-12-23 under the owner's delegation of 2026-12-20:** the cash is kept in each currency of the orders it came from, behind a
+  setting that ships off. It names a currency and no market, so nothing is asserted about the float. See `DECISIONS.md`.
 
 ---
 
@@ -341,7 +345,7 @@ changed.
 | `i:113` `m:780` / Q-32, Q-44 | Which Firebase project each app sends through, and whether the one `lavkoo_seller` topic is retired for per-store topics | Q-32 and Q-44 of the same report. Not only a decision: a per-market topic SILENCES a market until its own app build subscribes to its own name, which is a release in another repository |
 | `l:231` / L-13 | What personal data an alert body and a platform-admin list may show | A notification is read on a lock screen by whoever holds the phone, so an entity id in an alert body needs this answered before the alert is built **The alert half was decided under the delegation on 2026-12-22 (DECISIONS.md, `l:231`): the push names nobody and nothing, and the rows are asked for by whoever may see them** |
 | `k:206` `k:207` / Item 4 | Whether the seller app's VAT and tax surface is BOUND to the markets a token was granted, or RETIRED | `ATTENTION-SELLER-VAT-REPORT-IS-NOT-MARKET-SCOPED.md` holds both parts. Binding it narrows a figure a seller is shown today, across 58 routes, which is why it was not done under the delegation |
-| `k:391` | Whether a shop's staff get push tokens of their own, or only the account holder's device is registered | The criterion offers your acceptance as its own second branch. Today the shop's staff have no token of their own to store one in |
+| `k:391` | Whether a shop's staff get push tokens of their own, or only the account holder's device is registered | The criterion offers your acceptance as its own second branch. Today the shop's staff have no token of their own to store one in. **The first branch was built under the delegation on 2026-12-23**, behind a setting that ships off (`DECISIONS.md`, `k:391`); the acceptance was not given |
 | `i:588` | Whether the four tax-template help sentences that claim compliance OF THE BUSINESS may stand | Tolerated by name, and the naming is what stops them drifting: 13 data sets prove a reworded text, another key or an unlisted view is not tolerated, so the list can only shrink. **The decision is only part of this row** — the rest is coverage this repository can widen, and the card names it |
 | `m:1259` | The ids of `OPEN_QUESTIONS.md` that read OPEN | **DECIDED 2026-12-22 under the delegation — nobody owes an answer for this row.** Its criterion asks for one register that SHOWS each open question with its status and answer, which is a property of the register and not of the answers. The register read 59 of 60 as unanswered because it did not read the records that answer them; it now names the record, by file and line, behind each answer and says what the answer leaves open. The questions that are open stay with the lists they come from. `DECISIONS.md`, "Owner-register decision m:1259" |
 | `a:234` / GCC-17 | Who owns a promotion's market — the same question as `a:234`, one criterion on | **New, 2026-12-18, from reading the blocked list's unclassified rows.** `banners` and `flash_deals` have no market column and no derivation of their own, and no migration in this repository creates either table. The ledger half of the same criterion is closed: `wallet_transactions` and `loyalty_point_transactions` are `storefront` now. Giving a promotion a market is GCC-17's decision and nothing else moves this row **Decided and built on 2026-12-22 (`DECISIONS.md`, `a:234`): a set of markets in the mapping table** |

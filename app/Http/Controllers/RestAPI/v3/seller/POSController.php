@@ -30,6 +30,7 @@ use App\Services\Customer\WalletPosting;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\PasswordResetService;
+use App\Services\Payments\WhatAPaymentCovered;
 use App\Services\Pos\SellerApiCartPrice;
 use App\Services\Pos\SellerAppCart;
 use App\Services\Pos\SellerAppSale;
@@ -38,6 +39,7 @@ use App\Services\Pos\TillCart;
 use App\Services\Pos\TillCustomers;
 use App\Services\Pos\TillPricingRelations;
 use App\Services\Pos\TillTaxRows;
+use App\Services\Settlement\AWalletSaleAtAShopsTill;
 use App\Services\Storefront\InvoiceNumberAllocator;
 use App\Services\Storefront\LedgerAttribution;
 use App\Services\Storefront\LedgerOrigin;
@@ -624,6 +626,8 @@ class POSController extends Controller
                         rowId: $walletDebit->getKey(),
                         origin: LedgerOrigin::order(id: $generateOrderID),
                     );
+                    app(WhatAPaymentCovered::class)->ofTheOrders(orderIds: [$generateOrderID], paidBy: WhatAPaymentCovered::WALLET, paymentId: $walletDebit->getKey());
+                    app(AWalletSaleAtAShopsTill::class)->record(orderId: $generateOrderID, debit: $walletDebit);
                 }
                 if ($idempotencyKey !== null) {
                     $this->recordIdempotencyKeyOrder(sellerId: $seller->id, key: $idempotencyKey, orderId: $generateOrderID);

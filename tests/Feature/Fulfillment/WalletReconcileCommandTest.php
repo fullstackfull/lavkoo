@@ -467,6 +467,22 @@ class WalletReconcileCommandTest extends FulfillmentTestCase
         $this->assertSame(['refunds' => 1, 'extra_rows' => 1], $check['facts']);
     }
 
+    /** An order a checkout placed carries a reference of its own when cancelling it pays the wallet back (e:331), and is counted like the till's. */
+    public function test_a_cancellation_of_a_website_order_refunded_twice_is_reported(): void
+    {
+        $this->user(1, '75', 0);
+        $this->walletRow(1, credit: '25', type: 'order_refund', reference: 'order_cancel_9');
+        $this->walletRow(1, credit: '25', type: 'order_refund', reference: 'order_cancel_9');
+        $this->walletRow(1, credit: '25', type: 'order_refund', reference: 'order_cancel_10');
+
+        [$exit, $report] = $this->reconcile();
+
+        $this->assertSame(0, $exit, $this->failedChecks($report));
+        $check = $this->check($report, 'wallet', 'refunds paid more than once');
+        $this->assertSame('warn', $check['status']);
+        $this->assertSame(['refunds' => 1, 'extra_rows' => 1], $check['facts']);
+    }
+
     /**
      * The same check now sees a refund request paid twice, which it could not while every refund credit carried one literal (RF-02).
      */

@@ -2,10 +2,15 @@
 
 namespace App\Services;
 
+use App\Models\Order;
 use App\Services\Admin\Reports\HowATotalOverManyCurrenciesIsPrinted;
+use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Reports\RowsByCurrency;
+use App\Services\Settlement\AWalletSaleAtAShopsTill;
 use App\Services\Storefront\RefundOrderMoney;
 use App\Services\Storefront\RefundPayout;
+use Carbon\Carbon;
+use Illuminate\Support\Collection;
 
 class RefundTransactionService
 {
@@ -17,13 +22,14 @@ class RefundTransactionService
     public function getData(object $request, object $refund, object $order): array
     {
         $payout = app(RefundPayout::class)->forRefund(order: $order, refund: $refund);
+        $isBorneByThePlatform = $order instanceof Order && app(AWalletSaleAtAShopsTill::class)->isBorneByThePlatform(order: $order);
 
         return [
             'order_id' => $refund['order_id'],
             'payment_for' => 'Refund Request',
-            'payer_id' => $order['seller_id'],
+            'payer_id' => $isBorneByThePlatform ? PlatformWalletChain::PLATFORM_ADMIN_ID : $order['seller_id'],
             'payment_receiver_id' => $refund['customer_id'],
-            'paid_by' => $order['seller_is'],
+            'paid_by' => $isBorneByThePlatform ? 'admin' : $order['seller_is'],
             'paid_to' => 'customer',
             'payment_method' => $request['payment_method'],
             'payment_status' => $request['payment_method'] != null ? 'paid' : 'unpaid',
@@ -59,6 +65,19 @@ class RefundTransactionService
             'company_name' => $companyName,
             'company_web_logo' => $companyWebLogo,
         ];
+    }
+
+    /**
+     * The days the refunds of the paper stand between. Neither the screen nor the paper takes a period to filter by, so the paper names the one
+     * its own rows cover rather than one nothing was asked for.
+     *
+     * @param Collection<int, object> $refundTransactions
+     */
+    public function periodOf(Collection $refundTransactions): string
+    {
+        $days = $refundTransactions->pluck('created_at')->filter()->map(static fn (mixed $moment): string => Carbon::parse($moment)->format('Y-m-d'));
+
+        return $days->isEmpty() ? '-' : $days->min() . ' - ' . $days->max();
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\StaffCountryRiderMoneyScope;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property float $debit
  * @property float $credit
  * @property string $transaction_type
+ * @property string|null $currency_code
  * @property Carbon $created_at
  * @property Carbon $updated_at
  *
@@ -44,6 +46,23 @@ class DeliveryManTransaction extends Model
         'debit',
         'credit',
         'transaction_type',
+        'currency_code',
     ];
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new StaffCountryRiderMoneyScope());
+    }
+
+    /** The answer of an app names the currency of a row only while a rider's money is kept apart; before that every row is the platform's own. */
+    protected function hiddenWhileMoneyIsOneBalance(): array
+    {
+        return config('gcc.couriers.cash_is_kept_per_currency') === true ? [] : ['currency_code'];
+    }
+
+    public function getHidden(): array
+    {
+        return [...parent::getHidden(), ...$this->hiddenWhileMoneyIsOneBalance()];
+    }
 
 }

@@ -7,6 +7,7 @@ use App\Models\BnplAttemptOperation;
 use App\Models\BnplPaymentAttempt;
 use App\Models\Order;
 use App\Models\RefundRequest;
+use App\Services\Refund\WhatAnOrderGaveBack;
 use App\Services\RefundStatusService;
 use App\Services\Storefront\RefundPayout;
 use Brick\Math\BigDecimal;
@@ -65,6 +66,42 @@ final class BnplOrderDesk
         return $promise === null
             ? null
             : new BnplPaidOrder(order: $order, promise: $promise, orders: $this->ordersPaidBy(collect([$promise]))->first() ?? collect());
+    }
+
+    /**
+     * Is giving this refund's money back the platform's to do, because the order was paid later? A shop decides that a return is due and has no way
+     * to the provider, so its three doors ask this before they call a refund paid. With the mode off nothing is read to answer.
+     */
+    public function isThePlatformsToRefund(RefundRequest $refund): bool
+    {
+        return $this->mode->isOn() && $this->open(Order::withoutGlobalScopes()->find($refund->order_id)) !== null;
+    }
+
+    /**
+     * May the refund desk record this refund of an order paid later under the way of paying it was given?
+     *
+     * The provider sends the promise's part back, so that is the only way there is where all of it comes out of the promise: a credit to the wallet or a
+     * note of cash would be the same money given twice. Where an edit of the order was paid by something else as well, the rest goes back the way
+     * the person says, and the register counts what the provider sent out of it first.
+     */
+    public function mayBeRecordedAs(string $wayOfPaying, BnplPaidOrder $paid, RefundRequest $refund): bool
+    {
+        return $wayOfPaying === WhatAnOrderGaveBack::DIGITALLY_PAID || $this->isPartlyPaidBySomethingElse($paid, $refund);
+    }
+
+    /** Is the provider the only way this refund goes back? What the form of the desk offers follows it. */
+    public function isRefundedThroughTheProvider(RefundRequest $refund): bool
+    {
+        $paid = $this->mode->isOn() ? $this->open($refund->order) : null;
+
+        return $paid !== null && !$this->isPartlyPaidBySomethingElse($paid, $refund);
+    }
+
+    private function isPartlyPaidBySomethingElse(BnplPaidOrder $paid, RefundRequest $refund): bool
+    {
+        return collect($this->payout->shareOfTheOriginalPayment(order: $paid->order, refund: $refund)['parts'] ?? [])->contains(
+            static fn (array $part): bool => $part['stored']->isPositive() && $part['payment']->paymentId !== (string) $paid->promise->payment_request_id,
+        );
     }
 
     /**
@@ -251,8 +288,8 @@ final class BnplOrderDesk
      * capture, because nothing more will be delivered for it. What was taken does not move here: how much of that goes back is a person's decision
      * about an amount.
      *
-     * No path has to call this for the rule to hold, because {@see BnplReconciliation} asks {@see whoseOrdersAreAllCancelled()} on every run. A
-     * path that does call it has the customer released at once.
+     * No path has to say it for the rule to hold, because {@see BnplReconciliation} asks {@see whoseOrdersAreAllCancelled()} on every run. A
+     * path that does has the customer released at once, and says it with {@see afterTheMove()}.
      */
     public function orderWasCancelled(Order $order): ?BnplOperationResult
     {
@@ -261,6 +298,17 @@ final class BnplOrderDesk
         return $promise === null || $this->whoseOrdersAreAllCancelled(collect([$promise]))->isEmpty() || !$promise->hasSomethingToGiveUp()
             ? null
             : $this->giveUpForCancelledOrders($promise);
+    }
+
+    /**
+     * What each writer of an order's status says once the status is stored and its transaction is over. Only a cancellation concerns a promise, and
+     * with the mode off nothing is read. Whatever goes wrong here is logged and left to the next sweep: the order is cancelled either way.
+     */
+    public function afterTheMove(int|string $orderId, ?string $status): void
+    {
+        if ($status === BnplPaidOrder::CANCELLED && $this->mode->isOn()) {
+            rescue(fn (): ?BnplOperationResult => $this->orderWasCancelled(Order::withoutGlobalScopes()->findOrFail($orderId)));
+        }
     }
 
     /** One promise whose every order is cancelled, given up under the one key such a promise is given up under. */
@@ -330,7 +378,7 @@ final class BnplOrderDesk
     /** The refund's own name and how often a provider has refused it so far: one question while it has no answer, and a new one after a no. */
     private function keyOfTheRefund(BnplPaymentAttempt $promise, RefundRequest $refund): string
     {
-        $name = RefundStatusService::REFUND_REFERENCE_PREFIX . $refund->id . '-';
+        $name = $this->nameOf($refund);
         $refused = $promise->operations()
             ->where('operation', Operation::Refund->value)
             ->where('state', BnplAttemptOperation::FAILED)
@@ -340,16 +388,60 @@ final class BnplOrderDesk
         return $name . ($refused + 1);
     }
 
+    private function nameOf(RefundRequest $refund): string
+    {
+        return RefundStatusService::REFUND_REFERENCE_PREFIX . $refund->id . '-';
+    }
+
+    /** The refund request {@see keyOfTheRefund()} made this key for, or null for an amount a person sent back at a page. */
+    public static function refundRequestNamedBy(string $idempotencyKey): ?int
+    {
+        return preg_match('/^' . preg_quote(RefundStatusService::REFUND_REFERENCE_PREFIX, '/') . '(\d+)-\d+$/', $idempotencyKey, $named) === 1
+            ? (int) $named[1]
+            : null;
+    }
+
     /**
-     * What a part of the order is worth of the money the promise was made in, or null where that cannot be told.
+     * Would {@see refund()} ask the provider now? A second person is asked about a refund that would be sent, and not about one that is refused, or
+     * that was sent by the same form a moment ago.
+     */
+    public function wouldAskForTheRefund(BnplPaidOrder $paid, string $amount, string $requestKey): bool
+    {
+        return $this->settlement->wouldAskForTheRefund(attempt: $paid->promise, amount: $amount, idempotencyKey: self::AT_THE_ORDER_PAGE . $requestKey);
+    }
+
+    /**
+     * What a provider was asked to send back of the promise that pays for this order besides this refund, or null for an order that was not paid
+     * later: in the money of the promise, whichever order of the cart it was for.
+     *
+     * @return array{amount: float, currency: string}|null
+     */
+    public function askedBackBeside(?Order $order, RefundRequest $refund): ?array
+    {
+        $promise = $this->open($order)?->promise;
+
+        return $promise === null ? null : [
+            'amount' => (float) $promise->operations()
+                ->where('operation', Operation::Refund->value)
+                ->whereIn('state', [BnplAttemptOperation::REQUESTED, BnplAttemptOperation::SUCCEEDED])
+                ->where('idempotency_key', 'not like', $this->nameOf($refund) . '%')
+                ->sum('amount'),
+            'currency' => (string) $promise->authorised_currency,
+        ];
+    }
+
+    /**
+     * What a part of the order is worth of the money the promise was made in, or null where that cannot be told. Where another payment paid some of
+     * the order as well, it is what comes out of the promise.
      *
      * @param RefundRequest|array{amount: float|int|string, order_id: int} $part
      */
     private function shareInTheMoneyOfThePromise(BnplPaidOrder $paid, RefundRequest|array $part): ?string
     {
-        $share = $this->payout->shareOfTheOriginalPayment(order: $paid->order, refund: $part);
+        $payout = $this->payout->shareOfTheOriginalPayment(order: $paid->order, refund: $part);
+        $share = $payout === null ? null : $this->payout->outOf(paymentId: (string) $paid->promise->payment_request_id, payout: $payout);
 
-        return $share !== null && strcasecmp($share['currency'], (string) $paid->promise->authorised_currency) === 0 ? $share['amount'] : null;
+        return $share !== null && strcasecmp((string) $share['currency'], (string) $paid->promise->authorised_currency) === 0 ? $share['amount'] : null;
     }
 
     /** @param Closure(BnplProvider): BnplOperationResult $question */

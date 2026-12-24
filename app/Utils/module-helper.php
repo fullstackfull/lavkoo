@@ -18,6 +18,7 @@ use App\Services\Payments\OneAccountPerRegistration;
 use App\Services\Payments\PaymentSettlementScope;
 use App\Services\Payments\WhatWasPaidMatchesTheOrder;
 use App\Services\Payments\WalletTopUpRegister;
+use App\Services\Payments\WhatAPaymentCovered;
 use App\Services\Payments\WhatAPaymentIsWorth;
 use App\Services\Settings\StoredCredentials;
 use App\Services\Storefront\LedgerOrigin;
@@ -259,7 +260,10 @@ if (!function_exists('customer_order_edit_record_due_payment')) {
             return;
         }
         $order = Order::where('id', $additionalData['order_id'])->first();
-        DB::transaction(function () use ($additionalData, $payment_data, $order) {
+        // What this payment adds to what has been paid for the order. A confirmation that arrives again adds nothing. Two floats are taken from
+        // each other here, and twelve places is what the amount was stored with.
+        $due = round(($additionalData['order_amount'] ?? 0) - $order['order_amount'], 12);
+        DB::transaction(function () use ($additionalData, $payment_data, $order, $due) {
             $order->update([
                 'edit_due_amount' => 0,
                 'order_amount' => $additionalData['order_amount'] ?? 0,
@@ -274,6 +278,13 @@ if (!function_exists('customer_order_edit_record_due_payment')) {
                     'order_due_transaction_ref' => $payment_data['transaction_id'] ?? '',
                     'order_due_payment_note' => $payment_data['order_due_payment_note'] ?? '',
                 ]);
+            app(WhatAPaymentCovered::class)->ofADue(
+                orderId: $order['id'],
+                due: $due,
+                paidBy: WhatAPaymentCovered::GATEWAY,
+                paymentId: $payment_data['id'] ?? null,
+                reference: $payment_data['transaction_id'] ?? null,
+            );
         });
         OrderManager::sendPushNotificationAfterDuePayment(order: $order);
         PlatformWalletChain::ofTheOrder(order: $order)->narrow(AdminWallet::where(['admin_id' => 1]))->increment('pending_amount', $additionalData['order_amount']);

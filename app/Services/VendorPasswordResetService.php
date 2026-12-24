@@ -6,6 +6,7 @@ use App\Contracts\Repositories\PasswordResetRepositoryInterface;
 use App\Contracts\Repositories\PhoneOrEmailVerificationRepositoryInterface;
 use App\Models\Seller;
 use App\Services\Fulfillment\Support\SaudiPhone;
+use App\Services\Marketplace\SellerDevices;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -36,6 +37,7 @@ class VendorPasswordResetService
         private readonly PasswordResetRepositoryInterface            $passwordResetRepo,
         private readonly PhoneOrEmailVerificationRepositoryInterface $phoneOrEmailVerificationRepo,
         private readonly PasswordResetService                        $passwordResetService,
+        private readonly SellerDevices                               $devices,
     )
     {
     }
@@ -114,6 +116,7 @@ class VendorPasswordResetService
             $this->passwordResetRepo->delete(params: ['user_type' => self::USER_TYPE, 'identity' => $identity]);
             $this->phoneOrEmailVerificationRepo->delete(params: ['phone_or_email' => $identity, 'token' => $proof]);
             $this->phoneOrEmailVerificationRepo->delete(params: ['phone_or_email' => $identity, 'token' => null]);
+            $this->devices->letGoOfThePerson(sellerId: (int) $seller->getKey(), staffId: null);
         });
     }
 

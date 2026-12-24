@@ -27,6 +27,7 @@ use App\Services\Loyalty\DeliveryEarnFacts;
 use App\Services\Loyalty\WhatPointsAreCountedFrom;
 use App\Services\Loyalty\WhenADeliveryEarnsPoints;
 use App\Services\Money\DecimalAmount;
+use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Refund\RefundClaims;
 use App\Services\Staff\StaffCustomerPickers;
 use App\Services\Storefront\LedgerOrigin;
@@ -83,8 +84,9 @@ use App\Contracts\Repositories\LoyaltyPointTransactionRepositoryInterface;
 use App\Contracts\Repositories\OrderExpectedDeliveryHistoryRepositoryInterface;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Customer\CustomerWalletWriter;
-use App\Services\Customer\HowAStoredFigureReachesTheWallet;
-use App\Services\Refund\WhenACancellationRefundsTheWallet;
+use App\Services\Refund\CancellationRefund;
+use App\Services\Refund\CancellationRefundOutcome;
+use App\Services\Refund\WhatAnEditGivesBack;
 use App\Services\Payments\DeliveryMoneyFacts;
 use App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst;
 
@@ -126,6 +128,8 @@ class OrderController extends BaseController
         private readonly OrderEditHistoryRepositoryInterface             $orderEditHistoryRepo,
         private readonly DigitalProductFileService                       $digitalFiles,
         private readonly StaffCustomerPickers                            $customerPickers,
+        private readonly CancellationRefund                              $cancellationRefund,
+        private readonly WhatAnEditGivesBack                             $editReturn,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -291,6 +295,10 @@ class OrderController extends BaseController
                 ToastMagic::error(translate('Return_amount_must_be_equal_to_return_amount'));
                 return redirect()->back();
             }
+            if ($validated['order_return_payment_method'] === 'wallet' && app(BnplOrderDesk::class)->open($order) !== null) {
+                ToastMagic::error(translate('this_order_was_paid_later_so_the_difference_goes_back_with_the_refund_form_of_its_page_and_is_then_recorded_as_returned_manually'));
+                return redirect()->back();
+            }
             if ($waits = app(RefundApproval::class)->whyTheAmountOfAnEditedOrderWaits(request: $request, order: $order, stored: $returnAmount)) {
                 ToastMagic::warning($waits);
                 return redirect()->back();
@@ -307,6 +315,9 @@ class OrderController extends BaseController
                 return redirect()->back();
             }
 
+            // D1-10: the money was paid at the checkout, so its return is a refund: it comes out of what the order's payments still hold.
+            $payout = $this->editReturn->take(order: $order, stored: $returnAmount, by: $validated['order_return_payment_method']);
+
             if ($validated['order_return_payment_method'] == "wallet" && $order['is_guest'] != 1) {
                 if (getWebConfig(name: 'wallet_status') != 1) {
                     // The amount was claimed above, inside this transaction. Leaving it open kept the order's row locked, and everything the
@@ -315,15 +326,10 @@ class OrderController extends BaseController
                     ToastMagic::error(translate('Amount_returned_currently_not_possible_to_wallet'));
                     return redirect()->back();
                 }
-                $walletCredit = CustomerWalletWriter::write(
+                $posting = $this->editReturn->posting(payout: $payout, order: $order, stored: $returnAmount);
+                $walletCredit = $posting === null ? null : CustomerWalletWriter::write(
                     customerId: $order['customer_id'],
-                    posting: HowAStoredFigureReachesTheWallet::posting(
-                        path: HowAStoredFigureReachesTheWallet::ORDER_EDIT_RETURN,
-                        transactionType: 'return_order_amount_by_admin',
-                        storedFigure: (float) $returnAmount,
-                        reference: 'add_wallet_amount',
-                        paymentData: ['payment_method' => 'wallet'],
-                    ),
+                    posting: $posting,
                     origin: LedgerOrigin::order(id: $order['id'], by: LedgerActor::Admin),
                 );
                 if ($walletCredit === false) {
@@ -792,35 +798,29 @@ class OrderController extends BaseController
         }
         $this->orderRepo->updateStockOnOrderStatusChange($request['id'], $request['order_status']);
 
-        // RF-04: the move to the status IS the claim on whatever that move pays for. A wallet-paid POS sale was debited at the counter and
-        // cancelling it is the only path that returns the money; the duplicate check used to be a READ of the ledger for the reference,
-        // which two cancels arriving together both pass before either writes, so both refunded. One conditional UPDATE decides it instead,
-        // and the refund is in the transaction that claimed: a refund that fails gives the cancellation back, so the operator's retry
-        // claims again and pays once, and nothing is left cancelled-but-unrefunded.
-        // Which cancellations pay the wallet back is one rule in one place, WhenACancellationRefundsTheWallet, because both panels asked
-        // it separately and identically and the owner's answer to E04-F10 has to land in both at once.
-        $refundsThisCancel = WhenACancellationRefundsTheWallet::refunds($order, (string) $request['order_status']);
+        // RF-04: the move to the status IS the claim on whatever that move pays for, and what a cancellation gives back to the customer's
+        // wallet is paid in the transaction that made the move. Whether this one pays, how much, once per order and with its line in the
+        // audit trail is one service for every writer of a status, because both panels carried a copy of it and the owner's answer to
+        // E04-F10 has to land in all of them at once.
+        $move = $this->cancellationRefund->claimAndPay(
+            order: $order,
+            status: $request['order_status'],
+            channel: WhenADeliveryNeedsItsMoneyFirst::ADMIN_PANEL,
+            by: LedgerActor::Admin,
+        );
+        // Cancelled and paid back in the moment between the question above and this move, so the answer to it is another one now. What the
+        // move had already taken off the shelf goes back, since the order stays closed.
+        if (!$move->claimed && $blockedReason = app(FulfillmentOrderGuard::class)->statusChangeBlockedReason(
+            orderId: (int) $order['id'],
+            newStatus: (string) $request['order_status'],
+        )) {
+            $this->orderRepo->updateStockOnOrderStatusChange($request['id'], $order->fresh()['order_status']);
 
-        $claimedTheStatus = false;
-
-        DB::transaction(function () use ($request, $order, $claims, $refundsThisCancel, &$claimedTheStatus): void {
-            $claimedTheStatus = $claims->claimOrderStatus(orderId: $request['id'], status: $request['order_status']);
-
-            if (!$claimedTheStatus || !$refundsThisCancel) {
-                return;
-            }
-
-            CustomerWalletWriter::record(
-                customerId: $order['customer_id'],
-                amount: WhenACancellationRefundsTheWallet::amountFor($order),
-                transactionType: 'order_refund',
-                reference: WhenACancellationRefundsTheWallet::referenceFor($order),
-                origin: LedgerOrigin::order(id: $order['id'], by: LedgerActor::Admin),
-            );
-        });
+            return response()->json(['status' => 0, 'message' => $blockedReason]);
+        }
         // The claim was already made here and its answer thrown away, so the loser of it carried on and paid the delivery again: the
         // courier credited twice, two `deliveryman_charge` rows against one delivery, the shop settled twice (E-12, RF-04).
-        if ($request['order_status'] == 'delivered' && !$claimedTheStatus) {
+        if ($request['order_status'] == 'delivered' && !$move->claimed) {
             return response()->json(['status' => 0, 'message' => translate('order_is_already_delivered')]);
         }
 
@@ -829,6 +829,7 @@ class OrderController extends BaseController
             $this->orderDetailRepo->updateWhere(params: ['order_id' => $order['id']], data: ['delivery_status' => $request['order_status'], 'payment_status' => 'paid']);
             $this->orderDetailRepo->updateWhere(params: ['order_id' => $order['id'], 'refund_started_at' => null], data: ['refund_started_at' => now()]);
         }
+        app(BnplOrderDesk::class)->afterTheMove(orderId: $order['id'], status: $request['order_status']);
         event(new OrderStatusEvent(key: $request['order_status'], type: 'customer', order: $order));
         if ($request['order_status'] == 'canceled') {
             event(new OrderStatusEvent(key: 'canceled', type: 'delivery_man', order: $order));
@@ -891,6 +892,7 @@ class OrderController extends BaseController
                 cashInHandInBaseMoney: $order['payment_method'] == 'cash_on_delivery' ? $order['order_amount'] : 0,
                 creditedBy: 'admin',
                 creditorId: 0,
+                order: $order,
             );
         }
 
@@ -900,10 +902,7 @@ class OrderController extends BaseController
 
         $transaction = $this->orderTransactionRepo->getFirstWhere(params: ['order_id' => $order['id']]);
         if (isset($transaction) && $transaction['status'] == 'disburse') {
-            return response()->json([
-                'status' => 1,
-                'message' => translate('status_change_successfully'),
-            ]);
+            return response()->json($move->answer(message: translate('status_change_successfully')));
         }
         if ($request['order_status'] == 'delivered' && $order['seller_id'] != null) {
             $this->orderRepo->manageWalletOnOrderStatusChange(order: $order, receivedBy: 'admin');
@@ -915,10 +914,7 @@ class OrderController extends BaseController
                 ReferralCustomer::where('user_id', $order?->customer?->id)->update(['delivered_notify' => 1]);
             }
         }
-        return response()->json([
-            'status' => 1,
-            'message' => translate('status_change_successfully'),
-        ]);
+        return response()->json($move->answer(message: translate('status_change_successfully')));
     }
 
     /**
@@ -968,6 +964,7 @@ class OrderController extends BaseController
 
         $updated = 0;
         $skipped = [];
+        $owed = [];
 
         foreach ($ids as $id) {
             $single = new Request(['id' => $id, 'order_status' => $status, SecondApprover::REASON_FIELD => $request->input(SecondApprover::REASON_FIELD)]);
@@ -986,16 +983,19 @@ class OrderController extends BaseController
             } else {
                 $skipped[] = ['id' => $id, 'reason' => $payload['message'] ?? translate('could_not_be_updated')];
             }
+            if ($payload[CancellationRefundOutcome::OWED_FLAG] ?? false) {
+                $owed[] = $id;
+            }
         }
 
-        return response()->json([
+        return response()->json(CancellationRefundOutcome::answerForMany(owedOn: $owed, answer: [
             'status' => $updated > 0 ? 1 : 0,
             'updated' => $updated,
             'skipped' => $skipped,
             'message' => $updated > 0
                 ? $updated . ' ' . translate('orders_updated')
                 : translate('no_orders_could_be_updated'),
-        ]);
+        ]));
     }
 
     public function updateAddress(Request $request, OrderAddressUpdateService $addressUpdateService): RedirectResponse

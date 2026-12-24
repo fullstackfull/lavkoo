@@ -32,6 +32,9 @@ use App\Utils\Helpers;
  */
 final readonly class WalletPosting
 {
+    /** Money given back on an order: the word the row is written with, and the one a reader has to look for to find it. */
+    public const ORDER_REFUND = 'order_refund';
+
     /** The ledger row's `balance` is the balance the account ends with, so a posting may not carry a bonus the balance would not. */
     private function __construct(
         public string $transactionType,
@@ -105,6 +108,43 @@ final readonly class WalletPosting
             reference: $reference,
             paymentData: $paymentData,
             settlesBalancesToTwoPlaces: false,
+        );
+    }
+
+    /**
+     * The posting that gives a customer back what an order took from them, to the digit (e:331).
+     *
+     * It converts nothing, like {@see ofAStoredFigure()}, and it is the one credit that is not counted in a market's unit either. What was
+     * taken has already been counted in it, by the checkout that took it. Counting it again would happen where the money is given back, which
+     * is a panel, and a panel serves no storefront: with `gcc.wallet.credits_in_the_markets_minor_unit` on, a dinar debit of 10.015 would
+     * come back as 10.02.
+     */
+    public static function givingBackWhatWasTaken(float $amount, string $reference): self
+    {
+        return new self(
+            transactionType: self::ORDER_REFUND,
+            credit: $amount,
+            debit: 0.0,
+            bonus: 0.0,
+            reference: $reference,
+            paymentMethod: null,
+        );
+    }
+
+    /**
+     * The same movement for a credit that is exact as it stands: the share of a payment an order's customer is given back, in the unit of the
+     * account it goes into ({@see \App\Services\Refund\HowAReturnReachesTheWallet}). It is converted and rounded no more, for the reason
+     * {@see givingBackWhatWasTaken()} gives, and what the row says of the movement stays what its path says.
+     */
+    public function withCredit(float $credit): self
+    {
+        return new self(
+            transactionType: $this->transactionType,
+            credit: $credit,
+            debit: $this->debit,
+            bonus: $this->bonus,
+            reference: $this->reference,
+            paymentMethod: $this->paymentMethod,
         );
     }
 

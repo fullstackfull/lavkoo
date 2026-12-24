@@ -123,8 +123,6 @@ class EveryCredentialWriteOfThePanelAsksAgainTest extends TestCase
         'POST admin/notification/index' => 'reads the tokens of devices to send them a message',
         'POST admin/operational-costs/returns/lines/{line}/decide' => 'the token is the number of a form, so that one press counts once',
         'POST admin/orders/delivery-syria/dispatch' => 'uses the stored key to send a parcel',
-        'POST admin/products/approve-status' => 'reads the token of a device to send it a message',
-        'POST admin/products/deny' => 'reads the token of a device to send it a message',
         'POST admin/sales-channels/accounts/{account}/product-group/members' => 'uses the stored key to change a listing',
         'POST admin/sales-channels/orders/{mapping}/dispatch' => 'uses the stored key to send a parcel',
         'POST admin/system-setup/login-settings/customer-config-validation' => 'answers whether a key is stored, and stores nothing',

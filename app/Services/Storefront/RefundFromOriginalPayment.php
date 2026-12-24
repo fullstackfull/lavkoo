@@ -107,19 +107,13 @@ final class RefundFromOriginalPayment
     {
         $refund = $this->amountOf(amount: $refundAmount, name: 'refund');
         $before = $this->amountOf(amount: $alreadyRefunded, name: 'already refunded');
-        $orderAmount = Money::ofNullable($this->plainOrNull(data_get($order, 'order_amount')));
-
-        if ($orderAmount === null || !$orderAmount->isPositive()) {
-            return null;
-        }
-
-        $original = $this->gatewayRecord(order: $order, orderAmount: $orderAmount)['record']
-            ?? $this->orderRecord(order: $order, orderAmount: $orderAmount)['record'];
+        $original = $this->paymentOf(order: $order);
 
         if ($original === null) {
             return null;
         }
 
+        $orderAmount = $original['covered'];
         $decimals = $this->currency->decimalsOf($original['currency']);
         $upToBefore = $before->min($orderAmount);
         $upToNow = $before->plus($refund)->min($orderAmount);
@@ -134,6 +128,27 @@ final class RefundFromOriginalPayment
             'transaction' => $original['transaction'],
             'capped' => $before->plus($refund)->compareTo($orderAmount) > 0,
         ];
+    }
+
+    /**
+     * The payment a refund of this order is a share of, and what it covered, as the order and its gateway record say today. Null when neither does.
+     *
+     * @param object|array<string, mixed> $order
+     *
+     * @return array{currency: string, paid: Money, whole: Money, covered: Money, basis: string, transaction: ?string}|null
+     */
+    public function paymentOf(object|array $order): ?array
+    {
+        $orderAmount = Money::ofNullable($this->plainOrNull(data_get($order, 'order_amount')));
+
+        if ($orderAmount === null || !$orderAmount->isPositive()) {
+            return null;
+        }
+
+        $original = $this->gatewayRecord(order: $order, orderAmount: $orderAmount)['record']
+            ?? $this->orderRecord(order: $order, orderAmount: $orderAmount)['record'];
+
+        return $original === null ? null : [...$original, 'covered' => $orderAmount];
     }
 
     /** Whether the database has the gateway ledger the first source reads. */

@@ -4,8 +4,13 @@ namespace Tests\Support\Concurrency;
 
 use App\Models\PaymentRequest;
 use App\Models\User;
+use App\Services\Refund\GivenBack;
+use App\Services\Refund\WhatAnOrderGaveBack;
+use App\Services\Storefront\RefundPayout;
 use App\Utils\OrderManager;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Tests\Support\BuildsApiAddressSchema;
 
 /**
@@ -18,6 +23,9 @@ use Tests\Support\BuildsApiAddressSchema;
  */
 final class PaidSettlementOperations
 {
+    /** Long enough for the other process to have read the same order, which is all it is for. */
+    private const HOLD_MICROSECONDS = 700_000;
+
     /**
      * @param array{customer: int, address: int, reference: string, payment: string} $args
      * @return list<int> the ids of the orders written; empty when another delivery had already written them
@@ -60,6 +68,55 @@ final class PaidSettlementOperations
             'orders' => DB::table('orders')->where('transaction_ref', $args['reference'])->pluck('id')->all(),
             'customers' => DB::table('users')->where('email', $args['email'])->count(),
         ];
+    }
+
+    /**
+     * The hook a gateway's confirmation of an edited order's due calls. The order is read and stands still before the hook writes, which is where a
+     * second confirmation of the same payment finds the due still open.
+     *
+     * @param array{payment: string} $args
+     */
+    public static function settleADue(array $args): bool
+    {
+        Event::fake();
+        DB::listen(static function (QueryExecuted $query): void {
+            if (str_starts_with($query->sql, 'select * from `orders`')) {
+                usleep(self::HOLD_MICROSECONDS);
+            }
+        });
+
+        customer_order_edit_pay_due_amount_success((array) DB::table('payment_requests')->where('id', $args['payment'])->first());
+
+        return true;
+    }
+
+    /**
+     * A refund of the desk taking its money out of an order's payments, in the transaction that would give it. It stands still with the payments read
+     * and nothing written yet, which is where a second return of the same order would find the same money still there.
+     *
+     * @param array{refund: int, order: int, stored: int} $args
+     */
+    public static function takeARefundOutOfThePayments(array $args): string
+    {
+        config([
+            'gcc.storefronts.enabled' => true,
+            'gcc.storefronts.payment_accounts.enabled' => true,
+            'gcc.storefronts.refunds.from_original_payment' => true,
+        ]);
+        DB::listen(static function (QueryExecuted $query): void {
+            if (preg_match('/^select .* from `order_payment_returns`/', $query->sql) === 1) {
+                usleep(self::HOLD_MICROSECONDS);
+            }
+        });
+
+        $order = DB::table('orders')->where('id', $args['order'])->first();
+
+        return DB::transaction(static fn (): string => (string) app(RefundPayout::class)->take(
+            what: GivenBack::byTheDesk($args['refund']),
+            order: $order,
+            stored: $args['stored'],
+            by: WhatAnOrderGaveBack::INTO_THE_WALLET,
+        )['amount']);
     }
 
     /** The tax set-up lives in the cache, which is private to each process: every worker puts in the one the test process uses. */

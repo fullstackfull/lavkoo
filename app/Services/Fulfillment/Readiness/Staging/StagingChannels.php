@@ -169,6 +169,9 @@ final class StagingChannels
                     static fn (array $column): SinkTarget => self::cleared($column[0], $column[1]),
                     [['users', 'cm_firebase_token'], ['users', 'cm_firebase_token_web'], ['sellers', 'cm_firebase_token'], ['sellers', 'cm_firebase_token_web'], ['delivery_men', 'fcm_token'], ['guest_users', 'fcm_token']],
                 ),
+                // A device of these two is a row and not a column: the phones of a shop's people, and of the platform's own administrators.
+                self::emptied('seller_devices'),
+                self::emptied('platform_admin_devices'),
             ],
         );
     }

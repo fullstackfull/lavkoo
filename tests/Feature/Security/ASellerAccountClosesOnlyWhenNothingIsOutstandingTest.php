@@ -10,8 +10,10 @@ use App\Http\Middleware\MonitorRequest;
 use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsTheAccountClosingLedger;
@@ -104,6 +106,25 @@ class ASellerAccountClosesOnlyWhenNothingIsOutstandingTest extends TestCase
 
         $this->assertSame('delivery_man_transaction_left', $response->json('key'));
         $this->assertNull($this->deletedAt($sellerId));
+    }
+
+    /** Dinars are in a balance of their own, which no figure of the wallet shows (i:140): they hold the account open while money is kept in each currency. */
+    #[DataProvider('bothCallsThatCloseAnAccount')]
+    public function test_an_account_whose_courier_still_holds_dinars_is_not_closed(string $method, string $uri): void
+    {
+        $sellerId = $this->seller();
+        $this->courierOf($sellerId, balance: 0, cashInHand: 0);
+        $this->keepACouriersMoneyInEachCurrency();
+        DB::table('deliveryman_balances')->insert([
+            'delivery_man_id' => DB::table('delivery_men')->value('id'), 'currency_code' => 'KWD', 'cash_in_hand' => 10.5,
+        ]);
+
+        $this->assertSame('delivery_man_transaction_left', $this->closeTheAccount($method, $uri)->assertForbidden()->json('key'));
+        $this->assertNull($this->deletedAt($sellerId));
+
+        DB::table('deliveryman_balances')->update(['cash_in_hand' => 0]);
+        $this->app->forgetScopedInstances();
+        $this->closeTheAccount($method, $uri)->assertOk();
     }
 
     #[DataProvider('bothCallsThatCloseAnAccount')]
@@ -238,6 +259,22 @@ class ASellerAccountClosesOnlyWhenNothingIsOutstandingTest extends TestCase
         $response = $this->closeTheAccount($method, $uri)->assertForbidden();
 
         $this->assertSame('ongoing_order_left', $response->json('key'), 'both calls answer the same question first');
+    }
+
+    private function keepACouriersMoneyInEachCurrency(): void
+    {
+        foreach (['deliveryman_balances', 'delivery_man_transactions', 'withdraw_requests'] as $table) {
+            Schema::dropIfExists($table);
+        }
+        foreach (['delivery_man_transactions', 'withdraw_requests'] as $table) {
+            Schema::create($table, static function (Blueprint $blueprint): void {
+                $blueprint->id();
+                $blueprint->unsignedBigInteger('delivery_man_id')->nullable();
+                $blueprint->string('currency_code', 8)->nullable();
+            });
+        }
+        (require database_path('migrations/2027_03_11_100000_keep_a_riders_money_in_each_currency.php'))->up();
+        config(['gcc.couriers.cash_is_kept_per_currency' => true]);
     }
 
     private function closeTheAccount(string $method, string $uri, string $token = self::TOKEN): TestResponse

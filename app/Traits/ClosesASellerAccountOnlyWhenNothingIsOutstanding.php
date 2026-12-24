@@ -7,6 +7,9 @@ use App\Models\DeliveryMan;
 use App\Models\Order;
 use App\Models\OrderTransaction;
 use App\Models\Seller;
+use App\Services\DeliveryManBalanceService;
+use App\Services\Marketplace\SellerDevices;
+use App\Services\Settlement\AWalletSaleAtAShopsTill;
 use App\Utils\ImageManager;
 
 /**
@@ -45,7 +48,8 @@ trait ClosesASellerAccountOnlyWhenNothingIsOutstanding
     }
 
     /**
-     * Everything the closing takes with it: the seller's own coupons stop being offered, and their picture leaves the disk.
+     * Everything the closing takes with it: the seller's own coupons stop being offered, their picture leaves the disk, and the phones of the
+     * people who worked there are forgotten.
      *
      * The coupon deletion is v3's; v2 deleted the seller and left the coupons, so a closed shop's discount was still claimable at
      * checkout. The seller row is soft-deleted, which is what keeps an order's history readable (E-08).
@@ -55,6 +59,7 @@ trait ClosesASellerAccountOnlyWhenNothingIsOutstanding
         Coupon::where(['coupon_bearer' => 'seller', 'seller_id' => $seller->id])->delete();
         ImageManager::delete('/seller/' . $seller['image']);
         $seller->delete();
+        app(SellerDevices::class)->letGoOfTheShop(sellerId: $seller->id);
     }
 
     /**
@@ -74,7 +79,8 @@ trait ClosesASellerAccountOnlyWhenNothingIsOutstanding
      *
      * That is the predicate the platform's own monitoring already asks, as F7: delivered, and the settlement is still on hold
      * ({@see \App\Services\Monitoring\Panels\PaymentsPanel::codNotDisbursed()}). `PaymentsPanel::SETTLEMENT_STATUSES` records that
-     * the column only ever holds `hold` or `disburse`; this asks `!= 'disburse'`, so a third value would refuse rather than clear.
+     * the column holds `hold` or `disburse`, and `canceled` where the money of a sale at the shop's till went back to its customer. That one owes nobody
+     * anything; any other value refuses rather than clears.
      *
      * The reach is the reach the ongoing-order question above already has: both `Order` and `OrderTransaction` carry
      * `StaffCountryOrderScope`, and `Order` carries `SellerMarketOrderScope` as well, so a scope that narrows one narrows both.
@@ -83,7 +89,7 @@ trait ClosesASellerAccountOnlyWhenNothingIsOutstanding
     {
         return OrderTransaction::query()
             ->where(['seller_is' => 'seller', 'seller_id' => $sellerId])
-            ->where('status', '!=', 'disburse')
+            ->whereNotIn('status', ['disburse', AWalletSaleAtAShopsTill::CLOSED])
             ->whereHas('order', static fn ($query) => $query->where('order_status', 'delivered'))
             ->doesntExist();
     }
@@ -93,7 +99,8 @@ trait ClosesASellerAccountOnlyWhenNothingIsOutstanding
     {
         return DeliveryMan::whereHas('wallet', function ($query) {
             return $query->where('current_balance', '!=', 0)->where('cash_in_hand', '!=', 0);
-        })->where('seller_id', $sellerId)->count();
+        })->where('seller_id', $sellerId)->count()
+            + app(DeliveryManBalanceService::class)->countOfRidersNotClearInAnotherCurrency(sellerId: $sellerId);
     }
 
     /** An order of this seller's that is still on its way to a customer. */

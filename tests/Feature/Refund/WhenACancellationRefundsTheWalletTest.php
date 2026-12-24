@@ -5,6 +5,7 @@ namespace Tests\Feature\Refund;
 use App\Services\Refund\WhenACancellationRefundsTheWallet;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Refund\RefundFlows;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\Support\Wallet\WalletTables;
@@ -17,15 +18,21 @@ use Tests\TestCase;
  * half that IS the finding -- a customer whose money stays with the platform until a person remembers -- could have moved without a test
  * noticing. It is pinned here. Which answer is right is the owner's: automatic means an operator's click moves money, manual means a
  * forgotten refund is never made (docs/gcc/OPEN-FINANCIAL-DECISIONS.md section 3). So the two other answers are proved reachable by one
- * setting, with their amounts, their references and their idempotency, and the default adopts none of them.
+ * setting, with their references and their idempotency, and the default adopts none of them.
  *
- * Every refund here is written by the real admin controller through the real wallet writer, not by a fixture.
+ * Every refund here is written by the real admin controller through the real wallet writer, not by a fixture. The ORDER is a fixture, and
+ * once was one no checkout writes: it said `wallet` and held a `paid_amount`, where both checkouts say `pay_by_wallet` and leave the paid
+ * amount at 0. The rule was green against it and gave nothing back on a real order (e:331). So the rows below are the ones the checkouts
+ * leave, and what an order gives back is measured on orders they really wrote, in {@see ACancelledWalletOrderReturnsItsDebitTest}.
  */
 class WhenACancellationRefundsTheWalletTest extends TestCase
 {
     use RestoresLanguageFiles;
 
     private const CARD = 'ssl_commerz';
+
+    /** What the website's and the app's checkouts write. A till writes `wallet`. */
+    private const WALLET_AT_A_CHECKOUT = 'pay_by_wallet';
 
     protected function setUp(): void
     {
@@ -49,11 +56,20 @@ class WhenACancellationRefundsTheWalletTest extends TestCase
         config(['gcc.refunds.when_a_cancellation_refunds_the_wallet' => $rule]);
     }
 
-    /** An order the customer has actually paid for: what the options newly cover is paid money, never an unpaid order. */
+    /** An order the customer has actually paid for, which its payment status says and nothing else: what the options newly cover is paid money. */
     private function paidOrder(string $orderType, string $paymentMethod): void
     {
         RefundFlows::seedOrderLine(orderStatus: 'confirmed', orderType: $orderType, paymentMethod: $paymentMethod);
-        DB::table('orders')->where('id', RefundFlows::ORDER_ID)->update(['paid_amount' => RefundFlows::ORDER_AMOUNT]);
+    }
+
+    /** @return list<string> */
+    private static function everyRule(): array
+    {
+        return [
+            WhenACancellationRefundsTheWallet::MANUAL_AS_TODAY,
+            WhenACancellationRefundsTheWallet::EVERY_PAID_CANCELLATION,
+            WhenACancellationRefundsTheWallet::WALLET_PAYMENTS_ONLY,
+        ];
     }
 
     private function refundsWritten(): array
@@ -89,7 +105,7 @@ class WhenACancellationRefundsTheWalletTest extends TestCase
      */
     public function test_today_a_non_pos_wallet_cancel_leaves_the_debit_with_the_platform(): void
     {
-        $this->paidOrder(orderType: 'default_type', paymentMethod: 'wallet');
+        $this->paidOrder(orderType: 'default_type', paymentMethod: self::WALLET_AT_A_CHECKOUT);
 
         RefundFlows::changeOrderStatus(status: 'canceled');
 
@@ -108,71 +124,94 @@ class WhenACancellationRefundsTheWalletTest extends TestCase
         $this->assertSame('order_cancel_' . RefundFlows::ORDER_ID, $this->refundsWritten()[0]->reference);
     }
 
-    public function test_option_c_pays_back_a_wallet_payment_and_leaves_a_card_payment_to_a_person(): void
+    /** Both words mean the wallet: the one the checkouts write, which the rule was blind to, and the one it asked for. */
+    #[TestWith([self::WALLET_AT_A_CHECKOUT])]
+    #[TestWith(['wallet'])]
+    public function test_option_c_pays_back_a_wallet_payment(string $paymentMethod): void
     {
         $this->underRule(WhenACancellationRefundsTheWallet::WALLET_PAYMENTS_ONLY);
-        $this->paidOrder(orderType: 'default_type', paymentMethod: 'wallet');
+        $this->paidOrder(orderType: 'default_type', paymentMethod: $paymentMethod);
 
         RefundFlows::changeOrderStatus(status: 'canceled');
 
         $this->assertSame(RefundFlows::ORDER_AMOUNT, WalletTables::walletBalance(RefundFlows::CUSTOMER_ID));
-        $this->assertFalse(
-            WhenACancellationRefundsTheWallet::refunds(
-                ['customer_id' => RefundFlows::CUSTOMER_ID, 'payment_method' => self::CARD, 'order_type' => 'default_type', 'order_amount' => 100.0, 'paid_amount' => 100.0],
-                'canceled',
-            ),
-            'a card payment has to go back the way it came in',
-        );
+        $this->assertSame('order_cancel_' . RefundFlows::ORDER_ID, $this->refundsWritten()[0]->reference);
+    }
+
+    /** A card payment has to go back the way it came in, and so does cash. */
+    #[TestWith([self::CARD])]
+    #[TestWith(['cash_on_delivery'])]
+    #[TestWith(['offline_payment'])]
+    public function test_option_c_leaves_any_other_payment_to_a_person(string $paymentMethod): void
+    {
+        $this->underRule(WhenACancellationRefundsTheWallet::WALLET_PAYMENTS_ONLY);
+        $this->paidOrder(orderType: 'default_type', paymentMethod: $paymentMethod);
+
+        RefundFlows::changeOrderStatus(status: 'canceled');
+
+        $this->assertSame([], $this->refundsWritten());
     }
 
     /** Whatever the rule: an order nobody paid for has nothing to pay back, and a zero ledger row is not an audit trail. */
-    public function test_no_rule_refunds_an_order_nothing_was_paid_on(): void
+    public function test_neither_option_refunds_an_order_nothing_was_paid_on(): void
     {
-        $unpaid = ['customer_id' => RefundFlows::CUSTOMER_ID, 'payment_method' => self::CARD, 'order_type' => 'default_type', 'order_amount' => 100.0, 'paid_amount' => 0.0];
+        $unpaid = ['customer_id' => RefundFlows::CUSTOMER_ID, 'payment_status' => 'unpaid', 'order_type' => 'default_type', 'order_amount' => 100.0];
 
-        foreach ([WhenACancellationRefundsTheWallet::EVERY_PAID_CANCELLATION, WhenACancellationRefundsTheWallet::WALLET_PAYMENTS_ONLY] as $rule) {
+        foreach (self::everyRule() as $rule) {
             $this->underRule($rule);
-            $this->assertFalse(WhenACancellationRefundsTheWallet::refunds($unpaid, 'canceled'), "nothing is refunded under {$rule}");
-        }
-    }
-
-    /** A guest order has no wallet to pay into. */
-    public function test_no_rule_refunds_a_guest_order(): void
-    {
-        $guest = ['customer_id' => 0, 'payment_method' => 'wallet', 'order_type' => 'POS', 'order_amount' => 100.0, 'paid_amount' => 100.0];
-
-        foreach ([WhenACancellationRefundsTheWallet::MANUAL_AS_TODAY, WhenACancellationRefundsTheWallet::EVERY_PAID_CANCELLATION, WhenACancellationRefundsTheWallet::WALLET_PAYMENTS_ONLY] as $rule) {
-            $this->underRule($rule);
-            $this->assertFalse(WhenACancellationRefundsTheWallet::refunds($guest, 'canceled'), "no wallet is credited under {$rule}");
-        }
-    }
-
-    /** Only a cancellation refunds anything. Delivering an order is not a refund under any rule. */
-    public function test_no_rule_refunds_a_status_that_is_not_a_cancellation(): void
-    {
-        $order = ['customer_id' => RefundFlows::CUSTOMER_ID, 'payment_method' => 'wallet', 'order_type' => 'POS', 'order_amount' => 100.0, 'paid_amount' => 100.0];
-
-        foreach ([WhenACancellationRefundsTheWallet::MANUAL_AS_TODAY, WhenACancellationRefundsTheWallet::EVERY_PAID_CANCELLATION, WhenACancellationRefundsTheWallet::WALLET_PAYMENTS_ONLY] as $rule) {
-            $this->underRule($rule);
-            $this->assertFalse(WhenACancellationRefundsTheWallet::refunds($order, 'delivered'), "delivering pays nothing back under {$rule}");
+            foreach ([self::CARD, self::WALLET_AT_A_CHECKOUT] as $paymentMethod) {
+                $order = $unpaid + ['payment_method' => $paymentMethod];
+                $this->assertSame(0.0, WhenACancellationRefundsTheWallet::storedAmountFor($order), "nothing is refunded under {$rule}");
+            }
         }
     }
 
     /**
-     * A POS sale is credited its whole amount, as it always has been -- it is paid in full at the counter. Every order the options newly
-     * cover is credited what was actually paid on it, so a part-paid order cannot be refunded more than the customer handed over.
+     * A guest order has no wallet to pay into. It is `is_guest` that says so and not an empty customer: a guest's order carries the guest's
+     * own number there, and a customer may have the same one.
      */
-    public function test_a_part_paid_order_is_refunded_only_what_was_paid(): void
+    #[TestWith([['customer_id' => 0, 'is_guest' => 0]])]
+    #[TestWith([['customer_id' => RefundFlows::CUSTOMER_ID, 'is_guest' => 1]])]
+    public function test_no_rule_refunds_a_guest_order(array $whose): void
     {
-        $this->underRule(WhenACancellationRefundsTheWallet::EVERY_PAID_CANCELLATION);
-        $partPaid = ['customer_id' => RefundFlows::CUSTOMER_ID, 'payment_method' => self::CARD, 'order_type' => 'default_type', 'order_amount' => 100.0, 'paid_amount' => 40.0];
+        $guest = $whose + ['payment_method' => 'wallet', 'payment_status' => 'paid', 'order_type' => 'POS', 'order_amount' => 100.0];
 
-        $this->assertSame(40.0, WhenACancellationRefundsTheWallet::amountFor($partPaid));
-        $this->assertSame(
-            100.0,
-            WhenACancellationRefundsTheWallet::amountFor(['order_type' => 'POS', 'payment_method' => 'wallet', 'order_amount' => 100.0, 'paid_amount' => 0.0]),
-            'a POS wallet sale keeps the figure cancelling it has always credited',
-        );
+        foreach (self::everyRule() as $rule) {
+            $this->underRule($rule);
+            $this->assertSame(0.0, WhenACancellationRefundsTheWallet::storedAmountFor($guest), "no wallet is credited under {$rule}");
+        }
+    }
+
+    /** Only a cancellation refunds anything. Moving an order anywhere else is not a refund under any rule. */
+    #[TestWith(['processing'])]
+    #[TestWith(['failed'])]
+    #[TestWith(['delivered'])]
+    public function test_no_rule_refunds_a_status_that_is_not_a_cancellation(string $status): void
+    {
+        $this->paidOrder(orderType: 'POS', paymentMethod: 'wallet');
+
+        foreach (self::everyRule() as $rule) {
+            $this->underRule($rule);
+            RefundFlows::changeOrderStatus(status: 'confirmed');
+            RefundFlows::changeOrderStatus(status: $status);
+            $this->assertSame([], $this->refundsWritten(), "moving it to {$status} pays nothing back under {$rule}");
+        }
+    }
+
+    /**
+     * `paid_amount` is what a TILL was handed. No checkout writes it, so it is no measure of what an order was paid: read as one, it made a
+     * real order give back nothing, and here it would make this one give back 40 of the 100 its customer paid.
+     */
+    public function test_no_rule_reads_the_paid_amount(): void
+    {
+        $this->paidOrder(orderType: 'default_type', paymentMethod: self::WALLET_AT_A_CHECKOUT);
+        DB::table('orders')->where('id', RefundFlows::ORDER_ID)->update(['paid_amount' => 40]);
+        $order = (array) DB::table('orders')->where('id', RefundFlows::ORDER_ID)->first();
+
+        foreach ([WhenACancellationRefundsTheWallet::EVERY_PAID_CANCELLATION, WhenACancellationRefundsTheWallet::WALLET_PAYMENTS_ONLY] as $rule) {
+            $this->underRule($rule);
+            $this->assertSame(RefundFlows::ORDER_AMOUNT, WhenACancellationRefundsTheWallet::storedAmountFor($order), "under {$rule}");
+        }
     }
 
     /** The reference is keyed on what the order is, never on the rule, so changing the rule cannot make one cancellation look like two. */
@@ -181,10 +220,11 @@ class WhenACancellationRefundsTheWalletTest extends TestCase
         $pos = ['id' => 7, 'order_type' => 'POS'];
         $other = ['id' => 7, 'order_type' => 'default_type'];
 
-        foreach ([WhenACancellationRefundsTheWallet::MANUAL_AS_TODAY, WhenACancellationRefundsTheWallet::EVERY_PAID_CANCELLATION, WhenACancellationRefundsTheWallet::WALLET_PAYMENTS_ONLY] as $rule) {
+        foreach (self::everyRule() as $rule) {
             $this->underRule($rule);
             $this->assertSame('pos_order_cancel_7', WhenACancellationRefundsTheWallet::referenceFor($pos));
             $this->assertSame('order_cancel_7', WhenACancellationRefundsTheWallet::referenceFor($other));
+            $this->assertSame(['pos_order_cancel_7', 'order_cancel_7'], WhenACancellationRefundsTheWallet::referencesOf(7), 'both are looked for');
         }
     }
 

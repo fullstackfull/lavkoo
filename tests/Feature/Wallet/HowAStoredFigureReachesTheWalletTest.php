@@ -268,15 +268,13 @@ class HowAStoredFigureReachesTheWalletTest extends TestCase
         'App\Utils\OrderManager::createWalletTransaction' => 'an entry point no live caller reaches',
         'App\Repositories\WalletTransactionRepository::addWalletTransaction' => 'an entry point no live caller reaches',
         'App\Services\Referral\WhatAReferralRewardPays::postingFor' => "the raw setting, for as long as that class's own setting keeps the sites apart",
-        'App\Services\RefundStatusService::whatTheRefundGivesBack' => 'a share of the original payment, in the money it was taken in',
+        'App\Services\Refund\HowAReturnReachesTheWallet::creditOf' => 'a share of the original payment, in the money it was taken in',
         'App\Services\Pos\TillSaleWriter' => "a till's total, which is worked out in the money the till charges in",
         'App\Http\Controllers\RestAPI\v3\seller\POSController' => "a till's total, which is worked out in the money the till charges in",
         'App\Http\Controllers\Admin\Customer\CustomerWalletController::addFund' => 'what an administrator typed, in the store\'s money',
         'App\Http\Controllers\RestAPI\v1\UserLoyaltyController::loyalty_exchange_currency' => 'a count of points, not an amount yet',
         'App\Http\Controllers\Web\UserLoyaltyController::getLoyaltyExchangeCurrency' => 'a count of points, not an amount yet',
-        'App\Http\Controllers\Admin\Order\OrderController::updateStatus' => 'the refund of a cancelled order, which has a class of its own',
-        'App\Http\Controllers\Vendor\Order\OrderController::updateStatus' => 'the refund of a cancelled order, which has a class of its own',
-        'App\Services\Refund\WhenACancellationRefundsTheWallet' => 'the class of its own',
+        'App\Services\Refund\CancellationRefund::creditOf' => 'a share of the original payment, in the money it was taken in',
         'Database\Seeders\GccStagingSeeder::createWallets' => "what an administrator's credit of 150 would write",
     ];
 
