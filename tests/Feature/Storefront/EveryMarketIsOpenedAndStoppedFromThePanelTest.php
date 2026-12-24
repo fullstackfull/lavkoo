@@ -78,7 +78,7 @@ class EveryMarketIsOpenedAndStoppedFromThePanelTest extends TestCase
     protected function tearDown(): void
     {
         $this->dropTheWebsite();
-        foreach (['admins', 'admin_roles', 'storefront_legal_documents'] as $table) {
+        foreach (['admin_country_scopes', 'admins', 'admin_roles', 'storefront_legal_documents'] as $table) {
             Schema::dropIfExists($table);
         }
         Cache::flush();

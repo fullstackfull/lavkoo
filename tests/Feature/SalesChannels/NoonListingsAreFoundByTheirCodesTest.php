@@ -98,6 +98,7 @@ class NoonListingsAreFoundByTheirCodesTest extends AdminSalesChannelsTestCase
 
     public function test_a_second_look_changes_nothing_and_keeps_what_the_answer_does_not_carry(): void
     {
+        $this->freezeTime();
         $account = $this->noonAccount();
         $this->prices['PARA-500'] = 10;
         $row = $this->listing($account, ['listing_key' => 'PARA-500', 'status' => SalesChannelProductMapping::MAPPED, 'product_id' => $this->product(), 'external_title' => 'Paracetamol', 'snapshot' => ['publish' => ['stock' => 'ok']]]);
