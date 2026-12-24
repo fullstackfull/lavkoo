@@ -18,13 +18,13 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 61 |
+| a CI run reading a test already written | 60 |
 | the source of an add-on this repository does not hold | 1 |
-| production data, or a schema only the deployed install has | 10 |
+| production data, or a schema only the deployed install has | 12 |
 | a decision that is the owner's | 16 |
 | a human reviewer (legal, accounting, translation) | 6 |
 | a device, an app store or a signed build | 0 |
-| a staging or pilot environment | 5 |
+| a staging or pilot environment | 4 |
 | a set of open pull requests that no longer exists | 0 |
 | one of the two app repositories | 0 |
 | a switch that ships off, or a migration not run | 0 |
@@ -39,7 +39,7 @@ owner's, so each is filed under that class and none is offered here as code.
 
 ## The owner's register, measured against the tracker
 
-`OWNER_DECISION_REGISTER.md` cites **127** criterion ids. **59** name a criterion that is still open, **57** name one that is now
+`OWNER_DECISION_REGISTER.md` cites **125** criterion ids. **59** name a criterion that is still open, **55** name one that is now
 MET, and **11** name no criterion line at all.
 
 This measurement used to read 130 ids, 56 open, 37 MET and 37 naming no criterion, and the note beside it said the last two groups
@@ -59,10 +59,10 @@ while the DECISION is not -- what a large refund is, whether deleting an account
 The 155 references in the dated records under `audits/` and the one handoff are left exactly as written: each says what was true on
 its date.
 
-- names a criterion now MET: `a:211` `a:234` `a:576` `a:734` `a:779` `a:780` `b:29` `b:363` `b:404` `b:52` `c:353` `d:144` `d:146` `d:238` `d:241` `d:360` `d:383` `d:424` `d:614` `e:375` `e:395` `e:396` `e:397` `e:437` `f:47` `g:254` `g:255` `g:298` `g:299` `g:341` `g:342` `h:105` `i:113` `i:137` `i:140` `i:285` `i:589` `i:660` `i:683` `k:391` `l:231` `l:252` `l:332` `m:1172` `m:1193` `m:1259` `m:1303` `m:1412` `m:24` `m:308` `m:427` `m:541` `m:618` `m:780` `m:946` `m:963` `m:996`
+- names a criterion now MET: `a:211` `a:234` `a:576` `a:734` `a:779` `a:780` `b:29` `b:363` `b:404` `b:52` `c:353` `d:144` `d:146` `d:238` `d:241` `d:360` `d:383` `d:424` `d:614` `e:375` `e:395` `e:396` `e:397` `e:437` `f:47` `g:254` `g:255` `g:298` `g:299` `g:341` `g:342` `h:105` `i:113` `i:137` `i:140` `i:285` `i:589` `i:660` `i:683` `k:391` `l:231` `m:1172` `m:1193` `m:1259` `m:1303` `m:1412` `m:24` `m:308` `m:427` `m:541` `m:618` `m:780` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
-## a CI run reading a test already written — 61
+## a CI run reading a test already written — 60
 
 - `axis-a-six-country-base-and-customer-identity.md:62` — An operator opens or closes one market without editing code and without touching the others -- **closing** is met outright: `gcc:storefront:state ...
 - `axis-a-six-country-base-and-customer-identity.md:230` — Every table and model has a recorded owner scope, and relations use storefront, entity or existing relations with a written reason, not a blanket ...
@@ -75,7 +75,6 @@ its date.
 - `axis-e-wallets-loyalty-and-financial-records.md:28` — A gateway top-up of legal entity X credits only entity X's wallet
 - `axis-e-wallets-loyalty-and-financial-records.md:48` — Points earned on a KW order leave the SA points balance unchanged
 - `axis-e-wallets-loyalty-and-financial-records.md:49` — Converting KW points credits only the KW wallet at the KW exchange rate
-- `axis-e-wallets-loyalty-and-financial-records.md:119` — Each row carries storefront, legal entity and currency
 - `axis-e-wallets-loyalty-and-financial-records.md:350` — REST and web conversions credit the same wallet amount for the same points under multi_currency
 - `axis-e-wallets-loyalty-and-financial-records.md:351` — A refund cannot take points below zero
 - `axis-e-wallets-loyalty-and-financial-records.md:352` — Admin, vendor, seller API and delivery-man deliveries earn points under one rule
@@ -130,8 +129,9 @@ its date.
 
 - `axis-m-security-tests-and-deployment.md:333` — A seeder creates six storefronts with invented sellers, customers, products, orders and wallets and no real personal data
 
-## production data, or a schema only the deployed install has — 10
+## production data, or a schema only the deployed install has — 12
 
+- `axis-e-wallets-loyalty-and-financial-records.md:119` — Each row carries storefront, legal entity and currency
 - `axis-k-flutter-seller-app.md:318` — The shipped version clears the live published minimum, so login is reachable
 - `axis-k-flutter-seller-app.md:319` — The live seller_app_version_control values and the store versions are recorded with a date
 - `axis-m-security-tests-and-deployment.md:29` — The code, engine and APP_MODE the server runs are read before any change
@@ -139,6 +139,7 @@ its date.
 - `axis-m-security-tests-and-deployment.md:686` — Regions, cities and a provider city mapping exist for the five other countries
 - `axis-m-security-tests-and-deployment.md:881` — A backfill marks historical orders, payments, wallet and loyalty rows with the Saudi storefront in batches, journalled, repeatable, verified by ...
 - `axis-m-security-tests-and-deployment.md:882` — Wallet, loyalty, order and payment totals reconcile to the ledger with zero unexplained difference
+- `axis-m-security-tests-and-deployment.md:927` — The existing database stays compatible: new code runs against the pilot server's real schema
 - `axis-m-security-tests-and-deployment.md:997` — Each step is rehearsed on a disposable copy before it touches live data
 - `axis-m-security-tests-and-deployment.md:998` — No migration is created and run on live data
 - `axis-m-security-tests-and-deployment.md:1152` — No migration has run on a real database
@@ -171,10 +172,9 @@ its date.
 - `axis-k-flutter-seller-app.md:299` — A native Arabic reader has approved the two server messages the scan can show (sa and ae files)
 - `axis-m-security-tests-and-deployment.md:453` — The restricted annex is read by someone
 
-## a staging or pilot environment — 5
+## a staging or pilot environment — 4
 
 - `axis-m-security-tests-and-deployment.md:332` — A staging environment exists behind authentication, with its own APP_KEY and outbound channels at sinks
 - `axis-m-security-tests-and-deployment.md:334` — fulfillment:outbound-audit exits 0 on the staging database
 - `axis-m-security-tests-and-deployment.md:335` — The release runbook and rollback are rehearsed there with a recorded log
 - `axis-m-security-tests-and-deployment.md:860` — Migrations are rehearsed on a structure-only snapshot of the real Saudi schema and fail closed when it differs
-- `axis-m-security-tests-and-deployment.md:927` — The existing database stays compatible: new code runs against the pilot server's real schema
