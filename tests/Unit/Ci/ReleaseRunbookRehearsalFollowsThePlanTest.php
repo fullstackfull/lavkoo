@@ -4,6 +4,7 @@ namespace Tests\Unit\Ci;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Process\Process;
 
 /**
  * The rehearsal of the release runbook does what the runbook says, step by step (`axis-m`:335).
@@ -64,6 +65,27 @@ class ReleaseRunbookRehearsalFollowsThePlanTest extends TestCase
         $this->assertStringContainsString($script, $this->stepOfTheTool($step), "{$step} is rehearsed without it");
     }
 
+    /** The shop the rehearsal plants was once a file `.gitignore` leaves out: it was on one machine and in no checkout, and the job stopped at its first step. */
+    public function test_every_file_a_committed_tool_names_is_in_the_repository(): void
+    {
+        $tracked = array_flip($this->filesInGit());
+        $missing = [];
+        foreach (array_keys($tracked) as $tool) {
+            if (preg_match('#^(docs/gcc/tools|scripts)/.*\.(sh|php|py)$|^\.github/workflows/#', (string) $tool) !== 1) {
+                continue;
+            }
+            preg_match_all('#(?<![\w/.-])(?:docs|scripts|tests|database)/[\w./-]+\.(?:sql|json|php|sh|md|txt|py|yml|csv)\b#', (string) file_get_contents(dirname(__DIR__, 3) . '/' . $tool), $named);
+            foreach (array_unique($named[0]) as $file) {
+                if (!isset($tracked[$file])) {
+                    $missing[] = "{$file}, named by {$tool}";
+                }
+            }
+        }
+
+        $this->assertArrayHasKey(self::TOOL, $tracked);
+        $this->assertSame([], $missing);
+    }
+
     public function test_the_commits_the_numbers_and_the_migrations_are_the_runbooks(): void
     {
         $section = $this->section(4);
@@ -116,6 +138,14 @@ class ReleaseRunbookRehearsalFollowsThePlanTest extends TestCase
             $this->assertStringContainsString($line, $job[0]);
         }
         $this->assertStringContainsString(self::TOOL, $this->section(4), 'the runbook never says that a tool walks it');
+    }
+
+    /** @return list<string> */
+    private function filesInGit(): array
+    {
+        $listing = new Process(['git', 'ls-files', '-z'], dirname(__DIR__, 3));
+
+        return array_values(array_filter(explode("\0", $listing->mustRun()->getOutput())));
     }
 
     private function stepOfTheRunbook(string $step): string
