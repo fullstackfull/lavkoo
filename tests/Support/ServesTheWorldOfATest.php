@@ -90,7 +90,10 @@ trait ServesTheWorldOfATest
             CURLOPT_HTTPHEADER => array_map(static fn (string $name, string $value): string => "{$name}: {$value}", array_keys($headers), $headers)
                 + [99 => 'Accept: application/json', 100 => 'Content-Type: application/json'],
         ] + ($body === null ? [] : [CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode($body)]));
-        $answer = (string) curl_exec($request);
+        $answer = curl_exec($request);
+        if ($answer === false) {
+            throw new RuntimeException('The served world gave no answer to ' . $address . ': ' . curl_error($request) . "\n" . $this->server?->getErrorOutput());
+        }
         $status = (int) curl_getinfo($request, CURLINFO_RESPONSE_CODE);
         curl_close($request);
 
