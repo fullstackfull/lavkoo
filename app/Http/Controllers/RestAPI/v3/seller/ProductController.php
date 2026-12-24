@@ -500,9 +500,9 @@ class ProductController extends Controller
             }])
             ->where(['added_by' => 'seller', 'user_id' => $seller->id, 'product_type' => 'physical', 'request_status' => 1]);
 
-        // Narrowed to the markets this token holds, as `products/list` is: a shelf count is a figure of the catalogue, and the
+        // Narrowed to the market this request works in, as `products/list` is: a shelf count is a figure of the catalogue, and the
         // shop's catalogue is not one list on this screen and another on that one (K-09).
-        $products = $this->sellerMarkets->narrowQuery($ofThisShop)
+        $products = $this->sellerMarkets->narrowToTheWorkingMarket($ofThisShop)
             ->when($stockLimit <= 0, function ($query) {
                 return $query->where('current_stock', 0);
             })
@@ -1750,7 +1750,7 @@ class ProductController extends Controller
         $stockLimit = ($seller['stock_limit'] ?? 0) <= 0 ? getWebConfig(name: 'stock_limit') : $seller['stock_limit'];
         // The same bound the stock-out list carries. This screen answers the WHOLE ROW when exactly one product is below the
         // limit, so with no bound a single low product in an ungranted market was handed over in full (K-09).
-        $products = $this->sellerMarkets->narrowQuery(Product::where($filters))
+        $products = $this->sellerMarkets->narrowToTheWorkingMarket(Product::where($filters))
             ->where('current_stock', '<', $stockLimit)
             ->get();
         if ($products->count() == 1) {
@@ -1814,7 +1814,7 @@ class ProductController extends Controller
             'seller_id' => $seller->id,
             'category_id' => $request['category_id'],
             'brand_ids' => $request['brand_ids'] ? json_decode($request['brand_ids']) : [],
-            'product_ids' => $this->productIdsInTheGrant(sellerId: $seller->id),
+            'product_ids' => $this->productIdsInTheWorkingMarket(sellerId: $seller->id),
         ];
 
         $startDate = !empty($request['restock_start_date']) ? Carbon::parse($request['restock_start_date'])->startOfDay() : null;
@@ -1901,7 +1901,7 @@ class ProductController extends Controller
         $filters = [
             'added_by' => 'seller',
             'seller_id' => $seller->id,
-            'product_ids' => $this->productIdsInTheGrant(sellerId: $seller->id),
+            'product_ids' => $this->productIdsInTheWorkingMarket(sellerId: $seller->id),
         ];
 
         $restockRequests = $this->restockProductRepo->getListWhereBetween(
@@ -2105,17 +2105,17 @@ class ProductController extends Controller
     }
 
     /**
-     * The ids of this shop's products the grant reaches, or null while the request is not narrowed (K-09).
+     * The ids of this shop's products of the market this request works in, or null while the request is not narrowed (K-09).
      *
-     * The reading itself, and why null rather than an empty list, is {@see SellerMarketScope::productIdsInTheGrant()}: the
+     * The reading itself is {@see SellerMarketScope::productIdsInTheWorkingMarket()}, and why it is null rather than an empty list: the
      * clearance-sale list asks the same question of the same service, so the two surfaces cannot answer it differently. This
      * stays as a name the four call sites below read by.
      *
      * @return list<int>|null
      */
-    private function productIdsInTheGrant(int|string $sellerId): ?array
+    private function productIdsInTheWorkingMarket(int|string $sellerId): ?array
     {
-        return $this->sellerMarkets->productIdsInTheGrant(sellerId: $sellerId);
+        return $this->sellerMarkets->productIdsInTheWorkingMarket(sellerId: $sellerId);
     }
 
     /**
@@ -2125,7 +2125,7 @@ class ProductController extends Controller
      */
     private function theGrantAsAWhereIn(int|string $sellerId): array
     {
-        $ids = $this->productIdsInTheGrant(sellerId: $sellerId);
+        $ids = $this->productIdsInTheWorkingMarket(sellerId: $sellerId);
 
         return $ids === null ? [] : ['id' => $ids];
     }

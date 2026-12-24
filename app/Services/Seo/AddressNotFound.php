@@ -128,7 +128,7 @@ final class AddressNotFound
      * The market this address was asked in, read from the REQUEST and not from a bound storefront.
      *
      * A path that matches no route never enters the `web` or `api` group, so nothing has resolved a storefront by the time a 404 is
-     * rendered: `StorefrontContext::current()` would answer the DEFAULT market for a visitor of every market, and the narrowing would be
+     * rendered: a reader that asked only what was bound would answer the DEFAULT market for a visitor of every market, and the narrowing would be
      * inert in exactly the way `StorefrontSeoRedirectTest` records against itself. The request is the one `ServeStorefrontPathPrefix`
      * rebuilt -- global, before routing -- so the market of `/kw/...` is on it, and an app's header and an explicit `?storefront=` are read
      * the way every other caller reads them.

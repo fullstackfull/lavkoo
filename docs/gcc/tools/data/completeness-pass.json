@@ -291,7 +291,7 @@
   {
    "row": "f:144",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Under way: pair. The half that needs no device is built."
+   "outcome": "Built, waiting for a CI run: pair."
   },
   {
    "row": "g:254",
@@ -476,7 +476,7 @@
   {
    "row": "j:393",
    "verdict": "Built, and a proof, a run or a migration is missing. The second reader found the first answer sound.",
-   "outcome": "Under way: pair. The half that needs no device is built."
+   "outcome": "Built, waiting for a CI run: pair."
   },
   {
    "row": "j:426",
@@ -691,7 +691,7 @@
   {
    "row": "m:712",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: pair."
+   "outcome": "Built, waiting for a CI run: pair."
   },
   {
    "row": "m:757",

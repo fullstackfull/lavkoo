@@ -63,7 +63,8 @@ final class StorefrontListing
      * A market that names no list of its own is answered the PLATFORM's languages and default, not an empty list: an app that read an empty
      * list would offer no language at all, and "this market has not been given a list yet" means "it presents what the shop presents". The
      * direction comes from the platform's language list entry and is never derived from the language code, which is the rule the website
-     * already follows.
+     * already follows. The codes are the ones the apps ask by ({@see AppLanguageCode}): a customer reading Arabic would otherwise be moved to another
+     * language by a market that presents Arabic under the shop's own code for it.
      *
      * @return array{languages: list<string>, default_language: ?string, direction: string}
      */
@@ -74,8 +75,8 @@ final class StorefrontListing
         $default = MarketLanguage::of($country) ?? ($languages[0] ?? null);
 
         return [
-            'languages' => $languages,
-            'default_language' => $default,
+            'languages' => AppLanguageCode::ofEach($languages),
+            'default_language' => $default === null ? null : AppLanguageCode::of($default),
             'direction' => $default === null ? 'ltr' : MarketLanguage::directionOfLocale($default),
         ];
     }

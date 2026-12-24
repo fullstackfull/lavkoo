@@ -182,6 +182,18 @@ class LocalisedSettings
             : MarketLanguage::of($market);
     }
 
+    /** What the shop calls the language it files under this code, in lower case, or an empty string for a code it does not list. */
+    public static function nameOfLocale(string $locale): string
+    {
+        foreach (self::languages() as $language) {
+            if ((string) ($language['code'] ?? '') === $locale) {
+                return mb_strtolower(trim((string) ($language['name'] ?? '')));
+            }
+        }
+
+        return '';
+    }
+
     public static function forget(): void
     {
         self::$activeLocales = null;

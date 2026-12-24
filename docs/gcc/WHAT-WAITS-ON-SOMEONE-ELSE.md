@@ -7,7 +7,7 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-62 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+65 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
@@ -18,12 +18,12 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 56 |
+| a CI run reading a test already written | 59 |
 | the source of an add-on this repository does not hold | 1 |
 | production data, or a schema only the deployed install has | 10 |
 | a decision that is the owner's | 17 |
 | a human reviewer (legal, accounting, translation) | 7 |
-| a device, an app store or a signed build | 3 |
+| a device, an app store or a signed build | 0 |
 | a staging or pilot environment | 5 |
 | a set of open pull requests that no longer exists | 0 |
 | one of the two app repositories | 0 |
@@ -39,7 +39,7 @@ owner's, so each is filed under that class and none is offered here as code.
 
 ## The owner's register, measured against the tracker
 
-`OWNER_DECISION_REGISTER.md` cites **130** criterion ids. **62** name a criterion that is still open, **57** name one that is now
+`OWNER_DECISION_REGISTER.md` cites **127** criterion ids. **59** name a criterion that is still open, **57** name one that is now
 MET, and **11** name no criterion line at all.
 
 This measurement used to read 130 ids, 56 open, 37 MET and 37 naming no criterion, and the note beside it said the last two groups
@@ -62,7 +62,7 @@ its date.
 - names a criterion now MET: `a:211` `a:234` `a:576` `a:734` `a:779` `a:780` `b:29` `b:363` `b:404` `b:52` `c:353` `d:144` `d:146` `d:238` `d:241` `d:360` `d:383` `d:424` `d:614` `e:375` `e:395` `e:396` `e:397` `e:437` `f:47` `g:254` `g:255` `g:298` `g:299` `g:341` `g:342` `h:105` `i:113` `i:137` `i:140` `i:285` `i:589` `i:660` `i:683` `k:391` `l:231` `l:252` `l:332` `m:1172` `m:1193` `m:1259` `m:1303` `m:1412` `m:24` `m:308` `m:427` `m:541` `m:618` `m:780` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
-## a CI run reading a test already written — 56
+## a CI run reading a test already written — 59
 
 - `axis-a-six-country-base-and-customer-identity.md:62` — An operator opens or closes one market without editing code and without touching the others -- **closing** is met outright: `gcc:storefront:state ...
 - `axis-a-six-country-base-and-customer-identity.md:230` — Every table and model has a recorded owner scope, and relations use storefront, entity or existing relations with a written reason, not a blanket ...
@@ -83,6 +83,7 @@ its date.
 - `axis-e-wallets-loyalty-and-financial-records.md:377` — The reward is credited to the wallet of the market where the order was placed **ROUND 14, 2026-12-05: built, and dormant until a market is listed.** ...
 - `axis-e-wallets-loyalty-and-financial-records.md:415` — A ledger chain and a settlement are keyed by seller, legal entity and currency
 - `axis-e-wallets-loyalty-and-financial-records.md:438` — The credit goes to the wallet of the market where it was made
+- `axis-f-themes-and-brand.md:144` — After a switch the app renders the page the real server serves for the new storefront
 - `axis-h-shipping-and-integrations.md:189` — A cross-border order shows which tax applies and the duty, or that the buyer pays it on delivery, before payment -- the DUTY half is done and proven ...
 - `axis-h-shipping-and-integrations.md:365` — noon listings are read into the product-mapping table so they can be linked -- **blocked by what noon publishes, which this criterion assumed away.** ...
 - `axis-h-shipping-and-integrations.md:484` — An Amazon account with several marketplaces writes price, stock and shipment confirmation to the marketplace of the listing
@@ -104,6 +105,7 @@ its date.
 - `axis-i-marketing-policies-and-operations.md:862` — Both apps look an address up only through the platform's own server and read no feed of the old brand, and no screen opens the health records of the ...
 - `axis-j-flutter-customer-app.md:109` — SA, AE and QA prices print with two decimals and their own symbol
 - `axis-j-flutter-customer-app.md:329` — An order carries the accepted document type, version and storefront so the server can record it
+- `axis-j-flutter-customer-app.md:393` — Cart, checkout, chooser, RTL and payment return are run on a device or emulator against the backend integration tree
 - `axis-j-flutter-customer-app.md:426` — Points are earned in the storefront the order was placed in, at that storefront's rate
 - `axis-j-flutter-customer-app.md:427` — Point-to-wallet conversion credits the wallet of the same storefront, at that storefront's rate
 - `axis-k-flutter-seller-app.md:206` — A seller or staff token carries the markets and entities it may use; a request for a market outside the grant is refused by the server whatever the ...
@@ -116,6 +118,7 @@ its date.
 - `axis-l-gcc-20-super-admin.md:333` — Payment account, settlement destination, legal policy publication, stock release, permission change, large refund and integration toggle each need ...
 - `axis-m-security-tests-and-deployment.md:451` — The mapping from SEC id to the thing that closed it exists
 - `axis-m-security-tests-and-deployment.md:688` — A cross-border order keeps source storefront inventory and seller; provider chosen by eligibility; tax, import and export applied
+- `axis-m-security-tests-and-deployment.md:712` — Seller app GCC context passes its CI; a device run confirms caches and chooser
 - `axis-m-security-tests-and-deployment.md:757` — Stock pools, publications and the own-warehouse authority are per country; two countries' accounts publishing one SKU never exceed each stock
 - `axis-m-security-tests-and-deployment.md:758` — Channel orders land in the right country's inventory and follow the sale rule
 - `axis-m-security-tests-and-deployment.md:1015` — All of it is audited for SIX markets, not one
@@ -167,12 +170,6 @@ its date.
 - `axis-k-flutter-seller-app.md:299` — A native Arabic reader has approved the two server messages the scan can show (sa and ae files)
 - `axis-m-security-tests-and-deployment.md:311` — Every Arabic string a pull request of lavkoo adds is on a native-reader list (docs/gcc/ARABIC_TEXT_FOR_REVIEW.md, generated by ...
 - `axis-m-security-tests-and-deployment.md:453` — The restricted annex is read by someone
-
-## a device, an app store or a signed build — 3
-
-- `axis-f-themes-and-brand.md:144` — After a switch the app renders the page the real server serves for the new storefront
-- `axis-j-flutter-customer-app.md:393` — Cart, checkout, chooser, RTL and payment return are run on a device or emulator against the backend integration tree
-- `axis-m-security-tests-and-deployment.md:712` — Seller app GCC context passes its CI; a device run confirms caches and chooser
 
 ## a staging or pilot environment — 5
 

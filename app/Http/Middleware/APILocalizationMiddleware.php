@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Http\Requests\Admin\LanguageRequest;
+use App\Services\Storefront\AppLanguageCode;
 use App\Services\Theme\LocalisedSettings;
 use App\Utils\Helpers;
 use Closure;
@@ -81,11 +82,7 @@ class APILocalizationMiddleware
 
         // Same language, different code: match on the language's own name, then
         // on the well-known regional codes a store might have chosen for it.
-        $families = [
-            'ar' => ['arabic', 'العربية'],
-            'en' => ['english'],
-        ];
-        $names = $families[$requestedLanguage] ?? [];
+        $names = AppLanguageCode::FAMILIES[$requestedLanguage] ?? [];
 
         foreach ($languages as $language) {
             $name = strtolower((string)($language['name'] ?? ''));

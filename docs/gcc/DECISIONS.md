@@ -3579,3 +3579,26 @@ publisher and is checked against a sum in the workflow.
 change of an app can turn this repository's job red; that is what it is for.
 
 **Proof.** `TheSellerAppsWorldIsServedTest`, `TheCustomerAppsWorldIsServedTest` and `test/served_world` of both apps.
+
+### An emulated phone counts as the device of three proofs (`f:144`, `j:393`, `m:712`)
+
+Taken on 2026-12-24 under the owner's delegation of 2026-12-20.
+
+**What is decided.** Each app is walked through whole, from its own start, as a person walks through it. The customer moves from Saudi Arabia to the Emirates, signs in, buys on delivery and
+by card and opens the app again. The seller signs in, puts a product on the till, moves to the Emirates, finds another till and other lists and opens the app again. One walk is written for each
+app and run in two places: on a computer, with every change, and on an emulated Android phone, when a dispatch of CI asks for it. The run on the emulated phone is the "device" of these three rows.
+
+**Refused, and why.** Waiting for a person with a phone: it needs a staging server that does not exist, proves one build once, and `j:393` itself says "a device or emulator". The emulated phone
+on every change: building an app takes longer than all that it proves, and the computer's walk already runs there.
+
+**What changes.** Both apps take the shop's address from the build, `SHOP_ADDRESS`, and a build that names none is the live shop's as before. The walks found faults that are corrected with them.
+On the server: the storefront list names a language by the code the apps know it by; an address that binds no storefront, such as `/api/v1/config`, is answered for the storefront the
+request names; a seller of two markets who chose one is shown that one on the low-stock, best-selling, restock and clearance lists too. In the apps: the first product of a session can be put on
+the till, and the message that a product was added no longer stops a page.
+
+**How to reverse it.** Remove the job `the-apps-on-a-phone`. The corrections stand by themselves.
+
+**What stays open.** A phone in a person's hand is still wanted for the camera, for push messages and for an iPhone; none of the three rows names them. The switch of the storefronts in a
+released app stays off until the owner opens a market, whatever this run answers.
+
+**Proof.** `TheCustomerAppsWorldIsServedTest`, `TheSellerAppsWorldIsServedTest`, `StorefrontListApiTest`, `SellerMarketRowBoundTest`, and in the apps `test/served_world` and `integration_test`.

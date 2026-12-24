@@ -4,6 +4,7 @@ namespace Tests\Support;
 
 use Closure;
 use Illuminate\Support\Facades\DB;
+use PDO;
 
 /**
  * The date functions the money reports are written in, taught to SQLite.
@@ -29,7 +30,11 @@ trait TeachesSqliteTheDateFunctionsOfMysql
             return;
         }
 
-        $pdo = DB::connection()->getPdo();
+        self::teachTheDateFunctionsOfMysqlTo(DB::connection()->getPdo());
+    }
+
+    public static function teachTheDateFunctionsOfMysqlTo(PDO $pdo): void
+    {
         $part = static fn (string $format): Closure => static fn (?string $date): int|string|null => $date === null ? null : (ctype_alpha($format) && strlen($format) === 1 && in_array($format, ['Y', 'n', 'j', 'w'], true) ? (int) date($format, strtotime($date)) : date($format, strtotime($date)));
         $pdo->sqliteCreateFunction('YEAR', $part('Y'), 1);
         $pdo->sqliteCreateFunction('MONTH', $part('n'), 1);

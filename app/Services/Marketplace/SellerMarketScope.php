@@ -798,6 +798,25 @@ final class SellerMarketScope
     }
 
     /**
+     * The same ids for a list a seller opens, which shows the one market the request works in when it names one.
+     *
+     * A seller of two markets who moves to the other one is shown the other one's rows, on these lists as on the product list and at the till.
+     *
+     * @return list<int>|null
+     */
+    public function productIdsInTheWorkingMarket(int|string $sellerId): ?array
+    {
+        if ($this->boundGrant() === null) {
+            return null;
+        }
+
+        return $this->narrowToTheWorkingMarket(Product::ofSeller(sellerId: $sellerId))
+            ->pluck('id')
+            ->map(fn (mixed $id): int => (int) $id)
+            ->all();
+    }
+
+    /**
      * Keeps the orders of the markets this request was granted (K-09).
      *
      * The order list, the order report, their exports and every read of one order by its id go through this, so the detail of an

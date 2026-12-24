@@ -54,6 +54,6 @@ fi
 
 # Several workers, because a page of an app asks several questions at once.
 export APP_URL="http://127.0.0.1:$port" PHP_CLI_SERVER_WORKERS=4
-php -d variables_order=EGPCS -S "127.0.0.1:$port" -t public server.php &
+php -d variables_order=EGPCS -S "127.0.0.1:$port" -t public tests/Support/the-server-of-a-world.php &
 server=$!
 wait "$server"

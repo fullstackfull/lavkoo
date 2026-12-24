@@ -83,7 +83,7 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
      */
     private const THE_NARROWINGS = [
         'productOfThisShop(', 'narrowQuery(', 'narrowToTheWorkingMarket(', 'narrowByOrder(', 'ownsProduct(',
-        'productIdsInTheGrant(', 'theGrantAsAWhereIn(', 'marketGuard(', 'anyProductOutsideTheGrant(',
+        'productIdsInTheGrant(', 'productIdsInTheWorkingMarket(', 'theGrantAsAWhereIn(', 'marketGuard(', 'anyProductOutsideTheGrant(',
         'ownedClearanceProduct(', 'mayReadOrder(', 'narrowQueryToTheShopGrant(',
     ];
 
@@ -101,7 +101,7 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
             'the shop\'s own catalogue' => ['theShopsOwnCatalogue', 'narrowToTheWorkingMarket('],
             'one product\'s detail' => ['details', 'productOfThisShop('],
             'one product\'s images' => ['getProductImages', 'productOfThisShop('],
-            'the stock-out list' => ['stock_out_list', 'narrowQuery('],
+            'the stock-out list' => ['stock_out_list', 'narrowToTheWorkingMarket('],
             'a new product' => ['add_new', 'marketGuard('],
             'the edit form' => ['edit', 'productOfThisShop('],
             'the update' => ['updateProduct', 'productOfThisShop('],
@@ -113,19 +113,19 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
             'the most popular' => ['most_popular_products', 'theGrantAsAWhereIn('],
             'the review list' => ['review_list', 'productOfThisShop('],
             'the image delete' => ['deleteImage', 'productOfThisShop('],
-            'the stock-limit status' => ['getStockLimitStatus', 'narrowQuery('],
+            'the stock-limit status' => ['getStockLimitStatus', 'narrowToTheWorkingMarket('],
             'the preview-file delete' => ['deletePreviewFile', 'productOfThisShop('],
             'the digital-file delete' => ['deleteDigitalProduct', 'ownsProduct('],
-            'the restock-request list' => ['getRestockRequestList', 'productIdsInTheGrant('],
+            'the restock-request list' => ['getRestockRequestList', 'productIdsInTheWorkingMarket('],
             'the restock-request delete' => ['deleteRestockRequest', 'ownsProduct('],
             'the restock stock write' => ['updateRestockQuantity', 'productOfThisShop('],
-            'the restock brand list' => ['getRestockRequestBrands', 'productIdsInTheGrant('],
+            'the restock brand list' => ['getRestockRequestBrands', 'productIdsInTheWorkingMarket('],
             'the finder itself' => ['productOfThisShop', 'narrowQuery('],
             'the ownership question' => ['ownsProduct', 'narrowQuery('],
-            // It delegates: the reading itself is `SellerMarketScope::productIdsInTheGrant()`, which the clearance-sale
+            // It delegates: the reading itself is `SellerMarketScope::productIdsInTheWorkingMarket()`, which the clearance-sale
             // list asks too, so the two surfaces cannot answer the same question differently. The token names the
             // SERVICE call and not the bare method, so a method that called itself would still be red here.
-            'the ids a repository is given' => ['productIdsInTheGrant', 'sellerMarkets->productIdsInTheGrant('],
+            'the ids a repository is given' => ['productIdsInTheWorkingMarket', 'sellerMarkets->productIdsInTheWorkingMarket('],
         ]);
     }
 

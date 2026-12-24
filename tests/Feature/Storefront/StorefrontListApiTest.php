@@ -56,21 +56,7 @@ class StorefrontListApiTest extends TestCase
             'gcc.storefronts.language.lists_by_country' => ['AE' => ['ar']],
             'gcc.storefronts.language.by_country' => ['AE' => 'ar'],
         ]);
-        // This class deliberately builds no `business_settings`, so the shop's language list has to be built here for this one test.
-        Schema::dropIfExists('business_settings');
-        Schema::create('business_settings', static function (\Illuminate\Database\Schema\Blueprint $table): void {
-            $table->id();
-            $table->string('type')->nullable();
-            $table->longText('value')->nullable();
-            $table->timestamps();
-        });
-        DB::table('business_settings')->insert(['type' => 'language', 'value' => json_encode([
-            ['id' => 1, 'name' => 'English', 'direction' => 'ltr', 'code' => 'en', 'status' => 1, 'default' => true],
-            ['id' => 2, 'name' => 'Arabic', 'direction' => 'rtl', 'code' => 'ar', 'status' => 1, 'default' => false],
-        ])]);
-        Cache::flush();
-        LocalisedSettings::forget();
-        $this->beforeApplicationDestroyed(static fn () => Schema::dropIfExists('business_settings'));
+        $this->theShopFilesItsArabicAs('ar');
 
         $listed = collect($this->getJson('/api/v1/storefronts')->assertOk()->json('storefronts'))->keyBy('country');
 
@@ -79,6 +65,23 @@ class StorefrontListApiTest extends TestCase
         $this->assertSame('rtl', $listed['AE']['direction'], "the direction the shop's language list declares, not one read off the code");
         $this->assertSame(['en', 'ar'], $listed['SA']['languages'], "a market with no list of its own is listed with the platform's languages");
         $this->assertSame('ltr', $listed['SA']['direction']);
+    }
+
+    /** An app compares a market's list with the language it is in, which it knows as `ar` whatever the shop files its Arabic under. */
+    public function test_a_language_is_listed_under_the_code_the_apps_know_it_by(): void
+    {
+        config([
+            'gcc.storefronts.enabled' => true,
+            'gcc.storefronts.countries.AE.active' => true,
+            'gcc.storefronts.language.lists_by_country' => ['AE' => ['sa']],
+            'gcc.storefronts.language.by_country' => ['AE' => 'sa'],
+        ]);
+        $this->theShopFilesItsArabicAs('sa');
+
+        $listed = collect($this->getJson('/api/v1/storefronts')->assertOk()->json('storefronts'))->keyBy('country');
+
+        $this->assertSame([['ar'], 'ar', 'rtl'], [$listed['AE']['languages'], $listed['AE']['default_language'], $listed['AE']['direction']]);
+        $this->assertSame(['en', 'ar'], $listed['SA']['languages']);
     }
 
     public function test_flag_on_lists_active_countries(): void
@@ -274,5 +277,24 @@ class StorefrontListApiTest extends TestCase
         $this->assertNotNull($route, "Route [{$uri}] is not registered.");
 
         return $route;
+    }
+
+    private function theShopFilesItsArabicAs(string $code): void
+    {
+        // This class deliberately builds no `business_settings`, so the shop's language list has to be built here for the tests that read it.
+        Schema::dropIfExists('business_settings');
+        Schema::create('business_settings', static function (\Illuminate\Database\Schema\Blueprint $table): void {
+            $table->id();
+            $table->string('type')->nullable();
+            $table->longText('value')->nullable();
+            $table->timestamps();
+        });
+        DB::table('business_settings')->insert(['type' => 'language', 'value' => json_encode([
+            ['id' => 1, 'name' => 'English', 'direction' => 'ltr', 'code' => 'en', 'status' => 1, 'default' => true],
+            ['id' => 2, 'name' => 'Arabic', 'direction' => 'rtl', 'code' => $code, 'status' => 1, 'default' => false],
+        ])]);
+        Cache::flush();
+        LocalisedSettings::forget();
+        $this->beforeApplicationDestroyed(static fn () => Schema::dropIfExists('business_settings'));
     }
 }

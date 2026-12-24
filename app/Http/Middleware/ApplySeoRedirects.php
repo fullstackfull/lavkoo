@@ -170,8 +170,8 @@ class ApplySeoRedirects
      *
      * **This is the A1-V2 defect, and it made the whole per-market narrowing inert on the website.** This is `web` GROUP middleware and
      * {@see ResolveStorefront} -- the only thing that binds `StorefrontContext` -- is ROUTE middleware (`storefront`, applied to the web
-     * route file in `RouteServiceProvider::mapBetaWebRoutes`), so it runs AFTER the whole group. `StorefrontContext::current()` answers the
-     * DEFAULT storefront when nothing is bound, so every web request filtered the rules against Saudi Arabia: a Kuwaiti visitor was served
+     * route file in `RouteServiceProvider::mapBetaWebRoutes`), so it runs AFTER the whole group. `StorefrontContext::current()` answered the
+     * DEFAULT storefront when nothing was bound, so every web request filtered the rules against Saudi Arabia: a Kuwaiti visitor was served
      * the Saudi shop's rules and never their own, in both directions, with a 301 that a browser and a crawler both remember.
      * `StorefrontSeoRedirectWebsiteTest` drives the real route and fails without this.
      *
