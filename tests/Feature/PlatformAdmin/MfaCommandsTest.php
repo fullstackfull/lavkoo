@@ -477,6 +477,28 @@ class MfaCommandsTest extends TestCase
         $this->assertStringNotContainsString('NOT required', $output);
     }
 
+    /** Whoever the panel's own switch would shut out is named while it is still off, which is when it helps, and an employee of another role never is. */
+    public function test_the_status_names_the_accounts_of_the_panels_highest_role_that_have_no_active_factor_yet(): void
+    {
+        $this->insertAdmin(id: 10, status: 1);
+        $this->insertAdmin(id: 11, status: 1);
+        DB::table('admins')->where('id', 11)->update(['admin_role_id' => 2]);
+        $this->enrolFactor(adminId: 7);
+        $this->enrolFactor(adminId: 8, confirmed: false);
+
+        [, $output] = $this->runCommand(command: 'gcc:platform-admin:mfa:status');
+        $this->assertStringContainsString('The panel asks nobody for it (GCC_ADMIN_SECOND_FACTOR is off).', $output);
+        $this->assertStringContainsString('Before it does, each of these accounts of that role needs an active one: admin 8, 10.', $output);
+
+        config(['gcc.staff.second_factor.enabled' => true]);
+        [, $output] = $this->runCommand(command: 'gcc:platform-admin:mfa:status');
+        $this->assertStringContainsString('The panel asks its highest role for it too.', $output);
+        $this->assertStringContainsString('Shut out of the panel until each has an active one: admin 8, 10.', $output);
+
+        [, $output] = $this->runCommand(command: 'gcc:platform-admin:mfa:status', arguments: ['admin_id' => 7]);
+        $this->assertStringNotContainsString('The panel', $output);
+    }
+
     public function test_the_status_names_a_factor_made_for_another_row_instead_of_calling_it_active_or_pending(): void
     {
         $this->enrolFactor(adminId: 7, overrides: ['admin_fingerprint' => hash('sha256', 'another row')]);

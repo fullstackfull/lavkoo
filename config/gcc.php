@@ -134,6 +134,20 @@ return [
         ],
 
         /*
+        | A second factor for whoever holds the panel's highest role: the first administrator, and any account with the master role.
+        |
+        | Off by default, and off is today's sign-in, a password alone. With it on such an account signs in with a code beside its password, "remember me"
+        | does nothing for it, and a session of it that was opened without a code is ended at its next request. Every other employee signs in as before.
+        |
+        | The factor is the one the platform app asks of the same person, and it is made on the server: `gcc:platform-admin:grant`, then
+        | `gcc:platform-admin:mfa:enroll` and `gcc:platform-admin:mfa:confirm`. ENROL FIRST. With this on, an account of that role without a confirmed factor
+        | cannot sign in, and the way back is on the server too: those commands, or this switch. `gcc:platform-admin:mfa:status` names whoever would be left out.
+        */
+        'second_factor' => [
+            'enabled' => filter_var(env('GCC_ADMIN_SECOND_FACTOR', false), FILTER_VALIDATE_BOOLEAN),
+        ],
+
+        /*
         | How long, in hours, a change that waits for a second person waits, and how long that person's answer counts once it is given (G-14).
         |
         | WHICH actions wait is not decided here: it is the shop's own policy, on the operating-rules page under `second_approver`, with a

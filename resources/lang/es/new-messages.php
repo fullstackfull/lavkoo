@@ -8163,4 +8163,7 @@ return [
 	'days_the_stock_movements_are_kept' => 'Días que se conservan los movimientos de existencias',
 	'days_the_orders_and_their_returns_are_kept' => 'Días que se conservan los pedidos y sus devoluciones',
 	'without_end' => 'Sin límite',
+	'code_from_your_authenticator_app' => 'Código de tu aplicación de autenticación',
+	'only_the_accounts_of_the_top_management_need_it_and_a_recovery_code_is_taken_in_its_place' => 'Solo lo necesitan las cuentas de la alta dirección, y en su lugar se acepta un código de recuperación.',
+	'the_e_mail_the_password_or_the_code_is_not_right_or_too_many_codes_were_tried_or_the_account_is_suspended' => 'El correo, la contraseña o el código no es correcto, o se han probado demasiados códigos, o la cuenta está suspendida.',
 ];

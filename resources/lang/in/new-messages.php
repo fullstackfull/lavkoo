@@ -737,4 +737,7 @@ return [
 	'days_the_stock_movements_are_kept' => 'स्टॉक की आवाजाही रखने के दिन',
 	'days_the_orders_and_their_returns_are_kept' => 'ऑर्डर और उनकी वापसी रखने के दिन',
 	'without_end' => 'बिना किसी सीमा के',
+	'code_from_your_authenticator_app' => 'आपके ऑथेंटिकेटर ऐप का कोड',
+	'only_the_accounts_of_the_top_management_need_it_and_a_recovery_code_is_taken_in_its_place' => 'केवल शीर्ष प्रबंधन के खातों को इसकी ज़रूरत होती है, और इसकी जगह रिकवरी कोड भी स्वीकार किया जाता है।',
+	'the_e_mail_the_password_or_the_code_is_not_right_or_too_many_codes_were_tried_or_the_account_is_suspended' => 'ई-मेल, पासवर्ड या कोड सही नहीं है, या बहुत अधिक कोड आज़माए गए, या खाता निलंबित है।',
 ];
