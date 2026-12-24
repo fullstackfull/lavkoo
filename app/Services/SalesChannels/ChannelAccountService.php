@@ -10,6 +10,7 @@ use App\Enums\SalesChannels\SalesChannel;
 use App\Models\SalesChannelAccount;
 use App\Models\SalesChannelSyncState;
 use App\Services\AuditLogger;
+use App\Services\SalesChannels\Amazon\AmazonMarketplaceChoice;
 use App\Services\SalesChannels\Data\ConnectionTestResult;
 use App\Services\SalesChannels\Exceptions\ChannelUnavailableException;
 use App\Services\SalesChannels\Inventory\InventoryLocationService;
@@ -18,6 +19,7 @@ use App\Services\SalesChannels\Support\ChannelAccountEntity;
 use App\Services\SalesChannels\Support\ChannelCredentialStore;
 use App\Services\SalesChannels\Support\ChannelOperations;
 use App\Services\SalesChannels\Support\ChannelSettings;
+use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
@@ -64,6 +66,7 @@ class ChannelAccountService
         private readonly InventoryLocationService $locations,
         private readonly ChannelAccountCountry $market,
         private readonly ChannelAccountEntity $entity,
+        private readonly AmazonMarketplaceChoice $marketplaces,
     ) {
     }
 
@@ -83,6 +86,7 @@ class ChannelAccountService
         }
         $environment = AccountEnvironment::tryFrom((string) ($data['environment'] ?? 'production')) ?? throw new InvalidArgumentException('The environment is production or sandbox.');
         $settings = ChannelSettings::validate($channel->value, (array) ($data['settings'] ?? []));
+        $this->refuseSeveralCountries($this->marketplaceIdsFor($channel->value, $settings));
 
         $whoSellsWhere = $this->whoSellsWhere(
             account: new SalesChannelAccount(['channel' => $channel->value, 'settings' => $settings]),
@@ -122,6 +126,46 @@ class ChannelAccountService
     }
 
     /**
+     * The accounts a person's form asks for: one, or one for each country when an Amazon seller names marketplaces of several (h:484). An account then
+     * holds one country's marketplaces, one currency and one company, so a price, a quantity and a shipment have one place to go.
+     *
+     * All of them or none. The currency typed on the form is one country's, so each takes its own country's.
+     *
+     * @param array<string, mixed> $data as for {@see create()}
+     * @param array<string, string|null> $secrets
+     * @return non-empty-list<SalesChannelAccount>
+     */
+    public function createForEachCountry(array $data, array $secrets, ?int $adminId): array
+    {
+        $marketplaces = ($data['channel'] ?? null) === SalesChannel::Amazon->value ? array_values((array) ($data['settings']['marketplace_ids'] ?? [])) : [];
+        $accounts = $this->marketplaces->accountsFor($marketplaces);
+        if (count($accounts) === 1) {
+            return [$this->create($data, $secrets, $adminId)];
+        }
+
+        $storefronts = StorefrontResolver::fromConfig();
+        foreach ($accounts as $country => $ids) {
+            if (!in_array($country, $storefronts->configuredCountries(), true)) {
+                throw new InvalidArgumentException('This platform has no store for the marketplace ' . implode(', ', $ids) . ': give it an account of its own.');
+            }
+        }
+
+        return DB::transaction(fn (): array => array_map(
+            fn (string $country, array $ids): SalesChannelAccount => $this->create(
+                array_replace($data, [
+                    'name' => mb_substr(trim((string) ($data['name'] ?? '')), 0, 110) . ' (' . $country . ')',
+                    'currency' => $storefronts->currencyOf($country),
+                    'settings' => array_replace((array) $data['settings'], ['marketplace_ids' => $ids]),
+                ]),
+                $secrets,
+                $adminId,
+            ),
+            array_keys($accounts),
+            $accounts,
+        ));
+    }
+
+    /**
      * @param array<string, mixed> $data name, environment, market, external_account_id, currency, execution_policy, settings
      * @param array<string, string|null> $secrets
      * @param list<string> $clearSecrets
@@ -143,7 +187,12 @@ class ChannelAccountService
         if (isset($data['settings'])) {
             $account->settings = ChannelSettings::validate($account->channel, array_replace($account->settings ?? [], (array) $data['settings']));
             // The connectors read these two columns, not the settings: they follow the settings, whatever the form sent.
+            $marketplacesBefore = (array) $account->marketplace_ids;
             $account->marketplace_ids = $this->marketplaceIdsFor($account->channel, $account->settings);
+            // Only a list that CHANGES is judged: an account that already spans two countries is still saved for everything else.
+            if (array_diff($account->marketplace_ids, $marketplacesBefore) !== []) {
+                $this->refuseSeveralCountries($account->marketplace_ids);
+            }
             if (!isset($data['market'])) {
                 $account->market = $this->marketFor($account->channel, $account->settings) ?? $account->market;
             }
@@ -170,6 +219,14 @@ class ChannelAccountService
         $this->audit->record(action: 'sales_channel.account_updated', subject: $account, before: $before, after: $account->only(array_keys($before)), context: ['secrets_changed' => $changed, 'by' => $adminId]);
 
         return $account;
+    }
+
+    /** @param list<string> $marketplaceIds */
+    private function refuseSeveralCountries(array $marketplaceIds): void
+    {
+        if (count($this->marketplaces->accountsFor($marketplaceIds)) > 1) {
+            throw new InvalidArgumentException(AmazonMarketplaceChoice::ONE_COUNTRY_IN_AN_ACCOUNT);
+        }
     }
 
     /**

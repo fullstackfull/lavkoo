@@ -8113,4 +8113,5 @@ return [
 	'trendyol_storefront_QA' => 'Catar',
 	'trendyol_storefront_BH' => 'Baréin',
 	'trendyol_storefront_OM' => 'Omán',
+	'an_account_was_made_for_each_country' => 'Se creó una cuenta para cada país',
 ];

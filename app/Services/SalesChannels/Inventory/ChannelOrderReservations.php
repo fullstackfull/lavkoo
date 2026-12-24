@@ -7,13 +7,16 @@ use App\Enums\SalesChannels\FulfillmentMode;
 use App\Models\ChannelStockEvent;
 use App\Models\ExternalOrderLine;
 use App\Models\ExternalOrderMapping;
+use App\Models\InventoryLocation;
 use App\Models\InventoryReservation;
+use App\Models\SalesChannelAccount;
 use App\Models\SalesChannelProductMapping;
 use App\Services\Fulfillment\Contracts\WritesStorefrontStock;
 use App\Services\SalesChannels\Inventory\Allocation\DirtyPools;
 use App\Services\SalesChannels\Inventory\Allocation\PoolMarket;
 use App\Services\SalesChannels\Inventory\Outbox\StockEventNudge;
 use App\Services\SalesChannels\Inventory\Outbox\StockEventOutbox;
+use App\Services\SalesChannels\Publishing\ChannelMarketMatch;
 use App\Services\SalesChannels\Publishing\PublishPolicyResolver;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -57,6 +60,7 @@ class ChannelOrderReservations
         private readonly StockEventOutbox $outbox,
         private readonly StockEventNudge $nudge,
         private readonly PoolMarket $market,
+        private readonly ChannelMarketMatch $markets,
     ) {
     }
 
@@ -136,7 +140,7 @@ class ChannelOrderReservations
                 $this->reservations->release($key, 'order_' . $mapping->status);
                 continue;
             }
-            $location = $this->locationOf($line);
+            $location = $this->locationOf($mapping, $line);
             if ($location === null || $line->product_id === null) {
                 continue;
             }
@@ -180,7 +184,7 @@ class ChannelOrderReservations
             ->chunkById(200, function ($mappings) use (&$units): void {
                 foreach ($mappings->filter(fn (ExternalOrderMapping $mapping): bool => $this->mayHold($mapping)) as $mapping) {
                     foreach ($mapping->lines as $line) {
-                        if ($line->activeQuantity() > 0 && ($line->product_id === null || $this->locationOf($line) === null)) {
+                        if ($line->activeQuantity() > 0 && ($line->product_id === null || $this->locationOf($mapping, $line) === null)) {
                             $units[(int) $mapping->account_id] = ($units[(int) $mapping->account_id] ?? 0) + $line->activeQuantity();
                         }
                     }
@@ -210,11 +214,20 @@ class ChannelOrderReservations
     }
 
     /** The location the line's listing takes its stock from; the one routing chose for the line when the listing names none. */
-    private function locationOf(ExternalOrderLine $line): ?int
+    private function locationOf(ExternalOrderMapping $mapping, ExternalOrderLine $line): ?int
     {
         $listing = $line->product_mapping_id === null ? null : SalesChannelProductMapping::find($line->product_mapping_id);
-        $location = $listing === null ? null : $this->policies->resolve($listing)->stockLocationId;
+        $location = ($listing === null ? null : $this->policies->resolve($listing)->stockLocationId) ?? $line->inventory_location_id;
 
-        return $location ?? $line->inventory_location_id;
+        // Units of another country are not this order's to hold (m:758): it cannot be made into an order of ours, and a hold would take them off that
+        // country's own shop. The line is then counted with those no pool knows about, where a person sees it.
+        return $location === null || $this->mayTakeFrom($mapping->account, $line->product_id, $location) ? $location : null;
+    }
+
+    private function mayTakeFrom(?SalesChannelAccount $account, ?int $productId, int $locationId): bool
+    {
+        // The shelf is read only for an account that names a market here: without storefronts nothing about it could refuse.
+        return $account === null
+            || $this->markets->unitsRefusal($account, $productId, $this->markets->marketOf($account) === null ? null : InventoryLocation::find($locationId)) === null;
     }
 }

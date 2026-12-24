@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**32 criteria hang off a decision: 26 filed under the owner class and 6 filed elsewhere while waiting on one first. They are answered by 21 questions, and every one of those is in the register today.**
+**30 criteria hang off a decision: 24 filed under the owner class and 6 filed elsewhere while waiting on one first. They are answered by 19 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -57,19 +57,19 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 2 | Whether the seller app's VAT and tax surface is bound to the granted markets, or retired | 0 |
 | 2 | Whether a shop's staff get push tokens of their own | 0 |
 | 2 | GCC-17: who owns a promotion's market | 0 |
-| 2 | Does an Amazon listing get a row per marketplace, or stay one row per account | 1 |
+| 2 | Does an Amazon listing get a row per marketplace, or stay one row per account | 0 |
 | 2 | Does a global digital-stock write count as a price writer | 0 |
 | 3 | Whether stored live credentials are re-cast to `encrypted:array` (DR-1, DR-2) | 0 |
 | 4 | Which branch the charter and the D-01B authorization cover | 1 |
 | 4 | The hotfix tip's whole suite on MySQL 8 and MariaDB 11.4.2, a run somebody starts by hand | 1 |
 | 2 | K-18 and risk R-117: does the seller app follow a storefront theme at all, or keep its own | 1 |
 | 3 | GCC-20's write levels: only level 1 can be granted | 1 |
-| 4 | An operation noon does not publish | 1 |
+| 4 | An operation noon does not publish | 0 |
 | 4 | Whether the audit branch's documents reach `main` at all | 1 |
 | 4 | The order in which the security set and the GCC chain are merged | 0 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 0 |
-| | **total** | **32** |
+| | **total** | **30** |
 
 ## Criteria this page maps to no question — 0
 
@@ -182,12 +182,6 @@ Register section 2.
 
 - `i:861` — Each historical table (the audit trail, the ledgers, the stock movements and the orders) has a recorded period ...
 
-## Does an Amazon listing get a row per marketplace, or stay one row per account — 1
-
-Register section 2.
-
-- `h:484` — An Amazon account with several marketplaces writes price, stock and shipment confirmation to the marketplace o ...
-
 ## Which branch the charter and the D-01B authorization cover — 1
 
 Register section 4.
@@ -211,12 +205,6 @@ Register section 2.
 Register section 3.
 
 - `l:331` — [GCC-20 AC5] A level 3 action (store status switch) needs backend scope check, readiness preflight, status pre ...
-
-## An operation noon does not publish — 1
-
-Register section 4.
-
-- `h:365` — noon listings are read into the product-mapping table so they can be linked -- **blocked by what noon publishe ...
 
 ## Whether the audit branch's documents reach `main` at all — 1
 

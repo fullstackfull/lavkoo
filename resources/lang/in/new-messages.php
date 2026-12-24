@@ -687,4 +687,5 @@ return [
 	'trendyol_storefront_QA' => 'क़तर',
 	'trendyol_storefront_BH' => 'बहरीन',
 	'trendyol_storefront_OM' => 'ओमान',
+	'an_account_was_made_for_each_country' => 'हर देश के लिए एक खाता बनाया गया',
 ];

@@ -140,7 +140,7 @@ class ListingSyncService
             'external_id' => $listing->externalId,
             'external_barcode' => $listing->barcode,
             'external_parent_id' => $listing->parentId,
-            'external_title' => mb_substr($listing->title, 0, 500),
+            'external_title' => $listing->title === '' ? null : mb_substr($listing->title, 0, 500),
             'fulfillment_mode' => $listing->fulfillmentMode,
             'remote_price' => $listing->price?->toStorage(),
             'remote_currency' => $listing->currency,

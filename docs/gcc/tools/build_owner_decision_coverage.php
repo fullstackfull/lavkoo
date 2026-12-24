@@ -124,9 +124,8 @@ const ANSWERED_BY = [
     // owner's delegation, the correction is the shipped default, and the criterion was raised to MET on run 50713690716. A criterion
     // that is MET waits on nobody, so leaving it here would say somebody still owes an answer for a row that is not waiting.
     'e:438' => 'list-a-market',
-    'h:484' => 'marketplace-listing-row',
+    // `h:484` and `h:365` left on 2026-12-23: both were settled under the owner's delegation and wait for a CI run.
     'h:189' => 'tax-regime',
-    'h:365' => 'noon-listings',
     'i:455' => 'legal-versions',
     'i:861' => 'retention',
     'j:426' => 'e-01',

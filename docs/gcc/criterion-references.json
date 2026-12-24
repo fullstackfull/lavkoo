@@ -59,7 +59,9 @@
             "g:341": "Legacy gateway and SMS credentials are masked in the admin f",
             "g:342": "A restricted employee reaches only the gateway, channel, pro",
             "h:105": "An address in each of the other five countries is checked ag",
+            "h:365": "noon listings are read into the product-mapping table so the",
             "h:483": "The markets each channel serves are data verified against ve",
+            "h:484": "An Amazon account with several marketplaces writes price, st",
             "h:751": "The store's categories map to each channel's categories per ",
             "h:752": "The store's brands map to each channel's brand ids per (chan",
             "h:753": "Product type is chosen from the channel's own list, not type",
@@ -157,7 +159,9 @@
             "e:395": "Admin, vendor and seller-app POS debit the same cent amount ",
             "g:298": "Withdrawal and payout approvals, wallet adjustments and coup",
             "h:189": "A cross-border order shows which tax applies and the duty, o",
+            "h:365": "noon listings are read into the product-mapping table so the",
             "h:483": "The markets each channel serves are data verified against ve",
+            "h:484": "An Amazon account with several marketplaces writes price, st",
             "h:751": "The store's categories map to each channel's categories per ",
             "h:752": "The store's brands map to each channel's brand ids per (chan",
             "h:753": "Product type is chosen from the channel's own list, not type",
@@ -182,6 +186,7 @@
             "m:686": "Regions, cities and a provider city mapping exist for the fi",
             "m:688": "A cross-border order keeps source storefront inventory and s",
             "m:757": "Stock pools, publications and the own-warehouse authority ar",
+            "m:758": "Channel orders land in the right country's inventory and fol",
             "m:949": "A feature is classified BEFORE it is designed (The order hel"
         },
         "docs/gcc/GCC-13-LEGAL-ENTITIES.md": {

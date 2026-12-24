@@ -7,6 +7,7 @@ use App\Enums\SalesChannels\ExecutionPolicy;
 use App\Enums\SalesChannels\SalesChannel;
 use App\Models\SalesChannelAccount;
 use App\Models\Seller;
+use App\Services\SalesChannels\Amazon\AmazonMarketplaceChoice;
 use App\Services\SalesChannels\Support\ChannelAccountCountry;
 use App\Services\SalesChannels\Support\ChannelAccountEntity;
 use App\Services\SalesChannels\Support\ChannelSettings;
@@ -79,6 +80,7 @@ final class AccountForm
         private readonly ValidationFactory $validation,
         private readonly ChannelAccountCountry $markets,
         private readonly StaffModuleAccess $access,
+        private readonly AmazonMarketplaceChoice $marketplaces,
     ) {
     }
 
@@ -266,7 +268,11 @@ final class AccountForm
             return false;
         }
 
-        $describes = $this->markets->ofDescribed($channel->value, $settings);
+        // One for a form that makes one account, and one for each account it makes: an Amazon seller of several countries gets an account in each.
+        $describes = array_map(
+            fn (array $marketplaceIds): ?string => $this->markets->ofDescribed($channel->value, $marketplaceIds === [] ? $settings : ['marketplace_ids' => $marketplaceIds] + $settings),
+            array_values($this->marketplaces->accountsFor(marketplaceIds: $account === null ? array_values((array) ($settings['marketplace_ids'] ?? [])) : [])),
+        );
 
         return SalesChannelAccount::query()
             ->where('channel', $channel->value)
@@ -274,7 +280,7 @@ final class AccountForm
             ->where('external_account_id', $sellerId)
             ->when($account !== null, static fn ($query) => $query->whereKeyNot($account->getKey()))
             ->get()
-            ->contains(fn (SalesChannelAccount $other): bool => $this->markets->of($other) === $describes);
+            ->contains(fn (SalesChannelAccount $other): bool => in_array($this->markets->of($other), $describes, true));
     }
 
     /** @param array<string, mixed> $input @return list<string> the secrets that were both typed and ticked for clearing */

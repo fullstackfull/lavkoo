@@ -65,6 +65,34 @@ class ProductMatcher
         return array_values($found);
     }
 
+    /**
+     * Every code a listing of ours may carry at a channel: a product's own code and the SKU of each of its variants, for the products
+     * {@see candidates()} would propose. With the country-scoped codes on, a country keeps them to that country's products.
+     *
+     * @return list<string>
+     */
+    public function codes(?string $country = null): array
+    {
+        if (!Schema::hasTable('products')) {
+            return [];
+        }
+
+        $codes = [];
+        $products = $this->codeScope->restrictToCountry(query: DB::table('products'), country: $country)
+            ->where('added_by', 'admin')->where('product_type', 'physical')->select('id', 'code', 'variation')->lazyById();
+        foreach ($products as $product) {
+            foreach ([$product->code, ...array_column($this->variations($product->variation), 'sku')] as $code) {
+                $code = trim((string) $code);
+                if ($code !== '') {
+                    $codes[$code] = $code;
+                }
+            }
+        }
+
+        // The keys turn a code of digits into a number; the values stay the codes.
+        return array_values($codes);
+    }
+
     /** @return list<array<string, mixed>> */
     private function variations(mixed $raw): array
     {

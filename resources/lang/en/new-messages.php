@@ -12175,4 +12175,5 @@ return [
 	'trendyol_storefront_QA' => 'Qatar',
 	'trendyol_storefront_BH' => 'Bahrain',
 	'trendyol_storefront_OM' => 'Oman',
+	'an_account_was_made_for_each_country' => 'An account was made for each country',
 ];
