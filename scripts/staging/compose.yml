@@ -1,0 +1,74 @@
+# A staging shop: its own database, its own key, a password in front of every address, and no way out to the internet.
+# Started by start.sh, which writes the settings and the secrets; never by hand, because nothing here has a default secret.
+name: lavkoo-staging
+
+services:
+  database:
+    image: mariadb:11.4.2
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: lavkoo_staging
+      MARIADB_USER: lavkoo_staging
+      MARIADB_RANDOM_ROOT_PASSWORD: '1'
+    env_file: ['${STAGING_STATE:?start this with start.sh}/database.env']
+    command: ['--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci']
+    volumes: ['database:/var/lib/mysql']
+    networks: [inside]
+    healthcheck:
+      test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  shop: &shop
+    image: lavkoo-staging-shop
+    build:
+      context: ../..
+      dockerfile: scripts/staging/Dockerfile
+    restart: unless-stopped
+    environment:
+      # Where tinker writes what it writes: its user has no home of its own.
+      XDG_CONFIG_HOME: /tmp
+    volumes:
+      - ${STAGING_STATE:?start this with start.sh}/shop.env:/app/.env:ro
+      - storage:/app/storage
+    networks: [inside]
+    depends_on:
+      database: { condition: service_healthy }
+
+  # Nobody consumes a queued job before the audit has passed: start.sh brings this one up last.
+  worker:
+    <<: *shop
+    profiles: [after-the-audit]
+    user: www-data
+    command: ['php', 'artisan', 'queue:work', '--sleep=3', '--tries=1', '--max-time=3600']
+
+  # The one container with a published port. It answers nobody without the password, whatever the address.
+  door:
+    image: nginx:1.28.0-alpine
+    profiles: [after-the-audit]
+    restart: unless-stopped
+    ports: ['${STAGING_LISTEN:-127.0.0.1:8080}:80']
+    environment:
+      NGINX_ENVSUBST_FILTER: ^STAGING_
+    env_file: ['${STAGING_STATE:?start this with start.sh}/door.env']
+    volumes:
+      - ./door.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ${STAGING_STATE}/door.users:/etc/nginx/door.users:ro
+    networks: [inside, outside]
+    depends_on: [shop]
+    healthcheck:
+      test: ['CMD', 'nc', '-z', '127.0.0.1', '80']
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+networks:
+  # No container here has a route to anything but the others: what a forgotten credential would send cannot leave.
+  inside:
+    internal: true
+  outside: {}
+
+volumes:
+  database: {}
+  storage: {}

@@ -79,6 +79,8 @@ class NothingReadsTheSharingKeyTest extends TestCase
         // The report of customers below zero: it adds up the points kept in the listed countries, and names no key.
         'app/Repositories/CustomerRepository.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],
         'app/Services/Wallet/CustomerMarketBalances.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],
+        // Generated from the migrations: it lists every column each of them adds, this one among them, and nothing reads a row by it.
+        'database/data/migrations/what-they-rely-on.json' => [self::SHARING_KEY],
         'database/migrations/2026_12_05_120000_create_customer_market_balance_accounts.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],
         self::SHARING_KEY_MIGRATION => [PlatformWriteScanner::COLUMN_READ_OR_WRITTEN, self::SHARING_KEY],
         // These two put one account in place to read its balance or its points back from a page, and name no key.

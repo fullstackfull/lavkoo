@@ -9,10 +9,11 @@ declare(strict_types=1);
  * artisan or a database, and it never prints the contents of a file.
  *
  *   php deploy.php verify   --app=/path/to/app [--package=/path/to/overlay] [--json]
- *   php deploy.php apply    --app=/path/to/app [--package=...] --yes [--backup-dir=...] [--accept-drift=a.php,b.php]
+ *   php deploy.php apply    --app=/path/to/app [--package=...] --yes --reading=/path/reading.json [--backup-dir=...] [--accept-drift=a.php,b.php]
  *   php deploy.php rollback --backup-dir=/path/to/the/backup/apply/printed [--app=...] [--force]
  *
- * `verify` and a plain `apply` change nothing. A file that differs from the baseline the release was built against is DRIFT:
+ * `verify` and a plain `apply` change nothing. `apply --yes` changes nothing either until it is given what the server runs, as
+ * tools/server-reading.php of the package read and wrote it down in the last day: that file is kept beside the backup. A file that differs from the baseline the release was built against is DRIFT:
  * `apply` refuses it until a person has looked at it (--accept-drift names the files explicitly). The language files are
  * never overwritten: this application rewrites them at request time, so their keys are MERGED, keeping everything the
  * live site has accumulated. Every file that is replaced is first copied to a backup directory OUTSIDE the application tree.
@@ -45,7 +46,9 @@ final class Deploy
 
     private const SWITCHES = ['yes', 'force', 'json', 'allow-backup-inside-app'];
 
-    private const VALUES = ['app', 'package', 'backup-dir', 'accept-drift'];
+    private const VALUES = ['app', 'package', 'backup-dir', 'accept-drift', 'reading'];
+
+    private const READING_IS_GOOD_FOR_SECONDS = 86400;
 
     private const BLOCKING_STATES = ['DRIFTED', 'CONFLICT', 'MISSING', 'UNWRITABLE', 'SYMLINK', 'BLOCKED', 'UNPARSEABLE', 'UNREADABLE'];
 
@@ -89,7 +92,7 @@ final class Deploy
 
     private function usage(): int
     {
-        fwrite(STDERR, "Usage: php deploy.php verify|apply|rollback [--app=PATH] [--package=PATH] [--backup-dir=PATH] [--accept-drift=a,b] [--yes] [--force] [--json]\n");
+        fwrite(STDERR, "Usage: php deploy.php verify|apply|rollback [--app=PATH] [--package=PATH] [--backup-dir=PATH] [--accept-drift=a,b] [--reading=FILE] [--yes] [--force] [--json]\n");
 
         return 2;
     }
@@ -100,9 +103,11 @@ final class Deploy
     private function verifyCommand(array $options): int
     {
         $app = $this->app($options);
-        $report = $this->verify($app, $this->package($options), $this->acceptedDrift($options));
+        $package = $this->package($options);
+        $report = $this->verify($app, $package, $this->acceptedDrift($options));
         $this->printReport($report);
         $this->noteOwnership($app);
+        $this->noteUnrehearsed($package);
 
         return $report['ok'] ? 0 : 1;
     }
@@ -230,6 +235,7 @@ final class Deploy
         $report = $this->verify($app, $package, $this->acceptedDrift($options));
         $this->printReport($report);
         $this->noteOwnership($app);
+        $this->noteUnrehearsed($package);
 
         if (!$report['ok']) {
             $this->say('error', 'Refusing to apply: resolve the files listed above first. Nothing was changed.');
@@ -242,16 +248,18 @@ final class Deploy
             return 0;
         }
         if (!isset($options['yes'])) {
-            $this->say('info', 'Dry run: nothing was changed. Add --yes to apply.');
+            $this->say('info', 'Dry run: nothing was changed. Add --yes to apply, with --reading=<the file tools/server-reading.php wrote>.');
 
             return 0;
         }
 
+        $reading = $this->readingOf($app, $package, $options);
         $backup = $this->backupDirectory($app, $options);
         $journal = new AppliedJournal(path: $backup . '/applied.json', app: $app);
 
         try {
             $this->keepManifest($package, $backup);
+            $this->keepReading($reading, $backup);
             $this->applyFiles($app, $package, $report['files'], $backup, $journal);
             $journal->complete();
         } catch (Throwable $failure) {
@@ -269,6 +277,59 @@ final class Deploy
     {
         if (!copy($package . '/MANIFEST.json', $backup . '/MANIFEST.json') || !chmod($backup . '/MANIFEST.json', 0600)) {
             throw new RuntimeException("Could not keep the release's MANIFEST.json in {$backup}; nothing was written.");
+        }
+    }
+
+    /** A migration nobody ran on a copy first is said on the server too, before anybody adds --yes: the person who built the package may be another. */
+    private function noteUnrehearsed(string $package): void
+    {
+        $unrehearsed = $this->manifest($package)['unrehearsed'] ?? null;
+        if ($unrehearsed !== null) {
+            $this->say('warn', count($unrehearsed['migrations']) . " migration(s) of this release were not rehearsed on a copy. The reason given when it was built: {$unrehearsed['why']}");
+        }
+    }
+
+    /**
+     * What this server runs, read before it is changed (m:29): the commit, the engine and its version, the environment and the mode.
+     *
+     * @param array<string, string|true> $options
+     * @return string the file as tools/server-reading.php wrote it
+     */
+    private function readingOf(string $app, string $package, array $options): string
+    {
+        $file = (string) ($options['reading'] ?? '');
+        $howToTakeOne = "Take one: php {$this->shellWord($package . '/tools/server-reading.php')} {$this->shellWord('--app=' . $app)} --out=<a new file outside the application>";
+        if ($file === '' || !is_file($file) || !is_readable($file)) {
+            throw new RuntimeException("Nothing on a server is changed before what it runs has been read: --reading must name that file. {$howToTakeOne}");
+        }
+
+        $contents = (string) file_get_contents($file);
+        $reading = json_decode($contents, true);
+        $readAt = is_array($reading) ? strtotime((string) ($reading['read_at'] ?? '')) : false;
+        $missing = array_filter(['commit', 'engine', 'engine_version', 'app_env', 'app_mode', 'php'], static fn (string $fact): bool => !is_string($reading[$fact] ?? null) || $reading[$fact] === '');
+        if ($readAt === false || $missing !== []) {
+            throw new RuntimeException("{$file} is not a reading tools/server-reading.php wrote. {$howToTakeOne}");
+        }
+        if (($reading['app'] ?? null) !== $app) {
+            throw new RuntimeException("{$file} is the reading of another application. {$howToTakeOne}");
+        }
+        if (abs(time() - $readAt) > self::READING_IS_GOOD_FOR_SECONDS) {
+            throw new RuntimeException("{$file} is more than a day old, and the server may have changed since. {$howToTakeOne}");
+        }
+
+        $this->say('info', "This server runs {$reading['commit']} on {$reading['engine']} {$reading['engine_version']}, as {$reading['app_env']} in {$reading['app_mode']} mode.");
+        $builtAgainst = (string) $this->manifest($package)['base'];
+        if (!str_starts_with($builtAgainst, $reading['commit'])) {
+            $this->say('warn', "The release was built against {$builtAgainst}. Every file it replaces was compared one by one and none differs unaccepted; make sure this is the release you mean.");
+        }
+
+        return $contents;
+    }
+
+    private function keepReading(string $reading, string $backup): void
+    {
+        if (file_put_contents($backup . '/SERVER.json', $reading) !== strlen($reading) || !chmod($backup . '/SERVER.json', 0600)) {
+            throw new RuntimeException("Could not keep the reading of the server in {$backup}; nothing was written.");
         }
     }
 

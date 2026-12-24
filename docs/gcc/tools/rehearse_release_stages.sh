@@ -35,13 +35,20 @@ STAGES=(
   "5:665057a5d839f3626663dc451f88965a60e51893:4:5:0:CLEAN=3 MERGE=1"
 )
 
-fail() { echo "rehearse: $*" >&2; exit 1; }
+LOG=$W/REHEARSAL.md
+# What a rehearsal has to leave behind (docs/gcc/STAGING_PLAN.md, section 6): every line said here is also written to the log, with its time.
+say() { echo "$*"; [ ! -f "$LOG" ] || printf '* %s %s\n' "$(date -u +%H:%M:%S)" "$*" >> "$LOG"; }
+fail() { say "STOPPED: $*" >&2; exit 1; }
 for revision in "$BASELINE" "$S0" "$ALL_AT_ONCE" $(printf '%s\n' "${STAGES[@]}" | cut -d: -f2); do
   git -C "$REPO" cat-file -e "${revision}^{commit}" 2>/dev/null \
     || fail "$REPO has no commit $revision. Fetch the release branches first: git fetch origin 'gcc/release/*:refs/remotes/origin/gcc/release/*'"
 done
 
 rm -rf "$W"; mkdir -p "$W/app" "$W/backups" "$W/packages" "$W/by-hand"
+{
+  printf '# Rehearsal of the release stages\n\nDate: %s. Who: %s. ' "$(date -u +'%Y-%m-%d %H:%M UTC')" "${REHEARSED_BY:-$(id -un)@$(uname -n)}"
+  printf 'The rehearsal script: %s. The copy starts at: %s. Engine and switches: none, no database is used.\n\n' "$(git -C "$REPO" rev-parse HEAD)" "$BASELINE"
+} > "$LOG"
 git -C "$REPO" archive "$BASELINE" | tar -x -C "$W/app"
 git -C "$REPO" archive "$BASELINE" | tar -x -C "$W" --one-top-level=baseline
 git clone --quiet --local --no-hardlinks --shared "$REPO" "$W/repo" 2>/dev/null || fail "could not clone $REPO into $W/repo"
@@ -89,7 +96,7 @@ for stage in "${STAGES[@]}"; do
   [ -d "$W/by-hand/$n" ] && (cd "$W/by-hand/$n" && find . -type f | sed 's#^\./##' | while read -r file; do
     mkdir -p "$W/app/$(dirname "$file")"; cp "$file" "$W/app/$file"
   done)
-  echo "stage $n: $files file(s) packaged, $byHand by hand, $migrations migration(s), verify $expected, applied"
+  say "stage $n: $files file(s) packaged, $byHand by hand, $migrations migration(s), verify $expected, applied"
   # Stage 0 is the hotfix that goes out first and is not part of the chain: stages 1 to 3 are built on the baseline it was cut from,
   # which is why their packages leave its three files alone, and stage 4, whose range does touch them, carries it at both ends.
   [ "$n" = 0 ] || previous=$tip
@@ -99,7 +106,7 @@ for n in 5 4 3 2 1 0; do
   php "$W/packages/$n/deploy.php" rollback --backup-dir="$W/backups/$n" --app="$W/app" >/dev/null \
     || fail "stage $n: rollback failed"
 done
-echo "all six taken back, newest first"
+say "all six taken back, newest first"
 
 # Two kinds of file are not the baseline again, and both are the deployment's own design rather than a failure of it:
 #   - the files that moved by hand, which the deployer never wrote and therefore never backed up;
@@ -127,7 +134,7 @@ for file in $languageFiles; do
   ' "$W/baseline/$file" "$W/app/$file" "$file" || fail "$file came back with different messages, not just different formatting"
 done
 
-echo "$(printf '%s' "$left" | grep -c .) file(s) differ from the baseline: $(printf '%s' "$byHandPaths" | grep -c .) that moved by hand and have no backup, $(printf '%s' "$languageFiles" | grep -c .) language file(s) whose messages are the baseline's again but whose formatting is the deployer's."
+say "$(printf '%s' "$left" | grep -c .) file(s) differ from the baseline: $(printf '%s' "$byHandPaths" | grep -c .) that moved by hand and have no backup, $(printf '%s' "$languageFiles" | grep -c .) language file(s) whose messages are the baseline's again but whose formatting is the deployer's."
 
 # Shipping all five stages at once is the same procedure with the one package of section 1B, and it is rehearsed the same way, on its
 # own copy of the baseline. It carries nothing by hand: the package branch's tree already has those 17 files at their baseline
@@ -156,6 +163,6 @@ leftAll=$(diff -rq "$W/baseline" "$ALL/app" 2>/dev/null | sed 's#^Files '"$W"'/b
 notLanguage=$(printf '%s\n' "$leftAll" | grep -vE '^resources/lang/[a-z_]+/new-messages\.php$' || true)
 [ -z "$(printf '%s' "$notLanguage" | grep -c . | grep -v '^0$')" ] \
   || fail "all at once: these differ from the baseline after the rollback and are not language files: $(echo $notLanguage)"
-echo "all at once: $ALL_AT_ONCE_FILES file(s) packaged, $ALL_AT_ONCE_MIGRATIONS migration(s), verify $ALL_AT_ONCE_VERIFY, applied, all $applied already applied, rolled back"
+say "all at once: $ALL_AT_ONCE_FILES file(s) packaged, $ALL_AT_ONCE_MIGRATIONS migration(s), verify $ALL_AT_ONCE_VERIFY, applied, all $applied already applied, rolled back"
 
-echo "rehearsal complete: the six stage packages and the one all-at-once package build, verify, apply and roll back as the plan says."
+say "rehearsal complete: the six stage packages and the one all-at-once package build, verify, apply and roll back as the plan says."

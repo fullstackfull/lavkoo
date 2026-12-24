@@ -49,7 +49,7 @@ does not. Nothing below needs a session.
   `--allow-production-read-only` / `--allow-production` flag, which is a flag you should have to think about.
 
 **Do not run a bare `php artisan migrate` on it** and do not run it empty: the copy is production's schema already, and a bare run would apply
-every migration the server has not had. The one migration this rehearsal needs is run by its name in section 3.
+every migration the server has not had. The migrations of this programme are rehearsed one by one in section 1c, by the command written for it.
 
 ## 1b. Make the copy harmless before the application starts on it
 
@@ -70,6 +70,30 @@ php artisan fulfillment:outbound-audit --connection=<copy> --expect-database=<co
 **What must come back: no failure.** It reads the host's own environment as well as the database, so expect it to ask for `APP_DEBUG=false`,
 `MAIL_DRIVER=log`, `DEVELOPMENT_ENVIRONMENT=true` and no cloud or gateway credential in that `.env`. The plan replaces names, addresses and telephone numbers and empties queued jobs, tokens and gateway keys.
 It changes no wallet, no points and no ledger row, so the figures below are still production's.
+
+## 1c. Rehearse the migrations, one by one
+
+First compared, then written:
+
+```
+php artisan gcc:migrations:rehearse --connection=<copy> --expect-database=<copy_db_name>
+php artisan gcc:migrations:rehearse --connection=<copy> --expect-database=<copy_db_name> --write --report=<a file outside the web root>
+```
+
+The first writes nothing. It compares the copy with every table and column that the pending migrations of this programme rely on, names what is missing and
+exits 1: a real table that is not what the code was written over stops the rehearsal here, before anything is changed. The second makes the same comparison and
+then, for each pending migration, applies it, takes it back and applies it again, and says how long each took. It refuses in production and has no option for it.
+
+**What must come back: no failure from the first, and every migration passed from the second.** Afterwards the copy holds all of them, so the `migrate` lines of
+sections 3 and 3b answer that there is nothing to migrate. **To rehearse section 3 the way the real day goes, take a fresh copy, or restore this one**, and leave this
+section out of it.
+
+For each migration that passed, one line goes into `database/data/migrations/rehearsals.json`: its name, the commit, the engine with its version, the date and
+"passed". No figure of the shop goes there. With `GCC_MIGRATIONS_ONLY_REHEARSED` on, the panel and the release package refuse a migration that has no such line.
+
+**The tests over the real tables need the structure alone**, without one row: `scripts/deploy/export-structure.sh` writes it, and
+`docs/gcc/tools/run-packs-over-a-structure.sh` runs the Saudi golden answers and the pilot server's tests over it. Taking that file from the live server is a step the
+owner approves first; from this copy it is not.
 
 ## 2. Reconcile the copy — read-only, and the gate for everything after
 

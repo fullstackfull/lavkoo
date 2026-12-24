@@ -14,6 +14,7 @@ Everything in this repository was tested on throwaway databases whose platform t
 |---|---|---|
 | 1 | `php artisan channels:check-platform-schema` | `ok` for every table; any `columns missing` / `insists on` line is a real mismatch between this code and the platform's tables (fix or report it before going on). Lines saying the dispatcher "will not fill" a column are informational. |
 | 2 | the module's migrations, each first with `--pretend` to read the SQL, then for real, in the order of the deploy list in [operations.md](operations.md) | each runs without error on the copy; `php artisan channels:status` then says the module is migrated and every switch is off |
+| 2b | the migrations of the six-country programme are NOT run here: they are rehearsed by `gcc:migrations:rehearse`, section 1c of [E01-REHEARSAL-RUNBOOK.md](../gcc/E01-REHEARSAL-RUNBOOK.md). Never a bare `migrate` | that section says it |
 | 3 | `php artisan channels:check-platform-schema` again | still `ok` (the module's own tables are not on its list; a migration must not have changed the platform's) |
 | 4 | `php artisan migrate:rollback --path=<each migration, newest first>` then migrate again | the `down()` of each migration leaves the platform's tables as they were (compare `SHOW CREATE TABLE` of the platform's tables before and after) |
 | 5 | the read-only reports of the cost module (`costs:refresh --days=7` on the copy, the profit screens) | numbers that look like the shop's own; entries marked "missing" instead of invented costs |

@@ -60,6 +60,21 @@ final class SanitizationPlanner
             ];
         }
 
+        foreach (PersonalDataScrub::emptiedTables() as $table) {
+            if (!$probe->hasTable($table)) {
+                $skipped[] = "personal data: table {$table} is not present";
+
+                continue;
+            }
+            $steps[] = [
+                'title' => "Personal data: every row of {$table}",
+                'why' => 'Each row is made of what a person is called or was found by.',
+                'risk' => 'personal data',
+                'statement' => $sql->emptyTable($table),
+                'verification' => "SELECT '{$table}' AS target, COUNT(*) AS rows_not_scrubbed FROM {$table}",
+            ];
+        }
+
         return new SanitizationPlan(
             database: $expectedDatabase,
             driver: $probe->driver(),
@@ -67,6 +82,20 @@ final class SanitizationPlanner
             steps: $steps,
             skipped: $skipped,
             manual: $manual,
+            unanswered: $this->unanswered($probe),
         );
+    }
+
+    /** @return list<string> */
+    private function unanswered(ReadOnlyProbe $probe): array
+    {
+        $names = [];
+        foreach ($probe->tables() as $table) {
+            foreach (PersonalColumns::unanswered($table, array_keys($probe->columns($table))) as $column) {
+                $names[] = "{$table}.{$column}";
+            }
+        }
+
+        return $names;
     }
 }

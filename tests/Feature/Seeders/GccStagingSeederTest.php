@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Seeders;
 
+use App\Models\LegalEntity;
+use App\Models\Order;
+use App\Services\Storefront\LegalEntityRegistry;
 use Database\Seeders\GccStagingSeeder;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -78,6 +81,64 @@ final class GccStagingSeederTest extends TestCase
         $this->assertCount(6, array_unique($customers), 'six customers, not one identity across the markets');
         $this->assertSame(6, DB::table('seller_wallets')->distinct()->count('seller_id'), 'a wallet per seller');
         $this->assertSame(6, DB::table('wallet_transactions')->distinct()->count('user_id'), 'a wallet movement per customer');
+    }
+
+    /**
+     * With the storefronts on, as a staging server is asked to run them: each movement names its market, that market's currency and its selling
+     * company, and the customer holds the figure in an account of that market. The first version left all of it empty, so the wallets of six
+     * markets were six rows of no market.
+     */
+    public function test_each_movement_names_its_market_and_the_customer_holds_it_in_that_markets_account(): void
+    {
+        $companies = $this->theStorefrontsOnWithACompanyInEachMarket();
+
+        $this->seed(GccStagingSeeder::class);
+
+        $this->assertSame(6, DB::table('customer_market_wallet_accounts')->count(), 'one account for each market, and no second one anywhere');
+        foreach (self::MARKETS as $market) {
+            $customerId = $this->customerOf($market);
+            $movement = DB::table('wallet_transactions')->where('user_id', $customerId)->first();
+            $account = DB::table('customer_market_wallet_accounts')->where('customer_id', $customerId)->first();
+
+            $this->assertSame([$market, self::CURRENCY_OF[$market], $companies[$market]], [$movement->storefront_country, $movement->currency_code, (int) $movement->legal_entity_id], "{$market}'s movement");
+            $this->assertSame([$market, self::CURRENCY_OF[$market]], [$account->market, $account->currency_code], "{$market}'s account");
+            $this->assertSame((float) $movement->credit, (float) $account->balance, "{$market}'s account holds what its ledger moved");
+            $this->assertSame($companies[$market], (int) DB::table('orders')->where('storefront_country', $market)->value('legal_entity_id'), "{$market}'s order names who sold it");
+        }
+    }
+
+    /** The lists of a shop's orders ask the order for its shop, and an order without one is in nobody's list. */
+    public function test_each_sellers_own_list_shows_the_one_order_of_their_market(): void
+    {
+        $this->seed(GccStagingSeeder::class);
+
+        foreach (self::MARKETS as $market) {
+            $orders = Order::query()->withoutGlobalScopes()->where(['seller_id' => $this->sellerOf($market), 'seller_is' => 'seller'])->pluck('storefront_country')->all();
+
+            $this->assertSame([$market], $orders, "{$market}'s seller");
+        }
+    }
+
+    /** @return array<string, int> the company of each market */
+    private function theStorefrontsOnWithACompanyInEachMarket(): array
+    {
+        config([
+            'gcc.storefronts.enabled' => true,
+            'gcc.storefronts.currency.enabled' => true,
+            'gcc.storefronts.legal_entities.enabled' => true,
+            'gcc.storefronts.market_accounts.enabled' => true,
+        ]);
+        // The Saudi riyal is the money of the platform, which says so in these two settings and not in the storefront's own.
+        DB::table('business_settings')->insert([['type' => 'currency_model', 'value' => 'single_currency'], ['type' => 'system_default_currency', 'value' => '1']]);
+        $companies = [];
+
+        foreach (self::MARKETS as $market) {
+            config(["gcc.storefronts.countries.{$market}.active" => true]);
+            $companies[$market] = (int) LegalEntity::query()->create(['country' => $market, 'legal_name' => "Example {$market}", 'status' => true])->id;
+        }
+        app(LegalEntityRegistry::class)->flush();
+
+        return $companies;
     }
 
     /** Local pricing, not auto-FX: a market's order is priced in that market's own money and never in the default storefront's. */
@@ -549,6 +610,8 @@ final class GccStagingSeederTest extends TestCase
             $table->id();
             $table->unsignedBigInteger('customer_id')->nullable();
             $table->string('customer_type')->nullable();
+            $table->unsignedBigInteger('seller_id')->nullable();
+            $table->string('seller_is')->nullable();
             $table->decimal('order_amount', 24, 3)->default(0);
             $table->string('order_status')->nullable();
             $table->string('payment_status')->nullable();
@@ -601,6 +664,10 @@ final class GccStagingSeederTest extends TestCase
         foreach ([
             '2026_11_25_100000_add_storefront_country_to_products.php',
             '2026_11_26_100000_add_storefront_snapshot_to_orders_table.php',
+            '2026_11_27_100000_create_legal_entities_table.php',
+            '2026_11_27_100100_add_legal_entity_to_orders_table.php',
+            '2026_12_05_100000_add_attribution_to_wallet_and_loyalty_ledgers.php',
+            '2026_12_05_120000_create_customer_market_balance_accounts.php',
         ] as $migration) {
             (require database_path('migrations/' . $migration))->up();
         }

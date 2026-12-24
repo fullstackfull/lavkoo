@@ -30,6 +30,12 @@ trait BuildsPilotServerSchema
             Schema::create($table, static fn (Blueprint $blueprint) => $blueprint->id());
         }
 
+        $this->giveTheStoresTablesThePilotServersShape();
+    }
+
+    /** The currencies, the settings and the order lines as that server holds them, over whatever tables the test has besides. */
+    protected function giveTheStoresTablesThePilotServersShape(): void
+    {
         Schema::drop('currencies');
         Schema::create('currencies', static function (Blueprint $table): void {
             $table->id();

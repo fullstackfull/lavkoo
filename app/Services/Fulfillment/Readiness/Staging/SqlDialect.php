@@ -78,10 +78,14 @@ final readonly class SqlDialect
         return $this->mysql ? $word : "json('{$word}')";
     }
 
-    /** True where the column differs from the expression, treating NULL as a value (NULL differs from everything but NULL). */
+    /**
+     * True where the column differs from the expression, treating NULL as a value (NULL differs from everything but NULL).
+     *
+     * Both are compared as text: on MySQL 8 a native `json` column is never equal to a text, not even to its own.
+     */
     public function differs(string $column, string $expression): string
     {
-        return $this->mysql ? "NOT ({$column} <=> {$expression})" : "({$column} IS NOT {$expression})";
+        return $this->mysql ? "NOT (CAST({$column} AS CHAR) <=> CAST({$expression} AS CHAR))" : "({$column} IS NOT {$expression})";
     }
 
     public function concat(string ...$parts): string

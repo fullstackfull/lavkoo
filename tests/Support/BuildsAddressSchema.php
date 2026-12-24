@@ -8,6 +8,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Tests\Support\Structure\RealStructure;
 
 /**
  * The address tests' database: an INFERRED copy of the store tables the address book touches (the installation dump that owns
@@ -34,6 +35,7 @@ trait BuildsAddressSchema
 
         if (DB::connection()->getDriverName() !== 'sqlite') {
             Schema::dropAllTables();
+            RealStructure::lay();
         }
 
         Cache::flush();

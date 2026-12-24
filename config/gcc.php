@@ -2588,6 +2588,21 @@ return [
         'recorded' => filter_var(env('GCC_RECORD_NOT_FOUND', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Migrations that were rehearsed
+    |--------------------------------------------------------------------------
+    |
+    | With this on, `php artisan migrate` and every button of the panel that runs it refuse a migration that no entry of
+    | `database/data/migrations/rehearsals.json` names, before its first statement. SHIPS OFF: with it on, an update of the platform by its
+    | vendor is refused too until it was rehearsed, which is what an operator of a live shop may want and a fresh installation cannot have.
+    | Whatever it says, every migration that runs leaves a line in the audit trail. See App\Services\Migrations\MigrationWatch.
+    |
+    */
+    'migrations' => [
+        'only_rehearsed' => filter_var(env('GCC_MIGRATIONS_ONLY_REHEARSED', false), FILTER_VALIDATE_BOOLEAN),
+    ],
+
     'invoice' => [
         'series' => [
             'enabled' => filter_var(env('GCC_INVOICE_SERIES_ENABLED', false), FILTER_VALIDATE_BOOLEAN),

@@ -2,6 +2,8 @@
 
 namespace Tests\Support;
 
+use Tests\Support\Structure\RealStructure;
+
 /**
  * The golden answers of the Saudi store: how an answer is written down, and how the one in hand is held to it.
  *
@@ -56,13 +58,46 @@ trait ComparesSaudiGoldenAnswers
         return $value;
     }
 
+    /**
+     * Over the structure of a real database a row has more columns than the tables the files were recorded over, so only the recorded ones are
+     * compared and the others are named once. A column that was recorded and is NOT there stays missing, and fails.
+     */
+    private function onlyWhatWasRecorded(mixed $actual, mixed $recorded, string $where): mixed
+    {
+        if (is_string($actual) && is_string($recorded) && is_array($row = json_decode($actual, true)) && is_array($recordedRow = json_decode($recorded, true))) {
+            $kept = $this->onlyWhatWasRecorded($row, $recordedRow, $where);
+
+            return json_encode(array_replace(array_intersect_key($recordedRow, $kept), $kept));
+        }
+        if (!is_array($actual) || !is_array($recorded)) {
+            return $actual;
+        }
+        if (array_is_list($actual)) {
+            return array_map(fn (mixed $item, int $position): mixed => $this->onlyWhatWasRecorded($item, $recorded[$position] ?? null, $where), $actual, array_keys($actual));
+        }
+        $extra = array_diff_key($actual, $recorded);
+        if ($extra !== [] && $recorded !== []) {
+            fwrite(STDERR, "\n{$where} also has, over this structure: " . implode(', ', array_keys($extra)) . "\n");
+        }
+        $kept = $recorded === [] ? $actual : array_intersect_key($actual, $recorded);
+        foreach ($kept as $key => $value) {
+            $kept[$key] = $this->onlyWhatWasRecorded($value, $recorded[$key] ?? null, (string) $key);
+        }
+
+        return $kept;
+    }
+
     /** @param array<string, mixed> $actual */
     private function assertMatchesGolden(string $name, array $actual): void
     {
         $path = dirname(__DIR__) . '/Fixtures/SaudiGolden/' . $name . '.json';
-        $encoded = json_encode($this->normalized($actual), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $normalized = $this->normalized($actual);
+        if (RealStructure::isInForce()) {
+            $normalized = $this->onlyWhatWasRecorded($normalized, json_decode((string) @file_get_contents($path), true), $name);
+        }
+        $encoded = json_encode($normalized, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
-        if (getenv('RECORD_SAUDI_GOLDEN') === '1') {
+        if (getenv('RECORD_SAUDI_GOLDEN') === '1' && !RealStructure::isInForce()) {
             file_put_contents($path, $encoded . "\n");
             $this->markTestSkipped("recorded {$name}");
         }

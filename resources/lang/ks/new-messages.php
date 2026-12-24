@@ -3205,4 +3205,5 @@ return [
 	'no_visitor_can_reach_it_yet' => 'لا يصل إليه أي زائر بعد.',
 	'visitors_can_look_at_it_and_it_sells_nothing_until_it_is_activated' => 'يستطيع الزوار تصفحه، ولا يبيع شيئًا حتى يُفعَّل.',
 	'our_other_stores' => 'متاجرنا الأخرى',
+	'this_database_change_was_not_rehearsed_on_a_copy_so_it_was_not_run' => 'لم يُجرَّب هذا التغيير في قاعدة البيانات على نسخة منها، لذلك لم يُنفَّذ:',
 ];

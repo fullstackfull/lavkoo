@@ -19,6 +19,8 @@ The existing production instance is a pilot environment, so it is also the targe
 copy of the application**: the integration is deployed to this server with everything switched off, then armed one level at a
 time, with each level approved by you, backed up, and reversible.
 
+> That sentence speaks of this pilot, November 2026. For the six countries a staging shop with invented data is built by one command: [STAGING-RUNBOOK.md](../gcc/STAGING-RUNBOOK.md).
+
 ## The sequence at a glance
 
 | # | Phase | Changes | Needs your approval |
@@ -327,7 +329,8 @@ STAMP=$(date -u +%Y%m%d-%H%M%S)
 php artisan down --retry=60                                   # customers see a 503 page and may retry in a minute
 
 php "$PKG/deploy.php" apply --app="$APP" --package="$PKG"                 # dry run: prints the same report, changes nothing
-php "$PKG/deploy.php" apply --app="$APP" --package="$PKG" --yes --backup-dir="$BACKUPS/deploy/$STAMP"
+php "$PKG/tools/server-reading.php" --app="$APP" --deployments="$BACKUPS/deploy" --out="$BACKUPS/reading-$STAMP.json"   # packages from 2026-12-23 on: what this server runs, written down before it changes
+php "$PKG/deploy.php" apply --app="$APP" --package="$PKG" --yes --reading="$BACKUPS/reading-$STAMP.json" --backup-dir="$BACKUPS/deploy/$STAMP"
 #   [--accept-drift=app/Some/File.php]   only for files you have looked at
 ```
 

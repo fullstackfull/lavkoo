@@ -9,6 +9,7 @@ declare(strict_types=1);
  * to replace is still the one the release was built against.
  *
  *   php scripts/deploy/build-overlay.php --base=<baseline> --head=<release> --out=build/overlay [--repo=.] [--archive] [--exclude=<path>]...
+ *       [--unrehearsed="<why>"]
  *
  * `--check-only --base=<branch> --head=<change>` answers a different question with the same examination: what does THIS change
  * ask of a deployment? It reads the change's own diff, writes nothing and packages nothing, and it tells apart what an overlay
@@ -36,6 +37,10 @@ declare(strict_types=1);
  * NEVER_PACKAGED names data files that no package carries (their licence is not settled). `--exclude=<path>` (repeatable) keeps one more
  * file the release changes out of a package. The manifest lists what was left out, and the build refuses an `--exclude` that names a
  * file the release does not change, so that a typing mistake cannot let the file through.
+ *
+ * A migration the package adds must be named by the release's own record of rehearsals (REHEARSALS): it was run, taken back and run again
+ * on a disposable copy. One that is not named refuses the build. `--unrehearsed="<why>"` builds it all the same, and the manifest then
+ * says which migrations nobody rehearsed and why, and deploy.php prints both on the server.
  */
 
 const FORMAT = 1;
@@ -57,7 +62,9 @@ const OUTSIDE_TOP_LEVEL = ['Modules', 'public'];
  */
 const DEV_ONLY = ['tests/', 'docs/', '.github/', 'scripts/', '.claude/', 'graphify-out/', 'CLAUDE.md', '.gitignore', '.graphifyignore', '.env.example', 'phpunit.xml', 'phpunit.mysql.xml', 'README.md'];
 const LANGUAGE_FILE = '#^resources/lang/[a-z_]+/new-messages\.php$#';
-const TOOLS = ['backup.sh', 'verify-backup.sh', 'restore-backup.sh', 'database-contents.sh', 'mysql-defaults.php'];
+const TOOLS = ['backup.sh', 'verify-backup.sh', 'restore-backup.sh', 'database-contents.sh', 'mysql-defaults.php', 'server-reading.php', 'export-structure.sh'];
+/** Which migrations passed on a copy, as the release records it. Written by a person after the report of `gcc:migrations:rehearse` was read. */
+const REHEARSALS = 'database/data/migrations/rehearsals.json';
 /** Data files whose licence is not settled: no package carries them, whoever builds it. The store reads its own copy from the source (`php artisan address:fetch-spl`). */
 const NEVER_PACKAGED = ['database/data/address/cities.json', 'database/data/address/regions.json'];
 
@@ -88,7 +95,7 @@ function build(array $argv): int
     $checkOnly = isset($options['check-only']);
     foreach ($checkOnly ? ['base', 'head'] : ['base', 'head', 'out'] as $required) {
         if (!isset($options[$required]) || $options[$required] === true) {
-            fwrite(STDERR, "Usage: php build-overlay.php --base=REV --head=REV --out=DIR [--repo=.] [--archive] [--exclude=PATH]... [--outside=PATH]...\n");
+            fwrite(STDERR, "Usage: php build-overlay.php --base=REV --head=REV --out=DIR [--repo=.] [--archive] [--exclude=PATH]... [--outside=PATH]... [--unrehearsed=WHY]\n");
             fwrite(STDERR, "   or: php build-overlay.php --check-only --base=REV --head=REV [--repo=.]\n");
 
             return 2;
@@ -99,6 +106,7 @@ function build(array $argv): int
         '--archive' => isset($options['archive']),
         '--outside' => $outside !== [],
         '--exclude' => $excluded !== [],
+        '--unrehearsed' => isset($options['unrehearsed']),
     ]));
     if ($checkOnly && $releaseOnly !== []) {
         fwrite(STDERR, 'build-overlay: --check-only asks what a change needs before anybody has read it, so it takes none of '
@@ -132,6 +140,10 @@ function build(array $argv): int
         if ($carried !== []) {
             $manifest['outside'] = $carried;
         }
+        $unrehearsed = unrehearsedMigrations($repo, $head, $changes, $options['unrehearsed'] ?? null);
+        if ($unrehearsed !== null) {
+            $manifest['unrehearsed'] = $unrehearsed;
+        }
         foreach ($changes as [$status, $path]) {
             $content = git($repo, ['show', "{$head}:{$path}"], trim: false);
             $target = "{$out}/files/{$path}";
@@ -155,7 +167,7 @@ function build(array $argv): int
                 'new_sha256' => hash('sha256', $content),
             ], static fn (mixed $value): bool => $value !== null);
 
-            if ($status === 'A' && str_starts_with($path, 'database/migrations/')) {
+            if (addsAMigration($status, $path)) {
                 $manifest['migrations'][] = $path;
             }
         }
@@ -178,7 +190,50 @@ function build(array $argv): int
         echo 'Outside the application directories, because --outside said so: ' . implode(', ', $manifest['outside']) . ".\n";
     }
 
+    if (isset($manifest['unrehearsed'])) {
+        echo count($manifest['unrehearsed']['migrations']) . " migration(s) that no rehearsal names, because --unrehearsed said so: {$manifest['unrehearsed']['why']}\n";
+    }
+
     return 0;
+}
+
+function addsAMigration(string $status, string $path): bool
+{
+    return $status === 'A' && str_starts_with($path, 'database/migrations/');
+}
+
+/**
+ * The migrations of the package that the release's record does not name as rehearsed, with the reason it is built all the same.
+ *
+ * @param list<array{0: string, 1: string}> $changes
+ * @return array{why: string, migrations: list<string>}|null null when every one was rehearsed
+ */
+function unrehearsedMigrations(string $repo, string $head, array $changes, string|true|null $why): ?array
+{
+    $record = json_decode(git($repo, ['ls-tree', '--name-only', $head, '--', REHEARSALS]) === '' ? '{}' : git($repo, ['show', $head . ':' . REHEARSALS]), true);
+    if (!is_array($record)) {
+        throw new RuntimeException(REHEARSALS . " of {$head} cannot be read, so nobody can tell which migrations were rehearsed.");
+    }
+    $passed = array_column(array_filter($record['rehearsals'] ?? [], static fn (array $entry): bool => ($entry['result'] ?? null) === 'passed'), 'migration');
+    $missing = [];
+    foreach ($changes as [$status, $path]) {
+        if (addsAMigration($status, $path) && !in_array(basename($path, '.php'), $passed, true)) {
+            $missing[] = $path;
+        }
+    }
+
+    if ($missing === [] && $why !== null) {
+        throw new RuntimeException('--unrehearsed was given and every migration of the package was rehearsed. Leave it out, so that the manifest does not say otherwise.');
+    }
+    if ($missing === []) {
+        return null;
+    }
+    if (!is_string($why) || trim($why) === '') {
+        throw new RuntimeException(count($missing) . ' migration(s) of this release are not named by ' . REHEARSALS . ', so nobody ran them on a copy: ' . implode(', ', $missing)
+            . '. Rehearse them (php artisan gcc:migrations:rehearse, docs/gcc/E01-REHEARSAL-RUNBOOK.md) and record the result, or build with --unrehearsed="<why>", which the manifest keeps.');
+    }
+
+    return ['why' => trim($why), 'migrations' => $missing];
 }
 
 /**

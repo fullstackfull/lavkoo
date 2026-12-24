@@ -25,7 +25,7 @@ final readonly class ScrubTable
     {
         $differences = [];
         foreach ($this->expressions($sql, $present) as $column => $expression) {
-            $differences[] = $sql->differs($column, $expression);
+            $differences[] = $sql->differs("`{$column}`", $expression);
         }
 
         return $differences === [] ? null : "SELECT '{$this->table}' AS target, COUNT(*) AS rows_not_scrubbed FROM {$this->table} WHERE " . implode(' OR ', $differences);
@@ -42,7 +42,7 @@ final readonly class ScrubTable
     {
         $assignments = [];
         foreach ($this->expressions($sql, $present) as $column => $expression) {
-            $assignments[] = "{$column} = {$expression}";
+            $assignments[] = "`{$column}` = {$expression}";
         }
 
         return $assignments;

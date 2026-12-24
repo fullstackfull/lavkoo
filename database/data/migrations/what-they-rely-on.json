@@ -1,0 +1,2026 @@
+{
+    "2026_11_05_100000_create_provider_fulfillment_tables": {
+        "creates": [
+            "integration_settings",
+            "provider_fulfillments",
+            "provider_fulfillment_items",
+            "provider_fulfillment_events",
+            "provider_api_logs",
+            "provider_sync_states",
+            "provider_product_mappings",
+            "provider_catalog_items",
+            "provider_price_changes",
+            "provider_cities",
+            "provider_city_aliases",
+            "product_provider_changes"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_05_100100_add_fulfillment_provider_to_products_table": {
+        "creates": [],
+        "adds": [
+            "fulfillment_provider"
+        ],
+        "relies_on": {
+            "products": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_06_100000_widen_order_details_delivery_status_for_fulfillment": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "order_details": [
+                "delivery_status"
+            ]
+        },
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
+    "2026_11_06_100100_widen_order_details_variation_for_fulfillment": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "order_details": [
+                "variation"
+            ]
+        },
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
+    "2026_11_07_100000_create_address_master_tables": {
+        "creates": [
+            "address_regions",
+            "address_cities",
+            "address_city_aliases"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_07_100000_create_operational_cost_tables": {
+        "creates": [
+            "operational_cost_contracts",
+            "operational_cost_contract_revisions",
+            "operational_cost_rules",
+            "operational_cost_entries",
+            "operational_cost_allocations",
+            "operational_cost_invoices",
+            "operational_cost_invoice_items",
+            "operational_cost_reconciliations",
+            "inventory_cost_layers",
+            "inventory_cost_consumptions"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_07_100100_add_unified_address_columns_to_shipping_addresses_table": {
+        "creates": [],
+        "adds": [
+            "region_id",
+            "city_id",
+            "district",
+            "national_address"
+        ],
+        "relies_on": {
+            "shipping_addresses": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_07_100100_create_sales_channel_tables": {
+        "creates": [
+            "sales_channel_accounts",
+            "sales_channel_product_mappings",
+            "external_order_mappings",
+            "external_order_lines",
+            "sales_channel_sync_states",
+            "sales_channel_api_logs",
+            "sales_channel_events"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_07_100200_create_inventory_and_routing_tables": {
+        "creates": [
+            "inventory_locations",
+            "inventory_location_balances",
+            "inventory_source_policies",
+            "inventory_reservations",
+            "fulfillment_routing_rules",
+            "fulfillment_routing_decisions"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_07_100200_create_provider_city_mapping_tables": {
+        "creates": [
+            "provider_city_mappings",
+            "provider_city_sync_runs"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_07_100300_add_directory_columns_to_provider_cities_table": {
+        "creates": [],
+        "adds": [
+            "region_name_ar",
+            "region_name_en",
+            "prefix",
+            "is_selected",
+            "last_seen_at",
+            "missing_since"
+        ],
+        "relies_on": {
+            "provider_cities": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_08_100000_add_state_before_dispute_to_operational_cost_entries": {
+        "creates": [],
+        "adds": [
+            "state_before_dispute"
+        ],
+        "relies_on": {
+            "operational_cost_entries": [
+                "state"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_08_100001_create_myfatoorah_payment_attempts_table": {
+        "creates": [
+            "myfatoorah_payment_attempts"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_08_100002_create_myfatoorah_webhook_events_table": {
+        "creates": [
+            "myfatoorah_webhook_events"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_08_100003_create_myfatoorah_refunds_table": {
+        "creates": [
+            "myfatoorah_refunds"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_08_100004_register_myfatoorah_payment_gateway": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "addon_settings": [
+                "additional_data",
+                "created_at",
+                "is_active",
+                "key_name",
+                "live_values",
+                "mode",
+                "settings_type",
+                "test_values",
+                "updated_at"
+            ]
+        },
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
+    "2026_11_08_100005_add_hook_lease_to_myfatoorah_attempts": {
+        "creates": [],
+        "adds": [
+            "hook_started_at"
+        ],
+        "relies_on": {
+            "myfatoorah_payment_attempts": [
+                "settled_at"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_08_100006_add_hook_lease_token_to_myfatoorah_attempts": {
+        "creates": [],
+        "adds": [
+            "hook_lease_token"
+        ],
+        "relies_on": {
+            "myfatoorah_payment_attempts": [
+                "hook_started_at"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_08_100007_add_live_slot_to_myfatoorah_attempts": {
+        "creates": [],
+        "adds": [
+            "live_slot"
+        ],
+        "relies_on": {
+            "myfatoorah_payment_attempts": [
+                "payment_request_id",
+                "status"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_09_100000_add_refund_columns_to_external_order_lines": {
+        "creates": [],
+        "adds": [
+            "refunded_total",
+            "refunded_tax"
+        ],
+        "relies_on": {
+            "external_order_lines": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_09_100100_add_charge_matching_to_sales_channel_events": {
+        "creates": [],
+        "adds": [
+            "charge_key",
+            "duplicate_of_id"
+        ],
+        "relies_on": {
+            "sales_channel_events": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_09_100200_create_operational_cost_return_decisions_table": {
+        "creates": [
+            "operational_cost_return_decisions"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_09_100300_add_basis_to_operational_cost_reconciliations": {
+        "creates": [],
+        "adds": [
+            "basis"
+        ],
+        "relies_on": {
+            "operational_cost_reconciliations": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_09_200000_create_channel_order_dispatches_table": {
+        "creates": [
+            "channel_order_dispatches"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_10_100000_add_stock_allocation": {
+        "creates": [
+            "inventory_pools"
+        ],
+        "adds": [
+            "location_id",
+            "product_id",
+            "variant_key",
+            "storefront_reserve_mode",
+            "storefront_reserve_value",
+            "safety_buffer",
+            "version",
+            "fingerprint",
+            "last_net",
+            "deficit",
+            "deficit_hold_cycles",
+            "dirty_at",
+            "last_computed_at",
+            "stock_share_mode",
+            "stock_share_value",
+            "stock_priority",
+            "allocation",
+            "sales_channel",
+            "account_id",
+            "applied_to_platform_at"
+        ],
+        "relies_on": {
+            "inventory_reservations": [],
+            "inventory_source_policies": [],
+            "sales_channel_product_mappings": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_11_100000_add_purchase_order_sources_to_cost_tables": {
+        "creates": [],
+        "adds": [
+            "source_from",
+            "source_to",
+            "supplier_id",
+            "received_at_basis",
+            "purchase_order_item_id",
+            "resembles_purchase_order_item_id"
+        ],
+        "relies_on": {
+            "inventory_cost_layers": [],
+            "operational_cost_invoice_items": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_12_100000_create_channel_listing_drafts_table": {
+        "creates": [
+            "channel_listing_drafts"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_13_100000_create_channel_stock_events_table": {
+        "creates": [
+            "channel_stock_events"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_14_100000_add_catalog_match_to_channel_listing_drafts": {
+        "creates": [],
+        "adds": [
+            "catalog_match",
+            "catalog_read_at",
+            "catalog_external_id"
+        ],
+        "relies_on": {
+            "channel_listing_drafts": [
+                "requirements_read_at"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_15_100000_create_odoo_accounting_tables": {
+        "creates": [
+            "odoo_account_mappings",
+            "odoo_posting_queue",
+            "odoo_reconciliations"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_16_100000_create_channel_shipment_sends_table": {
+        "creates": [
+            "channel_shipment_sends"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_17_100000_create_amazon_report_runs_table": {
+        "creates": [
+            "amazon_report_runs"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_17_200000_create_channel_return_decisions_table": {
+        "creates": [
+            "channel_return_decisions"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_18_100000_create_channel_package_splits_table": {
+        "creates": [
+            "channel_package_splits"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_20_100000_create_channel_attention_reviews_table": {
+        "creates": [
+            "channel_attention_reviews"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_22_100000_create_amazon_feed_submissions_table": {
+        "creates": [
+            "amazon_feed_submissions"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_23_100000_create_customer_marketing_consents_table": {
+        "creates": [
+            "customer_marketing_consents"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_23_100000_create_referral_reward_grants_table": {
+        "creates": [
+            "referral_reward_grants"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_23_100000_create_wallet_top_ups_table": {
+        "creates": [
+            "wallet_top_ups"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_23_100001_create_gateway_confirmations_table": {
+        "creates": [
+            "gateway_confirmations"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_23_110000_create_pos_sale_idempotency_keys_table": {
+        "creates": [
+            "pos_sale_idempotency_keys"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_23_120000_create_storefront_legal_documents_table": {
+        "creates": [
+            "storefront_legal_documents"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_24_100000_add_effective_window_to_storefront_legal_documents": {
+        "creates": [],
+        "adds": [
+            "effective_from",
+            "revoked_at"
+        ],
+        "relies_on": {
+            "storefront_legal_documents": [
+                "country_code",
+                "document_type",
+                "locale",
+                "published_at"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_24_110000_create_storefront_legal_acceptances_table": {
+        "creates": [
+            "storefront_legal_acceptances"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_25_100000_add_storefront_country_to_products": {
+        "creates": [],
+        "adds": [
+            "storefront_country"
+        ],
+        "relies_on": {
+            "products": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_26_100000_add_storefront_snapshot_to_orders_table": {
+        "creates": [],
+        "adds": [
+            "storefront_country",
+            "currency_code",
+            "currency_rate"
+        ],
+        "relies_on": {
+            "orders": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_26_100000_purge_customer_and_delivery_man_reset_proofs": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "password_resets": [
+                "user_type"
+            ],
+            "phone_or_email_verifications": []
+        },
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
+    "2026_11_26_100100_purge_seller_reset_proofs": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "password_resets": [
+                "user_type"
+            ],
+            "phone_or_email_verifications": []
+        },
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
+    "2026_11_26_100200_clear_seller_remember_tokens": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "sellers": [
+                "remember_token"
+            ]
+        },
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
+    "2026_11_27_100000_add_order_currency_to_order_money_rows": {
+        "creates": [],
+        "adds": [
+            "currency_code",
+            "currency_rate"
+        ],
+        "relies_on": {
+            "order_details": [],
+            "order_transactions": [],
+            "refund_requests": [],
+            "refund_transactions": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_27_100000_create_legal_entities_table": {
+        "creates": [
+            "legal_entities"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_27_100000_create_platform_admin_grants_table": {
+        "creates": [
+            "platform_admin_grants"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_27_100100_add_legal_entity_to_orders_table": {
+        "creates": [],
+        "adds": [
+            "legal_entity_id",
+            "entity_snapshot"
+        ],
+        "relies_on": {
+            "orders": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_27_100100_create_platform_admin_tokens_table": {
+        "creates": [
+            "platform_admin_tokens"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_27_100200_add_legal_entity_to_products_table": {
+        "creates": [],
+        "adds": [
+            "legal_entity_id"
+        ],
+        "relies_on": {
+            "products": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_27_100200_create_platform_admin_audit_logs_table": {
+        "creates": [
+            "platform_admin_audit_logs"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_27_100300_add_legal_entity_to_vendor_ledger_entries_table": {
+        "creates": [],
+        "adds": [
+            "legal_entity_id"
+        ],
+        "relies_on": {
+            "vendor_ledger_entries": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_28_100000_create_admin_country_scopes_table": {
+        "creates": [
+            "admin_country_scopes"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_28_100000_create_payment_gateway_accounts_table": {
+        "creates": [
+            "payment_gateway_accounts"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_29_100000_create_platform_admin_mfa_factors_table": {
+        "creates": [
+            "platform_admin_mfa_factors"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_29_100100_create_platform_admin_mfa_challenges_table": {
+        "creates": [
+            "platform_admin_mfa_challenges"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_29_100200_add_mfa_method_to_platform_admin_tokens_table": {
+        "creates": [],
+        "adds": [
+            "mfa_method"
+        ],
+        "relies_on": {
+            "platform_admin_tokens": [
+                "user_agent"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_30_100000_add_expiry_and_capabilities_to_platform_admin_grants_table": {
+        "creates": [],
+        "adds": [
+            "capabilities",
+            "expires_at"
+        ],
+        "relies_on": {
+            "platform_admin_grants": [
+                "countries",
+                "revoked_at"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_30_100100_add_hash_chain_to_platform_admin_audit_logs_table": {
+        "creates": [],
+        "adds": [
+            "prev_hash",
+            "hash"
+        ],
+        "relies_on": {
+            "platform_admin_audit_logs": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_30_100200_create_platform_admin_audit_chain_tables": {
+        "creates": [
+            "platform_admin_audit_tail",
+            "platform_admin_audit_checkpoints"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_11_30_120000_widen_orders_transaction_ref": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "orders": [
+                "transaction_ref"
+            ]
+        },
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
+    "2026_12_01_100000_add_storefront_country_to_coupons_table": {
+        "creates": [],
+        "adds": [
+            "storefront_country"
+        ],
+        "relies_on": {
+            "coupons": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_02_100000_create_payment_routing_rules_table": {
+        "creates": [
+            "payment_routing_rules"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_02_110000_register_gateway_currency_refusal_setting": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "business_settings": [
+                "created_at",
+                "type",
+                "updated_at",
+                "value"
+            ]
+        },
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
+    "2026_12_03_100000_add_order_money_to_refund_tables": {
+        "creates": [],
+        "adds": [
+            "storefront_country",
+            "currency_code",
+            "currency_rate",
+            "legal_entity_id"
+        ],
+        "relies_on": {
+            "refund_requests": [],
+            "refund_transactions": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_04_100000_add_payment_account_to_refund_tables": {
+        "creates": [],
+        "adds": [
+            "payment_gateway_account_id",
+            "payment_legal_entity_id"
+        ],
+        "relies_on": {
+            "refund_requests": [],
+            "refund_transactions": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_04_100000_add_storefront_country_to_themes_table": {
+        "creates": [],
+        "adds": [
+            "storefront_country"
+        ],
+        "relies_on": {
+            "themes": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_05_100000_add_attribution_to_wallet_and_loyalty_ledgers": {
+        "creates": [],
+        "adds": [
+            "source_type",
+            "source_id",
+            "actor_type",
+            "actor_id",
+            "storefront_country",
+            "currency_code",
+            "legal_entity_id"
+        ],
+        "relies_on": {
+            "loyalty_point_transactions": [],
+            "wallet_transactions": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_05_100000_add_original_payment_to_refund_transactions_table": {
+        "creates": [],
+        "adds": [
+            "original_payment_amount",
+            "original_payment_currency"
+        ],
+        "relies_on": {
+            "refund_transactions": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_05_120000_create_customer_market_balance_accounts": {
+        "creates": [
+            "customer_market_wallet_accounts",
+            "customer_market_loyalty_accounts"
+        ],
+        "adds": [
+            "customer_id",
+            "market",
+            "currency_code",
+            "legal_entity",
+            "storefront_country"
+        ],
+        "relies_on": {
+            "loyalty_point_transactions": [],
+            "wallet_transactions": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_05_140000_add_sharing_key_to_market_balance_accounts": {
+        "creates": [],
+        "adds": [
+            "sharing_group"
+        ],
+        "relies_on": {
+            "customer_market_loyalty_accounts": [],
+            "customer_market_wallet_accounts": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_08_100000_create_storefront_entity_visibility_table": {
+        "creates": [
+            "storefront_entity_visibility"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_10_100000_create_seller_market_scopes_table": {
+        "creates": [
+            "seller_market_scopes"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_12_100000_add_country_unique_codes_to_products": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "products": [
+                "code"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": "its index waits for the country-scoped codes switch; gcc:catalog:code-readiness --apply builds it afterwards"
+    },
+    "2026_12_14_100000_carry_three_decimals_on_provider_fulfillment_money": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "provider_fulfillment_items": [],
+            "provider_fulfillments": []
+        },
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
+    "2026_12_15_100000_carry_three_decimals_on_myfatoorah_refund_money": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "myfatoorah_payment_attempts": [],
+            "myfatoorah_refunds": []
+        },
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
+    "2026_12_20_100000_create_product_destination_permissions_table": {
+        "creates": [
+            "product_destination_permissions"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_20_100100_add_customs_facts_to_products_table": {
+        "creates": [],
+        "adds": [
+            "hs_code",
+            "origin_country",
+            "weight_grams"
+        ],
+        "relies_on": {
+            "products": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_20_100200_add_shipping_decision_to_orders_table": {
+        "creates": [],
+        "adds": [
+            "shipping_kind",
+            "shipping_decision"
+        ],
+        "relies_on": {
+            "orders": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_20_100300_add_clearance_reference_to_product_destination_permissions": {
+        "creates": [],
+        "adds": [
+            "clearance_reference"
+        ],
+        "relies_on": {
+            "product_destination_permissions": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_20_100400_add_customs_quote_to_orders_table": {
+        "creates": [],
+        "adds": [
+            "customs_quote"
+        ],
+        "relies_on": {
+            "orders": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_20_100500_add_shipping_rate_source_to_orders_table": {
+        "creates": [],
+        "adds": [
+            "shipping_rate_source",
+            "rate_source"
+        ],
+        "relies_on": {
+            "cart_shippings": [],
+            "orders": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_21_100000_add_source_market_to_return_shipments": {
+        "creates": [],
+        "adds": [
+            "source_country",
+            "refund_currency",
+            "refund_account_id"
+        ],
+        "relies_on": {
+            "return_shipments": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_21_100000_carry_the_order_group_on_a_gateway_refund": {
+        "creates": [],
+        "adds": [
+            "order_group_id"
+        ],
+        "relies_on": {
+            "myfatoorah_refunds": [
+                "order_id"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_22_100000_add_storefront_country_to_shipping_methods": {
+        "creates": [],
+        "adds": [
+            "storefront_country"
+        ],
+        "relies_on": {
+            "shipping_methods": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_22_100100_add_storefront_country_to_category_shipping_costs": {
+        "creates": [],
+        "adds": [
+            "storefront_country"
+        ],
+        "relies_on": {
+            "category_shipping_costs": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_23_100000_add_country_to_provider_credentials_and_cities": {
+        "creates": [],
+        "adds": [
+            "country"
+        ],
+        "relies_on": {
+            "integration_settings": [],
+            "provider_cities": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_24_100000_create_shipping_rule_drafts_table": {
+        "creates": [
+            "shipping_rule_drafts"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_26_100000_add_storefront_country_to_redirects_table": {
+        "creates": [],
+        "adds": [
+            "storefront_country"
+        ],
+        "relies_on": {
+            "redirects": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_27_100000_add_included_tax_to_orders_and_order_details": {
+        "creates": [],
+        "adds": [
+            "included_tax_amount",
+            "included_tax"
+        ],
+        "relies_on": {
+            "order_details": [],
+            "orders": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_27_100000_add_market_and_company_to_inventory_locations": {
+        "creates": [],
+        "adds": [
+            "storefront_country",
+            "legal_entity_id"
+        ],
+        "relies_on": {
+            "inventory_locations": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_27_100000_create_notification_channel_profiles_table": {
+        "creates": [
+            "notification_channel_profiles"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_27_100100_create_checkout_idempotency_keys_table": {
+        "creates": [
+            "checkout_idempotency_keys"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_28_100000_add_country_to_address_city_aliases": {
+        "creates": [],
+        "adds": [
+            "country_code"
+        ],
+        "relies_on": {
+            "address_city_aliases": [
+                "normalized_alias"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_28_100200_create_customer_registration_claims_table": {
+        "creates": [
+            "customer_registration_claims"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_29_100000_create_audit_logs_and_name_the_market_each_line_concerns": {
+        "creates": [
+            "audit_logs"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_29_100100_add_grant_trail_to_admin_country_scopes": {
+        "creates": [],
+        "adds": [
+            "granted_by",
+            "expires_at"
+        ],
+        "relies_on": {
+            "admin_country_scopes": [
+                "admin_id"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_30_100000_add_markets_to_notifications_table": {
+        "creates": [],
+        "adds": [
+            "storefront_countries"
+        ],
+        "relies_on": {
+            "notifications": [
+                "sent_to"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_30_100000_create_failed_jobs_table": {
+        "creates": [
+            "failed_jobs"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_31_100000_add_step_up_to_platform_admin_tokens_table": {
+        "creates": [],
+        "adds": [
+            "stepped_up_at"
+        ],
+        "relies_on": {
+            "platform_admin_tokens": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_31_100000_add_storefront_country_to_subscriptions": {
+        "creates": [],
+        "adds": [
+            "storefront_country"
+        ],
+        "relies_on": {
+            "subscriptions": [
+                "created_at"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_31_100000_add_storefront_to_payment_routing_rules": {
+        "creates": [],
+        "adds": [
+            "storefront"
+        ],
+        "relies_on": {
+            "payment_routing_rules": [
+                "country"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_31_100100_create_platform_admin_devices_table": {
+        "creates": [
+            "platform_admin_devices"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2026_12_31_200000_create_notification_send_attempts_table": {
+        "creates": [
+            "notification_send_attempts"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_01_02_100000_add_market_and_account_to_provider_fulfillment_items": {
+        "creates": [],
+        "adds": [
+            "storefront_country",
+            "fulfillment_account_id"
+        ],
+        "relies_on": {
+            "provider_fulfillment_items": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_01_02_100100_create_storefront_destination_pairs_table": {
+        "creates": [
+            "storefront_destination_pairs"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_01_06_100000_add_legal_entity_to_storefront_legal_acceptances_table": {
+        "creates": [],
+        "adds": [
+            "legal_entity_id",
+            "entity_snapshot"
+        ],
+        "relies_on": {
+            "storefront_legal_acceptances": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_01_07_100000_add_market_to_inventory_pools": {
+        "creates": [],
+        "adds": [
+            "storefront_country"
+        ],
+        "relies_on": {
+            "inventory_pools": [
+                "location_id",
+                "product_id",
+                "variant_key"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_01_08_100000_create_coupon_redemptions_table": {
+        "creates": [
+            "coupon_redemptions"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_01_08_100100_add_cap_and_budget_to_coupons_table": {
+        "creates": [],
+        "adds": [
+            "total_uses_limit",
+            "budget"
+        ],
+        "relies_on": {
+            "coupons": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_01_09_100000_add_idempotency_key_to_notification_send_attempts": {
+        "creates": [],
+        "adds": [
+            "idempotency_key"
+        ],
+        "relies_on": {
+            "notification_send_attempts": [
+                "attempt",
+                "template_key"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_01_10_100000_add_storefront_to_notification_messages_table": {
+        "creates": [],
+        "adds": [
+            "storefront_country"
+        ],
+        "relies_on": {
+            "notification_messages": [
+                "key",
+                "user_type"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_01_11_100000_add_storefront_to_email_templates_table": {
+        "creates": [],
+        "adds": [
+            "storefront_country"
+        ],
+        "relies_on": {
+            "email_templates": [
+                "template_name",
+                "user_type"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_01_21_100001_add_eligible_items_to_coupons_table": {
+        "creates": [],
+        "adds": [
+            "eligible_items"
+        ],
+        "relies_on": {
+            "coupons": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_01_22_100000_add_storefront_and_entity_to_sales_channel_accounts": {
+        "creates": [],
+        "adds": [
+            "storefront_country",
+            "legal_entity_id"
+        ],
+        "relies_on": {
+            "sales_channel_accounts": [
+                "channel",
+                "environment",
+                "external_account_id"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_01_22_100100_add_legal_entity_to_odoo_posting_queue": {
+        "creates": [],
+        "adds": [
+            "legal_entity_id"
+        ],
+        "relies_on": {
+            "odoo_posting_queue": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_01_24_100001_add_company_and_currency_to_admin_wallets_table": {
+        "creates": [],
+        "adds": [
+            "legal_entity_id",
+            "currency_code"
+        ],
+        "relies_on": {
+            "admin_wallets": [
+                "admin_id"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_02_100000_create_legal_entity_invoice_numbers_table": {
+        "creates": [
+            "legal_entity_invoice_numbers"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_03_100000_create_channel_taxonomy_mappings_table": {
+        "creates": [
+            "channel_taxonomy_mappings"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_04_100000_create_cross_border_shipping_rates_table": {
+        "creates": [
+            "cross_border_shipping_rates"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_05_100000_add_published_channel_to_theme_versions_table": {
+        "creates": [],
+        "adds": [
+            "published_channel"
+        ],
+        "relies_on": {
+            "theme_versions": [
+                "status",
+                "theme_id"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_06_100000_create_attribute_option_values_table": {
+        "creates": [
+            "attribute_option_values"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_07_100000_create_storefront_backfill_journal_table": {
+        "creates": [
+            "storefront_backfill_journal"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_08_100000_create_abandoned_cart_reminders_table": {
+        "creates": [
+            "abandoned_cart_reminders"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_09_100000_add_storefront_country_to_robots_meta_contents_table": {
+        "creates": [],
+        "adds": [
+            "storefront_country"
+        ],
+        "relies_on": {
+            "robots_meta_contents": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_10_100000_create_bnpl_payment_attempts_table": {
+        "creates": [
+            "bnpl_payment_attempts"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_10_100100_create_bnpl_attempt_operations_table": {
+        "creates": [
+            "bnpl_attempt_operations"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_11_100000_add_storefront_country_to_error_logs_table": {
+        "creates": [],
+        "adds": [
+            "storefront_country"
+        ],
+        "relies_on": {
+            "error_logs": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_20_100000_add_market_and_assignee_to_support_tickets_table": {
+        "creates": [],
+        "adds": [
+            "storefront_country",
+            "assigned_admin_id",
+            "assigned_at",
+            "assigned_by"
+        ],
+        "relies_on": {
+            "support_tickets": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_20_100100_create_platform_stock_reviews_table": {
+        "creates": [
+            "platform_stock_reviews"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_20_100200_create_platform_alert_acknowledgements_table": {
+        "creates": [
+            "platform_alert_acknowledgements"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_20_100300_create_platform_market_notes_table": {
+        "creates": [
+            "platform_market_notes"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_20_100400_create_platform_market_settings_table": {
+        "creates": [
+            "platform_market_settings"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_20_100500_create_platform_seller_task_approvals_table": {
+        "creates": [
+            "platform_seller_task_approvals"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_21_100000_add_secret_hash_to_guest_users_table": {
+        "creates": [],
+        "adds": [
+            "secret_hash"
+        ],
+        "relies_on": {
+            "guest_users": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_21_113700_add_canonical_phone_to_users_table": {
+        "creates": [],
+        "adds": [
+            "canonical_phone"
+        ],
+        "relies_on": {
+            "users": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_21_113800_add_the_adding_shop_to_users_table": {
+        "creates": [],
+        "adds": [
+            "added_by_seller_id"
+        ],
+        "relies_on": {
+            "users": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_21_140700_let_a_staff_country_scope_name_a_role": {
+        "creates": [],
+        "adds": [
+            "admin_role_id"
+        ],
+        "relies_on": {
+            "admin_country_scopes": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_21_143700_add_connection_facts_to_payment_gateway_accounts_table": {
+        "creates": [],
+        "adds": [
+            "connection_facts"
+        ],
+        "relies_on": {
+            "payment_gateway_accounts": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_21_143800_number_myfatoorah_payments_per_merchant_account": {
+        "creates": [],
+        "adds": [
+            "gateway_account_id"
+        ],
+        "relies_on": {
+            "myfatoorah_payment_attempts": [
+                "mode",
+                "payment_id"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_21_151900_add_legal_entity_to_odoo_mappings_and_reconciliations": {
+        "creates": [],
+        "adds": [
+            "legal_entity_id"
+        ],
+        "relies_on": {
+            "odoo_account_mappings": [],
+            "odoo_reconciliations": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_21_164500_create_newsletter_deliveries_table": {
+        "creates": [
+            "newsletter_deliveries"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_21_172600_create_platform_alert_pushes_table": {
+        "creates": [
+            "platform_alert_pushes"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_21_172700_add_what_is_unsettled_to_platform_admin_devices_table": {
+        "creates": [],
+        "adds": [
+            "unsettled_at",
+            "ended_at"
+        ],
+        "relies_on": {
+            "platform_admin_devices": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_22_083000_create_approval_requests_and_decisions_tables": {
+        "creates": [
+            "approval_requests",
+            "approval_decisions"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_22_083100_add_the_change_to_approval_requests_table": {
+        "creates": [],
+        "adds": [
+            "permission",
+            "country",
+            "live_key",
+            "expires_at",
+            "used_at"
+        ],
+        "relies_on": {
+            "approval_requests": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_22_100000_record_the_account_a_shipment_is_sent_under": {
+        "creates": [],
+        "adds": [
+            "fulfillment_account_id",
+            "fulfillment_account_country"
+        ],
+        "relies_on": {
+            "provider_api_logs": [],
+            "provider_fulfillment_events": [],
+            "provider_fulfillments": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_02_22_100100_keep_each_accounts_lists_apart": {
+        "creates": [],
+        "adds": [
+            "country"
+        ],
+        "relies_on": {
+            "provider_catalog_items": [],
+            "provider_city_aliases": [],
+            "provider_city_sync_runs": [],
+            "provider_product_mappings": [],
+            "provider_sync_states": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_01_100000_add_invoice_series_unique_key_to_legal_entities_table": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "legal_entities": [
+                "invoice_series_key"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_02_101500_create_order_item_commission_edits_table": {
+        "creates": [
+            "order_item_commission_edits"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_02_101600_add_commission_given_back_to_refund_transactions_table": {
+        "creates": [],
+        "adds": [
+            "commission_given_back"
+        ],
+        "relies_on": {
+            "refund_transactions": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_02_143000_create_order_payment_shares_table": {
+        "creates": [
+            "order_payment_shares"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_02_143100_create_order_payment_returns_table": {
+        "creates": [
+            "order_payment_returns"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_08_100000_add_order_currency_to_the_rest_of_the_order_money_rows": {
+        "creates": [],
+        "adds": [
+            "currency_code",
+            "currency_rate"
+        ],
+        "relies_on": {
+            "order_details_rewards": [
+                "order_id"
+            ],
+            "order_edit_histories": [
+                "order_id"
+            ],
+            "order_taxes": [
+                "order_id"
+            ],
+            "transactions": [
+                "order_id"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_08_100100_carry_three_decimals_and_a_currency_on_payment_routing_limits": {
+        "creates": [],
+        "adds": [
+            "currency_code"
+        ],
+        "relies_on": {
+            "payment_routing_rules": [
+                "max_amount",
+                "min_amount"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_08_100200_add_currency_code_to_withdraw_requests_table": {
+        "creates": [],
+        "adds": [
+            "currency_code"
+        ],
+        "relies_on": {
+            "withdraw_requests": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_09_100000_add_scheduled_channel_to_theme_versions_table": {
+        "creates": [],
+        "adds": [
+            "scheduled_channel"
+        ],
+        "relies_on": {
+            "theme_versions": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_09_110000_add_storefront_country_to_payment_requests_table": {
+        "creates": [],
+        "adds": [
+            "storefront_country"
+        ],
+        "relies_on": {
+            "payment_requests": [
+                "id"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_09_110100_let_the_storefront_backfill_journal_name_its_rows": {
+        "creates": [],
+        "adds": [
+            "from_key",
+            "to_key",
+            "written_rows",
+            "rows_emptied",
+            "kept_rows",
+            "fingerprint_undone",
+            "undone_by",
+            "undone_at"
+        ],
+        "relies_on": {
+            "storefront_backfill_journal": [
+                "column_name",
+                "from_id",
+                "run",
+                "table_name",
+                "to_id"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_11_100000_keep_a_riders_money_in_each_currency": {
+        "creates": [
+            "deliveryman_balances"
+        ],
+        "adds": [
+            "currency_code"
+        ],
+        "relies_on": {
+            "delivery_man_transactions": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_12_090000_create_auction_commission_receipts_table": {
+        "creates": [
+            "auction_commission_receipts"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_12_100000_keep_the_account_of_a_replaced_merchant": {
+        "creates": [],
+        "adds": [
+            "in_use"
+        ],
+        "relies_on": {
+            "payment_gateway_accounts": [
+                "environment",
+                "gateway",
+                "storefront_country"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_12_110000_create_seller_devices_table": {
+        "creates": [
+            "seller_devices"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_14_100000_add_legal_entity_to_settlements_and_payouts": {
+        "creates": [],
+        "adds": [
+            "legal_entity_id"
+        ],
+        "relies_on": {
+            "vendor_payout_requests": [],
+            "vendor_settlements": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_15_100000_let_a_shops_accounts_and_papers_name_their_market": {
+        "creates": [],
+        "adds": [
+            "country"
+        ],
+        "relies_on": {
+            "seller_verification_documents": [],
+            "vendor_bank_change_logs": [],
+            "vendor_payout_requests": [],
+            "vendor_withdraw_method_infos": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_16_100000_create_experience_campaign_coupons_table": {
+        "creates": [
+            "experience_campaign_coupons"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_17_103000_let_a_legal_receipt_name_the_text_that_was_shown": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "storefront_legal_acceptances": [
+                "document_hash",
+                "document_version",
+                "legal_document_id"
+            ]
+        },
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
+    "2027_03_18_100000_create_legal_entity_credit_notes_table": {
+        "creates": [
+            "legal_entity_credit_notes"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_19_100000_let_a_points_row_name_its_currency": {
+        "creates": [],
+        "adds": [
+            "currency_code"
+        ],
+        "relies_on": {
+            "loyalty_point_transactions": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    }
+}

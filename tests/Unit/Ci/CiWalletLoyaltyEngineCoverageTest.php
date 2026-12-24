@@ -22,6 +22,7 @@ class CiWalletLoyaltyEngineCoverageTest extends TestCase
      * rather than a skip, and why this list is a declaration and not a filter.
      */
     private const DATABASE_JOBS_THAT_RUN_NO_SUITE = [
+        'release-runbook-rehearsal' => 'it walks the runbook of a frozen release on each engine in use (m:335) and runs no test',
         'alter-time-measurement' => 'it times the ALTER that adds products.storefront_country on each engine in use (M2-V4) and runs no test',
     ];
 

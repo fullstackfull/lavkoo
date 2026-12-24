@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Deploy;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Exception\ProcessSignaledException;
 use Symfony\Component\Process\Process;
@@ -30,6 +31,8 @@ class OverlayDeploymentTest extends TestCase
     private ?array $unmount = null;
 
     private ?string $mountedAt = null;
+
+    private const REHEARSALS = 'database/data/migrations/rehearsals.json';
 
     /** @var array<string, string> the baseline files */
     private const BASE = [
@@ -66,7 +69,7 @@ class OverlayDeploymentTest extends TestCase
         foreach ([['user.email', 'test@example.test'], ['user.name', 'Test'], ['commit.gpgsign', 'false'], ['core.hooksPath', '/dev/null']] as [$key, $value]) {
             $this->git(['config', $key, $value]);
         }
-        $this->commit(self::BASE, 'base');
+        $this->commit(self::BASE + [self::REHEARSALS => '{"rehearsals":[{"migration":"2026_11_05_100000_create_thing","result":"passed"}]}'], 'base');
         foreach (self::BASE as $path => $content) {
             $this->put($this->live . '/' . $path, $content);
         }
@@ -1288,7 +1291,7 @@ return ['live' => true, 'and then someone edited it' => true];
     }
 
     /** @dataProvider recordsThatNameWhatTheyShouldNot */
-    #[\PHPUnit\Framework\Attributes\DataProvider('recordsThatNameWhatTheyShouldNot')]
+    #[DataProvider('recordsThatNameWhatTheyShouldNot')]
     public function test_a_rollback_acts_only_on_a_record_that_names_paths_a_release_may_touch(string $field, mixed $value): void
     {
         $this->release();
@@ -1424,7 +1427,7 @@ return ['live' => true, 'and then someone edited it' => true];
     {
         $this->release();
 
-        $apply = new Process(['bash', '-c', 'umask 077; php "$@"', 'deploy', $this->overlay . '/deploy.php', 'apply', '--app=' . $this->live, '--package=' . $this->overlay, '--yes', '--backup-dir=' . $this->backups]);
+        $apply = new Process(['bash', '-c', 'umask 077; php "$@"', 'deploy', $this->overlay . '/deploy.php', 'apply', '--app=' . $this->live, '--package=' . $this->overlay, '--yes', '--reading=' . $this->aReading(), '--backup-dir=' . $this->backups]);
         $apply->run();
 
         $this->assertSame(0, $apply->getExitCode(), $apply->getOutput());
@@ -1558,6 +1561,96 @@ return ['live' => true, 'and then someone edited it' => true];
         $this->assertStringContainsString('posix', $process->getOutput());
     }
 
+    // ── what was rehearsed, and what the server runs ─────────────────────────────────────────────────────────
+
+    public function test_a_migration_no_rehearsal_names_stops_the_package(): void
+    {
+        $this->commit(['database/migrations/2026_11_06_100000_nobody_ran_this.php' => "<?php\nreturn new class {};\n"], 'release');
+
+        $refused = $this->build();
+
+        $this->assertSame(1, $refused->getExitCode());
+        $this->assertStringContainsString('2026_11_06_100000_nobody_ran_this.php', $refused->getErrorOutput());
+        $this->assertStringContainsString('--unrehearsed=', $refused->getErrorOutput(), 'the way past it is named, and it leaves a trace');
+        $this->assertDirectoryDoesNotExist($this->overlay);
+    }
+
+    /** @return array<string, array{0: string}> */
+    public static function recordsThatNameNothing(): array
+    {
+        return [
+            'no record at all' => [''],
+            'a rehearsal that failed' => ['{"rehearsals":[{"migration":"2026_11_06_100000_nobody_ran_this","result":"failed"}]}'],
+            'one that is still empty' => ['{"rehearsals":[]}'],
+        ];
+    }
+
+    #[DataProvider('recordsThatNameNothing')]
+    public function test_only_a_rehearsal_that_passed_counts(string $record): void
+    {
+        $this->commit([self::REHEARSALS => $record === '' ? null : $record, 'app/Services/Unchanged.php' => "<?php\nclass Unchanged { }\n"], 'the record');
+        $this->commit(['database/migrations/2026_11_06_100000_nobody_ran_this.php' => "<?php\nreturn new class {};\n"], 'release');
+
+        $this->assertSame(1, $this->build()->getExitCode());
+    }
+
+    public function test_an_unrehearsed_package_says_so_in_its_manifest_and_on_the_server(): void
+    {
+        $migration = 'database/migrations/2026_11_06_100000_nobody_ran_this.php';
+        $this->commit([$migration => "<?php\nreturn new class {};\n"], 'release');
+
+        $this->assertSame(1, $this->build(['--unrehearsed'])->getExitCode(), 'a reason is asked for');
+        $built = $this->build(['--unrehearsed=the copy is not there yet']);
+
+        $this->assertSame(0, $built->getExitCode(), $built->getErrorOutput());
+        $this->assertSame(['why' => 'the copy is not there yet', 'migrations' => [$migration]], $this->manifest()['unrehearsed']);
+        $this->assertStringContainsString('the copy is not there yet', $this->deploy('verify')->getOutput());
+        $this->assertStringContainsString('the copy is not there yet', $this->deploy('apply')->getOutput());
+    }
+
+    public function test_a_package_whose_migrations_were_all_rehearsed_may_not_say_otherwise(): void
+    {
+        $this->release();
+        $this->assertArrayNotHasKey('unrehearsed', $this->manifest());
+
+        (new Process(['rm', '-rf', $this->overlay]))->run();
+        $this->assertSame(1, $this->build(['--unrehearsed=no reason'])->getExitCode());
+    }
+
+    public function test_nothing_is_changed_before_what_the_server_runs_was_read(): void
+    {
+        $this->release();
+
+        $this->assertStringContainsString('server-reading.php', $this->execute(['php', $this->overlay . '/deploy.php', 'apply', '--app=' . $this->live, '--yes'])->getOutput(), 'none given');
+        foreach ([
+            'no such file' => '--reading=' . $this->work . '/none.json',
+            'of another application' => '--reading=' . $this->aReading(['app' => '/srv/another']),
+            'two days old' => '--reading=' . $this->aReading(['read_at' => gmdate('c', time() - 2 * 86400)]),
+            'without the mode' => '--reading=' . $this->aReading(['app_mode' => '']),
+            'without the engine' => '--reading=' . $this->aReading(['engine' => null]),
+        ] as $case => $reading) {
+            $refused = $this->deploy('apply', ['--yes', '--backup-dir=' . $this->backups, $reading]);
+
+            $this->assertSame(2, $refused->getExitCode(), $case);
+            $this->assertStringContainsString('server-reading.php', $refused->getOutput(), $case);
+            $this->assertStringEqualsFile($this->live . '/app/Utils/OrderManager.php', self::BASE['app/Utils/OrderManager.php'], $case);
+            $this->assertDirectoryDoesNotExist($this->backups, $case);
+        }
+    }
+
+    public function test_the_reading_is_kept_beside_what_was_replaced(): void
+    {
+        $this->release();
+        $reading = $this->aReading();
+
+        $applied = $this->deploy('apply', ['--yes', '--backup-dir=' . $this->backups, '--reading=' . $reading]);
+
+        $this->assertSame(0, $applied->getExitCode(), $applied->getOutput());
+        $this->assertFileEquals($reading, $this->backups . '/SERVER.json');
+        $this->assertSame('0600', substr(sprintf('%o', fileperms($this->backups . '/SERVER.json')), -4));
+        $this->assertStringContainsString('MariaDB 11.4.2-MariaDB, as production in live mode', $applied->getOutput());
+    }
+
     // ── helpers ──────────────────────────────────────────────────────────────────────────────────────────────
 
     /**
@@ -1617,10 +1710,32 @@ return ['live' => true, 'and then someone edited it' => true];
     /** @param list<string> $arguments */
     private function deploy(string $command, array $arguments = [], bool $withApp = true, ?string $cwd = null): Process
     {
-        $process = new Process(['php', $this->overlay . '/deploy.php', $command, ...($withApp ? ['--app=' . $this->live] : []), '--package=' . $this->overlay, ...$arguments], $cwd);
+        $reading = $command === 'apply' && in_array('--yes', $arguments, true) && !array_filter($arguments, static fn (string $argument): bool => str_starts_with($argument, '--reading')) ? ['--reading=' . $this->aReading()] : [];
+        $process = new Process(['php', $this->overlay . '/deploy.php', $command, ...($withApp ? ['--app=' . $this->live] : []), '--package=' . $this->overlay, ...$reading, ...$arguments], $cwd);
         $process->run();
 
         return $process;
+    }
+
+    /** @param list<string> $command */
+    private function execute(array $command): Process
+    {
+        $process = new Process($command);
+        $process->run();
+
+        return $process;
+    }
+
+    /** @param array<string, mixed> $facts what the reading says otherwise than the script writes it for this server */
+    private function aReading(array $facts = []): string
+    {
+        $file = $this->work . '/reading-' . bin2hex(random_bytes(4)) . '.json';
+        file_put_contents($file, json_encode($facts + [
+            'format' => 1, 'read_at' => gmdate('c'), 'app' => realpath($this->live), 'commit' => $this->manifest()['base'] ?? '0000000', 'commit_from' => 'a test',
+            'engine' => 'MariaDB', 'engine_version' => '11.4.2-MariaDB', 'sql_mode' => 'STRICT_TRANS_TABLES', 'app_env' => 'production', 'app_mode' => 'live', 'php' => PHP_VERSION,
+        ]));
+
+        return $file;
     }
 
     /**
@@ -1629,7 +1744,7 @@ return ['live' => true, 'and then someone edited it' => true];
      */
     private function applyWithFileSizeLimit(int $kilobytes, bool $survive = false): Process
     {
-        $process = new Process(['bash', '-c', ($survive ? 'trap "" XFSZ; ' : '') . 'ulimit -f "$0" && php "$@"', (string) $kilobytes, $this->overlay . '/deploy.php', 'apply', '--app=' . $this->live, '--package=' . $this->overlay, '--yes', '--backup-dir=' . $this->backups]);
+        $process = new Process(['bash', '-c', ($survive ? 'trap "" XFSZ; ' : '') . 'ulimit -f "$0" && php "$@"', (string) $kilobytes, $this->overlay . '/deploy.php', 'apply', '--app=' . $this->live, '--package=' . $this->overlay, '--yes', '--reading=' . $this->aReading(), '--backup-dir=' . $this->backups]);
         try {
             $process->run();
         } catch (ProcessSignaledException) {

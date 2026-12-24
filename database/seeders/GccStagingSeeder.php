@@ -4,9 +4,17 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Enums\LedgerActor;
+use App\Enums\Wallet\MarketBalanceKind;
 use App\Models\BusinessSetting;
+use App\Models\Currency;
+use App\Models\WalletTransaction;
 use App\Services\Customer\CustomerWalletWriter;
+use App\Services\Storefront\LedgerOrigin;
+use App\Services\Storefront\LegalEntityRegistry;
+use App\Services\Storefront\OrderLegalEntitySnapshot;
 use App\Services\Storefront\StorefrontResolver;
+use App\Services\Wallet\CustomerMarketBalances;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -135,6 +143,8 @@ final class GccStagingSeeder extends Seeder
     /**
      * A storefront can sell only while its currency exists, so a missing one is added. Only a MISSING one: a code that is already in the
      * table keeps its name, symbol, rate and status exactly as the installation set them, which is how the Saudi riyal stays untouched.
+     *
+     * Added through the model, which forgets the cached list of currencies: a market whose money is not in that list has no money to sell in.
      */
     private function addTheMarketsCurrencyIfItIsMissing(InventedMarketIdentity $identity): void
     {
@@ -142,7 +152,7 @@ final class GccStagingSeeder extends Seeder
             return;
         }
 
-        DB::table('currencies')->insert($this->timestamps() + [
+        Currency::query()->create([
             'name' => $identity->currency,
             'symbol' => $identity->currency,
             'code' => $identity->currency,
@@ -194,9 +204,10 @@ final class GccStagingSeeder extends Seeder
     private function createProducts(InventedMarketIdentity $identity, int $sellerId): array
     {
         $ids = [];
+        $company = app(LegalEntityRegistry::class)->newProductAttributes($identity->country);
 
         foreach ([1 => 25, 2 => 40] as $number => $price) {
-            $ids[] = (int) DB::table('products')->insertGetId($this->timestamps() + $this->storefrontOf('products', $identity) + [
+            $ids[] = (int) DB::table('products')->insertGetId($this->timestamps() + $this->storefrontOf('products', $identity) + $company + [
                 'name' => $identity->productName($number),
                 'slug' => Str::slug($identity->productName($number)),
                 'code' => $identity->productCode($number),
@@ -233,12 +244,16 @@ final class GccStagingSeeder extends Seeder
         $orderId = (int) DB::table('orders')->insertGetId($this->timestamps() + $this->storefrontOf('orders', $identity) + [
             'customer_id' => $customerId,
             'customer_type' => 'customer',
+            // Every list of a shop's orders is narrowed by these two on the ORDER, and not by the lines'.
+            'seller_id' => $sellerId,
+            'seller_is' => 'seller',
             'order_amount' => $amount,
             'order_status' => 'delivered',
             'payment_status' => 'paid',
             'payment_method' => 'cash_on_delivery',
             'order_note' => self::REFERENCE,
         ]);
+        app(OrderLegalEntitySnapshot::class)->record(orderId: $orderId, country: $identity->country);
 
         foreach ($productIds as $productId) {
             DB::table('order_details')->insert($this->timestamps() + [
@@ -273,6 +288,9 @@ final class GccStagingSeeder extends Seeder
      * the balance is stored in -- so a defect on the platform's wallet path cannot be hidden by staging rows that never walked it. The
      * figure is therefore what an administrator's credit of 150 produces on this installation, which under the multi-currency model is
      * the converted amount rather than 150 exactly.
+     *
+     * The movement names its market, because a console command serves none and the writer guesses none; the currency and the company follow
+     * from the market. While the storefronts are off the row names nothing, as every row of the platform then does.
      */
     private function createWallets(InventedMarketIdentity $identity, int $customerId, int $sellerId): void
     {
@@ -283,9 +301,10 @@ final class GccStagingSeeder extends Seeder
             amount: $credit,
             transactionType: 'add_fund_by_admin',
             reference: self::REFERENCE,
+            origin: LedgerOrigin::by(actor: LedgerActor::Admin, market: $identity->country),
         );
 
-        if ($movement === false) {
+        if (!$movement instanceof WalletTransaction) {
             throw new \RuntimeException(
                 "GccStagingSeeder could not credit the {$identity->country} customer's wallet, and that market is now half-built. The "
                 . 'wallet feature was on when the run started, so what is left is a customer row the writer could not find, or a write '
@@ -293,6 +312,8 @@ final class GccStagingSeeder extends Seeder
                 . ' and run it again.'
             );
         }
+
+        $this->openTheAccountOfTheMarket(identity: $identity, customerId: $customerId, holding: (float) $movement->credit);
 
         DB::table('seller_wallets')->insert($this->timestamps() + [
             'seller_id' => $sellerId,
@@ -304,6 +325,19 @@ final class GccStagingSeeder extends Seeder
             'collected_cash' => 0,
             'total_tax_collected' => 0,
         ]);
+    }
+
+    /**
+     * The customer's account in this market, holding the movement above, once the installation keeps accounts by market. A backfill would open
+     * it with the same figure; the writer opens one itself only for a market that has been proven, which no market of a new staging has.
+     */
+    private function openTheAccountOfTheMarket(InventedMarketIdentity $identity, int $customerId, float $holding): void
+    {
+        $accounts = app(CustomerMarketBalances::class);
+
+        if ($accounts->isEnabled() && !$accounts->hasAccount(kind: MarketBalanceKind::Wallet, customerId: $customerId, market: $identity->country)) {
+            $accounts->openWith(kind: MarketBalanceKind::Wallet, customerId: $customerId, market: $identity->country, amount: $holding);
+        }
     }
 
     /**
