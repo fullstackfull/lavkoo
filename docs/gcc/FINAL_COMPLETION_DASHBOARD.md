@@ -142,7 +142,7 @@ the whole six-country body of work is written to be switched on a market at a ti
 
 ## 8. The next 2 actions
 
-1. Merge the three closing pull requests on the owner's word. A merge into `main` deploys nothing.
+1. The three closing pull requests go into `main` as soon as their last run holds no failed test, on the owner's word of 2026-12-24 ([`DECISIONS.md`](DECISIONS.md)). A merge into `main` deploys nothing.
 2. Then the launch, which is the owner's to begin: the acts of section 7, in the order of [`GO_NO_GO_TODAY.md`](GO_NO_GO_TODAY.md).
 
 ## 9. Is the development complete

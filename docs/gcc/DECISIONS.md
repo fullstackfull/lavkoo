@@ -3862,6 +3862,10 @@ Taken on 2026-12-24 under the owner's decisions 9, 10, 14 and 15.
 حكيتلك», and the last two of the apps on «ادمج التطبيقين». `main` was tested once after them: the runs are green in all three repositories. The old audit branch `claude/exciting-shannon-4mh2ok` held no
 commit that `main` has not got; it was moved forward to the tip of `main` without force, so its history and its reports are where they were and what it says now is what `main` says.
 
+**The three that close the development.** The owner was asked once whether the closing pull requests go into `main` when their last run ends with no failed test: 263 of the server, 37 of the customer app and 31
+of the seller app. He answered on 2026-12-24 «ادمج الثلاثة عند الأخضر». This is written down, and pushed, before any of the three is merged. The two jobs of 263 that stay red speak of a deployment and test
+nothing, and he was told of both with the question. His words name these three and allow no later one.
+
 **Refused, and why.** Recording a review that nobody made: the thirty merges touch gates whose reviewers nobody has named, and the table of `REVIEW_GATES.md` says so in the row of each. Reading these words as
 an approval of a later pull request: they name these merges.
 

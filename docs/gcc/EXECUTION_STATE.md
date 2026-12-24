@@ -17416,4 +17416,6 @@ invoice number on the till's receipt ([lavkooappseller 31](https://github.com/fu
 change asks of a person who deploys it, which is the two `.htaccess` files and the two copies of a key file. The books of an edited order and the question of how the goods are sent were corrected after that head; the run of the pull
 request's last head reads them.
 
+**How it reaches `main`.** With pull requests 263, 37 and 31, on the owner's words of 2026-12-24, «ادمج الثلاثة عند الأخضر». They were written into [DECISIONS.md](./DECISIONS.md) and pushed before the first of the three merges.
+
 **What is left after it** is in [FINAL_COMPLETION_DASHBOARD.md](./FINAL_COMPLETION_DASHBOARD.md), sections 3 and 7: people, servers, contracts and the acts of a launch, and no code.

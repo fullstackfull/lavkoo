@@ -34,7 +34,7 @@
         }
     ],
     "next_actions": [
-        "Merge the three closing pull requests on the owner's word. A merge into `main` deploys nothing.",
+        "The three closing pull requests go into `main` as soon as their last run holds no failed test, on the owner's word of 2026-12-24 ([`DECISIONS.md`](DECISIONS.md)). A merge into `main` deploys nothing.",
         "Then the launch, which is the owner's to begin: the acts of section 7, in the order of [`GO_NO_GO_TODAY.md`](GO_NO_GO_TODAY.md)."
     ],
     "owner_decisions_settled": [
