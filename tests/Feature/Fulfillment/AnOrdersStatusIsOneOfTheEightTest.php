@@ -6,7 +6,6 @@ use App\Http\Controllers\Admin\Order\OrderController as AdminOrderController;
 use App\Models\Order;
 use App\Services\DeliveryManWalletService;
 use App\Services\OrderStatusHistoryService;
-use App\Services\Refund\RefundClaims;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -262,7 +261,6 @@ class AnOrdersStatusIsOneOfTheEightTest extends TestCase
             Request::create('/admin/orders/bulk-status', 'POST', ['ids' => [self::ADMINS_ORDER], 'order_status' => 'pending']),
             app(DeliveryManWalletService::class),
             app(OrderStatusHistoryService::class),
-            app(RefundClaims::class),
         );
 
         $this->assertSame(422, $response->getStatusCode(), 'pending is one of the eight but not one a batch may set');

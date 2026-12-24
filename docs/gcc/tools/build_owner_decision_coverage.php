@@ -121,10 +121,6 @@ const ANSWERED_BY = [
     'e:28' => 'list-a-market',
     'e:48' => 'list-a-market',
     'e:49' => 'list-a-market',
-    'e:350' => 'e-01',
-    'e:351' => 'points-below-zero',
-    'e:352' => 'd18',
-    'e:353' => 'd18',
     // `e:375` left on 2026-12-22: financial decision 11 answered it and the row is MET.
     'e:396' => 'arithmetic-defects',
     'e:397' => 'd18',

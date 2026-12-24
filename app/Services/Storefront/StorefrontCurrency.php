@@ -53,13 +53,18 @@ final class StorefrontCurrency
 
     /**
      * The loyalty programme of one market (E-02): whether it runs, what an order earns, how many points buy one unit of money, and how few
-     * may be converted. A market that names none of them runs the platform's programme, which is what every market does until an operator
-     * gives it its own with `gcc:storefront:money`.
+     * may be converted. A market in another country has a programme only once an operator ADOPTS one for it, by setting its status with
+     * `gcc:storefront:money`: until then it earns nothing and converts nothing. What an adopted programme does not name is the platform's.
      */
     public const LOYALTY_SETTINGS = ['loyalty_point_status', 'loyalty_point_item_purchase_point', 'loyalty_point_exchange_rate', 'loyalty_point_minimum_point'];
 
     /** Points per one unit of the market's money: a rate typed against another currency is the wrong rate, so it is guarded like an amount. */
     private const POINTS_PER_UNIT = 'loyalty_point_exchange_rate';
+
+    /** Whether a market runs a loyalty programme at all, which is what adopting one sets. */
+    private const PROGRAMME_STATUS = 'loyalty_point_status';
+
+    private const NO_PROGRAMME = '0';
 
     /** The business settings a storefront answers for itself while it trades in its own currency. */
     public const OVERRIDDEN_SETTINGS = [...self::CURRENCY_SETTINGS, ...self::AMOUNT_SETTINGS, ...self::CLOSED_SETTINGS, ...self::LOYALTY_SETTINGS];
@@ -128,6 +133,10 @@ final class StorefrontCurrency
             return $this->orderSettingOf(setting: $setting, currency: $this->orderCurrency);
         }
 
+        if ($setting === self::PROGRAMME_STATUS) {
+            return $this->programmeStatus();
+        }
+
         $served = $this->inForce();
 
         if ($served === null) {
@@ -142,7 +151,7 @@ final class StorefrontCurrency
             'system_default_currency', 'currency_model', 'decimal_point_settings' => $this->currencySettingOf(setting: $setting, currency: $currency),
             'minimum_order_amount', 'free_delivery_over_amount' => $this->amountOf(owner: $served['storefront'], setting: $setting, currencyCode: $currency->code),
             'minimum_add_fund_amount', 'maximum_add_fund_amount' => $this->amountOf(owner: $served['country'], setting: $setting, currencyCode: $currency->code),
-            'loyalty_point_status', 'loyalty_point_item_purchase_point', 'loyalty_point_exchange_rate', 'loyalty_point_minimum_point' => $this->loyaltySettingOf(country: $served['country'], setting: $setting, currencyCode: $currency->code),
+            'loyalty_point_item_purchase_point', 'loyalty_point_exchange_rate', 'loyalty_point_minimum_point' => $this->loyaltySettingOf(country: $served['country'], setting: $setting, currencyCode: $currency->code),
             default => self::NEUTRAL_AMOUNT,
         };
     }
@@ -701,12 +710,11 @@ final class StorefrontCurrency
     /**
      * What one market's loyalty programme says, or null when it says nothing and the platform's programme stands (E-02).
      *
-     * Null rather than zero, which is the opposite of an amount: a market with no minimum order has NO minimum, while a market that has not
-     * been given a loyalty programme runs the one every market runs today. Answering zero here would switch loyalty off in five markets the
-     * moment the storefront switches went on, which nobody asked for.
+     * Null rather than zero, which is the opposite of an amount: a market with no minimum order has NO minimum, while a programme that was
+     * adopted without an earn rate of its own earns at the platform's. Whether it was adopted is {@see programmeStatus()}.
      *
      * The exchange rate is points per one unit of the market's money, so a row typed against another currency holds the wrong rate and is
-     * read as nothing; the status, the earn rate and the minimum are a flag, a percentage and a count of points, none of them money.
+     * read as nothing; the earn rate and the minimum are a percentage and a count of points, neither of them money.
      */
     private function loyaltySettingOf(string $country, string $setting, string $currencyCode): string|int|null
     {
@@ -721,6 +729,27 @@ final class StorefrontCurrency
         }
 
         return $this->plainAmount($row[$setting] ?? null);
+    }
+
+    /**
+     * Whether the market in force runs a loyalty programme: the platform's own answer in the default storefront's country, and in every other
+     * country what an operator set for it, which is nothing until they do (E-02, the owner's: never switch on earning or converting points in
+     * a new market that has not adopted its own programme).
+     *
+     * Asked before the currency and not after it. A market whose currency switch is off, or whose currency is not active, still has not
+     * adopted a programme, and reading the platform's there would switch one on.
+     */
+    private function programmeStatus(): ?string
+    {
+        $country = $this->countryInForce();
+
+        if ($country === null) {
+            return null;
+        }
+
+        $row = getWebConfig(self::amountRowName($country));
+
+        return $this->plainAmount(is_array($row) ? $row[self::PROGRAMME_STATUS] ?? null : null) ?? self::NO_PROGRAMME;
     }
 
     /** The amount as text when it is a plain number that is not negative, else null. */

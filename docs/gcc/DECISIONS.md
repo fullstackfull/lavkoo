@@ -674,7 +674,7 @@ file is asked again. The decision column keeps the words it was recorded in; the
 | F-13 | The LAVKOO identity is global by default; a market may override its marketing name, logos and colours. The legal identity of each company stays separate, and legal use needs review | One brand that no market may touch, and a marketing name standing in for a company's legal one | `App\Services\Theme\StorefrontBrand`: a field a market names is its own, every other field is the platform's; the default storefront has no record, so nothing Saudi changes | Clear the market's field (`php artisan storefront:brand <CC> <field>` with no value) |
 | I2-09 | Every NEW point-of-sale sale follows the country of its products and their legal company, and respects the sale gate and the market's state. Orders placed before a stop keep being processed, sales-channel obligations included, without opening new sales in an unauthorised way | A till that sells for a stopped market, and a stop that abandons an order already taken | `App\Services\Checkout\PointOfSaleSaleRule` in all three tills, behind `gcc.sale_gate.at_the_till`, one of the few switches declared to ship on. These words leave one thing open, a marketplace order placed AFTER the stop; it is criterion `i:636` and is ruled under the delegation | `GCC_SALE_GATE_AT_THE_TILL=false` |
 | A1-17 | Push topics and marketing notifications are separate per market, and the customer app subscribes to its own market's topic. A notification an existing order needs keeps going even when the market has stopped selling | One topic for six countries, and a stop that silences an order | `App\Services\Storefront\StorefrontPushTopics`, `App\Services\Notification\BroadcastMarkets`, and `lib/push_notification/storefront_topics.dart` in the customer app | Nothing to undo while storefronts are off: the platform's own topics are used |
-| E-02 | Preserve Saudi behaviour, and never switch on earning or converting loyalty points automatically in a new market that has not adopted its own programme | A new market that inherits the Saudi rates by saying nothing | **Not yet.** A market that was given no programme runs the platform's (`App\Services\Storefront\StorefrontCurrency::LOYALTY_SETTINGS`), which is what these words refuse. As the platform ships, no market but Saudi Arabia is open; the correction belongs to this round | Give the market its programme (`php artisan gcc:storefront:money`) |
+| E-02 | Preserve Saudi behaviour, and never switch on earning or converting loyalty points automatically in a new market that has not adopted its own programme | A new market that inherits the Saudi rates by saying nothing | `App\Services\Storefront\StorefrontCurrency`: outside the default storefront's country a market's programme is off until an operator adopts one. Built on 2026-12-23; until then a market given none ran the platform's | Adopt the programme for the market (`php artisan gcc:storefront:money KW loyalty_point_status 1`) |
 | A1-02 | Legacy mode stays; a market is closed through its own country settings and lifecycle | The master switch used as a kill switch | Recorded above under its own date | — |
 | A1-03 | The default storefront is a recorded decision, read at boot, not a deploy | An environment value that only a deploy can change | `App\Services\Storefront\StorefrontDefault` and `php artisan gcc:storefront:default`; Saudi Arabia while nothing is recorded | The same command with `--withdraw` |
 
@@ -2851,3 +2851,65 @@ shop has in use, because it may have one per country. The migration refuses to b
 `gcc.ledgers.keyed_by_entity_and_currency` on. The seller app offers the choice in its next build.
 
 **Proof.** `AShopIsPaidIntoTheAccountOfTheMarketItEarnedInTest`, on SQLite and on MariaDB 10.11, through the real routes of the app and of the browser.
+
+### An order earns the points its lines record, the same number whichever channel delivers it (`e:352`, `e:353`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. Two of the reserved money rules of D18: who earns, and how many.
+
+**What is decided.** (1) Under `gcc.loyalty.when_a_delivery_earns_points=one_rule` the admin panel, the vendor panel, the seller APIs and the courier's app
+ask the same conditions, the admin panel's, and credit the same number, counted once from the order's exact money. (2) Under
+`gcc.loyalty.points_are_recorded_on_the_lines` an order's points are counted when it is placed and again after an edit, and shared over its lines in whole
+points by the size of their goods, so that the lines add up to the order. The delivery credits what the lines record, once; a refund takes back what
+its line recorded. (3) What a customer was given is read from the points ledger and not from the mark on a line, because three channels never set that mark.
+
+**Refused, and why.** Keeping the two roundings: an order of 99.996 at 10% would go on earning 9 points at a panel and 10 through the seller app. Asking for
+the wallet to be on: points are not wallet money. Asking the refund to count the points again: a rate changed since the sale would take back what was
+never given. Rewriting the lines of old orders: that is a write to live rows, and an old order is read correctly without it.
+
+**What changes.** As both settings ship, nothing: each channel keeps its own answer to the digit, and the courier's app credits nobody. That is a fault with
+a price: an order of 300 and 100 at 10% gives 40 points, and refunding all of it takes back 25. With the second setting on it gives 40 and takes back 40.
+
+**How to reverse it.** `GCC_WHEN_A_DELIVERY_EARNS_POINTS=as_each_channel_does_today` and `GCC_LOYALTY_POINTS_ON_THE_LINES=false`. No balance is
+rewritten either way, and an order credited under one setting is not credited again under the other.
+
+**What stays open.** Both are switched off. Points kept by customers who were refunded before the setting are not taken back by it.
+
+**Proof.** `ADeliveryEarnsUnderOneRuleTest`, `TheLinesRecordWhatAnOrderEarnsTest`, `AnOrdersPointsFromItsCheckoutToItsRefundTest` and, with several
+processes on MariaDB 10.11, `LoyaltyConcurrencyTest`.
+
+### A refund goes ahead when the customer has already used the points (`e:351`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. It completes financial decision 5 and does not reopen it: the option stays `clamp_to_zero`.
+
+**What is decided.** While `clamp_to_zero` is in force, no door refuses a refund because the customer holds fewer points than the line took: neither where the customer
+asks for it (website and app) nor where the staff settle it (admin panel, vendor panel, seller APIs v2 and v3). The refund takes the points that are
+there and pays the money.
+
+**Refused, and why.** Leaving the refusals in front of the rule: the clamp could never act, and a customer owed money was held to points they had used.
+Lifting the staff's alone: only a customer can ask for a refund, so the one who had used the points would still have got none.
+
+**What changes.** As the setting ships (`allow_as_today`), nothing.
+
+**How to reverse it.** `GCC_REFUND_POINTS_BELOW_ZERO=allow_as_today`.
+
+**What stays open.** It is switched off.
+
+**Proof.** `ARefundTakesWhatPointsThereAreTest`, through the real routes of all six.
+
+### A market earns and converts points once it has adopted a programme (E-02, carried out)
+
+This carries out E-02 of 2026-11-24, which stands in the table above, and decides nothing new.
+
+**What is decided.** Outside the default storefront's country, the status of the loyalty programme is what an operator set for that market, and `0` until they
+do. `php artisan gcc:storefront:money KW loyalty_point_status 1` adopts it for Kuwait. A rate or a minimum the market does not name is the platform's.
+
+**Refused, and why.** A switch that ships off: these are the owner's words, and a switch would leave the shipped code doing what they refuse. Asking after the
+market's currency: a market whose currency switch is off has not adopted a programme either.
+
+**What changes.** Nothing for Saudi Arabia, nor while storefronts are off. A new market that says nothing no longer earns or converts points at the Saudi rates.
+
+**How to reverse it.** Adopt the programme for the market, with the command above.
+
+**What stays open.** Which markets run a programme, and at what figures, is the owner's.
+
+**Proof.** `MarketLoyaltyProgrammeTest`, `LoyaltyRateOnTheConfigAnswerTest`, `AnOrdersPointsFromItsCheckoutToItsRefundTest`.

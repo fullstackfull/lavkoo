@@ -231,22 +231,22 @@
   {
    "row": "e:350",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: loyalty."
+   "outcome": "Built, waiting for a CI run: loyalty."
   },
   {
    "row": "e:351",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, reviewed and repaired, not yet on those branches: e351. Written down as a task, not begun: loyalty."
+   "outcome": "Built, waiting for a CI run: e351, loyalty."
   },
   {
    "row": "e:352",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: loyalty."
+   "outcome": "Built, waiting for a CI run: loyalty."
   },
   {
    "row": "e:353",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: loyalty."
+   "outcome": "Built, waiting for a CI run: loyalty."
   },
   {
    "row": "e:375",

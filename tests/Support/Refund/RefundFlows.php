@@ -160,7 +160,6 @@ final class RefundFlows
             $request,
             app(DeliveryManWalletService::class),
             app(OrderStatusHistoryService::class),
-            app(RefundClaims::class),
         );
     }
 

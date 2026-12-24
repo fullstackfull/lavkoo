@@ -31,6 +31,8 @@ use Tests\TestCase;
  * One test measures exactly that -- the wallet disagreement, the points-for-each-order disagreement and the unpaid-order disagreement are
  * all re-read with the key on and all answer what they answer today.
  *
+ * The courier's app is the sixth channel and the one that never credited anybody: it earns under the one rule and not before it (e:352).
+ *
  * Tests whose name says `currently` assert today's figure so that adopting a reading flips them on purpose.
  */
 class ADeliveryEarnsUnderOneRuleTest extends TestCase
@@ -201,6 +203,30 @@ class ADeliveryEarnsUnderOneRuleTest extends TestCase
         $this->deliverThroughSellerApiV3OrderDetailStatus(100);
 
         $this->assertSame(10.0, $this->pointsCredited());
+    }
+
+    /**
+     * As it ships the same order earns 9 points at a panel, which floors its money at two decimals, 10 through a seller API, which rounds it,
+     * and none through the courier's app, which credited nobody.
+     */
+    public function test_currently_the_channel_that_delivers_an_order_decides_how_many_points_it_earns(): void
+    {
+        $this->assertSame([
+            'the admin panel' => 9.0,
+            'the vendor panel' => 9.0,
+            'seller API v2' => 10.0,
+            'seller API v3 order-detail-status' => 10.0,
+            'seller API v3 order-detail-info-update' => 10.0,
+            'the courier app' => 0.0,
+        ], $this->pointsOfOneOrderByChannel());
+    }
+
+    /** Under the one rule it earns the same number whoever delivers it, and a second report of the delivery earns nothing. */
+    public function test_under_one_rule_an_order_earns_the_same_points_whichever_channel_delivers_it(): void
+    {
+        config()->set('gcc.loyalty.when_a_delivery_earns_points', WhenADeliveryEarnsPoints::ONE_RULE);
+
+        $this->assertSame([9.0], array_values(array_unique($this->pointsOfOneOrderByChannel(reports: 2))));
     }
 
     public function test_under_one_rule_the_wallet_being_off_stops_nothing_on_any_channel(): void
@@ -428,6 +454,23 @@ class ADeliveryEarnsUnderOneRuleTest extends TestCase
             'seller API v3 order-detail-status' => fn (int $id) => $this->deliverThroughSellerApiV3OrderDetailStatus($id),
             'seller API v3 order-detail-info-update' => fn (int $id) => $this->deliverThroughSellerApiV3UpdateOrderDetails($id),
         ];
+    }
+
+    /** @return array<string, float> what one paid order of 99.996 earns at ten per cent, by the channel that reports it delivered this many times */
+    private function pointsOfOneOrderByChannel(int $reports = 1): array
+    {
+        $earned = [];
+        foreach ($this->everyChannel() + ['the courier app' => fn (int $id) => $this->deliverThroughDeliveryManApp($id)] as $name => $deliver) {
+            $this->anOrderWithAReward(id: 100);
+            for ($report = 0; $report < $reports; $report++) {
+                DB::table('orders')->where('id', 100)->update(['order_status' => 'processing', 'order_amount' => 99.996, 'delivery_man_id' => self::DELIVERY_MAN_ID]);
+                $deliver(100);
+            }
+            $earned[$name] = $this->pointsCredited();
+            $this->startAgain();
+        }
+
+        return $earned;
     }
 
     /** Paid, because seller API v2 is the one channel that refuses an unpaid order and that disagreement has a test of its own. */

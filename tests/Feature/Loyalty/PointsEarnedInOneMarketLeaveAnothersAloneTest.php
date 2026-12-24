@@ -13,6 +13,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsMarketAccountSchema;
+use Tests\Support\Loyalty\LoyaltyTables;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
 
@@ -50,7 +51,7 @@ class PointsEarnedInOneMarketLeaveAnothersAloneTest extends TestCase
     /** What the one row holds, which is the Saudi points of a platform that has never had a second market. */
     private const POINTS_IN_THE_USERS_ROW = 80.0;
 
-    /** The platform pays 10% of the order, and Kuwait is given no programme of its own so that this is about the BALANCE and not the rate. */
+    /** The platform pays 10% of the order, and Kuwait adopts a programme at the platform's figures so that this is about the BALANCE and not the rate. */
     private const ORDER_AMOUNT = 100.0;
 
     private const EARNED = 10.0;
@@ -75,6 +76,7 @@ class PointsEarnedInOneMarketLeaveAnothersAloneTest extends TestCase
             ['type' => 'loyalty_point_exchange_rate', 'value' => '100'],
         ]);
         config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.currency.enabled' => true, 'gcc.storefronts.countries.KW.active' => true]);
+        LoyaltyTables::adoptTheProgrammeIn(country: 'KW', currency: 'KWD');
         clearWebConfigCacheKeys();
 
         // The customer of a one-market platform: points on the row, and the Saudi account the backfill opened from it.

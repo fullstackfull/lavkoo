@@ -18,8 +18,10 @@ use Tests\TestCase;
  * one change reach the website, the API's /config (so both apps follow), the loyalty screens, the seller API and the server-side earn
  * writers at once, rather than each of them being taught about markets separately.
  *
- * The first test is the one that matters most: a market that has been given no programme runs the platform's, so nothing changes until an
- * operator decides otherwise. The default market is never overridden at all.
+ * The first two tests are the ones that matter most, and they are the owner's rule word for word: preserve Saudi behaviour, and never switch
+ * on earning or converting points automatically in a new market that has not adopted its own programme. The default market is never
+ * overridden at all; every other one earns and converts nothing until an operator adopts a programme for it. Until 2026-12-23 such a market
+ * ran the platform's: 10 points on an order of 100 dinars, and 100 points turned into a dinar, neither of which anybody had decided.
  *
  * What is NOT decided here: what each market's rate should BE. The owner sets that with `gcc:storefront:money`, and the open question of
  * what a point is worth is LF-1 (docs/gcc/OPEN-FINANCIAL-DECISIONS.md section 1), which this does not touch.
@@ -31,6 +33,9 @@ class MarketLoyaltyProgrammeTest extends TestCase
 
     /** What the platform's own loyalty programme says, as the world seeds it. */
     private const PLATFORM = ['loyalty_point_status' => '1', 'loyalty_point_item_purchase_point' => '10', 'loyalty_point_exchange_rate' => '100', 'loyalty_point_minimum_point' => '50'];
+
+    /** A market nobody has adopted a programme for: nothing is earned, and what the other three answer is never reached. */
+    private const NOT_ADOPTED = ['loyalty_point_status' => '0'] + self::PLATFORM;
 
     private const KUWAIT = ['loyalty_point_status' => '1', 'loyalty_point_item_purchase_point' => '4', 'loyalty_point_exchange_rate' => '250', 'loyalty_point_minimum_point' => '20'];
 
@@ -69,19 +74,45 @@ class MarketLoyaltyProgrammeTest extends TestCase
         });
     }
 
-    public static function everyMarket(): array
+    public static function everyOtherMarket(): array
     {
-        return [['SA'], ['AE'], ['KW'], ['QA'], ['BH'], ['OM']];
+        return [['AE'], ['KW'], ['QA'], ['BH'], ['OM']];
     }
 
-    /**
-     * The dormancy rule, first: a market that has been given no programme runs the platform's. Until an operator decides otherwise, the six
-     * markets earn and convert exactly as the one market does today.
-     */
-    #[DataProvider('everyMarket')]
-    public function test_a_market_given_no_programme_runs_the_platforms(string $country): void
+    public function test_the_default_market_runs_the_platforms_programme(): void
     {
-        $this->assertSame(self::PLATFORM, $this->programmeOf($country));
+        $this->assertSame(self::PLATFORM, $this->programmeOf('SA'));
+    }
+
+    #[DataProvider('everyOtherMarket')]
+    public function test_a_market_that_has_adopted_no_programme_runs_none(string $country): void
+    {
+        $this->assertSame(self::NOT_ADOPTED, $this->programmeOf($country));
+    }
+
+    /** The rule is about the market and not about its money: with the currency switch off the market has still adopted nothing. */
+    public function test_a_market_whose_currency_is_not_switched_on_has_adopted_nothing_either(): void
+    {
+        config(['gcc.storefronts.currency.enabled' => false]);
+
+        $this->assertSame(self::NOT_ADOPTED, $this->programmeOf('KW'));
+        $this->assertSame(self::PLATFORM, $this->programmeOf('SA'));
+    }
+
+    /** A rate alone adopts nothing: an operator who typed one has not said that the market runs a programme. */
+    public function test_a_rate_without_a_status_adopts_nothing(): void
+    {
+        $this->giveStorefrontAmounts(country: 'KW', currency: 'KWD', amounts: ['loyalty_point_item_purchase_point' => '4']);
+
+        $this->assertSame('0', $this->programmeOf('KW')['loyalty_point_status']);
+    }
+
+    /** Adopting it is one setting, and what the operator does not name is the platform's. */
+    public function test_adopting_a_programme_is_setting_its_status(): void
+    {
+        $this->giveStorefrontAmounts(country: 'KW', currency: 'KWD', amounts: ['loyalty_point_status' => '1']);
+
+        $this->assertSame(self::PLATFORM, $this->programmeOf('KW'));
     }
 
     public function test_a_market_given_its_own_programme_answers_it(): void
@@ -96,8 +127,9 @@ class MarketLoyaltyProgrammeTest extends TestCase
     {
         $this->giveStorefrontAmounts(country: 'KW', currency: 'KWD', amounts: self::KUWAIT);
 
-        foreach (['SA', 'AE', 'QA', 'BH', 'OM'] as $country) {
-            $this->assertSame(self::PLATFORM, $this->programmeOf($country), "{$country} still runs the platform's programme");
+        $this->assertSame(self::PLATFORM, $this->programmeOf('SA'), 'the default market still runs the platform\'s programme');
+        foreach (['AE', 'QA', 'BH', 'OM'] as $country) {
+            $this->assertSame(self::NOT_ADOPTED, $this->programmeOf($country), "{$country} has still adopted none");
         }
     }
 
@@ -126,12 +158,14 @@ class MarketLoyaltyProgrammeTest extends TestCase
         $this->assertSame('20', $programme['loyalty_point_minimum_point'], 'the minimum is a count of points and is read');
     }
 
-    /** A value that is not a plain non-negative number is not a programme: the platform's stands. */
+    /** A value that is not a plain non-negative number is read as nothing: the platform's rate stands, and a status like that adopts nothing. */
     public function test_a_value_that_is_not_a_number_is_not_read(): void
     {
-        $this->giveStorefrontAmounts(country: 'QA', currency: 'QAR', amounts: ['loyalty_point_item_purchase_point' => 'five', 'loyalty_point_minimum_point' => '-3']);
-
+        $this->giveStorefrontAmounts(country: 'QA', currency: 'QAR', amounts: ['loyalty_point_status' => '1', 'loyalty_point_item_purchase_point' => 'five', 'loyalty_point_minimum_point' => '-3']);
         $this->assertSame(self::PLATFORM, $this->programmeOf('QA'));
+
+        $this->giveStorefrontAmounts(country: 'QA', currency: 'QAR', amounts: ['loyalty_point_status' => 'yes']);
+        $this->assertSame('0', $this->programmeOf('QA')['loyalty_point_status']);
     }
 
     /** A panel, a queue worker or a console command serves no market and reads the platform's programme, whatever any market was given. */

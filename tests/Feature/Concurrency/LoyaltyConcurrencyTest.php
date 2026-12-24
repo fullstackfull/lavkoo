@@ -2,9 +2,13 @@
 
 namespace Tests\Feature\Concurrency;
 
+use App\Services\Loyalty\WhenADeliveryEarnsPoints;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Concurrency\ConcurrentRunner;
 use Tests\Support\Loyalty\LoyaltyTables;
+use Tests\Support\Refund\RefundFlows;
+use Tests\Support\Refund\RefundTables;
 use Tests\Support\Wallet\WalletTables;
 use Tests\TestCase;
 
@@ -31,6 +35,7 @@ class LoyaltyConcurrencyTest extends TestCase
         if (!ConcurrentRunner::available()) {
             $this->markTestSkipped('Needs a real MySQL or MariaDB: SQLite in memory is private to one process.');
         }
+        RefundTables::drop();
         LoyaltyTables::drop();
         WalletTables::drop();
         WalletTables::create();
@@ -45,6 +50,7 @@ class LoyaltyConcurrencyTest extends TestCase
     protected function tearDown(): void
     {
         if (ConcurrentRunner::available()) {
+            RefundTables::drop();
             LoyaltyTables::drop();
             WalletTables::drop();
         }
@@ -75,6 +81,36 @@ class LoyaltyConcurrencyTest extends TestCase
             LoyaltyTables::loyaltyPointsOf(self::CUSTOMER_ID),
             'the points balance must reflect the one conversion that succeeded',
         );
+    }
+
+    /** @return array<string, array{bool}> */
+    public static function whereThePointsOfADeliveryAreRead(): array
+    {
+        return ['the order is counted' => [false], 'the lines record them' => [true]];
+    }
+
+    /**
+     * Four channels report one delivery together. The record is claimed before its points are credited, so one of them credits and the others
+     * find nothing left to claim: the customer has the order's points once.
+     */
+    #[DataProvider('whereThePointsOfADeliveryAreRead')]
+    public function test_simultaneous_reports_of_one_delivery_credit_its_points_once(bool $onTheLines): void
+    {
+        WalletTables::setSetting('loyalty_point_for_each_order', '1');
+        RefundTables::create();
+        RefundFlows::seedOrderLine(orderStatus: 'delivered');
+        DB::table('order_details_rewards')->update(['reward_delivered' => 0]);
+        $channels = [WhenADeliveryEarnsPoints::ADMIN_PANEL, WhenADeliveryEarnsPoints::VENDOR_PANEL, WhenADeliveryEarnsPoints::SELLER_API_V2, WhenADeliveryEarnsPoints::DELIVERY_MAN_APP];
+
+        $reports = ConcurrentRunner::run('loyalty.delivery', array_map(
+            static fn (string $channel): array => ['channel' => $channel, 'order_id' => RefundFlows::ORDER_ID, 'on_the_lines' => $onTheLines],
+            $channels,
+        ));
+
+        $this->assertSame([], array_values(array_filter($reports, fn (array $report): bool => !$report['ok'])), 'a worker failed');
+        $this->assertTrue(ConcurrentRunner::ranAtTheSameTime($reports), 'the reports did not overlap, so the test proves nothing');
+        $this->assertSame(1, DB::table('loyalty_point_transactions')->where('transaction_type', 'order_place')->count());
+        $this->assertSame(self::OPENING_POINTS + self::ORDER_POINTS_EARNED, LoyaltyTables::loyaltyPointsOf(self::CUSTOMER_ID));
     }
 
     private function assertConcurrentCreditsLand(string $operation): void

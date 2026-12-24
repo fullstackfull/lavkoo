@@ -12,6 +12,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsMarketAccountSchema;
+use Tests\Support\Loyalty\LoyaltyTables;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
 
@@ -60,6 +61,7 @@ class ConvertingAMarketsPointsCreditsThatMarketsWalletTest extends TestCase
             ['type' => 'loyalty_point_status', 'value' => '1'],
             ['type' => 'loyalty_point_exchange_rate', 'value' => '100'],
         ]);
+        LoyaltyTables::adoptTheProgrammeIn(country: 'KW', currency: 'KWD');
         clearWebConfigCacheKeys();
         // The wallet writer records which method was paid with; the column is on the real table and not on the ledger the market-account
         // harness builds, so it is added here as `2023_08_26_173523_add_payment_method_column_to_wallet_transactions_table` declares it.

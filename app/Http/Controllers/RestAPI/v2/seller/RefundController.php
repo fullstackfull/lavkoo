@@ -14,6 +14,7 @@ use App\Models\RefundRequest;
 use App\Models\RefundStatus;
 use App\Models\User;
 use App\Services\Loyalty\TheOrdersLoyaltyReward;
+use App\Services\Loyalty\WhenARefundWouldTakePointsBelowZero;
 use App\Services\Marketplace\ReturnLogisticsService;
 use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Refund\MarkingARefundRequestPaid;
@@ -155,7 +156,7 @@ class RefundController extends Controller
         $loyalty_point = $reward->pointsOfTheLine($rewardRow);
 
         // `refunded` as well as `approved`, as both panels have always asked: `refunded` is the word that moves the points.
-        if ($rewardRow && $user->loyalty_point < $loyalty_point
+        if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) $user?->loyalty_point, wanted: $loyalty_point)
             && in_array($request->refund_status, ['approved', 'refunded'], true))
         {
             return response()->json(['message'=>'Customer has not sufficient loyalty point to take refund for this order'],302);

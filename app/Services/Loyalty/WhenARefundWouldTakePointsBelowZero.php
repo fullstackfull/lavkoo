@@ -49,6 +49,18 @@ final class WhenARefundWouldTakePointsBelowZero
     }
 
     /**
+     * Whether a refund is refused at the door because its customer holds fewer points than its line took.
+     *
+     * The website and the app have always refused the customer's request for it, and the four staff routes its settlement, before anything
+     * reached {@see debitFor()}: so under `clamp_to_zero` there was never a debit left to clamp, and a customer who had spent their points
+     * could not be refunded at all. The clamp takes what is there, so while it is in force every one of those doors is open.
+     */
+    public static function refusesTheRefund(float $held, float $wanted): bool
+    {
+        return $wanted > 0.0 && $held < $wanted && self::rule() !== self::CLAMP_TO_ZERO;
+    }
+
+    /**
      * The debit this refund may take, or NULL when it may take none and the row must not be written.
      *
      * Asked inside the customer's balance lock, with the balance that lock read, so two refunds of one customer cannot both

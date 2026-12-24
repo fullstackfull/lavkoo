@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin\Order;
 
 use App\Contracts\Repositories\AdminWalletRepositoryInterface;
 use App\Contracts\Repositories\AuthorRepositoryInterface;
-use App\Contracts\Repositories\OrderDetailsRewardsRepositoryInterface;
 use App\Contracts\Repositories\OrderEditHistoryRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\PublishingHouseRepositoryInterface;
@@ -23,8 +22,7 @@ use App\Services\Approvals\RefundApproval;
 use App\Services\Approvals\SecondApprover;
 use App\Services\CustomerWalletService;
 use App\Services\DigitalProductFileService;
-use App\Services\Loyalty\DeliveryEarnFacts;
-use App\Services\Loyalty\WhatPointsAreCountedFrom;
+use App\Services\Loyalty\PointsOfADelivery;
 use App\Services\Loyalty\WhenADeliveryEarnsPoints;
 use App\Services\Money\DecimalAmount;
 use App\Services\Payments\Bnpl\BnplOrderDesk;
@@ -80,7 +78,6 @@ use App\Contracts\Repositories\DeliveryZipCodeRepositoryInterface;
 use App\Contracts\Repositories\ShippingAddressRepositoryInterface;
 use App\Contracts\Repositories\OrderStatusHistoryRepositoryInterface;
 use App\Contracts\Repositories\DeliveryCountryCodeRepositoryInterface;
-use App\Contracts\Repositories\LoyaltyPointTransactionRepositoryInterface;
 use App\Contracts\Repositories\OrderExpectedDeliveryHistoryRepositoryInterface;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Customer\CustomerWalletWriter;
@@ -120,8 +117,6 @@ class OrderController extends BaseController
         private readonly PublishingHouseRepositoryInterface              $publishingHouseRepo,
         private readonly OrderStatusHistoryRepositoryInterface           $orderStatusHistoryRepo,
         private readonly OrderTransactionRepository                      $orderTransactionRepo,
-        private readonly LoyaltyPointTransactionRepositoryInterface      $loyaltyPointTransactionRepo,
-        private readonly OrderDetailsRewardsRepositoryInterface          $orderDetailsRewardsRepo,
         private readonly AdminWalletRepositoryInterface                  $adminWalletRepo,
         private readonly VendorWalletRepositoryInterface                 $vendorWalletRepo,
         private readonly WalletTransactionRepositoryInterface            $walletTransactionRepo,
@@ -709,7 +704,6 @@ class OrderController extends BaseController
         Request                       $request,
         DeliveryManWalletService      $deliveryManWalletService,
         OrderStatusHistoryService     $orderStatusHistoryService,
-        RefundClaims                  $claims,
     ): JsonResponse
     {
         // The posted status is one of the eight the column may hold. This screen asked nothing, so `order_status=banana` was stored, the
@@ -842,46 +836,12 @@ class OrderController extends BaseController
             }
         }
 
-        $loyaltyPointStatus = getWebConfig(name: 'loyalty_point_status');
-        $loyaltyPointEachOrder = getWebConfig(name: 'loyalty_point_for_each_order');
-        $loyaltyPointEachOrder = !is_null($loyaltyPointEachOrder) ? $loyaltyPointEachOrder : $loyaltyPointStatus;
-        $orderDetailsRewards = $this->orderDetailsRewardsRepo->getFirstWhere(params: ['order_id' => $order['id'], 'reward_type' => 'loyalty_point']);
-
-        // IDEM-08: the reward is claimed before its points are credited, not marked delivered after. Two deliveries of one order both
-        // read `reward_delivered != 1` and both credited; the conditional UPDATE lets one of them through, and it is in the same
-        // transaction as the credit so a credit that fails gives the claim back.
-        // The one place the five delivery channels ask the same question, so that they can stop answering it differently (E-14, LO-08).
-        // This channel's own conditions are what the rule's default answers, to the condition, so nothing here changed.
-        $earns = WhenADeliveryEarnsPoints::earns(channel: WhenADeliveryEarnsPoints::ADMIN_PANEL, facts: new DeliveryEarnFacts(
-            statusIsDelivered: $request['order_status'] == 'delivered',
-            isGuest: (bool) $order['is_guest'],
-            paymentIsPaid: $order['payment_status'] == 'paid',
-            walletIsOn: getWebConfig(name: 'wallet_status') == 1,
-            programmeIsOn: $loyaltyPointStatus == 1,
-            pointsForEachOrder: $loyaltyPointEachOrder == 1,
-            rewardIsClaimable: (bool) $orderDetailsRewards && $orderDetailsRewards['reward_delivered'] != 1 && $orderDetailsRewards['reward_amount'] > 0,
-            hasSeller: $order['seller_id'] !== null,
-        ));
-
-        // The money the points are counted from, or nothing where the store holds no factor to convert at. This panel's own conversion
-        // is kept -- it floors where the seller API rounds, and which of the two is right is `d:146`'s two-decimal clause, not this
-        // decision -- and only the question is added: see {@see \App\Services\Loyalty\WhatPointsAreCountedFrom}.
-        $earnedOn = WhatPointsAreCountedFrom::theOrdersMoneyAsAPanelConvertsIt(
-            orderId: $order['id'],
-            beforeConversion: $order['order_amount'] - $order['shipping_cost'],
+        app(PointsOfADelivery::class)->credit(
+            channel: WhenADeliveryEarnsPoints::ADMIN_PANEL,
+            order: $order,
+            isDelivered: $request['order_status'] == 'delivered',
             surface: 'admin_panel.order_status',
         );
-
-        if ($earns && $earnedOn !== null) {
-            DB::transaction(function () use ($order, $orderDetailsRewards, $claims, $earnedOn): void {
-                if (WhenADeliveryEarnsPoints::claimsTheRewardRow(channel: WhenADeliveryEarnsPoints::ADMIN_PANEL)
-                    && !$claims->claimRewardDelivered($orderDetailsRewards['id'])) {
-                    return;
-                }
-
-                $this->loyaltyPointTransactionRepo->addLoyaltyPointTransaction(userId: $order['customer_id'], reference: $order['id'], amount: $earnedOn, transactionType: 'order_place', origin: LedgerOrigin::order(id: $order['id']));
-            });
-        }
 
         OrderManager::generateReferBonusForFirstOrder(orderId: $order['id']);
 
@@ -934,15 +894,14 @@ class OrderController extends BaseController
      * Every collaborator updateStatus() takes is taken here and handed on, which
      * is why they are listed again on a method that uses none of them itself: the
      * container fills a controller method's parameters, and nothing fills the
-     * arguments of a call. One of them, the claims, went missing from this call
-     * when it was added to updateStatus() and the route answered 500 to every
-     * batch until a test drove it, so the list is not decoration.
+     * arguments of a call. One of them once went missing from this call and the
+     * route answered 500 to every batch until a test drove it, so the list is
+     * not decoration.
      */
     public function bulkUpdateStatus(
         Request                       $request,
         DeliveryManWalletService      $deliveryManWalletService,
         OrderStatusHistoryService     $orderStatusHistoryService,
-        RefundClaims                  $claims,
     ): JsonResponse
     {
         $ids = array_values(array_unique(array_filter((array) $request->input('ids', []))));
@@ -974,7 +933,6 @@ class OrderController extends BaseController
                 $single,
                 $deliveryManWalletService,
                 $orderStatusHistoryService,
-                $claims,
             );
             $payload = $result->getData(true);
 

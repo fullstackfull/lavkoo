@@ -37,6 +37,9 @@
             "e:257": "The admin and vendor POS charge the server-computed sale tot",
             "e:28": "A gateway top-up of legal entity X credits only entity X's w",
             "e:305": "A repeated auction commission callback credits the platform ",
+            "e:351": "A refund cannot take points below zero (refuse, clamp or all",
+            "e:352": "Admin, vendor, seller API and delivery-man deliveries earn p",
+            "e:353": "Delivery credits the points recorded per line and a refund d",
             "e:375": "One reward is one amount on a multi-currency store (10.0 aga",
             "e:377": "The reward is credited to the wallet of the market where the",
             "e:395": "Admin, vendor and seller-app POS debit the same cent amount ",
@@ -308,6 +311,7 @@
             "d:614": "Amounts are stored and compared in each currency's minor uni",
             "d:77": "The invoice is numbered per entity, with Saudi order numbers",
             "e:28": "A gateway top-up of legal entity X credits only entity X's w",
+            "e:352": "Admin, vendor, seller API and delivery-man deliveries earn p",
             "e:353": "Delivery credits the points recorded per line and a refund d",
             "e:375": "One reward is one amount on a multi-currency store (10.0 aga",
             "e:377": "The reward is credited to the wallet of the market where the",
@@ -492,6 +496,9 @@
             "m:618": "POS and marketplace-order sales follow the same storefront r"
         },
         "docs/gcc/tracker/axis-e-wallets-loyalty-and-financial-records.md": {
+            "e:351": "A refund cannot take points below zero (refuse, clamp or all",
+            "e:352": "Admin, vendor, seller API and delivery-man deliveries earn p",
+            "e:353": "Delivery credits the points recorded per line and a refund d",
             "e:377": "The reward is credited to the wallet of the market where the",
             "e:415": "A ledger chain and a settlement are keyed by seller, legal e"
         },

@@ -10,6 +10,7 @@ use App\Services\Wallet\CustomerMarketBalances;
 use App\Utils\CustomerManager;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\BuildsMarketAccountSchema;
+use Tests\Support\Loyalty\LoyaltyTables;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
 
@@ -69,6 +70,8 @@ class MarketPointsStayInTheirMarketTest extends TestCase
             ['type' => 'loyalty_point_item_purchase_point', 'value' => '10'],
             ['type' => 'loyalty_point_exchange_rate', 'value' => '100'],
         ]);
+        LoyaltyTables::adoptTheProgrammeIn(country: 'KW', currency: 'KWD');
+        LoyaltyTables::adoptTheProgrammeIn(country: 'AE', currency: 'AED');
         clearWebConfigCacheKeys();
     }
 

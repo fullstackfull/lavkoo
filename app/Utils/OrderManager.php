@@ -53,6 +53,7 @@ use App\Models\DeliverySyriaGovernorateRate;
 use App\Models\DeliverySyriaParcel;
 use App\Services\Fulfillment\FulfillmentHooks;
 use App\Services\Fulfillment\OrderItemOwnershipSnapshotter;
+use App\Services\Loyalty\PointsRecordedOnTheLines;
 use App\Services\Marketplace\LinesOfOneOrder;
 use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Marketplace\RestockBudget;
@@ -1699,6 +1700,10 @@ class OrderManager
                 couponDiscount: $orderReward['coupon_discount'],
             );
         }
+
+        if (PointsRecordedOnTheLines::areInForce()) {
+            app(PointsRecordedOnTheLines::class)->record(orderId: $orderId, surface: 'order_placed');
+        }
     }
 
     /**
@@ -1768,7 +1773,8 @@ class OrderManager
                 ], $orderRewardDetails);
             }
         }
-        if ($loyaltyPointStatus && $loyaltyPointForEachOrder) {
+        // Recorded for the whole order at once where the lines' records are what is credited: {@see PointsRecordedOnTheLines}.
+        if ($loyaltyPointStatus && $loyaltyPointForEachOrder && !PointsRecordedOnTheLines::areInForce()) {
             if (isset($businessSettings['loyalty_point_item_purchase_point']) && $businessSettings['loyalty_point_item_purchase_point'] > 0) {
                 $loyaltyPointCredit = (float)($price * $businessSettings['loyalty_point_item_purchase_point'] / 100);
                 $individualLoyaltyPoint = ($loyaltyPointCredit * (float)$price) / $totalPrice;

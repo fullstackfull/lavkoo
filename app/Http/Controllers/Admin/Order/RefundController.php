@@ -23,6 +23,8 @@ use App\Http\Requests\Admin\RefundStatusRequest;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Services\Approvals\RefundApproval;
 use App\Services\AuditLogger;
+use App\Services\Loyalty\TheOrdersLoyaltyReward;
+use App\Services\Loyalty\WhenARefundWouldTakePointsBelowZero;
 use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Marketplace\RefundReversalService;
 use App\Services\Marketplace\ReturnLogisticsService;
@@ -152,8 +154,8 @@ class RefundController extends BaseController
         }
 
         $orderDetailsRewards = $this->orderDetailsRewardsRepo->getFirstWhere(params: ['order_details_id' => $refund['order_details_id'], 'reward_type' => 'loyalty_point']);
-        $loyaltyPoint = $orderDetailsRewards['reward_amount'] ?? 0;
-        if ($orderDetailsRewards && $user['loyalty_point'] < $orderDetailsRewards['reward_amount'] && ($request['refund_status'] == 'refunded' || $request['refund_status'] == 'approved')) {
+        $loyaltyPoint = app(TheOrdersLoyaltyReward::class)->pointsOfTheLine($orderDetailsRewards);
+        if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) $user['loyalty_point'], wanted: $loyaltyPoint) && ($request['refund_status'] == 'refunded' || $request['refund_status'] == 'approved')) {
             return response()->json(['error' => translate('customer_has_not_sufficient_loyalty_point_to_take_refund_for_this_order') . '.']);
         }
 

@@ -6,7 +6,6 @@ use App\Http\Controllers\Admin\Order\OrderController as AdminOrderController;
 use App\Http\Requests\UploadDigitalFileAfterSellRequest;
 use App\Services\DigitalProductFileService;
 use App\Services\OrderStatusHistoryService;
-use App\Services\Refund\RefundClaims;
 use App\Services\DeliveryManWalletService;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -75,7 +74,6 @@ class AnAdminOrderActionAnswersAnOrderThatIsNotThereTest extends TestCase
             Request::create('/admin/orders/status', 'POST', ['id' => self::NO_SUCH_ORDER, 'order_status' => 'delivered']),
             app(DeliveryManWalletService::class),
             app(OrderStatusHistoryService::class),
-            app(RefundClaims::class),
         );
 
         $this->assertSame(404, $response->getStatusCode());

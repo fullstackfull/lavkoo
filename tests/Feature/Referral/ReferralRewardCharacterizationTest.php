@@ -12,7 +12,6 @@ use App\Models\User;
 use App\Repositories\WalletTransactionRepository;
 use App\Services\DeliveryManWalletService;
 use App\Services\OrderStatusHistoryService;
-use App\Services\Refund\RefundClaims;
 use App\Services\Referral\WhatAReferralRewardPays;
 use App\Utils\CustomerManager;
 use App\Utils\OrderManager;
@@ -601,7 +600,6 @@ class ReferralRewardCharacterizationTest extends TestCase
             $request,
             app(DeliveryManWalletService::class),
             app(OrderStatusHistoryService::class),
-            app(RefundClaims::class),
         );
     }
 
@@ -616,7 +614,6 @@ class ReferralRewardCharacterizationTest extends TestCase
             $request,
             app(DeliveryManWalletService::class),
             app(OrderStatusHistoryService::class),
-            app(RefundClaims::class),
         );
     }
 

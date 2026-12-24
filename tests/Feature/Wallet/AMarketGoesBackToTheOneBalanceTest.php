@@ -18,6 +18,7 @@ use Tests\Support\BuildsApiAddressSchema;
 use Tests\Support\BuildsMarketAccountSchema;
 use Tests\Support\BuildsWalletAndVendorLedgerSchema;
 use Tests\Support\CapturesTableState;
+use Tests\Support\Loyalty\LoyaltyTables;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
 
@@ -336,6 +337,8 @@ class AMarketGoesBackToTheOneBalanceTest extends TestCase
             ['type' => 'loyalty_point_item_purchase_point', 'value' => '10'],
             ['type' => 'loyalty_point_exchange_rate', 'value' => '100'],
         ]);
+        LoyaltyTables::adoptTheProgrammeIn(country: 'KW', currency: 'KWD');
+        LoyaltyTables::adoptTheProgrammeIn(country: 'AE', currency: 'AED');
         clearWebConfigCacheKeys();
     }
 }

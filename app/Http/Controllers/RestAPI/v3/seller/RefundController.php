@@ -24,6 +24,7 @@ use Illuminate\Validation\Rule;
 use App\Contracts\Repositories\LoyaltyPointTransactionRepositoryInterface;
 use App\Enums\LedgerActor;
 use App\Services\Loyalty\TheOrdersLoyaltyReward;
+use App\Services\Loyalty\WhenARefundWouldTakePointsBelowZero;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Marketplace\ReturnLogisticsService;
 use App\Services\Marketplace\SellerMarketScope;
@@ -187,7 +188,7 @@ class RefundController extends Controller
 
         // The panels refuse on `refunded` as well as `approved`: a refund that cannot take its points back is the same problem
         // whichever of the two words carries it, and `refunded` is the word that actually moves them.
-        if ($rewardRow && $user->loyalty_point < $loyalty_point
+        if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) $user?->loyalty_point, wanted: $loyalty_point)
             && in_array($request->refund_status, ['approved', 'refunded'], true)) {
             return response()->json(['message' => 'Customer has not sufficient loyalty point to take refund for this order'], 403);
         }

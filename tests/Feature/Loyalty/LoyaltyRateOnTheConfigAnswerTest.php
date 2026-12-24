@@ -21,8 +21,8 @@ use Tests\Support\BuildsStorefrontCatalog;
  * resolving the request itself, and the request is where the app's `X-Storefront` header is. That is the whole mechanism, and it is what
  * these tests pin.
  *
- * Owner decision E-02 is honoured and asserted: a market given no programme of its own is published the platform's, so no market starts
- * earning or converting on its own.
+ * Owner decision E-02 is honoured and asserted: a market that has adopted no programme of its own is published as earning nothing, so no
+ * market starts earning or converting on its own.
  */
 class LoyaltyRateOnTheConfigAnswerTest extends ApiAddressTestCase
 {
@@ -99,10 +99,11 @@ class LoyaltyRateOnTheConfigAnswerTest extends ApiAddressTestCase
         return ['loyalty_point_status' => 1, 'loyalty_point_item_purchase_point' => 10, 'loyalty_point_exchange_rate' => 100, 'loyalty_point_minimum_point' => 50];
     }
 
-    public function test_a_market_given_no_programme_is_published_the_platforms(): void
+    public function test_a_market_that_has_adopted_no_programme_is_published_as_earning_nothing(): void
     {
-        $this->assertSame($this->platformFigures(), $this->loyaltyOf('KW'), 'owner decision E-02: a market does not start earning on its own');
-        $this->assertSame($this->platformFigures(), $this->loyaltyOf('AE'));
+        $this->assertSame(0, $this->loyaltyOf('KW')['loyalty_point_status'], 'owner decision E-02: a market does not start earning on its own');
+        $this->assertSame(0, $this->loyaltyOf('AE')['loyalty_point_status']);
+        $this->assertSame($this->platformFigures(), $this->loyaltyOf('SA'), 'the default market runs the platform\'s');
         $this->assertSame($this->platformFigures(), $this->loyaltyOf(null), 'and a client that names no storefront reads what it always read');
     }
 
@@ -120,7 +121,7 @@ class LoyaltyRateOnTheConfigAnswerTest extends ApiAddressTestCase
     {
         $this->giveKuwaitItsOwnProgramme();
 
-        $this->assertSame($this->platformFigures(), $this->loyaltyOf('AE'), 'the Emirati answer is untouched by what Kuwait was given');
+        $this->assertSame(0, $this->loyaltyOf('AE')['loyalty_point_status'], 'the Emirati answer is untouched by what Kuwait was given');
         $this->assertSame($this->platformFigures(), $this->loyaltyOf('SA'), 'and so is the Saudi one');
         $this->assertSame($this->platformFigures(), $this->loyaltyOf(null));
     }

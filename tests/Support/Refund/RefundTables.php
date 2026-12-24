@@ -105,22 +105,7 @@ final class RefundTables
             $table->text('rejected_note')->nullable();
             $table->timestamps();
         });
-        Schema::create('refund_transactions', function (Blueprint $table): void {
-            $table->id();
-            $table->unsignedBigInteger('order_id')->nullable();
-            $table->string('payment_for')->nullable();
-            $table->unsignedBigInteger('payer_id')->nullable();
-            $table->unsignedBigInteger('payment_receiver_id')->nullable();
-            $table->string('paid_by')->nullable();
-            $table->string('paid_to')->nullable();
-            $table->string('payment_method')->nullable();
-            $table->string('payment_status')->nullable();
-            $table->decimal('amount', 40, 20)->default(0);
-            $table->string('transaction_type')->nullable();
-            $table->unsignedBigInteger('order_details_id')->nullable();
-            $table->unsignedBigInteger('refund_id')->nullable();
-            $table->timestamps();
-        });
+        self::createRefundTransactions();
         Schema::create('admin_wallets', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('admin_id');
@@ -215,6 +200,27 @@ final class RefundTables
                 $table->timestamps();
             });
         }
+    }
+
+    /** What the admin panel files for a refund it paid. */
+    public static function createRefundTransactions(): void
+    {
+        Schema::create('refund_transactions', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('order_id')->nullable();
+            $table->string('payment_for')->nullable();
+            $table->unsignedBigInteger('payer_id')->nullable();
+            $table->unsignedBigInteger('payment_receiver_id')->nullable();
+            $table->string('paid_by')->nullable();
+            $table->string('paid_to')->nullable();
+            $table->string('payment_method')->nullable();
+            $table->string('payment_status')->nullable();
+            $table->decimal('amount', 40, 20)->default(0);
+            $table->string('transaction_type')->nullable();
+            $table->unsignedBigInteger('order_details_id')->nullable();
+            $table->unsignedBigInteger('refund_id')->nullable();
+            $table->timestamps();
+        });
     }
 
     public static function drop(): void

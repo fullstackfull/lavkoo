@@ -29,6 +29,7 @@ use App\Models\User;
 use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Customer\HowAStoredFigureReachesTheWallet;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
+use App\Services\Loyalty\PointsRecordedOnTheLines;
 use App\Services\Marketplace\RestockBudget;
 use App\Services\Marketplace\TheLedgerFollowsAnEdit;
 use App\Services\OrderEditService;
@@ -278,6 +279,9 @@ trait OrderEditManager
             $this->adjustProductStock($detail['product_id'] ?? null, $detail['variant'] ?? null, (int)($detail['qty'] ?? 0), 'decrement');
         }
         $this->syncOrderDetailsRewards(rewardsData: $rewardsData, totalPrice: $totalPrice);
+        if (PointsRecordedOnTheLines::areInForce()) {
+            app(PointsRecordedOnTheLines::class)->record(orderId: $order->id, surface: 'order_edited');
+        }
 
         // An edit adds lines to an order that is already stamped, and updateOrCreate writes no currency on a
         // line it creates: an edited order ended with some lines naming the currency the order was sold in and

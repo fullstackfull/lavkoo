@@ -5,6 +5,8 @@ namespace App\Http\Controllers\RestAPI\v1;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Services\Identity\RegisteredCustomer;
+use App\Services\Loyalty\TheOrdersLoyaltyReward;
+use App\Services\Loyalty\WhenARefundWouldTakePointsBelowZero;
 use App\Services\Marketing\MarketingConsentChoice;
 use App\Services\Payments\CheckoutCurrency;
 use App\Enums\Address\AddressChannel;
@@ -658,7 +660,7 @@ class OrderController extends Controller
         $loyaltyPointStatus = getWebConfig(name: 'loyalty_point_status');
         if ($loyaltyPointStatus == 1) {
             $loyaltyPoint = CustomerManager::countLoyaltyPointForAmount($request->order_details_id);
-            if (($user->loyalty_point ?? 0) < $loyaltyPoint) {
+            if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) $user->loyalty_point, wanted: (float) $loyaltyPoint)) {
                 return response()->json(['message' => translate('you_have_not_sufficient_loyalty_point_to_refund_this_order')], 202);
             }
         }
@@ -715,7 +717,8 @@ class OrderController extends Controller
             ->where('reward_type', 'loyalty_point')
             ->first();
 
-        if ($orderDetailsReward && $user->loyalty_point < $orderDetailsReward['reward_amount']) {
+        $pointsOfTheLine = app(TheOrdersLoyaltyReward::class)->pointsOfTheLine($orderDetailsReward);
+        if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) $user->loyalty_point, wanted: $pointsOfTheLine)) {
             return response()->json(
                 translate('you have not sufficient loyalty point to refund this order!!'),
                 200

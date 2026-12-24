@@ -36,6 +36,7 @@ use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\BuildsStorefrontVisibilityWorld;
 use Tests\Support\BuildsThemeWorld;
 use Tests\Support\BuildsWalletAndVendorLedgerSchema;
+use Tests\Support\Loyalty\LoyaltyTables;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\Support\Wallet\OrderDueTables;
 use Tests\Support\WritesSellerLedger;
@@ -377,6 +378,7 @@ class EveryPromotionLedgerAndThemeIsReadInItsOwnMarketTest extends TestCase
         $this->useThrowawayPassportKeys();
         config(['gcc.storefronts.market_accounts.answers_for' => ['SA', 'KW']]);
         DB::table('business_settings')->insert([['type' => 'wallet_status', 'value' => '1'], ['type' => 'loyalty_point_status', 'value' => '1']]);
+        LoyaltyTables::adoptTheProgrammeIn(country: 'KW', currency: 'KWD');
         DB::table('users')->insert(['id' => self::CUSTOMER, 'name' => 'Sara', 'wallet_balance' => 0, 'loyalty_point' => 0]);
 
         foreach ($rows as $label => $market) {

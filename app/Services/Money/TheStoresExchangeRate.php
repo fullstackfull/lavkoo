@@ -52,4 +52,15 @@ final class TheStoresExchangeRate
 
         return (float) $defaultCurrencyRate > 0 && (float) $usdRate > 0;
     }
+
+    /** What one stored unit is worth in the store's own currency, unrounded, for a caller that has asked {@see isUsable()} first. */
+    public static function ofOneStoredUnit(): float
+    {
+        if (getWebConfig(name: 'currency_model') !== MULTI_CURRENCY) {
+            return 1.0;
+        }
+
+        return (float) Currency::where('id', getWebConfig(name: 'system_default_currency'))->value('exchange_rate')
+            / (float) Currency::where('code', 'USD')->value('exchange_rate');
+    }
 }
