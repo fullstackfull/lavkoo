@@ -102,6 +102,7 @@ const QUESTIONS = [
     'gcc-20-levels' => ['3', "GCC-20's write levels: only level 1 can be granted", "**GCC-20's write levels.**"],
     'noon-listings' => ['4', 'An operation noon does not publish', 'An operation noon does not publish'],
     'audit-branch' => ['4', "Whether the audit branch's documents reach `main` at all", "Whether the audit branch's documents reach `main` at all"],
+    'claude-md' => ['0', 'The lines of the three `CLAUDE.md` files that still say "discovery only"', 'the lines of the three `CLAUDE.md` files that still say'],
     'merge-order' => ['4', 'The order in which the security set and the GCC chain are merged', 'The ORDER in which the security set and the GCC chain are merged'],
     'list-a-market' => ['6', 'Listing a market, which stays forbidden whatever else is answered', 'activating a market'],
     'seller-customer-search' => ['5', "The switch that narrows a seller's customer lookups to the customers that shop has served or added", '`gcc.seller.customers_served_only`'],
@@ -109,12 +110,10 @@ const QUESTIONS = [
 
 /** Where each criterion that hangs off a decision is answered, as `axis:line => the key of the question above`. */
 const ANSWERED_BY = [
-    'd:77' => 'invoice-number',
+    // The owner's fifteen decisions of 2026-12-24 answered what most of these rows waited for. `d:77`, `d:466`, `d:467`, `d:468`, `d:811` and
+    // `i:861` are built and wait for a CI run; `i:455` waits for a command on the live shop; `l:331`, `m:313`, `m:376` and `m:452` are settled as
+    // not to be done now; `m:310` and `m:450` wait for a reviewer; and `m:1387` is about days that have passed.
     // `d:360` left on 2026-12-22: PERM-05 is decided and built, and the row is MET. What is left of it is an operator's.
-    'd:466' => 'bnpl',
-    'd:467' => 'bnpl',
-    'd:468' => 'bnpl',
-    'd:811' => 'myfatoorah-currencies',
     // `e:375` left on 2026-12-22: financial decision 11 answered it and the row is MET.
     // 'e:437' was mapped to 'arithmetic-defects' and is REMOVED, 2026-12-21: open financial decision 4 (E-V1) was taken under the
     // owner's delegation, the correction is the shipped default, and the criterion was raised to MET on run 50713690716. A criterion
@@ -123,20 +122,12 @@ const ANSWERED_BY = [
     // 2026-11-22), and theirs are written and wait for a CI run. Listing a country stays the owner's; no criterion hangs off it.
     // `h:484` and `h:365` left on 2026-12-23: both were settled under the owner's delegation and wait for a CI run.
     // `h:189` and `m:688` left on 2026-12-23: the shop names the tax it charges, which needs no answer to Q-11; the answer itself is a reviewer's and is entered per route.
-    'i:455' => 'legal-versions',
-    'i:861' => 'retention',
     'k:318' => 'seller-version',
     // `k:413`, `k:467` and `k:468` left on 2026-12-23: each was settled under the delegation (DECISIONS.md) and is built.
-    'l:331' => 'gcc-20-levels',
     // `l:332` left on 2026-12-22: it says what a stop leaves working, which is no act of level 3, and the row is MET.
     // `l:333` left on 2026-12-23: the seven acts wait for a second person in the panel, which opens no level of GCC-20.
-    'm:310' => 'branch-protection',
-    'm:313' => 'branch-protection',
-    'm:376' => 'branch-protection',
-    'm:450' => 'security-annex',
-    'm:452' => 'security-annex',
-    'm:1387' => 'authorization-branches',
-    'm:1389' => 'audit-branch',
+    // `m:1389` named the audit branch until 2026-12-24, when that branch was moved forward to `main` (decision 15).
+    'm:1389' => 'claude-md',
 ];
 
 /**

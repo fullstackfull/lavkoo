@@ -31,7 +31,7 @@
 | GCC-16 | Local and cross-border shipping by eligibility | Source storefront inventory and seller remain fixed; verify shipping provider, product restrictions, import/export, tax and destination. |
 | GCC-17 | Central campaigns, local coupon rules | Central campaign may select markets; each store has its own amounts, currency, limits, eligible items and redemption. |
 | GCC-18 | Central brands, shared base attributes with local extensions | Catalog products stay independent; category hierarchy central under GCC-08. |
-| GCC-19 | Saudi Arabia initial default storefront | Admin can change default later, but selected default must be valid and operational. |
+| GCC-19 | Saudi Arabia initial default storefront | Admin can change default later, but selected default must be valid and operational. Since 2026-12-24 it is the first default and not a compulsory main market: the panel moves it to any country that is ready to sell, and no record changes owner with it. |
 
 ## Additional provisionally accepted operational constraints
 
@@ -167,7 +167,7 @@ nothing wider. Every row below states what that approval covers and, where it is
 
 | # | What was approved | What it does NOT authorise |
 |---|---|---|
-| **40** | **Branch protection on `main` in all three repositories**, exactly as [`BRANCH_PROTECTION.md`](BRANCH_PROTECTION.md) sets it out: a pull request with one approving review and code-owner review, no deletion, no force push, and the THREE required checks named there — never the two deployment-overlay jobs, which are red on every pull request by design | **It cannot be applied from a session.** The ruleset endpoint answers `Write access to this GitHub API path is not permitted through this proxy` (403), and `branches/main/protection` needs repository admin. It is an administrator's act, approved and waiting |
+| **40** | **Branch protection on `main` in all three repositories**, exactly as [`BRANCH_PROTECTION.md`](BRANCH_PROTECTION.md) sets it out: a pull request with one approving review and code-owner review, no deletion, no force push, and the THREE required checks named there — never the two deployment-overlay jobs, which are red on every pull request by design | **It cannot be applied from a session.** The ruleset endpoint answers `Write access to this GitHub API path is not permitted through this proxy` (403), and `branches/main/protection` needs repository admin. It was an administrator's act, approved and waiting. **Taken back by the owner on 2026-12-24, decision 11: no branch protection for now.** |
 | **37** | **Restate the eleven criteria** whose behaviour was chosen deliberately and whose wording was never updated, each to the wording its own row recommends | A restated criterion is **not** thereby MET. The ruling settles the WORDING; a mark moves only where the evidence already covers the new words |
 | **56** | **Withdraw the nine criteria whose subject no longer exists** — the conflicts, stacked bases, merge order and read CI state of a set of open pull requests — with the reason recorded on each. The denominator becomes **1,766** | Not a raise to MET. They are withdrawn as unmeetable, which is why the denominator moves rather than the numerator |
 | **46** | **The APPROACH to GCC-20's write levels 2 and 3**: an authorised class of actions is to be named one by one rather than the door opened wholesale | **No class is named yet, so nothing opens.** «ابدأ بالخمسة» approves the method and not a list, and a session may not invent one: that would weaken a security gate without authorisation. What follows is the enumerated candidate list for the owner to tick |
@@ -676,7 +676,7 @@ file is asked again. The decision column keeps the words it was recorded in; the
 | A1-17 | Push topics and marketing notifications are separate per market, and the customer app subscribes to its own market's topic. A notification an existing order needs keeps going even when the market has stopped selling | One topic for six countries, and a stop that silences an order | `App\Services\Storefront\StorefrontPushTopics`, `App\Services\Notification\BroadcastMarkets`, and `lib/push_notification/storefront_topics.dart` in the customer app | Nothing to undo while storefronts are off: the platform's own topics are used |
 | E-02 | Preserve Saudi behaviour, and never switch on earning or converting loyalty points automatically in a new market that has not adopted its own programme | A new market that inherits the Saudi rates by saying nothing | `App\Services\Storefront\StorefrontCurrency`: outside the default storefront's country a market's programme is off until an operator adopts one. Built on 2026-12-23; until then a market given none ran the platform's | Adopt the programme for the market (`php artisan gcc:storefront:money KW loyalty_point_status 1`) |
 | A1-02 | Legacy mode stays; a market is closed through its own country settings and lifecycle | The master switch used as a kill switch | Recorded above under its own date | — |
-| A1-03 | The default storefront is a recorded decision, read at boot, not a deploy | An environment value that only a deploy can change | `App\Services\Storefront\StorefrontDefault` and `php artisan gcc:storefront:default`; Saudi Arabia while nothing is recorded | The same command with `--withdraw` |
+| A1-03 | The default storefront is a recorded decision, read at boot, not a deploy | An environment value that only a deploy can change | `App\Services\Storefront\StorefrontDefault`, the storefront screen of the panel and `php artisan gcc:storefront:default`; Saudi Arabia while nothing is recorded | The same command with `--withdraw` |
 
 ### The owner's, of 2026-11-26, on the findings of the five-track round
 
@@ -1028,6 +1028,8 @@ recording it as a decision rather than as housekeeping.
 
 > **Corrected, 2026-12-22: 10 closed and 1 open.** The re-audit above reads four rows the map called OPEN and finds two of them stale; SEC-E11-17 was the third. DR-6 was measured on `StaffGovernanceRoutes`, the rule set of the audit log, and not on `StaffIntegrationRoutes`, which has held the integration centre's rules on `main` since PR 219 (`7df7b0f0`) and PR 228 (`47b612a9`). The three surfaces no test had driven, the callback log, every action of a shipment and its label, are driven since 2026-12-22. DR-6 has left the register, and its condition stays a step before a second country opens: the staff country scopes ship off, and a person assigns the countries and switches them on. What is open is SEC-E20-04, its wallet half only (DR-7), and its first half was closed on 2026-12-21 (`15685b22`). The 16 unknowable ids stay DR-8.
 
+> **2026-12-24: 11 closed and none open.** The wallet half of SEC-E20-04 was closed by PR 249 (`3e71cef4`), which has a till take the wallet of the goods' country, and `ASaleOfThreeDecimalsAtTheTillTest` holds it at the three tills. DR-7 has left the register. The 16 unknowable ids stay DR-8.
+
 ### Owner-register decision §3.10 — what a return that names NO order line may put back on the shelf
 
 **A CORRECTION OF MY OWN HEADING, made 2026-12-21 before this record was pushed.** It was first written as "Financial
@@ -1097,6 +1099,8 @@ operator switches it back. Before switching it on, the one preparatory act is to
 
 **How to reverse it.** The same screen, or the settings row back to `0`; a value that is not a flag leaves the refusal off, which is
 asserted.
+
+> **Answered by the owner, 2026-12-24 (decision 5).** The market's currency and the currencies the gateway's account takes, and no conversion to the dollar. It is in force as it ships: a payment is charged in the customer's currency, else in the market's, else it is refused. The switch above is now the stricter choice, without the market's currency standing in. See [the owner's decisions of 2026-12-24](#2026-12-24--owner-decision-the-fifteen-that-close-the-development-final-owner-decisions--development-closure).
 
 ### Financial decision 10 — whether an order may be marked delivered while its money is not in (D1-11)
 
@@ -1928,6 +1932,8 @@ Taken on 2026-12-22 under the owner's delegation of 2026-12-20.
 
 Taken on 2026-12-22 under the owner's delegation of 2026-12-20. It decides nothing about the FORMAT of an invoice number, about switching a series on, or about the moment a number is given: those are the owner's (`OWNER_DECISION_REGISTER.md`, `d:77`). Today the first rendering of an invoice gives the number, whatever the state of the order.
 
+> **2026-12-24:** the owner chose a series of its own for each company (decision 1), and the moment is the sale, no longer the first rendering. See [the owner's decisions of 2026-12-24](#2026-12-24--owner-decision-the-fifteen-that-close-the-development-final-owner-decisions--development-closure).
+
 **The options taken.** (1) Every copy of an order's invoice prints the selling company's number: the customer's own copy on the website, in the app and in the order e-mail, both panels' invoices, both panels' till receipts, and the answer the seller app prints its receipt from (`invoice_number` and `invoice_issuer`, there only when the order has them). (2) One series belongs to one company: the registering command refuses a series another company holds or has sold under, compared without case or spaces, two commands name the ones already shared, and a migration adds a unique key where the rows allow it. (3) The copy for the order e-mail is made right after the checkout commits. (4) A movement of a wallet is printed in the currency of its row only where the row's figure is known to be in it: a sale, a due payment, a refund, a return, a top-up. The platform's own figures (referral reward, bonus, hand-made credit, points) and the running balance print as before until the market keeps its own balances. (5) The totals of the wallet export and of the refund summary paper follow the setting of §3.7.
 
 **The options refused, and why.** Making the copy for the e-mail inside the checkout's transaction, as before: with numbering on, simultaneous checkouts wait for one another's series and some are refused. Reading `currency_code` of a wallet row as the unit of every figure on it: the row says which market moved, and a figure the platform worked out in its own money would be relabelled and not converted. Renumbering or repairing a series two companies share: a number already on a tax document is not a program's to change.
@@ -2166,6 +2172,8 @@ Taken on 2026-12-22 under the owner's delegation of 2026-12-20. Everything on ou
 **What an operator supplies, per market and provider.** The company's merchant account, activated; the provider's written confirmation in the capability register; its published limits in `gcc.payments.bnpl.amount_ranges`; the verified three-decimal list for KWD, BHD and OMR; and last `GCC_BNPL_MODE=prepared`. `payment:check` names the first one that is missing.
 
 **What stays open.** The provider, the markets and the merchant account (Q-09, Q-33), and with them one adapter. Whether money is captured on shipment or by hand, and whether a seller may decide a refund that leaves the platform's account. The refund desk and the cancellations did not call the provider when this was written. Since 2026-12-23 they do, by the record of that date (`d:467`, `d:468`) at the end of this file.
+
+> **2026-12-24:** the owner chose every country and every company by itself (decisions 2 to 4). The adapters of Tabby and Tamara exist, and the amounts a provider publishes stand on the company's account; `gcc.payments.bnpl.amount_ranges` answers only where nothing is on record there. See [the owner's decisions of 2026-12-24](#2026-12-24--owner-decision-the-fifteen-that-close-the-development-final-owner-decisions--development-closure).
 
 **Proof.** The classes of `tests/Feature/Payments/Bnpl`, on SQLite and MariaDB, against a double of a provider and never a real one; the races on MariaDB with two processes.
 
@@ -2483,6 +2491,8 @@ Taken on 2026-12-23 under the owner's delegation of 2026-12-20. These were plain
 
 **What stays open.** With the `business_settings` row `gateway_currency_refusal` at `0`, as it ships, a payment of a shop with several currencies is still converted into a currency the gateway declares. The criterion describes the platform as shipped, so it is not met until that default changes. Paymera's own description of its answer was not found, so its amount and currency are not compared.
 
+> **2026-12-24:** the first two sentences are answered by the owner's decision 5, and the criterion describes what ships since then. Paymera's amount is compared where its answer states one. See [the owner's decisions of 2026-12-24](#2026-12-24--owner-decision-the-fifteen-that-close-the-development-final-owner-decisions--development-closure).
+
 **Proof.** `AGatewayIsNeverToldACurrencyThePaymentDoesNotNameTest`, `APaymentIsStoredInTheCurrencyItWasJudgedInTest`, `PaymeraTakesOnlyTheCurrencyOfItsTerminalTest`, `TheCheckoutChoosesTheCurrencyThePaymeraTerminalTakesTest`, `StripeSettlesItsOwnPaymentTest`, `ATopUpInACurrencyWithNoRateIsCreditedOnceTheRateIsBackTest`, `NoGatewayGuessesACurrencyTest`.
 
 ### A price, and every fixed amount taken off it, is in the money of the product's own market (`b:52`, `b:363`)
@@ -2789,6 +2799,8 @@ provider did not confirm: the parcel is not sent either way.
 
 **What stays open.** Paying later is switched off, and no provider was asked: the provider, the markets and the merchant account are the owner's to name
 (Q-09, Q-33). Whether a seller may ever decide such a refund is built as no, and is the owner's to change.
+
+> **2026-12-24:** both providers have their adapter, and a refund and a cancellation reach each in its own words. Neither was asked for real.
 
 **Proof.** `ARefundOfAnOrderPaidLaterGoesThroughItsProviderTest` and `ARefundOfAPromiseWaitsForASecondPersonTest`, over the real routes, on SQLite and on
 MariaDB 10.11, against a double of a provider.
@@ -3141,6 +3153,8 @@ would refuse a customer their money. Noting the return of an edit: the invoice o
 **What stays open.** It is switched off and has no format: the form of the number is the owner's. What tax a note must state, and whether the return of an edit needs one,
 is a tax adviser's to say for each country (Q-11). A gateway refund of a payment for several orders names no single order and gets no note. Electronic invoicing is not
 built for any country, because no adviser has recorded a rule for one.
+
+> **2026-12-24:** a note reads `{series}-CN-{number:6}` unless `GCC_CREDIT_NOTES_FORMAT` says otherwise, by the owner's decision 1 on the invoices. It is still switched off, and the tax questions are still an adviser's.
 
 **Proof.** `ARefundOfAnInvoicedOrderIsGivenACreditNoteTest`, `InvoiceSeriesNumberOnTheScreenTest`, `InvoiceNumberConcurrencyTest`, `ElectronicInvoicingWaitsForARecordedRuleTest`.
 
@@ -3602,3 +3616,236 @@ the till, and the message that a product was added no longer stops a page.
 released app stays off until the owner opens a market, whatever this run answers.
 
 **Proof.** `TheCustomerAppsWorldIsServedTest`, `TheSellerAppsWorldIsServedTest`, `StorefrontListApiTest`, `SellerMarketRowBoundTest`, and in the apps `test/served_world` and `integration_test`.
+
+---
+
+## 2026-12-24 — Owner decision: the fifteen that close the development («FINAL OWNER DECISIONS & DEVELOPMENT CLOSURE»)
+
+The owner answered every question that still waited for him, in one message, and closed the stage of development with it. His words rule. Where a decision asked for code, its record follows
+below with what was refused and how to undo it. Nothing here opens a country, touches the live server or its data, rotates a key, releases an app or opens level 3, and the owner says so himself
+in the message's sixth part.
+
+| # | What the owner decided | What it did |
+|---|---|---|
+| 1 | Invoices are numbered in a series of its own for each legal company, apart from the number of the order; the invoices of the past are kept, and the tax requirements of each country are heeded | Built, ships off: "Each company numbers its own invoices", below |
+| 2 | Providers of deferred payment are supported for each country and each company by itself, and are switched on from the panel as the contract allows | Built, ships off: "A customer pays later", below |
+| 3 | The amount, the currency and the confirmation of a deferred payment are checked before the order is accepted | The same record |
+| 4 | A deferred payment is cancelled and refunded, in part and in whole, and no operation is carried out twice | The same record |
+| 5 | The currency of the market and the currencies the gateway's account takes, with no automatic conversion to the dollar | Built and IN FORCE: "A payment is charged in the customer's currency", below. It answers financial decision 9 |
+| 6 | The legal pages of today are kept as version 1, and each country has versions of its own, without claiming a legal approval that was not given | The code was there: "The legal pages of today are version 1", below |
+| 7 | A period of retention for each country and each kind of record, and no historical data removed by itself for now | Built: "Each country keeps each kind of record", below |
+| 8 | Super Admin has levels 1 and 2 only, and level 3 stays shut | Nothing to build. Level 2 is built, and no action, route or grant of level 3 exists |
+| 9 | The results of the merges and the approvals are recorded | "What was merged on 2026-12-24", below, and [`REVIEW_GATES.md`](REVIEW_GATES.md) |
+| 10 | The required reviews are carried out inside the present way of working | The same record. It names no reviewer, and it makes no session a lawyer, a tax adviser or a native reader |
+| 11 | No branch protection, and no change of the privacy or the settings of the repositories for now. **It replaces every earlier approval of branch protection** | Decision 40 of 2026-12-19 is withdrawn by it. DR-3 and DR-4 are deferred by the owner and stay open; [`BRANCH_PROTECTION.md`](BRANCH_PROTECTION.md) is kept for the day he asks for it |
+| 12 | Every flaw of the program that can be repaired is repaired; no key and no credential is rotated, revoked or replaced for now | "A gateway's word is compared with the payment", below. DR-1 and DR-2 stay open |
+| 13 | The risks the owner defers are recorded as OPEN risks, not as treated and not as proven safe | [`DEFERRED_RISKS.md`](DEFERRED_RISKS.md) |
+| 14 | The earlier engineering delegation goes on, decided questions are not put again, and the approvals that were really given are recorded | [`WHAT-EACH-MERGE-RESTS-ON.md`](WHAT-EACH-MERGE-RESTS-ON.md) |
+| 15 | The old audit branch is brought up to `main`, with its history and its evidence kept | Done on the same day, below |
+
+**The market served first (part three of the message).** The six countries are equal in the architecture. Saudi Arabia is the first default market and not a compulsory main one; an administrator makes
+any country that is ready to sell the default from the panel, with no code and no release, and no order, balance, invoice, customer, stock or past record changes owner with it. Its record is below.
+
+**The security decisions (part two).** Each stands in the code as follows. A switch that ships off is named, because switching it on is a step of the launch.
+
+| What the owner decided | Where it stands |
+|---|---|
+| The least privilege; permissions of each employee by country, company and job; refusal where a permission is missing | A route of the panel asks the permission of its menu (`AdminRouteGatesTest`). An employee's countries, and with each country its company, and the role held in each can only take away from that (`GCC_STAFF_COUNTRY_SCOPES`, off; `ARoleOfACountryNeverWidensWhatAnEmployeeMayDoTest`) |
+| The data of the countries, the companies, the sellers and the customers stand apart | A country's rows are asked for by its key on every surface (`TheGatesAndTheCountryScopeHoldTogetherTest`, `EveryRouteOfTheSellerApiAsksWhoseMarketTest`, `ApiCustomerOrderOwnershipTest`) |
+| A second factor for the top management | The platform app always asked it; the panel can now (`GCC_ADMIN_SECOND_FACTOR`, off). Record below |
+| Proving who one is again before a sensitive act | `GCC_ADMIN_STEP_UP`, off (`AdminStepUpTest`, `EveryCredentialWriteOfThePanelAsksAgainTest`) |
+| A second, independent person for the critical financial and security acts, and nobody approves their own | The operating rules of the panel, `second_approver`: seven kinds of act, and a payout or a refund above an amount, off until the shop chooses them (`ACredentialChangeWaitsForASecondPersonTest`, `ARefundOfAPromiseWaitsForASecondPersonTest`) |
+| The audit trails are not changed or deleted without authority | Both trails take new lines only. Record below, under retention |
+| The server checks payments, amounts and currencies, and the webhooks of the gateways | A payment is settled only on its provider's own confirmation, at its own figure and currency (`ConcludesAGatewayReturn`). Record below |
+| No charge, refund or credit happens twice | Each is written under a lock and answers a second asking with the first, several processes at once included (`PaidCallbackConcurrencyTest`, `RefundConcurrencyTest`, `WalletTopUpConcurrencyTest`, `BnplOperationsRaceTest`, on MySQL 8 and MariaDB) |
+| Sensitive data are encrypted on the way and at rest | On the way: every call out of the platform checks the certificate of whoever answers (`NoCallOutSwitchesTheCertificateCheckOffTest`). Two SMS providers of the list, Paradox and Akandit, are still addressed without encryption, because no encrypted address of theirs is known here; both ship off. At rest: the credentials of a company's own account are always encrypted, and the platform's own rows are once `GCC_ADMIN_CREDENTIALS_ENCRYPTED` is on (off). HTTPS of the shop itself is the server's |
+| No credential or sensitive value in a log or a notification | `NoLogCallCarriesASecretTest` reads every log call |
+| Safe storage of credentials is made ready without changing the keys of today | `GCC_ADMIN_CREDENTIALS_ENCRYPTED` and `GCC_ADMIN_CREDENTIALS_MASKED`, both off: switching them on changes no key |
+| No test is switched off and no protection weakened to get past a failure | The rule of every change since; the gates of CI are unchanged |
+| Super Admin does not grow past the two levels | Decision 8 |
+
+### The market served first is chosen in the panel, and nothing changes owner with it (part three, A1-03, GCC-19)
+
+Taken on 2026-12-24 under the owner's decision of that day.
+
+**What is decided.** Two things that were one value are two. The market SERVED FIRST is what a visitor who names no country is shown, has the bare addresses and the platform's sitemap, and is what an
+administrator moves from the panel to any country that is ready to sell. The market the platform STARTED IN owns every row that names no market, which is the whole Saudi past, and nothing an
+administrator does moves it. With nobody having moved anything both are Saudi Arabia.
+
+**Refused, and why.** Moving the one value, as the panel did: it handed every unmarked order, balance, invoice, customer and setting to the new country. Marking every old row first: that is a change
+of live data, and a row somebody missed would still move. A deploy or an environment value to move it: the owner asked for neither.
+
+**What changes.** For the shop of today, nothing. A move is asked for the password again, can be made to wait for a second person, leaves a line in the trail, and the panel says what it moves and
+what it does not. A country that may not sell cannot be served first, and the way back asks the same. The market served first can be paused only so that people may still browse it.
+
+**How to reverse it.** Make the former market the first one again from the same screen, or `php artisan gcc:storefront:default --withdraw`.
+
+**What stays open.** The switch of the storefronts ships off, and no second country is open.
+
+**Proof.** `MovingTheFirstMarketMovesVisitorsAndNothingTheyOwnTest` moves it to each of the other five countries and asks, before and after, whose the records are that name no market: an order, a coupon, a product, a warehouse, a setting and ten more;
+`StorefrontDefaultChoiceTest`, `AdminStorefrontLifecycleScreenTest`.
+
+### Each company numbers its own invoices, beside the order's number, from the day it names (`d:77`, decision 1)
+
+Taken on 2026-12-24 under the owner's decision 1. The moment and the shape, which he left to the delegation, are decided here.
+
+**What is decided.** Each legal company has one sequence of its own. An order takes the next number when it is SOLD, which is when it is paid or delivered, whichever comes first, and the paper says the
+day the number was given. Only orders placed since the day the company names take one. The number stands beside the number of the order and never in its place. Its shape is `{series}-{number:6}`, or
+the company's own where its country asks for another. A number that was given stays, whatever changes after it, and a table that holds numbers cannot be rolled back.
+
+**Refused, and why.** Giving the number to whoever opens an invoice first, as it was: an order that was never sold took a number, and so did a customer's old invoice. Numbering at the placing of an order:
+most cancelled orders would leave a hole. Numbering the past: customers and tax files hold those papers. One sequence for the platform: the companies are separate sellers.
+
+**What changes.** As it ships, nothing: every invoice reads as it did, byte for byte. With the switch on and a day named, the paper of a sale carries the company's number and "Issued on", and
+`gcc:invoice-numbers:issue` numbers every five minutes the sales whose paper nobody opens.
+
+**How to reverse it.** `GCC_INVOICE_SERIES_ENABLED=false`: the papers read as before, and the numbers stay in their table. Before switching it on again, name a later day for each company.
+
+**What stays open.** Nobody here claims that a paper meets a country's tax law. What the law of each country asks of a number, of the day of issue and of a credit note is for a tax adviser to confirm
+before the switch is turned on, and electronic invoicing is built for no country.
+
+**Proof.** `InvoiceSeriesNumberTest`, `InvoiceSeriesNumberOnTheScreenTest`, `TheInvoicesNobodyOpensAreNumberedTest`, `TheTillsReceiptNamesTheCompanyAndItsNumberTest`, and
+`InvoiceNumberConcurrencyTest` with two processes on MySQL 8 and MariaDB.
+
+### A customer pays later through Tabby or Tamara, on the account of the company that sells (`d:466`, `d:467`, `d:468`, decisions 2 to 4)
+
+Taken on 2026-12-24 under the owner's decisions 2, 3 and 4. It replaces what the records of 2026-12-22 and 2026-12-23 on paying later left to him: the providers are both, and the countries and the
+companies are those that have a contract.
+
+**What is decided.** Two adapters stand under the platform's half, one for each provider, each speaking through the credentials of the account of the company that sells. An operator opens an account for
+a country in the panel, records on it what the provider agreed to (the currency, the smallest and the largest order, who confirmed it, when and under which reference), and switches that account on.
+Until all of it is there the method is offered to nobody, and the page names the first thing that is missing. An order is placed only once the provider itself has said that the amount and the currency of
+that very payment are authorised. A capture, a cancellation and a refund, in part or in whole, are each asked once: an answer that never came is looked up and not asked again.
+
+**Refused, and why.** The master mode and the choice between test and live as switches of the panel: turning the mode off closes the address the provider reports to while promises are in flight, and test or
+live is a property of the server; both stay in the server's settings, and the account of each country is the panel's. A table of its own for the terms: they belong to the account. Reading a broken
+connection or a conflict as a refusal: money that moved would be asked for again. A provider's own capture forgotten: what can be given back is what was really taken.
+
+**What changes.** As it ships, nothing: `GCC_BNPL_MODE=off`, no account, no term on record.
+
+**How to reverse it.** Switch the account off in the panel, or `GCC_BNPL_MODE=off` once the sweep reports nothing in flight.
+
+**What stays open, and is outside the repositories.** The contracts, the merchant accounts, and one trial through each provider's test account: the adapters are written from the providers' published
+descriptions and proved against those answers imitated, and no payment has been made through either.
+
+**Proof.** `AnOrderIsPaidLaterThroughEitherProviderTest`, `TabbyIsAskedInItsOwnWordsTest`, `TamaraIsAskedInItsOwnWordsTest`, `WhatAProviderConfirmedDecidesWhatItsAccountTakesTest`,
+`WhatAProviderTookByItselfIsOnRecordTest`, and the other classes of `tests/Feature/Payments/Bnpl`.
+
+### A payment is charged in the customer's currency or in the market's, and in no third (`d:811`, D2-V1, decision 5)
+
+Taken on 2026-12-24 under the owner's decision 5. It answers financial decision 9, and it is in force as it ships.
+
+**What is decided.** A payment is charged in the currency the customer shops in, where the gateway's account takes it. Where it does not, it is charged in the market's own currency, which is the one the
+shop prices in. Where the account takes neither, the payment is refused before anything is written, and the customer is told why. The checkout, the top-up of a wallet and the amount due on an edited
+order read one answer.
+
+**Refused, and why.** The gateway's only currency, the first active one and the dollar, which is what the platform fell back to: the customer agreed to none of them. Refusing every payment the
+customer's own currency does not fit: a shop that shows a second currency and collects in its own would stop collecting, and the owner names the market's currency.
+
+**What changes.** A payment that would have been charged in a third currency is charged in the market's, or refused. A shop that keeps one currency is charged in that one, as before. The panel's switch
+`gateway_currency_refusal` stays, off as it ships, and is now the stricter choice: with it on the market's currency does not stand in either.
+
+**How to reverse it.** Revert the change; there is no setting that brings the dollar back, on purpose.
+
+**What stays open.** Which currencies a gateway takes is only as right as its account's record or, where that is empty, the platform's list.
+
+**Proof.** `GatewayRefusesACurrencyItCannotTakeTest`, `AnOperatorSwitchesTheCurrencyRefusalOnTest`, `TheOrderCurrencyIsNeverUsdByAccidentTest`, `NoGatewayGuessesACurrencyTest`.
+
+### The legal pages of today are version 1, and nobody is said to have approved them (`i:455`, decision 6)
+
+Taken on 2026-12-24 under the owner's decision 6.
+
+**What is decided.** The pages the Saudi shop serves are recorded as version 1 of Saudi Arabia by `gcc:storefront:saudi-legal-baseline`, as they stand and with the day an operator names for each. Every
+country has versions of its own beside them, a version that is published is never rewritten, and a copied text is a draft. The record of a version says who approved it, and says nothing where nobody did.
+
+**Refused, and why.** Dating a page by the day it was last edited: that would claim it was in force from a day nobody named. Writing an approver the command was not given, or calling a text "legally
+approved" because it is published: the owner forbids both in this decision.
+
+**What changes.** Nothing by itself: the command writes nothing unless it is told to, and refuses the live server unless that is said too.
+
+**How to reverse it.** The pages are read and never written, so nothing has to be undone in the shop; a version that was recorded is archived by the next.
+
+**What stays open.** Running it on the live shop, with the days and the author only the owner has. It is a step of the launch, and `i:455` waits for it.
+
+**Proof.** `SaudiLegalBaselineCommandTest`, `StorefrontLegalReadinessTest`.
+
+### Each country keeps each kind of record for its own number of days, and nothing is removed by itself (`i:861`, R-105, decision 7)
+
+Taken on 2026-12-24 under the owner's decision 7.
+
+**What is decided.** The operating rules of the panel ask every country for a number of days for each of four kinds of record: the audit trail, the ledgers with the numbers of the invoices, the
+movements of stock, and the orders with their returns. It ships empty, which means WITHOUT END. A number that is saved is recorded on the trail and removes nothing. The one command that can cut the
+oldest lines of the platform's trail is run by a person, never by itself, refuses while a country keeps the trail without end, and refuses fewer days than the longest period on record. A line of
+either trail cannot be changed or deleted through the application, and the screen that empties tables offers no table that holds history.
+
+**Refused, and why.** One period for all countries: the laws differ. Removing by age once a period is saved: the owner wants no automatic removal now, and what is removed too early cannot be brought
+back. A setting of the server: the period is a decision an administrator records and the trail must show.
+
+**What changes.** The screen that empties tables lists fewer tables. The command that cuts the trail refuses until every country has a number.
+
+**How to reverse it.** Empty the field: the record is kept without end again.
+
+**What stays open.** The numbers, which need somebody to read the law of each country. Somebody with write access to the database itself can still change a line of the panel's trail; the platform's own
+trail shows such a change by its chain of hashes.
+
+**Proof.** `EachCountryKeepsItsRecordsForItsOwnPeriodTest`, `AuditPruneCommandTest`, `ALineOfThePanelsAuditTrailIsNeverChangedTest`, and `NoJobRemovesAHistoricalRecordByItsAgeTest`, which reads every
+place in the code that removes a row of such a table.
+
+### The panel's highest role signs in with a second factor (part two of the owner's decisions of 2026-12-24)
+
+Taken on 2026-12-24 under the owner's security decisions.
+
+**What is decided.** With `GCC_ADMIN_SECOND_FACTOR` on, the first administrator and every account with the master role sign in with a code beside the password. The factor is the one the platform app asks
+of the same person: it is made on the server, has the same recovery codes and the same lock after wrong guesses, and a code used in one place is used up in the other. Without a working factor such an
+account does not sign in. Its sessions end when its factor does, and "remember me" does nothing for it.
+
+**Refused, and why.** A second factor of the panel's own, with its own table and screens: one person would hold two, and the weaker would be the way in. A page for the code after the password: somebody
+would stand half inside between the two. A way back from the panel or by e-mail: whoever stole the mailbox would use it.
+
+**What changes.** As it ships, nothing: the code is asked for once the switch is on. Every other employee signs in as before, always.
+
+**How to reverse it.** `GCC_ADMIN_SECOND_FACTOR=false`.
+
+**What stays open.** Switching it on is a step of the launch, and the enrolment comes first: `gcc:platform-admin:mfa:status` names every account that would be shut out.
+
+**Proof.** `ThePanelAsksItsHighestRoleForASecondFactorTest`, `MfaCommandsTest`, `MfaAttemptTest`.
+
+### A gateway's word is compared with the payment, and no private key is served to a visitor (decision 12)
+
+Taken on 2026-12-24 under the owner's decision 12. Plain defects, corrected without a setting. No key was rotated, revoked or replaced.
+
+**What is decided.** An invoice of MTN Cash settles the payment it was made for and no other, at the figure it was made for, through the place every gateway settles in; an address that read the shop's own
+terminal for whoever asked is gone. An answer of Paymera that states another figure settles nothing. In both, the payment stays open and whoever watches the platform is told. Two copies of a private key
+file leave the folder a web server hands out, and the web server's rules refuse a key file of any name. Six old calls to a gateway, to an SMS provider and to a file's address no longer switch the check
+of the certificate off.
+
+**Refused, and why.** Marking such a payment as failed: the customer may have paid. Taking the key files out of the history, or treating the key as safe now that it is not served: the history of a public
+repository keeps it, and it stays an open risk (DR-1).
+
+**What changes.** Nothing for a payment whose figures agree.
+
+**How to reverse it.** Revert the changes. No setting switches the check of a certificate off, on purpose.
+
+**What stays open.** Neither provider publishes what its answer holds, so one trial with each is a step of the launch. The two key files stay on a server that already has them until a person removes them:
+a release never deletes a file, and the readiness check of the server names them.
+
+**Proof.** `AnMtnCashInvoiceSettlesThePaymentItWasMadeForTest`, `PaymeraCallbackTest`, `NoPrivateKeyIsServedToAVisitorTest`, `NoCallOutSwitchesTheCertificateCheckOffTest`.
+
+### What was merged on 2026-12-24, on whose word, and where the old audit branch stands (`m:310`, `m:1387`, `m:1389`, decisions 9, 10, 14 and 15)
+
+Taken on 2026-12-24 under the owner's decisions 9, 10, 14 and 15.
+
+**What is decided.** The thirty pull requests 233 to 262 of the server were merged into `main` on the owner's own words of that day, «ادمج انت واعمل فحص واحد اخير» and «الدمج بلمين ما بينشر بس ادمج انت مثل ما
+حكيتلك», and the last two of the apps on «ادمج التطبيقين». `main` was tested once after them: the runs are green in all three repositories. The old audit branch `claude/exciting-shannon-4mh2ok` held no
+commit that `main` has not got; it was moved forward to the tip of `main` without force, so its history and its reports are where they were and what it says now is what `main` says.
+
+**Refused, and why.** Recording a review that nobody made: the thirty merges touch gates whose reviewers nobody has named, and the table of `REVIEW_GATES.md` says so in the row of each. Reading these words as
+an approval of a later pull request: they name these merges.
+
+**What changes.** Documents only. A merge into `main` deploys nothing.
+
+**How to reverse it.** The merges stand. A row of a record is corrected by a later line and not by rewriting it.
+
+**What stays open.** The reviews of a person of the trade (law, tax, a native reader), which decision 10 does not turn into an engineer's work.
+
+**Proof.** The runs 51609508166 (server), 51609769133 (customer app) and 51609802087 (seller app), each on the `main` of that day; `EachApprovalPrecedesTheWorkItEnablesTest`.

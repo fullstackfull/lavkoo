@@ -15,15 +15,15 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**16 criteria hang off a decision: 15 filed under the owner class and 1 filed elsewhere while waiting on one first. They are answered by 11 questions, and every one of those is in the register today.**
+**2 criteria hang off a decision: 1 filed under the owner class and 1 filed elsewhere while waiting on one first. They are answered by 2 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
 | 0 | E-01: which balance is the authority, the customer row or the per-market account | 0 |
-| 0 | The restricted security annex, and an outcome per P0 | 2 |
-| 0 | Branch protection on `main` in all three repositories | 3 |
+| 0 | The restricted security annex, and an outcome per P0 | 0 |
+| 0 | Branch protection on `main` in all three repositories | 0 |
 | 0 | The seller app's live `seller_app_version_control` value | 1 |
-| 0 | Q-09 and Q-33: which BNPL provider, in which markets, on whose merchant account | 3 |
+| 0 | Q-09 and Q-33: which BNPL provider, in which markets, on whose merchant account | 0 |
 | 0 | Q-11 and Q-13: which tax regime a cross-border sale is under, and the duty amounts | 0 |
 | 0 | G1-13: does a payment gateway or a payout destination belong to a market at all | 0 |
 | 1 | Financial decision 1: what a loyalty point is worth | 0 |
@@ -35,14 +35,14 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 1 | The three measured arithmetic defects, which all sit behind financial decision 1 | 0 |
 | 1 | The reserved money rules of D18 and its family | 0 |
 | 1 | Item 11: what a return naming no order line means | 0 |
-| 1 | Item 19: which currencies this MyFatoorah account is contracted to settle | 1 |
+| 1 | Item 19: which currencies this MyFatoorah account is contracted to settle | 0 |
 | 1 | Is an order edit's RETURN a share of the original payment | 0 |
 | 1 | Whose money is a rider's cash-in-hand figure | 0 |
 | 2 | Does a storefront need an identity distinct from its country | 0 |
 | 2 | The canonical phone column, or a suffix scan | 0 |
 | 2 | The chosen canonical URL form, and whether the Saudi root stays at `/` | 0 |
 | 2 | PERM-05: the per-guest secret on every guest route | 0 |
-| 2 | The shape of an invoice number, and the moment it is issued | 1 |
+| 2 | The shape of an invoice number, and the moment it is issued | 0 |
 | 2 | One role plus a set of countries, or a role per country and company | 0 |
 | 2 | Which actions may not proceed without their audit line | 0 |
 | 2 | Which postal-code pattern to enforce per country | 0 |
@@ -50,8 +50,8 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 2 | POS and marketplace sales: the same storefront rule, or declared out of scope | 0 |
 | 2 | Q-04: are a coupon's limits and "first order" counted per store or per customer | 0 |
 | 2 | Q-15: the marketing consent model per channel and per market | 0 |
-| 2 | Q-16: which legal-document versions are approved, by whom and from what date | 1 |
-| 2 | R-105: how long each historical table is kept | 1 |
+| 2 | Q-16: which legal-document versions are approved, by whom and from what date | 0 |
+| 2 | R-105: how long each historical table is kept | 0 |
 | 2 | Q-32 and Q-44: which Firebase project, and whether the one seller topic is retired | 0 |
 | 2 | L-13: what personal data an alert body and a platform-admin list may show | 0 |
 | 2 | Whether the seller app's VAT and tax surface is bound to the granted markets, or retired | 0 |
@@ -60,16 +60,17 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 2 | Does an Amazon listing get a row per marketplace, or stay one row per account | 0 |
 | 2 | Does a global digital-stock write count as a price writer | 0 |
 | 3 | Whether stored live credentials are re-cast to `encrypted:array` (DR-1, DR-2) | 0 |
-| 4 | Which branch the charter and the D-01B authorization cover | 1 |
+| 4 | Which branch the charter and the D-01B authorization cover | 0 |
 | 4 | The hotfix tip's whole suite on MySQL 8 and MariaDB 11.4.2, a run somebody starts by hand | 0 |
 | 2 | K-18 and risk R-117: does the seller app follow a storefront theme at all, or keep its own | 0 |
-| 3 | GCC-20's write levels: only level 1 can be granted | 1 |
+| 3 | GCC-20's write levels: only level 1 can be granted | 0 |
 | 4 | An operation noon does not publish | 0 |
-| 4 | Whether the audit branch's documents reach `main` at all | 1 |
+| 4 | Whether the audit branch's documents reach `main` at all | 0 |
+| 0 | The lines of the three `CLAUDE.md` files that still say "discovery only" | 1 |
 | 4 | The order in which the security set and the GCC chain are merged | 0 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 0 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 0 |
-| | **total** | **16** |
+| | **total** | **2** |
 
 ## Criteria this page maps to no question — 0
 
@@ -96,73 +97,14 @@ these rows something else has to move as well.
 
 - `k:318` — reading the live `seller_app_version_control`, and the store build numbers, are production reads
 
-## The restricted security annex, and an outcome per P0 — 2
-
-Register section 0.
-
-- `m:450` — Each P0 of the security triage is closed by a named pull request with a test, or accepted by the owner
-- `m:452` — The owner's accepted risks are recorded as accepted
-
-## Branch protection on `main` in all three repositories — 3
-
-Register section 0.
-
-- `m:310` — An outcome is recorded where merges are decided
-- `m:313` — A PR that needs a review cannot be merged without it
-- `m:376` — main requires a PR, the CI checks and no force push in each repository
-
 ## The seller app's live `seller_app_version_control` value — 1
 
 Register section 0.
 
 - `k:318` — The shipped version clears the live published minimum, so login is reachable
 
-## Q-09 and Q-33: which BNPL provider, in which markets, on whose merchant account — 3
+## The lines of the three `CLAUDE.md` files that still say "discovery only" — 1
 
 Register section 0.
-
-- `d:466` — A BNPL method is offered only where the storefront's account has it enabled for the order's currency and amoun ...
-- `d:467` — A BNPL order is created only after the provider reports an authorised payment whose amount and currency match ...
-- `d:468` — Capture, cancel and partial refund are recorded per attempt and are idempotent
-
-## Item 19: which currencies this MyFatoorah account is contracted to settle — 1
-
-Register section 1.
-
-- `d:811` — No payment path falls back to USD or to the first active currency
-
-## The shape of an invoice number, and the moment it is issued — 1
-
-Register section 2.
-
-- `d:77` — The invoice is numbered per entity, with Saudi order numbers unchanged
-
-## Q-16: which legal-document versions are approved, by whom and from what date — 1
-
-Register section 2.
-
-- `i:455` — The Saudi baseline pages exist as SA version 1 with their dates
-
-## R-105: how long each historical table is kept — 1
-
-Register section 2.
-
-- `i:861` — Each historical table (the audit trail, the ledgers, the stock movements and the orders) has a recorded period ...
-
-## Which branch the charter and the D-01B authorization cover — 1
-
-Register section 4.
-
-- `m:1387` — Each owner approval precedes the work it enables
-
-## GCC-20's write levels: only level 1 can be granted — 1
-
-Register section 3.
-
-- `l:331` — [GCC-20 AC5] A level 3 action (store status switch) needs backend scope check, readiness preflight, status pre ...
-
-## Whether the audit branch's documents reach `main` at all — 1
-
-Register section 4.
 
 - `m:1389` — README, STATUS and CLAUDE.md no longer contradict the charter, and the audit branch says the same

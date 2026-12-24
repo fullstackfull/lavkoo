@@ -6,7 +6,7 @@
   "the_measurement_that_produced_it": "2026-12-21: the thirteen records of the delegation were read against the sixty questions, and two questions were touched. 2026-12-22: all the approved decisions were read, from the first line of DECISIONS.md, and with them the live documents the questions' own rows point to. The source list's own column says `yes` of one question and `in part` of 28; the register printed 57 of 60 as open because nothing read it. Each of the 29 was checked against the words of the record before it was written here, and eleven more ids are here because a later record answers them, in whole or in part, or defers them.",
   "answers": {
     "Q-01": {
-      "extent": "part",
+      "extent": "whole",
       "records": [
         "One web domain with intended paths",
         "GCC-19 | Saudi Arabia initial default storefront",
@@ -14,10 +14,10 @@
           "document": "docs/gcc/OWNER_DECISIONS_AR.md",
           "words": "شكل الرابط المعياري: جذر السعودية يبقى `/`"
         },
-        "The bare Saudi address stays, and every page under a market path names its own (`b:404`)"
+        "The bare Saudi address stays, and every page under a market path names its own (`b:404`)",
+        "The market served first is chosen in the panel, and nothing changes owner with it (part three, A1-03, GCC-19)"
       ],
-      "what_is_answered": "The root stays the address of the Saudi store and does not redirect; `/sa` stands beside the five other paths.",
-      "what_is_still_open": "What the root answers on the day an administrator moves the default away from Saudi Arabia, which GCC-19 allows."
+      "what_is_answered": "The root is the address of the market served first, which is Saudi Arabia, and it does not redirect; `/sa` stands beside the five other paths. The day an administrator makes another country the first one, the root answers that country, Saudi Arabia keeps `/sa`, and no record changes owner."
     },
     "Q-02": {
       "extent": "part",
@@ -79,18 +79,23 @@
       "extent": "part",
       "records": [
         "Local pricing, not auto-FX",
-        "Financial decision 9 — whether a payment a gateway cannot take in the cart's currency is refused or converted"
+        "Financial decision 9 — whether a payment a gateway cannot take in the cart's currency is refused or converted",
+        "A payment is charged in the customer's currency or in the market's, and in no third (`d:811`, D2-V1, decision 5)",
+        "5 | The currency of the market and the currencies the gateway's account takes"
       ],
-      "what_is_answered": "The PAYMENT half: a payment in a currency the gateway does not take, or that the store has retired, is to be refused before anything is charged and never converted. That rule is decided and built, and it ships switched off. The CATALOGUE half: no market's prices are made by converting another's.",
-      "what_is_still_open": "The PAYMENT half: turning it on. `gateway_currency_refusal` ships switched off, and until an operator turns it on such a payment is still converted, as today. The DISPLAY half: whether a new storefront may show an indicative converted price beside its own."
+      "what_is_answered": "The PAYMENT half, in force since 2026-12-24: a payment is charged in the customer's currency, else in the market's own, else it is refused before anything is charged, and nothing is converted to the dollar. The CATALOGUE half: no market's prices are made by converting another's.",
+      "what_is_still_open": "The DISPLAY half: whether a new storefront may show an indicative converted price beside its own. The stricter choice of the panel, with which the market's currency does not stand in either, ships switched off."
     },
     "Q-09": {
-      "extent": "part",
+      "extent": "whole",
       "records": [
-        "Payment integrations: preserve existing Paymob and MyFatoorah"
+        "Payment integrations: preserve existing Paymob and MyFatoorah",
+        "A customer pays later through Tabby or Tamara, on the account of the company that sells (`d:466`, `d:467`, `d:468`, decisions 2 to 4)",
+        "2 | Providers of deferred payment are supported for each country and each company by itself",
+        "3 | The amount, the currency and the confirmation of a deferred payment are checked before the order is accepted",
+        "4 | A deferred payment is cancelled and refunded, in part and in whole"
       ],
-      "what_is_answered": "The existing work on both is to be examined, and an account belongs to a company and a market.",
-      "what_is_still_open": "Whether either is offered to customers, in which markets, and on whose merchant account."
+      "what_is_answered": "Built, and more than studied: both providers, each for each country and each company by itself, on the merchant account of the company that sells. The owner switches an account on in the panel as the contract with that company allows. A contract and a trial payment come before a customer sees either. It ships switched off."
     },
     "Q-10": {
       "extent": "part",
@@ -104,10 +109,12 @@
       "extent": "part",
       "records": [
         "Separate legal selling company per country",
-        "Legal, payment, taxes, shipping rules and sensitive accounts are NOT automatically inherited across companies"
+        "Legal, payment, taxes, shipping rules and sensitive accounts are NOT automatically inherited across companies",
+        "Each company numbers its own invoices, beside the order's number, from the day it names (`d:77`, decision 1)",
+        "1 | Invoices are numbered in a series of its own for each legal company"
       ],
-      "what_is_answered": "Invoices and taxes belong to the company that sells, and no company inherits another's.",
-      "what_is_still_open": "For each company: whether prices include the tax, the form of the invoice number, when a credit note is issued, and a tax adviser's approval of all three."
+      "what_is_answered": "Invoices and taxes belong to the company that sells, and no company inherits another's. Each company numbers its own invoices in a series of its own, from the day it names, beside the number of the order; what was issued before is not renumbered.",
+      "what_is_still_open": "Turning the numbering on: it ships switched off. For each company, a tax adviser's word on whether prices include the tax, on what its law asks of a number, of the day of issue and of a credit note, and on electronic invoicing."
     },
     "Q-13": {
       "extent": "part",
@@ -122,10 +129,12 @@
       "extent": "part",
       "records": [
         "Separate legal selling company per country",
-        "Never change production or merge outstanding PRs without explicit approval"
+        "Never change production or merge outstanding PRs without explicit approval",
+        "Each country keeps each kind of record for its own number of days, and nothing is removed by itself (`i:861`, R-105, decision 7)",
+        "7 | A period of retention for each country and each kind of record"
       ],
-      "what_is_answered": "Orders, invoices, balances and their legal snapshots are kept.",
-      "what_is_still_open": "How long they are kept in each country, and what a deletion erases from the customer's own record."
+      "what_is_answered": "Orders, invoices, balances and their legal snapshots are kept. How long is set per country and per kind of record in the panel, it ships without end, and nothing is removed by itself for now.",
+      "what_is_still_open": "The number of days, which needs somebody to read each country's law, and what a deletion erases from the customer's own record."
     },
     "Q-15": {
       "extent": "part",
@@ -142,19 +151,23 @@
     "Q-16": {
       "extent": "part",
       "records": [
-        "GCC-11 | Legal policies approved per country"
+        "GCC-11 | Legal policies approved per country",
+        "The legal pages of today are version 1, and nobody is said to have approved them (`i:455`, decision 6)",
+        "6 | The legal pages of today are kept as version 1"
       ],
-      "what_is_answered": "A store does not sell before its own approved texts are published, and a copied template is a draft.",
-      "what_is_still_open": "Who approves a text, and whether the seller's terms are a document of their own."
+      "what_is_answered": "A store does not sell before its own approved texts are published, and a copied template is a draft. The pages the Saudi shop serves today are its version 1, each country has versions of its own, and nobody is said to have approved a text who did not.",
+      "what_is_still_open": "Who approves a text in each country, and whether the seller's terms are a document of their own."
     },
     "Q-17": {
       "extent": "part",
       "records": [
         "GCC-14 | One staff login with multi-country/entity scopes",
-        "GCC-20 — Platform Super Admin in Flutter Seller App"
+        "GCC-20 — Platform Super Admin in Flutter Seller App",
+        "The panel's highest role signs in with a second factor (part two of the owner's decisions of 2026-12-24)",
+        "8 | Super Admin has levels 1 and 2 only, and level 3 stays shut"
       ],
-      "what_is_answered": "One login with the existing roles and a scope by country and company; the platform administrator is a separate principal and never a seller's.",
-      "what_is_still_open": "Who holds the widest scope, and whether an administrator of one company exists."
+      "what_is_answered": "One login with the existing roles and a scope by country and company; the platform administrator is a separate principal and never a seller's, has levels 1 and 2 and no third. The highest role of the panel can be asked for a second factor.",
+      "what_is_still_open": "Who holds the widest scope, and whether an administrator of one company exists. The second factor of the panel ships switched off."
     },
     "Q-18": {
       "extent": "part",
@@ -220,10 +233,11 @@
     "Q-33": {
       "extent": "part",
       "records": [
-        "Payment integrations: preserve existing Paymob and MyFatoorah"
+        "Payment integrations: preserve existing Paymob and MyFatoorah",
+        "A customer pays later through Tabby or Tamara, on the account of the company that sells (`d:466`, `d:467`, `d:468`, decisions 2 to 4)"
       ],
-      "what_is_answered": "Accounts follow the company, the market and the merchant's eligibility, and no provider is assumed to serve a country or a method.",
-      "what_is_still_open": "What each provider really covers, the contracts and the companies' identifiers."
+      "what_is_answered": "Accounts follow the company, the market and the merchant's eligibility, and no provider is assumed to serve a country or a method. What a provider agreed to with a company, its currency and its smallest and largest order, is recorded on that company's account, and the method is offered to nobody until it is.",
+      "what_is_still_open": "The contracts, the companies' identifiers and what each provider really covers. Paying later ships switched off until they are there."
     },
     "Q-34": {
       "extent": "part",
@@ -244,14 +258,15 @@
     "Q-36": {
       "extent": "part",
       "records": [
+        "11 | No branch protection, and no change of the privacy or the settings of the repositories for now.",
         "40 | Branch protection on main in all three repositories",
         {
           "document": "docs/gcc/PHASE0-B-SAUDI-REGRESSION-CI-AUTHORIZATION.md",
           "words": "protects the **existing Saudi Arabia storefront and backend behavior**"
         }
       ],
-      "what_is_answered": "The rule for `main` is approved as `BRANCH_PROTECTION.md` writes it, and the repair of the CI was authorised.",
-      "what_is_still_open": "The rule is not applied (it needs an administrator of the repositories), and the other settings and the scripts that deploy have not been read."
+      "what_is_answered": "The owner decided on 2026-12-24 that no protection of `main` is applied and no setting is changed for now, which takes back his approval of 2026-12-19. The repair of the CI was authorised and done.",
+      "what_is_still_open": "The other settings of the repositories and the scripts that deploy have not been read."
     },
     "Q-37": {
       "extent": "part",
@@ -268,10 +283,11 @@
       "records": [
         "Local pricing, not auto-FX",
         "Financial decision 9 — whether a payment a gateway cannot take in the cart's currency is refused or converted",
-        "2026-11-23 — Owner decision: per-country wallets (GCC-15)"
+        "2026-11-23 — Owner decision: per-country wallets (GCC-15)",
+        "A payment is charged in the customer's currency or in the market's, and in no third (`d:811`, D2-V1, decision 5)"
       ],
-      "what_is_answered": "The rule covers the catalogue, the payment and the wallet: none of the three may be converted. The payment half is decided and built, and it ships switched off.",
-      "what_is_still_open": "Turning the payment half on: it ships switched off, and until an operator turns it on a payment in a currency the gateway does not take is still converted, as today. And whether the rule covers the price a visitor is shown."
+      "what_is_answered": "The rule covers the catalogue, the payment and the wallet: none of the three is converted by the platform's own choice. The payment half is in force since 2026-12-24.",
+      "what_is_still_open": "Whether the rule covers the price a visitor is shown. The stricter choice of the panel, with which the market's currency does not stand in either, ships switched off."
     },
     "Q-39": {
       "extent": "part",
@@ -330,10 +346,11 @@
       "records": [
         {
           "document": "docs/gcc/DEFERRED_RISKS.md",
-          "words": "2026-11-18, the owner: no rotation, revocation or replacement now"
-        }
+          "words": "2026-12-24, the owner (decision 12, as on 2026-11-18): no rotation, revocation or replacement now"
+        },
+        "12 | Every flaw of the program that can be repaired is repaired; no key and no credential is rotated"
       ],
-      "what_is_answered": "The owner decided on 2026-11-18 to rotate, revoke and replace nothing now.",
+      "what_is_answered": "The owner decided on 2026-11-18, and again on 2026-12-24, to rotate, revoke and replace nothing now.",
       "what_is_still_open": "The risk itself, as DR-1: open, and not considered safe."
     },
     "D-06": {
@@ -388,10 +405,11 @@
       "extent": "part",
       "records": [
         "Local pricing, not auto-FX",
-        "Financial decision 9 — whether a payment a gateway cannot take in the cart's currency is refused or converted"
+        "Financial decision 9 — whether a payment a gateway cannot take in the cart's currency is refused or converted",
+        "A payment is charged in the customer's currency or in the market's, and in no third (`d:811`, D2-V1, decision 5)"
       ],
-      "what_is_answered": "The payment half, as Q-08 and Q-38 have it: to be refused and never converted. The rule is decided and built, and it ships switched off.",
-      "what_is_still_open": "Turning the payment half on: it ships switched off, and until then such a payment is still converted, as today. The rounding rule of each currency and whether Saudi prices stay without decimals (Q-07), and the display half of Q-08."
+      "what_is_answered": "The payment half, as Q-08 and Q-38 have it: the customer's currency, else the market's, else a refusal, in force since 2026-12-24.",
+      "what_is_still_open": "The rounding rule of each currency and whether Saudi prices stay without decimals (Q-07), and the display half of Q-08. The stricter choice of the panel, with which the market's currency does not stand in either, ships switched off."
     }
   },
   "records_that_answer_no_question_in_these_lists": {
@@ -521,6 +539,13 @@
     "The six companies keep one folder and one backup until a lawyer answers (`m:1015`, M2-V5)": "No numbered list asks it. It leaves the question of where a country's data may stand to a lawyer of that country.",
     "The places report 04 leaves out are supplied beside it (`m:1090`, M3-03)": "No numbered list asks it. It says how a report of another session is completed without being rewritten.",
     "The two apps are proved against a served world of the tests (`b:214`, `f:144`, `j:393`)": "No numbered list asks it. It says how the apps and the server are proved against each other without an installation.",
-    "An emulated phone counts as the device of three proofs (`f:144`, `j:393`, `m:712`)": "No numbered list asks it. It says what counts as the device of three rows that ask for one."
+    "An emulated phone counts as the device of three proofs (`f:144`, `j:393`, `m:712`)": "No numbered list asks it. It says what counts as the device of three rows that ask for one.",
+    "A gateway's word is compared with the payment, and no private key is served to a visitor (decision 12)": "No numbered list asks it. It says that a payment is settled at its own figure alone, and that no key file and no unchecked certificate is left in the code.",
+    "What was merged on 2026-12-24, on whose word, and where the old audit branch stands (`m:310`, `m:1387`, `m:1389`, decisions 9, 10, 14 and 15)": "No numbered list asks it. It says on whose word the pull requests of 2026-12-24 were merged, and where the old audit branch stands.",
+    "9 | The results of the merges and the approvals are recorded": "No numbered list asks it. It says that what was merged, and on whose word, is written down.",
+    "10 | The required reviews are carried out inside the present way of working": "No numbered list asks it. It says how reviews are carried out, and it names no reviewer.",
+    "13 | The risks the owner defers are recorded as OPEN risks": "No numbered list asks it. It says how a deferred risk is written down.",
+    "14 | The earlier engineering delegation goes on": "No numbered list asks it. It says that the delegation of 2026-12-20 stands.",
+    "15 | The old audit branch is brought up to main": "No numbered list asks it. It says what becomes of the old audit branch."
   }
 }

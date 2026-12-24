@@ -58,9 +58,9 @@ class DeferredRiskRegisterIsReachableTest extends TestCase
      * {@see self::LEFT_THE_REGISTER}.
      */
     private const RISKS_BY_WHO_DECIDED = [
-        'Decided by the owner himself' => ['DR-1', 'DR-2', 'DR-4'],
-        'Deferred under the owner\'s delegation' => ['DR-7'],
-        'Not decided, or not knowable' => ['DR-3', 'DR-5', 'DR-8'],
+        'Decided by the owner himself' => ['DR-1', 'DR-2', 'DR-3', 'DR-4', 'DR-5'],
+        'Deferred under the owner\'s delegation' => ['DR-9'],
+        'Not decided, or not knowable' => ['DR-8'],
     ];
 
     /** The words a row of the first two tables may open its status with: each is a decision, so each needs a date. */
@@ -73,9 +73,10 @@ class DeferredRiskRegisterIsReachableTest extends TestCase
      * The rows that left the register, and the SEC id the closure map now records as closed with a test.
      *
      * DR-6 deferred the integration centre's missing country scope on a reading of the wrong rule set; PR 219 and PR 228 had put the scope
-     * on `main`. Its number is not used again, so that a sentence written while it stood here cannot come to mean another risk.
+     * on `main`. DR-7 deferred the wallet of a till, which PR 249 repaired. Neither number is used again, so that a sentence written while
+     * it stood here cannot come to mean another risk.
      */
-    private const LEFT_THE_REGISTER = ['DR-6' => 'SEC-E11-17'];
+    private const LEFT_THE_REGISTER = ['DR-6' => 'SEC-E11-17', 'DR-7' => 'SEC-E20-04'];
 
     /**
      * Where each row's "where it is described" pointer leads, and the words that make that text a description of THAT risk.
@@ -116,15 +117,15 @@ class DeferredRiskRegisterIsReachableTest extends TestCase
             'path' => 'docs/gcc/SECURITY_RELEASE_PLAN.md',
             'says' => 'decision 15',
         ],
-        'DR-7' => [
-            'document' => 'closure map',
-            'path' => self::CLOSURE_MAP,
-            'says' => 'SEC-E20-04',
-        ],
         'DR-8' => [
             'document' => 'closure map',
             'path' => self::CLOSURE_MAP,
             'says' => 'NOT-RECOVERABLE',
+        ],
+        'DR-9' => [
+            'document' => 'DECISIONS.md',
+            'path' => 'docs/gcc/DECISIONS.md',
+            'says' => 'Paradox and Akandit, are still addressed without encryption',
         ],
     ];
 

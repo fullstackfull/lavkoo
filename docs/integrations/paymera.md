@@ -50,9 +50,11 @@ The callback is unauthenticated, so the controller does not trust its contents. 
 - A payment is settled by `SettlesAConfirmedPayment`, as every other gateway's is: once for a payment and once for one `rrn` of Paymera's. Where Paymera names no `rrn`, its own payment id stands for it. Only the request that settled the payment runs the success hook. A repeated callback finds the payment already paid, returns success, and neither asks Paymera nor runs the hook again. Test: `test_a_repeated_accepted_callback_runs_the_success_hook_once_and_asks_paymera_once`.
 - A pending, rejected or network-failed status never marks a payment paid and never runs the success hook. Each has a test.
 
-## What the callback does not verify
+- Where the status response states an amount (`Data.amount`), it has to be the whole figure the payment was created with. Any other one leaves the payment open and is reported to whoever watches the platform. A payment in a currency the terminal does not take is not settled either. Test: `test_a_figure_paymera_states_has_to_be_the_one_it_was_asked_for`.
 
-- The status response is not checked against the amount, the currency or the terminal. This repository documents the status response only as `ErrorCode`, `Data.status` and `Data.rrn`, so no such check was added, and a payment is settled at the figure it was created with. Paymera's own description of the response could not be found. The payments owner must confirm which fields Paymera returns; an amount and a currency among them belong in the comparison.
+## What the callback cannot verify yet
+
+- Whether Paymera states an amount at all. This repository documents the status response only as `ErrorCode`, `Data.status` and `Data.rrn`, and Paymera's own description of it could not be found, so a response without an amount is settled at the figure the payment was created with. A trial with Paymera shows which fields it returns; a currency or a terminal among them belongs in the comparison too.
 
 ## Open decision for the payments owner: amount rounding
 

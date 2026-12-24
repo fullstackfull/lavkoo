@@ -7,29 +7,31 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-7 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+5 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
 1 more are filed under a class that IS right and wait first on a decision of the owner's all the same -- `k:318`. Each says so in
 its own words, carries that sentence in the tool, and belongs in the one consolidated owner-decision report as well as here.
 
-**38 criteria are not MET.**
+**37 criteria are not MET.**
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 1 |
+| settled by the owner, and not to be done now | 4 |
+| the past, which no work changes | 1 |
+| a CI run reading a test already written | 6 |
 | the source of an add-on this repository does not hold | 0 |
-| production data, or a schema only the deployed install has | 12 |
-| a decision that is the owner's | 15 |
-| a human reviewer (legal, accounting, translation) | 6 |
+| production data, or a schema only the deployed install has | 13 |
+| a decision that is the owner's | 1 |
+| a human reviewer (legal, accounting, translation) | 8 |
 | a device, an app store or a signed build | 0 |
 | a staging or pilot environment | 4 |
 | a set of open pull requests that no longer exists | 0 |
 | one of the two app repositories | 0 |
 | a switch that ships off, or a migration not run | 0 |
 | nothing of the kinds above | 0 |
-| **total** | **38** |
+| **total** | **37** |
 
 ## Of those, closable by code — 0
 
@@ -62,13 +64,30 @@ its date.
 - names a criterion now MET: `a:211` `a:234` `a:576` `a:734` `a:779` `a:780` `b:214` `b:29` `b:363` `b:404` `b:52` `b:75` `c:353` `d:144` `d:146` `d:238` `d:241` `d:360` `d:383` `d:424` `d:614` `e:28` `e:352` `e:353` `e:375` `e:377` `e:395` `e:396` `e:397` `e:437` `e:438` `e:48` `e:49` `f:47` `g:254` `g:255` `g:298` `g:299` `g:341` `g:342` `h:105` `h:189` `h:365` `h:484` `i:113` `i:137` `i:140` `i:261` `i:285` `i:332` `i:357` `i:588` `i:589` `i:660` `i:683` `i:856` `i:858` `j:109` `j:329` `j:427` `k:206` `k:207` `k:391` `k:413` `k:451` `k:467` `k:468` `l:231` `m:1015` `m:1172` `m:1193` `m:1259` `m:1303` `m:1412` `m:24` `m:287` `m:308` `m:311` `m:427` `m:541` `m:618` `m:688` `m:780` `m:930` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
-## a CI run reading a test already written — 1
+## settled by the owner, and not to be done now — 4
 
-- `axis-a-six-country-base-and-customer-identity.md:466` — A duplicate e-mail or phone cannot be stored: a unique key exists, or a duplicate report proves none
+- `axis-l-gcc-20-super-admin.md:331` — [GCC-20 AC5] A level 3 action
+- `axis-m-security-tests-and-deployment.md:313` — A PR that needs a review cannot be merged without it
+- `axis-m-security-tests-and-deployment.md:376` — main requires a PR, the CI checks and no force push in each repository
+- `axis-m-security-tests-and-deployment.md:452` — The owner's accepted risks are recorded as accepted
 
-## production data, or a schema only the deployed install has — 12
+## the past, which no work changes — 1
+
+- `axis-m-security-tests-and-deployment.md:1387` — Each owner approval precedes the work it enables
+
+## a CI run reading a test already written — 6
+
+- `axis-d-orders-checkout-and-payments.md:77` — The invoice is numbered per entity, with Saudi order numbers unchanged
+- `axis-d-orders-checkout-and-payments.md:466` — A BNPL method is offered only where the storefront's account has it enabled for the order's currency and amount range
+- `axis-d-orders-checkout-and-payments.md:467` — A BNPL order is created only after the provider reports an authorised payment whose amount and currency match the stored payment
+- `axis-d-orders-checkout-and-payments.md:468` — Capture, cancel and partial refund are recorded per attempt and are idempotent
+- `axis-d-orders-checkout-and-payments.md:811` — No payment path falls back to USD or to the first active currency
+- `axis-i-marketing-policies-and-operations.md:861` — Each historical table
+
+## production data, or a schema only the deployed install has — 13
 
 - `axis-e-wallets-loyalty-and-financial-records.md:119` — Each row carries storefront, legal entity and currency
+- `axis-i-marketing-policies-and-operations.md:455` — The Saudi baseline pages exist as SA version 1 with their dates
 - `axis-k-flutter-seller-app.md:318` — The shipped version clears the live published minimum, so login is reachable
 - `axis-k-flutter-seller-app.md:319` — The live seller_app_version_control values and the store versions are recorded with a date
 - `axis-m-security-tests-and-deployment.md:29` — The code, engine and APP_MODE the server runs are read before any change
@@ -81,31 +100,19 @@ its date.
 - `axis-m-security-tests-and-deployment.md:998` — No migration is created and run on live data
 - `axis-m-security-tests-and-deployment.md:1152` — No migration has run on a real database
 
-## a decision that is the owner's — 15
+## a decision that is the owner's — 1
 
-- `axis-d-orders-checkout-and-payments.md:77` — The invoice is numbered per entity, with Saudi order numbers unchanged
-- `axis-d-orders-checkout-and-payments.md:466` — A BNPL method is offered only where the storefront's account has it enabled for the order's currency and amount range
-- `axis-d-orders-checkout-and-payments.md:467` — A BNPL order is created only after the provider reports an authorised payment whose amount and currency match the stored payment
-- `axis-d-orders-checkout-and-payments.md:468` — Capture, cancel and partial refund are recorded per attempt and are idempotent
-- `axis-d-orders-checkout-and-payments.md:811` — No payment path falls back to USD or to the first active currency
-- `axis-i-marketing-policies-and-operations.md:455` — The Saudi baseline pages exist as SA version 1 with their dates
-- `axis-i-marketing-policies-and-operations.md:861` — Each historical table (the audit trail, the ledgers, the stock movements and the orders) has a recorded period for which it is kept, and no job ...
-- `axis-l-gcc-20-super-admin.md:331` — [GCC-20 AC5] A level 3 action (store status switch) needs backend scope check, readiness preflight, status preconditions, confirmation and a fresh ...
-- `axis-m-security-tests-and-deployment.md:310` — An outcome is recorded where merges are decided
-- `axis-m-security-tests-and-deployment.md:313` — A PR that needs a review cannot be merged without it
-- `axis-m-security-tests-and-deployment.md:376` — main requires a PR, the CI checks and no force push in each repository
-- `axis-m-security-tests-and-deployment.md:450` — Each P0 of the security triage is closed by a named pull request with a test, or accepted by the owner
-- `axis-m-security-tests-and-deployment.md:452` — The owner's accepted risks are recorded as accepted
-- `axis-m-security-tests-and-deployment.md:1387` — Each owner approval precedes the work it enables
 - `axis-m-security-tests-and-deployment.md:1389` — README, STATUS and CLAUDE.md no longer contradict the charter, and the audit branch says the same
 
-## a human reviewer (legal, accounting, translation) — 6
+## a human reviewer (legal, accounting, translation) — 8
 
 - `axis-h-shipping-and-integrations.md:483` — The markets each channel serves are data verified against vendor documentation; QA, BH, OM accepted where the vendor serves them
 - `axis-i-marketing-policies-and-operations.md:412` — The Arabic wording of the GCC strings is approved by a native reader
 - `axis-i-marketing-policies-and-operations.md:590` — Each non-default country has a recorded independent legal review
 - `axis-k-flutter-seller-app.md:298` — A native Arabic reader has approved the 11 scan strings, including المسح versus المسح الضوئي
 - `axis-k-flutter-seller-app.md:299` — A native Arabic reader has approved the two server messages the scan can show (sa and ae files)
+- `axis-m-security-tests-and-deployment.md:310` — An outcome is recorded where merges are decided
+- `axis-m-security-tests-and-deployment.md:450` — Each P0 of the security triage is closed by a named pull request with a test, or accepted by the owner
 - `axis-m-security-tests-and-deployment.md:453` — The restricted annex is read by someone
 
 ## a staging or pilot environment — 4

@@ -69,7 +69,8 @@ Recorded once each, in the criterion's own row:
 - **Payments have no storefront column**, so the backfill cannot fill one: a schema change that belongs with the D2 payment work. **2026-12-23:** built (`payment_requests.storefront_country`), and the backfill fills it.
 - **A listing row per marketplace** (H2-17). One Amazon SKU in two marketplaces of one account is one row today; writing to the listing's
   marketplace needs that key changed. The platform refuses the ambiguous write, which is the safe half.
-- **Tabby and Tamara adapters** (Q-09, Q-33). Listed unconfirmed; no adapter until the owner names the provider and the merchant account.
+- **Tabby and Tamara adapters** (Q-09, Q-33). Listed unconfirmed; no adapter until the owner names the provider and the merchant account. **2026-12-24:** the owner chose both,
+  for each country and each company by itself, and both adapters are built and ship off. What is left is each provider's contract and a trial through its test account.
 - **The auction module** (B-04) is not in this repository at all — `Modules/` holds AI, Blog and TaxModule on this branch, on `main` and on
   `gcc/development` — so there is no auction product to scope.
 - **Branch protection on `main`** (M3-09): `repos/{owner}/{repo}/rules/branches/main` is readable and answers **0 rules for all three
@@ -110,7 +111,7 @@ Deferred, and in this order:
 - **`main`'s own CI is not green**, and 169 of the 170 pull request heads have at least one job that is not success (`CI_PER_HEAD.md`). The
   seller app has 7 heads of 22 with no run at all and the customer app 1.
 - **No staging environment exists**, so the release runbook and its rollback have never been rehearsed anywhere (M3-05, M3-06).
-- **`main` is unprotected**: no required review, no required checks, no force-push protection (DR-4).
+- **`main` is unprotected**: no required review, no required checks, no force-push protection (DR-4). **2026-12-24:** the owner keeps it so for now (his decision 11), as an open risk.
 - **No market but Saudi Arabia is active**, and no switch built in this pass changes that. Activating one is the owner's.
 - **The vendor-ledger `reference_id` type** is still open (`OPEN-VENDOR-LEDGER-REFERENCE-ID-TYPE.md`): the widening is prepared, tested and
   deliberately kept out of `database/migrations`.

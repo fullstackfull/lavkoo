@@ -8,8 +8,8 @@ repository, without asking for approval per feature or per technical decision. F
 production deploy, production data, real balance migration, activating a country before G0 closes, weakening a security
 or financial control. A pending owner decision stops its own task, never the project.
 
-**`main` of record: `1684e835`** — round 23, pull request [232](https://github.com/fullstackfull/lavkoo/pull/232), merged
-2026-12-16T23:17:58Z. This one line is where this programme states what `main` IS, so that a merge has a single place to be written down.
+**`main` of record: `13699359`** — rounds 24 to 28, pull requests 233 to [262](https://github.com/fullstackfull/lavkoo/pull/262), merged
+2026-12-24T14:56:50Z. This one line is where this programme states what `main` IS, so that a merge has a single place to be written down.
 `tests/Unit/Ci/TheHubAndStatusDescribeTodayTest` reads it and goes red unless `docs/gcc/README.md`'s opening and the "What is true
 today" section of `docs/gcc/STATUS.md` name the same head: the commit that records a merge is therefore the commit that updates all
 three. A head that WAS `main` belongs in the round section that was true when it was written, never here.
@@ -17346,3 +17346,65 @@ and `build_blocked_list.php` classifies a criterion by what its own text says. T
 docblock now records the mistake, and its "a CI run reading a test already written" class is back to **0** of 187 — five left by
 being proven and three by being filed where they belong. Counter after the flips: **359 requirements, 1,775 criteria, 1,588 MET,
 109 CODED, 78 MISSING**, in code 1,697 of 1,775 (96%), proven 1,588 of 1,775 (89%).
+
+## Round 24 to round 28 — thirty pull requests, merged on one day at `13699359` (2026-12-24)
+
+**What they were.** The rest of the master plan: the failures closed at every site of their family, the money of six countries, one account for each customer in all of them, the levels 1 and 2 of the platform
+administrator, the sales channels, the couriers, the till, the legal texts as versions, and the proof of each by CI. They stood one on the other, each on the head of the one before it, so that each could be read by itself.
+
+**The merge.** The owner's words of 2026-12-24, in this order: «ادمج انت واعمل فحص واحد اخير», «الدمج بلمين ما بينشر بس ادمج انت مثل ما حكيتلك» and, for the two apps, «ادمج التطبيقين». The thirty went into `main` from the
+lowest to the highest between 14:53:44Z and 14:56:50Z, each a true merge commit. The last pull request of the customer app ([36](https://github.com/fullstackfull/lavkooapp/pull/36), `886253ad`) and of the seller app
+([30](https://github.com/fullstackfull/lavkooappseller/pull/30), `3432d5d1`) followed within two minutes. A merge into `main` deploys nothing.
+
+**The one last check he asked for.** The run of each `main` after its last merge: the server's [51609508166](https://github.com/fullstackfull/lavkoo/actions/runs/51609508166), 70 jobs passed and 9 skipped by their own condition; the customer
+app's [51609769133](https://github.com/fullstackfull/lavkooapp/actions/runs/51609769133) and the seller app's [51609802087](https://github.com/fullstackfull/lavkooappseller/actions/runs/51609802087), every job green.
+
+| pull request | merged as | its head | commits | what it brought |
+|---|---|---|---:|---|
+| [233](https://github.com/fullstackfull/lavkoo/pull/233) | `244443a3` | `e4549630` | 193 | Rounds 24-26 - the crash families closed at every site, and the completion measured |
+| [234](https://github.com/fullstackfull/lavkoo/pull/234) | `af93a325` | `5bebec1e` | 16 | Payments settle on the gateway's own answer, stored figures reach the wallet unconverted, and merges say what they rest on (stacked on 233) |
+| [235](https://github.com/fullstackfull/lavkoo/pull/235) | `635347cd` | `e0434f50` | 29 | A second person for critical actions, and a shop that is not its country (stacked on 234) |
+| [236](https://github.com/fullstackfull/lavkoo/pull/236) | `1a15927f` | `a2258c97` | 11 | Prices, held payments, auctions and the money of old orders (draft, stacked on 235) |
+| [237](https://github.com/fullstackfull/lavkoo/pull/237) | `242069f2` | `1814d6d5` | 12 | stacked on 236: what a counter sale costs and is settled at, a company that changes its merchant, and a tested way back |
+| [238](https://github.com/fullstackfull/lavkoo/pull/238) | `78c91ea1` | `9d7aeb59` | 11 | Couriers' cash per currency, one refund per payment, a shop's books after an edit (d:145, d:241, d:467, d:468) |
+| [239](https://github.com/fullstackfull/lavkoo/pull/239) | `19dccc34` | `0c3b1578` | 13 | feat(gcc): the marketing choice at every door that opens an account, and a shop is paid from one balance into the account of its market |
+| [240](https://github.com/fullstackfull/lavkoo/pull/240) | `cb680e10` | `147597ea` | 8 | feat(loyalty): every channel earns by one rule, and a refund takes back what the order lines recorded |
+| [241](https://github.com/fullstackfull/lavkoo/pull/241) | `599d7c56` | `6bc29888` | 6 | feat(coupons): each store counts its own uses, a campaign names a coupon of each market, and a shop's own coupons stand apart |
+| [242](https://github.com/fullstackfull/lavkoo/pull/242) | `b8f64003` | `fd9c474d` | 7 | feat(sellers): a seller, a member of the staff and a key work only in the markets given to them |
+| [243](https://github.com/fullstackfull/lavkoo/pull/243) | `f8a8f328` | `97a66238` | 7 | feat(legal): the pages in force are recorded as versions, and no text promises compliance; twenty criteria proven |
+| [244](https://github.com/fullstackfull/lavkoo/pull/244) | `64233ab1` | `bbf99304` | 6 | feat(invoice): a refund of an invoiced order is given a credit note of the company that sold it |
+| [245](https://github.com/fullstackfull/lavkoo/pull/245) | `848c5fdd` | `a3d6611f` | 7 | feat(security): each of the seven critical acts can wait for a second person in the panel |
+| [246](https://github.com/fullstackfull/lavkoo/pull/246) | `df1499aa` | `636a2541` | 5 | feat(app): a price is written with its currency's decimals, and an order names the legal text its customer was shown |
+| [247](https://github.com/fullstackfull/lavkoo/pull/247) | `5fcee25d` | `9f6f18c4` | 6 | feat(channels): a product goes to a channel with the type, category and brand of that channel's own list |
+| [248](https://github.com/fullstackfull/lavkoo/pull/248) | `b1b47059` | `5843b857` | 8 | feat(channels): a sales channel account stands for one country |
+| [249](https://github.com/fullstackfull/lavkoo/pull/249) | `8c629067` | `719f9b2b` | 7 | feat(wallet): the wallet and the points of a country live in its own account |
+| [250](https://github.com/fullstackfull/lavkoo/pull/250) | `1f7829c1` | `14033feb` | 6 | feat(storefront): one market is opened and stopped from the panel alone |
+| [251](https://github.com/fullstackfull/lavkoo/pull/251) | `3bdb2f20` | `4c2af0a5` | 6 | feat(identity): one account owns each e-mail address and each phone number |
+| [252](https://github.com/fullstackfull/lavkoo/pull/252) | `87ed3318` | `eb344d54` | 8 | feat(ops): a staging shop from one command, and migrations rehearsed on a copy |
+| [253](https://github.com/fullstackfull/lavkoo/pull/253) | `02f58d23` | `9690882c` | 7 | feat(stock): each market's own warehouse holds its own products, and a courier's city list loads from a file |
+| [254](https://github.com/fullstackfull/lavkoo/pull/254) | `187d637f` | `d0d68247` | 7 | feat(shipping): an order that crosses a border names the tax it is charged, and needs a carrier |
+| [255](https://github.com/fullstackfull/lavkoo/pull/255) | `dab94496` | `2af7423e` | 5 | feat(till): an unsent sale is written off through the server, by whom the shop lets |
+| [256](https://github.com/fullstackfull/lavkoo/pull/256) | `e2c290df` | `81c1b6f2` | 4 | test(storefront): a market added by configuration is told to both apps |
+| [257](https://github.com/fullstackfull/lavkoo/pull/257) | `16d716e9` | `07c7706c` | 9 | feat(storefront): every table has a written owner, and a market keeps its own settings rows |
+| [258](https://github.com/fullstackfull/lavkoo/pull/258) | `f5b7cb6e` | `f24edec8` | 5 | docs(gcc): twenty rows proved by CI, and every finding of report 04 has its line |
+| [259](https://github.com/fullstackfull/lavkoo/pull/259) | `2a642245` | `9c53f177` | 6 | test(storefront): the two apps are proved against a served world of the tests |
+| [260](https://github.com/fullstackfull/lavkoo/pull/260) | `f41204f7` | `f7e710eb` | 7 | fix(storefront): what walking both apps from their start found on the server is corrected |
+| [261](https://github.com/fullstackfull/lavkoo/pull/261) | `310bb472` | `9ad68979` | 10 | docs(arabic): two sheets for the native reader, and two small corrections (m:311, m:930) |
+| [262](https://github.com/fullstackfull/lavkoo/pull/262) | `13699359` | `93bcb175` | 5 | docs(gcc): sixty-one criteria are proven by CI (1,732 of 1,770), none of the rest waits for code |
+
+## Round 29 — the owner's fifteen decisions close the development (2026-12-24)
+
+**What it is.** The owner answered every question that was left, in one message of the same afternoon, and asked for the code that follows from the answers and nothing beyond it. The record of each, with what was refused and how
+to undo it, is in [DECISIONS.md](./DECISIONS.md) under that day. The work stands on the branch `claude/r29-owner-closure`:
+
+- the market a visitor is served first can be moved from the panel to any country that is ready to sell, and no record changes owner;
+- a customer pays later through Tabby or Tamara, by the account and the terms of the company that sells, from the promise to the refund;
+- a payment is charged in the customer's currency or the market's, and never by itself in the dollar;
+- each company numbers its own invoices from the day it names;
+- each country names how long it keeps each kind of record, and no line of either trail can be changed;
+- the panel's highest role can be asked for a second factor;
+- what a gateway answers is checked against the payment it was asked about, no private key stands in the folder a web server hands out, and every call out of the platform checks who it speaks to.
+
+Each of them ships off or changes nothing for the shop of today, except the currency of a payment, which is in force because the owner decided it so, and the corrections of plain defects.
+
+**What is left after it** is in [FINAL_COMPLETION_DASHBOARD.md](./FINAL_COMPLETION_DASHBOARD.md), sections 3 and 7: people, servers, contracts and the acts of a launch, and no code.

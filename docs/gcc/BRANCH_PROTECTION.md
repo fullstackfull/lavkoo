@@ -1,5 +1,7 @@
 # Protecting `main`: the exact rule, for a person to apply
 
+**Not to be applied for now.** On 2026-12-24 the owner decided that no branch is protected and no setting of a repository is changed ([his decision 11](DECISIONS.md)), and that this replaces every earlier approval, the one of 2026-12-19 below included. This page is kept for the day he asks for it, and the risk stays open in [DEFERRED_RISKS.md](DEFERRED_RISKS.md) (DR-4).
+
 Register item DR-4 and requirement M1-16 of the master tracker. The owner approved this rule on 2026-12-19 ([decision 40](DECISIONS.md)). **Nothing here is applied.** Branch protection, rulesets and repository settings are not something the autonomous sessions may change (charter section 4); this file is the exact rule so that the owner, or an administrator the owner names, can apply it in a few minutes and so that the result can be checked.
 
 What is in force is read and not remembered:

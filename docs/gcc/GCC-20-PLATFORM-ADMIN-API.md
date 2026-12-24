@@ -31,7 +31,7 @@ It is a **separate principal**. It is not a seller, a seller staff member, a sel
 |---|---|---|
 | Seller owner, seller staff, seller API key | No: their tokens are never looked at here | No: no route of the seller API, and nothing a seller sends, creates a grant or a platform token |
 | Customer (Passport token or session) | No | No |
-| Admin signed in to the web panel | No: the panel session is not a credential here | Only through the sign-in of this API, and only with a grant |
+| Admin signed in to the web panel | No: the panel session is not a credential here, not even one opened with the same second factor | Only through the sign-in of this API, and only with a grant |
 | Admin with a grant | Yes, with a token from `POST /auth/login` | Already is one |
 
 How it is kept apart: its own sign-in endpoint, its own token table (`platform_admin_tokens`), its own middleware, no seller middleware, no seller table, no `Auth` guard, no
@@ -44,6 +44,9 @@ some **capabilities** (parts of the API): a viewer who is to see only the alerts
 Level 1 only reads. The only things it writes are its own session rows (sign-in, sign-out, ending a session, the time a session was last used), its sign-in challenges, the
 counters of its limits and its own audit lines. **Level 2 adds six acts of daily operations** (section 5a), each behind a capability of its own, a grant of level 2 and a second
 factor proved minutes ago. **No HTTP route can enrol, reset or weaken a second factor**: that is done only by the console commands of section 3.
+
+**The web panel can ask its highest role for the same factor** (`GCC_ADMIN_SECOND_FACTOR`, off as it ships; the owner's decisions of 2026-12-24). It is one factor with two doors: a code
+spent at one is spent at the other, the lockout counts both, and resetting it on the server ends both. The two sessions stay apart: neither opens the other.
 
 ## 2. The flag and the three states
 
