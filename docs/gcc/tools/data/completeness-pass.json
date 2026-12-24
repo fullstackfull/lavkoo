@@ -736,7 +736,7 @@
   {
    "row": "m:930",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built and on the branches under review: myfatoorah. Built and reviewed, under repair: couriers, markets."
+   "outcome": "Built, waiting for a CI run: myfatoorah, couriers, markets."
   },
   {
    "row": "m:949",

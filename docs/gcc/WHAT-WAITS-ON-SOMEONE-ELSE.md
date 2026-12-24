@@ -7,7 +7,7 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-66 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+67 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
@@ -18,10 +18,10 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 60 |
+| a CI run reading a test already written | 61 |
 | the source of an add-on this repository does not hold | 1 |
 | production data, or a schema only the deployed install has | 10 |
-| a decision that is the owner's | 17 |
+| a decision that is the owner's | 16 |
 | a human reviewer (legal, accounting, translation) | 6 |
 | a device, an app store or a signed build | 0 |
 | a staging or pilot environment | 5 |
@@ -62,7 +62,7 @@ its date.
 - names a criterion now MET: `a:211` `a:234` `a:576` `a:734` `a:779` `a:780` `b:29` `b:363` `b:404` `b:52` `c:353` `d:144` `d:146` `d:238` `d:241` `d:360` `d:383` `d:424` `d:614` `e:375` `e:395` `e:396` `e:397` `e:437` `f:47` `g:254` `g:255` `g:298` `g:299` `g:341` `g:342` `h:105` `i:113` `i:137` `i:140` `i:285` `i:589` `i:660` `i:683` `k:391` `l:231` `l:252` `l:332` `m:1172` `m:1193` `m:1259` `m:1303` `m:1412` `m:24` `m:308` `m:427` `m:541` `m:618` `m:780` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
-## a CI run reading a test already written — 60
+## a CI run reading a test already written — 61
 
 - `axis-a-six-country-base-and-customer-identity.md:62` — An operator opens or closes one market without editing code and without touching the others -- **closing** is met outright: `gcc:storefront:state ...
 - `axis-a-six-country-base-and-customer-identity.md:230` — Every table and model has a recorded owner scope, and relations use storefront, entity or existing relations with a written reason, not a blanket ...
@@ -122,6 +122,7 @@ its date.
 - `axis-m-security-tests-and-deployment.md:712` — Seller app GCC context passes its CI; a device run confirms caches and chooser
 - `axis-m-security-tests-and-deployment.md:757` — Stock pools, publications and the own-warehouse authority are per country; two countries' accounts publishing one SKU never exceed each stock
 - `axis-m-security-tests-and-deployment.md:758` — Channel orders land in the right country's inventory and follow the sale rule
+- `axis-m-security-tests-and-deployment.md:930` — Integrations
 - `axis-m-security-tests-and-deployment.md:1015` — All of it is audited for SIX markets, not one
 - `axis-m-security-tests-and-deployment.md:1090` — Each finding names a file, a line and VERIFIED or INFERRED
 
@@ -142,7 +143,7 @@ its date.
 - `axis-m-security-tests-and-deployment.md:998` — No migration is created and run on live data
 - `axis-m-security-tests-and-deployment.md:1152` — No migration has run on a real database
 
-## a decision that is the owner's — 17
+## a decision that is the owner's — 16
 
 - `axis-d-orders-checkout-and-payments.md:77` — The invoice is numbered per entity, with Saudi order numbers unchanged
 - `axis-d-orders-checkout-and-payments.md:466` — A BNPL method is offered only where the storefront's account has it enabled for the order's currency and amount range
@@ -158,7 +159,6 @@ its date.
 - `axis-m-security-tests-and-deployment.md:376` — main requires a PR, the CI checks and no force push in each repository
 - `axis-m-security-tests-and-deployment.md:450` — Each P0 of the security triage is closed by a named pull request with a test, or accepted by the owner
 - `axis-m-security-tests-and-deployment.md:452` — The owner's accepted risks are recorded as accepted
-- `axis-m-security-tests-and-deployment.md:930` — Integrations
 - `axis-m-security-tests-and-deployment.md:1387` — Each owner approval precedes the work it enables
 - `axis-m-security-tests-and-deployment.md:1389` — README, STATUS and CLAUDE.md no longer contradict the charter, and the audit branch says the same
 

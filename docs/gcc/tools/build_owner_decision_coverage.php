@@ -136,7 +136,6 @@ const ANSWERED_BY = [
     'm:376' => 'branch-protection',
     'm:450' => 'security-annex',
     'm:452' => 'security-annex',
-    'm:930' => 'd18',
     'm:1387' => 'authorization-branches',
     'm:1389' => 'audit-branch',
 ];

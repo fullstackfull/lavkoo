@@ -2215,9 +2215,9 @@ Taken on 2026-12-22 under the owner's delegation of 2026-12-20. It completes bot
 
 **What an operator does.** Run migrations `2027_02_22_100000` and `2027_02_22_100100`. Until then everything travels on the platform-wide account, as today.
 
-**What stays open.** Which carriers serve the five other countries, and under which company (Q-33). A marketplace order reads the platform-wide account still. An account can be switched off and not removed.
+**What stays open.** Which carriers serve the five other countries, and under which company (Q-33). An account can be switched off and not removed. Since 2026-12-24 a marketplace order is under the same rule: its lines are placed under the account of the market that sells the goods, and it waits until that account's own list knows the product.
 
-**Proof.** `EachCountrysParcelsTravelOnItsOwnAccountTest`, `ASaudiShipmentTravelsAsItDidTest`, `AWebhookSpeaksForOneAccountTest`, `EachAccountKeepsItsOwnListsTest`, `ACountrysAccountOnThePanelTest`, `AShipmentIsStampedWithItsOrdersCurrencyTest`, `TheAccountMigrationsForgetNoAccountTest`, `WhatACourierIsPaidInTest`, on SQLite and MariaDB, over faked HTTP.
+**Proof.** `EachCountrysParcelsTravelOnItsOwnAccountTest`, `ASaudiShipmentTravelsAsItDidTest`, `AWebhookSpeaksForOneAccountTest`, `EachAccountKeepsItsOwnListsTest`, `ACountrysAccountOnThePanelTest`, `AShipmentIsStampedWithItsOrdersCurrencyTest`, `TheAccountMigrationsForgetNoAccountTest`, `WhatACourierIsPaidInTest`, `ChannelOrderLandsInItsMarketTest`, on SQLite and MariaDB, over faked HTTP.
 
 ### A critical action of the panel asks again and, by the shop's policy, a second person approves it (`g:297`)
 
