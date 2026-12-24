@@ -3,6 +3,7 @@
 **Opened** 2026-12-01, round 10, track H/A/C, branch `gcc/r10-hac`.
 **Severity** a market the shop has opened is choosable and not enterable; the customer is not told.
 **Status** measured, not repaired. The code is `fullstackfull/lavkooapp`, not this track's and not this repository's.
+**Since then** repaired in round 11, and on 2026-12-23 a seventh market answered by the real routes was read by both apps (`a:431`, `docs/gcc/a-seventh-market/`). What follows is kept as it was measured.
 
 ## What was measured
 

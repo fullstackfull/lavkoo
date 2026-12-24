@@ -254,6 +254,9 @@
         "docs/gcc/OPEN-PUSH-TOPIC-CASE-MISMATCH.md": {
             "i:113": "The topics Saudi apps already hold keep receiving messages ("
         },
+        "docs/gcc/OPEN-SEVENTH-MARKET-CHOICE-REVERTS.md": {
+            "a:431": "The apps learn their markets FROM the backend, not from a li"
+        },
         "docs/gcc/OWNER-DECISIONS-CLOSURE-REPORT.md": {
             "a:211": "A Storefront has an identity distinct from its Country (The ",
             "a:234": "Ledgers, coupons, banners, shipping methods, flash deals and",
