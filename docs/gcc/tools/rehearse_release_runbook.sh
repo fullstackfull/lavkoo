@@ -111,7 +111,43 @@ state() {
   done
 }
 expect 0 "$(sql -e 'SHOW TABLES' | wc -l | tr -d ' ')" 'tables in the database before'
-plant() { sql < "$REPO/docs/gcc/tools/data/release-runbook-world.sql"; }
+plant() {
+  sql <<'INVENTED_SHOP'
+-- An invented shop. Nobody in it exists.
+-- It holds the three tables the release's migrations empty, with rows of every kind they must take and every kind they must leave,
+-- and a customer, an order and its line, which nothing in the runbook may change.
+CREATE TABLE migrations (id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, migration VARCHAR(191) NOT NULL, batch INT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE business_settings (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, type VARCHAR(50) NOT NULL, value LONGTEXT NULL, created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE phone_or_email_verifications (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, phone_or_email VARCHAR(191) NULL, token VARCHAR(191) NULL, otp_hit_count TINYINT NOT NULL DEFAULT 0, is_temp_blocked TINYINT(1) NOT NULL DEFAULT 0, temp_block_time TIMESTAMP NULL, created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE password_resets (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, identity VARCHAR(191) NOT NULL, token VARCHAR(191) NOT NULL, otp_hit_count TINYINT NOT NULL DEFAULT 0, is_temp_blocked TINYINT(1) NOT NULL DEFAULT 0, temp_block_time TIMESTAMP NULL, user_type VARCHAR(191) NOT NULL DEFAULT 'customer', created_at TIMESTAMP NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE sellers (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, f_name VARCHAR(30) NULL, l_name VARCHAR(30) NULL, email VARCHAR(80) NOT NULL UNIQUE, password VARCHAR(80) NULL, status VARCHAR(15) NOT NULL DEFAULT 'pending', remember_token VARCHAR(100) NULL, created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE users (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, f_name VARCHAR(255) NULL, l_name VARCHAR(255) NULL, phone VARCHAR(25) NULL, email VARCHAR(80) NULL, password VARCHAR(80) NULL, is_active TINYINT(1) NOT NULL DEFAULT 1, temporary_token VARCHAR(191) NULL, wallet_balance DECIMAL(24,3) NULL, created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE orders (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, customer_id VARCHAR(15) NULL, order_status VARCHAR(50) NOT NULL DEFAULT 'pending', payment_status VARCHAR(15) NOT NULL DEFAULT 'unpaid', order_amount DOUBLE NOT NULL DEFAULT 0, order_note TEXT NULL, created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL) ENGINE=InnoDB AUTO_INCREMENT=100001 DEFAULT CHARSET=utf8mb4;
+CREATE TABLE order_details (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, order_id BIGINT UNSIGNED NULL, product_id BIGINT UNSIGNED NULL, qty INT NOT NULL DEFAULT 0, price DOUBLE NOT NULL DEFAULT 0, digital_file_after_sell VARCHAR(191) NULL, CONSTRAINT order_details_order_id_foreign FOREIGN KEY (order_id) REFERENCES orders (id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE products (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, name VARCHAR(80) NULL, slug VARCHAR(120) NULL, status TINYINT(1) NOT NULL DEFAULT 1, digital_file_ready VARCHAR(191) NULL, digital_file_ready_storage_type VARCHAR(20) NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE digital_product_variations (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, product_id BIGINT UNSIGNED NULL, file VARCHAR(191) NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE storages (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, data_type VARCHAR(255) NOT NULL, data_id VARCHAR(100) NOT NULL, `key` VARCHAR(191) NULL, value VARCHAR(255) NOT NULL, created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE addon_settings (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, key_name VARCHAR(191) NOT NULL, live_values LONGTEXT NULL, test_values LONGTEXT NULL, settings_type VARCHAR(191) NOT NULL, mode VARCHAR(20) NOT NULL DEFAULT 'live', is_active TINYINT(1) NOT NULL DEFAULT 1, additional_data LONGTEXT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO migrations (migration, batch) VALUES ('2014_10_12_000000_create_users_table', 1), ('2014_10_12_100000_create_password_resets_table', 1);
+INSERT INTO business_settings (type, value, created_at, updated_at) VALUES ('company_name', 'Rehearsal shop', '2026-11-01 08:00:00', '2026-11-01 08:00:00'),
+  ('push_notification_key', '{"type":"service_account","project_id":"rehearsal","client_email":"nobody@rehearsal.invalid","private_key":"none"}', '2026-11-01 08:00:00', '2026-11-01 08:00:00');
+INSERT INTO phone_or_email_verifications (phone_or_email, token, created_at, updated_at) VALUES
+  ('first@rehearsal.invalid', 'code-one', '2026-11-01 08:00:00', '2026-11-01 08:00:00'), ('second@rehearsal.invalid', 'code-two', '2026-11-01 08:00:00', '2026-11-01 08:00:00');
+INSERT INTO password_resets (identity, token, user_type, created_at) VALUES
+  ('first@rehearsal.invalid', 'proof-customer', 'customer', '2026-11-01 08:00:00'), ('courier@rehearsal.invalid', 'proof-courier', 'delivery_man', '2026-11-01 08:00:00'),
+  ('shop@rehearsal.invalid', 'proof-seller', 'seller', '2026-11-01 08:00:00'), ('employee@rehearsal.invalid', 'proof-admin', 'admin', '2026-11-01 08:00:00');
+INSERT INTO sellers (f_name, l_name, email, password, status, remember_token, created_at, updated_at) VALUES
+  ('Shop', 'One', 'shop@rehearsal.invalid', 'not-a-hash', 'approved', 'remembered', '2026-11-01 08:00:00', '2026-11-01 08:00:00'),
+  ('Shop', 'Two', 'other@rehearsal.invalid', 'not-a-hash', 'approved', NULL, '2026-11-01 08:00:00', '2026-11-01 08:00:00');
+INSERT INTO users (f_name, l_name, email, password, wallet_balance, created_at, updated_at) VALUES ('عميل', 'تجريبي', 'first@rehearsal.invalid', 'not-a-hash', 12.500, '2026-11-01 08:00:00', '2026-11-01 08:00:00');
+INSERT INTO products (name, slug, digital_file_ready, digital_file_ready_storage_type) VALUES ('منتج تجريبي', 'rehearsal-product', 'rehearsal.pdf', 'public');
+INSERT INTO orders (customer_id, order_amount, order_note, created_at, updated_at) VALUES ('1', 100.25, 'ملاحظة', '2026-11-01 09:00:00', '2026-11-01 09:00:00');
+INSERT INTO order_details (order_id, product_id, qty, price) VALUES (100001, 1, 1, 100.25);
+-- `route:list` builds every controller, and Paytm's stops without a row of its own. This one is switched off and holds nothing.
+INSERT INTO addon_settings (key_name, live_values, test_values, settings_type, mode, is_active) VALUES ('paytm', '{"merchant_key": "", "merchant_id": "", "merchant_website_link": ""}', '{"merchant_key": "", "merchant_id": "", "merchant_website_link": ""}', 'payment_config', 'test', 0);
+INVENTED_SHOP
+}
 run 'Plant the invented shop in the empty database' plant
 SOLD="$APP/storage/app/public/product/digital-product/rehearsal.pdf"
 mkdir -p "$(dirname "$SOLD")" && echo 'a file a customer paid for' > "$SOLD"

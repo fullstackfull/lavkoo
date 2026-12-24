@@ -23,13 +23,18 @@ trait ServesTheWorldOfATest
 
     private ?string $folderOfItsOwn = null;
 
+    /** Asked before the world is built: on a database server its tables would stay behind for the tests that follow. */
+    protected function onlyWhereAWorldCanBeServed(): void
+    {
+        if (DB::connection()->getDriverName() !== 'sqlite') {
+            $this->markTestSkipped('A world is served from the file SQLite writes; on a database server the same questions are asked by the tests of each route.');
+        }
+    }
+
     /** @param array<string, string> $switches the environment an operator would give this installation */
     protected function keepThisWorld(array $switches): string
     {
         $connection = DB::connection();
-        if ($connection->getDriverName() !== 'sqlite') {
-            $this->markTestSkipped('A world is served from the file SQLite writes; on a database server the same questions are asked by the tests of each route.');
-        }
         if ($connection->getDatabaseName() !== ':memory:') {
             throw new RuntimeException('Only a world built in memory is copied and served.');
         }
