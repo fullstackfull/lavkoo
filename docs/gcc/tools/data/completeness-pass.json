@@ -346,7 +346,7 @@
   {
    "row": "h:483",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: channelmaps. Waits outside the repositories for three vendors' public pages, read by a person."
+   "outcome": "The code half is built. Waits outside the repositories for three vendors' public pages, read by a person."
   },
   {
    "row": "h:484",
@@ -361,17 +361,17 @@
   {
    "row": "h:751",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: channelmaps."
+   "outcome": "Built, waiting for a CI run: channelmaps."
   },
   {
    "row": "h:752",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: channelmaps."
+   "outcome": "Built, waiting for a CI run: channelmaps."
   },
   {
    "row": "h:753",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: channelmaps."
+   "outcome": "Built, waiting for a CI run: channelmaps."
   },
   {
    "row": "i:113",

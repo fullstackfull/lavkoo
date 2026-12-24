@@ -90,7 +90,7 @@ const PROPOSALS = [
             TEXT,
     ],
     'The markets each channel serves are data verified against ve' => [
-        'reviewer' => 'NOT law, accounting or translation -- whoever holds the channel accounts, reading each vendor\'s own published marketplace list',
+        'reviewer' => 'NOT law, accounting or translation -- a person with a browser, reading each vendor\'s own public page',
         'packet' => 'NONE',
         'proposal' => <<<'TEXT'
             The data half is built: each channel's served markets are data on `sales_channels`, `ChannelSettings::marketsOf()` is the
@@ -333,7 +333,7 @@ $register = <<<HEADER
     The blocked list calls this class "a human reviewer (legal, accounting, translation)". Measured against the fourteen rows it held then,
     that parenthetical is right for ten and loose for four, which was recorded here rather than quietly ignored:
 
-    - `h:483` needs whoever holds the channel accounts to read a vendor's published marketplace list.
+    - `h:483` needs a person with a browser to read three vendors' public pages; no seller account is needed.
     - `m:451` needs the authors of the original security stages, or the holder of the restricted annex.
     - `m:453` needs that annex to exist before anyone can read it.
     - `m:1090` needs another Claude account's agreement about their own audit report.

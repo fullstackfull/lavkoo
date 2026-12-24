@@ -12,6 +12,7 @@ use App\Services\SalesChannels\Contracts\ChannelConnector;
 use App\Services\SalesChannels\Contracts\ConfirmsShipments;
 use App\Services\SalesChannels\Contracts\CreatesListings;
 use App\Services\SalesChannels\Contracts\DescribesListingRequirements;
+use App\Services\SalesChannels\Contracts\ListsProductTypes;
 use App\Services\SalesChannels\Contracts\PublishesStockAndPrices;
 use App\Services\SalesChannels\Contracts\ReadsOrders;
 use App\Services\SalesChannels\Contracts\ReadsRecipient;
@@ -65,7 +66,7 @@ use RuntimeException;
  *
  * FBN stock is noon's own, held in a noon fulfilment centre, fulfilled and returned by noon. It must never enter the shared pool, exactly as Amazon FBA does not.
  */
-class NoonConnector implements ChannelConnector, ConfirmsShipments, CreatesListings, DescribesListingRequirements, PublishesStockAndPrices, ReadsOrders, ReadsRecipient
+class NoonConnector implements ChannelConnector, ConfirmsShipments, CreatesListings, DescribesListingRequirements, ListsProductTypes, PublishesStockAndPrices, ReadsOrders, ReadsRecipient
 {
     public function __construct(
         private readonly NoonClient $client,
@@ -281,6 +282,13 @@ class NoonConnector implements ChannelConnector, ConfirmsShipments, CreatesListi
         ), static fn (string $code): bool => $code !== ''));
     }
 
+    /** noon's categories have a code and no other name. */
+    public function productTypes(SalesChannelAccount $account): array
+    {
+        $codes = $this->categories($account);
+
+        return array_combine($codes, $codes);
+    }
 
     // ---- the catalogue: putting a product on noon ---------------------------------------------------------------
 

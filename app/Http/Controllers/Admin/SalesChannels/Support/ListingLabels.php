@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\SalesChannels\Support;
 use App\Http\Controllers\Admin\SalesChannels\ChannelLabels;
 use App\Models\ChannelListingDraft;
 use App\Services\SalesChannels\Exceptions\ChannelUnavailableException;
+use App\Services\SalesChannels\Listings\ListingDraftService;
 use App\Services\SalesChannels\Listings\ListingPublisher;
 use App\Services\SalesChannels\Listings\ProductListingReadiness;
 use App\Services\SalesChannels\Listings\RegulatedProductGate;
@@ -28,7 +29,7 @@ final class ListingLabels
         'listing_publishing_off', 'product_sync_capability_off', 'product_writes_approval_missing', 'channel_cannot_create_listings',
         'draft_without_a_product', 'draft_without_our_own_sku', 'listing_already_submitted', 'listing_already_accepted',
         // What the draft itself is missing.
-        'listing_product_type_missing', 'product_data_not_ready', 'listing_requirements_unknown', 'listing_fields_missing',
+        'listing_product_type_missing', ListingDraftService::TYPE_NOT_ON_THE_LIST, 'product_data_not_ready', 'listing_requirements_unknown', 'listing_fields_missing',
         'listing_has_nothing_to_send_that_is_not_an_offer',
         // The pharmacy gate.
         RegulatedProductGate::NEEDS_CLEARANCE, RegulatedProductGate::CLASSIFICATION_MISSING, RegulatedProductGate::CLEARANCE_NOT_PERMITTED,

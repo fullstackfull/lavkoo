@@ -46,6 +46,7 @@ final class AmazonOperations
             'amazon.listing_get' => Ops::read(capabilities: $listings),
             'amazon.catalog_search' => Ops::read(capabilities: $listings),
             'amazon.product_type_definition' => Ops::read(capabilities: $listings),
+            'amazon.product_types_search' => Ops::read(capabilities: $listings),
             // A PATCH that submits nothing: Amazon checks the patch and answers VALID or INVALID. It is still a PATCH with the real values in it, so every write gate applies to it (a
             // rehearsal logs it and sends nothing; without the switches and the approval it is never sent), and the transport refuses it without mode=VALIDATION_PREVIEW.
             // It serves the price and quantity writes alone, so it is on their side of a market's stop.

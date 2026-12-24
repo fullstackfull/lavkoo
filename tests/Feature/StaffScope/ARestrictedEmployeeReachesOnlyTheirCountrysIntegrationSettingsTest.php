@@ -25,6 +25,7 @@ use App\Models\PaymentGatewayAccount;
 use App\Models\SalesChannelAccount;
 use App\Services\Payments\GatewayAccountSecrets;
 use App\Services\SalesChannels\ChannelAccountService;
+use App\Services\SalesChannels\Listings\ChannelTaxonomyMap;
 use App\Services\SalesChannels\Support\ChannelCredentialStore;
 use App\Services\Staff\StaffGatewayRoutes;
 use App\Services\Staff\StaffIntegrationRoutes;
@@ -112,6 +113,11 @@ class ARestrictedEmployeeReachesOnlyTheirCountrysIntegrationSettingsTest extends
         $this->installTheCompanyAndAccountTables();
         $this->buildOdooSchema();
         $this->turnCompanyAccountsOn();
+        foreach (glob(database_path('migrations/*channel_taxonom*.php')) as $migration) {
+            (require $migration)->up();
+        }
+        config(['gcc.sales_channels.taxonomy_mapping.enabled' => true]);
+        app(ChannelTaxonomyMap::class)->forget();
         Http::fake();
 
         DB::table('admin_roles')->insert(['id' => 40, 'name' => 'Integrations', 'module_access' => json_encode(['3rd_party_setup', 'sales_channels', 'operational_costs']), 'status' => 1]);
@@ -405,6 +411,7 @@ class ARestrictedEmployeeReachesOnlyTheirCountrysIntegrationSettingsTest extends
             'ChannelAccountOperationsController@webhook' => ['POST', $channel('webhook'), []],
             'ChannelAccountOperationsController@listWebhooks' => ['POST', $channel('webhook.list'), []],
             'ChannelAccountOperationsController@lookup' => ['POST', $channel('lookup', ['kind' => 'carrier-codes']), []],
+            'ChannelAccountOperationsController@productTypes' => ['POST', $channel('product-types'), []],
             // Answered by its own form for a field left out: a whole one signs in to noon first, which is not what is asked here.
             'ChannelAccountOperationsController@addGroupMembers' => ['POST', route('admin.sales-channels.accounts.product-group.members', ['account' => $rows['noon']]), ['group_ref' => 'g']],
 

@@ -3,7 +3,9 @@
 namespace Tests\Feature\SalesChannels;
 
 use App\Services\SalesChannels\Listings\ChannelTaxonomyMap;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * The taxonomy screen: the one surface that can WRITE what our categories, brands and product types are called on a channel
@@ -40,6 +42,9 @@ class AdminChannelTaxonomyScreenTest extends AdminSalesChannelsTestCase
         'no_taxonomy_mappings_yet', 'no_taxonomy_mappings_yet_help', 'channel_taxonomy_mapping_recorded',
         'channel_taxonomy_mapping_not_recorded', 'channel_taxonomy_mapping_forgotten', 'channel_taxonomy_mapping_not_found',
         'choose_the_channels_product_type', 'the_channels_product_type_from_the_list_help',
+        'the_channels_own_product_types', 'the_channels_own_product_types_help', 'read_the_channels_product_types', 'the_channels_product_types_were_never_read',
+        'the_channels_product_types_were_read_on', 'channel_product_types_read', 'channel_product_types_could_not_be_read', 'a_channel_that_takes_a_brand_by_name_help',
+        'listing_product_type_not_on_the_channels_list', 'the_product_type_is_chosen_in_its_own_place',
     ];
 
     /** The locales this platform ships words for. The other four `resources/lang` directories carry none of this module's text. */
@@ -56,6 +61,16 @@ class AdminChannelTaxonomyScreenTest extends AdminSalesChannelsTestCase
         // The reader is a singleton and answers each question once per process, so a test that records a mapping mid-process has to be
         // able to ask again. `record()` forgets for the caller; this clears what the screen's own first read may have cached.
         app(ChannelTaxonomyMap::class)->forget();
+
+        // The store's own category and brand the form names: an id of neither is refused.
+        if (!Schema::hasTable('brands')) {
+            Schema::create('brands', static function (Blueprint $table): void {
+                $table->id();
+                $table->string('name')->nullable();
+            });
+        }
+        DB::table('categories')->insert(['id' => self::OUR_CATEGORY, 'name' => 'Skin care']);
+        DB::table('brands')->insert(['id' => 7, 'name' => 'Panadol']);
     }
 
     /**

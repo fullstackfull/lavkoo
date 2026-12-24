@@ -13,6 +13,7 @@ use App\Services\SalesChannels\Contracts\ChannelConnector;
 use App\Services\SalesChannels\Contracts\ConfirmsShipments;
 use App\Services\SalesChannels\Contracts\CreatesListings;
 use App\Services\SalesChannels\Contracts\DescribesListingRequirements;
+use App\Services\SalesChannels\Contracts\ListsProductTypes;
 use App\Services\SalesChannels\Contracts\PublishesStockAndPrices;
 use App\Services\SalesChannels\Contracts\ReadsFinances;
 use App\Services\SalesChannels\Contracts\ReadsListings;
@@ -49,7 +50,7 @@ use RuntimeException;
  *
  * Product V1 and Order V1 are not used anywhere: Trendyol retired them in 2026.
  */
-class TrendyolConnector implements ChannelConnector, ReadsListings, ReadsOrders, ReadsRecipient, ReadsReturns, ReadsFinances, PublishesStockAndPrices, ReportsPublishResults, ConfirmsShipments, DescribesListingRequirements, CreatesListings, ResolvesChannelBrands
+class TrendyolConnector implements ChannelConnector, ReadsListings, ReadsOrders, ReadsRecipient, ReadsReturns, ReadsFinances, PublishesStockAndPrices, ReportsPublishResults, ConfirmsShipments, DescribesListingRequirements, ListsProductTypes, CreatesListings, ResolvesChannelBrands
 {
     private const MILLISECONDS_PER_DAY = 86_400_000;
 
@@ -686,6 +687,40 @@ class TrendyolConnector implements ChannelConnector, ReadsListings, ReadsOrders,
     }
 
     /**
+     * Trendyol's categories by id, each named with the path that leads to it. Only the last level: a category that has others under it takes no product.
+     *
+     * The address and the shape of the answer (`categories[]` of `id`, `name`, `subCategories[]`) are NOT YET CONFIRMED against Trendyol's documentation
+     * (docs/sales-channels/api-reference.md). An answer of another shape names no category, and that is reported as a list that could not be read.
+     */
+    public function productTypes(SalesChannelAccount $account): array
+    {
+        $response = $this->client->call($account, 'trendyol.categories', 'GET', '/product/product-categories', capability: IntegrationCapability::ProductSync);
+        $this->assertOk($response, 'Trendyol category list');
+
+        return $this->lastLevelOf((array) $response->get('categories', []));
+    }
+
+    /**
+     * @param array<mixed> $categories
+     * @return array<int|string, string>
+     */
+    private function lastLevelOf(array $categories, string $path = ''): array
+    {
+        $found = [];
+        foreach ($categories as $category) {
+            $name = is_array($category) ? trim((string) ($category['name'] ?? '')) : '';
+            $id = is_array($category) ? trim((string) ($category['id'] ?? '')) : '';
+            if ($id === '' || $name === '') {
+                continue;
+            }
+            $under = (array) ($category['subCategories'] ?? []);
+            $found += $under === [] ? [$id => $path . $name] : $this->lastLevelOf($under, $path . $name . ' > ');
+        }
+
+        return $found;
+    }
+
+    /**
      * Trendyol's own brands whose name matches. `GET /product/brands/by-name?name=` — a bare JSON array of `{id, name, luxe}`, which is the shape the documentation shows.
      *
      * It is the by-name call and not the paged full list: the list endpoint's response envelope is NOT in the documentation (the pages give only its `page` and `size`
@@ -751,7 +786,7 @@ class TrendyolConnector implements ChannelConnector, ReadsListings, ReadsOrders,
      * submission comes back as ACCEPTED_FOR_PROCESSING, which is what makes `ListingPublisher` ask again instead of reporting a success nobody confirmed.
      *
      * The barcode is the identity of a Trendyol product, so it is required here: without one the call would make a product nothing can ever be matched to, and a second
-     * attempt would make another.
+     * attempt would make another. The category is the draft's product type, and it wins over a field of that name a person typed.
      *
      * @param array<string, mixed> $attributes
      */
@@ -763,13 +798,17 @@ class TrendyolConnector implements ChannelConnector, ReadsListings, ReadsOrders,
         if ($barcode === '') {
             return ListingSubmission::rejected(['barcode_is_required_by_trendyol']);
         }
+        $category = trim((string) $draft->product_type);
+        if ($category === '') {
+            return ListingSubmission::rejected(['category_is_required_by_trendyol']);
+        }
 
         $response = $this->client->call(
             $account,
             'trendyol.products_create',
             'POST',
             "/product/sellers/{$seller}/v2/products",
-            json: ['items' => [$attributes + ['barcode' => $barcode]]],
+            json: ['items' => [['categoryId' => ctype_digit($category) ? (int) $category : $category] + $attributes + ['barcode' => $barcode]]],
             capability: IntegrationCapability::ProductSync,
             scope: ChannelOperations::SCOPE_PRODUCT_WRITES,
         );

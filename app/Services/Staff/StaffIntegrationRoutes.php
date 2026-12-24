@@ -163,6 +163,7 @@ final class StaffIntegrationRoutes
             'webhook' => ['account.route:account'],
             'listWebhooks' => ['account.route:account'],
             'lookup' => ['account.route:account'],
+            'productTypes' => ['account.route:account'],
             'addGroupMembers' => ['account.route:account'],
         ],
         // What waits for a person across every integration. The list and its counts are narrowed where they are read (AttentionCollector),

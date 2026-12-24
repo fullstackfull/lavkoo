@@ -164,6 +164,8 @@ class SaudiRouteSurfaceTest extends TestCase
         // i:357, the coupon a campaign names in each market. Both are a 404 while the setting is off, as it ships.
         'GET admin/commerce/campaigns/{id}/coupons | admin.commerce.campaigns.coupons.index',
         'POST admin/commerce/campaigns/{id}/coupons | admin.commerce.campaigns.coupons.update',
+        // h:753, one account's list of its channel's own product types, read from the channel. A 404 while the taxonomy switch is off, as it ships.
+        'POST admin/sales-channels/accounts/{account}/product-types | admin.sales-channels.accounts.product-types',
     ];
 
     /**

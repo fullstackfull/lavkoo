@@ -320,6 +320,8 @@ class StaffRealViewsTest extends TestCase
             'markets' => ['SA', 'KW'],
             'everyMarket' => \App\Services\SalesChannels\Listings\ChannelTaxonomyMap::EVERY_MARKET,
             'isRead' => false,
+            'typeLists' => [],
+            'typeChoices' => [],
         ]))->middleware(['web', 'admin']);
         $this->signInAsKuwaitEmployee();
 

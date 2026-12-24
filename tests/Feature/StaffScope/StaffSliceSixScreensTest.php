@@ -22,6 +22,7 @@ use App\Services\SalesChannels\ChannelAccountService;
 use App\Services\Staff\StaffCostRoutes;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffIntegrationRoutes;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
@@ -398,6 +399,13 @@ class StaffSliceSixScreensTest extends AdminPagesTestCase
     public function test_a_mapping_of_the_employees_own_market_is_theirs_to_record_and_to_forget(): void
     {
         $this->buildTheTaxonomyTable();
+        if (!Schema::hasTable('brands')) {
+            Schema::create('brands', static function (Blueprint $table): void {
+                $table->id();
+                $table->string('name')->nullable();
+            });
+        }
+        DB::table('brands')->updateOrInsert(['id' => 7], ['name' => 'Panadol']);
 
         $this->asKuwaitHand()->post(route('admin.sales-channels.taxonomy.store'), $this->mappingForm(market: 'KW'))->assertRedirect();
         $recorded = (int) DB::table('channel_taxonomy_mappings')->where('market', 'KW')->value('id');

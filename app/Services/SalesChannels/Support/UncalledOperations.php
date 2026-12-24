@@ -67,9 +67,6 @@ final class UncalledOperations
 
 
             // ---- Trendyol: lookups nothing asks for yet ----------------------------------------------------------
-            // Category attributes ARE read (that is `category_attributes`); the category TREE is not, because a listing is
-            // created against a category a person chose on the product screen rather than browsed here.
-            'trendyol.categories' => ['kind' => self::NOT_BUILT, 'why' => 'trendyol_category_tree_is_not_browsed_here'],
             'trendyol.product_by_barcode' => ['kind' => self::NOT_BUILT, 'why' => 'trendyol_single_barcode_lookup_is_not_used'],
             // Archiving and unlocking a product. Both change a listing's life and neither is reachable from a screen yet.
             'trendyol.products_archive' => ['kind' => self::NOT_BUILT, 'why' => 'trendyol_archiving_has_no_screen'],

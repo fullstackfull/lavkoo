@@ -19,7 +19,7 @@ the reviewer: write the proposal in full, mark it awaiting human review, and say
 The blocked list calls this class "a human reviewer (legal, accounting, translation)". Measured against the fourteen rows it held then,
 that parenthetical is right for ten and loose for four, which was recorded here rather than quietly ignored:
 
-- `h:483` needs whoever holds the channel accounts to read a vendor's published marketplace list.
+- `h:483` needs a person with a browser to read three vendors' public pages; no seller account is needed.
 - `m:451` needs the authors of the original security stages, or the holder of the restricted annex.
 - `m:453` needs that annex to exist before anyone can read it.
 - `m:1090` needs another Claude account's agreement about their own audit report.
@@ -31,7 +31,7 @@ cannot read for them, which is the class the list is really drawing, so the rows
 | criterion | what it asks | who must read it | packet | state |
 |---|---|---|---|---|
 | [`e:119`](#e119) | Each row carries storefront, legal entity and currency | accounting or finance, for the books these columns are the books of | R6 (legal and finance: the GCC money and the selling companies) | بانتظار مراجعة بشرية |
-| [`h:483`](#h483) | The markets each channel serves are data verified against vendor documentation; QA, BH, OM accepted where the vendor serves them ... | NOT law, accounting or translation -- whoever holds the channel accounts, reading each vendor's own published marketplace list | NONE | بانتظار مراجعة بشرية |
+| [`h:483`](#h483) | The markets each channel serves are data verified against vendor documentation; QA, BH, OM accepted where the vendor serves them | NOT law, accounting or translation -- a person with a browser, reading each vendor's own public page | NONE | بانتظار مراجعة بشرية |
 | [`i:412`](#i412) | The Arabic wording of the GCC strings is approved by a native reader | a native Arabic reader | R5 (native Arabic reader) | بانتظار مراجعة بشرية |
 | [`i:590`](#i590) | Each non-default country has a recorded independent legal review | a lawyer or a firm OF THAT COUNTRY, one per non-default market | R6 opens with the audit of the legal pages and what was built since; the record of the reading is described in docs/gcc/I2-07-LEGAL-REVIEW.md | بانتظار مراجعة بشرية |
 | [`k:298`](#k298) | A native Arabic reader has approved the 11 scan strings, including المسح versus المسح الضوئي | a native Arabic reader | R5 (native Arabic reader) | بانتظار مراجعة بشرية |
@@ -60,10 +60,10 @@ The columns are built and the writers fill them; the row's own words are that "t
 `GCC_LEDGER_ATTRIBUTION` ships OFF, so no row carries any of it in a live install. The criterion stays CODED and the merge of the attribution work waits on this reading, by the row's own statement.
 
 <a id="h483"></a>
-## `h:483` — The markets each channel serves are data verified against vendor documentation; QA, BH, OM accepted where the vendor serves them ...
+## `h:483` — The markets each channel serves are data verified against vendor documentation; QA, BH, OM accepted where the vendor serves them
 
 - **Criterion:** `docs/gcc/tracker/axis-h-shipping-and-integrations.md:483`
-- **Who must read it:** NOT law, accounting or translation -- whoever holds the channel accounts, reading each vendor's own published marketplace list
+- **Who must read it:** NOT law, accounting or translation -- a person with a browser, reading each vendor's own public page
 - **Reviewer packet:** NONE
 - **State:** «بانتظار مراجعة بشرية»
 

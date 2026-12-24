@@ -135,6 +135,35 @@ class AdminSalesChannelsAccountsTest extends AdminSalesChannelsTestCase
         $this->assertSame('QA', SalesChannelAccount::latest('id')->firstOrFail()->settings['storefront_code'], 'opening a market is an edit to the list');
     }
 
+    public function test_the_trendyol_form_offers_the_markets_the_register_names_and_keeps_the_one_an_account_has(): void
+    {
+        $form = route('admin.sales-channels.accounts.create', ['channel' => 'trendyol']);
+        $this->assertSame(['SA', 'AE', 'KW', ''], $this->storefrontsOffered($this->get($form)->assertOk()->getContent()), 'as shipped, the form offers what it always did');
+
+        config(['sales_channels.markets.trendyol.serves' => ['SA', 'AE', 'KW', 'QA']]);
+        $opened = $this->get($form)->assertOk()->getContent();
+        $this->assertSame(['SA', 'AE', 'KW', 'QA', ''], $this->storefrontsOffered($opened));
+        $this->assertStringContainsString(e(translate('trendyol_storefront_QA')), $opened);
+
+        $account = $this->freshAccount();
+        $account->forceFill(['settings' => array_merge($account->settings, ['storefront_code' => 'QA'])])->save();
+        config(['sales_channels.markets.trendyol.serves' => ['SA', 'AE', 'KW']]);
+        $this->assertMatchesRegularExpression(
+            '/<option value="QA"\s+selected/',
+            $this->get(route('admin.sales-channels.accounts.show', $account))->assertOk()->getContent(),
+            'a market taken off the register is still the one this account has: without it the next save would move the account to another country',
+        );
+    }
+
+    /** @return list<string> */
+    private function storefrontsOffered(string $html): array
+    {
+        preg_match('/<select[^>]*id="trendyol-storefront".*?<\/select>/s', $html, $select);
+        preg_match_all('/<option value="([^"]*)"/', $select[0] ?? '', $options);
+
+        return $options[1];
+    }
+
     /** The register says, in writing, that nobody has read a vendor document for any of the three channels. It must not say otherwise by accident. */
     public function test_no_channel_market_list_claims_to_be_verified_against_a_vendor_document(): void
     {

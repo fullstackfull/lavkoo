@@ -160,8 +160,9 @@
         <div class="col-md-3">
             <label class="form-label" for="trendyol-storefront">{{ translate('storefront_code') }}</label>
             <select class="form-select" id="trendyol-storefront" name="settings[storefront_code]">
-                @foreach (['SA', 'AE', 'KW', ''] as $storefront)
-                    <option value="{{ $storefront }}" @selected((string) $setting('storefront_code') === $storefront)>{{ $labels->trendyolStorefront($storefront) }}</option>
+                {{-- The markets the register names, and the one the account already has: a select without it would move the account at the next save. --}}
+                @foreach (array_unique([...ChannelSettings::marketsOf('trendyol'), '', strtoupper((string) $setting('storefront_code'))]) as $storefront)
+                    <option value="{{ $storefront }}" @selected(strtoupper((string) $setting('storefront_code')) === $storefront)>{{ $labels->trendyolStorefront($storefront) }}</option>
                 @endforeach
             </select>
             @error('settings.storefront_code')<div class="text-danger fs-12">{{ $message }}</div>@enderror
