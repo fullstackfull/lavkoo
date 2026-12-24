@@ -287,11 +287,25 @@ class CustomerIdentityClaims
                 $this->claimOne(accountId: $accountId, kind: $kind, key: $key);
             }
 
-            DB::table(self::TABLE)
-                ->where('user_id', $accountId)
-                ->where('identity', 'like', $kind . ':%')
-                ->when($key !== null, static fn ($rows) => $rows->where('identity', '!=', $key))
-                ->delete();
+            $this->giveBackTheOthers(accountId: $accountId, kind: $kind, keptKey: $key);
+        }
+    }
+
+    /**
+     * What the account held before under this kind. It is read without a lock and deleted by its id: a delete that looks for the rows of an
+     * account locks the place they would stand in even where there are none, which is every account just opened, and the next account's row
+     * belongs in that place. Measured on MySQL 8: four accounts opened for one number at one moment, and the engine rolled one of them back.
+     */
+    private function giveBackTheOthers(int $accountId, string $kind, ?string $keptKey): void
+    {
+        $others = DB::table(self::TABLE)
+            ->where('user_id', $accountId)
+            ->where('identity', 'like', $kind . ':%')
+            ->when($keptKey !== null, static fn ($rows) => $rows->where('identity', '!=', $keptKey))
+            ->pluck('id');
+
+        if ($others->isNotEmpty()) {
+            DB::table(self::TABLE)->whereIn('id', $others)->where('user_id', $accountId)->delete();
         }
     }
 
