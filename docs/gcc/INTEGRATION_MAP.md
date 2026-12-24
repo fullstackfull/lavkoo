@@ -5,9 +5,11 @@ for and the three-way split between *code in this repository*, *legacy pull-requ
 Discovery report `06-git-lineage-legacy-prs.md` section 5 (2026-11-12), which predates the 86 drafts and names no row for Torod Point or
 M5AZN (H2-18).
 
-**Read it with the dates.** Every row below was read on branch `wt/acgh` at `5935f19b` (a worktree of `gcc/development`) on **2026-11-25**.
-Nothing here is a reading of the live server: the production column is UNKNOWN in every row and will stay UNKNOWN until an authorised
-administrator reads it, which is not something this repository can do for itself. Saying UNKNOWN is the point of the column.
+**Read it with the dates.** Every row was read again on **2026-12-23**, on the tree this file stands in. Nothing here is a reading of the live
+server: the production column says UNKNOWN until an administrator reads the server and dates it
+([SERVER_PREFLIGHT.md](./SERVER_PREFLIGHT.md)), which this repository cannot do for itself. Saying UNKNOWN is the point of the column.
+`tests/Unit/Ci/TheIntegrationMapSeparatesThreeStatesTest.php` keeps the rest: every carrier, marketplace and gateway the code knows is named
+here, no cell is empty, and every path exists.
 
 ## The five classifications
 
@@ -25,32 +27,49 @@ facts and the table keeps them in two columns.
 
 ## The map
 
+The old pull requests are those of `pharmacyksa98`, by the numbers [DECISIONS.md](./DECISIONS.md) records; what became of each is read from the git
+history here, in
+[the lineage report](./audits/2026-11-12-0115-discovery-01/06-git-lineage-legacy-prs.md). Whether one is still open over there is unknown: that
+repository cannot be read from here.
+
 | # | Integration | Kind | Classification | Code in this repository | Legacy PR | Production |
 |---|---|---|---|---|---|---|
-| 1 | **Torod Point** | Carrier / fulfilment | Implemented, Unverified | `app/Services/Fulfillment/Providers/TorodPoint/` (adapter, payload builder, city resolver, webhooks), declared in `config/fulfillment.php` under `providers.torod_point`; `ProviderCode::TorodPoint`. Tests: the whole `tests/Feature/Fulfillment` group, `TorodCityResolutionTest`, `ProviderRouteSupportTest` | #12-#16 family (fulfilment), superseded | UNKNOWN |
-| 2 | **M5AZN** | Dropshipping supplier / fulfilment | Implemented, Unverified | `app/Services/Fulfillment/Providers/M5azn/`, declared under `providers.m5azn`; `ProviderCode::M5azn`. Tests: `DispatchedOrderReachesM5aznTest`, `PilotServerMoneyTest`, the fulfilment group | same | UNKNOWN |
-| 3 | **MyFatoorah** | Payment gateway | Implemented, Unverified | `app/Services/MyFatoorah/` (client, initiation, verification, settlement, refunds, webhook signature, reconciliation; one merchant account per company, dormant as shipped). Registered in `PaymentGatewayCatalog` as `fatoorah` and `my_fatoorah` | — | UNKNOWN |
-| 4 | **Paymob** | Payment gateway | Partially implemented, Unverified | `app/Services/Payments/PaymobTransactionInquiry.php` only — a transaction inquiry against the four regional hosts. Registered in `PaymentGatewayCatalog` as `paymob_accept`. **Not built:** nothing else of Paymob is a service of its own; it goes through the platform's generic gateway path | — | UNKNOWN |
-| 5 | **Tabby** | Buy-now-pay-later | Planned | **Nothing.** `grep -rli tabby app/ config/ Modules/` returns no file on this branch | the Discovery table lists it as MISSING-in-lavkoo | UNKNOWN 2026-12-22: the platform's half of paying later exists for any provider and is off; this provider's adapter and account do not |
-| 6 | **Tamara** | Buy-now-pay-later | Planned | **Nothing**, by the same grep | same | UNKNOWN 2026-12-22: as for Tabby |
-| 7 | **Amazon** (SP-API) | Marketplace | Implemented, Unverified | `app/Services/SalesChannels/Amazon/` (24 classes: LWA auth, listings, feeds, reports, finances, orders, catalogue). Implements `ReadsListings`, `PublishesStockAndPrices`, `ConfirmsShipments`, `ReadsFinances`, `DescribesListingRequirements` | — | UNKNOWN |
-| 8 | **Trendyol** | Marketplace | Implemented, Unverified | `app/Services/SalesChannels/Trendyol/` (12 classes incl. webhook manager and ingestor). Implements `ReadsListings`, `ResolvesChannelBrands`, the publish and shipment contracts | — | UNKNOWN |
-| 9 | **noon** | Marketplace | Partially implemented, Unverified | `app/Services/SalesChannels/Noon/` (8 classes: client, connector, order mapper, parent SKU, shipment check, product groups). **Not built:** `NoonConnector` implements no `ReadsListings`, so noon listings are never read into the product-mapping table; `AccountForm::SECRET_FIELDS` has no `noon` entry and `account-create.blade.php` offers Amazon and Trendyol only, so **no noon account can be created from the admin panel at all** (H2-02). Its country is validated as of this batch (H2-07) | the Discovery table: present-partially | UNKNOWN |
-| 10 | **Odoo** (XML-RPC) | Accounting | Partially implemented, Unverified | `app/Services/Accounting/Odoo/` (23 classes: XML-RPC transport, preflight, draft builder, posting run, undo links, three-way reconciliation). Four `ODOO_*` switches, all off. **Not built:** nothing in `app/` calls `OdooOutbox::enqueue()` (the drain is a POST button), `app/Console/ScheduleDefinition.php` has no Odoo entry, one company per connection, and amounts are written at two decimals (H2-04, H2-10, H2-11) | the Discovery table: VERIFIED-in-main, posting not run | UNKNOWN |
+| 1 | **Torod Point** | Carrier / fulfilment | Implemented, Unverified | `app/Services/Fulfillment/Providers/TorodPoint` (adapter, payload builder, city resolver, webhooks), declared in `config/fulfillment.php` under `providers.torod_point`. Tests: `tests/Feature/Fulfillment` | Old #1 and #2 merged here as `ef843600` and `506429a8`, #4 (cities) as `0bcabe8c`, #7 and #8 (webhook, Lastmile) as `079822d3` and `a687ecbe` | UNKNOWN |
+| 2 | **M5AZN** | Dropshipping supplier / fulfilment | Implemented, Unverified | `app/Services/Fulfillment/Providers/M5azn`, declared in `config/fulfillment.php` under `providers.m5azn`. Tests: `tests/Feature/Fulfillment` | Old #1 and #2 merged here as `ef843600` and `506429a8` | UNKNOWN |
+| 3 | **MyFatoorah** | Payment gateway | Implemented, Unverified | `app/Services/MyFatoorah` (start, verification, settlement, refunds, webhook signature, reconciliation; one merchant account per company, off as shipped). In `PaymentGatewayCatalog` as `fatoorah`, with the older spelling `my_fatoorah` | Old #10 merged here as `8517d6ee` | UNKNOWN |
+| 4 | **Paymob** | Payment gateway | Partially implemented, Unverified | `app/Http/Controllers/Payment_Methods/PaymobController.php` starts a payment and takes its return, `app/Services/Payments/PaymobTransactionInquiry.php` asks the provider what was taken. In the catalogue as `paymob_accept`. **Not built:** a refund sent to Paymob; it is made in its dashboard and recorded here | None: the controller stands in the first commit of this repository | UNKNOWN |
+| 5 | **Tabby** | Buy-now-pay-later | Partially implemented | `app/Services/Payments/Bnpl`: the half every provider shares (the offer, the amount range, the start, the conclusion, the reconciliation), off. **Not built:** the adapter that speaks to Tabby, which waits for its account | None in this repository; state in the old repository UNKNOWN | UNKNOWN |
+| 6 | **Tamara** | Buy-now-pay-later | Partially implemented | `app/Services/Payments/Bnpl`, as for Tabby. **Not built:** the adapter that speaks to Tamara | None in this repository; state in the old repository UNKNOWN | UNKNOWN |
+| 7 | **Amazon** | Marketplace (SP-API) | Implemented, Unverified | `app/Services/SalesChannels/Amazon` (sign-in, listings, feeds, reports, finances, orders, catalogue). Implements `ReadsListings`, `PublishesStockAndPrices`, `ConfirmsShipments`, `ReadsFinances`, `CreatesListings` | Old #5 merged here as `be43519e`. Old #12 (completion) brought in as `d9c76422`, on `main` with `cbf2cddb`; state in the old repository UNKNOWN | UNKNOWN |
+| 8 | **Trendyol** | Marketplace | Implemented, Unverified | `app/Services/SalesChannels/Trendyol` (with its webhook manager and ingestor). Implements `ReadsListings`, `ReadsReturns`, `PublishesStockAndPrices`, `ConfirmsShipments`, `CreatesListings`, `ResolvesChannelBrands` | Old #5 merged here as `be43519e`. Old #13 brought in as `bc3742ea`, on `main` with `cbf2cddb`; state in the old repository UNKNOWN | UNKNOWN |
+| 9 | **noon** | Marketplace | Partially implemented, Unverified | `app/Services/SalesChannels/Noon` (client, connector, orders, parent SKU, shipment check, product groups). An account is made in the panel (`app/Http/Controllers/Admin/SalesChannels/Support/AccountForm.php`). **Not built:** `NoonConnector` implements no `ReadsListings`, `ReadsReturns` or `ReadsFinances` | Old #14 brought in as `561e8585`, on `main` with `cbf2cddb`; state in the old repository UNKNOWN | UNKNOWN |
+| 10 | **Odoo** | Accounting (XML-RPC) | Implemented, Unverified | `app/Services/Accounting/Odoo` (transport, preflight, drafts, posting run, undo links, reconciliation, one connection per company). `app/Console/ScheduleDefinition.php` runs `odoo:enqueue`, `odoo:drain` and `odoo:reconcile`, each behind switches of `config/odoo.php` that ship off | Old #15 brought in as `905571fa`, on `main` with `cbf2cddb`; state in the old repository UNKNOWN; posting was never run | UNKNOWN |
 
-## The open drafts that touch these integrations
+## What else the platform talks to
 
-As of 2026-11-25 the integration work is on `gcc/development` rather than on open pull requests; what the Discovery table could not name, because it
-predates them, is:
+Not among the ten the plan names, and on this page so that nobody reads ten as all. None had a legacy pull request, except where one is named.
 
-| Draft | What it touches | State |
+| Integration | Kind | Classification | Code in this repository | Legacy PR | Production |
+|---|---|---|---|---|---|
+| **The other gateways with a controller here** | Payment gateway | Implemented, Unverified | `app/Http/Controllers/Payment_Methods`: `ssl_commerz`, `stripe`, `flutterwave`, `paytm`, `paypal`, `paytabs`, `liqpay`, `razor_pay`, `senang_pay`, `mercadopago`, `bkash`, `paystack`, `paymera`, `mtn_cash` | None | UNKNOWN |
+| **The gateways of the paid add-on** | Payment gateway | Unverified | A start route only, in `app/Services/Payments/PaymentGatewayCatalog.php`: `xendit`, `amazon_pay`, `iyzi_pay`, `hyper_pay`, `foloosi`, `ccavenue`, `pvit`, `moncash`, `thawani`, `tap`, `viva_wallet`, `hubtel`, `maxicash`, `esewa`, `swish`, `momo`, `payfast`, `worldpay`, `sixcash`, `phonepe`, `cashfree`, `instamojo`, `mercadopago_pix`. The add-on itself is not in this repository | None | UNKNOWN |
+| **Delivery Syria** | Courier rates | Implemented, Unverified | `app/Services/DeliverySyria` | None | UNKNOWN |
+| **SPL National Address** | Address lists | Implemented, Unverified | `app/Services/Address/SplLookupsClient.php`, run by an operator | Old #4 merged here as `0bcabe8c` | UNKNOWN |
+| **Firebase** | Push messages, sign-in by phone | Implemented, Unverified | `app/Services/FirebaseService.php`, `app/Traits/PushNotificationTrait.php` | None | UNKNOWN |
+| **Zender, Twilio, Nexmo, 2Factor** | WhatsApp and SMS | Implemented, Unverified | `app/Services/ZenderOtpService.php`, `app/Services/ManualWhatsAppMessageService.php`, `app/Utils/SMSModule.php` | None | UNKNOWN |
+| **Chatwoot** | Customer support | Implemented, Unverified | `app/Services/ChatwootService.php` | None | UNKNOWN |
+| **Google, Facebook and Apple** | Maps, sign-in, reCAPTCHA | Implemented, Unverified | `app/Http/Controllers/RestAPI/v1/MapApiController.php`, `app/Http/Controllers/RestAPI/v1/auth/SocialAuthController.php`, `app/Services/RecaptchaService.php` | None | UNKNOWN |
+
+## The pull requests of this repository that touched these integrations
+
+Read from GitHub on 2026-12-23.
+
+| Pull request | What it touches | State |
 |---|---|---|
-| [#72](https://github.com/fullstackfull/lavkoo/pull/72) `1c779d2` | `ChannelAccountCountry`: reads a Trendyol storefront and a noon country, narrows product matching to the account's country | Open PR; merged into the `gcc/development` line |
-| [#76](https://github.com/fullstackfull/lavkoo/pull/76) `0ad49d2` | Amazon Gulf marketplace ids (SA, AE) for product matching | Open PR; merged into the `gcc/development` line |
-| [#83](https://github.com/fullstackfull/lavkoo/pull/83) `8ff3410` | CI evidence only; changes no integration | Open PR |
-
-No open pull request exists for Amazon, Trendyol, noon or Odoo themselves: they are code on `main`. `OWNER_PR_GUIDE.md` sections 4 and 8 hold
-the pairwise conflicts and the merge order of the drafts, and none of the four conflicting pairs involves a channel or an Odoo file.
+| [#72](https://github.com/fullstackfull/lavkoo/pull/72) `1c779d2` | `ChannelAccountCountry`: reads a Trendyol storefront and a noon country, narrows product matching to the account's country | Closed unmerged on 2026-11-24, its commits already on `main` through the integration branch |
+| [#76](https://github.com/fullstackfull/lavkoo/pull/76) `0ad49d2` | Amazon Gulf marketplace ids (SA, AE) for product matching | Closed unmerged on 2026-11-24, the same way |
+| [#83](https://github.com/fullstackfull/lavkoo/pull/83) `8ff3410` | CI evidence only; changes no integration | Merged on 2026-11-23 |
+| [#234](https://github.com/fullstackfull/lavkoo/pull/234), [#235](https://github.com/fullstackfull/lavkoo/pull/235), [#236](https://github.com/fullstackfull/lavkoo/pull/236) | The payment gateways, their accounts per company, MyFatoorah, Odoo per company and the shared half of paying later | Open drafts, stacked; not on `main` |
 
 ## Documentation that was out of date
 
@@ -71,8 +90,7 @@ This file is a reading of a tree at a SHA, so it goes stale the way every such r
 connector gains or loses a contract, and before any release that claims an integration works. The cheap checks that produce most of the rows:
 
 ```bash
-grep -rli 'tabby\|tamara' app/ config/ Modules/            # row 5 and 6: still nothing?
-grep -rn 'implements' app/Services/SalesChannels/*/??*Connector.php   # which contracts each connector really has
-grep -rn 'OdooOutbox::\|->enqueue(' app/ routes/ Modules/   # row 10: does anything enqueue yet?
+ls app/Services/Payments/Bnpl | grep -i 'tabby\|tamara'    # rows 5 and 6: still no adapter?
+grep -rn 'implements' app/Services/SalesChannels/*/*Connector.php   # which contracts each connector really has
 php artisan route:list | grep sales-channels                # which screens exist
 ```

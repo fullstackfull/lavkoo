@@ -126,7 +126,7 @@
   {
    "row": "d:146",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built and on the branches under review: decimals. Built, reviewed and repaired, not yet on those branches: onemoney. Built and reviewed, under repair: statements."
+   "outcome": "Built, waiting for a CI run: onemoney."
   },
   {
    "row": "d:238",
@@ -171,7 +171,7 @@
   {
    "row": "d:553",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built and on the branches under review: myfatoorah, paymobreturns. Written down as a task, not begun: newmerchant."
+   "outcome": "Built, waiting for a CI run: myfatoorah, paymobreturns, newmerchant."
   },
   {
    "row": "d:614",
@@ -191,7 +191,7 @@
   {
    "row": "d:812",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, reviewed and repaired, not yet on those branches: onemoney."
+   "outcome": "Built, waiting for a CI run: onemoney."
   },
   {
    "row": "e:28",
@@ -216,7 +216,7 @@
   {
    "row": "e:257",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built and reviewed, under repair: tills. Being built: sellerbooks."
+   "outcome": "Built, waiting for a CI run: tills."
   },
   {
    "row": "e:305",
@@ -261,7 +261,7 @@
   {
    "row": "e:395",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built and reviewed, under repair: tills. Being built: sellerbooks."
+   "outcome": "Built, waiting for a CI run: tills."
   },
   {
    "row": "e:396",
@@ -356,7 +356,7 @@
   {
    "row": "h:715",
    "verdict": "Built, and a proof, a run or a migration is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: mapdocs."
+   "outcome": "Built, waiting for a CI run: mapdocs."
   },
   {
    "row": "h:751",
@@ -506,12 +506,12 @@
   {
    "row": "k:298",
    "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: mapdocs. Waits outside the repositories for a native Arabic reader."
+   "outcome": "Built, what a repository can hold of it: mapdocs. Waits outside the repositories for a native Arabic reader."
   },
   {
    "row": "k:299",
    "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: mapdocs. Waits outside the repositories for a native Arabic reader."
+   "outcome": "Built, what a repository can hold of it: mapdocs. Waits outside the repositories for a native Arabic reader."
   },
   {
    "row": "k:318",
@@ -521,7 +521,7 @@
   {
    "row": "k:319",
    "verdict": "Something no repository can supply is missing. The second reader found the first answer sound.",
-   "outcome": "Written down as a task, not begun: mapdocs. Waits outside the repositories for the live values and the store versions, read by the shop."
+   "outcome": "Built, what a repository can hold of it: mapdocs. Waits outside the repositories for the live values and the store versions, read by the shop."
   },
   {
    "row": "k:391",
@@ -641,7 +641,7 @@
   {
    "row": "m:430",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: directsql."
+   "outcome": "Built, waiting for a CI run: directsql."
   },
   {
    "row": "m:450",
@@ -726,7 +726,7 @@
   {
    "row": "m:883",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Being built: backfill. Written down as a task, not begun: rollback."
+   "outcome": "Built, waiting for a CI run: rollback."
   },
   {
    "row": "m:927",
@@ -741,7 +741,7 @@
   {
    "row": "m:949",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built and on the branches under review: registers. Written down as a task, not begun: reuseorder."
+   "outcome": "Built, waiting for a CI run: registers, reuseorder."
   },
   {
    "row": "m:997",
@@ -756,7 +756,7 @@
   {
    "row": "m:1014",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: rollback."
+   "outcome": "Built, waiting for a CI run: rollback."
   },
   {
    "row": "m:1015",

@@ -21,6 +21,8 @@ use ReflectionProperty;
  */
 trait BuildsOrderCurrencySurfaces
 {
+    use BuildsNotificationsTable;
+
     /** The dollar the platform's rates are quoted against: every converter divides the default currency's rate by this one. */
     private const DOLLAR_ID = 7;
 
@@ -245,17 +247,7 @@ trait BuildsOrderCurrencySurfaces
 
         // The vendor panel's header counts its own notifications and unseen messages on every page. The queries read columns, not rows, so
         // empty tables answer them -- but a missing table is a 500 on every screen of the panel, whichever one was asked for.
-        if (!Schema::hasTable('notifications')) {
-            Schema::create('notifications', function ($table): void {
-                $table->id();
-                $table->string('sent_to')->nullable();
-                $table->string('title')->nullable();
-                $table->text('description')->nullable();
-                $table->string('image')->nullable();
-                $table->boolean('status')->default(1);
-                $table->timestamps();
-            });
-        }
+        $this->createTheNotificationsTableOnce();
 
         if (!Schema::hasTable('notification_seens')) {
             Schema::create('notification_seens', function ($table): void {

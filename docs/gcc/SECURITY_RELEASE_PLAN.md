@@ -567,6 +567,9 @@ bash "$SECFIX/tools/backup.sh" --app="$APP" --to="$BACKUPS/data"          # prin
 bash "$SECFIX/tools/verify-backup.sh" --backup=<the directory backup.sh printed> --app="$APP"    # reads the backup only; copy it off the server (pilot deployment, phase 2)
 ```
 
+The way back is written in `RESTORE.txt` inside the backup: a line with `restore-backup.sh`, which stops and lists what was created since before it
+changes anything.
+
 **The overlay first, the 17 files second, and why:** `apply` checks everything before it writes (a refusal changes nothing), writes atomically with a backup of every original and takes everything back when it fails;
 the 17 files are one short loop with their originals saved first. If the overlay is refused or fails, no hand-copied file has been touched; if the loop fails, `rollback` and the saved originals restore the lot. The other order could leave
 new route files that name controllers or middleware the old tree does not have, if the overlay then failed. The site is in maintenance mode for both, so no request sees the half-way state. Use `php artisan down`, **not** the admin panel's maintenance switch (that one sends a push notification to every user).

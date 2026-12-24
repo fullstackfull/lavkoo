@@ -22,8 +22,9 @@ use Illuminate\Container\Attributes\Singleton;
  * recorded is no longer live, this one confirms it, exactly as it did before any of this.
  *
  * An earlier version of this class leant on the registry's master flag alone, on the grounds that turning payment accounts off turns every company
- * address off with them. That is true and it is not enough: `GatewayAccountRegistry::byWebhookToken()` resolves an ACTIVE row whose token matches
- * exactly, the route adds the owner's covered list, and a company's address authenticates with that account's own secret and no other. So an operator
+ * address off with them. That is true and it is not enough: `GatewayAccountRegistry::byWebhookToken()` resolves a row that is ACTIVE, or whose merchant
+ * was replaced, and whose token matches exactly, the route adds the owner's covered list, and a company's address authenticates with that account's own
+ * secret and no other. So an operator
  * who deactivated an account, deleted it, took its gateway off the covered list, retyped its token or had not yet given it a webhook secret left a
  * payment that had recorded its address with no live address at all, while this class went on declining it here. Measured, with the rule on, against
  * the base branch in a second worktree: six disturbances, each an ordinary administrative act, each confirmed and paid before this condition and each
@@ -95,7 +96,7 @@ final class ConfirmationAddresses
      *   row, or a stamp that names no account, answers null and the address is not live.
      *
      *   THE ADDRESS IS THE ONE THAT ACCOUNT IS NAMED AT NOW. `GatewayAccountDirectory::webhookUrlOf()` applies the four conditions the route applies,
-     *   so this one comparison covers the owner's covered list, the gateway on the account, the token, and the account being active. A token retyped
+     *   so this one comparison covers the owner's covered list, the gateway on the account, the token, and whether the account answers. A token retyped
      *   after the payment started names a different address, so the recorded one is not live; the account survives the edit and its NEW address
      *   confirms the payment, because a company's address keys on the account.
      *

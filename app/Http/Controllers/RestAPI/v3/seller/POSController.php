@@ -25,22 +25,28 @@ use App\Rules\OneAccountPerPhone;
 use App\Services\Address\CheckoutAddressGuard;
 use App\Services\Address\OrderAddressService;
 use App\Services\CustomerService;
+use App\Services\Customer\CustomerWalletWriter;
+use App\Services\Customer\WalletPosting;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\PasswordResetService;
 use App\Services\Pos\SellerApiCartPrice;
+use App\Services\Pos\SellerAppCart;
+use App\Services\Pos\SellerAppSale;
+use App\Services\Pos\SellerAppTillCoupon;
+use App\Services\Pos\TillCart;
 use App\Services\Pos\TillCustomers;
+use App\Services\Pos\TillPricingRelations;
+use App\Services\Pos\TillTaxRows;
 use App\Services\Storefront\InvoiceNumberAllocator;
 use App\Services\Storefront\LedgerAttribution;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\OrderInvoiceIssuer;
 use App\Services\Storefront\OrderStorefrontSnapshot;
-use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Checkout\PointOfSaleSaleRule;
 use App\Services\Storefront\OneSellingCompanyPerOrder;
 use App\Models\User;
 use App\Traits\API\v3\VendorPOSManagement;
-use App\Traits\CustomerTrait;
 use App\Utils\CartManager;
 use App\Utils\Helpers;
 use Illuminate\Database\Eloquent\Builder;
@@ -49,6 +55,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
 use App\Services\Catalog\ProductCodeScope;
@@ -62,9 +69,14 @@ use Illuminate\Support\Collection;
 class POSController extends Controller
 {
 
-    use CustomerTrait;
     use VatTaxManagement;
     use VendorPOSManagement;
+
+    /**
+     * The three buttons of the app's till (`lavkooappseller/lib/features/pos/screens/pos_screen.dart`). A sale paid for in any other word was
+     * stored as paid, with that word for its method.
+     */
+    private const WAYS_TO_PAY_AT_THIS_TILL = ['cash', 'card', 'wallet'];
 
     /**
      * @param PasswordResetRepositoryInterface $passwordResetRepo
@@ -341,15 +353,23 @@ class POSController extends Controller
 
         $customerId = $request['customer_id'];
         $carts = $request['cart'];
-        $extraDiscount = $request['extra_discount'];
-        $extraDiscountType = $request['extra_discount_type'];
-        $couponDiscountAmount = $request['coupon_discount_amount'];
-        $couponCode = $request['coupon_code'];
-        $paymentMethodValidator = Validator::make($request->all(), ['payment_method' => 'nullable|string']);
+        $paymentMethod = is_string($request['payment_method']) ? strtolower(trim($request['payment_method'])) : $request['payment_method'];
+        $paymentMethodValidator = Validator::make(
+            ['payment_method' => $paymentMethod],
+            ['payment_method' => ['required', 'string', Rule::in(self::WAYS_TO_PAY_AT_THIS_TILL)]],
+            [
+                'payment_method.required' => translate('The_payment_method_field_is_required'),
+                'payment_method.*' => translate('The_selected_payment_method_is_invalid'),
+            ],
+        );
         if ($paymentMethodValidator->fails()) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($paymentMethodValidator)], 422);
         }
-        $paymentMethod = is_string($request['payment_method']) ? strtolower(trim($request['payment_method'])) : null;
+        // The rules and the answer of `pos/get-tax-amount`, which the app sends the same body a moment earlier.
+        $discountValidator = Validator::make($request->all(), SellerApiCartPrice::POSTED_DISCOUNT_RULES + ['coupon_code' => ['nullable', 'string']]);
+        if ($discountValidator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($discountValidator)], 403);
+        }
         $tenderedAmount = floatval($request['paid_amount'] ?? 0);
         // Same lifecycle contract as the panel POS: a delivery-fulfillment sale
         // starts pending and, when paid in cash, is stored as a COD/unpaid
@@ -368,6 +388,16 @@ class POSController extends Controller
         $shopId = $this->mayServe->apiSeller($request);
         if (!$this->tillCustomers->maySellTo(customerId: $customerId, sellerId: $shopId)) {
             return response()->json(['message' => translate('no_customer_found')]);
+        }
+
+        // A sale with no lines was written anyway: the id was taken, the line block below was skipped and an order row was stored with
+        // no lines, order_amount 0 and paid_amount whatever was posted. Refused here, before anything is taken or written, and a cart that
+        // is not a list of lines with it: every read below walks the lines, and what is not one ended them in a 500.
+        if (!SellerAppCart::isAListOfLines(cart: $carts) || !SellerAppCart::holdsPricedLines(cart: $request['modified_cart'])) {
+            return response()->json([
+                'product_not_available' => true,
+                'message' => translate('a_sale_needs_at_least_one_product'),
+            ]);
         }
 
         $taxConfig = self::getTaxSystemType();
@@ -391,15 +421,6 @@ class POSController extends Controller
             return $cartRefusalResponse;
         }
 
-        // A sale with no lines was written anyway: the id was taken, the line block below was skipped and an order row was stored with
-        // no lines, order_amount 0 and paid_amount whatever was posted. Refused here, before anything is taken or written.
-        if (collect($request['modified_cart'] ?? [])->filter(static fn ($cartItem): bool => is_array($cartItem))->isEmpty()) {
-            return response()->json([
-                'product_not_available' => true,
-                'message' => translate('a_sale_needs_at_least_one_product'),
-            ]);
-        }
-
         $deliveryShippingAddress = $fulfillment == 'delivery' ? $this->orderAddresses->latestSavedAddress(customerId: $customerId) : null;
         if ($deliveryShippingAddress) {
             try {
@@ -421,30 +442,65 @@ class POSController extends Controller
         // figures the client posted: two units of a 100.00 product posting `discounted_price: 1` were sold for 2.00, the stock taken
         // and the receipt printed (DR-7, SEC-E20-04). The lines are priced once here and the writer below walks the same list, so the
         // figure charged, the figure recorded and the figures on the lines are one answer.
-        $pricedCart = $this->pricedCart(modifiedCart: $request['modified_cart'], sellerId: $seller->id, taxConfig: $taxConfig, request: $request);
-        $orderTotal = SellerApiCartPrice::total(lines: $pricedCart, priced: $pricedCart);
-        if ($paymentMethod === 'wallet' && $orderTotal <= 0) {
+        $cartLines = $this->cartLinesFromTheShelf(modifiedCart: $request['modified_cart'], sellerId: $seller->id, taxConfig: $taxConfig);
+        foreach ($cartLines as $line) {
+            if (!SellerAppCart::namesAVariationOnTheShelf(line: $line['item'], product: $line['product'])) {
+                return $this->notAvailableForThisSaleResponse(product: $line['product']);
+            }
+        }
+        $tillCoupon = SellerAppTillCoupon::ofASale(
+            code: $request['coupon_code'],
+            discountOnTheScreen: $request['coupon_discount_amount'],
+            sellerId: $seller->id,
+            customerId: $customerId,
+            goodsTotal: SellerApiCartPrice::goodsTotal(lines: $cartLines),
+        );
+        // A 200 with a message and no `order_id` is the refusal the app shows a cashier, with the cart kept. It reads any other status as
+        // a server it never reached: the sale is put away to be sent again and the cart is emptied.
+        if ($tillCoupon->refusal !== null) {
+            return response()->json(['message' => $tillCoupon->refusal]);
+        }
+
+        $sale = SellerAppSale::of(
+            lines: $cartLines,
+            taxConfig: $taxConfig,
+            couponDiscount: $tillCoupon->discount,
+            postedExtraDiscount: $request['extra_discount'],
+            extraDiscountType: $request['extra_discount_type'],
+        );
+        if ($paymentMethod === 'wallet' && $sale->amount <= 0) {
             return response()->json(['errors' => [
                 ['code' => 'paid_amount', 'message' => translate('You cannot place an order with an amount of zero. Please enter a valid amount.')],
             ]], 403);
         }
+        if ($sale->comesToLessThanNothing()) {
+            return response()->json(['message' => translate('amount_can_not_be_negative_or_zero')]);
+        }
         $payByWallet = $paymentMethod === 'wallet' && $customerId != 0;
         if ($payByWallet) {
-            $customerBalance = $this->tillCustomers->withId(customerId: $customerId, sellerId: $shopId) ?? 0;
-            if ($customerBalance['wallet_balance'] < currencyConverter(amount: $orderTotal)) {
+            // Asked for as a whole number, because MariaDB finds customer 91 for the word '91abc'.
+            $customer = filter_var($customerId, FILTER_VALIDATE_INT) === false
+                ? null
+                : $this->tillCustomers->withId(customerId: $customerId, sellerId: $shopId);
+            if ($customer === null) {
+                return response()->json(['message' => translate('Customer_not_found!')]);
+            }
+            if (!$sale->isCoveredBy(walletBalance: $customer['wallet_balance'])) {
                 return $this->walletBalanceNeededResponse();
             }
         }
-        if ($paymentMethod == 'cash' && !$isCashOnDelivery && round($tenderedAmount, 6) < round($orderTotal, 6)) {
+        if ($paymentMethod == 'cash' && !$isCashOnDelivery && !$sale->isPaidBy(tendered: $tenderedAmount)) {
             return response()->json(['message' => translate('paid_amount_is_less_than_total_amount')], 403);
         }
-        // What the ORDER records is a different question from what the WALLET is debited. The wallet holds one balance in the platform's own
-        // money until the balances are per market (GCC-15), so that debit converts as it always did; the order's own amounts are converted
-        // below, inside the money the till's lines trade in (D1-06). The server-computed total is still what a wallet sale is charged.
-        $amountTendered = $payByWallet ? $orderTotal : $tenderedAmount;
+        // A wallet pays the sale's own figure and a delivery is paid for at the door, so neither reads what was posted.
+        if (!$payByWallet && !$isCashOnDelivery && !SellerAppSale::isAPaymentAnOrderCanRecord(posted: $request['paid_amount'])) {
+            return response()->json(['errors' => [
+                ['code' => 'paid_amount', 'message' => translate('please_enter_a_valid_amount')],
+            ]], 403);
+        }
 
         try {
-            $generateOrderID = OrderManager::writeOrderRetryingOnDuplicateId(function () use ($request, $seller, $customerId, $carts, $extraDiscount, $extraDiscountType, $couponDiscountAmount, $couponCode, $paymentMethod, $orderTotal, $pricedCart, $amountTendered, $fulfillment, $isCashOnDelivery, $taxConfig, $deliveryShippingAddress, $payByWallet, $idempotencyKey) {
+            $generateOrderID = OrderManager::writeOrderRetryingOnDuplicateId(function () use ($request, $seller, $customerId, $tillCoupon, $paymentMethod, $sale, $tenderedAmount, $fulfillment, $isCashOnDelivery, $taxConfig, $deliveryShippingAddress, $payByWallet, $idempotencyKey) {
                 // Every product of the sale is locked here, in ascending id order, before a line is priced or taken and before the
                 // customer's wallet is touched. InventoryService::lockProductsForSale says why the order is the point.
                 app(InventoryService::class)->lockProductsForSale(productIds: collect($request['modified_cart'] ?? [])->pluck('id')->all());
@@ -455,8 +511,13 @@ class POSController extends Controller
                 if ($payByWallet) {
                     // The debit names who took it. The app logs no guard in -- it carries a token the middleware resolves to a
                     // principal -- so this line used to record a movement nobody made; `LedgerActor::signedIn` reads that
-                    // principal, which is what the audit trail already records for the same request.
-                    $walletDebit = $this->createWalletTransaction(user_id: $customerId, amount: floatval($orderTotal), transaction_type: 'order_place', reference: 'order_place_in_pos', origin: LedgerOrigin::by(actor: LedgerActor::Seller));
+                    // principal, which is what the audit trail already records for the same request. The amount is a stored figure, in
+                    // the unit the balance is kept in, so nothing converts it here.
+                    $walletDebit = CustomerWalletWriter::write(
+                        customerId: $customerId,
+                        posting: WalletPosting::ofAStoredFigure(transactionType: 'order_place', amount: $sale->amount, reference: 'order_place_in_pos'),
+                        origin: LedgerOrigin::by(actor: LedgerActor::Seller),
+                    );
                     if ($walletDebit === false) {
                         throw new WalletDebitRefusedException(customerId: $customerId);
                     }
@@ -474,7 +535,7 @@ class POSController extends Controller
                 // The same priced list the total was taken from, already in ascending product id and already carrying the product each
                 // line was read from, so the lines record the shelf's figures and not the request's: `price` and `discount` come off the
                 // product through `getOrderDetailsAddData`, and `tax` off the apportioning that worked the total out.
-                foreach ($pricedCart as $line) {
+                foreach ($sale->lines as $line) {
                     $cartItem = $line['item'];
                     $orderDetailsData = [
                         'order_id' => $generateOrderID,
@@ -483,7 +544,7 @@ class POSController extends Controller
                         'qty' => $cartItem['quantity'],
                         'price' => $line['price'],
                         'seller_id' => $line['product']['user_id'],
-                        'tax' => $line['applied_tax_amount'] * $cartItem['quantity'],
+                        'tax' => $line['applied_tax_amount'],
                         'tax_model' => $taxConfig['is_included'] ? 'include' : 'exclude',
                         'discount' => $line['discount'] * $cartItem['quantity'],
                         'discount_type' => 'discount_on_product',
@@ -496,24 +557,21 @@ class POSController extends Controller
                     ];
                     self::getProductStockCalculate(cartItem: $cartItem, product: $line['product'], orderId: $generateOrderID);
                     DB::table('order_details')->insert($orderDetailsData);
+                    TillTaxRows::record(
+                        orderId: $generateOrderID,
+                        product: $line['product'],
+                        taxConfig: $taxConfig,
+                        goods: $line['discounted_price'] * $cartItem['quantity'],
+                        tax: $line['applied_tax_amount'],
+                        quantity: $cartItem['quantity'],
+                        sellerId: $seller->id,
+                        sellerType: 'seller',
+                        places: $sale->places,
+                    );
                 }
 
                 $deliveryShippingResponsibility = $fulfillment == 'delivery' ? getWebConfig(name: 'shipping_method') : null;
                 $deliveryAddressSnapshot = $this->orderAddresses->snapshot(address: $deliveryShippingAddress);
-
-                // The lines are already saved raw, in the money their storefront trades in, and the order is stamped from them below as
-                // "every amount here is in that currency at rate one". These two were the only amounts converted into the platform's base
-                // unit on the way in, so one order carried amounts in two units: a ten-dinar coupon was stored as 2.67 and a reader of the
-                // order's own currency printed 2.666KD, a figure nobody was charged. Stored in the till's own money they are in the unit the
-                // rest of the order is in. A till of the default storefront, and a shop with storefront currencies off, convert as before.
-                $storefrontSnapshot = app(OrderStorefrontSnapshot::class);
-                $tillMoney = app(StorefrontCurrency::class)->within(
-                    country: $storefrontSnapshot->countryOfMoney(orderId: $generateOrderID),
-                    callback: fn (): array => [
-                        'paid_amount' => currencyConverter(amount: $amountTendered),
-                        'discount_amount' => currencyConverter(amount: $couponDiscountAmount ?? 0),
-                    ],
-                );
 
                 $orderData = [
                     'id' => $generateOrderID,
@@ -530,23 +588,29 @@ class POSController extends Controller
                     'shipping_responsibility' => $deliveryShippingResponsibility,
                     'verification_code' => $fulfillment == 'delivery' ? random_int(100000, 999999) : '0',
                     'checked' => 1,
-                    'extra_discount' => $extraDiscount ?? 0,
-                    'extra_discount_type' => $extraDiscountType ?? null,
-                    'order_amount' => $orderTotal,
-                    'init_order_amount' => $orderTotal,
-                    'total_tax_amount' => $request['total_tax_amount'] ?? 0,
+                    // Every amount below is in the unit the lines above are saved in, and the order is stamped from those lines as "these
+                    // amounts are in that currency at rate one". What was typed in the money the app shows -- the cash and an extra
+                    // discount given as an amount -- is converted by the sale itself, once; the rest was never in any other unit.
+                    'extra_discount' => $sale->extraDiscount ?? 0,
+                    'extra_discount_type' => $request['extra_discount_type'] ?? null,
+                    'order_amount' => $sale->amount,
+                    'init_order_amount' => $sale->amount,
+                    'total_tax_amount' => $sale->taxAmount,
                     'tax_type' => $taxConfig['SystemTaxVatType'],
-                    'paid_amount' => $isCashOnDelivery ? 0 : $tillMoney['paid_amount'],
-                    'discount_amount' => $tillMoney['discount_amount'],
-                    'coupon_code' => $couponCode ?? null,
-                    'discount_type' => (isset($carts['coupon_code']) && $carts['coupon_code']) ? 'coupon_discount' : NULL,
-                    'coupon_discount_bearer' => $carts['coupon_bearer'] ?? 'inhouse',
+                    'paid_amount' => $isCashOnDelivery ? 0 : $sale->paidAmount(paymentMethod: $paymentMethod, tendered: $tenderedAmount),
+                    // The coupon's own row, and nothing the body says about it. The bearer decides who pays for the discount when the
+                    // order is settled, and it was read from a key of the posted `cart`.
+                    'discount_amount' => $tillCoupon->discount ?? 0,
+                    'coupon_code' => $tillCoupon->coupon?->code,
+                    'discount_type' => $tillCoupon->coupon ? 'coupon_discount' : null,
+                    'coupon_discount_bearer' => $tillCoupon->coupon?->coupon_bearer ?? 'inhouse',
                     'created_at' => now(),
                     'updated_at' => now(),
                 ];
                 DB::table('orders')->insertGetId($orderData);
                 // The till writes its lines before the order row exists, so the order is stamped from them here and the lines take that
                 // currency afterwards. Asked any earlier, a line would read an order that is not there yet and record nothing.
+                $storefrontSnapshot = app(OrderStorefrontSnapshot::class);
                 $storefrontSnapshot->record(orderId: $generateOrderID);
                 $storefrontSnapshot->stampTheRowsOfASale(orderId: $generateOrderID);
 
@@ -629,11 +693,10 @@ class POSController extends Controller
             }
 
             $product = $this->ownedCartProduct(cartItem: $cartItem, sellerId: $sellerId);
-            if (!$product || $cartItem['quantity'] > $product['current_stock']) {
-                return response()->json([
-                    'product_not_available' => true,
-                    'message' => trim(($product['name'] ?? '') . ' ' . translate('not_available_for_order_place'))
-                ]);
+            // A line of fewer than one unit is refused here for every kind of product. Only the stock writer refused one, and it is not
+            // asked about a digital line, so minus one digital unit was sold for minus its price and took that much off the receipt.
+            if (!$product || !TillCart::isAQuantityATillMaySell($cartItem['quantity'] ?? null) || $cartItem['quantity'] > $product['current_stock']) {
+                return $this->notAvailableForThisSaleResponse(product: $product);
             }
             $products[] = $product;
         }
@@ -656,6 +719,14 @@ class POSController extends Controller
         return null;
     }
 
+    private function notAvailableForThisSaleResponse(?Product $product): JsonResponse
+    {
+        return response()->json([
+            'product_not_available' => true,
+            'message' => trim(($product['name'] ?? '') . ' ' . translate('not_available_for_order_place')),
+        ]);
+    }
+
     /**
      * The cart line's product, within the markets the token was granted (K-09), or null.
      *
@@ -670,9 +741,10 @@ class POSController extends Controller
             return $query->active();
         }])->withCount('reviews')->first();
     }
+
     /**
-     * The sale's own lines, priced from the shelf: one entry per posted line, in ascending product id, each carrying the product the
-     * server read, the figures `getOrderDetailsAddData` took off it, and the shares {@see SellerApiCartPrice} apportioned.
+     * The sale's own lines as the shelf prices them: one entry per posted line, in ascending product id, each carrying the product the
+     * server read and the figures `getOrderDetailsAddData` took off it. {@see SellerAppSale} takes the cart's discounts and the tax from here.
      *
      * Ascending product id because `generateOrder` locks in that order and the line writer walks this same list: two sales never lock
      * the same product rows in opposite orders.
@@ -681,12 +753,11 @@ class POSController extends Controller
      * has already refused the whole sale in that case, so this is the shape of a path that cannot be reached rather than a second answer.
      *
      * @return list<array{item: array<string, mixed>, product: \App\Models\Product, quantity: int|float, price: float, discount: float,
-     *     product_details: mixed, variant: mixed, discounted_price: float, coupon_discount: float, extra_discount: float,
-     *     applied_tax_amount: float}>
+     *     product_details: mixed, variant: mixed}>
      */
-    private function pricedCart(mixed $modifiedCart, int|string $sellerId, array $taxConfig, Request $request): array
+    private function cartLinesFromTheShelf(mixed $modifiedCart, int|string $sellerId, array $taxConfig): array
     {
-        $resolved = [];
+        $lines = [];
         foreach (collect($modifiedCart ?: [])->sortBy('id') as $cartItem) {
             if (!is_array($cartItem)) {
                 continue;
@@ -697,19 +768,13 @@ class POSController extends Controller
                 continue;
             }
 
-            // The tax rates, and only where the platform's tax type actually reads them: `CartManager::applicableTaxPercent()` reads
-            // `taxVats` under `product_wise` and `category.taxVats` under `category_wise`, and nothing at all under `order_wise`,
-            // which is what this platform runs. Loaded on the row rather than eagerly in `ownedCartProduct()` so an order-wise sale --
-            // every sale today -- costs the queries it costs now, and `is_active` is asked exactly as `pos/get-tax-amount` asks it.
-            if (in_array($taxConfig['SystemTaxVatType'] ?? 'order_wise', ['product_wise', 'category_wise'], true)) {
-                $product->loadMissing([
-                    'taxVats' => fn ($query) => $query->with(['tax'])->whereHas('tax', fn ($query) => $query->where('is_active', 1)),
-                    'category.taxVats' => fn ($query) => $query->with(['tax'])->whereHas('tax', fn ($query) => $query->where('is_active', 1)),
-                ]);
-            }
+            // The tax rates, and only where the platform's tax type reads them off the product. Loaded on the row rather than eagerly in
+            // `ownedCartProduct()` so an order-wise sale -- every sale today -- costs the queries it costs now, and `is_active` is asked
+            // exactly as `pos/get-tax-amount` asks it.
+            $product->loadMissing(TillPricingRelations::taxesInForce(taxConfig: $taxConfig));
 
             $fromTheShelf = self::getOrderDetailsAddData(cartItem: $cartItem, product: $product);
-            $resolved[] = [
+            $lines[] = [
                 'item' => $cartItem,
                 'product' => $product,
                 'quantity' => $cartItem['quantity'],
@@ -720,19 +785,7 @@ class POSController extends Controller
             ];
         }
 
-        $priced = SellerApiCartPrice::apportion(
-            lines: $resolved,
-            taxConfig: $taxConfig,
-            couponDiscountAmount: $request['coupon_discount_amount'],
-            extraDiscount: $request['extra_discount'],
-            extraDiscountType: $request['extra_discount_type'],
-        );
-
-        foreach ($priced as $index => $shares) {
-            $resolved[$index] += $shares;
-        }
-
-        return $resolved;
+        return $lines;
     }
 
     private function idempotencyKeyOf(Request $request): ?string

@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Enums\SessionKey;
+use App\Services\Pos\HowATillCountsASale;
 use App\Services\Pos\PosSaleTotal;
+use App\Services\Pos\SaleCountedAsTheCheckout;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\CalculatorTrait;
 use App\Utils\CartManager;
@@ -497,7 +499,13 @@ class CartService
         $cartList = $this->filterSessionCartList(cart: session($cartName));
         $totalDiscountedPrice = $this->getCartTotalDiscountPrice(session($cartName), $products, $customerId);
 
-        $total = PosSaleTotal::inDefaultCurrency();
+        // Counted in the money of its goods, as the screen the cashier reads it off is and as the order records it: a panel serves no storefront, so
+        // asked bare it counts a dinar sale at the riyal's rate and decimals. Only the counting is. The lines are priced and taxed below as the
+        // screen and the sale's own loop price and tax them, because the market in force also decides the tax, and one sale has one.
+        $total = withinTheMarketOf(
+            market: StorefrontCatalog::soleMarketOf(products: $products),
+            callback: static fn (): PosSaleTotal => PosSaleTotal::inDefaultCurrency(),
+        );
         foreach ($cartList as $cartItem) {
             $product = $products->firstWhere('id', $cartItem['id']);
             if (!$product) {
@@ -531,6 +539,41 @@ class CartService
         return $total->lessCartDiscounts(
             couponDiscount: $cartDiscounts['couponDiscount'],
             extraDiscount: $cartDiscounts['extraDiscount'],
+        );
+    }
+
+    /**
+     * A cart counted as the checkout counts it ({@see SaleCountedAsTheCheckout}): for the sale the lines it writes, and for the screen the lines it
+     * shows. A line whose product is no longer there is left out, as both leave it out.
+     *
+     * @param iterable<array-key, array<string, mixed>> $cartList the lines, each under the key its tax is asked for by
+     * @param Collection $products the products of those lines, already read
+     */
+    public function getSaleCountedAsTheCheckout(iterable $cartList, string $cartName, Collection $products): SaleCountedAsTheCheckout
+    {
+        $lines = [];
+        foreach ($cartList as $lineKey => $cartItem) {
+            $product = $products->firstWhere('id', $cartItem['id']);
+            if ($product) {
+                $lines[$lineKey] = [
+                    'quantity' => $cartItem['quantity'],
+                    'price' => $cartItem['price'],
+                    'discount' => getProductPriceByType(
+                        product: $product, type: 'discounted_amount', result: 'value', price: $cartItem['price'], from: 'panel',
+                    ),
+                    'product' => $product,
+                ];
+            }
+        }
+        $cart = session()->get($cartName);
+
+        return SaleCountedAsTheCheckout::of(
+            lines: $lines,
+            taxConfig: self::getTaxSystemType(),
+            couponDiscount: $cart['coupon_discount'] ?? 0,
+            extraDiscount: $cart['ext_discount'] ?? 0,
+            extraDiscountType: $cart['ext_discount_type'] ?? 'amount',
+            market: StorefrontCatalog::soleMarketOf(products: $products),
         );
     }
 
@@ -667,19 +710,27 @@ class CartService
             }
         }
 
+        $market = StorefrontCatalog::soleMarketOf(products: $cartProductsOnScreen);
         $totalCalculation = $this->getTotalCalculation(subTotalCalculation: $subTotalCalculation, cartName: $cartName);
+        $countedSale = HowATillCountsASale::followsTheCheckout()
+            ? $this->getSaleCountedAsTheCheckout(cartList: $cartItemValue, cartName: $cartName, products: collect($cartProductsOnScreen))
+            : null;
 
         return [
             'countItem' => $subTotalCalculation['countItem'],
             'total' => $totalCalculation['total'],
             'subtotal' => $subTotalCalculation['subtotal'],
             'totalTax' => $subTotalCalculation['totalTax'],
+            // What the cashier is told to collect and the tax inside it: the total, the payment fields and the tax row are printed from these
+            // two, so that the figure a customer pays is the one the sale is counted at.
+            'saleTotal' => $countedSale?->amount ?? $totalCalculation['total'] + $subTotalCalculation['totalTax'] - $totalCalculation['couponDiscount'],
+            'saleTax' => $countedSale?->taxAmount ?? asTheTillRoundsIt(cart: [StorefrontCatalog::COLUMN => $market], amount: $subTotalCalculation['totalTax']),
             'discountOnProduct' => $subTotalCalculation['discountOnProduct'],
             'productSubtotal' => $subTotalCalculation['productSubtotal'],
             'cartItemValue' => $cartItemValue,
             // The one market the goods on the counter belong to, so the screen prices the sale in the money it will be
             // written and invoiced in. Read off the lines actually shown, which are this customer's alone.
-            StorefrontCatalog::COLUMN => StorefrontCatalog::soleMarketOf(products: $cartProductsOnScreen),
+            StorefrontCatalog::COLUMN => $market,
             'couponDiscount' => $totalCalculation['couponDiscount'],
             'extraDiscount' => $totalCalculation['extraDiscount'],
             'customerOnHold' => $subTotalCalculation['customerOnHold'] ?? false,

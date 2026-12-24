@@ -31,7 +31,7 @@ final class PanelChange
     /** @var array<string, list<string>> the fields whose VALUE the person who decides may read, by action */
     private const READABLE = [
         'role_change' => ['name', 'modules', 'role_id', 'status', 'email'],
-        'credential_change' => ['gateway', 'mode', 'status', 'channel', 'name', 'country', 'active', 'driver', AccountOfThePage::FIELD, 'environment', 'label', 'company'],
+        'credential_change' => ['gateway', 'mode', 'status', 'channel', 'name', 'country', 'active', 'driver', AccountOfThePage::FIELD, 'environment', 'label', 'company', 'merchant'],
         'store_switch' => [
             'maintenance_mode', 'all_system', 'user_app', 'user_website', 'vendor_app', 'deliveryman_app', 'vendor_panel', 'maintenance_duration',
             'start_date', 'end_date', 'maintenance_message', 'status', 'vacation_duration_type', 'vacation_start_date', 'vacation_end_date',

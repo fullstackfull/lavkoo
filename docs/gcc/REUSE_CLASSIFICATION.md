@@ -30,6 +30,9 @@ no line does are printed under the sixth class, by name, with who settles each.
 [its section 3.1](./audits/2026-11-12-1240-discovery-02-followup/03-n1-n8-and-coverage-gaps.md)). A gap is a question the discovery could not
 answer. It stays an open question with an owner, in [COVERAGE_GAPS.md](./COVERAGE_GAPS.md), and is given no class to make a number come out.
 
+**A feature that is not on that list yet** gets its row in [FEATURE_CLASSES.md](./FEATURE_CLASSES.md), in a commit older than its code. CI reads
+the order out of the git history.
+
 ## The six classes, and report 04's names for them
 
 | The requirement's class | Report 04's class | Its own definition, and what the name change is |

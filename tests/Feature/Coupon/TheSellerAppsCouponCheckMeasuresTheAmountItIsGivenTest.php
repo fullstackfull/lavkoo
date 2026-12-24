@@ -37,7 +37,8 @@ use Tests\TestCase;
  *
  * Both are closed where every other method of this controller closes its own: a validator at the top of the method, refusing in the shape
  * `store()` and `update()` already refuse in, so the figure is a figure before anything compares or divides it. The share is then read
- * through `App\Services\Coupon\CouponDiscount`, which the customer's own checkout has used since the percentage correction, so one method
+ * through `App\Services\Coupon\CouponDiscount` (by way of `App\Services\Pos\SellerAppTillCoupon`, which holds the rule for this route and
+ * for the sale), which the customer's own checkout has used since the percentage correction, so one method
  * owns what a coupon takes off a total and the fifth hand-written branch is gone. `CouponDiscount::of()` also admits a null
  * `max_discount` -- an older store's nullable column -- where this branch compared a share against null and answered the share.
  */
@@ -171,20 +172,31 @@ class TheSellerAppsCouponCheckMeasuresTheAmountItIsGivenTest extends TestCase
         $this->assertEquals(10, $answer->getData(true)['coupon_discount_amount']);
     }
 
-    /** One owner for what a coupon takes off a total, as the customer's own checkout has had since the percentage correction. */
+    /**
+     * One owner for what a coupon takes off a total, as the customer's own checkout has had since the percentage correction.
+     *
+     * The route asks `SellerAppTillCoupon`, which holds the whole rule for this request and for the sale that follows it, and that class is
+     * where the owner is asked.
+     */
     public function test_the_route_reads_the_share_through_the_one_owner_of_that_question(): void
     {
-        $source = file_get_contents(base_path('app/Http/Controllers/RestAPI/v3/seller/CouponController.php'));
+        $route = file_get_contents(base_path('app/Http/Controllers/RestAPI/v3/seller/CouponController.php'));
+        $rule = file_get_contents(base_path('app/Services/Pos/SellerAppTillCoupon.php'));
 
         $this->assertStringContainsString(
-            'CouponDiscount',
-            $source,
+            'SellerAppTillCoupon::atTheCounter(',
+            $route,
+            'the route answers the cashier without the rule the sale is held to',
+        );
+        $this->assertStringContainsString(
+            'CouponDiscount::of(',
+            $rule,
             'the seller app works a coupon share out without the one owner of that question',
         );
         $this->assertDoesNotMatchRegularExpression(
-            '/order_amount\s*\/\s*100/',
-            $source,
-            'the route still divides a posted total by a hundred by hand, which is the 500 this class is about',
+            '/(order_amount|goodsTotal)\s*\/\s*100/',
+            $route . $rule,
+            'a posted total is still divided by a hundred by hand, which is the 500 this class is about',
         );
     }
 

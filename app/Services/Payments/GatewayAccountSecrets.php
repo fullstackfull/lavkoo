@@ -3,6 +3,7 @@
 namespace App\Services\Payments;
 
 use App\Models\PaymentGatewayAccount;
+use App\Services\MyFatoorah\GatewayConfigRepository;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 
@@ -34,7 +35,7 @@ final class GatewayAccountSecrets
      * What a payment is started and proved with, per gateway. A payment stamped with an account is taken with the account's own credentials and with no
      * others, so one that lacks any of these takes no payment ({@see GatewayAccountWriter} does not switch it on). Paymob starts one with the first
      * three and signs its answer with `hmac`; MyFatoorah starts and confirms one with the API key alone. A gateway that is not listed here needs every
-     * name above, until somebody writes down what it does need.
+     * name above, until somebody writes down what it does need. What an account needs to be on is {@see neededToTakePayments()}.
      */
     public const NEEDED_FOR_A_PAYMENT = [
         'paymob_accept' => ['secret_key', 'public_key', 'integration_id', 'hmac'],
@@ -43,6 +44,21 @@ final class GatewayAccountSecrets
 
     /** The webhook signing secret, which lives in its own column because a webhook address resolves it without reading the credentials. */
     public const WEBHOOK_SECRET = 'webhook_secret';
+
+    /**
+     * What an account of this gateway holds before new payments are taken through it. MyFatoorah is not offered at the checkout for an account whose
+     * notifications cannot be checked (App\Services\MyFatoorah\GatewayConfig::status), unless this shop does not ask for signed ones.
+     *
+     * @return list<string>
+     */
+    public static function neededToTakePayments(string $gateway): array
+    {
+        $needed = self::NEEDED_FOR_A_PAYMENT[$gateway] ?? self::NAMES;
+
+        return $gateway === GatewayConfigRepository::KEY && (bool) config('myfatoorah.webhook.require_signature', true)
+            ? [...$needed, self::WEBHOOK_SECRET]
+            : $needed;
+    }
 
     /**
      * One stored credential of this account, or null when it holds none.
@@ -99,6 +115,35 @@ final class GatewayAccountSecrets
     }
 
     /**
+     * Which of the credentials given would take the place of a stored one, by name. The stored value typed once more replaces nothing, and neither does
+     * the first value of a credential the account did not hold. One that no longer decrypts cannot be told from the value given, so it counts.
+     *
+     * @param array<string, string|null> $secrets
+     *
+     * @return list<string>
+     */
+    public function replacedBy(PaymentGatewayAccount $account, array $secrets): array
+    {
+        $stored = $this->stored(account: $account);
+
+        return array_values(array_filter(array_keys($secrets), function (string $name) use ($stored, $secrets): bool {
+            $given = trim((string) $secrets[$name]);
+
+            return $given !== '' && isset($stored[$name]) && $this->decrypt(stored: $stored[$name]) !== $given;
+        }));
+    }
+
+    /**
+     * The names something is stored under, whether or not it still decrypts: what {@see replacedBy()} compares with, before a value is there to compare.
+     *
+     * @return list<string>
+     */
+    public function namesStored(PaymentGatewayAccount $account): array
+    {
+        return array_keys($this->stored(account: $account));
+    }
+
+    /**
      * Writes credentials for this account, encrypted. A name that is not a credential of a gateway account is ignored; a blank or null value KEEPS the
      * stored one, because the admin form posts blank fields for the credentials the operator did not retype and reading that blank as "clear it" would
      * silently stop a live gateway. Clearing one is asked for by name.
@@ -135,6 +180,15 @@ final class GatewayAccountSecrets
         }
 
         $account->save();
+    }
+
+    /** @return array<string, string> ciphertext by name, the webhook secret's included */
+    private function stored(PaymentGatewayAccount $account): array
+    {
+        return array_filter(
+            $this->blob(account: $account) + [self::WEBHOOK_SECRET => $account->getAttribute(self::WEBHOOK_SECRET)],
+            static fn (mixed $stored): bool => is_string($stored) && $stored !== '',
+        );
     }
 
     /** @return array<string, mixed> */

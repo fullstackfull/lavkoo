@@ -189,12 +189,12 @@ final class TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest extends ApiAddress
      *
      * @return array<int, mixed>
      */
-    private function heldCart(int $customerId, int $productId, float $price): array
+    private function heldCart(int $customerId, int $productId, float $price, float $discount = 0): array
     {
         return [
             [
                 'id' => $productId, 'customerId' => $customerId, 'customerOnHold' => true, 'quantity' => 2, 'price' => $price,
-                'name' => 'Product ' . $productId, 'productType' => 'physical', 'image' => null, 'discount' => 0, 'variant' => '',
+                'name' => 'Product ' . $productId, 'productType' => 'physical', 'image' => null, 'discount' => $discount, 'variant' => '',
                 'variations' => [],
             ],
             now(),
@@ -222,7 +222,7 @@ final class TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest extends ApiAddress
     }
 
     /** The two held carts a cashier has on the shelf, rendered by the action their browser calls when they open the list. */
-    private function theHeldCartListOf(string $writer): string
+    private function theHeldCartListOf(string $writer, float $price = 30, float $discount = 0): string
     {
         $this->theCountersGoodsBelongToTheShopOf($writer);
         $first = 'saved-customer-' . $this->customer->id;
@@ -230,7 +230,7 @@ final class TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest extends ApiAddress
         session([
             SessionKey::CURRENT_USER => $first,
             SessionKey::CART_NAME => [$first, $second],
-            $first => $this->heldCart(customerId: $this->customer->id, productId: 1, price: 30),
+            $first => $this->heldCart(customerId: $this->customer->id, productId: 1, price: $price, discount: $discount),
             $second => $this->heldCart(customerId: $this->secondCustomer->id, productId: 2, price: 20),
         ]);
 
@@ -343,6 +343,20 @@ final class TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest extends ApiAddress
         $this->assertStringContainsString(self::KUWAITI_CART, $this->rowFor($screen, $this->customer));
         $this->assertStringContainsString(self::SECOND_CART_IN_DINARS, $this->rowFor($screen, $this->secondCustomer));
         $this->assertStringNotContainsString('SAR', $screen);
+    }
+
+    /** Two at 10.234 dinars with 0.111 off each: both figures of the row were cut to two decimals before they were printed at three. */
+    #[DataProvider('tillOrderWriters')]
+    public function test_a_held_cart_keeps_the_third_decimal_of_its_money(string $writer): void
+    {
+        $this->sixMarketsAreServed();
+        $this->theProductsBelongTo(self::KUWAIT);
+        DB::table('products')->where('id', 1)->update(['unit_price' => 10.234, 'discount' => 0.111, 'discount_type' => 'flat']);
+
+        $row = $this->rowFor($this->theHeldCartListOf($writer, price: 10.234, discount: 0.111), $this->customer);
+
+        $this->assertStringContainsString('20.468KD', $row, 'what the cart costs before its discount');
+        $this->assertStringContainsString('20.246KD', $row, 'what the cart costs');
     }
 
     /** The dormancy for the shelf: with the switches off both held carts read the platform's money, whatever market their goods name. */

@@ -176,7 +176,7 @@ class RefundNamesThePaymentAccountTest extends ApiAddressTestCase
             ->postJson(self::START_PAYMENT, ['payment_method' => self::GATEWAY, 'payment_platform' => 'app', 'payment_request_from' => 'app', 'customer_id' => $customer->id, 'is_guest' => 0])
             ->assertOk();
 
-        $payment = DB::table('payment_requests')->orderByDesc('created_at')->orderByDesc('id')->firstOrFail();
+        $payment = DB::table('payment_requests')->where('payer_id', $customer->id)->orderByDesc('created_at')->firstOrFail();
 
         // What every gateway controller writes when the gateway says the money arrived, and the only line of this test the application does not write.
         DB::table('payment_requests')->where('id', $payment->id)->update(['payment_method' => self::GATEWAY, 'is_paid' => 1, 'transaction_id' => $transaction]);

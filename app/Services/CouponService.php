@@ -15,7 +15,7 @@ class CouponService
      * {@see \App\Http\Requests\Vendor\CouponRequest} and in the seller API, so for any other type the field is not asked for and
      * not posted.
      */
-    private const TYPES_THAT_NAME_A_CUSTOMER = ['discount_on_purchase', 'free_delivery'];
+    public const TYPES_THAT_NAME_A_CUSTOMER = ['discount_on_purchase', 'free_delivery'];
 
     /**
      * Whose coupon it is, or the platform's answer for "anyone".
@@ -26,9 +26,8 @@ class CouponService
      *
      * THE OWNER'S ANSWER, recorded 2026-12-21 under his delegation of list C: every write path puts 0 where no customer is named --
      * `docs/gcc/DECISIONS.md`, "Owner-register decision §3.19". That is why this is the one place that answers the question, called by the
-     * vendor panel through `getCouponData()` and by both seller API halves directly, rather than a ternary repeated at each. What EXISTING
-     * NULL rows mean is NOT answered by writing 0 here and is not answered anywhere in this repository: the back-fill is a production data
-     * write, written out in the decision and deliberately not run.
+     * vendor panel through `getCouponData()` and by both seller API halves directly, rather than a ternary repeated at each. EXISTING
+     * NULL rows are not answered by writing 0 here: `coupons:open-to-everybody` lists them, and an operator decides.
      */
     public static function customerOfACouponOfType(object|array $request): mixed
     {

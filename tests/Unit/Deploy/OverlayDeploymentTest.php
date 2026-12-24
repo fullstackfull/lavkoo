@@ -114,7 +114,7 @@ class OverlayDeploymentTest extends TestCase
         $this->assertSame(self::BASE['app/Utils/OrderManager.php'], file_get_contents($this->overlay . '/base/app/Utils/OrderManager.php'), 'what the server changed can be seen against this');
         $this->assertFileDoesNotExist($this->overlay . '/base/app/Services/Fulfillment/New.php', 'a file the release adds has no baseline');
         $sums = (string) file_get_contents($this->overlay . '/SHA256SUMS');
-        foreach (['backup.sh', 'verify-backup.sh', 'mysql-defaults.php'] as $tool) {
+        foreach (['backup.sh', 'verify-backup.sh', 'restore-backup.sh', 'database-contents.sh', 'mysql-defaults.php'] as $tool) {
             $this->assertFileEquals(dirname(__DIR__, 3) . '/scripts/deploy/' . $tool, $this->overlay . '/tools/' . $tool);
             $this->assertStringContainsString('  tools/' . $tool, $sums);
         }

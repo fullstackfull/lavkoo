@@ -22,7 +22,7 @@ use Illuminate\Support\Carbon;
  * COST. A monitoring page that scans the product catalogue or the movement ledger is the outage it
  * was installed to warn about. Every read is bounded by a LIMIT and rides an index that is named in
  * the comment above it, and the two reads that would need an index nobody created are not run: they
- * report themselves with the exact ALTER TABLE that would make them affordable. The movement ledger
+ * report themselves with the migration that would make them affordable. The movement ledger
  * is read backwards off its primary key rather than by timestamp, because `stock_movements` has no
  * index leading with `created_at` and a window filter on it would scan the whole table.
  *
@@ -2355,17 +2355,17 @@ class InventoryIntegrityPanel implements Panel
                 ),
                 'movement_uniqueness' => Metric::notConfigured(
                     source: self::MOVEMENTS_SOURCE,
-                    remedy: 'ALTER TABLE stock_movements ADD UNIQUE KEY sm_reference_unique (type, reference_type, reference_id, product_id); after clearing the duplicates the check above lists.',
+                    remedy: 'Nothing to run. A unique key on these columns would refuse an honest order that holds two lines of one product. Correct the product through Admin → Inventory, which records the correction, and leave the movement rows as they are.',
                     note: 'There is no unique key on the reference, which is both why a deduction can be written twice and why this page has to look for it afterwards.',
                 ),
                 'movement_time_index' => Metric::notConfigured(
                     source: self::MOVEMENTS_SOURCE,
-                    remedy: 'ALTER TABLE stock_movements ADD INDEX sm_time_idx (created_at);',
+                    remedy: 'php artisan migrate --path=database/prepared/2027_03_13_100200_index_stock_movements_by_time.php',
                     note: 'No index leads with created_at, so the ledger cannot be read by time without scanning it. This page reads the most recent movements off the primary key instead, which is why the range control does not narrow the ledger checks.',
                 ),
                 'variant_stock_index' => Metric::notConfigured(
                     source: 'MySQL product_stocks',
-                    remedy: 'ALTER TABLE product_stocks ADD INDEX ps_product_idx (product_id), ADD UNIQUE KEY ps_product_variant_unique (product_id, variant);',
+                    remedy: 'php artisan migrate --path=database/prepared/2027_03_13_100300_index_product_stocks_by_product.php',
                     note: 'product_stocks has a primary key and nothing else, so a lookup by product reads the whole table. Nothing in app/ writes it either — the live variant quantities are the JSON in products.variation, which is what the variant checks above read.',
                 ),
                 'stored_inventory_history' => Metric::notConfigured(

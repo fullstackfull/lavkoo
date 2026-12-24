@@ -174,7 +174,8 @@ trait BuildsTheRefundPayoutWorld
             ], static fn (mixed $value): bool => $value !== null))
             ->assertOk();
 
-        $payment = DB::table('payment_requests')->orderByDesc('created_at')->orderByDesc('id')->firstOrFail();
+        // This customer's own: a payment's id is a UUID, so of two payments of one second it does not say which is the later.
+        $payment = DB::table('payment_requests')->where('payer_id', $customer->id)->orderByDesc('created_at')->firstOrFail();
 
         // What every gateway controller writes when the gateway says the money arrived, and the only step of this test the application does not take.
         DB::table('payment_requests')->where('id', $payment->id)->update(['payment_method' => $gateway, 'is_paid' => 1, 'transaction_id' => $transaction]);

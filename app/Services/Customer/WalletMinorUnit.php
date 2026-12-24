@@ -31,7 +31,8 @@ use App\Services\Storefront\StorefrontCurrency;
  *  - WHAT a point is worth. The web and the API still convert points by two different formulas ({@see \App\Services\Loyalty\WhatAPointIsWorth});
  *    this rounds whatever they answer, so the two formulas stay two formulas. That is LF-1 and LF-2, open financial decision 1;
  *  - the add-fund BONUS, which is added to the balance beside the credit and is in the unit the balance is kept in already;
- *  - the DEBIT of a writer that does not come through `WalletOrderDebit`, the point-of-sale tills among them (half of D18).
+ *  - the DEBIT of a writer that does not come through `WalletOrderDebit`, the point-of-sale tills among them as they ship
+ *    ({@see \App\Services\Pos\HowATillCountsASale}).
  */
 final class WalletMinorUnit
 {

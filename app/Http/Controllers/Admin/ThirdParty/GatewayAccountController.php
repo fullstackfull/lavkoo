@@ -90,6 +90,7 @@ class GatewayAccountController extends Controller
             company: $request->company(),
             label: $request->label(),
             secrets: $request->secrets(),
+            merchant: $request->merchant(),
         ));
     }
 

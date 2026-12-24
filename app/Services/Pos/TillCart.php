@@ -12,6 +12,7 @@ use App\Enums\SessionKey;
 use App\Services\CartService;
 use App\Services\POSService;
 use App\Services\ProductService;
+use App\Services\Storefront\StorefrontCatalog;
 use App\Utils\OrderManager;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\JsonResponse;
@@ -104,7 +105,7 @@ final class TillCart
                         }
                     }
 
-                    if (!$this->isAQuantityATillMaySell($request['quantity']) || !$this->isAQuantityATillMaySell($request['quantity_in_cart'])) {
+                    if (!self::isAQuantityATillMaySell($request['quantity']) || !self::isAQuantityATillMaySell($request['quantity_in_cart'])) {
                         return $this->theQuantityIsNotOne(cartId: $cartId, panel: $panel);
                     }
 
@@ -155,7 +156,7 @@ final class TillCart
             }
         }
 
-        if (!$this->isAQuantityATillMaySell($request['quantity'])) {
+        if (!self::isAQuantityATillMaySell($request['quantity'])) {
             return $this->theQuantityIsNotOne(cartId: $cartId, panel: $panel);
         }
 
@@ -242,13 +243,19 @@ final class TillCart
 
         $counterAfterItsOwnDiscounts = $totalProductPrice - $productDiscount - $couponDiscount;
         $figure = (float) $request['discount'];
-        $extraDiscount = $isPercentage ? ($counterAfterItsOwnDiscounts / 100) * $figure : currencyConverter(amount: $figure);
+        // An amount is typed in the money the counter is shown in, which is the money of its goods: at the platform's rate a dinar typed off a
+        // Kuwaiti cart took a quarter of one off it.
+        $recordedFigure = $isPercentage ? $figure : withinTheMarketOf(
+            market: data_get($this->counter(cartId: $cartId, panel: $panel), StorefrontCatalog::COLUMN),
+            callback: static fn (): float|int => currencyConverter(amount: $figure),
+        );
+        $extraDiscount = $isPercentage ? ($counterAfterItsOwnDiscounts / 100) * $figure : $recordedFigure;
 
         if ($counterAfterItsOwnDiscounts - $extraDiscount < 0) {
             return $this->counterAnswer(cartId: $cartId, panel: $panel, payload: ['extraDiscount' => 'amount_low']);
         }
 
-        $cart['ext_discount'] = $isPercentage ? $figure : currencyConverter(amount: $figure);
+        $cart['ext_discount'] = $recordedFigure;
         $cart['ext_discount_type'] = $isPercentage ? 'percent' : 'amount';
         session()->put($cartId, $cart);
 
@@ -297,8 +304,11 @@ final class TillCart
      * A fractional quantity is refused with them. The till sells whole units -- `products.current_stock` is an integer, the
      * movement rows count units, and `checkCurrentStock()` takes an `int` -- so `2.5` was being silently truncated by the
      * coercion rather than meant.
+     *
+     * The seller app's sale asks it too (`RestAPI\v3\seller\POSController::cartRefusalResponse()`). There a physical line of fewer than one
+     * unit was refused by the stock writer and a digital one by nobody, so minus one digital unit was sold for minus its price.
      */
-    private function isAQuantityATillMaySell(mixed $quantity): bool
+    public static function isAQuantityATillMaySell(mixed $quantity): bool
     {
         return is_numeric($quantity) && (float) $quantity >= 1 && (float) $quantity === floor((float) $quantity);
     }
@@ -492,7 +502,7 @@ final class TillCart
     {
         $cartId = session(SessionKey::CURRENT_USER);
 
-        if (!$this->isAQuantityATillMaySell($request['quantity'])) {
+        if (!self::isAQuantityATillMaySell($request['quantity'])) {
             return $this->counterAnswer(cartId: $cartId, panel: $panel, payload: ['upQty' => 'zeroNegative']);
         }
 

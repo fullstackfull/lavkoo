@@ -209,7 +209,8 @@ const UNCLASSIFIED = 'nothing of the kinds above';
  *    production's `seller_app_version_control` off that 14.1, which is a production read, so it is read into that class instead.
  *  - `m:949` was unclassified while the template only ASKED for a reuse class and nothing enforced an answer, which was code work and is
  *    now done (R25-P): a CI job refuses a pull request that leaves the question unanswered. What is left cannot be done by a machine --
- *    whether the class DECLARED is the right one, and whether it truly came before the design -- so it is read into a human reviewer's.
+ *    whether the class DECLARED is the right one, and whether it truly came before the design -- so it was read into a human reviewer's.
+ *    Since 2026-12-23 the ORDER is read out of the git history, so it waits for a CI run.
  *
  * **2026-12-18, the fifth reading: the seven of `one of the two app repositories`, which is list A of the final dashboard.** List A is
  * REMAINING DEVELOPMENT, so a row filed here reads as app code somebody still has to write, and the question put to each of the seven
@@ -264,7 +265,11 @@ const READ_RATHER_THAN_MATCHED = [
     'b:29' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'b:52' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'b:363' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'd:146' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'd:812' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'e:257' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'e:305' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'e:395' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:666' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'b:214' => [
         'production data, or a schema only the deployed install has',
@@ -278,6 +283,7 @@ const READ_RATHER_THAN_MATCHED = [
     'd:238' => ['a switch that ships off, or a migration not run', 'the payout ships behind two switches, both off'],
     'd:241' => ["a decision that is the owner's", "the question it raises is new and the owner's"],
     'g:297' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'd:553' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'd:614' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'f:71' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'g:254' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
@@ -293,6 +299,8 @@ const READ_RATHER_THAN_MATCHED = [
     'h:484' => ["a decision that is the owner's", 'is one decision the owner has to make'],
     'i:181' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'i:184' => ['a CI run reading a test already written', 'What is left is a CI run reading that test.'],
+    'm:430' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'h:715' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'i:659' => [
         'a device, an app store or a signed build',
         'Closing clause 1 behaviourally needs the splash pumped or a device run, and neither has happened.',
@@ -317,10 +325,9 @@ const READ_RATHER_THAN_MATCHED = [
         'What is left is a CI run reading that test.',
     ],
     'm:757' => ['production data, or a schema only the deployed install has', 'no second market has a shelf in any real installation'],
-    'm:949' => [
-        'a human reviewer (legal, accounting, translation)',
-        "That reading is a reviewer's, which is where this row is now filed",
-    ],
+    'm:883' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'm:949' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'm:1014' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:1015' => ['a human reviewer (legal, accounting, translation)', 'a legal reading nobody has given'],
     'm:1090' => [
         'a human reviewer (legal, accounting, translation)',

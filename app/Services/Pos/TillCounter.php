@@ -48,7 +48,7 @@ final class TillCounter
             productsOfTheseIds: fn (array $ids): mixed => $this->productRepo->getListWithScope(
                 filters: TillProductScope::of(panel: $panel),
                 whereIn: ['id' => $ids],
-                relations: ['clearanceSale' => fn ($query) => $query->active()],
+                relations: TillPricingRelations::atAPanel(),
                 dataLimit: 'all',
             ),
         );

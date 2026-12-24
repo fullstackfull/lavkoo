@@ -55,7 +55,7 @@ const AWAITING = 'بانتظار مراجعة بشرية';
  * printing, from the live tracker, on every run.
  *
  * The same insertion measured against the text key: **eleven of the fourteen survive it and three do not**, and the three are not this
- * tool's doing. `m:949`, `m:1015` and `m:1090` are in `build_blocked_list.php`'s own `READ_RATHER_THAN_MATCHED`, which is keyed BY LINE, so
+ * tool's doing. `m:949` (which has since left this class), `m:1015` and `m:1090` are in `build_blocked_list.php`'s own `READ_RATHER_THAN_MATCHED`, which is keyed BY LINE, so
  * after a shift those readings land on whatever criterion now sits at those lines -- one of which then enters this class carrying no
  * proposal while the three real rows fall out of it. That is the upstream table going stale, and `TheBlockedListIsWhatItsToolProducesTest`
  * already fails loudly on it with the one command that fixes it. This tool's refusal in that window is correct: the class really does hold
@@ -192,6 +192,8 @@ const PROPOSALS = [
             reads «مسح العناصر ضوئيًا» (المسح الضوئي, optical scanning) while `scan_shared_code_open_list` reads «لا يمكن للمسح أن
             يختار بينها» (المسح alone). One of the two is the word this product should use in both places, and which is a reader's
             judgement, not a machine's.
+            The answer is written on [the reading sheet](./audits/2026-11-26-arabic-native-read-sheet.md): section 1 holds the texts with a
+            column for the reader, section 5 the screens they stand on.
             TEXT,
         'disabled' => <<<'TEXT'
             Nothing: the scan ships with this wording in the seller app's Arabic locale today. The row records that it was never read,
@@ -207,6 +209,8 @@ const PROPOSALS = [
             this read against pull request 72 and no answer is on record.
             Read with k:298, because the app and the server say the same thing to the same person and a reader approving one wording
             in the app and another on the server would leave the scan speaking in two voices.
+            Both were reworded on 2026-12-23, because they spoke to a developer; section 2 of
+            [the reading sheet](./audits/2026-11-26-arabic-native-read-sheet.md) holds today's words and a column for the reader.
             TEXT,
         'disabled' => <<<'TEXT'
             Nothing: both sentences are live in sa and ae.
@@ -257,26 +261,6 @@ const PROPOSALS = [
         'disabled' => <<<'TEXT'
             Nothing ships disabled, and eight coverage-gap units say in their own words that their annex was never opened. That is the
             state of the record, not a gate.
-            TEXT,
-    ],
-    'A feature is classified BEFORE it is designed (The order hel' => [
-        'reviewer' => 'a reviewer of each pull request -- a machine can check that a class was declared, not that it is the right one',
-        'packet' => 'NONE',
-        'proposal' => <<<'TEXT'
-            The gate is built and has teeth: the pull request template carries the six classes, the CI job reads them FROM the template
-            rather than holding its own copy, `Decided here` is itself an answer and the template says so, and the body reaches the gate
-            through `env: PR_BODY` and never through the shell text of a `run:` line -- a body interpolated there is a script injection
-            into this repository's own CI. 15 tests / 284 assertions, five teeth, each on the gate or the workflow.
-            **A CLAIM IN THIS ROW IS NOW STALE AND IS CORRECTED, 2026-12-22.** It says the job "has never run on a real event" and that
-            its first real run waits on a pull request being opened. It has run, on a real event, four times: pull request 233's heads
-            `06ee19eb` (run 50925060472), `e202f6ce` (50925410862), `15685b22` (50931656614) and `7e28b8f8` (50932025496) -- job "The
-            pull request says which reuse class it works on", conclusion success on each.
-            What is left for a reviewer is only what the row already says a machine cannot do: judge that the declared class is RIGHT,
-            and that it truly came before the design -- a date in that field can be typed.
-            TEXT,
-        'disabled' => <<<'TEXT'
-            Nothing is disabled. The gate blocks a pull request whose body declares no class; it cannot block one that declares the
-            wrong class.
             TEXT,
     ],
     'All of it is audited for SIX markets, not one (None of M2-18' => [
@@ -402,8 +386,8 @@ $register = <<<HEADER
 
     ## What the class name is, and where it is loose
 
-    The blocked list calls this class "a human reviewer (legal, accounting, translation)". Measured against the fourteen rows,
-    that parenthetical is right for ten and loose for four, which is recorded here rather than quietly ignored:
+    The blocked list calls this class "a human reviewer (legal, accounting, translation)". Measured against the fourteen rows it held then,
+    that parenthetical is right for ten and loose for four, which was recorded here rather than quietly ignored:
 
     - `h:483` needs whoever holds the channel accounts to read a vendor's published marketplace list.
     - `m:451` needs the authors of the original security stages, or the holder of the restricted annex.
@@ -412,12 +396,6 @@ $register = <<<HEADER
 
     None of the four is a lawyer, an accountant or a translator. All four are a person who must read something this track
     cannot read for them, which is the class the list is really drawing, so the rows stay where they are.
-
-    ## One correction found while writing this
-
-    `m:949` said its classification gate "has never run on a real event". It has: four heads of pull request 233, job "The pull
-    request says which reuse class it works on", success on each. The entry below carries the run ids. The row's own tracker
-    text is corrected in the same change as this file.
 
     HEADER;
 

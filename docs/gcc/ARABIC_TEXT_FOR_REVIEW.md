@@ -1080,6 +1080,42 @@ No reader has been given them. **When 235 is merged, delete this part and extend
 | `resources/lang/sa/new-messages.php` | `an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin` | عدد الخانات العشرية في مبلغ بعملة :currency لا يزيد على :decimals. |
 | `resources/lang/sa/new-messages.php` | `several_currencies_added_together` | مجموع أكثر من عملة |
 
+## Held by pull request 236, a base this branch stands on
+
+These 27 lines are not on `main`. They are the lines of pull request 236, which is open, and this branch is stacked on it. They stand above the
+open-pull-requests heading because the gate of a stacked pull request asks where the lines its BASE holds are filed.
+No reader has been given them. **When 236 is merged, delete this part and extend the merged part's range over it.**
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `no_order_line_names_the_units_this_return_would_put_back` | لا يوجد في الطلب بند يحدد عدد الوحدات التي يعيدها هذا المرتجع، لذلك لم تُضف أي وحدة إلى المخزون |
+| `resources/lang/ae/new-messages.php` | `shelf_belongs_to_another_market` | هذا المنتج يتبع سوقاً غير سوق الطلب، لذلك لم تُضف أي وحدة إلى مخزونه |
+| `resources/lang/ae/new-messages.php` | `the_amounts_of_this_product_were_sent_in_another_currency` | سعر هذا المنتج بعملة بلده، وقد أرسل التطبيق المبالغ بعملة أخرى. حدّث التطبيق واختر ذلك البلد فيه ثم احفظ من جديد |
+| `resources/lang/ae/new-messages.php` | `Variation_price_are_required` | أسعار الخيارات مطلوبة |
+| `resources/lang/ae/new-messages.php` | `discount_can_not_be_more_or_equal_to_the_variation_price` | لا يمكن أن يكون الخصم أكبر من سعر الخيار أو مساوياً له |
+| `resources/lang/ae/new-messages.php` | `Digital_variation_price_are_required` | أسعار الملفات الرقمية مطلوبة |
+| `resources/lang/ae/new-messages.php` | `discount_can_not_be_more_or_equal_to_the_digital_variation_price` | لا يمكن أن يكون الخصم أكبر من سعر الملف الرقمي أو مساوياً له |
+| `resources/lang/ae/new-messages.php` | `the_currency_this_terminal_takes` | العملة التي تقبلها نقطة الدفع هذه |
+| `resources/lang/ae/new-messages.php` | `not_recorded_every_currency_of_this_gateway_is_accepted` | غير مسجّلة: تُقبل كل عملات بوابة الدفع هذه |
+| `resources/lang/ks/new-messages.php` | `no_order_line_names_the_units_this_return_would_put_back` | لا يوجد في الطلب بند يحدد عدد الوحدات التي يعيدها هذا المرتجع، لذلك لم تُضف أي وحدة إلى المخزون |
+| `resources/lang/ks/new-messages.php` | `shelf_belongs_to_another_market` | هذا المنتج يتبع سوقاً غير سوق الطلب، لذلك لم تُضف أي وحدة إلى مخزونه |
+| `resources/lang/ks/new-messages.php` | `the_amounts_of_this_product_were_sent_in_another_currency` | سعر هذا المنتج بعملة بلده، وقد أرسل التطبيق المبالغ بعملة أخرى. حدّث التطبيق واختر ذلك البلد فيه ثم احفظ من جديد |
+| `resources/lang/ks/new-messages.php` | `Variation_price_are_required` | أسعار الخيارات مطلوبة |
+| `resources/lang/ks/new-messages.php` | `discount_can_not_be_more_or_equal_to_the_variation_price` | لا يمكن أن يكون الخصم أكبر من سعر الخيار أو مساوياً له |
+| `resources/lang/ks/new-messages.php` | `Digital_variation_price_are_required` | أسعار الملفات الرقمية مطلوبة |
+| `resources/lang/ks/new-messages.php` | `discount_can_not_be_more_or_equal_to_the_digital_variation_price` | لا يمكن أن يكون الخصم أكبر من سعر الملف الرقمي أو مساوياً له |
+| `resources/lang/ks/new-messages.php` | `the_currency_this_terminal_takes` | العملة التي تقبلها نقطة الدفع هذه |
+| `resources/lang/ks/new-messages.php` | `not_recorded_every_currency_of_this_gateway_is_accepted` | غير مسجّلة: تُقبل كل عملات بوابة الدفع هذه |
+| `resources/lang/sa/new-messages.php` | `no_order_line_names_the_units_this_return_would_put_back` | لا يوجد في الطلب بند يحدد عدد الوحدات التي يعيدها هذا المرتجع، لذلك لم تُضف أي وحدة إلى المخزون |
+| `resources/lang/sa/new-messages.php` | `shelf_belongs_to_another_market` | هذا المنتج يتبع سوقاً غير سوق الطلب، لذلك لم تُضف أي وحدة إلى مخزونه |
+| `resources/lang/sa/new-messages.php` | `the_amounts_of_this_product_were_sent_in_another_currency` | سعر هذا المنتج بعملة بلده، وقد أرسل التطبيق المبالغ بعملة أخرى. حدّث التطبيق واختر ذلك البلد فيه ثم احفظ من جديد |
+| `resources/lang/sa/new-messages.php` | `Variation_price_are_required` | أسعار الخيارات مطلوبة |
+| `resources/lang/sa/new-messages.php` | `discount_can_not_be_more_or_equal_to_the_variation_price` | لا يمكن أن يكون الخصم أكبر من سعر الخيار أو مساوياً له |
+| `resources/lang/sa/new-messages.php` | `Digital_variation_price_are_required` | أسعار الملفات الرقمية مطلوبة |
+| `resources/lang/sa/new-messages.php` | `discount_can_not_be_more_or_equal_to_the_digital_variation_price` | لا يمكن أن يكون الخصم أكبر من سعر الملف الرقمي أو مساوياً له |
+| `resources/lang/sa/new-messages.php` | `the_currency_this_terminal_takes` | العملة التي تقبلها نقطة الدفع هذه |
+| `resources/lang/sa/new-messages.php` | `not_recorded_every_currency_of_this_gateway_is_accepted` | غير مسجّلة: تُقبل كل عملات بوابة الدفع هذه |
+
 ## Open pull requests
 
 Generated on 2026-12-14 by `docs/gcc/tools/list_arabic_strings.py <checkout of lavkoo>` against `main` at `1a47e320`, from the pull request refs of `lavkoo`
@@ -1095,12 +1131,12 @@ head `gcc/r15-bnpl-platform-core`), and GitHub reports no open pull request on t
 those 71 lines are not on `main`, no reader has been given them, and a branch reopened or cherry-picked would bring them in with
 nothing having asked. Read the heading as "text that unmerged pull request branches add", open or not.
 
-98 lines in 2 pull requests.
+107 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 71 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 236 | 27 | stacked on 235: a price in its own market's money, a payment that names its currency, and the count of old orders |
+| 237 | 36 | stacked on 236: what a counter sale costs and is settled at, a company that changes its merchant, and a tested way back |
 
 ## PR 220
 
@@ -1178,37 +1214,46 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/sa/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
 | `resources/lang/sa/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
 
-## PR 236
+## PR 237
 
 | File | Key | Text |
 |---|---|---|
-| `resources/lang/ae/new-messages.php` | `no_order_line_names_the_units_this_return_would_put_back` | لا يوجد في الطلب بند يحدد عدد الوحدات التي يعيدها هذا المرتجع، لذلك لم تُضف أي وحدة إلى المخزون |
-| `resources/lang/ae/new-messages.php` | `shelf_belongs_to_another_market` | هذا المنتج يتبع سوقاً غير سوق الطلب، لذلك لم تُضف أي وحدة إلى مخزونه |
-| `resources/lang/ae/new-messages.php` | `the_amounts_of_this_product_were_sent_in_another_currency` | سعر هذا المنتج بعملة بلده، وقد أرسل التطبيق المبالغ بعملة أخرى. حدّث التطبيق واختر ذلك البلد فيه ثم احفظ من جديد |
-| `resources/lang/ae/new-messages.php` | `Variation_price_are_required` | أسعار الخيارات مطلوبة |
-| `resources/lang/ae/new-messages.php` | `discount_can_not_be_more_or_equal_to_the_variation_price` | لا يمكن أن يكون الخصم أكبر من سعر الخيار أو مساوياً له |
-| `resources/lang/ae/new-messages.php` | `Digital_variation_price_are_required` | أسعار الملفات الرقمية مطلوبة |
-| `resources/lang/ae/new-messages.php` | `discount_can_not_be_more_or_equal_to_the_digital_variation_price` | لا يمكن أن يكون الخصم أكبر من سعر الملف الرقمي أو مساوياً له |
-| `resources/lang/ae/new-messages.php` | `the_currency_this_terminal_takes` | العملة التي تقبلها نقطة الدفع هذه |
-| `resources/lang/ae/new-messages.php` | `not_recorded_every_currency_of_this_gateway_is_accepted` | غير مسجّلة: تُقبل كل عملات بوابة الدفع هذه |
-| `resources/lang/ks/new-messages.php` | `no_order_line_names_the_units_this_return_would_put_back` | لا يوجد في الطلب بند يحدد عدد الوحدات التي يعيدها هذا المرتجع، لذلك لم تُضف أي وحدة إلى المخزون |
-| `resources/lang/ks/new-messages.php` | `shelf_belongs_to_another_market` | هذا المنتج يتبع سوقاً غير سوق الطلب، لذلك لم تُضف أي وحدة إلى مخزونه |
-| `resources/lang/ks/new-messages.php` | `the_amounts_of_this_product_were_sent_in_another_currency` | سعر هذا المنتج بعملة بلده، وقد أرسل التطبيق المبالغ بعملة أخرى. حدّث التطبيق واختر ذلك البلد فيه ثم احفظ من جديد |
-| `resources/lang/ks/new-messages.php` | `Variation_price_are_required` | أسعار الخيارات مطلوبة |
-| `resources/lang/ks/new-messages.php` | `discount_can_not_be_more_or_equal_to_the_variation_price` | لا يمكن أن يكون الخصم أكبر من سعر الخيار أو مساوياً له |
-| `resources/lang/ks/new-messages.php` | `Digital_variation_price_are_required` | أسعار الملفات الرقمية مطلوبة |
-| `resources/lang/ks/new-messages.php` | `discount_can_not_be_more_or_equal_to_the_digital_variation_price` | لا يمكن أن يكون الخصم أكبر من سعر الملف الرقمي أو مساوياً له |
-| `resources/lang/ks/new-messages.php` | `the_currency_this_terminal_takes` | العملة التي تقبلها نقطة الدفع هذه |
-| `resources/lang/ks/new-messages.php` | `not_recorded_every_currency_of_this_gateway_is_accepted` | غير مسجّلة: تُقبل كل عملات بوابة الدفع هذه |
-| `resources/lang/sa/new-messages.php` | `no_order_line_names_the_units_this_return_would_put_back` | لا يوجد في الطلب بند يحدد عدد الوحدات التي يعيدها هذا المرتجع، لذلك لم تُضف أي وحدة إلى المخزون |
-| `resources/lang/sa/new-messages.php` | `shelf_belongs_to_another_market` | هذا المنتج يتبع سوقاً غير سوق الطلب، لذلك لم تُضف أي وحدة إلى مخزونه |
-| `resources/lang/sa/new-messages.php` | `the_amounts_of_this_product_were_sent_in_another_currency` | سعر هذا المنتج بعملة بلده، وقد أرسل التطبيق المبالغ بعملة أخرى. حدّث التطبيق واختر ذلك البلد فيه ثم احفظ من جديد |
-| `resources/lang/sa/new-messages.php` | `Variation_price_are_required` | أسعار الخيارات مطلوبة |
-| `resources/lang/sa/new-messages.php` | `discount_can_not_be_more_or_equal_to_the_variation_price` | لا يمكن أن يكون الخصم أكبر من سعر الخيار أو مساوياً له |
-| `resources/lang/sa/new-messages.php` | `Digital_variation_price_are_required` | أسعار الملفات الرقمية مطلوبة |
-| `resources/lang/sa/new-messages.php` | `discount_can_not_be_more_or_equal_to_the_digital_variation_price` | لا يمكن أن يكون الخصم أكبر من سعر الملف الرقمي أو مساوياً له |
-| `resources/lang/sa/new-messages.php` | `the_currency_this_terminal_takes` | العملة التي تقبلها نقطة الدفع هذه |
-| `resources/lang/sa/new-messages.php` | `not_recorded_every_currency_of_this_gateway_is_accepted` | غير مسجّلة: تُقبل كل عملات بوابة الدفع هذه |
+| `resources/lang/ae/new-messages.php` | `the_scanned_code_matches_more_than_one_product` | الرمز الممسوح يطابق أكثر من منتج. افتح قائمة المنتجات واختر المنتج المناسب. |
+| `resources/lang/ae/new-messages.php` | `the_country_must_be_one_of_the_configured_storefront_countries` | المسح غير متاح لهذا السوق. |
+| `resources/lang/ae/new-messages.php` | `auction_commission_paid_again` | عمولة مزاد دُفعت أكثر من مرة |
+| `resources/lang/ae/new-messages.php` | `this_account_has_payments_its_merchant_must_finish_so_say_whose_the_new_credentials_are` | لم يتغير شيء. على هذا الحساب مدفوعات لم تُسوَّ بعد أو ما زال ردّها ممكنًا، ولا يستطيع إتمامها إلا التاجر الذي استلمها. حدّد هل بيانات الاعتماد الجديدة للتاجر نفسه أم لتاجر آخر |
+| `resources/lang/ae/new-messages.php` | `this_account_has_payments_its_merchant_must_finish_and_a_second_account_waits_for_the_migration` | لم يتغير شيء. على هذا الحساب مدفوعات لم تُسوَّ بعد أو ما زال ردّها ممكنًا، ولا يمكن حفظ حساب لتاجر آخر إلى جانبه قبل تنفيذ ترحيل قاعدة البيانات الخاص به |
+| `resources/lang/ae/new-messages.php` | `another_merchant_takes_over_with_all_of_its_own_credentials` | لم يتغير شيء. لا يحل تاجر آخر محل هذا التاجر إلا ببيانات اعتماده هو، فأدخلها كلها: لا يُنقل إليه شيء من الحساب الذي يحل محله |
+| `resources/lang/ae/new-messages.php` | `this_account_only_finishes_the_payments_it_took_because_another_merchant_replaced_it` | حلّ تاجر آخر محل تاجر هذا الحساب، فلم يعد الحساب إلا لإتمام المدفوعات التي استلمها. لا يمكن تشغيله مرة أخرى، ولا يقبل إلا بيانات اعتماد جديدة لتاجره نفسه |
+| `resources/lang/ae/new-messages.php` | `another_merchant_replaced_the_one_of_this_account_which_only_finishes_the_payments_it_took` | حلّ تاجر آخر محل تاجر هذا الحساب. لا يستقبل أي دفعة جديدة، ويظل يؤكد المدفوعات التي استلمها ويسوّيها ويردّها |
+| `resources/lang/ae/new-messages.php` | `whose_are_the_credentials_typed_over_the_saved_ones` | لمن بيانات الاعتماد التي تكتبها بدل المحفوظة؟ |
+| `resources/lang/ae/new-messages.php` | `the_same_merchants_so_they_replace_the_saved_ones` | للتاجر نفسه: تحل محل المحفوظة |
+| `resources/lang/ae/new-messages.php` | `another_merchants_so_it_gets_an_account_of_its_own_and_this_one_only_finishes_the_payments_it_took` | لتاجر آخر: يُنشأ له حساب خاص به للمدفوعات الجديدة، ويقتصر هذا الحساب على إتمام المدفوعات التي استلمها |
+| `resources/lang/ae/new-messages.php` | `merchant` | التاجر |
+| `resources/lang/ks/new-messages.php` | `auction_commission_paid_again` | عمولة مزاد دُفعت أكثر من مرة |
+| `resources/lang/ks/new-messages.php` | `the_scanned_code_matches_more_than_one_product` | الرمز الممسوح يطابق أكثر من منتج. افتح قائمة المنتجات واختر المنتج المناسب. |
+| `resources/lang/ks/new-messages.php` | `the_country_must_be_one_of_the_configured_storefront_countries` | المسح غير متاح لهذا السوق. |
+| `resources/lang/ks/new-messages.php` | `this_account_has_payments_its_merchant_must_finish_so_say_whose_the_new_credentials_are` | لم يتغير شيء. على هذا الحساب مدفوعات لم تُسوَّ بعد أو ما زال ردّها ممكنًا، ولا يستطيع إتمامها إلا التاجر الذي استلمها. حدّد هل بيانات الاعتماد الجديدة للتاجر نفسه أم لتاجر آخر |
+| `resources/lang/ks/new-messages.php` | `this_account_has_payments_its_merchant_must_finish_and_a_second_account_waits_for_the_migration` | لم يتغير شيء. على هذا الحساب مدفوعات لم تُسوَّ بعد أو ما زال ردّها ممكنًا، ولا يمكن حفظ حساب لتاجر آخر إلى جانبه قبل تنفيذ ترحيل قاعدة البيانات الخاص به |
+| `resources/lang/ks/new-messages.php` | `another_merchant_takes_over_with_all_of_its_own_credentials` | لم يتغير شيء. لا يحل تاجر آخر محل هذا التاجر إلا ببيانات اعتماده هو، فأدخلها كلها: لا يُنقل إليه شيء من الحساب الذي يحل محله |
+| `resources/lang/ks/new-messages.php` | `this_account_only_finishes_the_payments_it_took_because_another_merchant_replaced_it` | حلّ تاجر آخر محل تاجر هذا الحساب، فلم يعد الحساب إلا لإتمام المدفوعات التي استلمها. لا يمكن تشغيله مرة أخرى، ولا يقبل إلا بيانات اعتماد جديدة لتاجره نفسه |
+| `resources/lang/ks/new-messages.php` | `another_merchant_replaced_the_one_of_this_account_which_only_finishes_the_payments_it_took` | حلّ تاجر آخر محل تاجر هذا الحساب. لا يستقبل أي دفعة جديدة، ويظل يؤكد المدفوعات التي استلمها ويسوّيها ويردّها |
+| `resources/lang/ks/new-messages.php` | `whose_are_the_credentials_typed_over_the_saved_ones` | لمن بيانات الاعتماد التي تكتبها بدل المحفوظة؟ |
+| `resources/lang/ks/new-messages.php` | `the_same_merchants_so_they_replace_the_saved_ones` | للتاجر نفسه: تحل محل المحفوظة |
+| `resources/lang/ks/new-messages.php` | `another_merchants_so_it_gets_an_account_of_its_own_and_this_one_only_finishes_the_payments_it_took` | لتاجر آخر: يُنشأ له حساب خاص به للمدفوعات الجديدة، ويقتصر هذا الحساب على إتمام المدفوعات التي استلمها |
+| `resources/lang/ks/new-messages.php` | `merchant` | التاجر |
+| `resources/lang/sa/new-messages.php` | `the_scanned_code_matches_more_than_one_product` | الرمز الممسوح يطابق أكثر من منتج. افتح قائمة المنتجات واختر المنتج المناسب. |
+| `resources/lang/sa/new-messages.php` | `the_country_must_be_one_of_the_configured_storefront_countries` | المسح غير متاح لهذا السوق. |
+| `resources/lang/sa/new-messages.php` | `auction_commission_paid_again` | عمولة مزاد دُفعت أكثر من مرة |
+| `resources/lang/sa/new-messages.php` | `this_account_has_payments_its_merchant_must_finish_so_say_whose_the_new_credentials_are` | لم يتغير شيء. على هذا الحساب مدفوعات لم تُسوَّ بعد أو ما زال ردّها ممكنًا، ولا يستطيع إتمامها إلا التاجر الذي استلمها. حدّد هل بيانات الاعتماد الجديدة للتاجر نفسه أم لتاجر آخر |
+| `resources/lang/sa/new-messages.php` | `this_account_has_payments_its_merchant_must_finish_and_a_second_account_waits_for_the_migration` | لم يتغير شيء. على هذا الحساب مدفوعات لم تُسوَّ بعد أو ما زال ردّها ممكنًا، ولا يمكن حفظ حساب لتاجر آخر إلى جانبه قبل تنفيذ ترحيل قاعدة البيانات الخاص به |
+| `resources/lang/sa/new-messages.php` | `another_merchant_takes_over_with_all_of_its_own_credentials` | لم يتغير شيء. لا يحل تاجر آخر محل هذا التاجر إلا ببيانات اعتماده هو، فأدخلها كلها: لا يُنقل إليه شيء من الحساب الذي يحل محله |
+| `resources/lang/sa/new-messages.php` | `this_account_only_finishes_the_payments_it_took_because_another_merchant_replaced_it` | حلّ تاجر آخر محل تاجر هذا الحساب، فلم يعد الحساب إلا لإتمام المدفوعات التي استلمها. لا يمكن تشغيله مرة أخرى، ولا يقبل إلا بيانات اعتماد جديدة لتاجره نفسه |
+| `resources/lang/sa/new-messages.php` | `another_merchant_replaced_the_one_of_this_account_which_only_finishes_the_payments_it_took` | حلّ تاجر آخر محل تاجر هذا الحساب. لا يستقبل أي دفعة جديدة، ويظل يؤكد المدفوعات التي استلمها ويسوّيها ويردّها |
+| `resources/lang/sa/new-messages.php` | `whose_are_the_credentials_typed_over_the_saved_ones` | لمن بيانات الاعتماد التي تكتبها بدل المحفوظة؟ |
+| `resources/lang/sa/new-messages.php` | `the_same_merchants_so_they_replace_the_saved_ones` | للتاجر نفسه: تحل محل المحفوظة |
+| `resources/lang/sa/new-messages.php` | `another_merchants_so_it_gets_an_account_of_its_own_and_this_one_only_finishes_the_payments_it_took` | لتاجر آخر: يُنشأ له حساب خاص به للمدفوعات الجديدة، ويقتصر هذا الحساب على إتمام المدفوعات التي استلمها |
+| `resources/lang/sa/new-messages.php` | `merchant` | التاجر |
 
 ## The Flutter apps
 

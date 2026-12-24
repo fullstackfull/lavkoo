@@ -22,7 +22,12 @@
                 @foreach($gatewayAccounts as $gatewayAccount)
                     <tr>
                         <td>{{ $gatewayAccount['market'] }}</td>
-                        <td>{{ $gatewayAccount['company'] ?? translate('not_registered') }}</td>
+                        <td>
+                            {{ $gatewayAccount['company'] ?? translate('not_registered') }}
+                            @if($gatewayAccount['replaced'])
+                                <div class="fs-12">{{ translate('another_merchant_replaced_the_one_of_this_account_which_only_finishes_the_payments_it_took') }}</div>
+                            @endif
+                        </td>
                         @php($environmentLabel = match ($gatewayAccount['environment']) {
                             'live' => translate('live'),
                             'test' => translate('test'),

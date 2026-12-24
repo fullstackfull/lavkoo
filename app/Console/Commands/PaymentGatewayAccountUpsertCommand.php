@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\GatewayMerchant;
 use App\Exceptions\GatewayAccountRefusedException;
 use App\Services\Payments\GatewayAccountSecrets;
 use App\Services\Payments\GatewayAccountWriter;
@@ -17,6 +18,10 @@ use Illuminate\Console\Command;
  * It writes the registry only, through {@see GatewayAccountWriter}, which the panel's screen writes through as well: the account is the one of the
  * company registered for the country, and any other company is refused. A payment that was already stamped with an account keeps that stamp, so changing
  * or disabling an account never moves a payment already taken; and nothing is stamped at all until GCC_PAYMENT_ACCOUNTS is on.
+ *
+ * `--merchant` says whose the new credentials are. Those of the same merchant are written over the stored ones. Another merchant is given an account
+ * of its own, and the one it replaces takes no new payment and finishes those it took. Without it, credentials that payments of the account still
+ * need are not replaced.
  */
 class PaymentGatewayAccountUpsertCommand extends Command
 {
@@ -27,6 +32,8 @@ class PaymentGatewayAccountUpsertCommand extends Command
         {--label= : a name for the account, for the operator}
         {--company= : the id in legal_entities of the company registered for the country, which is the one taken when omitted; any other is refused}
         {--secrets= : which credentials to be prompted for, comma separated (for example secret_key,public_key,hmac,webhook_secret)}
+        {--merchant= : same or another: whose the credentials that replace stored ones are. Needed while the account has payments to settle or refund}
+        {--account= : the number of an account whose merchant was replaced, to change that one and not the account in use}
         {--new-webhook-token : issue a new unguessable token for this account\'s own webhook address}
         {--activate : make the account active, so new payments of the country are taken through it}
         {--deactivate : make the account inactive: new payments are taken through the platform settings row, payments already stamped keep this account}';
@@ -36,26 +43,41 @@ class PaymentGatewayAccountUpsertCommand extends Command
     public function handle(GatewayAccountWriter $writer, GatewayAccountSecrets $secrets): int
     {
         $asked = $this->askedSecrets();
+        $merchant = GatewayMerchant::tryFrom($this->typed(option: 'merchant'));
+
+        if ($merchant === null && $this->typed(option: 'merchant') !== '') {
+            $this->error('--merchant is same or another.');
+
+            return self::FAILURE;
+        }
 
         try {
             $account = $writer->accountOf(
                 country: strtoupper(trim((string) $this->argument('country'))),
                 gateway: trim((string) $this->argument('gateway')),
                 environment: trim((string) $this->argument('environment')),
+                number: $this->numberIn(option: 'account'),
             );
+            $before = $account->id;
 
             if ($asked !== []) {
-                // Refused before a secret is asked for: nobody types a credential into an account that will not be written.
-                $writer->companyOf(account: $account, named: $this->namedCompany());
+                $writer->refuseBeforeASecretIsTyped(
+                    account: $account,
+                    names: $asked,
+                    company: $this->numberIn(option: 'company'),
+                    merchant: $merchant,
+                    active: $this->wantedStatus(),
+                );
             }
 
-            $writer->write(
+            $account = $writer->write(
                 account: $account,
-                company: $this->namedCompany(),
+                company: $this->numberIn(option: 'company'),
                 label: $this->givenLabel(),
                 secrets: $this->prompted(names: $asked),
                 newWebhookToken: (bool) $this->option('new-webhook-token'),
                 active: $this->wantedStatus(),
+                merchant: $merchant,
             );
         } catch (GatewayAccountRefusedException $refusal) {
             $this->error($refusal->getMessage());
@@ -73,24 +95,33 @@ class PaymentGatewayAccountUpsertCommand extends Command
             implode(', ', $secrets->namesHeld(account: $account->refresh())) ?: 'none',
         ));
 
+        if ($before !== null && $before !== $account->id) {
+            $this->info(sprintf('It replaces account %d, which takes no new payment and finishes the ones it took.', $before));
+        }
+
         return self::SUCCESS;
     }
 
-    /** The company the operator named, or null when none was. What is no number names no company of the registry, so it is refused like any other. */
-    private function namedCompany(): ?int
+    private function typed(string $option): string
     {
-        $company = trim((string) $this->option('company'));
+        return trim((string) $this->option($option));
+    }
 
-        if ($company === '') {
+    /** The number the operator typed, or null when none was. What is no number is 0, which names nothing of the registry and is refused like any other. */
+    private function numberIn(string $option): ?int
+    {
+        $typed = $this->typed(option: $option);
+
+        if ($typed === '') {
             return null;
         }
 
-        return ctype_digit($company) ? (int) $company : 0;
+        return ctype_digit($typed) ? (int) $typed : 0;
     }
 
     private function givenLabel(): ?string
     {
-        $label = trim((string) $this->option('label'));
+        $label = $this->typed(option: 'label');
 
         return $label === '' ? null : $label;
     }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Enums\GatewayMerchant;
 use App\Services\Payments\GatewayAccountRegistry;
 use App\Services\Payments\GatewayAccountSecrets;
 use App\Services\Storefront\StorefrontResolver;
@@ -32,6 +33,7 @@ class GatewayAccountRequest extends FormRequest
             'gateway' => [...$ofANewOne, Rule::in((array) config('gcc.storefronts.payment_accounts.gateways', []))],
             'environment' => [...$ofANewOne, Rule::in([GatewayAccountRegistry::ENVIRONMENT_TEST, GatewayAccountRegistry::ENVIRONMENT_LIVE])],
             'company' => ['nullable', 'integer'],
+            'merchant' => ['nullable', Rule::enum(GatewayMerchant::class)],
             'label' => ['nullable', 'string', 'max:191'],
             'secrets' => ['nullable', 'array:' . implode(',', [...GatewayAccountSecrets::NAMES, GatewayAccountSecrets::WEBHOOK_SECRET])],
             'secrets.*' => ['nullable', 'string', 'max:2000'],
@@ -42,6 +44,12 @@ class GatewayAccountRequest extends FormRequest
     public function company(): ?int
     {
         return $this->filled('company') ? $this->integer('company') : null;
+    }
+
+    /** Whose the credentials typed over stored ones are, or null when the form did not say. */
+    public function merchant(): ?GatewayMerchant
+    {
+        return $this->enum('merchant', GatewayMerchant::class);
     }
 
     /** What the label is now, an emptied one included; null when the form carried none, which keeps the stored one. */

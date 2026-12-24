@@ -4,11 +4,12 @@
 #
 #   bash backup.sh --app=/path/to/app [--to=/dir/outside/the/web/root] [--db-only | --files-only] [--no-vendor] [--no-uploads]
 #
-# It needs mysql-defaults.php beside it (the deployment package keeps both in tools/). It writes only into --to.
+# It needs the other scripts of the deployment package's tools/ beside it. It writes only into --to.
 #
-# Writes one directory:  db.sql.gz  files.tar.gz  row-counts.txt  SHA256SUMS  RESTORE.txt
-# and prints where it is. The output of this script is not secret. The BACKUP is: it holds the .env file and customer data, so it
-# stays on the server (or on storage you control), never on GitHub and never in a third-party service.
+# Writes one directory:  db.sql.gz  database-contents.txt  row-counts.txt  files.tar.gz  SHA256SUMS  RESTORE.txt  tools/
+# (tools/ is these scripts, so that the backup can be put back long after the package it was made with is gone) and prints where it is.
+# The output of this script is not secret. The BACKUP is: it holds the .env file and customer data, so it stays on the server (or on
+# storage you control), never on GitHub and never in a third-party service.
 #
 # Nothing here changes the application or the database: the dump is taken in a single consistent read (--single-transaction).
 
@@ -17,6 +18,9 @@ umask 077
 trap 'echo "backup: stopped unexpectedly at line $LINENO (status $?)." >&2' ERR
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=database-contents.sh
+. "$HERE/database-contents.sh"
+TOOLS=(backup.sh verify-backup.sh restore-backup.sh database-contents.sh mysql-defaults.php)
 APP="$(pwd)"
 TO=""
 DO_DB=1
@@ -36,7 +40,7 @@ for argument in "$@"; do
     --no-uploads) NO_UPLOADS=1 ;;
     --allow-inside-app) ALLOW_INSIDE_APP=1 ;;
     --force-low-disk) FORCE_LOW_DISK=1 ;;
-    -h|--help) sed -n '2,12p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    -h|--help) sed -n '2,14p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "backup: unknown option $argument" >&2; exit 2 ;;
   esac
 done
@@ -130,14 +134,19 @@ esac
 if [ "$DO_DB" = 1 ]; then
   echo "Dumping database '$DB_NAME' (about $((DB_KB / 1024)) MB of data) ..."
   OPTS=(--defaults-extra-file="$DEFAULTS" --single-transaction --quick --routines --triggers --events --hex-blob --default-character-set=utf8mb4)
+  # Asked of the text itself: a pipe into `grep -q` can answer "no" for an option that is there (database-contents.sh says why).
   HELP="$(mysqldump --help 2>/dev/null || true)"
-  printf '%s' "$HELP" | grep -q -- '--no-tablespaces' && OPTS+=(--no-tablespaces)
-  printf '%s' "$HELP" | grep -q -- '--column-statistics' && OPTS+=(--column-statistics=0)
-  printf '%s' "$HELP" | grep -q -- '--set-gtid-purged' && OPTS+=(--set-gtid-purged=OFF)
+  [[ "$HELP" == *--no-tablespaces* ]] && OPTS+=(--no-tablespaces)
+  [[ "$HELP" == *--column-statistics* ]] && OPTS+=(--column-statistics=0)
+  [[ "$HELP" == *--set-gtid-purged* ]] && OPTS+=(--set-gtid-purged=OFF)
+  database_contents "$DEFAULTS" "$DB_NAME" > "$DEST/database-contents.txt" && [ -s "$DEST/database-contents.txt" ] || fail "cannot read which tables database '$DB_NAME' holds."
   mysqldump "${OPTS[@]}" "$DB_NAME" | gzip -6 > "$DEST/db.sql.gz" || fail "the database dump failed."
 
   gzip -t "$DEST/db.sql.gz" || fail "the dump is not a valid gzip file."
   zcat "$DEST/db.sql.gz" | tail -n 3 | grep -q 'Dump completed' || fail "the dump does not end with mysqldump's completion line: it is truncated. Do not deploy."
+
+  # The list is what a restore compares with, so it has to be the list of the very tables in the dump.
+  database_contents "$DEFAULTS" "$DB_NAME" | cmp -s - "$DEST/database-contents.txt" || fail "a table or a migration came or went while the dump was taken. Run this again while no migration is running."
 
   : > "$DEST/row-counts.txt"
   for table in orders order_details products users business_settings migrations jobs failed_jobs admins integration_settings; do
@@ -159,7 +168,16 @@ if [ "$DO_FILES" = 1 ]; then
   echo "  files.tar.gz: $(du -h "$DEST/files.tar.gz" | cut -f1), readable."
 fi
 
-( cd "$DEST" && sha256sum $( [ "$DO_DB" = 1 ] && echo db.sql.gz row-counts.txt ) $( [ "$DO_FILES" = 1 ] && echo files.tar.gz ) > SHA256SUMS )
+if [ "$DO_DB" = 1 ]; then
+  mkdir "$DEST/tools"
+  for tool in "${TOOLS[@]}"; do cp "$HERE/$tool" "$DEST/tools/$tool"; done
+fi
+
+( cd "$DEST" && sha256sum $( [ "$DO_DB" = 1 ] && echo db.sql.gz database-contents.txt row-counts.txt "${TOOLS[@]/#/tools/}" ) $( [ "$DO_FILES" = 1 ] && echo files.tar.gz ) > SHA256SUMS )
+
+# A second backup goes beside this one, so it needs the same leave to be written there.
+KEEP_AS_IT_IS="--db-only"
+[ "$ALLOW_INSIDE_APP" != 1 ] || KEEP_AS_IT_IS+=" --allow-inside-app"
 
 cat > "$DEST/RESTORE.txt" <<RESTORE
 Restore points for $(basename "$APP"), taken $(date -u +'%Y-%m-%d %H:%M UTC').
@@ -167,20 +185,27 @@ Check the files first:   cd "$DEST" && sha256sum -c SHA256SUMS
 
 DATABASE (only if the deployment's migrations damaged data; this REPLACES the database with the state at backup time, so anything ordered since is lost):
   1. Put the site in maintenance mode:      php artisan down
-  2. Write a mysql option file with the .env credentials (mode 600) and run:
-       gunzip -c "$DEST/db.sql.gz" | mysql --defaults-extra-file=<that file> ${DB_NAME:-<database>}
-  3. Clear caches and bring the site back:  php artisan optimize:clear && php artisan up
+  2. Keep the database as it is now, so that even this can be undone:
+       bash "$DEST/tools/backup.sh" --app="$APP" --to="$TO" $KEEP_AS_IT_IS
+  3. Put the backup back:
+       bash "$DEST/tools/restore-backup.sh" --backup="$DEST" --app="$APP" --database=${DB_NAME:-<database>}
+     If tables were created since the backup it lists them and stops, with nothing changed. Read the list, then run the same line with
+     --drop-created-since at its end. It ends with the database in the state of the backup and nothing else in it, or says what differs.
+  4. Clear caches and bring the site back:  php artisan optimize:clear && php artisan up
+  Without a shell (phpMyAdmin, a hosting panel): EMPTY the database first, by dropping every table and view in it, and then import
+  db.sql.gz. Importing over the tables that are there leaves every table created since the backup behind; database-contents.txt is the list
+  of what belongs there.
 
 FILES (the deployment script has its own rollback, php deploy.php rollback; use this only if the application directory itself was damaged):
   tar -xzf "$DEST/files.tar.gz" -C <application directory>
   The archive contains .env and storage/: restoring it over a running site also restores those.
 RESTORE
-chmod 600 "$DEST"/* 2>/dev/null || true
+find "$DEST" -type f -exec chmod 600 {} + 2>/dev/null || true
 DONE=1
 
 echo
 echo "Backup complete: $DEST"
-for name in db.sql.gz files.tar.gz row-counts.txt SHA256SUMS RESTORE.txt; do
+for name in db.sql.gz database-contents.txt files.tar.gz row-counts.txt SHA256SUMS RESTORE.txt; do
   if [ -f "$DEST/$name" ]; then printf '  %s  %s\n' "$(wc -c < "$DEST/$name" | tr -d ' ')" "$name"; fi
 done
 echo "Keep it off GitHub and off third-party storage: it contains .env and customer data."

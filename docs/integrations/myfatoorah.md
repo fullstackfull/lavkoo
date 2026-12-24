@@ -188,10 +188,34 @@ Until the migration that adds the column has run, a company's account is not off
    `GCC_MYFATOORAH_AMOUNTS_IN_THE_CURRENCYS_MINOR_UNIT` is on, and a payment is not refunded until
    `GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT` is on. All three are the owner's decisions.
 5. **The switch.** `--activate` on the account, with `GCC_PAYMENT_ACCOUNTS`, `GCC_STOREFRONTS_ENABLED` and
-   `GCC_STOREFRONT_CURRENCY` on.
+   `GCC_STOREFRONT_CURRENCY` on. It is refused while the account lacks its key, or its webhook secret where
+   signed notifications are required, because the checkout would not offer the method.
 6. **The webhook.** The admin page now shows the account's own address. Register it in *that company's*
    portal beside its secure key, which is the `webhook_secret` of step 2. The address is sent with every
    invoice of the account as well.
+
+### Changing the keys of an account that has payments
+
+A payment is confirmed, settled and refunded by the merchant that took it, so the command and the panel's
+page ask whose the new keys are:
+
+- **The same merchant** issued new ones: `--merchant=same`. They replace the stored ones, and every payment
+  of the account goes on with them.
+- **Another merchant** takes over: `--merchant=another`, with `api_key` and `webhook_secret` both typed: an
+  account that is on is not replaced by one that could not take a payment. It gets an account of its own,
+  with its own webhook address to register in its own portal (step 6). The old account is switched off for
+  new payments, keeps its keys and its address, and still confirms, settles and refunds the payments it
+  took. Do not close the old merchant's portal account while those can be refunded.
+
+```bash
+php artisan gcc:payment-account:upsert KW fatoorah live --secrets=api_key,webhook_secret --merchant=another
+```
+
+Without an answer the change is refused while a payment of the account is not settled or can still be
+refunded. `gcc:payment-account:list` shows a replaced account as `no, merchant replaced`; new keys of that
+old merchant are written with `--account=<its number> --merchant=same`, and it takes none without that
+answer. Another merchant's account needs the migration `2027_03_12_100000`: until it has run, that change
+is refused while there are such payments.
 
 To close it again, `--deactivate` the account: new payments stop going through it, and the ones it took
 are still verified and refunded there. Do not delete its row or take its host out of the list while it

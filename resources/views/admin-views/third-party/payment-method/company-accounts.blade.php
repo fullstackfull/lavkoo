@@ -50,6 +50,9 @@
                                         {{ $account['active'] ? translate('active') : translate('inactive') }}
                                     </span>
                                 </div>
+                                @if ($account['replaced'])
+                                    <p class="fs-12">{{ translate('another_merchant_replaced_the_one_of_this_account_which_only_finishes_the_payments_it_took') }}</p>
+                                @endif
 
                                 <form action="{{ route('admin.third-party.payment-method.accounts.update', ['account' => $account['id']]) }}" method="post">
                                     @csrf
@@ -59,6 +62,13 @@
                                         'label' => $account['label'],
                                         'held' => [...$account['secrets_held'], ...($account['has_webhook_secret'] ? [\App\Services\Payments\GatewayAccountSecrets::WEBHOOK_SECRET] : [])],
                                     ])
+
+                                    @if ($account['secrets_held'] !== [] || $account['has_webhook_secret'] || $account['replaced'])
+                                        @include('admin-views.third-party.payment-method.partials._whose-credentials-these-are', [
+                                            'formId' => 'gateway-account-' . $account['id'],
+                                            'replaced' => $account['replaced'],
+                                        ])
+                                    @endif
 
                                     @if ($account['company_to_file_under'] !== null)
                                         <div class="alert alert-warning fs-12 mt-3 mb-0">
@@ -79,15 +89,17 @@
                                     </div>
                                 </form>
 
-                                <form action="{{ route('admin.third-party.payment-method.accounts.status', ['account' => $account['id']]) }}" method="post" class="mt-3">
-                                    @csrf
-                                    @method('PUT')
-                                    <input type="hidden" name="status" value="{{ $account['active'] ? 0 : 1 }}">
-                                    <x-k.step-up :id="'gateway-account-status-' . $account['id']" action="credential_change" />
-                                    <button type="submit" class="btn {{ $account['active'] ? 'btn-outline-danger' : 'btn-outline-primary' }}">
-                                        {{ $account['active'] ? translate('turn_off') : translate('turn_on') }}
-                                    </button>
-                                </form>
+                                @unless ($account['replaced'])
+                                    <form action="{{ route('admin.third-party.payment-method.accounts.status', ['account' => $account['id']]) }}" method="post" class="mt-3">
+                                        @csrf
+                                        @method('PUT')
+                                        <input type="hidden" name="status" value="{{ $account['active'] ? 0 : 1 }}">
+                                        <x-k.step-up :id="'gateway-account-status-' . $account['id']" action="credential_change" />
+                                        <button type="submit" class="btn {{ $account['active'] ? 'btn-outline-danger' : 'btn-outline-primary' }}">
+                                            {{ $account['active'] ? translate('turn_off') : translate('turn_on') }}
+                                        </button>
+                                    </form>
+                                @endunless
                             </div>
                         </div>
                     </div>

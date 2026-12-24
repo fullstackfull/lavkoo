@@ -18,17 +18,16 @@ namespace App\Services\Customer;
  * places and every other request still rounds at two -- which is Saudi Arabia, the United Arab Emirates and Qatar whatever the switch says,
  * because SAR, AED and QAR have two.
  *
- * **What this deliberately does NOT do, because none of the three is this class's to answer** (E-16, tracker):
+ * **What does NOT come through here** (E-16, tracker):
  *
- *  - the point-of-sale tills (admin, vendor, seller app) debit `currencyConverter(the server-computed sale total)` UNROUNDED and do not
- *    come through here. Two things in that sentence were stale and are corrected here: the POSTED figure stopped deciding it when
- *    `PosSaleTotal` landed, and the tills do not disagree with EACH OTHER -- two writers apply the one rule, `Pos\TillSaleWriter` for both
- *    panels and `RestAPI/v3/seller/POSController` for the app. What they disagree with is this class. Measured in
+ *  - the point-of-sale tills, as they ship. `gcc.pos.how_a_till_counts_a_sale` brings all three here ({@see \App\Services\Pos\HowATillCountsASale})
+ *    and until it is turned each debits a figure of its own, worked out by the server and never the posted one. The two panels charge
+ *    `Pos\PosSaleTotal`'s total. Measured in
  *    `WalletDebitBoundaryCharacterizationTest::test_a_till_sale_and_a_checkout_of_one_stored_amount_currently_debit_two_figures`: under
- *    the multi-currency model a stored 10.01 is debited 10.008 at a till and 10.01 here, because the till converts into the store's money
+ *    the multi-currency model a stored 10.01 is debited 10.008 there and 10.01 here, because a panel converts into the store's money
  *    to charge it -- floored, 37.53 and not 37.54 -- and the posting converts that back, while the checkout never leaves the stored unit.
- *    Under the single-currency model, which is every installation today, the two are the same figure. Whether the tills follow the
- *    checkout's rule is half of D18;
+ *    The seller app's till debits the stored total unrounded. Under the single-currency model a total in whole cents is one figure in all
+ *    of them, and one that is not is three: 272.849 is 272.84 at a panel, 272.849 in the app and 272.85 here;
  *  - how the figures the OTHER paths hold reach the wallet: what an order edit gives back or is still owed, a refund, the referral reward,
  *    points. That was a conversion of each path's own and is one class and one setting now, {@see HowAStoredFigureReachesTheWallet}. A
  *    top-up is no longer converted twice under any setting: what the payment is worth goes in as it is;
@@ -37,7 +36,7 @@ namespace App\Services\Customer;
  *    wallet's one writer rounds every credit through, and `placesUnder()` below is this class's own arithmetic, moved there so the credit
  *    side and the debit side cannot disagree about a market's smallest coin.
  *
- * Naming them here rather than leaving them implicit is the point: a class that says it is "the one unit" while three money paths do not
+ * Naming them here rather than leaving them implicit is the point: a class that says it is "the one unit" while other money paths do not
  * come through it would be the most expensive kind of comment.
  */
 final class WalletOrderDebit

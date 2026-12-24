@@ -14,6 +14,8 @@ class BackupScriptsTest extends TestCase
 {
     private const PASSWORD = 'PW-SENTINEL-do-not-print-7391';
 
+    private const SCRIPTS = __DIR__ . '/../../../scripts/deploy';
+
     private string $work;
 
     private string $app;
@@ -40,8 +42,14 @@ class BackupScriptsTest extends TestCase
         $this->stub('mysql', <<<'BASH'
             [ -n "${STUB_LOG:-}" ] && echo "mysql $*" >> "$STUB_LOG"
             # A real client reads all of a dump piped to it; one that exits early would make the writer fail with a broken pipe.
-            case "$*" in *" -e "*) ;; *) cat >/dev/null ;; esac
+            case "$*" in *" -e "*) ;; *) if [ -n "${STUB_LOG:-}" ]; then sed 's/^/  sent: /' >> "$STUB_LOG"; else cat >/dev/null; fi ;; esac
             case "$*" in
+              *"table_name FROM information_schema.tables"*)
+                printf 'table\t%s\n' orders migrations ${STUB_CREATED_SINCE:-}
+                seq -f $'table\tstock_level_%05g' "${STUB_MORE_TABLES:-0}"
+                # A table that comes while the dump is taken is there for the second reading and not for the first.
+                if [ -e "${STUB_ARRIVES:-}" ]; then printf 'table\tarrived\n'; elif [ -n "${STUB_ARRIVES:-}" ]; then : > "$STUB_ARRIVES"; fi ;;
+              *"FROM migrations"*) printf 'migration\t2026_11_05_100000_create_provider_fulfillment_tables\t1\n' ;;
               *"SELECT 1"*) [ -n "${STUB_DB_DOWN:-}" ] && exit 1; echo 1 ;;
               *"SUM(data_length"*) echo 100 ;;
               *"@@datadir"*) echo "${STUB_DATADIR:-/nonexistent}" ;;
@@ -71,9 +79,18 @@ class BackupScriptsTest extends TestCase
 
         $this->assertSame(0, $backup->getExitCode(), $backup->getOutput() . $backup->getErrorOutput());
         $directory = $this->theBackupDirectory($this->work . '/backups');
-        foreach (['db.sql.gz', 'files.tar.gz', 'row-counts.txt', 'SHA256SUMS', 'RESTORE.txt'] as $name) {
+        $sums = (string) file_get_contents($directory . '/SHA256SUMS');
+        foreach (['db.sql.gz', 'database-contents.txt', 'files.tar.gz', 'row-counts.txt', 'SHA256SUMS', 'RESTORE.txt'] as $name) {
             $this->assertFileExists($directory . '/' . $name);
         }
+        foreach (['backup.sh', 'verify-backup.sh', 'restore-backup.sh', 'database-contents.sh', 'mysql-defaults.php'] as $tool) {
+            $this->assertFileEquals(self::SCRIPTS . '/' . $tool, $directory . '/tools/' . $tool, 'the backup can be put back when the package is gone');
+            $this->assertStringContainsString('  tools/' . $tool, $sums);
+        }
+        $this->assertSame(
+            "migration\t2026_11_05_100000_create_provider_fulfillment_tables\t1\ntable\tmigrations\ntable\torders\n",
+            file_get_contents($directory . '/database-contents.txt'),
+        );
         $this->assertStringNotContainsString(self::PASSWORD, $backup->getOutput() . $backup->getErrorOutput());
         $this->assertStringNotContainsString(self::PASSWORD, (string) file_get_contents($directory . '/RESTORE.txt'));
         $this->assertSame(0700, fileperms($directory) & 0777);
@@ -83,8 +100,8 @@ class BackupScriptsTest extends TestCase
     public static function partialBackups(): array
     {
         return [
-            'only the database' => ['--db-only', ['db.sql.gz', 'row-counts.txt', 'SHA256SUMS'], ['files.tar.gz']],
-            'only the files' => ['--files-only', ['files.tar.gz', 'SHA256SUMS'], ['db.sql.gz']],
+            'only the database' => ['--db-only', ['db.sql.gz', 'database-contents.txt', 'row-counts.txt', 'SHA256SUMS'], ['files.tar.gz']],
+            'only the files' => ['--files-only', ['files.tar.gz', 'SHA256SUMS'], ['db.sql.gz', 'database-contents.txt']],
         ];
     }
 
@@ -363,15 +380,177 @@ class BackupScriptsTest extends TestCase
         $this->assertStringNotContainsString("free in MySQL's data directory", $verify->getErrorOutput());
     }
 
+    /** More names than a pipe holds, so that a reader of the list which stops at the line it looks for is seen every time and not one run in hundreds. */
+    public function test_the_migrations_are_in_the_list_however_many_tables_the_database_has(): void
+    {
+        $many = ['STUB_MORE_TABLES' => '6000'];
+
+        $backup = $this->backup(['--to=' . $this->work . '/backups', '--db-only'], environment: $many);
+
+        $this->assertSame(0, $backup->getExitCode(), $backup->getOutput() . $backup->getErrorOutput());
+        $directory = $this->theBackupDirectory($this->work . '/backups');
+        $this->assertStringStartsWith(
+            "migration\t2026_11_05_100000_create_provider_fulfillment_tables\t1\ntable\tmigrations\ntable\torders\n",
+            (string) file_get_contents($directory . '/database-contents.txt'),
+        );
+
+        $restore = $this->restore($directory, ['--database=pharmacy'], $many);
+
+        $this->assertSame(0, $restore->getExitCode(), $restore->getOutput() . $restore->getErrorOutput());
+        $this->assertStringContainsString('Its 6002 tables and 1 migrations are those of the backup', $restore->getOutput());
+    }
+
+    /** @return array<string, array{string, list<string>}> */
+    public static function placesABackupMayBeKept(): array
+    {
+        return [
+            'outside the application' => ['site/backups', []],
+            'inside it, where that is allowed on purpose' => ['site/app/backups', ['--allow-inside-app']],
+        ];
+    }
+
+    /**
+     * @dataProvider placesABackupMayBeKept
+     *
+     * @param list<string> $leave
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('placesABackupMayBeKept')]
+    public function test_the_line_that_keeps_the_database_as_it_is_runs_as_the_backup_wrote_it_down(string $place, array $leave): void
+    {
+        $backup = $this->backup(['--to=' . $this->work . '/' . $place, '--db-only', ...$leave]);
+        $this->assertSame(0, $backup->getExitCode(), $backup->getErrorOutput());
+        $first = $this->theBackupDirectory($this->work . '/' . $place);
+
+        $this->assertSame(1, preg_match('/^ +(bash ".*\/tools\/backup\.sh" .*)$/m', (string) file_get_contents($first . '/RESTORE.txt'), $line));
+        $this->assertSame($leave !== [], str_contains($line[1], '--allow-inside-app'), 'the leave is written down where it was given and nowhere else');
+        // A backup's directory is named by the second it is made in, and the first one is a second old before a person has read its text.
+        rename($first, $first . '-first');
+        $keep = $this->execute(['bash', '-c', str_replace($first, $first . '-first', $line[1])]);
+
+        $this->assertSame(0, $keep->getExitCode(), $keep->getOutput() . $keep->getErrorOutput());
+        $this->assertCount(2, glob($this->work . '/' . $place . '/*/db.sql.gz') ?: [], 'the database is kept as it was before the restore replaces it');
+    }
+
+    public function test_a_backup_during_which_a_table_arrives_is_not_kept(): void
+    {
+        $backup = $this->backup(['--to=' . $this->work . '/backups', '--db-only'], environment: ['STUB_ARRIVES' => $this->work . '/first-reading-done']);
+
+        $this->assertSame(1, $backup->getExitCode(), $backup->getOutput() . $backup->getErrorOutput());
+        $this->assertStringContainsString('came or went while the dump was taken', $backup->getErrorOutput());
+        $this->assertSame([], glob($this->work . '/backups/*') ?: [], 'its list would not be the list of the tables in its dump');
+    }
+
+    public function test_a_restore_names_what_was_created_since_and_sends_nothing_until_it_is_told_to_drop_it(): void
+    {
+        $directory = $this->aDatabaseBackup();
+        $log = $this->work . '/mysql.log';
+        $environment = ['STUB_LOG' => $log, 'STUB_CREATED_SINCE' => 'stock_reviews'];
+
+        $refused = $this->restore($directory, ['--database=pharmacy'], $environment);
+
+        $this->assertSame(1, $refused->getExitCode(), $refused->getOutput() . $refused->getErrorOutput());
+        $this->assertMatchesRegularExpression('/^  table +stock_reviews  \(7 rows\)$/m', $refused->getOutput());
+        $this->assertStringContainsString('Nothing was changed', $refused->getErrorOutput());
+        $this->assertStringContainsString('--drop-created-since', $refused->getErrorOutput());
+        $this->assertStringNotContainsString('  sent: ', (string) file_get_contents($log));
+
+        // The stand-in goes on listing the table after it was dropped, so this is also a restore that did not reach the backup's state.
+        $dropped = $this->restore($directory, ['--database=pharmacy', '--drop-created-since'], $environment);
+
+        $this->assertStringContainsString("  sent: SET FOREIGN_KEY_CHECKS=0;\n  sent: DROP table `stock_reviews`;\n", (string) file_get_contents($log));
+        $this->assertStringContainsString('Dump completed', (string) file_get_contents($log), 'the dump is loaded after the drop');
+        $this->assertSame(1, $dropped->getExitCode(), 'a table that is still there afterwards is not a restore');
+        $this->assertStringContainsString("> table\tstock_reviews", $dropped->getErrorOutput());
+        $this->assertStringContainsString("'pharmacy' is not in the state of the backup", $dropped->getErrorOutput());
+    }
+
+    /** @return array<string, array{list<string>, int, string}> */
+    public static function restoresThatNameTheWrongDatabase(): array
+    {
+        return [
+            'no name' => [[], 2, 'name the database that is to be replaced'],
+            'a name that is not one' => [['--database=pharmacy`; DROP'], 2, 'characters this script will not pass on'],
+            'not the one of the application' => [['--database=pharmacy_live'], 1, "the application's .env names 'pharmacy'"],
+        ];
+    }
+
+    /**
+     * @dataProvider restoresThatNameTheWrongDatabase
+     *
+     * @param list<string> $arguments
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('restoresThatNameTheWrongDatabase')]
+    public function test_a_restore_replaces_only_the_database_it_was_told_to_by_name(array $arguments, int $status, string $reason): void
+    {
+        $log = $this->work . '/mysql.log';
+
+        $restore = $this->restore($this->aDatabaseBackup(), [...$arguments, '--drop-created-since'], ['STUB_LOG' => $log]);
+
+        $this->assertSame($status, $restore->getExitCode(), $restore->getOutput() . $restore->getErrorOutput());
+        $this->assertStringContainsString($reason, $restore->getErrorOutput());
+        $this->assertFileDoesNotExist($log, 'the server was not asked anything');
+    }
+
+    public function test_another_database_is_restored_into_when_that_is_said(): void
+    {
+        $restore = $this->restore($this->aDatabaseBackup(), ['--database=pharmacy_rehearsal', '--other-database']);
+
+        $this->assertSame(0, $restore->getExitCode(), $restore->getOutput() . $restore->getErrorOutput());
+        $this->assertStringContainsString("'pharmacy_rehearsal' is in the state of the backup.", $restore->getOutput());
+        $this->assertStringNotContainsString(self::PASSWORD, $restore->getOutput() . $restore->getErrorOutput());
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function backupsThatCannotBePutBack(): array
+    {
+        return [
+            'one that is damaged' => ['printf x >> "$0/db.sql.gz"', 'the backup is damaged'],
+            'one whose dump was cut short' => ['cd "$0" && echo "-- no completion line" | gzip > db.sql.gz && sha256sum db.sql.gz > SHA256SUMS', 'truncated'],
+            'one that does not say what the database held' => ['rm "$0/database-contents.txt"', 'does not say what the database held'],
+        ];
+    }
+
+    /** @dataProvider backupsThatCannotBePutBack */
+    #[\PHPUnit\Framework\Attributes\DataProvider('backupsThatCannotBePutBack')]
+    public function test_a_backup_that_cannot_be_put_back_is_refused_before_the_database_is_touched(string $damage, string $reason): void
+    {
+        $directory = $this->aDatabaseBackup();
+        $this->execute(['bash', '-c', $damage, $directory]);
+        $log = $this->work . '/mysql.log';
+
+        $restore = $this->restore($directory, ['--database=pharmacy', '--drop-created-since'], ['STUB_LOG' => $log]);
+
+        $this->assertSame(1, $restore->getExitCode(), $restore->getOutput());
+        $this->assertStringContainsString($reason, $restore->getErrorOutput());
+        $this->assertFileDoesNotExist($log, 'the server was not asked anything');
+    }
+
     public function test_the_help_texts_stop_before_the_first_command(): void
     {
-        foreach (['backup.sh', 'verify-backup.sh'] as $script) {
+        foreach (['backup.sh', 'verify-backup.sh', 'restore-backup.sh'] as $script) {
             $help = $this->execute(['bash', dirname(__DIR__, 3) . '/scripts/deploy/' . $script, '--help']);
 
             $this->assertSame(0, $help->getExitCode());
             $this->assertStringNotContainsString('set -', $help->getOutput(), $script);
             $this->assertStringContainsString('bash ', $help->getOutput(), "{$script} is run with bash from the package");
         }
+    }
+
+    private function aDatabaseBackup(): string
+    {
+        $backup = $this->backup(['--to=' . $this->work . '/backups', '--db-only']);
+        $this->assertSame(0, $backup->getExitCode(), $backup->getErrorOutput());
+
+        return $this->theBackupDirectory($this->work . '/backups');
+    }
+
+    /**
+     * @param list<string> $arguments
+     * @param array<string, string> $environment
+     */
+    private function restore(string $directory, array $arguments, array $environment = []): Process
+    {
+        return $this->execute(['bash', self::SCRIPTS . '/restore-backup.sh', '--backup=' . $directory, '--app=' . $this->app, ...$arguments], environment: $environment);
     }
 
     /**

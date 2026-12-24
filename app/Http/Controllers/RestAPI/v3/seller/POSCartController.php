@@ -12,6 +12,8 @@ use App\Models\Product;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\PasswordResetService;
 use App\Services\Pos\SellerApiCartPrice;
+use App\Services\Pos\SellerAppCart;
+use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\API\v3\VendorPOSManagement;
 use App\Traits\CustomerTrait;
 use App\Traits\SellerOwnedRecords;
@@ -59,12 +61,8 @@ class POSCartController extends Controller
         // without a word. `extra_discount_type` is the closed pair the seller app's own radio sends ('amount' by default, 'percent' when
         // the cashier picks it: lib/features/pos/controllers/coupon_discount_controller.dart), and the same pair CartService defaults to,
         // so naming them costs the app nothing. None is `required`, because a cart with no coupon and no extra discount posts neither.
-        $validator = Validator::make($request->all(), [
-            'cart' => 'nullable|array',
-            'coupon_discount_amount' => ['nullable', 'numeric', 'min:0'],
-            'extra_discount' => ['nullable', 'numeric', 'min:0'],
-            'extra_discount_type' => ['nullable', 'in:percent,amount'],
-        ]);
+        // The rules are the sale's as well, which reads the same three fields off the same body.
+        $validator = Validator::make($request->all(), ['cart' => 'nullable|array'] + SellerApiCartPrice::POSTED_DISCOUNT_RULES);
 
         if ($validator->fails()) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
@@ -103,6 +101,10 @@ class POSCartController extends Controller
 
             foreach ($request['cart'] as $cartItemKey => $cartItem) {
                 $product = $products->where('id', $cartItem['id'])->first();
+                // The sale refuses such a line, and a quote of it would show a price nobody can pay.
+                if (!SellerAppCart::namesAVariationOnTheShelf(line: $cartItem, product: $product)) {
+                    return $this->recordNotFound(code: 'product', message: 'product_not_found');
+                }
                 $getProductArray = self::getOrderDetailsAddData(cartItem: $cartItem, product: $product);
                 $result = [
                     'id' => $cartItem['id'],
@@ -127,6 +129,10 @@ class POSCartController extends Controller
             // one owner for a line's share of a cart-level discount, because the divisor is the trap -- a cart whose discounted total
             // is zero made both shares a DivisionByZeroError -- and the percentage branch keeps its own formula, which is per-line by
             // algebra equal to the panel's.
+            //
+            // The coupon is the figure the app posts, and only here: it is what `coupon/check-coupon` answered and what the app's own
+            // screen takes off the total this tax is added to, so another figure would quote a tax for a cart nobody is looking at.
+            // Nothing is written from it. The sale works the coupon out itself (`SellerAppTillCoupon::ofASale()`).
             $priced = SellerApiCartPrice::apportion(
                 lines: array_map(static fn (array $line): array => [
                     'quantity' => $line['quantity'],
@@ -136,7 +142,11 @@ class POSCartController extends Controller
                 ], $modifiedCart),
                 taxConfig: $taxConfig,
                 couponDiscountAmount: $request['coupon_discount_amount'],
-                extraDiscount: $request['extra_discount'],
+                extraDiscount: SellerApiCartPrice::extraDiscountInTheStoredUnit(
+                    figure: $request['extra_discount'],
+                    type: $request['extra_discount_type'],
+                    market: StorefrontCatalog::soleMarketOf(products: $products),
+                ),
                 extraDiscountType: $request['extra_discount_type'],
             );
 

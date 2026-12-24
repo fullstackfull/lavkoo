@@ -18,8 +18,8 @@
  *      means the change is designing against a class nobody had settled, which is a thing a reader is entitled to know. What is refused is
  *      silence: the field left as the template's own comment, or blank.
  *
- * WHAT IS NOT CHECKED, because this gate cannot: whether the class is RIGHT, and whether it truly came first. A date in the field can be
- * typed. `docs/gcc/tools/each_approval_precedes_its_work.php` is what reads order out of history, and it reads approvals, not classes.
+ * WHAT IS NOT CHECKED here: whether the class is RIGHT, which is a reviewer's reading, and whether it came first. A date in the field can be
+ * typed, so `a-feature-is-classified-before-its-code.php`, the next step of the same job, reads the order out of the git history.
  *
  * THE BODY IS UNTRUSTED. It is read from the PR_BODY environment variable and never from the command line, because a pull-request body is
  * written by anybody who can open one: interpolated into a `run:` line it would be a shell injection into this repository's own CI. The
@@ -112,7 +112,7 @@ if (count($ticked) !== 1) {
 
 $where = null;
 
-if (preg_match('/\*\*Where the class was recorded, and when:\*\*(.*?)(?=\n## |\z)/su', $body, $found) === 1) {
+if (preg_match('/\*\*Where the class was recorded, and when:\*\*(.*?)(?=\n## |\n\*\*|\z)/su', $body, $found) === 1) {
     $where = $found[1];
 }
 

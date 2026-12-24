@@ -118,6 +118,7 @@ trait BuildsPosSchema
             $table->decimal('shipping_cost', 40, 20)->default(0);
             $table->boolean('multiply_qty')->default(0);
             $table->string('category_ids')->nullable();
+            $table->string('category_id')->nullable();
             $table->string('thumbnail')->nullable();
             $table->string('thumbnail_storage_type')->nullable();
             $table->longText('images')->nullable();

@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**62 criteria hang off a decision: 55 filed under the owner class and 7 filed elsewhere while waiting on one first. They are answered by 37 questions, and every one of those is in the register today.**
+**59 criteria hang off a decision: 52 filed under the owner class and 7 filed elsewhere while waiting on one first. They are answered by 35 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -26,14 +26,14 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 0 | Q-09 and Q-33: which BNPL provider, in which markets, on whose merchant account | 3 |
 | 0 | Q-11 and Q-13: which tax regime a cross-border sale is under, and the duty amounts | 2 |
 | 0 | G1-13: does a payment gateway or a payout destination belong to a market at all | 1 |
-| 1 | Financial decision 1: what a loyalty point is worth | 1 |
+| 1 | Financial decision 1: what a loyalty point is worth | 0 |
 | 1 | Financial decision 2: which currency a courier is paid in for a non-Saudi order | 0 |
 | 1 | Financial decision 3: whether an admin-cancelled wallet-paid order refunds itself | 1 |
-| 1 | Financial decision 4: what a payment a gateway took is worth in the stored unit (E-V1) | 1 |
+| 1 | Financial decision 4: what a payment a gateway took is worth in the stored unit (E-V1) | 0 |
 | 1 | Financial decision 5: what happens when a refund takes back more points than are held | 1 |
 | 1 | Financial decision 9: how a figure summed over SIX currencies is displayed | 1 |
 | 1 | The three measured arithmetic defects, which all sit behind financial decision 1 | 1 |
-| 1 | The reserved money rules of D18 and its family | 7 |
+| 1 | The reserved money rules of D18 and its family | 6 |
 | 1 | Item 11: what a return naming no order line means | 0 |
 | 1 | Item 19: which currencies this MyFatoorah account is contracted to settle | 1 |
 | 1 | Is an order edit's RETURN a share of the original payment | 2 |
@@ -69,7 +69,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | The order in which the security set and the GCC chain are merged | 1 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 1 |
-| | **total** | **62** |
+| | **total** | **59** |
 
 ## Criteria this page maps to no question — 0
 
@@ -89,12 +89,11 @@ be removed rather than left standing as a question somebody still owes an answer
 
 _None._
 
-## Where the decision is only part of what the row waits on — 4
+## Where the decision is only part of what the row waits on — 3
 
 Read these before reading the rest as "nothing to do until an answer comes". A class name answers "what has to move FIRST", and on
 these rows something else has to move as well.
 
-- `d:146` — a sale at a till still counts at the store's display decimals, and the code that ends that is not on this branch yet
 - `d:238` — the payout it would use ships behind two switches, both off
 - `i:588` — the claim scan reads English and Arabic phrase lists over source files only, so a claim in another language under a neutral key, the JavaScript assets, text held in the database and the two Flutter apps are all outside it
 - `k:318` — reading the live `seller_app_version_control`, and the store build numbers, are production reads
@@ -148,23 +147,11 @@ Register section 0.
 
 - `k:451` — Those actions are scoped by MARKET as well as by owner
 
-## Financial decision 1: what a loyalty point is worth — 1
-
-Register section 1.
-
-- `d:146` — KWD, BHD and OMR amounts keep three decimals through order, wallet and commission -- the **commission** half i ...
-
 ## Financial decision 3: whether an admin-cancelled wallet-paid order refunds itself — 1
 
 Register section 1.
 
 - `e:331` — An admin-cancelled non-POS wallet-paid order returns its debit exactly once -- deliberately: a POS cancel refu ...
-
-## Financial decision 4: what a payment a gateway took is worth in the stored unit (E-V1) — 1
-
-Register section 1.
-
-- `e:257` — The admin and vendor POS charge the server-computed sale total in whole cents
 
 ## Financial decision 5: what happens when a refund takes back more points than are held — 1
 
@@ -184,13 +171,12 @@ Register section 1.
 
 - `e:396` — The four wallet writers apply one conversion, with no double conversion
 
-## The reserved money rules of D18 and its family — 7
+## The reserved money rules of D18 and its family — 6
 
 Register section 1.
 
 - `e:352` — Admin, vendor, seller API and delivery-man deliveries earn points under one rule
 - `e:353` — Delivery credits the points recorded per line and a refund debits the recorded points of that line
-- `e:395` — Admin, vendor and seller-app POS debit the same cent amount as checkout
 - `e:397` — Points-to-wallet, refund and referral credits are computed with the same helper
 - `j:109` — SA, AE and QA prices print with two decimals and their own symbol
 - `j:427` — Point-to-wallet conversion credits the wallet of the same storefront, at that storefront's rate

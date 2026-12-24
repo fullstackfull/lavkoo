@@ -36,8 +36,10 @@ use Tests\TestCase;
  *
  * The two tills no longer hold a count each to scope, because they no longer hold a coupon method each: the admin and vendor
  * `getCouponDiscount()` bodies were the same method twice, and both are one line into `App\Services\Pos\TillCart::applyCoupon()` now,
- * which is where the shared rule is asked. So the former copies read here are the seller app's check-coupon and that one service method,
- * and the two till bodies are read for the opposite statement: that they ask the service and have grown no count back.
+ * which is where the shared rule is asked. The seller app's check-coupon does not hold one either: its rule moved whole into
+ * `App\Services\Pos\SellerAppTillCoupon`, so that the sale the app posts afterwards asks the same one. So the former copies read here are
+ * those two service methods, and the three routes are read for the opposite statement: that they ask the service and have grown no count
+ * back.
  */
 class OneCouponUseCountTest extends TestCase
 {
@@ -59,12 +61,12 @@ class OneCouponUseCountTest extends TestCase
      * @var array<string, string> file => the method that used to count the orders itself
      */
     private const THE_FORMER_COPIES = [
-        'app/Http/Controllers/RestAPI/v3/seller/CouponController.php' => 'check_coupon',
+        'app/Services/Pos/SellerAppTillCoupon.php' => 'validToday',
         'app/Services/Pos/TillCart.php' => 'applyCoupon',
     ];
 
     /**
-     * The two till screens that held a coupon method each, and the call each body has to be.
+     * The coupon route of each of the three tills, and the call each body has to be.
      *
      * Read for the same forbidden forms as a former copy, because a till controller is where a seventh copy would be pasted: a body that
      * counts for itself again has stopped asking the service even if the delegation line is still above it.
@@ -74,6 +76,7 @@ class OneCouponUseCountTest extends TestCase
     private const THE_TILL_DELEGATIONS = [
         'app/Http/Controllers/Admin/POS/POSController.php' => ['getCouponDiscount', '$this->tillCart->applyCoupon('],
         'app/Http/Controllers/Vendor/POS/POSController.php' => ['getCouponDiscount', '$this->tillCart->applyCoupon('],
+        'app/Http/Controllers/RestAPI/v3/seller/CouponController.php' => ['check_coupon', 'SellerAppTillCoupon::atTheCounter('],
     ];
 
     /**
@@ -153,7 +156,7 @@ class OneCouponUseCountTest extends TestCase
         }
     }
 
-    /** Each till asks the one service for its coupon and keeps no counting of its own. */
+    /** Each till asks its service for its coupon and keeps no counting of its own. */
     #[DataProvider('theTillDelegations')]
     public function test_every_till_asks_the_one_service_and_counts_nothing_itself(string $file, string $method, string $call): void
     {

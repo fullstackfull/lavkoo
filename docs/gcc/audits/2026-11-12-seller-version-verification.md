@@ -106,3 +106,18 @@ the resolver. Both halves are now covered by a test:
 
 This addendum does not mark any criterion met: the live minimum is still the owner's to supply, and the two app-side facts are verified by CI and
 not here.
+
+---
+
+## The answer, for whoever can read the live system
+
+Empty as of 2026-12-23: nobody has read these values. The first two rows are one address, `/api/v1/config` on the live server, in its part
+`seller_app_version_control` (check C9 of [SERVER_PREFLIGHT.md](../SERVER_PREFLIGHT.md)); the last two are the seller app's pages in the two
+stores. They are version numbers and not secrets, so they may be written here.
+
+| What | Value | Read by | Date |
+|---|---|---|---|
+| Live minimum, Android (`for_android`) | | | |
+| Live minimum, iOS (`for_ios`) | | | |
+| Google Play: version and build, and how far it is rolled out | | | |
+| App Store: version and build | | | |

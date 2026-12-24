@@ -16,8 +16,8 @@ The 286 coverage gaps of the Discovery-02 follow-up are **not on it**. A gap is 
 feature: it stays an open question with an owner in [COVERAGE_GAPS.md](./COVERAGE_GAPS.md), and none is given a class here to make
 a number come out.
 
-What no register can say is whether a class is the RIGHT one and whether it truly came before the design. That reading is a
-reviewer's, which is where `m:949` is filed ([WHAT-WAITS-ON-A-HUMAN-REVIEWER.md](./WHAT-WAITS-ON-A-HUMAN-REVIEWER.md)).
+What no register can say is whether a class is the RIGHT one: that is a reviewer's reading, and `m:949` does not take its place.
+Whether the class of a NEW feature came before its code is read out of the git history ([FEATURE_CLASSES.md](./FEATURE_CLASSES.md)).
 
 `E02:359` is line 359 of annex E02 and `04:44` is line 44 of report 04. A mark that names two classes is read by its leading word,
 as report 04 says in its section 1, and is printed whole so that nothing it adds is lost.

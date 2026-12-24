@@ -264,6 +264,35 @@ class Order extends Model
      */
     public const DELIVERY_CHARGE_RULES = ['numeric', 'min:0'];
 
+    /** What `order_type` holds of an order rung up at a till, whichever of the three tills it was. */
+    private const COUNTER_SALE = 'POS';
+
+    /**
+     * Whether this order was rung up at a till, which changes what two of its columns say. `extra_discount` is what the cashier took off, as
+     * an amount or as a percentage, where every other order keeps the delivery money of a free delivery in it. And its coupon is borne by
+     * whoever sold it: a shop's till finds only the coupons its shop bears, and the admin's sells the platform's own goods.
+     */
+    public function isACounterSale(): bool
+    {
+        return $this->order_type === self::COUNTER_SALE;
+    }
+
+    /**
+     * What the cashier took off a counter sale, in money, and nothing on any other order. A percentage is stored as it was typed; the till
+     * took it of the goods after their own discounts and the coupon, which is what
+     * {@see \App\Utils\OrderManager::getOrderTotalPriceSummary()} reads it as for the order's own pages.
+     */
+    public function whatTheCashierTookOff(float $goodsAfterTheirDiscounts): float
+    {
+        $goodsAfterTheCoupon = $goodsAfterTheirDiscounts - $this->discount_amount;
+
+        return match (true) {
+            !$this->isACounterSale() => 0,
+            $this->extra_discount_type === 'percent' => $goodsAfterTheCoupon * $this->extra_discount / 100,
+            default => (float) $this->extra_discount,
+        };
+    }
+
     /**
      * The customer's own orders that have not finished, which is the question both account-deletion routes ask before closing an account.
      *

@@ -77,9 +77,9 @@
                         </td>
                         <td>
                             @if ($singleCart['discountOnProduct']>0)
-                                <del>{{cartMoney(cart: $singleCart, amount: round($singleCart['subtotal'] + $singleCart['discountOnProduct'] + $singleCart['totalTax'], 2))}}</del>
+                                <del>{{cartMoney(cart: $singleCart, amount: asTheTillRoundsIt(cart: $singleCart, amount: $singleCart['subtotal'] + $singleCart['discountOnProduct'] + $singleCart['totalTax']))}}</del>
                             @endif
-                            {{cartMoney(cart: $singleCart, amount: round($singleCart['total'] + $singleCart['totalTax'], 2))}}
+                            {{cartMoney(cart: $singleCart, amount: asTheTillRoundsIt(cart: $singleCart, amount: $singleCart['total'] + $singleCart['totalTax']))}}
                         </td>
                         <td>
                             <div class="d-flex justify-content-center gap-2">

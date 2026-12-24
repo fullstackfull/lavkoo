@@ -1430,24 +1430,23 @@ where it is for the four add paths. Three cases of
 point of writing them. No data is migrated by the change and none is migrated by the reversal.
 
 **THE BACK-FILL OF THE EXISTING NULL ROWS IS WRITTEN OUT AND NOT RUN**, under delegation point 4: it is a write to production data.
-The executive step, precisely, for whoever is authorised to take it:
+The executive step, precisely, for whoever is authorised to take it (**rewritten on 2026-12-23: it used to hand over an SQL statement, and no
+document of this programme does that any more, m:430; the decision itself is unchanged**):
 
-```sql
--- Count first, on a read-only connection. If this is 0 there is nothing to do and nothing to authorise.
-SELECT COUNT(*) FROM coupons WHERE customer_id IS NULL;
--- The rows themselves, to be read before anything is written: a row whose type DOES name a customer must not be touched by this.
-SELECT id, code, coupon_type, added_by, seller_id, status, created_at
-  FROM coupons WHERE customer_id IS NULL ORDER BY id;
--- The write, bounded to the types whose form asks for no customer. It is deliberately NOT `WHERE customer_id IS NULL` alone.
-UPDATE coupons SET customer_id = 0, updated_at = NOW()
- WHERE customer_id IS NULL AND coupon_type NOT IN ('discount_on_purchase', 'free_delivery');
+```bash
+# Read the list first. It writes nothing. If it is empty there is nothing to do and nothing to authorise.
+php artisan coupons:open-to-everybody
+# The write, bounded to the types whose form asks for no customer. Each coupon leaves a line on the audit trail.
+php artisan coupons:open-to-everybody --write --reason="who asked for it and why"
+# The way back. A coupon somebody edited in between stays as they left it.
+php artisan coupons:open-to-everybody --put-back --reason="why it is taken back"
 ```
 
 Its effect, stated so that it is authorised knowingly and not as a tidy-up: **every affected coupon becomes spendable by, and visible to,
 every customer of its market.** Today those rows are offered by no list and already deduct at checkout for anyone who types the code
 (`OrderManager::getTotalCouponAmount()` asks `$coupon['customer_id'] != 0 && ... != $user['id']`, and in PHP `null != 0` is false), so the
 back-fill does not create the spending — it makes it discoverable, which for a live coupon is a change in how much of it is spent. A row
-left out of the three `NOT IN` types is a coupon whose own form asked for a customer and got none, which is a different question and is
+the command only counts, and never changes, is a coupon whose own form asked for a customer and got none, which is a different question and is
 not answered by this decision. **Without the back-fill nothing is wrong and nothing is lost:** the rows stay as they are, and the only
 thing that changes one is its own seller editing it, which is
 `AFirstOrderCouponIsEveryonesOnEverySurfaceTest::test_an_existing_unset_customer_is_answered_the_next_time_its_seller_edits_the_coupon`.
@@ -1936,7 +1935,7 @@ Taken on 2026-12-22 under the owner's delegation of 2026-12-20. It carries out w
 
 **How to reverse it.** `GCC_PAYMENT_ACCOUNTS`, or taking `fatoorah` off `gcc.storefronts.payment_accounts.gateways`; a payment already stamped keeps its account either way. A host is one line of `config/myfatoorah.php`. The dialling code and the rule about signers have no switch and are reversed by reverting the change. The two migrations roll back only while no attempt belongs to a company, no number is held twice, and no account holds a learned fact.
 
-**What stays open beside it.** The production hosts, accounts and keys of the five other companies (Q-33): each host has to be read in the company's own agreement or portal. An account whose key is replaced by the key of ANOTHER merchant while its payments are unsettled: that edit needs a rule of its own, for this gateway and for Paymob. Nothing was sent to the provider, its sandbox included.
+**What stays open beside it.** The production hosts, accounts and keys of the five other companies (Q-33): each host has to be read in the company's own agreement or portal. An account whose key is replaced by the key of ANOTHER merchant while its payments are unsettled has its own rule since 2026-12-23, for this gateway and for Paymob: the record "A company that changes its merchant at a gateway keeps the old account for the payments it took". Nothing was sent to the provider, its sandbox included.
 
 **Proof.** `EveryCallOfAPaymentIsMadeAsTheAccountItIsStampedWithTest`, `TwoMerchantsMayNumberTwoPaymentsAlikeTest`, `ACompanysKeyGoesOnlyToTheHostListedForItsCountryTest`, `ACompanysMoneyIsCountedToItsSmallestCoinTest`, `AStorefrontIsJudgedByTheAccountItsPaymentsGoThroughTest`, `WhatIsLearnedOfOneAccountSaysNothingOfAnotherTest`, `WhatAnInvoiceSaysIsOfTheMarketThatSoldTest`.
 
@@ -2259,7 +2258,7 @@ Built on 2026-12-22. It is the code half of D2 in the delegated decisions above,
 
 Taken on 2026-12-22 under the owner's delegation of 2026-12-20. "Separate legal selling company per country" already gives each company its own gateway accounts; what was missing is who may open them, and how an account is filed.
 
-**The options taken.** (1) A gateway account belongs to the company registered for its country, and one writer serves the panel's page and `gcc:payment-account:upsert`. (2) A new account is born switched off, and is switched on only when it holds every credential a payment is started and proved with; the refusal names what is missing. A gateway nobody listed needs them all. (3) Every change asks for the password again and, by the shop's policy, for a second person of the account's country. (4) A screen that holds one set of credentials for the whole installation is refused to an employee restricted to countries, behind `gcc.staff.gateway_settings.scoped`. (5) Odoo is judged by the company a request or a row names. A company posts through its own mappings and is reconciled over its own accounts, in one money.
+**The options taken.** (1) A gateway account belongs to the company registered for its country, and one writer serves the panel's page and `gcc:payment-account:upsert`. (2) A new account is born switched off, and is switched on only when it holds every credential a payment is started and proved with, for MyFatoorah the secret of its notifications too while they have to be signed; the refusal names what is missing. A gateway nobody listed needs them all. (3) Every change asks for the password again and, by the shop's policy, for a second person of the account's country. (4) A screen that holds one set of credentials for the whole installation is refused to an employee restricted to countries, behind `gcc.staff.gateway_settings.scoped`. (5) Odoo is judged by the company a request or a row names. A company posts through its own mappings and is reconciled over its own accounts, in one money.
 
 **The options refused, and why.** A free choice of company: it would let one company's money arrive at another's account. Falling back to the platform's row when an account is incomplete, for the same reason. Moving accounts that were stored under another country's company: nobody here can say whose credentials they are, so such an account can only be switched off until its own company is named. Filing old reconciliation reports under a company: each adds up everybody's costs, so it stays at no company, where only an unrestricted employee reads it.
 
@@ -2532,3 +2531,105 @@ Taken on 2026-12-23 under the owner's delegation of 2026-12-20. The Auction add-
 **What stays open.** With the add-on installed, an operator opens an auction in each market once and pays one commission in a sandbox: the tests stand in for the add-on's classes and pages. `auction_claim_payment_record` drops a second payment for a won auction without a word, and is not changed here.
 
 **Proof.** `AuctionsAreOfferedOnlyInTheirMarketsTest`, `TheCommissionOfAnAuctionIsTakenOnceTest`, `AuctionCommissionConcurrencyTest`.
+
+### A till counts what a sale costs as the checkout does, behind a setting (`e:257`, `e:395`, the counter half of D18)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. One cart that comes to 272.849 was charged 272.84 at the two panel tills, 272.849 at the seller app's and 272.85 by the checkout's wallet debit.
+
+**1. The tills follow the checkout.** Under `gcc.pos.how_a_till_counts_a_sale` at `as_the_checkout_does`, a sale is worked out once, in the stored unit, and rounded half up at the places the checkout's wallet debit keeps. That one figure is the order's amount, what a sale not paid in cash records as paid, what the balance is measured against and what the wallet is debited. The taxes are whole minor units that add up to the order's own.
+
+**2. Refused.** The checkout following the tills: the panels round down, which loses up to a cent of every sale and turns 10.01 into 10.008. Each till keeping a way of its own: one cart costs three figures, by counter. And changing it without a setting: it moves what a Saudi till charges by up to a halala.
+
+**3. What changes when it is turned on.** With no rate, a panel charges the same or up to a cent more, and the app up to half a cent either way. A tax the operator switched off is no longer charged by the panels, as the checkout never charged it. The receipt, the invoice and the order page of a counter sale print the order's own amount, for earlier counter sales too. The checkout, the printed decimals and every recorded figure stay.
+
+**4. How to reverse it.** `GCC_HOW_A_TILL_COUNTS_A_SALE=as_each_till_does_today`, which is how it ships, or no line at all. No migration, and nothing recorded is rewritten.
+
+**Corrected without a setting, because the figures were wrong.** The seller app's till believed the coupon, its amount and its bearer from the request, counted the tax of a line once more for each unit, stored the order's tax as it was posted, wrote no tax row, converted a sale twice at a rate, refused cash equal to the figure it had shown, and sold a digital product with no variation named at its base price. It works all of these out itself now. Sales already recorded are not corrected.
+
+**What stays open.** Turning the setting on is an operator's, in the shop that wants it. The panels' own tills still sell an unknown digital variation at the base price. Whose tax a counter sale is charged when the goods stand in another market is not answered here.
+
+**Proof.** `OneCartCostsOneFigureAtEveryTillTest`, `TheSellerAppsSaleIsConvertedOnceTest`, `TheSellerAppsTillTakesTheShopsOwnCouponTest`, `TheSellerAppsTillRefusesWhatItCannotSellTest`, `TheSellerAppsQuoteIsWhatItsSaleChargesTest`, `WalletDebitBoundaryCharacterizationTest`.
+
+### One amount of money stays itself from the price of a product to the refund (`d:812`, `d:146`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. Three places still changed an amount on its way. Each is a defect and ships without a setting: an order that states a figure the cashier did not read is not a choice.
+
+**1. A sale at a panel till is counted in the money of its goods.** Three units at 10.234 dinars were ordered at 30.701866667, and the 30.702 handed over in cash was recorded as 8.1872. The total, the amount paid, the measure of the balance, the wallet's debit and an amount the cashier takes off are now counted and converted in the money of the one market the goods belong to. Refused: running the whole sale in that market. The market in force also decides the tax, so the order would state a tax its screen, its lines and its tax rows do not have.
+
+**2. The till's screen cuts a figure where the sale cuts it.** The tax, the product discount and the list of held carts were rounded to two decimals and then printed at three: 3.837 dinars were shown as 3.840. A market that sells in its own money keeps its decimals there. The platform's own money is rounded as it always was, because rounding it otherwise could move a Saudi figure.
+
+**3. MyFatoorah's refund screen takes the decimals of the payment's currency**, from the rule the refund itself uses. As it ships every currency still has two places there.
+
+**What changes.** Sales of goods priced in a dinar or an Omani rial, once a market sells in its own currency, which ships off. A Saudi sale has the figures it always had. Sales already recorded are not corrected.
+
+**How to reverse it.** Revert the change. No data was migrated and there is no setting.
+
+**What stays open.** Whose tax a counter sale is charged when its goods stand in another market: all three tills still tax by the platform's own setup, and the three have to move together. Turning a market's own currency on is an operator's act, and a gateway has to be tried in each three-decimal currency before it.
+
+**Proof.** `OneAmountFollowsItsCurrencyThroughTheWholePaymentTest` follows one amount in each of the six markets, with the gateways' answers faked. `ThreeDecimalsThroughOrderCommissionAndWalletTest` and `ASaleOfThreeDecimalsAtTheTillTest` hold the third decimal through order, commission, wallet and all three tills, and `TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest` on the held carts.
+
+### A feature's class comes before its code, and git says so (`m:949`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20, an engineering rule about pull requests.
+
+**What is decided.** A feature has a row, with its class, in `docs/gcc/FEATURE_CLASSES.md`. A pull request that builds it names the row, and a CI step reads the git history: the row stands on the base branch, or in a commit of the branch that every commit touching code descends from. The sixth class, Unknown / Requires Verification, is not a class to build on. "No feature in this change" is an answer, and it is refused where the change creates a table.
+
+**Refused, and why.** A typed date, or a reviewer's word that the class came first: neither can be checked, and "Decided here" passed for it. Judging the work already done: its classes were not written before its code row by row, and writing them now would invent an order.
+
+**What changes.** A pull request whose base branch already carries the page fails when its feature was classified with its code or after it. Nothing a customer or a seller sees changes.
+
+**How to reverse it.** Remove the step from the job `reuse-class-declared`. The page is a list and nothing else reads it.
+
+**What stays open.** Whether a class is the right one is a reviewer's reading, and is not what the criterion asks. The step first judges a pull request opened after this one is merged into its base.
+
+**Proof.** `AFeatureIsClassifiedBeforeItsCodeTest` drives the step on real histories: a class first, a class in the same commit as the code, a class after it, code of a side branch that never saw it, a typed date, silence, and a shallow clone, which never passes.
+
+### A backup is put back to the state it was taken in, and every migration has a tested way back (`m:883`, `m:1014`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20, an engineering decision about deployment and tests.
+
+**What is decided.** `scripts/deploy/restore-backup.sh` puts a database back. It names every table, view and routine created since the backup, with the rows of each table, and stops with nothing changed. With `--drop-created-since` it drops exactly that list, loads the dump and compares the result with what the backup wrote down. The database it replaces is typed on the command line and has to be the one of `.env`. A migration of the programme is taken back in a test with rows in its tables, or stands in a short list with its reason.
+
+**Refused, and why.** Restoring into a new empty database and swapping the two: it needs rights and twice the disk, which many hosting plans do not give. Working out the names from the text of the dump: that depends on the client's version. Taking the database's name silently from `.env`: the act destroys data. A list of migrations kept by hand: a forgotten line would read as a pass.
+
+**What changes.** The `RESTORE.txt` of a backup names this command, where a plain import left the tables of the release standing beside the old data. A backup during which a table or a migration came or went is refused. A backup made by the older script is refused by the new command, with the steps to do it by hand. Nothing in the shop changes.
+
+**How to reverse it.** Revert the scripts. Every backup still holds an ordinary `db.sql.gz` that any client imports.
+
+**What stays open.** A backup does not say which database it was taken from. The character set a database gives its new tables is not compared.
+
+**Proof.** `ABackupPutsTheDatabaseBackTest`, `BackupScriptsTest`, `EveryColumnAddedToTheInstallationsTablesRollsBackTest` and `AMarketGoesBackToTheOneBalanceTest`.
+
+### A company that changes its merchant at a gateway keeps the old account for the payments it took (`d:553`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. It closes what the record of 2026-12-22 on MyFatoorah left open: keys of another merchant typed over an account whose payments are not finished. It holds for MyFatoorah and for Paymob. No account is opened and nothing is switched on.
+
+**The options taken.** (1) Whoever replaces stored credentials says whose the new ones are, on the panel's page or with `--merchant` at the command; both go through the one writer. New keys of the same merchant replace the old ones in place. (2) Another merchant is given an account of its own, with all of its own credentials and its own notification address. Nothing of the old account passes to it, its name included. The account it replaces is off for new payments, keeps its credentials and address, and goes on confirming, settling and refunding what it took. It is not switched on again, and it takes any credential, a first value included, only when that is said to be its own merchant's. (3) When nobody says whose the keys are, or before the migration has run and they are another merchant's, the change is refused while a payment of the account is not settled or can still be refunded. Every MyFatoorah invoice of a payment is asked about: one that was given up here can still be paid there, and one whose money did not match has no refund recorded. Only an attempt for which no invoice was issued does not count. The refusal says why, and the command says it before a secret is typed. (4) `in_use` joins the unique key of `payment_gateway_accounts`: one account in use for each market, gateway and environment, and any number of replaced ones. (5) An account is switched on, by anyone and at a change of merchant too, only when it holds what the checkout asks of it. For MyFatoorah that is the API key and, while `MYFATOORAH_WEBHOOK_REQUIRE_SIGNATURE` is on, the webhook secret. (6) The second approver of a change of credentials reads the answer.
+
+**The options refused, and why.** Guessing whose the keys are: nothing in a key says it, and a wrong guess leaves a payment that nobody can confirm or give back. Asking the gateway: a call to an outside service only to save a form, and Paymob has no such answer here. A copy of the key on each payment: a secret would live in a second place. Refusing every change of merchant until the last payment is finished: a company could not change its merchant for as long as anything can be refunded. Counting a paid Paymob payment as finished: its refunds are made in Paymob's dashboard and leave no record here. Forgetting a given-up MyFatoorah invoice after some time: nothing stored here proves it was not paid. Carrying a credential over to the new account: it is another merchant's.
+
+**What changes in behaviour.** Only where a company has a gateway account; as shipped `GCC_PAYMENT_ACCOUNTS` is off and the table is empty, and Saudi Arabia has no row. An operator who replaces keys of an account with unfinished payments has to answer one question. A MyFatoorah account without its webhook secret is not switched on while signed notifications are required; one that is already on is left as it is. The page and `gcc:payment-account:list` show a replaced account as one that only finishes its payments, and `--account` reaches it by its number.
+
+**How to reverse it.** `down()` of `2027_03_12_100000` puts the old key back, and refuses while an account of a replaced merchant is kept, because two accounts of one market cannot stand under it. Without the column the code writes in place, and refuses another merchant while payments need the old one. The question itself has no switch and is reversed by reverting the change. The webhook secret is no longer asked for when `MYFATOORAH_WEBHOOK_REQUIRE_SIGNATURE` is off.
+
+**What was a plain defect.** A MyFatoorah account could be switched on without the webhook secret, and the checkout then did not offer MyFatoorah in that country. What an account needs to be on is now what the checkout asks of it.
+
+**What stays open beside it.** A refund of a Paymob payment is made by a person in Paymob's dashboard; the refund record names the account to make it from.
+
+**Proof.** `AnotherMerchantTakesOnlyTheNewPaymentsTest`, `AnotherPaymobMerchantTakesOnlyTheNewPaymentsTest`, `ARefundNamesTheMerchantThatWasReplacedTest`, `WhoseTheNewCredentialsAreIsSaidTest`, `OneGatewayAccountIsInUsePerMarketTest`, `OneGatewayAccountIsInUseConcurrencyTest`, `TheGatewayAccountsOfTheCompaniesTest`.
+
+### A counter sale is settled at what was paid for it, and whoever sold at the till bears what was taken off there (`e:257`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. Both corrections are of wrong arithmetic and have no setting.
+
+**What is decided.** A counter sale that is delivered later is worth what was paid for it, less the tax and the delivery in it, so goods, commission, tax and delivery add up to the money there is to share out. A cashier's discount is borne by whoever sold at the till: the shop at its own two tills, the platform at the admin's. A coupon of a shop's counter sale is the shop's, because a shop's till finds no other kind, and the platform pays nothing for it. A total the lines of the sale cannot have come to is settled at no more than the lines, their tax and the delivery, and never below nothing; the log keeps both figures for a person. The tax is the order's own where it is the same money as its lines' tax, and the lines' where it is not.
+
+**Refused, and why.** Taking the discount off a second time in the settlement: the column holds money at one sale and a percentage at the next, and a second reckoning can differ from the till's. Converting the order's tax by a rate: the rate of the delivery is not the rate of the sale. Refusing the delivery of a sale whose total cannot be right: the parcel has been handed over. Correcting the coupon's expense and leaving the bearer on the order: about twenty readers ask the order.
+
+**What changes.** Goods of 100 sold for 80 and collected by the platform let the shop withdraw 100, and now 80. The transaction report, its spreadsheet, its summary and the paper of one order take the cashier's discount off the goods and name it under whoever sold. An order that is not a counter sale is settled as before: 10,368 website orders were settled by the old code and by the new, and no column of the seven tables compared differs.
+
+**How to reverse it.** Revert the change. No column was added, and rows already written stay as written.
+
+**What stays open.** Sales settled before this are not repaired; taking money back from a shop is the owner's word, and the read-only queries that find them are given privately. A sale paid from a customer's wallet at a shop's till pays the shop nothing today, which has its own record and a setting that ships off. A refund of a discounted counter sale gives back the price before the discount.
+
+**Proof.** `TheSettlementOfADeliveryTest`, `AShopWithdrawsWhatItsCounterSaleWasPaidTest`, `ASummaryOfTheTransactionReportTotalsItsOwnColumnsTest` and `V3PosPaidAmountGuardTest`, on SQLite and on MariaDB 10.11.

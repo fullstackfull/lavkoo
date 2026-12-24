@@ -18,8 +18,9 @@ use Tests\TestCase;
  * every installation that has not published the add-on. This test is what makes the argument hold: it refuses a sixth.
  *
  * Five, where it was six until the two panel tills' sale was collapsed into `App\Services\Pos\TillSaleWriter`: two of the six were the
- * same call in two copies of the same method, and the collapse left one. Nothing about the argument changed -- the floor below is a
- * self-check against this test reading a name nothing calls, not a claim that the application needs five of them.
+ * same call in two copies of the same method, and the collapse left one. That one stands in `App\Services\Pos\TillTaxRows` now, which the
+ * seller app's sale asks as well, so the third till began writing its rows without a sixth call. Nothing about the argument changed --
+ * the floor below is a self-check against this test reading a name nothing calls, not a claim that the application needs five of them.
  */
 final class NoTaxRowIsWrittenWithoutASetupTest extends TestCase
 {
