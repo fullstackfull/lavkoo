@@ -130,6 +130,36 @@ class CiEveryTestDirectoryRunsOnARealEngineTest extends TestCase
         }
     }
 
+    /**
+     * No two groups of the engine matrix are given the same directory: the second run proves nothing the first did not, on the same two
+     * engines, and it is what takes a group to its bound. Two things may repeat: the one file that proves a group ran on a real engine, and a
+     * directory cut in halves by `--filter` and `--exclude-filter`, which CiNoJobIsCancelledByItsOwnCeilingTest holds to one pattern.
+     */
+    public function test_no_two_groups_of_the_engine_matrix_run_the_same_directory(): void
+    {
+        $workflow = file($this->repositoryRoot() . '/' . self::WORKFLOW, FILE_IGNORE_NEW_LINES);
+        $this->assertIsArray($workflow, 'the CI workflow could not be read');
+
+        $wholeRuns = [];
+        foreach ($this->jobBlocks(lines: $workflow)['tests-mysql'] as $line) {
+            if (preg_match('/^\s*paths:\s*(.+)$/', $line, $match) !== 1 || str_contains($match[1], '--filter')) {
+                continue;
+            }
+            foreach (preg_split('/\s+/', trim($match[1])) ?: [] as $path) {
+                if (str_starts_with($path, 'tests/') && $path !== 'tests/Feature/CiDatabaseTest.php') {
+                    $wholeRuns[] = rtrim($path, '/');
+                }
+            }
+        }
+
+        $this->assertNotEmpty($wholeRuns, 'no path was found in the engine matrix, so this guard proved nothing');
+        $this->assertSame(
+            [],
+            array_keys(array_filter(array_count_values($wholeRuns), static fn (int $times): bool => $times > 1)),
+            'These directories are given to more than one group of `tests-mysql`: leave each in one group',
+        );
+    }
+
     /** @return list<string> the test paths the jobs that run `phpunit -c phpunit.mysql.xml` are given */
     private function realEnginePaths(): array
     {
