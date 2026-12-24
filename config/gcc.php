@@ -418,6 +418,13 @@ return [
         // is marked as the one in use before you do, because a shop may then have one of each country.
         'accounts_per_market' => filter_var(env('GCC_SELLER_ACCOUNTS_PER_MARKET', false), FILTER_VALIDATE_BOOLEAN),
 
+        // Whether a shop may write off a till sale its app could not send (K-06/K-12).
+        //
+        // Off by default: the app keeps a sale that has waited two days, nobody can remove it, and no role shows a new permission. With it on, the
+        // owner, and whoever the owner gives `unsent_sales.write_off` in the market of the sale, removes it with a reason; the server writes down who,
+        // and refuses the sale if it is sent afterwards. Turning it off again leaves the sales already written off as they are.
+        'unsent_sales_can_be_written_off' => filter_var(env('GCC_SELLER_UNSENT_SALES_CAN_BE_WRITTEN_OFF', false), FILTER_VALIDATE_BOOLEAN),
+
         // Whether a shop's coupon screens hold only the coupons it made and pays for, with the platform's apart from them, to be read.
         //
         // Off by default, and off both the panel and the seller app list the platform's coupons for every shop among the shop's own, one shop

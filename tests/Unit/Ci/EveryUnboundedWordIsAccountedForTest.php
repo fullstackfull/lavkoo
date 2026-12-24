@@ -58,6 +58,10 @@ class EveryUnboundedWordIsAccountedForTest extends TestCase
             'reason' => 'a note the operator types when settling a posting by hand, min:3 and max:500. A five-hundred-character free text '
                 . 'is not a vocabulary',
         ],
+        'app/Http/Controllers/RestAPI/v3/seller/UnsentSaleController.php' => [
+            'reason' => 'the words a person gives for letting a till sale go, min:3 and max:300, kept in the audit line and branched on '
+                . 'nowhere. It is a sentence and not a vocabulary',
+        ],
         'app/Http/Controllers/Admin/Marketplace/ReturnLogisticsController.php' => [
             'reason' => 'a return\'s own free reason on return_authorizations, nullable|string|max:120 -- not stock_movements.reason, which '
                 . 'is the column the bounded twin writes',

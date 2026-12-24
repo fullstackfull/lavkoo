@@ -228,6 +228,7 @@ const UNCLASSIFIED = 'nothing of the kinds above';
  *    literal one it is false AND contradicts a criterion this tracker holds as MET. It is the tenth row of the register's
  *    restatements table.
  *  - `k:413` is one line to repoint once risk R-117 -- whether the seller app follows a storefront theme at all -- is answered.
+ *    **Settled and built on 2026-12-23**: the images are the shop's and follow no theme.
  * Branch coding in both app repositories is authorised, so none of the six is waiting on that authorisation. The list's app class is
  * 7 rows lighter and reads 5, which is what list A measures.
  *
@@ -328,11 +329,9 @@ const READ_RATHER_THAN_MATCHED = [
     ],
     'k:451' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'k:391' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
-    'k:413' => [
-        "a decision that is the owner's",
-        'What remains is one line to repoint once risk R-117 (whether the seller app follows a storefront theme at all) is answered'
-        . ' and GCC-07 lands',
-    ],
+    'k:413' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'k:467' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'k:468' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:287' => ["a decision that is the owner's", "which is a release decision and not this branch's"],
     'm:376' => [
         "a decision that is the owner's",

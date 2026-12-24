@@ -3213,4 +3213,6 @@ return [
 	'the_tax_of_a_delivery_to_this_country_has_not_been_confirmed' => 'لم يُؤكَّد بعد أيّ ضريبة تنطبق على التوصيل إلى هذا البلد.',
 	'shipping_tax_of_this_route_is_not_confirmed' => 'لا يمكن إرسال هذا الطلب إلى هذا البلد بعد، لأن ضريبته لم تُؤكَّد.',
 	'shipping_no_carrier_is_chosen_for_these_goods' => 'لا توجد شركة شحن محدَّدة لنقل هذه البضاعة إلى بلد آخر.',
+	'this_sale_was_written_off_by_the_shop' => 'شطب المتجر هذه البيعة ولم يعد تسجيلها ممكنًا.',
+	'unsent_sales.write_off' => 'شطب بيعة من نقطة البيع لم تُرسل',
 ];

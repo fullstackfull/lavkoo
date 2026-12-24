@@ -59,6 +59,8 @@ class DailyOperationsSellerTaskApprovalsTest extends PlatformAdminTestCase
             'a task was added to or taken from this action: say what it is, and that deciding about it can only narrow',
         );
 
+        // The catalogue at its widest: one key of it is offered only while a shop may write off a sale its phone could not send.
+        config(['gcc.seller.unsent_sales_can_be_written_off' => true]);
         $catalogue = app(SellerPermissionService::class)->allKeys();
         sort($catalogue);
         $classified = array_merge(array_keys(PlatformSellerTaskApprovals::TASKS), array_keys(PlatformSellerTaskApprovals::NOT_IN_SCOPE));
@@ -220,6 +222,7 @@ class DailyOperationsSellerTaskApprovalsTest extends PlatformAdminTestCase
     /** With the switch on, the owner's delegation is necessary and no longer sufficient: silence refuses, and an approval restores one task. */
     public function test_with_the_switch_on_the_shop_s_own_permission_is_necessary_and_no_longer_sufficient(): void
     {
+        config(['gcc.seller.unsent_sales_can_be_written_off' => true]);
         $permissions = app(SellerPermissionService::class);
         $staff = $this->staffOfTheSaudiShop(permissions: $permissions->allKeys());
 

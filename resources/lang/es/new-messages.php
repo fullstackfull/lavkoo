@@ -8128,4 +8128,6 @@ return [
 	'the_tax_of_a_delivery_to_this_country_has_not_been_confirmed' => 'No se ha confirmado qué impuesto corresponde a un envío a este país.',
 	'shipping_tax_of_this_route_is_not_confirmed' => 'Este pedido aún no puede enviarse a este país porque su impuesto no se ha confirmado.',
 	'shipping_no_carrier_is_chosen_for_these_goods' => 'Estos productos no tienen un transportista que los lleve a otro país.',
+	'this_sale_was_written_off_by_the_shop' => 'La tienda dio de baja esta venta y ya no se puede registrar.',
+	'unsent_sales.write_off' => 'Dar de baja una venta de caja que nunca se envió',
 ];

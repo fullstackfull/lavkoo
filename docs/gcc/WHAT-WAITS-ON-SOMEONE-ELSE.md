@@ -7,7 +7,7 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-77 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+79 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
@@ -18,10 +18,10 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 67 |
+| a CI run reading a test already written | 70 |
 | the source of an add-on this repository does not hold | 1 |
 | production data, or a schema only the deployed install has | 12 |
-| a decision that is the owner's | 21 |
+| a decision that is the owner's | 18 |
 | a human reviewer (legal, accounting, translation) | 9 |
 | a device, an app store or a signed build | 4 |
 | a staging or pilot environment | 5 |
@@ -62,7 +62,7 @@ its date.
 - names a criterion now MET: `a:211` `a:234` `a:576` `a:734` `a:779` `a:780` `b:29` `b:363` `b:404` `b:52` `c:353` `d:144` `d:360` `d:383` `d:424` `d:614` `e:375` `e:397` `e:437` `f:47` `g:254` `g:255` `g:299` `g:341` `g:342` `h:105` `i:113` `i:137` `i:285` `i:589` `i:660` `i:683` `l:332` `m:1172` `m:1193` `m:1259` `m:1303` `m:1412` `m:24` `m:308` `m:427` `m:541` `m:618` `m:780` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
-## a CI run reading a test already written — 67
+## a CI run reading a test already written — 70
 
 - `axis-a-six-country-base-and-customer-identity.md:62` — An operator opens or closes one market without editing code and without touching the others -- **closing** is met outright: `gcc:storefront:state ...
 - `axis-a-six-country-base-and-customer-identity.md:430` — An operator can switch each market on and off separately
@@ -119,7 +119,10 @@ its date.
 - `axis-k-flutter-seller-app.md:207` — Choosing a market in the app never grants access: X-Storefront outside the grant gets 403 and no data
 - `axis-k-flutter-seller-app.md:208` — A staff member can hold different permissions in different markets
 - `axis-k-flutter-seller-app.md:391` — Staff devices have their own push tokens, or the owner accepts owner-only registration
+- `axis-k-flutter-seller-app.md:413` — Shop banner and logo rules in registration and shop update do not depend on the single global active_theme
 - `axis-k-flutter-seller-app.md:451` — Those actions are scoped by MARKET as well as by owner
+- `axis-k-flutter-seller-app.md:467` — How long a sale may wait before the app gives up on it
+- `axis-k-flutter-seller-app.md:468` — Who may remove a failed sale
 - `axis-l-gcc-20-super-admin.md:231` — Alerts for payment, webhook, integration, oversell and approval events, and a deep link to the entity
 - `axis-l-gcc-20-super-admin.md:252` — The selected market propagates to exports, mutations and notifications
 - `axis-l-gcc-20-super-admin.md:333` — Payment account, settlement destination, legal policy publication, stock release, permission change, large refund and integration toggle each need ...
@@ -151,7 +154,7 @@ its date.
 - `axis-m-security-tests-and-deployment.md:998` — No migration is created and run on live data
 - `axis-m-security-tests-and-deployment.md:1152` — No migration has run on a real database
 
-## a decision that is the owner's — 21
+## a decision that is the owner's — 18
 
 - `axis-d-orders-checkout-and-payments.md:77` — The invoice is numbered per entity, with Saudi order numbers unchanged
 - `axis-d-orders-checkout-and-payments.md:466` — A BNPL method is offered only where the storefront's account has it enabled for the order's currency and amount range
@@ -161,9 +164,6 @@ its date.
 - `axis-e-wallets-loyalty-and-financial-records.md:396` — The four wallet writers apply one conversion, with no double conversion
 - `axis-i-marketing-policies-and-operations.md:455` — The Saudi baseline pages exist as SA version 1 with their dates
 - `axis-i-marketing-policies-and-operations.md:861` — Each historical table (the audit trail, the ledgers, the stock movements and the orders) has a recorded period for which it is kept, and no job ...
-- `axis-k-flutter-seller-app.md:413` — Shop banner and logo rules in registration and shop update do not depend on the single global active_theme
-- `axis-k-flutter-seller-app.md:467` — How long a sale may wait before the app gives up on it
-- `axis-k-flutter-seller-app.md:468` — Who may remove a failed sale
 - `axis-l-gcc-20-super-admin.md:331` — [GCC-20 AC5] A level 3 action (store status switch) needs backend scope check, readiness preflight, status preconditions, confirmation and a fresh ...
 - `axis-m-security-tests-and-deployment.md:287` — The hotfix tip passes the suite on SQLite, MySQL 8 and MariaDB 11.4.2
 - `axis-m-security-tests-and-deployment.md:310` — An outcome is recorded where merges are decided

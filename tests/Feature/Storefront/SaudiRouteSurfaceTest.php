@@ -118,6 +118,8 @@ class SaudiRouteSurfaceTest extends TestCase
      * @var list<string>
      */
     private const DECLARED_ADDITIONS = [
+        // K-12, a till sale that never arrived, let go by the owner or a role that may. Ships off.
+        'POST api/v3/seller/pos/unsent-sales/write-off | (none)',
         // L-10, what one alert is about. It changes nothing.
         'GET api/platform-admin/v1/alerts/{id} | platform_admin.alerts.entities',
         // Where a LiqPay payment starts, by App\Services\Payments\PaymentGatewayCatalog::startRoutes().

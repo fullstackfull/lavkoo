@@ -863,4 +863,6 @@ return [
 	'the_tax_of_a_delivery_to_this_country_has_not_been_confirmed' => 'এই দেশে ডেলিভারিতে কোন কর প্রযোজ্য তা নিশ্চিত করা হয়নি।',
 	'shipping_tax_of_this_route_is_not_confirmed' => 'এই অর্ডার এখনও এই দেশে পাঠানো যাবে না, কারণ এর কর নিশ্চিত করা হয়নি।',
 	'shipping_no_carrier_is_chosen_for_these_goods' => 'এই পণ্যগুলো অন্য দেশে নেওয়ার জন্য কোনো বাহক নির্ধারিত নেই।',
+	'this_sale_was_written_off_by_the_shop' => 'দোকান এই বিক্রয়টি বাতিল হিসেবে লিখে রেখেছে, এটি আর নথিভুক্ত করা যাবে না।',
+	'unsent_sales.write_off' => 'কাউন্টারের যে বিক্রয় কখনো পাঠানো হয়নি তা বাতিল লেখা',
 ];

@@ -12190,4 +12190,6 @@ return [
 	'the_tax_of_a_delivery_to_this_country_has_not_been_confirmed' => 'It has not been confirmed which tax a delivery to this country carries.',
 	'shipping_tax_of_this_route_is_not_confirmed' => 'This order cannot be sent to this country yet, because its tax has not been confirmed.',
 	'shipping_no_carrier_is_chosen_for_these_goods' => 'These goods have no carrier that takes them to another country.',
+	'this_sale_was_written_off_by_the_shop' => 'This sale was written off by the shop and can no longer be recorded.',
+	'unsent_sales.write_off' => 'Write off a till sale that was never sent',
 ];

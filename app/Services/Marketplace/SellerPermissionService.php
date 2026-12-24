@@ -7,6 +7,7 @@ use App\Models\SellerApiKey;
 use App\Models\SellerRole;
 use App\Models\SellerStaff;
 use App\Services\PlatformAdmin\PlatformSellerTaskApprovals;
+use App\Services\Pos\UnsentSaleWriteOff;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -32,7 +33,8 @@ class SellerPermissionService
     {
         return [
             'products' => ['products.view', 'products.manage'],
-            'orders' => ['orders.view', 'orders.manage'],
+            // Offered only while the shop can write off a sale at all, so a role form shows what it showed before.
+            'orders' => UnsentSaleWriteOff::isOn() ? ['orders.view', 'orders.manage', UnsentSaleWriteOff::PERMISSION] : ['orders.view', 'orders.manage'],
             'inventory' => ['inventory.manage'],
             'promotions' => ['promotions.manage'],
             'finance' => ['finance.view', 'payouts.request'],

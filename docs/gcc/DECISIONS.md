@@ -1553,6 +1553,9 @@ deliberately unchanged, because (ب) stops such a market being OPENED and does n
 
 ### Owner-register decision K-06/K-12 — how long an unsent offline sale may sit, and who may remove a failed one
 
+> **Since 2026-12-23** the manager half described below as not built is built, and the app reads the roles of its shop. See "An overdue till sale is shown and is written off
+> through the server", at the end of this file.
+
 **The two options taken, which are the register's own recommendation (`OWNER_DECISIONS_AR.md` §2, `k:467` `k:468`, توصيتي
 «يومان + مدير المتجر»): a queued POS sale becomes OVERDUE after two days — not deleted, not dropped, not stopped — and an overdue sale
 is no longer the seller's to take off the device.**
@@ -3452,3 +3455,43 @@ order is edited its tax is counted again under today's setup and the name it kep
 nothing.
 
 **Proof.** `AnOrderAcrossABorderNamesItsTaxTest`, `TheTaxOfACrossBorderOrderIsOnItsDocumentsTest`, `ShippingEligibilityTest`, `CheckoutCustomsQuoteTest`.
+
+### An overdue till sale is shown and is written off through the server (`k:467`, `k:468`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. It completes "Owner-register decision K-06/K-12", whose answer was two days, and then the store manager.
+
+**What is decided.** The person who took a sale may take it off the device until it is overdue. An overdue sale, and one that another person took, leaves the device only through the
+server: the owner writes it off, or somebody whose role holds `unsent_sales.write_off` in the market of the sale. A reason is asked for, and the audit line is written in the same
+transaction or nothing is. An overdue sale is shown by the till before it has failed.
+
+**Refused, and why.** Giving it to everybody who holds `orders.manage`: that is the cashier, the person the criterion is about. Letting the app decide by itself, or without a
+connection: the shop would lose the only trace of money taken. Letting an integration key do it: a key is nobody, and whoever lets a sale go answers for it by name. Reading the key of
+the sale without claiming it: the sale could be recorded the moment after it was written off.
+
+**What changes.** While the setting is off, the server answers as it did and the app keeps its earlier rule. With it on, the role form offers one more permission, which no existing role
+holds, and a cashier no longer removes the fresh sale of a colleague. Without a setting: the till counts the overdue sales and lists them.
+
+**How to reverse it.** `GCC_SELLER_UNSENT_SALES_CAN_BE_WRITTEN_OFF=false`. A key that was claimed stays claimed: a sale that was written off is not recorded afterwards.
+
+**What stays open.** It ships switched off, and it needs a build of the seller app that is not released. What the server records of the sale, its amount included, is what the phone says;
+nothing can check a sale that never arrived. An app older than that build goes on removing fresh sales by itself.
+
+**Proof.** `AnUnsentSaleIsWrittenOffByWhoTheShopLetsTest`, `ASaleTheShopWroteOffIsNeverRecordedTest`, `PosSaleIdempotencyConcurrencyTest` on MariaDB, and
+`test/offline_sale_write_off_test.dart` in the seller app.
+
+### The images a shop is asked for follow no theme (`k:413`, risk R-117)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+
+**What is decided.** Which images the seller app asks a shop for, in what ratio and up to what size, stands in one table of the app and depends on no theme.
+
+**Refused, and why.** Following the theme of the market: a shop sells in several markets and has one set of images. Keeping the one global theme as the judge: since each market has a
+theme of its own, that value describes none of them. Deleting the two banners that are no longer asked for: a shop may have stored one, and the owner forbids removing earlier work.
+
+**What changes.** Nothing that a seller sees. The server names no theme but `default`, and the table holds the answers that theme gave.
+
+**How to reverse it.** `isAsked` is one word per image in `lib/utill/shop_image_rules.dart`, and a build.
+
+**What stays open.** Registration and the shop form still ask for a different ratio of the same banner, 3:1 and 4:1. That was recorded earlier and is not touched here.
+
+**Proof.** `test/shop_images` in the seller app.
