@@ -57,10 +57,14 @@
                                 <form action="{{ route('admin.third-party.payment-method.accounts.update', ['account' => $account['id']]) }}" method="post">
                                     @csrf
                                     @method('PUT')
+                                    @php($held = [...$account['secrets_held'], ...($account['has_webhook_secret'] ? [\App\Services\Payments\GatewayAccountSecrets::WEBHOOK_SECRET] : [])])
                                     @include('admin-views.third-party.payment-method.partials._company-account-fields', [
                                         'formId' => 'gateway-account-' . $account['id'],
                                         'label' => $account['label'],
-                                        'held' => [...$account['secrets_held'], ...($account['has_webhook_secret'] ? [\App\Services\Payments\GatewayAccountSecrets::WEBHOOK_SECRET] : [])],
+                                        'held' => $held,
+                                        'credentials' => $account['pay_later'] === null
+                                            ? $credentials
+                                            : array_intersect_key($credentials, array_flip([...$account['pay_later']['credentials'], ...$held])),
                                     ])
 
                                     @if ($account['secrets_held'] !== [] || $account['has_webhook_secret'] || $account['replaced'])
@@ -100,6 +104,8 @@
                                         </button>
                                     </form>
                                 @endunless
+
+                                @includeWhen($account['currencies'] !== [], 'admin-views.third-party.payment-method.partials._what-the-provider-agreed-to')
                             </div>
                         </div>
                     </div>

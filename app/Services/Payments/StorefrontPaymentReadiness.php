@@ -20,7 +20,8 @@ use function App\Utils\payment_gateways;
  *
  *  - it is switched on and its credentials are in the column its own mode reads ({@see GatewayReadiness}), which is
  *    the failure a merchant cannot see from the admin form;
- *  - it can take the money the market trades in -- the gateway declares that currency ({@see PaymentGatewayCatalog}),
+ *  - it can take the money the market trades in -- the provider confirmed that currency for the company's own account
+ *    ({@see GatewayAgreements}), or, where nothing is on record, the gateway declares it ({@see PaymentGatewayCatalog}),
  *    and a three-decimal currency only goes to a gateway somebody has verified for one, which is the rule
  *    `GatewayCurrencyPolicy` applies at the start of a payment. Asked of the MARKET's currency and not of the
  *    currency in force, because this answers for a market nobody is being served -- a readiness report, a console
@@ -34,8 +35,8 @@ use function App\Utils\payment_gateways;
  *
  * **IT ANSWERS TRUE UNTIL IT IS SWITCHED ON.** `gcc.storefronts.sale_gate.needs_a_payment_account` ships false, so
  * the gate's answer is the answer it gives today, to the market. It has to ship off: what "ready to sell" includes
- * beyond the legal texts is the owner's open decision on D1-16, and the provider confirmations this reads are the
- * owner's open Q-33 -- a market cannot be refused for the absence of a record nobody has been asked for yet.
+ * beyond the legal texts is the owner's open decision on D1-16, and the provider confirmations this reads are
+ * obtained one account at a time -- a market cannot be refused for the absence of a record nobody has obtained yet.
  */
 #[Singleton]
 final class StorefrontPaymentReadiness
@@ -51,6 +52,7 @@ final class StorefrontPaymentReadiness
     public function __construct(
         private readonly GatewayReadiness $readiness,
         private readonly GatewayCapabilityRegistry $capabilities,
+        private readonly GatewayAgreements $agreements,
         private readonly PaymentGatewayCatalog $catalog,
         private readonly StorefrontCurrency $currencies,
         private readonly ThreeDecimalGateways $threeDecimals,
@@ -104,7 +106,7 @@ final class StorefrontPaymentReadiness
         foreach ($this->capabilities->confirmedOf(gateways: $credentialsReady, country: $country, currency: $currencyCode) as $gateway) {
             // Offered at all, and able to take the market's own money. A gateway with ready credentials that the
             // platform does not offer is not a way for a customer to pay.
-            if (in_array($gateway, $offered, true) && $this->canTake(gateway: $gateway, currencyCode: $currencyCode)) {
+            if (in_array($gateway, $offered, true) && $this->canTake(gateway: $gateway, country: $country, currencyCode: $currencyCode)) {
                 return $gateway;
             }
         }
@@ -120,14 +122,14 @@ final class StorefrontPaymentReadiness
      * it anyway refuses every currency there is. A currency with three decimals needs a gateway somebody has
      * verified for three, which is the rule the payment start already applies.
      */
-    private function canTake(string $gateway, string $currencyCode): bool
+    private function canTake(string $gateway, string $country, string $currencyCode): bool
     {
         $currency = strtoupper(trim($currencyCode));
+        $agreed = $this->agreements->inForce(gateway: $gateway, country: $country);
+        $isTaken = $agreed === []
+            ? $this->catalog->declaresNoCurrency(gateway: $gateway) || $this->catalog->declaresCurrency(gateway: $gateway, currencyCode: $currency)
+            : isset($agreed[$currency]);
 
-        if (!$this->catalog->declaresNoCurrency(gateway: $gateway) && !$this->catalog->declaresCurrency(gateway: $gateway, currencyCode: $currency)) {
-            return false;
-        }
-
-        return $this->threeDecimals->mayBeHandedAnAmountIn(gateway: $gateway, currencyCode: $currency);
+        return $isTaken && $this->threeDecimals->mayBeHandedAnAmountIn(gateway: $gateway, currencyCode: $currency);
     }
 }

@@ -12,7 +12,11 @@ use Illuminate\Support\Carbon;
  * The platform's foundation rule is that a country named in documentation counts for nothing. A gateway's own
  * currency list says what the GATEWAY can do in general; it says nothing about whether this merchant's account with
  * that provider is live in Kuwait, in dinars, for cards. That is a fact somebody has to obtain from the provider
- * and write down, with a date against it, and it is the owner's open question Q-33 for every cell.
+ * and write down, with a date against it.
+ *
+ * It is written down with the company's own account, on the page of the companies' accounts ({@see GatewayAgreements}), and what is on record there
+ * is the whole answer for that account. For every other market the cell of config/gcc.php answers, as it always has: that is where the platform's one
+ * account of a gateway is confirmed, because no page keeps a record of that one.
  *
  * So an entry is not a configuration convenience, it is a RECORD, and it has to carry the four things that make it
  * one:
@@ -67,6 +71,10 @@ final class GatewayCapabilityRegistry
      * has no cell of its own here: {@see entryFor()} reads its country's.
      */
     public const MARKETS = ['SA', 'AE', 'KW', 'QA', 'BH', 'OM'];
+
+    public function __construct(private readonly GatewayAgreements $agreements)
+    {
+    }
 
     /**
      * A gateway listed in every market with nothing confirmed: the shape of a provider the platform has not been confirmed for (D2-09).
@@ -194,8 +202,8 @@ final class GatewayCapabilityRegistry
         $rows = [];
 
         foreach ((array) config('gcc.payments.capabilities.gateways', []) as $gateway => $countries) {
-            foreach ((array) $countries as $country => $entry) {
-                $entry = is_array($entry) ? $entry : [];
+            foreach (array_keys((array) $countries) as $country) {
+                $entry = $this->entryFor(gateway: (string) $gateway, country: (string) $country) ?? [];
                 $date = $this->dateIn(entry: $entry);
 
                 $rows[] = [
@@ -219,8 +227,16 @@ final class GatewayCapabilityRegistry
     private function entryFor(string $gateway, string $country): ?array
     {
         $entry = config('gcc.payments.capabilities.gateways.' . $gateway . '.' . StorefrontCountry::of($country));
+        $entry = is_array($entry) ? $entry : null;
+        $agreed = $this->agreements->inForce(gateway: $gateway, country: $country);
 
-        return is_array($entry) ? $entry : null;
+        return $agreed === [] ? $entry : [
+            'confirmed' => true,
+            'provider' => implode(', ', array_unique(array_column($agreed, 'confirmed_by'))),
+            'confirmed_on' => min(array_column($agreed, 'confirmed_on')),
+            'currencies' => array_keys($agreed),
+            'methods' => $entry['methods'] ?? [],
+        ];
     }
 
     /** @param array<string, mixed> $entry */

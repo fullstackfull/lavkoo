@@ -785,8 +785,8 @@ return [
         // cash-on-delivery only needs no gateway and is ready without one.
         //
         // OFF BY DEFAULT, and it has to be: what "ready to sell" includes beyond the legal texts is the owner's open decision on D1-16, and
-        // the provider confirmations the check reads are the owner's open Q-33. A market must not be refused for the absence of a record
-        // nobody has been asked for yet. With it off the gate answers exactly what it answers today, and the check costs one config read.
+        // the provider confirmations the check reads are obtained one account at a time. A market must not be refused for the absence of a
+        // record nobody has obtained yet. With it off the gate answers exactly what it answers today, and the check costs one config read.
         'sale_gate' => [
             'needs_a_payment_account' => filter_var(env('GCC_SALE_GATE_NEEDS_A_PAYMENT_ACCOUNT', false), FILTER_VALIDATE_BOOLEAN),
 
@@ -2078,8 +2078,10 @@ return [
         //
         // The foundation rule is that a country named in documentation counts for nothing. A gateway's own currency list says what the
         // GATEWAY can do in general; it says nothing about whether this merchant's account with that provider is live in Kuwait, in
-        // dinars, for cards. That is a fact somebody obtains from the provider and writes down with a date -- the owner's open Q-33, for
-        // every cell.
+        // dinars, for cards. That is a fact somebody obtains from the provider and writes down with a date.
+        //
+        // FOR A COMPANY'S OWN ACCOUNT IT IS WRITTEN DOWN IN THE PANEL, on the page of the companies' accounts, and what is on record there is
+        // the whole answer for that account (App\Services\Payments\GatewayAgreements). The cells below answer for every other market.
         //
         // An entry grants nothing unless it carries `confirmed` STRICTLY TRUE (not 1, not 'yes'), a `provider` naming who confirmed it, a
         // readable `confirmed_on` that is not in the future, and a non-empty `currencies` list. `methods` is optional and absent means
@@ -2157,8 +2159,9 @@ return [
             // somebody has to obtain -- exactly as the confirmation is -- and the readiness report names which of
             // the two is missing.
             //
-            // The limits are the provider's own figures and arrive with its confirmation. The shape, when they do, is one
-            // entry per currency under each market:
+            // The limits are the provider's own figures and arrive with its confirmation, so they are recorded beside it, with the
+            // company's account in the panel. This list answers for an account that has nothing on record there, one entry per
+            // currency under each market:
             //
             //   'tabby' => ['SA' => ['SAR' => ['minimum' => '100.00', 'maximum' => '5000.00']]],
             //

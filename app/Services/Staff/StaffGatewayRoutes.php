@@ -180,6 +180,7 @@ final class StaffGatewayRoutes
             'store' => self::POSTED_COUNTRY,
             'update' => self::NAMED_ACCOUNT,
             'updateStatus' => self::NAMED_ACCOUNT,
+            'updateAgreement' => self::NAMED_ACCOUNT,
         ],
         PaymentMethodController::class => [
             'UpdateCurrencyRefusal' => self::UNAVAILABLE,

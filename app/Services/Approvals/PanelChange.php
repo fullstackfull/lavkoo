@@ -35,7 +35,10 @@ final class PanelChange
     /** @var array<string, list<string>> the fields whose VALUE the person who decides may read, by action */
     private const READABLE = [
         'role_change' => ['name', 'modules', 'role_id', 'status', 'email'],
-        'credential_change' => ['gateway', 'mode', 'status', 'channel', 'name', 'country', 'active', 'driver', AccountOfThePage::FIELD, 'environment', 'label', 'company', 'merchant'],
+        'credential_change' => [
+            'gateway', 'mode', 'status', 'channel', 'name', 'country', 'active', 'driver', AccountOfThePage::FIELD, 'environment', 'label', 'company', 'merchant',
+            'currency', 'confirmed_by', 'confirmed_on', 'reference', 'minimum_amount', 'maximum_amount',
+        ],
         'store_switch' => [
             'maintenance_mode', 'all_system', 'user_app', 'user_website', 'vendor_app', 'deliveryman_app', 'vendor_panel', 'maintenance_duration',
             'start_date', 'end_date', 'maintenance_message', 'status', 'vacation_duration_type', 'vacation_start_date', 'vacation_end_date',
@@ -52,6 +55,7 @@ final class PanelChange
         'admin.custom-role.employee-role-status' => 'status',
         self::EMPLOYEE_SWITCH => 'status',
         'admin.third-party.payment-method.accounts.status' => 'status',
+        'admin.third-party.payment-method.accounts.agreement' => 'status',
         'admin.business-settings.maintenance-mode' => 'maintenance_mode',
         'admin.business-settings.inhouse-shop-temporary-close' => 'status',
         'admin.business-settings.inhouse-shop-vacation-update' => 'status',
@@ -77,6 +81,7 @@ final class PanelChange
         'admin.pages-and-media.update-status' => self::PAGE_IS_SHOWN,
         'admin.sales-channels.accounts.writes' => 'writes_on_this_account',
         'admin.sales-channels.accounts.dry-run' => 'dry_run_mode',
+        'admin.third-party.payment-method.accounts.agreement' => 'the_provider_takes_this_currency_through_this_account',
     ];
 
     /** The screen that names one of two places and switches it on or off. The person who decides reads the place the files go to. */

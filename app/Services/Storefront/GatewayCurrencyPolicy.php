@@ -78,13 +78,16 @@ final class GatewayCurrencyPolicy
     }
 
     /**
-     * The list above says what the PLATFORM's account with a gateway is charged in. A company's own MyFatoorah account settles in the currency of its
-     * market whichever that is (App\Services\MyFatoorah\CompanyConnection), and the currency asked about here has already been found to be the
-     * market's, so having the account is the answer. No other gateway charges by the market of its account, so no other is asked.
+     * The list above says what the PLATFORM's account with a gateway is charged in, unless the provider's confirmation is on record for the company's
+     * own (App\Services\Payments\GatewayAgreements), and then it has answered. A company's own MyFatoorah account with nothing on record settles in the
+     * currency of its market whichever that is (App\Services\MyFatoorah\CompanyConnection), and the currency asked about here has already been found to
+     * be the market's, so having the account is the answer. No other gateway charges by the market of its account, so no other is asked.
      */
     private function ownAccountSettlesTheMarketsMoney(string $gateway): bool
     {
-        return $gateway === GatewayConfigRepository::KEY && $this->accounts->accountForANewPayment(gateway: $gateway) !== null;
+        $account = $gateway === GatewayConfigRepository::KEY ? $this->accounts->accountForANewPayment(gateway: $gateway) : null;
+
+        return $account !== null && !$account->agreed_currencies;
     }
 
     /**

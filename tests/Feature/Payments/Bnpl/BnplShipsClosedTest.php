@@ -42,8 +42,9 @@ use Tests\TestCase;
  *
  *  1. the switch ships `off`;
  *  2. no gateway is offered, for any market, currency or amount, with the switch off;
- *  3. **and none is offered with the switch ON either**, because no capability cell is confirmed and no amount range
- *     is recorded. This is the one that matters: turning the switch on is not a way to start selling instalments;
+ *  3. **and none is offered with the switch ON either**, because no company has an account with a provider, no capability
+ *     cell is confirmed and no amount range is recorded. This is the one that matters: turning the switch on is not a way
+ *     to start selling instalments;
  *  4. no operation may be performed with the switch off -- capture, cancel and refund each refuse;
  *  5. no buy-now-pay-later gateway is in the payment catalogue, so no checkout, app or admin screen can offer one;
  *  6. **and none joins it with an adapter bound, an account active and a provider's terms recorded**, while the switch
@@ -79,6 +80,13 @@ class BnplShipsClosedTest extends TestCase
         $this->buildBnplSchema();
     }
 
+    protected function tearDown(): void
+    {
+        $this->dropTheAccountsWithTheProvider();
+
+        parent::tearDown();
+    }
+
     private function eligibility(): BnplEligibility
     {
         return app(BnplEligibility::class);
@@ -109,7 +117,7 @@ class BnplShipsClosedTest extends TestCase
         }
     }
 
-    public function test_nothing_is_offered_with_the_switch_on_either_because_nothing_is_confirmed_or_ranged(): void
+    public function test_nothing_is_offered_with_the_switch_on_either_because_no_company_has_an_account_and_nothing_is_confirmed(): void
     {
         config([
             'gcc.payments.bnpl.mode' => BnplMode::PREPARED,
@@ -128,9 +136,9 @@ class BnplShipsClosedTest extends TestCase
                             'turning the switch on must not start offering ' . $gateway . ' in ' . $market,
                         );
                         $this->assertSame(
-                            GatewayCapabilityRegistry::NOT_CONFIRMED,
+                            BnplEligibility::NO_ACCOUNT,
                             $this->eligibility()->refusalFor($gateway, $market, $currency, $amount),
-                            'and the reason named is the provider confirmation nobody has obtained',
+                            'and the reason named is the account no company has opened',
                         );
                     }
                 }
@@ -138,10 +146,19 @@ class BnplShipsClosedTest extends TestCase
         }
     }
 
+    public function test_an_account_that_is_on_is_not_offered_before_its_provider_has_confirmed_anything(): void
+    {
+        $this->buyNowPayLaterIsPrepared();
+        $this->anAccountWithTheProvider('SA');
+
+        $this->assertSame(GatewayCapabilityRegistry::NOT_CONFIRMED, $this->eligibility()->refusalFor('tabby', 'SA', 'SAR', '500.00'));
+    }
+
     public function test_a_confirmed_cell_with_no_recorded_range_is_still_not_offered(): void
     {
         // The state an operator reaches the day the provider's written confirmation arrives and its LIMITS have not
         // been written down yet. An absent range read as "any amount" would offer instalments on every order here.
+        $this->anAccountWithTheProvider('SA');
         config([
             'gcc.payments.bnpl.mode' => BnplMode::PREPARED,
             'gcc.payments.capabilities.mode' => GatewayCapabilityRegistry::ENFORCE,
@@ -236,7 +253,8 @@ class BnplShipsClosedTest extends TestCase
     private function everythingButTheSwitchIsInPlace(): void
     {
         $this->theProviderConfirmed(country: 'KW', currency: 'KWD', minimum: '0.001', maximum: '200000.000');
-        $this->anAccountWithTheProvider('KW', environment: 'live');
+        $account = $this->anAccountWithTheProvider('KW', environment: 'live');
+        $this->theProviderConfirmedFor($account, currency: 'KWD', minimum: '0.001', maximum: '200000.000');
         $this->aProvider();
         config([
             'gcc.payments.bnpl.environment' => 'live',

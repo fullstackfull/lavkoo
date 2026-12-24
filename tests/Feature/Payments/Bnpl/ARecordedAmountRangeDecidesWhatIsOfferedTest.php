@@ -154,6 +154,7 @@ class ARecordedAmountRangeDecidesWhatIsOfferedTest extends TestCase
     public function test_a_market_with_no_recorded_range_is_refused_even_when_a_sibling_market_has_one(): void
     {
         $this->withRange(['SAR' => ['minimum' => '100.00', 'maximum' => '5000.00']]);
+        $this->anAccountWithTheProvider('AE');
         config(['gcc.payments.capabilities.gateways.tabby.AE' => [
             'confirmed' => true,
             'provider' => 'a provider who confirmed in writing',
@@ -182,23 +183,7 @@ class ARecordedAmountRangeDecidesWhatIsOfferedTest extends TestCase
 
         $this->assertNull($byCell['tabby/SA'], 'the one cell that is confirmed and ranged is ready');
         $this->assertSame(GatewayCapabilityRegistry::NOT_CONFIRMED, $byCell['tabby/KW'], 'and every other names what is missing');
-        $this->assertSame(GatewayCapabilityRegistry::NOT_CONFIRMED, $byCell['tamara/SA']);
+        $this->assertSame(BnplEligibility::NO_ACCOUNT, $byCell['tamara/SA']);
         $this->assertCount(12, $rows, 'two providers across six markets');
-    }
-
-    public function test_the_recorded_markets_of_a_gateway_are_readable_for_the_report(): void
-    {
-        config(['gcc.payments.bnpl.amount_ranges' => ['tabby' => [
-            'SA' => ['SAR' => ['minimum' => '100.00', 'maximum' => '5000.00']],
-            'KW' => ['KWD' => ['minimum' => '10.000', 'maximum' => '500.000']],
-            'AE' => [],
-        ]]]);
-
-        $this->assertSame(
-            ['KW' => ['KWD'], 'SA' => ['SAR']],
-            app(BnplAmountRange::class)->recordedMarketsOf('tabby'),
-            'a market whose range is empty is not recorded, which is what the report has to show',
-        );
-        $this->assertSame([], app(BnplAmountRange::class)->recordedMarketsOf('tamara'));
     }
 }

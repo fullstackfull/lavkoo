@@ -48,6 +48,7 @@ trait BuildsCompanyGatewayAccounts
             '2026_11_27_100000_create_legal_entities_table.php',
             '2026_11_28_100000_create_payment_gateway_accounts_table.php',
             '2027_03_12_100000_keep_the_account_of_a_replaced_merchant.php',
+            '2027_03_21_100000_keep_what_a_provider_agreed_to_on_its_account.php',
         ] as $migration) {
             (require database_path('migrations/' . $migration))->up();
         }

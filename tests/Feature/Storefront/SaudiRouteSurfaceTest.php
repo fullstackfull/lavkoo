@@ -163,6 +163,7 @@ class SaudiRouteSurfaceTest extends TestCase
         'POST admin/third-party/payment-method/accounts | admin.third-party.payment-method.accounts.store',
         'PUT admin/third-party/payment-method/accounts/{account} | admin.third-party.payment-method.accounts.update',
         'PUT admin/third-party/payment-method/accounts/{account}/status | admin.third-party.payment-method.accounts.status',
+        'PUT admin/third-party/payment-method/accounts/{account}/agreement | admin.third-party.payment-method.accounts.agreement',
         // i:357, the coupon a campaign names in each market. Both are a 404 while the setting is off, as it ships.
         'GET admin/commerce/campaigns/{id}/coupons | admin.commerce.campaigns.coupons.index',
         'POST admin/commerce/campaigns/{id}/coupons | admin.commerce.campaigns.coupons.update',

@@ -11,6 +11,8 @@ use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Models\PaymentGatewayAccount;
 use App\Services\MyFatoorah\GatewayConfigRepository;
+use App\Services\Payments\Bnpl\Providers\TabbyProvider;
+use App\Services\Payments\Bnpl\Providers\TamaraProvider;
 use App\Services\Payments\GatewayAccountDirectory;
 use App\Services\Payments\PaymentAccountBinding;
 use Illuminate\Database\Events\QueryExecuted;
@@ -113,8 +115,8 @@ class PaymentRecordsItsConfirmationAddressTest extends TestCase
      * With the gateway list config/gcc.php SHIPS, a payment records an address exactly where its gateway notifies one — asserted against the list read
      * out of the config.
      *
-     * Both gateways on that list are stamped. Paymob is notified at no address of its own and records none; a company's MyFatoorah account has one and
-     * its payment records it. What keeps this inert on a shipped installation is the master flag, which the next tests turn off.
+     * Paymob is notified at no address of its own and its payment records none; a company's MyFatoorah account has one and its payment records it. The two
+     * pay-later providers notify one address each for every account, so an account with one has none of its own either. What keeps this inert on a shipped installation is the master flag, which the next tests turn off.
      */
     public function test_with_the_gateway_list_the_repository_ships_a_payment_records_an_address_only_where_its_gateway_notifies_one(): void
     {
@@ -123,7 +125,11 @@ class PaymentRecordsItsConfirmationAddressTest extends TestCase
         $this->aNotifiedAccountFor(country: 'AE', token: 'the-emirates-token');
         $this->forgetWhatWasRemembered();
 
-        $this->assertSame([self::PAYMOB, GatewayConfigRepository::KEY], $this->shippedGatewayList);
+        $payLater = [TabbyProvider::GATEWAY, TamaraProvider::GATEWAY];
+        $this->assertSame([self::PAYMOB, GatewayConfigRepository::KEY, ...$payLater], $this->shippedGatewayList);
+        foreach ($payLater as $gateway) {
+            $this->assertNull(app(GatewayAccountDirectory::class)->webhookUrlOf(account: $this->anAccountFor(country: 'KW', secrets: ['webhook_secret' => 'x'], gateway: $gateway)));
+        }
 
         $paymob = $this->theRecordOf($this->aPaymentStartedIn(country: 'KW', currency: 'SAR', amount: 12.5));
         $myFatoorah = $this->theRecordOf($this->aPaymentOfTheNotifiedGatewayIn(country: 'AE'));

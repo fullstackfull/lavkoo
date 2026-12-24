@@ -6,11 +6,14 @@ use App\Exceptions\GatewayAccountRefusedException;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Http\Requests\Admin\GatewayAccountRequest;
+use App\Http\Requests\Admin\GatewayAgreementRequest;
 use App\Models\PaymentGatewayAccount;
+use App\Services\Payments\Bnpl\BnplAccountCard;
 use App\Services\Payments\GatewayAccountDirectory;
 use App\Services\Payments\GatewayAccountRegistry;
 use App\Services\Payments\GatewayAccountSecrets;
 use App\Services\Payments\GatewayAccountWriter;
+use App\Services\Payments\GatewayAgreements;
 use App\Services\Staff\StaffCompanyScope;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\StorefrontResolver;
@@ -38,6 +41,8 @@ class GatewayAccountController extends Controller
         private readonly GatewayAccountRegistry $registry,
         private readonly GatewayAccountDirectory $directory,
         private readonly GatewayAccountWriter $writer,
+        private readonly GatewayAgreements $agreements,
+        private readonly BnplAccountCard $payLater,
         private readonly StaffCompanyScope $companies,
         private readonly StaffCountryScope $countries,
     ) {
@@ -48,9 +53,9 @@ class GatewayAccountController extends Controller
     {
         return view('admin-views.third-party.payment-method.company-accounts', [
             'whyThereAreNone' => $this->whyThereAreNone(),
-            'accounts' => array_filter($this->directory->rows(), fn (array $account): bool => $this->companies->coversTheGatewayAccount(
-                country: $account['market'],
-                companyId: $account['company_id'],
+            'accounts' => array_map($this->withWhatItAgreedTo(...), array_filter(
+                $this->directory->rows(),
+                fn (array $account): bool => $this->companies->coversTheGatewayAccount(country: $account['market'], companyId: $account['company_id']),
             )),
             'countries' => $this->countries->narrow(countries: StorefrontResolver::fromConfig()->countriesServed()),
             'gateways' => (array) config('gcc.storefronts.payment_accounts.gateways', []),
@@ -104,6 +109,18 @@ class GatewayAccountController extends Controller
         ));
     }
 
+    /** What the provider confirmed for this account in one currency, or that it is not taken any more. */
+    public function updateAgreement(GatewayAgreementRequest $request, int $account): RedirectResponse
+    {
+        $stored = $this->storedAccount(id: $account);
+
+        return $this->written(write: fn (): PaymentGatewayAccount => $this->writer->recordAgreement(
+            account: $stored,
+            currency: $request->currency(),
+            agreed: $request->agreed(),
+        ));
+    }
+
     /**
      * @param callable(): PaymentGatewayAccount $write
      * @param array<string, mixed> $typed
@@ -128,6 +145,23 @@ class GatewayAccountController extends Controller
         ToastMagic::success(translate('Updated_successfully'));
 
         return back();
+    }
+
+    /**
+     * @param array<string, mixed> $account a row of the directory
+     *
+     * @return array<string, mixed> the same, with the currencies its form offers and, for one with a pay-later provider, what the page says of it
+     */
+    private function withWhatItAgreedTo(array $account): array
+    {
+        $currencies = $account['takes_agreements'] ? $this->agreements->currenciesToRecord(country: $account['market']) : [];
+
+        return $account + [
+            'currencies' => $currencies,
+            'pay_later' => $currencies === []
+                ? null
+                : $this->payLater->of(gateway: $account['gateway'], country: $account['market'], environment: $account['environment']),
+        ];
     }
 
     private function storedAccount(int $id): PaymentGatewayAccount

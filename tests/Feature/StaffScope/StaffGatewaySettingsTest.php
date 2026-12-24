@@ -130,6 +130,7 @@ class StaffGatewaySettingsTest extends TestCase
             'store' => StaffGatewayRoutes::POSTED_COUNTRY,
             'update' => StaffGatewayRoutes::NAMED_ACCOUNT,
             'updateStatus' => StaffGatewayRoutes::NAMED_ACCOUNT,
+            'updateAgreement' => StaffGatewayRoutes::NAMED_ACCOUNT,
         ],
         PaymentMethodController::class => ['UpdateCurrencyRefusal' => StaffGatewayRoutes::UNAVAILABLE],
     ];

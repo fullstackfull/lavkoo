@@ -17,20 +17,21 @@ use Illuminate\Container\Attributes\Singleton;
  * useful to whoever reads it:
  *
  *   1. is buy-now-pay-later switched on at all          {@see BnplMode}, `off` as it ships
- *   2. has the PROVIDER confirmed this market, in this
- *      currency, for this method                        {@see GatewayCapabilityRegistry}, every cell unconfirmed
- *   3. do the provider's own limits cover this amount    {@see BnplAmountRange}, empty as it ships
- *   4. has the storefront an ACTIVE account of its own
+ *   2. has the storefront an ACTIVE account of its own
  *      with that provider                               {@see AccountOfTheSellingCompany}, none as it ships
+ *   3. has the PROVIDER confirmed this market, in this
+ *      currency, for this method                        {@see GatewayCapabilityRegistry}, every cell unconfirmed
+ *   4. do the provider's own limits cover this amount    {@see BnplAmountRange}, empty as it ships
  *   5. is there an adapter that speaks to the provider   {@see BnplAdapters}, one for each of the two listed
  *   6. has somebody verified it for a currency of three
  *      decimals, where the currency is one               {@see ThreeDecimalGateways}, empty as it ships
  *
  * **Where "enabled" is written down.** The account is the company's row in `payment_gateway_accounts`, and it is enabled by being active: a
  * pay-later provider sells one thing, so an account with it is an account for this method and a second flag beside `status` could only ever
- * disagree with it. What the account is enabled FOR, the currency and the amounts, is what the provider confirmed in writing for that
- * market, and that is the register's cell and the recorded range. The platform's own gateway settings are never read in the account's place:
- * a market whose company has no account with the provider has nobody the provider would pay.
+ * disagree with it. What the account is enabled FOR, the currencies and the amounts, is what the provider confirmed in writing, and that is kept on
+ * the same row ({@see \App\Services\Payments\GatewayAgreements}), where the register and the range read it. So the account is asked for before
+ * either of them: an operator who recorded it all and left the account off is told of the account. The platform's own gateway settings are never read
+ * in the account's place: a market whose company has no account with the provider has nobody the provider would pay.
  *
  * **Each one refuses on its own, and all of them must say yes.** There is no mode in which a missing answer counts as a
  * yes, which is the difference between this and the capability registry it sits on: that registry answers true for
@@ -92,6 +93,10 @@ final class BnplEligibility
             return self::NOT_A_BNPL_GATEWAY;
         }
 
+        if ($this->accountOf($gateway, $country) === null) {
+            return self::NO_ACCOUNT;
+        }
+
         // The registry's refusal, asked for WHATEVER its mode: see the class comment for why its `off` reading is
         // not inherited here.
         $unconfirmed = $this->capabilities->refusalFor(
@@ -103,7 +108,6 @@ final class BnplEligibility
 
         return $unconfirmed
             ?? $this->range->refusalFor($gateway, $country, $currency, $amount)
-            ?? ($this->accountOf($gateway, $country) === null ? self::NO_ACCOUNT : null)
             ?? ($this->adapters->for($gateway) === null ? self::NO_ADAPTER : null)
             // Every payment is refused on this one when it starts, whatever gateway it is with, so it is said before a customer is shown the method.
             ?? ($this->threeDecimals->mayBeHandedAnAmountIn(gateway: strtolower($gateway), currencyCode: $currency) ? null : self::DECIMALS_NOT_VERIFIED);

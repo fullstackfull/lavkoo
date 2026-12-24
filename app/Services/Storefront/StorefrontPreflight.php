@@ -16,7 +16,7 @@ use Closure;
  * a market must not be refused for the absence of a record nobody has been asked for yet. While they are off each costs one config read:
  *
  *  - {@see PAYMENT_ACCOUNT} -- a market that takes online payments has a gateway that could actually take one (D2-05, D1-16), under
- *    `gcc.storefronts.sale_gate.needs_a_payment_account`. The provider confirmations it reads are the owner's open Q-33;
+ *    `gcc.storefronts.sale_gate.needs_a_payment_account`. The provider confirmations it reads are recorded with each company's account;
  *  - {@see CATALOGUE} -- the market has a product a customer of it could buy ({@see StorefrontCatalogueReadiness}), under
  *    `gcc.storefronts.sale_gate.needs_a_catalogue`. A market with published legal texts, a currency and a working gateway still sells
  *    nothing when its catalogue is empty, and only a customer reports that;

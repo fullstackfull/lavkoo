@@ -4,6 +4,7 @@ namespace App\Traits;
 
 use App\Models\Currency;
 use App\Services\Payments\Bnpl\BnplMode;
+use App\Services\Payments\GatewayAgreements;
 use App\Services\Payments\TerminalCurrency;
 
 trait PaymentGatewayTrait
@@ -471,8 +472,11 @@ trait PaymentGatewayTrait
         ];
 
         if ($key) {
-            // What a pay-later provider takes is what it confirmed for the market in writing, and not a list this platform keeps.
-            $currencies = $paymentGateway[$key] ?? app(BnplMode::class)->currenciesOf((string) $key);
+            // The company's own account takes what its provider confirmed for it. Where nothing of that is on record, a gateway of the list above takes
+            // what the list says, and a pay-later provider, which no list of this platform speaks for, takes what the register says.
+            $currencies = isset($paymentGateway[$key])
+                ? app(GatewayAgreements::class)->currenciesOfANewPayment(gateway: (string) $key) ?: $paymentGateway[$key]
+                : app(BnplMode::class)->currenciesOf((string) $key);
 
             return $key === TerminalCurrency::GATEWAY
                 ? TerminalCurrency::among(currencies: $currencies, recorded: app(TerminalCurrency::class)->recorded())

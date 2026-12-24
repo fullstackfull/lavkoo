@@ -12,6 +12,8 @@ use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Models\PaymentGatewayAccount;
 use App\Services\MyFatoorah\GatewayConfigRepository;
+use App\Services\Payments\Bnpl\Providers\TabbyProvider;
+use App\Services\Payments\Bnpl\Providers\TamaraProvider;
 use App\Services\Payments\ConfirmationAddresses;
 use App\Services\Payments\GatewayAccountDirectory;
 use App\Services\Payments\GatewayAccountRegistry;
@@ -52,6 +54,8 @@ class TheOneAddressRuleIsDormantAsShippedTest extends TestCase
 
     private const MYFATOORAH = GatewayConfigRepository::KEY;
 
+    private const THE_SHIPPED_LIST = [self::PAYMOB, self::MYFATOORAH, TabbyProvider::GATEWAY, TamaraProvider::GATEWAY];
+
     private int $customer;
 
     protected function setUp(): void
@@ -85,7 +89,7 @@ class TheOneAddressRuleIsDormantAsShippedTest extends TestCase
     }
 
     /**
-     * What the repository SHIPS: per-company accounts off, the rule off, and two gateways on the per-company list.
+     * What the repository SHIPS: per-company accounts off, the rule off, and four gateways on the per-company list.
      *
      * Read out of `config/gcc.php` rather than out of the running configuration, which other tests mutate. This is the premise every other test in
      * this file rests on, so it is measured first and on its own.
@@ -96,7 +100,7 @@ class TheOneAddressRuleIsDormantAsShippedTest extends TestCase
 
         $this->assertFalse((bool) $shipped['enabled'], 'per-company accounts are off');
         $this->assertFalse((bool) $shipped['one_confirmation_address'], 'and so is the one-address rule');
-        $this->assertSame([self::PAYMOB, self::MYFATOORAH], array_values((array) $shipped['gateways']), 'two gateways may be configured per company');
+        $this->assertSame(self::THE_SHIPPED_LIST, array_values((array) $shipped['gateways']), 'four gateways may be configured per company');
     }
 
     /** With the shipped values in force the rule is not in force, whatever the switch says: it needs the registry, and the registry is off. */
@@ -291,7 +295,7 @@ class TheOneAddressRuleIsDormantAsShippedTest extends TestCase
         $this->forgetWhatWasRemembered();
 
         $this->assertSame(
-            [self::PAYMOB, self::MYFATOORAH],
+            self::THE_SHIPPED_LIST,
             array_values((array) config('gcc.storefronts.payment_accounts.gateways')),
             'the shipped list, not a wider one',
         );
