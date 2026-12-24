@@ -689,6 +689,9 @@ jobs:
       - name: Build the app once, before the phone takes its share of the machine
         working-directory: ../app
         run: |
+          # The build's own processes end with the build: left alive they keep up to five gigabytes beside a phone that needs four.
+          mkdir -p "$HOME/.gradle"
+          echo 'org.gradle.daemon=false' >> "$HOME/.gradle/gradle.properties"
           flutter build apk --debug --target-platform android-x64 --target integration_test/the_whole_app_test.dart \
             --dart-define=GCC_STOREFRONTS_ENABLED=true
       - name: A phone
@@ -721,8 +724,13 @@ jobs:
         run: |
           adb logcat -c
           bash scripts/ci/the-apps-against-this-server.sh "$CUSTOMER" "$SELLER" || {
-            adb logcat -d -v brief '*:E' flutter:V | tail -150
-            adb exec-out screencap -p > "$RUNNER_TEMP/phone.png"
+            # A phone that died in the walk answers nothing, and adb waits for it for ever: so its own last words come first, and adb is given a minute.
+            pgrep -f qemu-system > /dev/null || echo '::error::The phone itself stopped during the walk.'
+            tail -40 "$RUNNER_TEMP/phone.log"
+            free -m
+            sudo dmesg | grep -iE 'out of memory|killed process' | tail -5 || true
+            timeout 60 adb logcat -d -v brief '*:E' flutter:V | tail -150 || true
+            timeout 60 adb exec-out screencap -p > "$RUNNER_TEMP/phone.png" || true
             exit 1
           }
       - name: What the phone showed when the walk stopped
