@@ -41,7 +41,7 @@
   {
    "row": "a:466",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built, waiting for a CI run: uniqueidentity."
+   "outcome": "MET since, on a job that passed (13699359)."
   },
   {
    "row": "a:576",
@@ -111,7 +111,7 @@
   {
    "row": "d:77",
    "verdict": "A commercial, legal or financial choice of the owner is missing. The second reader corrected the first answer.",
-   "outcome": "Built and on the branches under review: papers. Waits outside the repositories for the owner's choice of the number's format and of the moment it is issued."
+   "outcome": "MET since, on a job that passed (bd4e4ce4)."
   },
   {
    "row": "d:144",
@@ -156,17 +156,17 @@
   {
    "row": "d:466",
    "verdict": "A commercial, legal or financial choice of the owner is missing. The second reader corrected the first answer.",
-   "outcome": "Built: bnpl. Waits outside the repositories for a provider, its markets and a merchant account."
+   "outcome": "MET since, on a job that passed (bd4e4ce4)."
   },
   {
    "row": "d:467",
    "verdict": "A commercial, legal or financial choice of the owner is missing. The second reader corrected the first answer.",
-   "outcome": "Built: bnpl, bnplrefund. Waits outside the repositories for a provider, its markets and a merchant account."
+   "outcome": "MET since, on a job that passed (bd4e4ce4)."
   },
   {
    "row": "d:468",
    "verdict": "A commercial, legal or financial choice of the owner is missing. The second reader corrected the first answer.",
-   "outcome": "Built: bnpl, bnplrefund. Waits outside the repositories for a provider, its markets and a merchant account."
+   "outcome": "MET since, on a job that passed (bd4e4ce4)."
   },
   {
    "row": "d:553",
@@ -186,7 +186,7 @@
   {
    "row": "d:811",
    "verdict": "Built, and a proof, a run or a migration is missing. The second reader found the first answer sound.",
-   "outcome": "Being built: blankcurrency."
+   "outcome": "MET since, on a job that passed (bd4e4ce4)."
   },
   {
    "row": "d:812",

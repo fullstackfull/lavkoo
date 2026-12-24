@@ -19,8 +19,8 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   alike, whatever that pull request changes. The job that answers what a given change asks of a deployment is `What this change asks of a
   deployment`. A deployment, production data, a key change, a migration on production, a real payment or a change of a live financial or
   legal rule needs the owner's separate approval (charter section 4), and **G0 is open**.
-- **The tracker counts 1,733 MET, 14 CODED and 23 MISSING of 1,770 criteria across 359 requirements** — in code 1,747 of 1,770 (99%),
-  proven 1,733 of 1,770 (98%). Printed by `count.php`; the axis-by-axis table is in
+- **The tracker counts 1,739 MET, 9 CODED and 22 MISSING of 1,770 criteria across 359 requirements** — in code 1,748 of 1,770 (99%),
+  proven 1,739 of 1,770 (98%). Printed by `count.php`; the axis-by-axis table is in
   [EXECUTIVE_ASSESSMENT.md](./EXECUTIVE_ASSESSMENT.md), refreshed by one command (`tools/refresh_executive_assessment.php`).
 - **The denominator is 1,770 and not 1,779 because NINE criteria are WITHDRAWN**, on the owner's decision of 2026-12-19
   ([DECISIONS.md](./DECISIONS.md)). They asked about the conflicts, stacked bases, merge order and read CI state of a set of open pull
@@ -34,7 +34,7 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   and `m:946`. **The proven share rose from 90% to 91% because eleven criteria were re-worded, not because anything was built**, and each
   row names the test that already covered its new words and what the restatement does not buy. Nine were CODED and two were MISSING; the
   denominator did not move.
-- **What is not MET waits for no more code.** Each of those rows is written down with what it waits on in [WHAT-WAITS-ON-SOMEONE-ELSE.md](./WHAT-WAITS-ON-SOMEONE-ELSE.md): a CI run of tests that are written, the
+- **What is not MET waits for no more code.** Each of those rows is written down with what it waits on in [WHAT-WAITS-ON-SOMEONE-ELSE.md](./WHAT-WAITS-ON-SOMEONE-ELSE.md): the
   data or the schema of the live server, a staging server, a person of the trade, or a decision of the owner that it is not to be done now.
 - **The GCC code on `main` ships dormant.** Every switch it adds ships off unless its default is declared on, which
   `tests/Unit/Ci/EveryGccSwitchShipsOffUnlessItIsDeclaredOnTest.php` asserts for the whole register, so a merge changes no behaviour of

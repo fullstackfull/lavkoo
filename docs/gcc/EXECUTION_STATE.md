@@ -17404,8 +17404,16 @@ to undo it, is in [DECISIONS.md](./DECISIONS.md) under that day. The work stands
 - each country names how long it keeps each kind of record, and no line of either trail can be changed;
 - the panel's highest role can be asked for a second factor;
 - the books of an order that was edited close, whichever panel or door moves its money, and every way of placing an order asks how the goods are sent;
-- what a gateway answers is checked against the payment it was asked about, no private key stands in the folder a web server hands out, and every call out of the platform checks who it speaks to.
+- what a gateway answers is checked against the payment it was asked about, no private key stands in the folder a web server hands out, and every call over HTTPS checks the certificate of who it speaks to.
 
 Each of them ships off or changes nothing for the shop of today, except the currency of a payment, which is in force because the owner decided it so, and the corrections of plain defects.
+
+**The apps' halves** stand on one pull request each: the customer app offers paying later at the checkout of an order ([lavkooapp 37](https://github.com/fullstackfull/lavkooapp/pull/37)), and the seller app prints the company that sold and its
+invoice number on the till's receipt ([lavkooappseller 31](https://github.com/fullstackfull/lavkooappseller/pull/31)).
+
+**What its run proved.** On [pull request 263](https://github.com/fullstackfull/lavkoo/pull/263), run 51656321208 (head `bd4e4ce4`): every test is green on all three engines, and six criteria went to MET, each on the jobs its line names: `d:77`, `d:466`, `d:467`, `d:468`,
+`d:811` and `i:861`. That makes 1,739 of 1,770. The apps' runs are 51656326528 and 51656329379, both green. Two jobs of the first run are red and neither is a test: the package against the server, red on every pull request, and the list of what this
+change asks of a person who deploys it, which is the two `.htaccess` files and the two copies of a key file. The books of an edited order and the question of how the goods are sent were corrected after that head; the run of the pull
+request's last head reads them.
 
 **What is left after it** is in [FINAL_COMPLETION_DASHBOARD.md](./FINAL_COMPLETION_DASHBOARD.md), sections 3 and 7: people, servers, contracts and the acts of a launch, and no code.

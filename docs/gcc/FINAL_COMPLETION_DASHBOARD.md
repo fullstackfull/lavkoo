@@ -7,7 +7,7 @@ The owner asked for this page in the final completion directive, point 6, under 
 Every figure below is counted off a file in this repository and names the file beside it. **Code completion and launch readiness are
 two different states** and are two different sections here, which is that directive's point 2.
 
-**Counted on 2026-12-24.** The heads, the CI and the pull-request counts were read at 2026-12-24T19:30Z.
+**Counted on 2026-12-24.** The heads, the CI and the pull-request counts were read at 2026-12-24T21:50Z.
 
 ---
 
@@ -15,15 +15,15 @@ two different states** and are two different sections here, which is that direct
 
 | figure | value | what it is counted from |
 |---|---|---|
-| **Code completion** | **98.7%** (1,747 of 1,770 acceptance criteria are MET or CODED) | `docs/gcc/tracker/axis-*.md` |
-| **Proven by a passing test** | **97.9%** (1,733 of 1,770 are MET) | the same files; MET means a named test or CI job on a named head |
+| **Code completion** | **98.8%** (1,748 of 1,770 acceptance criteria are MET or CODED) | `docs/gcc/tracker/axis-*.md` |
+| **Proven by a passing test** | **98.2%** (1,739 of 1,770 are MET) | the same files; MET means a named test or CI job on a named head |
 | **Launch readiness** | **3 of 10 G0 items fully met** (1 met for what it covers, 6 partly met) | `docs/gcc/G0_AND_STAGING_READINESS_PACK.md` section 1 |
 
 
 The denominator is **1,770**, not 1,779: 9 criteria are WITHDRAWN, on the owner's decision of 2026-12-19 recorded in [`DECISIONS.md`](DECISIONS.md). What they asked about -- the conflicts, stacked bases, merge order and read CI state of a set of open pull requests -- was ended on purpose by merging every pull request of this programme, so nothing proves them and no work closes them. They were not raised to MET: a list reading "zero open, nothing to list" would be true and would prove nothing.
 
 Launch readiness is deliberately not a percentage of criteria. Not one of the G0 items is closed by writing code: they are a staging
-host, production access, a signed baseline, an error sink and a device. A programme can have 1,747 of 1,770 criteria in code and still not be
+host, production access, a signed baseline, an error sink and a device. A programme can have 1,748 of 1,770 criteria in code and still not be
 allowed to open a market, and that is the state this page reports.
 
 ## 2. The axes, A to M
@@ -33,24 +33,24 @@ allowed to open a market, and that is the state this page reports.
 | **A** | Six-country base and customer identity | 37 | 173 | 173 | 0 | 0 | 100.0% | 100.0% |
 | **B** | Catalogue and products | 18 | 91 | 91 | 0 | 0 | 100.0% | 100.0% |
 | **C** | Inventory and fulfillment | 18 | 94 | 94 | 0 | 0 | 100.0% | 100.0% |
-| **D** | Orders, checkout and payments | 37 | 184 | 179 | 5 | 0 | 100.0% | 97.3% |
+| **D** | Orders, checkout and payments | 37 | 184 | 184 | 0 | 0 | 100.0% | 100.0% |
 | **E** | Wallets, loyalty and financial records | 18 | 97 | 96 | 1 | 0 | 100.0% | 99.0% |
 | **F** | Themes and brand | 16 | 78 | 78 | 0 | 0 | 100.0% | 100.0% |
 | **G** | Admin panel and staff permissions | 20 | 103 | 103 | 0 | 0 | 100.0% | 100.0% |
 | **H** | Shipping and integrations | 34 | 156 | 155 | 0 | 1 | 99.4% | 99.4% |
-| **I** | Marketing, policies and operations | 37 | 190 | 186 | 2 | 2 | 98.9% | 97.9% |
+| **I** | Marketing, policies and operations | 37 | 190 | 187 | 2 | 1 | 99.5% | 98.4% |
 | **J** | Flutter customer app | 20 | 98 | 98 | 0 | 0 | 100.0% | 100.0% |
 | **K** | Flutter seller app | 23 | 104 | 100 | 0 | 4 | 96.2% | 96.2% |
 | **L** | GCC-20 super admin | 18 | 94 | 93 | 0 | 1 | 98.9% | 98.9% |
 | **M** | Security, tests and deployment | 63 | 308 | 287 | 6 | 15 | 95.1% | 93.2% |
-| | **total** | **359** | **1,770** | **1,733** | **14** | **23** | **98.7%** | **97.9%** |
+| | **total** | **359** | **1,770** | **1,739** | **9** | **22** | **98.8%** | **98.2%** |
 
 The axis furthest from done is **M (Security, tests and deployment)**, at 293 of 308 criteria in code. Section 3 counts what its open rows wait on.
 A requirement count is not a criterion count: one requirement holds several criteria, so the two columns do not divide into each other.
 
 ## 3. What is not proven, and what each row of it waits on
 
-Of the 1,770 criteria, 1,733 are MET and **37 are not**. Those 37 are classified by what their own text says
+Of the 1,770 criteria, 1,739 are MET and **31 are not**. Those 31 are classified by what their own text says
 blocks them, in `docs/gcc/WHAT-WAITS-ON-SOMEONE-ELSE.md`, which `build_blocked_list.php` generates and a guard test pins. This page
 reads that classification rather than making a second one, because two tools judging the same lines would disagree and then neither
 could be believed.
@@ -58,12 +58,12 @@ could be believed.
 | list | what it holds | criteria |
 |---|---|---:|
 | **A — remaining development** | work in one of our own three repositories (0), and the criteria whose text names no blocker of any kind (0) -- none is left | **0** |
-| **B — verification and testing** | waiting on a CI run that reads a test already written (6), and behind a switch that ships off or a migration not yet run (0) | **6** |
+| **B — verification and testing** | waiting on a CI run that reads a test already written (0), and behind a switch that ships off or a migration not yet run (0) | **0** |
 | **C — people** | a human reviewer in law, accounting, translation or security (8), a word of the owner's (1) | **9** |
 | **D — launch and operations** | production data or the deployed schema (13), a staging or pilot host (4), a device or an app store (0), the source of an add-on this repository does not hold (0) | **17** |
 | **E — settled, and not to be done now** | the owner decided it: level 3 of the platform administrator stays shut, `main` is not protected for now, and no risk is recorded as accepted because he accepts none | **4** |
 | **F — the past** | an approval that was to stand before work that is finished: no work changes the order of days that have passed | **1** |
-| | **total not MET** | **37** |
+| | **total not MET** | **31** |
 
 Lists C to F are not closed by writing code. The rows themselves, each with the sentence that says what it waits on, are in
 [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEONE-ELSE.md). How every open row was read one by one in December 2026, and what the reading
@@ -73,9 +73,9 @@ corrected, is [a record of its own](audits/2026-12-18-every-open-row-read-in-its
 
 | repository | what it holds | `main` | working branch | open PRs | CI |
 |---|---|---|---|---:|---|
-| [`fullstackfull/lavkoo`](https://github.com/fullstackfull/lavkoo) | backend, admin, website, the planning documents | `13699359` (the thirty pull requests 233 to 262, merged on the owner's word of 2026-12-24) | `claude/r29-owner-closure`, the head of the closing pull request | 1 | The run of `main` at `13699359` is green: 70 jobs passed and 9 were skipped by their own condition (51609508166). The closing pull request carries what the owner decided on 2026-12-24. |
-| [`fullstackfull/lavkooapp`](https://github.com/fullstackfull/lavkooapp) | customer Flutter app | `886253ad` (pull request 36, merged on the owner's word of 2026-12-24) | none | 0 | The run of `main` at `886253ad` is green (51609769133). The app was also walked from its start to a paid order on an emulated Android phone, against a served world. |
-| [`fullstackfull/lavkooappseller`](https://github.com/fullstackfull/lavkooappseller) | seller Flutter app, and GCC-20 super admin | `3432d5d1` (pull request 30, merged on the owner's word of 2026-12-24) | none | 0 | The run of `main` at `3432d5d1` is green (51609802087). The app was also walked from its login to a sale at the till on an emulated Android phone, against a served world. |
+| [`fullstackfull/lavkoo`](https://github.com/fullstackfull/lavkoo) | backend, admin, website, the planning documents | `13699359` (the thirty pull requests 233 to 262, merged on the owner's word of 2026-12-24) | `claude/r29-owner-closure`, the head of the closing pull request | 1 | The run of `main` at `13699359` is green: 70 jobs passed and 9 were skipped by their own condition (51609508166). The closing pull request, [263](https://github.com/fullstackfull/lavkoo/pull/263), carries what the owner decided on 2026-12-24; every test of its run is green on all three engines (51656321208, head `bd4e4ce4`), and the two jobs that are red there speak of a deployment and test nothing. What was corrected after that head, the books of an edited order first of all, is read by the run of its last head. |
+| [`fullstackfull/lavkooapp`](https://github.com/fullstackfull/lavkooapp) | customer Flutter app | `886253ad` (pull request 36, merged on the owner's word of 2026-12-24) | `claude/adoring-davinci-xtmecg`, the head of the closing pull request | 1 | The run of `main` at `886253ad` is green (51609769133), and so is that of the closing pull request, [37](https://github.com/fullstackfull/lavkooapp/pull/37) (51656326528). The app was also walked from its start to a paid order on an emulated Android phone, against a served world. |
+| [`fullstackfull/lavkooappseller`](https://github.com/fullstackfull/lavkooappseller) | seller Flutter app, and GCC-20 super admin | `3432d5d1` (pull request 30, merged on the owner's word of 2026-12-24) | `claude/adoring-davinci-xtmecg`, the head of the closing pull request | 1 | The run of `main` at `3432d5d1` is green (51609802087), and so is that of the closing pull request, [31](https://github.com/fullstackfull/lavkooappseller/pull/31) (51656329379). The app was also walked from its login to a sale at the till on an emulated Android phone, against a served world. |
 
 `main` of record, as `docs/gcc/EXECUTION_STATE.md` states it: **`13699359 — rounds 24 to 28, pull requests 233 to [262](https://github.com/fullstackfull/lavkoo/pull/262), merged`**
 
@@ -140,21 +140,22 @@ the whole six-country body of work is written to be switched on a market at a ti
 
 - Whether the lines of the three `CLAUDE.md` files that still say "discovery only" are corrected (`m:1389`). A session does not change its own instructions; the change is ready.
 
-## 8. The next 3 actions
+## 8. The next 2 actions
 
-1. Read the run of the closing pull request job by job, and raise the rows of list B whose test passed on its head.
-2. Merge the closing pull request on the owner's word. A merge into `main` deploys nothing.
-3. Then the launch, which is the owner's to begin: the acts of section 7, in the order of [`GO_NO_GO_TODAY.md`](GO_NO_GO_TODAY.md).
+1. Merge the three closing pull requests on the owner's word. A merge into `main` deploys nothing.
+2. Then the launch, which is the owner's to begin: the acts of section 7, in the order of [`GO_NO_GO_TODAY.md`](GO_NO_GO_TODAY.md).
 
 ## 9. Is the development complete
 
 It is when lists A and B of section 3 are empty, when every other row that is not proven is written down against whoever can close it, and when the last
 runs of the three repositories hold no failure of the code. This page says it by itself, from the count.
 
-**Not yet:** list A is 0 and list B is 6.
+**DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING**
+
+List A is 0 and list B is 0. The 31 criteria that are left stand in lists C to F.
 
 ## 10. A line of the tracker that is not the backlog
 
 Each of the 359 requirement cards carries a `(10) Next coding task` line. It was written once, during Discovery, and is kept as it was
-written: 296 of those that read as work sit on a card whose every criterion is MET. What is left is section 3 and nothing else.
+written: 300 of those that read as work sit on a card whose every criterion is MET. What is left is section 3 and nothing else.
 

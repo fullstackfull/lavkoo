@@ -111,7 +111,7 @@ const QUESTIONS = [
 /** Where each criterion that hangs off a decision is answered, as `axis:line => the key of the question above`. */
 const ANSWERED_BY = [
     // The owner's fifteen decisions of 2026-12-24 answered what most of these rows waited for. `d:77`, `d:466`, `d:467`, `d:468`, `d:811` and
-    // `i:861` are built and wait for a CI run; `i:455` waits for a command on the live shop; `l:331`, `m:313`, `m:376` and `m:452` are settled as
+    // `i:861` are built and MET since that day; `i:455` waits for a command on the live shop; `l:331`, `m:313`, `m:376` and `m:452` are settled as
     // not to be done now; `m:310` and `m:450` wait for a reviewer; and `m:1387` is about days that have passed.
     // `d:360` left on 2026-12-22: PERM-05 is decided and built, and the row is MET. What is left of it is an operator's.
     // `e:375` left on 2026-12-22: financial decision 11 answered it and the row is MET.

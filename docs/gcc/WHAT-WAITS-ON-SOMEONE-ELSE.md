@@ -14,13 +14,13 @@ MET. Each carries that sentence as its evidence in the tool, and a guard holds i
 1 more are filed under a class that IS right and wait first on a decision of the owner's all the same -- `k:318`. Each says so in
 its own words, carries that sentence in the tool, and belongs in the one consolidated owner-decision report as well as here.
 
-**37 criteria are not MET.**
+**31 criteria are not MET.**
 
 | what it waits on | criteria |
 |---|---|
 | settled by the owner, and not to be done now | 4 |
 | the past, which no work changes | 1 |
-| a CI run reading a test already written | 6 |
+| a CI run reading a test already written | 0 |
 | the source of an add-on this repository does not hold | 0 |
 | production data, or a schema only the deployed install has | 13 |
 | a decision that is the owner's | 1 |
@@ -31,7 +31,7 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 | one of the two app repositories | 0 |
 | a switch that ships off, or a migration not run | 0 |
 | nothing of the kinds above | 0 |
-| **total** | **37** |
+| **total** | **31** |
 
 ## Of those, closable by code — 0
 
@@ -41,7 +41,7 @@ owner's, so each is filed under that class and none is offered here as code.
 
 ## The owner's register, measured against the tracker
 
-`OWNER_DECISION_REGISTER.md` cites **125** criterion ids. **27** name a criterion that is still open, **87** name one that is now
+`OWNER_DECISION_REGISTER.md` cites **125** criterion ids. **22** name a criterion that is still open, **92** name one that is now
 MET, and **11** name no criterion line at all.
 
 This measurement used to read 130 ids, 56 open, 37 MET and 37 naming no criterion, and the note beside it said the last two groups
@@ -61,7 +61,7 @@ while the DECISION is not -- what a large refund is, whether deleting an account
 The 155 references in the dated records under `audits/` and the one handoff are left exactly as written: each says what was true on
 its date.
 
-- names a criterion now MET: `a:211` `a:234` `a:576` `a:734` `a:779` `a:780` `b:214` `b:29` `b:363` `b:404` `b:52` `b:75` `c:353` `d:144` `d:146` `d:238` `d:241` `d:360` `d:383` `d:424` `d:614` `e:28` `e:352` `e:353` `e:375` `e:377` `e:395` `e:396` `e:397` `e:437` `e:438` `e:48` `e:49` `f:47` `g:254` `g:255` `g:298` `g:299` `g:341` `g:342` `h:105` `h:189` `h:365` `h:484` `i:113` `i:137` `i:140` `i:261` `i:285` `i:332` `i:357` `i:588` `i:589` `i:660` `i:683` `i:856` `i:858` `j:109` `j:329` `j:427` `k:206` `k:207` `k:391` `k:413` `k:451` `k:467` `k:468` `l:231` `m:1015` `m:1172` `m:1193` `m:1259` `m:1303` `m:1412` `m:24` `m:287` `m:308` `m:311` `m:427` `m:541` `m:618` `m:688` `m:780` `m:930` `m:946` `m:963` `m:996`
+- names a criterion now MET: `a:211` `a:234` `a:576` `a:734` `a:779` `a:780` `b:214` `b:29` `b:363` `b:404` `b:52` `b:75` `c:353` `d:144` `d:146` `d:238` `d:241` `d:360` `d:383` `d:424` `d:466` `d:467` `d:468` `d:614` `d:77` `e:28` `e:352` `e:353` `e:375` `e:377` `e:395` `e:396` `e:397` `e:437` `e:438` `e:48` `e:49` `f:47` `g:254` `g:255` `g:298` `g:299` `g:341` `g:342` `h:105` `h:189` `h:365` `h:484` `i:113` `i:137` `i:140` `i:261` `i:285` `i:332` `i:357` `i:588` `i:589` `i:660` `i:683` `i:856` `i:858` `i:861` `j:109` `j:329` `j:427` `k:206` `k:207` `k:391` `k:413` `k:451` `k:467` `k:468` `l:231` `m:1015` `m:1172` `m:1193` `m:1259` `m:1303` `m:1412` `m:24` `m:287` `m:308` `m:311` `m:427` `m:541` `m:618` `m:688` `m:780` `m:930` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
 ## settled by the owner, and not to be done now — 4
@@ -74,15 +74,6 @@ its date.
 ## the past, which no work changes — 1
 
 - `axis-m-security-tests-and-deployment.md:1387` — Each owner approval precedes the work it enables
-
-## a CI run reading a test already written — 6
-
-- `axis-d-orders-checkout-and-payments.md:77` — The invoice is numbered per entity, with Saudi order numbers unchanged
-- `axis-d-orders-checkout-and-payments.md:466` — A BNPL method is offered only where the storefront's account has it enabled for the order's currency and amount range
-- `axis-d-orders-checkout-and-payments.md:467` — A BNPL order is created only after the provider reports an authorised payment whose amount and currency match the stored payment
-- `axis-d-orders-checkout-and-payments.md:468` — Capture, cancel and partial refund are recorded per attempt and are idempotent
-- `axis-d-orders-checkout-and-payments.md:811` — No payment path falls back to USD or to the first active currency
-- `axis-i-marketing-policies-and-operations.md:861` — Each historical table
 
 ## production data, or a schema only the deployed install has — 13
 
