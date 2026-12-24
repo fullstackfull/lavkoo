@@ -9,6 +9,7 @@ use App\Models\ProviderFulfillmentItem;
 use App\Models\SalesChannelAccount;
 use App\Services\Fulfillment\Support\CurrencyRateSource;
 use App\Services\OperationalCosts\Sales\SaleDocumentReader;
+use App\Services\SalesChannels\Inventory\InventoryLocationMarket;
 use App\Services\SalesChannels\Inventory\InventoryLocationService;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\BuildsSalesChannelSchema;
@@ -137,5 +138,22 @@ class SaleDocumentReaderLocationTest extends TestCase
         $this->assertSame($fba->id, app(SaleDocumentReader::class)->forChannelOrder($order->id)->lines[0]->inventoryLocationId);
         $this->assertNotSame($other->id, $fba->id);
         $this->assertSame($this->own->id, $this->channelLocation($this->channelOrder(mapping: ['fulfillment_mode' => 'fbm'])), 'Only FBA looks in the account\'s fulfilment centre.');
+    }
+
+    /** The products are 50 (the default storefront's, whose shelf names no market) and 51 (Kuwait's). */
+    public function test_in_house_goods_of_a_market_are_read_from_that_markets_own_warehouse_and_from_none_while_it_has_none(): void
+    {
+        (require database_path('migrations/2026_11_25_100000_add_storefront_country_to_products.php'))->up();
+        foreach ([50 => 'SA', 51 => 'KW'] as $id => $market) {
+            DB::table('products')->insert(['id' => $id, 'name' => 'Product ' . $id, 'added_by' => 'admin', 'product_type' => 'physical', 'unit_price' => 10, 'current_stock' => 5, InventoryLocationMarket::COLUMN => $market]);
+        }
+        $order = $this->storeOrder([null, null]);
+        $this->assertSame([$this->own->id, $this->own->id], $this->storeLocations($order), 'one shelf for everything while storefronts are off');
+
+        config(['gcc.storefronts.enabled' => true, 'sales_channels.inventory.own_warehouse_per_market' => true]);
+        $this->assertSame([$this->own->id, null], $this->storeLocations($order), 'Kuwaiti goods were counted on the default storefront\'s shelf');
+
+        $kuwait = app(InventoryLocationService::class)->ensureOwnWarehouseFor('KW');
+        $this->assertSame([$this->own->id, $kuwait->id], $this->storeLocations($order));
     }
 }

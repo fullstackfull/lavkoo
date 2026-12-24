@@ -50,8 +50,8 @@ class PurchaseLineEvaluator
         if ($this->fx->convert(Money::of(1), $currency, $this->fx->baseCurrency()) === null) {
             return LineVerdict::refused(PurchaseLineRefusal::NoExchangeRate);
         }
-        $location = $this->locations->forProduct($product->fulfillmentProvider);
-        if ($location === null && !($assumeDefaultLocations && $this->locations->isMadeByDefaults($product->fulfillmentProvider))) {
+        $location = $this->locations->forProduct(fulfillmentProvider: $product->fulfillmentProvider, productId: $product->id);
+        if ($location === null && !($assumeDefaultLocations && $this->locations->isMadeByDefaults(fulfillmentProvider: $product->fulfillmentProvider, productId: $product->id))) {
             return LineVerdict::refused(PurchaseLineRefusal::NoLocation);
         }
 

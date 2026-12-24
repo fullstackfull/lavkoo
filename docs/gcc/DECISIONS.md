@@ -3406,3 +3406,26 @@ a document and never by the tool.
 reported yet. Taking a structure-only file from the live server is the owner's to approve.
 
 **Proof.** `TheMigrationsAreRehearsedOnACopyTest`, `AMigrationLeavesALineAndCanWaitForItsRehearsalTest`, `TheMigrationsFitThePilotServersShapeTest`, `OverlayDeploymentTest`.
+
+### A warehouse of the platform belongs to one market, and a courier's city list can come from a file (`m:757`, `m:686`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+
+**What is decided.** The own warehouse of a market holds the products of that market and no other: it lists them, answers for them and is where their cost is kept. Each market's
+warehouse is switched to the store's own stock by itself. A courier's list of cities for one country may be loaded from a file it gave, and every match that the list proposes waits for a
+named person.
+
+**Refused, and why.** Falling back to the default storefront's warehouse for a market that has none: Kuwaiti goods would be counted and costed in Saudi Arabia. Loading the good lines of a file
+and skipping the wrong ones: half a list is a list nobody checked. Approving a match because the file has one city of that name: the one automatic approval stays with a list that was read
+from the courier's own service.
+
+**What changes.** With one storefront, nothing. With storefronts on, goods bought or sold for a market without a warehouse of its own have no place to be costed at until
+`channels:inventory:ensure-market-locations` has made one; the purchase run names such a line `no_location`.
+
+**How to reverse it.** Leave `SALES_CHANNELS_OWN_WAREHOUSE_PER_MARKET` off and storefronts off. A loaded list is stored under its country and is read by that country only; a match is rejected or
+retired like any other.
+
+**What stays open.** Units of the store's own stock are offered to no channel, because how they leave the store's stock is the owner's to say. The couriers of the five other countries are not
+signed, so no real list exists. A courier without a screen of its own has its matches decided from the console. The market's own warehouse ships switched off.
+
+**Proof.** `OwnWarehousePerMarketTest`, `SaleDocumentReaderLocationTest`, `PurchaseOrderLayersTest`, `ACouriersCityListIsLoadedForOneCountryTest`.

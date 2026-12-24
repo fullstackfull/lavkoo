@@ -18,9 +18,9 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 64 |
+| a CI run reading a test already written | 65 |
 | the source of an add-on this repository does not hold | 1 |
-| production data, or a schema only the deployed install has | 13 |
+| production data, or a schema only the deployed install has | 12 |
 | a decision that is the owner's | 23 |
 | a human reviewer (legal, accounting, translation) | 9 |
 | a device, an app store or a signed build | 4 |
@@ -62,7 +62,7 @@ its date.
 - names a criterion now MET: `a:211` `a:234` `a:576` `a:734` `a:779` `a:780` `b:29` `b:363` `b:404` `b:52` `c:353` `d:144` `d:360` `d:383` `d:424` `d:614` `e:375` `e:397` `e:437` `f:47` `g:254` `g:255` `g:299` `g:341` `g:342` `h:105` `i:113` `i:137` `i:285` `i:589` `i:660` `i:683` `l:332` `m:1172` `m:1193` `m:1259` `m:1303` `m:1412` `m:24` `m:308` `m:427` `m:541` `m:618` `m:780` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
-## a CI run reading a test already written — 64
+## a CI run reading a test already written — 65
 
 - `axis-a-six-country-base-and-customer-identity.md:62` — An operator opens or closes one market without editing code and without touching the others -- **closing** is met outright: `gcc:storefront:state ...
 - `axis-a-six-country-base-and-customer-identity.md:430` — An operator can switch each market on and off separately
@@ -124,6 +124,7 @@ its date.
 - `axis-l-gcc-20-super-admin.md:333` — Payment account, settlement destination, legal policy publication, stock release, permission change, large refund and integration toggle each need ...
 - `axis-m-security-tests-and-deployment.md:430` — Production changes use no direct SQL: only by-path data migrations and read-only SQL
 - `axis-m-security-tests-and-deployment.md:451` — The mapping from SEC id to the thing that closed it exists
+- `axis-m-security-tests-and-deployment.md:757` — Stock pools, publications and the own-warehouse authority are per country; two countries' accounts publishing one SKU never exceed each stock
 - `axis-m-security-tests-and-deployment.md:758` — Channel orders land in the right country's inventory and follow the sale rule
 - `axis-m-security-tests-and-deployment.md:883` — Each step can be rolled back and recovered, and the ALTER does not lock a large products table on MariaDB 11.4.2
 - `axis-m-security-tests-and-deployment.md:949` — A feature is classified BEFORE it is designed
@@ -133,7 +134,7 @@ its date.
 
 - `axis-m-security-tests-and-deployment.md:333` — A seeder creates six storefronts with invented sellers, customers, products, orders and wallets and no real personal data
 
-## production data, or a schema only the deployed install has — 13
+## production data, or a schema only the deployed install has — 12
 
 - `axis-a-six-country-base-and-customer-identity.md:230` — Every table and model has a recorded owner scope, and relations use storefront, entity or existing relations with a written reason, not a blanket ...
 - `axis-b-catalogue-and-products.md:214` — The seller app lets a seller choose a market and sends it with product requests that reach api/v3
@@ -141,8 +142,7 @@ its date.
 - `axis-k-flutter-seller-app.md:319` — The live seller_app_version_control values and the store versions are recorded with a date
 - `axis-m-security-tests-and-deployment.md:29` — The code, engine and APP_MODE the server runs are read before any change
 - `axis-m-security-tests-and-deployment.md:491` — Saudi behaviour is proven on a structure-only copy of the real Saudi schema
-- `axis-m-security-tests-and-deployment.md:686` — Regions, cities and a provider city mapping exist for the five other countries (the Saudi path stays as today)
-- `axis-m-security-tests-and-deployment.md:757` — Stock pools, publications and the own-warehouse authority are per country; two countries' accounts publishing one SKU never exceed each stock
+- `axis-m-security-tests-and-deployment.md:686` — Regions, cities and a provider city mapping exist for the five other countries
 - `axis-m-security-tests-and-deployment.md:881` — A backfill marks historical orders, payments, wallet and loyalty rows with the Saudi storefront in batches, journalled, repeatable, verified by ...
 - `axis-m-security-tests-and-deployment.md:882` — Wallet, loyalty, order and payment totals reconcile to the ledger with zero unexplained difference
 - `axis-m-security-tests-and-deployment.md:997` — Each step is rehearsed on a disposable copy before it touches live data

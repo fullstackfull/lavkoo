@@ -117,6 +117,8 @@
             "m:452": "The owner's accepted risks are recorded as accepted (**RE-ME",
             "m:541": "Promotions, storefront content, vendors, reviews, marketplac",
             "m:618": "POS and marketplace-order sales follow the same storefront r",
+            "m:686": "Regions, cities and a provider city mapping exist for the fi",
+            "m:757": "Stock pools, publications and the own-warehouse authority ar",
             "m:780": "A queued e-mail, SMS, WhatsApp or push message uses its stor",
             "m:860": "Migrations are rehearsed on a structure-only snapshot of the",
             "m:881": "A backfill marks historical orders, payments, wallet and loy",

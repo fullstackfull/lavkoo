@@ -96,6 +96,13 @@ Because the paging behaviour of the Lastmile list is **not documented**, the cod
 for the cities named like ours with the one filter the documentation promises (`search`), caches what it finds and proposes the exact-name ones. It is a **read** (`lastmile_cities`, a GET) — without `--apply` it only asks Torod and reports, and it stores no city and no mapping (each request is recorded in the provider API log, like every call to Torod) — it skips when the
 integration is switched off or not migrated, and it only ever *proposes*: a discovery result is never "unique at Torod", because the search itself may be paged.
 
+## A list the courier gave as a file, for one country
+
+`php artisan address:load-provider-cities <courier> <country> <file.csv> [--whole] [--apply]` loads the list of any courier in `config/fulfillment.php` for ONE country. The first line names the columns: `code`, `name_ar` and/or `name_en`, and if
+the courier states them `region_code`, `region_ar`, `region_en`, `country`. One wrong line refuses the whole file and is named. Without `--apply` it only reads the file. `--whole` says that the courier has no other city there, so the ones the file does not name
+get `missing_since`. The country's own regions and cities must have been imported first (`address:import`). Nothing is approved: `php artisan address:provider-city-matches <courier> <country>` lists what waits, and
+`--approve=<our city id>=<the courier's code> --admin=<id>` (or `--reject=`) records a person's decision.
+
 ## What reaches Torod in the order payload
 
 `TorodOrderPayloadBuilder` sends `cityId` and `regionId` (the provider's own ids from the approved mapping) and `addressLine1` = street text plus the district (unless the street already names it).

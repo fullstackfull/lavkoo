@@ -5,12 +5,11 @@ namespace App\Services\Fulfillment\Providers\TorodPoint;
 use App\Enums\Fulfillment\CitySyncVerdict;
 use App\Enums\Fulfillment\ProviderCode;
 use App\Models\AddressCity;
-use App\Models\ProviderCity;
 use App\Models\ProviderCitySyncRun;
 use App\Services\Address\AddressText;
 use App\Services\Fulfillment\ProviderCityCountry;
+use App\Services\Fulfillment\ProviderCityListStore;
 use App\Services\Fulfillment\ProviderCityMappingService;
-use App\Services\Fulfillment\Support\ArabicText;
 use App\Services\Fulfillment\Support\FieldMap;
 use App\Services\Fulfillment\Support\HttpResult;
 use App\Services\Fulfillment\Support\PiiRedactor;
@@ -18,7 +17,6 @@ use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderSyncRecorder;
 use App\Services\Fulfillment\Support\RowsOfAnAccount;
 use Carbon\CarbonInterface;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -81,11 +79,6 @@ class TorodCityDirectory
 
     private const EVIDENCE_FLOOR = ProviderCitySyncRun::EVIDENCE_HEURISTIC;
 
-    private const STORE_CHUNK = 200;
-
-    /** One writer of a city list at a time: the console, the weekly schedule, the admin button and a single-city discovery all reach it. */
-    private const SYNC_LOCK = 'provider-city-sync:torod_point';
-
     /** Long enough for one city's discovery, which asks the provider about two names. A full sync holds the lock for its own budget instead (see sync()). */
     private const SYNC_LOCK_SECONDS = 600;
 
@@ -93,8 +86,6 @@ class TorodCityDirectory
     private const STORE_ALLOWANCE_SECONDS = 120;
 
     private const ALREADY_RUNNING = 'sync_already_running';
-
-    private const MAX_ID_LENGTH = 32;
 
     private const MAX_REASON_LENGTH = 250;
 
@@ -108,16 +99,11 @@ class TorodCityDirectory
 
     private const ENVELOPES = ['data', 'meta', 'pagination', 'paging', 'page', 'pageInfo'];
 
-    private const UPDATED_COLUMNS = [
-        'name_ar', 'name_en', 'region_external_id', 'normalized_ar', 'normalized_en', 'raw', 'synced_at',
-        'region_name_ar', 'region_name_en', 'prefix', 'is_selected', 'last_seen_at', 'missing_since',
-    ];
-
     public function __construct(
         private readonly TorodLastmileClient $client,
         private readonly ProviderSyncRecorder $sync,
         private readonly ProviderCityMappingService $mappings,
-        private readonly ProviderCityCountry $lists,
+        private readonly ProviderCityListStore $cities,
         private readonly ?ProviderAccount $account = null,
     ) {
     }
@@ -128,7 +114,7 @@ class TorodCityDirectory
             client: $this->client->forAccount($account),
             sync: $this->sync->ofAccount($account->country),
             mappings: $this->mappings,
-            lists: $this->lists,
+            cities: $this->cities,
             account: $account,
         );
     }
@@ -139,17 +125,12 @@ class TorodCityDirectory
         return $this->account?->country ?? ProviderCityCountry::PLATFORM_WIDE;
     }
 
-    private function lockName(): string
-    {
-        return self::SYNC_LOCK . ($this->list() === ProviderCityCountry::PLATFORM_WIDE ? '' : ':' . $this->list());
-    }
-
     /**
      * @return array{ok: bool, count?: int, verdict: string, reason?: ?string, evidence?: string, pages?: int, expected_total?: ?int, approved?: int, proposed?: int, error?: string}
      */
     public function sync(): array
     {
-        $result = Cache::lock($this->lockName(), $this->timeBudget() + self::STORE_ALLOWANCE_SECONDS)->get(fn (): array => $this->syncExclusively());
+        $result = $this->cities->lock(provider: self::PROVIDER, list: $this->list(), seconds: $this->timeBudget() + self::STORE_ALLOWANCE_SECONDS)->get(fn (): array => $this->syncExclusively());
 
         return $result === false ? ['ok' => false, 'error' => self::ALREADY_RUNNING, 'verdict' => CitySyncVerdict::Failed->value] : $result;
     }
@@ -215,7 +196,7 @@ class TorodCityDirectory
 
         $proposed = null;
         if ($apply) {
-            $proposed = Cache::lock($this->lockName(), self::SYNC_LOCK_SECONDS)->get(function () use ($found, $city): int {
+            $proposed = $this->cities->lock(provider: self::PROVIDER, list: $this->list(), seconds: self::SYNC_LOCK_SECONDS)->get(function () use ($found, $city): int {
                 $this->store(items: $found, markMissing: false);
 
                 return $this->mappings->proposeCandidates(provider: self::PROVIDER, cities: collect([$city]), method: ProviderCityMappingService::METHOD_DISCOVERY);
@@ -368,9 +349,7 @@ class TorodCityDirectory
     }
 
     /**
-     * Adds and updates cities of this account's list, in one transaction and in chunks. A reading whose completeness is proven first marks
-     * every city of that list the provider lists no longer as missing (the ones this reading saw have the mark cleared by the update that
-     * follows); nothing is ever deleted.
+     * Adds and updates cities of this account's list. Only a reading whose completeness is proven marks the cities it did not see as missing.
      *
      * @param array<string, array<array-key, mixed>> $items the provider's records by id
      * @return int the cities written
@@ -379,24 +358,9 @@ class TorodCityDirectory
     {
         $now = now();
         ksort($items, SORT_STRING);
-        $ofThisList = $this->lists->applies() ? [ProviderCityCountry::COLUMN => $this->list()] : [];
         $rows = array_values(array_filter(array_map(fn (array $item): ?array => $this->row(item: $item, now: $now), $items)));
 
-        DB::transaction(function () use ($rows, $ofThisList, $markMissing, $now): void {
-            if ($markMissing) {
-                $this->lists->only(ProviderCity::query(), $this->list())->where('provider', self::PROVIDER)->whereNull('missing_since')->update(['missing_since' => $now]);
-            }
-            foreach (array_chunk($rows, self::STORE_CHUNK) as $chunk) {
-                ProviderCity::upsert(
-                    array_map(static fn (array $row): array => $ofThisList + $row, $chunk),
-                    ['provider', ...array_keys($ofThisList), 'external_id'],
-                    self::UPDATED_COLUMNS,
-                );
-            }
-        });
-        $this->lists->forget();
-
-        return count($rows);
+        return $this->cities->write(provider: self::PROVIDER, list: $this->list(), rows: $rows, isTheWholeList: $markMissing, readAt: $now);
     }
 
     /**
@@ -406,30 +370,20 @@ class TorodCityDirectory
     private function row(array $item, CarbonInterface $now): ?array
     {
         $id = isset($item['id']) && is_scalar($item['id']) ? trim((string) $item['id']) : '';
-        if ($id === '' || strlen($id) > self::MAX_ID_LENGTH) {
+        if ($id === '' || strlen($id) > ProviderCityListStore::MAX_ID_LENGTH) {
             return null;
         }
 
-        $arabic = $this->text($item['arabicName'] ?? null);
-        $english = $this->text($item['englishName'] ?? $item['name'] ?? null);
-
-        return [
-            'provider' => self::PROVIDER,
+        return ProviderCityListStore::row(provider: self::PROVIDER, city: [
             'external_id' => $id,
-            'name_ar' => $arabic,
-            'name_en' => $english,
-            'region_external_id' => $this->text($item['regionId'] ?? null, self::MAX_ID_LENGTH),
-            'normalized_ar' => $arabic === null ? null : ArabicText::normalize($arabic),
-            'normalized_en' => $english === null ? null : ArabicText::normalize($english),
+            'name_ar' => $this->text($item['arabicName'] ?? null),
+            'name_en' => $this->text($item['englishName'] ?? $item['name'] ?? null),
+            'region_external_id' => $this->text($item['regionId'] ?? null, ProviderCityListStore::MAX_ID_LENGTH),
             'region_name_ar' => $this->text($item['arabicRegionName'] ?? null),
             'region_name_en' => $this->text($item['regionName'] ?? null),
             'prefix' => $this->text($item['prefix'] ?? null, 32),
             'is_selected' => $this->flag($item['isSelected'] ?? null),
-            'raw' => json_encode($item, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE),
-            'synced_at' => $now,
-            'last_seen_at' => $now,
-            'missing_since' => null,
-        ];
+        ], source: $item, readAt: $now);
     }
 
     /** @return list<array<array-key, mixed>>|null the records of a response, or null when it is not a successful list */
@@ -536,7 +490,7 @@ class TorodCityDirectory
         return $matches;
     }
 
-    private function text(mixed $value, int $maxLength = 191): ?string
+    private function text(mixed $value, int $maxLength = ProviderCityListStore::MAX_NAME_LENGTH): ?string
     {
         if (!is_scalar($value) || is_bool($value)) {
             return null;

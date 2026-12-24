@@ -338,7 +338,7 @@ const READ_RATHER_THAN_MATCHED = [
         "a decision that is the owner's",
         "Setting protection is a repository-admin action and the owner's",
     ],
-    'm:757' => ['production data, or a schema only the deployed install has', 'no second market has a shelf in any real installation'],
+    'm:757' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:883' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:949' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:1014' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
