@@ -34,8 +34,8 @@ final class StorefrontMarketingStop
             return false;
         }
 
-        return !$resolver->servesStorefront(countryCode: $context->country)
-            || !$this->sellingGate->maySell(country: $context->country, currencyCode: $context->currency);
+        return !$resolver->servesStorefront(countryCode: $context->storefront)
+            || !$this->sellingGate->maySell(country: $context->storefront, currencyCode: $context->currency);
     }
 
     /**

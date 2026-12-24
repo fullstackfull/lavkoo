@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Storefront;
 
+use App\Services\Marketplace\CommissionEngine;
 use App\Services\Storefront\StorefrontResolver;
 use App\Utils\Helpers;
 use Illuminate\Database\Schema\Blueprint;
@@ -131,6 +132,24 @@ class CommissionKeepsItsCurrencysDecimalsTest extends TestCase
 
         $this->assertSame(0.926, $this->inStorefront('KW', fn (): float => $this->commissionOf(12.345)), '7.5% of 12.345 is 0.925875, charged to the fils');
         $this->assertSame(0.93, $this->commissionOf(12.345), 'and to the halala on the Saudi storefront');
+    }
+
+    /**
+     * The order works its commission out here and the seller's books work it out of the line, and half a fils has to fall the same way in both (d:146):
+     * 7.5% of 12.220 was 0.917 on the order and 0.9165 on the statement. Every total below is one whose commission ends on half a fils.
+     */
+    public function test_the_order_and_the_sellers_books_charge_one_commission(): void
+    {
+        DB::table('sellers')->where('id', self::SELLER_ID)->update(['sales_commission_percentage' => 7.5]);
+        $line = ['seller_id' => self::SELLER_ID, 'seller_is' => 'seller', 'currency' => 'KWD'];
+
+        foreach (range(20, 16020, 80) as $fils) {
+            $total = $fils / 1000;
+            $books = app(CommissionEngine::class)->calculate(line: $line, commissionableAmount: $total);
+
+            $this->assertSame($this->inStorefront('KW', fn (): float => $this->commissionOf($total)), $books['commission_amount'], "of {$total} dinars");
+            $this->assertSame($total, round($books['commission_amount'] + $books['seller_net_amount'], 4), 'and what is left is the seller\'s, to the fils');
+        }
     }
 
     private function buildMoneyAndSellerTables(): void

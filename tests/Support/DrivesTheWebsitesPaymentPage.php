@@ -100,6 +100,7 @@ trait DrivesTheWebsitesPaymentPage
         Schema::dropIfExists('payment_routing_rules');
         (require database_path('migrations/2026_12_02_100000_create_payment_routing_rules_table.php'))->up();
         (require database_path('migrations/2026_12_31_100000_add_storefront_to_payment_routing_rules.php'))->up();
+        (require database_path('migrations/2027_03_08_100100_carry_three_decimals_and_a_currency_on_payment_routing_limits.php'))->up();
     }
 
     /** Online payment on, so the page offers gateways at all; the wallet off, so it does not take the choice over. */

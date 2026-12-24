@@ -41,19 +41,11 @@ final class MarketShopFigures
      */
     public function pageOfMarket(Builder $population, int $offset, int $limit): array
     {
-        $shopsRecorded = Schema::hasTable('shops');
-        $shopOf = static fn (string $column): string => $shopsRecorded
-            ? "(SELECT shops.{$column} FROM shops WHERE shops.seller_id = sellers.id ORDER BY shops.id LIMIT 1)"
-            : 'NULL';
-
         $rows = $population
             ->where('products.added_by', 'seller')
             ->whereNotNull('sellers.id')
             ->groupBy('sellers.id', 'sellers.status')
-            ->selectRaw(
-                'sellers.id AS account_id, sellers.status AS status, COUNT(products.id) AS live_products, '
-                . $shopOf('id') . ' AS shop_id, ' . $shopOf('name') . ' AS shop_name',
-            )
+            ->selectRaw('sellers.id AS account_id, sellers.status AS status, COUNT(products.id) AS live_products, ' . $this->shopOfTheAccount())
             ->orderByRaw('COUNT(products.id) DESC')
             ->orderBy('sellers.id')
             ->offset($offset)
@@ -61,14 +53,71 @@ final class MarketShopFigures
             ->get();
 
         return [
-            'sellers' => $rows->take($limit)->map(static fn (object $row): array => [
-                'seller_id' => (int) $row->account_id,
-                'shop_id' => $row->shop_id === null || (int) $row->shop_id === 0 ? null : (int) $row->shop_id,
-                'shop_name' => $row->shop_name === null ? null : (string) $row->shop_name,
-                'status' => $row->status === null ? null : (string) $row->status,
-                'live_products' => (int) $row->live_products,
-            ])->values()->all(),
+            'sellers' => $rows->take($limit)
+                ->map(static fn (object $row): array => self::shopRow(id: (int) $row->account_id, account: $row, liveProducts: (int) $row->live_products))
+                ->values()
+                ->all(),
             'has_more' => $rows->count() > $limit,
+        ];
+    }
+
+    /**
+     * One page of the shops an alert counted, in the order they are given, each with the live products of the market it holds.
+     *
+     * Every shop of the list has a row: one that sells nothing in the market is still late or still waiting for a decision there, and one whose
+     * account is gone is still behind the figure, with nothing left to say of it but its id.
+     *
+     * @param Builder $population the caller's "a live product of this market" query, already narrowed to the market
+     * @param list<int> $shops
+     *
+     * @return array{sellers: list<array{seller_id: int, shop_id: ?int, shop_name: ?string, status: ?string, live_products: int}>, has_more: bool}
+     */
+    public function pageOfShops(Builder $population, array $shops, int $offset, int $limit): array
+    {
+        $page = array_slice($shops, $offset, $limit);
+        $accounts = DB::table('sellers')
+            ->whereIntegerInRaw('sellers.id', $page)
+            ->selectRaw('sellers.id AS account_id, sellers.status AS status, ' . $this->shopOfTheAccount())
+            ->get()
+            ->keyBy('account_id');
+        $liveProducts = $population
+            ->where('products.added_by', 'seller')
+            ->whereIntegerInRaw('products.user_id', $page)
+            ->groupBy('products.user_id')
+            ->selectRaw('products.user_id AS account_id, COUNT(products.id) AS live_products')
+            ->pluck('live_products', 'account_id');
+
+        return [
+            'sellers' => array_map(
+                static fn (int $shop): array => self::shopRow(id: $shop, account: $accounts->get($shop), liveProducts: (int) $liveProducts->get($shop, 0)),
+                $page,
+            ),
+            'has_more' => count($shops) > $offset + $limit,
+        ];
+    }
+
+    /** The columns that name the shop of the account a row is about, as SQL: nothing where this installation keeps no shops. */
+    private function shopOfTheAccount(): string
+    {
+        $shopsRecorded = Schema::hasTable('shops');
+        $shopOf = static fn (string $column): string => $shopsRecorded
+            ? "(SELECT shops.{$column} FROM shops WHERE shops.seller_id = sellers.id ORDER BY shops.id LIMIT 1)"
+            : 'NULL';
+
+        return $shopOf('id') . ' AS shop_id, ' . $shopOf('name') . ' AS shop_name';
+    }
+
+    /** @return array{seller_id: int, shop_id: ?int, shop_name: ?string, status: ?string, live_products: int} */
+    private static function shopRow(int $id, ?object $account, int $liveProducts): array
+    {
+        $shopId = (int) ($account->shop_id ?? 0);
+
+        return [
+            'seller_id' => $id,
+            'shop_id' => $shopId === 0 ? null : $shopId,
+            'shop_name' => $account?->shop_name === null ? null : (string) $account->shop_name,
+            'status' => $account?->status === null ? null : (string) $account->status,
+            'live_products' => $liveProducts,
         ];
     }
 

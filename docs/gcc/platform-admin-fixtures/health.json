@@ -18,7 +18,8 @@
             },
             "means": {
                 "payments.reconciliation_breaks": "cost reconciliations nobody has settled -- a variance not accepted, an invoice line with no estimate, an estimate with no invoice line. A BACKLOG and not a window: one from last month is still money this platform cannot account for, so this figure does not fall when the window moves",
-                "payments.stuck_attempts": "started, never confirmed, and older than 30 minutes; a shopper who closed the tab leaves the same row, so watch it for a change rather than reading it as failures",
+                "payments.stuck_attempts": "started, never confirmed, and older than 30 minutes, in the storefront the payment was started in; a shopper who closed the tab leaves the same row, so watch it for a change rather than reading it as failures",
+                "payments.stuck_attempts_of_an_order": "the ones of them that pay what an edited order still owes, and so name an order that already stands; the order of a checkout is made when its money arrives",
                 "integrations.channels.failing_resources": "resources that have failed 3 times in a row",
                 "integrations.channels.late_resources": "resources with no success inside this window",
                 "integrations.carriers.failing_capabilities": "capabilities whose LAST event was a failure; the carrier table keeps no failure counter, so this is a different test from the channels above",
@@ -29,6 +30,11 @@
                 "integrations.books.postings_needing_a_person": "entries the queue has stopped trying on -- it needs a decision, or it has given up. This is the figure to act on. A BACKLOG and not a window",
                 "integrations.books.overdue_postings": "queued entries whose turn has passed and that nothing has worked: how a stopped worker looks from here",
                 "integrations.books.last_posted_at": "the latest entry that reached the books, whenever it was. Deliberately not bounded by the window: \"nothing has posted since the 3rd\" is what an operator needs to see, and a window would hide it",
+                "integrations.webhooks.failed_events": "webhook events of this window that came to nothing, whoever sent them: a carrier, a payment gateway, or this platform to a shop. Nothing ever closes such a row, so this is about the window and falls as the days pass",
+                "integrations.webhooks.failed_carrier_events": "a carrier's event that failed, that the carrier contradicted, or that was never matched or confirmed and is no longer tried again; in the market of its order, or of the country its connection names when it names no order",
+                "integrations.webhooks.failed_payment_events": "a payment event whose amount or currency was not the one asked for, or whose payment was verified and could not be settled",
+                "integrations.webhooks.failed_shop_deliveries": "an event a shop asked to be told about and whose endpoint never accepted it, given up on after the last attempt",
+                "integrations.webhooks.failed_events_of_an_order": "the carrier and payment events among them that name an order",
                 "unattributed": "rows whose market is not recorded; never counted as the default market. A shop granted several markets is here too: its issues belong to no single one of them"
             },
             "markets": [
@@ -37,6 +43,7 @@
                     "legal_entity": "Lavkoo Arabia Trading Co.",
                     "payments": {
                         "stuck_attempts": 0,
+                        "stuck_attempts_of_an_order": 0,
                         "reconciliation_breaks": 0
                     },
                     "integrations": {
@@ -57,6 +64,13 @@
                             "postings_needing_a_person": 0,
                             "overdue_postings": 0,
                             "last_posted_at": null
+                        },
+                        "webhooks": {
+                            "failed_events": 0,
+                            "failed_carrier_events": 0,
+                            "failed_payment_events": 0,
+                            "failed_shop_deliveries": 0,
+                            "failed_events_of_an_order": 0
                         }
                     },
                     "issues": {
@@ -69,6 +83,7 @@
                     "legal_entity": "Lavkoo Emirates FZ-LLC",
                     "payments": {
                         "stuck_attempts": 0,
+                        "stuck_attempts_of_an_order": 0,
                         "reconciliation_breaks": 0
                     },
                     "integrations": {
@@ -89,6 +104,13 @@
                             "postings_needing_a_person": 0,
                             "overdue_postings": 0,
                             "last_posted_at": null
+                        },
+                        "webhooks": {
+                            "failed_events": 0,
+                            "failed_carrier_events": 0,
+                            "failed_payment_events": 0,
+                            "failed_shop_deliveries": 0,
+                            "failed_events_of_an_order": 0
                         }
                     },
                     "issues": {
@@ -101,6 +123,7 @@
                     "legal_entity": "Lavkoo Kuwait W.L.L.",
                     "payments": {
                         "stuck_attempts": 0,
+                        "stuck_attempts_of_an_order": 0,
                         "reconciliation_breaks": 0
                     },
                     "integrations": {
@@ -121,6 +144,13 @@
                             "postings_needing_a_person": 0,
                             "overdue_postings": 0,
                             "last_posted_at": null
+                        },
+                        "webhooks": {
+                            "failed_events": 0,
+                            "failed_carrier_events": 0,
+                            "failed_payment_events": 0,
+                            "failed_shop_deliveries": 0,
+                            "failed_events_of_an_order": 0
                         }
                     },
                     "issues": {
@@ -133,6 +163,7 @@
                     "legal_entity": "Lavkoo Qatar W.L.L.",
                     "payments": {
                         "stuck_attempts": 0,
+                        "stuck_attempts_of_an_order": 0,
                         "reconciliation_breaks": 0
                     },
                     "integrations": {
@@ -153,6 +184,13 @@
                             "postings_needing_a_person": 0,
                             "overdue_postings": 0,
                             "last_posted_at": null
+                        },
+                        "webhooks": {
+                            "failed_events": 0,
+                            "failed_carrier_events": 0,
+                            "failed_payment_events": 0,
+                            "failed_shop_deliveries": 0,
+                            "failed_events_of_an_order": 0
                         }
                     },
                     "issues": {
@@ -165,6 +203,7 @@
                     "legal_entity": "Lavkoo Bahrain W.L.L.",
                     "payments": {
                         "stuck_attempts": 0,
+                        "stuck_attempts_of_an_order": 0,
                         "reconciliation_breaks": 0
                     },
                     "integrations": {
@@ -185,6 +224,13 @@
                             "postings_needing_a_person": 0,
                             "overdue_postings": 0,
                             "last_posted_at": null
+                        },
+                        "webhooks": {
+                            "failed_events": 0,
+                            "failed_carrier_events": 0,
+                            "failed_payment_events": 0,
+                            "failed_shop_deliveries": 0,
+                            "failed_events_of_an_order": 0
                         }
                     },
                     "issues": {
@@ -197,6 +243,7 @@
                     "legal_entity": "Lavkoo Oman L.L.C.",
                     "payments": {
                         "stuck_attempts": 0,
+                        "stuck_attempts_of_an_order": 0,
                         "reconciliation_breaks": 0
                     },
                     "integrations": {
@@ -217,6 +264,13 @@
                             "postings_needing_a_person": 0,
                             "overdue_postings": 0,
                             "last_posted_at": null
+                        },
+                        "webhooks": {
+                            "failed_events": 0,
+                            "failed_carrier_events": 0,
+                            "failed_payment_events": 0,
+                            "failed_shop_deliveries": 0,
+                            "failed_events_of_an_order": 0
                         }
                     },
                     "issues": {
@@ -230,6 +284,7 @@
                 "legal_entity": null,
                 "payments": {
                     "stuck_attempts": 0,
+                    "stuck_attempts_of_an_order": 0,
                     "reconciliation_breaks": 0
                 },
                 "integrations": {
@@ -250,6 +305,13 @@
                         "postings_needing_a_person": 0,
                         "overdue_postings": 0,
                         "last_posted_at": null
+                    },
+                    "webhooks": {
+                        "failed_events": 0,
+                        "failed_carrier_events": 0,
+                        "failed_payment_events": 0,
+                        "failed_shop_deliveries": 0,
+                        "failed_events_of_an_order": 0
                     }
                 },
                 "issues": {

@@ -24,6 +24,7 @@ use App\Models\Setting;
 use App\Models\Shop;
 use App\Models\User;
 use App\Models\VendorRegistrationReason;
+use App\Services\Settings\StoredCredentials;
 use App\Utils\Helpers;
 use Exception;
 use Illuminate\Support\Facades\Artisan;
@@ -551,7 +552,7 @@ trait UpdateClass
             $payMobAcceptConfig = Setting::where('key_name', 'paymob_accept')->first();
             if ($payMobAcceptConfig && $payMobAcceptConfig->live_values) {
 
-                $liveValues = is_array($payMobAcceptConfig->live_values) ? $payMobAcceptConfig->live_values : json_decode($payMobAcceptConfig->live_values, true);
+                $liveValues = app(StoredCredentials::class)->asStored(text: $payMobAcceptConfig->getRawOriginal('live_values'));
                 $liveValues['supported_country'] = $liveValues['supported_country'] ?? '';
                 $liveValues['public_key'] = $liveValues['public_key'] ?? '';
                 $liveValues['secret_key'] = $liveValues['secret_key'] ?? '';
@@ -564,7 +565,7 @@ trait UpdateClass
 
             $twoFactor = Setting::where(['key_name' => '2factor', 'settings_type' => 'sms_config'])->first();
             if ($twoFactor && $twoFactor->live_values) {
-                $liveValues = is_array($twoFactor->live_values) ? $twoFactor->live_values : json_decode($twoFactor->live_values, true);
+                $liveValues = app(StoredCredentials::class)->asStored(text: $twoFactor->getRawOriginal('live_values'));
                 $liveValues['otp_template'] = $liveValues['otp_template'] ?? 'OTP1';
                 Setting::where(['key_name' => '2factor', 'settings_type' => 'sms_config'])->update([
                     'live_values' => json_encode($liveValues),
@@ -1183,7 +1184,7 @@ trait UpdateClass
                         'status' => $decoded_value['status'] ?? 0
                     ];
 
-                    $credentials = json_encode(array_merge($default_data, $additional_data));
+                    $credentials = app(StoredCredentials::class)->encode(set: array_merge($default_data, $additional_data));
 
                     $payment_additional_data = [
                         'gateway_title' => ucfirst(str_replace('_', ' ', $gateway)),
@@ -1320,7 +1321,7 @@ trait UpdateClass
                         ];
                     }
 
-                    $credentials = json_encode(array_merge($data, $additional_data));
+                    $credentials = app(StoredCredentials::class)->encode(set: array_merge($data, $additional_data));
 
                     $payment_additional_data = ['gateway_title' => ucfirst(str_replace('_', ' ', $gateway)),
                         'gateway_image' => null];

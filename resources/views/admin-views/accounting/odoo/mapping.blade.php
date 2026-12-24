@@ -6,15 +6,15 @@
     <div class="content container-fluid">
         <x-k.page-header :title="translate('Odoo_Account_Mapping')" :subtitle="translate('odoo_mapping_subtitle')">
             <x-slot:actions>
-                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.accounting.odoo.index') }}">{{ translate('Odoo_Accounting') }}</a>
-                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.accounting.odoo.outbox.index') }}">{{ translate('Odoo_Posting_Outbox') }}</a>
+                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.accounting.odoo.index', $books) }}">{{ translate('Odoo_Accounting') }}</a>
+                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.accounting.odoo.outbox.index', $books) }}">{{ translate('Odoo_Posting_Outbox') }}</a>
             </x-slot:actions>
         </x-k.page-header>
 
         <x-k.card :title="translate('odoo_the_chart_as_read')">
             <p class="text-muted small">{{ translate('odoo_the_chart_as_read_help') }}</p>
             <div class="k-row">
-                <form method="POST" action="{{ route('admin.accounting.odoo.mapping.read') }}">
+                <form method="POST" action="{{ route('admin.accounting.odoo.mapping.read', $books) }}">
                     @csrf
                     <button class="btn btn-outline-primary btn-sm" type="submit" @disabled($connection === null)>{{ translate('odoo_read_the_chart') }}</button>
                 </form>
@@ -70,7 +70,7 @@
                                     <td class="small">{{ $row->odoo_journal_code ?: $row->odoo_journal_id }}</td>
                                     <td class="small">
                                         {{ $row->sales_channel === '' ? translate('odoo_every_channel') : $row->sales_channel }} ·
-                                        {{ $row->currency === '' ? translate('odoo_every_currency') : $row->currency }}
+                                        {{ $row->currency === '' ? translate('odoo_every_currency') : $row->currency }}{{ isset($companyOfARow[$row->id]) ? ' · ' . $companyOfARow[$row->id] : '' }}
                                     </td>
                                     <td>
                                         <x-k.badge :tone="$row->isApproved() ? 'success' : 'warning'">
@@ -100,7 +100,7 @@
 
         @if ($chart['accounts'] !== [])
             <x-k.card :title="translate('odoo_map_a_fact')" class="mt-3">
-                <form method="POST" action="{{ route('admin.accounting.odoo.mapping.store') }}" class="row g-2">
+                <form method="POST" action="{{ route('admin.accounting.odoo.mapping.store', $books) }}" class="row g-2">
                     @csrf
                     <div class="col-md-4">
                         <x-k.field :label="translate('odoo_our_fact')" name="fact_code" required>

@@ -21,10 +21,10 @@
 
         {{-- The four buckets, with the one number that decides everything: withdrawable. --}}
         <div class="k-stats" style="margin-block-end:16px">
-            <x-k.stat :label="translate('pending_in_return_window')" :value="setCurrencySymbol($balances['pending'])" icon="clock" />
-            <x-k.stat :label="translate('available')" :value="setCurrencySymbol($balances['available'])" icon="check" />
-            <x-k.stat :label="translate('reserved_for_payouts')" :value="setCurrencySymbol($balances['reserved'])" icon="info" />
-            <x-k.stat :label="translate('withdrawable_now')" :value="setCurrencySymbol($withdrawable)" icon="sparkles" />
+            <x-k.stat :label="translate('pending_in_return_window')" :value="accountMoneyOfEach($account, 'pending')" icon="clock" />
+            <x-k.stat :label="translate('available')" :value="accountMoneyOfEach($account, 'available')" icon="check" />
+            <x-k.stat :label="translate('reserved_for_payouts')" :value="accountMoneyOfEach($account, 'reserved')" icon="info" />
+            <x-k.stat :label="translate('withdrawable_now')" :value="accountMoneyOfEach($account, 'withdrawable')" icon="sparkles" />
         </div>
 
         @if ($inCoolingPeriod)
@@ -42,7 +42,7 @@
                     @csrf
                     <div class="{{ $hasPayoutCurrencies ? 'col-sm-3' : 'col-sm-4' }}">
                         <label class="form-label" for="amount">{{ translate('amount') }}</label>
-                        <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="0.01" max="{{ $withdrawable }}"
+                        <input type="number" step="{{ withinTheCurrencyOf(array_key_first($account), fn () => smallestUnitOfTheDefaultCurrency()) }}" min="0.01" max="{{ $withdrawable }}"
                                class="form-control" id="amount" name="amount"
                                {{ ($withdrawable <= 0 || $inCoolingPeriod) ? 'disabled' : '' }} required>
                     </div>
@@ -92,9 +92,9 @@
                                 <td><span class="k-num">{{ $payout->reference }}</span></td>
                                 <td><span class="k-num">{{ $payout->created_at?->format('d M Y H:i') }}</span></td>
                                 <td class="k-table__num">
-                                    <span class="k-num">{{ setCurrencySymbol($payout->amount) }}</span>
+                                    <span class="k-num">{{ accountMoney($payout->currency, $payout->amount) }}</span>
                                     @if ($payout->payout_currency && $payout->payout_amount)
-                                        <span class="d-block k-text-subtle k-num">→ {{ number_format($payout->payout_amount, 2) }} {{ $payout->payout_currency }}</span>
+                                        <span class="d-block k-text-subtle k-num">→ {{ amountWithCode($payout->payout_amount, $payout->payout_currency) }}</span>
                                     @endif
                                 </td>
                                 <td>{{ translate($payout->method ?? 'bank_transfer') }}</td>

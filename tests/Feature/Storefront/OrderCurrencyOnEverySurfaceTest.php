@@ -762,15 +762,15 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
      * is not, and the block says what money it is in.
      *
      * What goes on reading the sum at the reader's own rate is what a CHART is drawn from, by that same decision: the series, and the hidden
-     * spans the ring reads. A total printed for a person that way is the defect again, so the count of those is zero, but for what a vendor's
-     * wallet holds: a balance has no currency to be read from, and the four of them are NAMED.
+     * spans the ring reads. A total printed for a person that way is the defect again, so the count of those is zero, and what a vendor's wallet
+     * holds is no exception: its currency is read from the sales behind it.
      */
     public function test_no_total_above_a_report_is_printed_at_the_readers_own_rate(): void
     {
         $screens = [
             'admin-views/report/order-index' => [], 'admin-views/report/all-product' => [],
             'admin-views/transaction/order-list' => [], 'admin-views/transaction/expense-list' => [],
-            'admin-views/report/seller-earning' => ['wallet_amount', 'withdrawable_balance', 'pending_withdraw', 'already_withdrawn'],
+            'admin-views/report/seller-earning' => [],
             'vendor-views/report/order-report' => [], 'vendor-views/report/all-product' => [],
             'vendor-views/transaction/order-list' => [], 'vendor-views/transaction/expense-list' => [],
         ];

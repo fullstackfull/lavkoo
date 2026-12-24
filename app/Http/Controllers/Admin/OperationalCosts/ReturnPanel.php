@@ -7,21 +7,25 @@ use App\Models\ExternalOrderLine;
 use App\Models\ExternalOrderMapping;
 use App\Models\InventoryLocation;
 use App\Services\OperationalCosts\Returns\ReturnDecisionService;
-use App\Utils\Helpers;
+use App\Services\SalesChannels\Support\ChannelAccountCountry;
+use App\Services\Staff\StaffModuleAccess;
 use Illuminate\Support\Collection;
 
 /**
  * What the screens of one channel order show about its returned units: for each line that has any (or can have one recorded), the claims nobody decided about, the decisions made,
  * and the places the units may be put back. The same panel is on the order page of the sales channels and on the profit page of the sale; whoever lacks the operational costs
- * permission sees the figures and no form (the route refuses them anyway).
+ * permission in the market the account sells in sees the figures and no form (the route refuses them anyway).
  */
 class ReturnPanel
 {
     /** The states in which goods may have come back: an order that has not shipped has nothing to return. */
     private const RETURNABLE = [ChannelOrderStatus::Shipped, ChannelOrderStatus::Delivered, ChannelOrderStatus::Returned];
 
-    public function __construct(private readonly ReturnDecisionService $decisions)
-    {
+    public function __construct(
+        private readonly ReturnDecisionService $decisions,
+        private readonly ChannelAccountCountry $markets,
+        private readonly StaffModuleAccess $access,
+    ) {
     }
 
     /**
@@ -42,7 +46,11 @@ class ReturnPanel
         return [
             'items' => $items,
             'locations' => InventoryLocation::query()->active()->where('seller_id', $mapping->seller_id)->orderBy('name')->get(['id', 'name', 'seller_id']),
-            'canDecide' => Helpers::module_permission_check('operational_costs'),
+            'canDecide' => $this->access->inCountry(
+                admin: auth('admin')->user(),
+                country: $mapping->account === null ? null : $this->markets->of($mapping->account),
+                permissions: ['operational_costs'],
+            ),
         ];
     }
 }

@@ -11,7 +11,7 @@ use Illuminate\Container\Attributes\Singleton;
  * whether its pages render. A market opened without a published theme answers a customer with the default storefront's design or with
  * nothing at all, and nobody is told: the first report is a visitor saying the site is blank.
  *
- * **It asks the renderer's own question, through {@see StorefrontThemeResolver::publishedVersionServedBy()}, and deliberately not a query
+ * **It asks the renderer's own question, through {@see StorefrontThemeResolver::isServedOnEverySurfaceBy()}, and deliberately not a query
  * of its own.** Which theme a storefront serves is decided in one place (F-01, and a scan test fails any file that reads the active theme
  * another way), so a readiness check with its own query could report a market ready while the renderer serves it nothing -- which is the
  * same class of defect as the market being unready in the first place, and harder to find.
@@ -56,8 +56,8 @@ final class StorefrontThemeReadiness
             return self::NOT_ASKED;
         }
 
-        return $this->themes->publishedVersionServedBy(storefront: strtoupper(trim($country))) === null
-            ? self::NO_PUBLISHED_THEME
-            : self::READY;
+        return $this->themes->isServedOnEverySurfaceBy(storefront: strtoupper(trim($country)))
+            ? self::READY
+            : self::NO_PUBLISHED_THEME;
     }
 }

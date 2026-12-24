@@ -36,6 +36,29 @@ return [
         'off_is_one_market' => filter_var(env('GCC_STAFF_OFF_IS_ONE_MARKET', false), FILTER_VALIDATE_BOOLEAN),
 
         /*
+        | Letting a country row of an employee carry a ROLE of its own (GCC-14, g:254).
+        |
+        | Off by default: a row says WHERE an employee works and the one role on the employee says WHAT they may do, in every country of
+        | theirs alike, exactly as today. A role saved on a row is then a note nobody reads, and not one extra query is made.
+        |
+        | With it on, and only for an employee `country_scopes` restricts (or `off_is_one_market` narrows) who holds at least one row that
+        | names a role, that row ONLY TAKES AWAY. In its country the employee may do what their own role AND the role of the row both allow;
+        | a row that names none is the employee's own role. So nothing written on a row can hand out a permission, and the console command
+        | that writes it asks for no password because it cannot be used to widen anybody:
+        |
+        |   - a screen that covers several countries shows the countries whose role holds its module, and no others;
+        |   - a record is judged by the role of ITS country, through the same finders the country scope uses;
+        |   - a screen that belongs to no country, and a record whose country cannot be told, open only when the role of EVERY country in
+        |     force holds the module. An employee whose rows have all ended keeps what they have today: their own role decides these screens,
+        |     and the screens of a market stay closed to them.
+        |
+        | A role that is switched off, or no longer there, grants nothing in the countries whose rows name it. The master admin is never
+        | restricted, by a row or by the role on it. Assign with `gcc:staff-country:assign --role=`, change or empty with
+        | `gcc:staff-country:role`. To reverse, set it back to false: the rows keep their roles and stop being asked.
+        */
+        'country_roles' => filter_var(env('GCC_STAFF_COUNTRY_ROLES', false), FILTER_VALIDATE_BOOLEAN),
+
+        /*
         | Asking an employee to prove who they are again before an action that changes who may do what (G-14).
         |
         | Off by default: the panel's sensitive actions are carried out on the strength of the session, exactly as they are today. With it
@@ -71,9 +94,11 @@ return [
         ],
 
         /*
-        | Putting the payment-GATEWAY SETTINGS screens inside the employee's country scope (D2-08).
+        | Putting the payment-GATEWAY SETTINGS screens inside the employee's country scope (D2-08), and with them every other screen that
+        | holds ONE set of credentials for the whole installation: the SMS providers, Zender, the mail servers, Firebase, the social
+        | sign-ins, the file storage, the map key, the AI provider and the Meta app.
         |
-        | Off by default: the shared gateway page, the offline payment methods and the MTN Cash terminal actions are reached on the
+        | Off by default: they, the shared gateway page, the offline payment methods and the MTN Cash terminal actions are reached on the
         | strength of the `3rd_party_setup` module alone, exactly as today -- every action's rule reads `none` and not one extra query is
         | made.
         |
@@ -84,9 +109,11 @@ return [
         | gentlest form (pointing a gateway at the sandbox, switching it off) stops the shop taking money in countries that employee has
         | no standing in. A read is no better: the screens print the secret key and the webhook secret.
         |
-        | It deliberately does NOT answer the owner's open question of whether a gateway belongs to a market at all (G1-13). A refusal
-        | needs no answer to that; a narrowing would. The same refusal already applies to the MyFatoorah settings screen, decided in
-        | slice 6 (`StaffIntegrationRoutes`), and to a hand-made wallet credit (`StaffOrderRoutes`).
+        | What an employee of a country does reach is that country's own gateway ACCOUNT. An account belongs to the company of its country
+        | (docs/gcc/DECISIONS.md), so the page of the companies' accounts is judged row by row, by the account's country and its company --
+        | whatever this switch says, because that page has no older behaviour to keep. The refusal here is about the settings that are
+        | shared by every market, and it is the one the MyFatoorah settings screen (`StaffIntegrationRoutes`) and a hand-made wallet
+        | credit (`StaffOrderRoutes`) already get.
         |
         | An employee the scopes do not restrict is unaffected either way, which is every employee while `country_scopes` is off.
         */
@@ -98,6 +125,20 @@ return [
             'enabled' => filter_var(env('GCC_ADMIN_STEP_UP', false), FILTER_VALIDATE_BOOLEAN),
             'minutes' => (int) env('GCC_ADMIN_STEP_UP_MINUTES', 10),
             'attempts_per_minute' => (int) env('GCC_ADMIN_STEP_UP_ATTEMPTS_PER_MINUTE', 5),
+        ],
+
+        /*
+        | How long, in hours, a change that waits for a second person waits, and how long that person's answer counts once it is given (G-14).
+        |
+        | WHICH actions wait is not decided here: it is the shop's own policy, on the operating-rules page under `second_approver`, with a
+        | switch for each action and an amount for each currency, all of them off as shipped. While they are off this number is not read.
+        |
+        | A request nobody answered in this time, or an approval nobody used in it, counts for nothing: the change is asked for again and a
+        | second person answers again. Anything under one hour is read as one hour. A shorter time forgets an unused approval sooner; the
+        | default, a day, is one working day of the person who has to answer.
+        */
+        'second_approver' => [
+            'hours' => (int) env('GCC_ADMIN_SECOND_APPROVER_HOURS', 24),
         ],
 
         /*
@@ -151,17 +192,39 @@ return [
         | submitted set into `live_values` and `test_values`, so masking alone would replace every secret the first time anybody pressed
         | Save. A credential the row does not hold is restored as empty and never as the mask.
         |
-        | What stays open: the values are still PLAINTEXT in `addon_settings`. Encrypting them at rest is the other half of G-16 and is a
-        | migration with an owner's decision in it, not a switch -- the column holds live credentials on every existing installation, and a
-        | rewrite that goes wrong, or an `APP_KEY` that later changes, locks an operator out of their own payment gateway. The per-company
-        | accounts of `payment_gateway_accounts` already store ciphertext only (App\Services\Payments\GatewayAccountSecrets).
+        | This is about the PAGE. What the values are at rest is the switch below it, and either works without the other.
         |
         | The rule for what is a credential is a name rule and it is deliberately the permissive way round
         | (App\Services\Settings\MaskedCredentials): an unknown gateway's secret is masked, and only a name that is plainly not a secret
         | -- a gateway title, a publishable key, an identifier a support call quotes -- is shown.
+        |
+        | ENCRYPTING THE SAME VALUES AT REST in `addon_settings` (G-16), the second switch of this group.
+        |
+        | Off by default: a save stores exactly the text it stores today. With it on, a save encrypts the values that rule calls credentials,
+        | one by one inside the stored set, and leaves the mode, the title and the rest of the set readable
+        | (App\Services\Settings\StoredCredentials). Every writer of the two columns goes through it: both forms, the SMS request, the access
+        | key the 019 provider renews by itself, and the software update. The MyFatoorah row is not touched by any of this: it has its own
+        | writer, which has always encrypted it.
+        |
+        | READING asks no switch. Every reader accepts a plain credential and an encrypted one, so turning this on changes nothing until a form
+        | is saved, and turning it off again strands nothing. A credential that will not open is an EMPTY one to its gateway, with a warning in
+        | the log that names the gateway and the field and never the value.
+        |
+        | The rows an installation already holds are converted by `php artisan gcc:gateway-credentials:convert encrypt`, which only reports
+        | until it is given `--apply`. That is an operator's step, in this order: a backup of `addon_settings`; the application-key check of
+        | docs/gcc/SERVER_PREFLIGHT.md section E (DR-2); the report; the same command with `--apply`.
+        |
+        | A save is stored as it is today, with a warning in the log that says why, and the command refuses to encrypt, while
+        |   - `APP_KEY` is the example key published in .env.example. It protects nothing, and replacing it afterwards -- which is the right
+        |     thing to do with it -- would make every credential encrypted with it unreadable; or
+        |   - the paid Gateways add-on is published. It reads the two columns with code of its own, which knows only plain values.
+        |
+        | To reverse it: turn this off and run the command with `decrypt --apply`, which puts every credential back in plain text. Do that
+        | BEFORE publishing the add-on, and before replacing the application key unless the old one stays in APP_PREVIOUS_KEYS.
         */
         'credentials' => [
             'masked' => filter_var(env('GCC_ADMIN_CREDENTIALS_MASKED', false), FILTER_VALIDATE_BOOLEAN),
+            'encrypted' => filter_var(env('GCC_ADMIN_CREDENTIALS_ENCRYPTED', false), FILTER_VALIDATE_BOOLEAN),
         ],
     ],
 
@@ -379,6 +442,19 @@ return [
         // o'clock in Dhaka -- six in the morning in Dubai. The stored moment stays absolute and in the platform's zone, as every other
         // timestamp of this database is; what the market's zone decides is how the operator's wall clock is read and written back to them.
         // The six are the GCC's, none of which observes daylight saving, so no market's schedule moves twice a year.
+        //
+        // A key of this map is a STOREFRONT, which is not its country (docs/gcc/DECISIONS.md: Country, Storefront and Legal Entity are three things). An entry
+        // may name the `country` it stands in, and no entry does: absent, the key is the country, which is what each of the six is. A second shop in a country
+        // is an entry of its own that names that country, under a two-letter code ISO 3166-1 leaves to its users (XA to XZ), so its key fits every column,
+        // header and path that holds one today:
+        //
+        //     'XA' => ['path' => 'sa-wholesale', 'currency' => 'SAR', 'active' => false, 'country' => 'SA', 'name' => '...', 'timezone' => 'Asia/Riyadh'],
+        //
+        // It then has a catalogue, prices, stock, a theme, carts, a cache, a path and orders of its own, and shares what belongs to the country: its addresses,
+        // its selling company, its tax setup, its gateways, its phone and postal rules, its employees and a customer's one wallet there. Which reader decides by
+        // which is registered in tests/Unit/Architecture/EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest.php. The named country must be an entry of
+        // its own here that trades in the same currency, and the default storefront is always a country's own shop; anything else is read as if `country` were
+        // absent, and such a shop stays unable to sell. To take a second shop back, pause it, then set `active` to false: its rows keep its key.
         'countries' => [
             'SA' => ['path' => 'sa', 'currency' => 'SAR', 'active' => true, 'name' => 'Saudi Arabia', 'timezone' => 'Asia/Riyadh'],
             'AE' => ['path' => 'ae', 'currency' => 'AED', 'active' => false, 'name' => 'United Arab Emirates', 'timezone' => 'Asia/Dubai'],
@@ -470,8 +546,7 @@ return [
             // DECIMAL amount and shares none of that arithmetic. `App\Services\Payments\ThreeDecimalGateways` asks the list and the right one of
             // those, in one place.
             //
-            // And the gateway's OWN code must have been moved off its hardcoded hundred. Six sites still hold one, across three gateways, every one of
-            // them an OUTBOUND amount: Bkash, RazorPay and Stripe.
+            // And the gateway's OWN code must have been moved off its hardcoded hundred. Two sites still hold one, both in Stripe.
             // `Tests\Unit\Architecture\NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest` censuses them and fails rather than let one be named here.
             'verified_three_decimal_gateways' => [],
         ],
@@ -827,11 +902,11 @@ return [
             // company (D1-03). Off by default, and the default is the whole point: the account the registry holds for a market takes the
             // payment whichever company it is filed under, which is what every payment on this platform does today.
             //
-            // It is off rather than on because the repository answers the question twice, in opposite directions, and neither answer is
-            // the owner's. `App\Services\Payments\PaymentBelongsToOrder` records in as many words that a market's gateway account MAY
-            // belong to another country's company, and refuses to compare the two at refund time; criterion M2-06 says the selling entity
-            // is what picks the account. Until the owner settles it (Q-D1-1) the switch ships off and nothing changes, because the
-            // alternative is a settlement rule nobody approved deciding where a market's money lands.
+            // Whose account it is, is decided: a separate selling company per country, with its own gateway accounts (docs/gcc/DECISIONS.md).
+            // So `App\Services\Payments\GatewayAccountWriter` files an account under its country's company and under no other, and an account
+            // that was filed elsewhere before that is left where it is until somebody puts it right. The switch is what becomes of the SALES
+            // of such a market in the meantime. It is off because turning it on moves where a running market's money is taken, which follows
+            // an operator reading `gcc:payment-account:list` and is not something a release does by itself.
             //
             // `filter_var` rather than a bare `env()`, like every switch in this section: `env('X', false)` hands back the STRING "false"
             // when somebody writes `GCC_...=false` in an environment file, and a non-empty string is truthy, so a bare read would turn the
@@ -913,10 +988,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Platform admin API (GCC-20, level 1: monitor)
+    | Platform admin API (GCC-20: level 1 monitors, level 2 does the six acts of daily operations)
     |--------------------------------------------------------------------------
     |
-    | Read-only monitoring of every market for the platform owner, signed in with the admin identity and a token of its own (docs/gcc/GCC-20-PLATFORM-ADMIN-API.md).
+    | Every market for the platform owner, signed in with the admin identity and a token of its own (docs/gcc/GCC-20-PLATFORM-ADMIN-API.md). A grant is of level 1, which
+    | reads, unless it was made at level 2 with the owner's approval named; level 3 is not authorised and no route of it exists.
     | Switched off by default: while `enabled` is false every route of the API answers 404 like a route that does not exist, and nothing is read or written.
     | Switched on before its migrations have run, it answers 503. Who may use it is decided by `gcc:platform-admin:grant` on the server, never by a request.
     |
@@ -1018,6 +1094,21 @@ return [
                 'shop_issues_open_critical_count' => 20,
                 'approvals_pending_warning_count' => 5,
                 'approvals_pending_critical_count' => 20,
+                'webhooks_failing_warning_count' => 5,
+                'webhooks_failing_critical_count' => 20,
+            ],
+            // Telling the operators' phones of an alert (L-16). Off by default and with nothing named, and off is the platform of today: the task that looks
+            // for alerts is not on the clock and no push is sent. Three things have to be said before one is, and all three are the owner's: `enabled`;
+            // `severities`, the ones that are sent, separated by commas (info, warning, critical -- any other word names nothing); and `project`, the push
+            // project they are sent through, which is what a transport that sends is built and bound for. The transport bound today sends nothing
+            // (App\Services\PlatformAdmin\PlatformAdminPushIsNotConfigured), so until another is bound nothing leaves this server whatever is written here.
+            // An alert is told once while it stands and not once per run; a push carries the market, the code and a count and nothing else. What was told is
+            // kept in `platform_alert_pushes`, so nothing is sent before `2027_02_21_172600_create_platform_alert_pushes_table` has run. To reverse: set
+            // `enabled` to false. The next run is not made, and an alert that still stands is not told again if it is switched on once more.
+            'push' => [
+                'enabled' => filter_var(env('GCC_PLATFORM_ADMIN_ALERT_PUSH', false), FILTER_VALIDATE_BOOLEAN),
+                'severities' => env('GCC_PLATFORM_ADMIN_ALERT_PUSH_SEVERITIES', ''),
+                'project' => env('GCC_PLATFORM_ADMIN_ALERT_PUSH_PROJECT', ''),
             ],
         ],
     ],
@@ -1042,10 +1133,10 @@ return [
         // live one came from the installation dump), so an installation without the column keys its chains by seller and currency alone — and no writer in the application
         // passes a company yet, so on a live ledger the key is the seller and the currency whatever the column holds.
         //
-        // IT IS NOT YET SAFE TO THROW ON A LEDGER THAT ALREADY HOLDS TWO CURRENCIES. A payout is still drawn on the seller's whole withdrawable amount and its reserve names
-        // no currency, so on a two-currency ledger the reserve lands in the base-currency chain and takes that chain's running balance negative by the amount paid out of the
-        // other, which still advertises money that has gone. A payout drawn per chain, or one that refuses while a seller holds more than one, is the owner's decision and the
-        // gate on throwing this where a second currency is already on the ledger (docs/gcc: E-17.2).
+        // IT IS NOT YET SAFE TO THROW ON A LEDGER THAT ALREADY HOLDS TWO CURRENCIES. A payout is still drawn on the seller's whole withdrawable amount and its reserve names a
+        // currency only while the account holds one, so on a two-currency ledger the reserve lands in the base-currency chain and takes that chain's running balance negative by
+        // the amount paid out of the other, which still advertises money that has gone. A payout drawn per chain, or one that refuses while a seller holds more than one, is the
+        // owner's decision and the gate on throwing this where a second currency is already on the ledger (docs/gcc: E-17.2).
         //
         // AND THE REVERSALS ALREADY ON THE LEDGER HAVE TO BE CHECKED BEFORE IT IS THROWN, which needs only the switch and not two currencies: a refund and the commission
         // reversed with it were labelled with the currency of the ORDER's commission snapshot, which is stamped when the order is placed and falls back to the currency the
@@ -1311,7 +1402,8 @@ return [
             App\Services\Refund\WhenACancellationRefundsTheWallet::MANUAL_AS_TODAY,
         ),
 
-        // Whether a gateway refund is counted in the smallest coin its currency actually has (D2-10, owner's option A of 2026-11-26).
+        // Whether a gateway refund is counted in the smallest coin its currency actually has (D2-10). The rule is the decision "An amount is stored
+        // and compared in its own currency's minor unit (d:614)" in docs/gcc/DECISIONS.md, which covers this row and the two payment rows below.
         // `App\Services\MyFatoorah\RefundService` rounded every refund to two decimals and compared the headroom in whole halalas, which
         // is the riyal's unit. `storefronts.currency.decimals` above says the Kuwaiti dinar, the Bahraini dinar and the Omani rial have
         // THREE (ISO 4217), and MyFatoorah is a Kuwaiti gateway, so two measured defects were reachable rather than theoretical: a refund
@@ -1327,10 +1419,9 @@ return [
         // The places come from `App\Services\Storefront\StorefrontCurrency::decimalsOf()`, the one authority on how many places a currency
         // has and the same one the provider shipments, the Odoo postings and the wallet debit read.
         //
-        // What this deliberately does NOT touch, which is the whole of the owner's option A: `App\Services\MyFatoorah\Money` and every
-        // payment VERIFICATION path keep the behaviour they have today. That class compares the amount that decides whether a payment is
-        // accepted, where an answer that is wrong by a halala releases an order that was underpaid -- a larger money change than this one,
-        // with its own evidence to gather.
+        // What this deliberately does NOT touch: `App\Services\MyFatoorah\Money` and every payment VERIFICATION path. That class compares the
+        // amount that decides whether a payment is accepted, where an answer that is wrong by a halala releases an order that was underpaid,
+        // so it has a row of its own: `payments.myfatoorah_amounts_in_the_currencys_minor_unit`.
         'gateway_refunds_in_the_currencys_minor_unit' => filter_var(
             env('GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT', false),
             FILTER_VALIDATE_BOOLEAN,
@@ -2263,7 +2354,7 @@ return [
     | prints the order id exactly as it does today -- the Saudi invoice is unchanged.
     |
     | Tokens, each replaced once: {series} the company's series key, {number} the number, {number:N} the number zero-padded to N digits,
-    | {year} the year the order was PLACED in, {country} the market it was sold in. A format that names no {number} is not a series and is
+    | {year} the year the order was PLACED in, {country} the country it was sold in. A format that names no {number} is not a series and is
     | ignored. For example `{series}-{year}-{number:6}`.
     |
     */

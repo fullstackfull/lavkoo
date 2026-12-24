@@ -171,6 +171,7 @@
                                         </div>
                                     </div>
                                 </div>
+                                <x-k.step-up id="own-profile" />
                                 <div class="d-flex justify-content-end">
                                     <button type="button" data-id="admin-profile-form"
                                             data-message="{{ translate('want_to_update_admin_info').'?'}}"
@@ -254,6 +255,7 @@
                                         </div>
                                     </div>
                                 </div>
+                                <x-k.step-up id="own-password" />
                                 <div class="d-flex justify-content-end">
                                     <button type="{{ getDemoModeFormButton(type: 'button') }}"
                                             class="btn btn-primary {{ getDemoModeFormButton(type: 'class') }}"

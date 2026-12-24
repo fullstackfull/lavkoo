@@ -87,7 +87,7 @@ class BannerPlacementService
      */
     public function narrowToTheStorefront(Builder $banners): Builder
     {
-        if (StorefrontCatalog::country() === null) {
+        if (StorefrontCatalog::storefront() === null) {
             return $banners;
         }
 
@@ -110,7 +110,7 @@ class BannerPlacementService
     {
         $productIds = $banners->where('resource_type', 'product')->pluck('resource_id')->unique();
 
-        if (StorefrontCatalog::country() === null || $productIds->isEmpty()) {
+        if (StorefrontCatalog::storefront() === null || $productIds->isEmpty()) {
             return $banners;
         }
 

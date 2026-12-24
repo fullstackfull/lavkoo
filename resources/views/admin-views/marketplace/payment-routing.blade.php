@@ -90,7 +90,7 @@
                                         <td>{{ $r->gateway_code }}</td>
                                         <td><span class="k-badge k-badge--{{ $r->action === 'hide' ? 'danger' : 'success' }}">{{ translate($r->action) }}</span></td>
                                         <td class="fs-12">
-                                            @if($r->min_amount !== null || $r->max_amount !== null){{ translate('amount') }}: {{ $r->min_amount !== null ? number_format((float)$r->min_amount,0) : '0' }}–{{ $r->max_amount !== null ? number_format((float)$r->max_amount,0) : '∞' }}@endif
+                                            @if($r->min_amount !== null || $r->max_amount !== null){{ translate('amount') }}: {{ amountWithCode(amount: $r->min_amount, currencyCode: $limitCurrencies[$r->id]) }}–{{ $r->max_amount !== null ? amountWithCode(amount: $r->max_amount, currencyCode: $limitCurrencies[$r->id]) : '∞' }}@endif
                                             @if($r->country) · {{ translate('to') }} {{ $r->country }}@endif
                                             @if($r->storefront) · {{ translate('in') }} {{ $r->storefront }}@endif
                                             @if($r->min_amount === null && $r->max_amount === null && !$r->country && !$r->storefront)<span class="text-muted">{{ translate('Always') }}</span>@endif

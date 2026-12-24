@@ -329,6 +329,7 @@ class PlatformWalletChainTest extends OrderPipelineTestCase
         'app/Models/AdminWallet.php' => 'the model, which declares the two key columns fillable',
         'app/Repositories/AdminWalletRepository.php' => 'the repository the chain-aware readers and writers go through',
         'app/Services/Marketplace/PlatformWalletChain.php' => 'the chain itself: the one place that says which row an amount belongs to',
+        'app/Services/Money/WhatABalanceIsCountedIn.php' => 'reads which currencies opened a row of their own, for the label of the dashboard card, and no amount',
         'app/Services/Settlement/DeliverySettlement.php' => 'the one booking of the platform’s share of a delivered order, which both the panels and the APIs now call',
         'app/Traits/InstallationTrail.php' => 'NOT routed, and right not to be: it opens the installation’s own unlabelled row, which IS the base chain, at install time and never again',
         'app/Traits/OrderEditManager.php' => 'the pending amount of a due payment paid from the wallet',

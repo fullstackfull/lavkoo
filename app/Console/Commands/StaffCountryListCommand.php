@@ -14,7 +14,7 @@ class StaffCountryListCommand extends Command
     protected $signature = 'gcc:staff-country:list
         {admin_id? : The id of one employee. Leave it out to list everyone who has a country}';
 
-    protected $description = 'Show the countries employees work with, what they come to, and whether they are enforced. Read only';
+    protected $description = 'Show the countries employees work with, the role a country names, what they come to, and whether they are enforced. Read only';
 
     public function handle(StaffCountryAssignments $assignments, StaffCountryScope $scope): int
     {
@@ -42,14 +42,17 @@ class StaffCountryListCommand extends Command
         return self::SUCCESS;
     }
 
-    /** @param list<array{admin_id: int, name: string|null, role_id: int|null, stored: list<string>}> $scopes */
+    /** @param list<array{admin_id: int, name: string|null, role_id: int|null, stored: list<string>, roles: array<string, string>}> $scopes */
     private function describeAll(StaffCountryScope $scope, array $scopes): void
     {
-        $this->table(['Admin', 'Name', 'Stored', 'Works with'], array_map(fn (array $row): array => [
+        $this->table(['Admin', 'Name', 'Stored', 'Works with', 'Role of a country'], array_map(fn (array $row): array => [
             $row['admin_id'],
             $row['name'] ?? '(no such admin)',
             implode(', ', $row['stored']),
             $this->worksWith(scope: $scope, row: $row),
+            $row['roles'] === []
+                ? 'their own'
+                : implode('; ', array_map(static fn (string $country, string $role): string => "{$country}: {$role}", array_keys($row['roles']), $row['roles'])),
         ], $scopes));
 
         foreach ($scopes as $row) {
@@ -77,6 +80,7 @@ class StaffCountryListCommand extends Command
         }
 
         $this->line("{$label} works with " . $this->worksWith(scope: $scope, row: $row) . '.');
+        $this->sayTheRolesOf(assignments: $assignments, adminId: $adminId);
         $this->flagValuesThatGrantNothing(scope: $scope, row: $row);
     }
 

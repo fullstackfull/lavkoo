@@ -9,20 +9,20 @@ use Illuminate\Database\Eloquent\Model;
  */
 class PlatformAdminGrant extends Model
 {
-    /** Read-only monitoring. The level everything in this API is reached at today; a later level includes it. */
+    /** Read-only monitoring: every read that asks for no level of its own, and the operator's own session. A later level includes it. */
     public const LEVEL_MONITOR = 1;
 
     /**
-     * Daily operations (GCC-20 level 2), **authorised by the owner on 2026-12-20 and BUILT BY NOTHING YET.** The decision and its exact words are
-     * in `docs/gcc/DECISIONS.md`; they are not repeated here, because application source is not where a sentence a native reader owns belongs.
+     * Daily operations (GCC-20 level 2), **authorised by the owner on 2026-12-20**. The decision and its exact words are in `docs/gcc/DECISIONS.md`;
+     * they are not repeated here, because application source is not where a sentence a native reader owns belongs.
      *
-     * A grant may now carry it, and carrying it buys exactly what level 1 buys, because **no route and no answer of this API reads the level as a
-     * permission** -- which is the property `LevelsTwoAndThreeAreNotBuiltTest` pins and which this constant does not touch. It exists so that the
-     * operator who will hold the first level-2 action can be given their row BEFORE that action is written, rather than the grant path being changed
-     * in the same breath as the first write: two changes, two reviews.
+     * Six acts are built behind it, and the level is one of the three things each asks for: the routes of `routes/rest_api/platform_admin.php` that
+     * carry `platform_admin_level:2` also carry a capability of their own ({@see CAPABILITIES_OF_DAILY_OPERATIONS}), which no grant holds unless it
+     * names it, and a second factor proved minutes before. So a grant at this level that names none of them reads what level 1 reads and does nothing.
+     * It is written only by `gcc:platform-admin:grant`, and only with `--owner-approval` saying where the owner's approval of it is written.
      *
      * Level 3 (critical actions) is NOT here on purpose. The owner authorised level 2 ALONE, so {@see LEVELS_THAT_MAY_BE_GRANTED} refuses 3 exactly as
-     * it refused 2 until today, and GCC-20 says of level 3: "Do not turn these on in the discovery task."
+     * it refused 2 until that day, and GCC-20 says of level 3: "Do not turn these on in the discovery task."
      */
     public const LEVEL_DAILY_OPERATIONS = 2;
 

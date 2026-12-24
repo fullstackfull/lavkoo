@@ -1,0 +1,11 @@
+{
+    "status": 404,
+    "body": {
+        "errors": [
+            {
+                "code": "alert_not_found",
+                "message": "That alert is not among the ones raised for you right now."
+            }
+        ]
+    }
+}

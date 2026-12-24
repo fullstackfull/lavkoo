@@ -117,6 +117,22 @@ class MarketAccountReconcilerTest extends TestCase
         $this->assertSame('29.5', $check->facts['difference']);
     }
 
+    /** A ledger row names the shop the money moved in and the account names the country, so a country's account is held against the movements of every shop there. */
+    public function test_the_accounts_of_a_country_hold_what_every_shop_in_it_moved(): void
+    {
+        $this->runMarketAccountMigration();
+        $this->withMarketAccountsOn();
+        config(['gcc.storefronts.countries.XB' => ['path' => 'kw-outlet', 'currency' => 'KWD', 'active' => true, 'country' => 'KW']]);
+        $this->openAccount(MarketBalanceKind::Wallet, market: 'KW', currencyCode: 'KWD', amount: 60);
+        $this->recordMovement('wallet_transactions', customerId: 1, market: 'KW', credit: 100);
+        $this->recordMovement('wallet_transactions', customerId: 1, market: 'XB', debit: 40);
+
+        $checks = $this->checks();
+
+        $this->assertSame(['held' => '60', 'moved' => '60', 'difference' => '0', 'accounts_in_another_currency' => 0], $this->named($checks, 'wallet accounts by market', 'market KW: the accounts hold what their ledger moved')->facts);
+        $this->assertSame([], array_filter($checks, static fn (CompatibilityCheck $check): bool => str_contains($check->name, 'XB') || $check->failed()), 'the shop has no accounts to ask about, and its movements belong to a market the platform knows');
+    }
+
     public function test_a_market_with_nothing_recorded_passes(): void
     {
         $this->runMarketAccountMigration();

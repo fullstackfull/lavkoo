@@ -476,6 +476,7 @@
                             <input type="hidden" name="return_to_builder" value="{{ $page }}">
                             <input type="text" name="change_note" maxlength="300" class="tb-input"
                                    placeholder="{{ translate('what_changed_optional') }}">
+                            @include('admin-views.theme.partials._publish-channel', ['fieldClass' => 'tb-input'])
                             <button type="submit" class="k-btn k-btn--primary">{{ translate('publish_now') }}</button>
                         </form>
 
@@ -484,6 +485,7 @@
                             <input type="hidden" name="version_id" value="{{ $version->id }}">
                             <input type="hidden" name="return_to_builder" value="{{ $page }}">
                             <input type="datetime-local" name="publish_at" class="tb-input">
+                            @include('admin-views.theme.partials._publish-channel', ['fieldClass' => 'tb-input'])
                             <button type="submit" class="k-btn k-btn--secondary">{{ translate('publish_later') }}</button>
                         </form>
                     @endif
@@ -1076,6 +1078,7 @@
                     var none = document.createElement('option');
                     none.value = '';
                     none.textContent = T.noLinkedBanner;
+                    input.dataset.linked = resolved || '';
                     input.appendChild(none);
                     (field.choices || []).forEach(function (choice) {
                         var node = document.createElement('option');
@@ -1594,6 +1597,12 @@
                     });
                     wrapper.hidden = !visible;
                 });
+            }
+
+            /** The banner this form was opened with. Undefined, and so not sent, where the block has no such field. */
+            function linkedBannerOfTheForm() {
+                var picker = inspector.querySelector('[data-key="banner_id"]');
+                return picker ? picker.dataset.linked : undefined;
             }
 
             function collectSettings() {
@@ -2201,7 +2210,7 @@
 
                 var savedAt = editSequence;
                 var payload = state.blockId
-                    ? {url: root.dataset.urlBlockUpdate, body: {block_id: state.blockId, settings: collectSettings()}}
+                    ? {url: root.dataset.urlBlockUpdate, body: {block_id: state.blockId, settings: collectSettings(), banner_was: linkedBannerOfTheForm()}}
                     : {url: root.dataset.urlUpdate, body: {section_id: state.sectionId, settings: fullSettings()}};
 
                 setStatus(T.saving, 'saving');

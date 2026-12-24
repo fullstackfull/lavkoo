@@ -31,6 +31,13 @@
                 <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('dashboard') }}</span></span>
                 <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="dashboard" aria-label="Pin"></button></div>
             </a>
+            {{-- The marketplace section lists the approvals. Somebody it is not drawn for can still have one to give, or be waiting for one (G-14). --}}
+            @if (app(\App\Services\Approvals\ApprovalInbox::class)->needsItsOwnEntry(admin: auth('admin')->user()))
+                <a class="v2-nav-item {{ Request::is('admin/marketplace/approvals*') ? 'v2-is-active' : '' }}" data-item="approvals" href="{{ route('admin.marketplace.approvals.index') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('approvals') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="approvals" aria-label="Pin"></button></div>
+                </a>
+            @endif
             @if (Helpers::module_permission_check('pos'))
                 <a class="v2-nav-item {{ Request::is('admin/pos*') ? 'v2-is-active' : '' }}" data-item="pos" href="{{ route('admin.pos.index') }}">
                     <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('POS') }}</span></span>
@@ -1060,6 +1067,12 @@
                         <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Payment_Methods') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="payment-methods" aria-label="Pin"></button></div>
                     </a>
+                    @if (app(\App\Services\Payments\GatewayAccountRegistry::class)->isEnabled())
+                        <a class="v2-nav-item {{ Request::is('admin/third-party/payment-method/accounts') ? 'v2-is-active' : '' }}" data-item="gateway-accounts" href="{{ route('admin.third-party.payment-method.accounts.index') }}">
+                            <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('gateway_accounts_of_the_companies') }}</span></span>
+                            <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="gateway-accounts" aria-label="Pin"></button></div>
+                        </a>
+                    @endif
                     <a class="v2-nav-item {{ (Request::is('admin/third-party/firebase-configuration/setup') || Request::is('admin/third-party/firebase-configuration/authentication')) ? 'v2-is-active' : '' }}" data-item="firebase" href="{{ route('admin.third-party.firebase-configuration.setup') }}">
                         <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Firebase') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="firebase" aria-label="Pin"></button></div>

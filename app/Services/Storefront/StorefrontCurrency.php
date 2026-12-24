@@ -40,7 +40,10 @@ final class StorefrontCurrency
      * has not been given its own limits still answers 0, so nothing changes until an operator sets them -- and whether a market's wallet is
      * OPEN at all is still `wallet_status` and `add_funds_to_wallet`, which are not settable here: a limit on a closed wallet is never read.
      */
-    public const STOREFRONT_AMOUNTS = ['minimum_order_amount', 'free_delivery_over_amount', 'minimum_add_fund_amount', 'maximum_add_fund_amount'];
+    public const STOREFRONT_AMOUNTS = ['minimum_order_amount', 'free_delivery_over_amount', ...self::TOP_UP_LIMITS];
+
+    /** The limits of a top-up, which belong to the wallet and so to the COUNTRY: a customer has one wallet there, whichever of its shops they are in. */
+    public const TOP_UP_LIMITS = ['minimum_add_fund_amount', 'maximum_add_fund_amount'];
 
     /**
      * The settings that open the wallet. A customer has one balance, kept in the platform's money, until the balances are per market (GCC-15), so nothing may be
@@ -112,7 +115,7 @@ final class StorefrontCurrency
 
     /**
      * The value a storefront gives to a business setting, or null while the platform's own value stands. The storefront is the one whose
-     * products the request sees (StorefrontCatalog::country()), so a price is never shown in a currency other than its catalog's: a panel,
+     * products the request sees (StorefrontCatalog::storefront()), so a price is never shown in a currency other than its catalog's: a panel,
      * a seller API, a queue and a console command, which see every country, read the platform settings.
      */
     public function override(string $setting): string|int|null
@@ -125,16 +128,21 @@ final class StorefrontCurrency
             return $this->orderSettingOf(setting: $setting, currency: $this->orderCurrency);
         }
 
-        $storefront = $this->inForce();
+        $served = $this->inForce();
 
-        if ($storefront === null) {
+        if ($served === null) {
             return null;
         }
 
+        $currency = $served['currency'];
+
+        // A minimum order and a free delivery are the shop's own. A top-up limit and the points programme are the COUNTRY's: a customer has one wallet
+        // and one count of points there (docs/gcc/DECISIONS.md), whichever of its shops they are in.
         return match ($setting) {
-            'system_default_currency', 'currency_model', 'decimal_point_settings' => $this->currencySettingOf(setting: $setting, currency: $storefront['currency']),
-            'minimum_order_amount', 'free_delivery_over_amount', 'minimum_add_fund_amount', 'maximum_add_fund_amount' => $this->amountOf(country: $storefront['country'], setting: $setting, currencyCode: $storefront['currency']->code),
-            'loyalty_point_status', 'loyalty_point_item_purchase_point', 'loyalty_point_exchange_rate', 'loyalty_point_minimum_point' => $this->loyaltySettingOf(country: $storefront['country'], setting: $setting, currencyCode: $storefront['currency']->code),
+            'system_default_currency', 'currency_model', 'decimal_point_settings' => $this->currencySettingOf(setting: $setting, currency: $currency),
+            'minimum_order_amount', 'free_delivery_over_amount' => $this->amountOf(owner: $served['storefront'], setting: $setting, currencyCode: $currency->code),
+            'minimum_add_fund_amount', 'maximum_add_fund_amount' => $this->amountOf(owner: $served['country'], setting: $setting, currencyCode: $currency->code),
+            'loyalty_point_status', 'loyalty_point_item_purchase_point', 'loyalty_point_exchange_rate', 'loyalty_point_minimum_point' => $this->loyaltySettingOf(country: $served['country'], setting: $setting, currencyCode: $currency->code),
             default => self::NEUTRAL_AMOUNT,
         };
     }
@@ -192,6 +200,15 @@ final class StorefrontCurrency
         } finally {
             $this->orderCurrency = $previous;
         }
+    }
+
+    /**
+     * Runs the callback in one named currency, for amounts that are kept in it and belong to no order: what is on a seller's account. They stand in it as
+     * the amounts of an order stand in the order's, so it is put in force the same way, whatever the switch says and whether or not it may still be sold in.
+     */
+    public function withinCurrency(string $currencyCode, Closure $callback): mixed
+    {
+        return $this->withinOrderCurrency(order: ['currency_code' => $currencyCode, 'currency_rate' => 1], callback: $callback);
     }
 
     /**
@@ -322,20 +339,31 @@ final class StorefrontCurrency
     }
 
     /**
-     * The storefront other than the default one that the request, or the market a panel runs a callback in, is served from, whatever the state of its money: the
-     * tax follows it even while the currency switch is off or the storefront has no active currency, because the platform's tax is the Saudi one and is never a
-     * substitute for another country's. Null for the default storefront, for a request that serves none and while storefronts are off.
+     * The storefront in ANOTHER COUNTRY than the default one's that the request, or the market a panel runs a callback in, is served from, whatever the state of its
+     * money: the tax follows it even while the currency switch is off or the storefront has no active currency, because the platform's tax is the Saudi one and is
+     * never a substitute for another country's. Null for the default storefront, for a request that serves none and while storefronts are off.
+     *
+     * Null as well in a second shop of the default storefront's own country. The platform's settings ARE that country's: how its money is stored and shown, its
+     * wallet, its points and its tax. Were its amounts kept in any other way, the one wallet a customer has in the country could not pay for them.
      */
     public function storefrontInForce(): ?string
     {
         $resolver = StorefrontResolver::fromConfig();
-        $country = $this->market ?? StorefrontCatalog::country();
+        $storefront = $this->market ?? StorefrontCatalog::storefront();
 
-        if ($country === null || $country === $resolver->defaultCountry() || !$resolver->isEnabled() || !in_array($country, $resolver->configuredCountries(), true)) {
+        if ($storefront === null || !$resolver->isEnabled() || !in_array($storefront, $resolver->configuredCountries(), true)) {
             return null;
         }
 
-        return $country;
+        return $resolver->countryOf($storefront) === $resolver->defaultCountry() ? null : $storefront;
+    }
+
+    /** The country {@see storefrontInForce()} stands in, which is what a rule of the COUNTRY is read by: its tax setup, its top-up limits and its points programme. */
+    public function countryInForce(): ?string
+    {
+        $storefront = $this->storefrontInForce();
+
+        return $storefront === null ? null : StorefrontCountry::of($storefront);
     }
 
     /**
@@ -435,6 +463,27 @@ final class StorefrontCurrency
     }
 
     /**
+     * The code of the currency the PLATFORM sells in, whatever market the request is served from, or null where none is named.
+     *
+     * For what is typed on a screen that sees every country and read again inside one of them: `system_default_currency` is a setting a market
+     * overrides, so inside a Kuwaiti request it answers the dinar.
+     */
+    public function platformCurrencyCode(): ?string
+    {
+        $this->readsThePlatform = true;
+
+        try {
+            $defaultCurrency = (int) getWebConfig('system_default_currency');
+        } finally {
+            $this->readsThePlatform = false;
+        }
+
+        $this->currenciesTableExists ??= Schema::hasTable('currencies');
+
+        return $this->currenciesTableExists ? Currency::query()->find($defaultCurrency)?->code : null;
+    }
+
+    /**
      * Whether the platform shows as many decimals as a currency needs.
      *
      * The operator-facing surfaces -- both panels and the seller API -- see every country, so they read the PLATFORM's
@@ -492,7 +541,7 @@ final class StorefrontCurrency
         $resolver = StorefrontResolver::fromConfig();
         $code = strtoupper($country);
 
-        if ($code !== $resolver->defaultCountry()) {
+        if ($this->tradesInOwnCurrency($code)) {
             return in_array($code, $resolver->configuredCountries(), true) ? $this->activeCurrency($resolver->currencyOf($code)) : null;
         }
 
@@ -530,6 +579,18 @@ final class StorefrontCurrency
     public function decimalsOf(string $currencyCode): int
     {
         return $this->configuredDecimalsOf($currencyCode) ?? self::DEFAULT_DECIMALS;
+    }
+
+    /**
+     * How many decimals a figure WORKED OUT in a currency keeps: a commission, a line of a statement, a total. The currency's own, and never fewer
+     * than the two the platform has always kept (C-15, d:146).
+     *
+     * `decimalsOf()` says how small the coin of a currency is. This says where a figure may be cut, and the floor is what leaves every figure of a
+     * two-decimal currency the figure it is, whatever the configuration names. A code nobody names answers two.
+     */
+    public function decimalsKeptIn(?string $currencyCode): int
+    {
+        return max(self::DEFAULT_DECIMALS, $this->decimalsOf(trim((string) $currencyCode)));
     }
 
     /** The decimals the configuration names for a currency (ISO 4217 gives the dinar and the rial three), or null where it names none. */
@@ -578,7 +639,7 @@ final class StorefrontCurrency
     private function statusOf(string $country, string $currencyCode): string
     {
         if (!$this->tradesInOwnCurrency($country)) {
-            return 'default storefront: the platform currency settings stand';
+            return (StorefrontCountry::isASecondShop($country) ? "default storefront's country" : 'default storefront') . ': the platform currency settings stand';
         }
 
         $this->currenciesTableExists ??= Schema::hasTable('currencies');
@@ -604,33 +665,33 @@ final class StorefrontCurrency
         return $this->orderCurrency ?? $this->inForce()['currency'] ?? null;
     }
 
-    /** @return array{country: string, currency: Currency}|null the storefront whose money is in force and its currency, or null while the platform's settings stand */
+    /** @return array{storefront: string, country: string, currency: Currency}|null the storefront whose money is in force, its country and its currency, or null while the platform's settings stand */
     private function inForce(): ?array
     {
         if (!(bool) config('gcc.storefronts.currency.enabled')) {
             return null;
         }
 
-        $country = $this->storefrontInForce();
+        $storefront = $this->storefrontInForce();
 
-        if ($country === null) {
+        if ($storefront === null) {
             return null;
         }
 
-        $currency = $this->activeCurrency(StorefrontResolver::fromConfig()->currencyOf($country));
+        $currency = $this->activeCurrency(StorefrontResolver::fromConfig()->currencyOf($storefront));
 
-        return $currency === null ? null : ['country' => $country, 'currency' => $currency];
+        return $currency === null ? null : ['storefront' => $storefront, 'country' => StorefrontCountry::of($storefront), 'currency' => $currency];
     }
 
     /**
-     * What an operator gave one storefront for an amount, verbatim, or the neutral value. The row counts only while it is tagged with the currency the
-     * storefront is configured to trade in (a row written for another currency is ignored, never converted) and the amount is a plain number that is not
-     * negative; anything else reads as nothing given. getWebConfig reads the row through the settings cache like any other setting, and the row's name is
+     * What an operator gave one storefront, or the country it stands in, for an amount, verbatim, or the neutral value. The row counts only while it is tagged
+     * with the currency the storefront is configured to trade in (a row written for another currency is ignored, never converted) and the amount is a plain
+     * number that is not negative; anything else reads as nothing given. getWebConfig reads the row through the settings cache like any other setting, and the row's name is
      * not in OVERRIDDEN_SETTINGS, so it cannot ask itself.
      */
-    private function amountOf(string $country, string $setting, string $currencyCode): string
+    private function amountOf(string $owner, string $setting, string $currencyCode): string
     {
-        $row = getWebConfig(self::amountRowName($country));
+        $row = getWebConfig(self::amountRowName($owner));
 
         return is_array($row) && strcasecmp((string) ($row['currency'] ?? ''), $currencyCode) === 0
             ? $this->plainAmount($row[$setting] ?? null) ?? self::NEUTRAL_AMOUNT
@@ -670,9 +731,10 @@ final class StorefrontCurrency
         return preg_match('/^\d+(\.\d+)?$/', $text) === 1 ? $text : null;
     }
 
+    /** Whether a storefront's money is its own and not the platform's: the platform's is the money of the default storefront's country, so of every shop there. */
     private function tradesInOwnCurrency(string $country): bool
     {
-        return strtoupper($country) !== StorefrontResolver::fromConfig()->defaultCountry();
+        return StorefrontCountry::of($country) !== StorefrontResolver::fromConfig()->defaultCountry();
     }
 
     private function activeCurrency(string $currencyCode): ?Currency

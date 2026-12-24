@@ -5,6 +5,7 @@ namespace Tests\Support;
 use App\Models\Admin;
 use App\Services\AuditLogger;
 use App\Services\Staff\StaffCountryScope;
+use DateTimeInterface;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -24,10 +25,11 @@ trait BuildsStaffScopeWorld
 {
     private const STAFF_SCOPE_MIGRATION = '2026_11_28_100000_create_admin_country_scopes_table.php';
 
-    /** The grant trail on a scope row (G1-14) and the audit trail every grant writes a line to (G1-08). */
+    /** The grant trail on a scope row (G1-14), the audit trail every grant writes a line to (G1-08) and the role a row may name for its country (g:254). */
     private const STAFF_TRAIL_MIGRATIONS = [
         '2026_12_29_100000_create_audit_logs_and_name_the_market_each_line_concerns.php',
         '2026_12_29_100100_add_grant_trail_to_admin_country_scopes.php',
+        '2027_02_21_140700_let_a_staff_country_scope_name_a_role.php',
     ];
 
     protected function buildStaffAdminTables(): void
@@ -421,9 +423,39 @@ trait BuildsStaffScopeWorld
         }
     }
 
+    /** One country held under a role of its own, or under none. Written as it is given: a test may hand over a role no command would accept. */
+    protected function giveCountryWithRole(int $adminId, string $country, ?int $roleId, ?DateTimeInterface $expiresAt = null): void
+    {
+        DB::table('admin_country_scopes')->insert([
+            'admin_id' => $adminId, 'country' => $country, 'admin_role_id' => $roleId, 'expires_at' => $expiresAt, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    /** @param list<string> $modules */
+    protected function insertStaffRole(int $id, array $modules, int $status = 1): void
+    {
+        // The column holds 191 characters, and MariaDB refuses the name of a role with every module where SQLite keeps it.
+        $name = mb_substr(implode(' and ', $modules), 0, 150);
+        DB::table('admin_roles')->insert(['id' => $id, 'name' => $name, 'module_access' => json_encode($modules), 'status' => $status]);
+    }
+
+    /** An employee whose own role holds these modules. The role takes the id of the employee. */
+    protected function insertStaffEmployee(int $id, array $modules, int $roleStatus = 1): void
+    {
+        $this->insertStaffRole(id: $id, modules: $modules, status: $roleStatus);
+        DB::table('admins')->insert(['id' => $id, 'name' => "Employee {$id}", 'email' => "employee-{$id}@example.test", 'admin_role_id' => $id]);
+    }
+
     protected function switchStaffScopesOn(): void
     {
         config(['gcc.staff.country_scopes' => true]);
+    }
+
+    /** Lets a country row name a role of its own (g:254), on top of the countries themselves. */
+    protected function switchCountryRolesOn(): void
+    {
+        $this->switchStaffScopesOn();
+        config(['gcc.staff.country_roles' => true]);
     }
 
     protected function signInAsStaff(int $adminId): static

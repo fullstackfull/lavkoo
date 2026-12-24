@@ -40,6 +40,7 @@ class StaffScopeEffectiveMarketsTest extends PlatformAdminTestCase
         'platform_admin.sessions.list' => 'the admin\'s own sessions, which belong to no market',
         'platform_admin.markets.view' => 'the list IS the effective markets, already narrowed by the grant and the staff scope; there is nothing to ask for',
         'platform_admin.audit_logs.view' => 'the admin\'s own trail. A restricted admin reads only their own lines, which is a narrowing by ADMIN and not by market',
+        'platform_admin.alerts.entities' => 'the market is the alert\'s own: the id is looked for among the alerts of the effective markets, and another market\'s is not there',
         'platform_admin.devices.list' => 'the devices of this session, whose topics the server itself named from the effective markets',
     ];
 
@@ -293,6 +294,18 @@ class StaffScopeEffectiveMarketsTest extends PlatformAdminTestCase
         $this->assertSame([['critical', 'KW', 'legal_not_ready'], ['warning', 'KW', 'stock_zero'], ['info', 'KW', 'orders_pending_too_long']], $this->alertsOf($kuwait));
         $this->assertSame([['critical', 'AE', 'legal_not_ready'], ['info', 'SA', 'orders_pending_too_long']], $this->alertsOf($others));
         $this->assertSame('restricted', $this->getJson(self::PREFIX . '/alerts', $this->bearer($kuwait))->json('meta.scope'));
+    }
+
+    /** The one read that names an alert and no market: the staff scope still stands between the employee and what the alert of another market counted. */
+    public function test_what_is_behind_an_alert_of_another_market_is_not_there_for_a_narrowed_employee(): void
+    {
+        $capabilities = ['capabilities' => json_encode(PlatformAdminGrant::CAPABILITIES), 'level' => PlatformAdminGrant::LEVEL_DAILY_OPERATIONS];
+        $kuwait = $this->mintToken($this->employeeWithGrant(grantCountries: null, staffCountries: ['KW'], grantOverrides: $capabilities));
+        $saudi = $this->mintToken($this->employeeWithGrant(grantCountries: null, staffCountries: ['SA'], grantOverrides: $capabilities));
+        $pending = collect($this->getJson(self::PREFIX . '/alerts', $this->bearer($kuwait))->json('data'))->firstWhere('code', 'orders_pending_too_long');
+
+        $this->getJson(self::PREFIX . '/alerts/' . $pending['id'], $this->bearer($kuwait))->assertOk()->assertJsonPath('data.market', 'KW');
+        $this->getJson(self::PREFIX . '/alerts/' . $pending['id'], $this->bearer($saudi))->assertNotFound()->assertJsonPath('errors.0.code', 'alert_not_found');
     }
 
     public function test_the_bucket_of_orders_without_a_market_is_for_the_platform_owner_who_is_not_narrowed_only(): void

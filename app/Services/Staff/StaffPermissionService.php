@@ -2,8 +2,6 @@
 
 namespace App\Services\Staff;
 
-use App\Utils\Helpers;
-
 /**
  * The permissions of an employee's SCOPE that a role may hold (G1-11), listed in the role form the way every other module permission is.
  *
@@ -26,8 +24,9 @@ final class StaffPermissionService
         ];
     }
 
+    /** A permission that lifts the country narrowing belongs to no country, so every country of the employee has to hold it (g:254). */
     public static function can(string $permission): bool
     {
-        return Helpers::module_permission_check(mod_name: $permission);
+        return app(StaffModuleAccess::class)->everywhere(admin: auth('admin')->user(), permissions: [$permission]);
     }
 }

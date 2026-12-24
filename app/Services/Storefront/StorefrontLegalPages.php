@@ -89,7 +89,7 @@ final class StorefrontLegalPages
     /** The storefront whose own texts the request is shown, or null when the platform's pages apply: storefronts off, no storefront, the default one. */
     private function countryWithOwnTexts(): ?string
     {
-        $country = StorefrontCatalog::country();
+        $country = StorefrontCatalog::storefront();
 
         return $country !== null && $country !== StorefrontResolver::fromConfig()->defaultCountry() ? $country : null;
     }

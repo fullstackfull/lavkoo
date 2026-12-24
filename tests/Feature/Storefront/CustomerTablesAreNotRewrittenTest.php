@@ -328,12 +328,16 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
         'database/migrations/2026_12_05_100000_add_attribution_to_wallet_and_loyalty_ledgers.php' => ['wallet_transactions', 'loyalty_point_transactions'],
         // H1-11: the country whose account a carrier's credentials are, and whose list a cached city belongs to. Neither is a customer table.
         'database/migrations/2026_12_23_100000_add_country_to_provider_credentials_and_cities.php' => ['integration_settings', 'provider_cities'],
+        // g:342: the company whose books a mapping and a reconciliation belong to. Neither is a customer table.
+        'database/migrations/2027_02_21_151900_add_legal_entity_to_odoo_mappings_and_reconciliations.php' => ['odoo_account_mappings', 'odoo_reconciliations'],
         // m:930: the account of the carrier a shipment travels under, on the shipment, on what the carrier sent and on what it was asked. None is a customer table.
         'database/migrations/2027_02_22_100000_record_the_account_a_shipment_is_sent_under.php' => ['provider_fulfillments', 'provider_fulfillment_events', 'provider_api_logs'],
         // m:930: whose account a carrier's lists are read from, on the five tables that keep them. None is a customer table.
         'database/migrations/2027_02_22_100100_keep_each_accounts_lists_apart.php' => [
             'provider_catalog_items', 'provider_product_mappings', 'provider_sync_states', 'provider_city_aliases', 'provider_city_sync_runs',
         ],
+        // d:144: currency_code and currency_rate on the rest of the tables that hold an order's money. None of the four is a customer table.
+        'database/migrations/2027_03_08_100000_add_order_currency_to_the_rest_of_the_order_money_rows.php' => ['transactions', 'order_taxes', 'order_details_rewards', 'order_edit_histories'],
     ];
 
     /**

@@ -74,7 +74,7 @@ class SetDiscountAction implements AutomationAction
         }
 
         $discountAmount = $type === 'percent' ? $unitPrice * $value / 100 : $value;
-        $priceAfter = round($unitPrice - $discountAmount, 2);
+        $priceAfter = round($unitPrice - $discountAmount, productPriceDecimals($subject));
 
         if ($priceAfter <= 0) {
             return ['ok' => false, 'reason' => 'automation_reason_discount_not_below_price', 'label' => $subject->getRawOriginal('name')];

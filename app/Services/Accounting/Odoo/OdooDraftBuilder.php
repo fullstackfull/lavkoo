@@ -59,7 +59,8 @@ class OdooDraftBuilder
     /** The cost states that may be posted at all. An estimate is not among them, and that is a policy decision, not a bug. */
     private const POSTABLE_STATES = [CostState::Actual, CostState::Reconciled];
 
-    public function forCostEntry(OperationalCostEntry $entry, OdooPreflight $preflight, int $sellerId = 0): OdooDraftResult
+    /** @param int|null $legalEntityId the company whose books the entry is drafted into, or null for the platform-wide ones: whose mapping is looked up */
+    public function forCostEntry(OperationalCostEntry $entry, OdooPreflight $preflight, int $sellerId = 0, ?int $legalEntityId = null): OdooDraftResult
     {
         if (!$preflight->couldBuildAnEntry()) {
             return OdooDraftResult::refused($preflight->readinessCodes());
@@ -78,7 +79,7 @@ class OdooDraftBuilder
             return OdooDraftResult::refused(['odoo_company_was_not_read']);
         }
 
-        $accounts = $this->map->forCostComponent($companyId, $component, $channel, $currency, $sellerId);
+        $accounts = $this->map->forCostComponent($companyId, $component, $channel, $currency, $sellerId, $legalEntityId);
         if ($accounts['missing'] !== []) {
             return OdooDraftResult::refused($accounts['missing']);
         }

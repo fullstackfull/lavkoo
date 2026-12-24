@@ -7,6 +7,15 @@
             </a>
         </li>
 
+        @if (app(\App\Services\Payments\GatewayAccountRegistry::class)->isEnabled())
+            <li class="nav-item">
+                <a class="nav-link {{ Request::is('admin/third-party/payment-method/accounts') ?'active':'' }}"
+                   href="{{ route('admin.third-party.payment-method.accounts.index') }}">
+                    {{ translate('gateway_accounts_of_the_companies') }}
+                </a>
+            </li>
+        @endif
+
         <li class="nav-item">
             <a class="nav-link {{ Request::is('admin/third-party/offline-payment-method/*') ?'active':'' }}"
                href="{{ route('admin.third-party.offline-payment-method.index') }}">

@@ -11,11 +11,15 @@ use App\Http\Controllers\Admin\Fulfillment\M5aznProductsController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
 use App\Models\ProviderCatalogItem;
 use App\Models\ProviderProductMapping;
+use App\Services\Approvals\GuardedAction;
+use App\Services\Approvals\PanelChange;
 use App\Services\Fulfillment\AccountOfThePage;
 use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Storefront\StorefrontResolver;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Routing\Route as RegisteredRoute;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -84,6 +88,21 @@ class ACountrysAccountOnThePanelTest extends CourierShipmentsTestCase
 
         $this->save('m5azn', 'KW', ['enabled' => 1, 'dispatch_enabled' => 1, 'dry_run' => 1])->assertRedirect($page);
         $this->assertTrue($this->accountOf(ProviderCode::M5azn, 'KW')->enabled, 'it is switched on by a second save, once somebody has seen what was stored');
+    }
+
+    /** G-14: who may agree to new keys is asked of the country the account is for, and the platform-wide one's belong to no market. */
+    public function test_a_change_of_an_accounts_keys_names_the_country_whose_people_may_agree_to_it(): void
+    {
+        foreach (['KW' => 'KW', ProviderConnectionManager::PLATFORM_WIDE => null] as $account => $country) {
+            $request = Request::create(route('admin.fulfillment-providers.update', array_filter(['provider' => 'm5azn', AccountOfThePage::FIELD => $account])), 'POST', ['enabled' => 1, 'password' => 'typed-in-the-form']);
+            $request->setRouteResolver(static fn (): RoutingRoute => Route::getRoutes()->match($request));
+
+            $change = app(PanelChange::class)->of(request: $request, action: GuardedAction::CredentialChange);
+
+            $this->assertSame($country, $change->country);
+            $this->assertStringNotContainsString('typed-in-the-form', (string) json_encode($change->facts));
+            $this->assertSame($country, $change->facts['shown'][AccountOfThePage::FIELD] ?? null, 'the approver reads whose account it is');
+        }
     }
 
     /**

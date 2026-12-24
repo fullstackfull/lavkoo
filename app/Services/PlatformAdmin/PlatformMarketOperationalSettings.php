@@ -111,9 +111,9 @@ final class PlatformMarketOperationalSettings
     }
 
     /**
-     * Changes one setting of one market, and answers what it was and what it became.
+     * Changes one setting of one market, and answers what it was and what it became, with the row of the log each of the two is in.
      *
-     * @return array{id: int, market: string, setting: string, from: ?string, to: ?string}
+     * @return array{id: int, market: string, setting: string, from: ?string, to: ?string, replaces: ?int}
      *
      * @throws PlatformAdminApiException
      */
@@ -153,6 +153,7 @@ final class PlatformMarketOperationalSettings
             'setting' => $setting,
             'from' => $was?->value === null ? null : (string) $was->value,
             'to' => $value,
+            'replaces' => $was === null ? null : (int) $was->id,
         ];
     }
 

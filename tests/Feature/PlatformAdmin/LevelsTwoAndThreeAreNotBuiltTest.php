@@ -10,9 +10,9 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * Levels 2 and 3 of GCC-20 -- the write actions, their dual approval and the store-status switch -- are NOT built, and each action class needs the
- * owner's separate authorization before one is (charter s.5, L-15). This file is what makes waiting safe: it pins the three ways the API is closed
- * today, so that the day one of them is opened it has to be opened on purpose.
+ * Level 3 of GCC-20 -- the critical actions, their dual approval and the store-status switch -- is NOT built, and it needs the owner's separate
+ * authorization before one of it is (charter s.5, L-15). Level 2, daily operations, was authorised on 2026-12-20 and is built: six acts, no more. This
+ * file is what makes waiting safe: it pins the three ways the API is closed, so that the day one of them is opened it has to be opened on purpose.
  *
  *  1. **Only levels 1 and 2 can be granted, and level 3 cannot.** The console refuses any other level, and so does the service it calls, whoever calls
  *     it. Level 2 became grantable on 2026-12-20, when the owner authorised that class alone, and its first actions were built after that -- two
@@ -24,11 +24,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
  *     than read as "higher than 2", which is the stronger property and the one this file now pins: a level nobody implemented buys nothing, anywhere.
  *     Every READ of the monitoring class is still answered byte for byte the same whatever such a row says, and `GET /me` still reports the level,
  *     which is the truth the shell is entitled to.
- *  3. **A route that changes business data must carry the step-up AND the level.** TEN routes change anything today. Eight of them change a session, a
- *     sign-in or this phone and never business data ({@see SESSION_AND_DEVICE_WRITES}); the ninth and tenth are the acts of daily operations the owner
- *     authorised, and each carries its own capability, `platform_admin_level:2` and a second factor proved minutes ago. A write that changed business
- *     data with none of those would be a level-2 or level-3 action let through on an unlocked phone, so it is refused here rather than noticed in
- *     review. (The figure read NINE until 2026-12-20, when the eight were counted from the route file rather than carried.)
+ *  3. **A route that changes business data must carry the step-up AND the level.** FOURTEEN routes change anything today. Eight of them change a
+ *     session, a sign-in or this phone and never business data ({@see SESSION_AND_DEVICE_WRITES}); the other six are the acts of daily operations the
+ *     owner authorised ({@see ACTS_OF_DAILY_OPERATIONS}), and each carries its own capability, `platform_admin_level:2` and a second factor proved
+ *     minutes ago. A write that changed business data with none of those would be a level-2 or level-3 action let through on an unlocked phone, so it
+ *     is refused here rather than noticed in review. The two lists are compared with the route file whole, and that is what holds the count.
  *
  * None of this decides anything the owner is owed: it holds the door shut at level 3 and names who opens it.
  *
@@ -105,7 +105,10 @@ class LevelsTwoAndThreeAreNotBuiltTest extends PlatformAdminTestCase
         $this->assertSame(0, DB::table('platform_admin_grants')->count(), 'a refused level wrote no grant');
 
         foreach (PlatformAdminGrant::LEVELS_THAT_MAY_BE_GRANTED as $level) {
-            $granted = $service->grant(adminId: $this->makeAdmin()['id'], countries: ['KW'], level: $level);
+            // Every level above monitoring is approved in writing, and the service asks where; monitoring is not, and refuses to be told
+            // ({@see AGrantAboveMonitoringNamesTheOwnersApprovalTest}).
+            $approval = $level === PlatformAdminGrant::LEVEL_MONITOR ? null : 'docs/gcc/DECISIONS.md, 2026-12-20';
+            $granted = $service->grant(adminId: $this->makeAdmin()['id'], countries: ['KW'], level: $level, ownerApproval: $approval);
             $this->assertSame($level, (int) $granted->level, "level {$level} is one of the two that may be granted");
         }
 

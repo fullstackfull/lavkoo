@@ -33,24 +33,19 @@ use function App\Utils\payment_gateways;
  * only recognise the conventional `payment/<gateway>/pay` entry path, so a gateway registered under some
  * other shape — `payment/bkash/make-payment` is the existing example — is not seen there.
  *
- * Four disagreements exist today and are PINNED rather than fixed, because changing a payment route, the
- * trait a deleted add-on restores or a currency table needs the security or financial owner: `liqpay`
- * (its route-map path is not the path the application registers), `mercadopago_pix` (routed, priced
- * nowhere), `cinetpay` (priced, routed nowhere, and in no other file in the repository) and the four keys
- * app/Traits/Payment.txt never gained. Each is a named constant below with a message saying what to do
- * when it is put right.
+ * Three disagreements exist today and are PINNED rather than fixed, because changing the trait a deleted
+ * add-on restores or a currency table needs the security or financial owner: `mercadopago_pix` (routed,
+ * priced nowhere), `cinetpay` (priced, routed nowhere, and in no other file in the repository) and the four
+ * keys app/Traits/Payment.txt never gained. Each is a named constant below with a message saying what to do
+ * when it is put right. A fourth was `liqpay`, whose route-map path the application did not register; it
+ * registers it now, and that pin is an empty list so that the next one of its kind has a place to be named.
  */
 class GatewayRegistryConsistencyTest extends TestCase
 {
     use RefusesToTouchALiveDatabase;
 
-    /**
-     * `liqpay` is in both default gateway lists, so an operator can switch it on and a customer can
-     * pick it, but Payment::generate_link sends that customer to `payment/liqpay/pay` while
-     * routes/web/routes.php registers `payment/liqpay/payment`. The customer gets a 404 instead of a
-     * payment page. On main as well as here; recorded for the owner, not fixed.
-     */
-    private const DEFAULT_GATEWAYS_WHOSE_ROUTE_IS_NOT_REGISTERED = ['liqpay'];
+    /** Every gateway an operator can switch on and a customer can pick starts at an address that is registered. */
+    private const DEFAULT_GATEWAYS_WHOSE_ROUTE_IS_NOT_REGISTERED = [];
 
     /**
      * `mercadopago_pix` is in the route map and nowhere else at all — no currency entry, no default-list

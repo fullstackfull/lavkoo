@@ -7,8 +7,15 @@
                 "severity": "info",
                 "market": "SA",
                 "code": "orders_pending_too_long",
+                "count": 1,
                 "message": "1 order in SA has been pending for more than 24 hours.",
                 "deep_link": "markets/SA",
+                "leads_to": [
+                    {
+                        "kind": "order",
+                        "link": "orders?market=SA&condition=pending_too_long"
+                    }
+                ],
                 "generated_at": "2026-11-17T06:00:00Z",
                 "acknowledged": {
                     "id": 1,
@@ -22,8 +29,15 @@
                 "severity": "info",
                 "market": "KW",
                 "code": "orders_pending_too_long",
+                "count": 1,
                 "message": "1 order in KW has been pending for more than 24 hours.",
                 "deep_link": "markets/KW",
+                "leads_to": [
+                    {
+                        "kind": "order",
+                        "link": "orders?market=KW&condition=pending_too_long"
+                    }
+                ],
                 "generated_at": "2026-11-17T06:00:00Z",
                 "acknowledged": null
             }

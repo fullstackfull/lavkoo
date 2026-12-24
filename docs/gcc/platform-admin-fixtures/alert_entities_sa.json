@@ -1,0 +1,28 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "alert_id": "ec9a46872bbdb300",
+            "alert_code": "orders_pending_too_long",
+            "market": "SA",
+            "severity": "info",
+            "count": 1,
+            "entities": [
+                {
+                    "kind": "order",
+                    "id": 12,
+                    "market": "SA",
+                    "link": "orders?market=SA&condition=pending_too_long&id=12"
+                }
+            ],
+            "generated_at": "2026-11-17T06:00:00Z"
+        },
+        "meta": {
+            "page": 1,
+            "per_page": 25,
+            "total": 1,
+            "has_more": false,
+            "withheld": []
+        }
+    }
+}

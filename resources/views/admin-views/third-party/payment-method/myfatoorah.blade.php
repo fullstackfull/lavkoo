@@ -204,6 +204,7 @@
                                 </div>
                             @endif
 
+                            <x-k.step-up id="myfatoorah-settings" action="credential_change" />
                             <div class="d-flex gap-2 mt-4">
                                 <button type="submit" class="btn btn-primary">{{ translate('save') }}</button>
                             </div>
@@ -439,6 +440,8 @@
                                                     <input type="text" name="comment" class="form-control form-control-sm" maxlength="200">
                                                 </div>
                                                 <div class="col-md-4">
+                                                    <x-k.step-up :id="'refund-' . $attempt->id" />
+                                                    <x-k.second-approver :id="'refund-' . $attempt->id" :asks="$asksASecondPerson[$attempt->id]" />
                                                     <button class="btn btn-sm btn-danger" type="submit">{{ translate('request_refund') }}</button>
                                                     <small class="text-muted d-block mt-1">
                                                         {{ translate('myfatoorah_reviews_refunds_before_executing_them_stock_is_not_returned_by_this') }}.

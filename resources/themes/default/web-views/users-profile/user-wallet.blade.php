@@ -177,7 +177,7 @@
                                                            required step="any"
                                                            placeholder="{{ translate('ex') }}: {{ webCurrencyConverter(amount: 500) }}">
                                                     <input type="hidden" value="web" name="payment_platform" required>
-                                                    <input type="hidden" value="{{ request()->url() }}"
+                                                    <input type="hidden" value="{{ url()->current() }}"
                                                            name="external_redirect_link" required>
                                                 </div>
 

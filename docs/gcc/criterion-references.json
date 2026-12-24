@@ -2,6 +2,7 @@
     "prefix_length": 60,
     "references": {
         "docs/gcc/DECISIONS.md": {
+            "a:211": "A Storefront has an identity distinct from its Country (The ",
             "a:234": "Ledgers, coupons, banners, shipping methods, flash deals and",
             "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar",
             "a:576": "A second account for the same canonical number is refused in",
@@ -32,8 +33,13 @@
             "e:48": "Points earned on a KW order leave the SA points balance unch",
             "e:49": "Converting KW points credits only the KW wallet at the KW ex",
             "f:47": "A publish in AE does not clear SA's cached theme, and does n",
+            "f:71": "Web and app can be published separately for one storefront (",
+            "g:254": "The same employee holds module permissions per country (role",
+            "g:255": "An employee is scoped by legal entity as well as by country ",
+            "g:297": "A critical admin action (role or module change, staff-scope ",
             "g:341": "Legacy gateway and SMS credentials are masked in the admin f",
             "g:342": "A restricted employee reaches only the gateway, channel, pro",
+            "h:105": "An address in each of the other five countries is checked ag",
             "i:113": "The topics Saudi apps already hold keep receiving messages (",
             "i:181": "A marketing send is skipped for a customer with no consent f",
             "i:184": "Withdrawing consent stops the next send of the same schedule",
@@ -44,6 +50,10 @@
             "k:318": "The shipped version clears the live published minimum, so lo",
             "k:467": "How long a sale may wait before the app gives up on it (An o",
             "k:468": "Who may remove a failed sale (An open decision of the financ",
+            "l:231": "Alerts for payment, webhook, integration, oversell and appro",
+            "l:252": "The selected market propagates to exports, mutations and not",
+            "l:329": "A grant of level 2 or 3 can be made only by console with own",
+            "l:330": "Level 2 actions (assign a support issue, request a stock rev",
             "m:1172": "A tested merge order covers the security set and the GCC cha",
             "m:1236": "Document present with Saudi baseline packages and 13 axes wi",
             "m:1387": "Each owner approval precedes the work it enables (**RE-MEASU",
@@ -79,6 +89,15 @@
             "m:353": "The register says no document or PR claims safety while a ri",
             "m:407": "The behaviour changes the release does make are listed for t",
             "m:949": "A feature is classified BEFORE it is designed (The order hel"
+        },
+        "docs/gcc/F-03-THEME-CHANNELS.md": {
+            "f:71": "Web and app can be published separately for one storefront ("
+        },
+        "docs/gcc/GCC-14C-STAFF-COUNTRY-SCOPES.md": {
+            "g:255": "An employee is scoped by legal entity as well as by country "
+        },
+        "docs/gcc/K-09-SELLER-MARKET-SCOPES.md": {
+            "d:146": "KWD, BHD and OMR amounts keep three decimals through order, "
         },
         "docs/gcc/MISSING_CLASSIFICATION.md": {
             "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar"
@@ -385,6 +404,7 @@
             "m:949": "A feature is classified BEFORE it is designed (The order hel"
         },
         "docs/gcc/tracker/axis-a-six-country-base-and-customer-identity.md": {
+            "a:211": "A Storefront has an identity distinct from its Country (The ",
             "a:232": "Cart rows derive their market from the product and show only",
             "a:234": "Ledgers, coupons, banners, shipping methods, flash deals and",
             "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar",
@@ -396,13 +416,17 @@
             "m:905": "Queued jobs, mail, push, scheduled commands and search reind"
         },
         "docs/gcc/tracker/axis-b-catalogue-and-products.md": {
-            "a:234": "Ledgers, coupons, banners, shipping methods, flash deals and"
+            "a:234": "Ledgers, coupons, banners, shipping methods, flash deals and",
+            "b:404": "Old Saudi URLs resolve to the chosen canonical form (301 or "
         },
         "docs/gcc/tracker/axis-c-inventory-and-fulfillment.md": {
             "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar",
             "c:350": "The currency stamped on a provider fulfillment is the order'"
         },
         "docs/gcc/tracker/axis-d-orders-checkout-and-payments.md": {
+            "d:144": "The unit of the stored amounts is explicit and equals the or",
+            "d:146": "KWD, BHD and OMR amounts keep three decimals through order, ",
+            "d:383": "Order creators outside the storefront (admin, vendor, seller",
             "d:424": "A return whose success is not 'true' marks nothing paid and ",
             "d:466": "A BNPL method is offered only where the storefront's account",
             "d:614": "Amounts are stored and compared in each currency's minor uni",
@@ -416,10 +440,19 @@
             "e:377": "The reward is credited to the wallet of the market where the"
         },
         "docs/gcc/tracker/axis-f-themes-and-brand.md": {
-            "f:47": "A publish in AE does not clear SA's cached theme, and does n"
+            "f:47": "A publish in AE does not clear SA's cached theme, and does n",
+            "f:71": "Web and app can be published separately for one storefront ("
+        },
+        "docs/gcc/tracker/axis-g-admin-panel-and-staff-permissions.md": {
+            "g:254": "The same employee holds module permissions per country (role",
+            "g:255": "An employee is scoped by legal entity as well as by country ",
+            "g:297": "A critical admin action (role or module change, staff-scope ",
+            "g:341": "Legacy gateway and SMS credentials are masked in the admin f",
+            "g:342": "A restricted employee reaches only the gateway, channel, pro"
         },
         "docs/gcc/tracker/axis-h-shipping-and-integrations.md": {
-            "c:350": "The currency stamped on a provider fulfillment is the order'"
+            "c:350": "The currency stamped on a provider fulfillment is the order'",
+            "h:105": "An address in each of the other five countries is checked ag"
         },
         "docs/gcc/tracker/axis-i-marketing-policies-and-operations.md": {
             "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar",
@@ -427,6 +460,7 @@
             "i:113": "The topics Saudi apps already hold keep receiving messages (",
             "i:181": "A marketing send is skipped for a customer with no consent f",
             "i:184": "Withdrawing consent stops the next send of the same schedule",
+            "i:636": "The marketplace order materializer follows the owner's rule,",
             "i:656": "A storefront the server marks sellable may sell; a non-Saudi",
             "i:660": "The cart and checkout screens show the notice and disable Pr"
         },
@@ -434,10 +468,15 @@
             "d:466": "A BNPL method is offered only where the storefront's account"
         },
         "docs/gcc/tracker/axis-k-flutter-seller-app.md": {
+            "g:254": "The same employee holds module permissions per country (role",
             "k:413": "Shop banner and logo rules in registration and shop update d",
             "k:484": "Pausing one market does not replace the whole seller app (By"
         },
         "docs/gcc/tracker/axis-l-gcc-20-super-admin.md": {
+            "l:231": "Alerts for payment, webhook, integration, oversell and appro",
+            "l:252": "The selected market propagates to exports, mutations and not",
+            "l:329": "A grant of level 2 or 3 can be made only by console with own",
+            "l:330": "Level 2 actions (assign a support issue, request a stock rev",
             "l:331": "[GCC-20 AC5] A level 3 action (store status switch) needs ba"
         },
         "docs/gcc/tracker/axis-m-security-tests-and-deployment.md": {
@@ -445,6 +484,7 @@
             "c:350": "The currency stamped on a provider fulfillment is the order'",
             "d:143": "Orders, order lines and money rows store the currency code i",
             "d:466": "A BNPL method is offered only where the storefront's account",
+            "g:342": "A restricted employee reaches only the gateway, channel, pro",
             "m:24": "The ledger gives the CI of each head per job as a dated read",
             "m:308": "A register exists in which the outcome of a review is writte",
             "m:310": "An outcome is recorded where merges are decided (every Reque",
@@ -458,6 +498,8 @@
         "docs/gcc/tracker/owner-decisions.md": {
             "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar",
             "d:812": "Amounts and fixed decimals follow the storefront's currency ",
+            "f:71": "Web and app can be published separately for one storefront (",
+            "g:254": "The same employee holds module permissions per country (role",
             "i:656": "A storefront the server marks sellable may sell; a non-Saudi",
             "j:426": "Points are earned in the storefront the order was placed in,"
         }

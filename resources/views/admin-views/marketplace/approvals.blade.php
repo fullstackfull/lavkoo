@@ -3,7 +3,7 @@
 @section('title', translate('approvals'))
 
 @php
-    $statusColours = ['pending' => 'warning', 'approved' => 'success', 'rejected' => 'danger', 'cancelled' => 'secondary'];
+    $statusColours = ['pending' => 'warning', 'approved' => 'success', 'rejected' => 'danger', 'cancelled' => 'secondary', 'lapsed' => 'secondary'];
 @endphp
 
 @section('content')
@@ -36,6 +36,9 @@
                             <option value="pending" {{ ($filters['status'] ?? 'pending') === 'pending' ? 'selected' : '' }}>{{ translate('pending') }}</option>
                             <option value="approved" {{ ($filters['status'] ?? '') === 'approved' ? 'selected' : '' }}>{{ translate('approved') }}</option>
                             <option value="rejected" {{ ($filters['status'] ?? '') === 'rejected' ? 'selected' : '' }}>{{ translate('rejected') }}</option>
+                            @if ($inbox->holdsChanges())
+                                <option value="lapsed" {{ ($filters['status'] ?? '') === 'lapsed' ? 'selected' : '' }}>{{ translate('lapsed') }}</option>
+                            @endif
                         </select>
                     </div>
                 </form>
@@ -66,16 +69,20 @@
                                         @if ($req->subject_type)
                                             {{ class_basename($req->subject_type) }} #{{ $req->subject_id }}
                                         @else <span class="text-muted">—</span> @endif
+                                        @include('admin-views.marketplace.partials._what-an-approval-is-about', ['req' => $req, 'asker' => $askers[$req->id] ?? null])
                                     </td>
-                                    <td class="text-end fs-12">{{ !is_null($req->amount) ? setCurrencySymbol($req->amount) : '—' }}</td>
+                                    <td class="text-end fs-12">{{ $inbox->amountOf($req) }}</td>
                                     <td class="fs-12">{{ $req->approvals_count }} / {{ $req->required_approvals }}</td>
+                                    @php($standing = $req->isPending() && $req->hasLapsed() ? 'lapsed' : $req->status)
                                     <td>
-                                        <span class="k-badge k-badge--{{ $statusColours[$req->status] ?? 'secondary' }}">
-                                            {{ translate($req->status) }}
+                                        <span class="k-badge k-badge--{{ $statusColours[$standing] ?? 'secondary' }}">
+                                            {{ translate($standing) }}
                                         </span>
                                     </td>
                                     <td class="text-end">
-                                        @if ($req->isPending())
+                                        @if ($standing === 'pending' && $req->requested_by_type === 'admin' && (int) $req->requested_by === (int) $signedIn->id)
+                                            <span class="text-muted fs-12">{{ translate('you_asked_for_this_so_another_administrator_answers') }}</span>
+                                        @elseif ($standing === 'pending')
                                             <div class="d-inline-flex gap-1">
                                                 <form action="{{ route('admin.marketplace.approvals.approve', $req->id) }}" method="post">
                                                     @csrf

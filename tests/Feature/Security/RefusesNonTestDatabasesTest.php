@@ -128,7 +128,7 @@ class RefusesNonTestDatabasesTest extends TestCase
     }
 
     /** The scan has to find them, or the case above would pass by finding nothing; and a declared file has to still be one of them. */
-    public function test_the_scan_finds_the_three_tests_that_drop_what_they_did_not_name(): void
+    public function test_the_scan_finds_the_four_tests_that_drop_what_they_did_not_name(): void
     {
         $found = array_map(
             static fn (string $file): string => basename($file),
@@ -142,9 +142,10 @@ class RefusesNonTestDatabasesTest extends TestCase
                 'EveryColumnAddedToOurOwnTablesRollsBackTest.php',
                 'EveryNewTableAppliesAndRollsBackTest.php',
                 'MigrationsRunTwiceTest.php',
+                'TheApprovalTablesKeepWhatTheyHoldTest.php',
             ],
             $found,
-            'the two migration walks and the run-twice test are the tests that drop tables they did not name; a fourth is either a new '
+            'the two migration walks, the run-twice test and the one of the approval tables are the tests that drop tables they did not name; a fifth is either a new '
             . 'walk to add to the trait or a test that should be dropping only the tables it made',
         );
 

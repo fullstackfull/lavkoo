@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**82 criteria hang off a decision: 74 filed under the owner class and 8 filed elsewhere while waiting on one first. They are answered by 47 questions, and every one of those is in the register today.**
+**65 criteria hang off a decision: 58 filed under the owner class and 7 filed elsewhere while waiting on one first. They are answered by 39 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -25,11 +25,11 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 0 | The seller app's live `seller_app_version_control` value | 1 |
 | 0 | Q-09 and Q-33: which BNPL provider, in which markets, on whose merchant account | 3 |
 | 0 | Q-11 and Q-13: which tax regime a cross-border sale is under, and the duty amounts | 2 |
-| 0 | G1-13: does a payment gateway or a payout destination belong to a market at all | 2 |
+| 0 | G1-13: does a payment gateway or a payout destination belong to a market at all | 1 |
 | 1 | Financial decision 1: what a loyalty point is worth | 1 |
 | 1 | Financial decision 2: which currency a courier is paid in for a non-Saudi order | 0 |
 | 1 | Financial decision 3: whether an admin-cancelled wallet-paid order refunds itself | 1 |
-| 1 | Financial decision 4: what a payment a gateway took is worth in the stored unit (E-V1) | 3 |
+| 1 | Financial decision 4: what a payment a gateway took is worth in the stored unit (E-V1) | 1 |
 | 1 | Financial decision 5: what happens when a refund takes back more points than are held | 1 |
 | 1 | Financial decision 9: how a figure summed over SIX currencies is displayed | 1 |
 | 1 | The three measured arithmetic defects, which all sit behind financial decision 1 | 1 |
@@ -38,38 +38,38 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 1 | Item 19: which currencies this MyFatoorah account is contracted to settle | 1 |
 | 1 | Is an order edit's RETURN a share of the original payment | 2 |
 | 1 | Whose money is a rider's cash-in-hand figure | 1 |
-| 2 | Does a storefront need an identity distinct from its country | 1 |
+| 2 | Does a storefront need an identity distinct from its country | 0 |
 | 2 | The canonical phone column, or a suffix scan | 1 |
-| 2 | The chosen canonical URL form, and whether the Saudi root stays at `/` | 1 |
+| 2 | The chosen canonical URL form, and whether the Saudi root stays at `/` | 0 |
 | 2 | PERM-05: the per-guest secret on every guest route | 0 |
 | 2 | The shape of an invoice number, and the moment it is issued | 1 |
-| 2 | One role plus a set of countries, or a role per country and company | 3 |
-| 2 | Which actions may not proceed without their audit line | 1 |
-| 2 | Which postal-code pattern to enforce per country | 1 |
+| 2 | One role plus a set of countries, or a role per country and company | 0 |
+| 2 | Which actions may not proceed without their audit line | 0 |
+| 2 | Which postal-code pattern to enforce per country | 0 |
 | 2 | K-06 and K-12: how long an unsent offline sale may sit, and who may remove a failed one | 2 |
-| 2 | POS and marketplace sales: the same storefront rule, or declared out of scope | 2 |
+| 2 | POS and marketplace sales: the same storefront rule, or declared out of scope | 0 |
 | 2 | Q-04: are a coupon's limits and "first order" counted per store or per customer | 2 |
 | 2 | Q-15: the marketing consent model per channel and per market | 1 |
 | 2 | Q-16: which legal-document versions are approved, by whom and from what date | 4 |
 | 2 | Q-32 and Q-44: which Firebase project, and whether the one seller topic is retired | 2 |
-| 2 | L-13: what personal data an alert body and a platform-admin list may show | 1 |
+| 2 | L-13: what personal data an alert body and a platform-admin list may show | 0 |
 | 2 | Whether the seller app's VAT and tax surface is bound to the granted markets, or retired | 2 |
 | 2 | Whether a shop's staff get push tokens of their own | 1 |
 | 2 | Whether the four tax-template help sentences that claim compliance may stand | 1 |
 | 2 | GCC-17: who owns a promotion's market | 0 |
 | 2 | Does an Amazon listing get a row per marketplace, or stay one row per account | 1 |
 | 2 | Does a global digital-stock write count as a price writer | 1 |
-| 3 | Whether stored live credentials are re-cast to `encrypted:array` (DR-1, DR-2) | 1 |
+| 3 | Whether stored live credentials are re-cast to `encrypted:array` (DR-1, DR-2) | 0 |
 | 4 | Which branch the charter and the D-01B authorization cover | 1 |
 | 4 | The hotfix tip's whole suite on MySQL 8 and MariaDB 11.4.2, a run somebody starts by hand | 1 |
 | 2 | K-18 and risk R-117: does the seller app follow a storefront theme at all, or keep its own | 1 |
-| 3 | GCC-20's write levels: only level 1 can be granted | 5 |
+| 3 | GCC-20's write levels: only level 1 can be granted | 2 |
 | 4 | An operation noon does not publish | 1 |
 | 4 | Whether the audit branch's documents reach `main` at all | 1 |
 | 4 | The order in which the security set and the GCC chain are merged | 1 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 1 |
-| | **total** | **82** |
+| | **total** | **65** |
 
 ## Criteria this page maps to no question — 0
 
@@ -95,8 +95,8 @@ Read these before reading the rest as "nothing to do until an answer comes". A c
 these rows something else has to move as well.
 
 - `b:52` — a world holding two copies of one product in two markets, which no fixture builds, and three writers driven through their own routes
+- `d:146` — a sale at a till still counts at the store's display decimals, and the code that ends that is not on this branch yet
 - `d:238` — the payout it would use ships behind two switches, both off
-- `g:341` — the cast change rewrites every stored live credential, which is a migration over production secrets and an act nobody here may perform
 - `i:588` — the claim scan reads English and Arabic phrase lists over source files only, so a claim in another language under a neutral key, the JavaScript assets, text held in the database and the two Flutter apps are all outside it
 - `k:318` — reading the live `seller_app_version_control`, and the store build numbers, are production reads
 
@@ -143,11 +143,10 @@ Register section 0.
 - `h:189` — A cross-border order shows which tax applies and the duty, or that the buyer pays it on delivery, before payme ...
 - `m:688` — A cross-border order keeps source storefront inventory and seller; provider chosen by eligibility; tax, import ...
 
-## G1-13: does a payment gateway or a payout destination belong to a market at all — 2
+## G1-13: does a payment gateway or a payout destination belong to a market at all — 1
 
 Register section 0.
 
-- `g:342` — A restricted employee reaches only the gateway, channel, provider and Odoo settings of their countries or comp ...
 - `k:451` — Those actions are scoped by MARKET as well as by owner
 
 ## Financial decision 1: what a loyalty point is worth — 1
@@ -162,12 +161,10 @@ Register section 1.
 
 - `e:331` — An admin-cancelled non-POS wallet-paid order returns its debit exactly once -- deliberately: a POS cancel refu ...
 
-## Financial decision 4: what a payment a gateway took is worth in the stored unit (E-V1) — 3
+## Financial decision 4: what a payment a gateway took is worth in the stored unit (E-V1) — 1
 
 Register section 1.
 
-- `d:144` — The unit of the stored amounts is explicit and equals the order currency
-- `d:614` — Amounts are stored and compared in each currency's minor unit
 - `e:257` — The admin and vendor POS charge the server-computed sale total in whole cents
 
 ## Financial decision 5: what happens when a refund takes back more points than are held — 1
@@ -226,23 +223,11 @@ Register section 1.
 
 - `i:140` — Amounts shown in a push
 
-## Does a storefront need an identity distinct from its country — 1
-
-Register section 2.
-
-- `a:211` — A Storefront has an identity distinct from its Country
-
 ## The canonical phone column, or a suffix scan — 1
 
 Register section 2.
 
 - `a:576` — A second account for the same canonical number is refused in every creation path -- **the five self-service pa ...
-
-## The chosen canonical URL form, and whether the Saudi root stays at `/` — 1
-
-Register section 2.
-
-- `b:404` — Old Saudi URLs resolve to the chosen canonical form (301 or stay) with redirect rules per storefront
 
 ## The shape of an invoice number, and the moment it is issued — 1
 
@@ -250,39 +235,12 @@ Register section 2.
 
 - `d:77` — The invoice is numbered per entity, with Saudi order numbers unchanged
 
-## One role plus a set of countries, or a role per country and company — 3
-
-Register section 2.
-
-- `g:254` — The same employee holds module permissions per country (role A in KW, role B in SA) and each request uses the ...
-- `g:255` — An employee is scoped by legal entity as well as by country and a request outside the entity is refused
-- `k:208` — A staff member can hold different permissions in different markets
-
-## Which actions may not proceed without their audit line — 1
-
-Register section 2.
-
-- `g:297` — A critical admin action (role or module change, staff-scope grant, credential change, store switch, large refu ...
-
-## Which postal-code pattern to enforce per country — 1
-
-Register section 2.
-
-- `h:105` — An address in each of the other five countries is checked against that country's regions, cities, postal code ...
-
 ## K-06 and K-12: how long an unsent offline sale may sit, and who may remove a failed one — 2
 
 Register section 2.
 
 - `k:467` — How long a sale may wait before the app gives up on it
 - `k:468` — Who may remove a failed sale
-
-## POS and marketplace sales: the same storefront rule, or declared out of scope — 2
-
-Register section 2.
-
-- `d:383` — Order creators outside the storefront (admin, vendor, seller-app POS, marketplace dispatch, sales-channel webh ...
-- `i:636` — The marketplace order materializer follows the owner's rule, refused or deliberately exempt, pinned by a test
 
 ## Q-04: are a coupon's limits and "first order" counted per store or per customer — 2
 
@@ -312,12 +270,6 @@ Register section 2.
 
 - `i:113` — The topics Saudi apps already hold keep receiving messages
 - `m:780` — A queued e-mail, SMS, WhatsApp or push message uses its storefront's sender, language, currency and audience; ...
-
-## L-13: what personal data an alert body and a platform-admin list may show — 1
-
-Register section 2.
-
-- `l:231` — Alerts for payment, webhook, integration, oversell and approval events, and a deep link to the entity (order, ...
 
 ## Whether the seller app's VAT and tax surface is bound to the granted markets, or retired — 2
 
@@ -350,12 +302,6 @@ Register section 2.
 
 - `b:52` — Every price writer
 
-## Whether stored live credentials are re-cast to `encrypted:array` (DR-1, DR-2) — 1
-
-Register section 3.
-
-- `g:341` — Legacy gateway and SMS credentials are masked in the admin form and encrypted at rest
-
 ## Which branch the charter and the D-01B authorization cover — 1
 
 Register section 4.
@@ -374,13 +320,10 @@ Register section 2.
 
 - `k:413` — Shop banner and logo rules in registration and shop update do not depend on the single global active_theme
 
-## GCC-20's write levels: only level 1 can be granted — 5
+## GCC-20's write levels: only level 1 can be granted — 2
 
 Register section 3.
 
-- `l:252` — The selected market propagates to exports, mutations and notifications
-- `l:329` — A grant of level 2 or 3 can be made only by console with owner confirmation (today any level but 1 is refused)
-- `l:330` — Level 2 actions (assign a support issue, request a stock review) are scoped by market and capability and audit ...
 - `l:331` — [GCC-20 AC5] A level 3 action (store status switch) needs backend scope check, readiness preflight, status pre ...
 - `l:333` — Payment account, settlement destination, legal policy publication, stock release, permission change, large ref ...
 

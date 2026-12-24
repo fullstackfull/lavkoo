@@ -15,7 +15,9 @@ class StaffCountryRevokeCommand extends Command
     protected $signature = 'gcc:staff-country:revoke
         {admin_id : The id of the employee}
         {countries? : Comma-separated country codes to take back}
-        {--all : Take back every country, which makes the employee unrestricted}';
+        {--all : Take back every country, which makes the employee unrestricted}
+        {--revoked-by= : Required. The id of the admin who decided this, recorded on the audit trail}
+        {--reason= : Required. Why they are taken back, recorded on the audit trail}';
 
     protected $description = 'Take countries back from an employee. Taking back the last one makes the employee unrestricted, so it needs --all. Only an operator on the server can do this';
 
@@ -48,7 +50,12 @@ class StaffCountryRevokeCommand extends Command
 
     private function revokeNamed(StaffCountryAssignments $assignments, int $adminId, string $given, StaffCountryScope $scope): int
     {
-        $result = $assignments->revoke(adminId: $adminId, countries: $assignments->parseCountries(given: $given));
+        $result = $assignments->revoke(
+            adminId: $adminId,
+            countries: $assignments->parseCountries(given: $given),
+            revokedBy: $this->whoAsked(option: 'revoked-by'),
+            reason: $this->reason(),
+        );
         $name = $result['admin']->name ?? 'no such admin';
 
         if ($result['absent'] !== []) {
@@ -62,7 +69,7 @@ class StaffCountryRevokeCommand extends Command
 
     private function revokeAll(StaffCountryAssignments $assignments, int $adminId, StaffCountryScope $scope): int
     {
-        $assignments->revokeAll(adminId: $adminId);
+        $assignments->revokeAll(adminId: $adminId, revokedBy: $this->whoAsked(option: 'revoked-by'), reason: $this->reason());
 
         $this->info(sprintf('Admin %d (%s) has no country any more and is not restricted.', $adminId, $assignments->adminOf(adminId: $adminId)->name ?? 'no such admin'));
         $this->sayWhetherScopesAreEnforced(scope: $scope);

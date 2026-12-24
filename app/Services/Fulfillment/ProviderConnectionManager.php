@@ -9,6 +9,7 @@ use App\Services\AuditLogger;
 use App\Services\Fulfillment\Exceptions\ProviderAccountMissingException;
 use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderConfig;
+use App\Services\Storefront\StorefrontCountry;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -294,7 +295,7 @@ class ProviderConnectionManager
     /** What a country means as a key here: upper case without spaces, and the platform-wide row for anything that names no country. */
     private function countryKey(?string $country): string
     {
-        $code = strtoupper(trim((string) $country));
+        $code = StorefrontCountry::of((string) $country);
 
         return preg_match('/^[A-Z]{2}$/', $code) === 1 ? $code : self::PLATFORM_WIDE;
     }

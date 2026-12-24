@@ -13,6 +13,7 @@ use App\Services\Marketplace\BatchService;
 use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\SellerMarketTotals;
+use App\Services\Marketplace\SellerMoney;
 use App\Services\Marketplace\SellerPrincipal;
 use App\Services\Marketplace\WarehouseService;
 use App\Services\SellerCenter\ModuleFlags;
@@ -51,6 +52,7 @@ class SellerInventoryController extends Controller
         private readonly BatchService $batches,
         private readonly SellerMarketScope $markets,
         private readonly SellerMarketTotals $totals,
+        private readonly SellerMoney $money,
     ) {
     }
 
@@ -137,9 +139,9 @@ class SellerInventoryController extends Controller
             ];
 
             $currency = $storefronts->currencyOf($market);
-            $value[$currency]['stock_value'] = round(
-                (float) ($value[$currency]['stock_value'] ?? 0) + (float) (clone $inMarket)->sum(DB::raw('current_stock * unit_price')),
-                2,
+            $value[$currency]['stock_value'] = $this->money->shown(
+                amount: ($value[$currency]['stock_value'] ?? 0) + (float) (clone $inMarket)->sum(DB::raw('current_stock * unit_price')),
+                currency: $currency,
             );
         }
 

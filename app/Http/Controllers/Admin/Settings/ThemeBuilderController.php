@@ -570,7 +570,12 @@ class ThemeBuilderController extends BaseController
         }
 
         $settings = $request->get('settings', []);
-        $saved = $this->builder->updateBlock($block, is_array($settings) ? $settings : []);
+        $settings = is_array($settings) ? $settings : [];
+        // Saving may give the block a banner row the open form has not heard of. A picker nobody touched keeps the stored link.
+        if ($request->has('banner_was') && (string) $request['banner_was'] === (string) ($settings['banner_id'] ?? '')) {
+            $settings['banner_id'] = $block->settings['banner_id'] ?? null;
+        }
+        $saved = $this->builder->updateBlock($block, $settings);
 
         return $saved
             ? $this->ok([
@@ -920,6 +925,9 @@ class ThemeBuilderController extends BaseController
         }
 
         $published = ThemeVersion::query()->whereIn('theme_id', $themes)->published()->latest('id')->first();
+        if ($published && $this->themes->publishesEachSurfaceApart()) {
+            $published = $this->themes->versionToEditFrom(theme: $published->theme);
+        }
         if ($published) {
             return $this->draftOf($published->theme_id) ?: $this->themeManager->createDraftFrom($published);
         }

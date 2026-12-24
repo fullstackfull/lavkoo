@@ -475,7 +475,7 @@ class CartManager
      */
     private static function cartGroupsSharedWithOtherStorefronts(array $cartGroupIDs): array
     {
-        if (StorefrontCatalog::country() === null) {
+        if (StorefrontCatalog::storefront() === null) {
             return [];
         }
 

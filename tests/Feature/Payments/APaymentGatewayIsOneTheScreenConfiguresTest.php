@@ -6,6 +6,7 @@ use App\Enums\GlobalConstant;
 use App\Http\Requests\Admin\PaymentMethodUpdateRequest;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rules\In;
 use Illuminate\Validation\ValidationException;
@@ -26,7 +27,8 @@ use Tests\TestCase;
  * the screen itself reads: `mtn_cash`, which has its own validation branch in this very file, its own controller, its own two tables and
  * its own card on the screen, plus `cashfree`, `instamojo` and `phonepe`. Attaching the literal would have made each of them
  * unconfigurable. The bound therefore comes from `GATEWAYS_PAYMENT_METHODS`, which is what the screen reads, plus the two
- * `payment_config` keys that are not gateways and have branches here.
+ * `payment_config` keys that are not gateways and have branches here, less the one gateway the screen has no form for: MyFatoorah's
+ * credentials are written by its own page, encrypted by its own code, and what this form stores that code cannot read.
  *
  * `Tests\Unit\Ci\NoRuleBoundsAFieldByItsPositionTest` is the guard for the shape; this is the test for the vocabulary.
  */
@@ -70,6 +72,7 @@ class APaymentGatewayIsOneTheScreenConfiguresTest extends TestCase
         yield 'a real gateway with a trailing space' => ['stripe '];
         yield 'a payment method that is not a payment_config row' => ['cash_on_delivery'];
         yield 'a business setting that is not a payment_config row' => ['offline_payment'];
+        yield 'a gateway that is configured on a page of its own' => ['fatoorah'];
     }
 
     public function test_the_rule_set_names_no_field_by_its_position(): void
@@ -134,11 +137,11 @@ class APaymentGatewayIsOneTheScreenConfiguresTest extends TestCase
     {
         $vocabulary = GlobalConstant::configurablePaymentGateways();
 
-        foreach (array_column(GATEWAYS_PAYMENT_METHODS, 'key') as $gateway) {
+        foreach (array_diff(array_column(GATEWAYS_PAYMENT_METHODS, 'key'), GlobalConstant::PAYMENT_GATEWAYS_WITH_A_FORM_OF_THEIR_OWN) as $gateway) {
             $this->assertContains($gateway, $vocabulary, $gateway . ' is a gateway the screen reads and cannot be configured');
         }
 
-        foreach (GlobalConstant::DEFAULT_PAYMENT_GATEWAYS as $gateway) {
+        foreach (array_diff(GlobalConstant::DEFAULT_PAYMENT_GATEWAYS, GlobalConstant::PAYMENT_GATEWAYS_WITH_A_FORM_OF_THEIR_OWN) as $gateway) {
             $this->assertContains($gateway, $vocabulary, $gateway . ' is one of the shipped gateways and cannot be configured');
         }
 
@@ -147,6 +150,15 @@ class APaymentGatewayIsOneTheScreenConfiguresTest extends TestCase
             array_values(array_diff($vocabulary, array_column(GATEWAYS_PAYMENT_METHODS, 'key'))),
             'the vocabulary carries a word that is neither a gateway the screen reads nor one of the two declared exceptions',
         );
+    }
+
+    /** The one gateway left out is one the screen itself leaves out, and it has the page that is given as the reason. */
+    public function test_a_gateway_left_out_of_the_vocabulary_has_a_page_of_its_own(): void
+    {
+        $this->assertSame(['fatoorah'], GlobalConstant::PAYMENT_GATEWAYS_WITH_A_FORM_OF_THEIR_OWN);
+        $this->assertContains('fatoorah', array_column(GATEWAYS_PAYMENT_METHODS, 'key'), 'it is still a gateway of this platform');
+        $this->assertTrue(Route::has('admin.third-party.payment-method.myfatoorah.index'));
+        $this->assertTrue(Route::has('admin.third-party.payment-method.myfatoorah.settings'));
     }
 
     public function test_a_save_naming_a_gateway_with_no_stored_row_is_refused_rather_than_answered_with_a_500(): void

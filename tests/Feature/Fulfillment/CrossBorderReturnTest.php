@@ -117,6 +117,19 @@ class CrossBorderReturnTest extends TestCase
         );
     }
 
+    /** Two shops of one country keep separate stock, so what is asked here is the shop and not the country it stands in. */
+    public function test_the_shelf_of_a_second_shop_in_a_country_is_a_shelf_of_its_own(): void
+    {
+        config([CrossBorderReturn::SETTING => true, 'gcc.storefronts.countries.XA' => ['path' => 'sa-outlet', 'currency' => 'SAR', 'active' => true, 'country' => self::SAUDI]]);
+        $home = $this->saleOf(soldIn: 'XA', productIn: 'XA', currency: 'SAR');
+        $away = $this->saleOf(soldIn: 'XA', productIn: self::SAUDI, currency: 'SAR');
+
+        $this->assertTrue(app(ReturnLogisticsService::class)->receive(rma: $home['return'], by: 1)['restocked']);
+        $this->assertSame(['XA', 'SAR', null], $this->recordOn($home['return']));
+        $this->assertSame(CrossBorderReturn::REFUSAL_SHELF_BELONGS_TO_ANOTHER_MARKET, app(ReturnLogisticsService::class)->receive(rma: $away['return'], by: 1)['refused']);
+        $this->assertSame(10, $this->stockOf($away['product_id']), 'the Saudi shop did not sell it, and its shelf does not grow');
+    }
+
     public function test_a_market_nobody_recorded_is_not_a_disagreement(): void
     {
         config([CrossBorderReturn::SETTING => true]);

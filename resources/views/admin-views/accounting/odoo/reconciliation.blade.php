@@ -6,14 +6,14 @@
     <div class="content container-fluid">
         <x-k.page-header :title="translate('Odoo_Three_Way_Reconciliation')" :subtitle="translate('odoo_reconciliation_subtitle')">
             <x-slot:actions>
-                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.accounting.odoo.index') }}">{{ translate('Odoo_Accounting') }}</a>
-                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.accounting.odoo.outbox.index') }}">{{ translate('Odoo_Posting_Outbox') }}</a>
+                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.accounting.odoo.index', $books) }}">{{ translate('Odoo_Accounting') }}</a>
+                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.accounting.odoo.outbox.index', $books) }}">{{ translate('Odoo_Posting_Outbox') }}</a>
             </x-slot:actions>
         </x-k.page-header>
 
         <x-k.card :title="translate('odoo_build_a_period')">
             <p class="text-muted small">{{ translate('odoo_build_a_period_help') }}</p>
-            <form method="POST" action="{{ route('admin.accounting.odoo.reconciliation.build') }}" class="row g-2 align-items-end">
+            <form method="POST" action="{{ route('admin.accounting.odoo.reconciliation.build', $books) }}" class="row g-2 align-items-end">
                 @csrf
                 <div class="col-md-3">
                     <x-k.field :label="translate('from')" name="from" required>
@@ -63,7 +63,7 @@
                         <tbody>
                             @foreach ($rows as $row)
                                 <tr @class(['table-warning' => !$row->agrees()])>
-                                    <td class="small">{{ translate('cost_component_' . $row->fact_kind) }}</td>
+                                    <td class="small">{{ translate('cost_component_' . $row->fact_kind) }}{{ isset($companyOfARow[$row->id]) ? ' · ' . $companyOfARow[$row->id] : '' }}</td>
                                     {{-- A leg with no figure says so. Printing 0.00 would turn "nobody said" into "it was nothing". --}}
                                     <td class="text-end small">
                                         @if ($row->source_amount === null)

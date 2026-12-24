@@ -5,6 +5,7 @@ namespace App\Services\Theme;
 use App\Models\Admin;
 use App\Models\Theme;
 use App\Services\Staff\StaffCountryScope;
+use App\Services\Staff\StaffModuleAccess;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontResolver;
@@ -31,6 +32,8 @@ use Illuminate\Http\Request;
  * session holds nothing is working on AE, not on Saudi Arabia, and `mayReach()` answers no for every market they do not hold. That is the
  * data half `ThemePermissionService` had none of -- the capabilities said WHAT an employee may do and nothing said WHERE.
  *
+ * One of their countries may name a role of its own (g:254); a storefront is then offered only where that role holds the themes as well.
+ *
  * Nothing is offered or narrowed while themes do not belong to storefronts: `current()` is the default storefront, `options()` is empty, the
  * views show no selector and every query is handed back as it came in, so a single-market installation behaves exactly as it did.
  */
@@ -43,9 +46,13 @@ final class ThemeStorefrontSelection
     /** The request parameter the views and the builder's own calls carry. */
     public const REQUEST_KEY = 'storefront';
 
+    /** The permission the theme screens are opened with. */
+    private const MODULE = 'themes_and_addons';
+
     public function __construct(
         private readonly StorefrontThemeResolver $themes,
         private readonly StaffCountryScope $staff,
+        private readonly StaffModuleAccess $access,
     ) {
     }
 
@@ -209,6 +216,9 @@ final class ThemeStorefrontSelection
         $admin = auth('admin')->user();
         $countries = $admin instanceof Admin ? $this->staff->countriesOfAdmin(admin: $admin) : null;
 
-        return $countries === null ? null : collect($countries)->map(fn (string $country) => strtoupper($country));
+        return $countries === null
+            ? null
+            : collect($this->access->countriesHolding(admin: $admin, countries: $countries, permissions: [self::MODULE]))
+                ->map(fn (string $country) => strtoupper($country));
     }
 }

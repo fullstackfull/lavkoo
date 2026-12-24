@@ -15,26 +15,28 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Operational health per market: the payment attempts that never came back, and the sales-channel integrations that have stopped syncing (L-09).
+ * Operational health per market: the payment attempts that never came back, the integrations that have stopped syncing and the webhook events that
+ * came to nothing (L-09).
  *
  * The overview answers what a market SOLD. This answers whether the machinery of that market is working, and it answers in COUNTS AND TIMESTAMPS ONLY --
  * no credential, no customer, no amount, no gateway reference. That is a deliberate limit, not an omission: the capability that opens this endpoint is
  * meant to be safe to give an operator who is not trusted with money or with customers, and a monitor read on a phone over somebody else's network is the
  * worst place to put either.
  *
- * **What a figure means.** A payment attempt is STUCK when it was started, is not marked paid, and is older than half an hour -- long enough that a
- * shopper still typing their card number is not counted, short enough to see a gateway that has stopped calling back. A shopper who simply closed the tab
- * leaves exactly the same row, so this is a number to watch for a CHANGE in, never a count of failures; the endpoint says so in `means`. A sync resource
+ * **What a figure means.** A payment attempt is STUCK when it was started, is not marked paid, and is older than half an hour
+ * ({@see PlatformStuckPayments}). A shopper who simply closed the tab leaves the same row as a gateway that stopped calling back, so this is a number to
+ * watch for a CHANGE in, never a count of failures; the endpoint says so in `means`. A sync resource
  * is FAILING when it has failed three times in a row, and LATE when it has not succeeded within the window asked for: the two are different questions and
  * a resource can be neither, either or both.
  *
- * **How a market is decided.** A payment attempt belongs to the market of the order it was for (`orders.storefront_country`), which is the market whose
- * gateway took it; a sales-channel account carries its own market (`sales_channel_accounts.market`); a carrier's is the one its connection serves; a cost
+ * **How a market is decided.** A payment attempt belongs to the storefront it was started in, or to the market of the order it is for when that order
+ * already stands; a webhook event to the market of its order, its connection or its shop ({@see PlatformWebhookFailures}); a sales-channel account carries
+ * its own market (`sales_channel_accounts.market`); a carrier's is the one its connection serves; a cost
  * reconciliation's and an Odoo posting's are its cost entry's; and a shop issue or a pending approval belongs to the shop's market, which is settled ONLY when the shop is granted
  * exactly one (`App\Services\Marketplace\ShopIssueCounts`, which lives outside this area because nothing here may name the seller world). Anything whose market is not recorded is counted apart as unattributed and NEVER as Saudi Arabia -- the mistake that would make a market
  * look busy because another one is. An attempt that is not for an order at all (a wallet top-up) has no market here and is left out rather than guessed at.
  *
- * **What is a window and what is a backlog.** The payment attempts and the sync figures are about the window asked for. The reconciliation breaks, the
+ * **What is a window and what is a backlog.** The payment attempts, the webhook events and the sync figures are about the window asked for. The reconciliation breaks, the
  * open shop issues, the pending approvals and the accounting postings are BACKLOGS and are deliberately not bounded by it: none of them stops being true because time passed, and
  * a figure that fell by itself when the window moved would be read as the problem going away. Each says which it is in `means`.
  *
@@ -44,14 +46,8 @@ use Illuminate\Support\Facades\Schema;
 #[Scoped]
 final class PlatformHealthService
 {
-    /** A payment attempt older than this that is still unpaid is stuck. Shorter would count shoppers who are still typing. */
-    public const STUCK_AFTER_MINUTES = 30;
-
     /** A sync resource that has failed this many times in a row is failing, not merely late. */
     public const FAILING_AFTER_ATTEMPTS = 3;
-
-    /** What `attribute` says of a payment attempt that was made for an order. */
-    private const FOR_AN_ORDER = 'order';
 
     /** The column an order keeps its market in. */
     private const MARKET_COLUMN = 'storefront_country';
@@ -75,13 +71,16 @@ final class PlatformHealthService
         private readonly ProviderStorefrontCountry $carrierMarket,
         private readonly ShopIssueCounts $shopIssues,
         private readonly PlatformLegalEntities $entities,
+        private readonly PlatformStuckPayments $stuckPayments,
+        private readonly PlatformWebhookFailures $webhookFailures,
     ) {
     }
 
     /** @return array<string, mixed> */
     public function build(MarketSelection $selection, PlatformWindow $window): array
     {
-        $stuck = $this->stuckPaymentsByMarket(window: $window);
+        $stuck = $this->stuckPayments->byMarket(window: $window);
+        $webhooks = $this->webhookFailures->byMarket(window: $window);
         $breaks = $this->reconciliationBreaksByMarket();
         $syncs = $this->channelSyncByMarket(window: $window);
         $carriers = $this->carrierSyncByMarket(window: $window);
@@ -97,38 +96,51 @@ final class PlatformHealthService
             'freshness' => ['mode' => 'live', 'cached' => false],
             'means' => $this->whatTheFiguresMean(),
             'markets' => array_map(
-                fn (string $market): array => $this->healthOf(market: $market, stuck: $stuck, breaks: $breaks, syncs: $syncs, carriers: $carriers, issues: $issues, approvals: $approvals, odoo: $odoo),
+                fn (string $market): array => $this->healthOf(market: $market, stuck: $stuck, breaks: $breaks, syncs: $syncs, carriers: $carriers, issues: $issues, approvals: $approvals, odoo: $odoo, webhooks: $webhooks),
                 $selection->markets,
             ),
             'unattributed' => $selection->includesUnattributed
-                ? $this->healthOf(market: null, stuck: $stuck, breaks: $breaks, syncs: $syncs, carriers: $carriers, issues: $issues, approvals: $approvals, odoo: $odoo) + ['reason' => 'no_market_recorded']
+                ? $this->healthOf(market: null, stuck: $stuck, breaks: $breaks, syncs: $syncs, carriers: $carriers, issues: $issues, approvals: $approvals, odoo: $odoo, webhooks: $webhooks) + ['reason' => 'no_market_recorded']
                 : null,
         ];
     }
 
     /**
-     * @param array<string, int> $stuck
+     * @param array<string, array{attempts: int, for_an_order: int}> $stuck
      * @param array<string, int> $breaks
      * @param array<string, array{accounts: int, failing: int, late: int, last_success_at: ?string}> $syncs
      * @param array<string, array{connections: int, failing: int, late: int, last_success_at: ?string}> $carriers
      * @param array<string, int> $issues
      * @param array<string, int> $approvals
      * @param array<string, array{queued: int, needs_a_person: int, overdue: int, last_posted_at: ?string}> $odoo
+     * @param array<string, array{carriers: int, payments: int, shops: int, of_an_order: int}> $webhooks
      *
      * @return array<string, mixed>
      */
-    private function healthOf(?string $market, array $stuck, array $breaks, array $syncs, array $carriers, array $issues, array $approvals, array $odoo): array
-    {
+    private function healthOf(
+        ?string $market,
+        array $stuck,
+        array $breaks,
+        array $syncs,
+        array $carriers,
+        array $issues,
+        array $approvals,
+        array $odoo,
+        array $webhooks,
+    ): array {
         $key = $market ?? '';
+        $payments = $stuck[$key] ?? ['attempts' => 0, 'for_an_order' => 0];
         $sync = $syncs[$key] ?? ['accounts' => 0, 'failing' => 0, 'late' => 0, 'last_success_at' => null];
         $carrier = $carriers[$key] ?? ['connections' => 0, 'failing' => 0, 'late' => 0, 'last_success_at' => null];
         $books = $odoo[$key] ?? ['queued' => 0, 'needs_a_person' => 0, 'overdue' => 0, 'last_posted_at' => null];
+        $failed = $webhooks[$key] ?? PlatformWebhookFailures::none();
 
         return [
             'market' => $market,
             'legal_entity' => $this->entities->nameOf(market: $market),
             'payments' => [
-                'stuck_attempts' => $stuck[$key] ?? 0,
+                'stuck_attempts' => $payments['attempts'],
+                'stuck_attempts_of_an_order' => $payments['for_an_order'],
                 'reconciliation_breaks' => $breaks[$key] ?? 0,
             ],
             'integrations' => [
@@ -149,6 +161,13 @@ final class PlatformHealthService
                     'postings_needing_a_person' => $books['needs_a_person'],
                     'overdue_postings' => $books['overdue'],
                     'last_posted_at' => $books['last_posted_at'],
+                ],
+                'webhooks' => [
+                    'failed_events' => $failed['carriers'] + $failed['payments'] + $failed['shops'],
+                    'failed_carrier_events' => $failed['carriers'],
+                    'failed_payment_events' => $failed['payments'],
+                    'failed_shop_deliveries' => $failed['shops'],
+                    'failed_events_of_an_order' => $failed['of_an_order'],
                 ],
             ],
             'issues' => [
@@ -389,44 +408,6 @@ final class PlatformHealthService
     }
 
     /**
-     * Payment attempts started in the window, never marked paid, and older than the grace period, by the market of the order they were for.
-     *
-     * The window is what bounds this: `payment_requests` carries no index on `created_at`, so a caller that asked for all of time would scan the table,
-     * and `PlatformWindow` is what stops it. The join is on the orders primary key.
-     *
-     * @return array<string, int>
-     */
-    private function stuckPaymentsByMarket(PlatformWindow $window): array
-    {
-        if (!Schema::hasTable('payment_requests') || !Schema::hasTable('orders')) {
-            return [];
-        }
-
-        $attempts = DB::table('payment_requests')
-            ->join('orders', 'orders.id', '=', 'payment_requests.attribute_id')
-            ->where('payment_requests.attribute', self::FOR_AN_ORDER)
-            ->where('payment_requests.is_paid', false)
-            ->where('payment_requests.created_at', '>=', $window->startsAt())
-            ->where('payment_requests.created_at', '<', $this->stuckBefore($window));
-
-        // Before the storefront migration no order records a market, so every attempt is unattributed. Said in one
-        // branch rather than by building a query with NULL in its GROUP BY, which each engine reads its own way.
-        if (!Schema::hasColumn('orders', self::MARKET_COLUMN)) {
-            $total = (int) $attempts->count();
-
-            return $total === 0 ? [] : ['' => $total];
-        }
-
-        $counts = [];
-
-        foreach ($attempts->groupBy('orders.' . self::MARKET_COLUMN)->selectRaw('orders.' . self::MARKET_COLUMN . ' as market, COUNT(*) as attempts')->get() as $row) {
-            $counts[$this->marketKeyOf($row->market ?? null)] = (int) $row->attempts;
-        }
-
-        return $counts;
-    }
-
-    /**
      * Sales-channel accounts and their sync resources by market: how many accounts, how many resources are failing, how many are late, and the most recent
      * success of any of them.
      *
@@ -477,7 +458,8 @@ final class PlatformHealthService
     {
         return [
             'payments.reconciliation_breaks' => 'cost reconciliations nobody has settled -- a variance not accepted, an invoice line with no estimate, an estimate with no invoice line. A BACKLOG and not a window: one from last month is still money this platform cannot account for, so this figure does not fall when the window moves',
-            'payments.stuck_attempts' => 'started, never confirmed, and older than ' . self::STUCK_AFTER_MINUTES . ' minutes; a shopper who closed the tab leaves the same row, so watch it for a change rather than reading it as failures',
+            'payments.stuck_attempts' => 'started, never confirmed, and older than ' . PlatformStuckPayments::STUCK_AFTER_MINUTES . ' minutes, in the storefront the payment was started in; a shopper who closed the tab leaves the same row, so watch it for a change rather than reading it as failures',
+            'payments.stuck_attempts_of_an_order' => 'the ones of them that pay what an edited order still owes, and so name an order that already stands; the order of a checkout is made when its money arrives',
             'integrations.channels.failing_resources' => 'resources that have failed ' . self::FAILING_AFTER_ATTEMPTS . ' times in a row',
             'integrations.channels.late_resources' => 'resources with no success inside this window',
             'integrations.carriers.failing_capabilities' => 'capabilities whose LAST event was a failure; the carrier table keeps no failure counter, so this is a different test from the channels above',
@@ -488,15 +470,13 @@ final class PlatformHealthService
             'integrations.books.postings_needing_a_person' => 'entries the queue has stopped trying on -- it needs a decision, or it has given up. This is the figure to act on. A BACKLOG and not a window',
             'integrations.books.overdue_postings' => 'queued entries whose turn has passed and that nothing has worked: how a stopped worker looks from here',
             'integrations.books.last_posted_at' => 'the latest entry that reached the books, whenever it was. Deliberately not bounded by the window: "nothing has posted since the 3rd" is what an operator needs to see, and a window would hide it',
+            'integrations.webhooks.failed_events' => 'webhook events of this window that came to nothing, whoever sent them: a carrier, a payment gateway, or this platform to a shop. Nothing ever closes such a row, so this is about the window and falls as the days pass',
+            'integrations.webhooks.failed_carrier_events' => 'a carrier\'s event that failed, that the carrier contradicted, or that was never matched or confirmed and is no longer tried again; in the market of its order, or of the country its connection names when it names no order',
+            'integrations.webhooks.failed_payment_events' => 'a payment event whose amount or currency was not the one asked for, or whose payment was verified and could not be settled',
+            'integrations.webhooks.failed_shop_deliveries' => 'an event a shop asked to be told about and whose endpoint never accepted it, given up on after the last attempt',
+            'integrations.webhooks.failed_events_of_an_order' => 'the carrier and payment events among them that name an order',
             'unattributed' => 'rows whose market is not recorded; never counted as the default market. A shop granted several markets is here too: its issues belong to no single one of them',
         ];
-    }
-
-    private function stuckBefore(PlatformWindow $window): CarbonImmutable
-    {
-        $grace = CarbonImmutable::instance(now())->subMinutes(self::STUCK_AFTER_MINUTES);
-
-        return $grace->lessThan($window->endsBefore()) ? $grace : CarbonImmutable::instance($window->endsBefore());
     }
 
     /** The key a market's figures are kept under: its code, or the empty string for "no market recorded". */

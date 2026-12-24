@@ -18,7 +18,8 @@ use Tests\Support\SeedsPlatformMarketData;
  * Three claims the figures must refuse to make, each of them the lie that would be easiest to tell:
  *
  *   - that an order which records no payment method was paid by the commonest one (it is a row of its own, with a null method);
- *   - that money billed is money received (`paid` sums only orders whose payment status is paid; the rest are counted and carry nothing);
+ *   - that money billed is money received (`paid` sums only orders whose payment status is paid; the rest are counted and carry nothing), nor that the
+ *     cash handed over at a counter is what the sale brought;
  *   - that a tax-included sale carries zero tax (a NULL `included_tax_amount` is counted as not recorded, which is what D1-07 wrote the column for).
  *
  * Nothing of the customer is in the answer or in the statements that build it, and each figure is one grouped statement whatever the amount of data.
@@ -47,9 +48,9 @@ class MarketPaymentsAndTaxTest extends PlatformAdminTestCase
 
     public function test_a_report_says_what_the_market_took_by_method_and_currency(): void
     {
-        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', paid: '100.00');
-        $this->sale(orderId: 202, market: 'SA', currency: 'SAR', method: 'mada', paid: '25.50');
-        $this->sale(orderId: 203, market: 'SA', currency: 'SAR', method: 'cash_on_delivery', paid: '40.00');
+        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', amount: '100.00');
+        $this->sale(orderId: 202, market: 'SA', currency: 'SAR', method: 'mada', amount: '25.50');
+        $this->sale(orderId: 203, market: 'SA', currency: 'SAR', method: 'cash_on_delivery', amount: '40.00');
 
         $this->assertSame([
             ['method' => 'cash_on_delivery', 'currency' => 'SAR', 'orders' => 1, 'paid_orders' => 1, 'unpaid_orders' => 0, 'paid' => '40.00'],
@@ -59,9 +60,9 @@ class MarketPaymentsAndTaxTest extends PlatformAdminTestCase
 
     public function test_an_order_that_records_no_payment_method_is_a_row_of_its_own_and_is_never_folded_into_another(): void
     {
-        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', paid: '100.00');
-        $this->sale(orderId: 202, market: 'SA', currency: 'SAR', method: null, paid: '70.00');
-        $this->sale(orderId: 203, market: 'SA', currency: 'SAR', method: '  ', paid: '5.00');
+        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', amount: '100.00');
+        $this->sale(orderId: 202, market: 'SA', currency: 'SAR', method: null, amount: '70.00');
+        $this->sale(orderId: 203, market: 'SA', currency: 'SAR', method: '  ', amount: '5.00');
 
         $rows = (array) $this->report(market: 'SA')->json('data.payments.by_method');
 
@@ -72,20 +73,33 @@ class MarketPaymentsAndTaxTest extends PlatformAdminTestCase
 
     public function test_money_billed_is_not_money_received(): void
     {
-        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', paid: '100.00');
-        $this->sale(orderId: 202, market: 'SA', currency: 'SAR', method: 'mada', paid: '0.00', status: 'unpaid', amount: '80.00');
-        $this->sale(orderId: 203, market: 'SA', currency: 'SAR', method: 'mada', paid: '30.00', status: 'partially_paid', amount: '90.00');
+        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', amount: '100.00');
+        $this->sale(orderId: 202, market: 'SA', currency: 'SAR', method: 'mada', amount: '80.00', status: 'unpaid');
+        $this->sale(orderId: 203, market: 'SA', currency: 'SAR', method: 'mada', amount: '90.00', status: 'partially_paid', handedOver: '30.00');
 
         $row = (array) $this->report(market: 'SA')->json('data.payments.by_method.0');
 
         $this->assertSame(['method' => 'mada', 'currency' => 'SAR', 'orders' => 3, 'paid_orders' => 1, 'unpaid_orders' => 2, 'paid' => '100.00'], $row);
-        $this->assertStringNotContainsString('130.00', (string) $this->report(market: 'SA')->getContent(), 'a part-payment is not money the market took');
+        $said = (string) $this->report(market: 'SA')->getContent();
+        foreach (['180.00', '190.00', '130.00'] as $withMoneyStillAwaited) {
+            $this->assertStringNotContainsString($withMoneyStillAwaited, $said, 'money that is still awaited, or came in part, is not money the market took');
+        }
+    }
+
+    public function test_the_report_says_whether_a_marketplace_order_is_in_the_figure_at_all(): void
+    {
+        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', amount: '100.00');
+
+        $this->assertFalse($this->report(market: 'SA')->json('data.payments.marketplace_orders_counted'), 'as the platform ships, such an order records no market');
+
+        config(['gcc.sales_channels.dispatch.stamp_market' => true]);
+        $this->assertTrue($this->report(market: 'SA')->json('data.payments.marketplace_orders_counted'));
     }
 
     public function test_an_order_stored_at_a_converted_rate_carries_no_amount_and_is_not_added_to_the_market_s_own_money(): void
     {
-        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', paid: '100.00');
-        $this->sale(orderId: 202, market: 'SA', currency: 'USD', method: 'mada', paid: '200.00', rate: '3.75');
+        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', amount: '100.00');
+        $this->sale(orderId: 202, market: 'SA', currency: 'USD', method: 'mada', amount: '200.00', rate: '3.75');
 
         $rows = (array) $this->report(market: 'SA')->json('data.payments.by_method');
 
@@ -97,8 +111,8 @@ class MarketPaymentsAndTaxTest extends PlatformAdminTestCase
 
     public function test_the_tax_charged_on_top_and_the_tax_inside_a_price_are_reported_apart_and_never_added(): void
     {
-        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', paid: '115.00', tax: '15.00', taxModel: 'exclude');
-        $this->sale(orderId: 202, market: 'SA', currency: 'SAR', method: 'mada', paid: '100.00', tax: '0.00', includedTax: '13.04', taxModel: 'include');
+        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', amount: '115.00', tax: '15.00', taxModel: 'exclude');
+        $this->sale(orderId: 202, market: 'SA', currency: 'SAR', method: 'mada', amount: '100.00', tax: '0.00', includedTax: '13.04', taxModel: 'include');
 
         $tax = (array) $this->report(market: 'SA')->json('data.tax');
 
@@ -119,8 +133,8 @@ class MarketPaymentsAndTaxTest extends PlatformAdminTestCase
 
     public function test_an_ordinary_tax_on_top_sale_is_not_counted_as_an_included_tax_nobody_recorded(): void
     {
-        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', paid: '115.00', tax: '15.00', taxModel: 'exclude');
-        $this->sale(orderId: 202, market: 'SA', currency: 'SAR', method: 'mada', paid: '115.00', tax: '15.00', taxModel: null);
+        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', amount: '115.00', tax: '15.00', taxModel: 'exclude');
+        $this->sale(orderId: 202, market: 'SA', currency: 'SAR', method: 'mada', amount: '115.00', tax: '15.00', taxModel: null);
 
         $row = (array) $this->report(market: 'SA')->json('data.tax.by_currency.0');
 
@@ -131,7 +145,7 @@ class MarketPaymentsAndTaxTest extends PlatformAdminTestCase
 
     public function test_without_the_tax_model_the_platform_cannot_say_which_sales_were_tax_included_and_claims_nothing(): void
     {
-        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', paid: '115.00', tax: '15.00', taxModel: 'include');
+        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', amount: '115.00', tax: '15.00', taxModel: 'include');
         Schema::table('orders', fn ($table) => $table->dropColumn('tax_model'));
 
         $row = (array) $this->report(market: 'SA')->json('data.tax.by_currency.0');
@@ -143,8 +157,8 @@ class MarketPaymentsAndTaxTest extends PlatformAdminTestCase
 
     public function test_a_tax_included_order_whose_included_amount_was_never_written_is_counted_and_never_read_as_zero(): void
     {
-        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', paid: '115.00', tax: '0.00', includedTax: '13.04', taxModel: 'include');
-        $this->sale(orderId: 202, market: 'SA', currency: 'SAR', method: 'mada', paid: '100.00', tax: '0.00', includedTax: null, taxModel: 'include');
+        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', amount: '115.00', tax: '0.00', includedTax: '13.04', taxModel: 'include');
+        $this->sale(orderId: 202, market: 'SA', currency: 'SAR', method: 'mada', amount: '100.00', tax: '0.00', includedTax: null, taxModel: 'include');
 
         $row = (array) $this->report(market: 'SA')->json('data.tax.by_currency.0');
 
@@ -155,7 +169,7 @@ class MarketPaymentsAndTaxTest extends PlatformAdminTestCase
 
     public function test_a_platform_that_does_not_record_the_included_tax_at_all_says_so_rather_than_reporting_zeros(): void
     {
-        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', paid: '115.00', tax: '0.00', taxModel: 'include');
+        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', amount: '115.00', tax: '0.00', taxModel: 'include');
         Schema::table('orders', fn ($table) => $table->dropColumn('included_tax_amount'));
 
         $tax = (array) $this->report(market: 'SA')->json('data.tax');
@@ -177,8 +191,8 @@ class MarketPaymentsAndTaxTest extends PlatformAdminTestCase
 
     public function test_another_market_s_money_is_never_in_this_market_s_figures(): void
     {
-        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', paid: '100.00', tax: '15.00');
-        $this->sale(orderId: 202, market: 'AE', currency: 'AED', method: 'mada', paid: '900.00', tax: '45.00');
+        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', amount: '100.00', tax: '15.00');
+        $this->sale(orderId: 202, market: 'AE', currency: 'AED', method: 'mada', amount: '900.00', tax: '45.00');
 
         $saudi = (string) $this->report(market: 'SA')->getContent();
         $this->assertStringNotContainsString('900.00', $saudi);
@@ -190,8 +204,8 @@ class MarketPaymentsAndTaxTest extends PlatformAdminTestCase
 
     public function test_only_what_the_window_holds_is_counted(): void
     {
-        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', paid: '100.00', tax: '15.00');
-        $this->sale(orderId: 202, market: 'SA', currency: 'SAR', method: 'mada', paid: '70.00', tax: '9.00', at: '2026-09-01 10:00:00');
+        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', amount: '100.00', tax: '15.00');
+        $this->sale(orderId: 202, market: 'SA', currency: 'SAR', method: 'mada', amount: '70.00', tax: '9.00', at: '2026-09-01 10:00:00');
 
         $this->assertSame('100.00', $this->report(market: 'SA')->json('data.payments.by_method.0.paid'));
         $this->assertSame('15.00', $this->report(market: 'SA')->json('data.tax.by_currency.0.charged'));
@@ -203,7 +217,7 @@ class MarketPaymentsAndTaxTest extends PlatformAdminTestCase
 
     public function test_no_customer_is_named_in_the_money_figures_or_read_by_them(): void
     {
-        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', paid: '100.00', tax: '15.00', customerId: 77);
+        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', amount: '100.00', tax: '15.00', customerId: 77);
         DB::table('orders')->where('id', 201)->update(['order_note' => 'ring Fatimah on 0500000000']);
 
         $statements = $this->statementsRunBy(function (): void {
@@ -228,11 +242,11 @@ class MarketPaymentsAndTaxTest extends PlatformAdminTestCase
 
     public function test_each_figure_is_one_grouped_statement_whatever_the_amount_of_data(): void
     {
-        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', paid: '100.00', tax: '15.00');
+        $this->sale(orderId: 201, market: 'SA', currency: 'SAR', method: 'mada', amount: '100.00', tax: '15.00');
         $before = $this->moneyStatements();
 
         for ($order = 300; $order < 360; $order++) {
-            $this->sale(orderId: $order, market: 'SA', currency: 'SAR', method: 'mada', paid: '1.00', tax: '0.15');
+            $this->sale(orderId: $order, market: 'SA', currency: 'SAR', method: 'mada', amount: '1.00', tax: '0.15');
         }
         $after = $this->moneyStatements();
 
@@ -255,14 +269,19 @@ class MarketPaymentsAndTaxTest extends PlatformAdminTestCase
         return $this->getJson(self::REPORTS . '?market=' . $market . $window, $this->bearer($this->mintToken($this->platformAdmin(null, grantOverrides: ['capabilities' => json_encode(['reports'])]))));
     }
 
+    /**
+     * An order as its writers leave it: `$amount` is what it came to, and `$handedOver` what a till wrote down as handed over, which no checkout writes and
+     * which stays 0 for one. The figure of the money taken is read off the first; the orders the real writers place are
+     * {@see TheMoneyAMarketTookIsItsPaidOrdersTest}.
+     */
     private function sale(
         int $orderId,
         string $market,
         string $currency,
         ?string $method,
-        string $paid,
+        string $amount,
         string $status = 'paid',
-        ?string $amount = null,
+        string $handedOver = '0.00',
         string $rate = '1',
         string $tax = '0.00',
         ?string $includedTax = null,
@@ -276,8 +295,8 @@ class MarketPaymentsAndTaxTest extends PlatformAdminTestCase
             'order_status' => 'delivered',
             'payment_status' => $status,
             'payment_method' => $method,
-            'order_amount' => $amount ?? $paid,
-            'paid_amount' => $paid,
+            'order_amount' => $amount,
+            'paid_amount' => $handedOver,
             'total_tax_amount' => $tax,
             'included_tax_amount' => $includedTax,
             'tax_model' => $taxModel,

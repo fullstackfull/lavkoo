@@ -257,7 +257,8 @@ const UNCLASSIFIED = 'nothing of the kinds above';
  * entry has to go with it, and leaving a dead one in place is how a tool starts describing a world that is not there.
  */
 const READ_RATHER_THAN_MATCHED = [
-    'a:211' => ["a decision that is the owner's", "which is GCC-01's design decision and a migration across the whole schema"],
+    'a:211' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'b:404' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'a:234' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'a:302' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'b:52' => [
@@ -271,14 +272,23 @@ const READ_RATHER_THAN_MATCHED = [
     ],
     'c:350' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'c:353' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'd:144' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'd:145' => ["a decision that is the owner's", 'this is a LAYOUT question for the owner rather than a dependency'],
     'd:238' => ['a switch that ships off, or a migration not run', 'the payout ships behind two switches, both off'],
     'd:241' => ["a decision that is the owner's", "the question it raises is new and the owner's"],
-    'g:297' => ["a decision that is the owner's", "WHAT IS LEFT IS NOT CODE: 'large refund' needs the owner's THRESHOLD"],
-    'g:341' => [
-        'production data, or a schema only the deployed install has',
-        "which is a migration over production secrets and therefore the owner's",
-    ],
+    'g:297' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'd:614' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'f:71' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'g:254' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'h:105' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'g:255' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'k:208' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'g:341' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'l:231' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'l:252' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'l:329' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'l:330' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'g:342' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'h:484' => ["a decision that is the owner's", 'is one decision the owner has to make'],
     'i:181' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'i:184' => ['a CI run reading a test already written', 'What is left is a CI run reading that test.'],
@@ -343,7 +353,6 @@ const ALSO_WAITS_ON_AN_OWNER_DECISION = [
     'e:48' => "`writes_for` ships EMPTY, and listing a market needs the backfill rehearsal, which is the owner's separate authorisation. No CI job has read this head yet",
     'e:49' => "listing a market is the owner",
     'e:438' => "which is the owner's separate authorisation",
-    'g:341' => "which is a migration over production secrets and therefore the owner's",
     'j:426' => "the thing to put to the owner is E-07, not a branch",
     'k:318' => 'That is a production read, which the charter reserves to the owner',
 ];

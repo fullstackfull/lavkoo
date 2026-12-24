@@ -109,6 +109,17 @@ class ARecordedAmountRangeDecidesWhatIsOfferedTest extends TestCase
         $this->assertSame(BnplAmountRange::ABOVE_MAXIMUM, $this->eligibility()->refusalFor('tabby', 'KW', 'KWD', '500.001'));
     }
 
+    /** A provider confirms a COUNTRY and records its limits for it, so every shop of that country is offered the same and none of them is a cell of its own. */
+    public function test_a_second_shop_in_a_country_is_offered_what_was_confirmed_for_the_country(): void
+    {
+        $this->withRange(['SAR' => ['minimum' => '100.00', 'maximum' => '5000.00']]);
+        config(['gcc.storefronts.countries.XA' => ['path' => 'sa-outlet', 'currency' => 'SAR', 'active' => true, 'country' => 'SA']]);
+
+        $this->assertTrue($this->eligibility()->offers('tabby', 'XA', 'SAR', '100.00'));
+        $this->assertSame(BnplAmountRange::BELOW_MINIMUM, $this->eligibility()->refusalFor('tabby', 'XA', 'SAR', '99.99'));
+        $this->assertSame(['SA', 'AE', 'KW', 'QA', 'BH', 'OM'], app(BnplMode::class)->markets());
+    }
+
     public function test_a_currency_the_range_does_not_name_is_refused_by_that_absence(): void
     {
         $this->withRange(['SAR' => ['minimum' => '100.00', 'maximum' => '5000.00']]);

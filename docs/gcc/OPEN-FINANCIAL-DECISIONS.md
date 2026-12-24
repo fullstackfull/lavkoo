@@ -73,7 +73,10 @@ switch that CLOSES THE WALLET in a market trading in its own currency (GCC-05 sl
 through the storefront seam, which answers 0 there, so they refuse with 422 before any rate is read. Measured at 0 for Kuwait. Nothing about
 this decision depends on it; it is why the per-market half of E-02 is tested at the writer and not at the endpoint.
 
-### One more thing this decision holds up
+### One more thing this decision held up
+
+**Decided under the delegation, and not by the owner** (DECISIONS.md, "axis-d:146's last clause"): the rounding follows the default
+currency behind a setting that ships at two decimals. What a point is worth is not decided by it. As it was written:
 
 `Convert::default()` rounds every amount it converts to **two** decimals, in both currency models. Both loyalty formulas read it
 (`($points / $rate) * Convert::default(1)`), so correcting that rounding to the decimals of the currency would change what points are worth

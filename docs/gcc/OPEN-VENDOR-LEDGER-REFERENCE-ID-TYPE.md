@@ -8,7 +8,7 @@ Written 2026-12-01 while repairing the strict-mode storefront job of CI runs 693
 gives that reserve a reference of its own making:
 
 ```php
-referenceId: 'pending-' . uniqid(),   // app/Services/Marketplace/PayoutService.php:87
+referenceId: 'pending-' . uniqid(),   // app/Services/Marketplace/PayoutService.php:102
 ```
 
 It is **the only non-numeric `reference_id` any writer in this tree passes**. Every other call site passes a row id,

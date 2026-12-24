@@ -39,9 +39,9 @@ final class OrderNotificationContext
         }
 
         return $context->serve(callback: fn () => app(StorefrontCurrency::class)->within(
-            country: $context->country,
+            country: $context->storefront,
             callback: fn () => self::inLanguage(
-                language: self::languageOf(order: $order, userType: $userType, country: $context->country),
+                language: self::languageOf(order: $order, userType: $userType, country: $context->storefront),
                 callback: fn () => self::asTheCompanyThatSold(order: $order, callback: $callback),
             ),
         ));
@@ -65,7 +65,7 @@ final class OrderNotificationContext
     {
         $context = self::storefrontOf(order: $order);
 
-        return $context === null || $context->country === '' ? [] : ['storefront' => $context->country];
+        return $context === null || $context->storefront === '' ? [] : ['storefront' => $context->storefront];
     }
 
     /** The storefront the order records, the default storefront when it records none, or null while storefronts are off. */

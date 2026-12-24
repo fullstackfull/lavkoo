@@ -23,10 +23,10 @@ use Illuminate\Support\Str;
  *
  * Two things this class is careful about:
  *
- * 1. The generic payment-gateway form writes plaintext into both blobs at once (it saves
- *    `$validator->validate()` to live_values AND test_values). A key typed in there would arrive here
- *    unencrypted, so every read tries to decrypt and falls back to treating the value as plaintext.
- *    That keeps an operator who used the old form working instead of failing with a decrypt error.
+ * 1. The generic payment-gateway form refuses this gateway, and until it did it wrote plaintext into
+ *    both blobs at once. A key typed in there is still stored unencrypted, so every read tries to
+ *    decrypt and falls back to treating the value as plaintext. That keeps an operator who used the
+ *    old form working instead of failing with a decrypt error.
  *
  * 2. A save never writes an empty secret over a stored one. The admin form posts blank password fields
  *    when the operator did not retype a key — which is the normal case, because the form never renders

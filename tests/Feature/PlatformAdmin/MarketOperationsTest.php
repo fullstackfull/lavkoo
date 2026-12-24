@@ -73,7 +73,7 @@ class MarketOperationsTest extends PlatformAdminTestCase
         );
         $this->assertSame(4, $response->json('data.in_house_products'), 'the platform sells four of the market itself, and is not a shop of it');
         $this->assertSame(['SA', PlatformMarketFigures::PRODUCT_ATTRIBUTION], [$response->json('data.market'), $response->json('data.attribution')]);
-        $this->assertSame(['page' => 1, 'per_page' => 25, 'has_more' => false], $response->json('meta'));
+        $this->assertSame(['page' => 1, 'per_page' => 25, 'has_more' => false, 'condition' => null, 'id' => null], $response->json('meta'));
     }
 
     public function test_a_shop_whose_products_are_not_live_sells_in_no_market(): void
@@ -157,6 +157,19 @@ class MarketOperationsTest extends PlatformAdminTestCase
         foreach (['fatimah', 'al-harbi', 'fatimah@example.test', (string) $saudiEmployee['id'], (string) $unrestricted['id']] as $person) {
             $this->assertStringNotContainsString('"' . $person . '"', $body, 'the figures count the people who hold a market and never name one');
         }
+    }
+
+    /** An employee is given a COUNTRY and works in every shop there, so a second shop is held by the employees of the country it stands in. */
+    public function test_a_second_shop_is_held_by_the_employees_of_its_country(): void
+    {
+        config(['gcc.storefronts.countries.XA' => ['path' => 'sa-outlet', 'currency' => 'SAR', 'active' => true, 'country' => 'SA']]);
+        $this->ownerToken();
+        $this->buildStaffCountryTable();
+        $this->switchStaffScopes(on: true);
+        $this->employeeWithGrant(staffCountries: ['SA']);
+        $this->employeeWithGrant(staffCountries: ['KW']);
+
+        $this->assertSame(1, $this->ask('sellers', '?market=XA')->assertOk()->json('data.allowed_staff.admin.scoped_to_this_market'));
     }
 
     public function test_a_scope_switch_that_is_off_is_said_rather_than_reported_as_a_market_nobody_holds(): void

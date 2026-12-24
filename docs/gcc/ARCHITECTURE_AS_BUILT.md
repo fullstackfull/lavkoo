@@ -21,7 +21,7 @@ from the schema is worse than none, because it is the document a reader would tr
 | proposed | state | what exists instead | why |
 |---|---|---|---|
 | `countries` | **not built, by choice** | `gcc.storefronts.countries` in `config/gcc.php`: the six markets with their path, currency, display name and `active` flag | A market is not a row an operator edits; it is a deploy-time fact, and the set of six is fixed by the business. A table would make "which markets exist" a question with two answers -- the table's and the configuration's -- and the one that decides whether a storefront resolves is read at boot on every request. A1-03 records that the default storefront is a recorded DECISION read at boot rather than a deploy. |
-| `storefronts` | **not built, by choice** | the ISO country code, used as the storefront key everywhere | A1-09 records it in as many words: a storefront has no identity of its own yet. One market is one country, so a second key would be a synonym for the first, and every column, cache key and index would carry the longer of the two. If a market ever needs two storefronts, this is the decision that has to be reopened -- and `table-ownership.json` keeps `storefront` and `country` as separate SCOPES so that the reopening is a migration and not a re-reading of every table. |
+| `storefronts` | **not built, by choice** | the key of the storefront's entry in `gcc.storefronts.countries`, which is what a market column, the `X-Storefront` header and the cache keys hold; an entry may name the `country` it stands in, read by `App\Services\Storefront\StorefrontCountry` | A storefront has an identity of its own (a:211), and it needs neither a table nor a second key. The key of each of the six is the ISO code of its country, so nothing stored moved. A second shop in a country takes a code that ISO 3166 leaves to its users (`XA` to `XZ`), which fits every `char(2)` that holds the key. The request carries the two apart: the shop decides the catalogue, prices, stock, theme, carts and cache, and the country decides what is kept once for it -- the company, the tax setup, the gateways, the addresses, the wallet and the points. `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest` holds every reader to one of the two, and `table-ownership.json` keeps `storefront` and `country` as separate SCOPES. |
 | `legal_entities` | **built** | `legal_entities`, one row per country (unique on `country`), with `orders.legal_entity_id` and `orders.entity_snapshot`, `products.legal_entity_id` and `vendor_ledger_entries.legal_entity_id` | A selling company is not derivable from a country once a market has more than one, and an order must keep the company that sold it even if the registry changes afterwards -- hence the snapshot beside the key. This is the one proposed table whose argument survived contact with the work. |
 | `customer_balance_accounts` | **built, split in two** | `customer_market_wallet_accounts` and `customer_market_loyalty_accounts`, both keyed `customer_id` with the market | One table for two ledgers would have made every read say which kind it meant, and the two have different authorities: the wallet is money and the points are a programme the owner has not adopted per market (E-02). Both ship dormant: `users.wallet_balance` and `users.loyalty_point` remain the authority until the owner adopts the accounts. |
 | `staff_scopes` | **built, split by whose staff** | `admin_country_scopes` for the platform's employees and `seller_market_scopes` for a seller's | An employee of the platform is restricted to markets; a seller's staff member is restricted within one seller's markets. One table would have carried a nullable `seller_id` whose null meant "platform", which is the shape that makes every query ask a question it should not have to. |
@@ -38,7 +38,7 @@ read through.
 | the market of a product | `products.storefront_country` | `char(2)`, default `SA`, `ascii_bin` on a real engine |
 | the market of an order and the money it was taken in | `orders.storefront_country`, `orders.currency_code`, `orders.currency_rate` | nullable: an order from before this says nothing rather than guessing Saudi Arabia |
 | the market of a coupon, a theme, a redirect, a shipping method, a category shipping cost | `coupons.storefront_country`, `themes.storefront_country`, `redirects.storefront_country`, `shipping_methods.storefront_country`, `category_shipping_costs.storefront_country` | each nullable or defaulted, each added by its own expand-only migration |
-| which markets an employee may act in | `admin_country_scopes.country` | with a grant trail (`granted_by`, `granted_at`) |
+| which markets an employee may act in | `admin_country_scopes.country`, and `admin_role_id` for the role there | with a grant trail (`granted_by`, `expires_at`) |
 | which markets a seller sells in | `seller_market_scopes.market` | |
 | the company a payment account belongs to | `payment_gateway_accounts.storefront_country` with `legal_entity_id` | |
 | which markets an entity is visible in | `storefront_entity_visibility.storefront_country` | |
@@ -71,9 +71,10 @@ written by the existing writers. Widening a decimal is lossless and the migratio
 that with it off nothing changed. The cost is about forty switches to keep track of; the benefit is that turning on
 per-market themes does not also turn on per-market wallets.
 
-**A storefronts table now, or the country code?** The country code (see section 1), and this is the alternative most
-likely to be reopened. The reopening is bounded: the register keeps `storefront` and `country` as separate scopes, and the
-six tables scoped `storefront` are the ones a second storefront per country would touch.
+**A storefronts table now, or a key in the configuration?** The key in the configuration (see section 1). A second shop in
+one country was the case expected to reopen this, and it did not: such a shop has a key of its own that fits the columns
+as they are, and names its country beside it. What would reopen it is a fact about a shop that an operator, and not a
+deploy, has to change.
 
 ## 4. What is still not built
 

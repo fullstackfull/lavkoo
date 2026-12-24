@@ -179,6 +179,19 @@ class LegalEntityCommandsTest extends TestCase
         $this->assertSame('inactive', array_column($report['entities'], 'status', 'country')['QA']);
     }
 
+    /** One company sells in every shop of its country, so the shop beside the country's own is listed with that company and not as a shop without one. */
+    public function test_the_list_names_the_company_of_the_country_beside_a_second_shop_there(): void
+    {
+        config(['gcc.storefronts.countries.XB' => ['path' => 'kw-outlet', 'currency' => 'KWD', 'active' => true, 'country' => 'KW']]);
+        $this->registerEntity('KW');
+
+        [, $output] = $this->execute('gcc:legal-entity:list', ['--json' => true]);
+        $companies = array_column(json_decode($output, true)['entities'], 'legal_name', 'country');
+
+        $this->assertSame('Lavkoo KW Trading Co.', $companies['KW']);
+        $this->assertSame($companies['KW'], $companies['XB']);
+    }
+
     public function test_the_list_says_to_run_the_migrations_when_the_table_is_missing(): void
     {
         Schema::drop('legal_entities');

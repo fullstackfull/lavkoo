@@ -55,7 +55,7 @@ final class CouponAllowance
     /** The market a limit counted per store counts within: the one the request is being served from, and null when it is counted over all of them. */
     public static function marketOfTheCount(): ?string
     {
-        return self::countedPerStore() ? StorefrontCatalog::country() : null;
+        return self::countedPerStore() ? StorefrontCatalog::storefront() : null;
     }
 
     /**

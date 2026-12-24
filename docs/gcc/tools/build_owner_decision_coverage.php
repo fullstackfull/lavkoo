@@ -109,25 +109,20 @@ const QUESTIONS = [
 
 /** Where each criterion that hangs off a decision is answered, as `axis:line => the key of the question above`. */
 const ANSWERED_BY = [
-    'a:211' => 'gcc-01',
     'a:576' => 'phone-column',
     'a:734' => 'consent-model',
     'a:780' => 'seller-customer-search',
     'b:52' => 'digital-stock-writer',
     'b:363' => 'd18',
-    'b:404' => 'url-form',
     'd:77' => 'invoice-number',
-    'd:144' => 'stored-unit',
     'd:145' => 'six-currency-layout',
     'd:146' => 'point-worth',
     'd:238' => 'order-edit-return',
     'd:241' => 'order-edit-return',
     // `d:360` left on 2026-12-22: PERM-05 is decided and built, and the row is MET. What is left of it is an operator's.
-    'd:383' => 'pos-marketplace',
     'd:466' => 'bnpl',
     'd:467' => 'bnpl',
     'd:468' => 'bnpl',
-    'd:614' => 'stored-unit',
     'd:811' => 'myfatoorah-currencies',
     'e:28' => 'list-a-market',
     'e:48' => 'list-a-market',
@@ -146,13 +141,7 @@ const ANSWERED_BY = [
     // owner's delegation, the correction is the shipped default, and the criterion was raised to MET on run 50713690716. A criterion
     // that is MET waits on nobody, so leaving it here would say somebody still owes an answer for a row that is not waiting.
     'e:438' => 'list-a-market',
-    'g:254' => 'roles-per-country',
-    'g:255' => 'roles-per-country',
-    'g:297' => 'audit-line',
-    'g:341' => 'credentials-at-rest',
     'h:484' => 'marketplace-listing-row',
-    'g:342' => 'gateway-market',
-    'h:105' => 'postal-pattern',
     'h:189' => 'tax-regime',
     'h:365' => 'noon-listings',
     'i:113' => 'push-topics',
@@ -161,7 +150,6 @@ const ANSWERED_BY = [
     'i:357' => 'coupon-limits',
     'i:455' => 'legal-versions',
     'i:588' => 'tolerated-claims',
-    'i:636' => 'pos-marketplace',
     'i:856' => 'legal-versions',
     'i:858' => 'legal-versions',
     'j:109' => 'd18',
@@ -170,17 +158,12 @@ const ANSWERED_BY = [
     'j:427' => 'd18',
     'k:206' => 'seller-vat-surface',
     'k:207' => 'seller-vat-surface',
-    'k:208' => 'roles-per-country',
     'k:318' => 'seller-version',
     'k:391' => 'staff-push-tokens',
     'k:451' => 'gateway-market',
     'k:413' => 'seller-theme-scope',
     'k:467' => 'offline-sale',
     'k:468' => 'offline-sale',
-    'l:231' => 'alert-personal-data',
-    'l:252' => 'gcc-20-levels',
-    'l:329' => 'gcc-20-levels',
-    'l:330' => 'gcc-20-levels',
     'l:331' => 'gcc-20-levels',
     // `l:332` left on 2026-12-22: it says what a stop leaves working, which is no act of level 3, and the row is MET.
     'l:333' => 'gcc-20-levels',
@@ -207,8 +190,8 @@ const ANSWERED_BY = [
  */
 const THE_DECISION_IS_NOT_THE_WHOLE_OF_IT = [
     'b:52' => 'a world holding two copies of one product in two markets, which no fixture builds, and three writers driven through their own routes',
+    'd:146' => 'a sale at a till still counts at the store\'s display decimals, and the code that ends that is not on this branch yet',
     'd:238' => 'the payout it would use ships behind two switches, both off',
-    'g:341' => 'the cast change rewrites every stored live credential, which is a migration over production secrets and an act nobody here may perform',
     'i:588' => 'the claim scan reads English and Arabic phrase lists over source files only, so a claim in another language under a neutral key, the JavaScript assets, text held in the database and the two Flutter apps are all outside it',
     'k:318' => 'reading the live `seller_app_version_control`, and the store build numbers, are production reads',
 ];

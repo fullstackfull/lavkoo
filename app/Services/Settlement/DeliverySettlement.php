@@ -79,6 +79,8 @@ final class DeliverySettlement
             foreach ($expenses as $expense) {
                 Transaction::query()->create($expense);
             }
+
+            app(OrderStorefrontSnapshot::class)->stampMoneyRows(table: 'transactions', orderId: $order['id']);
         });
     }
 

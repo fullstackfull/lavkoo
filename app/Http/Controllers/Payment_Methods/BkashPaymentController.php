@@ -4,15 +4,33 @@ namespace App\Http\Controllers\Payment_Methods;
 
 use App\Models\PaymentRequest;
 use App\Models\User;
+use App\Services\Payments\ConcludesAGatewayReturn;
+use App\Services\Payments\CurrencyMinorUnit;
+use App\Services\Payments\GatewayAnswer;
+use App\Services\Payments\GatewayReturnLog;
+use App\Services\Payments\GatewayTransactionState;
+use App\Services\Payments\PaymentAttemptReference;
+use App\Services\Payments\PaymentGatewayCatalog;
 use App\Traits\Processor;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 
 class BkashPaymentController extends Controller
 {
     use Processor;
+
+    /** The key this shop stores bKash's settings and its payments under. */
+    private const GATEWAY = 'bkash';
+
+    /** bKash's words for a wallet it took nothing from: too little in it, or barred. No other word it has for an execute that failed says as much. */
+    private const NOT_TAKEN = ['2023', '2037', '2038', '2081'];
+
+    /** What bKash lets a merchant in with lasts an hour. */
+    private const TOKEN_MINUTES = 50;
 
     private $config_values = null;
     private $base_url;
@@ -25,7 +43,7 @@ class BkashPaymentController extends Controller
 
     public function __construct(PaymentRequest $payment,User $user)
     {
-        $config = $this->payment_config('bkash', 'payment_config');
+        $config = $this->payment_config(self::GATEWAY, 'payment_config');
         if (!is_null($config) && $config->mode == 'live') {
             $this->config_values = json_decode($config->live_values);
         } elseif (!is_null($config) && $config->mode == 'test') {
@@ -50,40 +68,6 @@ class BkashPaymentController extends Controller
         $this->user = $user;
     }
 
-    public function getToken()
-    {
-        $post_token = array(
-            'app_key' => $this->app_key,
-            'app_secret' => $this->app_secret
-        );
-
-        $url = curl_init($this->base_url . '/tokenized/checkout/token/grant');
-        $post_token_json = json_encode($post_token);
-        $header = array(
-            'Content-Type:application/json',
-            'username:' . $this->username,
-            'password:' . $this->password
-        );
-
-        curl_setopt($url, CURLOPT_HTTPHEADER, $header);
-        curl_setopt($url, CURLOPT_CUSTOMREQUEST, "POST");
-        curl_setopt($url, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($url, CURLOPT_POSTFIELDS, $post_token_json);
-        curl_setopt($url, CURLOPT_FOLLOWLOCATION, 1);
-        curl_setopt($url, CURLOPT_IPRESOLVE, CURL_IPRESOLVE_V4);
-
-        $resultdata = curl_exec($url);
-        curl_close($url);
-
-        $response = json_decode($resultdata, true);
-
-        if (array_key_exists('msg', $response)) {
-            return $response;
-        }
-
-        return $response;
-    }
-
     public function make_tokenize_payment(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -98,135 +82,138 @@ class BkashPaymentController extends Controller
         if (!isset($data)) {
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
+        if (!app(PaymentGatewayCatalog::class)->declaresCurrency(gateway: self::GATEWAY, currencyCode: (string) $data->currency_code)) {
+            // bKash takes taka, and money it took for a payment in another currency could not be settled.
+            return $this->payment_response($data, ConcludesAGatewayReturn::FAIL);
+        }
         $payer = json_decode($data['payer_information']);
 
-        $response = self::getToken();
-        $auth = $response['id_token'];
-        session()->put('token', $auth);
-        $callbackURL = route('bkash.callback', ['payment_id' => $request['payment_id'], 'token' => $auth]);
-
-        $requestbody = array(
+        $page = $this->ask(token: $this->tokenFor(payment: $data), path: '/tokenized/checkout/create', fields: [
             'mode' => '0011',
-            'amount' => round($data->payment_amount, 2),
-            'currency' => 'BDT',
+            'amount' => CurrencyMinorUnit::inWholeUnits(amount: $data->payment_amount, currencyCode: $data->currency_code),
+            'currency' => $data->currency_code,
             'intent' => 'sale',
             'payerReference' => !empty($payer->phone) ? $payer->phone : getWebConfig(name: 'company_phone'),
-            'merchantInvoiceNumber' => 'invoice_' . Str::random('15'),
-            'callbackURL' => $callbackURL
-        );
+            'merchantInvoiceNumber' => PaymentAttemptReference::for(payment: $data),
+            'callbackURL' => route('bkash.callback', ['payment_id' => $data->id]),
+        ])->text('bkashURL');
 
-        $url = curl_init($this->base_url . '/tokenized/checkout/create');
-        $requestbodyJson = json_encode($requestbody);
-
-        $header = array(
-            'Content-Type:application/json',
-            'Authorization:' . $auth,
-            'X-APP-Key:' . $this->app_key
-        );
-
-        curl_setopt($url, CURLOPT_HTTPHEADER, $header);
-        curl_setopt($url, CURLOPT_CUSTOMREQUEST, "POST");
-        curl_setopt($url, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($url, CURLOPT_POSTFIELDS, $requestbodyJson);
-        curl_setopt($url, CURLOPT_FOLLOWLOCATION, 1);
-        curl_setopt($url, CURLOPT_IPRESOLVE, CURL_IPRESOLVE_V4);
-        $resultdata = curl_exec($url);
-        curl_close($url);
-
-        $obj = json_decode($resultdata);
-        return redirect()->away($obj->{'bkashURL'});
+        return $page === '' ? $this->payment_response($data, ConcludesAGatewayReturn::FAIL) : redirect()->away($page);
     }
 
     public function callback(Request $request)
     {
-        $paymentID = $_GET['paymentID'];
-        $auth = $_GET['token'];
-        $request_body = array(
-            'paymentID' => $paymentID
-        );
-        $url = curl_init($this->base_url . '/tokenized/checkout/execute');
-
-        $request_body_json = json_encode($request_body);
-
-        $header = array(
-            'Content-Type:application/json',
-            'Authorization:' . $auth,
-            'X-APP-Key:' . $this->app_key
-        );
-
-        curl_setopt($url, CURLOPT_HTTPHEADER, $header);
-        curl_setopt($url, CURLOPT_CUSTOMREQUEST, "POST");
-        curl_setopt($url, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($url, CURLOPT_POSTFIELDS, $request_body_json);
-        curl_setopt($url, CURLOPT_FOLLOWLOCATION, 1);
-        curl_setopt($url, CURLOPT_IPRESOLVE, CURL_IPRESOLVE_V4);
-        $resultdata = curl_exec($url);
-        curl_close($url);
-        $obj = json_decode($resultdata);
-
-        $paymentRecord = $this->payment::where(['id' => $request['payment_id']])->first();
-
-        // A successful execute proves the bKash payment is real; it does NOT prove it belongs to
-        // this order. paymentID and payment_id are both caller-supplied, so without the checks
-        // below a genuine small payment could settle any other, more expensive order — and with no
-        // is_paid guard, the same one could be replayed indefinitely.
-        if ($obj->statusCode == '0000' && $paymentRecord && $this->executedPaymentMatches($obj, $paymentRecord)) {
-
-            $this->payment::where(['id' => $request['payment_id']])->update([
-                'payment_method' => 'bkash',
-                'is_paid' => 1,
-                'transaction_id' => $obj->trxID ?? null,
-            ]);
-
-            $data = $this->payment::where(['id' => $request['payment_id']])->first();
-
-            if (isset($data) && function_exists($data->success_hook)) {
-                call_user_func($data->success_hook, $data);
-            }
-
-            return $this->payment_response($data,'success');
-        } else {
-            $payment_data = $this->payment::where(['id' => $request['payment_id']])->first();
-            if (isset($payment_data) && function_exists($payment_data->failure_hook)) {
-                call_user_func($payment_data->failure_hook, $payment_data);
-            }
-            return $this->payment_response($payment_data,'fail');
+        $payment = $this->payment::where(['id' => $request['payment_id']])->first();
+        if ($payment === null) {
+            return redirect()->route('payment-fail');
         }
+
+        if ($payment->is_paid) {
+            // bKash takes the money when it is told to execute, and a settled payment is not executed again.
+            return $this->payment_response($payment, ConcludesAGatewayReturn::SUCCESS);
+        }
+
+        $state = $this->stateOf(payment: $payment, returned: GatewayAnswer::of(decoded: $request->query()));
+
+        return $this->payment_response($payment, app(ConcludesAGatewayReturn::class)->pageFor(gateway: self::GATEWAY, payment: $payment, state: $state));
     }
 
     /**
-     * Confirm an executed bKash payment is for THIS payment record and has not already settled it.
+     * What bKash says of the payment a return names, once it has been told to take the money.
      *
-     * bKash's execute response carries the amount and currency actually paid, which is what makes
-     * this checkable at all: statusCode 0000 only says "a payment happened", not "the right payment
-     * happened for the right order".
-     *
-     * Fails closed — a response missing the amount is treated as unverified rather than trusted.
+     * An address that says the customer gave up leaves nothing to execute, and is not bKash saying so. bKash executes a payment of its own once, and the
+     * answer to that one call can be lost, or can have gone to another copy of this page. It is asked what became of it then.
      */
-    private function executedPaymentMatches(object $executed, object $payment): bool
+    private function stateOf(PaymentRequest $payment, GatewayAnswer $returned): GatewayTransactionState
     {
-        if ((int) $payment->is_paid === 1) {
-            return false; // already settled; refuse the replay
+        $bkashPayment = ['paymentID' => $returned->text('paymentID')];
+        if ($bkashPayment['paymentID'] === '' || in_array($returned->text('status'), ['failure', 'cancel'], true)) {
+            return GatewayTransactionState::unknown();
         }
 
-        if (!isset($executed->amount)) {
-            return false;
+        $token = $this->tokenFor(payment: $payment);
+        $executed = $this->ask(token: $token, path: '/tokenized/checkout/execute', fields: $bkashPayment);
+        $last = $this->isCompleted($executed)
+            ? $executed
+            : $this->ask(token: $token, path: '/tokenized/checkout/payment/status', fields: $bkashPayment);
+
+        $state = $this->isCompleted($last) ? $this->paid($last) : $this->unpaid(executed: $executed, asked: $last);
+        GatewayReturnLog::leftOpen(
+            gateway: self::GATEWAY,
+            payment: $payment,
+            state: $state,
+            reference: $bkashPayment['paymentID'],
+            status: $last->text('transactionStatus') ?: $executed->text('statusCode'),
+        );
+
+        return $state;
+    }
+
+    /** A refusal says why and not of which payment, and the answer to the question says of which. */
+    private function unpaid(GatewayAnswer $executed, GatewayAnswer $asked): GatewayTransactionState
+    {
+        $paymentId = $this->paymentNamedBy($asked);
+
+        return $paymentId !== '' && in_array($executed->text('statusCode'), self::NOT_TAKEN, true)
+            ? GatewayTransactionState::refused(merchantReference: $paymentId)
+            : GatewayTransactionState::unknown();
+    }
+
+    private function isCompleted(GatewayAnswer $answer): bool
+    {
+        return $answer->text('statusCode') === '0000' && $answer->text('transactionStatus') === 'Completed';
+    }
+
+    private function paid(GatewayAnswer $answer): GatewayTransactionState
+    {
+        return $answer->paidInWholeUnits(reference: 'trxID', amount: 'amount', currency: 'currency', merchantReference: $this->paymentNamedBy($answer));
+    }
+
+    /** The payment our invoice number names, which bKash writes in one field where it executes and in another where it is asked. */
+    private function paymentNamedBy(GatewayAnswer $answer): string
+    {
+        return PaymentAttemptReference::paymentIdIn(reference: $answer->text('merchantInvoiceNumber') ?: $answer->text('merchantInvoice'));
+    }
+
+    /**
+     * What bKash answers a merchant it has let in; it answers nobody else.
+     *
+     * @param array<string, mixed> $fields
+     */
+    private function ask(string $token, string $path, array $fields): GatewayAnswer
+    {
+        return $token === ''
+            ? GatewayAnswer::of(decoded: null)
+            : $this->send(path: $path, headers: ['Authorization' => $token, 'X-APP-Key' => $this->app_key], fields: $fields);
+    }
+
+    /** What bKash lets this shop in with. The one a payment was started with serves its return, so that a payment costs bKash one and not two. */
+    private function tokenFor(PaymentRequest $payment): string
+    {
+        $key = self::GATEWAY . ':token:' . $payment->id;
+        $token = (string) Cache::get($key);
+        if ($token === '') {
+            $token = $this->send(
+                path: '/tokenized/checkout/token/grant',
+                headers: ['username' => $this->username, 'password' => $this->password],
+                fields: ['app_key' => $this->app_key, 'app_secret' => $this->app_secret],
+            )->text('id_token');
+            Cache::put($key, $token, now()->addMinutes(self::TOKEN_MINUTES));
         }
 
-        // Compared in minor units so float representation cannot make 99.999999 equal 100.
-        $paidMinor = (int) round(((float) $executed->amount) * 100);
-        $expectedMinor = (int) round(((float) $payment->payment_amount) * 100);
-        if ($paidMinor !== $expectedMinor) {
-            return false;
-        }
+        return $token;
+    }
 
-        $paidCurrency = strtolower((string) ($executed->currency ?? ''));
-        $expectedCurrency = strtolower((string) ($payment->currency_code ?? ''));
-        if ($paidCurrency !== '' && $expectedCurrency !== '' && $paidCurrency !== $expectedCurrency) {
-            return false;
-        }
-
-        return true;
+    /**
+     * @param array<string, mixed> $headers
+     * @param array<string, mixed> $fields
+     */
+    private function send(string $path, array $headers, array $fields): GatewayAnswer
+    {
+        return GatewayAnswer::to(gateway: self::GATEWAY, call: fn (PendingRequest $http): Response => $http
+            // bKash was always reached over IPv4 from here.
+            ->withOptions(['force_ip_resolve' => 'v4'])
+            ->withHeaders($headers)
+            ->post($this->base_url . $path, $fields));
     }
 }
-

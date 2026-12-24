@@ -316,12 +316,12 @@ final class CrossBorderRouteRateBook
         return bcadd($typed, '0', 3);
     }
 
-    /** A market this platform serves, or a refusal naming what was asked for. */
+    /** A country this platform has a storefront in, or a refusal naming what was asked for: a route is priced between countries, for every shop of its source. */
     private function marketNamed(string $country): string
     {
         $code = strtoupper(trim($country));
 
-        if (!in_array($code, StorefrontResolver::fromConfig()->configuredCountries(), true)) {
+        if (!in_array($code, StorefrontResolver::fromConfig()->countriesServed(), true)) {
             throw new RouteRateNotRecorded('this platform has no storefront in ' . ($code === '' ? 'that country' : $code));
         }
 

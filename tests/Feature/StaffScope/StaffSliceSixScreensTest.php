@@ -770,11 +770,11 @@ class StaffSliceSixScreensTest extends AdminPagesTestCase
      * The counts, and why they are what they are: ten and four when the slice was built; H2-06 put the sales-channel hub and the account
      * pages under the integration registry (+2); G-10 put the live-verification controller under it as well (+1) and added one to the cost
      * registry. Thirteen and five. G1-12 then put Odoo's four controllers under the integration registry (+4) -- the connection, the
-     * mapping, the outbox and the reconciliation, every action `unavailable` because there is one Odoo instance and nothing to narrow it
-     * to -- so seventeen and five. H2-08 to H2-10 then added the channel taxonomy screen (+1), the one surface that can WRITE what a
-     * channel calls our categories, brands and product types: eighteen and five. The fulfilment-provider HUB then came in (+1) -- it had
-     * been in no registry and carried no middleware at all, while the four screens hanging off it each carried one -- so nineteen and
-     * five.
+     * mapping, the outbox and the reconciliation, judged since by the company whose books they are -- so seventeen and five. H2-08 to H2-10
+     * then added the channel taxonomy screen (+1), the one surface that can WRITE what a channel calls our categories, brands and product
+     * types: eighteen and five. The fulfilment-provider HUB then came in (+1) -- it had been in no registry and carried no middleware at all,
+     * while the four screens hanging off it each carried one -- so nineteen and five. D2-08 then added the three pages of the same groups that
+     * had no rule (+3): what waits for a person, the calls and events of the channels, and Delivery Syria. Twenty-two and five.
      *
      * The number is no longer in this test's NAME. It used to be, and it was wrong -- it said sixteen while the registries held fourteen --
      * because a count in a name is not checked by anything and goes stale the first time somebody adds a controller. The assertions are the
@@ -782,7 +782,7 @@ class StaffSliceSixScreensTest extends AdminPagesTestCase
      */
     public function test_the_two_registries_name_every_controller_of_the_slice(): void
     {
-        $this->assertCount(19, StaffIntegrationRoutes::controllers());
+        $this->assertCount(22, StaffIntegrationRoutes::controllers());
         $this->assertCount(5, StaffCostRoutes::controllers());
     }
 }

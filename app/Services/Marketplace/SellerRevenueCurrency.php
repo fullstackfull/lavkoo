@@ -55,6 +55,23 @@ final class SellerRevenueCurrency
     }
 
     /**
+     * The same for many rows at once, by what each of them names, so that the store's own currency is asked for once and not once per row.
+     *
+     * @param  iterable<mixed>  $named
+     * @return array<string, string>  what a row names, an empty string for nothing => the currency it is in
+     */
+    public function codesOf(iterable $named): array
+    {
+        $codes = [];
+
+        foreach ($named as $label) {
+            $codes[(string) $label] ??= $this->codeOf($label);
+        }
+
+        return $codes;
+    }
+
+    /**
      * One money figure per currency, the combined figure when and only when there is one currency, and the reason there is none otherwise.
      *
      * A window with no sales is the store's own money and nothing in it, not a window with no currency: every surface printed a zero there

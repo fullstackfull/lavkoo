@@ -120,19 +120,19 @@
                         <div class="position-relative pie-chart">
                             <div id="dognut-pie" class="label-hide d-flex justify-content-center"></div>
                             <div class="total--orders">
-                                <h3>{{ getCurrencySymbol(currencyCode: getCurrencyCode()) }}{{getFormatCurrency(amount: usdToDefaultCurrency(amount: $payment_data['wallet_amount'] ?? 0)) }}</h3>
+                                <h3>{{ $walletMoney->addsSeveralCurrencies() ? '' : $walletMoney->sign() }}{{getFormatCurrency(amount: $walletMoney->figure(amount: $payment_data['wallet_amount'] ?? 0)) }}</h3>
                                 <span>{{ translate('wallet_Amount')}}</span>
                             </div>
                         </div>
                         <div class="apex-legends">
                             <div data-color="#004188">
-                                <span>{{translate('withdrawble_Balance')}} ({{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $payment_data['withdrawable_balance'] ?? 0), currencyCode: getCurrencyCode()) }})</span>
+                                <span>{{translate('withdrawble_Balance')}} ({{$walletMoney->written(amount: $payment_data['withdrawable_balance'] ?? 0) }})</span>
                             </div>
                             <div data-color="#0177CD">
-                                <span>{{translate('pending_Withdraws')}} ({{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $payment_data['pending_withdraw'] ?? 0), currencyCode: getCurrencyCode()) }})</span>
+                                <span>{{translate('pending_Withdraws')}} ({{$walletMoney->written(amount: $payment_data['pending_withdraw'] ?? 0) }})</span>
                             </div>
                             <div data-color="#A2CEEE">
-                                <span>{{translate('already_Withdrawn')}} ({{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $payment_data['already_withdrawn'] ?? 0), currencyCode: getCurrencyCode()) }})</span>
+                                <span>{{translate('already_Withdrawn')}} ({{$walletMoney->written(amount: $payment_data['already_withdrawn'] ?? 0) }})</span>
                             </div>
                         </div>
                     </div>
@@ -209,25 +209,25 @@
         </div>
     </div>
 
-    <span id="currency_symbol" data-text="{{ getCurrencySymbol(currencyCode: getCurrencyCode()) }}"></span>
+    <span id="currency_symbol" data-text="{{ $walletMoney->sign() }}"></span>
 
     <span id="withdrawable_balance"
-          data-text="{{ usdToDefaultCurrency(amount: $payment_data['withdrawable_balance'] ?? 0) }}"></span>
+          data-text="{{ $walletMoney->figure(amount: $payment_data['withdrawable_balance'] ?? 0) }}"></span>
     <span id="pending_withdraw"
-          data-text="{{ usdToDefaultCurrency(amount: $payment_data['pending_withdraw'] ?? 0) }}"></span>
+          data-text="{{ $walletMoney->figure(amount: $payment_data['pending_withdraw'] ?? 0) }}"></span>
     <span id="already_withdrawn"
-          data-text="{{ usdToDefaultCurrency(amount: $payment_data['already_withdrawn'] ?? 0) }}"></span>
+          data-text="{{ $walletMoney->figure(amount: $payment_data['already_withdrawn'] ?? 0) }}"></span>
 
     <span id="withdrawable_balance_text" data-text="{{translate('withdrawble_Balance')}}"></span>
     <span id="pending_withdraw_text" data-text="{{translate('pending_Withdraws')}}"></span>
     <span id="already_withdrawn_text" data-text="{{translate('already_Withdrawn')}}"></span>
 
     <span id="withdrawable_balance_format"
-          data-text="{{getFormatCurrency(amount: usdToDefaultCurrency(amount: $payment_data['withdrawable_balance'] ?? 0)) }}"></span>
+          data-text="{{getFormatCurrency(amount: $walletMoney->figure(amount: $payment_data['withdrawable_balance'] ?? 0)) }}"></span>
     <span id="pending_withdraw_format"
-          data-text="{{getFormatCurrency(amount: usdToDefaultCurrency(amount: $payment_data['pending_withdraw'] ?? 0)) }}"></span>
+          data-text="{{getFormatCurrency(amount: $walletMoney->figure(amount: $payment_data['pending_withdraw'] ?? 0)) }}"></span>
     <span id="already_withdrawn_format"
-          data-text="{{getFormatCurrency(amount: usdToDefaultCurrency(amount: $payment_data['already_withdrawn'] ?? 0)) }}"></span>
+          data-text="{{getFormatCurrency(amount: $walletMoney->figure(amount: $payment_data['already_withdrawn'] ?? 0)) }}"></span>
 @endsection
 
 @push('script')

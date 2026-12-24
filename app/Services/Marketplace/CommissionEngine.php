@@ -33,6 +33,10 @@ use Illuminate\Support\Facades\Schema;
  */
 class CommissionEngine
 {
+    public function __construct(private readonly SellerMoney $money)
+    {
+    }
+
     public const SCOPE_GLOBAL = 'global';
     public const SCOPE_CATEGORY = 'category';
     public const SCOPE_VENDOR = 'vendor';
@@ -51,8 +55,10 @@ class CommissionEngine
     ];
 
     /**
-     * @param array{product_id?: int|null, category_id?: int|null, seller_id?: int|null, seller_is?: string} $line
+     * @param array{product_id?: int|null, category_id?: int|null, seller_id?: int|null, seller_is?: string, currency?: string|null} $line
+     *        `currency` is the money the line is sold in, which says how many decimals its figures are kept with (SellerMoney)
      * @param float $commissionableAmount line total after product discount, before commission
+     * @param LinesOfOneOrder|null $order the lines of the same order that were calculated before this one, or null for a line that stands by itself
      *
      * @return array{
      *     rule_id: int|null, rule_scope_type: string|null, rule_label: string|null,
@@ -60,19 +66,27 @@ class CommissionEngine
      *     commissionable_amount: float, commission_amount: float, seller_net_amount: float
      * }
      */
-    public function calculate(array $line, float $commissionableAmount): array
+    public function calculate(array $line, float $commissionableAmount, ?LinesOfOneOrder $order = null): array
     {
-        $commissionableAmount = round(max(0, $commissionableAmount), 4);
+        $currency = $line['currency'] ?? null;
+        $order ??= new LinesOfOneOrder(money: $this->money);
+        $commissionableAmount = max(0, $commissionableAmount);
+
+        // The rate is taken of the amount the books keep. In a currency kept in whole coins that is not settled yet: the order takes its own rate of the
+        // amounts as they were sold, and a rate of an amount settled first can end on another coin.
+        if (!$this->money->isKeptInWholeCoins($currency)) {
+            $commissionableAmount = $this->money->kept(amount: $commissionableAmount, currency: $currency);
+        }
 
         // The marketplace does not charge itself for its own stock.
         if (($line['seller_is'] ?? 'admin') !== 'seller') {
-            return $this->result(null, self::RATE_PERCENTAGE, 0, 0, $commissionableAmount, 0);
+            return $this->result(null, self::RATE_PERCENTAGE, 0, 0, $commissionableAmount, 0, order: $order, currency: $currency);
         }
 
         $rule = $this->resolveRule($line);
 
         if (!$rule) {
-            return $this->legacyFallback($line, $commissionableAmount);
+            return $this->legacyFallback(line: $line, commissionableAmount: $commissionableAmount, order: $order);
         }
 
         $commission = $this->applyRate(
@@ -94,7 +108,16 @@ class CommissionEngine
         // made a sale — which is never the intent of a misconfigured rate.
         $commission = min($commission, $commissionableAmount);
 
-        return $this->result($rule, $rule->rate_type, (float) $rule->percentage, (float) $rule->fixed_amount, $commissionableAmount, $commission);
+        return $this->result(
+            rule: $rule,
+            rateType: $rule->rate_type,
+            percentage: (float) $rule->percentage,
+            fixedAmount: (float) $rule->fixed_amount,
+            commissionableAmount: $commissionableAmount,
+            commission: $commission,
+            order: $order,
+            currency: $currency,
+        );
     }
 
     /**
@@ -148,14 +171,14 @@ class CommissionEngine
             default => $base * $percentage / 100,
         };
 
-        return round(max(0, $commission), 4);
+        return max(0, $commission);
     }
 
     /**
      * Exactly what Helpers::seller_sales_commission() does, so an install with no rules configured
      * sees no change in any figure.
      */
-    private function legacyFallback(array $line, float $commissionableAmount): array
+    private function legacyFallback(array $line, float $commissionableAmount, LinesOfOneOrder $order): array
     {
         $percentage = null;
 
@@ -172,9 +195,18 @@ class CommissionEngine
         }
 
         $percentage = (float) ($percentage ?? 0);
-        $commission = min(round($commissionableAmount * $percentage / 100, 4), $commissionableAmount);
 
-        return $this->result(null, self::RATE_PERCENTAGE, $percentage, 0, $commissionableAmount, $commission, label: 'legacy_seller_percentage');
+        return $this->result(
+            rule: null,
+            rateType: self::RATE_PERCENTAGE,
+            percentage: $percentage,
+            fixedAmount: 0,
+            commissionableAmount: $commissionableAmount,
+            commission: min($commissionableAmount * $percentage / 100, $commissionableAmount),
+            order: $order,
+            label: 'legacy_seller_percentage',
+            currency: $line['currency'] ?? null,
+        );
     }
 
     private function result(
@@ -184,8 +216,12 @@ class CommissionEngine
         float $fixedAmount,
         float $commissionableAmount,
         float $commission,
+        LinesOfOneOrder $order,
         ?string $label = null,
+        ?string $currency = null,
     ): array {
+        [$commissionableAmount, $commission] = $order->add(sale: $commissionableAmount, commission: $commission, currency: $currency);
+
         return [
             'rule_id' => $rule?->id,
             'rule_scope_type' => $rule?->scope_type,
@@ -193,9 +229,9 @@ class CommissionEngine
             'rate_type' => $rateType,
             'percentage' => round($percentage, 4),
             'fixed_amount' => round($fixedAmount, 4),
-            'commissionable_amount' => round($commissionableAmount, 4),
-            'commission_amount' => round($commission, 4),
-            'seller_net_amount' => round($commissionableAmount - $commission, 4),
+            'commissionable_amount' => $commissionableAmount,
+            'commission_amount' => $commission,
+            'seller_net_amount' => $this->money->kept(amount: $commissionableAmount - $commission, currency: $currency),
         ];
     }
 }

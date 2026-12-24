@@ -6,6 +6,7 @@ use App\Enums\MyFatoorah\AccountRefusal;
 use App\Models\PaymentGatewayAccount;
 use App\Services\Payments\GatewayAccountRegistry;
 use App\Services\Payments\GatewayAccountSecrets;
+use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontResolver;
 
 /**
@@ -29,12 +30,12 @@ final class CompanyConnection
     }
 
     /**
-     * @param string|null $country     the country the payment recorded for this account, or null to read the account's own
+     * @param string|null $country     the shop the payment recorded for this account, or null to read the account's own
      * @param string|null $environment the environment the payment recorded for it, or null to read the account's own
      */
     public function of(PaymentGatewayAccount $account, ?string $country = null, ?string $environment = null): GatewayConfig|AccountRefused
     {
-        $country = strtoupper(trim($country ?? (string) $account->storefront_country));
+        $country = StorefrontCountry::of($country ?? (string) $account->storefront_country);
         $environment = GatewayAccountRegistry::environment($environment ?? (string) $account->environment);
         $apiKey = $this->secrets->read(account: $account, name: 'api_key');
 
@@ -77,6 +78,6 @@ final class CompanyConnection
     {
         $storefronts = StorefrontResolver::fromConfig();
 
-        return in_array($country, $storefronts->configuredCountries(), true) ? strtoupper($storefronts->currencyOf($country)) : '';
+        return in_array($country, $storefronts->countriesServed(), true) ? strtoupper($storefronts->currencyOf($country)) : '';
     }
 }

@@ -10,8 +10,8 @@ use App\Models\Seller;
 use App\Services\SalesChannels\Support\ChannelAccountCountry;
 use App\Services\SalesChannels\Support\ChannelAccountEntity;
 use App\Services\SalesChannels\Support\ChannelSettings;
+use App\Services\Staff\StaffModuleAccess;
 use App\Services\Storefront\StorefrontResolver;
-use App\Utils\Helpers;
 use Illuminate\Contracts\Validation\Factory as ValidationFactory;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Request;
@@ -75,14 +75,24 @@ final class AccountForm
     /** A setting that decides something another module owns: changing it needs that module's permission, whichever page the form is on (the account pages need only Sales channels). */
     private const SETTING_PERMISSIONS = ['auto_restock_accepted_returns' => 'operational_costs'];
 
-    public function __construct(private readonly ValidationFactory $validation)
-    {
+    public function __construct(
+        private readonly ValidationFactory $validation,
+        private readonly ChannelAccountCountry $markets,
+        private readonly StaffModuleAccess $access,
+    ) {
     }
 
-    /** May the signed-in administrator change this setting? */
-    public function mayChange(string $setting): bool
+    /** May the signed-in administrator change this setting of this account, or of one that is not saved yet? */
+    public function mayChange(string $setting, ?SalesChannelAccount $account = null): bool
     {
-        return !isset(self::SETTING_PERMISSIONS[$setting]) || Helpers::module_permission_check(self::SETTING_PERMISSIONS[$setting]);
+        return $this->mayChangeIn(setting: $setting, market: $account === null ? null : $this->markets->of($account));
+    }
+
+    /** The permission is the one they hold in the market the account sells in (g:254); for an account that names no market they need it in every country they hold. */
+    private function mayChangeIn(string $setting, ?string $market): bool
+    {
+        return !isset(self::SETTING_PERMISSIONS[$setting])
+            || $this->access->inCountry(admin: auth('admin')->user(), country: $market, permissions: [self::SETTING_PERMISSIONS[$setting]]);
     }
 
     public function validator(Request $request, SalesChannel $channel, ?SalesChannelAccount $account = null): Validator
@@ -112,13 +122,19 @@ final class AccountForm
 
     /**
      * @param array<string, mixed> $validated
+     * @param SalesChannelAccount|null $account the account the form changes, or null for one it creates
      * @return array{data: array<string, mixed>, secrets: array<string, string>, clear: list<string>}
      */
-    public function payload(array $validated, SalesChannel $channel, bool $creating): array
+    public function payload(array $validated, SalesChannel $channel, ?SalesChannelAccount $account = null): array
     {
+        $given = (array) ($validated['settings'] ?? []);
+        // The market the account will sell in once this is saved: what was sent is laid over what is stored. A form that moves an account
+        // needs the permission where the account stands as well.
+        $describes = $this->markets->ofDescribed(channel: $channel->value, settings: array_replace((array) $account?->settings, $given));
         $settings = array_filter(
-            Arr::only((array) ($validated['settings'] ?? []), self::SETTING_FIELDS[$channel->value]),
-            fn (string $setting): bool => $this->mayChange($setting),
+            Arr::only($given, self::SETTING_FIELDS[$channel->value]),
+            fn (string $setting): bool => $this->mayChangeIn(setting: $setting, market: $describes)
+                && ($account === null || $this->mayChange(setting: $setting, account: $account)),
             ARRAY_FILTER_USE_KEY,
         );
         $data = [
@@ -131,7 +147,7 @@ final class AccountForm
         if (array_key_exists('legal_entity_id', $validated)) {
             $data['legal_entity_id'] = $validated['legal_entity_id'];
         }
-        if ($creating) {
+        if ($account === null) {
             $data += ['environment' => $validated['environment'], 'seller_id' => (int) ($validated['seller_id'] ?? 0)];
         } else {
             unset($data['settings']['marketplace_ids']);
@@ -250,8 +266,7 @@ final class AccountForm
             return false;
         }
 
-        $market = app(ChannelAccountCountry::class);
-        $describes = $market->ofDescribed($channel->value, $settings);
+        $describes = $this->markets->ofDescribed($channel->value, $settings);
 
         return SalesChannelAccount::query()
             ->where('channel', $channel->value)
@@ -259,7 +274,7 @@ final class AccountForm
             ->where('external_account_id', $sellerId)
             ->when($account !== null, static fn ($query) => $query->whereKeyNot($account->getKey()))
             ->get()
-            ->contains(static fn (SalesChannelAccount $other): bool => $market->of($other) === $describes);
+            ->contains(fn (SalesChannelAccount $other): bool => $this->markets->of($other) === $describes);
     }
 
     /** @param array<string, mixed> $input @return list<string> the secrets that were both typed and ticked for clearing */

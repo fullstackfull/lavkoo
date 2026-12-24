@@ -25,7 +25,7 @@ The web and the customer app are sent what they were sent.
 
 ## What it does not do
 
-- **F-03 criterion 1 (web and app published separately for one storefront) is not done.** A version is still one publish for every channel.
+- F-03 criterion 1 (web and app published separately for one storefront) was not part of this work. It was built later behind `GCC_THEME_PUBLISH_PER_CHANNEL`, which ships off (`DECISIONS.md`, `f:71`).
 - The seller app **never calls** a theme endpoint today; that is pinned in the seller app by a source test of its own (K-18), not here.
 - `/api/v1/theme/version` still answers a seller app client with the revision of the published theme: it is a revision number, not a section.
 - The theme tokens of a page (`tokens`) are still part of a payload to any channel; they are not sections.

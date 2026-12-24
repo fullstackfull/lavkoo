@@ -6,8 +6,9 @@ use App\Enums\OperationalCosts\CostComponent;
 use App\Http\Controllers\Controller;
 use App\Models\OdooAccountMapping;
 use App\Models\SalesChannelAccount;
+use App\Services\Accounting\Odoo\OdooBooksOfTheRequest;
 use App\Services\Accounting\Odoo\OdooClient;
-use App\Services\Accounting\Odoo\OdooConnections;
+use App\Services\Accounting\Odoo\OdooNotConfigured;
 use App\Services\Accounting\Odoo\OdooSchema;
 use App\Services\Fulfillment\Support\SafeToast;
 use App\Services\SalesChannels\Exceptions\ChannelPermissionDenied;
@@ -37,7 +38,7 @@ class OdooMappingController extends Controller
 
     public function __construct(
         private readonly OdooClient $client,
-        private readonly OdooConnections $connections,
+        private readonly OdooBooksOfTheRequest $books,
     ) {
     }
 
@@ -47,24 +48,25 @@ class OdooMappingController extends Controller
             return view('admin-views.accounting.odoo.not-migrated', ['migration' => OdooSchema::MIGRATION]);
         }
 
-        $connection = $this->connection();
+        $connection = $this->books->connection();
         $companyId = (int) ($connection?->setting('company_id', 0) ?? 0);
+        $mappings = $connection === null ? collect() : OdooAccountMapping::orderBy('fact_kind')->orderBy('fact_code')->get();
 
         return view('admin-views.accounting.odoo.mapping', [
             'connection' => $connection,
+            'books' => $this->books->query($connection),
             'companyId' => $companyId,
             'chart' => $this->chart($connection),
             'facts' => $this->facts(),
-            'mappings' => $connection === null ? collect() : OdooAccountMapping::orderBy('fact_kind')->orderBy('fact_code')->get()->groupBy(
-                static fn (OdooAccountMapping $row): string => $row->fact_kind . ':' . $row->fact_code,
-            ),
+            'mappings' => $mappings->groupBy(static fn (OdooAccountMapping $row): string => $row->fact_kind . ':' . $row->fact_code),
+            'companyOfARow' => $this->books->namesOf($mappings),
         ]);
     }
 
     /** Reads the chart of accounts, the journals, the taxes and the analytic accounts. Reads only, with writes still off. */
     public function read(): RedirectResponse
     {
-        $connection = $this->connection();
+        $connection = $this->books->connection();
         if ($connection === null) {
             SafeToast::warning(translate('odoo_save_the_host_first'));
 
@@ -79,7 +81,7 @@ class OdooMappingController extends Controller
                 'analytic' => $this->records($connection, 'account.analytic.account', ['id', 'name']),
                 'read_at' => now()->toIso8601String(),
             ];
-        } catch (ChannelUnavailableException | ChannelPermissionDenied $refused) {
+        } catch (ChannelUnavailableException | ChannelPermissionDenied | OdooNotConfigured $refused) {
             SafeToast::warning(translate('odoo_chart_could_not_be_read'), $refused->getMessage());
 
             return back();
@@ -119,7 +121,7 @@ class OdooMappingController extends Controller
             'odoo_analytic_account_id' => ['nullable', 'integer', 'min:1'],
         ]);
 
-        $connection = $this->connection();
+        $connection = $this->books->connection();
         $companyId = (int) ($connection?->setting('company_id', 0) ?? 0);
         if ($companyId < 1) {
             // A mapping is only valid for the company it was read against, so there is nothing to save until one is chosen.
@@ -132,6 +134,7 @@ class OdooMappingController extends Controller
             [
                 'seller_id' => 0,
                 'odoo_company_id' => $companyId,
+                ...OdooSchema::companyOfARow('odoo_account_mappings', $connection->legal_entity_id),
                 'fact_kind' => $data['fact_kind'],
                 'fact_code' => $data['fact_code'],
                 // "Any" is the empty string, not null: a unique index does not constrain NULLs on any engine this runs on, so a
@@ -229,15 +232,5 @@ class OdooMappingController extends Controller
     private function chartKey(SalesChannelAccount $connection): string
     {
         return 'odoo:chart:' . $connection->id . ':' . (int) $connection->setting('company_id', 0);
-    }
-
-    /**
-     * The connection whose books this screen is about (H2-10): the one kept for the company the request names, falling back to the
-     * platform-wide one -- the single connection every installation has -- so a request naming no company answers exactly as it did
-     * before several could exist. The company is read from the request here, in one place, rather than threaded through every action.
-     */
-    private function connection(): ?SalesChannelAccount
-    {
-        return $this->connections->forEntity(request()->input('entity'));
     }
 }

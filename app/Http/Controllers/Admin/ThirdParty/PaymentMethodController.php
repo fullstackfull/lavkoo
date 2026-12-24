@@ -8,6 +8,7 @@ use App\Contracts\Repositories\OfflinePaymentMethodRepositoryInterface;
 use App\Contracts\Repositories\SettingRepositoryInterface;
 use App\Enums\GlobalConstant;
 use App\Http\Controllers\BaseController;
+use App\Http\Controllers\Payment_Methods\MtnCashPaymentController;
 use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Http\Requests\Admin\PaymentMethodUpdateRequest;
 use App\Services\Payments\GatewayCurrencySupport;
@@ -87,6 +88,7 @@ class PaymentMethodController extends BaseController
         $gateway['mtn_terminal'] = $terminalId
             ? MtnCashTerminal::where('terminal_id', $terminalId)->first()
             : null;
+        $gateway['mtn_key_files_are_there'] = MtnCashPaymentController::originalKeyFilesAreThere();
     }
 });
 

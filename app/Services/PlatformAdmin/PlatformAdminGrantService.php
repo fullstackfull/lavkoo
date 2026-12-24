@@ -14,6 +14,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class PlatformAdminGrantService
 {
+    /** The longest reference to a written approval a grant may carry onto its audit line: where it is written, never what it says. */
+    public const OWNER_APPROVAL_LIMIT = 255;
+
     public function __construct(
         private readonly PlatformMarkets $markets,
         private readonly PlatformAdminTokenService $tokens,
@@ -28,19 +31,34 @@ final class PlatformAdminGrantService
      * @param list<string>|null $countries the codes as the operator typed them, or null for every market (the platform owner)
      * @param list<string>|null $capabilities the names as the operator typed them, or null for every capability that exists
      * @param CarbonInterface|null $expiresAt the moment the grant ends, or null for no end
+     * @param string|null $ownerApproval where the owner's approval of a level above monitoring is written, which goes on the audit line of the grant
      *
      * @throws PlatformAdminGrantRefusedException
      */
-    public function grant(int $adminId, ?array $countries, int $level, ?array $capabilities = null, ?CarbonInterface $expiresAt = null): PlatformAdminGrant
-    {
+    public function grant(
+        int $adminId,
+        ?array $countries,
+        int $level,
+        ?array $capabilities = null,
+        ?CarbonInterface $expiresAt = null,
+        ?string $ownerApproval = null,
+    ): PlatformAdminGrant {
         $admin = $this->activeAdminOf(adminId: $adminId);
         $this->requireKnownLevel(level: $level);
+        $approval = $this->ownerApprovalOf(level: $level, given: $ownerApproval);
         $scope = $this->scopeOf(countries: $countries);
         $included = $this->capabilitiesOf(capabilities: $capabilities);
         $this->requireAnEndInTheFuture(expiresAt: $expiresAt);
 
         return DB::transaction(
-            fn (): PlatformAdminGrant => $this->writeGrant(admin: $admin, scope: $scope, level: $level, capabilities: $included, expiresAt: $expiresAt),
+            fn (): PlatformAdminGrant => $this->writeGrant(
+                admin: $admin,
+                scope: $scope,
+                level: $level,
+                capabilities: $included,
+                expiresAt: $expiresAt,
+                ownerApproval: $approval,
+            ),
             attempts: PlatformAdminAudit::DEADLOCK_ATTEMPTS,
         );
     }
@@ -93,8 +111,14 @@ final class PlatformAdminGrantService
      * @param list<string>|null $scope
      * @param list<string>|null $capabilities
      */
-    private function writeGrant(Admin $admin, ?array $scope, int $level, ?array $capabilities, ?CarbonInterface $expiresAt): PlatformAdminGrant
-    {
+    private function writeGrant(
+        Admin $admin,
+        ?array $scope,
+        int $level,
+        ?array $capabilities,
+        ?CarbonInterface $expiresAt,
+        ?string $ownerApproval,
+    ): PlatformAdminGrant {
         $adminId = (int) $admin->getKey();
         $grant = $this->lockedGrantOf(adminId: $adminId);
         $before = $grant === null ? null : $this->describedBefore(grant: $grant);
@@ -116,6 +140,9 @@ final class PlatformAdminGrantService
         $grant->save();
 
         $context = ['before' => $before, 'after' => ['level' => $level, 'countries' => $scope, 'capabilities' => $capabilities, 'expires_at' => PlatformAdminPresenter::timestamp(moment: $expiresAt)]];
+        if ($ownerApproval !== null) {
+            $context['owner_approval'] = $ownerApproval;
+        }
         if ($reactivating || $replacedRow) {
             $context['tokens_revoked'] = $this->tokens->revokeAllFor(adminId: $adminId);
             $this->challenges->endAllFor(adminId: $adminId);
@@ -177,8 +204,9 @@ final class PlatformAdminGrantService
     /**
      * Refuses a level no grant may be written at, whoever calls this.
      *
-     * Levels 1 (monitor) and 2 (daily operations) may be granted; 2 was added on 2026-12-20 when the owner authorised that class alone, and it buys
-     * exactly what 1 buys because no route reads the level. **Level 3 is refused exactly as 2 was until that day**: it is the critical-actions level,
+     * Levels 1 (monitor) and 2 (daily operations) may be granted; 2 was added on 2026-12-20 when the owner authorised that class alone, and it is what
+     * `platform_admin_level:2` asks of the acts of that class. It opens none of them by itself: each also asks for a capability no grant holds unless
+     * it names it. **Level 3 is refused exactly as 2 was until that day, with an approval named as without one**: it is the critical-actions level,
      * the owner authorised level 2 ALONE, and GCC-20 says not to turn level 3 on. A level below 1 is refused too -- a grant at level 0 is a withdrawn
      * grant and opens nothing.
      */
@@ -191,6 +219,41 @@ final class PlatformAdminGrantService
                 "Only levels {$available} may be granted; level {$level} is not available."
             );
         }
+    }
+
+    /**
+     * Where the owner's approval of this grant is written, or null for monitoring, which needs none.
+     *
+     * A level above monitoring is a class of act the owner authorises, so a grant at one is not made by typing a number: the operator says where the
+     * approval is written, and the reference is kept on the audit line. It is asked for whatever the markets are, because one country is as much a
+     * grant of the class as six, and each time the grant is remade, because a grant that is narrowed or given back is a decision of its own. Beside
+     * monitoring it is refused rather than dropped: whoever names an approval means the level that needs one.
+     *
+     * @throws PlatformAdminGrantRefusedException
+     */
+    private function ownerApprovalOf(int $level, ?string $given): ?string
+    {
+        $reference = trim(mb_scrub(string: (string) $given, encoding: 'UTF-8'));
+
+        if ($level === PlatformAdminGrant::LEVEL_MONITOR) {
+            return $reference === '' ? null : throw new PlatformAdminGrantRefusedException(
+                '--owner-approval names the approval of a level above 1, and this grant is at level 1: say --level=2, or leave the approval out.'
+            );
+        }
+
+        if ($reference === '') {
+            throw new PlatformAdminGrantRefusedException(
+                "A grant at level {$level} needs the owner's approval, whatever the countries. Run it again with --owner-approval=\"where the approval is written\"."
+            );
+        }
+
+        if (mb_strlen($reference) > self::OWNER_APPROVAL_LIMIT) {
+            throw new PlatformAdminGrantRefusedException(
+                '--owner-approval says where the approval is written, in at most ' . self::OWNER_APPROVAL_LIMIT . ' characters.'
+            );
+        }
+
+        return $reference;
     }
 
     /**

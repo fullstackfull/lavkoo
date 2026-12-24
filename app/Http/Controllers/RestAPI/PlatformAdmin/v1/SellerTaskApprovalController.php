@@ -7,7 +7,8 @@ use App\Http\Controllers\Controller;
 use App\Services\DeveloperPortal\ApiDoc;
 use App\Services\PlatformAdmin\MarketSelection;
 use App\Services\PlatformAdmin\MarketSelector;
-use App\Services\PlatformAdmin\PlatformAdminAudit;
+use App\Services\PlatformAdmin\PlatformAdminAct;
+use App\Services\PlatformAdmin\PlatformAdminActs;
 use App\Services\PlatformAdmin\PlatformAdminBody;
 use App\Services\PlatformAdmin\PlatformAdminPresenter;
 use App\Services\PlatformAdmin\PlatformAdminPrincipal;
@@ -34,6 +35,7 @@ class SellerTaskApprovalController extends Controller
     public function __construct(
         private readonly MarketSelector $selector,
         private readonly PlatformSellerTaskApprovals $approvals,
+        private readonly PlatformAdminActs $acts,
     ) {
     }
 
@@ -83,25 +85,24 @@ class SellerTaskApprovalController extends Controller
     )]
     public function decide(Request $request): JsonResponse
     {
-        $selection = $this->oneMarket(request: $request);
+        $market = $this->oneMarket(request: $request)->requested;
+        $principal = PlatformAdminPrincipal::fromRequest(request: $request);
+        $sellerId = PlatformAdminBody::id(request: $request, field: 'seller_id');
+        $task = PlatformAdminBody::text(request: $request, field: 'task', limit: 64);
+        $decision = PlatformAdminBody::text(request: $request, field: 'decision', limit: 16);
+        $note = $this->noteOf(request: $request);
 
-        $decided = $this->approvals->decide(
-            principal: PlatformAdminPrincipal::fromRequest(request: $request),
-            market: $selection->requested,
-            sellerId: PlatformAdminBody::id(request: $request, field: 'seller_id'),
-            task: PlatformAdminBody::text(request: $request, field: 'task', limit: 64),
-            decision: PlatformAdminBody::text(request: $request, field: 'decision', limit: 16),
-            note: $this->noteOf(request: $request),
-        );
+        return $this->acts->carryOut(request: $request, act: function () use ($principal, $market, $sellerId, $task, $decision, $note): PlatformAdminAct {
+            $decided = $this->approvals->decide(principal: $principal, market: $market, sellerId: $sellerId, task: $task, decision: $decision, note: $note);
 
-        $request->attributes->set(PlatformAdminAudit::DETAIL_ATTRIBUTE, [
-            'approval_id' => $decided['id'],
-            'seller_id' => $decided['seller_id'],
-            'task' => $decided['task'],
-            'decision' => $decided['to'],
-        ]);
-
-        return PlatformAdminResponses::data(data: $decided);
+            return new PlatformAdminAct(
+                market: $market,
+                answer: $decided,
+                before: ['decision' => $decided['from']],
+                after: ['decision' => $decided['to']],
+                detail: ['approval_id' => $decided['id'], 'seller_id' => $decided['seller_id'], 'task' => $decided['task'], 'decision' => $decided['to']],
+            );
+        });
     }
 
     /** Whether a decision recorded here is read by the seller's own permission machinery today. */

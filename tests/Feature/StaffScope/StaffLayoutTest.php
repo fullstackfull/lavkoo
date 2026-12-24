@@ -13,6 +13,7 @@ use App\Http\Middleware\RecordHttpTelemetry;
 use App\Models\Admin;
 use App\Providers\AppServiceProvider;
 use App\Services\Staff\StaffCountryScope;
+use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -185,6 +186,72 @@ class StaffLayoutTest extends TestCase
 
         $this->signInAsStaff(adminId: 7);
         $this->assertSame('102', $this->probe()['latest']);
+    }
+
+    // ---- a role of its own for each country (GCC-14, g:254) ------------------------------------------------------------------------
+
+    /** The figures of the layout are orders and refund requests whatever screen they sit beside, so it is the orders permission that says whose they are. */
+    public function test_the_layout_counts_the_orders_of_the_countries_whose_role_holds_the_orders(): void
+    {
+        $this->signInWithARoleForEachCountry(roles: ['KW' => ['orders'], 'SA' => ['catalog']]);
+        $page = $this->probe();
+        $this->assertSame(
+            ['delivered=1 pending=1', 2, 'pending=1', '102'],
+            [$page['orders'], $page['total'], $page['refunds'], $page['latest']],
+            'Kuwait alone, although both countries are theirs',
+        );
+
+        config([StaffCountryScope::COUNTRY_ROLES => false]);
+        $this->assertSame(['delivered=1 pending=3', '104,102,101'], [$this->probe()['orders'], $this->probe()['latest']], 'with the setting off, both');
+    }
+
+    /** A page of the catalogue is bound to Saudi Arabia, where the role holds it, and its sidebar still counts the orders of Kuwait. */
+    public function test_a_screen_of_another_permission_does_not_lend_its_countries_to_the_layout(): void
+    {
+        Route::aliasMiddleware('zz-reads-the-catalogue', static function (Request $request, Closure $next): mixed {
+            $scope = app(StaffCountryScope::class);
+            $scope->bind(request: $request, admin: auth('admin')->user());
+            $scope->readFor(request: $request, admin: auth('admin')->user(), module: 'catalog');
+
+            return $next($request);
+        });
+        Route::get('admin/zz-layout-probe-of-the-catalogue', [LayoutProbeController::class, 'show'])->middleware(['web', 'admin', 'zz-reads-the-catalogue']);
+        $this->signInWithARoleForEachCountry(roles: ['KW' => ['orders'], 'SA' => ['catalog']]);
+
+        $page = $this->pageOf($this->get('/admin/zz-layout-probe-of-the-catalogue'));
+
+        $this->assertSame('orders=6 products=1', $page['screen'], 'the one Saudi product');
+        $this->assertSame(['delivered=1 pending=1', '102'], [$page['orders'], $page['latest']], 'and the orders of Kuwait');
+    }
+
+    /** A message to the shop belongs to no country, so its number is there while no country's role takes the permission away. */
+    public function test_the_number_of_unseen_messages_needs_the_permission_in_every_country(): void
+    {
+        DB::table('contacts')->insert([['seen' => 0], ['seen' => 0], ['seen' => 1]]);
+        $this->signInWithARoleForEachCountry(roles: ['KW' => ['orders', 'people'], 'SA' => ['orders']]);
+        $this->assertSame(0, $this->unseenMessages());
+
+        DB::table(StaffCountryScope::TABLE)->update([StaffCountryScope::ROLE => null]);
+        $this->assertSame(2, $this->unseenMessages());
+    }
+
+    /** @param array<string, list<string>> $roles country => what the role of its row holds; the employee's own role holds everything named here */
+    private function signInWithARoleForEachCountry(array $roles): void
+    {
+        $this->insertStaffEmployee(id: 30, modules: ['orders', 'catalog', 'people']);
+        foreach (array_values($roles) as $index => $modules) {
+            $this->insertStaffRole(id: 900 + $index, modules: $modules);
+            $this->giveCountryWithRole(adminId: 30, country: array_keys($roles)[$index], roleId: 900 + $index);
+        }
+        $this->switchCountryRolesOn();
+        $this->signInAsStaff(adminId: 30);
+    }
+
+    private function unseenMessages(): int
+    {
+        preg_match('/\[layout-messages (\d+)\]/', (string) $this->get('/admin/zz-layout-probe')->assertOk()->getContent(), $messages);
+
+        return (int) $messages[1];
     }
 
     // ---- who is not narrowed -------------------------------------------------------------------------------------------------------

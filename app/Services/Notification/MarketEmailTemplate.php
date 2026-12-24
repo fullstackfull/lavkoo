@@ -136,7 +136,7 @@ final class MarketEmailTemplate implements HoldsAMarketsOwnRow
             return null;
         }
 
-        $code = strtoupper(trim((string) ($country ?? StorefrontContext::current()->country)));
+        $code = strtoupper(trim((string) ($country ?? StorefrontContext::current()->storefront)));
 
         return preg_match('/^[A-Z]{2}$/', $code) === 1 && $code !== strtoupper($resolver->defaultCountry()) ? $code : null;
     }

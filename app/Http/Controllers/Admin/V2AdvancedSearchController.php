@@ -96,7 +96,7 @@ class V2AdvancedSearchController extends BaseController
         // still names, titles and links the row it named then.
         $sorted = app(StaffSearchHits::class)->keepRecent(
             grouped: $sorted,
-            countries: app(StaffCountryScope::class)->countriesOf(admin: auth('admin')->user()),
+            countries: app(StaffCountryScope::class)->countriesHeldBy(admin: auth('admin')->user()),
         );
         if (!$auctionAvailable) {
             $sorted = $this->stripAuctionEntries($sorted);

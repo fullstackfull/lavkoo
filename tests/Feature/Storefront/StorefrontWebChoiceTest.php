@@ -14,6 +14,7 @@ use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Services\Storefront\StorefrontChoice;
 use App\Services\Storefront\StorefrontContext;
+use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
@@ -199,5 +200,22 @@ class StorefrontWebChoiceTest extends TestCase
             ],
             app(StorefrontChoice::class)->offered(),
         );
+    }
+
+    /** Two shops in one country are two choices, so the second carries its own key beside the country's name, and choosing it leads into it and not into the country's own shop. */
+    public function test_a_second_shop_in_a_country_is_offered_beside_it_and_chosen_by_itself(): void
+    {
+        config(['gcc.storefronts.countries.XA' => ['path' => 'sa-outlet', 'currency' => 'SAR', 'active' => true, 'country' => 'SA']]);
+
+        $this->choose('XA', $this->refererOf('/contacts'))->assertRedirect(url('/sa-outlet/contacts'));
+
+        $this->assertSame('XA', session(StorefrontChoice::SESSION_KEY));
+        $offered = array_column(
+            StorefrontResolver::fromConfig()->context(rememberedChoice: 'XA')->serve(static fn (): array => app(StorefrontChoice::class)->offered()),
+            column_key: null,
+            index_key: 'country',
+        );
+        $this->assertSame(['country' => 'XA', 'name' => 'Saudi Arabia (XA)', 'chosen' => true], $offered['XA']);
+        $this->assertSame(['country' => 'SA', 'name' => 'Saudi Arabia', 'chosen' => false], $offered['SA']);
     }
 }

@@ -53,12 +53,13 @@ class PricingPolicyService
      * What a customer would actually pay.
      *
      * @param  string|null  $discountType  'percent' or anything else, which is treated as a flat amount
+     * @param  int  $decimals  how many the product's own money has (productPriceDecimals)
      */
-    public function effectivePrice(float $unitPrice, float $discount, ?string $discountType): float
+    public function effectivePrice(float $unitPrice, float $discount, ?string $discountType, int $decimals = 2): float
     {
         $off = $discountType === 'percent' ? $unitPrice * $discount / 100 : $discount;
 
-        return round($unitPrice - $off, 2);
+        return round($unitPrice - $off, $decimals);
     }
 
     /**
@@ -83,7 +84,7 @@ class PricingPolicyService
         $cost = (float) $product->purchase_price;
 
         if ($policy->min_margin_percent !== null && $cost > 0) {
-            $floors[] = round($cost * (1 + $policy->min_margin_percent / 100), 2);
+            $floors[] = round($cost * (1 + $policy->min_margin_percent / 100), productPriceDecimals($product));
         }
 
         return $floors === [] ? null : max($floors);
@@ -106,7 +107,7 @@ class PricingPolicyService
             return ['ok' => true];
         }
 
-        $price = $this->effectivePrice($unitPrice, $discount, $discountType);
+        $price = $this->effectivePrice($unitPrice, $discount, $discountType, productPriceDecimals($product));
 
         if ($price >= $floor) {
             return ['ok' => true];

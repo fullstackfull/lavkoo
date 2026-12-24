@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\PlatformAdmin;
 
+use App\Services\PlatformAdmin\PlatformAlertService;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\DB;
@@ -32,6 +33,9 @@ class StorefrontIsolationTest extends PlatformAdminTestCase
         'a language header' => ['headers' => ['Accept-Language' => 'ar-AE', 'X-Country' => 'AE', 'CF-IPCountry' => 'AE']],
     ];
 
+    /** An alert of the Emirates, for the one read that is of a row: the owner may open it, and an operator of Kuwait may not. */
+    private string $emiratiAlert;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -39,6 +43,7 @@ class StorefrontIsolationTest extends PlatformAdminTestCase
         $this->seedMarketScenario();
         $this->buildStorefrontLegalDocumentsTable();
         config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.countries.AE.active' => true, 'gcc.storefronts.countries.KW.active' => true]);
+        $this->emiratiAlert = collect(app(PlatformAlertService::class)->forMarkets(selected: ['AE']))->firstWhere('code', 'legal_not_ready')['id'];
     }
 
     public function test_nothing_a_storefront_uses_to_pick_a_country_changes_what_any_market_returns(): void
@@ -48,7 +53,7 @@ class StorefrontIsolationTest extends PlatformAdminTestCase
         $trail = $this->seedTrail([$owner]);
 
         foreach ($this->readRoutes() as $route) {
-            [, $uri] = $this->requestTo($route);
+            [, $uri] = $this->requestTo($route, id: $this->emiratiAlert);
 
             foreach (['', '?market=all', '?market=SA', '?market=KW', '?market=AE'] as $market) {
                 $this->forgetRequestsOfTheTest($trail);
@@ -98,7 +103,7 @@ class StorefrontIsolationTest extends PlatformAdminTestCase
         $trail = $this->seedTrail([$ownerAdmin, $viewerAdmin]);
         $queries = [];
         foreach ($this->readRoutes() as $route) {
-            [, $uri] = $this->requestTo($route);
+            [, $uri] = $this->requestTo($route, id: $this->emiratiAlert);
             array_push($queries, $uri, $uri . '?market=all', $uri . '?market=KW');
         }
         $ownersOwn = $viewersOwn = [];

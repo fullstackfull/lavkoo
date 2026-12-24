@@ -65,10 +65,11 @@ class EveryScheduledTaskDeclaresItsMarketTest extends TestCase
     private const A_RECORDED_GAP = 'a recorded gap';
 
     /**
-     * The four entries `ScheduleDefinition` registers only while a switch is on, every one of which ships OFF. The first three are the
-     * difference between the 42 entries a default install ran and the 45 the criterion counted; the fourth came with D2-09.
+     * The five entries `ScheduleDefinition` registers only while a switch is on, every one of which ships OFF. The first three are the
+     * difference between the 42 entries a default install ran and the 45 the criterion counted; the fourth came with D2-09, and the fifth is the push
+     * of the platform owner's alerts.
      */
-    private const CONDITIONAL_ENTRIES = ['costs:refresh --days=3', 'costs:accrue-storage', 'myfatoorah:reconcile', 'payments:reconcile-bnpl'];
+    private const CONDITIONAL_ENTRIES = ['costs:refresh --days=3', 'costs:accrue-storage', 'myfatoorah:reconcile', 'payments:reconcile-bnpl', 'gcc:platform-admin:alerts:push'];
 
     /** @var array<string, array{market: string, reason: string}> keyed by the task name the monitoring page shows */
     private const WHERE_ITS_MARKET_COMES_FROM = [
@@ -179,6 +180,10 @@ class EveryScheduledTaskDeclaresItsMarketTest extends TestCase
         'fulfillment:sync --only=products,inventory --due' => [
             'market' => self::THE_RECORDS_IT_SWEEPS,
             'reason' => 'Pulls provider products and stock for the connections whose own interval says they are due. A connection whose settings name a country the platform has no storefront for serves no catalogue of ours and is matched against nothing (ProviderStorefrontCountry::servesNoCatalogueOfOurs), which is the whole reason the connection and not the process is the source of the market.',
+        ],
+        'gcc:platform-admin:alerts:push' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Tells the platform owner\'s operators of the alerts that stand in every market, each alert once. It asks PlatformAlertService::forMarkets for the whole list of markets, and an alert carries the one market it is about, to whose topic alone it is sent; which operators are on that topic is read from the grant of each phone\'s session before anything leaves. Narrowing the run to one market would leave the operators of the others untold.',
         ],
         'marketplace:evaluate-sla' => [
             'market' => self::EVERY_MARKET_AT_ONCE,
@@ -311,19 +316,22 @@ class EveryScheduledTaskDeclaresItsMarketTest extends TestCase
      * 42 and 45 when this was written; 45 and 48 since H2-04 added `odoo:enqueue`, `odoo:drain` and `odoo:reconcile`; 45 and 49 since D2-09
      * added `payments:reconcile-bnpl` behind its own switch. The three of H2-04 are registered UNCONDITIONALLY and ask their own switches when they run -- the way `channels:sync` and every other channel entry does, and
      * unlike the two cost entries -- so each of them says which switch stopped it instead of being invisible on the monitoring page.
+     *
+     * 45 and 50 since L-16 gave the push of the platform owner's alerts a caller. It is registered only with its switch on, as the cost entries are,
+     * because what an installation runs has to stay what it was until the owner says what is sent and through which project.
      */
-    public function test_the_schedule_is_45_entries_as_shipped_and_49_with_its_four_conditional_entries_on(): void
+    public function test_the_schedule_is_45_entries_as_shipped_and_50_with_its_five_conditional_entries_on(): void
     {
         $this->assertCount(45, $this->scheduledTaskNames(), 'the entries a default install registers');
 
         $this->switchOnTheConditionalEntries();
         $withSwitchesOn = $this->scheduledTaskNames();
 
-        $this->assertCount(49, $withSwitchesOn, 'the whole set');
+        $this->assertCount(50, $withSwitchesOn, 'the whole set');
         $this->assertSame(
             self::CONDITIONAL_ENTRIES,
             array_values(array_diff($withSwitchesOn, $this->scheduledTaskNamesWithTheSwitchesAsShipped())),
-            'exactly these four entries are registered only while a switch is on',
+            'exactly these five entries are registered only while a switch is on',
         );
     }
 
@@ -549,12 +557,13 @@ class EveryScheduledTaskDeclaresItsMarketTest extends TestCase
             'myfatoorah.enabled' => true,
             'myfatoorah.schedule_enabled' => true,
             'gcc.payments.bnpl.mode' => BnplMode::PREPARED,
+            'gcc.platform_admin.alerts.push.enabled' => true,
         ]);
     }
 
     private function scheduledTaskNamesWithTheSwitchesAsShipped(): array
     {
-        config(['operational_costs.enabled' => false, 'myfatoorah.enabled' => false, 'gcc.payments.bnpl.mode' => BnplMode::OFF]);
+        config(['operational_costs.enabled' => false, 'myfatoorah.enabled' => false, 'gcc.payments.bnpl.mode' => BnplMode::OFF, 'gcc.platform_admin.alerts.push.enabled' => false]);
 
         return $this->scheduledTaskNames();
     }

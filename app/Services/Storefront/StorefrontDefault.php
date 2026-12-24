@@ -21,11 +21,12 @@ use Throwable;
  * record read there would cost a lookup per resolve. One read at boot also means the whole process agrees about which market it is serving --
  * a web request, a console command and a queue worker alike.
  *
- * Three refusals keep the platform from being pointed at a market that cannot serve it, which is what A1-03 asks for:
+ * Four refusals keep the platform from being pointed at a market that cannot serve it, which is what A1-03 asks for:
  *
  *  - while storefronts are **off** the default cannot be changed at all. With them off the default market IS the platform, and moving it
  *    would move every visitor of a Saudi installation to another country's catalogue in one step.
  *  - a market the configuration does not serve, or does not have active, is refused: nothing could reach it.
+ *  - a **second shop in a country** is refused: the default storefront is a country's own shop, whose money, wallet and tax setup are the platform's.
  *  - a market that **may not sell** is refused -- its legal texts, their independent review, its currency, its selling company and its tax
  *    decision ({@see StorefrontPreflight}), and a person having made it active and not paused it ({@see StorefrontLifecycle}). A default
  *    that cannot take an order is a shop with the lights off.
@@ -152,6 +153,10 @@ final class StorefrontDefault
 
         if (!$resolver->servesStorefront($code)) {
             return "{$code} is not a storefront this platform serves: a visitor could not reach it, so it cannot be the one they are served.";
+        }
+
+        if (StorefrontCountry::isASecondShop($code)) {
+            return sprintf('%s is a second shop in %s, and the default storefront is always a country\'s own shop.', $code, StorefrontCountry::of($code));
         }
 
         // Asking whether a market may sell reads its lifecycle and its prerequisites. A database that cannot answer is a refusal, not a

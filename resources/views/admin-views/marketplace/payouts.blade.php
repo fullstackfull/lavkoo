@@ -62,10 +62,10 @@
                                             <span class="d-block fs-12 text-muted">#{{ $payout->seller_id }}</span>
                                         </td>
                                         <td class="fw-semibold">
-                                            {{ \App\Utils\Helpers::set_symbol($payout->amount) }}
+                                            {{ accountMoney($payout->currency, $payout->amount) }}
                                             @if ($payout->payout_currency && $payout->payout_amount)
                                                 <span class="d-block fs-12 text-muted">
-                                                    → {{ number_format($payout->payout_amount, 2) }} {{ $payout->payout_currency }}
+                                                    → {{ amountWithCode($payout->payout_amount, $payout->payout_currency) }}
                                                     <span class="text-nowrap">@ {{ rtrim(rtrim(number_format($payout->exchange_rate, 6), '0'), '.') }}</span>
                                                 </span>
                                             @endif

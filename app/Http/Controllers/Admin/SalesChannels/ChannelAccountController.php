@@ -12,6 +12,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\SalesChannelAccount;
 use App\Models\SalesChannelProductMapping;
+use App\Services\Accounting\Odoo\OdooBooksOfTheRequest;
+use App\Services\Accounting\Odoo\OdooConnections;
 use App\Services\Fulfillment\Support\SafeToast;
 use App\Services\SalesChannels\ChannelAccountService;
 use App\Services\SalesChannels\ChannelConnectorRegistry;
@@ -66,7 +68,7 @@ class ChannelAccountController extends Controller
             'channel' => $channel,
             'channels' => SalesChannel::connectable(),
             'settings' => $channel === null ? [] : $this->form->settingsFor($channel, null),
-            'mayDecideReturns' => $this->form->mayChange('auto_restock_accepted_returns'),
+            'mayDecideReturns' => $this->form->mayChange(setting: 'auto_restock_accepted_returns'),
             'secretFields' => $channel === null ? [] : AccountForm::SECRET_FIELDS[$channel->value],
         ]);
     }
@@ -80,7 +82,7 @@ class ChannelAccountController extends Controller
         if ($validator->fails()) {
             return $this->rejected($request, $validator, route('admin.sales-channels.accounts.create', ['channel' => $channel->value]));
         }
-        $payload = $this->form->payload($validator->validated(), $channel, creating: true);
+        $payload = $this->form->payload($validator->validated(), $channel);
 
         try {
             $account = $this->accounts->create($payload['data'] + ['channel' => $channel->value], $payload['secrets'], auth('admin')->id());
@@ -93,8 +95,13 @@ class ChannelAccountController extends Controller
         return redirect()->route('admin.sales-channels.accounts.show', $account);
     }
 
-    public function show(SalesChannelAccount $account): View
+    public function show(SalesChannelAccount $account): View|RedirectResponse
     {
+        if ($account->channel === OdooConnections::CHANNEL) {
+            // An accounting connection is kept in this table and is no channel, so the page of its account is the Odoo screen.
+            return redirect()->route('admin.accounting.odoo.index', array_filter([OdooBooksOfTheRequest::COMPANY => $account->legal_entity_id]));
+        }
+
         $channel = $account->channelCode();
         $secretFields = AccountForm::SECRET_FIELDS[$channel->value];
 
@@ -109,7 +116,7 @@ class ChannelAccountController extends Controller
             'extraScopes' => $this->ladder->extraScopeApprovals($account),
             'settings' => $this->form->settingsFor($channel, $account),
             'sellingCompany' => $this->entities->forAccount($account),
-            'mayDecideReturns' => $this->form->mayChange('auto_restock_accepted_returns'),
+            'mayDecideReturns' => $this->form->mayChange(setting: 'auto_restock_accepted_returns', account: $account),
             'carrierCodesText' => $this->form->carrierCodesText($account->setting('carrier_codes', [])),
             'secretFields' => $secretFields,
             'secretsSet' => Arr::only($this->credentials->get($account)->presence(), [...$secretFields, 'webhook_api_key']),
@@ -126,13 +133,14 @@ class ChannelAccountController extends Controller
     public function update(Request $request, SalesChannelAccount $account): RedirectResponse
     {
         $channel = $account->channelCode();
+        abort_if($channel === null, 404);
         $back = route('admin.sales-channels.accounts.show', $account);
 
         $validator = $this->form->validator($request, $channel, $account);
         if ($validator->fails()) {
             return $this->rejected($request, $validator, $back);
         }
-        $payload = $this->form->payload($validator->validated(), $channel, creating: false);
+        $payload = $this->form->payload($validator->validated(), $channel, account: $account);
         $identityBefore = $this->identity($account, $channel);
 
         try {

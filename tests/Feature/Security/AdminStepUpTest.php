@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsFulfillmentSchema;
 use Tests\Support\ReadsRouteMiddleware;
 use Tests\Support\RestoresLanguageFiles;
@@ -64,14 +65,25 @@ class AdminStepUpTest extends TestCase
      *
      * The proof travels WITH the action ({@see AdminStepUp}), so the field belongs inside the form whose button it protects and a form on a
      * step-up route without it is an action that is always refused. The status switches of the employee list and of the role list, and the
-     * role list's delete, are deliberately NOT here: they are driven by the panel's JavaScript from a confirmation dialog, which has
-     * nowhere to type a password, and giving them one is a change to that dialog rather than to a Blade form.
+     * role list's delete, have no button of a form to put it beside: they are {@see self::DIALOGS}.
      */
     private const FORMS = [
         '/admin/employee/add' => 'employee/add',
         '/admin/employee/update/' . self::EMPLOYEE => 'employee/update/' . self::EMPLOYEE,
         '/admin/custom-role/add' => 'custom-role/add',
         '/admin/custom-role/update/' . self::ORDINARY_ROLE => 'custom-role/update/' . self::ORDINARY_ROLE,
+    ];
+
+    /**
+     * The three writes of the same two screens that are sent from the panel's confirmation dialog: the screen, the path it posts to, and the
+     * element that carries both. The field waits inside that element in a template, and the dialog draws it (`common/panel-confirmation.js`).
+     *
+     * @var array<string, array{0: string, 1: string, 2: string}>
+     */
+    private const DIALOGS = [
+        'the switch of the employee list' => ['/admin/employee/list', 'employee/status', 'form'],
+        'the switch of the role list' => ['/admin/custom-role/add', 'custom-role/employee-role-status', 'form'],
+        'the delete of the role list' => ['/admin/custom-role/add', 'custom-role/delete', 'a'],
     ];
 
     /** The screen of the one guarded form outside staff management, and the path it posts to. */
@@ -390,6 +402,63 @@ class AdminStepUpTest extends TestCase
         }
     }
 
+    /** @return array<string, array{0: string, 1: string, 2: string}> */
+    public static function everyDialog(): array
+    {
+        return self::DIALOGS;
+    }
+
+    /** Off, there is nothing for the dialog to draw, and it is the dialog it is today. */
+    #[DataProvider('everyDialog')]
+    public function test_with_the_switch_off_the_confirmation_dialog_has_nothing_to_ask(string $screen, string $action, string $element): void
+    {
+        $button = $this->theElementPosting(page: $this->screen($screen), action: $action, element: $element);
+
+        $this->assertStringNotContainsString('<template', $button);
+        $this->assertStringNotContainsString(AdminStepUp::PASSWORD_FIELD, $button);
+    }
+
+    /** On, the field waits beside the button in the template the dialog draws, and it belongs to the form that the dialog sends. */
+    #[DataProvider('everyDialog')]
+    public function test_with_the_switch_on_the_confirmation_dialog_carries_the_field(string $screen, string $action, string $element): void
+    {
+        $this->switchItOn();
+
+        $button = $this->theElementPosting(page: $this->screen($screen), action: $action, element: $element);
+        $this->assertSame(1, preg_match('#<template data-confirm-fields>(.*?)</template>#s', $button, $dialog), 'the button has something for its dialog to draw');
+        $this->assertSame(1, preg_match('#<input[^>]*\bname="' . AdminStepUp::PASSWORD_FIELD . '"[^>]*>#', $dialog[1], $field), 'and it is the field the guard reads');
+
+        if ($element === 'form') {
+            $this->assertSame(1, preg_match('#\bid="([^"]+)"#', $button, $form), 'the form has a name');
+            $this->assertStringContainsString('form="' . $form[1] . '"', $field[0], 'a field drawn in the dialog stands outside its form, so it names the form it belongs to');
+        }
+    }
+
+    /** Each of the three end to end: refused as its screen sent it until now, and carried out with the field its dialog draws. */
+    public function test_the_field_the_dialogs_carry_is_what_takes_those_three_actions_through(): void
+    {
+        $this->switchItOn();
+        $asked = $this->signedInAsTheAsker()->withHeaders($this->asAjax());
+        $proof = $this->theirOwnPassword();
+
+        $asked->post('/admin/employee/status', ['id' => self::EMPLOYEE])->assertForbidden()->assertJsonPath('code', 'step_up_required');
+        $this->assertSame(1, (int) $this->employee()->status);
+        $asked->post('/admin/employee/status', ['id' => self::EMPLOYEE] + $proof);
+        $this->assertSame(0, (int) $this->employee()->status, 'the switch closes the account');
+        $this->theProofGoesStale();
+
+        $asked->post('/admin/custom-role/employee-role-status', ['id' => self::ORDINARY_ROLE])->assertForbidden();
+        $this->assertSame(1, (int) $this->role()->status);
+        $asked->post('/admin/custom-role/employee-role-status', ['id' => self::ORDINARY_ROLE] + $proof)->assertOk();
+        $this->assertSame(0, (int) $this->role()->status, 'the switch turns the role off');
+        $this->theProofGoesStale();
+
+        $asked->post('/admin/custom-role/delete', ['id' => self::ORDINARY_ROLE])->assertForbidden();
+        $this->assertNotNull($this->role());
+        $asked->post('/admin/custom-role/delete', ['id' => self::ORDINARY_ROLE] + $proof)->assertOk();
+        $this->assertNull($this->role(), 'the delete deletes the role');
+    }
+
     /**
      * The database-cleaning screen, which is the fourth form the guard protects and the only one outside staff management.
      *
@@ -665,6 +734,27 @@ class AdminStepUpTest extends TestCase
         }
     }
 
+    /**
+     * The same of the whole panel, now that the guard stands on its credentials and its store switches too: it is on writes only, and where a
+     * second person is asked as well, it comes first -- a request is never opened in the name of somebody who has not said who they are.
+     */
+    public function test_no_page_of_the_panel_asks_for_the_password_and_no_request_is_opened_before_it_is_given(): void
+    {
+        foreach (Route::getRoutes()->getRoutes() as $route) {
+            $declared = array_values(array_filter($this->declaredMiddleware(route: $route), 'is_string'));
+            $asksForThePassword = array_search('admin_step_up', $declared, true);
+            $asksASecondPerson = array_key_first(preg_grep('/^second_approver:/', $declared));
+            $address = implode('|', $route->methods()) . ' ' . $route->uri();
+
+            if ($asksForThePassword !== false || $asksASecondPerson !== null) {
+                $this->assertNotContains('GET', $route->methods(), "{$address} is opened with a link and has no form to answer in");
+            }
+            if ($asksForThePassword !== false && $asksASecondPerson !== null) {
+                $this->assertLessThan($asksASecondPerson, $asksForThePassword, "{$address} asks a second person before it knows who the first one is");
+            }
+        }
+    }
+
     // ---- what the tests read and send ------------------------------------------------------------------------------------
 
     private function switchItOn(int $minutes = 10): void
@@ -723,6 +813,17 @@ class AdminStepUpTest extends TestCase
         return $names[1];
     }
 
+    /** The whole element of a rendered screen that a script of the panel sends to an address: a form by its `action`, a link by its `data-action`. */
+    private function theElementPosting(string $page, string $action, string $element): string
+    {
+        $opening = '#<' . $element . '\b[^>]*action="[^"]*/' . preg_quote($action, '#') . '"[^>]*>#';
+
+        $this->assertGreaterThanOrEqual(1, preg_match($opening, $page, $matched, PREG_OFFSET_CAPTURE), "the screen has something that posts to {$action}");
+        $from = $matched[0][1];
+
+        return substr($page, $from, (int) strpos($page, "</{$element}>", $from) - $from);
+    }
+
     /**
      * The form's own markup and no more. Cut with a plain search rather than with a `(?:(?!</form>).)*` pattern, which PCRE's JIT gives up
      * on -- `preg_match` returns false, not 0 -- over a form the size of the role form's permission grid. Measured on this screen.
@@ -752,7 +853,7 @@ class AdminStepUpTest extends TestCase
         return DB::table('admins')->where('id', self::EMPLOYEE)->first();
     }
 
-    private function role(): object
+    private function role(): ?object
     {
         return DB::table('admin_roles')->where('id', self::ORDINARY_ROLE)->first();
     }

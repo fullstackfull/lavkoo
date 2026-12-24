@@ -16,6 +16,7 @@ use App\Services\Storefront\LegalEntityRegistry;
 use App\Services\Storefront\OrderLegalEntitySnapshot;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontResolver;
 use Closure;
@@ -107,7 +108,7 @@ final class ChannelOrderMarket
     }
 
     /**
-     * The countries an order of this account may be delivered in: the market it sells in first, then the ones a route is open to from there, for as
+     * The countries an order of this account may be delivered in: the one its market stands in first, then the ones a route is open to from there, for as
      * long as this platform sells across a border at all. None for an account that names no market, and Saudi Arabia alone while an order says none.
      *
      * @return list<string>
@@ -123,7 +124,9 @@ final class ChannelOrderMarket
             return [];
         }
 
-        return array_values(array_unique([$market, ...(ShippingEligibility::isOn() ? CrossBorderPolicy::destinationsOpenTo($market) : [])]));
+        $country = StorefrontCountry::of($market);
+
+        return array_values(array_unique([$country, ...(ShippingEligibility::isOn() ? CrossBorderPolicy::destinationsOpenTo($country) : [])]));
     }
 
     /**

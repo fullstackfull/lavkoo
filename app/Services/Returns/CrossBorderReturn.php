@@ -4,7 +4,6 @@ namespace App\Services\Returns;
 
 use App\Services\Payments\GatewayAccountRegistry;
 use App\Services\Payments\OrderPaymentAccount;
-use App\Services\Shipping\DestinationCountryCode;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -187,7 +186,11 @@ final class CrossBorderReturn
             return null;
         }
 
-        return DestinationCountryCode::of(DB::table($table)->where('id', $id)->value($column));
+        // The storefront's own key and not the country it stands in: the question is whose SHELF the units came off, and two shops of one country keep
+        // separate stock.
+        $market = strtoupper(trim((string) DB::table($table)->where('id', $id)->value($column)));
+
+        return preg_match('/^[A-Z]{2}$/', $market) === 1 ? $market : null;
     }
 
     private function hasColumn(string $table, string $column): bool

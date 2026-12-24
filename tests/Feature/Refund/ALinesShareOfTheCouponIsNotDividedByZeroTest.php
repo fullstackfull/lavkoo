@@ -97,6 +97,29 @@ class ALinesShareOfTheCouponIsNotDividedByZeroTest extends ApiAddressTestCase
         $this->assertEqualsWithDelta(90.0, (float) $request->json('refund.refund_amount'), 0.0001);
     }
 
+    /**
+     * The same reader's other share: what the line carries of the discount a referred customer was given on the order.
+     *
+     * Two units sold at 100 with 10 off each are a line of 180, and the checkout stores the 20 for the line. The 20 came off each unit again, so the line
+     * counted as 160 beside the 120 of the other: it carried 17.14 of a referral discount of 30 where its share is 18, and gave back 0.86 too much.
+     */
+    public function test_a_lines_share_of_the_referral_discount_takes_the_lines_own_discount_off_once(): void
+    {
+        $this->insertOrder(903, [
+            'customer_id' => self::CUSTOMER, 'is_guest' => 0, 'order_status' => 'pending', 'payment_method' => 'cash_on_delivery',
+            'order_amount' => 270, 'refer_and_earn_discount' => 30,
+        ]);
+        $this->insertLine(914, 903, price: 100, discount: 20, quantity: 2);
+        $this->insertLine(915, 903, price: 120, discount: 0);
+
+        $shares = array_map(fn (int $line): array => $this->refundRequest($line)->json('refund'), [914, 915]);
+
+        $this->assertEqualsWithDelta(18.0, $shares[0]['referral_discount'], 0.0001);
+        $this->assertEqualsWithDelta(12.0, $shares[1]['referral_discount'], 0.0001);
+        $this->assertEqualsWithDelta(162.0, $shares[0]['refund_amount'], 0.0001);
+        $this->assertEqualsWithDelta(270.0, $shares[0]['refund_amount'] + $shares[1]['refund_amount'], 0.0001, 'the two lines give back what the order cost');
+    }
+
     /** The two endpoints answer the same share for the same line: one reader, not two copies of one formula. */
     public function test_both_customer_endpoints_report_the_same_share_for_the_same_line(): void
     {
@@ -121,10 +144,10 @@ class ALinesShareOfTheCouponIsNotDividedByZeroTest extends ApiAddressTestCase
     }
 
     /** A delivered line, because `refund_request` answers anything else with "you can request for refund after order delivered". */
-    private function insertLine(int $id, int $orderId, float $price, float $discount): void
+    private function insertLine(int $id, int $orderId, float $price, float $discount, int $quantity = 1): void
     {
         DB::table('order_details')->insert([
-            'id' => $id, 'order_id' => $orderId, 'qty' => 1, 'price' => $price, 'discount' => $discount, 'tax' => 0,
+            'id' => $id, 'order_id' => $orderId, 'qty' => $quantity, 'price' => $price, 'discount' => $discount, 'tax' => 0,
             'delivery_status' => 'delivered', 'created_at' => now(), 'updated_at' => now(),
         ]);
     }

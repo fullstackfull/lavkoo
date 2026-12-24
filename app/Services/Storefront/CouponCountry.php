@@ -48,7 +48,7 @@ final class CouponCountry
         }
 
         $default = StorefrontResolver::fromConfig()->defaultCountry();
-        $country = strtoupper($country ?? StorefrontCatalog::country() ?? $default);
+        $country = strtoupper($country ?? StorefrontCatalog::storefront() ?? $default);
 
         if (!self::columnReady()) {
             return $country === $default ? $query : $query->whereRaw('1 = 0');

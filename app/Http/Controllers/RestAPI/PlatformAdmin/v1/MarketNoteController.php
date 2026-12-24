@@ -7,7 +7,8 @@ use App\Http\Controllers\Controller;
 use App\Services\DeveloperPortal\ApiDoc;
 use App\Services\PlatformAdmin\MarketSelection;
 use App\Services\PlatformAdmin\MarketSelector;
-use App\Services\PlatformAdmin\PlatformAdminAudit;
+use App\Services\PlatformAdmin\PlatformAdminAct;
+use App\Services\PlatformAdmin\PlatformAdminActs;
 use App\Services\PlatformAdmin\PlatformAdminBody;
 use App\Services\PlatformAdmin\PlatformAdminPresenter;
 use App\Services\PlatformAdmin\PlatformAdminPrincipal;
@@ -32,6 +33,7 @@ class MarketNoteController extends Controller
     public function __construct(
         private readonly MarketSelector $selector,
         private readonly PlatformMarketNotes $notes,
+        private readonly PlatformAdminActs $acts,
     ) {
     }
 
@@ -74,21 +76,22 @@ class MarketNoteController extends Controller
     )]
     public function write(Request $request): JsonResponse
     {
-        $selection = $this->oneMarket(request: $request);
+        $market = $this->oneMarket(request: $request)->requested;
+        $principal = PlatformAdminPrincipal::fromRequest(request: $request);
         $note = PlatformAdminBody::text(request: $request, field: 'note', limit: PlatformMarketNotes::NOTE_LIMIT);
 
-        $written = $this->notes->write(
-            principal: PlatformAdminPrincipal::fromRequest(request: $request),
-            market: $selection->requested,
-            note: $note,
-        );
+        return $this->acts->carryOut(request: $request, act: function () use ($principal, $market, $note): PlatformAdminAct {
+            $written = $this->notes->write(principal: $principal, market: $market, note: $note);
 
-        $request->attributes->set(PlatformAdminAudit::DETAIL_ATTRIBUTE, [
-            'note_id' => $written['id'],
-            'note_length' => mb_strlen($note),
-        ]);
-
-        return PlatformAdminResponses::data(data: $written);
+            return new PlatformAdminAct(
+                market: $market,
+                answer: $written,
+                // A note is added to the log and replaces nothing in it.
+                before: ['note_id' => null],
+                after: ['note_id' => $written['id']],
+                detail: ['note_id' => $written['id'], 'note_length' => mb_strlen($note)],
+            );
+        });
     }
 
     /**

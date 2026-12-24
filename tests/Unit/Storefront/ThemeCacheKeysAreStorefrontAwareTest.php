@@ -126,7 +126,7 @@ class ThemeCacheKeysAreStorefrontAwareTest extends TestCase
     {
         return [
             'the revision the app asks for' => ['app/Services/Theme/ThemeDelivery.php', "StorefrontContext::current()->scopedCacheKey(self::CACHE_PREFIX . 'revision')", "self::CACHE_PREFIX . 'revision'", 'remember(theme_delivery_revision)'],
-            'the page the website draws' => ['app/Services/Theme/StorefrontThemeRenderer.php', 'StorefrontContext::current()->scopedCacheKey(self::CACHE_KEY_PREFIX . $page)', 'self::CACHE_KEY_PREFIX . $page', 'remember(storefront_theme_page_*)'],
+            'the page the website draws' => ['app/Services/Theme/StorefrontThemeRenderer.php', 'StorefrontContext::current()->scopedCacheKey(self::CACHE_KEY_PREFIX . $this->copyOf(page: $page, channel: $channel))', 'self::CACHE_KEY_PREFIX . $this->copyOf(page: $page, channel: $channel)', 'remember(storefront_theme_page_*)'],
             'the colours of the page head' => ['app/Services/Theme/StorefrontThemeRenderer.php', 'StorefrontContext::current()->scopedCacheKey(self::GLOBAL_SETTINGS_CACHE_KEY)', 'self::GLOBAL_SETTINGS_CACHE_KEY', 'remember(storefront_theme_global_settings)'],
         ];
     }

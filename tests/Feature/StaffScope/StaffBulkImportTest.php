@@ -279,6 +279,23 @@ class StaffBulkImportTest extends TestCase
         $this->assertSame(['error'], array_column(session('laravel-toaster-magic::messages', []), 'type'));
     }
 
+    /**
+     * A row may name a role of its own (g:254), and the one of the Emirates holds no catalogue here. The sheet still says nothing of a country and the employee still
+     * holds two: a role that takes one away never answers a question that was refused before.
+     */
+    public function test_the_route_still_refuses_an_employee_of_two_countries_when_a_role_leaves_them_one(): void
+    {
+        config(['gcc.storefronts.enabled' => true]);
+        $this->switchCountryRolesOn();
+        $this->giveCountryWithRole(adminId: 5, country: 'KW', roleId: null);
+        $this->giveCountryWithRole(adminId: 5, country: 'AE', roleId: 4);
+
+        $this->signInAsStaff(adminId: 5)->post('/admin/products/bulk-import', ['products_file' => $this->sheet()])->assertRedirect();
+
+        $this->assertSame(0, DB::table('products')->count());
+        $this->assertSame([translate('the_import_sheet_has_no_country_and_your_account_works_with_more_than_one')], array_column(session('laravel-toaster-magic::messages', []), 'message'));
+    }
+
     public function test_the_route_imports_in_the_default_country_for_an_employee_who_is_not_restricted(): void
     {
         config(['gcc.storefronts.enabled' => true]);

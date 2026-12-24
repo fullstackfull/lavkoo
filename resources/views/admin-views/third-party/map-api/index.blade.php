@@ -44,6 +44,7 @@
                             </button>
                             @endif
 
+                            <x-k.step-up id="map-key-switch" action="credential_change" form="google-map-api-status-form" dialog />
                             <label class="switcher mx-auto" for="map-api-status-id">
                                 <input
                                     class="switcher_input custom-modal-plugin"
@@ -96,6 +97,7 @@
                     </div>
                 </div>
             </div>
+            <x-k.step-up id="map-key" action="credential_change" />
             <div class="d-flex justify-content-end trans3 mt-4 action-btn-wrapper-container">
                 <div class="d-flex justify-content-sm-end justify-content-center gap-3 flex-grow-1 flex-grow-sm-0 bg-white action-btn-wrapper trans3">
                     <button type="reset" class="btn btn-secondary px-3 px-sm-4 w-120">{{ translate('reset') }}</button>

@@ -13,10 +13,10 @@ use function App\Utils\payment_gateways;
 /**
  * Stands in front of the addresses of the payment gateways under /payment.
  *
- * Every gateway the code base knows has its addresses registered whether the shop uses that gateway or not, and several of
- * them confirm whatever payment the request names on the word of the request alone. So an address of a gateway is answered
- * only while the shop has that gateway switched on, which is the rule a customer is offered a gateway by, and a payment that
- * the request names is touched only by the gateway it was started with.
+ * Every gateway the code base knows has its addresses registered whether the shop uses that gateway or not. So an address of
+ * a gateway is answered only while the shop has that gateway switched on, which is the rule a customer is offered a gateway
+ * by, and a payment that the request names is touched only by the gateway it was started with. Whether the money was taken is
+ * asked after that, by each gateway of its own provider (App\Services\Payments\ConcludesAGatewayReturn).
  *
  * A payment also belongs to one company's account at that gateway (D2-07). A payment stamped with one account is reachable at
  * this gateway's addresses only while that account is still the gateway's own: a request for a payment of another company's
@@ -44,11 +44,14 @@ class EnsureGatewayTakesThisPayment
         'paymera' => 'paymera',
     ];
 
+    /** What the addresses call a payment of the shop's. RazorPay has payments of its own by the first name, and its addresses use the second. */
+    private const NAMES_OF_A_PAYMENT = ['payment_id', 'payment_request_id'];
+
     public function handle(Request $request, Closure $next): mixed
     {
         $gateway = self::GATEWAY_OF_ADDRESS[$request->segment(2)] ?? null;
         if ($gateway !== null) {
-            abort_unless($this->isSwitchedOn(gateway: $gateway) && $this->mayTouchThePaymentNamed(request: $request, gateway: $gateway), 404);
+            abort_unless($this->isSwitchedOn(gateway: $gateway) && $this->mayTouchThePaymentsNamed(request: $request, gateway: $gateway), 404);
         }
 
         return $next($request);
@@ -60,13 +63,19 @@ class EnsureGatewayTakesThisPayment
     }
 
     /** A request that names no payment is left to its gateway; one that names a payment must name it by its id and belong to this gateway. */
-    private function mayTouchThePaymentNamed(Request $request, string $gateway): bool
+    private function mayTouchThePaymentsNamed(Request $request, string $gateway): bool
     {
-        if (!$request->has('payment_id')) {
-            return true;
+        foreach (self::NAMES_OF_A_PAYMENT as $name) {
+            if ($request->has($name) && !$this->mayTouch(paymentId: $request->input($name), gateway: $gateway)) {
+                return false;
+            }
         }
 
-        $paymentId = $request->input('payment_id');
+        return true;
+    }
+
+    private function mayTouch(mixed $paymentId, string $gateway): bool
+    {
         if (!is_string($paymentId) || !Str::isUuid($paymentId)) {
             return false;
         }

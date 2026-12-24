@@ -25,21 +25,7 @@ trait BuildsMyFatoorahSchema
     {
         $this->startFromCleanMyFatoorahTables();
 
-        // Shared gateway settings table. `live_values`/`test_values` are JSON text; the Setting model
-        // casts them to arrays.
-        Schema::dropIfExists('addon_settings');
-        Schema::create('addon_settings', function (Blueprint $t): void {
-            $t->string('id', 36)->primary();
-            $t->string('key_name')->nullable();
-            $t->text('live_values')->nullable();
-            $t->text('test_values')->nullable();
-            $t->string('settings_type')->nullable();
-            $t->string('mode')->default('test');
-            $t->integer('is_active')->default(0);
-            $t->text('additional_data')->nullable();
-            $t->timestamps();
-        });
-
+        $this->createAddonSettingsTable();
         $this->createPaymentRequestsTable(fresh: true);
 
         if (!Schema::hasTable('currencies')) {
@@ -97,6 +83,23 @@ trait BuildsMyFatoorahSchema
         }
 
         $this->runMyFatoorahMigrations();
+    }
+
+    /** The shared gateway settings table. `live_values`/`test_values` are JSON text; the Setting model casts them to arrays. */
+    protected function createAddonSettingsTable(): void
+    {
+        Schema::dropIfExists('addon_settings');
+        Schema::create('addon_settings', function (Blueprint $t): void {
+            $t->string('id', 36)->primary();
+            $t->string('key_name')->nullable();
+            $t->text('live_values')->nullable();
+            $t->text('test_values')->nullable();
+            $t->string('settings_type')->nullable();
+            $t->string('mode')->default('test');
+            $t->integer('is_active')->default(0);
+            $t->text('additional_data')->nullable();
+            $t->timestamps();
+        });
     }
 
     /**

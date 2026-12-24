@@ -237,6 +237,18 @@ class ScheduleDefinition
         }
 
         /*
+        | The platform owner's alerts, told to the phones of the operators who may see their market.
+        |
+        | Registered only while GCC_PLATFORM_ADMIN_ALERT_PUSH is on, and it ships off: which severities are
+        | sent and through which push project are the owner's to name. An alert is told once while it stands
+        | however often this runs, so a quarter of an hour is how long one may stand before anybody is told,
+        | and not how often they are.
+        */
+        if (config('gcc.platform_admin.alerts.push.enabled') === true) {
+            $schedule->command('gcc:platform-admin:alerts:push')->everyFifteenMinutes()->withoutOverlapping(30);
+        }
+
+        /*
         | An API surface snapshot, weekly.
         |
         | Four surfaces are wired to render deprecations and a change log — the portal screen, the

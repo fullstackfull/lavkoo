@@ -2,22 +2,18 @@
 
 namespace App\Packages\AdvanceSearch\Traits;
 
+use App\Utils\Helpers;
+
 trait  AdminMenuWithRoutesTrait
 {
     use AuctionMenuWithRoutesTrait;
 
     public function getAdminMenuWithRoutes()
     {
-        $allRoutes = $this->adminMenuWithRoutes();
-        if (auth('admin')->user()->admin_role_id == 1) {
-            return $allRoutes;
-        }
-
-        $user_role = auth('admin')->user()->role;
-        $permission = json_decode($user_role->module_access, true);
-       return  collect($allRoutes)->filter(function($item) use($permission){
-            return $item['module'] == '' || in_array($item['module'], $permission);
-        })->values()->toArray();
+        return collect($this->adminMenuWithRoutes())
+            ->filter(static fn (array $item): bool => $item['module'] == '' || Helpers::module_permission_check(mod_name: $item['module']))
+            ->values()
+            ->toArray();
     }
 
     public function adminMenuWithRoutes(): array

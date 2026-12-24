@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use InvalidArgumentException;
 
 /**
- * Chooses the storefront country for a request. The market whose path the request was served under wins over everything, because it is the
+ * Chooses the storefront for a request. The market whose path the request was served under wins over everything, because it is the
  * address the visitor is on (A1-05); then a choice the visitor made explicitly, then the header an app sends, then the market the visitor
  * chose on an earlier page and the site remembered (A1-06, {@see StorefrontChoice}), then the path prefix of a request that was not
  * stripped, then the default. While storefronts are switched off, every request resolves to the default country, which is the
@@ -16,6 +16,10 @@ use InvalidArgumentException;
  * `gcc.storefronts.lifecycle.opens_a_market` is on, which it is not as the platform ships -- also a lifecycle record an operator wrote
  * taking it to active ({@see alsoTheMarketsAnOperatorOpened()}). That overlay only ever opens a market; nothing here closes one, which
  * stays the lifecycle's own job ({@see StorefrontLifecycle}).
+ *
+ * What it chooses, lists and is asked about is a STOREFRONT: the key of an entry of `gcc.storefronts.countries`. Its methods say "country" because every
+ * entry the platform ships with is a country's own shop, whose key is that country's code; a key is not a country, and the three answers that are about the
+ * country a storefront stands in say so: {@see countryOf()}, {@see countriesServed()} and the `country` of the context it builds ({@see StorefrontCountry}).
  */
 final class StorefrontResolver
 {
@@ -27,7 +31,9 @@ final class StorefrontResolver
     private readonly string $defaultCountry;
 
     /**
-     * @param array<string, array{path: string, currency: string, active?: bool}> $countries keyed by ISO country code
+     * @param string $defaultCountry the default storefront. It is always a country's own shop, so its key is that country's code as well.
+     * @param array<string, array{path: string, currency: string, active?: bool, country?: string}> $countries keyed by storefront: a country's ISO code, or the
+     *                                                                                                          key of a second shop there
      */
     public function __construct(
         private readonly bool $enabled,
@@ -38,6 +44,10 @@ final class StorefrontResolver
 
         if (!$this->isActive($this->defaultCountry)) {
             throw new InvalidArgumentException("Default storefront country [{$defaultCountry}] is not active.");
+        }
+
+        if ($this->countryOf($this->defaultCountry) !== $this->defaultCountry) {
+            throw new InvalidArgumentException("Default storefront country [{$defaultCountry}] is a second shop in a country, which cannot be the default.");
         }
 
         if ($this->enabled) {
@@ -111,7 +121,10 @@ final class StorefrontResolver
     {
         $code = strtoupper(trim($defaultCountry));
 
-        return isset($countries[$code]) && self::isComplete($countries[$code]) && ($countries[$code]['active'] ?? false) === true;
+        return isset($countries[$code])
+            && self::isComplete($countries[$code])
+            && ($countries[$code]['active'] ?? false) === true
+            && StorefrontCountry::standsIn(storefront: $code, storefronts: $countries) === $code;
     }
 
     /** A country that can be served has a path and a currency. Without them the first request that reads the context fails. */
@@ -122,6 +135,7 @@ final class StorefrontResolver
             && is_string($country['currency'] ?? null) && trim($country['currency']) !== '';
     }
 
+    /** The key of the storefront chosen, which is not always the code of the country it stands in. */
     public function resolve(?string $explicitChoice = null, ?string $path = null, ?string $headerChoice = null, ?string $rememberedChoice = null): string
     {
         if (!$this->enabled) {
@@ -137,9 +151,9 @@ final class StorefrontResolver
 
     public function context(?string $explicitChoice = null, ?string $path = null, ?string $headerChoice = null, ?string $rememberedChoice = null): StorefrontContext
     {
-        $country = $this->resolve(explicitChoice: $explicitChoice, path: $path, headerChoice: $headerChoice, rememberedChoice: $rememberedChoice);
+        $storefront = $this->resolve(explicitChoice: $explicitChoice, path: $path, headerChoice: $headerChoice, rememberedChoice: $rememberedChoice);
 
-        return new StorefrontContext(country: $country, currency: $this->currencyOf($country), storefrontsEnabled: $this->enabled);
+        return $this->contextOf(storefront: $storefront, currency: $this->currencyOf($storefront));
     }
 
     /**
@@ -171,10 +185,10 @@ final class StorefrontResolver
     }
 
     /**
-     * The context of a country this platform recorded itself, active or not, or no longer configured at all. A visitor can only reach an
+     * The context of a storefront this platform recorded itself, active or not, or no longer configured at all. A visitor can only reach an
      * active storefront, but a payment that was taken there has to be finished there, even if the storefront was switched off, or its entry
-     * was deleted, in the meantime. Narrowing needs only the code, so a country that is gone from the configuration takes the default
-     * storefront's currency. Null for a value that is not a two-letter country code.
+     * was deleted, in the meantime. Narrowing needs only the code, so a storefront that is gone from the configuration takes the default
+     * one's currency and is its own country. Null for a value that is not a two-letter code.
      */
     public function contextOfRecordedCountry(?string $countryCode): ?StorefrontContext
     {
@@ -184,9 +198,29 @@ final class StorefrontResolver
             return null;
         }
 
-        $currency = $this->currencyOf(isset($this->countries[$code]) ? $code : $this->defaultCountry);
+        return $this->contextOf(storefront: $code, currency: $this->currencyOf(isset($this->countries[$code]) ? $code : $this->defaultCountry));
+    }
 
-        return new StorefrontContext(country: $code, currency: $currency, storefrontsEnabled: $this->enabled);
+    private function contextOf(string $storefront, string $currency): StorefrontContext
+    {
+        return new StorefrontContext(
+            country: $this->countryOf($storefront),
+            currency: $currency,
+            storefrontsEnabled: $this->enabled,
+            storefront: $storefront,
+        );
+    }
+
+    /** The country this storefront stands in: its own key, except for a second shop in a country. */
+    public function countryOf(string $storefront): string
+    {
+        return StorefrontCountry::standsIn(storefront: $storefront, storefronts: $this->countries);
+    }
+
+    /** @return list<string> the countries a storefront stands in, each once, active or not: what is kept per COUNTRY is listed by these and not by the storefronts */
+    public function countriesServed(): array
+    {
+        return StorefrontCountry::servedBy(storefronts: $this->countries);
     }
 
     public function isEnabled(): bool
@@ -195,7 +229,7 @@ final class StorefrontResolver
     }
 
     /**
-     * Whether the configuration serves a storefront for this country at all: it is configured and switched on. A country it does not
+     * Whether the configuration serves this storefront at all: it is configured and switched on. A storefront it does not
      * serve cannot be reached by anybody, whatever its lifecycle record says, so nothing invites a visit to it.
      */
     public function servesStorefront(string $countryCode): bool
@@ -205,21 +239,27 @@ final class StorefrontResolver
         return isset($this->countries[$code]) && $this->isActive($code);
     }
 
+    /** The storefront a request that names none is served, and the country it stands in: one code, because the default is always a country's own shop. */
     public function defaultCountry(): string
     {
         return $this->defaultCountry;
     }
 
-    /** Every configured country, active or not: invalidation has to reach a storefront that was switched off after its entries were cached. */
+    /**
+     * The key of every configured storefront, active or not: invalidation has to reach a storefront that was switched off after its entries were cached.
+     * What is kept per country, and not per shop, is listed by {@see countriesServed()}.
+     *
+     * @return list<string>
+     */
     public function configuredCountries(): array
     {
         return array_keys($this->countries);
     }
 
     /**
-     * The countries a request can actually be served from: the active storefronts, or the default one alone while storefronts are off,
-     * because it is the only one a request can reach then. A configured country that is not active is not one of them, so a caller that
-     * names a country can reach no catalogue it could not reach by asking for that storefront.
+     * The storefronts a request can actually be served from: the active ones, or the default one alone while storefronts are off,
+     * because it is the only one a request can reach then. A configured storefront that is not active is not one of them, so a caller that
+     * names one can reach no catalogue it could not reach by asking for that storefront.
      *
      * @return list<string>
      */
@@ -231,7 +271,8 @@ final class StorefrontResolver
     }
 
     /**
-     * @return list<array{country: string, path: string, currency: string, is_default: bool}>
+     * @return list<array{country: string, path: string, currency: string, is_default: bool}> `country` is the storefront's key: what a caller sends back to be
+     *                                                                                        served from it
      */
     public function activeStorefronts(): array
     {

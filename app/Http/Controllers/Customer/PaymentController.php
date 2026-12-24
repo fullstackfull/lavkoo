@@ -513,6 +513,8 @@ class PaymentController extends Controller
             'requestObj' => $request,
         ]);
         $paymentAmount = collect($vendorWiseCartList)->sum('order_amount_with_tax');
+        // Taken before the amount is turned into the currency a gateway is asked for: a routing limit is typed in the shop's own (d:614).
+        $totalInTheShopsCurrency = usdAmountInDefaultCurrency(amount: $paymentAmount);
 
         if ($customer == 'offline') {
             $address = ShippingAddress::where(['customer_id' => $request['customer_id'], 'is_guest' => 1])->latest()->first();
@@ -573,7 +575,7 @@ class PaymentController extends Controller
          * Only a gateway the platform offers at all is judged: whether an unknown gateway may start a
          * payment is a different question with its own answer, and this must not take it over.
          */
-        if ($this->routingHidesTheChosenMethod(method: (string) $request['payment_method'], amount: (float) $paymentAmount, addressId: $additionalData['address_id'] ?? null)) {
+        if ($this->routingHidesTheChosenMethod(method: (string) $request['payment_method'], amount: (float) $totalInTheShopsCurrency, addressId: $additionalData['address_id'] ?? null)) {
             return new PaymentStartRefused(
                 code: 'payment-method',
                 message: translate('this_payment_method_is_not_available_for_this_order'),
@@ -652,13 +654,18 @@ class PaymentController extends Controller
             return back();
         }
 
+        $typedIn = CheckoutCurrency::forOrder(
+            shoppingIn: is_string($request['current_currency_code']) ? $request['current_currency_code'] : session('currency_code')
+        );
+
         $validator = Validator::make($request->all(), [
             // `numeric`, because the figure is never checked again as text: Convert::usdPaymentModule -> WhatAPaymentIsWorth::storedUnitsFor
             // ends in floatval(), which READS a string it cannot parse rather than refusing it -- "1,000" is 1.0, so a customer naming a
-            // thousand would have every refusal, conversion and gateway call below read one. `min:0.01` is the figure's own floor: a shop
-            // whose customer-settings screen has never been saved has no minimum and no maximum, and `0 >= 0 && 0 <= 0` let a top-up for
-            // nothing start. The sibling money writers ask the same way (SellerPayoutController, DeliveryManCashCollectController).
-            'amount' => 'required|numeric|min:0.01',
+            // thousand would have every refusal, conversion and gateway call below read one. The smallest coin of the currency it is typed
+            // in (0.01 of a riyal, 0.001 of a dinar) is the figure's own floor: a shop whose customer-settings screen has never been saved
+            // has no minimum and no maximum, and `0 >= 0 && 0 <= 0` let a top-up for nothing start. The sibling money writers ask the same
+            // way (SellerPayoutController, DeliveryManCashCollectController).
+            'amount' => 'required|numeric|min:' . smallestUnitOf(currencyCode: $typedIn),
             'payment_method' => 'required',
             'payment_platform' => 'required',
         ]);

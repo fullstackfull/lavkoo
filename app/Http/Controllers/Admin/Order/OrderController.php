@@ -19,6 +19,8 @@ use App\Http\Requests\Admin\RefundStatusRequest;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Models\Order;
 use App\Models\OrderEditHistory;
+use App\Services\Approvals\RefundApproval;
+use App\Services\Approvals\SecondApprover;
 use App\Services\CustomerWalletService;
 use App\Services\DigitalProductFileService;
 use App\Services\Loyalty\DeliveryEarnFacts;
@@ -26,6 +28,7 @@ use App\Services\Loyalty\WhatPointsAreCountedFrom;
 use App\Services\Loyalty\WhenADeliveryEarnsPoints;
 use App\Services\Money\DecimalAmount;
 use App\Services\Refund\RefundClaims;
+use App\Services\Staff\StaffCustomerPickers;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Wallet\WalletCreditRefused;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
@@ -122,6 +125,7 @@ class OrderController extends BaseController
         private readonly WalletTransactionRepositoryInterface            $walletTransactionRepo,
         private readonly OrderEditHistoryRepositoryInterface             $orderEditHistoryRepo,
         private readonly DigitalProductFileService                       $digitalFiles,
+        private readonly StaffCustomerPickers                            $customerPickers,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -224,7 +228,8 @@ class OrderController extends BaseController
         if (isset($customerId) && $customerId !== 'all' && !is_null($customerId)) {
             $customer = $this->customerRepo->getFirstWhere(params: ['id' => $customerId]);
         }
-        $customers = $this->customerRepo->getCustomerNameList(request: $request, dataLimit: 'all')->toArray();
+        $everyCustomer = $this->customerRepo->getCustomerNameList(request: $request, dataLimit: 'all');
+        $customers = $this->customerPickers->keepThoseOf(request: $request, customers: $everyCustomer, list: Order::class)->toArray();
         array_unshift($customers, ['id' => 'all', 'text' => translate('All_Customer')]);
         $vendorId = $request['seller_id'];
 
@@ -284,6 +289,10 @@ class OrderController extends BaseController
              */
             if (!DecimalAmount::same($validated['amount'], $returnAmount)) {
                 ToastMagic::error(translate('Return_amount_must_be_equal_to_return_amount'));
+                return redirect()->back();
+            }
+            if ($waits = app(RefundApproval::class)->whyTheAmountOfAnEditedOrderWaits(request: $request, order: $order, stored: $returnAmount)) {
+                ToastMagic::warning($waits);
                 return redirect()->back();
             }
             DB::beginTransaction();
@@ -778,6 +787,9 @@ class OrderController extends BaseController
                 'message' => $blockedReason,
             ]);
         }
+        if ($waits = app(RefundApproval::class)->whyACancellationWaits(request: $request, order: $order)) {
+            return response()->json(['status' => 0, 'message' => $waits]);
+        }
         $this->orderRepo->updateStockOnOrderStatusChange($request['id'], $request['order_status']);
 
         // RF-04: the move to the status IS the claim on whatever that move pays for. A wallet-paid POS sale was debited at the counter and
@@ -958,7 +970,7 @@ class OrderController extends BaseController
         $skipped = [];
 
         foreach ($ids as $id) {
-            $single = new Request(['id' => $id, 'order_status' => $status]);
+            $single = new Request(['id' => $id, 'order_status' => $status, SecondApprover::REASON_FIELD => $request->input(SecondApprover::REASON_FIELD)]);
             $single->setUserResolver($request->getUserResolver());
 
             $result = $this->updateStatus(
@@ -1108,7 +1120,14 @@ class OrderController extends BaseController
     public function getCustomers(Request $request): JsonResponse
     {
         $allCustomer = ['id' => 'all', 'text' => 'All Customer'];
-        $customers = $this->customerRepo->getCustomerNameList(request: $request)->toArray();
+        // Narrowed before it is cut to one page of names, or a customer of the employee's orders would be cut for one who is not.
+        $found = $this->customerRepo->getCustomerNameList(
+            request: $request,
+            dataLimit: $this->customerPickers->areNarrowed(request: $request) ? 'all' : DEFAULT_DATA_LIMIT,
+        );
+        $customers = $this->customerPickers->keepThoseOf(request: $request, customers: $found, list: Order::class)
+            ->take(DEFAULT_DATA_LIMIT)
+            ->toArray();
         array_unshift($customers, $allCustomer);
 
         return response()->json($customers);

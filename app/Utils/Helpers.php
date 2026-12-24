@@ -21,6 +21,7 @@ use App\Models\Setting;
 use App\Traits\CommonTrait;
 use App\Models\User;
 use App\Services\Payments\PaymentSettlementScope;
+use App\Services\Staff\StaffModuleAccess;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Utils\CartManager;
 use App\Utils\OrderManager;
@@ -378,22 +379,13 @@ class Helpers
         return floatval($discount);
     }
 
+    /**
+     * Whether the signed-in employee holds a permission in at least one of their countries, which is what a menu asks. What is about one
+     * country's row asks `StaffModuleAccess::inCountry()`, and a screen is opened by the `module:` middleware (g:254).
+     */
     public static function module_permission_check($mod_name): bool
     {
-        if (!auth('admin')->check() || !auth('admin')->user()) {
-            return false;
-        }
-
-        $user_role = auth('admin')->user()?->role;
-        $permission = $user_role?->module_access ?? '';
-        if (isset($permission) && $user_role?->status == 1 && in_array($mod_name, (array)json_decode($permission)) == true) {
-            return true;
-        }
-
-        if (auth('admin')->user()->admin_role_id == 1) {
-            return true;
-        }
-        return false;
+        return app(StaffModuleAccess::class)->somewhere(admin: auth('admin')->user(), permissions: [$mod_name]);
     }
 
     public static function convert_currency_to_usd($price)
@@ -642,7 +634,7 @@ class Helpers
             $currency = app(StorefrontCurrency::class);
 
             // A request that no storefront serves answers no code, and the platform's own two decimals stand.
-            return max(2, $currency->decimalsOf((string) $currency->currencyCodeInForce()));
+            return $currency->decimalsKeptIn($currency->currencyCodeInForce());
         } catch (Throwable) {
             return 2;
         }

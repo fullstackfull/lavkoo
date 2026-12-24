@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\ThirdParty;
 
 use App\Http\Controllers\BaseController;
+use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\DeliverySyriaGovernorateRate;
 use App\Services\DeliverySyria\DeliverySyriaClient;
 use App\Services\DeliverySyria\DeliverySyriaConfigService;
@@ -26,6 +27,9 @@ class DeliverySyriaController extends BaseController
         private readonly DeliverySyriaConfigService $config,
         private readonly DeliverySyriaClient $client,
     ) {
+        // G1-12: the platform's one account with this courier, like the connections of the Integration Center: refused to an employee the country
+        // scopes restrict (StaffIntegrationRoutes).
+        $this->middleware(ScopeIntegrationsToStaffCountries::class);
     }
 
     public function index(Request|null $request, ?string $type = null): View

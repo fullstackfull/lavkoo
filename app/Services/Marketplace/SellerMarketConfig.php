@@ -3,6 +3,7 @@
 namespace App\Services\Marketplace;
 
 use App\Models\Currency;
+use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Support\Facades\Schema;
 
@@ -50,8 +51,8 @@ final class SellerMarketConfig
     /**
      * This request's money and country, read through the settings as they stand for whichever market is in force.
      *
-     * `country_code` is the country this seller is working in: the market's own ISO code when a market decided the answer, and otherwise the
-     * platform's own `country_code` setting, which is what the apps have always read. One question, asked of the market or of the platform.
+     * `country_code` is the country this seller is working in: the ISO code of the country the market stands in when a market decided the answer, and otherwise
+     * the platform's own `country_code` setting, which is what the apps have always read. One question, asked of the market or of the platform.
      *
      * @return array{country_code: ?string, currency_code: string, currency_symbol: string, currency_symbol_position: string, decimal_point_settings: int}
      */
@@ -63,7 +64,7 @@ final class SellerMarketConfig
         $position = getWebConfig(name: 'currency_symbol_position');
 
         return [
-            'country_code' => $market ?? (is_string($platformCountry) && trim($platformCountry) !== '' ? $platformCountry : null),
+            'country_code' => $market === null ? (is_string($platformCountry) && trim($platformCountry) !== '' ? $platformCountry : null) : StorefrontCountry::of($market),
             'currency_code' => (string) ($code ?? $this->platformCurrency()?->code ?? ''),
             'currency_symbol' => (string) ($symbol ?? $this->platformCurrency()?->symbol ?? ''),
             'currency_symbol_position' => is_string($position) && trim($position) !== '' ? $position : 'right',

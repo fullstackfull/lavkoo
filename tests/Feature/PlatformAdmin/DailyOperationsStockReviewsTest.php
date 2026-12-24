@@ -55,7 +55,14 @@ class DailyOperationsStockReviewsTest extends PlatformAdminTestCase
         $this->assertNotNull($line, 'the act wrote a line of the trail');
         $this->assertSame('KW', $line->market);
         $this->assertSame(
-            ['product_id' => $product, 'review_id' => (int) $row->id, 'seller_id' => 10, 'status' => 200],
+            [
+                'after' => ['open_review_id' => (int) $row->id],
+                'before' => ['open_review_id' => null],
+                'product_id' => $product,
+                'review_id' => (int) $row->id,
+                'seller_id' => 10,
+                'status' => 200,
+            ],
             $this->sortedByKey((array) json_decode((string) $line->context, true)),
             'the line says which product was asked about and of whom',
         );

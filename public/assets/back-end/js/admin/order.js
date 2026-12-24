@@ -170,9 +170,11 @@ $(".payment-status").on('click', function (e) {
 
 $("#order_status").on('change', function (e) {
     let value = $(this).val();
+    const asked = value === 'canceled' ? PanelConfirmation.fieldsOf(document.getElementById('why-this-order-is-cancelled')) : null;
     Swal.fire({
         title: $("#message-status-title-text").data('text'),
         text: $("#message-status-subtitle-text").data('text'),
+        html: asked ? PanelConfirmation.under($("#message-status-subtitle-text").data('text'), asked) : undefined,
         showCancelButton: true,
         icon: "warning",
         confirmButtonColor: '#377dff',
@@ -191,7 +193,8 @@ $("#order_status").on('change', function (e) {
                 method: 'POST',
                 data: {
                     "id": $(this).data('id'),
-                    "order_status": value
+                    "order_status": value,
+                    ...PanelConfirmation.valuesOf(asked)
                 },
                 success: function (response) {
                     if (response?.status) {

@@ -5,6 +5,7 @@ namespace App\Services\Storefront;
 use App\Rules\NewProductCountryInStaffScope;
 use App\Services\Staff\StaffCountryScope;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
@@ -46,6 +47,12 @@ final class ProductCountry
     public static function defaultCountry(): string
     {
         return StorefrontResolver::fromConfig()->defaultCountry();
+    }
+
+    /** The country a saved product is sold from, or null where none is recorded: the product is gone, or the products migration has not run. */
+    public static function ofProduct(int|string $productId): ?string
+    {
+        return StorefrontCatalog::columnReady() ? DB::table('products')->where('id', $productId)->value(StorefrontCatalog::COLUMN) : null;
     }
 
     /** How the tools name a country: its code and the currency its storefront sells in. A code that is no longer configured is shown as it is stored. */

@@ -21,8 +21,8 @@ final class StorefrontSellingGate
 
     public function assertMaySell(StorefrontContext $context): void
     {
-        if (!$this->maySell(country: $context->country, currencyCode: $context->currency)) {
-            throw new StorefrontNotSellableException(countryCode: $context->country);
+        if (!$this->maySell(country: $context->storefront, currencyCode: $context->currency)) {
+            throw new StorefrontNotSellableException(countryCode: $context->storefront);
         }
     }
 

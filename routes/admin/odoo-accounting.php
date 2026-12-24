@@ -25,15 +25,17 @@ use Illuminate\Support\Facades\Route;
 Route::group([
     'prefix' => 'admin/accounting/odoo',
     'as' => 'admin.accounting.odoo.',
-    // ScopeIntegrationsToStaffCountries (G1-12): there is ONE Odoo instance, one connection, one chart of accounts and one outbox, and
-    // none of it can be told apart by market -- so an employee restricted to a market is refused these screens instead of being shown the
-    // platform's own integration. Every action is registered `unavailable` in StaffIntegrationRoutes, and an UNRESTRICTED employee reaches
-    // all of them exactly as before: the middleware returns before it reads a rule when nothing narrows the request.
+    // ScopeIntegrationsToStaffCountries (G1-12): a connection keeps ONE company's books, or the platform-wide ones. An employee restricted
+    // to some countries works with their companies' books and is refused every other set, the platform-wide one included; the rule of each
+    // action is in StaffIntegrationRoutes. An UNRESTRICTED employee reaches all of them exactly as before: the middleware returns before it
+    // reads a rule when nothing narrows the request.
     'middleware' => ['admin', 'actch:admin_panel', 'module:operational_costs', EnsureSalesChannelsMigrated::class, ScopeIntegrationsToStaffCountries::class],
 ], function () {
     Route::get('/', [OdooConnectionController::class, 'index'])->name('index');
-    Route::post('settings', [OdooConnectionController::class, 'settings'])->name('settings');
-    Route::post('key', [OdooConnectionController::class, 'key'])->name('key');
+    // Where the instance is and who signs in to it, and the key they sign in with. Both ask again (G-14): the stored key is sent to the
+    // address the first one names, so changing the address is as much a change of the credential as changing the key.
+    Route::post('settings', [OdooConnectionController::class, 'settings'])->middleware(['admin_step_up', 'second_approver:credential_change'])->name('settings');
+    Route::post('key', [OdooConnectionController::class, 'key'])->middleware(['admin_step_up', 'second_approver:credential_change'])->name('key');
     // Reads the instance: its version, its models, its journal-entry fields, its company. Rate limited because it is several
     // calls to somebody else's server.
     Route::post('test', [OdooConnectionController::class, 'test'])->middleware('throttle:10,1')->name('test');

@@ -5,10 +5,10 @@ namespace App\Http\Controllers\RestAPI\PlatformAdmin\v1;
 use App\Exceptions\PlatformAdminApiException;
 use App\Http\Controllers\Controller;
 use App\Services\DeveloperPortal\ApiDoc;
-use App\Services\PlatformAdmin\PlatformAdminAudit;
+use App\Services\PlatformAdmin\PlatformAdminAct;
+use App\Services\PlatformAdmin\PlatformAdminActs;
 use App\Services\PlatformAdmin\PlatformAdminBody;
 use App\Services\PlatformAdmin\PlatformAdminPrincipal;
-use App\Services\PlatformAdmin\PlatformAdminResponses;
 use App\Services\PlatformAdmin\PlatformAlertAcknowledgements;
 use App\Services\PlatformAdmin\PlatformAlertHealthFigures;
 use App\Services\PlatformAdmin\PlatformAlertService;
@@ -28,6 +28,7 @@ class AlertAcknowledgementController extends Controller
         private readonly PlatformAlertService $alerts,
         private readonly PlatformAlertHealthFigures $healthFigures,
         private readonly PlatformAlertAcknowledgements $acknowledgements,
+        private readonly PlatformAdminActs $acts,
     ) {
     }
 
@@ -48,23 +49,21 @@ class AlertAcknowledgementController extends Controller
         }
 
         $principal = PlatformAdminPrincipal::fromRequest(request: $request);
+        $visible = $this->alerts->forMarkets(selected: $principal->markets, health: $this->healthFigures->forPrincipal(principal: $principal));
+        $note = $request->input('note') === null || $request->input('note') === ''
+            ? null
+            : PlatformAdminBody::text(request: $request, field: 'note', limit: PlatformAlertAcknowledgements::NOTE_LIMIT);
 
-        $recorded = $this->acknowledgements->acknowledge(
-            principal: $principal,
-            alertId: $id,
-            visible: $this->alerts->forMarkets(selected: $principal->markets, health: $this->healthFigures->forPrincipal(principal: $principal)),
-            note: $request->input('note') === null || $request->input('note') === ''
-                ? null
-                : PlatformAdminBody::text(request: $request, field: 'note', limit: PlatformAlertAcknowledgements::NOTE_LIMIT),
-        );
+        return $this->acts->carryOut(request: $request, act: function () use ($principal, $id, $visible, $note): PlatformAdminAct {
+            $recorded = $this->acknowledgements->acknowledge(principal: $principal, alertId: $id, visible: $visible, note: $note);
 
-        $request->attributes->set(PlatformAdminAudit::MARKET_ATTRIBUTE, $recorded->storefrontCountry);
-        $request->attributes->set(PlatformAdminAudit::DETAIL_ATTRIBUTE, [
-            'acknowledgement_id' => $recorded->id,
-            'alert_code' => $recorded->alertCode,
-            'severity' => $recorded->severity,
-        ]);
-
-        return PlatformAdminResponses::data(data: $recorded->answer());
+            return new PlatformAdminAct(
+                market: $recorded->storefrontCountry,
+                answer: $recorded->answer(),
+                before: ['acknowledgement_id' => $recorded->previousId],
+                after: ['acknowledgement_id' => $recorded->id],
+                detail: ['acknowledgement_id' => $recorded->id, 'alert_code' => $recorded->alertCode, 'severity' => $recorded->severity],
+            );
+        });
     }
 }

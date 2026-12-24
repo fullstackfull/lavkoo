@@ -121,6 +121,21 @@ class StorefrontLegalLaunchReportTest extends TestCase
             ->assertExitCode(0);
     }
 
+    /** The money and the tax of a second shop in the default storefront's country are the platform's, and its legal texts are the shop's own. */
+    public function test_a_second_shop_in_the_default_storefronts_country_is_asked_for_its_texts_and_for_nothing_about_money(): void
+    {
+        $this->publishRequiredLegalDocuments(country: 'AE');
+        $this->publishRequiredLegalDocuments(country: 'KW');
+        config(['gcc.storefronts.countries.XA' => ['path' => 'sa-outlet', 'currency' => 'SAR', 'active' => true, 'country' => 'SA']]);
+
+        $this->artisan('gcc:storefront:currency-readiness')
+            ->expectsOutputToContain("default storefront's country: the platform currency settings stand")
+            ->expectsOutputToContain('XA   UNSAFE: its required legal texts are not all published and approved')
+            ->doesntExpectOutputToContain('XA   amounts')
+            ->doesntExpectOutputToContain('XA   tax')
+            ->assertExitCode(1);
+    }
+
     public function test_the_report_writes_no_review_and_no_audit_line(): void
     {
         $this->publishRequiredLegalDocuments(country: 'AE', reviewed: false);

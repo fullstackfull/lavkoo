@@ -7,7 +7,8 @@ use App\Http\Controllers\Controller;
 use App\Services\DeveloperPortal\ApiDoc;
 use App\Services\PlatformAdmin\MarketSelection;
 use App\Services\PlatformAdmin\MarketSelector;
-use App\Services\PlatformAdmin\PlatformAdminAudit;
+use App\Services\PlatformAdmin\PlatformAdminAct;
+use App\Services\PlatformAdmin\PlatformAdminActs;
 use App\Services\PlatformAdmin\PlatformAdminBody;
 use App\Services\PlatformAdmin\PlatformAdminPresenter;
 use App\Services\PlatformAdmin\PlatformAdminPrincipal;
@@ -25,7 +26,7 @@ use Illuminate\Http\Request;
  *
  * The assignment is the first act of this API that changes business data, so it carries what every such act carries: the daily-operations LEVEL, a
  * capability of its own that no grant holds by default, a fresh second factor, and an audit line naming the market, who the issue went from and who it
- * went to. It grants the assignee nothing -- see {@see PlatformSupportIssues}.
+ * went to, written in the same transaction ({@see PlatformAdminActs}). It grants the assignee nothing -- see {@see PlatformSupportIssues}.
  */
 class SupportIssueController extends Controller
 {
@@ -36,6 +37,7 @@ class SupportIssueController extends Controller
     public function __construct(
         private readonly MarketSelector $selector,
         private readonly PlatformSupportIssues $issues,
+        private readonly PlatformAdminActs $acts,
     ) {
     }
 
@@ -87,16 +89,20 @@ class SupportIssueController extends Controller
     {
         $this->refuseWhileTheTableCannotAnswer();
 
-        $moved = $this->issues->assign(
-            principal: PlatformAdminPrincipal::fromRequest(request: $request),
-            issueId: $id,
-            assigneeId: PlatformAdminBody::id(request: $request, field: 'assignee_id'),
-        );
+        $principal = PlatformAdminPrincipal::fromRequest(request: $request);
+        $assigneeId = PlatformAdminBody::id(request: $request, field: 'assignee_id');
 
-        $request->attributes->set(PlatformAdminAudit::MARKET_ATTRIBUTE, $moved['market']);
-        $request->attributes->set(PlatformAdminAudit::DETAIL_ATTRIBUTE, ['issue_id' => $moved['id'], 'from' => $moved['from'], 'to' => $moved['to']]);
+        return $this->acts->carryOut(request: $request, act: function () use ($principal, $id, $assigneeId): PlatformAdminAct {
+            $moved = $this->issues->assign(principal: $principal, issueId: $id, assigneeId: $assigneeId);
 
-        return PlatformAdminResponses::data(data: $moved);
+            return new PlatformAdminAct(
+                market: $moved['market'],
+                answer: $moved,
+                before: ['assigned_to' => $moved['from']],
+                after: ['assigned_to' => $moved['to']],
+                detail: ['issue_id' => $moved['id'], 'from' => $moved['from'], 'to' => $moved['to']],
+            );
+        });
     }
 
     /**

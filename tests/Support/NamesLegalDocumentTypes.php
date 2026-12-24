@@ -19,9 +19,9 @@ trait NamesLegalDocumentTypes
     /**
      * Every name of the registry that holds a legal document type as a whole word today, and what it really is. 'shipping', 'return', 'refund' and 'cancellation' are also what
      * operating rules are about: the group 'shipping' and its two policies are courier silence on a parcel, two policies are the hours a seller has to answer a refund request and
-     * to process a return, and six seller-standing bands are rates of cancelled, returned and refunded orders. None is a legal text, none is read or written as one, and renaming
-     * them would change the registry, which the pin of what the registry holds forbids. Any other name that does the same fails the guards. Whether the owner wants these renamed
-     * is the owner's to say.
+     * to process a return, six seller-standing bands are rates of cancelled, returned and refunded orders, and six amounts say from which refund a second person is asked. None is
+     * a legal text, none is read or written as one, and renaming them would change the registry, which the pin of what the registry holds forbids. Any other name that does the
+     * same fails the guards. Whether the owner wants these renamed is the owner's to say.
      *
      * @return array<string, string> the reason, by the label a failure prints
      */
@@ -39,6 +39,12 @@ trait NamesLegalDocumentTypes
             'policy:health_at_risk_cancellation_rate' => 'the share of a seller\'s orders cancelled that puts the seller at risk: a rate, not the cancellation policy',
             'policy:health_at_risk_return_rate' => 'the share of a seller\'s orders returned that puts the seller at risk: a rate, not the return policy',
             'policy:health_at_risk_refund_rate' => 'the share of a seller\'s orders refunded that puts the seller at risk: a rate, not the refund policy',
+            'policy:second_approver_refund_amount_sar' => 'the riyals from which a refund waits for a second administrator: an amount, not the refund policy',
+            'policy:second_approver_refund_amount_aed' => 'the dirhams from which a refund waits for a second administrator: an amount, not the refund policy',
+            'policy:second_approver_refund_amount_kwd' => 'the Kuwaiti dinars from which a refund waits for a second administrator: an amount, not the refund policy',
+            'policy:second_approver_refund_amount_qar' => 'the Qatari riyals from which a refund waits for a second administrator: an amount, not the refund policy',
+            'policy:second_approver_refund_amount_bhd' => 'the Bahraini dinars from which a refund waits for a second administrator: an amount, not the refund policy',
+            'policy:second_approver_refund_amount_omr' => 'the Omani rials from which a refund waits for a second administrator: an amount, not the refund policy',
         ];
     }
 

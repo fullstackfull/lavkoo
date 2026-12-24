@@ -7,7 +7,8 @@ use App\Http\Controllers\Controller;
 use App\Services\DeveloperPortal\ApiDoc;
 use App\Services\PlatformAdmin\MarketSelection;
 use App\Services\PlatformAdmin\MarketSelector;
-use App\Services\PlatformAdmin\PlatformAdminAudit;
+use App\Services\PlatformAdmin\PlatformAdminAct;
+use App\Services\PlatformAdmin\PlatformAdminActs;
 use App\Services\PlatformAdmin\PlatformAdminBody;
 use App\Services\PlatformAdmin\PlatformAdminPresenter;
 use App\Services\PlatformAdmin\PlatformAdminPrincipal;
@@ -32,6 +33,7 @@ class StockReviewController extends Controller
     public function __construct(
         private readonly MarketSelector $selector,
         private readonly PlatformStockReviews $reviews,
+        private readonly PlatformAdminActs $acts,
     ) {
     }
 
@@ -83,22 +85,24 @@ class StockReviewController extends Controller
     {
         $this->refuseWhileTheTableCannotAnswer();
 
-        $asked = $this->reviews->ask(
-            principal: PlatformAdminPrincipal::fromRequest(request: $request),
-            productId: PlatformAdminBody::id(request: $request, field: 'product_id'),
-            note: $request->input('note') === null || $request->input('note') === ''
-                ? null
-                : PlatformAdminBody::text(request: $request, field: 'note', limit: PlatformStockReviews::NOTE_LIMIT),
-        );
+        $principal = PlatformAdminPrincipal::fromRequest(request: $request);
+        $productId = PlatformAdminBody::id(request: $request, field: 'product_id');
+        $note = $request->input('note') === null || $request->input('note') === ''
+            ? null
+            : PlatformAdminBody::text(request: $request, field: 'note', limit: PlatformStockReviews::NOTE_LIMIT);
 
-        $request->attributes->set(PlatformAdminAudit::MARKET_ATTRIBUTE, $asked['market']);
-        $request->attributes->set(PlatformAdminAudit::DETAIL_ATTRIBUTE, [
-            'review_id' => $asked['id'],
-            'product_id' => $asked['product_id'],
-            'seller_id' => $asked['seller_id'],
-        ]);
+        return $this->acts->carryOut(request: $request, act: function () use ($principal, $productId, $note): PlatformAdminAct {
+            $asked = $this->reviews->ask(principal: $principal, productId: $productId, note: $note);
 
-        return PlatformAdminResponses::data(data: $asked);
+            return new PlatformAdminAct(
+                market: $asked['market'],
+                answer: $asked,
+                // An ask is refused while one is open, so whenever one is recorded there was none before it.
+                before: ['open_review_id' => null],
+                after: ['open_review_id' => $asked['id']],
+                detail: ['review_id' => $asked['id'], 'product_id' => $asked['product_id'], 'seller_id' => $asked['seller_id']],
+            );
+        });
     }
 
     /** @throws PlatformAdminApiException */

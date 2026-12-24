@@ -44,7 +44,7 @@
                     @if($storefrontChoice->isOffered())
                         <div class="topbar-text dropdown disable-autohide mr-4">
                             <a class="topbar-link dropdown-toggle border-0 fs-14 fw-normal bg-transparent" href="#" data-toggle="dropdown">
-                                <span>{{ translate('store') }}: {{ \App\Services\Storefront\StorefrontChoice::nameOf(\App\Services\Storefront\StorefrontContext::current()->country) }}</span>
+                                <span>{{ translate('store') }}: {{ \App\Services\Storefront\StorefrontChoice::nameOf(\App\Services\Storefront\StorefrontContext::current()->storefront) }}</span>
                             </a>
                             <ul class="text-align-direction dropdown-menu dropdown-menu-{{Session::get('direction') === "rtl" ? 'right' : 'left'}} min-width-160px">
                                 @foreach($storefrontChoice->offered() as $storefront)

@@ -4,29 +4,57 @@ namespace App\Http\Controllers\Payment_Methods;
 
 use App\Models\PaymentRequest;
 use App\Models\User;
+use App\Services\Payments\ConcludesAGatewayReturn;
+use App\Services\Payments\CurrencyMinorUnit;
+use App\Services\Payments\GatewayAnswer;
+use App\Services\Payments\GatewayReturnLog;
+use App\Services\Payments\GatewayTransactionState;
 use App\Traits\Processor;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Routing\Redirector;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class SslCommerzPaymentController extends Controller
 {
     use Processor;
 
+    /** The key this shop stores SSLCommerz's settings and its payments under. */
+    private const GATEWAY = 'ssl_commerz';
+
+    private const LIVE_HOST = 'https://securepay.sslcommerz.com';
+
+    private const SANDBOX_HOST = 'https://sandbox.sslcommerz.com';
+
+    /** Where a payment is started, and where SSLCommerz is asked what became of one. */
+    private const START_PATH = '/gwprocess/v4/api.php';
+
+    private const VALIDATION_PATH = '/validator/api/validationserverAPI.php';
+
+    /** The longest reference a payment may be started with at SSLCommerz. A payment's own id is longer, so it travels in `value_a`. */
+    private const LONGEST_REFERENCE = 30;
+
+    /** SSLCommerz's words for money it took, the second being the first said again to a shop that asks twice, and its words for money it did not. */
+    private const TAKEN = ['VALID', 'VALIDATED'];
+
+    private const NOT_TAKEN = ['FAILED', 'CANCELLED'];
+
     private $store_id;
     private $store_password;
-    private bool $host;
-    private string $direct_api_url;
+    private string $host = self::SANDBOX_HOST;
     private PaymentRequest $payment;
     private $user;
 
     public function __construct(PaymentRequest $payment, User $user)
     {
-        $config = $this->payment_config('ssl_commerz', 'payment_config');
+        $config = $this->payment_config(self::GATEWAY, 'payment_config');
         $values = null;
         if (!is_null($config) && $config->mode == 'live') {
             $values = json_decode($config->live_values);
@@ -43,21 +71,13 @@ class SslCommerzPaymentController extends Controller
         if ($config && $values) {
             $this->store_id = $values->store_id;
             $this->store_password = $values->store_password;
-
-            # REQUEST SEND TO SSLCOMMERZ
-            $this->direct_api_url = "https://sandbox.sslcommerz.com/gwprocess/v4/api.php";
-            $this->host = true;
-
-            if ($config->mode == 'live') {
-                $this->direct_api_url = "https://securepay.sslcommerz.com/gwprocess/v4/api.php";
-                $this->host = false;
-            }
+            $this->host = $config->mode == 'live' ? self::LIVE_HOST : self::SANDBOX_HOST;
         }
         $this->payment = $payment;
         $this->user = $user;
     }
 
-    public function index(Request $request)
+    public function index(Request $request): JsonResponse|RedirectResponse
     {
         $validator = Validator::make($request->all(), [
             'payment_id' => 'required|uuid'
@@ -72,16 +92,14 @@ class SslCommerzPaymentController extends Controller
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
 
-        $payment_amount = $data['payment_amount'];
-
         $payer_information = json_decode($data['payer_information']);
 
         $post_data = array();
         $post_data['store_id'] = $this->store_id;
         $post_data['store_passwd'] = $this->store_password;
-        $post_data['total_amount'] = round($payment_amount, 2);
+        $post_data['total_amount'] = CurrencyMinorUnit::inWholeUnits(amount: $data['payment_amount'], currencyCode: $data['currency_code']);
         $post_data['currency'] = $data['currency_code'];
-        $post_data['tran_id'] = uniqid();
+        $post_data['tran_id'] = Str::random(self::LONGEST_REFERENCE);
 
         $post_data['success_url'] = url('/') . '/payment/sslcommerz/success?payment_id=' . $data['id'];
         $post_data['fail_url'] = url('/') . '/payment/sslcommerz/failed?payment_id=' . $data['id'];
@@ -114,120 +132,161 @@ class SslCommerzPaymentController extends Controller
         $post_data['product_category'] = "N/A";
         $post_data['product_profile'] = "service";
 
-        # OPTIONAL PARAMETERS
-        $post_data['value_a'] = "ref001";
+        # OPTIONAL PARAMETERS, WHICH SSLCOMMERZ REPORTS BACK AS THEY WERE SENT: THE FIRST SAYS WHICH PAYMENT THE MONEY IS FOR
+        $post_data['value_a'] = $data['id'];
         $post_data['value_b'] = "ref002";
         $post_data['value_c'] = "ref003";
         $post_data['value_d'] = "ref004";
 
-        $handle = curl_init();
-        curl_setopt($handle, CURLOPT_URL, $this->direct_api_url);
-        curl_setopt($handle, CURLOPT_TIMEOUT, 30);
-        curl_setopt($handle, CURLOPT_CONNECTTIMEOUT, 30);
-        curl_setopt($handle, CURLOPT_POST, 1);
-        curl_setopt($handle, CURLOPT_POSTFIELDS, $post_data);
-        curl_setopt($handle, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($handle, CURLOPT_SSL_VERIFYPEER, $this->host); # KEEP IT FALSE IF YOU RUN FROM LOCAL PC
+        $answer = GatewayAnswer::to(
+            gateway: self::GATEWAY,
+            call: fn (PendingRequest $http): Response => $http->asMultipart()->post($this->host . self::START_PATH, $post_data),
+        );
 
-        $content = curl_exec($handle);
-        $code = curl_getinfo($handle, CURLINFO_HTTP_CODE);
-        if ($code == 200 && !(curl_errno($handle))) {
-            curl_close($handle);
-            $sslcommerzResponse = $content;
-        } else {
-            curl_close($handle);
+        if ($answer->isEmpty()) {
             return back();
         }
 
-        $sslcz = json_decode($sslcommerzResponse, true);
+        $page = $answer->text('GatewayPageURL');
 
-        if (isset($sslcz['GatewayPageURL']) && $sslcz['GatewayPageURL'] != "") {
-            echo "<meta http-equiv='refresh' content='0;url=" . $sslcz['GatewayPageURL'] . "'>";
-            exit;
-        } else {
-            return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
-        }
+        return $page === '' ? response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200) : redirect()->away($page);
     }
 
-    # FUNCTION TO CHECK HASH VALUE
-    protected function SSLCOMMERZ_hash_verify($store_passwd, $post_data)
-    {
-        if (isset($post_data) && isset($post_data['verify_sign']) && isset($post_data['verify_key'])) {
-            # NEW ARRAY DECLARED TO TAKE VALUE OF ALL POST
-            $pre_define_key = explode(',', $post_data['verify_key']);
-
-            $new_data = array();
-            if (!empty($pre_define_key)) {
-                foreach ($pre_define_key as $value) {
-                    if (isset($post_data[$value])) {
-                        $new_data[$value] = ($post_data[$value]);
-                    }
-                }
-            }
-            # ADD MD5 OF STORE PASSWORD
-            $new_data['store_passwd'] = md5($store_passwd);
-
-            # SORT THE KEY AS BEFORE
-            ksort($new_data);
-
-            $hash_string = "";
-            foreach ($new_data as $key => $value) {
-                $hash_string .= $key . '=' . ($value) . '&';
-            }
-            $hash_string = rtrim($hash_string, '&');
-
-            if (md5($hash_string) == $post_data['verify_sign']) {
-
-                return true;
-            } else {
-                $this->error = "Verification signature not matched";
-                return false;
-            }
-        } else {
-            $this->error = 'Required data mission. ex: verify_key, verify_sign';
-            return false;
-        }
-    }
-
+    /**
+     * Where SSLCommerz sends the customer after a payment that went through.
+     *
+     * The signature says the post is SSLCommerz's. What was paid, in which currency and for which payment is SSLCommerz's own answer to the validation
+     * call.
+     */
     public function success(Request $request): JsonResponse|Redirector|RedirectResponse|Application
     {
-        if ($request['status'] == 'VALID' && $this->SSLCOMMERZ_hash_verify($this->store_password, $request)) {
-
-            $this->payment::where(['id' => $request['payment_id']])->update([
-                'payment_method' => 'ssl_commerz',
-                'is_paid' => 1,
-                'transaction_id' => $request->input('tran_id')
-            ]);
-
-            $data = $this->payment::where(['id' => $request['payment_id']])->first();
-
-            if (isset($data) && function_exists($data->success_hook)) {
-                call_user_func($data->success_hook, $data);
-            }
-            return $this->payment_response($data, 'success');
+        $payment = $this->payment::where(['id' => $request['payment_id']])->first();
+        if ($payment === null) {
+            return redirect()->route('payment-fail');
         }
-        $payment_data = $this->payment::where(['id' => $request['payment_id']])->first();
-        if (isset($payment_data) && function_exists($payment_data->failure_hook)) {
-            call_user_func($payment_data->failure_hook, $payment_data);
+
+        $posted = GatewayAnswer::sentIn(request: $request);
+        $signed = $this->signedFieldsOf(payment: $payment, posted: $posted);
+        if ($payment->is_paid && $payment->transaction_id === $signed->text('tran_id')) {
+            return $this->payment_response($payment, ConcludesAGatewayReturn::SUCCESS);
         }
-        return $this->payment_response($payment_data, 'fail');
+
+        $state = $signed->isEmpty()
+            ? GatewayTransactionState::unknown()
+            : $this->stateValidatedBy(payment: $payment, reference: $signed->text('tran_id'), validationId: $posted->text('val_id'));
+
+        return $this->payment_response($payment, app(ConcludesAGatewayReturn::class)->pageFor(gateway: self::GATEWAY, payment: $payment, state: $state));
     }
 
     public function failed(Request $request): JsonResponse|Redirector|RedirectResponse|Application
     {
-        $payment_data = $this->payment::where(['id' => $request['payment_id']])->first();
-        if (isset($payment_data) && function_exists($payment_data->failure_hook)) {
-            call_user_func($payment_data->failure_hook, $payment_data);
-        }
-        return $this->payment_response($payment_data, 'fail');
+        return $this->returnedUnpaid(request: $request, flag: ConcludesAGatewayReturn::FAIL);
     }
 
     public function canceled(Request $request): JsonResponse|Redirector|RedirectResponse|Application
     {
-        $payment_data = $this->payment::where(['id' => $request['payment_id']])->first();
-        if (isset($payment_data) && function_exists($payment_data->failure_hook)) {
-            call_user_func($payment_data->failure_hook, $payment_data);
+        return $this->returnedUnpaid(request: $request, flag: 'cancel');
+    }
+
+    /** Where SSLCommerz sends the customer when no money was taken. Its signed word, about the payment it names, is what fails that payment. */
+    private function returnedUnpaid(Request $request, string $flag): JsonResponse|Redirector|RedirectResponse|Application
+    {
+        $payment = $this->payment::where(['id' => $request['payment_id']])->first();
+        if ($payment === null) {
+            return redirect()->route('payment-fail');
         }
-        return $this->payment_response($payment_data, 'cancel');
+
+        $signed = $this->signedFieldsOf(payment: $payment, posted: GatewayAnswer::sentIn(request: $request));
+        $state = in_array($signed->text('status'), self::NOT_TAKEN, true) && Str::isUuid($signed->text('value_a'))
+            ? GatewayTransactionState::refused(reference: $signed->text('tran_id'), merchantReference: $signed->text('value_a'))
+            : GatewayTransactionState::unknown();
+        app(ConcludesAGatewayReturn::class)->pageFor(gateway: self::GATEWAY, payment: $payment, state: $state);
+
+        // Only a front end that is sent a flag tells a cancelled payment from a failed one: the shop itself has one page for both.
+        $isSentAFlag = in_array($payment->payment_platform, ['web', 'app'], true) && $payment->external_redirect_link !== null;
+
+        return $this->payment_response($payment, $isSentAFlag ? $flag : ConcludesAGatewayReturn::FAIL);
+    }
+
+    /** What the validation call says of a payment SSLCommerz sent the customer back from as paid. */
+    private function stateValidatedBy(PaymentRequest $payment, string $reference, string $validationId): GatewayTransactionState
+    {
+        $answer = $this->validationOf(validationId: $validationId);
+        $state = $this->stateOf(answer: $answer);
+        GatewayReturnLog::leftOpen(gateway: self::GATEWAY, payment: $payment, state: $state, reference: $reference, status: $answer->text('status'));
+
+        return $state;
+    }
+
+    /** What SSLCommerz itself answers about a payment it calls by this id. */
+    private function validationOf(string $validationId): GatewayAnswer
+    {
+        if (preg_match('/^[A-Za-z0-9]{1,50}$/', $validationId) !== 1) {
+            return GatewayAnswer::of(decoded: null);
+        }
+
+        return GatewayAnswer::to(gateway: self::GATEWAY, call: fn (PendingRequest $http): Response => $http->get($this->host . self::VALIDATION_PATH, [
+            'val_id' => $validationId,
+            'store_id' => $this->store_id,
+            'store_passwd' => $this->store_password,
+            'v' => 1,
+            'format' => 'json',
+        ]));
+    }
+
+    /**
+     * PAID on SSLCommerz's own word, by the amount and the currency the payment was started with and not by the ones it converted them into.
+     *
+     * Every other status of this answer is about the question and not about the payment -- an id it does not know, a store it does not -- so none of
+     * them is a refusal.
+     */
+    private function stateOf(GatewayAnswer $answer): GatewayTransactionState
+    {
+        if (!in_array($answer->text('status'), self::TAKEN, true)) {
+            return GatewayTransactionState::unknown();
+        }
+
+        if ($answer->text('risk_level') === '1') {
+            // The money was taken and SSLCommerz asks the shop to look at the customer before it hands anything over, which is an operator's to do.
+            Log::warning('ssl_commerz.payment_is_marked_risky', ['payment' => $answer->text('value_a'), 'reference' => $answer->text('tran_id')]);
+        }
+
+        return $answer->paidInWholeUnits(
+            reference: 'tran_id',
+            amount: 'currency_amount',
+            currency: 'currency_type',
+            merchantReference: $answer->text('value_a'),
+        );
+    }
+
+    /** The fields of a post that SSLCommerz's signature covers, and none of them where it does not hold. */
+    private function signedFieldsOf(PaymentRequest $payment, GatewayAnswer $posted): GatewayAnswer
+    {
+        $signed = array_intersect_key($posted->signedValues(), array_flip(explode(',', $posted->text('verify_key'))));
+        $signature = $posted->text('verify_sign');
+        if ($this->signatureHolds(signed: $signed, signature: $signature)) {
+            return GatewayAnswer::of(decoded: $signed);
+        }
+
+        if ($signature !== '') {
+            GatewayReturnLog::doesNotHold(gateway: self::GATEWAY, payment: $payment, reference: $posted->text('tran_id'));
+        }
+
+        return GatewayAnswer::of(decoded: null);
+    }
+
+    /** @param array<string, string> $signed */
+    private function signatureHolds(array $signed, string $signature): bool
+    {
+        if ((string) $this->store_password === '') {
+            // Without the store's password there is nothing to check a signature with.
+            return false;
+        }
+
+        $signed['store_passwd'] = md5($this->store_password);
+        ksort($signed);
+        $pairs = array_map(static fn (string $field, string $value): string => $field . '=' . $value, array_keys($signed), $signed);
+
+        return hash_equals(md5(implode('&', $pairs)), $signature);
     }
 }

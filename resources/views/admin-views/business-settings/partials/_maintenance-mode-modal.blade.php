@@ -276,6 +276,8 @@
                         </a>
                     </div>
                 </div>
+                <x-k.step-up id="maintenance-mode" action="store_switch" />
+                <x-k.step-up id="maintenance-mode-switch" action="store_switch" dialog />
             </div>
             <div class="modal-footer p-3 p-sm-4">
                 <div class="d-flex gap-3 align-items-center justify-content-end flex-wrap">

@@ -2,6 +2,8 @@
 
 namespace App\Services\Fulfillment\Support;
 
+use App\Services\Storefront\StorefrontCountry;
+
 /**
  * The postal code of an address, judged by the numbering plan of the market the address is in (H1-05).
  *
@@ -83,11 +85,7 @@ final class MarketPostalCode
             return true;
         }
 
-        $code = strtoupper(trim((string) $country));
-
-        if ($code === '') {
-            $code = self::defaultCountry();
-        }
+        $code = self::countryNamed($country);
 
         return $code !== '' && in_array($code, self::enforcedMarkets(), true);
     }
@@ -118,11 +116,7 @@ final class MarketPostalCode
     /** The pattern a market's postal code must match, or null when the market has none and when the country is not a market. */
     public static function patternOf(?string $country): ?string
     {
-        $code = strtoupper(trim((string) $country));
-
-        if ($code === '') {
-            $code = self::defaultCountry();
-        }
+        $code = self::countryNamed($country);
 
         if ($code === '') {
             return null;
@@ -132,6 +126,14 @@ final class MarketPostalCode
         $pattern = is_array($rules) ? ($rules[$code] ?? null) : null;
 
         return is_string($pattern) && $pattern !== '' ? $pattern : null;
+    }
+
+    /** The country whose plan is read: the one named, the country a storefront stands in when its key is what was handed over, or the default storefront's. */
+    private static function countryNamed(?string $country): string
+    {
+        $code = strtoupper(trim((string) $country));
+
+        return $code === '' ? self::defaultCountry() : StorefrontCountry::of($code);
     }
 
     /**

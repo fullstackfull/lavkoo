@@ -36,6 +36,7 @@
 <script src="{{ dynamicAsset(path: 'public/assets/new/back-end/js/script.js') }}"></script>
 <script src="{{ dynamicAsset(path: 'public/assets/new/back-end/js/script-extended.js') }}"></script>
 <script src="{{ dynamicAsset(path: 'public/assets/backend/common-script.js') }}"></script>
+<script src="{{ dynamicAsset(path: 'public/assets/backend/admin/js/common/panel-confirmation.js') }}"></script>
 <script src="{{ dynamicAsset(path: 'public/assets/backend/admin/js/custom.js') }}"></script>
 <script src="{{ dynamicAsset(path: 'public/assets/new/back-end/js/custom_old.js') }}"></script>
 <script src="{{ dynamicAsset(path: 'public/assets/new/back-end/js/app-utils.js') }}"></script>

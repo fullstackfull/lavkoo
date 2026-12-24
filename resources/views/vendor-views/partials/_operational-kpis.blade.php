@@ -27,12 +27,16 @@
                 @if($revenueRefused !== null)
                     @foreach($revenue['revenue_by_currency'] ?? [] as $earnedInCurrency)
                         <div class="h4 mb-1 text-nowrap" dir="ltr">
-                            {{ number_format((float) $earnedInCurrency['revenue'], 2) }} {{ $earnedInCurrency['currency_code'] }}
+                            {{ amountWithCode($earnedInCurrency['revenue'], $earnedInCurrency['currency_code']) }}
                         </div>
                     @endforeach
                     <span class="text-muted small">{{ translate($revenueRefused) }}</span>
                 @else
-                    <div class="h4 mb-1"><x-ui.money :amount="$revenue['current'] ?? 0" /></div>
+                    @if($revenueCurrency !== null && $revenueCurrency !== getCurrencyCode())
+                        <div class="h4 mb-1"><span class="text-nowrap" dir="ltr">{{ accountMoney($revenueCurrency, $revenue['current']) }}</span></div>
+                    @else
+                        <div class="h4 mb-1"><x-ui.money :amount="$revenue['current'] ?? 0" /></div>
+                    @endif
                     @if($revenueCurrency)
                         <div class="text-muted small">{{ $revenueCurrency }}</div>
                     @endif

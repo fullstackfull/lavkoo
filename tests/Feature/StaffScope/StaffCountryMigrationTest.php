@@ -69,13 +69,14 @@ class StaffCountryMigrationTest extends TestCase
     /**
      * `granted_by` and `expires_at` join the agreed columns with G1-14: a scope row records who decided it and when it ends. Both are
      * nullable with no backfill -- an existing row is "granted on the console, until revoked" -- which the two tests below prove.
+     * `admin_role_id` joins them with g:254, nullable for the same reason: an existing row names no role, and the employee's own decides.
      */
     public function test_the_table_has_the_agreed_columns_and_one_row_per_admin_and_country(): void
     {
         $this->runStaffScopeMigration();
 
         $this->assertEqualsCanonicalizing(
-            ['id', 'admin_id', 'country', 'granted_by', 'expires_at', 'created_at', 'updated_at'],
+            ['id', 'admin_id', 'country', 'granted_by', 'expires_at', 'admin_role_id', 'created_at', 'updated_at'],
             Schema::getColumnListing('admin_country_scopes'),
         );
         $this->assertContains('admin_id,country', $this->uniqueIndexes('admin_country_scopes'));
@@ -90,6 +91,7 @@ class StaffCountryMigrationTest extends TestCase
 
         $this->assertNull($row->granted_by, 'an existing row was granted on the console before this was recorded');
         $this->assertNull($row->expires_at, 'and it lasts until it is revoked');
+        $this->assertNull($row->admin_role_id, 'and it names no role, so the own role of the employee decides in its country');
     }
 
     public function test_the_same_country_twice_for_one_admin_is_refused_by_the_database_and_two_admins_may_share_a_country(): void

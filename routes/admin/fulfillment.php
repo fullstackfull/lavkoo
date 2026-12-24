@@ -58,9 +58,12 @@ Route::group([
     Route::post('torod-point/invoice-round-trip/withdraw', [IntegrationCenterController::class, 'withdrawInvoiceRoundTrip'])->name('torod.invoice-round-trip.withdraw');
 
     Route::get('{provider}', [IntegrationCenterController::class, 'show'])->whereIn('provider', ['m5azn', 'torod-point'])->name('show');
-    Route::post('{provider}', [IntegrationCenterController::class, 'update'])->whereIn('provider', ['m5azn', 'torod-point'])->name('update');
+    // A provider's credentials, and the secret its webhooks are signed with: each write asks again like every credential write of the panel (G-14).
+    Route::post('{provider}', [IntegrationCenterController::class, 'update'])->whereIn('provider', ['m5azn', 'torod-point'])
+        ->middleware(['admin_step_up', 'second_approver:credential_change'])->name('update');
     Route::post('{provider}/test', [IntegrationCenterController::class, 'test'])->whereIn('provider', ['m5azn', 'torod-point'])->middleware('throttle:10,1')->name('test');
-    Route::post('{provider}/webhook-secret', [IntegrationCenterController::class, 'rotateSecret'])->whereIn('provider', ['m5azn', 'torod-point'])->name('rotate-secret');
+    Route::post('{provider}/webhook-secret', [IntegrationCenterController::class, 'rotateSecret'])->whereIn('provider', ['m5azn', 'torod-point'])
+        ->middleware(['admin_step_up', 'second_approver:credential_change'])->name('rotate-secret');
     Route::post('{provider}/sync/{task}', [IntegrationCenterController::class, 'sync'])->whereIn('provider', ['m5azn', 'torod-point'])->middleware('throttle:6,1')->name('sync');
     // Read-only questions to the provider (products, order list, stock): each run asks about ten things, so a few runs a minute is plenty.
     Route::post('{provider}/verification', [LiveVerificationController::class, 'run'])->whereIn('provider', ['m5azn', 'torod-point'])->middleware('throttle:3,1')->name('verification.run');

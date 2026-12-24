@@ -33,14 +33,15 @@ use PHPUnit\Framework\TestCase;
  * surface found two more sites that the controller directory does not hold: a SECOND Paystack controller in `app/Packages`, and the
  * acceptance comparison of MyFatoorah -- a different failure from an undercharge, which is why it is named rather than counted. Both have
  * since left this list by different doors: MyFatoorah's arithmetic moved behind its own switch, and the duplicate controller was deleted.
- * The first Paystack controller left it when its confirmation was moved onto {@see \App\Services\Payments\ConcludesAGatewayReturn}.
- * **Six sites across three gateways remain**, and the surface is still scanned whole, because what made the narrow census wrong was its
+ * The first Paystack controller, Bkash and RazorPay left it when their confirmations were moved onto
+ * {@see \App\Services\Payments\ConcludesAGatewayReturn}.
+ * **Two sites in one gateway remain**, and the surface is still scanned whole, because what made the narrow census wrong was its
  * scope and not its arithmetic.
  *
  * **Stripe is the measured reason the list is a list and not a rule.** Its three-decimal currencies must be sent in the smallest unit
- * ROUNDED TO A MULTIPLE OF TEN, so even multiplying by a thousand would be wrong there. Bkash takes taka and RazorPay rupees, both of which
- * have two places, so a hundred is right for them today and wrong by construction the moment either is pointed at a dinar. None of those is
- * a fact a repository may infer, which is why nothing here CHANGES an arithmetic: it refuses to let the list be opened for a gateway whose
+ * ROUNDED TO A MULTIPLE OF TEN, so even multiplying by a thousand would be wrong there. RazorPay asks for the same, so it holds no hundred
+ * any more and is still not a gateway this test lets into the list. Bkash takes taka alone, which has two places. None of those is a fact a
+ * repository may infer, which is why nothing here CHANGES an arithmetic: it refuses to let the list be opened for a gateway whose
  * arithmetic nobody has moved.
  */
 class NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest extends TestCase
@@ -62,9 +63,13 @@ class NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest extends TestCase
      * holds the money and the order is never placed, which is worse than the undercharge. {@see \App\Services\Payments\CurrencyMinorUnit}
      * records that as the reason the confirmation reader moved in the same commit as the charge.
      *
+     * RazorPay reads it too and is NOT here: its documentation asks for the last digit of a three-decimal amount to be a zero, and nothing
+     * rounds one to that yet, so a basket of 10.234 KWD would be asked for in a figure RazorPay does not take.
+     *
      * @var array<string, string> gateway key => the controller file that must read it
      */
     private const COUNTS_IN_ITS_CURRENCYS_MINOR_UNIT = [
+        'bkash' => 'app/Http/Controllers/Payment_Methods/BkashPaymentController.php',
         'paymob_accept' => 'app/Http/Controllers/Payment_Methods/PaymobController.php',
         'paystack' => 'app/Http/Controllers/Payment_Methods/PaystackController.php',
     ];
@@ -97,11 +102,9 @@ class NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest extends TestCase
      * @var array<string, array<string, list<int>>> gateway key => file => lines
      */
     private const STILL_COUNTS_IN_HUNDREDTHS = [
-        'bkash' => ['app/Http/Controllers/Payment_Methods/BkashPaymentController.php' => [217, 218]],
         // `paystack` WAS HERE with two controllers. The routed one reads the shared arithmetic now. The other, in `app/Packages/PaystackGateway`,
         // was a defective copy of it and was DELETED on 2026-12-04 rather than recorded:
         // `test_the_deleted_second_paystack_controller_has_not_come_back` says why and is the tripwire.
-        'razor_pay' => ['app/Http/Controllers/Payment_Methods/RazorPayController.php' => [191, 237]],
         'stripe' => ['app/Http/Controllers/Payment_Methods/StripePaymentController.php' => [81, 159]],
         // `fatoorah` WAS HERE until 2026-12-04, at `app/Services/MyFatoorah/Money.php:49`, and it was never an outbound amount: MyFatoorah is
         // handed a DECIMAL amount, so no undercharge of a tenth was ever possible on that path. What counted in hundredths was the INVOICE
@@ -190,8 +193,8 @@ class NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest extends TestCase
             'the shipped list, which is empty' => [[], []],
             'the first gateway whose arithmetic was moved' => [['paymob_accept'], []],
             'Stripe, whose own three-decimal rule is not even a thousand' => [['stripe'], ['stripe']],
-            'Bkash, right for the taka and wrong for the dinar' => [['bkash'], ['bkash']],
-            'RazorPay' => [['razor_pay'], ['razor_pay']],
+            'Bkash, which reads the shared arithmetic and starts a payment in taka alone' => [['bkash'], []],
+            'RazorPay, whose three-decimal amounts have to end in a zero' => [['razor_pay'], ['razor_pay']],
             'Paystack, whose one remaining controller reads the shared arithmetic' => [['paystack'], []],
             'PayTabs, which is handed a decimal and listed with three such currencies' => [['paytabs'], []],
             'the other two that are handed a decimal' => [['paypal', 'flutterwave'], []],
@@ -200,7 +203,7 @@ class NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest extends TestCase
             // `ThreeDecimalGateways` also asks whether that arithmetic is counting in the currency's own places right now, which for this
             // gateway means `Money::SWITCH`, and it ships off.
             'MyFatoorah, whose own class and own switch reached the fils' => [['fatoorah'], []],
-            'the moved one beside two that were not' => [['paymob_accept', 'stripe', 'bkash'], ['bkash', 'stripe']],
+            'the moved one beside two that were not' => [['paymob_accept', 'stripe', 'razor_pay'], ['razor_pay', 'stripe']],
             'a gateway with no arithmetic recorded either way' => [['foloosi'], ['foloosi']],
         ];
     }

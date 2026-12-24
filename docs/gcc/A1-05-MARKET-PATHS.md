@@ -33,7 +33,7 @@ link on a Kuwaiti page stays Kuwaiti (`StorefrontPathPrefix::pathWithin`, hung o
 | `GET /kw/contacts` | the `contacts` route, served as KW |
 | `GET /kw`, `GET /kw/` | that market's home page |
 | `GET /sa/contacts` | served as SA, and its links keep `/sa`: the rule is the address the visitor is on, not the market |
-| `GET /contacts` | exactly what it is today — SA, bare links. **Nothing takes a Saudi visitor to `/sa`**, and the canonical link of every page is the bare one (`StorefrontUrl::of`), so what search engines keep is the address Saudi Arabia has today |
+| `GET /contacts` | exactly what it is today — SA, bare links, and what it says about itself unchanged. **Nothing takes a Saudi visitor to `/sa`**, whose page names the bare address as its canonical, so what search engines keep is the address Saudi Arabia has today. A page served under another market's path names its own address there: the product page through `StorefrontSeo::canonical`, every other page through `StorefrontSeo::canonicalOfAMarketPage` |
 | `GET /ae/contacts` while AE is inactive | 404, as now |
 | `GET /zz/contacts` | 404 |
 | `GET /kw/no-such-page` | 404 |
@@ -69,7 +69,7 @@ is off nothing is stripped, nothing is added and no address changes.
 
 ## What is proved
 
-`tests/Feature/Storefront/StorefrontPathRoutingTest.php` (16), against the **real** route table and every middleware that decides which
+`tests/Feature/Storefront/StorefrontPathRoutingTest.php` (17), against the **real** route table and every middleware that decides which
 storefront a request is served as; the two controllers behind the pages are markers that report the market and the addresses generated,
 because the real home page reads the installation database and what is under test is the address, not the page:
 

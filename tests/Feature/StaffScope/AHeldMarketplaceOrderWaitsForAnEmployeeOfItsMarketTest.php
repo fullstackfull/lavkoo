@@ -98,11 +98,9 @@ class AHeldMarketplaceOrderWaitsForAnEmployeeOfItsMarketTest extends AdminPagesT
 
     public function test_an_employee_lets_through_an_order_of_their_own_market_and_none_of_another(): void
     {
-        $this->signInAsStaff(self::KUWAIT_HAND)->post($this->release($this->saudiOrder), ['note' => 'The goods are here']);
-        $this->assertToastContains(translate('attention_this_order_is_no_longer_held'));
+        $this->signInAsStaff(self::KUWAIT_HAND)->post($this->release($this->saudiOrder), ['note' => 'The goods are here'])->assertNotFound();
         $this->assertSame(0, ChannelAttentionReview::count());
 
-        $this->forgetToasts();
         $this->signInAsStaff(self::SAUDI_HAND)->post($this->release($this->saudiOrder), ['note' => 'The goods are here']);
         $this->assertToastContains(translate('attention_recorded'));
         $review = ChannelAttentionReview::sole();

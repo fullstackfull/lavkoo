@@ -11,6 +11,7 @@ use App\Http\Middleware\MonitorRequest;
 use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
+use App\Services\Staff\StaffCountryScope;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -354,6 +355,56 @@ class StaffReportScreensTest extends TestCase
         $this->assertSame([2, 6], [$kuwait, $master]);
     }
 
+    // ---- a role of its own for each country (GCC-14, g:254) -------------------------------------------------------------------------
+
+    /** The dashboard sits on a route of no module, so that whoever is refused elsewhere lands somewhere; its figures are of the countries whose role holds IT. */
+    public function test_the_dashboard_shows_the_figures_of_the_countries_whose_role_holds_the_dashboard(): void
+    {
+        $dashboard = fn (): array => $this->figuresOf(fn () => $this->visit('GET', '/admin/dashboard'))['admin-views.system.dashboard']['data'];
+        $this->signInWithARoleForEachCountry(roles: ['KW' => ['dashboard'], 'SA' => ['orders', 'catalog', 'people']]);
+        $figures = $dashboard();
+        $this->assertSame([2, 2], [$figures['order'], $figures['product']], 'orders 102 and 103, products 2 and 3: Kuwait');
+
+        config([StaffCountryScope::COUNTRY_ROLES => false]);
+        $figures = $dashboard();
+        $this->assertSame([4, 3], [$figures['order'], $figures['product']], 'with the setting off, Saudi Arabia as well');
+    }
+
+    /** The header asks one route of no module for three kinds of news, and each is read with the permission of what it is. */
+    public function test_each_kind_of_news_in_the_header_is_read_with_its_own_permission(): void
+    {
+        DB::table('restock_products')->insert([['id' => 1, 'product_id' => 1], ['id' => 2, 'product_id' => 2], ['id' => 3, 'product_id' => 3]]);
+        DB::table('chattings')->insert(['id' => 1, 'user_id' => 1, 'admin_id' => 0, 'seen_by_admin' => 0, 'notification_receiver' => 'admin', 'seen_notification' => 0]);
+
+        $this->signInWithARoleForEachCountry(roles: ['KW' => ['orders'], 'SA' => ['catalog', 'people']]);
+        $this->assertSame([2, 1, 0], $this->newsOfTheHeader(), 'the orders of Kuwait, the products of Saudi Arabia, and no chat: the role of Kuwait may not read one');
+        $this->assertSame(0, (int) DB::table('chattings')->value('seen_notification'), 'a chat nobody was told about is not marked as told');
+
+        DB::table(StaffCountryScope::TABLE)->update([StaffCountryScope::ROLE => null]);
+        $this->assertSame([4, 3, 1], $this->newsOfTheHeader(), 'with the roles emptied, every kind for both countries');
+        $this->assertSame(1, (int) DB::table('chattings')->value('seen_notification'));
+    }
+
+    /** @return array{0: int, 1: int, 2: int} the new orders, the products somebody waits for and the unread chats */
+    private function newsOfTheHeader(): array
+    {
+        $news = $this->visit('GET', '/admin/dashboard/real-time-activities')->json();
+
+        return [(int) $news['new_order_count'], (int) $news['restockProductCount'], (int) $news['newMessagesExist']];
+    }
+
+    /** @param array<string, list<string>> $roles country => what the role of its row holds; the employee's own role holds everything named here */
+    private function signInWithARoleForEachCountry(array $roles): void
+    {
+        $this->insertStaffEmployee(id: 30, modules: ['dashboard', 'orders', 'catalog', 'people']);
+        foreach (array_values($roles) as $index => $modules) {
+            $this->insertStaffRole(id: 900 + $index, modules: $modules);
+            $this->giveCountryWithRole(adminId: 30, country: array_keys($roles)[$index], roleId: 900 + $index);
+        }
+        $this->switchCountryRolesOn();
+        $this->signInAsStaff(adminId: 30);
+    }
+
     // ---- what cannot be told apart by country ---------------------------------------------------------------------------------------
 
     public function test_the_wallets_of_the_dashboard_are_not_shown_to_a_restricted_employee(): void
@@ -399,7 +450,9 @@ class StaffReportScreensTest extends TestCase
         $this->giveCountries(adminId: 9, countries: ['KW']);
         $this->signInAsStaff(adminId: 9);
         $switchOff = $this->statementsOf(fn () => $this->visit('GET', '/admin/report/admin-earning'));
-        $this->assertSame($everything, $switchOff, 'the switch is off: the same statements, in the same order');
+        $besidesTheRole = array_values(array_filter($switchOff, static fn (string $statement): bool => !str_contains($statement, 'admin_roles')));
+        $this->assertCount(count($everything) + 1, $switchOff, 'the employee is asked for their role once, and the master admin is not asked for one');
+        $this->assertSame($everything, $besidesTheRole, 'the switch is off: the same statements, in the same order');
         $this->assertEquals($figures, $this->figuresOf(fn () => $this->visit('GET', '/admin/report/order')));
 
         $this->switchStaffScopesOn();

@@ -100,11 +100,11 @@
         <div class="form-group">
             <label class="form-label text-dark">
                 {{ translate('Withdraw_Amount ') }}
-                ({{ getCurrencySymbol() }})
+                ({{ $walletMoney->sign() }})
                 <span class="text-danger">*</span>
 
             </label>
-            <input type="number" class="form-control" name="amount" step="any" min=".01" required placeholder="{{ translate('Ex') }}: {{ usdToDefaultCurrency(amount: $vendorWallet?->total_earning ?? 0) }}" max="{{ usdToDefaultCurrency(amount: $vendorWallet?->total_earning ?? 0) }}">
+            <input type="number" class="form-control" name="amount" step="any" min=".01" required placeholder="{{ translate('Ex') }}: {{ $walletMoney->figure(amount: $vendorWallet?->total_earning ?? 0) }}" max="{{ $walletMoney->figure(amount: $vendorWallet?->total_earning ?? 0) }}">
         </div>
         @endif
         @endforeach

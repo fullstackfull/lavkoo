@@ -3,11 +3,13 @@
 namespace Tests\Feature\PlatformAdmin;
 
 use App\Models\PlatformAdminDevice;
+use App\Models\PlatformAdminGrant;
 use App\Services\PlatformAdmin\PlatformAdminPushTransport;
 use App\Services\PlatformAdmin\PlatformAdminTopics;
 use App\Services\PlatformAdmin\PlatformAlertPush;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Tests\Support\RecordingPushTransport;
 
 /**
  * The devices a platform admin is alerted on, and the topics they are subscribed to (L-16).
@@ -23,13 +25,13 @@ class DevicesAndTopicsTest extends PlatformAdminTestCase
 
     private const PUSH_TOKEN = 'fGq8-a-real-looking-fcm-registration-token-value-0123456789';
 
-    private _RecordingPushTransport $push;
+    private RecordingPushTransport $push;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->push = new _RecordingPushTransport();
+        $this->push = new RecordingPushTransport();
         $this->app->instance(PlatformAdminPushTransport::class, $this->push);
     }
 
@@ -83,6 +85,42 @@ class DevicesAndTopicsTest extends PlatformAdminTestCase
         $topics = $this->postJson(self::DEVICES, ['platform' => 'android', 'push_token' => self::PUSH_TOKEN], $this->bearer($token))->assertOk()->json('data.topics');
 
         $this->assertSame(['lavkoo_pa_level_1', 'lavkoo_pa_ae', 'lavkoo_pa_kw'], $topics, 'a market they may not see cannot reach their phone even by push');
+    }
+
+    public function test_a_phone_hears_of_the_health_of_a_market_only_when_its_grant_holds_the_health(): void
+    {
+        $token = $this->mintToken($this->platformAdmin(countries: ['KW', 'AE'], grantOverrides: ['capabilities' => json_encode(['alerts', 'health'])]));
+
+        $topics = $this->postJson(self::DEVICES, ['platform' => 'android', 'push_token' => self::PUSH_TOKEN], $this->bearer($token))->assertOk()->json('data.topics');
+
+        $this->assertSame(['lavkoo_pa_level_1', 'lavkoo_pa_ae', 'lavkoo_pa_ae_health', 'lavkoo_pa_kw', 'lavkoo_pa_kw_health'], $topics);
+        $this->assertSame([], array_filter($topics, fn (string $topic): bool => !app(PlatformAdminTopics::class)->isOurs(topic: $topic)), 'every one of them is a topic an alert may be sent to');
+    }
+
+    public function test_the_topic_of_every_level_a_grant_may_have_is_known_as_the_platforms_and_of_no_other_level(): void
+    {
+        $ours = app(PlatformAdminTopics::class);
+
+        foreach (PlatformAdminGrant::LEVELS_THAT_MAY_BE_GRANTED as $level) {
+            $this->assertTrue($ours->isOurs(topic: 'lavkoo_pa_level_' . $level), 'a phone of a grant of level ' . $level . ' is put on this topic');
+        }
+        $this->assertFalse($ours->isOurs(topic: 'lavkoo_pa_level_3'), 'nobody holds level 3');
+    }
+
+    public function test_registering_again_takes_the_phone_off_what_its_grant_has_lost(): void
+    {
+        $admin = $this->platformAdmin(countries: ['KW', 'AE'], grantOverrides: ['capabilities' => json_encode(['alerts', 'health'])]);
+        $token = $this->mintToken($admin);
+        $this->postJson(self::DEVICES, ['platform' => 'android', 'push_token' => self::PUSH_TOKEN], $this->bearer($token))->assertOk();
+        DB::table('platform_admin_grants')->where('id', $admin['grant_id'])->update(['countries' => json_encode(['KW']), 'capabilities' => json_encode(['alerts'])]);
+        $this->push->calls = [];
+
+        $this->postJson(self::DEVICES, ['platform' => 'android', 'push_token' => self::PUSH_TOKEN], $this->bearer($token))->assertOk();
+
+        $this->assertSame([
+            ['unsubscribe', self::PUSH_TOKEN, ['lavkoo_pa_ae', 'lavkoo_pa_ae_health', 'lavkoo_pa_kw_health']],
+            ['subscribe', self::PUSH_TOKEN, ['lavkoo_pa_level_1', 'lavkoo_pa_kw']],
+        ], $this->push->calls, 'a topic a phone was left on would go on telling it of a market its operator may no longer see');
     }
 
     public function test_no_admin_topic_is_a_topic_of_the_seller_app_the_customers_or_marketing(): void
@@ -247,37 +285,5 @@ class DevicesAndTopicsTest extends PlatformAdminTestCase
         $this->app->forgetInstance(PlatformAdminPushTransport::class);
 
         $this->assertInstanceOf(\App\Services\PlatformAdmin\PlatformAdminPushIsNotConfigured::class, app(PlatformAdminPushTransport::class), 'push is an open owner decision, so what ships sends nothing');
-    }
-}
-
-/** A push service that records what it was asked to do and speaks to nobody. */
-final class _RecordingPushTransport implements PlatformAdminPushTransport
-{
-    /** @var list<string> */
-    public array $subscribed = [];
-
-    /** @var list<string> */
-    public array $unsubscribed = [];
-
-    /** @var list<string> the topics of the last subscribe */
-    public array $topics = [];
-
-    /** @var list<array{topic: string, payload: array<string, mixed>, dedup: string}> */
-    public array $sent = [];
-
-    public function subscribe(string $pushToken, array $topics): void
-    {
-        $this->subscribed[] = $pushToken;
-        $this->topics = $topics;
-    }
-
-    public function unsubscribe(string $pushToken, array $topics): void
-    {
-        $this->unsubscribed[] = $pushToken;
-    }
-
-    public function send(string $topic, array $payload, string $dedupKey): void
-    {
-        $this->sent[] = ['topic' => $topic, 'payload' => $payload, 'dedup' => $dedupKey];
     }
 }

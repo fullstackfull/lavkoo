@@ -2,6 +2,7 @@
 
 namespace App\Services\Marketplace;
 
+use App\Models\OrderItemCommission;
 use App\Models\VendorLedgerEntry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -29,6 +30,10 @@ use Illuminate\Support\Facades\Schema;
  */
 class VendorLedger
 {
+    public function __construct(private readonly SellerMoney $money)
+    {
+    }
+
     /**
      * Append one entry and return it. Idempotent on (seller, type, reference): calling it twice for
      * the same order line credits once, which is what makes it safe inside a retried transaction or
@@ -55,9 +60,9 @@ class VendorLedger
             return null;
         }
 
-        $credit = round(max(0, $credit), 4);
-        $debit = round(max(0, $debit), 4);
         $currency ??= $this->baseCurrency();
+        $credit = $this->money->kept(amount: max(0, $credit), currency: $currency);
+        $debit = $this->money->kept(amount: max(0, $debit), currency: $currency);
         $chain = $this->chain(sellerId: $sellerId, sellerIs: $sellerIs, legalEntityId: $legalEntityId, currency: $currency);
 
         return DB::transaction(function () use (
@@ -201,6 +206,103 @@ class VendorLedger
         }
 
         return $buckets;
+    }
+
+    /**
+     * What a seller's account holds in each currency its money is in: `balancesByCurrency()`, with every label read by `currenciesOf()`.
+     *
+     * A payout is drawn on this, and every screen that shows a seller or an administrator what the account holds reads it, so that no two of them can say
+     * different things of one account.
+     *
+     * @return array<string, array{pending: float, available: float, reserved: float, paid: float, balance: float, withdrawable: float}>
+     */
+    public function account(int|string $sellerId, string $sellerIs = 'seller'): array
+    {
+        $labelled = $this->balancesByCurrency(sellerId: $sellerId, sellerIs: $sellerIs);
+
+        return $this->accountUnder(
+            currencies: $this->currenciesOf(labels: array_keys($labelled), sellerId: $sellerId, sellerIs: $sellerIs),
+            labelled: $labelled,
+        );
+    }
+
+    /**
+     * The same from the two halves it is made of, for a reader that needs to know what each label was read as.
+     *
+     * @param  array<string, string>  $currencies  currenciesOf()
+     * @param  array<string, array<string, float>>  $labelled  balancesByCurrency()
+     * @return array<string, array<string, float>>
+     */
+    public function accountUnder(array $currencies, array $labelled): array
+    {
+        $account = [];
+
+        foreach ($labelled as $label => $buckets) {
+            foreach ($buckets as $bucket => $amount) {
+                $held = $account[$currencies[$label]][$bucket] ?? 0.0;
+                $account[$currencies[$label]][$bucket] = round($held + $amount, 4);
+            }
+        }
+
+        ksort($account);
+
+        return $account;
+    }
+
+    /**
+     * The currency the money under each label of a seller's entries is in: the one it names, or the store's own when it names none.
+     *
+     * A label is believed when the seller has a commission in that currency, because one is recorded beside every sale. The ledger once stamped
+     * its entries with the currency the customer was browsing in, over an amount in the store's own (baseCurrency()), and such entries may still
+     * stand: riyals paid out as the dollars on their label would be nearly four times what is owed.
+     *
+     * The store's own label is the other way about on a payout. Every payout used to be written in the store's own money whatever it was drawn on, so a
+     * shop that sells only in dinars and once asked to be paid holds an entry in riyals and never held a riyal. Where nothing but payouts stands under the
+     * store's own money and the seller sells in one other currency, those payouts are read in that one. A withdrawal settled by hand was converted into the
+     * store's own money when it was written, so it is in what its label says.
+     *
+     * @param  iterable<string|null>  $labels  every label the seller's entries carry
+     * @return array<string, string>  the label, an empty string for none => the code
+     */
+    public function currenciesOf(iterable $labels, int|string $sellerId, string $sellerIs = 'seller'): array
+    {
+        $codes = [];
+
+        foreach ($labels as $label) {
+            // Asked for once, and not at all where there is no label to read.
+            $own ??= (string) $this->baseCurrency();
+            $named = $this->currencyCode(label: $label);
+            $isAnotherCurrency = !in_array($named, ['', $this->currencyCode(label: $own)], true)
+                && $this->hasSoldIn(currency: $named, sellerId: $sellerId, sellerIs: $sellerIs);
+            $codes[(string) $label] = $isAnotherCurrency ? $named : $own;
+        }
+
+        $soldIn = array_values(array_unique(array_filter($codes, static fn (string $code): bool => $code !== ($own ?? ''))));
+
+        if (count($soldIn) !== 1 || !in_array($own, $codes, true) || !$this->holdsOnlyPayoutsIn($own, $codes, $sellerId, $sellerIs)) {
+            return $codes;
+        }
+
+        return array_fill_keys(array_keys($codes), $soldIn[0]);
+    }
+
+    /** @param  array<string, string>  $codes  the label => the code it is read as */
+    private function holdsOnlyPayoutsIn(string $currency, array $codes, int|string $sellerId, string $sellerIs): bool
+    {
+        return VendorLedgerEntry::query()
+            ->forSeller($sellerId, $sellerIs)
+            ->where(static fn (Builder $entry): Builder => $entry
+                ->whereNull('reference_type')
+                ->orWhereNotIn('reference_type', PayoutService::REFERENCES_OF_A_PAYOUT))
+            ->distinct()
+            ->pluck('currency')
+            ->doesntContain(static fn (?string $label): bool => ($codes[trim((string) $label)] ?? $currency) === $currency);
+    }
+
+    private function hasSoldIn(string $currency, int|string $sellerId, string $sellerIs): bool
+    {
+        return Schema::hasTable('order_item_commissions')
+            && OrderItemCommission::where(['seller_id' => $sellerId, 'seller_is' => $sellerIs, 'currency' => $currency])->exists();
     }
 
     /**
@@ -417,6 +519,20 @@ class VendorLedger
         } catch (\Throwable) {
             return null;
         }
+    }
+
+    /**
+     * The one currency a seller's entries are all in, or null when there is no one answer: the ledger holds none of theirs, holds two, or names none in a
+     * store that has no currency of its own.
+     *
+     * A payout draws on the account and has no order to say what its money is, so it asks here. It was written in the store's own currency whatever the
+     * account held: a shop that sells only in Kuwait took its dinars out in riyals, and its statement, which adds no two currencies, lost its totals.
+     */
+    public function currencyOfSeller(int|string $sellerId, string $sellerIs = 'seller'): ?string
+    {
+        $currencies = array_keys($this->account(sellerId: $sellerId, sellerIs: $sellerIs));
+
+        return count($currencies) === 1 && $currencies[0] !== '' ? (string) $currencies[0] : null;
     }
 
     /**

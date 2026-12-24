@@ -64,13 +64,17 @@ class CampaignController extends BaseController
                 : ExperiencePage::SYSTEM_SLUGS,
             'slots'     => CampaignRules::SLOTS,
             'types'     => CampaignRules::OVERRIDE_TYPES,
-            'editable'  => $this->permissions->canEdit() && $this->markets->mayCreate(),
+            'editable'  => $this->permissions->canEdit(countries: $this->markets->choices()) && $this->markets->mayCreate(),
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        if (!$this->guard()) {
+        // The markets the campaign runs in, taken from the form and then narrowed to what this employee's
+        // scope grants -- never the other way round, so the field cannot widen their reach.
+        $markets = $this->markets->accepted($request->input('storefront_countries'));
+
+        if (!$this->guard(countries: $markets)) {
             return back();
         }
 
@@ -114,9 +118,6 @@ class CampaignController extends BaseController
             'overrides' => $checked['overrides'],
         ]);
 
-        // The markets the campaign runs in, taken from the form and then narrowed to what this employee's
-        // scope grants -- never the other way round, so the field cannot widen their reach.
-        $markets = $this->markets->accepted($request->input('storefront_countries'));
         $this->markets->apply($campaign, $markets);
 
         $this->audit->record(
@@ -134,11 +135,12 @@ class CampaignController extends BaseController
 
     public function update(Request $request): RedirectResponse
     {
-        if (!$this->guard()) {
+        $campaign = ExperienceCampaign::find($request['id']);
+        $runsIn = $campaign === null ? [] : $this->markets->of($campaign);
+
+        if (!$this->guard(countries: $runsIn)) {
             return back();
         }
-
-        $campaign = ExperienceCampaign::find($request['id']);
 
         if ($campaign === null) {
             ToastMagic::error(translate('campaign_not_found') . '!');
@@ -150,8 +152,13 @@ class CampaignController extends BaseController
             return back();
         }
 
+        // The markets it will run in once this request is done, which are the ones it is put live in (g:254).
+        $willRunIn = $request->has('storefront_countries')
+            ? $this->markets->accepted($request->input('storefront_countries'))
+            : $runsIn;
+
         $before = ['status' => $campaign->status, 'priority' => $campaign->priority,
-                   'markets' => $this->markets->of($campaign),
+                   'markets' => $runsIn,
                    'window' => [$campaign->starts_at?->toIso8601String(), $campaign->ends_at?->toIso8601String()]];
 
         if ($request->has('name')) {
@@ -200,7 +207,7 @@ class CampaignController extends BaseController
             // so it is where a conflict is refused (§38). It is also publishing: the capability
             // the plain module grant deliberately does NOT include.
             if (in_array($status, ExperienceCampaign::SERVABLE_STATUSES, true)) {
-                if (!$this->permissions->canPublish()) {
+                if (!$this->permissions->canPublish(countries: $willRunIn)) {
                     ToastMagic::error(translate('putting_a_campaign_live_changes_the_storefront_and_needs_the_publish_permission') . '!');
                     return back();
                 }
@@ -228,6 +235,12 @@ class CampaignController extends BaseController
         // Editing a campaign that is ALREADY live re-runs the §38 check: a priority or window
         // change can create the very tie the activation gate exists to refuse.
         if (in_array($campaign->status, ExperienceCampaign::SERVABLE_STATUSES, true)) {
+            // A market added to it is one it goes live in, whether or not the request says a status.
+            if (!$this->permissions->mayExtendWhatIsLiveTo(countries: array_diff($willRunIn, $runsIn))) {
+                ToastMagic::error(translate('putting_a_campaign_live_changes_the_storefront_and_needs_the_publish_permission') . '!');
+                return back();
+            }
+
             $conflicts = $this->rules->conflictsFor($campaign);
 
             if ($conflicts !== []) {
@@ -241,7 +254,7 @@ class CampaignController extends BaseController
         $campaign->save();
 
         if ($request->has('storefront_countries')) {
-            $this->markets->apply($campaign, $this->markets->accepted($request->input('storefront_countries')));
+            $this->markets->apply($campaign, $willRunIn);
         }
 
         $this->flushServing();
@@ -262,11 +275,12 @@ class CampaignController extends BaseController
 
     public function delete(Request $request): RedirectResponse
     {
-        if (!$this->guard()) {
+        $campaign = ExperienceCampaign::find($request['id']);
+        $runsIn = $campaign === null ? [] : $this->markets->of($campaign);
+
+        if (!$this->guard(countries: $runsIn)) {
             return back();
         }
-
-        $campaign = ExperienceCampaign::find($request['id']);
 
         if ($campaign === null) {
             ToastMagic::error(translate('campaign_not_found') . '!');
@@ -278,8 +292,6 @@ class CampaignController extends BaseController
             return back();
         }
 
-        $markets = $this->markets->of($campaign);
-
         // The mapping is keyed by the campaign's id, so leaving it behind would hand the next campaign to
         // take that id somebody else's markets.
         $this->markets->apply($campaign, []);
@@ -289,7 +301,7 @@ class CampaignController extends BaseController
         $this->audit->record(
             action: 'commerce.campaign_deleted',
             subject: $campaign,
-            before: ['name' => $campaign->name, 'status' => $campaign->status, 'markets' => $markets],
+            before: ['name' => $campaign->name, 'status' => $campaign->status, 'markets' => $runsIn],
         );
 
         ToastMagic::success(translate('campaign_deleted_and_the_base_page_is_simply_what_it_always_was'));
@@ -331,14 +343,15 @@ class CampaignController extends BaseController
         }
     }
 
-    private function guard(): bool
+    /** @param list<string> $countries the markets the campaign runs in, whose roles have to allow the edit; none for one that names no market */
+    private function guard(array $countries): bool
     {
         if (config('app.mode') === 'demo') {
             ToastMagic::error(translate('you_can_not_update_this_on_demo_mode'));
             return false;
         }
 
-        if (!$this->permissions->canEdit()) {
+        if (!$this->permissions->canEdit(countries: $countries)) {
             ToastMagic::error(translate('you_do_not_have_permission_to_edit_a_theme') . '!');
             return false;
         }

@@ -3,6 +3,7 @@
 namespace App\Services\Wallet;
 
 use App\Enums\Wallet\MarketBalanceKind;
+use App\Services\Storefront\StorefrontCountry;
 use Closure;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Facades\Log;
@@ -46,10 +47,10 @@ final class MarketBalanceAuthority
     ) {
     }
 
-    /** Whether a movement of this market is written to the market's own account instead of the one `users` column. */
+    /** Whether a movement of this market is written to the market's own account instead of the one `users` column: the account is its country's. */
     public function appliesTo(?string $market): bool
     {
-        $code = strtoupper(trim((string) $market));
+        $code = StorefrontCountry::of((string) $market);
 
         return $code !== ''
             && $this->accounts->isEnabled()

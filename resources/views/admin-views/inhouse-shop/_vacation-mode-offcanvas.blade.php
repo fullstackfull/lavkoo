@@ -115,6 +115,7 @@
                     </div>
                 </div>
             </div>
+            <x-k.step-up id="shop-vacation" action="store_switch" />
         </div>
         <div class="offcanvas-footer shadow-lg">
             <div class="d-flex justify-content-center flex-wrap gap-3 bg-white px-3 py-2">

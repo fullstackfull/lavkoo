@@ -63,7 +63,7 @@ class SellerCenterService
             'recent_payout_reference' => $recentPayout?->reference,
         ];
 
-        $money = $this->totals->money($this->ledger->balancesByCurrency($sellerId));
+        $money = $this->totals->money($this->ledger->account($sellerId));
 
         if ($money['refused_because'] !== null) {
             return [

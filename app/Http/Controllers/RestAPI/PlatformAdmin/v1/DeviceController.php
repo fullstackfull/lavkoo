@@ -81,7 +81,7 @@ class DeviceController extends Controller
         since: 'v1',
         group: 'platform_admin',
         summary: 'Stop sending alerts to one device of this session',
-        description: 'The row goes and the push token is unsubscribed, in that order, so a push service that cannot be reached still leaves nothing registered. A device of another session is not found.',
+        description: 'The registration ends and the push token is unsubscribed, in that order, so a push service that cannot be reached still leaves nothing registered; the server takes the phone off as soon as it can. A device of another session is not found.',
         idempotent: false,
     )]
     public function destroy(Request $request, int $id): JsonResponse

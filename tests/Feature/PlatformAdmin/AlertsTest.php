@@ -65,10 +65,11 @@ class AlertsTest extends PlatformAdminTestCase
 
         $first = $this->alerts()->json('data.0');
 
-        // `acknowledged` is the one member added since: who last recorded that they had SEEN this condition in this market, or null (L2-3). It is on
-        // EVERY alert, null included, so a client never has to ask whether the key is there -- and it SILENCES NOTHING: the alert is still in this
-        // list, at the severity it had, which is what `DailyOperationsAlertAcknowledgementsTest` holds.
-        $this->assertSame(['id', 'severity', 'market', 'code', 'message', 'deep_link', 'generated_at', 'acknowledged'], array_keys($first));
+        // `acknowledged` is who last recorded that they had SEEN this condition in this market, or null (L2-3). It is on EVERY alert, null included, so
+        // a client never has to ask whether the key is there -- and it SILENCES NOTHING: the alert is still in this list, at the severity it had, which
+        // is what `DailyOperationsAlertAcknowledgementsTest` holds. `count` and `leads_to` say how many of what is behind it
+        // (`AnAlertLeadsToWhatItCountedTest`).
+        $this->assertSame(['id', 'severity', 'market', 'code', 'count', 'message', 'deep_link', 'leads_to', 'generated_at', 'acknowledged'], array_keys($first));
         $this->assertNull($first['acknowledged'], 'nobody has acknowledged anything in this world');
         $this->assertSame(substr(sha1('legal_not_ready|AE'), 0, 16), $first['id']);
         $this->assertSame('markets/AE', $first['deep_link']);
@@ -406,17 +407,17 @@ class AlertsTest extends PlatformAdminTestCase
     }
 
     /**
-     * The health signals that raise an alert, written out, so an eighth has to be looked at by somebody.
+     * The health signals that raise an alert, written out, so a ninth has to be looked at by somebody.
      *
      * One code per signal and no shared one: the health service counts a failing channel resource and a failing carrier capability by
      * different tests, and folding them into one alert would undo that where an operator is most likely to act on the number. The accounting
      * signal is the one the queue has STOPPED on and not the one it is still working, because a queued entry is not a fault and an alert for
      * it would be noise an operator learns to ignore.
      *
-     * The LIST is what is pinned, not the figures: each figure has its own test in HealthTest, and building seven table worlds here to make
-     * each one non-zero would prove the same thing twice and break for the wrong reasons.
+     * The LIST is what is pinned, not the figures: each figure has its own test in HealthTest, and each alert is raised by real rows and followed to
+     * what it counted in AnAlertLeadsToWhatItCountedTest. Building the eight table worlds here too would prove the same thing twice.
      */
-    public function test_the_health_signals_that_raise_an_alert_are_these_seven(): void
+    public function test_the_health_signals_that_raise_an_alert_are_these_eight(): void
     {
         $this->assertSame([
             'payments_stuck',
@@ -426,6 +427,7 @@ class AlertsTest extends PlatformAdminTestCase
             'books_need_a_person',
             'shop_issues_open',
             'approvals_pending',
+            'webhooks_failing',
         ], app(PlatformAlertService::class)->healthSignalCodes(), 'a health signal was added or taken away: give it a code and a pair of counts, or say why it raises none');
     }
 

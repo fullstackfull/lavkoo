@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Admin\Marketplace;
 
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
+use App\Services\Approvals\SecondApproverSettings;
 use App\Services\Platform\PolicyRegistry;
 use App\Services\Platform\Policy;
 use App\Models\BusinessSetting;
 use App\Models\VendorLedgerEntry;
 use App\Models\VendorSettlement;
+use App\Services\Marketplace\SellerLedgerStatementService;
 use App\Services\Marketplace\SettlementCurrency;
 use App\Services\Marketplace\SettlementEngine;
 use App\Services\Marketplace\VendorLedger;
@@ -37,6 +39,8 @@ class SettlementController extends BaseController
         private readonly SettlementEngine $engine,
         private readonly VendorLedger $ledger,
         private readonly SettlementCurrency $currency,
+        private readonly SecondApproverSettings $guardedSettings,
+        private readonly SellerLedgerStatementService $statements,
     ) {
         // Slice 5 of the staff country scopes (GCC-14c): a settlement is a seller's money across every market -- the vendor ledger is
         // keyed by seller, currency and legal entity and not by market -- and the two platform controls on this page, the separation of
@@ -69,16 +73,26 @@ class SettlementController extends BaseController
             // deploy.
             'terms' => app(Policy::class)->all('finance'),
             'termFields' => PolicyRegistry::GROUPS['finance']['policies'],
+            'termsAskASecondPerson' => $this->guardedSettings->oneIsOnAmong(keys: PolicyRegistry::keysIn('finance')),
         ]);
     }
 
     /**
      * Switch the approver≠payer separation-of-duties control on or off. Off by default so a
-     * single-admin shop can approve and pay; on, the two actions must be performed by different admins.
+     * single-admin shop can approve and pay; on, the two actions must be performed by different admins,
+     * and switching it off waits for one of the others (`SecondApproverSettings`).
      */
     public function toggleMakerChecker(Request $request): RedirectResponse
     {
         $enabled = $request->boolean('status');
+        $waits = $this->guardedSettings->whyTheMakerCheckerStays(request: $request, enabled: $enabled);
+
+        if ($waits !== null) {
+            ToastMagic::warning($waits);
+
+            return back();
+        }
+
         BusinessSetting::updateOrCreate(['type' => 'settlement_maker_checker'], ['value' => $enabled ? '1' : '0']);
         clearWebConfigCacheKeys();
 
@@ -90,7 +104,16 @@ class SettlementController extends BaseController
     /** The payment-terms block on this page, saved through the policy service so it is audited. */
     public function updateTerms(Request $request, Policy $policy): RedirectResponse
     {
-        $policy->save($request->validate($policy->rules('finance')));
+        $terms = $request->validate($policy->rules('finance'));
+        $waits = $this->guardedSettings->whyThePoliciesStay(request: $request, values: $terms);
+
+        if ($waits !== null) {
+            ToastMagic::warning($waits);
+
+            return back()->withInput($terms);
+        }
+
+        $policy->save($terms);
 
         ToastMagic::success(translate('the_payment_terms_were_saved'));
 
@@ -195,19 +218,23 @@ class SettlementController extends BaseController
         return back();
     }
 
-    /** The vendor's ledger, which is where every figure above comes from. */
+    /** The vendor's ledger, which is where every figure above comes from. Each amount is in the currency of its entry, and no two are added. */
     public function ledger(Request $request, int $sellerId): View
     {
+        $entries = VendorLedgerEntry::query()
+            ->forSeller($sellerId)
+            ->when($request->get('entry_type'), fn ($q) => $q->where('entry_type', $request->get('entry_type')))
+            ->when($request->get('status'), fn ($q) => $q->where('status', $request->get('status')))
+            ->latest('id')
+            ->paginate(30)
+            ->appends($request->all());
+
         return view('admin-views.marketplace.settlements.ledger', [
             'sellerId' => $sellerId,
-            'balances' => $this->ledger->balances($sellerId),
-            'entries' => VendorLedgerEntry::query()
-                ->forSeller($sellerId)
-                ->when($request->get('entry_type'), fn ($q) => $q->where('entry_type', $request->get('entry_type')))
-                ->when($request->get('status'), fn ($q) => $q->where('status', $request->get('status')))
-                ->latest('id')
-                ->paginate(30)
-                ->appends($request->all()),
+            'account' => $this->ledger->account($sellerId),
+            'entries' => $entries,
+            'currencies' => $this->statements->currenciesOf($entries->getCollection()),
+            'ownBalances' => $this->statements->balancesOfTheirOwnCurrency($entries->getCollection()),
         ]);
     }
 

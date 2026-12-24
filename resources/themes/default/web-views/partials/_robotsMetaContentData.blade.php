@@ -59,7 +59,7 @@
         <meta name="twitter:card" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
     @endif
 
-    @if(isset($robotsMetaContentData) && $robotsMetaContentData?->canonicals_url)
+    @if(!isset($marketPageCanonical) && isset($robotsMetaContentData) && $robotsMetaContentData?->canonicals_url)
         <link rel="canonical" href="{{ $robotsMetaContentData?->canonicals_url }}">
     @endif
 
@@ -100,3 +100,6 @@
     @endif
 
 @endif
+@isset($marketPageCanonical)
+    <link rel="canonical" href="{{ $marketPageCanonical }}">
+@endisset

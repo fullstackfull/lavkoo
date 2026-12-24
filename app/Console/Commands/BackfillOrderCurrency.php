@@ -12,6 +12,9 @@ use Illuminate\Console\Command;
  * this one writes a historical fact onto every order the platform has ever taken, and the fact it writes cannot be
  * worked out again afterwards. A run with no option prints what it would do and writes nothing.
  *
+ * The rows of an order's money take what their order says: those of the orders it stamps, and those of an order that
+ * already carried a record when their table was given its columns (d:144).
+ *
  * It never touches an amount, and proves it: the sum of every order's amount is read before and after and the two
  * must be identical. A run that does not balance says so and exits FAILURE.
  *
@@ -23,7 +26,7 @@ class BackfillOrderCurrency extends Command
 {
     protected $signature = 'orders:backfill-currency
                             {--write : Write the record. Without this the command reports and writes nothing}
-                            {--limit= : Stamp at most this many orders, oldest first}';
+                            {--limit= : Stamp at most this many orders, oldest first, and the rows of at most as many that carry a record already}';
 
     protected $description = 'Record what already-placed orders were sold in, without touching one amount (reports unless --write)';
 

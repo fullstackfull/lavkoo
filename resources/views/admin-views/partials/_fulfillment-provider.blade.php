@@ -2,7 +2,7 @@
 @if (\App\Services\Fulfillment\FulfillmentSchema::productColumnReady() && !request('product-gallery') && ($product->added_by ?? 'admin') === 'admin')
     @php
         $fulfillmentPanel = app(\App\Services\Fulfillment\ProductFulfillmentPanel::class)->for(isset($product) ? (int) $product->id : null);
-        $canChooseProvider = \App\Utils\Helpers::module_permission_check(\App\Services\Fulfillment\ProductFormProviderSelection::PERMISSION);
+        $canChooseProvider = app(\App\Services\Fulfillment\ProductFormProviderSelection::class)->mayChoose($product->storefront_country ?? null);
     @endphp
     <div class="card card-body mt-3 rest-part">
         <div>

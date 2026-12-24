@@ -171,7 +171,8 @@ class AdminRouteTableTest extends TestCase
     /** @return list<string> "METHOD path asks for `name`" for every name of a `module:` middleware that the role form does not offer */
     private function permissionsTheRoleFormDoesNotOffer(): array
     {
-        $offered = array_keys(GlobalConstant::EMPLOYEE_ROLE_MODULE_PERMISSION);
+        // The form offers both lists and a role keeps both in one column, so `module:` lets the holder of a storefront permission through as well.
+        $offered = [...array_keys(GlobalConstant::EMPLOYEE_ROLE_MODULE_PERMISSION), ...array_keys(StorefrontPermissionService::all())];
 
         $unknown = [];
         foreach (Route::getRoutes()->getRoutes() as $route) {

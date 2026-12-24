@@ -5,6 +5,7 @@ namespace App\Traits;
 use App\Models\Order;
 use App\Services\Payments\PaymentReturnsToItsStorefront;
 use App\Models\Setting;
+use App\Services\Settings\StoredCredentials;
 use App\Utils\PlainFileName;
 use App\Utils\StoredFileExtension;
 use Carbon\Carbon;
@@ -66,7 +67,7 @@ trait  Processor
             return new Setting();
         }
 
-        return (isset($config)) ? $config : null;
+        return app(StoredCredentials::class)->row(row: $config);
     }
 
     /** Stores an uploaded raster image; a value that is not an uploaded image (a path or an address the request names) is no image, and the old one stays. */

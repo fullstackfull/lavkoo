@@ -12,6 +12,7 @@ use App\Models\FeatureDeal;
 use App\Models\FlashDeal;
 use App\Models\MostDemanded;
 use App\Models\OfflinePaymentMethod;
+use App\Models\PaymentGatewayAccount;
 use App\Models\Setting;
 use App\Models\StockClearanceSetup;
 use App\Models\WithdrawalMethod;
@@ -19,6 +20,7 @@ use App\Services\Monitoring\Support\Redactor;
 use App\Services\Payments\GatewayAccountSecrets;
 use App\Services\SalesChannels\Support\ChannelCredentialStore;
 use App\Services\Settings\MaskedCredentials;
+use App\Services\Settings\StoredCredentials;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -63,12 +65,11 @@ use Illuminate\Database\Eloquent\Model;
  *    would hide a change for no gain.
  *
  * A gateway's whole configuration arrives as ONE value -- `addon_settings.live_values`, an array the
- * model casts or the JSON text a mass update wrote -- and both shapes are already covered by the
- * redactor itself: it recurses into an array by key, and its free-text rules catch a name joined to
- * its value by a colon inside the JSON. A rule of this class's own over those two columns was
- * written and then DELETED, because arming it changed no test result: with the names above as extra
- * keys there was nothing left for it to catch. What is left is one widened redactor and no second
- * mechanism to keep in step with it.
+ * model casts or the JSON text a mass update wrote -- and the names inside it are the gateway's own:
+ * `merchant_key`, `working_key`, `sid`, `activation_code`. Neither list above knows them. The rule
+ * that does is {@see MaskedCredentials::isCredential()}, by which both credential forms are masked
+ * and {@see StoredCredentials} encrypts, so those two columns pass it first and the redactor after:
+ * what the platform encrypts at rest is never in the trail, in plain text or as ciphertext.
  */
 final class AuditTrail
 {
@@ -100,8 +101,9 @@ final class AuditTrail
         MostDemanded::class        => ['module' => 'promotion', 'subject' => 'most_demanded'],
         StockClearanceSetup::class => ['module' => 'promotion', 'subject' => 'clearance_sale'],
 
-        OfflinePaymentMethod::class => ['module' => 'payment', 'subject' => 'offline_method'],
-        WithdrawalMethod::class     => ['module' => 'payment', 'subject' => 'withdrawal_method'],
+        OfflinePaymentMethod::class  => ['module' => 'payment', 'subject' => 'offline_method'],
+        WithdrawalMethod::class      => ['module' => 'payment', 'subject' => 'withdrawal_method'],
+        PaymentGatewayAccount::class => ['module' => 'payment', 'subject' => 'gateway_account'],
 
         AdminRole::class => ['module' => 'access', 'subject' => 'role'],
         Admin::class     => ['module' => 'access', 'subject' => 'employee'],
@@ -111,15 +113,16 @@ final class AuditTrail
     ];
 
     /**
-     * The identifying column for rows whose id means nothing to a reader.
+     * The identifying columns for rows whose id means nothing to a reader.
      *
      * "settings row 412 changed" is not an audit line anybody can act on; "mail_config changed" is.
      *
-     * @var array<class-string, string>
+     * @var array<class-string, list<string>>
      */
     private const NAMED_BY = [
-        BusinessSetting::class => 'type',
-        Setting::class         => 'key_name',
+        BusinessSetting::class       => ['type'],
+        Setting::class               => ['key_name'],
+        PaymentGatewayAccount::class => ['storefront_country', 'gateway', 'environment'],
     ];
 
     /** The action name for an event on this model, or null if the model is not audited. */
@@ -150,10 +153,18 @@ final class AuditTrail
                 continue;
             }
 
-            $summary[$key] = $value;
+            $summary[$key] = in_array($key, StoredCredentials::COLUMNS, true) ? self::withoutCredentials(column: $key, set: $value) : $value;
         }
 
         return $summary === [] ? [] : self::shorten(self::redactor()->array($summary));
+    }
+
+    /** A gateway's or an SMS provider's stored set with every credential of it masked, whether it came as a list or as its JSON text. */
+    private static function withoutCredentials(string $column, mixed $set): mixed
+    {
+        $values = is_string($set) ? app(StoredCredentials::class)->asStored(text: $set) : $set;
+
+        return is_array($values) && $values !== [] ? app(MaskedCredentials::class)->masked(key: $column, value: $values, mask: Redactor::MASK) : $set;
     }
 
     /**
@@ -163,9 +174,22 @@ final class AuditTrail
      */
     public static function context(Model $model): array
     {
-        $column = self::NAMED_BY[get_class($model)] ?? null;
+        $named = array_filter(
+            $model->only(self::NAMED_BY[get_class($model)] ?? []),
+            static fn (mixed $value): bool => $value !== null,
+        );
 
-        return $column && $model->{$column} !== null ? [$column => (string) $model->{$column}] : [];
+        return array_map(static fn (mixed $value): string => (string) $value, $named);
+    }
+
+    /**
+     * The market a change to this record concerns, or null for a record that belongs to no one market.
+     *
+     * A panel request is bound to no storefront, so a line names the market only when the record itself says which one it is.
+     */
+    public static function market(Model $model): ?string
+    {
+        return $model instanceof PaymentGatewayAccount ? $model->storefront_country : null;
     }
 
     /**

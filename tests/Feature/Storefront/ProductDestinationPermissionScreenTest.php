@@ -5,6 +5,7 @@ namespace Tests\Feature\Storefront;
 use App\Models\ProductDestinationPermission as PermissionRow;
 use App\Services\Shipping\ProductDestinationPermission;
 use App\Services\Shipping\RegulatedShippingGate;
+use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +34,9 @@ class ProductDestinationPermissionScreenTest extends TestCase
 
     /** Holds `catalog`, so the route lets them in; the clearance module is a separate question. */
     private const CATALOGUE_EMPLOYEE = 2;
+
+    /** Holds `catalog` and `marketing`, which is the clearance module of the tests that set one. */
+    private const CATALOGUE_AND_MARKETING_EMPLOYEE = 70;
 
     protected function setUp(): void
     {
@@ -78,6 +82,14 @@ class ProductDestinationPermissionScreenTest extends TestCase
             $table->longText('value')->nullable();
             $table->timestamps();
         });
+    }
+
+    /** The product as a platform that records the country of its products keeps it: with the column of the shipped migration. */
+    private function theProductIsSoldFrom(string $country): void
+    {
+        (require database_path('migrations/2026_11_25_100000_add_storefront_country_to_products.php'))->up();
+        StorefrontCatalog::flush();
+        DB::table('products')->where('id', self::PRODUCT)->update(['storefront_country' => $country]);
     }
 
     /** The admin shell reads the shop's settings on every page; an empty table is enough for this screen. */
@@ -247,6 +259,29 @@ class ProductDestinationPermissionScreenTest extends TestCase
             ->assertSessionHasErrors('clearance_reference');
 
         $this->assertSame(0, PermissionRow::query()->count(), 'and nothing at all is written');
+    }
+
+    /** A clearance is judged in the country the product is sold from: a role the employee holds in another country (g:254) neither offers nor records one. */
+    public function test_a_reference_is_recorded_with_the_role_of_the_country_the_product_is_sold_from(): void
+    {
+        $this->theProductIsSoldFrom('SA');
+        config(['gcc.shipping.regulated.clearance_module' => 'marketing']);
+        $this->runStaffScopeMigration();
+        $this->switchCountryRolesOn();
+        $this->giveCountryWithRole(adminId: self::CATALOGUE_AND_MARKETING_EMPLOYEE, country: 'SA', roleId: 2);
+        $this->giveCountryWithRole(adminId: self::CATALOGUE_AND_MARKETING_EMPLOYEE, country: 'KW', roleId: null);
+        $this->signInAsStaff(self::CATALOGUE_AND_MARKETING_EMPLOYEE);
+        $record = [
+            'product_id' => self::PRODUCT, 'destination_country' => 'KW', 'may_ship' => 1, 'may_export' => 1, 'may_import' => 1,
+            'clearance_reference' => 'SFDA-EXP-2026-114',
+        ];
+
+        $this->post(route('admin.shipping.destination-permissions.record'), $record)->assertSessionHasErrors('clearance_reference');
+        $this->assertSame(0, PermissionRow::query()->count(), 'the role of Saudi Arabia holds the catalogue and not the clearances');
+
+        $this->theProductIsSoldFrom('KW');
+        $this->post(route('admin.shipping.destination-permissions.record'), $record)->assertSessionDoesntHaveErrors();
+        $this->assertSame('SFDA-EXP-2026-114', PermissionRow::query()->where('product_id', self::PRODUCT)->value('clearance_reference'));
     }
 
     /**

@@ -22,7 +22,7 @@ final class PaymentStorefront
      */
     public static function record(array $additionalData): array
     {
-        $country = StorefrontCatalog::country();
+        $country = StorefrontCatalog::storefront();
 
         if ($country === null || isset($additionalData[self::KEY])) {
             return $additionalData;

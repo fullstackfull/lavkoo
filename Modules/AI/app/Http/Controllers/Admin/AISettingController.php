@@ -3,6 +3,7 @@
 namespace Modules\AI\app\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Exception;
 use Illuminate\Http\RedirectResponse;
@@ -14,6 +15,12 @@ use Modules\AI\app\Models\AISetting;
 
 class AISettingController extends Controller
 {
+    public function __construct()
+    {
+        // D2-08: one configuration for the whole installation, so an employee the country scopes restrict is answered like for a page that does
+        // not exist (StaffGatewayRoutes). Inert while `gcc.staff.gateway_settings.scoped` is off.
+        $this->middleware(ScopeGatewaySettingsToStaffCountries::class);
+    }
 
     public function index()
     {

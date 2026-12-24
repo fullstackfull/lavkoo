@@ -183,7 +183,7 @@ class StaffScopeGrantTrailTest extends TestCase
     public function test_the_command_takes_the_granter_and_the_expiry_and_refuses_what_it_cannot_read(): void
     {
         $this->assertSame(0, Artisan::call('gcc:staff-country:assign', [
-            'admin_id' => self::EMPLOYEE, 'countries' => 'KW', '--granted-by' => (string) self::MASTER, '--expires' => '2099-01-31',
+            'admin_id' => self::EMPLOYEE, 'countries' => 'KW', '--granted-by' => (string) self::MASTER, '--reason' => 'Covers the Kuwaiti shop', '--expires' => '2099-01-31',
         ]));
 
         $row = DB::table(StaffCountryScope::TABLE)->where('admin_id', self::EMPLOYEE)->firstOrFail();
@@ -193,7 +193,7 @@ class StaffScopeGrantTrailTest extends TestCase
         $this->assertStringStartsWith('2099-01-31', (string) $row->expires_at);
 
         $this->assertSame(1, Artisan::call('gcc:staff-country:assign', [
-            'admin_id' => 3, 'countries' => 'KW', '--granted-by' => 'the master',
+            'admin_id' => 3, 'countries' => 'KW', '--granted-by' => 'the master', '--reason' => 'Covers the Kuwaiti shop',
         ]));
         $this->assertSame(0, DB::table(StaffCountryScope::TABLE)->where('admin_id', 3)->count());
     }

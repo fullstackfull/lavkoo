@@ -2,6 +2,8 @@
 
 namespace App\Services\PlatformAdmin;
 
+use App\Services\Storefront\StorefrontCountry;
+
 /**
  * One market's own summary over a bounded window (L-13, L-14): its orders by status, its returns, what it sold, what it TOOK, the TAX it recorded and
  * what was settled with its shops, each by the company and the currency and never one figure across two.
@@ -26,6 +28,12 @@ final class PlatformReportService
     private const NO_PAYMENT_REASON = 'order_payment_not_recorded';
 
     private const NO_TAX_REASON = 'order_tax_not_recorded';
+
+    /** Why the report of a second shop in a country gives no settlement: a settlement names its company, and this company sells in another shop too. */
+    private const SETTLED_WITH_THE_COUNTRY = 'settlements_are_reported_with_the_countrys_own_storefront';
+
+    /** What the report of the country's own shop says beside a settlement that covers the other shops of the country as well. */
+    private const SETTLED_FOR_THE_COUNTRY = 'settled_by_the_company_for_every_storefront_of_its_country';
 
     public function __construct(
         private readonly PlatformMarketFigures $figures,
@@ -110,6 +118,9 @@ final class PlatformReportService
      * A method of its own for a method the order does not record, and no amount at all on a row whose currency is not the market's own money: the
      * figures say both rather than making one number out of orders that cannot be added.
      *
+     * `marketplace_orders_counted` is false while an order a marketplace sends records no market (`gcc.sales_channels.dispatch.stamp_market` ships off):
+     * such an order is then in no market's rows, and a reader who compares them with a marketplace's own statement has to know it.
+     *
      * @return array<string, mixed>
      */
     private function paymentsOf(string $market, PlatformWindow $window): array
@@ -120,6 +131,7 @@ final class PlatformReportService
 
         return [
             'by_method' => $this->figures->paymentsOfMarket(market: $market, from: $window->startsAt(), before: $window->endsBefore()),
+            'marketplace_orders_counted' => (bool) config('gcc.sales_channels.dispatch.stamp_market', false),
             'reason' => null,
         ];
     }
@@ -155,14 +167,29 @@ final class PlatformReportService
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * What was settled, given ONCE for a country.
+     *
+     * A settlement records the company that made it and no storefront, and one company sells in every storefront of its country. So where a country holds
+     * more than one, the figure is the company's and not any one shop's: it is reported with the country's own storefront, which says so, and the others
+     * point there. Reporting it with each would be one settlement read as two.
+     *
+     * @return array<string, mixed>
+     */
     private function settlementsOf(string $market, PlatformWindow $window): array
     {
         if (!$this->settlements->recorded()) {
             return ['by_currency' => null, 'reason' => PlatformSettlementFigures::NOT_RECORDED];
         }
 
-        return ['by_currency' => $this->settlements->forMarket(market: $market, window: $window), 'reason' => null];
+        if (StorefrontCountry::isASecondShop($market)) {
+            return ['by_currency' => null, 'reason' => self::SETTLED_WITH_THE_COUNTRY];
+        }
+
+        return [
+            'by_currency' => $this->settlements->forMarket(market: $market, window: $window),
+            'reason' => count(StorefrontCountry::storefrontsIn($market)) > 1 ? self::SETTLED_FOR_THE_COUNTRY : null,
+        ];
     }
 
     /**

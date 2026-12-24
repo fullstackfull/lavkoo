@@ -4,6 +4,7 @@ namespace App\Services\SellerIntelligence;
 
 use App\Models\SellerInsight;
 use App\Services\Marketplace\SellerMarketTotals;
+use App\Services\Marketplace\SellerMoney;
 use App\Services\Marketplace\SellerRevenueCurrency;
 use App\Services\Marketplace\SlaService;
 use App\Services\Marketplace\VendorLedger;
@@ -35,6 +36,7 @@ class DailyBriefingService
         private readonly VendorLedger $ledger,
         private readonly SellerMarketTotals $totals,
         private readonly SellerRevenueCurrency $revenueCurrency,
+        private readonly SellerMoney $money,
     ) {
     }
 
@@ -100,8 +102,8 @@ class DailyBriefingService
      * The day's revenue, and the keys that say which currency it is in while the switch is on.
      *
      * Off is the one statement and the one figure the briefing has always carried, rounded exactly as it was. On, the day is counted by
-     * currency and the single figure is published only where the day holds one -- the rest of the answer keeps every count it had, because a
-     * count has no currency.
+     * currency and the single figure is published only where the day holds one, to that currency's decimals -- the rest of the answer keeps
+     * every count it had, because a count has no currency.
      *
      * @return array{revenue: ?float, currency_code: ?string, named: array<string, mixed>}
      */
@@ -115,7 +117,7 @@ class DailyBriefingService
         $refused = $money['revenue_refused_because'];
 
         return [
-            'revenue' => $money['revenue'] === null ? null : round($money['revenue'], 2),
+            'revenue' => $money['revenue'] === null ? null : $this->money->shown(amount: $money['revenue'], currency: $money['currency_code']),
             'currency_code' => $money['currency_code'],
             'named' => [
                 'currency_code' => $money['currency_code'],
@@ -208,13 +210,15 @@ class DailyBriefingService
      * `{"currency":"SAR","pending":0,"withdrawable":140}` — a riyal-plus-dirham total printed **under the riyal's own code**,
      * which is worse than an unlabelled sum because it reads as a checked figure. Where the account holds more than one currency
      * there is no single figure and no single code: both are withheld with the reason, and each currency's own real figures are
-     * given. A shop in one currency is briefed exactly the three keys it was briefed before.
+     * given. A shop in one currency is briefed exactly the three keys it was briefed before, under the code of the currency its
+     * account is in: a shop that sells only in Kuwait was told how many riyals it holds, and it holds dinars.
      *
      * @return array<string, mixed>
      */
     private function balance(int|string $sellerId): array
     {
-        $money = $this->totals->money($this->ledger->balancesByCurrency($sellerId));
+        $account = $this->ledger->account($sellerId);
+        $money = $this->totals->money($account);
 
         if ($money['refused_because'] !== null) {
             return [
@@ -227,11 +231,12 @@ class DailyBriefingService
         }
 
         $balances = $this->ledger->balances($sellerId);
+        $currency = (string) array_key_first($account) ?: $this->ledger->baseCurrency();
 
         return [
-            'currency' => $this->ledger->baseCurrency(),
-            'pending' => round($balances['pending'], 2),
-            'withdrawable' => round($this->ledger->withdrawable($sellerId), 2),
+            'currency' => $currency,
+            'pending' => $this->money->shown(amount: $balances['pending'], currency: $currency),
+            'withdrawable' => $this->money->shown(amount: $this->ledger->withdrawable($sellerId), currency: $currency),
         ];
     }
 

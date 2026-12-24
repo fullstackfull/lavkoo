@@ -39,6 +39,10 @@ final class PlatformAlertAcknowledgements
     /** @var bool|null whether the table exists at all, asked once per process */
     private static ?bool $ready = null;
 
+    public function __construct(private readonly PlatformAlertService $alerts)
+    {
+    }
+
     public function isReady(): bool
     {
         return self::$ready ??= Schema::hasTable(self::TABLE);
@@ -100,20 +104,10 @@ final class PlatformAlertAcknowledgements
      */
     public function acknowledge(PlatformAdminPrincipal $principal, string $alertId, array $visible, ?string $note): PlatformAlertAcknowledgement
     {
-        $alert = null;
-        foreach ($visible as $candidate) {
-            if ((string) $candidate['id'] === $alertId) {
-                $alert = $candidate;
-                break;
-            }
-        }
-
-        if ($alert === null) {
-            throw PlatformAdminApiException::alertNotFound();
-        }
-
+        $alert = $this->alerts->findIn(alerts: $visible, id: $alertId) ?? throw PlatformAdminApiException::alertNotFound();
         $market = (string) $alert['market'];
         $code = (string) $alert['code'];
+        $previousId = $this->latestIdOf(code: $code, market: $market);
         $at = now();
 
         $id = (int) DB::table(self::TABLE)->insertGetId([
@@ -135,7 +129,16 @@ final class PlatformAlertAcknowledgements
             by: $principal->adminId(),
             at: PlatformAdminPresenter::timestamp(moment: $at),
             note: $note,
+            previousId: $previousId,
         );
+    }
+
+    /** The newest acknowledgement of one condition in one market, or null where there is none. */
+    private function latestIdOf(string $code, string $market): ?int
+    {
+        $id = DB::table(self::TABLE)->where('alert_code', $code)->where(StorefrontMarketRows::COLUMN, $market)->max('id');
+
+        return $id === null ? null : (int) $id;
     }
 
     /** How an alert of one market is named by both halves of this service, so a read and a write cannot key it differently. */

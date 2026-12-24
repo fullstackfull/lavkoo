@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\LegalEntity;
 use App\Services\Storefront\LegalEntityRegistry;
 use App\Services\Storefront\OneInvoiceSeriesPerCompany;
+use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Console\Command;
 
@@ -73,7 +74,8 @@ class LegalEntityUpsertCommand extends Command
     private function refusal(LegalEntityRegistry $registry, OneInvoiceSeriesPerCompany $oneSeries, string $country): ?string
     {
         return match (true) {
-            !in_array($country, StorefrontResolver::fromConfig()->configuredCountries(), true) => "{$country} is not one of the configured storefront countries (" . implode(', ', StorefrontResolver::fromConfig()->configuredCountries()) . ').',
+            StorefrontCountry::isASecondShop($country) => StorefrontCountry::refusalToFileUnder($country),
+            !in_array($country, StorefrontResolver::fromConfig()->countriesServed(), true) => "{$country} is not one of the configured storefront countries (" . implode(', ', StorefrontResolver::fromConfig()->countriesServed()) . ').',
             !$registry->isMigrated() => 'The legal_entities table does not exist yet: run the migrations first.',
             (bool) $this->option('activate') && (bool) $this->option('deactivate') => '--activate and --deactivate cannot be given together.',
             default => $this->invalidOption() ?? $this->seriesOfAnotherCompany(oneSeries: $oneSeries, country: $country),

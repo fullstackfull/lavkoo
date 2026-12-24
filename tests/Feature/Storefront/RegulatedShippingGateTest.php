@@ -8,6 +8,7 @@ use App\Services\Shipping\RegulatedShippingGate;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Tests\Support\BuildsStaffScopeWorld;
 use Tests\TestCase;
 
 /**
@@ -25,6 +26,8 @@ use Tests\TestCase;
  */
 class RegulatedShippingGateTest extends TestCase
 {
+    use BuildsStaffScopeWorld;
+
     private const HOME = 'SA';
 
     private const ABROAD = 'KW';
@@ -260,6 +263,30 @@ class RegulatedShippingGateTest extends TestCase
         $this->clearance(reference: 'SFDA-EXP-2026-114', recordedBy: null);
 
         $this->assertSame(RegulatedShippingGate::CLEARANCE_NOT_PERMITTED, $this->refusalFor());
+    }
+
+    /** A clearance is about a product, so a role an employee holds in one country (g:254) clears what is sold from that country and nothing else. */
+    public function test_a_reference_recorded_under_the_role_of_a_country_clears_the_products_sold_from_it_alone(): void
+    {
+        $this->strictWithMedicinesRegulated();
+        $this->aProduct(categoryIds: $this->inTheMedicinesCategory());
+        $this->clearance(reference: 'SFDA-EXP-2026-114', recordedBy: $this->authorisedAdmin);
+        (require database_path('migrations/2026_11_25_100000_add_storefront_country_to_products.php'))->up();
+        $this->runStaffScopeMigration();
+        $this->switchCountryRolesOn();
+        $this->insertStaffRole(id: 90, modules: ['reports']);
+        $this->giveCountryWithRole(adminId: $this->authorisedAdmin, country: self::HOME, roleId: 90);
+        $this->giveCountryWithRole(adminId: $this->authorisedAdmin, country: self::ABROAD, roleId: null);
+        RegulatedShippingGate::forget();
+
+        $this->assertSame(RegulatedShippingGate::CLEARANCE_NOT_PERMITTED, $this->refusalFor(), 'where the product is sold from, the recorder holds the reports only');
+        $this->assertTrue($this->gate()->mayRecordClearance(adminId: $this->authorisedAdmin, country: self::ABROAD));
+        $this->assertFalse($this->gate()->mayRecordClearance(adminId: $this->authorisedAdmin), 'and for a product nobody can place they need it in every country');
+
+        DB::table('admin_country_scopes')->update(['admin_role_id' => null]);
+        RegulatedShippingGate::forget();
+        $this->assertNull($this->refusalFor(), 'with the roles emptied their own role answers again');
+        $this->rollBackStaffScopeMigration();
     }
 
     /** A clearance is for one destination. The licence that lets a medicine into Kuwait says nothing about Bahrain. */

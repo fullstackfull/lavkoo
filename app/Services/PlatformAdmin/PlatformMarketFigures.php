@@ -2,6 +2,7 @@
 
 namespace App\Services\PlatformAdmin;
 
+use App\Enums\PlatformAdmin\AlertCondition;
 use App\Models\InventoryReservation;
 use App\Services\Fulfillment\ProductSource;
 use App\Services\Marketplace\MarketShopFigures;
@@ -42,6 +43,12 @@ final class PlatformMarketFigures
      */
     public const ORDER_ATTRIBUTION = ['rule' => 'all_lines_one_market', 'via' => 'order_details.product_id > products.storefront_country'];
 
+    /**
+     * How an order is put in a market where what was counted is a payment or a webhook event of it: by the market the ORDER itself records, the one
+     * such a figure is grouped by. An order whose lines are of two markets records one of them, or none.
+     */
+    public const RECORDED_ORDER_ATTRIBUTION = ['rule' => 'order_market', 'via' => 'orders.storefront_country'];
+
     /** How a RETURN is put in a market: the market of the product it was made for, which is what the counted refund figures group by. */
     public const RETURN_ATTRIBUTION = ['rule' => 'product_market', 'via' => 'refund_requests.product_id > products.storefront_country'];
 
@@ -49,11 +56,17 @@ final class PlatformMarketFigures
     public const PRODUCT_ATTRIBUTION = ['rule' => 'product_market', 'via' => 'products.storefront_country'];
 
     /**
+     * How a SHOP is put in a market where what was counted is an issue, a request or a webhook of it: by the one market it is granted. A shop granted
+     * several is in none for that purpose, whatever it sells where ({@see \App\Services\Marketplace\ShopIssueCounts}).
+     */
+    public const SHOP_ATTRIBUTION = ['rule' => 'only_market_of_shop', 'via' => 'seller_market_scopes.country'];
+
+    /**
      * How an order is put under a COMPANY, which is a different question from which market it is in (L-13).
      *
      * A market records exactly ONE selling company -- `legal_entities.country` is unique, and that is the approved rule -- so a market that shows
-     * the figures of two companies is never two rows of the registry. It is an order whose own `legal_entity_id` is another country's company,
-     * which is what a cross-border sale is, and the partition is therefore the ORDER's own company and never the registry's
+     * the figures of two companies is never two rows of the registry. It would take an order that recorded another company than the one its market
+     * registers, which no code writes: the partition is the ORDER's own company because that is the one the sale recorded, and not the registry's
      * ({@see \Tests\Feature\PlatformAdmin\SalesByEntityAndCurrencyTest}). The sales and tax figures already group by it and the export already
      * writes it in every row; this is the same column read by the list under them, so the three cannot disagree about whose an order is.
      */
@@ -74,6 +87,17 @@ final class PlatformMarketFigures
     /** What `orders.tax_model` says of a sale whose price already held its tax (`App\Services\Tax\IncludedTax`); the other value is `exclude`. */
     private const TAX_INCLUDED = 'include';
 
+    /** The status of an order nobody has taken up yet, the only one whose waiting raises an alert. */
+    public const PENDING_ORDER = 'pending';
+
+    /** What `refund_requests.status` says of a request nobody has decided. */
+    private const PENDING_REFUND = 'pending';
+
+    /** The two conditions of a live product's stock that raise an alert. The figure and the list under it read the same words. */
+    private const STOCK_CONDITIONS = [
+        AlertCondition::ZeroStock->value => 'products.current_stock <= 0',
+        AlertCondition::Oversold->value => 'products.current_stock < 0',
+    ];
 
     private ?bool $countryColumn = null;
 
@@ -151,14 +175,94 @@ final class PlatformMarketFigures
      * One page is one statement over the bounded range, and the page is read one row longer than it is answered so that `has_more` costs no count of
      * the whole table.
      *
+     * @param int|null $company only the orders this company sold
+     * @param int|null $id only this order, when it is one of them
+     *
      * @return array{orders: list<array{id: int, status: string, placed_at: ?string, lines: int, legal_entity_id: ?int}>, has_more: bool}
      */
-    public function ordersOfMarket(string $market, CarbonInterface $from, CarbonInterface $before, int $offset, int $limit, ?int $company = null): array
+    public function ordersOfMarket(string $market, CarbonInterface $from, CarbonInterface $before, int $offset, int $limit, ?int $company = null, ?int $id = null): array
     {
+        return $this->orderPage(
+            attributed: $this->ordersWithTheirMarket(from: $from, before: $before, statuses: null, withCompany: true),
+            market: $market,
+            offset: $offset,
+            limit: $limit,
+            id: $id,
+            company: $company,
+        );
+    }
+
+    /**
+     * ONE market's orders that have stayed pending longer than the configured age: the list behind the alert that counts them.
+     *
+     * The orders, the days and the age are {@see self::backlog()}'s own, and that is the figure the alert states.
+     *
+     * @return array{orders: list<array{id: int, status: string, placed_at: ?string, lines: int, legal_entity_id: ?int}>, has_more: bool}
+     */
+    public function ordersPendingTooLong(string $market, int $offset, int $limit, ?int $id = null): array
+    {
+        $range = $this->backlogRange();
+
+        return $this->orderPage(
+            attributed: $this->ordersWithTheirMarket(from: $range->startsAt(), before: $range->endsBefore(), statuses: [self::PENDING_ORDER], withCompany: true),
+            market: $market,
+            offset: $offset,
+            limit: $limit,
+            id: $id,
+            olderThan: $this->pendingTooLongBefore(),
+        );
+    }
+
+    /**
+     * ONE market's orders among those an alert named, by the market each order itself records: the list behind an alert that counted payments or
+     * webhook events, which are attributed the same way ({@see self::RECORDED_ORDER_ATTRIBUTION}). When the order was placed does not matter to it:
+     * a payment started today may be for an order of last season.
+     *
+     * @param list<int> $ids
+     *
+     * @return array{orders: list<array{id: int, status: string, placed_at: ?string, lines: int, legal_entity_id: ?int}>, has_more: bool}
+     */
+    public function ordersNamed(string $market, array $ids, int $offset, int $limit, ?int $id = null): array
+    {
+        if ($ids === [] || !$this->orderColumn(column: self::COUNTRY_COLUMN)) {
+            return ['orders' => [], 'has_more' => false];
+        }
+
+        $entity = $this->orderEntityRecorded() ? 'orders.' . self::ENTITY_COLUMN : 'NULL';
+
+        $named = DB::table('orders')
+            ->leftJoin('order_details', 'order_details.order_id', '=', 'orders.id')
+            ->whereIntegerInRaw('orders.id', $ids)
+            ->groupBy('orders.id', 'orders.order_status', 'orders.created_at', 'orders.' . self::COUNTRY_COLUMN)
+            ->when($this->orderEntityRecorded(), static fn (Builder $query): Builder => $query->groupBy('orders.' . self::ENTITY_COLUMN))
+            ->selectRaw(
+                'orders.id AS order_id, orders.order_status AS status, orders.created_at AS created_at, COUNT(order_details.id) AS lines_count, '
+                . "{$entity} AS legal_entity_id, orders." . self::COUNTRY_COLUMN . ' AS market',
+            );
+
+        return $this->orderPage(attributed: $named, market: $market, offset: $offset, limit: $limit, id: $id);
+    }
+
+    /**
+     * One page of orders that already carry the market they belong to, newest first.
+     *
+     * @return array{orders: list<array{id: int, status: string, placed_at: ?string, lines: int, legal_entity_id: ?int}>, has_more: bool}
+     */
+    private function orderPage(
+        Builder $attributed,
+        string $market,
+        int $offset,
+        int $limit,
+        ?int $id,
+        ?int $company = null,
+        ?CarbonInterface $olderThan = null,
+    ): array {
         $rows = DB::query()
-            ->fromSub($this->ordersWithTheirMarket(from: $from, before: $before, statuses: null, withCompany: true), 'attributed')
+            ->fromSub($attributed, 'attributed')
             ->where('attributed.market', $market)
             ->when($company !== null, static fn (Builder $query): Builder => $query->where('attributed.legal_entity_id', $company))
+            ->when($id !== null, static fn (Builder $query): Builder => $query->where('attributed.order_id', $id))
+            ->when($olderThan !== null, static fn (Builder $query): Builder => $query->where('attributed.created_at', '<', $olderThan->format(self::DATE_FORMAT)))
             ->orderByDesc('attributed.created_at')
             ->orderByDesc('attributed.order_id')
             ->offset($offset)
@@ -220,14 +324,26 @@ final class PlatformMarketFigures
      */
     public function backlog(): array
     {
-        $range = PlatformWindow::lastDays(days: $this->settings->windowDaysMax());
+        $range = $this->backlogRange();
 
         return $this->groupedOrders(
             from: $range->startsAt(),
             before: $range->endsBefore(),
             statuses: SlaService::AWAITING_SELLER_STATUSES,
-            olderThan: now()->subHours($this->settings->pendingAgeHours()),
+            olderThan: $this->pendingTooLongBefore(),
         );
+    }
+
+    /** The days the backlog is read over: every day the API may read at all. */
+    public function backlogRange(): PlatformWindow
+    {
+        return PlatformWindow::lastDays(days: $this->settings->windowDaysMax());
+    }
+
+    /** The moment before which an order still pending has waited too long. */
+    private function pendingTooLongBefore(): CarbonInterface
+    {
+        return now()->subHours($this->settings->pendingAgeHours());
     }
 
     /**
@@ -243,7 +359,7 @@ final class PlatformMarketFigures
             ->leftJoin('products', 'products.id', '=', 'refund_requests.product_id')
             ->where('refund_requests.created_at', '>=', $from->format(self::DATE_FORMAT))
             ->where('refund_requests.created_at', '<', $before->format(self::DATE_FORMAT))
-            ->selectRaw("{$country} AS country, COUNT(*) AS total, SUM(CASE WHEN refund_requests.status = 'pending' THEN 1 ELSE 0 END) AS pending")
+            ->selectRaw("{$country} AS country, COUNT(*) AS total, SUM(CASE WHEN refund_requests.status = ? THEN 1 ELSE 0 END) AS pending", [self::PENDING_REFUND])
             ->groupBy(DB::raw($country))
             ->get();
 
@@ -316,7 +432,7 @@ final class PlatformMarketFigures
     /** Whether an order records how it was paid, so that what a market took can be put under a method at all. */
     public function orderPaymentRecorded(): bool
     {
-        return $this->orderCurrencyRecorded() && $this->orderColumn(column: 'payment_method') && $this->orderColumn(column: 'payment_status') && $this->orderColumn(column: 'paid_amount');
+        return $this->orderCurrencyRecorded() && $this->orderColumn(column: 'payment_method') && $this->orderColumn(column: 'payment_status');
     }
 
     /** Whether an order records the tax charged on top of its price. */
@@ -354,9 +470,17 @@ final class PlatformMarketFigures
      * currency and a rate of exactly 1, so an order stored in another currency at a converted rate is counted as unpriced rather than scaled by a
      * guess at what the rate meant. `paid` is therefore the money the market took in its OWN money and nothing else.
      *
-     * **Paid is what was received, not what was billed.** `paid_amount` is summed only over orders whose `payment_status` is paid; an order
-     * part-paid or awaiting a gateway is counted in `unpaid_orders` and contributes no amount, because a figure that mixed money received with
-     * money expected would be neither.
+     * **Paid is what was received, not what is expected.** It is the `order_amount` of the orders whose `payment_status` is paid. Every writer of an
+     * order keeps that column true to the money: an order edited after it was paid records only what is due or what goes back, and `order_amount`
+     * moves when that money is paid or returned. An order still waiting for its money is counted in `unpaid_orders` and contributes no amount,
+     * because a figure that mixed money received with money expected would be neither. `orders.paid_amount` is not this figure: only a till writes
+     * it, with the cash that was handed over, change included.
+     *
+     * **It is before refunds.** A refund is a row of its own and leaves the order as it was, so a sale whose goods came back is still money the
+     * market took by that method; the report counts the returns beside it.
+     *
+     * **An order that records no market is in no market's figure.** That is so of every order a marketplace sends while
+     * `gcc.sales_channels.dispatch.stamp_market` is off, which {@see PlatformReportService} says beside the figure.
      *
      * One grouped statement over a date-bounded range, whatever the amount of data. Nothing of the customer is read or returned.
      *
@@ -380,7 +504,7 @@ final class PlatformMarketFigures
             ->selectRaw(
                 "{$method} AS method, {$currency} AS currency, COUNT(*) AS orders,
                 SUM({$received}) AS paid_orders,
-                SUM(CASE WHEN ({$priced}) AND {$received} = 1 THEN orders.paid_amount ELSE 0 END) AS paid",
+                SUM(CASE WHEN ({$priced}) AND {$received} = 1 THEN orders.order_amount ELSE 0 END) AS paid",
             )
             ->groupBy('method', 'currency')
             ->get();
@@ -549,14 +673,16 @@ final class PlatformMarketFigures
     {
         $country = $this->productCountry();
         $limit = $this->stockLimitSql();
+        $atZero = self::STOCK_CONDITIONS[AlertCondition::ZeroStock->value];
+        $belowZero = self::STOCK_CONDITIONS[AlertCondition::Oversold->value];
 
         $rows = $this->liveProducts()
             ->selectRaw(
                 "{$country} AS country,
-                SUM(CASE WHEN products.current_stock <= 0 THEN 1 ELSE 0 END) AS zero,
+                SUM(CASE WHEN {$atZero} THEN 1 ELSE 0 END) AS zero,
                 SUM(CASE WHEN products.current_stock > 0 AND products.current_stock <= {$limit} THEN 1 ELSE 0 END) AS low,
-                SUM(CASE WHEN products.current_stock < 0 THEN 1 ELSE 0 END) AS oversold,
-                SUM(CASE WHEN products.current_stock < 0 THEN -products.current_stock ELSE 0 END) AS oversold_units",
+                SUM(CASE WHEN {$belowZero} THEN 1 ELSE 0 END) AS oversold,
+                SUM(CASE WHEN {$belowZero} THEN -products.current_stock ELSE 0 END) AS oversold_units",
             )
             ->groupBy(DB::raw($country))
             ->get();
@@ -665,13 +791,15 @@ final class PlatformMarketFigures
      * migration, so a store that has not run it must not have an identifier quoted at it -- and null is "not recorded" where `in_house`
      * would be a claim about every product on the platform.
      *
+     * @param PlatformListNarrowing $narrowing the products at or below zero that a stock alert counted, one product, or every one of them
+     *
      * @return array{products: list<array{id: int, name: string, stock: int, stock_limit: int, low: bool, oversold: bool, fulfillment_source: ?string}>, has_more: bool}
      */
-    public function productsOfMarket(string $market, int $offset, int $limit): array
+    public function productsOfMarket(string $market, int $offset, int $limit, PlatformListNarrowing $narrowing = new PlatformListNarrowing()): array
     {
         $sourceTracked = ProductSource::isTracked();
 
-        $rows = $this->liveProducts()
+        $rows = $this->narrowedProducts(products: $this->liveProducts(), narrowing: $narrowing)
             ->whereRaw($this->productCountry() . ' = ?', [$market])
             ->selectRaw("products.id AS id, products.name AS name, products.current_stock AS stock, {$this->stockLimitSql()} AS stock_limit")
             ->when($sourceTracked, fn (Builder $query): Builder => $query->addSelect('products.' . ProductSource::COLUMN . ' AS fulfillment_source'))
@@ -714,15 +842,28 @@ final class PlatformMarketFigures
      * request that names no order carries 0 and not NULL -- and 0 points at no order. Answering it would send an app looking for order zero, which is the
      * same class of mistake as reporting a market nobody recorded as the default one. Both are reported as null, which is what they mean.
      *
+     * @param PlatformListNarrowing $narrowing the requests nobody has decided, which is the `pending` of the counted figure, one request, or every one
+     *
      * @return array{returns: list<array{id: int, status: string, requested_at: ?string, order_id: ?int, product_id: ?int}>, has_more: bool}
      */
-    public function returnsOfMarket(string $market, CarbonInterface $from, CarbonInterface $before, int $offset, int $limit): array
-    {
+    public function returnsOfMarket(
+        string $market,
+        CarbonInterface $from,
+        CarbonInterface $before,
+        int $offset,
+        int $limit,
+        PlatformListNarrowing $narrowing = new PlatformListNarrowing(),
+    ): array {
         $rows = DB::table('refund_requests')
             ->leftJoin('products', 'products.id', '=', 'refund_requests.product_id')
             ->where('refund_requests.created_at', '>=', $from->format(self::DATE_FORMAT))
             ->where('refund_requests.created_at', '<', $before->format(self::DATE_FORMAT))
             ->whereRaw($this->productCountry() . ' = ?', [$market])
+            ->when(
+                $narrowing->condition === AlertCondition::AwaitingApproval,
+                static fn (Builder $query): Builder => $query->where('refund_requests.status', self::PENDING_REFUND),
+            )
+            ->when($narrowing->id !== null, static fn (Builder $query): Builder => $query->where('refund_requests.id', $narrowing->id))
             ->select(['refund_requests.id', 'refund_requests.status', 'refund_requests.created_at', 'refund_requests.order_id', 'refund_requests.product_id'])
             ->orderByDesc('refund_requests.created_at')
             ->orderByDesc('refund_requests.id')
@@ -759,21 +900,28 @@ final class PlatformMarketFigures
      * One page is one statement whichever halves exist. Ordered by product id: the figure worth sorting by differs by which half is recorded, and a list
      * an operator pages through has to be stable before it is clever -- every row carries its own figures, so a page can be arranged by the app.
      *
+     * **Under the condition of a stock alert the rows are the products that alert counted**, with what is promised of each, which may be nothing: a
+     * product that sold out with no hold on it is as much behind the alert as one with ten.
+     *
+     * @param PlatformListNarrowing $narrowing the products at or below zero that a stock alert counted, one product, or every promise of the market
+     *
      * @return array{products: list<array{product_id: int, stock: int, holds: ?int, reserved_units: ?int, pools: ?int, short_units: ?int}>, has_more: bool, recorded: array{holds: bool, pools: bool}}
      */
-    public function stockHoldsOfMarket(string $market, int $offset, int $limit): array
+    public function stockHoldsOfMarket(string $market, int $offset, int $limit, PlatformListNarrowing $narrowing = new PlatformListNarrowing()): array
     {
         $holdsRecorded = $this->inventoryTable(table: 'inventory_reservations');
         $poolsRecorded = $this->inventoryTable(table: 'inventory_pools');
         $recorded = ['holds' => $holdsRecorded, 'pools' => $poolsRecorded];
 
-        if (!$holdsRecorded && !$poolsRecorded) {
+        $whateverIsPromised = $narrowing->condition === null;
+
+        if ($whateverIsPromised && !$holdsRecorded && !$poolsRecorded) {
             return ['products' => [], 'has_more' => false, 'recorded' => $recorded];
         }
 
         $sourceTracked = ProductSource::isTracked();
 
-        $query = DB::table('products')
+        $query = $this->narrowedProducts(products: $whateverIsPromised ? DB::table('products') : $this->liveProducts(), narrowing: $narrowing)
             ->whereRaw($this->productCountry() . ' = ?', [$market])
             ->select(['products.id', 'products.current_stock'])
             ->when($sourceTracked, fn (Builder $inner): Builder => $inner->addSelect('products.' . ProductSource::COLUMN . ' AS fulfillment_source'));
@@ -804,14 +952,14 @@ final class PlatformMarketFigures
         }
 
         $rows = $query
-            ->where(static function (Builder $any) use ($holdsRecorded, $poolsRecorded): void {
+            ->when($whateverIsPromised, static fn (Builder $promised): Builder => $promised->where(static function (Builder $any) use ($holdsRecorded, $poolsRecorded): void {
                 if ($holdsRecorded) {
                     $any->orWhereNotNull('held.product_id');
                 }
                 if ($poolsRecorded) {
                     $any->orWhereNotNull('pooled.product_id');
                 }
-            })
+            }))
             ->orderBy('products.id')
             ->offset($offset)
             ->limit($limit + 1)
@@ -851,15 +999,29 @@ final class PlatformMarketFigures
      * One statement for the page, and one more for the platform's own count: a count of the shops' rows is not the platform's, and adding the platform
      * to the grouped statement as a seventh shop is the equation this card forbids.
      *
+     * @param list<int>|null $named the shops an alert counted, which are then the whole list whether or not any of them sells here; null for the shops that do
+     * @param int|null $id only this shop, when it is one of them
+     *
      * @return array{sellers: list<array{seller_id: int, shop_id: ?int, shop_name: ?string, status: ?string, live_products: int}>, has_more: bool, in_house_products: int}
      */
-    public function sellersOfMarket(string $market, int $offset, int $limit): array
+    public function sellersOfMarket(string $market, int $offset, int $limit, ?array $named = null, ?int $id = null): array
     {
-        return $this->shops->pageOfMarket(
-            population: $this->liveProducts()->whereRaw($this->productCountry() . ' = ?', [$market]),
-            offset: $offset,
-            limit: $limit,
-        ) + [
+        $population = $this->liveProducts()->whereRaw($this->productCountry() . ' = ?', [$market]);
+
+        $page = $named === null
+            ? $this->shops->pageOfMarket(
+                population: $population->when($id !== null, static fn (Builder $query): Builder => $query->where('products.user_id', $id)),
+                offset: $offset,
+                limit: $limit,
+            )
+            : $this->shops->pageOfShops(
+                population: $population,
+                shops: $id === null ? $named : array_values(array_intersect($named, [$id])),
+                offset: $offset,
+                limit: $limit,
+            );
+
+        return $page + [
             'in_house_products' => $this->liveProducts()
                 ->where('products.added_by', 'admin')
                 ->whereRaw($this->productCountry() . ' = ?', [$market])
@@ -934,6 +1096,14 @@ final class PlatformMarketFigures
             ->where('products.status', 1)
             ->where('products.request_status', 1)
             ->where(static fn (Builder $query) => $query->where('products.added_by', 'admin')->orWhere('sellers.status', 'approved'));
+    }
+
+    /** The products a stock alert counted, by the condition it counted them with, or one product, or both. */
+    private function narrowedProducts(Builder $products, PlatformListNarrowing $narrowing): Builder
+    {
+        return $products
+            ->when($narrowing->condition !== null, static fn (Builder $query): Builder => $query->whereRaw(self::STOCK_CONDITIONS[$narrowing->condition->value]))
+            ->when($narrowing->id !== null, static fn (Builder $query): Builder => $query->where('products.id', $narrowing->id));
     }
 
     /**

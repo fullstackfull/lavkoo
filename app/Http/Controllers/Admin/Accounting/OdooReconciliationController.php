@@ -6,7 +6,9 @@ use App\Enums\OperationalCosts\CostComponent;
 use App\Http\Controllers\Controller;
 use App\Models\OdooReconciliation;
 use App\Models\SalesChannelAccount;
+use App\Services\Accounting\Odoo\OdooBooksOfTheRequest;
 use App\Services\Accounting\Odoo\OdooConnections;
+use App\Services\Accounting\Odoo\OdooNotConfigured;
 use App\Services\Accounting\Odoo\OdooSchema;
 use App\Services\Accounting\Odoo\OdooThreeWayReconciliation;
 use App\Services\Fulfillment\Support\SafeToast;
@@ -33,6 +35,7 @@ class OdooReconciliationController extends Controller
     public function __construct(
         private readonly OdooThreeWayReconciliation $reconciliation,
         private readonly OdooConnections $connections,
+        private readonly OdooBooksOfTheRequest $books,
     ) {
     }
 
@@ -43,16 +46,20 @@ class OdooReconciliationController extends Controller
         }
 
         [$from, $to] = $this->period($request);
+        $connection = $this->books->connection();
+        $rows = OdooReconciliation::whereDate('period_start', $from->toDateString())
+            ->whereDate('period_end', $to->toDateString())
+            ->orderBy('fact_kind')
+            ->get();
 
         return view('admin-views.accounting.odoo.reconciliation', [
-            'connection' => $this->connection(),
+            'connection' => $connection,
+            'books' => $this->books->query($connection),
             'from' => $from,
             'to' => $to,
-            'currency' => (string) $request->query('currency', 'SAR'),
-            'rows' => OdooReconciliation::whereDate('period_start', $from->toDateString())
-                ->whereDate('period_end', $to->toDateString())
-                ->orderBy('fact_kind')
-                ->get(),
+            'currency' => $this->currency($request, $connection),
+            'rows' => $rows,
+            'companyOfARow' => $this->books->namesOf($rows),
         ]);
     }
 
@@ -66,7 +73,7 @@ class OdooReconciliationController extends Controller
             'channel' => ['nullable', 'string', 'max:24'],
         ]);
 
-        $connection = $this->connection();
+        $connection = $this->books->connection();
         if ($connection === null) {
             SafeToast::warning(translate('odoo_save_the_host_first'));
 
@@ -89,7 +96,7 @@ class OdooReconciliationController extends Controller
                 );
                 $disagreements += $row->agrees() ? 0 : 1;
             }
-        } catch (ChannelUnavailableException | ChannelPermissionDenied $refused) {
+        } catch (ChannelUnavailableException | ChannelPermissionDenied | OdooNotConfigured $refused) {
             SafeToast::warning(translate('odoo_reconciliation_refused'), $refused->getMessage());
 
             return back();
@@ -104,7 +111,7 @@ class OdooReconciliationController extends Controller
             'from' => $from->toDateString(),
             'to' => $to->toDateString(),
             'currency' => strtoupper((string) $data['currency']),
-        ]));
+        ] + $this->books->query($connection)));
     }
 
     /** @return array{0: CarbonImmutable, 1: CarbonImmutable} */
@@ -119,13 +126,11 @@ class OdooReconciliationController extends Controller
         ];
     }
 
-    /**
-     * The connection whose books this screen is about (H2-10): the one kept for the company the request names, falling back to the
-     * platform-wide one -- the single connection every installation has -- so a request naming no company answers exactly as it did
-     * before several could exist. The company is read from the request here, in one place, rather than threaded through every action.
-     */
-    private function connection(): ?SalesChannelAccount
+    /** The money the period is compared in: the one asked for, else the money the opened books are kept in (H2-11). */
+    private function currency(Request $request, ?SalesChannelAccount $connection): string
     {
-        return $this->connections->forEntity(request()->input('entity'));
+        $asked = $request->query('currency');
+
+        return is_string($asked) && $asked !== '' ? $asked : $this->connections->currencyOf($connection);
     }
 }

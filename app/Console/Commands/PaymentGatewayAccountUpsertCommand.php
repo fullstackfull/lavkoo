@@ -2,13 +2,10 @@
 
 namespace App\Console\Commands;
 
-use App\Models\PaymentGatewayAccount;
-use App\Services\Payments\GatewayAccountRegistry;
+use App\Exceptions\GatewayAccountRefusedException;
 use App\Services\Payments\GatewayAccountSecrets;
-use App\Services\Storefront\LegalEntityRegistry;
-use App\Services\Storefront\StorefrontResolver;
+use App\Services\Payments\GatewayAccountWriter;
 use Illuminate\Console\Command;
-use Illuminate\Support\Str;
 
 /**
  * Registers or changes one company's account at one gateway, in one environment (D2-07, D2-08).
@@ -17,8 +14,9 @@ use Illuminate\Support\Str;
  * history, to the process list of every user on the machine, and to whatever records the command line of a deploy. Nothing here prints a credential
  * back, and a value that is not typed keeps the one stored.
  *
- * It writes the registry only. A payment that was already stamped with an account keeps that stamp, so changing or disabling an account never moves a
- * payment already taken; and nothing is stamped at all until GCC_PAYMENT_ACCOUNTS is on.
+ * It writes the registry only, through {@see GatewayAccountWriter}, which the panel's screen writes through as well: the account is the one of the
+ * company registered for the country, and any other company is refused. A payment that was already stamped with an account keeps that stamp, so changing
+ * or disabling an account never moves a payment already taken; and nothing is stamped at all until GCC_PAYMENT_ACCOUNTS is on.
  */
 class PaymentGatewayAccountUpsertCommand extends Command
 {
@@ -27,7 +25,7 @@ class PaymentGatewayAccountUpsertCommand extends Command
         {gateway : the gateway key (one of the keys listed in gcc.storefronts.payment_accounts.gateways)}
         {environment : test or live}
         {--label= : a name for the account, for the operator}
-        {--company= : the id of the company in legal_entities; the country\'s registered company when omitted}
+        {--company= : the id in legal_entities of the company registered for the country, which is the one taken when omitted; any other is refused}
         {--secrets= : which credentials to be prompted for, comma separated (for example secret_key,public_key,hmac,webhook_secret)}
         {--new-webhook-token : issue a new unguessable token for this account\'s own webhook address}
         {--activate : make the account active, so new payments of the country are taken through it}
@@ -35,52 +33,42 @@ class PaymentGatewayAccountUpsertCommand extends Command
 
     protected $description = "Register or change one company's gateway account and its credentials";
 
-    public function handle(GatewayAccountRegistry $registry, GatewayAccountSecrets $secrets, LegalEntityRegistry $companies): int
+    public function handle(GatewayAccountWriter $writer, GatewayAccountSecrets $secrets): int
     {
-        $country = strtoupper(trim((string) $this->argument('country')));
-        $gateway = trim((string) $this->argument('gateway'));
-        $environment = GatewayAccountRegistry::environment(trim((string) $this->argument('environment')));
+        $asked = $this->askedSecrets();
 
-        $refusal = $this->refusal(registry: $registry, country: $country, gateway: $gateway, environment: $environment);
+        try {
+            $account = $writer->accountOf(
+                country: strtoupper(trim((string) $this->argument('country'))),
+                gateway: trim((string) $this->argument('gateway')),
+                environment: trim((string) $this->argument('environment')),
+            );
 
-        if ($refusal !== null) {
-            $this->error($refusal);
+            if ($asked !== []) {
+                // Refused before a secret is asked for: nobody types a credential into an account that will not be written.
+                $writer->companyOf(account: $account, named: $this->namedCompany());
+            }
+
+            $writer->write(
+                account: $account,
+                company: $this->namedCompany(),
+                label: $this->givenLabel(),
+                secrets: $this->prompted(names: $asked),
+                newWebhookToken: (bool) $this->option('new-webhook-token'),
+                active: $this->wantedStatus(),
+            );
+        } catch (GatewayAccountRefusedException $refusal) {
+            $this->error($refusal->getMessage());
 
             return self::FAILURE;
         }
 
-        $account = PaymentGatewayAccount::query()
-            ->where('storefront_country', $country)
-            ->where('gateway', $gateway)
-            ->where('environment', $environment)
-            ->first() ?? new PaymentGatewayAccount([
-                'storefront_country' => $country,
-                'gateway' => $gateway,
-                'environment' => $environment,
-                'status' => false,
-            ]);
-
-        $account->storefront_country = $country;
-        $account->gateway = $gateway;
-        $account->environment = $environment;
-
-        $this->applyGivenValues(account: $account, companies: $companies);
-        $account->save();
-
-        $asked = $this->askedSecrets();
-
-        if ($asked !== []) {
-            $secrets->put(account: $account, secrets: $this->prompted(names: $asked));
-        }
-
-        $registry->flush();
-
         $this->info(sprintf(
             '%s account %d for %s (%s), %s. Credentials held: %s.',
-            $gateway,
+            $account->gateway,
             (int) $account->id,
-            $country,
-            $environment,
+            $account->storefront_country,
+            $account->environment,
             $account->status ? 'active' : 'inactive',
             implode(', ', $secrets->namesHeld(account: $account->refresh())) ?: 'none',
         ));
@@ -88,54 +76,32 @@ class PaymentGatewayAccountUpsertCommand extends Command
         return self::SUCCESS;
     }
 
-    private function refusal(GatewayAccountRegistry $registry, string $country, string $gateway, string $environment): ?string
+    /** The company the operator named, or null when none was. What is no number names no company of the registry, so it is refused like any other. */
+    private function namedCompany(): ?int
     {
-        if (!$registry->isMigrated()) {
-            return 'The payment_gateway_accounts table is not there yet. Run the migrations first.';
+        $company = trim((string) $this->option('company'));
+
+        if ($company === '') {
+            return null;
         }
 
-        if (!in_array($country, StorefrontResolver::fromConfig()->configuredCountries(), true)) {
-            return sprintf('%s is not one of the configured storefront countries.', $country);
-        }
-
-        if (!$registry->covers(gateway: $gateway)) {
-            return sprintf('%s is not one of the gateways that may be configured per company (gcc.storefronts.payment_accounts.gateways).', $gateway);
-        }
-
-        if ($this->argument('environment') !== $environment) {
-            return 'The environment is test or live.';
-        }
-
-        return null;
+        return ctype_digit($company) ? (int) $company : 0;
     }
 
-    private function applyGivenValues(PaymentGatewayAccount $account, LegalEntityRegistry $companies): void
+    private function givenLabel(): ?string
     {
-        $label = $this->option('label');
+        $label = trim((string) $this->option('label'));
 
-        if (is_string($label) && trim($label) !== '') {
-            $account->label = Str::limit(trim($label), 191, '');
-        }
+        return $label === '' ? null : $label;
+    }
 
-        $company = $this->option('company');
-
-        if (is_numeric($company)) {
-            $account->legal_entity_id = (int) $company;
-        } elseif ($account->legal_entity_id === null) {
-            $account->legal_entity_id = $companies->forCountry($account->storefront_country)?->id;
-        }
-
-        if ($this->option('new-webhook-token') || ($account->webhook_path_token === null && !$account->exists)) {
-            $account->webhook_path_token = Str::random(48);
-        }
-
-        if ($this->option('activate')) {
-            $account->status = true;
-        }
-
-        if ($this->option('deactivate')) {
-            $account->status = false;
-        }
+    private function wantedStatus(): ?bool
+    {
+        return match (true) {
+            (bool) $this->option('deactivate') => false,
+            (bool) $this->option('activate') => true,
+            default => null,
+        };
     }
 
     /** @return list<string> */

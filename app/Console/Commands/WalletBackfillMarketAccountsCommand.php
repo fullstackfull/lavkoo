@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\Fulfillment\Readiness\Compatibility\CompatibilityOptions;
 use App\Services\Fulfillment\Readiness\Compatibility\ReadOnlyProbe;
 use App\Services\Fulfillment\Readiness\Compatibility\ReadOnlyRunner;
+use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Wallet\CustomerMarketBalances;
 use App\Services\Wallet\Reconciliation\BalanceReconciler;
@@ -84,7 +85,7 @@ class WalletBackfillMarketAccountsCommand extends Command
 
         $market = $this->market();
         if ($market === null) {
-            $this->error('--market must name one of the configured storefronts, and without it the default storefront is used.');
+            $this->error(StorefrontCountry::refusalToFileUnder((string) $this->option('market')) ?? '--market must name one of the configured storefronts, and without it the default storefront is used.');
 
             return self::FAILURE;
         }
@@ -176,13 +177,13 @@ class WalletBackfillMarketAccountsCommand extends Command
         return array_sum(array_column($counts, 'refused')) > 0 ? self::FAILURE : self::SUCCESS;
     }
 
-    /** The market to fill, or null when the operator named one the configuration does not. */
+    /** The country whose accounts are filled, or null when the operator named one the platform has no storefront in, or a second shop, which has no accounts of its own. */
     private function market(): ?string
     {
         $resolver = StorefrontResolver::fromConfig();
         $market = strtoupper(trim((string) ($this->option('market') ?: $resolver->defaultCountry())));
 
-        return in_array($market, $resolver->configuredCountries(), true) ? $market : null;
+        return in_array($market, $resolver->countriesServed(), true) ? $market : null;
     }
 
     /**

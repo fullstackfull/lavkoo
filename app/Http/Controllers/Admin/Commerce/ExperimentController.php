@@ -61,7 +61,7 @@ class ExperimentController extends BaseController
 
         $section = $this->rules->publishedSection(
             (string) $request->input('section_uuid'),
-            $this->publishedVersionId(),
+            $this->liveVersionIds(),
         );
 
         if ($section === null) {
@@ -197,19 +197,21 @@ class ExperimentController extends BaseController
     /** @return array<int, array{uuid: string, label: string, type: string}> */
     private function publishedSections(): array
     {
-        $versionId = $this->publishedVersionId();
+        $versionIds = $this->liveVersionIds();
 
-        if ($versionId === null) {
+        if ($versionIds === []) {
             return [];
         }
 
         try {
             return ThemeSection::query()
-                ->where('theme_version_id', $versionId)
+                ->whereIn('theme_version_id', $versionIds)
                 ->whereNotNull('uuid')
                 ->orderBy('page')
                 ->orderBy('sort_order')
                 ->get(['uuid', 'type', 'page', 'sort_order'])
+                ->unique('uuid')
+                ->values()
                 ->map(fn (ThemeSection $section) => [
                     'uuid'  => $section->uuid,
                     'type'  => $section->type,
@@ -222,12 +224,13 @@ class ExperimentController extends BaseController
         }
     }
 
-    private function publishedVersionId(): ?int
+    /** @return list<int> */
+    private function liveVersionIds(): array
     {
         try {
-            return $this->themes->publishedVersion()?->id;
+            return array_column($this->themes->versionsServedToCustomers(), 'id');
         } catch (\Throwable) {
-            return null;
+            return [];
         }
     }
 

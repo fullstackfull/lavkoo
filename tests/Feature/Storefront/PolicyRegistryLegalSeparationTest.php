@@ -28,7 +28,7 @@ use Tests\TestCase;
  * The check is proved on in-memory registries below, one that blurs the two and one that does not. A name that holds no type and is not a setting name of a page is not judged: what a rule is called
  * is the owner's, the test only keeps the names of the legal documents and of the pages out of the registry.
  *
- * KNOWN COINCIDENCES, LISTED BY NAME. Eleven names of the registry do contain a type as a whole word, and each is listed with the reason it is an operating rule all the same, by
+ * KNOWN COINCIDENCES, LISTED BY NAME. Seventeen names of the registry do contain a type as a whole word, and each is listed with the reason it is an operating rule all the same, by
  * the check itself (Tests\Support\NamesLegalDocumentTypes, which LegalVersusOperatingRulesTest reads too); any other name that does the same fails. Whether the owner wants them
  * renamed is the owner's to say. The titles of two groups use the words too ('payment_terms', 'analytics_and_privacy'); titles are labels, not names, and are checked by
  * LegalVersusOperatingRulesTest, not here.
@@ -71,6 +71,11 @@ class PolicyRegistryLegalSeparationTest extends TestCase
         'finance' => [
             'payout_holding_days', 'payout_minimum_amount', 'payout_dual_control_amount', 'payout_bank_change_freeze_hours', 'reconciliation_lookback_days',
         ],
+        'second_approver' => [
+            'second_approver_for_role_changes', 'second_approver_for_staff_countries', 'second_approver_for_credentials', 'second_approver_for_store_switches',
+            'second_approver_refund_amount_sar', 'second_approver_refund_amount_aed', 'second_approver_refund_amount_kwd',
+            'second_approver_refund_amount_qar', 'second_approver_refund_amount_bhd', 'second_approver_refund_amount_omr',
+        ],
         'platform' => ['limit_automation_sweep', 'limit_audit_rows', 'limit_control_tower_rows', 'limit_admin_seller_rollup'],
     ];
 
@@ -78,7 +83,7 @@ class PolicyRegistryLegalSeparationTest extends TestCase
     private const PUBLIC_MEMBERS_OF_THE_REGISTRY = ['GROUPS', 'definition', 'definitions', 'has', 'keysIn'];
 
     /** @var list<string> */
-    private const PUBLIC_MEMBERS_OF_THE_READER = ['__construct', 'all', 'float', 'get', 'int', 'isSet', 'rules', 'save'];
+    private const PUBLIC_MEMBERS_OF_THE_READER = ['__construct', 'all', 'changesIn', 'float', 'get', 'int', 'isSet', 'rules', 'save'];
 
     /** @var list<string> the types of legal document that a storefront is asked for or may be asked for; the documents it must publish are added from its configuration */
     private const LEGAL_DOCUMENT_TYPES = ['terms', 'privacy', 'refund', 'return', 'cancellation', 'shipping', 'cookies'];

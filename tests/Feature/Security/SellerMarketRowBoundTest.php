@@ -832,7 +832,7 @@ class SellerMarketRowBoundTest extends TestCase
     {
         $this->grantSaudiAlone();
         $this->insertLedgerEntry(sellerId: self::SELLER, currency: 'SAR', credit: 100, debit: 0);
-        $this->insertLedgerEntry(sellerId: self::SELLER, currency: 'AED', credit: 40, debit: 0);
+        $this->insertASaleOnTheLedger(sellerId: self::SELLER, currency: 'AED', credit: 40);
 
         $answer = $this->sellerApi('get', $uri)->assertStatus(200);
         $money = (array) ($block === '' ? $answer->json() : $answer->json($block));

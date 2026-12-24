@@ -18,7 +18,7 @@ against the tree, so it cannot quietly stop being true.
 | # | Concept | What it is | Where it lives today | The rule that reads it |
 |---|---|---|---|---|
 | 1 | **Country** | A sovereign market the platform may trade in | `address_regions.country_code` is the only country master in the schema; the six markets themselves are `config/gcc.php` `gcc.storefronts.countries`. There is deliberately **no `countries` table** (`ARCHITECTURE_AS_BUILT.md` lists it as not built) | `App\Services\Storefront\StorefrontResolver` |
-| 2 | **Storefront** | The shop a visitor is being served | **Keyed by the ISO country code**, not by a row: there is no `storefronts` table either. A row that belongs to one storefront carries `storefront_country` (or `market`), and a row with none is the default storefront's | `App\Services\Storefront\StorefrontMarketRows`, `App\Services\Storefront\StorefrontContext` |
+| 2 | **Storefront** | The shop a visitor is being served | **Keyed by its entry in `gcc.storefronts.countries`**, not by a row: there is no `storefronts` table either. The key of each of the six is the ISO code of its country; a second shop in a country has a key of its own and names the country it stands in. A row that belongs to one storefront carries that key in `storefront_country` (or `market`), and a row with none is the default storefront's | `App\Services\Storefront\StorefrontMarketRows`, `App\Services\Storefront\StorefrontContext`, `App\Services\Storefront\StorefrontCountry` |
 | 3 | **Legal Entity** | The company that sells, invoices and is taxed | `legal_entities` (`2026_11_27_100000_create_legal_entities_table.php`), one row per country | `App\Services\Storefront\LegalEntityRegistry` |
 | 4 | **Seller / Vendor** | A party that sells through the platform | `sellers` | the marketplace's own relations; **never a country** |
 | 5 | **Shop** | A seller's storefront-facing presence | `shops` — a separate table from `sellers`, which is why the two are two concepts | the marketplace's own relations; **never a country** |
@@ -37,10 +37,20 @@ Banned in words by `DECISIONS.md` and checked by
 `tests/Unit/Architecture/NoCountryFromSellerOrShopTest.php`, which scans app, Modules and routes in four shapes
 of the mistake and is itself proved discriminating in both directions.
 
-## What is NOT settled here
+## How Country and Storefront are kept apart
 
-**Storefront has no identity of its own.** The storefront key is the ISO country code, so Country and Storefront
-are one row's worth of information in practice even though they are two concepts in the design. That is A1-09's
-open owner decision (a `storefronts` table, or the code staying the key), and it is recorded as MISSING on the
-card rather than papered over here. Everything above is written so that giving Storefront its own identity is a
-change to row 2 and to `StorefrontMarketRows`, and not to the other eight rows.
+**A storefront has an identity of its own, and it is not a row.** Each entry of `gcc.storefronts.countries` is a
+storefront, and the entry may name the `country` it stands in. For the six the key IS the ISO code of the country, so
+nothing stored had to move. A second shop in a country takes a code ISO 3166 leaves to its users (`XA` to `XZ`), which
+fits every column that holds the key. `StorefrontContext` carries both, as `storefront` and as `country`, and
+`StorefrontCountry` is the one place that reads a country out of a key.
+
+**The COUNTRY decides** what is kept once for it: the address lists, the border question, the selling company, the tax
+setup, the gateways of a market, phone and postal rules, the region of the search tags, an employee's countries, the
+wallet and the points. **The STOREFRONT decides** the catalogue, prices, stock, theme, carts, cache, domain, path, the
+key a row is stored under and the `X-Storefront` header.
+`tests/Unit/Architecture/EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest.php` lists every reader of the key
+under one of the two with the reason, and a reader on neither list is red.
+
+A `storefronts` table is still not built. What would call for one is a fact about a shop that an operator, and not a
+deploy, has to change.

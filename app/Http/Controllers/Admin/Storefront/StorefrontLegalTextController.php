@@ -31,8 +31,8 @@ class StorefrontLegalTextController extends StorefrontAdminController
         return view('admin-views.storefronts.legal-texts', [
             'board' => $this->board->of($code),
             'tableExists' => $this->board->tableExists(),
-            'canWrite' => StorefrontPermissionService::can(StorefrontPermissionService::LEGAL_WRITE),
-            'canApprove' => StorefrontPermissionService::can(StorefrontPermissionService::LEGAL_APPROVE),
+            'canWrite' => StorefrontPermissionService::canFor(permission: StorefrontPermissionService::LEGAL_WRITE, country: $code),
+            'canApprove' => StorefrontPermissionService::canFor(permission: StorefrontPermissionService::LEGAL_APPROVE, country: $code),
             'viewer' => (int) auth('admin')->id(),
         ]);
     }

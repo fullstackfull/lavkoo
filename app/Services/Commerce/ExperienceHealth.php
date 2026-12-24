@@ -67,14 +67,14 @@ class ExperienceHealth
     /** Sections on the LIVE page sourced from a collection that is gone or off — served now. */
     private function brokenCollectionReferences(): array
     {
-        $versionId = $this->publishedVersionId();
-        if ($versionId === null || !$this->collections->ready()) {
+        $versionIds = $this->liveVersionIds();
+        if ($versionIds === [] || !$this->collections->ready()) {
             return [];
         }
 
         $findings = [];
 
-        foreach (ThemeSection::query()->where('theme_version_id', $versionId)->get() as $section) {
+        foreach (ThemeSection::query()->whereIn('theme_version_id', $versionIds)->get() as $section) {
             $source = ContentSource::fromSettings($section->settings ?? []);
 
             if ($source->kind === 'collection' && $source->id !== null
@@ -245,14 +245,14 @@ class ExperienceHealth
             return [];
         }
 
-        $versionId = $this->publishedVersionId();
+        $versionIds = $this->liveVersionIds();
         $findings = [];
 
         foreach (ExperienceExperiment::query()
             ->where('status', ExperienceExperiment::STATUS_RUNNING)
             ->get() as $experiment) {
-            $exists = $versionId !== null && ThemeSection::query()
-                ->where('theme_version_id', $versionId)
+            $exists = $versionIds !== [] && ThemeSection::query()
+                ->whereIn('theme_version_id', $versionIds)
                 ->where('uuid', $experiment->section_uuid)
                 ->exists();
 
@@ -269,12 +269,13 @@ class ExperienceHealth
         return $findings;
     }
 
-    private function publishedVersionId(): ?int
+    /** @return list<int> */
+    private function liveVersionIds(): array
     {
         try {
-            return app(StorefrontThemeResolver::class)->publishedVersion()?->id;
+            return array_column(app(StorefrontThemeResolver::class)->versionsServedToCustomers(), 'id');
         } catch (\Throwable) {
-            return null;
+            return [];
         }
     }
 

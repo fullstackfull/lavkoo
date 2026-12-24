@@ -67,6 +67,7 @@ class AuditTrailObserver
             before: $before,
             after: $after,
             context: $context === [] ? null : $context,
+            country: AuditTrail::market($model),
         );
     }
 }

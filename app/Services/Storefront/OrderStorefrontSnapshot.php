@@ -4,6 +4,7 @@ namespace App\Services\Storefront;
 
 use App\Models\Currency;
 use Illuminate\Container\Attributes\Singleton;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
@@ -18,8 +19,9 @@ use InvalidArgumentException;
  * country gets no storefront, and a record is written once: a later change of the settings never rewrites what an order was sold in. An order
  * with no record is read as an order of the default storefront in the platform's own currency settings, as every order was before.
  *
- * The order's record is then copied onto the money rows that belong to it (D1-06) by {@see stampMoneyRows()}, so a line, a payment transaction
- * or a refund carries the currency of its own amount and no reader has to ask the settings a second time.
+ * The order's record is then copied onto the money rows that belong to it (D1-06, d:144) by {@see stampMoneyRows()}, so a line, its tax, a
+ * payment transaction, an expense of its settlement or a refund carries the currency of its own amount and no reader has to ask the settings a
+ * second time.
  */
 #[Singleton]
 final class OrderStorefrontSnapshot
@@ -31,7 +33,22 @@ final class OrderStorefrontSnapshot
     private const RATE = 'currency_rate';
 
     /** The tables whose rows hold an amount of one order, and so are counted in that order's own currency. */
-    public const MONEY_ROW_TABLES = ['order_details', 'order_transactions', 'refund_requests', 'refund_transactions'];
+    public const MONEY_ROW_TABLES = [
+        'order_details',
+        'order_transactions',
+        'refund_requests',
+        'refund_transactions',
+        'transactions',
+        'order_taxes',
+        'order_details_rewards',
+        'order_edit_histories',
+    ];
+
+    /** What a sale has written by the time its order can say what it was sold in: its lines, the tax of each and each one's share of a coupon. */
+    private const TABLES_A_SALE_WRITES = ['order_details', 'order_taxes', 'order_details_rewards'];
+
+    /** The rows that hold money, in a table where not all of them do: a reward is a share of a coupon or a number of points, and points have no currency. */
+    private const ROWS_THAT_HOLD_MONEY = ['order_details_rewards' => ['reward_type' => 'coupon']];
 
     /** How long a "no" is remembered, so a worker started before the migration notices it without a restart. A "yes" lasts for the process. */
     private const NEGATIVE_ANSWER_SECONDS = 30;
@@ -81,7 +98,7 @@ final class OrderStorefrontSnapshot
 
     private function currencyOf(string $country): ?Currency
     {
-        $requestCountry = StorefrontCatalog::country();
+        $requestCountry = StorefrontCatalog::storefront();
 
         return $requestCountry === null || $requestCountry === $country ? $this->storefrontCurrency->currencyOfSales($country) : null;
     }
@@ -110,31 +127,65 @@ final class OrderStorefrontSnapshot
      * It must be called AFTER {@see record()} has stamped the order: the lines of an order are saved before the order can be read for the one
      * country they belong to, so a line asked at the moment it is inserted would find the order still empty and record nothing. Only rows that
      * carry no currency yet are written, so calling it twice, or again after a retried transaction, records the same thing once.
+     *
+     * @return int how many rows were given their currency
      */
-    public function stampMoneyRows(string $table, int|string $orderId): void
+    public function stampMoneyRows(string $table, int|string $orderId): int
     {
         if (!in_array($table, self::MONEY_ROW_TABLES, true)) {
             throw new InvalidArgumentException($table . ' does not hold the money rows of an order.');
         }
 
+        return $this->stamp(tables: [$table], orderId: $orderId);
+    }
+
+    /**
+     * {@see stampMoneyRows()} for every row a sale, or an edit of one, has just written: its lines, the tax of each and each one's share of a
+     * coupon. They are all saved before their order can be read for the one country it was sold in, so they take its currency together.
+     */
+    public function stampTheRowsOfASale(int|string $orderId): void
+    {
+        $this->stamp(tables: self::TABLES_A_SALE_WRITES, orderId: $orderId);
+    }
+
+    /** The rows of one of these tables that hold money, whichever order they belong to. */
+    public static function moneyRowsIn(string $table): Builder
+    {
+        return DB::table($table)->where(self::ROWS_THAT_HOLD_MONEY[$table] ?? []);
+    }
+
+    /** @param list<string> $tables */
+    private function stamp(array $tables, int|string $orderId): int
+    {
         // Both columns, not just the one that is read back: SQLite appends them in two statements, so a
         // migration that stopped between them would leave a table this could write a code to and not a
         // rate, and a throw here would roll back the checkout that is placing the order.
-        if (!$this->columnExists(table: $table, column: self::CURRENCY) || !$this->columnExists(table: $table, column: self::RATE)) {
-            return;
+        $tables = array_filter(
+            $tables,
+            fn (string $table): bool => $this->columnExists(table: $table, column: self::CURRENCY) && $this->columnExists(table: $table, column: self::RATE),
+        );
+
+        if ($tables === []) {
+            return 0;
         }
 
         $order = DB::table('orders')->where('id', $orderId)->first([self::CURRENCY, self::RATE]);
         $code = $order === null ? null : $order->{self::CURRENCY};
 
         if (!is_string($code) || trim($code) === '') {
-            return;
+            return 0;
         }
 
-        DB::table($table)->where('order_id', $orderId)->whereNull(self::CURRENCY)->update([
-            self::CURRENCY => $code,
-            self::RATE => $order->{self::RATE},
-        ]);
+        $stamped = 0;
+
+        foreach ($tables as $table) {
+            $stamped += DB::table($table)->where(self::ROWS_THAT_HOLD_MONEY[$table] ?? [])->where('order_id', $orderId)->whereNull(self::CURRENCY)->update([
+                self::CURRENCY => $code,
+                self::RATE => $order->{self::RATE},
+            ]);
+        }
+
+        return $stamped;
     }
 
     /**

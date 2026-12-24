@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\StaffCountryCompanyRowScope;
 use App\Services\OperationalCosts\Support\Money;
 use Illuminate\Database\Eloquent\Model;
 
@@ -36,6 +37,7 @@ class OdooReconciliation extends Model
     protected $casts = [
         'seller_id' => 'integer',
         'odoo_company_id' => 'integer',
+        'legal_entity_id' => 'integer',
         'period_start' => 'date',
         'period_end' => 'date',
         'source_amount' => 'decimal:6',
@@ -45,6 +47,12 @@ class OdooReconciliation extends Model
         'entries_not_posted' => 'integer',
         'odoo_read_at' => 'datetime',
     ];
+
+    /** A restricted employee reads only the rows of their own companies (G1-12). Inert for every request that binds no country, and for every run. */
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new StaffCountryCompanyRowScope());
+    }
 
     /**
      * The ledger against the source, or null when one of them has nothing to say.

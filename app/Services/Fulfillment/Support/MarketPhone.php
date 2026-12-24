@@ -2,6 +2,8 @@
 
 namespace App\Services\Fulfillment\Support;
 
+use App\Services\Storefront\StorefrontCountry;
+
 /**
  * A customer's mobile number in the national form the courier of their own country expects (C-15).
  *
@@ -10,7 +12,8 @@ namespace App\Services\Fulfillment\Support;
  * courier who cannot call the customer. That is right for Saudi Arabia and wrong for the other five markets, where it would hold **every**
  * order: a Kuwaiti mobile is eight digits and has no trunk zero, so it can never match a Saudi pattern.
  *
- * So the rule is per country, read from `gcc.storefronts.phone`, and the Saudi rule is the one that already shipped.
+ * So the rule is per country, read from `gcc.storefronts.phone`, and the Saudi rule is the one that already shipped. A caller that hands
+ * over a storefront's key is answered by the country that storefront stands in: a number belongs to a country and never to a shop.
  *
  * **What is checked, and what deliberately is not.** The country's dialling code and the length of its national number are facts that do
  * not move: eight digits in Kuwait, Bahrain, Qatar and Oman, nine beginning with a five in Saudi Arabia and the Emirates. Which *prefixes*
@@ -83,7 +86,7 @@ final class MarketPhone
             $code = self::defaultCountry();
         }
 
-        $rule = config('gcc.storefronts.phone')[$code] ?? null;
+        $rule = config('gcc.storefronts.phone')[StorefrontCountry::of($code)] ?? null;
 
         if (!is_array($rule) || !isset($rule['country_code'], $rule['national_length'])) {
             return null;

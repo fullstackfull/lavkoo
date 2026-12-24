@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use App\Services\AuditLogger;
 use App\Services\Shipping\ProductDestinationPermission as PermissionReader;
 use App\Services\Shipping\RegulatedShippingGate;
+use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,7 +50,7 @@ class ProductDestinationPermissionController extends Controller
             'countries' => $this->destinations(),
             'ready' => $this->tableReady(),
             'clearanceNeededFor' => $product === null ? [] : $this->clearanceNeededFor((int) $product->id),
-            'mayRecordClearance' => $this->regulated->mayRecordClearance((int) auth('admin')->id()),
+            'mayRecordClearance' => $this->regulated->mayRecordClearance(adminId: (int) auth('admin')->id(), country: $this->countryOf(product: $product)),
         ]);
     }
 
@@ -88,7 +89,7 @@ class ProductDestinationPermissionController extends Controller
         }
 
         $reference = trim((string) ($validated['clearance_reference'] ?? ''));
-        $mayClear = $this->regulated->mayRecordClearance((int) auth('admin')->id());
+        $mayClear = $this->regulated->mayRecordClearance(adminId: (int) auth('admin')->id(), country: $this->countryOf(product: $product));
 
         if ($reference !== '' && !$mayClear) {
             return back()->withErrors(['clearance_reference' => translate('you_are_not_authorised_to_record_a_regulatory_clearance')]);
@@ -154,6 +155,12 @@ class ProductDestinationPermissionController extends Controller
         return DB::table('products')->where('id', $productId)->first(['id', 'name']);
     }
 
+    /** The country a clearance is judged in, which is the one the product is sold from; none while no product is named. */
+    private function countryOf(?object $product): ?string
+    {
+        return $product === null ? null : ProductCountry::ofProduct(productId: $product->id);
+    }
+
     /**
      * The destinations this product needs a clearance for (H1-04), so the screen asks for the reference while a person is granting the
      * permission rather than leaving a refused customer to discover it.
@@ -173,7 +180,7 @@ class ProductDestinationPermissionController extends Controller
     /** The countries this platform serves, which are the only destinations a permission may name. */
     private function destinations(): array
     {
-        return StorefrontResolver::fromConfig()->configuredCountries();
+        return StorefrontResolver::fromConfig()->countriesServed();
     }
 
     private function tableReady(): bool

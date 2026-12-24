@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsPaymentRequestsTable;
 use Tests\TestCase;
 
@@ -140,6 +141,73 @@ class TheIntegrityPanelListsTheMoneyThatDoesNotReconcileTest extends TestCase
         $details = array_column($finding['rows'], 'detail');
         $this->assertContains('No order exists with this id.', $details);
         $this->assertContains('The refund carries no order id at all.', $details);
+    }
+
+    /**
+     * Every word a writer of the platform puts on an order whose money no gateway took: the two checkouts, the three tills and a marketplace.
+     *
+     * @return array<string, array{0: string}>
+     */
+    public static function wordsNoGatewayTookPartIn(): array
+    {
+        return [
+            'cash on delivery, both checkouts' => ['cash_on_delivery'],
+            'a described transfer, both checkouts' => ['offline_payment'],
+            'the wallet, both checkouts' => ['pay_by_wallet'],
+            'cash at a counter' => ['cash'],
+            'a card at a counter' => ['card'],
+            'the wallet at a counter' => ['wallet'],
+            'an order a marketplace was paid for' => ['marketplace_prepaid'],
+        ];
+    }
+
+    #[DataProvider('wordsNoGatewayTookPartIn')]
+    public function test_a_paid_order_no_gateway_took_part_in_is_not_called_paid_with_no_gateway_record_and_a_gateways_is(string $word): void
+    {
+        $this->anOrder(id: 70, reference: null, amount: 100.00, paymentStatus: 'paid', method: $word);
+        $this->anOrder(id: 71, reference: 'ORD-NO-RECORD', amount: 80.00, paymentStatus: 'paid');
+        $this->anOrder(id: 72, reference: 'ORD-RECORDED', amount: 60.00, paymentStatus: 'paid');
+        $this->aCapture(reference: 'ORD-RECORDED', amount: 60.00);
+
+        $finding = $this->finding('paid_without_gateway_record');
+
+        $this->assertSame('ok', $finding['state'], 'the guard must have answered, or this is a reading of nothing');
+        $this->assertSame(['71'], array_column($finding['rows'], 'reference'), "there is no gateway record to look for on an order paid by {$word}");
+    }
+
+    /**
+     * Which orders get a settlement row when they are placed is a question of its own: the wallet of the website's checkout does, and a counter, a
+     * marketplace and the two methods that are settled at the delivery do not.
+     */
+    #[DataProvider('wordsNoGatewayTookPartIn')]
+    public function test_an_order_paid_as_it_was_placed_is_asked_for_its_settlement_row_and_no_other_is(string $word): void
+    {
+        $this->anOrder(id: 73, reference: null, amount: 100.00, paymentStatus: 'paid', method: $word);
+        $this->anOrder(id: 74, reference: 'ORD-NOT-SETTLED', amount: 80.00, paymentStatus: 'paid');
+        $this->anOrder(id: 75, reference: 'ORD-SETTLED', amount: 60.00, paymentStatus: 'paid');
+        $this->aSettlement(orderId: 75, status: 'hold');
+
+        $finding = $this->finding('paid_without_settlement');
+
+        $this->assertSame('ok', $finding['state']);
+        $listed = array_column($finding['rows'], 'reference');
+        sort($listed);
+        $this->assertSame($word === 'pay_by_wallet' ? ['73', '74'] : ['74'], $listed);
+    }
+
+    /** The cash a courier brings back is the money of a cash-on-delivery order and of nothing else, however the order was delivered. */
+    #[DataProvider('wordsNoGatewayTookPartIn')]
+    public function test_only_cash_a_courier_collected_is_asked_for_as_undisbursed(string $word): void
+    {
+        $this->anOrder(id: 76, reference: null, amount: 100.00, paymentStatus: 'paid', method: $word, orderStatus: 'delivered');
+        $this->aSettlement(orderId: 76, status: 'hold');
+        $this->anOrder(id: 77, reference: null, amount: 100.00, paymentStatus: 'paid', method: 'cash_on_delivery', orderStatus: 'delivered');
+        $this->aSettlement(orderId: 77, status: 'disburse');
+
+        $finding = $this->finding('delivered_cod_not_disbursed');
+
+        $this->assertSame('ok', $finding['state']);
+        $this->assertSame($word === 'cash_on_delivery' ? ['76'] : [], array_column($finding['rows'], 'reference'));
     }
 
     public function test_each_of_the_four_findings_reaches_the_operator_with_what_it_means_and_what_to_do(): void
@@ -275,13 +343,13 @@ class TheIntegrityPanelListsTheMoneyThatDoesNotReconcileTest extends TestCase
         return $data['findings'][$key];
     }
 
-    private function anOrder(int $id, string $reference, float $amount, string $paymentStatus): void
+    private function anOrder(int $id, ?string $reference, float $amount, string $paymentStatus, string $method = 'paytabs', string $orderStatus = 'confirmed'): void
     {
         DB::table('orders')->insert([
             'id' => $id,
             'payment_status' => $paymentStatus,
-            'order_status' => 'confirmed',
-            'payment_method' => 'paytabs',
+            'order_status' => $orderStatus,
+            'payment_method' => $method,
             'transaction_ref' => $reference,
             'order_amount' => $amount,
             'paid_amount' => $paymentStatus === 'paid' ? $amount : 0,
@@ -304,6 +372,21 @@ class TheIntegrityPanelListsTheMoneyThatDoesNotReconcileTest extends TestCase
             'transaction_id' => $reference,
             'created_at' => now()->subMinutes($minutesAgo ?? self::SETTLED_LONG_AGO),
             'updated_at' => now()->subMinutes($minutesAgo ?? self::SETTLED_LONG_AGO),
+        ]);
+    }
+
+    private function aSettlement(int $orderId, string $status): void
+    {
+        DB::table('order_transactions')->insert([
+            'order_id' => $orderId,
+            'seller_id' => 1,
+            'seller_is' => 'admin',
+            'order_amount' => 100,
+            'seller_amount' => 100,
+            'received_by' => 'admin',
+            'status' => $status,
+            'created_at' => now()->subMinutes(self::SETTLED_LONG_AGO),
+            'updated_at' => now()->subMinutes(self::SETTLED_LONG_AGO),
         ]);
     }
 
@@ -374,6 +457,10 @@ class TheIntegrityPanelListsTheMoneyThatDoesNotReconcileTest extends TestCase
             $table->decimal('order_amount', 40, 20)->default(0);
             $table->decimal('seller_amount', 40, 20)->default(0);
             $table->decimal('admin_commission', 40, 20)->default(0);
+            // The two the panel reads beside the status. Without them the read of this table failed whole, and the two findings about a settlement
+            // answered "not read" to every case there was.
+            $table->string('received_by');
+            $table->string('delivered_by')->default('admin');
             $table->string('status')->nullable();
             $table->timestamps();
         });

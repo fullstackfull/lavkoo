@@ -15,8 +15,11 @@
                             $secretkey = trim($config->secret_key);
 
                             $detail = trim($payment_data->attribute ?? '');
-                            $order_id = trim($payment_data->attribute_id ?? '');
-                            $amount = number_format($payment_data->payment_amount, 2, '.', '');
+                            $order_id = $payment_data->id;
+                            $amount = number_format(\App\Services\Payments\CurrencyMinorUnit::inWholeUnits(
+                                amount: $payment_data->payment_amount,
+                                currencyCode: $payment_data->currency_code,
+                            ), 2, '.', '');
 
                             $name = $payer->name ?? '';
                             $email = $payer->email ?? '';

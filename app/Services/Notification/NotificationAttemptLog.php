@@ -324,7 +324,7 @@ final class NotificationAttemptLog
             return null;
         }
 
-        $country = strtoupper(trim(StorefrontContext::current()->country));
+        $country = strtoupper(trim(StorefrontContext::current()->storefront));
 
         return preg_match('/^[A-Z]{2}$/', $country) === 1 ? $country : null;
     }

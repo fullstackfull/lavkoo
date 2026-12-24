@@ -115,7 +115,9 @@ class EveryCiIdTheTrackerCitesIsRealAndGreenTest extends TestCase
     // are cited beside their jobs and are not proof by themselves: the two by-design deployment jobs make them conclude `failure`.
     // 2026-12-22, last: 390 -> 395. axis-m:281 names the four jobs that read the newer heads of the hotfix line (134602504342, 134602504271,
     // 134602504178, 134602504192) and axis-m:1172 the run that tested the merge order (44277028272). All five are recorded `success`.
-    private const IDS_COLLECTED = 395;
+    // 2026-12-23: 395 -> 402. axis-d:383 and axis-i:636 were raised to MET on run 51167876264: its six green jobs that read the tests of
+    // the tills and of the marketplaces, and the run itself, whose own conclusion is `failure` and is cited as such.
+    private const IDS_COLLECTED = 402;
 
     private const REPOSITORIES = ['fullstackfull/lavkoo', 'fullstackfull/lavkooapp', 'fullstackfull/lavkooappseller'];
 

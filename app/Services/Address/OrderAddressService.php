@@ -135,8 +135,11 @@ class OrderAddressService
         if (!$locationEdited && array_key_exists('phone', $changes)) {
             $this->addresses->assertPhone(phone: $changes['phone'], country: $current['country'] ?? null, channel: $channel);
         }
+        if (!$locationEdited && array_key_exists('zip', $changes)) {
+            $this->addresses->assertPostalCode(zip: $changes['zip'], country: $current['country'] ?? null);
+        }
         $structured = $locationEdited
-            ? $this->addresses->structuredAttributes(input: $structuredInput + Arr::only($changes, ['city', 'country', 'phone']), channel: $channel, existing: (object) $current, mayKeepSwitchedOffPlace: true)
+            ? $this->addresses->structuredAttributes(input: $structuredInput + Arr::only($changes, ['city', 'country', 'phone', 'zip']), channel: $channel, existing: (object) $current, mayKeepSwitchedOffPlace: true)
             : [];
         $revised = array_merge($current, $changes, $structured);
 

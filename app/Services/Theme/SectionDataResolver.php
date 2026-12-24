@@ -411,7 +411,7 @@ class SectionDataResolver
             // behind only when the active folder holds none at all, and never because the ones it holds
             // happen to point at another country's products. Nothing narrows a request that is bound to
             // no storefront, so for one of those the empty read above has already answered this.
-            $theActiveFolderHoldsBannersThisStorefrontMayNotSee = StorefrontCatalog::country() !== null
+            $theActiveFolderHoldsBannersThisStorefrontMayNotSee = StorefrontCatalog::storefront() !== null
                 && $ofTheType()->where('theme', $activeFolder)->exists();
 
             return $theActiveFolderHoldsBannersThisStorefrontMayNotSee ? $ofTheActiveFolder : $cards()->get();
@@ -894,7 +894,7 @@ class SectionDataResolver
      */
     public function storeStats(): array
     {
-        $market = StorefrontCatalog::country();
+        $market = StorefrontCatalog::storefront();
 
         return $this->safely(fn () => collect([
             'products'   => Product::active()->count(),
@@ -1018,7 +1018,7 @@ class SectionDataResolver
      */
     private function bannersNotOfferedByTheStorefront(array $among): array
     {
-        if (StorefrontCatalog::country() === null || $among === []) {
+        if (StorefrontCatalog::storefront() === null || $among === []) {
             return [];
         }
 

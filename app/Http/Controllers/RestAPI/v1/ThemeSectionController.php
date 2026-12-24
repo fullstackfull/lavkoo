@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\RestAPI\v1;
 
 use App\Http\Controllers\Controller;
+use App\Models\ThemeVersion;
 use App\Services\DeveloperPortal\ApiDoc;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Theme\StorefrontBrand;
@@ -148,7 +149,7 @@ class ThemeSectionController extends Controller
         $type = is_string($type) && $type !== '' ? $type : null;
 
         $previewing = $this->renderer->isPreviewing();
-        $sections = $this->renderer->sectionsFor($page) ?? [];
+        $sections = $this->renderer->sectionsFor($page, ThemeVersion::CHANNEL_APP) ?? [];
 
         if ($type !== null) {
             $sections = array_values(array_filter($sections, fn (array $section) => $section['type'] === $type));

@@ -51,6 +51,22 @@ final class OdooEntryAttribution
         return $named === null ? null : $this->registry->byId($named);
     }
 
+    /**
+     * The accounts whose facts belong in a company's books: the other way round from `ofAccount()`, for a report that has to add up one company's
+     * facts and nobody else's.
+     *
+     * @return list<int>
+     */
+    public function accountsOf(int $entityId): array
+    {
+        return SalesChannelAccount::query()
+            ->withoutGlobalScopes()
+            ->where(LegalEntityRegistry::COLUMN, $entityId)
+            ->pluck('id')
+            ->map(static fn (mixed $id): int => (int) $id)
+            ->all();
+    }
+
     /** Whether a company can be named at all: the registry is on, migrated, and the account table carries the column. */
     public function isRecorded(): bool
     {

@@ -27,7 +27,13 @@ Route::group([
         ->middleware(EnsureStorefrontPermission::for(StorefrontPermissionService::LEGAL_WRITE, StorefrontPermissionService::LEGAL_APPROVE))
         ->name('legal-texts.index');
 
-    Route::middleware([EnsureStorefrontPermission::for(StorefrontPermissionService::LIFECYCLE), 'throttle:30,1,storefront-lifecycle'])->where(['country' => '[A-Za-z]{2}'])->group(function () {
+    // Each step asks for its reason in words, and, where the shop's policy says so, waits for a second person who holds the lifecycle of that
+    // country (G-14). `second_approver` reads one setting and lets the step through while that policy is off, which is how it ships.
+    Route::middleware([
+        EnsureStorefrontPermission::for(StorefrontPermissionService::LIFECYCLE),
+        'throttle:30,1,storefront-lifecycle',
+        'second_approver:store_switch',
+    ])->where(['country' => '[A-Za-z]{2}'])->group(function () {
         Route::post('{country}/ready', [StorefrontLifecycleController::class, 'markReady'])->name('ready');
         Route::post('{country}/activate', [StorefrontLifecycleController::class, 'activate'])->name('activate');
         Route::post('{country}/pause', [StorefrontLifecycleController::class, 'pause'])->name('pause');
@@ -44,6 +50,7 @@ Route::group([
         EnsureStorefrontPermission::for(StorefrontPermissionService::DEFAULT_STOREFRONT),
         'throttle:10,1,storefront-default',
         'admin_step_up',
+        'second_approver:store_switch',
     ])->group(function () {
         Route::post('{country}/default', [StorefrontDefaultController::class, 'change'])->where('country', '[A-Za-z]{2}')->name('default.change');
         Route::post('default/withdraw', [StorefrontDefaultController::class, 'withdraw'])->name('default.withdraw');
@@ -66,8 +73,7 @@ Route::group([
         // own author), so the dual control this criterion also names is what guards it, and asking twice for the same step buys nothing.
         //
         // Inert while `gcc.staff.step_up.enabled` is off, which is how it ships. This screen's publish and revoke forms carry the field
-        // (`<x-k.step-up />`), so it is the first screen of this panel on which that switch can be turned on and the action still works:
-        // the staff-management and role forms, which have carried this middleware since G-14, still have no field.
+        // (`<x-k.step-up />`), as every form that posts to an address with this middleware does.
         Route::middleware('admin_step_up')->group(function () {
             Route::post('legal-texts/{text}/publish', [StorefrontLegalTextController::class, 'publish'])->name('legal-texts.publish');
             Route::post('legal-texts/{text}/revoke', [StorefrontLegalTextController::class, 'revoke'])->name('legal-texts.revoke');

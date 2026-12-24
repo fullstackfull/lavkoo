@@ -365,6 +365,8 @@
                 working: @json(translate('updating_orders')),
                 failed: @json(translate('could_not_update_the_orders')),
                 skipped: @json(translate('skipped')),
+                {{-- Null while no cancellation asks for a reason, and the question is then the one it always was. --}}
+                why: @json(app(\App\Services\Approvals\RefundApproval::class)->aCancellationMayAskWhy() ? translate('type_why_this_order_is_cancelled_its_money_goes_back_to_the_customer') : null),
             };
 
             view.addEventListener('click', function (event) {
@@ -377,7 +379,10 @@
                 // State-changing and hard to walk back: name the count and the target
                 // status before doing it.
                 var status = trigger.getAttribute('data-k-bulk-status');
-                if (!confirm(labels.confirm + ' ' + ids.length + ' ' + labels.orders + '?')) return;
+                var question = labels.confirm + ' ' + ids.length + ' ' + labels.orders + '?';
+                var asksWhy = status === 'canceled' && labels.why !== null;
+                var reason = asksWhy ? prompt(question + '\n' + labels.why) : (confirm(question) ? '' : null);
+                if (reason === null) return;
 
                 trigger.disabled = true;
                 Kohl.toast({title: labels.working, tone: 'neutral', duration: 2000});
@@ -389,7 +394,10 @@
                         'X-Requested-With': 'XMLHttpRequest',
                         'X-CSRF-TOKEN': csrf ? csrf.getAttribute('content') : ''
                     },
-                    body: JSON.stringify({ids: ids, order_status: status})
+                    body: JSON.stringify(Object.assign(
+                        {ids: ids, order_status: status},
+                        asksWhy ? {[@json(\App\Services\Approvals\SecondApprover::REASON_FIELD)]: reason} : {}
+                    ))
                 })
                     .then(function (response) { return response.json(); })
                     .then(function (body) {
@@ -399,7 +407,7 @@
                         Kohl.toast({
                             title: body.message || labels.failed,
                             text: skipped.length
-                                ? labels.skipped + ': #' + skipped.map(function (s) { return s.id; }).join(', #')
+                                ? labels.skipped + ': #' + skipped.map(function (s) { return asksWhy ? s.id + ' ' + s.reason : s.id; }).join(', #')
                                 : null,
                             tone: body.status === 1 ? (skipped.length ? 'warning' : 'success') : 'danger',
                         });

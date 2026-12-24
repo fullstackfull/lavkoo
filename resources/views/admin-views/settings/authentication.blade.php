@@ -79,6 +79,7 @@
                 </div>
             </div>
 
+            <x-k.step-up id="authentication" action="credential_change" />
             <div class="d-flex justify-content-end">
                 <button class="btn btn-primary px-4">{{ translate('save') }}</button>
             </div>

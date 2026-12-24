@@ -31,6 +31,7 @@
                     <x-k.card :title="translate('account_settings')" class="mb-3">
                         @include('admin-views.sales-channels.partials._account-fields', ['creating' => false, 'secretsSet' => $secretsSet])
                     </x-k.card>
+                    <x-k.step-up id="channel-account" action="credential_change" />
                     <button class="btn btn-primary" type="submit">{{ translate('save_settings') }}</button>
                 </form>
             </div>

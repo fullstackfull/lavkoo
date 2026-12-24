@@ -123,6 +123,9 @@ class SiteMapController extends BaseController
     {
         Artisan::call('file:permission');
 
+        // The platform file is the default storefront's, so every address in it is a bare one, whatever address the panel is open at.
+        url()->formatPathUsing(static fn (string $path): string => $path);
+
         $currentTime = Carbon::now();
         $generator = SitemapGenerator::create(url('/'));
         $generator->shouldCrawl(function ($url) {

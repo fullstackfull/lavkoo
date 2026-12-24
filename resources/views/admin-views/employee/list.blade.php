@@ -81,6 +81,7 @@
                                 <form action="{{route('admin.employee.status')}}" method="post" id="employee-id-{{$employee['id']}}-form" class="no-reload-form">
                                     @csrf
                                     <input type="hidden" name="id" value="{{$employee['id']}}">
+                                    <x-k.step-up :id="'employee-status-' . $employee['id']" action="role_change" :form="'employee-id-' . $employee['id'] . '-form'" dialog />
                                     <label class="switcher mx-auto" for="employee-id-{{$employee['id']}}">
                                         <input
                                             class="switcher_input custom-modal-plugin"

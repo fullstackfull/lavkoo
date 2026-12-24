@@ -118,7 +118,7 @@ final class BuyerEchoScrubber
         }
 
         $spellings = [$phone, $digits, '0' . $digits];
-        foreach (StorefrontResolver::fromConfig()->configuredCountries() as $configured) {
+        foreach (StorefrontResolver::fromConfig()->countriesServed() as $configured) {
             $international = MarketPhone::diallingCodeOf($configured) . $digits;
             array_push($spellings, $international, '00' . $international, '+' . $international);
         }

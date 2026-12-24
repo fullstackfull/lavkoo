@@ -19,6 +19,7 @@
                 <form action="{{ route('admin.business-settings.inhouse-shop-temporary-close') }}" method="post"
                     id="shop-availability-status-form" class="no-reload-form">
                     @csrf
+                    <x-k.step-up id="shop-availability" action="store_switch" form="shop-availability-status-form" dialog />
 
                     <div class="row align-items-center">
                         <div class="col-md-8 col-xl-9">

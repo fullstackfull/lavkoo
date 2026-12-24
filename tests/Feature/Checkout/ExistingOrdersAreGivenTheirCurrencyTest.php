@@ -32,6 +32,12 @@ class ExistingOrdersAreGivenTheirCurrencyTest extends TestCase
     /** The riyal's row, which the platform's `system_default_currency` names. */
     private const DEFAULT_CURRENCY_ID = 2;
 
+    /** The migration that gave the last four of the money tables their two columns, later than the first four (d:144). */
+    private const THE_LATER_MIGRATION = 'migrations/2027_03_08_100000_add_order_currency_to_the_rest_of_the_order_money_rows.php';
+
+    /** The tables it reaches. */
+    private const TABLES_STAMPED_LATER = ['transactions', 'order_taxes', 'order_details_rewards', 'order_edit_histories'];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -52,7 +58,7 @@ class ExistingOrdersAreGivenTheirCurrencyTest extends TestCase
     /** The tables an order's money lives in, with no snapshot column on any of them: the platform before GCC-05. */
     private function buildTheOrdersOfAPlatformWithNoCurrencyRecord(): void
     {
-        foreach (['orders', 'order_details', 'order_transactions', 'refund_requests', 'refund_transactions', 'currencies', 'business_settings'] as $table) {
+        foreach (['orders', ...OrderStorefrontSnapshot::MONEY_ROW_TABLES, 'currencies', 'business_settings'] as $table) {
             Schema::dropIfExists($table);
         }
 
@@ -64,12 +70,16 @@ class ExistingOrdersAreGivenTheirCurrencyTest extends TestCase
             $table->timestamps();
         });
 
-        foreach (['order_details', 'order_transactions', 'refund_requests', 'refund_transactions'] as $table) {
-            Schema::create($table, function (Blueprint $blueprint): void {
+        foreach (OrderStorefrontSnapshot::MONEY_ROW_TABLES as $table) {
+            Schema::create($table, function (Blueprint $blueprint) use ($table): void {
                 $blueprint->id();
                 $blueprint->unsignedBigInteger('order_id')->nullable();
                 $blueprint->decimal('amount', 40, 20)->default(0);
                 $blueprint->timestamps();
+
+                if ($table === 'order_details_rewards') {
+                    $blueprint->string('reward_type')->nullable();
+                }
             });
         }
 
@@ -100,6 +110,7 @@ class ExistingOrdersAreGivenTheirCurrencyTest extends TestCase
     {
         (require database_path('migrations/2026_11_26_100000_add_storefront_snapshot_to_orders_table.php'))->up();
         (require database_path('migrations/2026_11_27_100000_add_order_currency_to_order_money_rows.php'))->up();
+        (require database_path(self::THE_LATER_MIGRATION))->up();
     }
 
     private function aSingleCurrencyPlatform(): void
@@ -121,7 +132,8 @@ class ExistingOrdersAreGivenTheirCurrencyTest extends TestCase
         DB::table('orders')->insert(['id' => $id, 'customer_id' => 1, 'order_amount' => $amount, 'created_at' => now()->subYear(), 'updated_at' => now()->subYear()]);
 
         foreach (OrderStorefrontSnapshot::MONEY_ROW_TABLES as $table) {
-            DB::table($table)->insert(['order_id' => $id, 'amount' => $amount, 'created_at' => now()->subYear(), 'updated_at' => now()->subYear()]);
+            DB::table($table)->insert(['order_id' => $id, 'amount' => $amount, 'created_at' => now()->subYear(), 'updated_at' => now()->subYear()]
+                + ($table === 'order_details_rewards' ? ['reward_type' => 'coupon'] : []));
         }
     }
 
@@ -185,8 +197,8 @@ class ExistingOrdersAreGivenTheirCurrencyTest extends TestCase
         $this->assertSame(2, $plan['orders']);
         $this->assertSame('SAR', $plan['currency']);
         $this->assertSame('SA', $plan['country']);
-        // Two orders, one row of each table each: four tables waiting on two rows apiece.
-        $this->assertSame([2, 2, 2, 2], array_values($plan['money_rows']));
+        // Two orders, one row of each table each: eight tables waiting on two rows apiece.
+        $this->assertSame([2, 2, 2, 2, 2, 2, 2, 2], array_values($plan['money_rows']));
         $this->assertNull($this->theOrders()[1]['currency'], 'a plan wrote to the orders');
     }
 
@@ -227,7 +239,7 @@ class ExistingOrdersAreGivenTheirCurrencyTest extends TestCase
 
         $done = $this->backfill()->apply();
 
-        $this->assertSame([1, 1, 1, 1], array_values($done['money_rows']));
+        $this->assertSame([1, 1, 1, 1, 1, 1, 1, 1], array_values($done['money_rows']));
         foreach (OrderStorefrontSnapshot::MONEY_ROW_TABLES as $table) {
             $row = DB::table($table)->where('order_id', 1)->first();
             $this->assertSame('SAR', $row->currency_code, $table . ' did not take the order\'s currency');
@@ -250,6 +262,73 @@ class ExistingOrdersAreGivenTheirCurrencyTest extends TestCase
         $this->assertSame('SAR', $this->theOrders()[2]['currency']);
     }
 
+    /**
+     * The four tables that were given their columns later (d:144) hold rows of orders that had been recorded by then. They take what their order
+     * says -- dinars for a Kuwaiti one, whatever the default market is -- and the order and the amounts stay as they are.
+     */
+    public function test_a_bare_row_of_an_order_that_carries_a_record_takes_the_orders_currency(): void
+    {
+        $this->anOldOrder(1, 100.0);
+        DB::table('orders')->where('id', 1)->update(['storefront_country' => 'KW', 'currency_code' => 'KWD', 'currency_rate' => 1]);
+        foreach (array_diff(OrderStorefrontSnapshot::MONEY_ROW_TABLES, self::TABLES_STAMPED_LATER) as $table) {
+            DB::table($table)->where('order_id', 1)->update(['currency_code' => 'KWD', 'currency_rate' => 1]);
+        }
+
+        $this->assertSame([0, 0, 0, 0, 1, 1, 1, 1], array_values($this->backfill()->plan()['money_rows']), 'the plan does not count the rows it would write');
+
+        $done = $this->backfill()->apply();
+
+        $this->assertSame(0, $done['orders'], 'the order had its record already');
+        $this->assertSame([0, 0, 0, 0, 1, 1, 1, 1], array_values($done['money_rows']));
+        foreach (self::TABLES_STAMPED_LATER as $table) {
+            $row = DB::table($table)->where('order_id', 1)->first();
+            $this->assertSame(['KWD', 1.0, 100.0], [$row->currency_code, (float) $row->currency_rate, (float) $row->amount], $table);
+        }
+        $this->assertSame(0, array_sum($this->backfill()->apply()['money_rows']), 'a second run wrote again');
+    }
+
+    /** A limit holds for the orders whose rows are completed as it does for the orders that are stamped. */
+    public function test_a_limit_completes_the_rows_of_that_many_recorded_orders(): void
+    {
+        foreach ([1, 2] as $id) {
+            $this->anOldOrder($id, 10.0);
+            DB::table('orders')->where('id', $id)->update(['storefront_country' => 'KW', 'currency_code' => 'KWD', 'currency_rate' => 1]);
+        }
+
+        $this->backfill()->apply(limit: 1);
+
+        $this->assertSame(['KWD', null], DB::table('transactions')->orderBy('order_id')->pluck('currency_code')->all());
+    }
+
+    /** A reward is a share of a coupon, which is money, or a number of loyalty points, which has no currency whatever its order was sold in. */
+    public function test_a_reward_of_points_is_given_no_currency(): void
+    {
+        $this->anOldOrder(1, 100.0);
+        DB::table('order_details_rewards')->insert(['order_id' => 1, 'amount' => 40, 'reward_type' => 'loyalty_point']);
+
+        $this->assertSame(1, $this->backfill()->plan()['money_rows']['order_details_rewards']);
+        $this->backfill()->apply();
+
+        $this->assertSame(
+            ['coupon' => 'SAR', 'loyalty_point' => null],
+            DB::table('order_details_rewards')->orderBy('reward_type')->pluck('currency_code', 'reward_type')->all(),
+        );
+        $this->assertSame(0, array_sum($this->backfill()->plan()['money_rows']), 'the points are waited for, and every run would come back to their order');
+    }
+
+    /** Before the later migration has run the four tables are passed by, and the rest of the run is what it was. */
+    public function test_a_table_with_no_columns_yet_is_passed_by(): void
+    {
+        foreach (self::TABLES_STAMPED_LATER as $table) {
+            Schema::table($table, fn (Blueprint $blueprint) => $blueprint->dropColumn(['currency_code', 'currency_rate']));
+        }
+        $this->anOldOrder(1, 100.0);
+
+        $this->assertSame([1, 1, 1, 1, 0, 0, 0, 0], array_values($this->backfill()->plan()['money_rows']));
+        $this->assertSame([1, 1, 1, 1, 0, 0, 0, 0], array_values($this->backfill()->apply()['money_rows']));
+        $this->assertSame('SAR', $this->theOrders()[1]['currency']);
+    }
+
     public function test_a_second_run_records_nothing_further(): void
     {
         $this->anOldOrder(1, 100.0);
@@ -258,7 +337,7 @@ class ExistingOrdersAreGivenTheirCurrencyTest extends TestCase
         $second = $this->backfill()->apply();
 
         $this->assertSame(0, $second['orders']);
-        $this->assertSame([0, 0, 0, 0], array_values($second['money_rows']));
+        $this->assertSame([0, 0, 0, 0, 0, 0, 0, 0], array_values($second['money_rows']));
         $this->assertTrue($second['balances']);
     }
 

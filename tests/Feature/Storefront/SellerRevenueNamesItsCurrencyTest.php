@@ -402,6 +402,32 @@ class SellerRevenueNamesItsCurrencyTest extends TestCase
         $this->assertStringContainsString('badge-soft-success', $card, 'the comparison against the month before is still made: 1,000 against 200');
     }
 
+    /** A shop that sells only in Kuwait: its month stood as so many riyals, in the riyal's decimals and under its sign, above the code KWD (d:146). */
+    public function test_the_dashboard_card_of_a_dinar_shop_is_in_dinars_to_the_fils(): void
+    {
+        DB::table('currencies')->insert(['code' => 'KWD', 'symbol' => 'KD', 'exchange_rate' => 1, 'status' => 1]);
+        $this->aDeliveredSale(orderId: 1, amount: 12.831, currency: 'KWD', on: Carbon::parse('2027-03-12 09:00:00'));
+        $this->aDeliveredSale(orderId: 2, amount: 0.335, currency: 'KWD', on: Carbon::parse('2027-03-13 09:00:00'));
+
+        $card = $this->theRevenueCard();
+
+        $this->assertStringContainsString('13.166KD', $card);
+        $this->assertStringContainsString('<div class="text-muted small">KWD</div>', $card);
+        $this->assertStringNotContainsString('SR', $card, 'and nothing of it is a riyal');
+    }
+
+    /** Beside another currency too, a dinar figure keeps its third decimal and a riyal figure its two. */
+    public function test_the_dashboard_card_prints_each_currency_in_its_own_decimals(): void
+    {
+        $this->aDeliveredSale(orderId: 1, amount: 1000.555, currency: 'SAR', on: Carbon::parse('2027-03-12 09:00:00'));
+        $this->aDeliveredSale(orderId: 2, amount: 12.831, currency: 'KWD', on: Carbon::parse('2027-03-13 09:00:00'));
+
+        $card = $this->theRevenueCard();
+
+        $this->assertStringContainsString('1,000.56 SAR', $card);
+        $this->assertStringContainsString('12.831 KWD', $card);
+    }
+
     // ---- what the measurement found, and what became of it -------------------------------------------------------------
 
     /**

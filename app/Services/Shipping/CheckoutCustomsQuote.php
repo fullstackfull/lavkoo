@@ -3,6 +3,7 @@
 namespace App\Services\Shipping;
 
 use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -91,12 +92,16 @@ final class CheckoutCustomsQuote
         return $default;
     }
 
-    /** @param list<int|string> $cartGroupIds */
+    /**
+     * Both ends are read as countries: the selling market is a storefront, and it may be a second shop in the country it delivers to.
+     *
+     * @param list<int|string> $cartGroupIds
+     */
     private function crossesABorder(array $cartGroupIds, ?string $destination): bool
     {
-        $to = strtoupper(trim((string) $destination));
+        $to = StorefrontCountry::of((string) $destination);
 
-        return $to !== '' && $this->sellingMarket($cartGroupIds) !== $to;
+        return $to !== '' && StorefrontCountry::of((string) $this->sellingMarket($cartGroupIds)) !== $to;
     }
 
     /**

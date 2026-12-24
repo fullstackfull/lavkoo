@@ -2122,6 +2122,7 @@
     <span id="message-order-status-paid-first-text"
           data-text="{{ translate("before_delivered_you_need_to_make_payment_status_paid") }}!"></span>
     <span id="order-status-url" data-url="{{route('admin.orders.status')}}"></span>
+    @include('admin-views.order.partials._why-this-order-is-cancelled')
     <span id="payment-status-url" data-url="{{ route('admin.orders.payment-status') }}"></span>
 
     <span id="message-deliveryman-add-success-text"

@@ -3,9 +3,12 @@
 namespace Tests\Feature\Queue;
 
 use App\Console\ScheduleDefinition;
+use App\Services\Staff\StaffMarketScreens;
+use App\Services\Staff\StaffModuleAccess;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Artisan;
 use ReflectionClass;
+use Symfony\Component\Finder\Finder;
 use Tests\TestCase;
 
 /**
@@ -32,9 +35,9 @@ use Tests\TestCase;
  * **Enforced in both directions.** A command added to the schedule fails this test until somebody classifies it; a
  * command removed from the schedule fails it until the entry goes; an entry that claims the market comes from a
  * record must name the file and the token that is its evidence, and that file must still contain it; and an entry
- * that claims no market must not have a market service in the command's own source. The two conditional families
- * (operational costs, MyFatoorah) are enumerated with their switches ON as well as off, so a command behind a
- * switch cannot escape the census by shipping dormant.
+ * that claims no market must not have a market service in the command's own source. The three conditional families
+ * (operational costs, MyFatoorah, the push of the platform owner's alerts) are enumerated with their switches ON as
+ * well as off, so a command behind a switch cannot escape the census by shipping dormant.
  *
  * **What this does not prove**, and the queue's census says the same of itself: that the market a command's work
  * ends up in is the RIGHT one. That is `QueuedWorkRunsInTheMarketOfItsRecordTest`'s and the per-family suites'.
@@ -247,6 +250,10 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
             'reason' => 'Every buy-now-pay-later attempt records the market it was started in, is asked about through the merchant account its own payment is stamped with, and has its order built inside that market by the payment\'s success hook. One sweep takes the attempts of every market, and each of them is answered in its own.',
             'evidence' => ['app/Services/Payments/Bnpl/BnplPaymentStart.php', 'storefront_country'],
         ],
+        'gcc:platform-admin:alerts:push' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'It tells the platform owner\'s operators of the alerts of every market in one pass, from `PlatformAlertService::forMarkets()` over the whole list of markets. Each alert names the one market it is about and is sent to the topic of that market and no other, and who is on a topic is decided by the grant: a run bound to one market would leave the operators of the other five untold.',
+        ],
     ];
 
     /**
@@ -259,6 +266,7 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
         'myfatoorah.enabled' => true,
         'myfatoorah.schedule_enabled' => true,
         'gcc.payments.bnpl.mode' => 'prepared',
+        'gcc.platform_admin.alerts.push.enabled' => true,
     ];
 
     /** The closure on the schedule, which runs no command and is named instead. */
@@ -329,7 +337,7 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
         sort($onlyWithASwitch);
 
         $this->assertSame(
-            ['costs:accrue-storage', 'costs:refresh', 'myfatoorah:reconcile', 'payments:reconcile-bnpl'],
+            ['costs:accrue-storage', 'costs:refresh', 'gcc:platform-admin:alerts:push', 'myfatoorah:reconcile', 'payments:reconcile-bnpl'],
             $onlyWithASwitch,
             'the commands that only exist with a switch on are the four on record; a fifth is a command that would escape a census taken as shipped',
         );
@@ -592,6 +600,15 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
      */
     private const READERS_WHOSE_NAME_IS_COMMON_PROPERTY = ['statusOf'];
 
+    /**
+     * The one class the scan does not follow. It says whose a screen of the panel is, for the request that opens it, and names every screen to do so.
+     *
+     * `ThemePermissionService` asks it which theme a request works on, and a command that publishes a theme or draws a storefront reaches that service.
+     * Followed through it, `commerce:campaigns-tick` and `theme:publish-due` would be said to consult the pause because the cart marketing screen does.
+     * Without the modules a panel route names, the service answers before it asks; that is asserted below, with the list of who else names the class.
+     */
+    private const WHOSE_A_SCREEN_IS = StaffMarketScreens::class;
+
     /** The class the readers belong to: a chain that calls a common-named one names this too, as an import, a type or a `::`. */
     private const THE_LIFECYCLE = 'StorefrontLifecycle';
 
@@ -605,8 +622,8 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
      * `AbandonedCartService`, and `MarketingStopAbandonedCartTest` had been driving it in all three pause modes since I1-07.2. So the
      * census asserted a gap that the suite beside it disproved, and the assertion passed because it looked in the wrong file.
      *
-     * The measured answer is SIX of the thirty-nine (the thirty-ninth is `payments:reconcile-bnpl`, D2-09), through two gates. The register is
-     * enforced in both directions: a command that
+     * The measured answer is SIX of the forty (the last two are `payments:reconcile-bnpl`, D2-09, and `gcc:platform-admin:alerts:push`, L-16),
+     * through two gates. The register is enforced in both directions: a command that
      * starts consulting the pause fails this test until it is entered, and an entry naming a command that does not fails until it goes.
      */
     public function test_which_scheduled_commands_consult_the_market_pause_is_measured_through_what_they_call(): void
@@ -628,13 +645,13 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
         );
     }
 
-    /** The other thirty-three run whether their market is paused or not, which is the half the tracker rows that cite this census are about. */
+    /** The other thirty-four run whether their market is paused or not, which is the half the tracker rows that cite this census are about. */
     public function test_the_other_scheduled_commands_run_whether_their_market_is_paused_or_not(): void
     {
         $doNot = array_values(array_diff($this->scheduledCommands(), array_keys(self::WHICH_COMMANDS_CONSULT_THE_PAUSE)));
 
         $this->assertCount(6, self::WHICH_COMMANDS_CONSULT_THE_PAUSE, 'the count the tracker rows quote');
-        $this->assertCount(33, $doNot, 'the schedule has changed size: this count is what the tracker rows quote');
+        $this->assertCount(34, $doNot, 'the schedule has changed size: this count is what the tracker rows quote');
 
         foreach ($doNot as $command) {
             $this->assertSame(
@@ -646,7 +663,7 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
     }
 
     /**
-     * WHAT THIS SCAN DOES NOT SAY, stated here rather than left for a reader to assume: that the thirty-three CANNOT reach the pause.
+     * WHAT THIS SCAN DOES NOT SAY, stated here rather than left for a reader to assume: that the thirty-four CANNOT reach the pause.
      *
      * The closure follows what a class NAMES. A marketplace connector is chosen per channel at runtime, so `channels:sync`,
      * `channels:publish` and the rest reach `ChannelHttp` -- and therefore the same per-market stop -- through a client this scan cannot
@@ -768,6 +785,27 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
         }
     }
 
+    /** Stopping at that class is right only while nothing asks it outside a request for a screen: a file that starts to name it has to be read. */
+    public function test_whose_a_screen_is_is_asked_only_of_a_request_for_one(): void
+    {
+        $askers = [];
+        foreach ((new Finder())->files()->in(app_path())->name('*.php') as $file) {
+            if ($file->getBasename('.php') !== class_basename(self::WHOSE_A_SCREEN_IS)
+                && str_contains($this->withoutComments($file->getContents()), class_basename(self::WHOSE_A_SCREEN_IS))) {
+                $askers[] = $file->getRelativePathname();
+            }
+        }
+        sort($askers);
+
+        $this->assertSame(['Http/Middleware/ModulePermissionMiddleware.php', 'Services/Theme/ThemePermissionService.php'], $askers);
+        $this->assertSame([], StaffModuleAccess::modulesOf(request: request()), 'a command serves no route of the panel');
+        $this->assertMatchesRegularExpression(
+            '/if \(StaffModuleAccess::modulesOf\(request: \$request\) === \[\]\) \{\s+return [^;]+;\s+\}\s+\$named = StaffMarketScreens::/',
+            (string) file_get_contents(app_path('Services/Theme/ThemePermissionService.php')),
+            'and the service answers a request without one before it asks whose the screen is',
+        );
+    }
+
     /** Every file an entry names is really in that command's chain and its code really reaches the pause: an entry cannot cite a file at random. */
     public function test_each_entry_names_the_files_the_pause_is_actually_reached_through(): void
     {
@@ -826,6 +864,8 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
      * one step short of the decision. Comments are stripped with PHP's own tokeniser before names are read, so a class a docblock
      * MENTIONS is not followed: a mention is not a call, and this suite has been caught by its own explanations before.
      *
+     * It stops at {@see self::WHOSE_A_SCREEN_IS}, which is asked about a request for a screen of the panel, and a command has none.
+     *
      * Followed only into `app/` and `Modules/`: a framework class is not where this platform decides about a market, and following vendor
      * would walk the world.
      */
@@ -856,7 +896,7 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
             $seen[$file] = true;
 
             foreach ($this->classesNamedIn((string) file_get_contents($file)) as $class) {
-                $next = $this->fileOfOurOwn($class);
+                $next = $class === self::WHOSE_A_SCREEN_IS ? null : $this->fileOfOurOwn($class);
 
                 if ($next !== null && !isset($seen[$next])) {
                     $queue[] = $next;

@@ -1,6 +1,9 @@
 {{--
     The structured Saudi address fields: region, city, district and National Address.
 
+    While `address.other_markets_places` is on, an address in one of the other five markets that has places in the list is asked for its region and
+    city here too, from that market's own list; it has no district and no National Address to give.
+
     Parameters (all optional):
       $address          the saved address (object or array) to preselect, e.g. when editing
       $ui               'bs4' (storefront, vendor) or 'bs5' (admin): only decides the form classes
@@ -30,6 +33,7 @@
 
     $catalog = app(AddressCatalog::class);
     $regions = $catalog->regions();
+    $marketsWithPlaces = config('address.other_markets_places', false) ? AddressCountry::spellingsOf($regions->pluck('country_code')->unique()->all()) : [];
     $selectedRegionId = (int) data_get($address, 'region_id', 0);
     $selectedCity = ($cityId = (int) data_get($address, 'city_id', 0)) > 0 ? $catalog->city($cityId) : null;
     $locale = app()->getLocale();
@@ -38,7 +42,8 @@
      data-locale="{{ $locale }}"
      data-cities-url="{{ route('address.cities') }}"
      data-saudi-values="{{ json_encode(['SA', 'KSA', AddressCountry::LEGACY_NAME, 'السعودية', 'المملكة العربية السعودية']) }}"
-     data-ua-country-selector="{{ $countrySelector }}"
+     data-ua-country-selector="{{ $countrySelector }}"@if($marketsWithPlaces !== []) data-ua-markets="{{ json_encode($marketsWithPlaces) }}"@endif
+
      data-text-empty="{{ translate('address_no_cities_found') }}"
      data-text-loading="{{ translate('address_loading') }}"
      data-text-failed="{{ translate('address_city_load_failed') }}"
@@ -50,7 +55,7 @@
     @if($notice)
         <div class="alert alert-warning ua-notice py-2 px-3 fs-12" role="alert" data-ua-saudi>{{ $notice }}</div>
     @endif
-    <div class="{{ $groupClass }}" data-ua-saudi>
+    <div class="{{ $groupClass }}" data-ua-saudi{{ $marketsWithPlaces === [] ? '' : ' data-ua-place' }}>
         <label class="{{ $labelClass }}" for="{{ $idPrefix }}-region-input">{{ translate('address_region') }}@if($required) <span class="text-danger" aria-hidden="true">*</span>@endif</label>
         <div data-ua-combobox>
             <input type="text" class="form-control" id="{{ $idPrefix }}-region-input" data-ua-region-input data-ua-always hidden
@@ -60,12 +65,12 @@
         <select class="form-control" id="{{ $idPrefix }}-region" name="{{ $namePrefix }}region_id" data-ua-region @if($required) required @endif>
             <option value="">{{ translate('address_choose_region') }}</option>
             @foreach($regions as $region)
-                <option value="{{ $region->id }}" data-name-ar="{{ $region->name_ar }}" data-name-en="{{ $region->name_en }}" @selected($region->id === $selectedRegionId)>{{ $region->name() }}</option>
+                <option value="{{ $region->id }}" data-name-ar="{{ $region->name_ar }}" data-name-en="{{ $region->name_en }}"@if($marketsWithPlaces !== []) data-country="{{ $region->country_code }}"@endif @selected($region->id === $selectedRegionId)>{{ $region->name() }}</option>
             @endforeach
         </select>
     </div>
 
-    <div class="{{ $groupClass }}" data-ua-saudi>
+    <div class="{{ $groupClass }}" data-ua-saudi{{ $marketsWithPlaces === [] ? '' : ' data-ua-place' }}>
         <label class="{{ $labelClass }}" for="{{ $idPrefix }}-city-input">{{ translate('address_city') }}@if($required) <span class="text-danger" aria-hidden="true">*</span>@endif</label>
         <div data-ua-combobox>
             <input type="text" class="form-control" id="{{ $idPrefix }}-city-input" data-ua-input data-ua-always @if($required) data-ua-required aria-required="true" @endif

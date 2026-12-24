@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Storefront;
 use App\Http\Requests\Admin\Storefront\StorefrontLifecycleRequest;
 use App\Services\Storefront\StorefrontAdminBoard;
 use App\Services\Storefront\StorefrontLifecycle;
+use App\Services\Storefront\StorefrontPermissionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -23,7 +24,10 @@ class StorefrontLifecycleController extends StorefrontAdminController
     public function index(): View
     {
         return view('admin-views.storefronts.index', [
-            'storefronts' => $this->board->rows(),
+            'storefronts' => array_values(array_filter(
+                $this->board->rows(),
+                static fn (array $storefront): bool => StorefrontPermissionService::canRead(country: $storefront['country']),
+            )),
             'storefrontsAreOn' => $this->board->storefrontsAreOn(),
             'modes' => StorefrontLifecycle::MODES,
         ]);

@@ -2,8 +2,10 @@
 
 namespace App\Models\Builders;
 
+use App\Casts\CredentialSet;
 use App\Services\AuditLogger;
 use App\Services\AuditTrail;
+use App\Services\Settings\StoredCredentials;
 use App\Services\Staff\SensitiveAdminAction;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -110,7 +112,7 @@ class AuditedBuilder extends Builder
             $existing = $this->clone()->where($attributes)->first();
             $result = $this->toBase()->updateOrInsert(
                 $attributes,
-                is_callable($values) ? $values : $this->encodedForTheQueryBuilder($values),
+                is_callable($values) ? $values : $this->encodedForTheQueryBuilder(values: $values, named: $attributes),
             );
 
             $resolved = is_callable($values) ? [] : $values;
@@ -169,17 +171,26 @@ class AuditedBuilder extends Builder
      * So the cast the model declares is applied here, where the write leaves Eloquent. A value that is already text is left exactly as it
      * is, so a caller that encoded the blob itself does not get it encoded twice, and a column with no such cast is never touched.
      *
+     * A set of credentials is the one value whose TEXT is not left as it is while the encryption is on (G-16): the software update and the
+     * SMS request encode their set themselves, and left alone they would put the credentials back in plain text.
+     *
      * @param  array<string, mixed>  $values
+     * @param  array<string, mixed>  $named  the columns that say which row it is, where the values do not
      * @return array<string, mixed>
      */
-    private function encodedForTheQueryBuilder(array $values): array
+    private function encodedForTheQueryBuilder(array $values, array $named = []): array
     {
         $casts = $this->model->getCasts();
+        $gateway = $values['key_name'] ?? $named['key_name'] ?? null;
 
         foreach ($values as $column => $value) {
             $cast = $casts[$column] ?? null;
 
-            if (is_array($value) && in_array($cast, ['array', 'json', 'object', 'collection'], true)) {
+            if ($cast === CredentialSet::class && is_string($value)) {
+                $values[$column] = app(StoredCredentials::class)->encodeText(text: $value, gateway: $gateway);
+            } elseif ($cast === CredentialSet::class && is_array($value)) {
+                $values[$column] = app(StoredCredentials::class)->encode(set: $value, gateway: $gateway);
+            } elseif (is_array($value) && in_array($cast, ['array', 'json', 'object', 'collection'], true)) {
                 $values[$column] = json_encode($value);
             }
         }
@@ -252,14 +263,15 @@ class AuditedBuilder extends Builder
         // Name the row by what a reader recognises — `mail_config`, not id 412. The identity comes
         // from the row itself where one was read, and from the values otherwise.
         $named = $identity instanceof Model ? $identity->getAttributes() : $identity;
-        $context = AuditTrail::context($model->newInstance($named, true));
+        $row = $model->newInstance($named, true);
 
         app(AuditLogger::class)->record(
             action: $action,
             subject: $key === null ? null : ['type' => get_class($model), 'id' => $key],
             before: $before === [] ? null : $before,
             after: $after === [] ? null : AuditTrail::summarise($after),
-            context: array_merge($context, $extraContext ?? []) ?: null,
+            context: array_merge(AuditTrail::context($row), $extraContext ?? []) ?: null,
+            country: AuditTrail::market($row),
         );
     }
 }

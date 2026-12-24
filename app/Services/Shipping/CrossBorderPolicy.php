@@ -15,7 +15,8 @@ use Illuminate\Support\Facades\Schema;
  * regulator rather than by a test.
  *
  * It ships CLOSED: the list of pairs is empty, so a storefront sells inside its own country and nowhere else. A source selling into its
- * own country is always open and needs no entry, because that is not a cross-border sale.
+ * own country is always open and needs no entry, because that is not a cross-border sale. Both ends are COUNTRIES: a storefront is read as
+ * the country it stands in ({@see DestinationCountryCode}), so every shop of one country sells there and into the pairs opened for it.
  *
  * Three things decide one pair, in this order:
  *
@@ -91,7 +92,7 @@ final class CrossBorderPolicy
         $from = DestinationCountryCode::of($source) ?? StorefrontResolver::fromConfig()->defaultCountry();
         $open = [];
 
-        foreach (StorefrontResolver::fromConfig()->configuredCountries() as $country) {
+        foreach (StorefrontResolver::fromConfig()->countriesServed() as $country) {
             if (self::allows($from, $country)) {
                 $open[] = $country;
             }

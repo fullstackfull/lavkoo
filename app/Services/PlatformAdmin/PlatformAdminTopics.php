@@ -2,6 +2,8 @@
 
 namespace App\Services\PlatformAdmin;
 
+use App\Models\PlatformAdminGrant;
+
 /**
  * The names of the topics a platform admin's device may be subscribed to (L-16). The SERVER names them and a device never asks for one.
  *
@@ -9,7 +11,8 @@ namespace App\Services\PlatformAdmin;
  *
  *  - a topic is derived from what the admin's GRANT allows: one per market they may see, and one for the level they hold. A device of a
  *    restricted viewer is subscribed to their own markets and to nothing else, so a market they may not see cannot reach their phone even by
- *    push -- which is the one channel that arrives without a request to check;
+ *    push -- which is the one channel that arrives without a request to check. The alerts raised from a market's health have a topic of their own beside
+ *    the market's, for a grant that holds `health`: the list of alerts withholds them from one that does not, and a push has to withhold the same;
  *  - every name starts with `lavkoo_pa_`, a prefix no other part of this platform uses, and the names of the topics this platform already
  *    publishes to sellers, customers and marketing are listed here so that a test can say the two sets are disjoint. A topic the admin shell
  *    shared with the seller app would mean a seller's phone receiving a platform alert, or an admin receiving a maintenance notice meant for
@@ -19,6 +22,8 @@ final class PlatformAdminTopics
 {
     /** The prefix of every admin topic. Nothing else on this platform publishes to a topic beginning with it. */
     public const PREFIX = 'lavkoo_pa_';
+
+    private const OF_HEALTH = '_health';
 
     /**
      * The topics this platform publishes to somebody who is NOT a platform admin. No admin topic may equal one of these, and the test that says
@@ -39,19 +44,38 @@ final class PlatformAdminTopics
     }
 
     /**
-     * The topics for this principal: one per market their grant allows, and one for their level.
+     * The topics for this principal: one for their level, and for each market their grant allows one of the market and, with `health`, one of its health.
+     * A grant that does not hold `alerts` hears of none, as it is shown none.
      *
      * @return list<string>
      */
     public function forPrincipal(PlatformAdminPrincipal $principal): array
     {
-        $topics = [self::PREFIX . 'level_' . $principal->level()];
+        if (!$principal->can('alerts')) {
+            return [];
+        }
+
+        $topics = [self::ofLevel(level: $principal->level())];
 
         foreach ($principal->markets as $market) {
-            $topics[] = self::PREFIX . strtolower($market);
+            $topics[] = self::ofMarket(market: $market);
+            if ($principal->can(PlatformAdminGrant::CAPABILITY_HEALTH)) {
+                $topics[] = self::ofMarket(market: $market, health: true);
+            }
         }
 
         return array_values(array_unique($topics));
+    }
+
+    /** The topic an alert of a market goes to: the market's own, or the one of its health for an alert that is raised from a health figure. */
+    public static function ofMarket(string $market, bool $health = false): string
+    {
+        return self::PREFIX . strtolower($market) . ($health ? self::OF_HEALTH : '');
+    }
+
+    private static function ofLevel(int $level): string
+    {
+        return self::PREFIX . 'level_' . $level;
     }
 
     /** Every topic this platform could name for an admin, for a test that wants to compare the whole set with somebody else's. */
@@ -60,10 +84,11 @@ final class PlatformAdminTopics
         $topics = [];
 
         foreach ($this->markets->codes() as $code) {
-            $topics[] = self::PREFIX . strtolower($code);
+            $topics[] = self::ofMarket(market: $code);
+            $topics[] = self::ofMarket(market: $code, health: true);
         }
 
-        return array_values(array_unique([...$topics, self::PREFIX . 'level_1']));
+        return array_values(array_unique([...$topics, ...array_map(self::ofLevel(...), PlatformAdminGrant::LEVELS_THAT_MAY_BE_GRANTED)]));
     }
 
     /**

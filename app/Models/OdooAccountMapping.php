@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\StaffCountryCompanyRowScope;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -52,6 +53,7 @@ class OdooAccountMapping extends Model
     protected $casts = [
         'seller_id' => 'integer',
         'odoo_company_id' => 'integer',
+        'legal_entity_id' => 'integer',
         'odoo_account_id' => 'integer',
         'odoo_journal_id' => 'integer',
         'odoo_tax_id' => 'integer',
@@ -60,6 +62,12 @@ class OdooAccountMapping extends Model
         'approved_at' => 'datetime',
         'verified_at' => 'datetime',
     ];
+
+    /** A restricted employee reads only the rows of their own companies (G1-12). Inert for every request that binds no country, and for every run. */
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new StaffCountryCompanyRowScope());
+    }
 
     /** An unapproved mapping is never posted through: somebody has to have looked at which account this writes to. */
     public function isApproved(): bool

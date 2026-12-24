@@ -6,6 +6,7 @@ use App\Enums\OperationalCosts\CostComponent;
 use App\Models\OdooPosting;
 use App\Models\OperationalCostEntry;
 use App\Models\OperationalCostReturnDecision;
+use App\Models\Scopes\StaffCountryCompanyRowScope;
 
 /**
  * Reads, from the ledger's own records, what one entry takes back.
@@ -79,10 +80,14 @@ class OdooUndoLinks
      * A POSTED row wins whatever its version, because the question this answers is "is what that entry says in the customer's
      * books?" and a posted row is the one that put it there. Only when none is posted does the newest row speak — it is the one
      * still trying.
+     *
+     * Read for the ENTRY and not for the employee who pressed the button (G1-12): what an entry takes back is the same fact whoever starts the run,
+     * and a queue row outside their companies would otherwise read as one that was never queued.
      */
     private function queueRowFor(int $entryId): ?OdooPosting
     {
-        $rows = OdooPosting::where('source_type', OdooPostingKey::SOURCE_COST_ENTRY)
+        $rows = OdooPosting::withoutGlobalScope(StaffCountryCompanyRowScope::class)
+            ->where('source_type', OdooPostingKey::SOURCE_COST_ENTRY)
             ->where('source_id', $entryId)
             ->orderByDesc('id')
             ->get();

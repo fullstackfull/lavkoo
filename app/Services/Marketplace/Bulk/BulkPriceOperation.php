@@ -64,9 +64,10 @@ class BulkPriceOperation implements BulkOperation
             return ['ok' => false, 'reason' => 'bulk_reason_price_would_be_zero_or_less'];
         }
 
-        $newPrice = round($newPrice, 2);
+        $decimals = productPriceDecimals($product);
+        $newPrice = round($newPrice, $decimals);
         $discount = array_key_exists('discount', $settings) && $settings['discount'] !== null
-            ? round((float) $settings['discount'], 2)
+            ? round((float) $settings['discount'], $decimals)
             : (float) $product->discount;
         $discountType = $settings['discount_type'] ?? $product->discount_type ?? 'flat';
 

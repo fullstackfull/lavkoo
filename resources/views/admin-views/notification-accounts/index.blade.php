@@ -157,6 +157,7 @@
                                         </div>
                                     </div>
                                 </div>
+                                <x-k.step-up :id="'mail-account-' . $row['country']" action="credential_change" />
                                 <button type="submit" class="btn btn-primary mt-3">{{ translate('save') }}</button>
                             </form>
 

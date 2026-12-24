@@ -54,14 +54,14 @@ final class AccountOfThePage
     }
 
     /**
-     * The countries a carrier may have an account of its own for: every configured one, open or not, because an account is prepared before its
+     * The countries a carrier may have an account of its own for: every one the platform has a shop in, open or not, because an account is prepared before its
      * storefront opens. Without markets, or before what an account keeps can be told from another's, only the ones that have one already.
      *
      * @return list<string>
      */
     private static function countries(): array
     {
-        $configured = StorefrontResolver::fromConfig()->configuredCountries();
+        $configured = StorefrontResolver::fromConfig()->countriesServed();
         $mayBeOpened = ProductCountry::isTracked() && FulfillmentSchema::shipmentsNameTheirAccount() && FulfillmentSchema::accountsKeepTheirOwnLists();
 
         return $mayBeOpened ? $configured : array_values(array_intersect($configured, IntegrationSetting::query()->get()->pluck('country')->all()));

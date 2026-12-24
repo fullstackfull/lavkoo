@@ -162,7 +162,7 @@ final class StorefrontBrand
     private function marketKey(?string $country): ?string
     {
         $resolver = StorefrontResolver::fromConfig();
-        $code = strtoupper(trim((string) ($country ?? StorefrontContext::current()->country)));
+        $code = strtoupper(trim((string) ($country ?? StorefrontContext::current()->storefront)));
 
         return $code !== $resolver->defaultCountry() && in_array($code, $resolver->configuredCountries(), true) ? $code : null;
     }

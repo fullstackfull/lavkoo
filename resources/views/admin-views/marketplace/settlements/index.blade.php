@@ -28,6 +28,7 @@
                 <form action="{{ route('admin.marketplace.settlements.toggle-maker-checker') }}" method="post" class="d-flex align-items-center gap-2">
                     @csrf
                     <input type="hidden" name="status" value="{{ $makerChecker ? 0 : 1 }}">
+                    <x-k.step-up id="maker-checker" :asks="$makerChecker" class="flex-grow-1" />
                     <span class="k-badge {{ $makerChecker ? 'k-badge--success' : '' }}">
                         {{ $makerChecker ? translate('enabled') : translate('Disabled') }}
                     </span>
@@ -58,6 +59,7 @@
                             @endif
                         </div>
                     @endforeach
+                    <x-k.step-up id="payment-terms" :asks="$termsAskASecondPerson" class="col-12" />
                     <div class="col-12 d-flex justify-content-end">
                         <button class="btn btn-primary px-4">{{ translate('save') }}</button>
                     </div>

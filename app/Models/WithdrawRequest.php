@@ -14,6 +14,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $delivery_man_id
  * @property int|null $admin_id
  * @property string $amount
+ * @property string|null $currency_code What the amount is counted in, where the wallet it was drawn from had one currency to name.
  * @property int|null $withdrawal_method_id
  * @property array $withdrawal_method_fields
  * @property string|null $transaction_note
@@ -37,6 +38,7 @@ class WithdrawRequest extends Model
         'delivery_man_id',
         'admin_id',
         'amount',
+        'currency_code',
         'withdrawal_method_id',
         'withdrawal_method_fields',
         'transaction_note',

@@ -52,6 +52,7 @@
                             </div>
                             <div class="d-flex gap-2">
                                 <a href="javascript:" class="fs-12 fw-semibold d-flex align-items-end view-btn">{{ translate('View') }} <i class="fi fi-rr-arrow-small-down fs-16 trans3"></i></a>
+                                <x-k.step-up id="mail-smtp-switch" action="credential_change" form="smtp-mail-config-form" dialog />
                                 <label class="switcher">
                                     <input
                                         class="switcher_input custom-modal-plugin"
@@ -215,6 +216,7 @@
                                     </div>
                                 </div>
                             </div>
+                            <x-k.step-up id="mail-smtp" action="credential_change" />
                             <div class="d-flex justify-content-end flex-wrap gap-3 mt-4">
                                 <button type="reset" class="btn btn-secondary w-120 px-4">
                                     {{ translate('reset') }}
@@ -254,6 +256,7 @@
                             </div>
                             <div class="d-flex gap-2">
                                 <a href="javascript:" class="fs-12 fw-semibold d-flex align-items-end view-btn {{ $data_sendgrid['status'] == 1 ? 'active' : '' }}">{{ translate('View') }} <i class="fi fi-rr-arrow-small-down fs-16 trans3"></i></a>
+                                <x-k.step-up id="mail-sendgrid-switch" action="credential_change" form="sendgrid-mail-config-form" dialog />
                                 <label class="switcher">
                                     <input
                                         class="switcher_input custom-modal-plugin"
@@ -416,6 +419,7 @@
                                     </div>
                                 </div>
                             </div>
+                            <x-k.step-up id="mail-sendgrid" action="credential_change" />
                             <div class="d-flex justify-content-end flex-wrap gap-3 mt-4">
                                 <button type="reset" class="btn btn-secondary w-120 px-4">
                                     {{ translate('reset') }}

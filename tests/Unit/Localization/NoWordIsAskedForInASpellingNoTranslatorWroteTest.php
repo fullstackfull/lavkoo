@@ -67,9 +67,14 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      *
      * The 35,998 calls these five directories make are 34,364 handing over one literal, 73 handing over literals inside a
      * conditional, and 1,561 built at runtime. This counts the last group by file and line rather than by call, because that
-     * is the form a reader can open: eleven of those lines hand over two such keys, which is why it is 1,550 and not 1,561.
+     * is the form a reader can open: eleven of those lines hand over two such keys, which is why it was 1,550 and not 1,561.
+     *
+     * One more was decided on 2026-12-22 (g:297): the page of waiting approvals names each field of the change somebody is asked to agree to. The
+     * names come from the closed lists of `App\Services\Approvals`, and which of them a change has is known only when it is asked for, so the key
+     * cannot be written in the page. What this census cannot see of it, {@see EveryWordOfAWaitingChangeHasATextTest} holds: every name on those
+     * lists has a text in each of the seven languages, in the spelling the page asks for.
      */
-    private const CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1550;
+    private const CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1551;
 
     /**
      * The sixteen corrections that reached `resources/views` and never reached the theme copy beside it.

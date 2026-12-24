@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * One device a platform admin receives alerts on (L-16). It belongs to the SESSION that registered it, so it ends when that session does.
@@ -21,7 +22,7 @@ class PlatformAdminDevice extends Model
     /** The platforms a device may say it is. Anything else is not registered. */
     public const PLATFORMS = [self::ANDROID, self::IOS];
 
-    protected $fillable = ['admin_id', 'token_id', 'platform', 'push_token', 'push_token_hash', 'topics', 'last_sent_at'];
+    protected $fillable = ['admin_id', 'token_id', 'platform', 'push_token', 'push_token_hash', 'topics', 'last_sent_at', 'unsettled_at', 'ended_at'];
 
     protected $casts = [
         'admin_id' => 'integer',
@@ -29,6 +30,8 @@ class PlatformAdminDevice extends Model
         'push_token' => 'encrypted',
         'topics' => 'array',
         'last_sent_at' => 'datetime',
+        'unsettled_at' => 'datetime',
+        'ended_at' => 'datetime',
     ];
 
     protected $hidden = ['push_token', 'push_token_hash'];
@@ -51,10 +54,28 @@ class PlatformAdminDevice extends Model
         return is_string($token) && $token !== '' ? $token : null;
     }
 
+    /** The session that registered it. A row whose session has been deleted since has none. */
+    public function session(): BelongsTo
+    {
+        return $this->belongsTo(PlatformAdminToken::class, 'token_id');
+    }
+
     /** @return list<string> */
     public function topicList(): array
     {
         return array_values(array_filter((array) $this->topics, static fn ($topic): bool => is_string($topic) && $topic !== ''));
+    }
+
+    /** Whether the push service has still to take what this row says: until then its topics are the ones the phone may be on. */
+    public function isUnsettled(): bool
+    {
+        return $this->unsettled_at !== null;
+    }
+
+    /** Whether nobody holds this registration any more. Such a row is kept only until its phone is off the topics it names. */
+    public function hasEnded(): bool
+    {
+        return $this->ended_at !== null;
     }
 
     /** The devices of sessions that are still open: a session that was ended, expired or merely went idle is sent nothing. */

@@ -86,6 +86,45 @@ class ReportsAndExportsTest extends PlatformAdminTestCase
         );
     }
 
+    /**
+     * A company is registered once for a country and sells in every shop there, so a second shop is reported under it (a:211). A settlement records its
+     * company and no shop, so what the company settled is one figure for both: it is given once, with the country's own shop, and both reports say so.
+     */
+    public function test_a_second_shop_is_reported_under_its_countrys_company_and_a_settlement_is_given_once(): void
+    {
+        config(['gcc.storefronts.countries.XA' => ['path' => 'sa-outlet', 'currency' => 'SAR', 'active' => true, 'country' => 'SA']]);
+        $this->buildSettlementLedger();
+        $this->settle(reference: 'S-1', entityId: self::SAUDI_COMPANY, currency: 'SAR', net: '900.00', status: 'paid');
+        $this->sell(orderId: 231, market: 'XA', currency: 'SAR', amount: '60.00');
+
+        $saudi = $this->report(market: 'SA')->assertOk()->json('data');
+        $outlet = $this->report(market: 'XA')->assertOk()->json('data');
+
+        $this->assertSame(['id' => self::SAUDI_COMPANY, 'name' => 'Lavkoo Trading Company', 'trade_name' => null], $outlet['legal_entity']);
+        $this->assertSame($saudi['legal_entity'], $outlet['legal_entity']);
+        $this->assertSame(
+            [['currency' => 'SAR', 'legal_entity_id' => self::SAUDI_COMPANY, 'legal_entity' => 'Lavkoo Trading Company', 'orders' => 1, 'gross' => '60.00']],
+            $outlet['sales']['by_currency'],
+            'what it sold is its own',
+        );
+        $this->assertSame(['by_currency' => null, 'reason' => 'settlements_are_reported_with_the_countrys_own_storefront'], $outlet['settlements']);
+        $this->assertSame(['900.00'], array_column($saudi['settlements']['by_currency'], 'net'));
+        $this->assertSame('settled_by_the_company_for_every_storefront_of_its_country', $saudi['settlements']['reason']);
+    }
+
+    /** The same company where the owner reads which markets there are and how one is configured, and none where the country has none. */
+    public function test_a_second_shop_is_listed_and_configured_under_its_countrys_company(): void
+    {
+        config(['gcc.storefronts.countries.XA' => ['path' => 'sa-outlet', 'currency' => 'SAR', 'active' => true, 'country' => 'SA']]);
+        $token = $this->tokenFor(['markets', 'configuration']);
+
+        $listed = array_column($this->getJson(self::PREFIX . '/markets', $this->bearer($token))->assertOk()->json('data.markets'), 'legal_entity', 'code');
+        $configured = $this->getJson(self::PREFIX . '/configuration?market=XA', $this->bearer($token))->assertOk()->json('data.settings.legal_entity');
+
+        $this->assertSame(['Lavkoo Trading Company', 'Lavkoo Trading Company', null], [$listed['SA'], $listed['XA'], $listed['KW']]);
+        $this->assertSame(['id' => self::SAUDI_COMPANY, 'name' => 'Lavkoo Trading Company', 'trade_name' => null], $configured);
+    }
+
     public function test_without_the_settlement_ledger_the_report_says_so_rather_than_reporting_a_zero(): void
     {
         Schema::dropIfExists('vendor_settlements');
@@ -239,7 +278,7 @@ class ReportsAndExportsTest extends PlatformAdminTestCase
             'storefront_country' => $market,
             'currency_code' => $currency,
             'currency_rate' => '1',
-            'legal_entity_id' => $market === 'SA' ? self::SAUDI_COMPANY : null,
+            'legal_entity_id' => in_array($market, ['SA', 'XA'], true) ? self::SAUDI_COMPANY : null,
             'created_at' => '2026-11-16 10:00:00',
             'updated_at' => '2026-11-16 10:00:00',
         ]);

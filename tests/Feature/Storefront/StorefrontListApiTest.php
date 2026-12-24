@@ -108,6 +108,26 @@ class StorefrontListApiTest extends TestCase
             ]);
     }
 
+    /**
+     * `country` is what an app sends back in `X-Storefront`, so a second shop is listed under its own key; which country's regions, phone numbers and wallet its customers
+     * use is a fact of its own. It sells once its own texts are approved: the tax decision it needs is its country's.
+     */
+    public function test_a_second_shop_in_a_country_is_listed_under_its_own_key_with_the_country_it_stands_in(): void
+    {
+        config([
+            'gcc.storefronts.enabled' => true,
+            'gcc.storefronts.countries.XA' => ['path' => 'sa-outlet', 'currency' => 'SAR', 'active' => true, 'country' => 'SA'],
+        ]);
+
+        $listed = collect($this->getJson('/api/v1/storefronts')->assertOk()->json('storefronts'))->keyBy('country');
+        $this->assertSame(['SA', 'sa-outlet', false], [$listed['XA']['stands_in'], $listed['XA']['path'], $listed['XA']['sellable']]);
+        $this->assertArrayNotHasKey('stands_in', $listed['SA'], 'the country\'s own shop is listed as it always was');
+
+        $this->publishRequiredLegalDocuments(country: 'XA');
+
+        $this->assertTrue($this->getJson('/api/v1/storefronts')->assertOk()->json('storefronts.1.sellable'));
+    }
+
     public function test_flag_on_lists_an_active_storefront_as_not_sellable_until_its_legal_documents_are_approved(): void
     {
         config([

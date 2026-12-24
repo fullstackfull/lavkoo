@@ -3,6 +3,7 @@
 namespace App\Services\Payments;
 
 use App\Models\PaymentGatewayAccount;
+use App\Services\Settings\StoredCredentials;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -272,7 +273,9 @@ final class PaymobTransactionInquiry implements GatewayTransactionInquiry
             return null;
         }
 
-        $row = DB::table('addon_settings')->where('key_name', 'paymob_accept')->where('settings_type', 'payment_config')->first();
+        $row = app(StoredCredentials::class)->row(
+            row: DB::table('addon_settings')->where('key_name', 'paymob_accept')->where('settings_type', 'payment_config')->first(),
+        );
         $blob = match ($row->mode ?? null) {
             'live' => $row->live_values ?? null,
             'test' => $row->test_values ?? null,

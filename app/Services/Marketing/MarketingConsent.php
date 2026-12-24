@@ -2,6 +2,8 @@
 
 namespace App\Services\Marketing;
 
+use App\Services\Storefront\StorefrontCountry;
+
 /**
  * The names a consent decision is filed under, in one place, so a sender and the gate can never disagree by a typo.
  *
@@ -97,7 +99,7 @@ final class MarketingConsent
     }
 
     /**
-     * Is this one of the six markets?
+     * Is this one of the six markets, or a second shop in one of them?
      *
      * Asked wherever a market arrives from outside this application — a deployment's own configuration, a token out of
      * an e-mail — because `market` is char(2): a longer value is SILENTLY TRUNCATED by a non-strict MySQL and RAISES
@@ -107,6 +109,6 @@ final class MarketingConsent
      */
     public static function isMarket(string $market): bool
     {
-        return in_array(self::market($market), self::MARKETS, true);
+        return in_array(self::market($market), self::MARKETS, true) || StorefrontCountry::isASecondShop($market);
     }
 }

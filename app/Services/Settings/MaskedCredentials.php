@@ -22,13 +22,17 @@ namespace App\Services\Settings;
  * that came back as the mask is put back from the row it was read from, so saving a form nobody edited changes nothing. A credential the
  * row does not hold is restored as empty rather than as the mask, because the mask is not a secret and must never become one.
  *
- * ## What it does not do
+ * ## A nested value is masked like any other
  *
- * The values stay PLAINTEXT in `addon_settings`. Encrypting them at rest is the other half of G-16 and is not done here: the column holds
- * live credentials on every existing installation, so turning on encryption means rewriting those rows, and a rewrite that goes wrong, or
- * an `APP_KEY` that later changes, locks an operator out of their own payment gateway. That is a migration with an owner's decision in it,
- * not a switch. The per-company accounts of `payment_gateway_accounts` already store ciphertext only
- * ({@see \App\Services\Payments\GatewayAccountSecrets}), which is where this is heading.
+ * A stored set is not always flat: the 019 provider's access key and its expiry live together under `api`. Each value inside such a list is
+ * shown in a field of its own, under the name that posts it back nested (`api[key]`), and masked and restored by its own name -- or because
+ * it stands inside a list whose name is a credential's.
+ *
+ * ## What it says beyond the page
+ *
+ * {@see isCredential()} is the platform's one statement of which value of a gateway's or an SMS provider's set is a credential.
+ * {@see StoredCredentials} encrypts exactly those at rest, and {@see \App\Services\AuditTrail} keeps exactly those out of the trail, whatever
+ * the switch below says: a name added here is covered in all three places.
  *
  * `gcc.staff.credentials.masked` is the switch and it ships OFF: every value is shown exactly as it is shown today and `restore()` hands
  * the submitted set straight back, so not one key of it moves.
@@ -56,7 +60,13 @@ final class MaskedCredentials
         // not contain it. {@see \App\Services\Payments\GatewayAccountSecrets::NAMES} calls it a credential and encrypts it at rest, so
         // the one screen that still renders the legacy blob was showing it in full while the key and the secret beside it were masked.
         'hmac',
+        // Four more that a gateway's own form asks for and none of the words above is in: the code that activates an MTN Cash terminal, the
+        // access code of HyperPay, Amazon and CCAvenue, and the pass phrase Amazon signs with, in both of its spellings.
+        'activation_code', 'access_code', 'pass_phrase', 'passphrase',
     ];
+
+    /** Names that are a credential only when they are the whole name: `mac`, WorldPay's signing secret, is also three letters of `pharmacy`. */
+    private const CREDENTIAL_NAMES = ['mac'];
 
     /**
      * Names that contain one of the parts above and are NOT credentials, so that a form keeps showing what an operator has to read.
@@ -71,22 +81,26 @@ final class MaskedCredentials
         return (bool) config('gcc.staff.credentials.masked', false);
     }
 
-    /** Whether a value stored under this key is a credential rather than configuration an operator reads. */
+    /**
+     * Whether a value stored under this key is a credential rather than configuration an operator reads.
+     *
+     * A field that posts a nested value (`api[key]`) is a credential when any name on its path is one.
+     */
     public function isCredential(string $key): bool
     {
-        $name = strtolower(trim($key));
-
-        if (in_array($name, self::NOT_CREDENTIALS, true)) {
-            return false;
-        }
-
-        foreach (self::CREDENTIAL_NAME_PARTS as $part) {
-            if (str_contains($name, $part)) {
+        foreach (preg_split('/[\[\]]+/', strtolower(trim($key)), flags: PREG_SPLIT_NO_EMPTY) as $name) {
+            if ($this->isCredentialName(name: $name)) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /** Whether there is a credential to hide at all: nothing, an empty text and a yes-or-no are not one. */
+    public function isHeld(mixed $value): bool
+    {
+        return is_scalar($value) && !is_bool($value) && (string) $value !== '';
     }
 
     /**
@@ -97,11 +111,44 @@ final class MaskedCredentials
      */
     public function shown(string $key, mixed $value): mixed
     {
-        if (!$this->isEnabled() || !is_string($value) || $value === '' || !$this->isCredential($key)) {
-            return $value;
+        return $this->isEnabled() ? $this->masked(key: $key, value: $value) : $value;
+    }
+
+    /**
+     * One stored value with every credential in it replaced, whatever the switch says: for a reader that must never keep one.
+     */
+    public function masked(string $key, mixed $value, string $mask = self::MASK, bool $insideACredential = false): mixed
+    {
+        $isCredential = $insideACredential || $this->isCredential(key: $key);
+
+        if (!is_array($value)) {
+            return $isCredential && $this->isHeld(value: $value) ? $mask : $value;
         }
 
-        return self::MASK;
+        foreach ($value as $name => $nested) {
+            $value[$name] = $this->masked(key: (string) $name, value: $nested, mask: $mask, insideACredential: $isCredential);
+        }
+
+        return $value;
+    }
+
+    /**
+     * A stored set as the fields a form prints for it: the set itself while it is flat, and one field for each value of a nested list, under
+     * the name that posts it back nested.
+     *
+     * @param array<array-key, mixed> $set
+     * @return array<array-key, mixed>
+     */
+    public function fields(array $set, string $within = ''): array
+    {
+        $fields = [];
+
+        foreach ($set as $name => $value) {
+            $field = $within === '' ? $name : "{$within}[{$name}]";
+            $fields += is_array($value) ? $this->fields(set: $value, within: (string) $field) : [$field => $value];
+        }
+
+        return $fields;
     }
 
     /**
@@ -116,19 +163,46 @@ final class MaskedCredentials
      */
     public function restore(array $submitted, ?array $stored): array
     {
-        if (!$this->isEnabled()) {
-            return $submitted;
-        }
+        return $this->isEnabled() ? $this->restored(submitted: $submitted, stored: $stored ?? []) : $submitted;
+    }
 
+    /**
+     * @param array<array-key, mixed> $submitted
+     * @param array<array-key, mixed> $stored
+     * @return array<array-key, mixed>
+     */
+    private function restored(array $submitted, array $stored, bool $insideACredential = false): array
+    {
         foreach ($submitted as $key => $value) {
-            if ($value !== self::MASK || !$this->isCredential((string) $key)) {
-                continue;
-            }
+            $kept = $stored[$key] ?? null;
+            $isCredential = $insideACredential || $this->isCredential(key: (string) $key);
 
-            $kept = $stored[(string) $key] ?? null;
-            $submitted[$key] = is_string($kept) ? $kept : '';
+            if (is_array($value)) {
+                $submitted[$key] = $this->restored(submitted: $value, stored: is_array($kept) ? $kept : [], insideACredential: $isCredential);
+            } elseif ($value === self::MASK && $isCredential) {
+                $submitted[$key] = $this->isHeld(value: $kept) ? $kept : '';
+            }
         }
 
         return $submitted;
+    }
+
+    private function isCredentialName(string $name): bool
+    {
+        if (in_array($name, self::NOT_CREDENTIALS, true)) {
+            return false;
+        }
+
+        if (in_array($name, self::CREDENTIAL_NAMES, true)) {
+            return true;
+        }
+
+        foreach (self::CREDENTIAL_NAME_PARTS as $part) {
+            if (str_contains($name, $part)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

@@ -438,7 +438,8 @@ return [
         | a marketplace's (H2-09): the Saudi FDA's list is not the Emirati one, and the same product may need a licence on noon Saudi Arabia and none on noon in the Emirates.
         | The market of a listing is the country the ACCOUNT sells in (`ChannelAccountCountry`: Trendyol names its storefront, noon its country, an Amazon account its
         | marketplace ids), because a regulator cares where a thing is sold. An account that names no country keeps the global and per-channel rules, which is every account of
-        | this installation today.
+        | this installation today. An account of a second shop in a country (an entry of gcc.storefronts.countries that names a `country`) is judged by that COUNTRY's entry; an entry under the
+        | shop's own key is read beside it and only adds, so it may put the shop in `strict` and never out of it.
         |
         | A mode is the most specific one anybody set: (market, channel), then market, then channel, then global -- and a MARKET's beats a CHANNEL's, because a country's
         | regulator outranks a marketplace's policy. The four lists are ADDED together, so naming a market never loses a global rule.

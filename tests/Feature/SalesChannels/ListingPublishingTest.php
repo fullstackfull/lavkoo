@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
 use RuntimeException;
 use Tests\Support\BuildsSalesChannelSchema;
+use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\BuildsStockPools;
 use Tests\Support\CreatesChannelAccounts;
 use Tests\Support\ThrowingListingConnector;
@@ -38,6 +39,7 @@ use Tests\TestCase;
 class ListingPublishingTest extends TestCase
 {
     use BuildsSalesChannelSchema;
+    use BuildsStaffScopeWorld;
     use BuildsStockPools;
     use CreatesChannelAccounts;
 
@@ -785,6 +787,28 @@ class ListingPublishingTest extends TestCase
         $this->assertSame('regulatory_clearance_needs_a_reference', $this->drafts()->recordClearance($draft, '   ', self::CHANNELS_ADMIN)->reason);
         $this->assertNull(ChannelListingDraft::firstOrFail()->regulatory_clearance);
         $this->assertTrue(app(RegulatedProductGate::class)->mayRecordClearance(1), 'the master admin may');
+    }
+
+    /** The clearance is for the listing of one market, so it takes the role the admin holds in the market the account sells in (g:254). */
+    public function test_a_clearance_is_recorded_with_the_role_of_the_market_the_account_sells_in(): void
+    {
+        $draft = $this->readyToSend();
+        $this->regulate();
+        (require database_path('migrations/2026_11_25_100000_add_storefront_country_to_products.php'))->up();
+        $this->runStaffScopeMigration();
+        $this->switchCountryRolesOn();
+        $this->insertStaffRole(id: 90, modules: ['catalog']);
+        $this->giveCountryWithRole(adminId: self::CHANNELS_ADMIN, country: 'SA', roleId: 90);
+        $this->giveCountryWithRole(adminId: self::CHANNELS_ADMIN, country: 'AE', roleId: null);
+
+        $this->artisan('channels:listings --clear-regulated=' . $draft->id . ' --admin=' . self::CHANNELS_ADMIN . ' --reference=SFDA-7')->assertFailed();
+        $this->assertNull(ChannelListingDraft::firstOrFail()->regulatory_clearance, 'the account sells in Saudi Arabia, where their role holds no sales channels');
+
+        DB::table('admin_country_scopes')->where('country', 'SA')->update(['admin_role_id' => null]);
+        $this->artisan('channels:listings --clear-regulated=' . $draft->id . ' --admin=' . self::CHANNELS_ADMIN . ' --reference=SFDA-7')->assertSuccessful();
+        $clearance = ChannelListingDraft::firstOrFail()->regulatory_clearance;
+        $this->assertSame(['SFDA-7', self::CHANNELS_ADMIN], [$clearance['reference'], $clearance['by']]);
+        $this->rollBackStaffScopeMigration();
     }
 
     public function test_a_category_and_a_brand_rule_can_be_set_for_one_channel_only(): void

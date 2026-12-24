@@ -186,7 +186,7 @@
                             </div>
                         @endforeach
                     </div>
-                    <x-k.step-up id="role-add" />
+                    <x-k.step-up id="role-add" action="role_change" />
                     <div class="d-flex justify-content-end ">
                         <button type="submit" class="btn btn-primary">
                             {{ translate('submit') }}
@@ -259,6 +259,7 @@
                                           id="employee-role-status-{{ $role['id'] }}-form" class="no-reload-form">
                                         @csrf
                                         <input type="hidden" name="id" value="{{ $role['id'] }}">
+                                        <x-k.step-up :id="'role-status-' . $role['id']" action="role_change" :form="'employee-role-status-' . $role['id'] . '-form'" dialog />
                                         <label class="switcher mx-auto" for="employee-role-status-{{ $role['id'] }}">
                                             <input
                                                 class="switcher_input custom-modal-plugin"
@@ -291,6 +292,7 @@
                                            data-action="{{ route('admin.custom-role.delete') }}"
                                            title="{{ translate('delete') }}" data-id="{{ $role['id'] }}">
                                             <i class="fi fi-rr-trash"></i>
+                                            <x-k.step-up :id="'role-delete-' . $role['id']" action="role_change" dialog />
                                         </a>
                                     </div>
                                 </td>

@@ -5,6 +5,7 @@ namespace App\Services\Identity;
 use App\Models\User;
 use App\Services\Fulfillment\Support\MarketPhone;
 use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontMarketRows;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -17,9 +18,9 @@ use Illuminate\Support\Facades\DB;
  * **A number with no country code was read as Saudi** -- `SaudiPhone::normalize()` prefixes 966 and judges it by the Kingdom's pattern.
  * For a platform serving one country that is not a guess, it is the fact; for six it is the wrong answer five times out of six, and it
  * would reject a Kuwaiti customer's own eight-digit number at the one place that decides whether they can have an account at all. A
- * number that names no country belongs to the market the REQUEST is in, and to the DEFAULT storefront where a request names none -- the
- * same rule every market-owning row of this platform is read by ({@see StorefrontMarketRows}), so a Saudi installation answers Saudi
- * Arabia exactly as it always has.
+ * number that names no country belongs to the country the REQUEST is served in, and to the DEFAULT storefront's where a request names none
+ * -- the same rule every market-owning row of this platform is read by ({@see StorefrontMarketRows}), so a Saudi installation answers Saudi
+ * Arabia exactly as it always has. Two shops of one country read a number alike, because the numbering plan is the country's.
  *
  * **A second account for the same number was refused only by an exact string.** `unique:users` compares what was typed, so `05XX XXX XXX`,
  * `+9665XX XXX XXX` and `00966 5X XXX XXX` were three different customers with one phone, and whichever row a later sign-in found first
@@ -328,10 +329,10 @@ class CustomerPhone
         return $codes;
     }
 
-    /** The market a number with no country code is attached to: the one being served, or the default storefront. */
+    /** The country a number with no country code is attached to: the one the storefront being served stands in, or the default storefront's. */
     private static function marketBeingServed(?string $servedMarket): string
     {
-        $named = strtoupper(trim((string) ($servedMarket ?? StorefrontCatalog::country())));
+        $named = StorefrontCountry::of((string) ($servedMarket ?? StorefrontCatalog::country()));
 
         return $named === '' ? app(StorefrontMarketRows::class)->defaultCountry() : $named;
     }

@@ -7,6 +7,7 @@ use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Wallet\WalletRowMoney;
+use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\Cache;
 
 if (!function_exists('getActiveCurrencies')) {
@@ -562,6 +563,26 @@ if (!function_exists('withinTheMarketOfProduct')) {
     }
 }
 
+if (!function_exists('productPriceDecimals')) {
+    /**
+     * How many decimals a price of one product keeps when it is worked out — a percentage taken off it, a margin put on its cost (d:146).
+     *
+     * Those of the money `productMoney()` prints the product in, and never fewer than the two the platform has always kept: a dinar price of 12.345
+     * that a seller only meant to put a discount beside came back as 12.35.
+     *
+     * @param object|array<string, mixed>|null $product
+     */
+    function productPriceDecimals(object|array|null $product): int
+    {
+        $currencies = app(StorefrontCurrency::class);
+
+        return withinTheMarketOfProduct(
+            product: $product,
+            callback: static fn (): int => $currencies->decimalsKeptIn($currencies->currencyCodeInForce()),
+        );
+    }
+}
+
 if (!function_exists('withinTheMarketOf')) {
     /**
      * Runs a callback with one market's money in force, or untouched when there is no market to put in force.
@@ -576,6 +597,97 @@ if (!function_exists('withinTheMarketOf')) {
         return is_string($market) && trim($market) !== ''
             ? app(StorefrontCurrency::class)->within(country: $market, callback: $callback)
             : $callback();
+    }
+}
+
+if (!function_exists('withinTheCurrencyOf')) {
+    /**
+     * Runs a callback in one named currency: its sign, and the decimals its coins have.
+     *
+     * For the money of a seller's account, which is kept in the currency it was earned in and belongs to no one order, product or market. The store's
+     * own currency puts nothing in force, and neither does a row that names none: what they print is what the callback alone printed.
+     */
+    function withinTheCurrencyOf(?string $currencyCode, Closure $callback): mixed
+    {
+        $code = strtoupper(trim((string) $currencyCode));
+
+        return $code === '' || $code === getCurrencyCode()
+            ? $callback()
+            : app(StorefrontCurrency::class)->withinCurrency(currencyCode: $code, callback: $callback);
+    }
+}
+
+if (!function_exists('accountMoney')) {
+    /**
+     * One amount of a seller's account — a balance, an entry of the ledger, a payout — in the currency the account keeps it in (K-04.2, d:146).
+     *
+     * An account kept in dinars was printed as the store's own money: 12.345 read "12.35" beside the riyal's sign.
+     */
+    function accountMoney(?string $currencyCode, string|int|float|null $amount = 0): string
+    {
+        return withinTheCurrencyOf(
+            currencyCode: $currencyCode,
+            callback: static fn (): string => setCurrencySymbol(amount: $amount, currencyCode: getCurrencyCode()),
+        );
+    }
+}
+
+if (!function_exists('accountMoneyOfEach')) {
+    /**
+     * One figure of a seller's account in every currency the account holds, side by side and never added. An account with nothing on it is a zero of the
+     * store's own money.
+     *
+     * @param array<string, array<string, float>> $account what `VendorLedger::account()` answers
+     */
+    function accountMoneyOfEach(array $account, string $figure): string
+    {
+        return implode(' · ', array_map(
+            static fn (string|int $code): string => accountMoney(currencyCode: (string) $code, amount: $account[$code][$figure] ?? 0),
+            array_keys($account ?: ['' => []]),
+        ));
+    }
+}
+
+if (!function_exists('amountWithCode')) {
+    /** An amount with the code of its currency after it, to that currency's decimals: "1,234.50 SAR", "12.345 KWD". */
+    function amountWithCode(string|int|float|null $amount, ?string $currencyCode): string
+    {
+        return number_format((float) $amount, app(StorefrontCurrency::class)->decimalsKeptIn($currencyCode)) . ' ' . $currencyCode;
+    }
+}
+
+if (!function_exists('amountOfEach')) {
+    /**
+     * One figure in every currency it was counted in, side by side and never added, for a card that prints an amount with no sign: bare in the store's
+     * own money, as such a card always was, and with the code of each currency where any of them is another. Nothing counted is a zero.
+     *
+     * @param array<string, array<string, float|null>> $byCurrency currency code => named figures
+     */
+    function amountOfEach(array $byCurrency, string $figure): string
+    {
+        $storesOwn = getCurrencyCode();
+        $isTheStoresOwn = array_diff(array_filter(array_keys($byCurrency)), [$storesOwn]) === [];
+        $decimals = app(StorefrontCurrency::class)->decimalsKeptIn($storesOwn);
+
+        return implode(' · ', array_map(
+            static fn (string|int $code): string => $isTheStoresOwn
+                ? number_format((float) ($byCurrency[$code][$figure] ?? 0), $decimals)
+                : amountWithCode($byCurrency[$code][$figure], (string) $code),
+            array_keys($byCurrency ?: ['' => []]),
+        ));
+    }
+}
+
+if (!function_exists('amountInWholeUnits')) {
+    /**
+     * An amount as the pages of the Seller Center print one: in whole riyals, and to the last coin in a currency whose coins are a thousandth. A whole
+     * dinar is worth a dozen riyals, and an order of 12.831 printed as "13" is not the order that was sold.
+     */
+    function amountInWholeUnits(string|int|float|null $amount, ?string $currencyCode): string
+    {
+        $decimals = app(StorefrontCurrency::class)->decimalsKeptIn($currencyCode);
+
+        return number_format((float) $amount, $decimals > 2 ? $decimals : 0);
     }
 }
 
@@ -825,6 +937,14 @@ if (!function_exists('defaultCurrencyDecimalPoints')) {
     function defaultCurrencyDecimalPoints(): int
     {
         return (int) (getWebConfig('decimal_point_settings') ?? 2);
+    }
+}
+
+if (!function_exists('smallestUnitOf')) {
+    /** The smallest sum of money a currency has, which nothing charged in it can be less than: "0.01" of a riyal, "0.001" of a dinar. */
+    function smallestUnitOf(string $currencyCode): string
+    {
+        return (string) BigDecimal::ofUnscaledValue(1, app(StorefrontCurrency::class)->decimalsOf($currencyCode));
     }
 }
 

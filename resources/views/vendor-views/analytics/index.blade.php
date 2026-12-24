@@ -40,7 +40,7 @@
                     <div class="ana-metric"><small>{{ translate('product_views') }}</small><span class="k-num">{{ number_format($data['summary']['product_views']) }}</span></div>
                     <div class="ana-metric"><small>{{ translate('added_to_cart') }}</small><span class="k-num">{{ number_format($data['summary']['cart_adds']) }}</span></div>
                     <div class="ana-metric"><small>{{ translate('orders') }}</small><span class="k-num">{{ number_format($data['summary']['orders']) }}</span></div>
-                    <div class="ana-metric"><small>{{ translate('revenue') }}</small><span class="k-num">{{ number_format($data['summary']['revenue'], 2) }}</span></div>
+                    <div class="ana-metric"><small>{{ translate('revenue') }}</small><span class="k-num">{{ amountOfEach($data['earned'], 'revenue') }}</span></div>
                 </div>
                 <p class="ana-note">
                     {{ translate('these_are_your_products_only_bot_and_staff_traffic_is_excluded_as_it_is_everywhere_else_in_analytics') }}

@@ -54,10 +54,11 @@ use Tests\TestCase;
  *
  * ## The declared departures
  *
- * Nine addresses main serves are not served here, and every one is deliberate; they are in
- * DECLARED_DEPARTURES with the reason. None of the nine could ever be served at all -- a module
- * scaffold's resource routes and one blog POST, each naming a method or a view nobody wrote, so every
- * request to one of them answered 500 ({@see \Tests\Unit\Architecture\EveryRouteCanBeServedTest}).
+ * Ten lines of main are not served here, and every one is deliberate; they are in DECLARED_DEPARTURES
+ * with the reason. Nine of them could never be served at all -- a module scaffold's resource routes and
+ * one blog POST, each naming a method or a view nobody wrote, so every request to one of them answered
+ * 500 ({@see \Tests\Unit\Architecture\EveryRouteCanBeServedTest}). The tenth is still served at its
+ * own address and under its own name, by POST: it writes a private key, and a write is not a link.
  * The test still fails for any other one, which is the point: nothing may quietly stop being served.
  *
  * A route added or removed outside those lists fails this test, and the right answer is then to decide
@@ -95,15 +96,19 @@ class SaudiRouteSurfaceTest extends TestCase
      * Every route this branch adds, written out one by one. A prefix match would let a lane add anything under a folder it had already
      * opened, so each is named and the whole set is compared, which is what makes an undeclared one fail.
      *
-     * TWENTY-ONE. The first eleven are GCC-20 Super Admin LEVEL TWO, built under the owner's authorisation of that level and of that level
+     * TWENTY-EIGHT. The first eleven are GCC-20 Super Admin LEVEL TWO, built under the owner's authorisation of that level and of that level
      * alone: two addresses for each of five functions and one for the sixth, grouped below by the function they serve. Each is a read and
      * a write of one subject, behind its own capability key, its own `platform_admin_level:2` and its own step-up: a support assignment, a
      * stock review that writes no stock, an alert acknowledgement that silences nothing, a market note that changes no setting, three
-     * named operational settings, and the platform's decision about a shop's delegated tasks, which grants no permission.
+     * named operational settings, and the platform's decision about a shop's delegated tasks, which grants no permission. The twelfth is a
+     * READ of level one: the orders, products or shops behind one alert, named to a grant that holds that list's own capability.
      *
-     * The twelfth is the panel till's question about one customer. The NINE after it are D2-09, paying later: two pages a customer is sent
+     * The thirteenth is where the shop sends a LiqPay customer, which main's own route map names and main never registered. The one after it is
+     * the panel till's question about one customer. The NINE after it are D2-09, paying later: two pages a customer is sent
      * to and seven addresses of the operator, for one order and for the payments that need a person. Every one is a 404 while
-     * `gcc.payments.bnpl.mode` is off, which is how it ships ({@see \Tests\Feature\Payments\Bnpl\BnplShipsClosedTest}).
+     * `gcc.payments.bnpl.mode` is off, which is how it ships ({@see \Tests\Feature\Payments\Bnpl\BnplShipsClosedTest}). The next is an
+     * address of the panel that main serves by GET and this branch by POST, and it is in DECLARED_DEPARTURES as well. The last FOUR are the
+     * page of the companies' own gateway accounts (D2-08), which says that accounts per company are off while they are, as they ship.
      *
      * A route that turns up here without being written into this list fails, and the answer then is to decide whether it belongs on the
      * list, not to widen the list to let it through. LEVEL THREE IS NOT AUTHORISED: an address for it would be undeclared here, and that
@@ -112,6 +117,10 @@ class SaudiRouteSurfaceTest extends TestCase
      * @var list<string>
      */
     private const DECLARED_ADDITIONS = [
+        // L-10, what one alert is about. It changes nothing.
+        'GET api/platform-admin/v1/alerts/{id} | platform_admin.alerts.entities',
+        // Where a LiqPay payment starts, by App\Services\Payments\PaymentGatewayCatalog::startRoutes().
+        'GET payment/liqpay/pay | liqpay.pay',
         // L2-1, a support issue assigned to a person who answers for it.
         'GET api/platform-admin/v1/support-issues | platform_admin.support_issues.view',
         'POST api/platform-admin/v1/support-issues/{id}/assignee | platform_admin.support_issues.assign',
@@ -144,14 +153,21 @@ class SaudiRouteSurfaceTest extends TestCase
         'POST admin/orders/pay-later-promises/{attempt}/ask-again | admin.orders.pay-later-promises.ask-again',
         'POST admin/orders/pay-later-promises/{attempt}/cancel | admin.orders.pay-later-promises.cancel',
         'POST admin/orders/pay-later-promises/{attempt}/refund | admin.orders.pay-later-promises.refund',
+        // G-14, the import of the MTN Cash terminal's own keys: the address and the name are main's, the method is not.
+        'POST admin/third-party/payment-method/mtn-cash/import-original-keys | admin.third-party.payment-method.mtn-cash.import-original-keys',
+        // D2-08, the gateway accounts of the companies: a page of its own beside the platform's payment methods.
+        'GET admin/third-party/payment-method/accounts | admin.third-party.payment-method.accounts.index',
+        'POST admin/third-party/payment-method/accounts | admin.third-party.payment-method.accounts.store',
+        'PUT admin/third-party/payment-method/accounts/{account} | admin.third-party.payment-method.accounts.update',
+        'PUT admin/third-party/payment-method/accounts/{account}/status | admin.third-party.payment-method.accounts.status',
     ];
 
     /**
-     * The nine addresses main serves that this branch does not, and why each one is allowed to go. Everything else main serves is still
+     * The ten lines of main that this branch does not serve, and why each one is allowed to go. Everything else main serves is still
      * served, which is what test_no_route_of_the_saudi_platform_has_disappeared asks.
      *
-     * Not one of the nine could ever be served: each names a controller method or a Blade view nobody wrote, so every request any of them
-     * could ever have taken answered 500. That is proved on this tree, before they were removed, by
+     * Not one of the first nine could ever be served: each names a controller method or a Blade view nobody wrote, so every request any of
+     * them could ever have taken answered 500. That is proved on this tree, before they were removed, by
      * {@see \Tests\Unit\Architecture\EveryRouteCanBeServedTest}; nothing in the application names one of these route names, which is proved
      * by {@see \Tests\Unit\Architecture\EveryRouteNameWrittenInThisApplicationIsRegisteredTest}.
      *
@@ -176,6 +192,11 @@ class SaudiRouteSurfaceTest extends TestCase
         // A POST of the blog module's admin routes to `BlogController::sectionView`, a method written nowhere in the module. No screen, no
         // script and no route() call of the panel names it, so every request it could ever have taken answered 500.
         'POST admin/blog/section-view | admin.blog.section-view' => 'removed: no such controller method (500), called by nothing',
+
+        // The import of the MTN Cash terminal's own keys. It stores a private key, so it asks for the password like every credential write of
+        // the panel, and it is sent by the form of its button: a write that answers a GET can be made by a link somebody else wrote.
+        'GET admin/third-party/payment-method/mtn-cash/import-original-keys | admin.third-party.payment-method.mtn-cash.import-original-keys'
+            => 'moved to POST, at the same address and under the same name',
     ];
 
     /** @return list<string> one line per route of this tree, as the fixture spells them */
@@ -228,7 +249,7 @@ class SaudiRouteSurfaceTest extends TestCase
         $this->assertSame(
             $declared,
             $gone,
-            "a route main serves is not served here and is not one of the three declared departures. Each line is 'METHOD uri | name': a URI change breaks a bookmark, a name change breaks every route() call that names it. "
+            "a route main serves is not served here and is not one of the declared departures. Each line is 'METHOD uri | name': a URI change breaks a bookmark, a name change breaks every route() call that names it. "
             . 'If it really should go, say why in DECLARED_DEPARTURES; three lines of reason are cheaper than a bookmark nobody can explain.',
         );
     }
@@ -278,7 +299,7 @@ class SaudiRouteSurfaceTest extends TestCase
      * It asked for identity with main until level two was built. Identity is no longer the truth -- eleven addresses were added under the
      * owner's authorisation -- so asking for it would have meant either a red that is not a defect or a list widened to a prefix. It asks
      * instead for main's surface plus the platform-administrator members of DECLARED_ADDITIONS, which keeps every tooth: an address nobody
-     * declared still fails, a declared one that stops being served still fails, and the eleven are written out in one place rather than
+     * declared still fails, a declared one that stops being served still fails, and the twelve are written out in one place rather than
      * matched by a pattern that would let level three through the same door.
      */
     public function test_the_platform_admin_api_is_mains_plus_what_this_branch_declares(): void
@@ -294,7 +315,7 @@ class SaudiRouteSurfaceTest extends TestCase
         $this->assertSame(
             $expected,
             $here,
-            'the platform administrator API of this branch is neither main\'s nor main\'s plus the level-two addresses declared in '
+            'the platform administrator API of this branch is neither main\'s nor main\'s plus the addresses declared in '
             . 'DECLARED_ADDITIONS. An address missing from that list is the thing this asks about: decide whether it belongs there, and '
             . 'remember that level three is not authorised.',
         );

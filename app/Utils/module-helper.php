@@ -18,6 +18,7 @@ use App\Services\Payments\PaymentSettlementScope;
 use App\Services\Payments\WhatWasPaidMatchesTheOrder;
 use App\Services\Payments\WalletTopUpRegister;
 use App\Services\Payments\WhatAPaymentIsWorth;
+use App\Services\Settings\StoredCredentials;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\PaymentStorefront;
 use App\Services\Storefront\StorefrontTax;
@@ -766,7 +767,7 @@ if (!function_exists('config_settings')) {
         } catch (Exception $exception) {
             return null;
         }
-        return (isset($config)) ? $config : null;
+        return app(StoredCredentials::class)->row(row: $config);
     }
 }
 

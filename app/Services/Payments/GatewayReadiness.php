@@ -2,6 +2,7 @@
 
 namespace App\Services\Payments;
 
+use App\Services\Settings\StoredCredentials;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -22,6 +23,10 @@ class GatewayReadiness
     private const NON_CREDENTIAL_FIELDS = ['gateway', 'mode', 'status'];
 
     public const READY = 'ready';
+
+    public function __construct(private readonly StoredCredentials $credentials)
+    {
+    }
 
     /**
      * Every configured gateway with its verdict.
@@ -82,6 +87,8 @@ class GatewayReadiness
             return 'mode is ' . var_export($row->mode, true) . ' — expected "live" or "test", so no column is read';
         }
 
+        // Read as the gateway reads it: a credential that cannot be opened is an empty one there, so it is a missing one here.
+        $row = $this->credentials->row(row: $row);
         $values = json_decode((string) ($row->$column ?? ''), true);
 
         if (!is_array($values) || $values === []) {

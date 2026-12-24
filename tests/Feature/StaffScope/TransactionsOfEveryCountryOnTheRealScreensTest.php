@@ -4,7 +4,6 @@ namespace Tests\Feature\StaffScope;
 
 use App\Enums\Wallet\MarketBalanceKind;
 use App\Services\Staff\StaffCountryScope;
-use App\Services\Staff\StaffEveryCountryTransactions;
 use App\Services\Staff\StaffPermissionService;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -63,7 +62,6 @@ class TransactionsOfEveryCountryOnTheRealScreensTest extends TestCase
         $this->runStaffScopeMigration();
         $this->switchStaffScopesOn();
         config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.default_country' => 'SA']);
-        app(StaffEveryCountryTransactions::class)->forget();
     }
 
     protected function tearDown(): void
@@ -137,7 +135,6 @@ class TransactionsOfEveryCountryOnTheRealScreensTest extends TestCase
         DB::table('admin_country_scopes')->where('admin_id', $adminId)->delete();
         $this->giveCountries($adminId, $countries);
         $this->signInAsStaff($adminId);
-        app(StaffEveryCountryTransactions::class)->forget();
     }
 
     public function test_the_wallet_report_shows_an_employee_of_one_market_every_market_once_their_role_holds_the_key(): void

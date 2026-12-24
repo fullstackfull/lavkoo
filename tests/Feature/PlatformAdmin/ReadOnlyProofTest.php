@@ -26,15 +26,17 @@ class ReadOnlyProofTest extends PlatformAdminTestCase
 
     public function test_reads_change_only_the_last_use_of_a_session_and_the_audit_trail(): void
     {
+        $raised = $this->idOfAnAlertRaisedIn(market: 'KW');
+
         foreach ([null, ['KW']] as $countries) {
             // A token per grantable LEVEL, so the walk reaches the reads of the daily-operations class too (GCC-20 level 2). The claim is about what a
             // READ writes, and it holds at every level: a read of this API changes the session's last use and the trail, and nothing else, whatever
             // class the grant belongs to.
             $tokens = $this->tokensForEveryLevel(countries: $countries);
             $before = $this->snapshot();
-            $statements = $this->statementsRunBy(function () use ($tokens): void {
+            $statements = $this->statementsRunBy(function () use ($tokens, $raised): void {
                 foreach ($this->readRoutes() as $route) {
-                    [$method, $uri] = $this->requestTo($route);
+                    [$method, $uri] = $this->requestTo($route, id: $raised);
                     $bare = in_array($route->getName(), self::ONE_MARKET_ROUTES, true) ? $uri . '?market=KW' : $uri;
                     $token = $this->tokenReaching($route, $tokens);
 

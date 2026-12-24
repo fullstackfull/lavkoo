@@ -152,6 +152,23 @@ class ProductAssignmentCountryTest extends FulfillmentTestCase
         $this->assertSame('m5azn', $this->providerOf($kuwaiti), 'the Kuwaiti row is untouched by a write to the Saudi one');
     }
 
+    /** A route runs between COUNTRIES, so a product of a second shop in Saudi Arabia is carried by whoever serves Saudi Arabia (a:211). */
+    public function test_a_product_of_a_second_shop_is_carried_by_whoever_serves_its_country(): void
+    {
+        config(['gcc.storefronts.countries.XA' => ['path' => 'sa-outlet', 'currency' => 'SAR', 'active' => true, 'country' => 'SA']]);
+        $this->declareRoutes(ProviderCode::M5azn, ['KW:KW']);
+        $product = $this->productOfMarket(1, 'XA', ProviderCode::TorodPoint);
+
+        $this->assertTrue($this->assignments()->assign($product, 'torod_point', 'admin', 1)->ok, 'the carrier serves SA:SA');
+        $this->assertSame('torod_point', $this->providerOf($product));
+
+        $this->approveMapping($product, ProviderCode::M5azn);
+        $refused = $this->assignments()->assign($product, 'm5azn', 'admin', 1);
+
+        $this->assertSame('fulfillment_provider_does_not_serve_the_products_market', $refused->reasonKey, 'and one that serves another country alone is refused still');
+        $this->assertSame('SA', $refused->detail, 'the refusal names the country a route is declared for, not the shop, which no route can name');
+    }
+
     /** Taking a provider away is never refused for coverage: a product going back in-house needs no carrier at all. */
     public function test_returning_a_product_to_the_platforms_own_fulfilment_is_never_refused_for_coverage(): void
     {

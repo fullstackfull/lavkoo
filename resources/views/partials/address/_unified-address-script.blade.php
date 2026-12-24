@@ -268,6 +268,7 @@
                 };
                 var citiesUrl = root.getAttribute('data-cities-url');
                 var saudiValues = JSON.parse(root.getAttribute('data-saudi-values') || '[]').map(function (value) { return String(value).toLowerCase(); });
+                var markets = JSON.parse(root.getAttribute('data-ua-markets') || '{}');
                 var regionSelect = root.querySelector('[data-ua-region]');
                 var regionInput = root.querySelector('[data-ua-region-input]');
                 var regionList = root.querySelector('[data-ua-region-list]');
@@ -285,7 +286,10 @@
                 var controller = null;
 
                 function regionItems() {
-                    return Array.prototype.slice.call(regionSelect.options).filter(function (option) { return option.value !== ''; }).map(function (option) {
+                    var market = marketOfTheAddress();
+                    return Array.prototype.slice.call(regionSelect.options).filter(function (option) {
+                        return option.value !== '' && (!option.hasAttribute('data-country') || option.getAttribute('data-country') === market);
+                    }).map(function (option) {
                         return {id: option.value, name: option.text, name_ar: option.getAttribute('data-name-ar') || option.text, name_en: option.getAttribute('data-name-en') || option.text};
                     });
                 }
@@ -301,7 +305,7 @@
 
                 function setRegionDependentState() {
                     var regionChosen = regionSelect.value !== '';
-                    cityInput.disabled = !isSaudi() || !regionChosen;
+                    cityInput.disabled = marketOfTheAddress() === '' || !regionChosen;
                     cityInput.setAttribute('placeholder', regionChosen || text.blocked === '' ? cityPlaceholder : text.blocked);
                     updateCityValidity();
                 }
@@ -353,13 +357,34 @@
                     return !countryControl || saudiValues.indexOf(String(countryControl.value).trim().toLowerCase()) !== -1;
                 }
 
+                /* The market whose list this address picks its place from, or '' where the address is free text. */
+                function marketOfTheAddress() {
+                    if (isSaudi()) { return 'SA'; }
+                    var country = String(countryControl.value).trim().toLowerCase();
+                    return Object.keys(markets).filter(function (code) { return markets[code].indexOf(country) !== -1; })[0] || '';
+                }
+
+                function isTheFreeTextCity(block) {
+                    return block.querySelector('[name$="city"]') !== null;
+                }
+
+                function forgetAPlaceOfAnotherMarket(market) {
+                    var chosen = regionSelect.options[regionSelect.selectedIndex];
+                    if (market === '' || !chosen || !chosen.hasAttribute('data-country') || chosen.getAttribute('data-country') === market) { return; }
+                    if (regionCombobox) { regionCombobox.clear(); }
+                    changeRegion('');
+                }
+
                 function applyCountry() {
                     var saudi = isSaudi();
-                    scope.querySelectorAll('[data-ua-saudi]').forEach(function (block) { toggle(block, saudi); });
-                    scope.querySelectorAll('[data-ua-other]').forEach(function (block) { toggle(block, !saudi); });
+                    var market = marketOfTheAddress();
+                    var listed = market !== '';
+                    forgetAPlaceOfAnotherMarket(market);
+                    scope.querySelectorAll('[data-ua-saudi]').forEach(function (block) { toggle(block, saudi || (listed && block.hasAttribute('data-ua-place'))); });
+                    scope.querySelectorAll('[data-ua-other]').forEach(function (block) { toggle(block, !saudi && !(listed && isTheFreeTextCity(block))); });
                     if (regionCombobox) {
-                        regionInput.disabled = !saudi;
-                        regionInput.required = saudi && regionRequired;
+                        regionInput.disabled = !listed;
+                        regionInput.required = listed && regionRequired;
                     }
                     setRegionDependentState();
                 }

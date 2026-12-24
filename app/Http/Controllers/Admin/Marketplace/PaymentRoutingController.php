@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin\Marketplace;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
 use App\Models\PaymentRoutingRule;
+use App\Rules\NoFinerThanItsCurrency;
 use App\Services\Marketplace\PaymentRoutingService;
+use App\Services\Marketplace\RoutingLimitCurrency;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\AuditLogger;
@@ -28,6 +30,7 @@ class PaymentRoutingController extends BaseController
         private readonly PaymentRoutingService $routing,
         private readonly AuditLogger $audit,
         private readonly StaffCountryScope $scope,
+        private readonly RoutingLimitCurrency $limitCurrency,
     ) {
         // Which SHOP a routing rule governs is a column of the rule's own, so a restricted employee is judged by that market and not
         // through any product (GCC-14c; D2-06). Registered here rather than on the route group, as the other eleven screens of this slice
@@ -51,6 +54,7 @@ class PaymentRoutingController extends BaseController
 
         return view('admin-views.marketplace.payment-routing', [
             'rules' => $rules,
+            'limitCurrencies' => $rules->mapWithKeys(fn (PaymentRoutingRule $rule): array => [$rule->id => $this->limitCurrency->of(rule: $rule)]),
             'gateways' => $gateways,
             'preview' => $preview,
             // The markets a rule may be bound to, from the platform's own list rather than typed: the
@@ -90,12 +94,16 @@ class PaymentRoutingController extends BaseController
 
     private function validated(Request $request): array
     {
+        $storefront = $request->input('storefront');
+        $typedIn = $this->limitCurrency->typedFor(storefront: is_string($storefront) ? $storefront : null);
+        $limit = ['nullable', 'bail', 'numeric', 'min:0', new NoFinerThanItsCurrency(currencyCode: $typedIn)];
+
         $v = $request->validate([
             'name' => 'required|string|max:191',
             'gateway_code' => 'required|string|max:60',
             'action' => 'required|in:hide,prefer',
-            'min_amount' => 'nullable|numeric|min:0',
-            'max_amount' => 'nullable|numeric|min:0',
+            'min_amount' => $limit,
+            'max_amount' => $limit,
             'country' => 'nullable|string|max:120',
             // One of the platform's own markets, never free text: this is which SHOP the rule governs,
             // and the shops are a list the platform holds. `country` above is the destination an address
@@ -123,13 +131,23 @@ class PaymentRoutingController extends BaseController
             $fields['storefront'] = ($v['storefront'] ?? '') === '' ? null : $v['storefront'];
         }
 
+        // Written down when the limits are typed, so that a shop whose currency changes later does not change what they meant (d:614).
+        if ($this->isRecorded(column: 'currency_code')) {
+            $fields['currency_code'] = $typedIn === '' ? null : $typedIn;
+        }
+
         return $fields;
     }
 
     /** Whether a rule can say which storefront it governs yet (D2-06); false until the column's migration has run. */
     private function storefrontIsRecorded(): bool
     {
-        return Schema::hasTable('payment_routing_rules') && Schema::hasColumn('payment_routing_rules', 'storefront');
+        return $this->isRecorded(column: 'storefront');
+    }
+
+    private function isRecorded(string $column): bool
+    {
+        return Schema::hasTable('payment_routing_rules') && Schema::hasColumn('payment_routing_rules', $column);
     }
 
     /** The payment gateway codes the platform knows about (from addon_settings). */

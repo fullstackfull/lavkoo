@@ -71,7 +71,7 @@ class MarketDrillDownsTest extends PlatformAdminTestCase
             ['id' => 2, 'status' => 'approved', 'requested_at' => $this->zulu('2026-11-12 10:00:00'), 'order_id' => null, 'product_id' => 2],
         ], $response->json('data.returns'));
         $this->assertSame(['SA', PlatformMarketFigures::RETURN_ATTRIBUTION], [$response->json('data.market'), $response->json('data.attribution')]);
-        $this->assertSame(['page' => 1, 'per_page' => 25, 'has_more' => false], $response->json('meta'));
+        $this->assertSame(['page' => 1, 'per_page' => 25, 'has_more' => false, 'condition' => null, 'id' => null], $response->json('meta'));
     }
 
     public function test_the_returns_of_a_market_are_exactly_as_many_as_its_report_counts_for_the_same_window(): void

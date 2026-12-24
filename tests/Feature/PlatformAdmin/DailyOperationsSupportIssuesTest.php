@@ -62,7 +62,15 @@ class DailyOperationsSupportIssuesTest extends PlatformAdminTestCase
         $this->assertNotNull($line, 'the act wrote a line of the trail');
         $this->assertSame('KW', $line->market, 'the line names the market the act was in');
         $this->assertSame(
-            ['from' => null, 'issue_id' => $issue, 'params' => ['id' => (string) $issue], 'status' => 200, 'to' => $employee['id']],
+            [
+                'after' => ['assigned_to' => $employee['id']],
+                'before' => ['assigned_to' => null],
+                'from' => null,
+                'issue_id' => $issue,
+                'params' => ['id' => (string) $issue],
+                'status' => 200,
+                'to' => $employee['id'],
+            ],
             $this->sortedByKey((array) json_decode((string) $line->context, true)),
             'the line says what the assignment moved, and carries nothing the request sent beyond the id',
         );

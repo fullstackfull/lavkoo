@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Security;
 
+use App\Enums\GlobalConstant;
+use App\Http\Requests\Admin\PaymentMethodUpdateRequest;
 use App\Models\Admin;
 use App\Models\AdminRole;
 use App\Models\Coupon;
@@ -11,11 +13,14 @@ use App\Services\AuditTrail;
 use App\Services\Monitoring\Support\Redactor;
 use App\Services\Payments\GatewayAccountSecrets;
 use App\Services\SalesChannels\Support\ChannelCredentialStore;
+use App\Services\SettingService;
 use App\Services\Settings\MaskedCredentials;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsAuditLogTable;
 use Tests\TestCase;
@@ -58,10 +63,12 @@ use Tests\TestCase;
  * `CredentialsAreMaskedInTheAdminFormTest`: the two fixes are independent, because the trail gets `hmac` from
  * `GatewayAccountSecrets::NAMES` and the form gets it from its own rule.
  *
- * A rule of `AuditTrail`'s own over `live_values` and `test_values` was written, armed and then deleted, and the measurement is the reason:
- * with the names above as extra keys it changed no result in this class. The blob assertions below therefore pass through the redactor's
- * own recursion into a cast array and its free-text rules over the JSON a mass update wrote. They are kept as assertions on the BEHAVIOUR,
- * which is what the criterion is about, and they would fail the moment either of those two paths stopped covering the blob.
+ * ## The names a gateway invents
+ *
+ * The lists above are the ones the platform's own accounts are filled from. A gateway's set is filled from its FORM, and the form asks for the
+ * gateway's own names: `merchant_key`, `working_key`, `sid`, `activation_code`. So the two columns a set is stored in pass the rule both
+ * credential forms are masked by before the redactor, and the last group reads the names out of the two forms themselves: a field added to
+ * either of them tomorrow, and named like a credential, is covered or fails here.
  */
 class TheAuditTrailStoresNoCredentialTest extends TestCase
 {
@@ -168,11 +175,63 @@ class TheAuditTrailStoresNoCredentialTest extends TestCase
             'the array the model casts' => ['secret_key' => self::CANARY, 'hmac' => self::CANARY, 'gateway_title' => 'Paymob'],
             'the json a mass update wrote' => '{"secret_key":"' . self::CANARY . '","hmac":"' . self::CANARY . '","gateway_title":"Paymob"}',
             'a json list of blobs' => '[{"secret_key":"' . self::CANARY . '","hmac":"' . self::CANARY . '"}]',
+            'json a caller encoded before the model encoded it again' => json_encode('{"secret_key":"' . self::CANARY . '","hmac":"' . self::CANARY . '"}'),
         ] as $shape => $value) {
             $summary = AuditTrail::summarise(['live_values' => $value]);
 
             $this->assertStringNotContainsString(self::CANARY, (string) $summary['live_values'], "{$shape}: the credential survived");
         }
+    }
+
+    /**
+     * Every credential the payment-gateway form and the SMS form ask for, by the name the provider gives it, in both columns and in both shapes a
+     * set reaches the trail in -- and one the platform keeps nested and no form asks for, the access key it renews for 019.
+     */
+    public function test_no_credential_the_two_credential_forms_ask_for_reaches_the_trail(): void
+    {
+        $asked = $this->everyCredentialTheTwoFormsAskFor();
+        $this->assertGreaterThanOrEqual(25, count($asked), 'the two forms ask for some thirty differently named credentials, and this is only as good as the names it reads');
+
+        foreach (['merchant_key', 'working_key', 'sid', 'activation_code', 'access_code', 'pass_phrase'] as $aGatewaysOwnName) {
+            $this->assertContains($aGatewaysOwnName, $asked);
+        }
+
+        // A handful to a line: the trail shortens a long value, and a shortened one is no longer the JSON this reads back.
+        foreach (array_chunk($asked, 5) as $names) {
+            $set = array_fill_keys($names, self::CANARY) + ['api' => ['key' => self::CANARY, 'expiration_date' => '2030-01-01'], 'gateway_title' => 'Card'];
+            $masked = array_fill_keys($names, Redactor::MASK) + ['api' => ['key' => Redactor::MASK, 'expiration_date' => '2030-01-01'], 'gateway_title' => 'Card'];
+
+            foreach (['live_values', 'test_values'] as $column) {
+                foreach ([$set, json_encode($set)] as $written) {
+                    $summary = (string) AuditTrail::summarise([$column => $written])[$column];
+
+                    $this->assertStringNotContainsString(self::CANARY, $summary);
+                    $this->assertSame($masked, json_decode($summary, true), 'every name stays, and what is no credential stays readable');
+                }
+            }
+        }
+    }
+
+    /** @return list<string> every field either form requires whose name the masking rule calls a credential's */
+    private function everyCredentialTheTwoFormsAskFor(): array
+    {
+        $this->buildAddonSettingsTable();
+        $fields = [];
+
+        foreach (GlobalConstant::configurablePaymentGateways() as $gateway) {
+            $posted = Request::create('/admin/third-party/payment-method/addon-payment-set', 'PUT', ['gateway' => $gateway, 'secret_key' => 'x']);
+            $fields += PaymentMethodUpdateRequest::createFrom($posted, new PaymentMethodUpdateRequest())->rules();
+        }
+
+        foreach (['releans', 'twilio', 'nexmo', '2factor', 'msg91', 'hubtel', 'paradox', 'signal_wire', '019_sms', 'viatech', 'global_sms', 'akandit_sms', 'sms_to', 'alphanet_sms'] as $provider) {
+            try {
+                app(SettingService::class)->getSMSModuleValidationData(new Request(['gateway' => $provider]));
+            } catch (ValidationException $refusal) {
+                $fields += $refusal->validator->getRules();
+            }
+        }
+
+        return array_values(array_filter(array_keys($fields), app(MaskedCredentials::class)->isCredential(...)));
     }
 
     /** The columns the trail never records at all are still dropped rather than masked: a line about them is noise either way. */

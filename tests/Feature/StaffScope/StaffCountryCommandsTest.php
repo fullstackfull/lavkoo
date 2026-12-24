@@ -5,6 +5,7 @@ namespace Tests\Feature\StaffScope;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Testing\PendingCommand;
 use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\BuildsStorefrontCatalog;
 use Tests\TestCase;
@@ -19,6 +20,8 @@ class StaffCountryCommandsTest extends TestCase
 {
     use BuildsStaffScopeWorld;
     use BuildsStorefrontCatalog;
+
+    private const WHY = 'Takes over the shop of that country';
 
     protected function setUp(): void
     {
@@ -40,7 +43,7 @@ class StaffCountryCommandsTest extends TestCase
 
     public function test_assign_gives_an_employee_the_countries_named(): void
     {
-        $this->artisan('gcc:staff-country:assign', ['admin_id' => 2, 'countries' => 'SA,KW'])
+        $this->assign(['admin_id' => 2, 'countries' => 'SA,KW'])
             ->expectsOutputToContain('Admin 2 (Catalog one) works with KW, SA only.')
             ->assertExitCode(0);
 
@@ -50,13 +53,13 @@ class StaffCountryCommandsTest extends TestCase
 
     public function test_assign_is_idempotent_and_adds_to_what_the_employee_already_has(): void
     {
-        $this->artisan('gcc:staff-country:assign', ['admin_id' => 2, 'countries' => 'SA'])->assertExitCode(0);
-        $this->artisan('gcc:staff-country:assign', ['admin_id' => 2, 'countries' => 'SA'])
+        $this->assign(['admin_id' => 2, 'countries' => 'SA'])->assertExitCode(0);
+        $this->assign(['admin_id' => 2, 'countries' => 'SA'])
             ->expectsOutputToContain('already had')
             ->assertExitCode(0);
         $this->assertSame(['SA'], $this->stored(adminId: 2));
 
-        $this->artisan('gcc:staff-country:assign', ['admin_id' => 2, 'countries' => 'KW,SA'])
+        $this->assign(['admin_id' => 2, 'countries' => 'KW,SA'])
             ->expectsOutputToContain('Added KW.')
             ->assertExitCode(0);
 
@@ -66,21 +69,21 @@ class StaffCountryCommandsTest extends TestCase
 
     public function test_assign_names_what_it_added_in_the_order_of_the_codes_whatever_order_they_were_typed_in(): void
     {
-        $this->artisan('gcc:staff-country:assign', ['admin_id' => 2, 'countries' => 'SA,QA,KW'])
+        $this->assign(['admin_id' => 2, 'countries' => 'SA,QA,KW'])
             ->expectsOutputToContain('Added KW, QA, SA.')
             ->assertExitCode(0);
     }
 
     public function test_assign_takes_codes_in_any_case_trims_them_and_collapses_repeats(): void
     {
-        $this->artisan('gcc:staff-country:assign', ['admin_id' => 2, 'countries' => ' kw , KW,sa '])->assertExitCode(0);
+        $this->assign(['admin_id' => 2, 'countries' => ' kw , KW,sa '])->assertExitCode(0);
 
         $this->assertSame(['KW', 'SA'], $this->stored(adminId: 2));
     }
 
     public function test_assign_refuses_a_code_that_is_not_configured_and_writes_nothing_not_even_the_good_ones(): void
     {
-        $this->artisan('gcc:staff-country:assign', ['admin_id' => 2, 'countries' => 'SA,ZZ'])
+        $this->assign(['admin_id' => 2, 'countries' => 'SA,ZZ'])
             ->expectsOutputToContain('ZZ is not a configured country')
             ->assertExitCode(1);
 
@@ -91,8 +94,8 @@ class StaffCountryCommandsTest extends TestCase
     {
         config(['gcc.storefronts.countries' => array_diff_key(config('gcc.storefronts.countries'), ['QA' => true])]);
 
-        $this->artisan('gcc:staff-country:assign', ['admin_id' => 2, 'countries' => 'QA'])->assertExitCode(1);
-        $this->artisan('gcc:staff-country:assign', ['admin_id' => 2, 'countries' => 'BH'])->assertExitCode(0);
+        $this->assign(['admin_id' => 2, 'countries' => 'QA'])->assertExitCode(1);
+        $this->assign(['admin_id' => 2, 'countries' => 'BH'])->assertExitCode(0);
 
         $this->assertSame(['BH'], $this->stored(adminId: 2));
     }
@@ -100,7 +103,7 @@ class StaffCountryCommandsTest extends TestCase
     public function test_assign_refuses_an_empty_list_of_countries(): void
     {
         foreach (['', ' ', ',', ' , '] as $countries) {
-            $this->artisan('gcc:staff-country:assign', ['admin_id' => 2, 'countries' => $countries])
+            $this->assign(['admin_id' => 2, 'countries' => $countries])
                 ->expectsOutputToContain('Name at least one country')
                 ->assertExitCode(1);
         }
@@ -111,12 +114,12 @@ class StaffCountryCommandsTest extends TestCase
     public function test_assign_refuses_an_admin_id_that_is_not_a_positive_whole_number_or_names_no_admin(): void
     {
         foreach (['0', '-2', '2.5', 'abc', '1e1', ''] as $adminId) {
-            $this->artisan('gcc:staff-country:assign', ['admin_id' => $adminId, 'countries' => 'SA'])
+            $this->assign(['admin_id' => $adminId, 'countries' => 'SA'])
                 ->expectsOutputToContain('The admin id must be a positive whole number')
                 ->assertExitCode(1);
         }
 
-        $this->artisan('gcc:staff-country:assign', ['admin_id' => 99, 'countries' => 'SA'])
+        $this->assign(['admin_id' => 99, 'countries' => 'SA'])
             ->expectsOutputToContain('There is no admin 99')
             ->assertExitCode(1);
 
@@ -125,7 +128,7 @@ class StaffCountryCommandsTest extends TestCase
 
     public function test_assign_refuses_the_master_admin_because_a_scope_on_it_would_do_nothing(): void
     {
-        $this->artisan('gcc:staff-country:assign', ['admin_id' => 1, 'countries' => 'SA'])
+        $this->assign(['admin_id' => 1, 'countries' => 'SA'])
             ->expectsOutputToContain('master admin is never restricted')
             ->assertExitCode(1);
 
@@ -134,7 +137,7 @@ class StaffCountryCommandsTest extends TestCase
 
     public function test_assign_says_when_the_switch_is_off_that_nothing_is_enforced_yet(): void
     {
-        $this->artisan('gcc:staff-country:assign', ['admin_id' => 2, 'countries' => 'SA'])
+        $this->assign(['admin_id' => 2, 'countries' => 'SA'])
             ->expectsOutputToContain('GCC_STAFF_COUNTRY_SCOPES is off')
             ->assertExitCode(0);
     }
@@ -143,7 +146,7 @@ class StaffCountryCommandsTest extends TestCase
     {
         $this->switchStaffScopesOn();
 
-        $this->artisan('gcc:staff-country:assign', ['admin_id' => 2, 'countries' => 'SA'])
+        $this->assign(['admin_id' => 2, 'countries' => 'SA'])
             ->doesntExpectOutputToContain('is off')
             ->assertExitCode(0);
     }
@@ -152,10 +155,10 @@ class StaffCountryCommandsTest extends TestCase
     {
         $this->rollBackStaffScopeMigration();
 
-        $this->artisan('gcc:staff-country:assign', ['admin_id' => 2, 'countries' => 'SA'])
+        $this->assign(['admin_id' => 2, 'countries' => 'SA'])
             ->expectsOutputToContain('admin_country_scopes does not exist yet')
             ->assertExitCode(1);
-        $this->artisan('gcc:staff-country:revoke', ['admin_id' => 2, '--all' => true])->assertExitCode(1);
+        $this->revoke(['admin_id' => 2, '--all' => true])->assertExitCode(1);
         $this->artisan('gcc:staff-country:list')->assertExitCode(1);
     }
 
@@ -165,7 +168,7 @@ class StaffCountryCommandsTest extends TestCase
     {
         $this->giveCountries(adminId: 2, countries: ['KW', 'QA', 'SA']);
 
-        $this->artisan('gcc:staff-country:revoke', ['admin_id' => 2, 'countries' => 'qa,KW'])
+        $this->revoke(['admin_id' => 2, 'countries' => 'qa,KW'])
             ->expectsOutputToContain('Admin 2 (Catalog one) works with SA only.')
             ->assertExitCode(0);
 
@@ -176,7 +179,7 @@ class StaffCountryCommandsTest extends TestCase
     {
         $this->giveCountries(adminId: 2, countries: ['SA', 'KW']);
 
-        $this->artisan('gcc:staff-country:revoke', ['admin_id' => 2, 'countries' => 'QA'])
+        $this->revoke(['admin_id' => 2, 'countries' => 'QA'])
             ->expectsOutputToContain('did not have QA')
             ->assertExitCode(0);
 
@@ -187,7 +190,7 @@ class StaffCountryCommandsTest extends TestCase
     {
         $this->giveCountries(adminId: 3, countries: ['KW']);
 
-        $this->artisan('gcc:staff-country:revoke', ['admin_id' => 2, 'countries' => 'QA'])
+        $this->revoke(['admin_id' => 2, 'countries' => 'QA'])
             ->expectsOutputToContain('did not have QA')
             ->assertExitCode(0);
 
@@ -199,7 +202,7 @@ class StaffCountryCommandsTest extends TestCase
     {
         $this->giveCountries(adminId: 2, countries: ['KW']);
 
-        $this->artisan('gcc:staff-country:revoke', ['admin_id' => 2, 'countries' => 'KW'])
+        $this->revoke(['admin_id' => 2, 'countries' => 'KW'])
             ->expectsOutputToContain('would leave admin 2 with no country, which makes the employee unrestricted')
             ->assertExitCode(1);
 
@@ -211,7 +214,7 @@ class StaffCountryCommandsTest extends TestCase
         $this->giveCountries(adminId: 2, countries: ['KW', 'SA']);
         $this->giveCountries(adminId: 3, countries: ['KW']);
 
-        $this->artisan('gcc:staff-country:revoke', ['admin_id' => 2, '--all' => true])
+        $this->revoke(['admin_id' => 2, '--all' => true])
             ->expectsOutputToContain('Admin 2 (Catalog one) has no country any more and is not restricted.')
             ->assertExitCode(0);
 
@@ -227,7 +230,7 @@ class StaffCountryCommandsTest extends TestCase
         Schema::rename('admins_kept', 'admins');
         $this->giveCountries(adminId: 77, countries: ['KW']);
 
-        $this->artisan('gcc:staff-country:revoke', ['admin_id' => 77, '--all' => true])->assertExitCode(0);
+        $this->revoke(['admin_id' => 77, '--all' => true])->assertExitCode(0);
 
         $this->assertSame([], $this->stored(adminId: 77));
     }
@@ -236,10 +239,10 @@ class StaffCountryCommandsTest extends TestCase
     {
         $this->giveCountries(adminId: 2, countries: ['KW', 'SA']);
 
-        $this->artisan('gcc:staff-country:revoke', ['admin_id' => 2])
+        $this->revoke(['admin_id' => 2])
             ->expectsOutputToContain('Name the countries to take back, or use --all')
             ->assertExitCode(1);
-        $this->artisan('gcc:staff-country:revoke', ['admin_id' => 2, 'countries' => 'KW', '--all' => true])
+        $this->revoke(['admin_id' => 2, 'countries' => 'KW', '--all' => true])
             ->expectsOutputToContain('Use either')
             ->assertExitCode(1);
 
@@ -250,8 +253,8 @@ class StaffCountryCommandsTest extends TestCase
     {
         $this->giveCountries(adminId: 2, countries: ['KW', 'SA']);
 
-        $this->artisan('gcc:staff-country:revoke', ['admin_id' => 2, 'countries' => 'ZZ'])->assertExitCode(1);
-        $this->artisan('gcc:staff-country:revoke', ['admin_id' => 'two', 'countries' => 'KW'])->assertExitCode(1);
+        $this->revoke(['admin_id' => 2, 'countries' => 'ZZ'])->assertExitCode(1);
+        $this->revoke(['admin_id' => 'two', 'countries' => 'KW'])->assertExitCode(1);
 
         $this->assertSame(['KW', 'SA'], $this->stored(adminId: 2));
     }
@@ -260,13 +263,13 @@ class StaffCountryCommandsTest extends TestCase
     {
         $this->giveCountries(adminId: 2, countries: ['KW', 'zz']);
 
-        $this->artisan('gcc:staff-country:revoke', ['admin_id' => 2, 'countries' => 'KW'])->assertExitCode(0);
+        $this->revoke(['admin_id' => 2, 'countries' => 'KW'])->assertExitCode(0);
         $this->assertSame(['zz'], $this->stored(adminId: 2), 'the damaged row stays: the employee is restricted to nothing, never widened');
 
-        $this->artisan('gcc:staff-country:revoke', ['admin_id' => 2, 'countries' => 'SA'])->assertExitCode(0);
+        $this->revoke(['admin_id' => 2, 'countries' => 'SA'])->assertExitCode(0);
         $this->assertSame(['zz'], $this->stored(adminId: 2));
 
-        $this->artisan('gcc:staff-country:revoke', ['admin_id' => 2, '--all' => true])->assertExitCode(0);
+        $this->revoke(['admin_id' => 2, '--all' => true])->assertExitCode(0);
         $this->assertSame([], $this->stored(adminId: 2));
     }
 
@@ -363,6 +366,18 @@ class StaffCountryCommandsTest extends TestCase
         }
 
         $this->assertSame([], $reaching, 'only the console commands write the table');
+    }
+
+    /** @param array<string, mixed> $arguments what the case is about: every grant also says who decided it and why (G-14) */
+    private function assign(array $arguments): PendingCommand
+    {
+        return $this->artisan('gcc:staff-country:assign', $arguments + ['--granted-by' => 1, '--reason' => self::WHY]);
+    }
+
+    /** @param array<string, mixed> $arguments */
+    private function revoke(array $arguments): PendingCommand
+    {
+        return $this->artisan('gcc:staff-country:revoke', $arguments + ['--revoked-by' => 1, '--reason' => self::WHY]);
     }
 
     /** @param array<string, mixed> $arguments */

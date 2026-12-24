@@ -10,8 +10,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Which products a storefront may show (GCC-02/03). Every product belongs to one country, so its price, stock and availability are that
- * country's own: nothing is shared with, or converted from, another country's copy of the product.
+ * Which products a storefront may show (GCC-02/03). Every product belongs to one storefront, so its price, stock and availability are that
+ * storefront's own: nothing is shared with, or converted from, another storefront's copy of the product.
+ *
+ * `storefront_country` holds the KEY of a storefront. It is a country's code for that country's own shop, which is every storefront the platform ships
+ * with, and it is not one for a second shop there: a reader that wants the country asks {@see country()}, and one that wants the shop {@see storefront()}.
  *
  * It narrows only a storefront request while storefronts are on. A storefront request is one the middleware bound to a storefront, or one
  * it has not reached yet (the providers boot before any middleware) that would be bound to the storefront it asks for. The admin and
@@ -121,16 +124,16 @@ final class StorefrontCatalog
     /** Whether the storefront of the request may sell this product: the cart asks before it takes a product, whatever route reached it. */
     public static function offers(?Model $product): bool
     {
-        $country = self::country();
-        if ($country === null || $product === null) {
+        $storefront = self::storefront();
+        if ($storefront === null || $product === null) {
             return true;
         }
 
         if (self::columnReady()) {
-            return $product->getAttribute(self::COLUMN) === $country;
+            return $product->getAttribute(self::COLUMN) === $storefront;
         }
 
-        return self::isDefaultCountry($country);
+        return self::isDefaultStorefront($storefront);
     }
 
     /**
@@ -329,7 +332,16 @@ final class StorefrontCatalog
         self::$columnAnswer = null;
     }
 
-    /** The country this request is narrowed to, or null when nothing is narrowed: storefronts off, a panel, a seller API, a queue or a console command. */
+    /**
+     * The storefront this request is narrowed to, or null when nothing is narrowed: storefronts off, a panel, a seller API, a queue or a console command.
+     * It is what a `storefront_country` column is compared with.
+     */
+    public static function storefront(): ?string
+    {
+        return self::context()?->storefront;
+    }
+
+    /** The country that storefront stands in, or null when nothing is narrowed: what an address, a tax setup, a company or a wallet is chosen by. */
     public static function country(): ?string
     {
         return self::context()?->country;
@@ -338,23 +350,23 @@ final class StorefrontCatalog
     /** Whether a query over products is narrowed at all for this request: not while storefronts are off, for a panel, a seller API or a queue, nor for the default storefront before the migration has run. */
     private static function narrows(): bool
     {
-        $country = self::country();
+        $storefront = self::storefront();
 
-        return $country !== null && (self::columnReady() || !self::isDefaultCountry($country));
+        return $storefront !== null && (self::columnReady() || !self::isDefaultStorefront($storefront));
     }
 
     private static function narrowTo(Builder|QueryBuilder $query, string $column): Builder|QueryBuilder
     {
-        $country = self::country();
-        if ($country === null) {
+        $storefront = self::storefront();
+        if ($storefront === null) {
             return $query;
         }
 
         if (self::columnReady()) {
-            return $query->where($column, $country);
+            return $query->where($column, $storefront);
         }
 
-        return self::isDefaultCountry($country) ? $query : $query->whereRaw('1 = 0');
+        return self::isDefaultStorefront($storefront) ? $query : $query->whereRaw('1 = 0');
     }
 
     private static function context(): ?StorefrontContext
@@ -421,9 +433,9 @@ final class StorefrontCatalog
         return "storefront:*:{$key}";
     }
 
-    private static function isDefaultCountry(string $country): bool
+    private static function isDefaultStorefront(string $storefront): bool
     {
-        return $country === StorefrontResolver::fromConfig()->defaultCountry();
+        return $storefront === StorefrontResolver::fromConfig()->defaultCountry();
     }
 
     public static function columnReady(): bool

@@ -2,6 +2,7 @@
 
 namespace App\Services\SalesChannels\Support;
 
+use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontResolver;
 use InvalidArgumentException;
 
@@ -226,7 +227,8 @@ final class ChannelSettings
 
     /**
      * The declared storefront country, checked against the platform's storefronts and against the marketplace the account's own settings
-     * name. Empty is kept empty: an account that declares nothing is left to the derived answer.
+     * name. Empty is kept empty: an account that declares nothing is left to the derived answer. What is declared is a SHOP and what a
+     * marketplace sells in is a COUNTRY, so any shop of that country may be the one.
      *
      * @param array<string, mixed> $merged the settings as they have just been normalised, so the marketplace fields read as they will be stored
      */
@@ -245,7 +247,7 @@ final class ChannelSettings
         }
 
         foreach (self::marketplaceCountriesOf($channel, $merged) as $marketplace => $country) {
-            if ($country !== $declared) {
+            if ($country !== StorefrontCountry::of($declared)) {
                 throw new InvalidArgumentException("This account's marketplace {$marketplace} sells in {$country}, so it cannot declare the {$declared} storefront.");
             }
         }

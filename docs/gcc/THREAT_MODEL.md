@@ -68,8 +68,9 @@ control is behind a switch, the line says so, because the day the switch goes on
   One of the ten is unreachable by ANY country scope by construction -- the file manager serves a file of the storage by
   its NAME, with no row behind it to carry a market -- so that one is M1-09's upload surface and not a scoping task.
   Of the screens, slices 1 to 5 are in and slice 6 (sales channels, fulfilment providers, operational costs) is not
-  started; and an employee cannot be restricted by legal ENTITY at all, since `admin_country_scopes` has no entity
-  column (G-13).
+  started; and an employee is restricted by company through the country, one company standing in one country: the day a
+  country may hold two, the scope needs a column of its own (g:255). A country of an employee may name a role, which
+  only takes away (g:254).
 - **Owner.** Engineering: the scopes and the route gates are code, and the switch they sit behind is the owner's to turn on per market.
 - **Risks the Discovery register already recorded.** R-005, R-053 (05 §3: no isolation of an employee's scope -- every administrator sees every store; one permission key for accounts and their data)
 - **Test axis in the Discovery test strategy.** **A4** (09 §3, roles and scopes): defined, beside package **B8** (the authorization matrix: a guard and a permission unit for every admin route, the seller guard and `seller_id` isolation for every seller route).

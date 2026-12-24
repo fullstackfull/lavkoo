@@ -47,7 +47,7 @@ final class BrowserPushTopics
     /** The marketing topic of the shop this page is served from. Null for a page of no shop, such as a panel's, and while storefronts are off. */
     public function ofTheShopBeingServed(): ?string
     {
-        return $this->storefrontsAreOn() ? StorefrontPushTopics::customerMarketing(country: StorefrontCatalog::country()) : null;
+        return $this->storefrontsAreOn() ? StorefrontPushTopics::customerMarketing(country: StorefrontCatalog::storefront()) : null;
     }
 
     /** Whether the browser of the person signed in here may hold this topic. */

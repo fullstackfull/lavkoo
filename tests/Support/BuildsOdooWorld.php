@@ -58,6 +58,8 @@ trait BuildsOdooWorld
         // Whose books a queued entry belongs in (H2-10). Nullable, so every row these suites queue names no company and reads as
         // the platform-wide connection's, which is what every row of every installation is.
         (require database_path('migrations/2027_01_22_100100_add_legal_entity_to_odoo_posting_queue.php'))->up();
+        // Whose books a mapping and a report are of (G1-12). Its default is "no company", for the same reason.
+        (require database_path('migrations/2027_02_21_151900_add_legal_entity_to_odoo_mappings_and_reconciliations.php'))->up();
     }
 
     /**

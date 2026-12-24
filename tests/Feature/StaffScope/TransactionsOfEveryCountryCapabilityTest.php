@@ -52,7 +52,6 @@ class TransactionsOfEveryCountryCapabilityTest extends TestCase
         $this->assertTrue($capability->granted(admin: $finance, subject: StaffCountryScope::SUBJECT_WALLET_TRANSACTIONS));
         $this->assertFalse($capability->granted(admin: $finance, subject: StaffCountryScope::SUBJECT_ORDERS), 'holding it widened a subject it does not lift');
 
-        $capability->forget();
         $this->assertTrue(
             $capability->granted(admin: (object) ['admin_role_id' => 1], subject: StaffCountryScope::SUBJECT_ORDER_TRANSACTIONS),
             'the master admin, who is not narrowed at all, must get one answer here and not two',

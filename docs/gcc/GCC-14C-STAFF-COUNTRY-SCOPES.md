@@ -27,7 +27,7 @@ layer is a layer of its own rather than a consequence of the query layer.
 
 | # | Layer | The rule | Built by | Measured in |
 |---|-------|----------|----------|-------------|
-| 1 | **Backend authorization** | The existing role and module authorization stays, unchanged and FIRST; the country scope is an additional data and action scope that runs *after* the admin sign-in check and after the route's `module:` permission, never instead of either. An employee without the screen's permission is refused before the scope looks at any row. | GCC-14 (`docs/gcc/DECISIONS.md`); G-01, G-V2 | `StaffProductIdRoutesTest` and `StaffOrderRoutesTest` (the middleware order on every covered route, and the refusal before any row is read); `AdminRouteAuthenticationTest` (the admin guard on every admin route, and the sign-in throttle) |
+| 1 | **Backend authorization** | The existing role and module authorization stays, unchanged and FIRST; the country scope is an additional data and action scope that runs *after* the admin sign-in check and after the route's `module:` permission, never instead of either. An employee without the screen's permission is refused before the scope looks at any row. A row may name a role for its country (`gcc.staff.country_roles`, off as it ships): it is asked after the employee's own role and only takes away. | GCC-14 (`docs/gcc/DECISIONS.md`); G-01, G-V2 | `StaffProductIdRoutesTest` and `StaffOrderRoutesTest` (the middleware order on every covered route, and the refusal before any row is read); `AdminRouteAuthenticationTest` (the admin guard on every admin route, and the sign-in throttle) |
 | 2 | **API** | The panel's API consumer is the **platform admin API** (GCC-20), which reads the same scope rather than a second copy of it: a restricted employee is answered their own countries, their own orders and their own lines of the audit trail. The customer API is narrowed by the STOREFRONT of the request and not by an employee's countries, which is a different mechanism (axis B); the seller API staff (v2, v3) are **out** and are listed as out in the survey below, with the rule that would apply. | GCC-20; G-09 | the platform admin API's own tests under `tests/Feature/PlatformAdmin`; the section *The platform admin API is a consumer of the staff scope* below |
 | 3 | **Queries** | Every admin query over a row that belongs to a market carries the employee's countries as a condition, applied by one scope middleware per area rather than per controller: products, orders, promotions, marketplace, integrations, coupons, gateway settings, shipping and governance each have one (`App\Http\Middleware\Scope*ToStaffCountries`). A row that belongs to no market is not narrowed, and that is a recorded answer rather than an omission. | slices 1 to 6 of this document | the `tests/Feature/StaffScope` suite; the three surveys below, each with a scanner that fails the build for a route nobody has classified |
 | 4 | **Exports** | An export is a query and is narrowed by the same condition as the screen it exports, because an export that widened a scoped list would be the scope's simplest bypass. Every export route of the panel is classified. | slices 1 to 6 | `StaffExportRouteInventoryTest` over `Tests\Support\StaffExportInventory`; `StaffReportScreensTest`, `StaffPeopleScreensTest` (the export beside each screen) |
@@ -53,6 +53,12 @@ an employee a country.
   countries only in the layout of every admin page, the screens of customers, delivery men and vendors, the dashboard and the reports.
 - **On, and either is missing** (a migration has not run): the switch acts as off. Nothing mentions the missing table or column and nothing answers HTTP 500.
 
+A second switch, `gcc.staff.country_roles` (env `GCC_STAFF_COUNTRY_ROLES`, default `false`), needs the first. Off, no role on a row is asked. On:
+
+- a list keeps the countries whose role holds the module of its screen, and a record is judged by the role of its country, in every shop of that country;
+- a screen of no country, the customer pickers included, needs the role of every country in force; deals and banners follow their markets once they have some;
+- the customer filter of a list names the customers of the rows that list shows, and the approvals inbox shows what the role of the request's country may answer.
+
 The switch does **not** depend on `gcc.storefronts.enabled`: the staff scope narrows what an employee sees in the panel, whether or not a storefront of that country
 is open yet (a country's catalogue is prepared before its storefront opens, GCC-14a). While storefronts are off nothing offers a country when a product is added, so
 what a restricted employee can add is covered in the table of the add form below.
@@ -63,7 +69,7 @@ the next request of the same process, a queue worker and a console command start
 
 ## Who is restricted
 
-The scope of an employee is made of the rows of `admin_country_scopes` (`admin_id`, `country`, unique pair).
+The scope of an employee is made of the rows of `admin_country_scopes` (`admin_id`, `country`, unique pair). A row may name a role (`admin_role_id`): empty is the employee's own, and a role that is switched off or gone allows nothing in that country.
 
 | Employee | Rows | Scope |
 |---|---|---|
@@ -82,13 +88,16 @@ only narrow an employee, never widen them. An employee is an employee even when 
 No HTTP route creates, widens or reads the table (a test reads the routes, the controllers, the modules and the views for it). Only an operator on the server can:
 
 ```
-php artisan gcc:staff-country:assign {admin_id} {countries}        e.g. 4 SA,KW   adds the countries named; running it again changes nothing
-php artisan gcc:staff-country:revoke {admin_id} {countries}        takes the countries named back
+php artisan gcc:staff-country:assign {admin_id} {countries}        e.g. 4 SA,KW   adds the countries named; running it again changes nothing; needs --granted-by={admin id} --reason="..."; --role={role id} names the role there
+php artisan gcc:staff-country:role {admin_id} {countries} --role={id} | --none   changes or empties the role of countries already held; needs --granted-by={admin id} --reason="..."
+php artisan gcc:staff-country:revoke {admin_id} {countries}        takes the countries named back; needs --revoked-by={admin id} --reason="..."
 php artisan gcc:staff-country:revoke {admin_id} --all              takes every country back: the employee is unrestricted again
 php artisan gcc:staff-country:list [admin_id]                      read only; says what is stored, what it comes to, and whether it is enforced
 ```
 
 - Codes are checked against `gcc.storefronts.countries` (case does not matter: `kw` is stored as `KW`). One unknown code refuses the whole command and writes nothing.
+- A role wider than the employee's own, the master role, and a missing or switched-off role are refused, and so is changing by `assign` the role of a country already held. Exchanging or emptying
+  a role waits for a second person where the second approver is switched on for staff countries.
 - `assign` refuses an admin that does not exist and the master admin. It says when `GCC_STAFF_COUNTRY_SCOPES` is off that nothing is enforced yet.
 - **`revoke` refuses to take back the last country**, because an employee with none is unrestricted: taking the last one back would widen them silently. `--all` says
   that is what the operator means. A damaged row stays (it keeps the employee restricted) until `--all`.
@@ -907,9 +916,9 @@ is offered reads every rule exactly as before -- the scope asks the REQUEST, not
 is what every market's prices convert THROUGH -- so there is no row there that belongs to one market and nothing a country scope could
 narrow. Its bulk write is already recorded as one of the three `not yet scoped` routes of `Tests\Support\StaffJobInventory`
 (`POST admin/marketplace/exchange-rates/bulk-update`, G-11's open half), and the answer it waits on is the owner's rather than this slice's:
-it is the question the gateway settings screen waits on too -- whether money set up once for the whole installation may be changed by an
-employee who works with one market (G1-13). Narrowing it would mean deciding that a currency belongs to a market, which no table says and no
-criterion asks for.
+whether money set up once for the whole installation may be changed by an employee who works with one market. For the payment gateways that
+is answered: the shared settings are refused and each country's own account is narrowed (`StaffGatewayRoutes`). Narrowing the rates would
+mean deciding that a currency belongs to a market, which no table says and no criterion asks for.
 
 ## What slice 6 enforces (the integrations and the operational costs)
 
@@ -917,7 +926,7 @@ The sales channels, the fulfilment providers, the payment-gateway monitor, Odoo 
 `ScopeIntegrationsToStaffCountries` is registered by the constructors of the sales-channel, provider, gateway and cost controllers and, for
 Odoo, by its route group in `routes/admin/odoo-accounting.php` -- after the sign-in check and the module permission of the route -- and two
 registries hold the rules. `App\Services\Staff\StaffIntegrationRoutes` holds
-the rule of each of their 109 actions, and `App\Services\Staff\StaffCostRoutes` holds the rule of each of their 12 cost actions.
+the rule of each of their 115 actions, and `App\Services\Staff\StaffCostRoutes` holds the rule of each of their 12 cost actions.
 
 **The channel taxonomy map (H2-08, H2-09, H2-10).** What our categories, brands and product types are called on a channel is recorded per
 market, so a row is judged by the market it names: `store` by the posted market and `forget` by the market of the row it names, read from
@@ -926,11 +935,16 @@ means it decides what every market's listings are sent as -- so it resolves to n
 restricted employee, the reading a routing rule that names neither a product nor a country already gets. The LIST is not narrowed, like the
 routing rules list beside it: a mapping is nobody's personal data, and the writes are what this scope is here for.
 
-**Odoo (G1-12).** The cost ledger's settled figures go to ONE Odoo instance: one connection, one chart of accounts, one posting outbox, one
-reconciliation. None of it can be told apart by market -- there is no per-market connection to narrow to -- so every one of its sixteen
-actions is `unavailable` and a restricted employee is REFUSED them, exactly as the payment-gateway monitor already answers. An unrestricted
-employee reaches every Odoo screen as before. Until round 10 these routes were in no staff route map and carried no scope middleware at
-all, so an employee of one market reached the platform's Odoo connection, its API key form and its posting outbox.
+**Odoo (G1-12).** The cost ledger's settled figures go to a set of books, a set of books belongs to a company, and a company sells in one
+country. So each of the sixteen actions is judged by the company the request names (`entity`, and `legal_entity_id` on the connection form)
+or, for a mapping and a queued entry, by the company the ROW names. An employee of a country works with the books of that country's company;
+another company's, the platform-wide connection and a row that names no company answer 404. A page that names no company opens on the
+employee's own books, and what changes something has to name the company. The three lists are narrowed by one model scope
+(`StaffCountryCompanyRowScope`). An unrestricted employee reaches every Odoo screen as before.
+
+**What waits for a person, the channel logs and Delivery Syria.** The rows and the counts of the attention page, and each action on a row, are
+judged by the channel account or the company the row names; a row that names neither is shown to unrestricted employees only. The calls and
+events of the channels are narrowed by their account. The Delivery Syria settings are one account for the installation and are REFUSED.
 A route of one of them without a rule is
 REFUSED to a restricted employee, so an action added to one of these screens is unreachable to such an employee until somebody decides what
 market it belongs to.
@@ -1323,13 +1337,14 @@ These screens were in neither survey, so a screen that hands an employee the pow
 It walks the real route table and fails for an admin controller that reads any of those and is not in `tests/Support/StaffGovernanceInventory.php` with a reason. Writing an
 audit line is NOT part of it -- forty controllers record one, and that is G1-08's business rather than a screen that shows one.
 
-**13 controllers: 2 master-only, 1 scoped, 8 not needed, 2 out.**
+**14 controllers: 2 master-only, 1 scoped, 9 not needed, 2 out.**
 
 | Controller | Admin routes | Routes that read it | Status |
 |---|---:|---:|---|
 | `Admin\Employee\EmployeeController` | 8 | 8 | master only |
 | `Admin\Employee\CustomRoleController` | 7 | 7 | master only |
 | `Admin\Marketplace\AuditLogController` | 1 | 1 | scoped |
+| `Admin\Marketplace\ApprovalController` | 3 | 1 | not needed |
 | `Admin\ProfileController` | 3 | 3 | not needed |
 | `Admin\Vendor\VendorController` | 17 | 1 | not needed |
 | `Admin\Settings\InhouseShopController` | 6 | 1 | not needed |
@@ -1362,9 +1377,9 @@ table needs a middleware of its own, and a narrowing that reads the bound countr
 A line that names no market is nobody's: `AuditLogger` refuses to file a panel action as the default market's, so a reading that handed those lines to whoever holds the
 default market would invent the same fact at the other end. Every line written before `2026_12_29_100000` names no market, so a restricted employee sees none of them.
 
-**What is still out, and the question it waits on.** The payment-gateway and SMS credentials live in one global settings row each (`live_values`), so a restricted employee
-with the third-party setup module reads and writes every market's. Whether a gateway belongs to a market at all is the owner's to say (G1-13); the gateway ACCOUNTS of
-GCC-06 are the per-market design and these two screens are the legacy global ones.
+**The shared settings and the accounts.** The payment-gateway and SMS credentials live in one settings row each for the whole installation (`live_values`), so those screens, and
+every other that holds one set of credentials for the installation, are REFUSED to a restricted employee behind `gcc.staff.gateway_settings.scoped`, which ships off. What belongs
+to a country is the gateway ACCOUNT of its company (DECISIONS.md): `admin/third-party/payment-method/accounts` is judged by the account's country and company, whatever that switch says.
 
 ## The panel's money actions, behind a switch of their own (G-14, second criterion)
 
@@ -1443,7 +1458,7 @@ already inside really are inside, the six payout routes among them.
 | **Customers** | One identity across countries (GCC-13): a customer belongs to no country. What belongs to a country is their orders, wallets and addresses, which follow the rule above; a customer's list is not narrowed. Done in slice 3 for what a customer's screens say about orders; the wallet and loyalty reports carry no order and no country (open decisions). |
 | **Reports and the dashboard** | Done in slice 3: every figure counts the orders of the employee's countries, and what cannot be split (a wallet) is hidden or unavailable (above). |
 | **The vendor panel and seller API staff** | A different principal, with their own staff tables. Sellers have no markets yet (a seller product takes the default of the table), so there is nothing to scope until they do. |
-| **Legal entities** | GCC-14 asks for scopes by country **and entity**. Entities have no table yet; an entity scope is a second dimension beside the country and needs its own decision. |
+| **Legal entities** | GCC-14 asks for scopes by country **and entity**. `legal_entities` has one row per country, so the country scope is the company scope while `legal_entities.country` is unique (DECISIONS.md, `g:255`). |
 | **The platform admin (GCC-20)** | A separate principal with its own tables. **Owner decision recorded and built: a platform admin's grant country list is intersected with the staff scope**, so that an employee who holds both never sees more than the narrower of the two: see the next section. |
 
 ## The platform admin API is a consumer of the staff scope (GCC-20)
@@ -1577,7 +1592,7 @@ own, so `GCC_STAFF_COUNTRY_SCOPES` decides for both.
 18. **The exchange rates** (`admin/marketplace/exchange-rates`) are out of the marketplace regime, by the decision recorded in the slice 5
     section above: `currencies` is one table for the installation and a rate converts every market's prices, so there is nothing a country
     scope could narrow until the owner says whether money set up once for the whole installation may be changed by an employee who works
-    with one market -- the gateway settings question (G1-13).
+    with one market. For the shared gateway settings the answer is a refusal; for a rate nobody has given one.
 19. **The address catalogue** (`admin/address-system`: the regions, the cities, the review of the old free-text cities and the import)
     is NOT narrowed by the reader's markets, and that is a decision rather than an omission: `address_regions.country_code`
     is a DESTINATION, not a market, and a shop delivers to destinations outside its own market -- the cross-border pairs screen of
@@ -1593,7 +1608,7 @@ own, so `GCC_STAFF_COUNTRY_SCOPES` decides for both.
    `BIGINT UNSIGNED` on InnoDB, and otherwise the table is created without it and one warning says why) and the products migration of GCC-14a.
 3. Check that `order_details` has an index that starts with `order_id` (migration `2026_02_25_163645_add_indexes_to_order_details_table`), and that `products` has its primary key:
    the order scope probes both for every order of a list.
-4. Assign the countries: `gcc:staff-country:assign`, then check with `gcc:staff-country:list`. Nobody is restricted before then.
+4. Assign the countries: `gcc:staff-country:assign`, with `--granted-by` and `--reason`, then check with `gcc:staff-country:list`. Nobody is restricted before then.
 5. Read the surveys above and accept, per slice, what still shows every country, and the open decisions about wallets (13), the sales of a mixed order (14) and the customers' wallet
    reports (15).
 6. Set `GCC_STAFF_COUNTRY_SCOPES=true`, run `php artisan config:clear`.

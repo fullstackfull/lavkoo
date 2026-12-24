@@ -22,6 +22,8 @@ Route::group([
 ], function () {
     Route::get('/', [NotificationAccountController::class, 'index'])->name('index');
 
-    Route::post('mail', [NotificationAccountController::class, 'saveMailAccount'])->middleware('throttle:60,1,notification-account-write')->name('mail.save');
+    // A market's mail credentials: the write asks again like every credential write of the panel (G-14). The test send stores nothing.
+    Route::post('mail', [NotificationAccountController::class, 'saveMailAccount'])
+        ->middleware(['throttle:60,1,notification-account-write', 'admin_step_up', 'second_approver:credential_change'])->name('mail.save');
     Route::post('mail/test', [NotificationAccountController::class, 'sendTestMail'])->middleware('throttle:10,1,notification-account-test')->name('mail.test');
 });

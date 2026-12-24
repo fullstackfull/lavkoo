@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Settings;
 use App\Http\Controllers\BaseController;
 use App\Services\AuditLogger;
 use App\Services\Staff\SensitiveAdminAction;
+use App\Services\Staff\StaffCountryScope;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Exception;
 use Illuminate\Contracts\View\View;
@@ -26,11 +27,17 @@ class DatabaseSettingController extends BaseController
      * The tables this screen never offers and never empties, whoever asks. Beside the settings, roles and session tables the store cannot
      * start without, the two money ledgers are here: a wallet or a loyalty movement is a financial record, so emptying the table would
      * destroy the history the books are made of, and no screen may do that by a tick in a list.
+     *
+     * So are the approvals and the countries of the employees. A payout that waits is held by its request, and an employee without a row of
+     * countries is restricted to none, so an empty table there would do alone what two people have to agree to.
      */
     private const TABLES_NEVER_EMPTIED = [
         'addon_settings',
+        StaffCountryScope::TABLE,
         'admin_roles',
         'admins',
+        'approval_decisions',
+        'approval_requests',
         'business_settings',
         'colors',
         'currencies',

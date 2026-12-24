@@ -40,7 +40,7 @@
         const renderCardPaymentBrick = async (bricksBuilder) => {
             const settings = {
                 initialization: {
-                    amount: {{$data->payment_amount}},
+                    amount: {{ $amount }},
                     payer: {
                         email: "",
                     },

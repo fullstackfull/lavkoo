@@ -401,6 +401,7 @@
                     </div>
                 </div>
             </div>
+            <x-k.step-up id="vendor-add" class="mt-4" />
             <div class="d-flex justify-content-end trans3 mt-4 action-btn-wrapper-container">
                 <div
                     class="d-flex justify-content-sm-end justify-content-center gap-3 flex-grow-1 flex-grow-sm-0 bg-white action-btn-wrapper trans3">

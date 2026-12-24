@@ -20,6 +20,7 @@ use App\Exports\RefundRequestExport;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\RefundStatusRequest;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
+use App\Services\Approvals\RefundApproval;
 use App\Services\AuditLogger;
 use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Marketplace\ReturnLogisticsService;
@@ -146,6 +147,10 @@ class RefundController extends BaseController
         }
 
         $order = $this->orderRepo->getFirstWhere(params: ['id' => $refund['order_id']]);
+
+        if ($waits = app(RefundApproval::class)->whyTheRefundDeskWaits(request: $request, refund: $refund, order: $order)) {
+            return response()->json(['error' => $waits]);
+        }
 
         // RF-01 and RF-11: one transaction, and the claim inside it decides who pays. The read of the status above is not a claim -- two
         // requests that arrive together both pass it and both pay -- so the move to `refunded` is made here, conditionally, and everything

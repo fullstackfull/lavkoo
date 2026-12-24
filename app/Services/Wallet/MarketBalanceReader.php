@@ -7,6 +7,7 @@ use App\Models\User;
 use App\User as GuardUser;
 use App\Services\Storefront\LedgerAttribution;
 use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Storefront\StorefrontCountry;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -36,6 +37,10 @@ use Illuminate\Database\Eloquent\Model;
  * real request, and the tests did not see it because `actingAs($customer, 'api')` injects the instance the test made, which is the first
  * one. Both classes read the same two columns off the same row, so both are accepted and the type says so.
  *
+ * **A market here is a COUNTRY.** A customer has one wallet and one count of points in a country (docs/gcc/DECISIONS.md), whichever of its shops
+ * they are in, so a storefront's key is read as the country it stands in ({@see StorefrontCountry}) and a statement holds the movements of every
+ * shop there.
+ *
  * **A market nobody is serving keeps the column.** `StorefrontCatalog::country()` answers null for a panel, a seller API, a queue, a
  * console command and every request while storefronts are off. Such a reader sees every market at once or none, so the one global balance
  * is the only answer that is not a lie about a market it did not ask about.
@@ -52,7 +57,7 @@ final class MarketBalanceReader
     /** Whether the market being served answers from its own account rather than from the one balance the `users` row holds. */
     public function answersFromItsAccount(?string $market = null): bool
     {
-        $code = strtoupper(trim((string) ($market ?? StorefrontCatalog::country())));
+        $code = $this->countryOf($market);
 
         return $code !== '' && $this->accounts->isEnabled() && in_array($code, $this->marketsAnsweringFromTheirAccount(), true);
     }
@@ -87,7 +92,7 @@ final class MarketBalanceReader
      */
     public function balance(MarketBalanceKind $kind, User|GuardUser $customer, ?string $market = null): float|int|null
     {
-        $code = strtoupper(trim((string) ($market ?? StorefrontCatalog::country())));
+        $code = $this->countryOf($market);
 
         if (!$this->answersFromItsAccount($code)) {
             return $customer->{$kind->legacyColumn()};
@@ -113,13 +118,13 @@ final class MarketBalanceReader
      */
     public function onlyTheMarketsRows(Builder $rows, MarketBalanceKind $kind, ?string $market = null): Builder
     {
-        $code = strtoupper(trim((string) ($market ?? StorefrontCatalog::country())));
+        $code = $this->countryOf($market);
 
         if (!$this->answersFromItsAccount($code) || !$this->attribution->marketIsRecordedIn($kind->ledgerTable())) {
             return $rows;
         }
 
-        return $rows->where(MarketBalanceKind::MARKET_COLUMN, $code);
+        return StorefrontCountry::onlyRowsOf(country: $code, rows: $rows, column: MarketBalanceKind::MARKET_COLUMN);
     }
 
     /** The wallet money of the market being served. */
@@ -138,5 +143,11 @@ final class MarketBalanceReader
     public function points(User|GuardUser $customer, ?string $market = null): float|int|null
     {
         return $this->balance(kind: MarketBalanceKind::Loyalty, customer: $customer, market: $market);
+    }
+
+    /** The country of the market a caller names, or of the storefront being served when it names none; empty when neither says. */
+    private function countryOf(?string $market): string
+    {
+        return StorefrontCountry::of((string) ($market ?? StorefrontCatalog::country()));
     }
 }

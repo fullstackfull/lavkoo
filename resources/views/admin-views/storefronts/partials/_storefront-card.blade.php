@@ -75,6 +75,10 @@
         command. The service refuses a market that may not sell yet, so the form is offered only where it would be accepted; the market
         that IS the default offers the withdrawal instead, which puts the configured default back in force.
     --}}
+    @if ($canMoveTheDefault || $canChangeTheLifecycle)
+        <x-k.second-approver action="store_switch" :words="false" />
+    @endif
+
     @if ($canMoveTheDefault)
         <div class="border-top pt-3 mt-3">
             @if ($storefront['is_default'])

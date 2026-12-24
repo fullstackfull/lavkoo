@@ -107,8 +107,31 @@ class PaymentsPanel implements Panel
      */
     private const REFERENCE_WIDTH = 100;
 
-    /** The payment methods that never travel through a gateway, so they can never fail through one. */
-    private const OFFLINE_METHODS = ['cash_on_delivery', 'offline_payment', 'wallet_payment', 'wallet'];
+    /*
+     * The words the platform's own writers put in `orders.payment_method` besides a gateway's key, by the writer that puts them there.
+     *
+     * Three questions of this page are asked of them and the answers differ, so there is no one list: whether a gateway ever saw the money
+     * (F2, and which kind of method a recorded payment is), whether a settlement row is written for the order when it is placed (F6), and
+     * whether a courier brings the money back (F7).
+     */
+
+    /** The website's checkout and the app's (`WebController`, `RestAPI\v1\OrderController`), and a till's sale that is delivered and paid at the door. */
+    private const CASH_ON_DELIVERY = 'cash_on_delivery';
+
+    /** The same two checkouts: a bank transfer the buyer describes in a form, which a person reads and approves. */
+    private const OFFLINE_PAYMENT = 'offline_payment';
+
+    /** The same two checkouts: money of the customer's own wallet, taken in the transaction that writes the order. */
+    private const PAID_BY_WALLET = 'pay_by_wallet';
+
+    /**
+     * The three choices of a counter: both panels' till (`TillSaleWriter` through `OrderService`) and the seller app's (`RestAPI\v3\seller\POSController`).
+     * The card is read by the shop's own terminal and the wallet is the customer's, so no gateway of the platform takes part in any of them.
+     */
+    private const TILL_METHODS = ['cash', 'card', 'wallet'];
+
+    /** An order a marketplace was paid for (`ChannelOrderMaterializer`), under the word its own setting names. */
+    private const MARKETPLACE_METHOD_SETTING = 'sales_channels.dispatch.payment_method';
 
     /** The three events Analytics::paymentAttempted() can write. */
     private const EVENT_NAMES = ['payment_started', 'payment_succeeded', 'payment_failed'];
@@ -270,7 +293,6 @@ class PaymentsPanel implements Panel
                 'payment_status' => (string) $row->payment_status,
                 'order_status' => (string) $row->order_status,
                 'payment_method' => $method === '' ? null : mb_substr($method, 0, 100),
-                'offline_method' => in_array(mb_strtolower($method), self::OFFLINE_METHODS, true),
                 'reference' => $reference === '' ? null : mb_substr($reference, 0, self::REFERENCE_WIDTH),
                 'order_amount' => (float) $row->order_amount,
                 'paid_amount' => (float) $row->paid_amount,
@@ -1199,7 +1221,7 @@ class PaymentsPanel implements Panel
         if ($method === '') {
             return 'unknown';
         }
-        if (in_array($method, self::OFFLINE_METHODS, true)) {
+        if (in_array($method, $this->methodsWithoutAGateway(), true)) {
             return 'offline';
         }
 
@@ -1209,6 +1231,44 @@ class PaymentsPanel implements Panel
         }
 
         return array_key_exists($method, $configured['rows']) ? 'gateway' : 'unknown';
+    }
+
+    /**
+     * Every word an order is written with when no gateway of the platform took its money, so that there is no gateway record to look for.
+     *
+     * @return list<string>
+     */
+    private function methodsWithoutAGateway(): array
+    {
+        return [self::PAID_BY_WALLET, ...$this->methodsWithoutASettlementRowAtPlacing()];
+    }
+
+    /**
+     * The words whose orders get no settlement row when they are placed, each for a reason of its own.
+     *
+     * An order paid on delivery or by a described transfer gets its row at the delivery (`DeliverySettlement`). A sale at a counter and an order
+     * a marketplace was paid for never put money in the platform's pending pile, so no row is written for them at all. Everything else a checkout
+     * places is paid when it is placed and gets its `hold` row there -- the customer's wallet included, which is why `pay_by_wallet` is not here.
+     *
+     * @return list<string>
+     */
+    private function methodsWithoutASettlementRowAtPlacing(): array
+    {
+        return [
+            self::CASH_ON_DELIVERY,
+            self::OFFLINE_PAYMENT,
+            ...self::TILL_METHODS,
+            mb_strtolower(trim((string) config(self::MARKETPLACE_METHOD_SETTING, 'marketplace_prepaid'))),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $order one row of the sample
+     * @param  list<string>  $methods
+     */
+    private function isPaidBy(array $order, array $methods): bool
+    {
+        return in_array(mb_strtolower((string) $order['payment_method']), $methods, true);
     }
 
     // -------------------------------------------------------------------------------------------
@@ -1341,9 +1401,10 @@ class PaymentsPanel implements Panel
         }
         $offline = array_flip($ledger['offline']['rows']);
 
+        $withoutAGateway = $this->methodsWithoutAGateway();
         $rows = [];
         foreach ($sample['rows'] as $order) {
-            if ($order['payment_status'] !== 'paid' || $order['offline_method']) {
+            if ($order['payment_status'] !== 'paid' || $this->isPaidBy(order: $order, methods: $withoutAGateway)) {
                 continue;
             }
             if ($order['reference'] !== null && isset($paidReferences[$order['reference']])) {
@@ -1572,7 +1633,7 @@ class PaymentsPanel implements Panel
      */
     private function paidWithoutSettlement(array $sample, array $ledger): array
     {
-        $means = 'The order is paid and non-offline, and no row exists in order_transactions for it. OrderManager writes one with status=hold for every such order at generation time, so its absence means the vendor will never be paid for this sale — nothing downstream will ever find it to disburse.';
+        $means = 'The order was paid when a checkout placed it, through a gateway or from the customer’s wallet, and no row exists in order_transactions for it. OrderManager writes one with status=hold for every such order at generation time, so its absence means the vendor will never be paid for this sale — nothing downstream will ever find it to disburse.';
         $action = 'Check whether the order was created outside OrderManager::generateOrder (an import, a manual insert, an add-on). Each of these needs a settlement row before the vendor payout runs.';
 
         $blocked = $this->blockedBy($sample, [$ledger['settlements']], self::SETTLEMENT_SOURCE, $means, $action);
@@ -1585,9 +1646,10 @@ class PaymentsPanel implements Panel
             $settled[$settlement['order_id']] = true;
         }
 
+        $withoutARow = $this->methodsWithoutASettlementRowAtPlacing();
         $rows = [];
         foreach ($sample['rows'] as $order) {
-            if ($order['payment_status'] !== 'paid' || $order['offline_method'] || isset($settled[$order['id']])) {
+            if ($order['payment_status'] !== 'paid' || isset($settled[$order['id']]) || $this->isPaidBy(order: $order, methods: $withoutARow)) {
                 continue;
             }
 
@@ -1638,7 +1700,7 @@ class PaymentsPanel implements Panel
 
         $rows = [];
         foreach ($sample['rows'] as $order) {
-            if (!in_array($order['order_status'], self::DELIVERED_STATUSES, true) || !$order['offline_method']) {
+            if (!in_array($order['order_status'], self::DELIVERED_STATUSES, true) || !$this->isPaidBy(order: $order, methods: [self::CASH_ON_DELIVERY])) {
                 continue;
             }
 
@@ -2061,7 +2123,7 @@ class PaymentsPanel implements Panel
                 'gateway_latency' => Metric::notConfigured(
                     source: 'monitoring_dependency_buckets',
                     remedy: 'Register one Http::globalMiddleware in MonitoringServiceProvider::boot() and increment MetricSink under BucketWriter::DEPENDENCY_PREFIX. The table, its writer, its rollup and the Overview cards that read it are already built.',
-                    note: 'Nothing on this page times an outbound call to a gateway. Five of the fourteen payment controllers go out through Http:: and one middleware sees them (FlutterwaveV3, Paymera, PayPal, Paystack and PayTabs). The others are invisible to it, but not for one reason: four use raw curl_exec, three drive a vendor SDK (Stripe, Razorpay, MercadoPago), and Paytm and SenangPay make no outbound call at all. So seven need instrumenting one at a time even after the middleware exists — and wrapping an SDK is not the same job as wrapping curl.',
+                    note: 'Nothing on this page times an outbound call to a gateway. Ten of the fourteen payment controllers go out through Http:: and one middleware sees them (Bkash, FlutterwaveV3, LiqPay, MercadoPago, Paymera, PayPal, Paystack, PayTabs, Paytm and SslCommerz). The others are invisible to it, but not for one reason: part of Paymob uses raw curl_exec, two drive a vendor SDK (Stripe, Razorpay), and SenangPay makes no outbound call at all. So three need instrumenting one at a time even after the middleware exists — and wrapping an SDK is not the same job as wrapping curl.',
                 ),
                 'webhook_receipts' => Metric::notConfigured(
                     source: 'no table',

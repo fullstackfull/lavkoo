@@ -6,9 +6,9 @@
     <div class="content container-fluid">
         <x-k.page-header :title="translate('Odoo_Posting_Outbox')" :subtitle="translate('odoo_outbox_subtitle')">
             <x-slot:actions>
-                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.accounting.odoo.index') }}">{{ translate('Odoo_Accounting') }}</a>
-                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.accounting.odoo.mapping.index') }}">{{ translate('Odoo_Account_Mapping') }}</a>
-                <form method="POST" action="{{ route('admin.accounting.odoo.outbox.drain') }}" class="d-inline">
+                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.accounting.odoo.index', $books) }}">{{ translate('Odoo_Accounting') }}</a>
+                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.accounting.odoo.mapping.index', $books) }}">{{ translate('Odoo_Account_Mapping') }}</a>
+                <form method="POST" action="{{ route('admin.accounting.odoo.outbox.drain', $books) }}" class="d-inline">
                     @csrf
                     <button class="btn btn-primary btn-sm" type="submit" @disabled($connection === null)>{{ translate('odoo_work_a_batch') }}</button>
                 </form>
@@ -18,7 +18,7 @@
         <div class="row g-2">
             @foreach ($counts as $stateKey => $total)
                 <div class="col-6 col-md-4 col-xl-2">
-                    <a class="text-decoration-none" href="{{ route('admin.accounting.odoo.outbox.index', ['state' => $stateKey]) }}">
+                    <a class="text-decoration-none" href="{{ route('admin.accounting.odoo.outbox.index', ['state' => $stateKey] + $books) }}">
                         <x-k.stat :label="translate('odoo_posting_state_' . $stateKey)" :value="$total" />
                     </a>
                 </div>

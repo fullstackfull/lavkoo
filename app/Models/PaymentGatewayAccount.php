@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsEveryChangeAsOneAction;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -11,9 +12,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * `credentials` and `webhook_secret` hold ciphertext only and are read through App\Services\Payments\GatewayAccountSecrets, which is the one place that
  * decrypts them. They are hidden here as well, so an account that reaches an array, a JSON response or a log carries no ciphertext either.
+ *
+ * It decides whose merchant account a customer's money goes to, so every change of it leaves an audit line that names the market and, like the platform's
+ * own gateway row, never what a credential is (App\Services\AuditTrail).
  */
 class PaymentGatewayAccount extends Model
 {
+    use RecordsEveryChangeAsOneAction;
+
     protected $table = 'payment_gateway_accounts';
 
     protected $fillable = [

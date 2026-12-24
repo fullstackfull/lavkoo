@@ -1,6 +1,7 @@
-# GCC-20 — Platform admin API, level 1 (monitor)
+# GCC-20 — Platform admin API: level 1 (monitor) and level 2 (daily operations)
 
-**Status:** implemented on a feature branch, read-only, switched off by default and dormant until its migrations run. Not release ready: the review gates at the end of this
+**Status:** implemented on a feature branch, switched off by default and dormant until its migrations run. Level 1 reads; level 2 is the six acts of section 5a, which the owner
+authorised on 2026-12-20; **level 3 is not authorised, and nothing of it is built**. Not release ready: the review gates at the end of this
 document apply (GCC-20 privileged authentication needs a security review before merge or release, `AUTONOMOUS_DEVELOPMENT_CHARTER.md` section 5).
 **This document is the contract the Flutter seller-app shell is built on.** Business requirement: [GCC-20-SUPER-ADMIN-MOBILE.md](./GCC-20-SUPER-ADMIN-MOBILE.md).
 
@@ -41,7 +42,8 @@ merely comes to carry the same id (a deleted admin whose id is reused, a restore
 some **capabilities** (parts of the API): a viewer who is to see only the alerts is given only those.
 
 Level 1 only reads. The only things it writes are its own session rows (sign-in, sign-out, ending a session, the time a session was last used), its sign-in challenges, the
-counters of its limits and its own audit lines. **No HTTP route can enrol, reset or weaken a second factor**: that is done only by the console commands of section 3.
+counters of its limits and its own audit lines. **Level 2 adds six acts of daily operations** (section 5a), each behind a capability of its own, a grant of level 2 and a second
+factor proved minutes ago. **No HTTP route can enrol, reset or weaken a second factor**: that is done only by the console commands of section 3.
 
 ## 2. The flag and the three states
 
@@ -78,6 +80,18 @@ weaken a protection when they grow have a ceiling that nothing configured can li
 | `GCC_PLATFORM_ADMIN_SESSION_IDLE_MINUTES` | 60 | 1440 | Unused for this long, a session is over |
 | `GCC_PLATFORM_ADMIN_SESSION_MAX_CONCURRENT` | 5 | 20 | Open sessions of one admin; a new one ends the oldest beyond this |
 
+**The alert push has a switch of its own and ships off** (`gcc.platform_admin.alerts.push`; what it does is under the `devices` routes of section 5). Three things have to be said
+before an alert is told to a phone, and all three are the owner's:
+
+| Environment | Default | What it is |
+|---|---|---|
+| `GCC_PLATFORM_ADMIN_ALERT_PUSH` | `false` | Whether the alerts that stand are told to the operators' phones. Off, the task is not on the clock, and it sends nothing when somebody runs it by hand |
+| `GCC_PLATFORM_ADMIN_ALERT_PUSH_SEVERITIES` | empty | Which severities are told, separated by commas (`info`, `warning`, `critical`). Any other word names nothing, and naming none is off |
+| `GCC_PLATFORM_ADMIN_ALERT_PUSH_PROJECT` | empty | The push project they are sent through. Empty is off |
+
+**Whatever they say, nothing leaves the server today**: the transport that is bound (`PlatformAdminPushIsNotConfigured`) speaks to no push service. To reverse, set the switch to
+`false`: the next run is not made. An alert that still stands is not told again if it is switched on once more.
+
 ## 3. Operator runbook
 
 All of it is run on the server by an operator. **No HTTP route can create, widen or revoke a grant.** Nothing here touches production data by itself; follow the deployment
@@ -107,6 +121,8 @@ process of the platform for migrations and configuration.
 php artisan gcc:platform-admin:grant 7 --confirm-owner                                          # admin 7 is the platform owner: every market, every capability, no end
 php artisan gcc:platform-admin:grant 12 --countries=KW,AE --capabilities=overview,alerts \
     --expires=2027-03-31                                                                         # admin 12: Kuwait and the Emirates, those two parts, until the end of 31 March 2027
+php artisan gcc:platform-admin:grant 13 --countries=KW --level=2 --capabilities=alerts,alert_acknowledgement \
+    --owner-approval="where the owner's approval of this grant is written"                       # admin 13: level 2, and of its acts the one that is named
 php artisan gcc:platform-admin:mfa:enroll 7                  # prints the secret, the otpauth URI and ten recovery codes, ONCE
 php artisan gcc:platform-admin:mfa:confirm 7 123456          # the first code the admin's authenticator app shows: only now is the factor active
 GCC_PLATFORM_ADMIN_ENABLED=true                              # then clear the configuration cache the way the deployment does
@@ -119,11 +135,13 @@ GCC_PLATFORM_ADMIN_ENABLED=true                              # then clear the co
 
 | To do | Command | What it does |
 |---|---|---|
-| Make a platform owner | `gcc:platform-admin:grant {admin_id} --confirm-owner` | Every market, every capability, no end. **A grant with no `--countries` is a grant for every market, and the command refuses it unless `--confirm-owner` says that is meant.** Refuses an unknown admin, an **inactive admin (status must be exactly 1, the first admin included)**, and any level but 1. |
+| Make a platform owner | `gcc:platform-admin:grant {admin_id} --confirm-owner` | Every market, every capability, no end. **A grant with no `--countries` is a grant for every market, and the command refuses it unless `--confirm-owner` says that is meant.** Refuses an unknown admin, an **inactive admin (status must be exactly 1, the first admin included)**, and any level but 1 and 2. |
 | Restrict, narrow or widen | `gcc:platform-admin:grant {admin_id} --countries=KW,AE` | The grant is updated in place. Codes are case-insensitive, deduplicated and stored in configuration order. An unknown code, or a list with no code in it, is refused and nothing is written. `--confirm-owner` together with `--countries` is refused: it says the opposite. |
-| Limit to parts of the API | `... --capabilities=overview,alerts` | Of `overview`, `markets`, `alerts`, `audit`, `sessions` (case-insensitive, deduplicated, kept in that order). Leaving it out is all five. An unknown name, or a list with none in it, is refused. |
+| Limit to parts of the API | `... --capabilities=overview,alerts` | Of the capabilities listed below (case-insensitive, deduplicated, kept in that order). Leaving it out is the first five, `overview`, `markets`, `alerts`, `audit` and `sessions`, and none of the others. An unknown name, or a list with none in it, is refused. |
+| Let somebody do daily operations | `... --level=2 --capabilities=alert_acknowledgement,... --owner-approval="..."` | The acts of section 5a that the capabilities name and no others: a level 2 grant that names none of the six reads what level 1 reads. **Every grant above level 1 needs the owner's approval named, whatever the countries.** `--owner-approval` says WHERE it is written (a document and its heading, a ticket, a dated message; at most 255 characters). Without it nothing is written, and it is asked for each time the grant is made again. It is kept on the audit line. `--confirm-owner` still means every market and nothing else, so level 2 for every market needs both. The option is refused beside level 1, which it says nothing about. **Level 3 is refused with an approval as without one.** |
 | Give it an end | `... --expires=2027-03-31` | The grant is good through the end of that day (23:59:59 in the time zone the platform stamps its rows in, the one of section 9, point 10), and then it is no grant. A date that has passed, or anything that is not `YYYY-MM-DD`, is refused. Leaving it out is no end. |
 | Look at the grants | `gcc:platform-admin:list` | Every grant: the admin, the markets, the capabilities, the end, and its state (`active`, `revoked`, `expired`, `admin inactive`, `admin row replaced`, `admin missing`). While the staff country scopes are on and enforced it adds two columns: the countries the staff scope restricts the admin to, and the markets that leaves them (section 12). Read only. |
+| Tell the phones what stands | `gcc:platform-admin:alerts:push` | Every fifteen minutes on the clock **while the push of section 2 is on**, and never otherwise. Tells each alert of the named severities once while it stands, and prints how many stand, how many were told and how many the push service refused, with the phones it would not move and the alerts held back because of them (exit 1 if there is any of these, and the next run tries again). Off, or with a severity or the project not named, it says that nothing was sent. Until `2027_02_21_172600_create_platform_alert_pushes_table` and `2027_02_21_172700_add_what_is_unsettled_to_platform_admin_devices_table` have run it refuses: it could not remember what it told, nor which phone is still to be taken off a topic. |
 | End a stolen or lost token | `gcc:platform-admin:revoke-tokens {admin_id}` | Every session of that admin ends at once; the grant stays, so they can sign in again. |
 | Take access away | `gcc:platform-admin:revoke {admin_id}` | The grant is revoked and every session ends. Revoking twice is harmless and keeps the first time. |
 | Give it back | `gcc:platform-admin:grant {admin_id} ...` | A revoked grant is reactivated, and any session that survived a hand edit is ended first. |
@@ -135,7 +153,7 @@ GCC_PLATFORM_ADMIN_ENABLED=true                              # then clear the co
 | Cut the trail | `gcc:platform-admin:audit:prune --days=N --confirm` | The **only** way a line leaves the trail, and never scheduled. `N` is a whole number of at least 1. Removes the run of lines from the start of the trail that were all written more than N days ago (a newer line ends the run, and **the newest line is never removed**), after a verification that must pass, and keeps a checkpoint that carries the hash of the last line removed so that `audit:verify` still passes. Without `--confirm` it only says what it would remove. |
 
 Each of these writes one audit line (`grant.created`, `grant.updated`, `grant.reactivated`, `grant.revoked`, `tokens.revoked`, `mfa.enrolled`, `mfa.confirmed`, `mfa.confirm_failed`, `mfa.reset`, `mfa.status`, `audit.pruned`)
-with what the grant was before and after where there is one (the level, the markets, the capabilities and the end). **The lines of every command that changes something carry the identity of the operator**: the operating system user and the host name of
+with what the grant was before and after where there is one (the level, the markets, the capabilities and the end), and, for a grant above level 1, where the owner's approval is written (`owner_approval`). **The lines of every command that changes something carry the identity of the operator**: the operating system user and the host name of
 the machine the command ran on (`context.operator.user`, `context.operator.host`), and `source: "console"`; never a secret. The commands work whether the flag is on or off, and each tells the operator to run the migrations
 if the tables are missing instead of failing. `gcc:platform-admin:grant` also says, after it succeeds, when the admin has no confirmed factor yet (and that they cannot sign in until
 they have one), and warns every time it runs while `GCC_PLATFORM_ADMIN_MFA_REQUIRED` is off. While the staff country scopes are on and enforced it also says, as advice and without changing anything, when the staff scope of the admin
@@ -143,13 +161,14 @@ leaves them fewer markets than the grant gives (section 12).
 
 ### Capabilities and expiry
 
-* **Capabilities** are the parts of the API a grant includes: `overview`, `markets`, `alerts`, `audit`, `sessions`, `health`, `reports`, `export`, `orders`, `returns`, `products`, `inventory`, `sellers`, `logistics`, `configuration`.
-  **A grant with none named has the first five and NOT the other seven.** That rule is the one thing to read twice: naming none meant "all" when the list was fixed, and a growing list would hand an operator trusted with yesterday's API
+* **Capabilities** are the parts of the API a grant includes: `overview`, `markets`, `alerts`, `audit`, `sessions`, `health`, `reports`, `export`, `orders`, `returns`, `products`, `inventory`, `sellers`, `logistics`, `configuration`,
+  and the six of level 2, `support_assignment`, `stock_reviews`, `alert_acknowledgement`, `market_notes`, `market_settings`, `seller_task_approvals` (section 5a).
+  **A grant with none named has the first five and NONE of the others.** That rule is the one thing to read twice: naming none meant "all" when the list was fixed, and a growing list would hand an operator trusted with yesterday's API
   tomorrow's the moment a release shipped, so every capability added after the first grant was made is in `PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT` and has to be named. Health reads payment and integration failures; reports and exports reach
   money and take rows off the platform; the four lists name rows an operator may then go looking for. Each of those is a decision rather than an inheritance.
-  They are enforced by the route, before the controller: `GET /overview` needs `overview`, `GET /markets` needs `markets`, `GET /alerts` needs `alerts` (and so do the three `devices` routes, since a phone that receives the alerts is part of them),
+  They are enforced by the route, before the controller: `GET /overview` needs `overview`, `GET /markets` needs `markets`, `GET /alerts` needs `alerts` (and so do the three `devices` routes, since a phone that receives the alerts is part of them, and `GET /alerts/{id}`, which asks for the capability of each kind of entity besides),
   `GET /audit-logs` needs `audit`, `GET /sessions`, `DELETE /sessions` and `DELETE /sessions/{id}` need `sessions`, `GET /health` needs `health`, `GET /reports` needs `reports`, `GET /exports/orders` needs `export`, and the four drill-down lists
-  need `orders`, `returns`, `products` and `inventory`.
+  need `orders`, `returns`, `products` and `inventory`; `GET /sellers`, `GET /logistics` and `GET /configuration` need the capability of their own name.
   Nothing else is gated: **`GET /me`, `POST /auth/logout` and `POST /auth/step-up` are always allowed**, so the app can always read what the admin may do, prove the second factor again and sign out. A request for a part the grant does not include is
   `403 capability_not_allowed` (section 4), is audited like any other request, and reads nothing. What `GET /me` says is what the server enforces, in the order of the list above; a value in the grant that is not one of them is ignored, and a value
   that cannot be read as a list means no capability at all rather than every one.
@@ -271,6 +290,7 @@ what matters is not which build is installed but whether it understands the answ
 | 403 | `capability_not_allowed` | The grant does not include the part of the API the route belongs to (section 3, "Capabilities and expiry"); the error carries `capability`, the one that is missing. Not an authentication failure: the token is good, and `GET /me` says what is allowed |
 | 403 | `market_not_allowed` | The market is not one the admin may see: not in their grant, or not left to them by their staff country scope (section 12); the answer is the same, so it says nothing about which (`market=all` is never refused: it means all of theirs) |
 | 403 | `step_up_required` | The route asks for the second factor proved again minutes ago and this session's proof is older or absent (the export, L-15); the error carries `within_minutes`. The token is good, so this is not an authentication failure: `POST /auth/step-up` fixes it without signing in again |
+| 404 | `alert_not_found` | No alert of that id is being shown to this admin just now: an id nobody has, an alert of a market they may not see, a health alert asked for without `health`, and an alert that is over all answer alike (`GET /alerts/{id}`, `POST /alerts/{id}/acknowledgement`) |
 | 404 | `session_not_found` | The session is not one of the admin's own open sessions (another admin's id, an ended one and an unknown one all answer alike) |
 | 404 | `device_not_found` | The device is not one of THIS session's own (another session's id, a forgotten one and an unknown one all answer alike) |
 | 404 | (router's own) | The API is switched off, or the path does not exist |
@@ -280,6 +300,7 @@ what matters is not which build is installed but whether it understands the answ
 | 422 | `invalid_legal_entity` | `legal_entity` is not the id of a company this market's orders were sold by, in this window: another market's company, a value that is not a whole number, or one no order names. The error carries `valid`, the ids that would have been taken |
 | 422 | `invalid_window` | `from` or `to` is not a date written `YYYY-MM-DD`, or `from` is after `to` |
 | 422 | `invalid_severity` | `severity` is not `info`, `warning` or `critical`; the error carries `valid` |
+| 422 | `invalid_field` | A field holds something the route does not take: the `condition` or the `id` of a list, a window or a company beside a `condition`, or a field of an act (section 5a). The error carries `field` and `expected`, and `allowed` where the field is one of a few words |
 | 422 | `one_market_only` | `market=all` was asked of an answer that is of ONE market: the report, the export and the orders list. The message names none of the three, because it is read by whoever asked |
 | 422 | `invalid_device_platform` | `platform` is not `android` or `ios`; the error carries `valid` |
 | 422 | `invalid_push_token` | `push_token` is missing, empty or longer than 512 characters |
@@ -483,26 +504,93 @@ ending today and is **never longer than 92 days** (longer is cut at the old end 
 
 ```json
 {"data": [
-  {"id": "6b0e0d0a1c2f3e4d", "severity": "critical", "market": "KW", "code": "legal_not_ready",
+  {"id": "6b0e0d0a1c2f3e4d", "severity": "critical", "market": "KW", "code": "legal_not_ready", "count": 1,
    "message": "The KW storefront is active but its legal documents are not approved, so it cannot take orders.",
-   "deep_link": "markets/KW", "generated_at": "2026-11-17T06:00:00Z"}
+   "deep_link": "markets/KW", "leads_to": [{"kind": "market", "link": "markets/KW"}], "generated_at": "2026-11-17T06:00:00Z", "acknowledged": null},
+  {"id": "0f6e5d4c3b2a1908", "severity": "info", "market": "KW", "code": "stock_oversold", "count": 1,
+   "message": "1 live product in KW has been sold below zero.",
+   "deep_link": "markets/KW", "leads_to": [{"kind": "product", "link": "products?market=KW&condition=oversold"}], "generated_at": "2026-11-17T06:00:00Z", "acknowledged": null}
 ], "meta": {"scope": "all", "market": "all", "severity": null, "generated_at": "2026-11-17T06:00:00Z", "page": 1, "per_page": 25, "total": 5, "has_more": false}}
 ```
 
 Derived when asked from signals that already exist, stored nowhere. `id` is a stable hash of the code and the market. Worst first, then by market in configuration order, then by code.
 At most 50 to a page (default 25); a page or size that is not a positive whole number is the default; a size above 50 is 50.
 
-| Code | Severity | Raised when | Defaults |
-|---|---|---|---|
-| `legal_not_ready` | critical | storefronts are on, the market is active, and `StorefrontLegalReadiness` says it is not ready | n/a |
-| `stock_zero` | warning, critical | live products at zero stock reach the count | 10, 50 |
-| `stock_oversold` | info, warning, critical | live products whose stock has gone PAST zero. **One is already information**, and the counts are far lower than the zero-stock pair, because stock below zero is not an ordinary state of a shop but a sale that should have been refused. It is raised BESIDE `stock_zero` and not instead of it: a product below zero is at zero stock as well, and both alerts are true of it | 1, 5, 20 |
-| `orders_pending_too_long` | info, warning, critical | orders still `pending` after the age, created within the last 92 days | 1, 5, 20 after 24 hours |
+| Code | Severity | Raised when | Defaults | Leads to |
+|---|---|---|---|---|
+| `legal_not_ready` | critical | storefronts are on, the market is active, and `StorefrontLegalReadiness` says it is not ready | n/a | the market |
+| `stock_zero` | warning, critical | live products at zero stock reach the count | 10, 50 | the products (`zero_stock`) |
+| `stock_oversold` | info, warning, critical | live products whose stock has gone PAST zero. **One is already information**, and the counts are far lower than the zero-stock pair, because stock below zero is not an ordinary state of a shop but a sale that should have been refused. It is raised BESIDE `stock_zero` and not instead of it: a product below zero is at zero stock as well, and both alerts are true of it | 1, 5, 20 | the products (`oversold`) |
+| `orders_pending_too_long` | info, warning, critical | orders still `pending` after the age, created within the last 92 days | 1, 5, 20 after 24 hours | the orders (`pending_too_long`) |
+
+**Eight more are raised from the figures of `GET /health`**, over its default window, and only for an admin who holds `health`: the figures are what that capability withholds, so the
+alerts withhold them too. Each is `info` from the first row, `warning` from 5 and `critical` from 20.
+
+| Code | The figure of `GET /health` it speaks for | Leads to |
+|---|---|---|
+| `payments_stuck` | `payments.stuck_attempts` | the orders (`payment_stuck`) for a payment of what an edited order still owes; the market for a checkout, whose order is made only when its money arrives |
+| `payments_unreconciled` | `payments.reconciliation_breaks` | the market: a break is an entry of the cost books, and no list of this API holds one |
+| `channels_failing` | `integrations.channels.failing_resources` | the market: a channel account is neither an order, a product nor a shop |
+| `carriers_failing` | `integrations.carriers.failing_capabilities` | the market: so is a courier's capability |
+| `books_need_a_person` | `integrations.books.postings_needing_a_person` | the market: so is an entry of the books |
+| `shop_issues_open` | `issues.open_shop_issues` | the shops (`open_issue`) |
+| `approvals_pending` | `issues.pending_approvals` | the shops (`awaiting_approval`) |
+| `webhooks_failing` | `integrations.webhooks.failed_events` | the orders and the shops (`webhook_failed`) for the events that name one; the market for the others |
 
 The counts and the age are in `config/gcc.php` (`platform_admin.alerts`). A critical count below its warning count is raised to it, and a value that makes no sense is the default.
-`deep_link` is a path the app can route; at level 1 every alert links to the market (`markets/XX`). A message carries only a count and a market, never a name.
+`count` is the figure the message says in words. A message carries only a count and a market, never a name.
 
-### `GET /orders?market=SA&from=YYYY-MM-DD&to=YYYY-MM-DD&legal_entity=&page=&per_page=`
+**An alert says WHICH KIND of thing it is about and where that is, and no id.** `leads_to` is one entry for each kind the alert counted: `kind` is `order`, `product`, `seller` or
+`market`, and `link` is a request of this API as it is asked for, so whoever follows it is asked for the grant, the market and that list's own capability again. The kinds are said
+whatever the admin holds: that a shortage is about products is no secret from somebody who is being told of the shortage. Which ones they are is `GET /alerts/{id}`, below.
+`deep_link` stays `markets/XX` on every alert, so an app that reads nothing else opens the market as it always has.
+
+### `GET /alerts/{id}?page=&per_page=`
+
+What one alert is about: the orders, products or shops behind its figure. It is the answer to "in-app deep links from global alerts to the relevant store and entity", with its
+"permission checks on alert open" ([GCC-20-SUPER-ADMIN-MOBILE.md](./GCC-20-SUPER-ADMIN-MOBILE.md)): an entity is named here, to a signed-in admin who asked, and never in a push.
+
+```json
+{"data": {"alert_id": "0f6e5d4c3b2a1908", "alert_code": "stock_oversold", "market": "KW", "severity": "info", "count": 1,
+  "entities": [{"kind": "product", "id": 7, "market": "KW", "link": "products?market=KW&condition=oversold&id=7"}],
+  "generated_at": "2026-11-17T06:00:00Z"},
+ "meta": {"page": 1, "per_page": 25, "total": 1, "has_more": false, "withheld": []}}
+```
+
+* **A kind, an id, a market and a link, and nothing else.** No name of a product or a shop, no amount and nothing of a customer. The market itself is an entity with no id of its
+  own (`"id": null`, `markets/KW`).
+* **The capability is asked for again, kind by kind**, over the `alerts` the route needs: `orders` for an order, `products` for a product, `sellers` for a shop. A kind the admin may
+  not list is named in `meta.withheld` and none of its ids are given. When every kind of the alert is withheld the answer is the refusal of that list, `403 capability_not_allowed`.
+  `withheld` keeps silent about nothing: the kinds are in `GET /alerts` already.
+* **It takes no market.** The alert's market is the alert's own, and the id is looked for among the alerts this admin is being shown, as they are right now. So `404 alert_not_found` is
+  the ONE answer for an id nobody has, for an alert of a market the admin may not see, for a health alert asked for without `health` and for an alert that is over -- the same rule, in
+  the same place, as the acknowledgement of section 5a.
+* **The ids are read from the list the alert leads to**, by the query that made the figure, so what is named here, what the list shows and what the alert counted are the same rows.
+  `total` is how many entities the admin may be told of. It is smaller than `count` where the figure counts what HAPPENED rather than what it happened to: three failed webhooks of
+  one order are three events and one order.
+* Paged as the lists are: at most 50 to a page, default 25, one kind after the other.
+* Audited as `alerts.entities`, with the alert's id among its parameters and the alert's market on the line.
+
+#### The lists under the condition of an alert
+
+Five of the lists below take two more parameters, and answer them in `meta` (null where they were not asked for):
+
+| | |
+|---|---|
+| `condition` | Only what an alert of that name counted. `/orders` takes `pending_too_long`, `payment_stuck` and `webhook_failed`; `/products` and `/inventory` take `zero_stock` and `oversold`; `/sellers` takes `open_issue`, `awaiting_approval` and `webhook_failed`; `/returns` takes `awaiting_approval`. Any other word is `422 invalid_field`, which says the ones that are taken |
+| `id` | Only that row of the page: how the link of one entity opens. An id of another market, and one that is not under the condition any more, is an empty page and says nothing about whether such a row exists |
+
+* **A condition of a health alert asks for `health` as well**: `payment_stuck` and `webhook_failed` on `/orders`, and all three of `/sellers`. Its rows say that the alert stands and how
+  much it counts, which is what `GET /alerts` withholds from an admin without `health`, so without it the answer is `403 capability_not_allowed` carrying `health`, whatever `id` is beside
+  it, and nothing is read. The other conditions, and the lists without one, ask for the list's own capability only.
+* **A condition is read by the query that counted the alert, and not by one like it**, so the list is as long as the alert said.
+* **`/orders` under a condition brings its own days.** An alert is counted over days of its own (92 for the orders that wait, the default window for the others) and over every company
+  of its market, so `from`, `to` and `legal_entity` beside a `condition` are `422 invalid_field` rather than ignored, and `window` says the days that were read. `attribution` says the
+  rule the alert put its orders in the market by: the lines for the orders that wait, and the market the order itself records (`orders.storefront_country`) for a payment or a webhook.
+* `/returns` keeps the window it is asked for: `awaiting_approval` is the `pending` of the overview's `returns` over the same days. No alert leads there today.
+* An empty `condition=` or `id=` is a parameter that was not sent, as an empty `market=` is.
+
+### `GET /orders?market=SA&from=YYYY-MM-DD&to=YYYY-MM-DD&legal_entity=&condition=&id=&page=&per_page=`
 
 One market's orders as a LIST rather than as a count: the first drill-down under a market card (L-13). Capability `orders`, which **a grant has only when it names it**.
 
@@ -515,7 +603,7 @@ One market's orders as a LIST rather than as a count: the first drill-down under
   "attribution": {"rule": "all_lines_one_market", "via": "order_details.product_id > products.storefront_country"},
   "legal_entity": {"id": null, "name": null, "recorded": true,
     "attribution": {"rule": "order_legal_entity", "via": "orders.legal_entity_id"}}
-}, "meta": {"page": 1, "per_page": 25, "has_more": false}}
+}, "meta": {"page": 1, "per_page": 25, "has_more": false, "condition": null, "id": null}}
 ```
 
 * **ONE market.** `market` is required and `all` is the same `one_market_only` 422 a report and an export answer. An unknown market is `invalid_market` (422) and a market outside the
@@ -545,7 +633,7 @@ One market's orders as a LIST rather than as a count: the first drill-down under
 which is what this section lacked while `GET /health`, `GET /reports`, `GET /exports/orders`, the three `devices` routes and `POST /auth/step-up` were built, tested and left
 undescribed for want of anything that would notice.
 
-### `GET /returns?market=SA&from=YYYY-MM-DD&to=YYYY-MM-DD&page=&per_page=`
+### `GET /returns?market=SA&from=YYYY-MM-DD&to=YYYY-MM-DD&condition=&id=&page=&per_page=`
 
 ONE market's refund requests as a LIST rather than as a count: the returns drill-down under a market card (L-13). Capability `returns`, which **a grant has
 only when it names it**.
@@ -556,7 +644,7 @@ only when it names it**.
   "window": {"from": "2026-10-19", "to": "2026-11-17", "days": 30, "clamped": false, "timezone": "Asia/Riyadh"},
   "returns": [{"id": 3, "status": "pending", "requested_at": "2026-11-16T07:00:00Z", "order_id": 12, "product_id": 1}],
   "attribution": {"rule": "product_market", "via": "refund_requests.product_id > products.storefront_country"}
-}, "meta": {"page": 1, "per_page": 25, "has_more": false}}
+}, "meta": {"page": 1, "per_page": 25, "has_more": false, "condition": null, "id": null}}
 ```
 
 * **No customer, and nothing the customer wrote.** Not `customer_id`, not the reason they gave, not the images they attached, not the payment details, not
@@ -568,7 +656,7 @@ only when it names it**.
   list and is never shown as Saudi.
 * Newest first (`created_at` then id, both descending), at most 50 to a page, default 25. `market` is required and `all` is `422 one_market_only`.
 
-### `GET /products?market=SA&page=&per_page=`
+### `GET /products?market=SA&condition=&id=&page=&per_page=`
 
 ONE market's live products and their stock: the stock drill-down under a market card (L-13). Capability `products`, which **a grant has only when it names
 it**.
@@ -578,7 +666,7 @@ it**.
   "market": "SA", "generated_at": "2026-11-17T09:00:00Z",
   "products": [{"id": 1, "name": "Product 1", "stock": 0, "stock_limit": 5, "low": false, "oversold": false}],
   "attribution": {"rule": "product_market", "via": "products.storefront_country"}
-}, "meta": {"page": 1, "per_page": 25, "has_more": false}}
+}, "meta": {"page": 1, "per_page": 25, "has_more": false, "condition": null, "id": null}}
 ```
 
 * **No window, and that is the one way it differs from the two lists above.** Stock is the state of the shelf now, not something that happened between two
@@ -593,7 +681,7 @@ it**.
   instead of recomputed by the app against a limit it would have to guess.
 * **Shortest stock first**, then by id, so the market's worst row is the first one and a page cannot drop or repeat a row.
 
-### `GET /inventory?market=SA&page=&per_page=`
+### `GET /inventory?market=SA&condition=&id=&page=&per_page=`
 
 ONE market's stock that is promised to orders or divided between channels, product by product (L-13). Capability `inventory`, which **a grant has only when
 it names it**.
@@ -604,7 +692,7 @@ it names it**.
   "recorded": {"holds": true, "pools": false}, "reason": null,
   "products": [{"product_id": 3, "stock": 5, "holds": 2, "reserved_units": 4, "pools": null, "short_units": null}],
   "attribution": {"rule": "product_market", "via": "products.storefront_country"}
-}, "meta": {"page": 1, "per_page": 25, "has_more": false}}
+}, "meta": {"page": 1, "per_page": 25, "has_more": false, "condition": null, "id": null}}
 ```
 
 * **It is the counts' own list, on both halves.** Only `reserved` holds count -- `committed` and `released` are the two correct ends of a hold's life -- which
@@ -619,7 +707,7 @@ it names it**.
 * **No window**, for the reason the products list has none. Ordered by product id: which figure is worth sorting by differs by which half is recorded, and a
   list an operator pages through has to be stable before it is clever -- every row carries its own figures, so a page can be arranged by the app.
 
-### `GET /sellers?market=SA&page=&per_page=`
+### `GET /sellers?market=SA&condition=&id=&page=&per_page=`
 
 ONE market's shops, the catalogue each holds there, and how many people may work in it (L-13). Capability `sellers`, which **a grant has only when it names
 it**.
@@ -634,7 +722,7 @@ it**.
     "seller": {"recorded": false, "enforced": false, "shops_granted_this_market": null, "staff_granted_this_market": null, "reason": "not_recorded"}
   },
   "attribution": {"rule": "product_market", "via": "products.storefront_country"}
-}, "meta": {"page": 1, "per_page": 25, "has_more": false}}
+}, "meta": {"page": 1, "per_page": 25, "has_more": false, "condition": null, "id": null}}
 ```
 
 * **A country is never equated with a seller.** A shop is in this market because its PRODUCTS are, read from the same population the stock figures and the
@@ -727,11 +815,12 @@ integration failures, and whether a particular operator should see them is a dec
   "means": {"payments.stuck_attempts": "started, never confirmed, and older than 30 minutes; ...", "...": "..."},
   "markets": [{
     "market": "SA", "legal_entity": null,
-    "payments": {"stuck_attempts": 2, "reconciliation_breaks": 0},
+    "payments": {"stuck_attempts": 2, "stuck_attempts_of_an_order": 1, "reconciliation_breaks": 0},
     "integrations": {
       "channels": {"accounts": 1, "failing_resources": 0, "late_resources": 1, "last_success_at": "2026-11-16T21:00:00Z"},
       "carriers": {"connections": 2, "failing_capabilities": 1, "late_capabilities": 0, "last_success_at": "2026-11-17T05:00:00Z"},
-      "books":    {"queued_postings": 4, "postings_needing_a_person": 1, "overdue_postings": 2, "last_posted_at": "2026-11-15T03:00:00Z"}
+      "books":    {"queued_postings": 4, "postings_needing_a_person": 1, "overdue_postings": 2, "last_posted_at": "2026-11-15T03:00:00Z"},
+      "webhooks": {"failed_events": 3, "failed_carrier_events": 1, "failed_payment_events": 1, "failed_shop_deliveries": 1, "failed_events_of_an_order": 2}
     },
     "issues": {"open_shop_issues": 3, "pending_approvals": 1}
   }],
@@ -743,7 +832,17 @@ integration failures, and whether a particular operator should see them is a dec
   trusted with money, and it is why there is no figure here for what a gateway took.
 * **Every figure is sent with a sentence saying what it means**, in `means`, keyed by its own path. A stuck payment attempt is not a failed one -- a shopper who closed the tab leaves
   the same row -- so the number is one to watch for a CHANGE in, and the answer says so rather than leaving the app to invent a label.
-* **A window figure and a backlog are different things and the answer says which.** The payment attempts and the sync figures are of the window; the reconciliation breaks, the open
+* **A stuck payment is in the market whose storefront it was started in**, or in the market of its order when it pays what an edited order still owes. `stuck_attempts_of_an_order` is
+  how many are of the second kind, and so name an order that already stands: the order of a checkout is made when its money arrives. A top-up of a wallet is for no sale and is not
+  counted, and a payment that records no storefront is in `unattributed`.
+* **`webhooks` counts the events of the window that came to nothing**, by what each part of the platform itself wrote down about them, and never the ones that were only late:
+  `failed_carrier_events` is a carrier's event that failed, that the carrier contradicted when it was asked, or that is still unmatched or unconfirmed past the 24 hours it is tried
+  again in; `failed_payment_events` is an event of MyFatoorah whose payment was not the one asked for (`mismatch`) or was verified as paid and could not be settled
+  (`settle_failed`); `failed_shop_deliveries` is an event a shop asked to be told about and whose endpoint never accepted it, given up on after the last attempt. `failed_events` is
+  the three together, and `failed_events_of_an_order` how many of the first two name an order.
+* **An event is in the market of its order.** A carrier's event that names no order is in the country its connection names, a payment's in the storefront the payment was started in,
+  and a shop's in the shop's one market. An event of none of these is in `unattributed`, and is **never put in a market by a guess**.
+* **A window figure and a backlog are different things and the answer says which.** The payment attempts, the webhook events and the sync figures are of the window; the reconciliation breaks, the open
   shop issues, the pending approvals and the accounting postings are backlogs and are deliberately NOT bounded by it, because none of them stops being true because time passed and a
   figure that fell by itself when the window moved would read as the problem going away.
 * `last_posted_at` is the latest entry that reached the books, whenever it was, for the same reason.
@@ -765,15 +864,29 @@ POST   /devices          <- {"platform": "android"|"ios", "push_token": "<=512 c
 DELETE /devices/{id}     -> {"data": {"removed": true}}
 ```
 
-* **The topics are the SERVER's.** A device cannot ask for one. The server names them from the grant and the level (`lavkoo_pa_<market>` for each market the grant allows, and
-  `lavkoo_pa_level_<n>`), so a device cannot subscribe to a market its grant does not allow, nor to a topic of the seller app. The answer says which it was subscribed to.
+* **The topics are the SERVER's.** A device cannot ask for one. The server names them from the grant and the level (`lavkoo_pa_<market>` for each market the grant allows,
+  `lavkoo_pa_<market>_health` beside it for a grant that holds `health`, and `lavkoo_pa_level_<n>`), so a device cannot subscribe to a market its grant does not allow, nor to a topic
+  of the seller app. The answer says which it was subscribed to. An alert raised from a health figure goes to the market's health topic and to no other: a push has to withhold from a
+  grant what `GET /alerts` withholds from it.
 * **The push token is never answered back.** A device is identified by an id of its own; `GET /devices` gives the platform, the topics and the moment it was registered, and no token.
 * **A device belongs to the session, not to the admin**, and goes when the session does: signed out, revoked from another device, or evicted to make room. Registering the same device
   again in the same session REPLACES its topics, which is what a grant changed since needs.
-* `DELETE` removes the row and then unsubscribes the token, **in that order**, so a push service that cannot be reached still leaves nothing registered. A device of another session is
-  `404 device_not_found`.
+* `DELETE` ends the registration and then unsubscribes the token, **in that order**, so a push service that cannot be reached still leaves nothing registered: the device is in no list and
+  the answer is the same. The end of a session does so too, and never fails by it. The server keeps the row, with the topics it names, until the phone is off them. A device of
+  another session is `404 device_not_found`.
 * A platform that is not `android` or `ios` is `422 invalid_device_platform` (carrying `valid`); a missing, empty or over-long token is `422 invalid_push_token`.
-* **A notification carries market, code and count and NO deep link to an entity**, deliberately: it is read on a lock screen by whoever is holding the phone.
+* **A notification carries market, code and count and NO deep link to an entity**, deliberately: it is read on a lock screen by whoever is holding the phone. What the app does when
+  one is opened is ask for the platform sign-in, check that the admin may see that market, select it and open its alerts; the entity is then `GET /alerts/{id}`. For anybody else, and
+  for a session that has ended, it opens nothing.
+* **What sends one is `gcc:platform-admin:alerts:push`** (sections 2 and 3), which ships off. Each alert of the severities the owner named is told **once while it stands and not once
+  per run**, however its count or its severity moves; one that was over and is raised again is told again, at most once in a day. A run that dies between taking an alert and sending it
+  has told nobody of that alert, and nobody is told twice; one the push service refused is tried again by the next run.
+* **Before anything is sent every phone is brought up to date**, because a push reaches whoever is on a topic and there is no request at which the session and the grant would be asked
+  again: a phone is taken off the topics its grant has lost since it registered and put on the ones it has gained, and one whose session a request would be refused with is forgotten.
+  A grant that no longer holds `alerts` hears of none. So a phone hears alerts for as long as its session is open and its grant would show them, and no longer.
+* **A phone counts as moved only when the push service has taken it.** Until then its row names every topic the phone may be on (`unsettled_at`, and `ended_at` for one whose registration is
+  over), `GET /devices` shows those, and every run tries again; the phones beside it are brought up to date all the same. **An alert is not told while a phone that may not hear it may be on
+  its topic**: it is held back, and told by the first run that finds the phone off. A run that left any of this to the next one ends with exit 1 and says how much.
 * Audited as `devices.list`, `devices.register` (context: `device_id`, `platform`, `topics`) and `device.forget` (context: `device_id`, `removed`). No business data is read or written
   by any of the three, which is why they are in `RoutesTest`'s list of writing routes with a reason beside them rather than left to look like an exception.
 
@@ -792,7 +905,8 @@ which **a grant has only when it names it**.
   "sales": {"by_currency": [{"currency": "SAR", "legal_entity_id": 3, "legal_entity": "...", "orders": 30, "gross": "4210.00"}],
             "unpriced": {"orders": 2, "reason": "order_currency_not_recorded"}, "combined": null, "reason": "..."},
   "payments": {"by_method": [{"method": "mada", "currency": "SAR", "orders": 30, "paid_orders": 28, "unpaid_orders": 2, "paid": "4100.00"},
-                             {"method": null, "currency": "SAR", "orders": 1, "paid_orders": 1, "unpaid_orders": 0, "paid": "40.00"}], "reason": null},
+                             {"method": null, "currency": "SAR", "orders": 1, "paid_orders": 1, "unpaid_orders": 0, "paid": "40.00"}],
+               "marketplace_orders_counted": false, "reason": null},
   "tax": {"by_currency": [{"currency": "SAR", "legal_entity_id": 3, "legal_entity": "...", "orders": 30,
                            "charged": "630.00", "included": "0.00", "tax_included_orders": 0, "included_not_recorded": 0}],
           "included_recorded": false, "reason": null},
@@ -807,10 +921,17 @@ which **a grant has only when it names it**.
 * **A market with nothing to say says so with a reason rather than a number**: no selling company recorded for the market (`legal_entity.reason`), orders that record no currency
   (`sales.unpriced.reason`), an absent settlement ledger (`settlements.reason`). A zero would read as "nothing was sold".
 * `settlements` counts only what was **approved or paid** (`PlatformSettlementFigures`), by the company that settled it and in that company's own currency.
-* **`payments` is what the market TOOK, by the method it arrived through.** `paid` sums `paid_amount` over the orders whose payment status is `paid` and nothing else: an order
-  part-paid or still waiting on a gateway is in `unpaid_orders` and carries no amount, because a figure that mixed money received with money expected would be neither. A method the
+* **`payments` is what the market TOOK, by the method it arrived through.** `paid` sums `order_amount`, what the sale cost, over the orders whose payment status is `paid` and
+  nothing else: an order part-paid or still waiting on a gateway is in `unpaid_orders` and carries no amount, because a figure that mixed money received with money expected would be
+  neither. **It is not `orders.paid_amount`**: a checkout never writes that column, and a till writes the cash that was handed over into it, change included. An order that is edited
+  after it was paid keeps its `order_amount` until the difference is paid or given back, so the figure moves when the money does; the difference is under the method the order was paid
+  by. The figure is **before refunds**: goods sent back are in `returns` and in the refund's own records, and never change what the order took. A method the
   order does not record is its OWN row with `"method": null` -- never folded into the commonest one and never renamed `unknown`, since which methods a market actually takes money
   through is the question the figure is read for. `by_method` is null with `reason: order_payment_not_recorded` where the columns are not there.
+* **`marketplace_orders_counted` says whether an order a marketplace sent can be in these rows at all.** Such an order records its market only while
+  `gcc.sales_channels.dispatch.stamp_market` is on, and it ships off: until then it is in no market's rows of `payments`, `sales` or `tax`, which go by the market an order records,
+  and is never counted as Saudi. (`orders` counts by the lines, and has it.) It is said beside the figure because a reader will compare the figure with the marketplace's own statement. It is a fact about the installation and not a count: how many
+  such orders there are, over every market, is not for an admin of one.
 * **`sold`, `took`, `tax` and `settled` are four figures and are never reconciled here.** What was billed, what arrived, what the authority is owed out of it, and what then left for
   the shops answer different questions; an order billed inside the window and paid after it makes the first two differ legitimately, and a reader who needs them to agree needs the
   dates, not a sum.
@@ -858,10 +979,10 @@ order_id,placed_on,status,market,legal_entity_id,currency,amount
 `{"data": [{"id", "admin_id", "action", "market", "token_id", "ip", "user_agent", "context", "created_at"}], "meta": {"scope", "page", "per_page", "has_more"}}`. Newest first, 25 to a
 page, at most 100, and the page number is at most 1000. The **platform owner reads every line; a restricted admin reads only their own.** It never counts the table. `action` is one
 of `auth.login` (a session was opened; its context says how: `mfa` is `totp` or `recovery_code` when the second factor was passed), `auth.login_failed`, `auth.logout`, `auth.mfa_challenge` (a good password, a challenge given),
-`auth.mfa_failed`, `auth.mfa_locked`, `mfa.recovery_code_used` (its context holds `recovery_codes_left`), `me.view`, `sessions.list`, `session.revoke`, `sessions.end_others`, `session.evicted`, `session.idle_ended`, `session.grant_expired`, `markets.view`, `overview.view`, `orders.view`, `returns.view`, `products.view`, `inventory.view`, `sellers.view`, `logistics.view`, `configuration.view`, `alerts.view`,
+`auth.mfa_failed`, `auth.mfa_locked`, `mfa.recovery_code_used` (its context holds `recovery_codes_left`), `me.view`, `sessions.list`, `session.revoke`, `sessions.end_others`, `session.evicted`, `session.idle_ended`, `session.grant_expired`, `markets.view`, `overview.view`, `orders.view`, `returns.view`, `products.view`, `inventory.view`, `sellers.view`, `logistics.view`, `configuration.view`, `alerts.view`, `alerts.entities`,
 `audit_logs.view`, `health.view`, `reports.view`, `exports.orders` (its context holds `rows`, `file`, `from`, `to`), `devices.list`, `devices.register` (context: `device_id`, `platform`, `topics`),
-`device.forget` (context: `device_id`, `removed`), `auth.step_up` (context: `method`, `fresh_minutes`), the daily-operations actions of section 5a -- `support_issues.view`, `support_issues.assign` (context: `issue_id`, `from`, `to`), `stock_reviews.view`, `stock_reviews.ask` (context: `review_id`, `product_id`, `seller_id`), `alerts.acknowledge` (context: `acknowledgement_id`, `alert_code`, `severity`), `market_notes.view`, `market_notes.write` (context: `note_id`, `note_length` -- never the text), `market_settings.view`, `market_settings.write` (context: `change_id`, `setting`, `cleared` -- never a value), `seller_task_approvals.view`, `seller_task_approvals.decide` (context: `approval_id`, `seller_id`, `task`, `decision` -- never the note) -- `grant.created`, `grant.updated`, `grant.reactivated`, `grant.revoked`, `tokens.revoked`, and the console's `mfa.enrolled`, `mfa.confirmed`, `mfa.confirm_failed`, `mfa.reset`, `mfa.status`, `audit.pruned`. The hashes of the chain are not part of a line as the API shows it.
-`context` of a request holds the status and the few parameters the API takes (`id`, `market`, `from`, `to`, `severity`, `page`, `per_page`; `ended` for `sessions.end_others`); never a password, a token, a challenge, a code, an e-mail or
+`device.forget` (context: `device_id`, `removed`), `auth.step_up` (context: `method`, `fresh_minutes`), the daily-operations actions of section 5a -- `support_issues.view`, `support_issues.assign` (context: `issue_id`, `from`, `to`, and `before` and `after` as on every act), `stock_reviews.view`, `stock_reviews.ask` (context: `review_id`, `product_id`, `seller_id`), `alerts.acknowledge` (context: `acknowledgement_id`, `alert_code`, `severity`), `market_notes.view`, `market_notes.write` (context: `note_id`, `note_length` -- never the text), `market_settings.view`, `market_settings.write` (context: `change_id`, `setting`, `cleared` -- never a value), `seller_task_approvals.view`, `seller_task_approvals.decide` (context: `approval_id`, `seller_id`, `task`, `decision` -- never the note) -- `grant.created`, `grant.updated`, `grant.reactivated`, `grant.revoked`, `tokens.revoked`, and the console's `mfa.enrolled`, `mfa.confirmed`, `mfa.confirm_failed`, `mfa.reset`, `mfa.status`, `audit.pruned`. The hashes of the chain are not part of a line as the API shows it.
+`context` of a request holds the status and the few parameters the API takes (`id`, `market`, `from`, `to`, `severity`, `condition`, `page`, `per_page`; `ended` for `sessions.end_others`) and, for an act of section 5a, what stood `before` it and what stands `after`; a `grant.*` line of a grant above level 1 holds `owner_approval`, where the owner's approval is written; never a password, a token, a challenge, a code, an e-mail or
 any other value the request carried. `ip` is as sent; `user_agent` is cut at 255 characters. A line of the console carries `operator` (`user`, `host`) in its context, which only the platform owner is shown. **The keys of a `context` are sorted at every depth**, and a list inside it keeps its order: the stored value is the one part of a line that no presenter builds, and MySQL 8's `json` type gives an object's keys back ordered by length and then bytewise, so sorting them is what makes the answer the same bytes whichever engine the platform runs on. It is the same canonicalisation the line's own hash is taken over.
 
 ## 5a. Daily operations (level 2)
@@ -875,7 +996,21 @@ actions.** These are the only routes of this API that change business data. Each
 | a capability of its own | One per action, none of them given to a grant that names no capability (`PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT`). A write never reuses a read's key: a grant naming no capability holds every key that is not withheld, so a key folded into a read would be handed to every such grant retroactively |
 | `platform_admin_step_up` | On every route that WRITES. The second factor was proved within the last few minutes, the same freshness the export asks for, answered `403 step_up_required` with `within_minutes` |
 
-Every one of them also writes its own audit line, with the market it concerned and what it changed, through the middleware that records every request of this API.
+**Every act that writes and its line of the audit trail are ONE transaction.** A line that cannot be written undoes the act, so nothing is ever changed without a record of it; an act
+that is refused leaves the one line every request leaves. The act holds the end of the trail from before its first read to its last write (`PlatformAdminActs`), so two operators who
+act at the same moment take turns, and what the second one's line says stood before is what the first one left.
+
+**The line says the market, the capability's own action, and what stood before and after**, in the same members on both sides, null where nothing stood. They are ids and states, and
+never a value or a text the request carried: the line says which row to read, and the row says what was written.
+
+| Act | `before` and `after` |
+|---|---|
+| `support_issues.assign` | `assigned_to`: the employee the issue was with, and the one it is with now |
+| `stock_reviews.ask` | `open_review_id`: null before, since an ask is refused while one is open, and the ask that is open now |
+| `alerts.acknowledge` | `acknowledgement_id`: the acknowledgement the list showed until then, or null for the first, and this one |
+| `market_notes.write` | `note_id`: null before, since a note replaces nothing, and this note |
+| `market_settings.write` | `change_id`: the change that was in force, or null when the setting had never been set, and this one. Neither value is on the line |
+| `seller_task_approvals.decide` | `decision`: the one that stood for this market, shop and task, or null, and this one |
 
 **None of them grants a permission, changes who may do what, moves money, publishes legal text, releases stock or alters whether a market may sell.**
 
@@ -1094,21 +1229,22 @@ one country, `products.storefront_country` (default `SA`), and never changes it.
   exercised); (d) no foreign key joins a platform table to a table of another identity in either direction, no migration outside the platform's own mentions a platform table, the platform tables hold none of the credential columns the other identities use (`auth_token`, `password`,
   `remember_token`, `api_key`, ...), and no other credential has the shape of a platform token (`lkpa_`) or challenge (`lkpc_`). (The platform and the seller API keys both have a column called `token_hash`: what is kept apart is the table, the prefix and the code that reads it, not the name.)
 
-## 8. What level 1 deliberately does not do
+## 8. What level 1 deliberately does not do, and what nobody can do here
 
-* No write to any business data: orders, products, stock, settings, payments, wallets, sellers, markets. A test snapshots every table before and after a series of reads: only
+* No write to any business data by any read of this API: orders, products, stock, settings, payments, wallets, sellers, markets. A test snapshots every table before and after a series of reads: only
   `platform_admin_tokens.last_used_at` and `platform_admin_audit_logs` change, and no statement that changes anything runs on another table.
 * **No HTTP route to enrol, reset or change a second factor, and no passkeys, SMS or e-mail codes** (section 10). The factor is a TOTP app and recovery codes, managed from the console only.
 * **Push topics, the export and the step-up are no longer among the things level 1 does not do** -- they were, when this was written. The three `devices` routes subscribe a phone to
   topics the SERVER names (L-16), `GET /exports/orders` takes one market's orders off the platform as a file (L-14), and `POST /auth/step-up` is what that file asks for (L-15). What
   is still true of the three is narrower and is said where each is described: a notification carries market, code and count and no deep link to an entity; an export is one market,
-  watermarked, streamed, stored nowhere and rationed per operator; and the step-up guards exactly one route, because no write action exists to guard.
-* No level 2 (support, local operations) or level 3 (store status, payment accounts, legal publication, stock release, permissions, integrations). A grant of any level but 1 cannot
-  be made, and level 1 is all that is read.
+  watermarked, streamed, stored nowhere and rationed per operator; and the step-up guards that export and the six acts of section 5a, and nothing else, because nothing else writes.
+* **No level 3** (store status, payment accounts, legal publication, stock release, permissions, integrations): it is not authorised, no route of it exists, and a grant of it cannot be
+  made, with an approval or without. Level 2 is the six acts of section 5a and no more, for a grant of level 2 that names their capability; a grant of level 1 reaches none of them.
 * Not in the OVERVIEW, and now answered by `GET /health` instead -- which is the "new read endpoint without changing these" this bullet predicted (L-09): stuck payment attempts,
   reconciliation breaks, channel and carrier sync, the accounting queue, open shop issues and pending approvals, each per market. **Two of the things named here are still absent and
   are absent on purpose:** STAFF issues and ESCALATIONS, because this platform keeps no record of either and a zero would read as "none open", so `means` says so rather than
-  reporting one. Webhook incidents are reported as the channel sync figures, which is what the repository has a per-market signal for.
+  reporting one. Webhook incidents have figures of their own there (`integrations.webhooks`) and an alert of their own (`webhooks_failing`). They are not in the channel sync figures,
+  which count orders, listings, inventory, returns and finances and know nothing of a webhook.
 
 ## 9. Assumptions and choices that could have gone another way
 
@@ -1124,7 +1260,8 @@ one country, `products.storefront_country` (default `SA`), and never changes it.
    same admin. Changing the formula would end every grant that exists, and a test pins it.
 3. **Sign-in limits.** The same number for one address and for one address with one e-mail would make the second unreachable. One e-mail from one address gets the configured number;
    the address as a whole gets three times that. Distributed guessing from many addresses is not throttled by this, which is what MFA is for.
-4. **Audit of requests is written before the answer is returned**, in the same request: if the trail cannot be written, the request fails instead of being served unrecorded. The audit
+4. **Audit of requests is written before the answer is returned**, in the same request: if the trail cannot be written, the request fails instead of being served unrecorded. The line
+   of an act of level 2 is written in the act's own transaction, so that a request that fails for want of its line has changed nothing either (section 5a). The audit
    of a *refused sign-in* is written after the answer, so a refusal costs the same whoever the caller claims to be.
 5. **The dummy hash** used when there is no such admin is made once per process, with the configured cost. If the real admins' hashes were made with another cost, the time of a
    refusal for an unknown admin differs from one for a known admin by that ratio; the throttle bounds how often it can be measured.
@@ -1144,7 +1281,9 @@ one country, `products.storefront_country` (default `SA`), and never changes it.
     bucket).
 12. **Table sizes.** `products` and `refund_requests` are read by one aggregate each. `refund_requests` has no index on `created_at` in the migrations of this repository, and the
     statuses and `request_status` of `products` may not be indexed; on a very large catalogue read the plans before enabling the flag.
-13. **Level 1 grants have one level.** `level` exists so level 2 and 3 can be added without a migration; a level above 1 cannot be granted now.
+13. **A grant has one level, and a level includes the one below it.** `level` was there from the start so that another could be added without a migration, and level 2 was, on
+    2026-12-20. The levels that may be granted are a list (`PlatformAdminGrant::LEVELS_THAT_MAY_BE_GRANTED`, 1 and 2) and not a comparison, so that a row that says 3 is refused rather
+    than read as more than 2. A grant above level 1 is written only with the owner's approval named (section 3).
 14. **The monitoring that already counts every request** (route pattern and status, no body, no token) counts these routes like any other.
 15. **Where the second factor hangs.** The tables of the factor and of the challenge have a foreign key to the grants table only, not to `admins`: a conditional key (point 2) for each would have been a second and a third place to get the
     types of a database one cannot see wrong. A factor remembers the admin row it was enrolled for exactly as a grant does (the same fingerprint), and a factor whose fingerprint is not the row's is no factor: so an `admins` id that is reused, with
@@ -1158,7 +1297,7 @@ one country, `products.storefront_country` (default `SA`), and never changes it.
 20. **Sessions without the second factor** are refused while it is required, however they were opened: turning the switch from false to true ends the staging sessions on their next request rather than letting them live out their eight hours.
 21. **The operator identity** in the console's audit lines (user and host) is what the process says about itself, not an authenticated identity: it tells a reader which machine and account ran the command, which is what the server's own login and
     audit trail can then be asked about.
-22. **Capabilities are named in the grant, and absent means the five that existed when capabilities did -- not every one.** A column that is SQL NULL is `overview`, `markets`, `alerts`, `audit` and `sessions` (so a grant made before capabilities existed keeps working); a value that cannot be read grants none. **This was once "NULL is every capability that exists", and that was changed on purpose**, because it meant a capability added later was given retroactively to every such grant the moment the code shipped -- an operator trusted with yesterday's API acquiring tomorrow's without anybody deciding. A new capability therefore goes in `PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT` and is given on purpose; seven are there today. `GET /me`, `POST /auth/logout` and `POST /auth/step-up` need none.
+22. **Capabilities are named in the grant, and absent means the five that existed when capabilities did -- not every one.** A column that is SQL NULL is `overview`, `markets`, `alerts`, `audit` and `sessions` (so a grant made before capabilities existed keeps working); a value that cannot be read grants none. **This was once "NULL is every capability that exists", and that was changed on purpose**, because it meant a capability added later was given retroactively to every such grant the moment the code shipped -- an operator trusted with yesterday's API acquiring tomorrow's without anybody deciding. A new capability therefore goes in `PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT` and is given on purpose. `GET /me`, `POST /auth/logout` and `POST /auth/step-up` need none.
 23. **A grant ends at the end of a calendar day** of the platform's time zone, because that is how an operator names it; there is no time of day to get wrong. The check is made at sign-in and on every request, so there is nothing to sweep, and the sessions of an expired grant are ended by
     the first request that meets it.
 24. **The chain is serialised by one row, not by the table.** Locking "the last line" does not work on an InnoDB table (a second writer that waited for it still sees the line it waited on as the last); the writer takes the row of the tail, which always exists, reads the hash of the last line
@@ -1175,16 +1314,19 @@ one country, `products.storefront_country` (default `SA`), and never changes it.
 ## 10. Open owner decisions
 
 1. **MFA policy.** Built: TOTP at sign-in with recovery codes, required by default for everybody who holds a grant. Open: whether a restricted viewer (a country manager) is held to the same, a lighter or a different factor (the switch
-   is global today); whether level 2 and 3 will also want a step-up before an action; passkeys (WebAuthn) beside or in place of TOTP. SMS and e-mail codes are not offered, on purpose.
+   is global today); passkeys (WebAuthn) beside or in place of TOTP. SMS and e-mail codes are not offered, on purpose.
 2. **Token lifetime.** 480 minutes (8 hours) at the most, 60 minutes idle, 5 open sessions, no refresh, a new sign-in when it ends. Other numbers, or a refresh token, are a product decision (the three numbers are configuration).
 3. **Who holds a grant.** The platform owner (all markets) and, if wanted, country managers as restricted viewers. Should a restricted viewer ever see the unattributed bucket?
 4. **GCC-05: record the market and the currency on every order.** That is what would let `sales` be reported per market and currency. Until then no sales figure is given.
-5. **Alert thresholds** (zero stock 10 and 50, pending 24 hours, 1, 5 and 20) are placeholders for a Saudi-sized catalogue.
+5. **Alert thresholds** (zero stock 10 and 50, pending 24 hours, 1, 5 and 20, and 5 and 20 for every health signal, the failed webhooks included) are placeholders for a Saudi-sized
+   catalogue. `payments_stuck` counts every checkout a shopper walked away from at the gateway's page, so its pair is the first to want a real number.
 6. **An allow-list of addresses, or a separate host,** for the API (it is a bearer API reachable from the internet like every other).
 7. **A panel screen** for an admin to see and end the sessions of an API (today: the console and the API itself).
 8. **Retention** of `platform_admin_audit_logs`: how long to keep the trail. Built: nothing removes a line by itself; `audit:prune` exists, needs `--confirm`, refuses a trail that does not verify and is never scheduled. Open: the number of days, whether the lines
    are exported before they go, and who writes down the head hash `audit:verify` prints, how often, and where.
-9. **Push topics** for global alerts, separate from marketing and seller topics (GCC-20), once there is something to push.
+9. **The alert push** is built and ships off: topics of its own, separate from marketing and seller topics (GCC-20), and a task that tells each alert once. Open: which severities are
+   told, and through which push project (section 2); a transport that sends is bound for that project then. To be decided with them: a phone hears alerts only while its session is
+   open, which is 60 minutes unused and 480 at the most (point 2).
 10. **Recovery-code custody.** The ten codes are printed once, on the operator's terminal, and only a hash is kept. Who keeps them is the owner's to decide: the admin alone (the operator then sees them once, at enrolment), or the owner
     as well (a second holder of every admin's way in). Also whether the codes should be allowed at all for the platform owner's own account, given that a code defeats the factor.
 11. **Lockout.** Ten wrong codes lock an admin's second step for 15 minutes, so somebody who knows the password can keep a real admin out. There is no `unlock` command (waiting out the window, or changing the password, is the way
@@ -1209,6 +1351,13 @@ sessions, request limit, markets, overview, alerts, audit logs, storefront isola
 (`--confirm-owner`, `--capabilities`, `--expires`, `list`, the operator on every line), the chain (the hash, the canonical JSON, the tail, writers taken in turn, a changed line, a removed line, an inserted line, an unhashed line after hashed ones, a missing tail, tampering with
 the newest lines), the refusal of the model and of its builder to update or delete, `audit:verify` and `audit:prune` (what is cut, the checkpoint, the refusal on a broken trail and without `--confirm`, never scheduled), the retry of a transaction chosen as the victim of a deadlock, and the three tests of isolation described in section 7.
 
+**The way behind an alert, the push, and the acts of level 2.** One test for each kind of alert, which raises it with real rows, follows its link and reaches exactly what was counted, with the refusals
+beside them (`AnAlertLeadsToWhatItCountedTest`); the five lists under a condition and an id (`AListTakesTheConditionOfAnAlertTest`); the failed webhook events, each through the code that writes its
+outcome (`AWebhookThatCameToNothingIsCountedInItsMarketTest`); the push on the clock, once per alert (`AnAlertIsToldToThePhonesOnceTest`); the approval a grant above level 1 names
+(`AGrantAboveMonitoringNamesTheOwnersApprovalTest`, and over the tree `OnlyTheConsoleMakesAPlatformAdminGrantTest`); market, capability, before and after of each act, and the one transaction it shares with
+its line (`EveryActIsScopedAndAuditedWithBeforeAndAfterTest`); and the money of a market against the paid orders the checkouts and a till wrote (`TheMoneyAMarketTookIsItsPaidOrdersTest`,
+`AMarketplaceOrderIsInNoMarketsFigureUntilItRecordsItsMarketTest`). Two operators or two runs at once need a real engine: `PlatformAdminActsConcurrencyTest` and `PlatformAlertPushConcurrencyTest`.
+
 **How the tests of this revision sign in.** The tests of level 1 (login, throttles, sessions, the matrix, read-only proof) run with `gcc.platform_admin.mfa.required` set to `false` by their test base, `PlatformAdminTestCase`,
 because what they pin is the one-step sign-in and the behaviour of a session, which MFA does not change; that is the staging mode of section 2 and it is also tested as such. Everything about the second factor is in its own
 tests, which switch it on: `Totp` and `Base32` against the vectors of RFC 4226 and RFC 6238 appendix B and RFC 4648 (`tests/Unit/PlatformAdmin`), and in `tests/Feature/PlatformAdmin` the migrations of the factor, the challenge and the session
@@ -1219,7 +1368,7 @@ refusal of a session without the factor), and the shape of every answer that cha
 
 An admin who signs in to this API may also be an employee of the admin panel whose work is limited to some countries (`gcc:staff-country:assign`,
 [GCC-14C-STAFF-COUNTRY-SCOPES.md](./GCC-14C-STAFF-COUNTRY-SCOPES.md)). The owner decided that the two lists are intersected: **through a platform token nobody reaches a market that their staff
-scope forbids them in the admin panel.** This section is the rule, what it does to each part of the principal, what the seller app sees, what the console says, what it costs, the decisions it
+scope forbids them in the admin panel.** The platform app reads the countries of a row and never its role: its own capabilities decide what may be done. This section is the rule, what it does to each part of the principal, what the seller app sees, what the console says, what it costs, the decisions it
 leaves and what must be true before both switches are on.
 
 **There is no switch of its own.** The staff switch (`GCC_STAFF_COUNTRY_SCOPES`, `gcc.staff.country_scopes`, default off) decides for both. The change adds no migration, no route, no setting, no
@@ -1318,7 +1467,7 @@ Each was decided on the safest reading that can be reversed (turning the staff s
 
 1. Deploy with both switches off. Nothing changes.
 2. Run the migrations of both features: the nine of this API (section 3), `2026_11_28_100000_create_admin_country_scopes_table` and the products migration of GCC-14a (`products.storefront_country`).
-3. Give the grants (`gcc:platform-admin:grant`) and the staff scopes (`gcc:staff-country:assign`), then read both back: `gcc:staff-country:list` says what is stored and whether it is enforced, and once the staff
+3. Give the grants (`gcc:platform-admin:grant`) and the staff scopes (`gcc:staff-country:assign`, with `--granted-by` and `--reason`), then read both back: `gcc:staff-country:list` says what is stored and whether it is enforced, and once the staff
    switch is on `gcc:platform-admin:list` says what each admin reaches.
 4. **Switch the staff scopes on before, or together with, this API** when employees hold grants: an employee whose grant names every market reaches every market through this API for as long as the staff
    switch is off.

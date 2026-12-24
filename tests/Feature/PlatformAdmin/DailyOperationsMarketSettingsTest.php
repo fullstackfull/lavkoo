@@ -253,9 +253,12 @@ class DailyOperationsMarketSettingsTest extends PlatformAdminTestCase
         $line = DB::table('platform_admin_audit_logs')->where('action', 'market_settings.write')->latest('id')->first();
         $this->assertNotNull($line, 'the act wrote a line of the trail');
         $this->assertSame('KW', $line->market);
+        $change = (int) DB::table(PlatformMarketOperationalSettings::TABLE)->latest('id')->value('id');
         $this->assertSame(
             [
-                'change_id' => (int) DB::table(PlatformMarketOperationalSettings::TABLE)->latest('id')->value('id'),
+                'after' => ['change_id' => $change],
+                'before' => ['change_id' => null],
+                'change_id' => $change,
                 'cleared' => false,
                 'params' => ['market' => 'KW'],
                 'setting' => 'support_telephone',

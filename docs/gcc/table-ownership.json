@@ -3,7 +3,7 @@
     "scopes": {
         "global": "One row set serves the whole platform. There is nothing per country to carry.",
         "country": "The row belongs to one of the six markets and says so in a column of its own.",
-        "storefront": "The row belongs to one storefront. The storefront key is the ISO country code today (A1-09 records that it has no identity of its own yet).",
+        "storefront": "The row belongs to one storefront and carries its key: the name of its entry in gcc.storefronts.countries. For the six that is the ISO code of their country; a second shop in a country has a key of its own and names the country it stands in (App\\Services\\Storefront\\StorefrontCountry), so this scope and `country` are two answers.",
         "storefronts": "The row is shown in a SET of storefronts, and in every one of them while the set is empty. The set is kept in the one mapping table, `storefront_entity_visibility`, and never in a column of the row: one column cannot hold a set, and a second place for the same fact is a second owner.",
         "legal_entity": "The row belongs to one selling company.",
         "customer": "The row belongs to one customer identity, which GCC-13 keeps single across markets.",
@@ -23,7 +23,7 @@
         "`module_unscoped` is frozen too: the guard fails when a table is added to it, so a module table cannot be filed as undecided after today.",
         "A table this programme gives an owner column to but does not create is recorded in `given_an_owner_by_this_programme`, one entry per owner axis with the migration that adds the column. It stays out of `tables`, which speaks only for what a migration creates.",
         "A market or selling-company column this programme adds to a table it DOES create is named in that table's `by`, or recorded in `also_owned_by` as an owner axis of its own with the migration that adds it. Neither scan above could see that case: one skips the tables a migration creates, the other reads only the scope.",
-        "A migration that passes a variable to `Schema::table` cannot be read statically either, so a migration that adds an owner column that way names what it adds in `adds_owner_columns_through_a_variable`. Five do, and without them the two scans above are blind to seventeen owner columns on eleven tables.",
+        "A migration that passes a variable to `Schema::table` cannot be read statically either, so a migration that adds an owner column that way names what it adds in `adds_owner_columns_through_a_variable`. Six do, and without them the two scans above are blind to nineteen owner columns on thirteen tables.",
         "A table left in `inherited` says in `why` which question is open about it. The bucket is a record of undecided ownership, and a bare name is not a record: a reader choosing the next table to classify needs to know what makes it hard.",
         "A table whose market is kept in `storefront_entity_visibility` is recorded in `owned_through_the_visibility_mapping`, one entry for every entity type of the mapping, whether or not a migration creates the table. The entry names the entity type in `by`, what a row of the mapping means for it in `a_row_means`, and in `read_through` the model whose every read is narrowed by it. None of them may gain a market column beside the mapping, with one exception that says why: a coupon also carries the market whose money it is typed in.",
         "`enforced_on_a_read` names, for each of the six kinds the plan asks an owner of -- ledgers, coupons, banners, shipping methods, flash deals and theme versions -- the table, and the method that narrows a read to the owner recorded above. A method that is gone, that does not ask about the owner, or that nothing calls fails the guard."
@@ -69,6 +69,14 @@
             ],
             "provider_cities": [
                 "country"
+            ]
+        },
+        "2027_02_21_151900_add_legal_entity_to_odoo_mappings_and_reconciliations.php": {
+            "odoo_account_mappings": [
+                "legal_entity_id"
+            ],
+            "odoo_reconciliations": [
+                "legal_entity_id"
             ]
         },
         "2027_02_22_100100_keep_each_accounts_lists_apart.php": {
@@ -375,6 +383,16 @@
         "analytic_scripts": {
             "scope": "inherited",
             "why": "The scripts a page carries, platform-wide today. Whether a market has its own analytics property is a real question with a real answer either way, and nothing in the code or the decisions says which. Filing it `global` would claim there is nothing per country to carry, which nobody has established."
+        },
+        "approval_decisions": {
+            "scope": "derived",
+            "by": "approval_request_id -> approval_requests.country",
+            "why": "Who agreed to or refused one request. It carries no owner of its own: it is read only with its request."
+        },
+        "approval_requests": {
+            "scope": "country",
+            "by": "country",
+            "why": "A change of the panel, or a shop's payout, that waits for a second person. `country` (2027_02_22_083100) is the market the change belongs to and is empty when it belongs to the whole platform, which only an administrator without a country restriction may decide. A payout names none and is read through the shop that asked for it, `requested_by`."
         },
         "attachments": {
             "scope": "derived",
@@ -735,7 +753,15 @@
         "odoo_account_mappings": {
             "scope": "seller",
             "by": "seller_id with odoo_company_id",
-            "why": "H2-10: the entity that should own the mapping has no column; odoo_company_id is a number in a config, not a legal_entities reference"
+            "why": "A row says which account of an Odoo company one kind of cost goes to, for the platform's own shop or for a seller's. odoo_company_id is a number Odoo gives out and no reference to legal_entities, so whose books they are is an axis of its own.",
+            "also_owned_by": [
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2027_02_21_151900_add_legal_entity_to_odoo_mappings_and_reconciliations.php",
+                    "why": "Whose books the mapping is of (H2-10, G1-12). Every Odoo server numbers its first company 1, so with two servers one company's approved mapping answered for the other's costs. The company is part of the unique key; 0 means that no company of ours is known, which is the platform-wide connection's row."
+                }
+            ]
         },
         "odoo_posting_queue": {
             "scope": "derived",
@@ -751,11 +777,19 @@
         },
         "odoo_reconciliations": {
             "scope": "seller",
-            "by": "seller_id"
+            "by": "seller_id",
+            "also_owned_by": [
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2027_02_21_151900_add_legal_entity_to_odoo_mappings_and_reconciliations.php",
+                    "why": "Whose books the report compares (H2-10, G1-12). Two companies may close one period under one Odoo number, and the later report replaced the earlier one. The company is part of the unique key; 0 is a report over the whole ledger: the one the platform-wide connection keeps, and every report stored before a company had one of its own."
+                }
+            ]
         },
         "offline_payment_methods": {
             "scope": "inherited",
-            "why": "The methods a customer may pay by outside a gateway, with the fields each asks for. A market has its own banks and its own transfer rules, so a per-market list is likely right -- and D2-08 and G1-13, which decide whose the payment configuration is, are open."
+            "why": "The methods a customer may pay by outside a gateway, with the fields each asks for. A market has its own banks and its own transfer rules, so a per-market list is likely right. A gateway ACCOUNT belongs to its country's company (DECISIONS.md, D2-08); nobody has yet said the same of the ways to pay outside a gateway."
         },
         "offline_payments": {
             "scope": "derived",
@@ -885,6 +919,11 @@
             "scope": "country",
             "by": "storefront_country (2027_02_20_100200), taken from the ALERT the id resolves to",
             "why": "GCC-20 level 2, L2-3: an operator records having SEEN one of a market's alerts. The alerts of this platform are DERIVED and not stored, so the row is keyed by `alert_code` and the market the alert was raised in, resolved from the live list for the asking grant -- there is no parent row to inherit from. Acknowledging silences nothing: the alert keeps its severity and its place in the list."
+        },
+        "platform_alert_pushes": {
+            "scope": "country",
+            "by": "storefront_country (2027_02_21_172600), taken from the ALERT the push is about",
+            "why": "L-16: which alerts the operators' phones have been told of, one row per condition -- an alert's code and the market it was raised in -- so that each is told once while it stands. The alerts are DERIVED and not stored, so there is no parent row to inherit the market from. It names no person and no phone: a push goes to a topic, and which phones are on a topic is `platform_admin_devices`."
         },
         "platform_market_notes": {
             "scope": "country",
@@ -1362,7 +1401,7 @@
                 "class": "Storefront",
                 "class_from": "inventory_proposed_anchors",
                 "scope_today": "nothing_yet",
-                "why": "Nothing carries it: the storefront key is the ISO country code on the rows themselves (A1-09), so the storefront has no row and no identity of its own yet."
+                "why": "Nothing carries it: a storefront is an entry of gcc.storefronts.countries, which may name the country it stands in, and the rows carry its key. It has an identity of its own (a:211) and no row, so no table is owed."
             },
             "transactions": {
                 "class": "Storefront / Legal Entity",

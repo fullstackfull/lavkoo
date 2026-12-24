@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\Storefront\LifecycleActor;
+use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontLaunchChecks;
 use App\Services\Storefront\StorefrontLifecycle;
 use App\Services\Storefront\StorefrontPreflight;
@@ -60,7 +61,7 @@ class StorefrontLifecycleCommand extends Command
             // permission, and `--by` is then ignored exactly as the form's typed name is. With it closed -- how the platform ships -- this
             // answers `--by` and nothing else happens. The refusals arrive here as the same RuntimeException the steps themselves throw,
             // so a refused change prints one line and writes nothing.
-            $person = $actor->forTheConsole(named: $this->option('as'), typedBy: $this->text(option: 'by'));
+            $person = $actor->forTheConsole(named: $this->option('as'), typedBy: $this->text(option: 'by'), country: $country);
 
             $record = $this->change(lifecycle: $lifecycle, action: $action, country: $country, person: $person);
         } catch (InvalidArgumentException|RuntimeException $failure) {
@@ -127,6 +128,7 @@ class StorefrontLifecycleCommand extends Command
             $status['mode'] === null ? '' : " ({$status['mode']})",
             $code === $resolver->defaultCountry() ? ' (the default storefront: active without a record)' : '',
         ));
+        $this->reportItsCountry(code: $code);
 
         if ($status['changed_by'] !== null) {
             $this->line(sprintf('  last change: %s, %s, because %s%s', $status['changed_by'], $status['changed_at'] ?? 'at an unknown time', $status['reason'] ?? '?', $status['reference'] === null ? '' : " (approval: {$status['reference']})"));
@@ -148,6 +150,20 @@ class StorefrontLifecycleCommand extends Command
         $this->reportAdvisory(checks: $checks, code: $code);
 
         return $unmet !== [];
+    }
+
+    /** Where a second shop stands, and an entry that names a country nothing reads. A country's own shop, which is every storefront there is without one, adds no line. */
+    private function reportItsCountry(string $code): void
+    {
+        $namedInVain = StorefrontCountry::namedInVainBy($code);
+
+        if ($namedInVain !== null) {
+            $this->warn("  its entry names the country {$namedInVain}, and nothing reads it: a second shop has a code from XA to XZ and names a configured country of the same currency");
+        }
+
+        if (StorefrontCountry::isASecondShop($code)) {
+            $this->line(sprintf('  a second shop in %s: its addresses, company, tax, gateways, wallet and points are that country\'s', StorefrontCountry::of($code)));
+        }
     }
 
     private function reportAdvisory(StorefrontLaunchChecks $checks, string $code): void

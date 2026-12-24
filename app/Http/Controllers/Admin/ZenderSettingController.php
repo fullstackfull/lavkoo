@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Models\ZenderSetting;
 use App\Services\Security\LoggableMessagingPayload;
 use Illuminate\Http\RedirectResponse;
@@ -12,6 +13,13 @@ use Illuminate\Validation\Rule;
 
 class ZenderSettingController extends Controller
 {
+    public function __construct()
+    {
+        // D2-08: one configuration for the whole installation, so an employee the country scopes restrict is answered like for a page that does
+        // not exist (StaffGatewayRoutes). Inert while `gcc.staff.gateway_settings.scoped` is off.
+        $this->middleware(ScopeGatewaySettingsToStaffCountries::class);
+    }
+
  public function show()
 {
     $settings = ZenderSetting::first();

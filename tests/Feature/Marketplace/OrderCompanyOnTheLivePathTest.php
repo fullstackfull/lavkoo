@@ -6,6 +6,7 @@ use App\Exceptions\OrderMixesSellingCompaniesException;
 use App\Models\LegalEntity;
 use App\Models\VendorLedgerEntry;
 use App\Services\Marketplace\CommissionEngine;
+use App\Services\Marketplace\LinesOfOneOrder;
 use App\Services\Marketplace\RefundReversalService;
 use App\Services\Storefront\LegalEntityRegistry;
 use App\Services\Storefront\StorefrontCatalog;
@@ -313,7 +314,7 @@ class OrderCompanyOnTheLivePathTest extends ApiAddressTestCase
 /** A commission engine that cannot answer, to prove that an order survives one. */
 final class ThrowingCommissionEngine extends CommissionEngine
 {
-    public function calculate(array $line, float $commissionableAmount): array
+    public function calculate(array $line, float $commissionableAmount, ?LinesOfOneOrder $order = null): array
     {
         throw new \RuntimeException('the commission rules are unreachable');
     }

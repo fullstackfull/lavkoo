@@ -9,7 +9,8 @@ use InvalidArgumentException;
 /**
  * Which of the three ways to pay a storefront offers (requirement D2-V2): cash on delivery, digital payment and offline payment. The platform switches each of them
  * on and off with a business setting of the same name, for all six markets at once. A country may switch any of them off for its own storefront
- * (gcc.storefronts.payment_methods.switched_off) and can do nothing else: a method the platform has off stays off in every storefront.
+ * (gcc.storefronts.payment_methods.switched_off) and can do nothing else: a method the platform has off stays off in every storefront. What a country
+ * has switched off is off in every shop of that country, and a second shop there may switch off more under its own code, never less.
  *
  * It is the one place that knows. getWebConfig() asks it for the three settings, so every reader of them (the checkout, the account pages, the answer to the apps) is
  * told "switched off" in a storefront that has switched the method off, without a change of its own. The few readers that never looked at the status ask
@@ -74,16 +75,16 @@ final class StorefrontPaymentMethods
             return false;
         }
 
-        $country = StorefrontCatalog::country();
+        $storefront = StorefrontCatalog::storefront();
 
-        return $country !== null && in_array($method, $this->switchedOffBy(country: $country), true);
+        return $storefront !== null && in_array($method, $this->switchedOffIn(storefront: $storefront), true);
     }
 
     /** Refuses a method the storefront of the request has switched off. An order and a payment ask before anything is written. */
     public function assertNotSwitchedOff(string $method): void
     {
         if ($this->isSwitchedOff(method: $method)) {
-            throw new StorefrontPaymentMethodNotOfferedException(method: $method, countryCode: (string) StorefrontCatalog::country());
+            throw new StorefrontPaymentMethodNotOfferedException(method: $method, countryCode: (string) StorefrontCatalog::storefront());
         }
     }
 
@@ -104,19 +105,28 @@ final class StorefrontPaymentMethods
         }
     }
 
+    /** @return list<string> the methods switched off in this storefront: by the country it stands in, and by the storefront itself */
+    private function switchedOffIn(string $storefront): array
+    {
+        return array_values(array_unique([
+            ...$this->switchedOffBy(code: StorefrontCountry::of($storefront)),
+            ...$this->switchedOffBy(code: $storefront),
+        ]));
+    }
+
     /**
      * A name that is not one of the three would leave a method on where it was meant to be off, so it fails loudly, and only for the storefront that lists it.
      *
-     * @return list<string> the methods the country has switched off
+     * @return list<string> the methods listed under this code
      */
-    private function switchedOffBy(string $country): array
+    private function switchedOffBy(string $code): array
     {
-        $byCountry = array_change_key_case((array) config('gcc.storefronts.payment_methods.switched_off'), CASE_UPPER);
-        $methods = array_values((array) ($byCountry[$country] ?? []));
+        $byCode = array_change_key_case((array) config('gcc.storefronts.payment_methods.switched_off'), CASE_UPPER);
+        $methods = array_values((array) ($byCode[$code] ?? []));
         $unknown = array_diff($methods, self::METHODS);
 
         if ($unknown !== []) {
-            throw new InvalidArgumentException("Storefront [{$country}] switches off payment methods that do not exist: " . implode(', ', $unknown) . '.');
+            throw new InvalidArgumentException("Storefront [{$code}] switches off payment methods that do not exist: " . implode(', ', $unknown) . '.');
         }
 
         return $methods;

@@ -219,10 +219,11 @@ trait OrderEditManager
 
             if (!$productId) {continue;}
 
+            // The list holds arrays. Read as an object's property, the amount was never there, and every line of an edited order was saved with no tax
+            // while the order itself went on stating it.
             $appliedTaxAmount = $taxList
                 ->where('product_id', $productId)
-                ->firstWhere('variant', $variant)
-                ?->applied_tax_amount ?? 0;
+                ->firstWhere('variant', $variant)['applied_tax_amount'] ?? 0;
 
             $detail = OrderDetail::updateOrCreate(
                 [
@@ -270,16 +271,17 @@ trait OrderEditManager
             OrderDetail::where('order_id', $order->id)->whereNotIn('id', $keepIds)->delete();
         }
 
-        // An edit adds lines to an order that is already stamped, and updateOrCreate writes no currency on a
-        // line it creates: an edited order ended with some lines naming the currency the order was sold in and
-        // some naming nothing. The order's own record is the source here as everywhere else, and only a line
-        // that carries no currency yet is written, so the lines the edit kept are left exactly as they are.
-        app(OrderStorefrontSnapshot::class)->stampMoneyRows(table: 'order_details', orderId: $order->id);
-
         foreach (OrderDetail::where('order_id', $order->id)->get() as $detail) {
             $this->adjustProductStock($detail['product_id'] ?? null, $detail['variant'] ?? null, (int)($detail['qty'] ?? 0), 'decrement');
         }
         $this->syncOrderDetailsRewards(rewardsData: $rewardsData, totalPrice: $totalPrice);
+
+        // An edit adds lines to an order that is already stamped, and updateOrCreate writes no currency on a
+        // line it creates: an edited order ended with some lines naming the currency the order was sold in and
+        // some naming nothing. The order's own record is the source here as everywhere else, and only a line
+        // that carries no currency yet is written, so the lines the edit kept are left exactly as they are.
+        // Its tax rows are written again and its lines' shares of the coupon with them, so they are stamped too.
+        app(OrderStorefrontSnapshot::class)->stampTheRowsOfASale(orderId: $order->id);
     }
 
     private function syncOrderDetailsRewards(array $rewardsData, float $totalPrice): void
@@ -513,8 +515,6 @@ trait OrderEditManager
 
         $taxConfig = self::getTaxSystemTypeOfOrder(order: $order);
 
-        $adminCommission = (float)str_replace(",", "", Helpers::seller_sales_commission($order['seller_is'], $order['seller_id'], $couponSummary['total_cart_amount']));
-
         $orderArray = [
             'discount_amount' => $couponSummary['discount'] ?? 0,
             'discount_type' => ($couponSummary['discount'] ?? 0) <= 0 ? null : 'coupon_discount',
@@ -522,7 +522,7 @@ trait OrderEditManager
             'coupon_discount_bearer' => $couponSummary['coupon_bearer'],
             'tax_type' => $taxConfig['SystemTaxVatType'],
             'tax_model' => $taxConfig['is_included'] ? 'include' : 'exclude',
-            'admin_commission' => $adminCommission,
+            'admin_commission' => $this->commissionOfTheEditedOrder(order: $order, totalCartAmount: $couponSummary['total_cart_amount']),
 
             'edit_due_amount' => $orderDueAmount,
             'edit_return_amount' => $orderReturnAmount,
@@ -563,6 +563,21 @@ trait OrderEditManager
             'tax_summary' => $taxSummary,
             'coupon_summary' => $couponSummary,
         ];
+    }
+
+    /**
+     * What the marketplace charges on the order as it now stands, worked out in the currency the order was sold in, which decides to how many decimals it
+     * is kept (d:146). The panel an order is edited from trades in the platform's own money, and asked there the commission of a dinar order lost its fils:
+     * 0.917 when the order was placed, 0.92 once its seller had saved it again unchanged.
+     */
+    private function commissionOfTheEditedOrder(object|array $order, int|float $totalCartAmount): float
+    {
+        $commission = app(StorefrontCurrency::class)->withinOrderCurrency(
+            order: $order,
+            callback: fn (): int|string => Helpers::seller_sales_commission($order['seller_is'], $order['seller_id'], $totalCartAmount),
+        );
+
+        return (float) str_replace(',', '', (string) $commission);
     }
 
     public function checkEditOrderMinimumOrderAmount(object|array $order = [], int|float|null $totalCartAmount = 0, object|array $data = []): array

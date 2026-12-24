@@ -17,17 +17,18 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Razorpay\Api\Api;
 use Tests\Support\BuildsWalletTopUpWorld;
+use Tests\Support\RazorPayOfTheTest;
 use Tests\TestCase;
 
 /**
  * An address of a payment gateway confirms nothing for a gateway the shop has not switched on, and touches only the payments
  * that were started with that gateway.
  *
- * The addresses of every gateway the code base knows are registered whether the shop uses the gateway or not. Two of them
- * (LiqPay and SenangPay) confirm a payment on the word of the request: one request with `status=success` marked any payment as
- * paid and ran what follows a payment -- a wallet credit here, an order elsewhere -- for a payment nobody made, through a
- * gateway that was not even configured.
+ * The addresses of every gateway the code base knows are registered whether the shop uses the gateway or not. So what is asked
+ * here is asked before any gateway is: a gateway the shop does not use confirms nothing, and one it does use is handed only the
+ * payments that were started with it. What a gateway's own confirmation then settles is the test of that gateway.
  *
  * A payment into the wallet is the payment used here because what follows it is one number to read. The requests are the
  * real ones over the real routes; nothing is sent to any gateway.
@@ -115,6 +116,33 @@ class GatewayAddressesTakeOnlyTheirOwnPaymentsTest extends TestCase
         $this->call('GET', '/payment/liqpay/callback', ['status' => 'success', 'payment_id' => $sent])->assertNotFound();
 
         $this->assertNothingWasPaid($payment);
+    }
+
+    /** @return array<string, array{string, string}> the addresses that call a payment of the shop's by its second name */
+    public static function theAddressesWithTheSecondName(): array
+    {
+        return [
+            'the return from RazorPay' => ['POST', '/payment/razor-pay/callback'],
+            'the order at RazorPay' => ['POST', '/payment/razor-pay/create-order'],
+            'the same return in names of the shop\'s own' => ['POST', '/payment/razor-pay/verify-payment'],
+        ];
+    }
+
+    /** RazorPay calls payments of its own `payment_id`, so its addresses call the shop's `payment_request_id`, and the same is asked of that. */
+    #[DataProvider('theAddressesWithTheSecondName')]
+    public function test_a_payment_that_is_called_by_its_second_name_is_asked_for_in_the_same_way(string $method, string $address): void
+    {
+        $this->switchOn(gateway: 'razor_pay', values: ['api_key' => 'the-key-of-the-test', 'api_secret' => 'the-secret-of-the-test']);
+        $another = $this->anUnpaidTopUpStartedWith(gateway: 'paytabs', amount: 5000);
+        $razorpay = new RazorPayOfTheTest();
+        $this->app->bind(Api::class, static fn (): Api => $razorpay);
+
+        foreach ([$another->id, 'not-an-id', 0, ['a']] as $sent) {
+            $this->call($method, $address, ['payment_request_id' => $sent])->assertNotFound();
+        }
+
+        $this->assertNothingWasPaid($another);
+        $this->assertSame([], $razorpay->calls(), 'RazorPay was asked about a payment that was started with another gateway');
     }
 
     /** The guard stands in front of a gateway and must not stand in its way: the shop's own gateway still settles its own payment. */

@@ -5,6 +5,7 @@ namespace Tests\Feature\Payments;
 use App\Http\Controllers\RestAPI\v1\ConfigController;
 use App\Models\PaymentRoutingRule;
 use App\Services\Marketplace\PaymentRoutingService;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -136,7 +137,9 @@ class PaymentMethodsFollowTheRoutingRulesTest extends TestCase
 
         $this->assertContains('paytabs', $this->offeredToTheApp());
 
-        // And at the payment start, where the amount IS known, it is applied.
+        // And at the payment start, where the amount IS known, it is applied. What currency the band is in is asked of the settings, and this
+        // shop has saved none.
+        Cache::put(CACHE_BUSINESS_SETTINGS_TABLE, collect());
         $offered = payment_gateways()->pluck('key_name')->all();
         $this->assertTrue((new PaymentRoutingService())->hides(gateway: 'paytabs', availableGateways: $offered, amount: 50.0));
         $this->assertFalse((new PaymentRoutingService())->hides(gateway: 'paytabs', availableGateways: $offered, amount: 500.0));

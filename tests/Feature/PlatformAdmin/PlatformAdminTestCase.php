@@ -4,17 +4,17 @@ namespace Tests\Feature\PlatformAdmin;
 
 use App\Models\Admin;
 use App\Models\PlatformAdminGrant;
+use App\Services\PlatformAdmin\PlatformAlertService;
 use Illuminate\Contracts\Hashing\Hasher;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\BuildsPlatformAdminWorld;
 use Tests\Support\CapturesLogRecords;
+use Tests\Support\SignsInPlatformAdmins;
 use Tests\TestCase;
 
 /**
@@ -26,6 +26,7 @@ abstract class PlatformAdminTestCase extends TestCase
 {
     use BuildsPlatformAdminWorld;
     use CapturesLogRecords;
+    use SignsInPlatformAdmins;
 
     protected const PREFIX = '/api/platform-admin/v1';
 
@@ -102,57 +103,6 @@ abstract class PlatformAdminTestCase extends TestCase
     }
 
     /**
-     * An admin with a password made at run time.
-     *
-     * @param array<string, mixed> $overrides columns of the admins table
-     *
-     * @return array{id: int, email: string, password: string, name: string}
-     */
-    protected function makeAdmin(array $overrides = []): array
-    {
-        $password = Str::random(24);
-        $row = array_merge([
-            'name' => 'Admin ' . Str::random(5),
-            'email' => Str::lower(Str::random(10)) . '@example.test',
-            'password' => Hash::make($password),
-            'status' => 1,
-            'admin_role_id' => 1,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ], $overrides);
-
-        $id = isset($row['id']) ? (int) $row['id'] : null;
-        if ($id === null) {
-            $id = (int) DB::table('admins')->insertGetId($row);
-        } else {
-            DB::table('admins')->insert($row);
-        }
-
-        return ['id' => $id, 'email' => $row['email'], 'password' => $password, 'name' => $row['name']];
-    }
-
-    /**
-     * @param list<string>|null $countries null is every market
-     * @param array<string, mixed> $overrides
-     *
-     * @return int the grant id
-     */
-    protected function grantTo(array|int $admin, ?array $countries = null, array $overrides = []): int
-    {
-        $adminId = is_array($admin) ? $admin['id'] : $admin;
-
-        return (int) DB::table('platform_admin_grants')->insertGetId(array_merge([
-            'admin_id' => $adminId,
-            'admin_fingerprint' => $this->adminFingerprint(adminId: $adminId),
-            'level' => 1,
-            'countries' => $countries === null ? null : json_encode($countries),
-            'granted_at' => now(),
-            'created_at' => now(),
-            'updated_at' => now(),
-        ], $overrides));
-    }
-
-    /**
      * An admin whose grant NAMES every capability, for a test that walks every route.
      *
      * `platformAdmin()` names none, which is every capability except those added after the first grant was made
@@ -166,44 +116,6 @@ abstract class PlatformAdminTestCase extends TestCase
     protected function platformAdminWithEveryCapability(?array $countries = null, array $adminOverrides = []): array
     {
         return $this->platformAdmin($countries, adminOverrides: $adminOverrides, grantOverrides: ['capabilities' => json_encode(PlatformAdminGrant::CAPABILITIES)]);
-    }
-
-    /** An admin with a grant: every market unless countries are given. */
-    protected function platformAdmin(?array $countries = null, array $adminOverrides = [], array $grantOverrides = []): array
-    {
-        $admin = $this->makeAdmin($adminOverrides);
-        $admin['grant_id'] = $this->grantTo($admin, $countries, $grantOverrides);
-
-        return $admin;
-    }
-
-    /**
-     * A token for the admin, written straight into the table the way the API itself would have written it. Returns the plain token.
-     *
-     * @param array<string, mixed> $overrides columns of platform_admin_tokens
-     */
-    protected function mintToken(array $admin, array $overrides = []): string
-    {
-        $plain = 'lkpa_' . Str::random(64);
-
-        DB::table('platform_admin_tokens')->insert(array_merge([
-            'admin_id' => $admin['id'],
-            'grant_id' => $admin['grant_id'],
-            'token_hash' => hash('sha256', $plain),
-            'password_fingerprint' => hash('sha256', (string) DB::table('admins')->where('id', $admin['id'])->value('password')),
-            'device_name' => 'Test phone',
-            'expires_at' => now()->addHours(8),
-            'created_at' => now(),
-            'updated_at' => now(),
-        ], $overrides));
-
-        return $plain;
-    }
-
-    /** @return array<string, string> */
-    protected function bearer(string $token): array
-    {
-        return ['Authorization' => 'Bearer ' . $token, 'Accept' => 'application/json'];
     }
 
     protected function adminModel(array $admin): Admin
@@ -282,9 +194,20 @@ abstract class PlatformAdminTestCase extends TestCase
     }
 
     /** @return array{0: string, 1: string} the method and the address of a request to the route, its parameters filled with an id */
-    protected function requestTo(RoutingRoute $route): array
+    protected function requestTo(RoutingRoute $route, string $id = '1'): array
     {
-        return [$route->methods()[0], '/' . preg_replace('/\{[^}]+\}/', '1', $route->uri())];
+        return [$route->methods()[0], '/' . preg_replace('/\{[^}]+\}/', $id, $route->uri())];
+    }
+
+    /** What is behind an alert is the one read of a row, and answers 404 to an id nobody has: a walk that wants every read answered names an alert that is raised. */
+    protected function idOfAnAlertRaisedIn(string $market): string
+    {
+        config(['gcc.platform_admin.alerts.zero_stock_warning_count' => 1]);
+        DB::table('products')->insert([
+            'name' => 'Sold out', 'added_by' => 'admin', 'status' => 1, 'request_status' => 1, 'product_type' => 'physical', 'current_stock' => 0, 'storefront_country' => $market,
+        ]);
+
+        return collect(app(PlatformAlertService::class)->forMarkets(selected: [$market]))->firstWhere('code', 'stock_zero')['id'];
     }
 
     /**

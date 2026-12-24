@@ -2,15 +2,23 @@
 
 namespace App\Http\Middleware;
 
-use App\Utils\Helpers;
+use App\Services\Staff\StaffMarketScreens;
 use Closure;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
 
 class ModulePermissionMiddleware
 {
+    public function __construct(private readonly StaffMarketScreens $screens)
+    {
+    }
+
     /**
      * Handle an incoming request.
+     *
+     * The employee's own role decides first and unchanged. Where their countries name roles of their own (g:254) those are asked as well:
+     * a screen that covers several countries opens when one of them holds a permission, and the staff scope behind this middleware then
+     * shows and changes only that country's rows; a screen of no country opens when every one of them does.
      *
      * @param Request $request
      * @param Closure $next
@@ -19,7 +27,7 @@ class ModulePermissionMiddleware
      */
     public function handle(Request $request, Closure $next, string ...$modules): mixed
     {
-        if (collect($modules)->contains(static fn (string $module): bool => Helpers::module_permission_check(mod_name: $module))) {
+        if ($this->screens->opens(request: $request, admin: auth('admin')->user(), modules: $modules)) {
             return $next($request);
         }
 
