@@ -1246,15 +1246,23 @@ jobs:
     # THE FIRST MOVE ACROSS, 2026-12-23. In run 51219066511 the channels cell reached its bound at 97% (6,039 of 6,170) with no failure named,
     # while the other cell finished in 36 minutes. `Marketplace`, whose job of its own takes 29 minutes on this engine, went to the other
     # cell, both halves of it. No bound was raised.
+    #
+    # AND A THIRD CELL, 2026-12-24. The move bought one round: on 5bebec1e (job 158955777864) the channels cell was stopped at its bound with 104
+    # of 6,936 tests still to run, while the same cell took 72 and 88 minutes on the two heads above it. A cell whose pass depends on which
+    # runner it was given is a cell that is too long. The sales channels, almost half of its tests, are now a cell of their own. No bound was
+    # raised.
     timeout-minutes: 120
     strategy:
       # Each cell is a read of its own half, so one half's failure must not take the other half's answer away with it.
       fail-fast: false
       matrix:
         include:
-          - group: channels, money and catalogue
+          - group: sales channels
             paths: >-
-              tests/Feature/SalesChannels tests/Unit/SalesChannels tests/Feature/Money tests/Feature/Marketing tests/Feature/Auth tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Pos tests/Feature/Refund tests/Unit/Http tests/Unit/Loyalty tests/Unit/PlatformAdmin tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/CustomerApi
+              tests/Feature/SalesChannels tests/Unit/SalesChannels
+          - group: money and catalogue
+            paths: >-
+              tests/Feature/Money tests/Feature/Marketing tests/Feature/Auth tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Pos tests/Feature/Refund tests/Unit/Http tests/Unit/Loyalty tests/Unit/PlatformAdmin tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/CustomerApi
           - group: fulfillment, costs and the rest
             paths: >-
               tests/Feature/StrictModeTest.php tests/Feature/Fulfillment tests/Unit/Fulfillment tests/Feature/OperationalCosts tests/Unit/OperationalCosts tests/Feature/Payments tests/Unit/Payments tests/Feature/Accounting tests/Unit/Accounting tests/Feature/SellerV3 tests/Feature/Shipping tests/Feature/Customer tests/Unit/Customer tests/Feature/Loyalty tests/Feature/Api tests/Feature/Blog tests/Feature/Inventory tests/Feature/Permissions tests/Feature/Marketplace tests/Unit/Marketplace tests/Feature/Referral tests/Feature/Web tests/Unit/Architecture tests/Unit/Security tests/Feature/Catalogue tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Feature/Seeders tests/Feature/Currency tests/Unit/Localization
