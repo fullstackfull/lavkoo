@@ -81,7 +81,7 @@ class SellerAnalyticsController extends Controller
         // cleared from the web panel, so a seller who works from the app alone
         // accumulates an unbounded backlog — and this endpoint is polled on
         // every home-screen load.
-        $newOrderCount = $this->markets->narrowOrders(Order::where([
+        $newOrderCount = $this->markets->narrowOrdersToTheWorkingMarket(Order::where([
             'seller_is' => 'seller',
             'seller_id' => $sellerId,
             'checked' => 0,
@@ -90,7 +90,7 @@ class SellerAnalyticsController extends Controller
         // restock_products carries neither added_by nor seller_id — ownership lives
         // on the related product, which is how RestockProductRepository scopes it too.
         $restockProducts = RestockProduct::whereHas('product', function ($query) use ($sellerId) {
-            $this->markets->narrowQuery($query->where(['added_by' => 'seller', 'user_id' => $sellerId]));
+            $this->markets->narrowToTheWorkingMarket($query->where(['added_by' => 'seller', 'user_id' => $sellerId]));
         });
 
         return response()->json([

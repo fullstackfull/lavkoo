@@ -604,6 +604,35 @@ class SellerMarketRowBoundTest extends TestCase
         $this->assertStringNotContainsString('"id":' . self::PRODUCT_OUTSIDE, $answer->getContent(), "{$uri} must name no product of another market");
     }
 
+    /** A seller of both markets who chose one is shown that one on every list, as on the product list and at the till, and moves nothing of the other. */
+    public function test_a_list_shows_a_seller_of_two_markets_the_one_they_chose(): void
+    {
+        $this->grantSaudiAlone();
+        $outside = (string) DB::table('products')->where('id', self::PRODUCT_OUTSIDE)->value('storefront_country');
+        $this->grantMarket(sellerId: self::SELLER, market: $outside);
+        $this->giveTheOutsideProductSomethingToLose();
+        $this->putTheOutsideProductInRangeOfEveryList();
+        $this->giveEachProductItsOwnBrandAndARestockRequest();
+
+        foreach ([...self::productListsThatNameNoProduct(), 'the clearance sale' => ['get', 'clearance-sale/product-list?limit=50&offset=1']] as $name => [$method, $uri]) {
+            $inside = $this->sellerApi($method, $uri, headers: [StorefrontResolver::HEADER => 'SA'])->assertOk()->getContent();
+            $this->assertStringNotContainsString('"id":' . self::PRODUCT_OUTSIDE, $inside, "{$name}: Saudi Arabia was chosen");
+            $this->flushHeaders();
+            $there = $this->sellerApi($method, $uri, headers: [StorefrontResolver::HEADER => $outside])->assertOk()->getContent();
+            $this->assertStringContainsString('"id":' . self::PRODUCT_OUTSIDE, $there, "{$name}: the other market was chosen");
+            $this->assertStringNotContainsString('"id":' . self::PRODUCT_INSIDE . ',', $there, "{$name}: and Saudi Arabia is left out");
+            $this->flushHeaders();
+        }
+
+        Schema::hasColumn('orders', 'checked') || Schema::table('orders', static fn (Blueprint $table) => $table->boolean('checked')->default(0));
+        $activities = $this->sellerApi('get', 'seller-center/analytics/activities', headers: [StorefrontResolver::HEADER => 'SA'])->assertOk();
+        $this->assertSame([count(self::ORDERS_INSIDE), 1], [$activities->json('new_order_count'), $activities->json('restock_product_count')]);
+
+        $this->flushHeaders();
+        $this->sellerApi('post', 'clearance-sale/all-product-delete', headers: [StorefrontResolver::HEADER => $outside])->assertOk();
+        $this->assertSame([self::PRODUCT_INSIDE], DB::table('stock_clearance_products')->pluck('product_id')->all(), 'the sale that is not on the screen is kept');
+    }
+
     /**
      * The restock brand list, which answers brand ids and not products, so the assertion above would not see it leak. It reads the
      * restock requests of the shop, looks their products up, and answers the brands of those products with a count of how many

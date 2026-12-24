@@ -9,9 +9,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\ApprovesStorefrontTax;
+use Tests\Support\BuildsApiConfigWorld;
 use Tests\Support\BuildsSellerMarketWorld;
+use Tests\Support\BuildsSellerWithdrawSchema;
+use Tests\Support\BuildsStaffReportWorld;
 use Tests\Support\BuildsStorefrontLegalDocuments;
 use Tests\Support\BuildsTaxModuleWorld;
+use Tests\Support\BuildsWhatAnAppReadsAsItStarts;
 use Tests\Support\GrantsSellerMarkets;
 use Tests\Support\ServesTheWorldOfATest;
 use Tests\TestCase;
@@ -25,9 +29,11 @@ use Tests\TestCase;
 class TheSellerAppsWorldIsServedTest extends TestCase
 {
     use ApprovesStorefrontTax;
+    use BuildsApiConfigWorld;
     use BuildsSellerMarketWorld;
     use BuildsStorefrontLegalDocuments;
     use BuildsTaxModuleWorld;
+    use BuildsWhatAnAppReadsAsItStarts;
     use GrantsSellerMarkets;
     use ServesTheWorldOfATest;
 
@@ -61,6 +67,10 @@ class TheSellerAppsWorldIsServedTest extends TestCase
         $this->grantMarket(sellerId: self::SELLER, market: 'AE');
 
         $this->giveTheSellerAPassword();
+        $this->addWhatTheConfigAnswerReads();
+        $this->theThreeWaysToPayTheAnswerReports();
+        $this->addWhatTheInstallerWrites();
+        $this->addWhatTheFirstPagesOfTheShopRead();
 
         $this->buildStorefrontLegalDocumentsTable();
         $this->publishRequiredLegalDocuments(country: 'AE', activated: false);
@@ -69,6 +79,36 @@ class TheSellerAppsWorldIsServedTest extends TestCase
         config(['gcc.storefronts.enabled' => true]);
         app(StorefrontLifecycle::class)->markReady(country: 'AE', by: 'The operator of the test', reason: 'The world of the seller app');
         app(StorefrontLifecycle::class)->activate(country: 'AE', by: 'The operator of the test', reference: 'The world of the seller app', reason: 'The world of the seller app');
+    }
+
+    /** The orders, the sales and the withdrawals of a shop that has none yet, and the installer's word that it may sell at its till. */
+    private function addWhatTheFirstPagesOfTheShopRead(): void
+    {
+        $books = new class {
+            use BuildsSellerWithdrawSchema;
+            use BuildsStaffReportWorld;
+
+            public function orders(): void
+            {
+                $this->buildStaffReportTables();
+            }
+
+            public function withdrawals(): void
+            {
+                $this->buildSellerWithdrawSchema();
+            }
+        };
+        $this->borrowTheTablesOf(fn () => $books->orders());
+        $this->borrowTheTablesOf(fn () => $books->withdrawals());
+        (require database_path('migrations/2025_05_27_202411_create_vendor_withdraw_method_infos_table.php'))->up();
+        Schema::table('sellers', static fn (Blueprint $table) => $table->boolean('pos_status')->default(0));
+        DB::table('sellers')->where('id', self::SELLER)->update(['pos_status' => 1]);
+        foreach (['USD' => ['US dollar', '$', '0.2667'], 'AED' => ['UAE dirham', 'AED', '0.98']] as $code => [$name, $symbol, $rate]) {
+            DB::table('currencies')->insert(['name' => $name, 'symbol' => $symbol, 'code' => $code, 'exchange_rate' => $rate, 'status' => 1]);
+        }
+        foreach (['seller_pos' => 1, 'seller_registration' => 1, 'product_brand' => 1, 'digital_product' => 1, 'stock_limit' => 5, 'decimal_point_settings' => 2, 'currency_model' => 'single_currency'] as $type => $value) {
+            DB::table('business_settings')->updateOrInsert(['type' => $type], ['value' => (string) $value]);
+        }
     }
 
     protected function tearDown(): void

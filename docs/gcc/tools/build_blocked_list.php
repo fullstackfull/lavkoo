@@ -325,6 +325,9 @@ const READ_RATHER_THAN_MATCHED = [
     'i:861' => ["a decision that is the owner's", 'The periods are for the owner to give, after a legal reading per country, and none is recorded'],
     'm:1015' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:1090' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'f:144' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'j:393' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'm:712' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:452' => ["a decision that is the owner's", 'His answer on DR-7 and on DR-8 would settle it'],
     'm:1387' => [
         "a decision that is the owner's",

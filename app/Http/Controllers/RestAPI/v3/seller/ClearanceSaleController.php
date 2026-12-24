@@ -43,12 +43,12 @@ class ClearanceSaleController extends Controller
         $seller = $request->seller;
         $stockClearanceProducts = $this->stockClearanceProductRepo->getListWhere(
             // A clearance row carries no market of its own -- it belongs to the market its product does -- so the bound of
-            // this request arrives as the product ids its grant reaches, and as no clause at all while it is not narrowed
+            // this request arrives as the product ids of the market it works in, and as no clause at all while it is not narrowed
             // (K-09). Without it a token granted one market read the whole shop's clearance list.
             filters: [
                 'added_by' => 'vendor',
                 'user_id' => $seller->id,
-                'product_ids' => $this->markets->productIdsInTheGrant(sellerId: $seller->id),
+                'product_ids' => $this->markets->productIdsInTheWorkingMarket(sellerId: $seller->id),
             ],
             relations: ['product' => function ($query) {
                 return $query->with(['brand', 'category', 'seller.shop', 'clearanceSale' => function ($query) {
@@ -245,12 +245,12 @@ class ClearanceSaleController extends Controller
     {
         $seller = $request->seller;
         // "Remove every clearance product" is the shop's, and a token granted one market must not take another market's rows
-        // with it (K-09). `product_ids` is the bound and not a column; null while the request is not narrowed, which deletes
+        // with it (K-09), nor a seller of two markets the rows of the one that is not on their screen. `product_ids` is the bound and not a column; null while the request is not narrowed, which deletes
         // exactly what it always deleted.
         $this->stockClearanceProductRepo->delete(params: [
             'added_by' => 'vendor',
             'user_id' => $seller->id,
-            'product_ids' => $this->markets->productIdsInTheGrant(sellerId: $seller->id),
+            'product_ids' => $this->markets->productIdsInTheWorkingMarket(sellerId: $seller->id),
         ]);
 
         return response()->json([

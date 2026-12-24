@@ -51,10 +51,13 @@ final readonly class StorefrontContext
         $this->storefront = $storefront ?? $country;
     }
 
-    /** The context the request was bound to, or the default storefront when none was bound: queues, console commands and tests. */
+    /**
+     * The context the request was bound to. An address of a storefront that binds none, as `/api/v1/config` and most lists of the app do, is answered for the
+     * storefront the request names, and everything else for the default one: panels, queues, console commands and tests.
+     */
     public static function current(): self
     {
-        return app()->bound(self::class) ? app(self::class) : StorefrontResolver::fromConfig()->context();
+        return app()->bound(self::class) ? app(self::class) : StorefrontCatalog::contextOfUnboundRequest() ?? StorefrontResolver::fromConfig()->context();
     }
 
     /**

@@ -409,7 +409,8 @@ final class StorefrontCatalog
         return $resolver->contextOfRecordedCountry($resolver->defaultCountry());
     }
 
-    private static function contextOfUnboundRequest(): ?StorefrontContext
+    /** The storefront a request names itself when no middleware bound one, or null where it is no storefront's request. */
+    public static function contextOfUnboundRequest(): ?StorefrontContext
     {
         if (!self::isAStorefrontRequest()) {
             return null;

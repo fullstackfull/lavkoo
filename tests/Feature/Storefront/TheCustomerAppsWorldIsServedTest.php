@@ -10,11 +10,13 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Laravel\Passport\ClientRepository;
 use Tests\Feature\Address\ApiAddressTestCase;
+use Tests\Support\BuildsApiConfigWorld;
 use Tests\Support\BuildsSixStorefrontCheckoutWorld;
 use Tests\Support\BuildsStorefrontCart;
 use Tests\Support\BuildsStorefrontCatalog;
 use Tests\Support\BuildsStorefrontLegalDocuments;
 use Tests\Support\BuildsThemeWorld;
+use Tests\Support\BuildsWhatAnAppReadsAsItStarts;
 use Tests\Support\ServesTheWorldOfATest;
 
 /**
@@ -26,11 +28,13 @@ use Tests\Support\ServesTheWorldOfATest;
  */
 class TheCustomerAppsWorldIsServedTest extends ApiAddressTestCase
 {
+    use BuildsApiConfigWorld;
     use BuildsSixStorefrontCheckoutWorld;
     use BuildsStorefrontCart;
     use BuildsStorefrontCatalog;
     use BuildsStorefrontLegalDocuments;
     use BuildsThemeWorld;
+    use BuildsWhatAnAppReadsAsItStarts;
     use ServesTheWorldOfATest;
 
     private const DUBAI_PRODUCT = 2;
@@ -57,6 +61,7 @@ class TheCustomerAppsWorldIsServedTest extends ApiAddressTestCase
         $this->onlyWhereAWorldCanBeServed();
 
         $this->buildSixStorefrontCheckoutWorld();
+        $this->addWhatTheConfigAnswerReads();
         $this->buildStorefrontLegalDocumentsTable();
         config(['gcc.storefronts.legal.grandfathered' => ['SA']]);
         $this->publishRequiredLegalDocuments(country: 'AE');
@@ -65,22 +70,21 @@ class TheCustomerAppsWorldIsServedTest extends ApiAddressTestCase
         $this->giveStorefrontTheme(name: 'Emirati', country: 'AE', revision: 7, spacerHeight: 42, page: 'emirati-offers', active: true);
         $this->openTheSignIn();
         $this->declareWhatTheOrderListReads();
-        DB::table('business_settings')->updateOrInsert(['type' => 'language'], ['value' => json_encode([
-            ['id' => 1, 'name' => 'English', 'code' => 'en', 'direction' => 'ltr', 'status' => 1, 'default' => true],
-            ['id' => 2, 'name' => 'Arabic', 'code' => 'sa', 'direction' => 'rtl', 'status' => 1, 'default' => false],
-        ])]);
 
         $customer = $this->makeCustomer(['email' => self::EMAIL, 'password' => Hash::make(self::PASSWORD)]);
         $this->customer = $customer->id;
         $this->address = $this->makeLegacyAddress($customer->id, overrides: [
             'country' => 'United Arab Emirates', 'city' => 'Dubai', 'address' => 'Sheikh Zayed Rd 1', 'phone' => '+971501234567',
         ])->id;
+        if (!Schema::hasColumn('shipping_methods', 'storefront_country')) {
+            Schema::table('shipping_methods', static fn (Blueprint $table) => $table->char('storefront_country', 2)->nullable());
+        }
         DB::table('shipping_methods')->insert([
             'id' => self::DUBAI_DELIVERY, 'creator_id' => 1, 'creator_type' => 'admin', 'title' => 'Dubai delivery', 'cost' => 25, 'duration' => '2 days', 'status' => 1,
-        ] + (Schema::hasColumn('shipping_methods', 'storefront_country') ? ['storefront_country' => 'AE'] : []));
-        foreach (['cash_on_delivery', 'digital_payment'] as $method) {
-            $this->setSetting($method, json_encode(['status' => 1]));
-        }
+            'storefront_country' => 'AE',
+        ]);
+        $this->theThreeWaysToPayTheAnswerReports();
+        $this->addWhatTheInstallerWrites();
     }
 
     protected function tearDown(): void
@@ -108,6 +112,16 @@ class TheCustomerAppsWorldIsServedTest extends ApiAddressTestCase
             $this->assertSame(200, $page['status'], json_encode($page['body']));
             $this->assertSame([$revision, $height], [$page['body']['revision'], $page['body']['sections'][0]['settings']['height']], $market);
         }
+    }
+
+    /** The app asks for a way of delivery only where the settings say an order is charged for one: the Emirates own a method here, whatever binds the request. */
+    public function test_the_app_is_told_how_the_storefront_it_names_charges_delivery(): void
+    {
+        $address = $this->serveTheWorldIn($this->keepTheWorldOfTheApp());
+
+        $settings = $this->askTheServedWorld($address . '/api/v1/config', [StorefrontResolver::HEADER => 'AE']);
+
+        $this->assertSame([200, 'order_wise'], [$settings['status'], $settings['body']['inhouse_selected_shipping_type'] ?? null]);
     }
 
     public function test_the_customer_buys_in_the_emirates_on_delivery_and_by_card(): void
@@ -140,13 +154,9 @@ class TheCustomerAppsWorldIsServedTest extends ApiAddressTestCase
         Schema::table('products', static function (Blueprint $table): void {
             $table->text('colors')->nullable();
             $table->text('attributes')->nullable();
+            $table->integer('variant_product')->nullable();
         });
-        Schema::create('colors', static function (Blueprint $table): void {
-            $table->id();
-            $table->string('name')->nullable();
-            $table->string('code')->nullable();
-            $table->timestamps();
-        });
+        DB::table('products')->update(['colors' => '[]', 'attributes' => '[]', 'variant_product' => 0, 'created_at' => now(), 'updated_at' => now()]);
     }
 
     /** The sign-in the app uses, with the real tables and keys of its token library; the keys go to the folder the served process reads them from. */
@@ -160,12 +170,6 @@ class TheCustomerAppsWorldIsServedTest extends ApiAddressTestCase
             $table->boolean('is_phone_verified')->default(0);
             $table->boolean('is_email_verified')->default(0);
             $table->string('temporary_token')->nullable();
-        });
-        Schema::create('login_setups', function (Blueprint $table): void {
-            $table->id();
-            $table->string('key')->nullable();
-            $table->text('value')->nullable();
-            $table->timestamps();
         });
         DB::table('login_setups')->insert([['key' => 'phone_verification', 'value' => '0'], ['key' => 'email_verification', 'value' => '0']]);
 
@@ -192,18 +196,6 @@ class TheCustomerAppsWorldIsServedTest extends ApiAddressTestCase
 
     private function openTheGatewayAt(string $address, string $drawn): void
     {
-        Schema::dropIfExists('addon_settings');
-        Schema::create('addon_settings', function (Blueprint $table): void {
-            $table->string('id', 36)->primary();
-            $table->string('key_name')->nullable();
-            $table->string('settings_type')->nullable();
-            $table->text('live_values')->nullable();
-            $table->text('test_values')->nullable();
-            $table->text('additional_data')->nullable();
-            $table->string('mode')->default('test');
-            $table->integer('is_active')->default(0);
-            $table->timestamps();
-        });
         DB::table('addon_settings')->insert([
             'id' => (string) Str::uuid(), 'key_name' => 'paytabs', 'settings_type' => 'payment_config', 'mode' => 'test', 'is_active' => 1,
             'test_values' => json_encode(['status' => 1, 'gateway' => 'paytabs', 'mode' => 'test', 'profile_id' => '70518', 'server_key' => $drawn, 'base_url' => $address]),

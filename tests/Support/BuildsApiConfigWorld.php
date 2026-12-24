@@ -17,7 +17,12 @@ trait BuildsApiConfigWorld
     protected function buildApiConfigWorld(): void
     {
         $this->createOrderPipelineTables();
+        $this->addWhatTheConfigAnswerReads();
+    }
 
+    /** The same, for a world that has its cart and its orders already. */
+    protected function addWhatTheConfigAnswerReads(): void
+    {
         Schema::create('addon_settings', function (Blueprint $table): void {
             $table->string('id', 36)->primary();
             $table->string('key_name')->nullable();
@@ -48,13 +53,13 @@ trait BuildsApiConfigWorld
             $table->boolean('status')->default(true);
             $table->timestamps();
         });
-        Schema::create('colors', function (Blueprint $table): void {
+        Schema::hasTable('colors') || Schema::create('colors', function (Blueprint $table): void {
             $table->id();
             $table->string('name')->nullable();
             $table->string('code')->nullable();
             $table->timestamps();
         });
-        Schema::create('tags', function (Blueprint $table): void {
+        Schema::hasTable('tags') || Schema::create('tags', function (Blueprint $table): void {
             $table->id();
             $table->string('tag')->nullable();
             $table->bigInteger('visit_count')->default(0)->unsigned();   // 2023_05_17_044243

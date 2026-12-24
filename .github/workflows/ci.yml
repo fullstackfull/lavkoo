@@ -20,6 +20,10 @@ on:
         description: "Also run the hotfix tip's WHOLE suite on both engines in use (about an hour and a half at most)"
         type: boolean
         default: false
+      walk_the_apps_on_a_phone:
+        description: 'Also walk through both apps on an emulated Android phone, against this server (about an hour at most)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -631,6 +635,119 @@ jobs:
       - name: The run left the language files as they were
         if: always()
         run: php scripts/ci/language-files-unchanged.php
+
+  # The walk of the job above on an emulated phone: the app is built and installed, with its own storage, web view and page sizes. A dispatch
+  # asks for it, because building an app takes longer than everything it proves. The phone knows no name server and the app is given the
+  # Firebase project of nobody, so it reaches this machine and nothing else. The image is Android 11 without Google's services: it asks for no
+  # permission at the start, so no window of the system lies over the app.
+  the-apps-on-a-phone:
+    name: The ${{ matrix.app }} app on a phone, against this server
+    if: inputs.walk_the_apps_on_a_phone
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [customer, seller]
+        include:
+          - app: customer
+            repository: lavkooapp
+          - app: seller
+            repository: lavkooappseller
+    env:
+      APPS_BRANCH: claude/adoring-davinci-xtmecg
+      FLUTTER_ARCHIVE: flutter_linux_3.47.0-stable.tar.xz
+      FLUTTER_SUM: 26cd99d3d94b1367e6b50535a18aeef0282c10a535bbe3ec493534dcdab75296
+      PHONE_IMAGE: system-images;android-30;default;x86_64
+    steps:
+      - uses: actions/checkout@v4
+      - name: The app's repository beside this one
+        run: |
+          git clone --quiet --depth 1 --branch "$APPS_BRANCH" "https://github.com/fullstackfull/${{ matrix.repository }}.git" ../app
+          git -C ../app log -1 --format='%H %s'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist --no-scripts
+      - name: Environment (the example file carries a throwaway APP_KEY; no secret is used)
+        run: cp .env.example .env
+      - name: Flutter, as its publisher ships it
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/$FLUTTER_ARCHIVE" \
+            "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/$FLUTTER_ARCHIVE"
+          echo "$FLUTTER_SUM  $RUNNER_TEMP/$FLUTTER_ARCHIVE" | sha256sum --check
+          tar --extract --xz --file "$RUNNER_TEMP/$FLUTTER_ARCHIVE" --directory "$RUNNER_TEMP"
+          rm "$RUNNER_TEMP/$FLUTTER_ARCHIVE"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+      - name: The app's packages, and the Firebase project of nobody
+        working-directory: ../app
+        run: |
+          flutter pub get
+          bash "$GITHUB_WORKSPACE/scripts/ci/the-firebase-project-of-nobody.sh" android/app/google-services.json
+      - name: Build the app once, before the phone takes its share of the machine
+        working-directory: ../app
+        run: |
+          # The build's own processes end with the build: left alive they keep up to five gigabytes beside a phone that needs four.
+          mkdir -p "$HOME/.gradle"
+          echo 'org.gradle.daemon=false' >> "$HOME/.gradle/gradle.properties"
+          flutter build apk --debug --target-platform android-x64 --target integration_test/the_whole_app_test.dart \
+            --dart-define=GCC_STOREFRONTS_ENABLED=true
+      - name: A phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install platform-tools emulator "$PHONE_IMAGE" > /dev/null
+          # One place for the phone, named to both tools: left to themselves the first writes under ~/.config and the second reads ~/.android.
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/phones"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd --name phone --package "$PHONE_IMAGE" --device pixel_5
+          emulator -list-avds | grep -qx phone || { echo "::error::The emulator does not see the phone that was just made."; exit 1; }
+          # A keyboard of its own, so that the one on screen covers no button, and a disk that fits beside the build.
+          config="$ANDROID_AVD_HOME/phone.avd/config.ini"
+          sed -i '/^hw.keyboard=/d; /^disk.dataPartition.size=/d' "$config"
+          printf '\nhw.keyboard=yes\ndisk.dataPartition.size=4G\n' >> "$config"
+          nohup emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 \
+            -dns-server 192.0.2.1 > "$RUNNER_TEMP/phone.log" 2>&1 &
+          timeout 600 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 "$RUNNER_TEMP/phone.log"; exit 1; }
+          adb shell settings put global window_animation_scale 0
+          adb shell input keyevent 82
+      - name: The walk
+        env:
+          PHONE: emulator-5554
+          LONGEST_RUN: 2400
+          CUSTOMER: ${{ matrix.app == 'customer' && '../app' || '' }}
+          SELLER: ${{ matrix.app == 'seller' && '../app' || '' }}
+        run: |
+          adb logcat -c
+          bash scripts/ci/the-apps-against-this-server.sh "$CUSTOMER" "$SELLER" || {
+            # A phone that died in the walk answers nothing, and adb waits for it for ever: so its own last words come first, and adb is given a minute.
+            pgrep -f qemu-system > /dev/null || echo '::error::The phone itself stopped during the walk.'
+            tail -40 "$RUNNER_TEMP/phone.log"
+            free -m
+            sudo dmesg | grep -iE 'out of memory|killed process' | tail -5 || true
+            timeout 60 adb logcat -d -v brief '*:E' flutter:V | tail -150 || true
+            timeout 60 adb exec-out screencap -p > "$RUNNER_TEMP/phone.png" || true
+            exit 1
+          }
+      - name: What the phone showed when the walk stopped
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: the-${{ matrix.app }}-app-on-a-phone
+          path: |
+            ${{ runner.temp }}/phone.png
+            ${{ runner.temp }}/phone.log
+          if-no-files-found: ignore
+          retention-days: 14
 
   # Refuses a pull request that leaves its own template's reuse-class question unanswered (M2-V1, axis-m:949). The template ASKED from
   # 2026-12-01 and nothing checked, so an empty one passed: this is the half that was missing. It reads the six classes out of the
@@ -1703,6 +1820,7 @@ jobs:
       - arabic-review-guard
       - history-and-app-repositories
       - the-apps-against-this-server
+      - the-apps-on-a-phone
       - reuse-class-declared
       - review-gates-touched
       - release-stage-rehearsal
