@@ -17,7 +17,7 @@ trusted.
   [`DEFERRED_RISKS.md`](DEFERRED_RISKS.md).
 - **"Settled, says the source"** is the source list's own column of 2026-11-12, "settled by GCC-07..GCC-20?": yes for 1, in part for 28 and
   no for 21. The D- decisions have no such column. A question it calls settled cannot read OPEN here without the tool refusing to run.
-- **P0 entries of the gap register:** 29, of which **1 CLOSED**, **25 closed in PART** and **3 OPEN**.
+- **P0 entries of the gap register:** 29, of which **3 CLOSED**, **23 closed in PART** and **3 OPEN**.
 - Sources: [`04-owner-questions-q01-q50.md`](audits/2026-11-12-1240-discovery-02-followup/04-owner-questions-q01-q50.md) (Q-01..Q-50 and
   the D-01..D-10 decision pack), [`05-gap-risk-register.md`](audits/2026-11-12-0115-discovery-01/05-gap-risk-register.md) (the R- ids and
   their grades), and, for answers, `docs/gcc/DECISIONS.md`, `docs/gcc/DEFERRED_RISKS.md`, `docs/gcc/EXECUTION_STATE.md`, `docs/gcc/OWNER_DECISIONS_AR.md`, `docs/gcc/AUTONOMOUS_DEVELOPMENT_CHARTER.md`, `docs/gcc/tracker/owner-decisions.md`, `docs/gcc/PHASE0-COUPON-GTE-SELLER-VERSION-OWNER-APPROVAL.md`, `docs/gcc/PHASE0-B-SAUDI-REGRESSION-CI-AUTHORIZATION.md`, `docs/gcc/PHASE0-D01B-LIMITED-AUTHORIZATION.md`, `docs/gcc/OPEN-VENDOR-LEDGER-REFERENCE-ID-TYPE.md`, `docs/gcc/OPEN-E01-WHICH-BALANCE-IS-THE-AUTHORITY.md`.
@@ -105,10 +105,10 @@ that a market may open or that a security finding is safe.
 | R-001 | data | مخطط قاعدة البيانات غير قابل لإعادة البناء من المستودع | **OPEN** | — | `m:491` MISSING; `m:860` MISSING; the file itself: a structure-only copy of the real Saudi schema, and where it is kept (Q-26) |
 | R-002 | integration | حالة إضافة Gateways على الخادم غير معروفة وتتحكم في مسارات الدفع | **OPEN** | — | one read-only look at the server: whether the folder is there and whether the add-on is published (`docs/gcc/tracker/coverage-gaps.md:45`); the same look, asked of the owner with the other running settings (Q-29) |
 | R-003 | financial | العملة غير مُختومة على السجلات المالية وتُفسَّر من إعدادات عامة | **PART** | `a:233`, `d:143`, `d:147`, `d:235`, `e:413`; in [87](https://github.com/fullstackfull/lavkoo/pull/87), [90](https://github.com/fullstackfull/lavkoo/pull/90), [153](https://github.com/fullstackfull/lavkoo/pull/153), [154](https://github.com/fullstackfull/lavkoo/pull/154) | `d:144` MISSING; `e:119` CODED |
-| R-004 | country-context | لا يوجد حامل لسياق المتجر أو الدولة أو الكيان في أي نقطة دخول | **PART** | `a:105`, `a:253`, `a:256`, `a:258`, `a:322`, `a:325`; in [8](https://github.com/fullstackfull/lavkoo/pull/8), [28](https://github.com/fullstackfull/lavkoo/pull/28), [37](https://github.com/fullstackfull/lavkoo/pull/37), [83](https://github.com/fullstackfull/lavkoo/pull/83) | `a:302` MISSING |
-| R-005 | country-context | لا عزل لنطاق الموظف: كل مشرف يرى كل المتاجر | **PART** | `g:43`, `g:62`, `g:85`, `g:108`, `g:152`, `g:192`, `g:218`, `g:219`; in [74](https://github.com/fullstackfull/lavkoo/pull/74), [77](https://github.com/fullstackfull/lavkoo/pull/77), [82](https://github.com/fullstackfull/lavkoo/pull/82) | `g:254` MISSING; `g:255` MISSING; `a:780` CODED |
+| R-004 | country-context | لا يوجد حامل لسياق المتجر أو الدولة أو الكيان في أي نقطة دخول | CLOSED | `a:105`, `a:253`, `a:256`, `a:258`, `a:322`, `a:325`, `a:302`; in [8](https://github.com/fullstackfull/lavkoo/pull/8), [28](https://github.com/fullstackfull/lavkoo/pull/28), [37](https://github.com/fullstackfull/lavkoo/pull/37), [83](https://github.com/fullstackfull/lavkoo/pull/83) | — |
+| R-005 | country-context | لا عزل لنطاق الموظف: كل مشرف يرى كل المتاجر | **PART** | `g:43`, `g:62`, `g:85`, `g:108`, `g:152`, `g:192`, `g:218`, `g:219`, `a:780`; in [74](https://github.com/fullstackfull/lavkoo/pull/74), [77](https://github.com/fullstackfull/lavkoo/pull/77), [82](https://github.com/fullstackfull/lavkoo/pull/82) | `g:254` MISSING; `g:255` MISSING |
 | R-006 | country-context | الكتالوج بلا بُعد متجر وقاعدة الظهور ليست نقطة مرور إلزامية | **PART** | `a:231`, `b:25`, `b:30`, `b:317`; in [47](https://github.com/fullstackfull/lavkoo/pull/47), [48](https://github.com/fullstackfull/lavkoo/pull/48) | `b:29` CODED |
-| R-007 | financial | السلة والطلب والقيود بلا كيان قانوني؛ البائع الداخلي ومحفظة المنصة بمفاتيح ثابتة | **PART** | `a:232`, `d:51`, `d:74`, `d:97`, `d:98`, `d:292`, `e:416`; in [48](https://github.com/fullstackfull/lavkoo/pull/48), [90](https://github.com/fullstackfull/lavkoo/pull/90) | `d:55` CODED |
+| R-007 | financial | السلة والطلب والقيود بلا كيان قانوني؛ البائع الداخلي ومحفظة المنصة بمفاتيح ثابتة | CLOSED | `a:232`, `d:51`, `d:74`, `d:97`, `d:98`, `d:292`, `e:416`, `d:55`; in [48](https://github.com/fullstackfull/lavkoo/pull/48), [90](https://github.com/fullstackfull/lavkoo/pull/90) | — |
 | R-008 | financial | أرصدة المحافظ والنقاط عامة لكل عميل بلا كيان أو عملة | **PART** | `e:26`, `e:27`, `e:70`, `e:161`, `e:162`, `e:163` | `e:28` CODED; `e:48` CODED; `e:49` CODED; `m:882` MISSING |
 | R-009 | financial | كتّاب متعددون لدفتر المحفظة والولاء دون كاتب موحّد | **PART** | `e:73`, `e:114`, `e:206`, `e:207`, `e:231`; in [9](https://github.com/fullstackfull/lavkoo/pull/9), [10](https://github.com/fullstackfull/lavkoo/pull/10), [12](https://github.com/fullstackfull/lavkoo/pull/12), [145](https://github.com/fullstackfull/lavkoo/pull/145) | `e:396` CODED; SEC-E04-10, which this entry names and which the public triage still carries as OPEN (`docs/gcc/audits/2026-11-12-1240-discovery-02-followup/01-security-triage-public.md:168`) |
 | R-010 | financial | محافظ الإدارة والبائعين ودفاتر التسوية بمفاتيح لا تحمل الكيان أو العملة | **PART** | `e:413`, `e:414`, `e:416`, `e:417`; in [135](https://github.com/fullstackfull/lavkoo/pull/135) | `e:415` CODED |
@@ -146,7 +146,7 @@ that a market may open or that a security finding is safe.
 | `a:256` | MET | Web storefront routes bind the storefront context through the web route group | R-004 |
 | `a:258` | MET | Webhook, callback and platform-API paths are classified deliberately and never narrowed to the default storefront by accident | R-004 |
 | `a:280` | MET | A coupon or currency chosen in one storefront does not apply when the visitor moves to another | R-011 |
-| `a:302` | MISSING | Fulfillment and Delivery Syria webhooks, the POS and the marketplace order materializer resolve their storefront from their account or order | R-004 |
+| `a:302` | MET | Fulfillment and Delivery Syria webhooks, the POS and the marketplace order materializer resolve their storefront from their account or order | R-004 |
 | `a:322` | MET | Console and queue code sees every country's rows and writes its own cache key, never the Saudi one | R-004 |
 | `a:325` | MET | A queued job or listener that renders per-market output carries its storefront or derives it from its entity | R-004 |
 | `a:344` | MET | While off, and for the Saudi storefront, every cache key is the key it has today | R-025 |
@@ -159,7 +159,7 @@ that a market may open or that a security finding is safe.
 | `a:367` | MET | A storefront switch clears the left storefront's caches and makes 18 controllers drop and reload | R-026 |
 | `a:368` | MET | A new cache, store or controller fails a test until someone classifies it | R-026 |
 | `a:671` | MET | Each listed order names its market, currency and selling company | R-013 |
-| `a:780` | CODED | A seller's customer search returns only customers they may serve | R-005 |
+| `a:780` | MET | A seller's customer search returns only customers they may serve | R-005 |
 | `a:798` | MET | The dashboard, the reports, the exports and the header search of a scoped admin cover only that admin's countries | R-020 |
 | `b:25` | MET | With storefronts on, the AE storefront lists only AE products and the SA storefront only SA ones | R-006 |
 | `b:29` | CODED | Auction module products belong to one country or are hidden outside the default storefront | R-006 |
@@ -168,7 +168,7 @@ that a market may open or that a security finding is safe.
 | `b:75` | CODED | The customer app shows the chosen storefront's currency with that currency's decimals | R-012, R-013 |
 | `b:317` | MET | Every search entry returns only the storefront's own country's products | R-006 |
 | `d:51` | MET | Adding another country's product to a cart is refused with Product_is_unavailable and leaves the cart empty | R-007 |
-| `d:55` | CODED | Checked rows spanning two countries or companies are refused at order time, with the switch off or an unbound request | R-007 |
+| `d:55` | MET | Checked rows spanning two countries or companies are refused at order time, with the switch off or an unbound request | R-007 |
 | `d:74` | MET | Each order stores its selling entity id and an identity snapshot at placement | R-007 |
 | `d:75` | MET | The invoice prints the order's frozen entity identity and tax number, and an order with no record prints what it printed before | R-018 |
 | `d:76` | MET | The invoice prints the currency the order was sold in | R-018 |

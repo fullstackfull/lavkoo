@@ -3068,3 +3068,53 @@ shop's notifications, its warehouses, its papers' status and a rider's profile n
 
 **Proof.** `TheFiguresOfAShopAreReadByMarketTest` checks each figure for a member of the staff of each market and for the owner, against amounts worked out by hand.
 `TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest` fails on a new read that asks nobody.
+
+### An independent legal review names the texts it read, and a version none names is not published (`i:590`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+
+**What is decided.** With `gcc.storefronts.legal.review_names_the_texts` on, the record of a review lists the exact versions the reviewer read, and a later version is
+published only when a review names it. A text already in force stays in force.
+
+**Refused, and why.** Letting a new version withdraw the review of the country: a corrected comma would close a market until a lawyer answered. Leaving the review as a
+word about the country as a whole: nobody could say which text the lawyer had read.
+
+**What changes.** As it ships, nothing. On, publishing a version no review names is refused and says so.
+
+**How to reverse it.** `GCC_STOREFRONT_LEGAL_REVIEW_NAMES_THE_TEXTS=false`.
+
+**What stays open.** It is switched off, and no review is recorded for any country. Only a lawyer of that country can give one.
+
+**Proof.** `StorefrontLegalReviewNamesTheTextsTest`, `StorefrontLegalReviewTest`, `StorefrontLegalPackCommandTest`.
+
+### An address is looked up on the platform's own server, in both apps (R-106)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+
+**What is decided.** Neither app hands an address to a map service itself. Both ask the platform's two address routes, and the platform decides which service answers.
+
+**Refused, and why.** Keeping the seller app's direct search until the server has a map key: the address is a customer's, and it left without the platform knowing.
+
+**What changes.** While the server has no map key, the pin of the seller app's address screen no longer moves by itself. The address is saved as before.
+
+**How to reverse it.** Revert the change of `edit_address_screen.dart` in lavkooappseller.
+
+**What stays open.** The map key of the server is the operator's. The tiles of the map are still drawn from a public map, which is told a place on the map and no address.
+
+**Proof.** `an_address_is_looked_up_on_the_platforms_own_server_test.dart` in lavkooappseller and `no_screen_opens_the_health_records_test.dart` in lavkooapp.
+
+### The help sentences that promised tax compliance are reworded, and none is tolerated by name (`i:588`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. It carries out the owner's principle that no text claims a legal compliance no qualified reviewer gave.
+
+**What is decided.** The four help sentences on the tax screens say what the field is for. The list of tolerated texts is gone.
+
+**Refused, and why.** Keeping them because they speak of the shop and not of a country: a seller who follows them may believe the platform has checked.
+
+**What changes.** Four sentences on the panels, for every country.
+
+**How to reverse it.** Restore the four sentences and their entries in the scan. The scan then names them again.
+
+**What stays open.** A text an operator typed into the database is not scanned.
+
+**Proof.** `ComplianceClaimScanTest`, `ComplianceClaimPayloadsTest`.

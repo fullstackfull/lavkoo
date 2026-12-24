@@ -22,8 +22,10 @@ final class StorefrontLegalPages
     /** The part of a list's cache key for a visitor whose language the storefront has no texts in. */
     private const NO_LOCALE = 'none';
 
-    public function __construct(private readonly StorefrontLegalReadiness $legalReadiness)
-    {
+    public function __construct(
+        private readonly StorefrontLegalReadiness $legalReadiness,
+        private readonly StorefrontLegalLocale $legalLocale,
+    ) {
     }
 
     /** The page as the storefront shows it, or null when the storefront has no text of its own for it. A missing page stays missing. */
@@ -94,45 +96,10 @@ final class StorefrontLegalPages
         return $country !== null && $country !== StorefrontResolver::fromConfig()->defaultCountry() ? $country : null;
     }
 
-    /**
-     * The language the visitor reads the site in: the language code of the session or of the API request ('en', or the code of a country's
-     * flag such as 'sa'), then the language the platform shows that code in ('ar'). Only a language the storefront serves counts, so a
-     * language the platform or the storefront does not know is not given another one.
-     */
+    /** The language of the storefront's texts for the code the visitor reads the site in: the code of the session or of the API request. */
     private function visitorLocale(string $country): ?string
     {
-        $languageCode = strtolower((string) getDefaultLanguage());
-        $served = $this->localesOf($country);
-
-        foreach ([$languageCode, $this->languageOfCountryCode($languageCode)] as $locale) {
-            if ($locale !== null && in_array($locale, $served, true)) {
-                return $locale;
-            }
-        }
-
-        return null;
-    }
-
-    /** The language of the country whose flag the code is ('sa' is 'ar'), by the list of locales the platform keeps; null when it names no country. */
-    private function languageOfCountryCode(string $code): ?string
-    {
-        foreach (getLanguageCodeList() as $locale) {
-            $parts = explode('-', $locale);
-
-            if (strtoupper($code) === strtoupper(end($parts))) {
-                return $parts[0];
-            }
-        }
-
-        return null;
-    }
-
-    /** @return list<string> the languages the storefront has legal texts in: the ones readiness requires of it */
-    private function localesOf(string $country): array
-    {
-        $locales = config("gcc.storefronts.legal.locales_by_country.{$country}") ?? config('gcc.storefronts.legal.required_locales', []);
-
-        return array_map(strtolower(...), (array) $locales);
+        return $this->legalLocale->of(languageCode: (string) getDefaultLanguage(), country: $country);
     }
 
     /** @return list<string> */

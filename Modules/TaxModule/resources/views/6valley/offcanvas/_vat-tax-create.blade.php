@@ -53,7 +53,7 @@
             <div class="collapse mt-3" id="collapseFirebaseConfig_02">
                 <div class="card card-body">
                     <p class="fs-12">
-                        {{ translate('ensure_your_restaurant_stays_legally_compliant.') }}
+                        {{ translate('the_rates_you_set_here_are_used_to_work_out_the_tax_on_orders') }}
                     </p>
                     <p class="fs-12">
                         {{ translate('accurately_calculate_charges_on_products.') }}

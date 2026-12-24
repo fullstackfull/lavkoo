@@ -76,6 +76,14 @@ class StorefrontLegalReviewTest extends TestCase
         $this->assertSame(StorefrontLegalReview::MISSING, $this->statusOf('SA'));
     }
 
+    public function test_a_row_of_a_storefront_that_is_not_configured_counts_for_nothing(): void
+    {
+        $this->record('KW');
+        config(['gcc.storefronts.countries' => array_diff_key(config('gcc.storefronts.countries'), ['KW' => true])]);
+
+        $this->assertSame(StorefrontLegalReview::INCOMPLETE, $this->statusOf('KW'));
+    }
+
     public function test_a_storefront_with_no_review_on_record_is_not_reviewed(): void
     {
         foreach (['AE', 'KW', 'QA', 'BH', 'OM'] as $country) {
@@ -238,11 +246,18 @@ class StorefrontLegalReviewTest extends TestCase
             'a blank reviewer' => [json_encode(['reviewed_by' => '   '] + $complete)],
             'a reviewer that is not text' => [json_encode(['reviewed_by' => ['A firm']] + $complete)],
             'an empty object' => ['{}'],
+            'a day that does not exist' => [json_encode(['reviewed_on' => '2026-02-30'] + $complete)],
+            'a day written the wrong way round' => [json_encode(['reviewed_on' => '10/11/2026'] + $complete)],
+            'a day that has not come' => [json_encode(['reviewed_on' => '2999-01-01'] + $complete)],
+            'an assistant as the reviewer' => [json_encode(['reviewed_by' => 'Claude'] + $complete)],
+            'a pipeline as the reviewer' => [json_encode(['reviewed_by' => 'the CI pipeline'] + $complete)],
+            'a reviewer too long to be recorded' => [json_encode(['reviewed_by' => str_repeat('a', 192)] + $complete)],
+            'a source too long to be recorded' => [json_encode(['reference' => str_repeat('r', 192)] + $complete)],
         ];
     }
 
     #[DataProvider('rowsThatApproveNothing')]
-    public function test_a_row_that_does_not_say_all_of_it_counts_for_nothing(string $stored): void
+    public function test_a_row_that_would_not_be_recorded_counts_for_nothing(string $stored): void
     {
         DB::table('business_settings')->insert(['type' => StorefrontLegalReview::settingName('KW'), 'value' => $stored, 'created_at' => now(), 'updated_at' => now()]);
         clearWebConfigCacheKeys();

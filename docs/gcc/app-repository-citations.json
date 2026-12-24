@@ -1,6 +1,7 @@
 {
     "why": "What the citations of the app repositories pointed at, so a job holding this repository alone can follow them. Written by docs/gcc/tools/check_citations.php --write-record from a run that followed every one of them against a real checkout; never by hand.",
     "files": "path => the number of lines the file had at `sha`, as `git cat-file blob <sha>:<path> | wc -l` counts them.",
+    "at": "The same reading at a commit that one document names for its own citations, by that commit.",
     "documents": "Paths this programme itself wrote, resolved against the working tree rather than the commit the CODE was read at.",
     "repositories": {
         "lavkooapp": {
@@ -179,6 +180,19 @@
                 "test/myfatoorah_return_url_test.dart": 121,
                 "test/section_variant_coverage_test.dart": 207,
                 "test/theme_action_resolver_test.dart": 47
+            },
+            "at": {
+                "6fc98da3c7d774667cc6414b4bd75ff0ac0caeae": {
+                    "documents": [],
+                    "files": {
+                        "assets/language/ar.json": 3291,
+                        "assets/language/en.json": 3235,
+                        "lib/features/checkout/domain/models/legal_documents_shown.dart": 58,
+                        "lib/features/checkout/domain/repositories/checkout_repository.dart": 266,
+                        "lib/features/splash/controllers/splash_controller.dart": 466,
+                        "lib/utill/app_constants.dart": 443
+                    }
+                }
             }
         },
         "lavkooappseller": {
@@ -345,6 +359,16 @@
                 "test/seller_center_contract_test.dart": 272,
                 "test/statement_contract_test.dart": 91,
                 "test/version_helper_test.dart": 44
+            },
+            "at": {
+                "60b3efb438cda122e7d9d1587c6da1794468ca4e": {
+                    "documents": [],
+                    "files": {
+                        "lib/features/auth/screens/login_screen.dart": 331,
+                        "lib/features/auth/widgets/info_field_widget.dart": 823,
+                        "lib/utill/app_constants.dart": 561
+                    }
+                }
             }
         }
     }

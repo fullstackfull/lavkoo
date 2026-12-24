@@ -87,11 +87,11 @@ const QUESTIONS = [
     'coupon-limits' => ['2', 'Q-04: are a coupon\'s limits and "first order" counted per store or per customer', 'Q-04 | Are a coupon'],
     'consent-model' => ['2', 'Q-15: the marketing consent model per channel and per market', 'Q-15 | What the marketing consent model is'],
     'legal-versions' => ['2', 'Q-16: which legal-document versions are approved, by whom and from what date', 'Q-16 | Which legal-document versions are approved'],
+    'retention' => ['2', 'R-105: how long each historical table is kept', 'How long each historical table is kept'],
     'push-topics' => ['2', 'Q-32 and Q-44: which Firebase project, and whether the one seller topic is retired', 'Q-32, Q-44 | Which Firebase project each app sends through'],
     'alert-personal-data' => ['2', 'L-13: what personal data an alert body and a platform-admin list may show', 'L-13 | What personal data an alert body'],
     'seller-vat-surface' => ['2', "Whether the seller app's VAT and tax surface is bound to the granted markets, or retired", "Whether the seller app's VAT and tax surface is BOUND"],
     'staff-push-tokens' => ['2', "Whether a shop's staff get push tokens of their own", "Whether a shop's staff get push tokens of their own"],
-    'tolerated-claims' => ['2', 'Whether the four tax-template help sentences that claim compliance may stand', 'Whether the four tax-template help sentences'],
     'gcc-17' => ['2', "GCC-17: who owns a promotion's market", "Who owns a promotion's market"],
     'marketplace-listing-row' => ['2', 'Does an Amazon listing get a row per marketplace, or stay one row per account', 'Does an Amazon listing get a row per MARKETPLACE'],
     'digital-stock-writer' => ['2', 'Does a global digital-stock write count as a price writer', 'Does a GLOBAL digital-stock write count as a price writer'],
@@ -109,9 +109,6 @@ const QUESTIONS = [
 
 /** Where each criterion that hangs off a decision is answered, as `axis:line => the key of the question above`. */
 const ANSWERED_BY = [
-    'a:576' => 'phone-column',
-    'a:734' => 'consent-model',
-    'a:780' => 'seller-customer-search',
     'd:77' => 'invoice-number',
     // `d:360` left on 2026-12-22: PERM-05 is decided and built, and the row is MET. What is left of it is an operator's.
     'd:466' => 'bnpl',
@@ -123,7 +120,6 @@ const ANSWERED_BY = [
     'e:49' => 'list-a-market',
     // `e:375` left on 2026-12-22: financial decision 11 answered it and the row is MET.
     'e:396' => 'arithmetic-defects',
-    'e:397' => 'd18',
     // 'e:437' was mapped to 'arithmetic-defects' and is REMOVED, 2026-12-21: open financial decision 4 (E-V1) was taken under the
     // owner's delegation, the correction is the shipped default, and the criterion was raised to MET on run 50713690716. A criterion
     // that is MET waits on nobody, so leaving it here would say somebody still owes an answer for a row that is not waiting.
@@ -131,12 +127,9 @@ const ANSWERED_BY = [
     'h:484' => 'marketplace-listing-row',
     'h:189' => 'tax-regime',
     'h:365' => 'noon-listings',
-    'i:113' => 'push-topics',
     'i:455' => 'legal-versions',
-    'i:588' => 'tolerated-claims',
-    'i:856' => 'legal-versions',
-    'i:858' => 'legal-versions',
     'j:109' => 'd18',
+    'i:861' => 'retention',
     'j:329' => 'legal-versions',
     'j:426' => 'e-01',
     'j:427' => 'd18',
@@ -154,9 +147,7 @@ const ANSWERED_BY = [
     'm:450' => 'security-annex',
     'm:452' => 'security-annex',
     'm:688' => 'tax-regime',
-    'm:780' => 'push-topics',
     'm:930' => 'd18',
-    'm:1172' => 'merge-order',
     'm:1387' => 'authorization-branches',
     'm:1389' => 'audit-branch',
 ];
@@ -168,7 +159,6 @@ const ANSWERED_BY = [
  * these have code or coverage in them that no answer from the owner would supply.
  */
 const THE_DECISION_IS_NOT_THE_WHOLE_OF_IT = [
-    'i:588' => 'the claim scan reads English and Arabic phrase lists over source files only, so a claim in another language under a neutral key, the JavaScript assets, text held in the database and the two Flutter apps are all outside it',
     'k:318' => 'reading the live `seller_app_version_control`, and the store build numbers, are production reads',
 ];
 

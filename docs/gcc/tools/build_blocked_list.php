@@ -265,8 +265,6 @@ const READ_RATHER_THAN_MATCHED = [
     'e:415' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'a:211' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'b:404' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
-    'a:234' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
-    'a:302' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'b:29' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'b:52' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'b:363' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
@@ -282,8 +280,6 @@ const READ_RATHER_THAN_MATCHED = [
         'it cannot be built from this repository alone: 70 of the 166 tables the code names are created by no migration and the'
         . ' baseline dump is in no ref',
     ],
-    'c:350' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
-    'c:353' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'd:144' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'd:145' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'd:238' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
@@ -311,8 +307,6 @@ const READ_RATHER_THAN_MATCHED = [
     'l:330' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'g:342' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'h:484' => ["a decision that is the owner's", 'is one decision the owner has to make'],
-    'i:181' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
-    'i:184' => ['a CI run reading a test already written', 'What is left is a CI run reading that test.'],
     'm:430' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'h:715' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'a:737' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
@@ -320,6 +314,11 @@ const READ_RATHER_THAN_MATCHED = [
     'i:659' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'i:857' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:451' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'i:588' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'i:856' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'i:858' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'i:860' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'i:862' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'k:318' => [
         'production data, or a schema only the deployed install has',
         'That is a production read, which the charter reserves to the owner',
@@ -331,29 +330,22 @@ const READ_RATHER_THAN_MATCHED = [
         'What remains is one line to repoint once risk R-117 (whether the seller app follows a storefront theme at all) is answered'
         . ' and GCC-07 lands',
     ],
-    'm:618' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:287' => ["a decision that is the owner's", "which is a release decision and not this branch's"],
     'm:376' => [
         "a decision that is the owner's",
         "Setting protection is a repository-admin action and the owner's",
     ],
-    'm:427' => [
-        'a CI run reading a test already written',
-        'What is left is a CI run reading that test.',
-    ],
     'm:757' => ['production data, or a schema only the deployed install has', 'no second market has a shelf in any real installation'],
     'm:883' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:949' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:1014' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'i:861' => ["a decision that is the owner's", 'The periods are for the owner to give, after a legal reading per country, and none is recorded'],
     'm:1015' => ['a human reviewer (legal, accounting, translation)', 'a legal reading nobody has given'],
     'm:1090' => [
         'a human reviewer (legal, accounting, translation)',
         "closing it is a pass over those reports with the author's agreement",
     ],
     'm:452' => ["a decision that is the owner's", 'His answer on DR-7 and on DR-8 would settle it'],
-    'm:1193' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
-    'm:1259' => ['a CI run reading a test already written', 'What is left is a CI run reading `OpenQuestionsRegisterIsCurrentTest`.'],
-    'm:1303' => ['a CI run reading a test already written', 'What is left is a CI run reading that test.'],
     'm:1387' => [
         "a decision that is the owner's",
         'the charter and the D-01B authorization name no branch of their own',
@@ -421,9 +413,12 @@ const HEADLINE_LIMIT = 150;
  * no blocker of the kinds above, a reading found none left that a session could close by writing code. The day a reading finds one, it
  * goes here with what it needs.
  *
- * **On 2026-12-22 `m:1303` was here for a day** and left it when its completeness pass was finished.
+ * **On 2026-12-22 `m:1303` was here for a day** and left it when its completeness pass was finished. **On 2026-12-23 `i:859` came in**: it
+ * is one of the four criteria written for legal findings no criterion carried.
  */
-const CLOSABLE_BY_CODE = [];
+const CLOSABLE_BY_CODE = [
+    'i:859' => 'a credit note for a refund on an invoiced order, numbered in the series of the company that sold it',
+];
 
 /**
  * The day a reading found NOTHING left in the table above, declared rather than left to be inferred from an empty array.
@@ -434,7 +429,7 @@ const CLOSABLE_BY_CODE = [];
  * passes with a date a reader can check against the round that did the reading. It was '2026-12-18' until `m:1303` came back.
  * The reading of 2026-12-22 is the completeness pass itself: every row that needs code has a package, and none is a reading left over.
  */
-const NOTHING_LEFT_TO_CLOSE_BY_CODE = '2026-12-22';
+const NOTHING_LEFT_TO_CLOSE_BY_CODE = '';
 
 /**
  * Every criterion of the tracker that is not MET, as `axis-file.md:line` => the criterion's whole line.

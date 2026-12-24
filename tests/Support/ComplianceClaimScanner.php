@@ -14,12 +14,12 @@ use UnexpectedValueException;
  * compliant: a refusal says the storefront is not open for checkout, or not approved.
  *
  * It reads text, not meaning. The text is normalised first (lower case, every run of anything that is not a letter, a digit or a percent sign becomes one space, so that a translation key such as
- * `legally_compliant` reads as the words it humanises to, and Arabic loses its vowel marks, its stretching and its variants of the alef) and then matched against the phrases below, in English and in
- * Arabic. A phrase that is negated just before it ("not legally compliant", "غير متوافق") is not a claim. A sentence that says something else about compliance ("compliance documents", "approved
- * products", "compatible with S3") matches nothing, and what a person has to decide about is only what matches: a bare "معتمد" (approved, certified) is not a claim by itself, it is one with "legally"
- * or "by the authorities". The other languages of the language files (Spanish, Hindi, Bengali) are read through the key of each string, which is English, and through any English left in the text.
+ * `legally_compliant` reads as the words it humanises to; Arabic loses its vowel marks, its stretching and its variants of the alef, Spanish its accents, Hindi its nukta, and Bengali letters that have
+ * two spellings keep one) and then matched against the phrases below, in the five languages of the language files. A phrase that is negated just before it ("not legally compliant", "غير متوافق", "no
+ * cumple"), or just after it as Hindi and Bengali do, is not a claim. A sentence that says something else about compliance ("compliance documents", "approved products", "compatible with S3") matches
+ * nothing, and what a person has to decide about is only what matches: a bare "معتمد" (approved, certified) is not a claim by itself, it is one with "legally" or "by the authorities".
  *
- * A finding is an array: the source (language, view or payload), the file (or the label of the payload), the line of a view, the key of a string or the path of a field, the text, the names of the
+ * A finding is an array: the source (language, view, code, script or payload), the file (or the label of the payload), the line of a view, the key of a string or the path of a field, the text, the names of the
  * claims, and, for a view, the keys passed to translate() on the line.
  */
 final class ComplianceClaimScanner
@@ -29,6 +29,35 @@ final class ComplianceClaimScanner
     public const VIEW = 'view';
 
     public const PAYLOAD = 'payload';
+
+    /** A string literal of PHP code: a message an API, a panel or a console command builds. */
+    public const CODE = 'code';
+
+    /** A string literal of the platform's JavaScript. */
+    public const SCRIPT = 'script';
+
+    /** Who approves, in English, with any words between the approval and the one who gives it: "approved by the Syrian Ministry of Health". */
+    private const ENGLISH_AUTHORITY = '(?:authorit(?:y|ies)|government|ministry|ministries|regulators?|regulatory\s+bod(?:y|ies)|state)\b';
+
+    /** The start of a word of a script whose letters carry marks, where \b would stop inside the word. */
+    private const WORD_START = '(?<![\p{L}\p{M}])';
+
+    /** The end of the word, and no denial after it: Hindi and Bengali deny a sentence after its verb. */
+    private const NOT_DENIED_IN_HINDI = '(?![\p{L}\p{M}])(?!\s+(?:[\p{L}\p{M}]+\s+){0,3}(?:नहीं|नही|मत)(?![\p{L}\p{M}]))';
+
+    private const NOT_DENIED_IN_BENGALI = '(?![\p{L}\p{M}])(?!\s+(?:[\p{L}\p{M}]+\s+){0,3}(?:নয়|না|নেই|নহে)(?![\p{L}\p{M}]))';
+
+    private const HINDI_AUTHORITY = '(?:सरकार|सरकारी|मंत्रालय|प्राधिकरण|प्राधिकारी|नियामक|अधिकारियों|अधिकारी)';
+
+    private const HINDI_APPROVED = '(?:अनुमोदित|स्वीकृत|प्रमाणित|मान्यता\s+प्राप्त|पंजीकृत|लाइसेंस\s*प्राप्त|विनियमित)';
+
+    private const BENGALI_AUTHORITY = '(?:সরকার|সরকারি|মন্ত্রণালয়|কর্তৃপক্ষ|নিয়ন্ত্রক)(?:ের|এর)?';
+
+    private const BENGALI_APPROVED = '(?:অনুমোদিত|স্বীকৃত|প্রত্যয়িত|নিবন্ধিত|লাইসেন্সপ্রাপ্ত|লাইসেন্স\s+প্রাপ্ত|নিয়ন্ত্রিত)';
+
+    private const SPANISH_AUTHORITY = '(?:autoridad(?:es)?|gobierno|ministerios?|reguladore?s?|organismos?\s+regulador(?:es)?|estado)\b';
+
+    private const SPANISH_LAW = '(?:ley(?:es)?|legislacion|normativas?|regulacion(?:es)?|reglamentos?|normas\s+(?:legales|fiscales)|obligaciones\s+(?:legales|fiscales))\b';
 
     private const ARABIC_COMPLIANT = '(?:متوافق|ممتثل)[ةهاونيم]*';
 
@@ -62,8 +91,14 @@ final class ComplianceClaimScanner
             '\bcertifies\b',
         ],
         'approved by the authority' => [
-            '\bapproved\s+by\s+(?:(?:the|a|an|local|national|relevant|competent|official|regulatory)\s+)*'
-                . '(?:authorit(?:y|ies)|government|ministry|ministries|regulators?|regulatory\s+bod(?:y|ies)|state)\b',
+            '\b(?:approved|registered|regulated|licen[cs]ed|accredited|authori[sz]ed|recogni[sz]ed|endorsed|supervised)\s+by\s+(?:\p{L}+\s+){0,4}?' . self::ENGLISH_AUTHORITY,
+        ],
+        'fully licensed' => [
+            '\b(?:fully|officially|legally|duly)\s+(?:licen[cs]ed|registered|accredited|authori[sz]ed)\b',
+        ],
+        'in accordance with the law' => [
+            '\bin\s+(?:full\s+)?(?:accordance|conformity|line|compliance)\s+with\s+(?:\p{L}+\s+){0,4}?(?:laws?|legislation|regulations)\b',
+            '\b(?:according\s+to|subject\s+to)\s+(?:\p{L}+\s+){0,3}?laws?\b',
         ],
         'government approved' => [
             '\b(?:government|authority|authorities|regulator|ministry|state)\s+(?:approved|certified|endorsed|verified)\b',
@@ -98,13 +133,84 @@ final class ComplianceClaimScanner
             '(?<!\p{L})قانوني[اةه]?\s+(?:بالكامل|كليا|تماما)',
         ],
         'معتمد من الجهات' => [
-            '(?<!\p{L})(?:معتمد|مصدق|مرخص|موثق)[ةهاونيم]*\s+(?:من|لدي|بواسطه|بواسطة|عن\s+طريق)\s+' . self::ARABIC_AUTHORITY,
+            '(?<!\p{L})(?:و)?(?:معتمد|مصدق|مرخص|موثق|مسجل)[ةهاونيم]*\s+(?:و?(?:معتمد|مصدق|مرخص|موثق|مسجل)[ةهاونيم]*\s+)?'
+                . '(?:من(?:\s+(?:قبل|جانب))?|لدي|بواسطه|بواسطة|عن\s+طريق)\s+' . self::ARABIC_AUTHORITY,
             '(?<!\p{L})(?:معتمد|مصدق|مرخص)[ةهاونيم]*\s+(?:حكومي|رسمي)[اةه]?(?!\p{L})',
+        ],
+        'فواتير متوافقة' => [
+            '(?<!\p{L})(?:ال)?فواتير\s+(?:\p{L}+\s+){0,2}?و?متوافق[ةه]',
+        ],
+        'مرخص بالكامل' => [
+            '(?<!\p{L})(?:ال)?(?:مرخص|مسجل)[ةهاونيم]*\s+(?:بالكامل|كليا|قانوني[اةه]?|رسمي[اةه]?|بشكل\s+(?:كامل|رسمي|قانوني))(?!\p{L})',
+        ],
+        'وفقا للقانون' => [
+            '(?<!\p{L})و?(?:وفقا?|طبقا|بموجب|بمقتضي|حسب)\s+(?:ل|لل)?(?:ال)?(?:قانون|قوانين|تشريع)[\p{L}]*(?!\s+حقوق)',
         ],
         'مضمون قانونيا' => [
             '(?<!\p{L})مضمون[ةه]?ا?\s+قانوني',
             '(?<!\p{L})(?:نضمن|يضمن|تضمن|ضمان)\s+(?:لك\s+|لكم\s+)?(?:ال)?(?:امتثال|توافق|التزام)',
         ],
+        'conforme a la ley' => [
+            '\b(?:conformes?|acordes?|de\s+(?:acuerdo|conformidad))\s+(?:con|a|al)\s+(?:\p{L}+\s+){0,3}?' . self::SPANISH_LAW,
+            '\bcumpl(?:e|en|es|ir|imos|iendo)\s+(?:\p{L}+\s+)?(?:con\s+)?(?:la|las|el|los|sus|tus)\s+(?:\p{L}+\s+){0,2}?' . self::SPANISH_LAW,
+        ],
+        'legalmente conforme' => [
+            '\b(?:legal|fiscal)mente\s+(?:conformes?|aprobad[oa]s?|autorizad[oa]s?|certificad[oa]s?|validad[oa]s?)\b',
+            '\bcumplimiento\s+(?:legal|fiscal|normativo|tributario|de\s+la\s+ley)\b',
+        ],
+        'totalmente autorizado' => [
+            '\b(?:totalmente|plenamente|completamente|oficialmente|debidamente)\s+(?:conformes?|autorizad[oa]s?|licenciad[oa]s?|registrad[oa]s?|acreditad[oa]s?|certificad[oa]s?|legal(?:es)?)\b',
+            '\b100\s*%\s+(?:legal(?:es)?|conformes?)\b',
+        ],
+        'aprobado por la autoridad' => [
+            '\b(?:aprobad|autorizad|registrad|regulad|certificad|acreditad|avalad|homologad)[oa]s?\s+(?:y\s+\p{L}+\s+)?por\s+(?:\p{L}+\s+){0,3}?' . self::SPANISH_AUTHORITY,
+        ],
+        'garantía legal' => [
+            '\b(?:garantizamos|garantiza|garantizad[oa])\s+(?:\p{L}+\s+){0,3}?(?:legalidad|cumplimiento|legalmente|por\s+(?:la\s+)?ley)\b',
+        ],
+        'कानून का अनुपालन' => [
+            self::WORD_START . '(?:कानूनी\s+रूप\s+से|कानूनन|विधिक\s+रूप\s+से)\s+(?:पूरी\s+तरह\s+)?(?:अनुपालन|अनुपालक|अनुरूप|मान्य|वैध|पंजीकृत|' . self::HINDI_APPROVED . ')[\p{L}\p{M}]*' . self::NOT_DENIED_IN_HINDI,
+            self::WORD_START . '(?:कानून|कानूनों|नियमों|विनियमों|कर)\s+(?:(?:का|के|की)\s+)?(?:पूर्ण\s+|पूरी\s+तरह\s+(?:से\s+)?)?(?:अनुपालन|पालन|अनुपालक)[\p{L}\p{M}]*' . self::NOT_DENIED_IN_HINDI,
+            self::WORD_START . 'कानून(?:ों)?\s+के\s+(?:अनुसार|अनुरूप|मुताबिक|तहत)' . self::NOT_DENIED_IN_HINDI,
+            self::WORD_START . 'कानूनी\s+अनुपालन' . self::NOT_DENIED_IN_HINDI,
+            self::WORD_START . '(?:अनुपालनशील|अनुपालक)' . self::NOT_DENIED_IN_HINDI,
+            self::WORD_START . 'अनुपालन\s+(?:बिलिंग|में\s+(?:है|हैं|बने))' . self::NOT_DENIED_IN_HINDI,
+        ],
+        'पूरी तरह लाइसेंस प्राप्त' => [
+            self::WORD_START . '(?:पूरी\s+तरह(?:\s+से)?|पूर्णतः|आधिकारिक\s+(?:रूप\s+से|तौर\s+पर))\s+(?:' . self::HINDI_APPROVED . '|लाइसेंस|कानूनी|वैध|अनुपालनशील|अनुपालन)' . self::NOT_DENIED_IN_HINDI,
+        ],
+        'सरकार द्वारा अनुमोदित' => [
+            self::WORD_START . self::HINDI_AUTHORITY . '\s+(?:द्वारा|से)\s+(?:[\p{L}\p{M}]+\s+){0,2}?' . self::HINDI_APPROVED . self::NOT_DENIED_IN_HINDI,
+        ],
+        'कानूनी गारंटी' => [
+            self::WORD_START . '(?:कानूनी\s+(?:रूप\s+से\s+)?गारंटी|(?:अनुपालन|वैधता)\s+की\s+गारंटी)' . self::NOT_DENIED_IN_HINDI,
+        ],
+        'আইন মেনে চলে' => [
+            self::WORD_START . '(?:আইনিভাবে|আইনগতভাবে|আইনত)\s+(?:সম্পূর্ণ\s+)?(?:মেনে\s+চল|সম্মত|অনুগত|বৈধ|' . self::BENGALI_APPROVED . ')' . '[\p{L}\p{M}]*' . self::NOT_DENIED_IN_BENGALI,
+            self::WORD_START . '(?:আইন|আইনের|আইনকানুন|নিয়মকানুন|বিধিমালা|কর|ট্যাক্স|ভ্যাট)\s+(?:সম্পূর্ণ(?:ভাবে)?\s+)?(?:মেনে\s+চল|প্রতিপালন|অনুগত|সম্মত)[\p{L}\p{M}]*' . self::NOT_DENIED_IN_BENGALI,
+            self::WORD_START . '(?:আইন|আইনের)\s+(?:অনুযায়ী|অনুসারে|মোতাবেক)' . self::NOT_DENIED_IN_BENGALI,
+            self::WORD_START . '(?:আইনি|আইনগত)\s+(?:সম্মতি|প্রতিপালন|আনুগত্য)' . self::NOT_DENIED_IN_BENGALI,
+            self::WORD_START . 'সঙ্গতিপূর্ণ\s+বিলিং',
+        ],
+        'সম্পূর্ণ লাইসেন্সপ্রাপ্ত' => [
+            self::WORD_START . '(?:সম্পূর্ণ(?:ভাবে|রূপে)?|পুরোপুরি|আনুষ্ঠানিকভাবে|সরকারিভাবে)\s+(?:' . self::BENGALI_APPROVED . '|বৈধ|আইনি|আইনসম্মত|অনুগত)' . self::NOT_DENIED_IN_BENGALI,
+        ],
+        'সরকার কর্তৃক অনুমোদিত' => [
+            self::WORD_START . self::BENGALI_AUTHORITY . '\s+(?:কর্তৃক|দ্বারা)\s+(?:[\p{L}\p{M}]+\s+){0,2}?' . self::BENGALI_APPROVED . self::NOT_DENIED_IN_BENGALI,
+        ],
+        'আইনি নিশ্চয়তা' => [
+            self::WORD_START . 'আইনি\s+(?:নিশ্চয়তা|গ্যারান্টি)' . self::NOT_DENIED_IN_BENGALI,
+        ],
+    ];
+
+    /** One spelling for what a reader sees as one letter: the digits and the alef of Arabic, the accents of Spanish, the nukta of Hindi, the letters Bengali may write in one character or in two. */
+    private const ONE_SPELLING = [
+        '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9', '٪' => '%',
+        'أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ٱ' => 'ا', 'ى' => 'ي',
+        'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n',
+        "\u{0958}" => 'क', "\u{095B}" => 'ज', "\u{095E}" => 'फ', "\u{093C}" => '',
+        "\u{09DF}" => "\u{09AF}\u{09BC}", "\u{09DC}" => "\u{09A1}\u{09BC}", "\u{09DD}" => "\u{09A2}\u{09BC}",
+        "\u{200C}" => '', "\u{200D}" => '',
     ];
 
     /** @var array<string, list<string>> what a field of a payload is named for, where a field name that holds the words is itself a claim */
@@ -113,8 +219,8 @@ final class ComplianceClaimScanner
         'a field named for certification' => ['\bcertif(?:ied|ication)\b'],
     ];
 
-    private const NEGATION = '~(?<!\p{L})(?:و|ف)?(?:not|non|never|nor|without|cannot|(?:isn|aren|wasn|weren|can|won)\s+t|غير|لا|ليس|ليست|لم|لن|بدون|دون|عدم)\s+'
-        . '(?:(?:yet|been|be|being|is|are|was|were|currently|really|necessarily|always|legally|fully|officially|automatically|يتم|تتم|بعد|كان|كانت|يكون|تكون)\s+){0,3}$~u';
+    private const NEGATION = '~(?<!\p{L})(?:و|ف)?(?:not|non|no|never|nor|without|cannot|nunca|sin|(?:isn|aren|wasn|weren|can|won)\s+t|غير|لا|ليس|ليست|لم|لن|بدون|دون|عدم)\s+'
+        . '(?:(?:yet|been|be|being|is|are|was|were|a|an|the|currently|really|necessarily|always|legally|fully|officially|automatically|es|esta|estan|son|se|todavia|aun|يتم|تتم|بعد|كان|كانت|يكون|تكون)\s+){0,3}$~u';
 
     private ?string $anyClaim = null;
 
@@ -130,7 +236,7 @@ final class ComplianceClaimScanner
         $claims = [];
         foreach (self::CLAIMS as $name => $patterns) {
             foreach ($patterns as $pattern) {
-                foreach ($this->offsetsOf(pattern: '~' . $pattern . '~u', subject: $normalised) as $offset) {
+                foreach ($this->offsetsOf(pattern: '~' . strtr($pattern, self::ONE_SPELLING) . '~u', subject: $normalised) as $offset) {
                     if ($this->offsetsOf(pattern: self::NEGATION, subject: substr($normalised, 0, $offset)) === []) {
                         $claims[$name] = true;
                     }
@@ -237,6 +343,125 @@ final class ComplianceClaimScanner
     }
 
     /**
+     * Every sentence the PHP files under the directories (Blade views aside) hold in a string: what an API answers, what a panel shows, what a console command prints. Comments are not
+     * read. A string with values in it is read with a space for each value, and strings joined with a dot are read as one.
+     *
+     * @param list<string> $directories
+     * @return list<array<string, mixed>>
+     */
+    public function inPhpCode(array $directories, string $repository): array
+    {
+        $findings = [];
+
+        foreach ($this->filesUnder(directories: $directories, suffixes: ['.php']) as $file) {
+            if (str_ends_with($file, '.blade.php')) {
+                continue;
+            }
+
+            foreach ($this->sentencesOfPhp(source: (string) file_get_contents($file)) as [$line, $sentence]) {
+                $findings = array_merge($findings, $this->findingIn(source: self::CODE, file: $file, repository: $repository, line: $line, sentence: $sentence));
+            }
+        }
+
+        return $findings;
+    }
+
+    /**
+     * Every string literal of the JavaScript under the directories. A minified library is not the platform's and is not read; comments are not read.
+     *
+     * @param list<string> $directories
+     * @return list<array<string, mixed>>
+     */
+    public function inScripts(array $directories, string $repository): array
+    {
+        $findings = [];
+
+        foreach ($this->scriptFiles(directories: $directories) as $file) {
+            $source = (string) file_get_contents($file);
+
+            if ($this->claimsIn(text: $source) === []) {
+                continue;
+            }
+
+            foreach ($this->sentencesOfAScript(source: $source) as [$line, $sentence]) {
+                $findings = array_merge($findings, $this->findingIn(source: self::SCRIPT, file: $file, repository: $repository, line: $line, sentence: $sentence));
+            }
+        }
+
+        return $findings;
+    }
+
+    /**
+     * @param list<string> $directories
+     * @return list<string>
+     */
+    public function scriptFiles(array $directories): array
+    {
+        return array_values(array_filter($this->filesUnder(directories: $directories, suffixes: ['.js']), static fn (string $file): bool => !str_ends_with($file, '.min.js')));
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function findingIn(string $source, string $file, string $repository, int $line, string $sentence): array
+    {
+        $claims = $this->claimsIn(text: $sentence);
+
+        return $claims === [] ? [] : [[
+            'source' => $source, 'file' => $this->relative(file: $file, repository: $repository), 'line' => $line, 'key' => null, 'text' => trim($sentence), 'claims' => $claims, 'keys' => [],
+        ]];
+    }
+
+    /** @return list<array{int, string}> each string of the code with the line it starts on */
+    private function sentencesOfPhp(string $source): array
+    {
+        $sentences = [];
+        $here = 1;
+        $line = 1;
+        $sentence = '';
+        $isInterpolated = false;
+
+        foreach (token_get_all($source) as $token) {
+            [$kind, $text, $here] = is_array($token) ? $token : [null, $token, $here];
+
+            if (in_array($kind, [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true)) {
+                continue;
+            }
+
+            if ($text === '"' || $kind === T_START_HEREDOC || $kind === T_END_HEREDOC) {
+                $isInterpolated = !$isInterpolated;
+            }
+
+            $said = match (true) {
+                $kind === T_CONSTANT_ENCAPSED_STRING => substr($text, offset: 1, length: -1),
+                $kind === T_ENCAPSED_AND_WHITESPACE => $text,
+                default => null,
+            };
+
+            if ($said !== null || $isInterpolated) {
+                $line = $sentence === '' ? $here : $line;
+                $sentence .= $said ?? ' ';
+            } elseif ($text !== '.' && $text !== '"' && $kind !== T_END_HEREDOC && $sentence !== '') {
+                $sentences[] = [$line, $sentence];
+                $sentence = '';
+            }
+        }
+
+        return $sentence === '' ? $sentences : [...$sentences, [$line, $sentence]];
+    }
+
+    /** @return list<array{int, string}> each string literal of the script with the line it starts on */
+    private function sentencesOfAScript(string $source): array
+    {
+        $withoutComments = (string) preg_replace_callback(
+            '~/\*.*?\*/|^\s*//[^\n]*~ms',
+            static fn (array $comment): string => str_repeat("\n", substr_count($comment[0], "\n")),
+            $source,
+        );
+        preg_match_all('~"(?:\\\\.|[^"\\\\\n])*"|\'(?:\\\\.|[^\'\\\\\n])*\'|`(?:\\\\.|[^`\\\\])*`~s', $withoutComments, $literals, PREG_OFFSET_CAPTURE);
+
+        return array_map(static fn (array $literal): array => [substr_count($withoutComments, "\n", offset: 0, length: $literal[1]) + 1, substr($literal[0], offset: 1, length: -1)], $literals[0]);
+    }
+
+    /**
      * Every field name and every string of a payload decoded from JSON.
      *
      * @param array<array-key, mixed> $payload
@@ -270,12 +495,9 @@ final class ComplianceClaimScanner
 
     private function normalise(string $text): string
     {
-        $text = strtr(mb_strtolower((string) preg_replace('/(?<=[a-z0-9])(?=[A-Z])/', ' ', mb_scrub($text))), [
-            '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9', '٪' => '%',
-            'أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ٱ' => 'ا', 'ى' => 'ي',
-        ]);
+        $text = strtr(mb_strtolower((string) preg_replace('/(?<=[a-z0-9])(?=[A-Z])/', ' ', mb_scrub($text))), self::ONE_SPELLING);
 
-        return trim((string) preg_replace('/[^\p{L}\p{N}%]+/u', ' ', (string) preg_replace('/[\x{064B}-\x{065F}\x{0670}\x{0640}]+/u', '', $text)));
+        return trim((string) preg_replace('/[^\p{L}\p{M}\p{N}%]+/u', ' ', (string) preg_replace('/[\x{064B}-\x{065F}\x{0670}\x{0640}]+/u', '', $text)));
     }
 
     /**
@@ -316,7 +538,7 @@ final class ComplianceClaimScanner
 
     private function anyClaim(): string
     {
-        return $this->anyClaim ??= '~(?:' . implode('|', array_merge(...array_values(self::CLAIMS))) . ')~u';
+        return $this->anyClaim ??= '~(?:' . strtr(implode('|', array_merge(...array_values(self::CLAIMS))), self::ONE_SPELLING) . ')~u';
     }
 
     /** @return array<string, mixed> */

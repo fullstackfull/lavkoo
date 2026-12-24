@@ -15,6 +15,7 @@ class StorefrontLegalReviewCommand extends Command
         {--by= : who reviewed the texts: the name of the lawyer or of the firm of that country}
         {--reference= : where the opinion is written down: the opinion, the ticket or the minutes}
         {--on= : the day the review was done, as YYYY-MM-DD}
+        {--text=* : the hash of a text that was read, whole or its first 12 characters at least, once for each (required while gcc.storefronts.legal.review_names_the_texts is on)}
         {--revoke : withdraw the review, so that the storefront stops selling}
         {--status : only say what is on record, and change nothing}';
 
@@ -46,11 +47,14 @@ class StorefrontLegalReviewCommand extends Command
             reviewedBy: (string) $this->option('by'),
             reference: (string) $this->option('reference'),
             reviewedOn: (string) $this->option('on'),
+            textHashes: (array) $this->option('text'),
         );
 
         $this->info(sprintf('%s: the legal review is recorded: %s (%s), on %s.', $country, $record['reviewed_by'], $record['reference'], $record['reviewed_on']));
         $this->line('A review does not make the storefront sellable by itself: its required texts must also be published and approved (see gcc:storefront:currency-readiness).');
-        $this->line('A new version of a text does not withdraw the review: the owner decides whether it needs another one.');
+        $this->line('A new version of a text does not withdraw the review. ' . ($review->namesTheTexts()
+            ? 'It is not published until a review names it, and the text in force stays in force until then.'
+            : 'It may also be published before a reviewer has read it, while GCC_STOREFRONT_LEGAL_REVIEW_NAMES_THE_TEXTS is off.'));
 
         return self::SUCCESS;
     }
@@ -69,6 +73,10 @@ class StorefrontLegalReviewCommand extends Command
         $status = $review->statusOf(country: $country);
 
         $this->line(sprintf('%s: %s%s', $country, $status['status'], $status['reviewed_by'] === null ? '' : sprintf(' (%s, %s, on %s, recorded %s)', $status['reviewed_by'], $status['reference'] ?? '?', $status['reviewed_on'] ?? '?', $status['recorded_at'] ?? '?')));
+        foreach ($review->textsReadIn(country: $country) as $read) {
+            $this->line(sprintf('Read: %s (%s), version %s, hash %s, by %s (%s), on %s.', $read['document_type'], $read['locale'], $read['version'] ?? '?', $read['body_hash'], $read['reviewed_by'] ?? '?', $read['reference'] ?? '?', $read['reviewed_on'] ?? '?'));
+        }
+
         $this->line(sprintf('Legal texts: %s.', match (true) {
             $readiness->isGrandfathered($country) => 'it keeps the documents it has always had',
             $readiness->isReady($country) => 'every required text is published and approved',

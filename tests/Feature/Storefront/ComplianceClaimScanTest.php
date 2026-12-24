@@ -15,97 +15,28 @@ use Tests\Support\ComplianceClaimScanner;
  * approved, and nothing says it is compliant, certified or approved by an authority.
  *
  * What is read: every PHP and JSON file of every language directory under resources/lang and under the lang directory of a module (by the key of each string, which translate() shows when a text is
- * missing, and by its text), and every Blade view under resources/views, resources/themes (the customer storefront) and Modules/<module>/resources/views, line by line. The phrases are in
- * Tests\Support\ComplianceClaimScanner, in English and in Arabic; each is proved below on sentences that must be flagged and on sentences that must not, and the walkers are proved on a tree of fixtures. It
- * needs no database.
+ * missing, and by its text), every Blade view under resources/views, resources/themes (the customer storefront) and Modules/<module>/resources/views, line by line, every string of the PHP code of app,
+ * Modules, routes, config and database (which is where an API builds a message, an alert its sentence and a console command what it prints), and every string of the JavaScript the platform serves,
+ * minified libraries aside. The phrases are in Tests\Support\ComplianceClaimScanner, in the five languages of the language files; each is proved below on sentences that must be flagged and on
+ * sentences that must not, and the walkers are proved on a tree of fixtures. It needs no database.
  *
  * What the refusals say: the English and the Arabic text of the refusal of a sale and of the maintenance message are pinned by what they say (not open for checkout, under maintenance), so that a refusal
- * cannot be reworded into one that says nothing or says the storefront is open. The English refusal is also read through the real routes in ComplianceClaimPayloadsTest; the Arabic one is read in its language
- * file only.
+ * cannot be reworded into one that says nothing or says the storefront is open. Both are also read through the real routes in ComplianceClaimPayloadsTest.
  *
- * FINDINGS, NOT APPROVED. Four sentences of the tax setup help of the admin and seller panels (an imported template: it says "restaurant" and "food-wise") do claim compliance: F-1 "stays legally
- * compliant", F-2 "stay tax compliant", F-3 and F-4 "accurate and compliant billing". They are tolerated by name in KNOWN_CLAIMS, in the views listed, and only in staff panels (F-4 is shown by no view); a
- * language string is tolerated only with a text that is on record for its key, in any of the languages it has. A customer-facing view, a language string that is not one of the four, a reworded text of one of
- * them in any language, or a PHP file that uses one of them fails, and so does an entry that no longer matches, so that the list can only shrink. The legitimate occurrences (a disclaimer that says the text
- * is not legal advice) would go to LEGITIMATE with the reason; today there is none. Not covered: strings in the JavaScript assets, in the PHP code that builds a message (read through the API payloads where
- * ComplianceClaimPayloadsTest drives it), in the database, and in the Flutter apps (other repositories).
+ * No claim is tolerated. The four sentences of the tax setup help that made one say what the setting does now, and a sentence that promised it again would fail here in any of the languages. A legitimate
+ * occurrence (a disclaimer that says the text is not legal advice) goes to LEGITIMATE with the reason; today there is none.
+ *
+ * Not covered: what an operator types into the database (a page, a legal text, a message to customers, a setting). That text is the words of the person who wrote it, the platform repeats it and does not
+ * say it, and no test over the source can read it. The Flutter apps are other repositories, and each has a test of its own over its language files.
  */
 class ComplianceClaimScanTest extends TestCase
 {
     private const WHAT_TO_DO = 'The platform records what a person tells it about a market and reviews and approves nothing: say that a storefront is not open for checkout, or not approved, or say nothing (I2-07). '
-        . 'A sentence that is not a claim but matches one is decided here: add it to LEGITIMATE with the reason, never to KNOWN_CLAIMS.';
-
-    /** @var list<string> the staff panels: a tolerated claim may be shown only there, never to a customer */
-    private const STAFF_PANEL_VIEWS = [
-        'resources/views/admin-views/',
-        'resources/views/vendor-views/',
-        'resources/views/seller-views/',
-        'resources/views/layouts/admin/',
-        'resources/views/layouts/vendor/',
-        'resources/views/layouts/seller/',
-        'Modules/TaxModule/resources/views/6valley/',
-    ];
+        . 'A sentence that is not a claim but matches one is decided here: add it to LEGITIMATE with the reason. A claim is never tolerated: it is worded again.';
 
     /**
-     * Findings that exist today and are tolerated until the owner words them again: the key of the string in the language files, the texts it has in the language files (English, Arabic, Bengali and Hindi, once
-     * each), the names of the claims it makes in any language, the views that show it, and why it is tolerated. None of them is legitimate.
-     *
-     * @var list<array{key: string, texts: list<string>, claims: list<string>, views: list<string>, reason: string}>
-     */
-    private const KNOWN_CLAIMS = [
-        [
-            'key' => 'ensure_your_restaurant_stays_legally_compliant.',
-            'texts' => [
-                'Ensure your restaurant stays legally compliant.',
-                'নিশ্চিত করুন যে আপনার রেস্তোরাঁ আইনিভাবে মেনে চলছে।',
-                'सुनिश्चित करें कि आपका रेस्तरां कानूनी रूप से अनुपालनशील रहे।',
-                'تأكد من أن مطعمك يظل متوافقًا مع القانون.',
-            ],
-            'claims' => ['legally compliant', 'compliant', 'متوافق مع القانون'],
-            'views' => ['Modules/TaxModule/resources/views/6valley/offcanvas/_vat-tax-create.blade.php'],
-            'reason' => 'F-1. The help line of the form that creates a VAT or tax rate in the admin panel: it promises the business stays legally compliant once a tax is set up. A claim about the business, shown to staff only.',
-        ],
-        [
-            'key' => 'add_your_tin_number_upload_the_certificate_and_set_the_expiry_date_to_stay_tax_compliant',
-            'texts' => [
-                'Add your tin number upload the certificate and set the expiry date to stay tax compliant',
-                'আপনার টিন নম্বর যোগ করুন সার্টিফিকেট আপলোড করুন এবং ট্যাক্স অনুগত থাকার মেয়াদ শেষ হওয়ার তারিখ সেট করুন',
-                'अपना टिन नंबर जोड़ें, प्रमाणपत्र अपलोड करें और कर अनुपालन में बने रहने के लिए समाप्ति तिथि निर्धारित करें',
-                'أضف رقمك القصديري وقم بتحميل الشهادة وحدد تاريخ انتهاء الصلاحية لتظل متوافقًا مع الضرائب',
-            ],
-            'claims' => ['compliant', 'متوافق مع القانون'],
-            'views' => [
-                'resources/views/layouts/vendor/partials/offcanvas/_shop-info-other-setup.blade.php',
-                'resources/views/layouts/vendor/partials/offcanvas/_shop-other-setup.blade.php',
-            ],
-            'reason' => 'F-2. The guide of the seller panel for the tax number and its certificate: it tells a seller how to stay tax compliant. Shown to a seller, never to a customer.',
-        ],
-        [
-            'key' => 'You_can_apply_VAT/Taxes_order-wise,_product-wise,_category-wise,_ensuring_accurate_and_compliant_billing_across_all_operations.',
-            'texts' => [
-                'You can apply VAT/Taxes order-wise, product-wise, category-wise, ensuring accurate and compliant billing across all operations.',
-                'يمكنك تطبيق ضريبة القيمة المضافة/الضرائب حسب الطلب، حسب المنتج، حسب الفئة، مما يضمن إعداد فواتير دقيقة ومتوافقة عبر جميع العمليات.',
-            ],
-            'claims' => ['compliant'],
-            'views' => ['Modules/TaxModule/resources/views/6valley/offcanvas/_setup-vat-tax-calculation.blade.php'],
-            'reason' => 'F-3. The guide of the system tax setup in the admin panel: it says the setup ensures compliant billing. Shown to staff only.',
-        ],
-        [
-            'key' => 'You_can_apply_taxes_order-wise,_food-wise,_category-wise,_or_even_on_specific_services_like_delivery_and_reservation_fees_ensuring_accurate_and_compliant_billing_across_all_operations.',
-            'texts' => [
-                'You can apply taxes order-wise, food-wise, category-wise, or even on specific services like delivery and reservation fees ensuring accurate and compliant billing across all operations.',
-                'আপনি অর্ডার অনুযায়ী, খাদ্য-ভিত্তিক, বিভাগ অনুযায়ী ট্যাক্স প্রয়োগ করতে পারেন, বা এমনকি নির্দিষ্ট পরিষেবাগুলিতে যেমন ডেলিভারি এবং রিজার্ভেশন ফি সমস্ত ক্রিয়াকলাপে সঠিক এবং সঙ্গতিপূর্ণ বিলিং নিশ্চিত করে।',
-                "आप ऑर्डर-वार, भोजन-वार, श्रेणी-वार, या यहां तक \u{200B}\u{200B}कि डिलीवरी और आरक्षण शुल्क जैसी विशिष्ट सेवाओं पर भी कर लागू कर सकते हैं, जिससे सभी कार्यों में सटीक और अनुपालन बिलिंग सुनिश्चित हो सके।",
-                'يمكنك تطبيق الضرائب حسب الطلب، أو الطعام، أو الفئة، أو حتى على خدمات محددة مثل رسوم التوصيل والحجز، مما يضمن إعداد فواتير دقيقة ومتوافقة عبر جميع العمليات.',
-            ],
-            'claims' => ['compliant'],
-            'views' => [],
-            'reason' => 'F-4. The food-delivery wording of F-3, left in the language files by the template: no view and no PHP file shows it.',
-        ],
-    ];
-
-    /**
-     * Occurrences that match a phrase and are not a claim, each with the reason: a disclaimer, a quotation of what the platform does not say. The same shape as KNOWN_CLAIMS; may be shown to a customer.
+     * Occurrences that match a phrase and are not a claim, each with the reason: a disclaimer, a quotation of what the platform does not say: the key of the string in the
+     * language files, the texts it has in any language, the claims it matches, the views that show it and why it is none.
      *
      * @var list<array{key: string, texts: list<string>, claims: list<string>, views: list<string>, reason: string}>
      */
@@ -116,6 +47,22 @@ class ComplianceClaimScanTest extends TestCase
 
     /** @var list<array<string, mixed>>|null */
     private static ?array $viewFindings = null;
+
+    /** The four sentences this scan was written over, in every language they had: none of them may come back. */
+    private const PROMISES_THAT_WERE_TAKEN_BACK = [
+        'Ensure your restaurant stays legally compliant.',
+        'নিশ্চিত করুন যে আপনার রেস্তোরাঁ আইনিভাবে মেনে চলছে।',
+        'सुनिश्चित करें कि आपका रेस्तरां कानूनी रूप से अनुपालनशील रहे।',
+        'تأكد من أن مطعمك يظل متوافقًا مع القانون.',
+        'Add your tin number upload the certificate and set the expiry date to stay tax compliant',
+        'আপনার টিন নম্বর যোগ করুন সার্টিফিকেট আপলোড করুন এবং ট্যাক্স অনুগত থাকার মেয়াদ শেষ হওয়ার তারিখ সেট করুন',
+        'अपना टिन नंबर जोड़ें, प्रमाणपत्र अपलोड करें और कर अनुपालन में बने रहने के लिए समाप्ति तिथि निर्धारित करें',
+        'أضف رقمك القصديري وقم بتحميل الشهادة وحدد تاريخ انتهاء الصلاحية لتظل متوافقًا مع الضرائب',
+        'You can apply VAT/Taxes order-wise, product-wise, category-wise, ensuring accurate and compliant billing across all operations.',
+        'يمكنك تطبيق ضريبة القيمة المضافة/الضرائب حسب الطلب، حسب المنتج، حسب الفئة، مما يضمن إعداد فواتير دقيقة ومتوافقة عبر جميع العمليات.',
+        'আপনি অর্ডার অনুযায়ী ট্যাক্স প্রয়োগ করতে পারেন এবং রিজার্ভেশন ফি সমস্ত ক্রিয়াকলাপে সঠিক এবং সঙ্গতিপূর্ণ বিলিং নিশ্চিত করে।',
+        'आप ऑर्डर-वार कर लागू कर सकते हैं, जिससे सभी कार्यों में सटीक और अनुपालन बिलिंग सुनिश्चित हो सके।',
+    ];
 
     private ?string $fixtureRoot = null;
 
@@ -166,6 +113,18 @@ class ComplianceClaimScanTest extends TestCase
     private static function viewFindings(): array
     {
         return self::$viewFindings ??= (new ComplianceClaimScanner())->inViews(directories: self::viewRoots(), repository: self::repository());
+    }
+
+    /** @return list<string> where the platform's PHP builds what a person reads */
+    private static function codeRoots(): array
+    {
+        return array_map(static fn (string $directory): string => self::repository() . '/' . $directory, ['app', 'Modules', 'routes', 'config', 'database']);
+    }
+
+    /** @return list<string> */
+    private static function scriptRoots(): array
+    {
+        return array_map(static fn (string $directory): string => self::repository() . '/' . $directory, ['public', 'resources', 'Modules']);
     }
 
     /**
@@ -264,6 +223,15 @@ class ComplianceClaimScanTest extends TestCase
             'fully legal' => ['Fully legal in the UAE', 'legally approved'],
             'a negation that is not just before the claim' => ['This text does not make you legally compliant', 'legally compliant'],
             'a negation of something else' => ['Not only legally compliant but also certified', 'legally compliant'],
+            'in accordance with a law' => ['We operate in accordance with the laws of Qatar', 'in accordance with the law'],
+            'in accordance with the laws of a country, adjective first' => ['A platform operating in accordance with Syrian laws', 'in accordance with the law'],
+            'in line with regulations' => ['Everything is sold in line with local regulations', 'in accordance with the law'],
+            'subject to the law of a country' => ['This policy is subject to applicable Syrian laws', 'in accordance with the law'],
+            'fully licensed' => ['We are a fully licensed platform', 'fully licensed'],
+            'officially licensed' => ['Officially Licensed Platform', 'fully licensed'],
+            'approved by a ministry with an adjective' => ['All products are registered and approved by the Syrian Ministry of Health', 'approved by the authority'],
+            'registered by an authority' => ['Registered by the Kuwaiti food authority', 'approved by the authority'],
+            'regulated by a regulator' => ['Regulated by the national regulator', 'approved by the authority'],
             'arabic: legally compliant' => ['هذا المتجر متوافق قانونيا', 'متوافق قانونيا'],
             'arabic: legally compliant with the vowel marks' => ['النص متوافق قانونيًا', 'متوافق قانونيا'],
             'arabic: compliant' => ['المتجر ممتثل لجميع الأنظمة', 'ممتثل'],
@@ -288,7 +256,43 @@ class ComplianceClaimScanTest extends TestCase
             'arabic: in full legal compliance' => ['هذا البلد في امتثال قانوني كامل', 'متوافق بالكامل'],
             'arabic: in total compliance' => ['المتجر في امتثال تام', 'متوافق بالكامل'],
             'arabic: the full compliance' => ['الامتثال الكامل للمتجر', 'متوافق بالكامل'],
+            'arabic: compliant billing' => ['مما يضمن إعداد فواتير دقيقة ومتوافقة عبر جميع العمليات', 'فواتير متوافقة'],
+            'arabic: officially licensed' => ['منصة مرخصة رسمياً', 'مرخص بالكامل'],
+            'arabic: fully licensed' => ['نحن منصة مرخصة بالكامل', 'مرخص بالكامل'],
+            'arabic: in accordance with the laws of a country' => ['نعمل وفقاً للقوانين السورية', 'وفقا للقانون'],
+            'arabic: under the law' => ['نبيع بموجب القانون الكويتي', 'وفقا للقانون'],
+            'arabic: registered and approved by a ministry' => ['جميع المنتجات مسجّلة ومعتمدة لدى وزارة الصحة', 'معتمد من الجهات'],
+            'arabic: licensed by the authorities, in the longer form' => ['المتجر مرخص من قبل الجهات المختصة', 'معتمد من الجهات'],
+            'spanish: legally compliant' => ['Su tienda es legalmente conforme', 'legalmente conforme'],
+            'spanish: legal compliance' => ['Asegure el cumplimiento fiscal de su negocio', 'legalmente conforme'],
+            'spanish: complies with the regulations' => ['La tienda cumple con la normativa de Kuwait', 'conforme a la ley'],
+            'spanish: in accordance with the laws' => ['Operamos de acuerdo con las leyes locales', 'conforme a la ley'],
+            'spanish: fully authorised' => ['Somos una plataforma plenamente autorizada', 'totalmente autorizado'],
+            'spanish: approved by a ministry with an adjective' => ['Aprobado por el propio Ministerio de Salud', 'aprobado por la autoridad'],
+            'spanish: we guarantee it is legal' => ['Garantizamos la legalidad de cada venta', 'garantía legal'],
+            'hindi: legally compliant' => ['यह स्टोर कानूनी रूप से अनुपालनशील है', 'कानून का अनुपालन'],
+            'hindi: follows the law' => ['यह दुकान कानून का पूर्ण पालन करती है', 'कानून का अनुपालन'],
+            'hindi: in accordance with the law' => ['हम कानून के अनुसार काम करते हैं', 'कानून का अनुपालन'],
+            'hindi: in accordance with the law, with the nukta' => ['हम क़ानून के अनुसार काम करते हैं', 'कानून का अनुपालन'],
+            'hindi: fully licensed' => ['हम पूरी तरह से लाइसेंस प्राप्त मंच हैं', 'पूरी तरह लाइसेंस प्राप्त'],
+            'hindi: approved by a ministry' => ['स्वास्थ्य मंत्रालय द्वारा अनुमोदित', 'सरकार द्वारा अनुमोदित'],
+            'hindi: a legal guarantee' => ['हम अनुपालन की गारंटी देते हैं', 'कानूनी गारंटी'],
+            'bengali: keeps the law' => ['এই দোকান আইন মেনে চলে', 'আইন মেনে চলে'],
+            'bengali: legally approved' => ['এই বাজার আইনগতভাবে অনুমোদিত', 'আইন মেনে চলে'],
+            'bengali: in accordance with the law' => ['আমরা আইন অনুযায়ী কাজ করি', 'আইন মেনে চলে'],
+            'bengali: fully licensed' => ['আমরা সম্পূর্ণ লাইসেন্সপ্রাপ্ত প্ল্যাটফর্ম', 'সম্পূর্ণ লাইসেন্সপ্রাপ্ত'],
+            'bengali: approved by a ministry' => ['স্বাস্থ্য মন্ত্রণালয় কর্তৃক অনুমোদিত', 'সরকার কর্তৃক অনুমোদিত'],
+            'bengali: a legal guarantee' => ['আইনি নিশ্চয়তা দেওয়া হয়', 'আইনি নিশ্চয়তা'],
         ];
+    }
+
+    public function test_a_sentence_of_the_tax_help_that_promised_compliance_is_flagged_in_every_language_it_had(): void
+    {
+        $scanner = new ComplianceClaimScanner();
+
+        foreach (self::PROMISES_THAT_WERE_TAKEN_BACK as $promise) {
+            $this->assertNotSame([], $scanner->claimsIn(text: $promise), "\"{$promise}\" could come back unseen");
+        }
     }
 
     #[DataProvider('sentencesThatDoNotClaimIt')]
@@ -343,6 +347,33 @@ class ComplianceClaimScanTest extends TestCase
             'arabic: fully committed' => ['ملتزمون بالكامل برضاك'],
             'arabic: a legal text' => ['نص قانوني'],
             'arabic: a legal requirement' => ['العنوان مطلوب قانونًا في كل بلد'],
+            'a summary that says it is not one' => ['The tax here is a SUMMARY and not a compliant tax return'],
+            'fully refunded' => ['The order is fully refunded and officially closed'],
+            'approved by a person' => ['Approved by the head of the Kuwaiti team'],
+            'registered by a customer' => ['Registered by the customer'],
+            'in accordance with a setting' => ['Shown in accordance with the setting of the store'],
+            'protected by copyright law' => ['This work is protected by copyright law'],
+            'arabic: protected under the law of copyright' => ['هذا محمي بموجب قانون حقوق الطبع والنشر'],
+            'arabic: according to the setting' => ['يُعرض وفقًا لإعدادات المتجر'],
+            'arabic: a registered customer' => ['عميل مسجل لدى المتجر'],
+            'arabic: a licence to upload' => ['ارفع الرخصة التجارية'],
+            'spanish: not open for checkout' => ['Esta tienda aún no está abierta para comprar'],
+            'spanish: upload the certificate' => ['Suba el certificado e indique su fecha de vencimiento'],
+            'spanish: approved products' => ['Productos aprobados por el administrador'],
+            'spanish: in accordance with the shop\'s setting' => ['Se muestra de acuerdo con la configuración de la tienda'],
+            'spanish: does not comply' => ['La tienda no cumple con la normativa'],
+            'spanish: not legally approved' => ['No está legalmente aprobado'],
+            'hindi: not open for checkout' => ['यह स्टोर अभी चेकआउट के लिए खुला नहीं है'],
+            'hindi: upload the certificate' => ['प्रमाणपत्र अपलोड करें और उसकी समाप्ति तिथि दर्ज करें'],
+            'hindi: approved products' => ['अनुमोदित उत्पाद'],
+            'hindi: compliance documents' => ['अनुपालन दस्तावेज़'],
+            'hindi: not legally compliant' => ['यह स्टोर कानूनी रूप से अनुपालनशील नहीं है'],
+            'hindi: not approved by the ministry' => ['मंत्रालय द्वारा अनुमोदित नहीं है'],
+            'bengali: not open for checkout' => ['এই দোকান এখনো চেকআউটের জন্য খোলা নয়'],
+            'bengali: upload the certificate' => ['সনদ আপলোড করুন এবং তার মেয়াদ শেষের তারিখ দিন'],
+            'bengali: by order' => ['অর্ডার অনুযায়ী কর প্রয়োগ করুন'],
+            'bengali: approved products' => ['অনুমোদিত পণ্য'],
+            'bengali: does not keep the law' => ['এই দোকান আইন মেনে চলে না'],
         ];
     }
 
@@ -373,6 +404,9 @@ class ComplianceClaimScanTest extends TestCase
         $root = $this->fixtureTree(files: [
             'resources/lang/en/messages.php' => "<?php\n\nreturn ['fine_key' => 'Nothing to see', 'a_claim' => 'This market is fully compliant with the law.', 'validation' => ['custom' => ['deep' => 'Certified by the ministry']]];\n",
             'resources/lang/sa/new-messages.php' => "<?php\n\nreturn ['an_arabic_claim' => 'هذا المتجر متوافق قانونيا'];\n",
+            'resources/lang/in/messages.php' => "<?php\n\nreturn ['a_hindi_claim' => 'स्वास्थ्य मंत्रालय द्वारा अनुमोदित'];\n",
+            'resources/lang/bd/messages.php' => "<?php\n\nreturn ['a_bengali_claim' => 'এই দোকান আইন মেনে চলে'];\n",
+            'resources/lang/es/messages.php' => "<?php\n\nreturn ['a_spanish_claim' => 'La tienda cumple con la normativa'];\n",
             'resources/lang/fr/messages.php.bak' => "<?php\n\nreturn ['a_backup' => 'Fully compliant'];\n",
             'resources/lang/fr.json' => '{"a_json_claim": "Approved by the authority", "a_clean_one": "Bonjour"}',
             'Modules/Shop/lang/en/messages.php' => "<?php\n\nreturn ['a_module_claim' => 'Government approved'];\n",
@@ -391,6 +425,9 @@ class ComplianceClaimScanTest extends TestCase
             ['resources/lang/en/messages.php', null, 'a_claim', ['compliant with the law', 'compliant', 'fully compliant']],
             ['resources/lang/en/messages.php', null, 'validation.custom.deep', ['certified']],
             ['resources/lang/sa/new-messages.php', null, 'an_arabic_claim', ['متوافق قانونيا', 'متوافق مع القانون']],
+            ['resources/lang/in/messages.php', null, 'a_hindi_claim', ['सरकार द्वारा अनुमोदित']],
+            ['resources/lang/bd/messages.php', null, 'a_bengali_claim', ['আইন মেনে চলে']],
+            ['resources/lang/es/messages.php', null, 'a_spanish_claim', ['conforme a la ley']],
             ['resources/lang/fr.json', null, 'a_json_claim', ['approved by the authority']],
             ['Modules/Shop/lang/en/messages.php', null, 'a_module_claim', ['government approved']],
         ], $project(findings: $languages), 'a claim in a nested array, in an Arabic file, in a JSON file and in the language directory of a module is found; a backup file and a clean string are not');
@@ -400,6 +437,59 @@ class ComplianceClaimScanTest extends TestCase
             ['resources/views/b.blade.php', 1, null, ['legally compliant', 'compliant']],
             ['Modules/Shop/Resources/views/d.blade.php', 1, null, ['government approved']],
         ], $project(findings: $views), 'a sentence broken across two lines is found for its file; a file that is not a Blade view is not read');
+    }
+
+    public function test_the_walkers_find_a_claim_in_a_message_the_code_builds_and_in_a_script_and_in_no_comment(): void
+    {
+        $root = $this->fixtureTree(files: [
+            'app/Alert.php' => <<<'PHP'
+                <?php
+
+                /** Nothing here says a market is fully compliant. */
+                class Alert
+                {
+                    // Certified by the ministry
+                    public function message(string $code): string
+                    {
+                        return "The {$code} storefront is fully compliant.";
+                    }
+
+                    public function broken(): string
+                    {
+                        return 'This market is approved ' .
+                            'by the Kuwaiti authority.';
+                    }
+
+                    public function handle(): void
+                    {
+                        $this->info(sprintf('%s: legally approved', 'KW'));
+                        $this->line(<<<TEXT
+                            Two lines.
+                            Government approved
+                            TEXT);
+                        $this->line('Nothing', 'compliant' === $this->state ? 'is' : 'claimed');
+                    }
+                }
+                PHP,
+            'app/view.blade.php' => "<p>{{ 'Fully compliant' }}</p>\n",
+            'config/clean.php' => "<?php\n\nreturn ['message' => 'Not approved', 'other' => 'by the authority'];\n",
+            'public/js/shop.js' => "// fully compliant\n/* certified\n   by law */\nshow('Not open for checkout');\ntoast(`This market is\n  fully compliant`, \"It's certified\");\n",
+            'public/js/library.min.js' => "say('fully compliant')",
+        ]);
+        $scanner = new ComplianceClaimScanner();
+        $project = static fn (array $findings): array => array_map(static fn (array $finding): array => [$finding['file'], $finding['line'], $finding['claims']], $findings);
+
+        $this->assertSame([
+            ['app/Alert.php', 9, ['fully compliant', 'compliant']],
+            ['app/Alert.php', 14, ['approved by the authority']],
+            ['app/Alert.php', 20, ['legally approved']],
+            ['app/Alert.php', 21, ['government approved']],
+            ['app/Alert.php', 25, ['compliant']],
+        ], $project(findings: $scanner->inPhpCode(directories: [$root . '/app', $root . '/config'], repository: $root)));
+        $this->assertSame([
+            ['public/js/shop.js', 5, ['fully compliant', 'compliant']],
+            ['public/js/shop.js', 6, ['certified']],
+        ], $project(findings: $scanner->inScripts(directories: [$root . '/public'], repository: $root)));
     }
 
     public function test_the_walkers_find_the_keys_a_view_passes_to_translate(): void
@@ -449,49 +539,81 @@ class ComplianceClaimScanTest extends TestCase
         }
     }
 
-    public function test_no_language_file_claims_compliance_beyond_the_known_findings(): void
+    public function test_the_scan_reads_the_code_and_the_scripts_a_person_is_shown_something_by(): void
     {
-        $this->assertSame([], $this->described(findings: $this->untolerated(findings: self::languageFindings(), entries: array_merge(self::KNOWN_CLAIMS, self::LEGITIMATE))), self::WHAT_TO_DO);
-    }
+        $scanner = new ComplianceClaimScanner();
+        $scripts = array_map(static fn (string $file): string => substr($file, strlen((string) realpath(self::repository())) + 1), $scanner->scriptFiles(directories: self::scriptRoots()));
 
-    public function test_no_view_claims_compliance_beyond_the_known_findings(): void
-    {
-        $this->assertSame([], $this->described(findings: $this->untolerated(findings: self::viewFindings(), entries: array_merge(self::KNOWN_CLAIMS, self::LEGITIMATE))), self::WHAT_TO_DO);
-    }
-
-    public function test_every_known_finding_is_still_in_the_language_files_and_in_the_views_listed_and_in_no_others(): void
-    {
-        foreach (array_merge(self::KNOWN_CLAIMS, self::LEGITIMATE) as $entry) {
-            $inLanguages = array_values(array_filter(self::languageFindings(), static fn (array $finding): bool => $finding['key'] === $entry['key']));
-            $inViews = array_values(array_filter(self::viewFindings(), static fn (array $finding): bool => in_array($entry['key'], $finding['keys'], true)));
-
-            $this->assertNotEmpty($inLanguages, "'{$entry['key']}' no longer makes a claim in any language file: take it off the list in this test");
-            $this->assertEqualsCanonicalizing($entry['claims'], array_values(array_unique(array_merge(...array_column($inLanguages, 'claims')))), "the claims of '{$entry['key']}' changed: update its entry");
-            $this->assertEqualsCanonicalizing($entry['views'], array_values(array_unique(array_column($inViews, 'file'))), "the views that show '{$entry['key']}' changed: update its entry");
+        $this->assertGreaterThan(300, count($scripts));
+        $this->assertContains('public/assets/back-end/js/admin/business-setting/email-template.js', $scripts);
+        foreach (self::codeRoots() as $directory) {
+            $this->assertDirectoryExists($directory);
         }
     }
 
-    public function test_the_texts_of_every_known_finding_are_the_ones_written_here_in_every_language(): void
+    public function test_no_string_a_person_can_read_claims_compliance_in_a_language_file(): void
     {
-        foreach (array_merge(self::KNOWN_CLAIMS, self::LEGITIMATE) as $entry) {
-            $texts = array_column(array_filter(self::languageFindings(), static fn (array $finding): bool => $finding['key'] === $entry['key']), 'text');
+        $this->assertSame([], $this->described(findings: $this->untolerated(findings: self::languageFindings(), entries: self::LEGITIMATE)), self::WHAT_TO_DO);
+    }
 
-            $this->assertEqualsCanonicalizing($entry['texts'], array_values(array_unique($texts)), "the texts of '{$entry['key']}' changed: a reworded claim, or a new translation of it, is a new decision");
+    public function test_no_string_a_person_can_read_claims_compliance_in_a_view(): void
+    {
+        $this->assertSame([], $this->described(findings: $this->untolerated(findings: self::viewFindings(), entries: self::LEGITIMATE)), self::WHAT_TO_DO);
+    }
+
+    public function test_no_string_a_person_can_read_claims_compliance_in_what_the_code_builds_and_a_command_prints(): void
+    {
+        $this->assertSame([], $this->described(findings: (new ComplianceClaimScanner())->inPhpCode(directories: self::codeRoots(), repository: self::repository())), self::WHAT_TO_DO);
+    }
+
+    public function test_no_string_a_person_can_read_claims_compliance_in_a_script(): void
+    {
+        $this->assertSame([], $this->described(findings: (new ComplianceClaimScanner())->inScripts(directories: self::scriptRoots(), repository: self::repository())), self::WHAT_TO_DO);
+    }
+
+    public function test_every_legitimate_occurrence_still_matches_what_its_entry_says(): void
+    {
+        $this->assertSame([], $this->entriesThatNoLongerMatch(entries: self::LEGITIMATE, languageFindings: self::languageFindings(), viewFindings: self::viewFindings()));
+    }
+
+    public function test_an_entry_is_stale_when_its_string_its_text_its_view_or_its_reason_is_not_there(): void
+    {
+        $entry = ['key' => 'a_key', 'texts' => ['A text'], 'claims' => ['compliant'], 'views' => ['a.blade.php'], 'reason' => str_repeat('a reason ', 6)];
+        $string = ['source' => ComplianceClaimScanner::LANGUAGE, 'key' => 'a_key', 'text' => 'A text', 'claims' => ['compliant'], 'keys' => []];
+        $line = ['source' => ComplianceClaimScanner::VIEW, 'file' => 'a.blade.php', 'claims' => ['compliant'], 'keys' => ['a_key']];
+
+        $this->assertSame([], $this->entriesThatNoLongerMatch(entries: [$entry], languageFindings: [$string], viewFindings: [$line]));
+
+        foreach ([
+            [[$entry], [], [$line]],
+            [[$entry], [['text' => 'Other words'] + $string], [$line]],
+            [[$entry], [['claims' => ['certified']] + $string], [$line]],
+            [[$entry], [$string], []],
+            [[['reason' => 'none'] + $entry], [$string], [$line]],
+        ] as [$entries, $strings, $lines]) {
+            $this->assertSame(['a_key'], $this->entriesThatNoLongerMatch(entries: $entries, languageFindings: $strings, viewFindings: $lines));
         }
     }
 
-    public function test_every_known_finding_is_shown_to_staff_only_and_used_by_no_php_code(): void
+    /**
+     * @param list<array<string, mixed>> $entries
+     * @param list<array<string, mixed>> $languageFindings
+     * @param list<array<string, mixed>> $viewFindings
+     * @return list<string> the keys of the entries whose texts, claims, views or reason are not what is found
+     */
+    private function entriesThatNoLongerMatch(array $entries, array $languageFindings, array $viewFindings): array
     {
-        foreach (self::KNOWN_CLAIMS as $entry) {
-            foreach ($entry['views'] as $view) {
-                $this->assertNotEmpty(
-                    array_filter(self::STAFF_PANEL_VIEWS, static fn (string $panel): bool => str_starts_with($view, $panel)),
-                    "{$view} shows '{$entry['key']}' and is not a view of a staff panel: a customer must never read a claim of compliance",
-                );
-            }
+        $areTheSame = static fn (array $said, array $found): bool => array_diff($said, $found) === [] && array_diff($found, $said) === [];
 
-            $this->assertSame([], $this->phpFilesNaming(text: $entry['key']), "'{$entry['key']}' is used by PHP code, which this test does not read: a message built there may reach a customer");
-        }
+        return array_column(array_filter($entries, static function (array $entry) use ($areTheSame, $languageFindings, $viewFindings): bool {
+            $strings = array_filter($languageFindings, static fn (array $finding): bool => $finding['key'] === $entry['key']);
+            $lines = array_filter($viewFindings, static fn (array $finding): bool => in_array($entry['key'], $finding['keys'], true));
+
+            return !$areTheSame($entry['texts'], array_column($strings, 'text'))
+                || !$areTheSame($entry['claims'], array_merge([], ...array_column($strings, 'claims')))
+                || !$areTheSame($entry['views'], array_column($lines, 'file'))
+                || strlen($entry['reason']) <= 40;
+        }), 'key');
     }
 
     public function test_the_refusal_of_a_sale_and_the_maintenance_message_say_in_english_and_in_arabic_what_they_refuse(): void
@@ -503,29 +625,6 @@ class ComplianceClaimScanTest extends TestCase
         $this->assertStringContainsString('غير متاح للشراء', $arabic['storefront_not_open_for_checkout_yet']);
         $this->assertStringContainsStringIgnoringCase('under maintenance', $english['storefront_is_in_maintenance']);
         $this->assertStringContainsString('تحت الصيانة', $arabic['storefront_is_in_maintenance']);
-    }
-
-    public function test_every_known_finding_and_every_legitimate_occurrence_says_why(): void
-    {
-        foreach (array_merge(self::KNOWN_CLAIMS, self::LEGITIMATE) as $entry) {
-            $this->assertGreaterThan(40, strlen($entry['reason']), "'{$entry['key']}' has no reason");
-        }
-    }
-
-    /** @return list<string> the PHP files of the application, the modules, the routes and the configuration that hold the text */
-    private function phpFilesNaming(string $text): array
-    {
-        $files = [];
-
-        foreach (['app', 'Modules', 'routes', 'config'] as $directory) {
-            foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(self::repository() . '/' . $directory, FilesystemIterator::SKIP_DOTS)) as $file) {
-                if (str_ends_with($file->getFilename(), '.php') && !str_ends_with($file->getFilename(), '.blade.php') && str_contains((string) file_get_contents($file->getPathname()), $text)) {
-                    $files[] = substr($file->getPathname(), strlen(self::repository()) + 1);
-                }
-            }
-        }
-
-        return $files;
     }
 
     /** @param array<string, mixed> $finding */

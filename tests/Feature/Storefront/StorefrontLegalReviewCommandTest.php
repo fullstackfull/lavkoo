@@ -43,7 +43,7 @@ class StorefrontLegalReviewCommandTest extends TestCase
         $this->record()
             ->expectsOutputToContain('KW: the legal review is recorded: Al Sabah and Partners, Kuwait (Opinion KW-2026-11), on 2026-11-10.')
             ->expectsOutputToContain('A review does not make the storefront sellable by itself')
-            ->expectsOutputToContain('the owner decides whether it needs another one')
+            ->expectsOutputToContain('It may also be published before a reviewer has read it')
             ->assertExitCode(0);
 
         $this->assertTrue(app(StorefrontLegalReview::class)->isRecorded('KW'));

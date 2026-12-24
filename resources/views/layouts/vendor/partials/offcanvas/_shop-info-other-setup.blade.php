@@ -54,7 +54,7 @@
                 <div class="collapse mt-3" id="withdrawSettings_02">
                     <div class="card card-body">
                         <p class="fs-12">
-                            {{ translate('add_your_tin_number_upload_the_certificate_and_set_the_expiry_date_to_stay_tax_compliant') }}.
+                            {{ translate('add_your_tin_upload_the_certificate_and_set_its_expiry_date') }}.
                         </p>
                     </div>
                 </div>

@@ -1049,6 +1049,13 @@ return [
             'legal_entity' => env('GCC_LEGAL_ENTITY'),
             // Whether an acceptance records who accepted it. Off by default: the record keeps the text, its version and time only.
             'store_identity' => false,
+            // Whether an independent legal review speaks for exact words (I2-07). Off by default, and off is the platform of today: a recorded review speaks for the storefront,
+            // and a text approved inside the platform is published whether or not a reviewer has read that version. When it is on, gcc:storefront:legal-review asks for the hash
+            // of each text that was read (gcc:storefront:legal-pack prints them), and a version no review names is not published; the text in force stays in force until one
+            // does. It never closes a storefront: what may sell does not read this key, so a review recorded before it was turned on keeps its market open, and only the next
+            // text waits. A storefront of the `grandfathered` list publishes no text here and is untouched. Only true turns it on. Back to false reverses it: nothing recorded
+            // is lost, and a text is published on the approval of the platform alone again.
+            'review_names_the_texts' => filter_var(env('GCC_STOREFRONT_LEGAL_REVIEW_NAMES_THE_TEXTS', false), FILTER_VALIDATE_BOOLEAN),
         ],
     ],
 

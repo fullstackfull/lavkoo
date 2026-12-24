@@ -102,6 +102,67 @@ class AuditCitationsResolveTest extends TestCase
         $this->assertGreaterThanOrEqual(2480, $rows['with_a_file_and_a_tag'], 'fewer findings carry a file:line and a tag than on 2026-11-25');
     }
 
+    // ---- a document that was read at a commit of its own ----------------------------------------------------------------------------
+
+    /** A commit later than the reports' own, in which a file is present that they could not have read. */
+    private const LATER_COMMIT = '510baca68bb6ce66d318a80e101211756b5cc47b';
+
+    private const LATER_FILE = 'app/Services/Storefront/CheckoutLegalAcceptance.php';
+
+    public function test_a_document_that_names_its_own_commit_is_judged_there(): void
+    {
+        $own = 'Citations of this document are read at: `lavkoo@' . self::LATER_COMMIT . '`' . "\n\n";
+
+        $this->withAReportThatCites($own . 'Read here: `lavkoo:' . self::LATER_FILE . ':1` VERIFIED' . "\n", function (string $directory): void {
+            $report = $this->checkerOn($directory);
+
+            $this->assertSame([], $report['unresolved']);
+            $this->assertSame('pinned to ' . self::LATER_COMMIT, $report['resolved_against']['lavkoo@' . self::LATER_COMMIT]);
+        });
+
+        foreach ([self::LATER_FILE . ':999999' => 'past the end of the file at ' . self::LATER_COMMIT, 'app/Utils/NoSuchFile.php:1' => 'is not in the tree of ' . self::LATER_COMMIT] as $wrong => $fault) {
+            $this->withAReportThatCites($own . "Read here: `lavkoo:{$wrong}` VERIFIED\n", function (string $directory) use ($fault): void {
+                $report = $this->checkerOn($directory, expectedExit: 1);
+
+                $this->assertCount(1, $report['unresolved']);
+                $this->assertStringContainsString($fault, $report['unresolved'][0]);
+            });
+        }
+    }
+
+    public function test_the_commit_of_one_document_is_lent_to_no_other(): void
+    {
+        $directory = sys_get_temp_dir() . '/citations-own-' . getmypid();
+        @mkdir($directory);
+        $cites = 'Read here: `lavkoo:' . self::LATER_FILE . ':1` VERIFIED' . "\n";
+        file_put_contents($directory . '/1-own.md', 'Citations of this document are read at: `lavkoo@' . self::LATER_COMMIT . '`' . "\n\n" . $cites);
+        file_put_contents($directory . '/2-report.md', "base `lavkoo@7f42777`\n\n" . $cites);
+
+        try {
+            $report = $this->checkerOn($directory, expectedExit: 1);
+
+            $this->assertSame('pinned to 7f42777', $report['mode']);
+            $this->assertCount(1, $report['unresolved']);
+            $this->assertStringStartsWith('2-report.md: ', $report['unresolved'][0]);
+        } finally {
+            array_map('unlink', glob($directory . '/*.md') ?: []);
+            @rmdir($directory);
+        }
+    }
+
+    public function test_the_record_answers_for_no_commit_it_does_not_hold(): void
+    {
+        $path = array_key_first($this->record()['lavkooapp']['files']);
+        $commit = str_repeat('0', 40);
+
+        $this->withAReportThatCites("Citations of this document are read at: `lavkooapp@{$commit}`\n\nRead here: `lavkooapp:{$path}:1` VERIFIED\n", function (string $directory) use ($commit): void {
+            $report = $this->checkerOn($directory, expectedExit: 1, given: ['--record=' . self::RECORD]);
+
+            $this->assertCount(1, $report['unresolved']);
+            $this->assertStringContainsString("is not in the record of {$commit}", $report['unresolved'][0]);
+        });
+    }
+
     // ---- the two Flutter repositories, which this one has to be handed ----------------------------------------------------------
 
     /**
@@ -216,16 +277,18 @@ class AuditCitationsResolveTest extends TestCase
         $checkouts = $this->checkoutsBeside();
 
         foreach ($this->record() as $repository => $recorded) {
-            foreach ($recorded['files'] as $path => $lines) {
-                $this->assertSame(
-                    $lines,
-                    $this->linesAt($checkouts[$repository], $recorded['sha'], $path),
-                    $repository . ':' . $path . ' is recorded as ' . $lines . ' lines and the checkout says otherwise',
-                );
-            }
+            foreach ([$recorded['sha'] => $recorded] + ($recorded['at'] ?? []) as $commit => $reading) {
+                foreach ($reading['files'] as $path => $lines) {
+                    $this->assertSame(
+                        $lines,
+                        $this->linesAt($checkouts[$repository], (string) $commit, $path),
+                        $repository . ':' . $path . ' is recorded as ' . $lines . ' lines and the checkout says otherwise',
+                    );
+                }
 
-            foreach ($recorded['documents'] as $path) {
-                $this->assertFileExists($checkouts[$repository] . '/' . $path, 'the record names a document that is not in the checkout');
+                foreach ($reading['documents'] as $path) {
+                    $this->assertFileExists($checkouts[$repository] . '/' . $path, 'the record names a document that is not in the checkout');
+                }
             }
         }
 
@@ -320,7 +383,7 @@ class AuditCitationsResolveTest extends TestCase
         return $checkouts;
     }
 
-    /** @return array<string, array{sha: string, documents: list<string>, files: array<string, int>}> */
+    /** @return array<string, array{sha: string, documents: list<string>, files: array<string, int>, at?: array<string, array{documents: list<string>, files: array<string, int>}>}> */
     private function record(): array
     {
         $read = dirname(__DIR__, 3) . '/' . self::RECORD;

@@ -243,10 +243,10 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   alike, whatever that pull request changes. The job that answers what a given change asks of a deployment is `What this change asks of a
   deployment`. A deployment, production data, a key change, a migration on production, a real payment or a change of a live financial or
   legal rule needs the owner's separate approval (charter section 4), and **G0 is open**.
-- **The tracker counts 1,613 MET, 90 CODED and 63 MISSING of 1,766 criteria across 359 requirements** — in code 1,703 of 1,766 (96%),
-  proven 1,613 of 1,766 (91%). Printed by `count.php`; the axis-by-axis table is in
+- **The tracker counts 1,633 MET, 80 CODED and 57 MISSING of 1,770 criteria across 359 requirements** — in code 1,713 of 1,770 (97%),
+  proven 1,633 of 1,770 (92%). Printed by `count.php`; the axis-by-axis table is in
   [EXECUTIVE_ASSESSMENT.md](./EXECUTIVE_ASSESSMENT.md), refreshed by one command (`tools/refresh_executive_assessment.php`).
-- **The denominator is 1,766 and not 1,775 because NINE criteria are WITHDRAWN**, on the owner's decision of 2026-12-19
+- **The denominator is 1,770 and not 1,779 because NINE criteria are WITHDRAWN**, on the owner's decision of 2026-12-19
   ([DECISIONS.md](./DECISIONS.md)). They asked about the conflicts, stacked bases, merge order and read CI state of a set of open pull
   requests, and that set was ended on purpose by merging every pull request of this programme: nothing proves them and no work closes them.
   **The proven share rose because nine unmeetable rows left the count, not because anything was proved**, and they were NOT raised to MET —
