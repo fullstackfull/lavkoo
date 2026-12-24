@@ -34,6 +34,8 @@ class EveryRowOfTheFeatureListCarriesOneReuseClassTest extends TestCase
 
     private const READ_BY_HAND = 'docs/gcc/tools/data/reuse-classes-of-the-annex-rows.json';
 
+    private const PLACES = 'docs/gcc/tools/data/where-the-findings-of-report-04-were-read.json';
+
     private const REGISTER = 'REUSE_CLASSIFICATION_REGISTER.md';
 
     private const KEY = 'REUSE_CLASSIFICATION.md';
@@ -231,6 +233,34 @@ class EveryRowOfTheFeatureListCarriesOneReuseClassTest extends TestCase
         }
     }
 
+    /** m:1090: the places the register adds to report 04 are refused by the finding, not accepted on their word. */
+    public function test_a_finding_without_a_place_and_a_place_without_a_tag_are_refused(): void
+    {
+        $refused = [
+            'names no file, line and tag, and has no entry' => null,
+            'names no file and line' => ['at' => 'lavkoo:app/Utils/currency.php'],
+            'carries the tag ""' => ['state' => ''],
+            'is entered as UNKNOWN, which its own row does not say' => ['state' => 'UNKNOWN'],
+            'does not say what the line shows' => ['shows' => ' '],
+        ];
+
+        foreach ($refused as $why => $change) {
+            [$status, $output] = $this->runTheToolOn(
+                static function (array $data) use ($change): array {
+                    $data['rows'][0] = $change === null ? null : [...$data['rows'][0], ...$change];
+                    $data['rows'] = array_values(array_filter($data['rows']));
+
+                    return $data;
+                },
+                option: 'places',
+                file: self::PLACES,
+            );
+
+            $this->assertSame(1, $status, 'the tool accepts: ' . json_encode($change));
+            $this->assertStringContainsString('04:47 ' . $why, $output);
+        }
+    }
+
     public function test_a_reader_reaches_the_register_from_the_hub(): void
     {
         $this->assertArrayHasKey(self::REGISTER, $this->documentsReachableFromTheHub(), 'nothing a reader opens leads to the register of the classes');
@@ -352,12 +382,12 @@ class EveryRowOfTheFeatureListCarriesOneReuseClassTest extends TestCase
     }
 
     /** The same on a copy of the hand-read file that `$change` has altered, printing the register instead of writing it. */
-    private function runTheToolOn(callable $change): array
+    private function runTheToolOn(callable $change, string $option = 'data', string $file = self::READ_BY_HAND): array
     {
         $this->mutatedData ??= (string) tempnam(sys_get_temp_dir(), 'reuse-classes-');
-        $data = json_decode((string) file_get_contents($this->repositoryRoot() . '/' . self::READ_BY_HAND), true, flags: JSON_THROW_ON_ERROR);
+        $data = json_decode((string) file_get_contents($this->repositoryRoot() . '/' . $file), true, flags: JSON_THROW_ON_ERROR);
         file_put_contents($this->mutatedData, json_encode($change($data), JSON_THROW_ON_ERROR));
 
-        return $this->runTheTool('--print --data=' . escapeshellarg($this->mutatedData));
+        return $this->runTheTool("--print --{$option}=" . escapeshellarg($this->mutatedData));
     }
 }

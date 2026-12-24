@@ -25,6 +25,14 @@ What stops a merge mechanically is not this document. It is the rule for `main` 
 
 One short file for each review, with the pull requests and their heads, what changes for money or security, the evidence and its CI state, the questions the reviewer decides and an empty outcome table: [R1](reviews/R1-finance-seller-money-access.md), [R2](reviews/R2-security-gcc20-server.md), [R3](reviews/R3-security-gcc20-seller-app.md), [R4](reviews/R4-security-hotfix.md), [R5](reviews/R5-native-arabic-reader.md), [R6](reviews/R6-legal-finance-gcc-money.md). A pack is a reading guide, never an approval: its outcome table is filled only by the reviewer.
 
+## Readings that no pull request triggers
+
+| What is read | Why | The sheet | Reader | Day | Ids read | Outcome |
+|---|---|---|---|---|---|---|
+| The restricted security annexes of 12 November | They hold the detail of 222 security findings, 27 of them P0, and nobody is recorded as having read them (`m:453`) | [reading sheet](reviews/restricted-annexes-reading-sheet.md) | *nobody is named* | | | |
+
+The owner gives the annexes to the reader privately. The row is filled by the reader and by nobody else, and an empty one is not a pass.
+
 ## Who can be asked
 
 **Nobody is named, so no review has been requested.** Naming somebody is the owner's act, and no session and no CI run does it: the name goes into the "Named reviewer" column, several people of one review are separated by a semicolon, and then each of them has to approve. The repository `fullstackfull/lavkoo` has one collaborator, its owner (read from the collaborators list on 2026-11-18). In the two apps other accounts have pushed onto `main` (the customer app last on 2026-12-22, the seller app last on 2026-11-12); whether one of those people reviews anything is for the owner to say. No document in the repositories names a finance owner, a security reviewer, a native Arabic reader or a lawyer of a country. A review is requested from a person who holds the authority and whose identity is known, so the owner is asked to name one person for each role (finance, security, native Arabic reader, and a lawyer for each of the five countries); the pack is then sent to them from the pull request and the "Requested" cell is filled with the date. Until then development goes on in the other axes and every gate stays open.

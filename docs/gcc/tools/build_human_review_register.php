@@ -55,7 +55,7 @@ const AWAITING = 'بانتظار مراجعة بشرية';
  * printing, from the live tracker, on every run.
  *
  * The same insertion measured against the text key: **eleven of the fourteen survive it and three do not**, and the three are not this
- * tool's doing. `m:949` and `m:1015` (which have since left this class) and `m:1090` are in `build_blocked_list.php`'s own `READ_RATHER_THAN_MATCHED`, which is keyed BY LINE, so
+ * tool's doing. `m:949`, `m:1015` and `m:1090` (which have all since left this class) are in `build_blocked_list.php`'s own `READ_RATHER_THAN_MATCHED`, which is keyed BY LINE, so
  * after a shift those readings land on whatever criterion now sits at those lines -- one of which then enters this class carrying no
  * proposal while the three real rows fall out of it. That is the upstream table going stale, and `TheBlockedListIsWhatItsToolProducesTest`
  * already fails loudly on it with the one command that fixes it. This tool's refusal in that window is correct: the class really does hold
@@ -174,37 +174,20 @@ const PROPOSALS = [
             TEXT,
     ],
     'The restricted annex is read by someone (The public triage (' => [
-        'reviewer' => 'whoever holds the restricted annex -- and it has to exist before anyone can read it',
-        'packet' => 'NONE',
+        'reviewer' => 'a security reviewer the owner names, and gives the annexes to privately',
+        'packet' => '`docs/gcc/reviews/restricted-annexes-reading-sheet.md`',
         'proposal' => <<<'TEXT'
             Measured before being asked for: NO annex is at any path on any ref of the three repositories -- 142, 24 and 21 remote refs
             swept. The public triage carries the ids only and says each P0's detail is in an unpublished restricted annex; eight units
             of `coverage-gaps.md` each say their dossier's annex was not read or not opened.
-            So this row cannot be closed by reading. Either the annex is produced, and then read; or the row is WITHDRAWN with the
-            reason recorded, which is the owner's call and is in the owner register. There is no third answer, and writing one here
-            would be inventing a document.
+            The audit's author wrote them and gave them to nobody the repositories record, so the owner hands them to the person he names,
+            privately. That person's sheet is ready: `docs/gcc/reviews/restricted-annexes-reading-sheet.md` lists the 222 ids, the 27 that
+            carry P0 first, each with an empty cell for "closed by", "still open" and "claim withdrawn", and holds no detail of any. The
+            reading is recorded in `docs/gcc/REVIEW_GATES.md` with the reader, the day and the ids read. The row stays until then.
             TEXT,
         'disabled' => <<<'TEXT'
             Nothing ships disabled, and eight coverage-gap units say in their own words that their annex was never opened. That is the
             state of the record, not a gate.
-            TEXT,
-    ],
-    'Each finding names a file, a line and VERIFIED or INFERRED (' => [
-        'reviewer' => 'the author of the Discovery reports -- another Claude account, whose reports this track does not overwrite',
-        'packet' => 'NONE',
-        'proposal' => <<<'TEXT'
-            Measured, not sampled, by `docs/gcc/tools/check_citations.php`: in report 04, 296 table rows, of which 157 carry both a
-            `<repo>:<path>:<line>` and a VERIFIED / INFERRED / UNKNOWN tag, 21 carry a tag only and 118 carry neither. Across all twelve
-            reports and the twenty evidence annexes of Discovery-01: 7,274 rows, 2,480 with both. The rows with neither are not empty --
-            they cite an evidence annex section instead of a file.
-            Why this track must not close it: the 118 rows are another account's audit report, the collaboration rule is that another
-            agent's reports are not overwritten, and tagging them would ASSERT verified-or-inferred for findings this pass never
-            verified -- the opposite of what the criterion asks. What is needed is that author's own pass over their own rows, or their
-            written agreement that this track may tag them, naming which it verified.
-            TEXT,
-        'disabled' => <<<'TEXT'
-            Nothing is disabled. The checker is in the repository and its figure is in the row, so the shortfall is measured and
-            published rather than hidden.
             TEXT,
     ],
 ];
@@ -301,8 +284,8 @@ $register = <<<HEADER
 
     - `h:483` needs a person with a browser to read three vendors' public pages; no seller account is needed.
     - `m:451` needs the authors of the original security stages, or the holder of the restricted annex.
-    - `m:453` needs that annex to exist before anyone can read it.
-    - `m:1090` needs another Claude account's agreement about their own audit report.
+    - `m:453` needs the owner to give the annexes to a named security reviewer.
+    - `m:1090` needed another Claude account's agreement about their own audit report. It has left the class: what the report leaves out stands beside it.
 
     None of the four is a lawyer, an accountant or a translator. All four are a person who must read something this track
     cannot read for them, which is the class the list is really drawing, so the rows stay where they are.

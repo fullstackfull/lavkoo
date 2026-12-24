@@ -273,7 +273,7 @@ function commitIsHere(string $root, string $sha): bool
 /** @return list<array{repository: string, sha: string|null, path: string, from: int, to: int, document: string}> */
 function citationsIn(string $directory): array
 {
-    $pattern = '/\b(' . implode('|', REPOSITORIES) . '):([A-Za-z0-9_][A-Za-z0-9_.\/-]*\.[A-Za-z0-9]+):(\d+)(?:-(\d+))?/';
+    $pattern = '/\b(' . implode('|', REPOSITORIES) . '):((?!\/)[A-Za-z0-9_.\/-]*\.[A-Za-z0-9]+):(\d+)(?:-(\d+))?/';
     $citations = [];
 
     foreach (markdownFiles($directory) as $file) {
@@ -587,7 +587,7 @@ function rowCoverage(string $directory): array
     $both = 0;
     $tagOnly = 0;
     $neither = 0;
-    $citation = '/\b(' . implode('|', REPOSITORIES) . '):[A-Za-z0-9_][A-Za-z0-9_.\/-]*:\d+/';
+    $citation = '/\b(' . implode('|', REPOSITORIES) . '):(?!\/)[A-Za-z0-9_.\/-]+:\d+/';
 
     foreach (markdownFiles($directory) as $file) {
         $lines = file($file, FILE_IGNORE_NEW_LINES) ?: [];

@@ -10,6 +10,7 @@
                 "CLAUDE.md"
             ],
             "files": {
+                ".gitignore": 119,
                 "ANIMATION_SYSTEM_GUIDE.md": 560,
                 "README.md": 20,
                 "analysis_options.yaml": 38,
@@ -182,6 +183,23 @@
                 "test/theme_action_resolver_test.dart": 47
             },
             "at": {
+                "eedbbb8": {
+                    "documents": [],
+                    "files": {
+                        "lib/data/datasource/remote/dio/dio_client.dart": 376,
+                        "lib/features/address/domain/models/address_model.dart": 77,
+                        "lib/features/auth/domain/repositories/auth_repository.dart": 502,
+                        "lib/features/cart/controllers/cart_controller.dart": 250,
+                        "lib/features/maintenance/maintenance_screen.dart": 221,
+                        "lib/features/profile/domain/models/profile_model.dart": 109,
+                        "lib/features/splash/domain/models/config_model.dart": 1308,
+                        "lib/features/splash/screens/splash_screen.dart": 398,
+                        "lib/features/wallet/screens/add_fund_to_wallet_screen.dart": 217,
+                        "lib/utill/app_constants.dart": 413,
+                        "pubspec.yaml": 177,
+                        "test/banner_model_test.dart": 147
+                    }
+                },
                 "6fc98da3c7d774667cc6414b4bd75ff0ac0caeae": {
                     "documents": [],
                     "files": {
@@ -202,6 +220,7 @@
                 "docs/seller-center-update-study.md"
             ],
             "files": {
+                ".github/workflows/ci.yml": 93,
                 "MIGRATION.md": 223,
                 "README.md": 52,
                 "analysis_options.yaml": 44,
@@ -361,6 +380,21 @@
                 "test/version_helper_test.dart": 44
             },
             "at": {
+                "8ea0092": {
+                    "documents": [],
+                    "files": {
+                        "lib/data/datasource/remote/dio/dio_client.dart": 273,
+                        "lib/features/addProduct/domain/repository/add_product_repository.dart": 560,
+                        "lib/features/pos/controllers/offline_sales_controller.dart": 161,
+                        "lib/features/security/controllers/security_controller.dart": 288,
+                        "lib/helper/app_health_reporter.dart": 94,
+                        "lib/notification/my_notification.dart": 335,
+                        "lib/utill/app_constants.dart": 534,
+                        "pubspec.yaml": 143,
+                        "test/app_version_gate_test.dart": 47,
+                        "test/order_breakdown_contract_test.dart": 114
+                    }
+                },
                 "60b3efb438cda122e7d9d1587c6da1794468ca4e": {
                     "documents": [],
                     "files": {
