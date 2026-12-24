@@ -222,7 +222,7 @@ const UNCLASSIFIED = 'nothing of the kinds above';
  *    **That was false, read 2026-12-22**: the sixth reading below says why, and where the row is filed now.
  *  - `b:214`'s two halves are each built and tested; what the row waits on is proving them against each other end to end on one running
  *    pair, and its own words say why that cannot happen here: 70 of the 166 tables the code names are created by no migration and the
- *    baseline dump is in no ref.
+ *    baseline dump is in no ref. **Built on 2026-12-24 without that dump**: the world a test builds is copied into a file and served.
  *  - `d:382` was filed as a device because nothing had run on one. It left on 2026-12-22, raised to MET: its sentence asks for no device.
  *  - `i:660` is a wording question whose measurement is already taken: on the narrow reading the clause is true and proven, on the
  *    literal one it is false AND contradicts a criterion this tracker holds as MET. It is the tenth row of the register's
@@ -264,11 +264,7 @@ const READ_RATHER_THAN_MATCHED = [
     'e:352' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'e:353' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'e:415' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
-    'b:214' => [
-        'production data, or a schema only the deployed install has',
-        'it cannot be built from this repository alone: 70 of the 166 tables the code names are created by no migration and the'
-        . ' baseline dump is in no ref',
-    ],
+    'b:214' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'i:261' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'i:282' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'i:332' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],

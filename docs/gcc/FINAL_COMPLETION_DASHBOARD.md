@@ -59,9 +59,9 @@ could be believed.
 | the directive's list | what it holds | criteria |
 |---|---|---:|
 | **A — remaining development** | work in one of our own three repositories (0), and the criteria whose text names no blocker of any kind (0) -- every one of those has now been read, and each named a ruling of the owner's | **0** |
-| **B — verification and testing** | waiting on a CI run that reads a test already written (55), and behind a switch that ships off or a migration not yet run (0) | **55** |
+| **B — verification and testing** | waiting on a CI run that reads a test already written (56), and behind a switch that ships off or a migration not yet run (0) | **56** |
 | **C — owner decisions** | a decision that is the owner's (17), a human reviewer in law, accounting or translation (7) | **24** |
-| **D — launch and operations** | production data or the deployed schema (11), a staging or pilot host (5), a device or an app store (3), the source of an add-on this repository does not hold (1) | **20** |
+| **D — launch and operations** | production data or the deployed schema (10), a staging or pilot host (5), a device or an app store (3), the source of an add-on this repository does not hold (1) | **19** |
 | | **the four lists** | **99** |
 | | **total not MET** | **99** |
 
@@ -71,7 +71,7 @@ and that re-audit is now finished for all 99: what every axis of it found is the
 
 **List B was re-audited criterion by criterion on 2026-12-18, and it read 19.** The directive asks that a criterion not be assumed
 non-executable because an earlier report classified it so, and reading all 19 moved seven of them. Twelve say in their own words that
-a switch ships off or a migration has not run, and stay. List B is 55 today. Four name an answer only the owner can give -- an
+a switch ships off or a migration has not run, and stay. List B is 56 today. Four name an answer only the owner can give -- an
 architectural key (`a:211`), a report's layout (`d:145`), what a refund owes after a rate change (`d:241`), and what counts as a large
 refund with who may be a second approver (`g:297`). One needs a second market with a shelf in a real installation (`m:757`), which is
 the deployed install. One needed a legal reading nobody has given (`m:1015`; the examination is written since 2026-12-23). The seventh, `d:143`, said it stays CODED because the
@@ -83,7 +83,7 @@ turned out to have code left in it, and the blocked list's `closable by code` ta
 **List D was read the same way the next day, and it read 28.** One row was standing on a reason already answered: `m:979` said it
 stayed CODED on "ten undecided scopes, which no run can decide", and the register it is read from had FOUR of those the day that was
 written, not ten, and has had none since the day after, when `8fcf0495` decided all four. It was raised to MET, which is why list D is
-20. One row was in the class by a phrase that is not its blocker: `i:659` matched `real database` inside a parenthetical saying how a
+19. One row was in the class by a phrase that is not its blocker: `i:659` matched `real database` inside a parenthetical saying how a
 FIXTURE was rendered, while its own verdict waits on a device run, and it is filed as a device now. Six (`e:28`, `e:48`, `e:49`,
 `e:375`, `e:438`, `j:426`; `e:375` is MET since 2026-12-22) stay where they are and genuinely need a disposable copy of the real database -- and each ALSO waits first on
 the owner listing a market, or on E-01 or E-07, so the blocked list now names them for the one consolidated owner-decision report. (Since
@@ -112,7 +112,7 @@ proved by reverting the service and watching three of eight cases go red. The la
 nothing at all, so there is no rate in them to take out. `d:553` was NOT real: this page said the gateway refund path still reads the one
 platform settings row, which that row had already struck out itself -- "what the row still waits on is therefore not the refund". It
 waited on a real engine and on settlement, and the engine half is retired too, by the same run 49193607120 whose `Payment tests` jobs run
-`tests/Feature/MyFatoorah` against bytes identical to `origin/main`. It stays CODED on settlement alone. So read list B as 55 with
+`tests/Feature/MyFatoorah` against bytes identical to `origin/main`. It stays CODED on settlement alone. So read list B as 56 with
 one row of list A inside it, and read this page as a thing that can be wrong about a row by quoting the oldest sentence the row holds.
 `e:415` named a record error this repository could fix: it said a stated test count "is false for one of two
 counts", and it was false for BOTH. Asking PHPUnit for the count of every `ClassName (N)` claim written under `docs/` found 25 stale
@@ -151,7 +151,7 @@ batch, so the CI pass is finished; the completeness pass over the rows that were
 answers are `docs/gcc/tools/data/completeness-pass.json`; whether "requests that leave" means the paths that START
 a sale, where five do leave and each was chosen deliberately (`i:660`); and whether the seller app follows a storefront theme at all, which
 is risk R-117 (`k:413`), settled and built on 2026-12-23: it follows none. One needs production's own schema: 70 of the 166 tables the code names are
-created by no migration, and the baseline dump is in no ref, so the shape cannot be built from this repository alone (`b:214`).
+created by no migration, and the baseline dump is in no ref, so that reading said the shape cannot be built here (`b:214`); on 2026-12-24 the world of a test was served instead, and the pair runs.
 One was filed as a device (`d:382`) and is MET since 2026-12-22: its sentence asks for none. **The seventh is real code and stays** -- `i:285`, the
 vendor and seller coupon tools, which are still not given the storefront's money, and that work is in THIS repository. Each
 reclassification is anchored on a sentence quoted from the criterion itself and recorded in a tracker note, and each owner question
@@ -246,7 +246,7 @@ One list, with the effect of each, rather than a question at the end of each tas
 ## 9. What "development complete" would mean
 
 The directive's point 9 sets the conditions, and this page exists so that nobody has to guess whether they are met. They are not
-met today. What is left, in the terms of section 3: list A is 0 and list B is 55. In list A, criteria that name no blocker of the
+met today. What is left, in the terms of section 3: list A is 0 and list B is 56. In list A, criteria that name no blocker of the
 classes above: 0, and unread among them: 0. The blocked list says under `closable by code` what each one that was read still needs.
 A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and
 lists C and D are each written down in full against their owner, and not before.
