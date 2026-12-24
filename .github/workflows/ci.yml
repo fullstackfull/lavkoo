@@ -698,11 +698,15 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager --install platform-tools emulator "$PHONE_IMAGE" > /dev/null
+          # One place for the phone, named to both tools: left to themselves the first writes under ~/.config and the second reads ~/.android.
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/phones"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd --name phone --package "$PHONE_IMAGE" --device pixel_5
-          # A keyboard of its own, so that the one on screen covers no button.
-          config="$(find ~/.android ~/.config/.android -name config.ini -path '*phone.avd*' 2>/dev/null | head -1)"
-          sed -i '/^hw.keyboard=/d' "$config"
-          printf '\nhw.keyboard=yes\n' >> "$config"
+          emulator -list-avds | grep -qx phone || { echo "::error::The emulator does not see the phone that was just made."; exit 1; }
+          # A keyboard of its own, so that the one on screen covers no button, and a disk that fits beside the build.
+          config="$ANDROID_AVD_HOME/phone.avd/config.ini"
+          sed -i '/^hw.keyboard=/d; /^disk.dataPartition.size=/d' "$config"
+          printf '\nhw.keyboard=yes\ndisk.dataPartition.size=4G\n' >> "$config"
           nohup emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 \
             -dns-server 192.0.2.1 > "$RUNNER_TEMP/phone.log" 2>&1 &
           timeout 600 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 "$RUNNER_TEMP/phone.log"; exit 1; }
