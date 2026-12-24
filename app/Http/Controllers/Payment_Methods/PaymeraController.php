@@ -23,9 +23,9 @@ use Illuminate\Support\Facades\Validator;
  * currency has to be stopped here, because nothing after this place could tell. Which one the terminal takes is known to the operator alone, who records
  * it with the gateway's other settings; until then a payment goes on in any currency the platform offers Paymera for.
  *
- * Paymera's answer about a payment is known here to carry a status and a reference of its own (docs/integrations/paymera.md). It states no amount and no
- * currency that anybody has shown this code, so it is asked about one payment by the id Paymera gave that payment, and a payment it says it accepted is
- * settled at the figure it was created with.
+ * Paymera's answer about a payment is known here to carry a status and a reference of its own (docs/integrations/paymera.md). It is asked about one payment
+ * by the id Paymera gave that payment, and a payment it says it accepted is settled at the figure it was created with. Nobody has shown this code whether the
+ * answer states that figure too: where it does, under the name it was asked for by, it has to be the same.
  */
 class PaymeraController extends Controller
 {
@@ -120,9 +120,7 @@ class PaymeraController extends Controller
             'lang' => $this->lang(),
             'terminalId' => (string) $this->values->terminal_id,
 
-            'amount' => (int) round(
-                (float) $data->payment_amount
-            ),
+            'amount' => $this->figureOf(payment: $data),
 
             'callbackURL' => $callbackUrl,
             'triggerURL' => $callbackUrl,
@@ -269,6 +267,7 @@ class PaymeraController extends Controller
             return $this->concludeAnAcceptedPayment(
                 payment: $data,
                 reference: (string) (($json['Data']['rrn'] ?? '') ?: $paymeraId),
+                statedFigure: $json['Data']['amount'] ?? null,
             );
         }
 
@@ -302,17 +301,22 @@ class PaymeraController extends Controller
      * A payment Paymera says it accepted.
      *
      * It is settled in the one place that writes a payment as paid: once for a payment, and once for a reference of Paymera's. A payment whose currency
-     * this terminal does not take was taken in another, at the same figure, so it is not settled as if it had been paid: it stays open, and the line says
-     * that Paymera has the money.
+     * this terminal does not take was taken in another, at the same figure, and one at another figure is not what was asked for. Neither is settled as if it
+     * had been paid: it stays open, and the line says that Paymera has the money.
      */
-    private function concludeAnAcceptedPayment(PaymentRequest $payment, string $reference): Redirector|RedirectResponse|Application
+    private function concludeAnAcceptedPayment(PaymentRequest $payment, string $reference, mixed $statedFigure): Redirector|RedirectResponse|Application
     {
-        if (!$this->takesTheCurrencyOf(payment: $payment)) {
+        $isAnother = match (true) {
+            !$this->takesTheCurrencyOf(payment: $payment) => 'accepted, in a currency this terminal does not take',
+            $statedFigure !== null && (!is_numeric($statedFigure) || (float) $statedFigure !== (float) $this->figureOf(payment: $payment)) => 'accepted, at another figure',
+            default => null,
+        };
+        if ($isAnother !== null) {
             Log::critical('gateway.outcome_not_known', [
                 'gateway' => self::GATEWAY,
                 'payment' => $payment->id,
                 'reference' => $reference,
-                'said' => 'accepted, in a currency this terminal does not take',
+                'said' => $isAnother,
                 'says_taken' => true,
             ]);
 
@@ -331,6 +335,12 @@ class PaymeraController extends Controller
         }
 
         return $this->payment_response($payment->refresh(), $payment->is_paid ? 'success' : 'fail');
+    }
+
+    /** The figure Paymera is asked for: whole units of the terminal's currency, which is the only kind it is told. */
+    private function figureOf(PaymentRequest $payment): int
+    {
+        return (int) round((float) $payment->payment_amount);
     }
 
     /** Whether this terminal takes the currency of the payment: one the platform offers Paymera for, and the recorded one where one is. */

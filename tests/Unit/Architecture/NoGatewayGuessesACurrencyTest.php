@@ -48,13 +48,6 @@ class NoGatewayGuessesACurrencyTest extends TestCase
         'app/Services/Payments/GatewayCurrencySupport.php looks a currency up with Currency::',
     ];
 
-    /**
-     * The gateway that still writes a payment as paid itself, inside checks of its own. Every other one hands the provider's answer to
-     * App\Services\Payments\ConcludesAGatewayReturn or App\Services\Payments\SettlesAConfirmedPayment, which compares the payment, its amount and its
-     * currency, and settles once.
-     */
-    private const SETTLES_BY_ITS_OWN_HAND = ['MtnCashPaymentController.php'];
-
     /** What may stand in for a payment's own currency: the same payment's, under its other name. */
     private const OF_THE_PAYMENT_ITSELF = '/^\$(?:payment|attempt)->\w*currency\w*$/';
 
@@ -166,7 +159,8 @@ class NoGatewayGuessesACurrencyTest extends TestCase
         );
     }
 
-    public function test_a_payment_is_marked_paid_in_one_place_and_the_one_named_gateway(): void
+    /** No gateway writes a payment as paid by its own hand: its provider's answer goes to the place that compares the payment, its amount and its currency. */
+    public function test_no_gateway_marks_a_payment_paid_by_itself(): void
     {
         $found = [];
         foreach ($this->gateways() as $path => $source) {
@@ -174,9 +168,8 @@ class NoGatewayGuessesACurrencyTest extends TestCase
                 $found[] = basename($path);
             }
         }
-        sort($found);
 
-        $this->assertSame(self::SETTLES_BY_ITS_OWN_HAND, $found, 'A gateway settles through App\Services\Payments\ConcludesAGatewayReturn.');
+        $this->assertSame([], $found, 'A gateway settles through App\Services\Payments\ConcludesAGatewayReturn or App\Services\Payments\SettlesAConfirmedPayment.');
     }
 
     /**
