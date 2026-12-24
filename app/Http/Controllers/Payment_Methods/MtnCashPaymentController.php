@@ -658,14 +658,10 @@ private function normalizePhone(string $phone): ?string
 }
 
 
-/** A number no invoice of this shop has: MTN answers a second one by the state of the first. */
+/** Fourteen digits no invoice of this shop has, such as 26082915301245: MTN answers a second one by the state of the first. */
 private function generateInvoiceNumber(): int
 {
     do {
-        /*
-         * 14 digit numeric invoice.
-         * مثال: 26082915301245
-         */
         $invoice = (int) (
             now()->format('ymdHis')
             . random_int(10, 99)
