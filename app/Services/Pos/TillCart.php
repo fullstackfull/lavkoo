@@ -68,6 +68,11 @@ final class TillCart
         if (!$product) {
             return response()->json(['message' => translate('product_not_found')], 404);
         }
+        if (!SellerAppCart::namesAVariationOnTheShelf(line: $request->all(), product: $product)) {
+            return $this->counterAnswer(cartId: $cartId, panel: $panel, payload: [
+                'data' => 'custom-error', 'title' => translate('product_not_found'), 'text' => $product['name'],
+            ]);
+        }
         $colorName = $this->colorRepo->getFirstWhere(['code' => $request['color']])->name ?? null;
         if (isset($colorName)) {
             $variations['color'] = $colorName;

@@ -2563,7 +2563,7 @@ Taken on 2026-12-23 under the owner's delegation of 2026-12-20. One cart that co
 
 **Corrected without a setting, because the figures were wrong.** The seller app's till believed the coupon, its amount and its bearer from the request, counted the tax of a line once more for each unit, stored the order's tax as it was posted, wrote no tax row, converted a sale twice at a rate, refused cash equal to the figure it had shown, and sold a digital product with no variation named at its base price. It works all of these out itself now. Sales already recorded are not corrected.
 
-**What stays open.** Turning the setting on is an operator's, in the shop that wants it. The panels' own tills still sell an unknown digital variation at the base price. Whose tax a counter sale is charged when the goods stand in another market is not answered here.
+**What stays open.** Turning the setting on is an operator's, in the shop that wants it. The panels' own tills sold an unknown digital variation at the base price until 2026-12-24; they now refuse it as the app's till does (`TheTwoTillsAddALineAlikeTest`). Whose tax a counter sale is charged when the goods stand in another market is not answered here.
 
 **Proof.** `OneCartCostsOneFigureAtEveryTillTest`, `TheSellerAppsSaleIsConvertedOnceTest`, `TheSellerAppsTillTakesTheShopsOwnCouponTest`, `TheSellerAppsTillRefusesWhatItCannotSellTest`, `TheSellerAppsQuoteIsWhatItsSaleChargesTest`, `WalletDebitBoundaryCharacterizationTest`.
 
