@@ -551,6 +551,7 @@ jobs:
             tests/Unit/Ci/ActionOnSecretDetectionIsWrittenDownTest.php \
             tests/Unit/Ci/AuditCitationsResolveTest.php \
             tests/Unit/Ci/EachApprovalPrecedesTheWorkItEnablesTest.php \
+            tests/Unit/Ci/TheArabicReadingSheetHoldsEveryTextTest.php \
             tests/Unit/Ci/TheTwoLostVerifierPassesAreFinishedTest.php || status=$?
           if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
             echo "::error::TIMEOUT after 600s: not a pass and not a test failure."

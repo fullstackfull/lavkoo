@@ -3,6 +3,10 @@
 Four parts, the first three of the server and the fourth of the two Flutter apps. **Nothing here has been read by a native reader.** The outcome of that reading is recorded
 in [REVIEW_GATES.md](REVIEW_GATES.md), never here.
 
+**A reader does not read this file.** It is the record of which line came with which change, it begins at the fourteenth merge, and it names a text again for every file. What a reader
+is handed is [the sheet of the platform](reviews/R5-arabic-texts-of-the-platform.md) and [the sheet of the two apps](reviews/R5-arabic-texts-of-the-apps.md): every text from the first commit
+of the programme, once, beside its English.
+
 1. **[Merged before a reader saw it](#merged-before-a-reader-saw-it-and-frozen-here)**: the 247 lines of the thirteen pull requests that R5 names. They are on `main` now,
    and a list of what UNMERGED work adds cannot hold them -- regenerating this file today drops every one, which is how a gate nobody opened would come to read as a gate
    with nothing left in it. They are frozen here instead, exactly as the tool wrote them on 2026-11-29.
@@ -1646,6 +1650,16 @@ No reader has been given them. **When 259 is merged, delete this part and extend
 |---|---|---|
 
 
+## Held by pull request 260, a base this branch stands on
+
+These 0 lines are not on `main`. They are the lines of pull request 260, which is open, and this branch is stacked on it. They stand above the
+open-pull-requests heading because the gate of a stacked pull request asks where the lines its BASE holds are filed.
+No reader has been given them. **When 260 is merged, delete this part and extend the merged part's range over it.**
+
+| File | Key | Text |
+|---|---|---|
+
+
 ## Open pull requests
 
 Generated on 2026-12-14 by `docs/gcc/tools/list_arabic_strings.py <checkout of lavkoo>` against `main` at `1a47e320`, from the pull request refs of `lavkoo`
@@ -1666,7 +1680,7 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 71 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 260 | 0 | stacked on 259: the whole apps are walked through, on this computer and on an emulated phone |
+| 261 | 0 | stacked on 260: every Arabic text of the programme on the sheets a native reader works from |
 
 ## PR 220
 
@@ -1744,11 +1758,11 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/sa/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
 | `resources/lang/sa/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
 
-## PR 260
+## PR 261
 
 | File | Key | Text |
 |---|---|---|
-| app/Services/Storefront/AppLanguageCode.php | (no key: compared with what a shop calls the language, never shown; moved from `APILocalizationMiddleware`) | public const FAMILIES = ['ar' => ['arabic', 'العربية'], 'en' => ['english']]; |
+
 
 ## The Flutter apps
 
