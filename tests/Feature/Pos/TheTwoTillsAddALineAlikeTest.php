@@ -188,6 +188,28 @@ class TheTwoTillsAddALineAlikeTest extends PosTillTestCase
         $this->assertSame(2, (int) $this->linesOf(session('walk-in-customer-1'))[0]['quantity'], 'the line is as it was');
     }
 
+    /**
+     * A file sold in variations is worth what its variation is worth. A page older than the shelf named one that was gone, or none, and the file
+     * went onto the counter at the product's own price.
+     */
+    #[DataProvider('tills')]
+    public function test_a_file_is_added_only_with_a_variation_the_shelf_holds(string $till): void
+    {
+        $this->shelfProduct(id: 863, stock: 0, till: $till, price: 10.0, productType: 'digital');
+        DB::table('digital_product_variations')->insert(['product_id' => 863, 'variant_key' => 'Full', 'price' => 900]);
+
+        foreach ([['variant_key' => 'Trial'], ['variant_key' => ''], []] as $named) {
+            $refused = $this->actingAtTill($till)->withSession($this->sessionOfAFreshCart())
+                ->post($this->addToCartUrl($till), ['id' => 863, 'quantity' => 1] + $named);
+
+            $refused->assertOk()->assertJson(['data' => 'custom-error']);
+            $this->assertSame([], $this->linesOf(session('walk-in-customer-1')));
+        }
+
+        $added = $this->linesOf($this->addToCartAtTill($till, ['id' => 863, 'quantity' => 1, 'variant_key' => 'Full'])['cart']);
+        $this->assertSame([900.0], array_map('floatval', array_column($added, 'price')));
+    }
+
     #[DataProvider('tills')]
     public function test_more_units_than_the_shelf_holds_is_refused_with_a_zero_alike(string $till): void
     {

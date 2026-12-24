@@ -2,9 +2,14 @@
 
 namespace Tests\Feature\SalesChannels;
 
+use App\Enums\Fulfillment\ProviderCode;
 use App\Models\ChannelOrderDispatch;
 use App\Models\ExternalOrderMapping;
+use App\Models\IntegrationSetting;
 use App\Models\ProviderFulfillmentItem;
+use App\Models\ProviderProductMapping;
+use App\Services\Fulfillment\ProviderConnectionManager;
+use App\Services\Fulfillment\FulfillmentSchema;
 use App\Services\SalesChannels\Dispatch\DispatchOutcome;
 use App\Services\Shipping\OrderShippingDecision;
 use App\Services\Storefront\StorefrontCatalog;
@@ -33,6 +38,14 @@ class ChannelOrderLandsInItsMarketTest extends DispatchTestCase
     use BuildsMarketplaceOrdersOfAMarket;
 
     private const SAYS_NOTHING = ['market' => null, 'currency' => null, 'rate' => null, 'company' => null];
+
+    /** What lets a line say its carrier account, and each account keep its own list of products. */
+    private const A_CARRIERS_ACCOUNTS = [
+        '2026_12_23_100000_add_country_to_provider_credentials_and_cities',
+        '2027_01_02_100000_add_market_and_account_to_provider_fulfillment_items',
+        '2027_02_22_100000_record_the_account_a_shipment_is_sent_under',
+        '2027_02_22_100100_keep_each_accounts_lists_apart',
+    ];
 
     private const TO_SAUDI_ARABIA = ['city' => 'Riyadh', 'country' => 'SA'];
 
@@ -285,6 +298,36 @@ class ChannelOrderLandsInItsMarketTest extends DispatchTestCase
         $this->assertSame(0.0, (float) $line->line_total);
     }
 
+    /**
+     * The carrier account of a marketplace order is its market's own (`axis-m:930`): Kuwait's once Kuwait has one, with the code that account knows the
+     * product by, and the platform-wide one for the Saudi order beside it, as before.
+     */
+    public function test_a_marketplace_order_is_placed_under_the_carrier_account_of_its_market(): void
+    {
+        $this->registerEntity('KW');
+        foreach (self::A_CARRIERS_ACCOUNTS as $migration) {
+            (require database_path("migrations/{$migration}.php"))->up();
+        }
+        FulfillmentSchema::flush();
+        app()->forgetInstance(ProviderConnectionManager::class);
+        app(ProviderConnectionManager::class)->save(
+            provider: ProviderCode::TorodPoint, enabled: true, baseUrl: 'https://m5azn.ae', settings: [], secrets: [], country: 'KW',
+        );
+
+        $order = $this->placedInKuwait();
+        $refused = $this->dispatcher()->dispatch($order);
+        $this->assertSame([DispatchOutcome::BLOCKED, ['provider_mapping_not_approved']], [$refused->state, $refused->blockers], 'the platform\'s list is not Kuwait\'s');
+
+        ProviderProductMapping::where('product_id', 10)->update(['country' => 'KW', 'external_id' => 'kw-10']);
+        $kuwaiti = $this->orderMadeOf($order->refresh());
+        ProviderProductMapping::where('product_id', 10)->update(['country' => '', 'external_id' => 'ext-10']);
+        $saudi = $this->orderMadeOf($this->placedInSaudiArabia());
+
+        $kuwaitsAccount = IntegrationSetting::where('provider', ProviderCode::TorodPoint->value)->where('country', 'KW')->value('id');
+        $this->assertSame([$kuwaitsAccount, 'kw-10'], $this->accountAndCodeOf($kuwaiti));
+        $this->assertSame([IntegrationSetting::where('provider', ProviderCode::TorodPoint->value)->where('country', '')->value('id'), 'ext-10'], $this->accountAndCodeOf($saudi));
+    }
+
     public function test_the_amounts_of_a_kuwaiti_order_are_not_converted_where_riyals_are(): void
     {
         $this->registerEntity('KW');
@@ -337,6 +380,14 @@ class ChannelOrderLandsInItsMarketTest extends DispatchTestCase
     private function assertNoOrderWasMade(): void
     {
         $this->assertSame([0, 0], [DB::table('orders')->count(), DB::table('order_details')->count()]);
+    }
+
+    /** @return array{0: ?int, 1: ?string} */
+    private function accountAndCodeOf(int $orderId): array
+    {
+        $line = ProviderFulfillmentItem::where('order_id', $orderId)->sole();
+
+        return [$line->fulfillment_account_id, $line->external_product_id];
     }
 
     /** @return array{0: float, 1: float, 2: float} what the order is worth, what was paid of it, and the price of one unit of its line */

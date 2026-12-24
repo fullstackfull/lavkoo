@@ -7,7 +7,7 @@ The owner asked for this page in the final completion directive, point 6, under 
 Every figure below is counted off a file in this repository and names the file beside it. **Code completion and launch readiness are
 two different states** and are two different sections here, which is that directive's point 2.
 
-**Counted on 2026-12-19.** The heads, the CI and the pull-request counts were read at 2026-12-19T11:25Z.
+**Counted on 2026-12-24.** The heads, the CI and the pull-request counts were read at 2026-12-24T01:05Z.
 
 ---
 
@@ -45,8 +45,8 @@ allowed to open a market, and that is the state this page reports.
 | **M** | Security, tests and deployment | 63 | 308 | 276 | 12 | 20 | 93.5% | 89.6% |
 | | **total** | **359** | **1,770** | **1,671** | **55** | **44** | **97.5%** | **94.4%** |
 
-The axis furthest from done is **M (Security, tests and deployment)**, at 288 of 308 criteria in code: its open rows are the wallet and loyalty figures that wait on
-the balance-authority decision of section 7.
+The axis furthest from done is **M (Security, tests and deployment)**, at 288 of 308 criteria in code: its open rows wait on a server,
+a named reviewer or the administrator of the repository, and section 3 counts them.
 A requirement count is not a criterion count: one requirement holds several criteria, so the two columns do not divide into each other.
 
 ## 3. The four lists the directive asks for
@@ -59,11 +59,15 @@ could be believed.
 | the directive's list | what it holds | criteria |
 |---|---|---:|
 | **A — remaining development** | work in one of our own three repositories (0), and the criteria whose text names no blocker of any kind (0) -- every one of those has now been read, and each named a ruling of the owner's | **0** |
-| **B — verification and testing** | waiting on a CI run that reads a test already written (59), and behind a switch that ships off or a migration not yet run (0) | **59** |
-| **C — owner decisions** | a decision that is the owner's (17), a human reviewer in law, accounting or translation (7) | **24** |
+| **B — verification and testing** | waiting on a CI run that reads a test already written (61), and behind a switch that ships off or a migration not yet run (0) | **61** |
+| **C — owner decisions** | a decision that is the owner's (16), a human reviewer in law, accounting or translation (6) | **22** |
 | **D — launch and operations** | production data or the deployed schema (10), a staging or pilot host (5), a device or an app store (0), the source of an add-on this repository does not hold (1) | **16** |
 | | **the four lists** | **99** |
 | | **total not MET** | **99** |
+
+Since 2026-12-20 the owner's delegation answers the engineering questions, and `docs/gcc/DECISIONS.md` holds each answer. What is still the
+owner's own is section 7, and it is short. **The paragraphs below are the record of the readings of 2026-12-18 and 2026-12-19.** They tell how
+the lists came to be what they are; the table above is what they are today.
 
 **Read list A before trusting it.** `nothing of the kinds above` means the criterion's sentence names no blocker, which is the honest
 answer and not a claim that the work is waiting to be typed. The directive asks that these be re-audited rather than assumed closed,
@@ -71,7 +75,7 @@ and that re-audit is now finished for all 99: what every axis of it found is the
 
 **List B was re-audited criterion by criterion on 2026-12-18, and it read 19.** The directive asks that a criterion not be assumed
 non-executable because an earlier report classified it so, and reading all 19 moved seven of them. Twelve say in their own words that
-a switch ships off or a migration has not run, and stay. List B is 59 today. Four name an answer only the owner can give -- an
+a switch ships off or a migration has not run, and stay. List B is 61 today. Four name an answer only the owner can give -- an
 architectural key (`a:211`), a report's layout (`d:145`), what a refund owes after a rate change (`d:241`), and what counts as a large
 refund with who may be a second approver (`g:297`). One needs a second market with a shelf in a real installation (`m:757`), which is
 the deployed install. One needed a legal reading nobody has given (`m:1015`; the examination is written since 2026-12-23). The seventh, `d:143`, said it stays CODED because the
@@ -112,7 +116,7 @@ proved by reverting the service and watching three of eight cases go red. The la
 nothing at all, so there is no rate in them to take out. `d:553` was NOT real: this page said the gateway refund path still reads the one
 platform settings row, which that row had already struck out itself -- "what the row still waits on is therefore not the refund". It
 waited on a real engine and on settlement, and the engine half is retired too, by the same run 49193607120 whose `Payment tests` jobs run
-`tests/Feature/MyFatoorah` against bytes identical to `origin/main`. It stays CODED on settlement alone. So read list B as 59 with
+`tests/Feature/MyFatoorah` against bytes identical to `origin/main`. It stays CODED on settlement alone. So read list B as 61 with
 one row of list A inside it, and read this page as a thing that can be wrong about a row by quoting the oldest sentence the row holds.
 `e:415` named a record error this repository could fix: it said a stated test count "is false for one of two
 counts", and it was false for BOTH. Asking PHPUnit for the count of every `ClassName (N)` claim written under `docs/` found 25 stale
@@ -185,9 +189,9 @@ share of the original payment is the owner's question, which is the class that r
 
 | repository | what it holds | `main` | working branch | open PRs | CI |
 |---|---|---|---|---:|---|
-| [`fullstackfull/lavkoo`](https://github.com/fullstackfull/lavkoo) | backend, admin, website, the planning documents | `1684e835` (round 23, pull request 232, 2026-12-16T23:17:58Z) | `claude/r23-citations-and-the-blocked-list-grouping` at `e3a94997` | 0 | Run 50469525046, dispatched on `35431a9d`, was still IN PROGRESS when this was written: 59 success, 6 skipped, 0 failures, and one job running -- `Storefront tests, MySQL 8`, started 2026-12-19T10:04:25Z. That head carries the leak-guard fix but NOT the key-order fix, so its MySQL 8 storefront job is expected to go red on the `audit_logs` contract fixture; the head that fixes it is `e3a94997`. Run 50478176983 was dispatched on `e3a94997` at 10:48:54Z and is PENDING with zero jobs, queued behind 50469525046 by `concurrency: ci-${{ github.ref }}`. **A dispatch does not cancel a run that is already in progress.** `cancel-in-progress` in `.github/workflows/ci.yml` is `${{ github.event_name == 'pull_request' }}`, so a branch dispatch QUEUES, which is what was observed today at 10:48 against a run started at 10:04. What a newer dispatch does cancel is a run still PENDING in the same group, because GitHub holds only one. The note that stood here before -- that a dispatch cancels a run in flight, citing 50377893017 on `3c47e937` -- is not what this workflow's own configuration does, and two of the three runs it grouped with that one, 50370444209 and 50375744889, were cancelled deliberately. `e3a94997` is proved locally: the net over the 12 directories its own tool names, in two parts, 9,988 tests / 161,953 assertions and 6,192 tests / 36,309 assertions, 0 failures after the register was regenerated; ten `--check` tools at rc=0; the four revision gates at rc=0; citations unresolved 0 of 11,720 across all three repositories. `main` itself is GREEN on its own push run 49930026615 of 1684e835, read on 2026-12-18: 65 check runs, 60 success and 5 skipped. One thing to know before trusting any run id written in THIS file: they are checked by nothing. `docs/gcc/tools/collect_cited_ci_ids.php` and `tests/Unit/Ci/EveryCiIdTheTrackerCitesIsRealAndGreenTest` read `docs/gcc/tracker/*.md` only. Read a run id cited here against GitHub itself before resting anything on it. |
-| [`fullstackfull/lavkooapp`](https://github.com/fullstackfull/lavkooapp) | customer Flutter app | `e5134be2` (a direct push of 2026-12-22 (12:42 UTC, by the account that keeps the app) on top of the app-version fix 6fc98da3, which was merged on the owner's approval of 2026-12-18; pubspec 16.2.1+49) | `claude/adoring-davinci-xtmecg` at `dabe4f8a` | 1 | Run 50182388820 on cf6860fc CONCLUDED SUCCESS, read per job on 2026-12-18: all six jobs green (formatting of the changed files, analyze-whole-project, storefront-header, the secret scan, and the whole suite with the storefront switch off and on). `main` carries the identical tree -- `git diff --stat origin/claude/adoring-davinci-xtmecg HEAD` is empty -- so that proof carries across the merge. main's own push run 50373442312 on 6fc98da3 has since CONCLUDED SUCCESS and was read per job on 2026-12-18: the same six jobs green on the merge commit itself, so the merged tree is proved twice over -- once on the branch head and once on `main`. Since the push of 2026-12-22 main's head is e5134be2, and its own run 51060195307 concluded success. The working branch is at dabe4f8a (draft pull request 36), and its run 51149338439 concluded success with every job green. |
-| [`fullstackfull/lavkooappseller`](https://github.com/fullstackfull/lavkooappseller) | seller Flutter app, and GCC-20 super admin | `60b3efb4` (the app-version fix, merged on the owner's approval of 2026-12-18 as a true merge commit of f6c402b5 and fa520736; pubspec 2.0.1+4 -> 16.2.2+7) | `claude/adoring-davinci-xtmecg` at `bcfc97a5` | 0 | Run 50447881765 on `8074e712` CONCLUDED SUCCESS, read per job on 2026-12-19: all five jobs green (analyze-and-test, "No analyzer finding added", "No secret or personal data added", "The whole suite with storefronts on" and build-android). Run 50478177713 on `bcfc97a5` -- the audit-trail contract fixture, copied byte for byte from the backend's regenerated answer -- was IN PROGRESS when this was written, with three of its five jobs already green. Locally that head runs 1,199 passed / 1 skipped under `flutter test --dart-define=GCC_PLATFORM_ADMIN_ENABLED=true test/platform_admin`, and all 34 contract fixtures are byte-identical to the backend's (`cmp -s`, 0 diffs). main's own push run 50373357401 on 60b3efb4 CONCLUDED SUCCESS and was read per job on 2026-12-18: the same five jobs green on the merge commit itself, build-android included. So `test/app_version_gate_test.dart` is green on this repository's own `main`, which is what axis-k:413 said it was not. |
+| [`fullstackfull/lavkoo`](https://github.com/fullstackfull/lavkoo) | backend, admin, website, the planning documents | `1684e835` (round 23, pull request 232, 2026-12-16T23:17:58Z) | `claude/r28-arabic-reading-sheets` at `the top of the stack` | 29 | Pull requests 233 to 261 stand one on the other, and each one's base is the one below it. 234 to 237 have finished: every test job is green but the MariaDB strict-mode job of 234, which failed once, and the deployment overlay is red on every pull request by design. The runners were still working through 238 and what stands above it when this was read. Which job proves which criterion is in the tracker, never here. |
+| [`fullstackfull/lavkooapp`](https://github.com/fullstackfull/lavkooapp) | customer Flutter app | `03a0a429` (a direct push of 2026-12-23 by the account that keeps the app; it merges with the working branch without a conflict) | `claude/adoring-davinci-xtmecg` at `a9672512` | 1 | Pull request 36. Queued on this head when this was read. Here the whole suite passes with the storefront switch off and on, and the app was walked from its start to a paid order against a served world. |
+| [`fullstackfull/lavkooappseller`](https://github.com/fullstackfull/lavkooappseller) | seller Flutter app, and GCC-20 super admin | `60b3efb4` (the app-version fix, merged on the owner's approval of 2026-12-18 as a true merge commit of f6c402b5 and fa520736; pubspec 2.0.1+4 -> 16.2.2+7) | `claude/adoring-davinci-xtmecg` at `534cd36d` | 1 | Pull request 30. Queued on this head when this was read; the head before it, `9571a815`, finished with every job green (run 51424990237). Here the whole suite passes with the storefront switch off and on, and the app was walked from its login to a sale at the till against a served world. |
 
 `main` of record, as `docs/gcc/EXECUTION_STATE.md` states it: **`1684e835 — round 23, pull request [232](https://github.com/fullstackfull/lavkoo/pull/232), merged`**
 
@@ -225,28 +229,24 @@ the whole six-country body of work is written to be switched on a market at a ti
 ## 7. What the owner has to answer
 
 One list, with the effect of each, rather than a question at the end of each task. The full register with alternatives is
-`docs/gcc/OWNER_DECISION_REGISTER.md`.
+`docs/gcc/OWNER_DECISION_REGISTER.md`, and where each of the 87 owner rows stands is `docs/gcc/OWNER-DECISIONS-CLOSURE-REPORT.md`.
 
-- The balance authority (E-01): which of a market account or the customer row is the authority for a WRITE. One answer unblocks 6 MISSING criteria and the 8 wallet-currency cells.
-- The 23 P0 security rows of 222: each closed by a named change, or accepted in DEFERRED_RISKS.md with a date and a reason.
-- Two sentences whose translated sibling says the same thing, tabulated as section 2d of OWNER_DECISION_REGISTER.md: the admin panel's `emergency_contact_updated_successfully` and the seller app's `review_status_updated_successfully.`, both held by no locale, each with a sibling all seven hold. Moving them gives five and four readers their own language and costs an English reader one word each. The 33 Arabic wordings this line used to name were ANSWERED on 2026-12-15 ("Move them all"), and the other four sentences of board cards 360 and 361 are not a question at all: no held sibling says what they say, so they are among the 1,195 keys that need WORDING, which is the native reader's criterion and not a decision.
-- The live app-version floor and the store numbers. The 2026-11-23 decision is CARRIED OUT in code -- the customer ships 16.2.1+49 and the seller 16.2.2+7, both clearing the 14.1 the backend seeds -- but three things are still only the owner’s: the live `user_app_version_control` and `seller_app_version_control` of production (reading them is a production read), the store build numbers, and whether to publish either build. Nothing is submitted to a store from here.
-- The invoice series format and the moment a number is assigned (D1-03): a legal and fiscal shape, which code refuses to invent.
-- The canonical Saudi URL form (B-18): whether the Saudi root stays at / or redirects to /sa.
-- Whether the auction add-on is in scope for the six markets, or its source joins this repository (B-01, E-12).
-- A staging host, production ancestry, the characterization baseline, an external error sink: the four launch gates of G0 that no code closes.
-- The five technical questions the 2026-12-17 re-audit found standing behind MISSING criteria, each now named with its code half measured and nothing left to build: I2-09.0 (whether a point-of-sale sale is a storefront sale) and I2-09.1 (whether a stopped storefront stops a marketplace dispatch), which are all that keeps A1-13 open; G1-13 (whether a payment gateway belongs to a market), which is half of G-16; DR-1/DR-2 (encrypting stored live credentials at rest, a migration over production secrets), which is the other half; and I1-15's campaign-to-coupon join, which decides whose money a campaign spends and whose own note forbids closing it as a test gap.
+- **The form of the invoice number and the moment it is given** (`d:77`): company, year and number, or one unbroken number; at payment, when the invoice is sent, or when it is first opened. Recommended: one unbroken number for each company, given at payment, once a tax adviser of each country agrees. Built and off.
+- **Pay later: which provider, in which countries, under which company** (`d:466`, `d:467`, `d:468`). Recommended: one provider in Saudi Arabia first. Everything that needs no provider is built and off.
+- **Whether the command that keeps the first version of the Saudi legal pages may run on the authorised copy** (`i:455`), with the language, the date, the author and the approver of each page.
+- **Whether the old audit branch is moved up to `main` once pull request 233 is merged** (`m:1389`), without a forced push.
+- Optional: a written confirmation of what the merges of 2026-11-23 and pull request 232 rested on (`m:1387`).
 
 ## 8. The next 3 actions
 
-1. Read run 50646835077 to a conclusion, per job, and cite it. It is the `pull_request` run of PR 233 on head `ab9ab79b`, the head that closes GCC-20 level 2; it was QUEUED at 2026-12-20T15:55:30Z when this page was written, and the three runs before it -- 50646449854, 50646122840 and 50645355945, on `ce5af434`, `5dc088ae` and `c0f75361` -- are each `cancelled`, because every push cancels the previous head's run and GitHub keeps one run per concurrency group. A cancelled run's aggregate gate reads as a failure truthfully, so read the JOBS (`gh api repos/fullstackfull/lavkoo/actions/runs/<id>/jobs?per_page=100`) and never the run-level status. The two deployment jobs are red on every pull request BY DESIGN and were explained once at https://github.com/fullstackfull/lavkoo/pull/233#issuecomment-7875893534: do not comment again. Do not dispatch to hurry a queued run; a newer dispatch cancels it.
-2. GCC-20 LEVEL 2 IS BUILT, all six functions, end to end on 2026-12-20, and that closes the last axis-L work this track was authorised to do. The owner approved the class on 2026-12-19 («المستوى 2 فقط») and the six functions on 2026-12-20; the backend serves 25 routes under `api/platform-admin/v1` -- the 23 reads and session writes it served before, plus nine level-2 routes in place of none -- gated capability, then level, then a second factor proved minutes ago on every write, and the seller app's Super Admin shell has a tab for each. The six are L2-1 assign a support issue, L2-2 ask a seller to review stock (writes no stock), L2-3 record having SEEN an alert (silences nothing), L2-4 a note on a market's log (changes no setting), L2-5 one of three NAMED operational settings (writes no platform setting) and L2-6 the platform's decision about a shop's DELEGATED tasks (grants no permission). Each engineering call, and what each slice deliberately does NOT do, is in DECISIONS.md. What axis L still holds is seven criteria and not one of them is code this track may write: THREE are OWNER-RESERVED by the charter (the level 3 grant and its seven critical actions, the store-status switch, what pausing a store leaves working), one is the seven dual-approval actions that belong to level 3, and the rest are blocked on owner answers section 7 already carries. Level 3 is NOT authorised, and no level-2 function reaches one of its actions.
-3. Keep measuring the tracker's own claims and the shapes the tree repeats, and expect the method to return negatives. That is where every round since 25-R has found its work -- 25-R, 25-S, 25-T, 25-U, 25-V, 25-X, 25-Y, 25-Z, 25-AA, 25-AB, 25-AC, 25-AD, 25-AE, 25-AF, 25-AG, 25-AH, 25-AI, 25-AJ, 25-AL, 25-AN, 25-AO and 25-AP -- each beginning with a sentence a document asserts or an expression the tree holds more than once, and each ending in either code to write or a false sentence to correct. 25-AP is both: one arithmetic held eight times, one copy of which asked whether its divisor was zero, measured as a 500 on two live routes before anything was changed, now held once; and, in the same round, a candidate that closed with NO defect. The `explode(...)[n]` family with an index of 1 or more -- 8 direct sites in `app/` and `Modules/` -- is fully guarded: two carry `?? <default>` on the same expression (`CrossBorderRouteRateBook.php:306`, `BucketWriter.php:206`), three sit inside a `catch (Exception)` that does catch them because Laravel's `HandleExceptions::handleError` throws `ErrorException`, which extends `Exception` (the three `id_token` reads in `SocialAuthController` and `CustomerAPIAuthController`), two are the else-branch of a `Str::contains` already pinned by `AFreshTillSessionShowsAWalkInCustomerTest` (`CartService.php:703`, `POSService.php:55`), and the eighth grep hit is a docblock. Do not re-walk it. The 91 files that assign `explode(` to a variable first were not read.
+1. Read each finished CI run of the open pull requests job by job, and raise the criteria whose test passed on a named head. That is all that list B waits for.
+2. Repair what a run finds, on the branch it finds it in.
+3. The owner reviews and merges pull request 233 first, then the others in their order. Nothing here is merged, deployed or switched on without that.
 
 ## 9. What "development complete" would mean
 
 The directive's point 9 sets the conditions, and this page exists so that nobody has to guess whether they are met. They are not
-met today. What is left, in the terms of section 3: list A is 0 and list B is 59. In list A, criteria that name no blocker of the
+met today. What is left, in the terms of section 3: list A is 0 and list B is 61. In list A, criteria that name no blocker of the
 classes above: 0, and unread among them: 0. The blocked list says under `closable by code` what each one that was read still needs.
 A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and
 lists C and D are each written down in full against their owner, and not before.
@@ -259,8 +259,8 @@ remaining programming work rather than the number of MISSING criteria -- so that
 answer. 39 of the 359 read Done, None or Nothing. The other 320 read as work. They are not 320 open pieces of
 work: **260 of them sit on a card whose every criterion is already MET and proven**, which is the state 298 of the 359
 cards are in. The field was written once, during Discovery, and was never refreshed as rounds 14 to 23 merged -- 79 of those 260 name a
-pull request number or a `gcc/` or `wt/` branch, 48 distinct pull request numbers between them, and all three repositories have zero
-open pull requests (`docs/gcc/pull-request-landscape.json`), so what those 79 ask for cannot be started as written. The remaining 60
+pull request number or a `gcc/` or `wt/` branch, 48 distinct pull request numbers between them, and all three repositories had zero
+open pull requests that day (`docs/gcc/pull-request-landscape.json`), so what those 79 ask for cannot be started as written. The remaining 60
 open fields sit on the 61 cards that still hold a CODED or MISSING criterion, which is to say they belong to the 99
 criteria of section 3 -- every one of which has now been read in its own words, with no application code this track may write in any of
 them. **So the honest count of remaining programming work is the one section 3 gives, not 320.** The field is left as written, because
@@ -285,12 +285,8 @@ on the app's own branch -- the orders, returns, inventory, sellers, logistics, c
 seller-name screens, each against a backend half that was already served and already tested, and `auth/step-up`, which the export flow
 needs. So **no served Super Admin route is unreachable from the app**, and what axis L still holds is not an app-caller gap.
 
-What it does hold is seven criteria, and no code of this track closes any of them. Five are OWNER-RESERVED by the charter and say so on
-their own card: the level 2 and level 3 grants, the store-status switch, what pausing a store leaves working, and the seven dual-approval
-actions. The other two are blocked on owner answers section 7 already carries -- an alert's deep link to an entity waits on L-13's
-personal-data decision, and "the selected market propagates to exports, mutations and notifications" has its export and notification
-halves MET with its mutation half behind that same level 2/3 authorization. Axis L has 16 of its 18 cards fully MET.
-
+What it does hold is 2 criteria. One is the store-status switch of level 3, which the owner has not authorised and which stays shut. The
+other, two people for each of seven acts (`l:333`), is built since 2026-12-23 behind settings that ship off, and waits for a CI run.
 Two of axis L's `(10)` fields are the clearest small example of why that field cannot be read mechanically, and they are now stale in both
 directions. L-14 and L-17 both OPEN with the word "Done" and then name what is not done -- L-14's "What remains of L-14 is the APP half: a
 report screen per market and the file hand-off", L-17's "What is left: a seller CI run on the app half". The counter above reads both as

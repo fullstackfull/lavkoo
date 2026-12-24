@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**18 criteria hang off a decision: 17 filed under the owner class and 1 filed elsewhere while waiting on one first. They are answered by 13 questions, and every one of those is in the register today.**
+**17 criteria hang off a decision: 16 filed under the owner class and 1 filed elsewhere while waiting on one first. They are answered by 12 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -33,7 +33,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 1 | Financial decision 5: what happens when a refund takes back more points than are held | 0 |
 | 1 | Financial decision 9: how a figure summed over SIX currencies is displayed | 0 |
 | 1 | The three measured arithmetic defects, which all sit behind financial decision 1 | 0 |
-| 1 | The reserved money rules of D18 and its family | 1 |
+| 1 | The reserved money rules of D18 and its family | 0 |
 | 1 | Item 11: what a return naming no order line means | 0 |
 | 1 | Item 19: which currencies this MyFatoorah account is contracted to settle | 1 |
 | 1 | Is an order edit's RETURN a share of the original payment | 0 |
@@ -69,7 +69,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | The order in which the security set and the GCC chain are merged | 0 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 0 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 0 |
-| | **total** | **18** |
+| | **total** | **17** |
 
 ## Criteria this page maps to no question — 0
 
@@ -124,12 +124,6 @@ Register section 0.
 - `d:466` — A BNPL method is offered only where the storefront's account has it enabled for the order's currency and amoun ...
 - `d:467` — A BNPL order is created only after the provider reports an authorised payment whose amount and currency match ...
 - `d:468` — Capture, cancel and partial refund are recorded per attempt and are idempotent
-
-## The reserved money rules of D18 and its family — 1
-
-Register section 1.
-
-- `m:930` — Integrations
 
 ## Item 19: which currencies this MyFatoorah account is contracted to settle — 1
 
