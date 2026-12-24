@@ -13,6 +13,7 @@ use App\Services\Payments\Bnpl\Providers\TamaraProvider;
 use Closure;
 use DateTimeImmutable;
 use Illuminate\Http\Client\Factory as HttpFactory;
+use Illuminate\Http\Client\Request as OutgoingRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -209,6 +210,7 @@ class TamaraIsAskedInItsOwnWordsTest extends TestCase
             }
         }
 
+        Http::assertNotSent(static fn (OutgoingRequest $request): bool => str_contains($request->url(), 'elsewhere.example'));
         $this->assertCount(5, $this->logged);
         foreach ($this->logged as $line) {
             $this->assertMatchesRegularExpression('/^warning bnpl\.a_provider_gave_no_answer \{"provider":"tamara","status":(\d{3}|null)\}$/', $line);

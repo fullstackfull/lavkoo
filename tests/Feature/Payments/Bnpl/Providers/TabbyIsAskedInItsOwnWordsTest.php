@@ -10,6 +10,7 @@ use App\Services\Payments\Bnpl\BnplProviderOutcome;
 use App\Services\Payments\Bnpl\Providers\ProviderUnavailable;
 use App\Services\Payments\Bnpl\Providers\TabbyProvider;
 use Closure;
+use Illuminate\Http\Client\Request as OutgoingRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -240,6 +241,7 @@ class TabbyIsAskedInItsOwnWordsTest extends TestCase
             }
         }
 
+        Http::assertNotSent(static fn (OutgoingRequest $request): bool => str_contains($request->url(), 'elsewhere.example'));
         $this->assertCount(5, $this->logged);
         foreach ($this->logged as $line) {
             $this->assertMatchesRegularExpression('/^warning bnpl\.a_provider_gave_no_answer \{"provider":"tabby","status":(\d{3}|null)\}$/', $line);
