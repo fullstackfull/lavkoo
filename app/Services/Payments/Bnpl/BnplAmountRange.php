@@ -76,6 +76,19 @@ final class BnplAmountRange
     }
 
     /**
+     * The smallest and the largest amount on record, for a list that is asked for before there is an order; null where {@see refusalFor()} says why
+     * there are none.
+     *
+     * @return array{minimum: string, maximum: string}|null
+     */
+    public function recorded(string $gateway, string $country, string $currency): ?array
+    {
+        $limits = $this->limitsFor($gateway, $country, $currency);
+
+        return is_string($limits) ? null : ['minimum' => (string) $limits[0], 'maximum' => (string) $limits[1]];
+    }
+
+    /**
      * The recorded minimum and maximum, or the refusal that stands in their place.
      *
      * @return array{0: BigDecimal, 1: BigDecimal}|string

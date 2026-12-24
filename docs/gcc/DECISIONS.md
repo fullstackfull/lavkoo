@@ -1942,7 +1942,7 @@ Taken on 2026-12-22 under the owner's delegation of 2026-12-20. It decides nothi
 
 **How to reverse it.** Numbers: `gcc.invoice.series.enabled`. The company's lines: the legal-entity switch. The totals: `GCC_HOW_A_TOTAL_OVER_MANY_CURRENCIES_IS_PRINTED=as_today`, or no such variable. The unique key: roll back `2027_03_01_100000`, which loses no row. The money of a wallet line, the moment the e-mail's copy is made, the refusal of a shared series and the pause between two attempts at a number have no switch and are reversed by reverting the change.
 
-**What stays open beside it.** The seller app does not read the two new keys yet, so its receipt still prints the order id. The rule of (4) for a platform that converts currencies honours only the checkout's own debit, and must be widened when wallet writes stop being converted (`e:396`). A row written before its market kept its own balances carries the old mixed balance and cannot say so, which matters before a market is listed in `writes_for`.
+**What stays open beside it.** The seller app did not read the two new keys, so its receipt printed the order id; it reads and prints both since 2026-12-24. The rule of (4) for a platform that converts currencies honours only the checkout's own debit, and must be widened when wallet writes stop being converted (`e:396`). A row written before its market kept its own balances carries the old mixed balance and cannot say so, which matters before a market is listed in `writes_for`.
 
 **Proof.** `InvoiceSeriesNumberOnTheScreenTest`, `TheTillsReceiptNamesTheCompanyAndItsNumberTest`, `OneInvoiceSeriesPerCompanyTest`, `InvoiceNumberConcurrencyTest`, `ACustomersSheetPrintsEachMovementInItsOwnMoneyTest`, `AWalletMailIsWrittenInTheMoneyOfItsMovementTest`, `TheRefundPaperTotalsEachCurrencyOnItsOwnTest`.
 
@@ -3691,7 +3691,8 @@ Taken on 2026-12-24 under the owner's decision 1. The moment and the shape, whic
 
 **What is decided.** Each legal company has one sequence of its own. An order takes the next number when it is SOLD, which is when it is paid or delivered, whichever comes first, and the paper says the
 day the number was given. Only orders placed since the day the company names take one. The number stands beside the number of the order and never in its place. Its shape is `{series}-{number:6}`, or
-the company's own where its country asks for another. A number that was given stays, whatever changes after it, and a table that holds numbers cannot be rolled back.
+the company's own where its country asks for another. A number that was given stays, whatever changes after it, and a table that holds numbers cannot be rolled back. Every copy of the paper prints it,
+the receipt of the seller app among them.
 
 **Refused, and why.** Giving the number to whoever opens an invoice first, as it was: an order that was never sold took a number, and so did a customer's old invoice. Numbering at the placing of an order:
 most cancelled orders would leave a hole. Numbering the past: customers and tax files hold those papers. One sequence for the platform: the companies are separate sellers.
@@ -3705,7 +3706,7 @@ most cancelled orders would leave a hole. Numbering the past: customers and tax 
 before the switch is turned on, and electronic invoicing is built for no country.
 
 **Proof.** `InvoiceSeriesNumberTest`, `InvoiceSeriesNumberOnTheScreenTest`, `TheInvoicesNobodyOpensAreNumberedTest`, `TheTillsReceiptNamesTheCompanyAndItsNumberTest`, and
-`InvoiceNumberConcurrencyTest` with two processes on MySQL 8 and MariaDB.
+`InvoiceNumberConcurrencyTest` with two processes on MySQL 8 and MariaDB; in the seller app, `test/the_till_receipt_names_the_company_that_sold_test.dart`.
 
 ### A customer pays later through Tabby or Tamara, on the account of the company that sells (`d:466`, `d:467`, `d:468`, decisions 2 to 4)
 
@@ -3714,7 +3715,8 @@ companies are those that have a contract.
 
 **What is decided.** Two adapters stand under the platform's half, one for each provider, each speaking through the credentials of the account of the company that sells. An operator opens an account for
 a country in the panel, records on it what the provider agreed to (the currency, the smallest and the largest order, who confirmed it, when and under which reference), and switches that account on.
-Until all of it is there the method is offered to nobody, and the page names the first thing that is missing. An order is placed only once the provider itself has said that the amount and the currency of
+Until all of it is there the method is offered to nobody, and the page names the first thing that is missing. The customer app is told the methods of its storefront in a list of their own, each with the
+orders it is for, and draws them on the checkout of an order alone: a wallet is never topped up on credit. An order is placed only once the provider itself has said that the amount and the currency of
 that very payment are authorised. A capture, a cancellation and a refund, in part or in whole, are each asked once: an answer that never came is looked up and not asked again.
 
 **Refused, and why.** The master mode and the choice between test and live as switches of the panel: turning the mode off closes the address the provider reports to while promises are in flight, and test or
@@ -3729,7 +3731,8 @@ connection or a conflict as a refusal: money that moved would be asked for again
 descriptions and proved against those answers imitated, and no payment has been made through either.
 
 **Proof.** `AnOrderIsPaidLaterThroughEitherProviderTest`, `TabbyIsAskedInItsOwnWordsTest`, `TamaraIsAskedInItsOwnWordsTest`, `WhatAProviderConfirmedDecidesWhatItsAccountTakesTest`,
-`WhatAProviderTookByItselfIsOnRecordTest`, and the other classes of `tests/Feature/Payments/Bnpl`.
+`WhatAProviderTookByItselfIsOnRecordTest`, `TheAppIsToldTheWaysToPayLaterTest`, and the other classes of `tests/Feature/Payments/Bnpl`; in the customer app,
+`test/an_order_is_paid_later_from_the_app_test.dart`.
 
 ### A payment is charged in the customer's currency or in the market's, and in no third (`d:811`, D2-V1, decision 5)
 
