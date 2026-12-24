@@ -123,7 +123,7 @@ const ANSWERED_BY = [
     // `e:28`, `e:48`, `e:49`, `e:438`, `j:426` and `j:427` left on 2026-12-23: a switched-off behaviour is proved by its own test (the rule of
     // 2026-11-22), and theirs are written and wait for a CI run. Listing a country stays the owner's; no criterion hangs off it.
     // `h:484` and `h:365` left on 2026-12-23: both were settled under the owner's delegation and wait for a CI run.
-    'h:189' => 'tax-regime',
+    // `h:189` and `m:688` left on 2026-12-23: the shop names the tax it charges, which needs no answer to Q-11; the answer itself is a reviewer's and is entered per route.
     'i:455' => 'legal-versions',
     'i:861' => 'retention',
     'k:318' => 'seller-version',
@@ -139,7 +139,6 @@ const ANSWERED_BY = [
     'm:376' => 'branch-protection',
     'm:450' => 'security-annex',
     'm:452' => 'security-annex',
-    'm:688' => 'tax-regime',
     'm:930' => 'd18',
     'm:1387' => 'authorization-branches',
     'm:1389' => 'audit-branch',

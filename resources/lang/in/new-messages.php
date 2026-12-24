@@ -695,4 +695,11 @@ return [
 	'visitors_can_look_at_it_and_it_sells_nothing_until_it_is_activated' => 'विज़िटर इसे देख सकते हैं, लेकिन सक्रिय होने तक यह कुछ नहीं बेचता।',
 	'our_other_stores' => 'हमारे अन्य स्टोर',
 	'this_database_change_was_not_rehearsed_on_a_copy_so_it_was_not_run' => 'डेटाबेस के इस बदलाव का पूर्वाभ्यास प्रति पर नहीं हुआ, इसलिए इसे चलाया नहीं गया:',
+	'sold_from' => 'यहाँ से बेचा गया',
+	'no_tax_is_charged_on_this_order' => 'इस ऑर्डर पर कोई कर नहीं लिया जाता।',
+	'this_tax_is_included_in_the_prices' => 'यह कर कीमतों में शामिल है।',
+	'this_tax_is_added_to_the_prices' => 'यह कर कीमतों में जोड़ा जाता है और कुल राशि में है।',
+	'the_tax_of_a_delivery_to_this_country_has_not_been_confirmed' => 'इस देश में डिलीवरी पर कौन-सा कर लगता है, इसकी पुष्टि नहीं हुई है।',
+	'shipping_tax_of_this_route_is_not_confirmed' => 'यह ऑर्डर अभी इस देश में नहीं भेजा जा सकता, क्योंकि इसके कर की पुष्टि नहीं हुई है।',
+	'shipping_no_carrier_is_chosen_for_these_goods' => 'इन वस्तुओं को दूसरे देश ले जाने के लिए कोई वाहक तय नहीं है।',
 ];

@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\BuildsAddressSchema;
 use Tests\Support\BuildsApiAddressSchema;
+use Tests\Support\NamesACarrierAcrossTheBorder;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
 
@@ -42,6 +43,7 @@ class ABuyerOutsideEveryMarketIsJudgedByTheirAddressTest extends TestCase
 {
     use BuildsAddressSchema;
     use BuildsApiAddressSchema;
+    use NamesACarrierAcrossTheBorder;
     use RestoresLanguageFiles;
 
     private const ELIGIBLE_DESTINATION = 'Kuwait';
@@ -95,7 +97,9 @@ class ABuyerOutsideEveryMarketIsJudgedByTheirAddressTest extends TestCase
         $this->openTheBorderTo(self::ELIGIBLE_CODE);
         $this->theProductMayGoTo(self::ELIGIBLE_CODE);
 
-        $this->placeOrderFor($this->aBuyer(), to: self::ELIGIBLE_DESTINATION)->assertOk();
+        $buyer = $this->aBuyer();
+        $this->aCarrierTakesTheGoodsTo(self::ELIGIBLE_CODE);
+        $this->placeOrderFor($buyer, to: self::ELIGIBLE_DESTINATION)->assertOk();
 
         self::assertSame(1, DB::table('orders')->count(), 'the delivery address is eligible, so the sale goes through');
     }
@@ -131,7 +135,9 @@ class ABuyerOutsideEveryMarketIsJudgedByTheirAddressTest extends TestCase
             DB::table('orders')->delete();
             DB::table('order_details')->delete();
 
-            $this->placeOrderFor($this->aBuyer(), to: self::ELIGIBLE_DESTINATION, naming: $marketTheBuyerNames)
+            $buyer = $this->aBuyer();
+            $this->aCarrierTakesTheGoodsTo(self::ELIGIBLE_CODE);
+            $this->placeOrderFor($buyer, to: self::ELIGIBLE_DESTINATION, naming: $marketTheBuyerNames)
                 ->assertOk();
 
             self::assertSame(

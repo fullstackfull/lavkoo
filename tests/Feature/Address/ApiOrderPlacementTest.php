@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\NamesACarrierAcrossTheBorder;
 
 /**
  * The mobile app places orders with a saved address by its id. Every id is the customer's own, or the order is refused before an
@@ -21,6 +22,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 class ApiOrderPlacementTest extends ApiAddressTestCase
 {
+    use NamesACarrierAcrossTheBorder;
     private const COD = '/api/v1/customer/order/place';
 
     private const OFFLINE = '/api/v1/customer/order/place-by-offline-payment';
@@ -251,6 +253,7 @@ class ApiOrderPlacementTest extends ApiAddressTestCase
         $this->putOneProductInTheCart($customer->id);
         $this->openTheBorderTo('KW');
         $this->permitTheProductAbroad('KW');
+        $this->aCarrierTakesTheGoodsTo('KW');
         $this->openTheDutyRules(['SA:KW' => ['percentage' => 5, 'payer' => 'buyer_on_delivery']]);
 
         $shown = $this->asCustomer($customer)->getJson('/api/v1/cart/customs-duty?address_id=' . $address->id)->assertOk();

@@ -331,7 +331,7 @@
   {
    "row": "h:189",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: taxregime. Waits outside the repositories for a tax reading for each route."
+   "outcome": "Built, waiting for a CI run: taxregime. Waits outside the repositories for a tax reading for each route."
   },
   {
    "row": "h:213",
@@ -686,7 +686,7 @@
   {
    "row": "m:688",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: taxregime. Waits outside the repositories for a carrier and a tax reading for each route."
+   "outcome": "Built, waiting for a CI run: taxregime. Waits outside the repositories for a carrier and a tax reading for each route."
   },
   {
    "row": "m:712",

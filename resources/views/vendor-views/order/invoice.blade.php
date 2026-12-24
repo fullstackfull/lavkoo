@@ -857,6 +857,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                                                 class="text-dark">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['taxTotal']), currencyCode: getCurrencyCode()) }}</span>
                                         </td>
                                     </tr>
+                                    @include('partials.order._kept-tax-row', ['order' => $order])
                                     @if($order->order_type == 'default_type' && $order?->is_shipping_free != 1)
                                         <tr>
                                             <td class="px-2 pt-1 pb-1 text-left">{{ translate('shipping_Fee') }}</td>

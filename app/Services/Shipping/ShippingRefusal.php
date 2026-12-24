@@ -44,6 +44,12 @@ final class ShippingRefusal
     /** H1-09: nobody has written a duty rule for this route, and a duty that cannot be determined is not a duty of zero. */
     public const DUTY_NOT_QUOTED = 'shipping_duty_could_not_be_determined';
 
+    /** h:189: no named reviewer has recorded that the tax in the total is the one this route carries. */
+    public const TAX_NOT_CONFIRMED = 'shipping_tax_of_this_route_is_not_confirmed';
+
+    /** m:688: the goods have no carrier, so none could be judged fit for the route. */
+    public const NO_CARRIER_CHOSEN = 'shipping_no_carrier_is_chosen_for_these_goods';
+
     /** H1-05: the carrier of this line has no approved mapping for the destination city, so it cannot deliver there. */
     public const NO_CARRIER_SERVES_THIS_CITY = 'shipping_no_carrier_serves_this_city';
 

@@ -21,6 +21,7 @@ trait SellsWithLegalTextsAtTheCheckout
     use BuildsStorefrontCatalog;
     use BuildsStorefrontLegalDocuments;
     use KeepsOrderDebugLogClean;
+    use OffersOneGateway;
 
     protected const OFFLINE_METHOD = 1;
 

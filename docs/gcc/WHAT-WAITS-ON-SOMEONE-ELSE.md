@@ -7,7 +7,7 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-75 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+77 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
@@ -18,10 +18,10 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 65 |
+| a CI run reading a test already written | 67 |
 | the source of an add-on this repository does not hold | 1 |
 | production data, or a schema only the deployed install has | 12 |
-| a decision that is the owner's | 23 |
+| a decision that is the owner's | 21 |
 | a human reviewer (legal, accounting, translation) | 9 |
 | a device, an app store or a signed build | 4 |
 | a staging or pilot environment | 5 |
@@ -62,7 +62,7 @@ its date.
 - names a criterion now MET: `a:211` `a:234` `a:576` `a:734` `a:779` `a:780` `b:29` `b:363` `b:404` `b:52` `c:353` `d:144` `d:360` `d:383` `d:424` `d:614` `e:375` `e:397` `e:437` `f:47` `g:254` `g:255` `g:299` `g:341` `g:342` `h:105` `i:113` `i:137` `i:285` `i:589` `i:660` `i:683` `l:332` `m:1172` `m:1193` `m:1259` `m:1303` `m:1412` `m:24` `m:308` `m:427` `m:541` `m:618` `m:780` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
-## a CI run reading a test already written — 65
+## a CI run reading a test already written — 67
 
 - `axis-a-six-country-base-and-customer-identity.md:62` — An operator opens or closes one market without editing code and without touching the others -- **closing** is met outright: `gcc:storefront:state ...
 - `axis-a-six-country-base-and-customer-identity.md:430` — An operator can switch each market on and off separately
@@ -90,6 +90,7 @@ its date.
 - `axis-e-wallets-loyalty-and-financial-records.md:415` — A ledger chain and a settlement are keyed by seller, legal entity and currency
 - `axis-e-wallets-loyalty-and-financial-records.md:438` — The credit goes to the wallet of the market where it was made
 - `axis-g-admin-panel-and-staff-permissions.md:298` — Withdrawal and payout approvals, wallet adjustments and coupon changes are checked against the employee's country or entity
+- `axis-h-shipping-and-integrations.md:189` — A cross-border order shows which tax applies and the duty, or that the buyer pays it on delivery, before payment -- the DUTY half is done and proven ...
 - `axis-h-shipping-and-integrations.md:365` — noon listings are read into the product-mapping table so they can be linked -- **blocked by what noon publishes, which this criterion assumed away.** ...
 - `axis-h-shipping-and-integrations.md:484` — An Amazon account with several marketplaces writes price, stock and shipment confirmation to the marketplace of the listing
 - `axis-h-shipping-and-integrations.md:715` — The map separates code in main, legacy pull-request state and production state (same table: columns (a) code in main, (b) legacy PR, (c) production ...
@@ -124,6 +125,7 @@ its date.
 - `axis-l-gcc-20-super-admin.md:333` — Payment account, settlement destination, legal policy publication, stock release, permission change, large refund and integration toggle each need ...
 - `axis-m-security-tests-and-deployment.md:430` — Production changes use no direct SQL: only by-path data migrations and read-only SQL
 - `axis-m-security-tests-and-deployment.md:451` — The mapping from SEC id to the thing that closed it exists
+- `axis-m-security-tests-and-deployment.md:688` — A cross-border order keeps source storefront inventory and seller; provider chosen by eligibility; tax, import and export applied
 - `axis-m-security-tests-and-deployment.md:757` — Stock pools, publications and the own-warehouse authority are per country; two countries' accounts publishing one SKU never exceed each stock
 - `axis-m-security-tests-and-deployment.md:758` — Channel orders land in the right country's inventory and follow the sale rule
 - `axis-m-security-tests-and-deployment.md:883` — Each step can be rolled back and recovered, and the ALTER does not lock a large products table on MariaDB 11.4.2
@@ -149,7 +151,7 @@ its date.
 - `axis-m-security-tests-and-deployment.md:998` — No migration is created and run on live data
 - `axis-m-security-tests-and-deployment.md:1152` — No migration has run on a real database
 
-## a decision that is the owner's — 23
+## a decision that is the owner's — 21
 
 - `axis-d-orders-checkout-and-payments.md:77` — The invoice is numbered per entity, with Saudi order numbers unchanged
 - `axis-d-orders-checkout-and-payments.md:466` — A BNPL method is offered only where the storefront's account has it enabled for the order's currency and amount range
@@ -157,7 +159,6 @@ its date.
 - `axis-d-orders-checkout-and-payments.md:468` — Capture, cancel and partial refund are recorded per attempt and are idempotent
 - `axis-d-orders-checkout-and-payments.md:811` — No payment path falls back to USD or to the first active currency
 - `axis-e-wallets-loyalty-and-financial-records.md:396` — The four wallet writers apply one conversion, with no double conversion
-- `axis-h-shipping-and-integrations.md:189` — A cross-border order shows which tax applies and the duty, or that the buyer pays it on delivery, before payment -- the DUTY half is done and proven ...
 - `axis-i-marketing-policies-and-operations.md:455` — The Saudi baseline pages exist as SA version 1 with their dates
 - `axis-i-marketing-policies-and-operations.md:861` — Each historical table (the audit trail, the ledgers, the stock movements and the orders) has a recorded period for which it is kept, and no job ...
 - `axis-k-flutter-seller-app.md:413` — Shop banner and logo rules in registration and shop update do not depend on the single global active_theme
@@ -170,7 +171,6 @@ its date.
 - `axis-m-security-tests-and-deployment.md:376` — main requires a PR, the CI checks and no force push in each repository
 - `axis-m-security-tests-and-deployment.md:450` — Each P0 of the security triage is closed by a named pull request with a test, or accepted by the owner
 - `axis-m-security-tests-and-deployment.md:452` — The owner's accepted risks are recorded as accepted
-- `axis-m-security-tests-and-deployment.md:688` — A cross-border order keeps source storefront inventory and seller; provider chosen by eligibility; tax, import and export applied
 - `axis-m-security-tests-and-deployment.md:930` — Integrations
 - `axis-m-security-tests-and-deployment.md:1387` — Each owner approval precedes the work it enables
 - `axis-m-security-tests-and-deployment.md:1389` — README, STATUS and CLAUDE.md no longer contradict the charter, and the audit branch says the same

@@ -106,6 +106,8 @@ class CheckoutCustomsQuoteTest extends TestCase
         $this->aLine(price: 100.0);
 
         $this->assertNull($this->quote(destination: self::HOME));
+        $this->assertNull($this->quote(destination: 'Saudi Arabia'), 'an address keeps the name of its country and not its code');
+        $this->assertNotNull($this->quote(destination: 'Kuwait'));
     }
 
     /** Nor does the basket of a second shop in the country it delivers to: it is another storefront, and no other country. */

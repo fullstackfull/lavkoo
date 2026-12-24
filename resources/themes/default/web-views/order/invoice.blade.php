@@ -937,6 +937,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                                             <span class="text-dark">{{ webCurrencyConverter(amount: $orderTotalPriceSummary['taxTotal']) }}</span>
                                         </td>
                                     </tr>
+                                    @include('partials.order._kept-tax-row', ['order' => $order])
                                     <tr>
                                         <td colspan="2" class="border-bottom px-2 pb-2"></td>
                                     </tr>

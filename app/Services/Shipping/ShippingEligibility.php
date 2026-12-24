@@ -25,6 +25,8 @@ use Illuminate\Support\Facades\Schema;
  *    carrier that covers the route never overrides it, which is why it is asked separately and not behind the carrier check.
  *  - {@see CustomsDuty} -- can the duty on this route be determined at all. Only while duty is `strict`: a route nobody has written a
  *    rule for is refused rather than charged zero, because a zero is an answer and nobody may give it without a rule.
+ *  - {@see CrossBorderTax} -- has a reviewer confirmed the tax that is in the total. Only while it is `strict`, and only BEFORE payment: an order that was
+ *    taken keeps the tax it was shown, and a parcel already paid for is not held because a reading was withdrawn.
  *
  * **With the switch off it answers `local` and allowed, always**, so every surface behaves exactly as it does today and the Saudi platform
  * is untouched. That is not a shortcut: a platform serving one country has no cross-border question to answer, and the switch is what says
@@ -36,6 +38,10 @@ use Illuminate\Support\Facades\Schema;
  */
 final class ShippingEligibility
 {
+    public function __construct(private readonly CrossBorderTax $tax)
+    {
+    }
+
     public static function isOn(): bool
     {
         return (bool) config('gcc.shipping.cross_border.enabled');
@@ -52,7 +58,38 @@ final class ShippingEligibility
             return EligibilityDecision::local();
         }
 
-        return $this->decideFor(lines: $this->linesOf($cartGroupIds), destination: $destination, cityId: $cityId);
+        $lines = $this->linesOf($cartGroupIds);
+
+        return $this->refusedForItsTax(
+            decision: $this->decideFor(lines: $lines, destination: $destination, cityId: $cityId),
+            lines: $lines,
+            destination: $destination,
+        );
+    }
+
+    /**
+     * The same decision, with the tax of the route among the reasons where nobody has confirmed it.
+     *
+     * @param list<object> $lines
+     */
+    private function refusedForItsTax(EligibilityDecision $decision, array $lines, ?string $destination): EligibilityDecision
+    {
+        if (CrossBorderTax::mode() !== CrossBorderTax::MODE_STRICT || !$decision->isCrossBorder()) {
+            return $decision;
+        }
+
+        foreach (collect($lines)->groupBy(static fn (object $line): string => (string) $line->source) as $source => $linesOfOneMarket) {
+            $quote = $this->tax->quoteFor(
+                source: self::country((string) $source) ?? StorefrontResolver::fromConfig()->defaultCountry(),
+                destination: $destination,
+                productIds: $linesOfOneMarket->pluck('product_id')->unique()->values()->all(),
+            );
+            if ($quote !== null && !$quote->confirmed) {
+                return EligibilityDecision::refused(kind: $decision->kind, reasons: [...$decision->reasons, ShippingRefusal::TAX_NOT_CONFIRMED]);
+            }
+        }
+
+        return $decision;
     }
 
     /**
@@ -100,6 +137,11 @@ final class ShippingEligibility
             $regulated = $gate->refusalFor(productId: $line->product_id, source: $source, destination: $to);
             if ($regulated !== null) {
                 $reasons[] = $regulated;
+            }
+
+            // m:688: goods that somebody has to carry across a border need a carrier to be judged; the shop's own delivery stays inside its country.
+            if ($line->provider === null && $line->product_type !== 'digital') {
+                $reasons[] = ShippingRefusal::NO_CARRIER_CHOSEN;
             }
 
             if ($line->provider !== null && !ProviderRouteSupport::serves((string) $line->provider, $source, $to)) {
@@ -184,6 +226,7 @@ final class ShippingEligibility
         $columns = ['order_details.product_id as product_id'];
         $columns[] = $hasMarket ? 'products.' . StorefrontCatalog::COLUMN . ' as source' : DB::raw('NULL as source');
         $columns[] = $hasProvider ? 'products.fulfillment_provider as provider' : DB::raw('NULL as provider');
+        $columns[] = Schema::hasColumn('products', 'product_type') ? 'products.product_type as product_type' : DB::raw('NULL as product_type');
 
         return DB::table('order_details')
             ->join('products', 'products.id', '=', 'order_details.product_id')
@@ -256,6 +299,7 @@ final class ShippingEligibility
         $columns = ['carts.product_id as product_id'];
         $columns[] = $hasMarket ? 'products.' . StorefrontCatalog::COLUMN . ' as source' : DB::raw('NULL as source');
         $columns[] = $hasProvider ? 'products.fulfillment_provider as provider' : DB::raw('NULL as provider');
+        $columns[] = Schema::hasColumn('products', 'product_type') ? 'products.product_type as product_type' : DB::raw('NULL as product_type');
 
         return StorefrontCatalog::restrictJoinedProducts(query: $query)->get($columns)->all();
     }

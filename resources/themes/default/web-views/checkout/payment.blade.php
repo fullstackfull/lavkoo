@@ -14,6 +14,7 @@
                     <div class="px-3 px-md-0">
                         @include('web-views.partials._checkout-steps', ['step' => 3])
                         @include('web-views.partials._customs-duty-notice')
+                        @include('web-views.partials._order-tax-notice')
                     </div>
                     <div class="card mt-3">
                         <div class="card-body p-0">

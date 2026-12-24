@@ -6837,4 +6837,11 @@ ____________________________________________________on_search_engines_and_see_th
 	'visitors_can_look_at_it_and_it_sells_nothing_until_it_is_activated' => 'يستطيع الزوار تصفحه، ولا يبيع شيئًا حتى يُفعَّل.',
 	'our_other_stores' => 'متاجرنا الأخرى',
 	'this_database_change_was_not_rehearsed_on_a_copy_so_it_was_not_run' => 'لم يُجرَّب هذا التغيير في قاعدة البيانات على نسخة منها، لذلك لم يُنفَّذ:',
+	'sold_from' => 'يُباع من',
+	'no_tax_is_charged_on_this_order' => 'لا تُحتسب ضريبة على هذا الطلب.',
+	'this_tax_is_included_in_the_prices' => 'هذه الضريبة مشمولة في الأسعار.',
+	'this_tax_is_added_to_the_prices' => 'تُضاف هذه الضريبة إلى الأسعار وهي ضمن الإجمالي.',
+	'the_tax_of_a_delivery_to_this_country_has_not_been_confirmed' => 'لم يُؤكَّد بعد أيّ ضريبة تنطبق على التوصيل إلى هذا البلد.',
+	'shipping_tax_of_this_route_is_not_confirmed' => 'لا يمكن إرسال هذا الطلب إلى هذا البلد بعد، لأن ضريبته لم تُؤكَّد.',
+	'shipping_no_carrier_is_chosen_for_these_goods' => 'لا توجد شركة شحن محدَّدة لنقل هذه البضاعة إلى بلد آخر.',
 ];

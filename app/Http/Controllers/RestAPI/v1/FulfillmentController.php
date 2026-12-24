@@ -46,6 +46,9 @@ class FulfillmentController extends Controller
      * request. An address that is not theirs reads as no destination at all, so there is nothing to quote and nothing to say -- refusing
      * an order whose destination is unknown is the engine's job, which it already does.
      *
+     * `order_tax` names the tax that is in the total of a basket that crosses a border (h:189), and is null for every other one and while the naming is off. An app
+     * that does not know it reads the duty as before.
+     *
      * `amount` and `basis` are numbers, and PHP writes a whole float without its decimal point, so 5.0 goes out as `5`: a client reads
      * them as numbers rather than assuming a decimal.
      */
@@ -60,11 +63,19 @@ class FulfillmentController extends Controller
             ->whereKey($request['address_id'])
             ->value('country');
 
-        $quote = $quotes->forCart(CartManager::get_cart_group_ids(request: $request, type: 'checked'), $destination);
+        $cartGroupIds = CartManager::get_cart_group_ids(request: $request, type: 'checked');
+        $quote = $quotes->forCart($cartGroupIds, $destination);
         $notice = $quote?->noticeKey();
+        $tax = $quotes->taxOfTheCart($cartGroupIds, $destination);
 
         return response()->json([
             'customs_duty' => $quote === null ? null : $quote->toArray() + ['notice' => $notice === null ? null : translate($notice)],
+            'order_tax' => $tax === null ? null : $tax->toArray() + [
+                'rates_in_words' => $tax->ratesInWords(),
+                'sold_from' => translate('sold_from') . ': ' . $tax->seller(),
+                'standing' => $tax->standing(),
+                'notice' => $tax->notice(),
+            ],
         ], 200);
     }
 

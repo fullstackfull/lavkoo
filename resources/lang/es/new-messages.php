@@ -8121,4 +8121,11 @@ return [
 	'visitors_can_look_at_it_and_it_sells_nothing_until_it_is_activated' => 'Los visitantes pueden verla, pero no vende nada hasta que se active.',
 	'our_other_stores' => 'Nuestras otras tiendas',
 	'this_database_change_was_not_rehearsed_on_a_copy_so_it_was_not_run' => 'Este cambio de la base de datos no se ensayó en una copia, por lo que no se ejecutó:',
+	'sold_from' => 'Vendido desde',
+	'no_tax_is_charged_on_this_order' => 'No se cobra ningún impuesto en este pedido.',
+	'this_tax_is_included_in_the_prices' => 'Este impuesto está incluido en los precios.',
+	'this_tax_is_added_to_the_prices' => 'Este impuesto se suma a los precios y está en el total.',
+	'the_tax_of_a_delivery_to_this_country_has_not_been_confirmed' => 'No se ha confirmado qué impuesto corresponde a un envío a este país.',
+	'shipping_tax_of_this_route_is_not_confirmed' => 'Este pedido aún no puede enviarse a este país porque su impuesto no se ha confirmado.',
+	'shipping_no_carrier_is_chosen_for_these_goods' => 'Estos productos no tienen un transportista que los lleve a otro país.',
 ];

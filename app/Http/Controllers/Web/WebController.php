@@ -610,6 +610,11 @@ class WebController extends Controller
                 'activeMinimumMethods' => count($availablePaymentMethod) > 0,
                 // What the customer is told about customs duty before they pay (H1-09). Null on every order that crosses no border.
                 'customsDuty' => $this->customsDutyQuote($request),
+                // And which tax is in the total of such an order (h:189). Null on every other order, and while the naming is off.
+                'orderTax' => app(CheckoutCustomsQuote::class)->taxOfTheCart(
+                    CartManager::get_cart_group_ids(request: $request, type: 'checked'),
+                    $this->destinationOfThisCheckout()?->country,
+                ),
                 // Read here and not from `web_config`, which is built before the request's storefront is known.
                 'acceptedDocuments' => $this->storefrontLegalPages->textsOfTheCheckout(pages: fn () => $this->cacheBusinessPagesTable()),
             ]);

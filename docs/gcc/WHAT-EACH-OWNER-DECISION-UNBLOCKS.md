@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**24 criteria hang off a decision: 23 filed under the owner class and 1 filed elsewhere while waiting on one first. They are answered by 17 questions, and every one of those is in the register today.**
+**22 criteria hang off a decision: 21 filed under the owner class and 1 filed elsewhere while waiting on one first. They are answered by 16 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -24,7 +24,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 0 | Branch protection on `main` in all three repositories | 3 |
 | 0 | The seller app's live `seller_app_version_control` value | 1 |
 | 0 | Q-09 and Q-33: which BNPL provider, in which markets, on whose merchant account | 3 |
-| 0 | Q-11 and Q-13: which tax regime a cross-border sale is under, and the duty amounts | 2 |
+| 0 | Q-11 and Q-13: which tax regime a cross-border sale is under, and the duty amounts | 0 |
 | 0 | G1-13: does a payment gateway or a payout destination belong to a market at all | 0 |
 | 1 | Financial decision 1: what a loyalty point is worth | 0 |
 | 1 | Financial decision 2: which currency a courier is paid in for a non-Saudi order | 0 |
@@ -69,7 +69,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | The order in which the security set and the GCC chain are merged | 0 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 0 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 0 |
-| | **total** | **24** |
+| | **total** | **22** |
 
 ## Criteria this page maps to no question — 0
 
@@ -124,13 +124,6 @@ Register section 0.
 - `d:466` — A BNPL method is offered only where the storefront's account has it enabled for the order's currency and amoun ...
 - `d:467` — A BNPL order is created only after the provider reports an authorised payment whose amount and currency match ...
 - `d:468` — Capture, cancel and partial refund are recorded per attempt and are idempotent
-
-## Q-11 and Q-13: which tax regime a cross-border sale is under, and the duty amounts — 2
-
-Register section 0.
-
-- `h:189` — A cross-border order shows which tax applies and the duty, or that the buyer pays it on delivery, before payme ...
-- `m:688` — A cross-border order keeps source storefront inventory and seller; provider chosen by eligibility; tax, import ...
 
 ## The three measured arithmetic defects, which all sit behind financial decision 1 — 1
 
