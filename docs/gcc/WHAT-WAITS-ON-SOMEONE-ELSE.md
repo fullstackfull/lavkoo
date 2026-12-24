@@ -7,7 +7,7 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-80 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+81 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
@@ -18,11 +18,11 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 71 |
+| a CI run reading a test already written | 73 |
 | the source of an add-on this repository does not hold | 1 |
-| production data, or a schema only the deployed install has | 12 |
+| production data, or a schema only the deployed install has | 11 |
 | a decision that is the owner's | 18 |
-| a human reviewer (legal, accounting, translation) | 9 |
+| a human reviewer (legal, accounting, translation) | 8 |
 | a device, an app store or a signed build | 3 |
 | a staging or pilot environment | 5 |
 | a set of open pull requests that no longer exists | 0 |
@@ -62,9 +62,10 @@ its date.
 - names a criterion now MET: `a:211` `a:234` `a:576` `a:734` `a:779` `a:780` `b:29` `b:363` `b:404` `b:52` `c:353` `d:144` `d:360` `d:383` `d:424` `d:614` `e:375` `e:397` `e:437` `f:47` `g:254` `g:255` `g:299` `g:341` `g:342` `h:105` `i:113` `i:137` `i:285` `i:589` `i:660` `i:683` `l:332` `m:1172` `m:1193` `m:1259` `m:1303` `m:1412` `m:24` `m:308` `m:427` `m:541` `m:618` `m:780` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
-## a CI run reading a test already written — 71
+## a CI run reading a test already written — 73
 
 - `axis-a-six-country-base-and-customer-identity.md:62` — An operator opens or closes one market without editing code and without touching the others -- **closing** is met outright: `gcc:storefront:state ...
+- `axis-a-six-country-base-and-customer-identity.md:230` — Every table and model has a recorded owner scope, and relations use storefront, entity or existing relations with a written reason, not a blanket ...
 - `axis-a-six-country-base-and-customer-identity.md:430` — An operator can switch each market on and off separately
 - `axis-a-six-country-base-and-customer-identity.md:431` — The apps learn their markets FROM the backend, not from a list inside themselves
 - `axis-a-six-country-base-and-customer-identity.md:466` — A duplicate e-mail or phone cannot be stored: a unique key exists, or a duplicate report proves none
@@ -135,14 +136,14 @@ its date.
 - `axis-m-security-tests-and-deployment.md:883` — Each step can be rolled back and recovered, and the ALTER does not lock a large products table on MariaDB 11.4.2
 - `axis-m-security-tests-and-deployment.md:949` — A feature is classified BEFORE it is designed
 - `axis-m-security-tests-and-deployment.md:1014` — The database can be rolled back
+- `axis-m-security-tests-and-deployment.md:1015` — All of it is audited for SIX markets, not one
 
 ## the source of an add-on this repository does not hold — 1
 
 - `axis-m-security-tests-and-deployment.md:333` — A seeder creates six storefronts with invented sellers, customers, products, orders and wallets and no real personal data
 
-## production data, or a schema only the deployed install has — 12
+## production data, or a schema only the deployed install has — 11
 
-- `axis-a-six-country-base-and-customer-identity.md:230` — Every table and model has a recorded owner scope, and relations use storefront, entity or existing relations with a written reason, not a blanket ...
 - `axis-b-catalogue-and-products.md:214` — The seller app lets a seller choose a market and sends it with product requests that reach api/v3
 - `axis-k-flutter-seller-app.md:318` — The shipped version clears the live published minimum, so login is reachable
 - `axis-k-flutter-seller-app.md:319` — The live seller_app_version_control values and the store versions are recorded with a date
@@ -176,7 +177,7 @@ its date.
 - `axis-m-security-tests-and-deployment.md:1387` — Each owner approval precedes the work it enables
 - `axis-m-security-tests-and-deployment.md:1389` — README, STATUS and CLAUDE.md no longer contradict the charter, and the audit branch says the same
 
-## a human reviewer (legal, accounting, translation) — 9
+## a human reviewer (legal, accounting, translation) — 8
 
 - `axis-h-shipping-and-integrations.md:483` — The markets each channel serves are data verified against vendor documentation; QA, BH, OM accepted where the vendor serves them
 - `axis-i-marketing-policies-and-operations.md:412` — The Arabic wording of the GCC strings is approved by a native reader
@@ -185,7 +186,6 @@ its date.
 - `axis-k-flutter-seller-app.md:299` — A native Arabic reader has approved the two server messages the scan can show (sa and ae files)
 - `axis-m-security-tests-and-deployment.md:311` — Every Arabic string a pull request of lavkoo adds is on a native-reader list (docs/gcc/ARABIC_TEXT_FOR_REVIEW.md, generated by ...
 - `axis-m-security-tests-and-deployment.md:453` — The restricted annex is read by someone
-- `axis-m-security-tests-and-deployment.md:1015` — All of it is audited for SIX markets, not one
 - `axis-m-security-tests-and-deployment.md:1090` — Each finding names a file, a line and VERIFIED or INFERRED
 
 ## a device, an app store or a signed build — 3

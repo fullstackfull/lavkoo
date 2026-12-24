@@ -121,7 +121,7 @@ const UNCLASSIFIED = 'nothing of the kinds above';
  *  - `a:211`, `d:145`, `d:241` and `g:297` each name an answer only the owner can give -- an architectural key, a report's layout, what a
  *    refund owes after a rate change, and what counts as a large refund plus who may be a second approver.
  *  - `m:757` needs a second market with a shelf in a real installation, which is the deployed install and not a switch.
- *  - `m:1015` needs a legal reading nobody has given, and says a dormant switch cannot stand in for one.
+ *  - `m:1015` needed a legal reading nobody has given. Since 2026-12-23 the examination it asks for is written, and the reading is asked for in R6.
  *
  * `d:143` was the seventh, and it is not here: the reading that put it here found its standing reason refuted by the run the row itself
  * cites, so the ROW was corrected and raised to MET instead. The table below records that in full. A criterion whose text is wrong is
@@ -296,6 +296,7 @@ const READ_RATHER_THAN_MATCHED = [
     'm:430' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'a:62' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'a:466' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'a:230' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'a:430' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'a:431' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'e:28' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
@@ -345,7 +346,7 @@ const READ_RATHER_THAN_MATCHED = [
     'm:949' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:1014' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'i:861' => ["a decision that is the owner's", 'The periods are for the owner to give, after a legal reading per country, and none is recorded'],
-    'm:1015' => ['a human reviewer (legal, accounting, translation)', 'a legal reading nobody has given'],
+    'm:1015' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:1090' => [
         'a human reviewer (legal, accounting, translation)',
         "closing it is a pass over those reports with the author's agreement",

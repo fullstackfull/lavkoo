@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\OneMarketsSettingsRowScope;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -20,7 +21,10 @@ class DeliveryCountryCode extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['country_code'];
+    protected $fillable = ['country_code', 'storefront_country'];
+
+    /** Which market a row is of decides who reads it; it is no part of what an app or a page is answered. */
+    protected $hidden = ['storefront_country'];
 
     protected $casts = [
         'id' => 'integer',
@@ -29,4 +33,8 @@ class DeliveryCountryCode extends Model
         'updated_at' => 'datetime',
     ];
 
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new OneMarketsSettingsRowScope());
+    }
 }

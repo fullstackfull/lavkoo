@@ -34,6 +34,7 @@
                         </a>
                     </div>
 
+                    @include('admin-views.partials._market-of-a-settings-row', ['table' => 'offline_payment_methods', 'row' => $method])
                     <div class="form-group p-12 p-sm-20 bg-section rounded">
                         <label for="method_name" class="form-label">{{ translate('payment_method_name') }}</label>
                         <input type="text" class="form-control" placeholder="{{ translate('ex').':'.translate('bkash') }}" name="method_name"  data-required-msg="{{ translate('method_name_is_required') }}"  value="{{ $method['method_name'] }}" >

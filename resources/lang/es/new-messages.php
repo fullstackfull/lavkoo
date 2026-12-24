@@ -8130,4 +8130,6 @@ return [
 	'shipping_no_carrier_is_chosen_for_these_goods' => 'Estos productos no tienen un transportista que los lleve a otro país.',
 	'this_sale_was_written_off_by_the_shop' => 'La tienda dio de baja esta venta y ya no se puede registrar.',
 	'unsent_sales.write_off' => 'Dar de baja una venta de caja que nunca se envió',
+	'the_market_a_setting_is_for' => 'Mercado',
+	'choose_one_of_the_markets_you_work_with' => 'Elija uno de los mercados con los que trabaja.',
 ];

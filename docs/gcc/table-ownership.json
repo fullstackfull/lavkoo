@@ -1,23 +1,26 @@
 {
-    "what_this_is": "The owner scope of every table a migration of this repository creates (A1-10), the modules' own migrations included, and -- in `given_an_owner_by_this_programme` -- of every table it does NOT create but DOES give an owner column to. The platform's core tables arrive in `installation/backup/database.sql`, which is not in the tree, so no create scan can see them; that is why six of this programme's own market decisions and three of its company decisions sat unrecorded here while the code acted on them. TableOwnershipTest reads it: a migration that creates a table absent from this file fails, an entry no migration creates fails too, and a table this programme gives an owner column to and does not record fails as well, so the register can neither fall behind the schema nor keep a name the schema has dropped. A table whose market is a SET -- a banner or a deal a central campaign shows in several markets -- has no owner column for a scan to find: its owner is a row of the one mapping table, and it is recorded in `owned_through_the_visibility_mapping`. `enforced_on_a_read` then says, for the six kinds the plan asked an owner of by name, which code narrows a read to that owner.",
+    "what_this_is": "The owner scope of every table a migration of this repository creates (A1-10), the modules' own migrations included, and -- in `given_an_owner_by_this_programme` -- of every table it does NOT create but DOES give an owner column to. The platform's core tables arrive in `installation/backup/database.sql`, which is not in the tree, so no create scan can see them -- `tables_of_the_installation` answers for those, found by the models and the queries that name them; that is why six of this programme's own market decisions and three of its company decisions sat unrecorded here while the code acted on them. TableOwnershipTest reads it: a migration that creates a table absent from this file fails, an entry no migration creates fails too, and a table this programme gives an owner column to and does not record fails as well, so the register can neither fall behind the schema nor keep a name the schema has dropped. A table whose market is a SET -- a banner or a deal a central campaign shows in several markets -- has no owner column for a scan to find: its owner is a row of the one mapping table, and it is recorded in `owned_through_the_visibility_mapping`. `enforced_on_a_read` then says, for the six kinds the plan asked an owner of by name, which code narrows a read to that owner.",
     "scopes": {
         "global": "One row set serves the whole platform. There is nothing per country to carry.",
+        "shared": "One row set the platform publishes or sets centrally, and every storefront reads. Unlike `global` there IS something a market could want of its own; unlike `inherited` this is an answer and not a question: `why` says what keeps one row set right for six markets, or what a market uses instead.",
         "country": "The row belongs to one of the six markets and says so in a column of its own.",
         "storefront": "The row belongs to one storefront and carries its key: the name of its entry in gcc.storefronts.countries. For the six that is the ISO code of their country; a second shop in a country has a key of its own and names the country it stands in (App\\Services\\Storefront\\StorefrontCountry), so this scope and `country` are two answers.",
         "storefronts": "The row is shown in a SET of storefronts, and in every one of them while the set is empty. The set is kept in the one mapping table, `storefront_entity_visibility`, and never in a column of the row: one column cannot hold a set, and a second place for the same fact is a second owner.",
         "legal_entity": "The row belongs to one selling company.",
         "customer": "The row belongs to one customer identity, which GCC-13 keeps single across markets.",
+        "visitor": "The row belongs to a person who has no account yet: a guest's device, or a telephone or address being proved before anybody registers with it. Nothing may read it as a customer identity. `by` names what the row is found with.",
         "seller": "The row belongs to one seller or shop.",
         "warehouse": "The row belongs to one inventory location.",
         "provider_account": "The row belongs to one carrier or fulfillment provider account.",
         "channel_account": "The row belongs to one marketplace account.",
         "derived": "The row carries no owner column: it reads one through the parent `by` names. Discovery 03 counts about 150 tables of this kind, and giving each a country_id instead is what DECISIONS guardrail 3 forbids.",
-        "inherited": "Created by the single-market platform, before an owner scope was a question anyone asked of a table. Its scope is NOT decided, and deciding it is A1-10's remaining work. No NEW table may be classified this way: the guard pins this set, so it can only shrink.",
-        "module_unscoped": "Created by a module's own migrations, carries no owner key, and no read asks one of it today. Its scope is NOT decided: unlike `global`, the claim is not that there is nothing per country to carry -- it is that the module was written before the six-market question was asked of it, and the answer is open. Frozen by name like `inherited`, so the bucket can only shrink."
+        "inherited": "Created by the single-market platform, before an owner scope was a question anyone asked of a table. Its scope is NOT decided, and deciding it is A1-10's remaining work. No NEW table may be classified this way: the guard pins this set, so it can only shrink. The last twelve were settled on 2026-12-23 and the bucket is empty; it stays so that nothing can be put back unseen.",
+        "module_unscoped": "Created by a module's own migrations, carries no owner key, and no read asks one of it today. Its scope is NOT decided: unlike `global`, the claim is not that there is nothing per country to carry -- it is that the module was written before the six-market question was asked of it, and the answer is open. Frozen by name like `inherited`, so the bucket can only shrink. The last four were settled on 2026-12-23 and the bucket is empty.",
+        "unused": "A model class is left from an older version of the platform and nothing of the application reads or writes its table. There is no row whose owner could be asked for; the guard fails the day a class uses it."
     },
     "rules": [
         "Every table any migration creates has an entry here.",
-        "Every scope other than `global` and `inherited` names in `by` the column, or the path through a parent, that carries the owner.",
+        "Every scope other than `global`, `shared`, `unused` and the two empty buckets names in `by` the column, or the path through a parent, that carries the owner.",
         "`inherited` is frozen: the guard fails when a table is added to it.",
         "A migration that passes a variable to Schema::create cannot be read statically, so it names its tables in `declares`.",
         "`module_unscoped` is frozen too: the guard fails when a table is added to it, so a module table cannot be filed as undecided after today.",
@@ -26,7 +29,8 @@
         "A migration that passes a variable to `Schema::table` cannot be read statically either, so a migration that adds an owner column that way names what it adds in `adds_owner_columns_through_a_variable`. Six do, and without them the two scans above are blind to nineteen owner columns on thirteen tables.",
         "A table left in `inherited` says in `why` which question is open about it. The bucket is a record of undecided ownership, and a bare name is not a record: a reader choosing the next table to classify needs to know what makes it hard.",
         "A table whose market is kept in `storefront_entity_visibility` is recorded in `owned_through_the_visibility_mapping`, one entry for every entity type of the mapping, whether or not a migration creates the table. The entry names the entity type in `by`, what a row of the mapping means for it in `a_row_means`, and in `read_through` the model whose every read is narrowed by it. None of them may gain a market column beside the mapping, with one exception that says why: a coupon also carries the market whose money it is typed in.",
-        "`enforced_on_a_read` names, for each of the six kinds the plan asks an owner of -- ledgers, coupons, banners, shipping methods, flash deals and theme versions -- the table, and the method that narrows a read to the owner recorded above. A method that is gone, that does not ask about the owner, or that nothing calls fails the guard."
+        "`enforced_on_a_read` names, for each of the six kinds the plan asks an owner of -- ledgers, coupons, banners, shipping methods, flash deals and theme versions -- the table, and the method that narrows a read to the owner recorded above. A method that is gone, that does not ask about the owner, or that nothing calls fails the guard.",
+        "Every Eloquent model's table and every table the application names to the query builder has an entry in one of the sections, whether or not a migration creates it. The ones no migration of this tree creates are in `tables_of_the_installation`, each with its scope, what carries it and why; `judged_from` says what the judgement was made from, and `waits_for_the_finance_review` names the ones whose owner a finance reviewer still has to confirm."
     ],
     "declares": {
         "2026_12_05_120000_create_customer_market_balance_accounts.php": [
@@ -97,26 +101,8 @@
             ]
         }
     },
-    "inherited_frozen_at": [
-        "add_fund_bonus_categories",
-        "analytic_scripts",
-        "business_pages",
-        "delivery_country_codes",
-        "delivery_zip_codes",
-        "guest_users",
-        "login_setups",
-        "notification_seens",
-        "offline_payment_methods",
-        "phone_or_email_verifications",
-        "vendor_registration_reasons",
-        "withdrawal_methods"
-    ],
-    "module_unscoped_frozen_at": [
-        "blog_categories",
-        "blog_seos",
-        "blog_translations",
-        "blogs"
-    ],
+    "inherited_frozen_at": [],
+    "module_unscoped_frozen_at": [],
     "given_an_owner_by_this_programme": {
         "admin_wallets": {
             "owners": [
@@ -265,6 +251,565 @@
                     "why": "The company whose money a settlement pays (E-17.2). `SettlementEngine` writes it from the entries it settles, which all name one company while the chains of the ledger are kept apart. Null is a settlement of before the column, or one of a ledger that names no company. The table has no migration in this repository."
                 }
             ]
+        },
+        "support_tickets": {
+            "owners": [
+                {
+                    "scope": "storefront",
+                    "by": "storefront_country",
+                    "added_by": "2027_02_20_100000_add_market_and_assignee_to_support_tickets_table.php",
+                    "why": "The market an issue was raised in. Without it an operator of Kuwait asking for the open issues was answered Riyadh's as well. NULL is the default storefront's, which is where every issue raised before the column was raised; `customer_id` says whose it is."
+                }
+            ]
+        }
+    },
+    "tables_of_the_installation": {
+        "what_this_is": "Every table an Eloquent model points at, or the application names to the query builder, that NO migration of this tree creates: the platform's first schema arrives in `installation/backup/database.sql`, which is not in version control. Tables this programme gave an owner column are in `given_an_owner_by_this_programme` and tables kept in the visibility mapping in `owned_through_the_visibility_mapping`; this section holds the rest, so that no table the application touches is without an answer. One table, one entry.",
+        "judged_from": "The model's fields and relations and the code that writes and reads the row, read in this tree on 2026-12-23, and compared with the row of the same table in `docs/gcc/audits/2026-11-12-0115-discovery-01/evidence/E03-data-model-ownership-inventory.md`, which proposes and does not decide. Nothing is claimed about a column that no code of this tree names.",
+        "waits_for_the_finance_review": [
+            "admin_wallets",
+            "order_details",
+            "order_item_commissions",
+            "order_transactions",
+            "orders",
+            "purchase_order_items",
+            "purchase_orders",
+            "refund_transactions",
+            "seller_wallets",
+            "suppliers",
+            "transactions",
+            "vendor_ledger_entries",
+            "wallet_transactions",
+            "withdraw_requests"
+        ],
+        "tables": {
+            "addon_settings": {
+                "scope": "legal_entity",
+                "by": "payment_gateway_accounts.legal_entity_id where a company has an account of its own; the row here is the default company's",
+                "why": "The keys of a payment gateway or a message sender. This row is the account the platform always had; another country's company keeps its own in `payment_gateway_accounts`, and a payment never falls back from one to the other."
+            },
+            "admin_roles": {
+                "scope": "global",
+                "why": "What a role may open. WHERE an employee holds it is `admin_country_scopes`, one row per employee and country, so the role itself names no country and one definition serves all six."
+            },
+            "admin_wallet_histories": {
+                "scope": "unused",
+                "why": "The history the platform's wallet once kept. The model is left and nothing writes or reads it: the movements of the platform's money are `order_transactions` and the seller ledger."
+            },
+            "admins": {
+                "scope": "global",
+                "why": "An employee of the platform is one person whichever markets they work for. The markets are rows of `admin_country_scopes`; a country on this row would allow only one."
+            },
+            "analytics_campaign_clicks": {
+                "scope": "shared",
+                "why": "One opening of a campaign's link. It is the campaign's and the browser's, and neither is a market's."
+            },
+            "analytics_campaigns": {
+                "scope": "shared",
+                "why": "A campaign as its links name it. A link leads to a storefront by its path, so one campaign may bring people to several and belongs to none of them."
+            },
+            "analytics_daily": {
+                "scope": "shared",
+                "why": "The events of a day, counted by dimension. It is the platform's history of visits, and no reader may take an amount from it for one market; the dimension `currency` says which moneys a day's revenue was in. No market is recorded beside it, so a screen over it is a figure of the whole platform and says so (docs/gcc/tracker/coverage-gaps.md, F-04)."
+            },
+            "analytics_events": {
+                "scope": "shared",
+                "why": "One thing a visitor did. What it was done to -- a product, an order -- names its own market, and an amount is kept beside the currency it was in. No market is recorded beside it, so a screen over it is a figure of the whole platform and says so (docs/gcc/tracker/coverage-gaps.md, F-04)."
+            },
+            "analytics_health": {
+                "scope": "shared",
+                "why": "Whether the counting itself works: when it last wrote and what it dropped. There is one counter for the platform, whichever storefront it counts."
+            },
+            "analytics_sessions": {
+                "scope": "shared",
+                "why": "One visit of a browser. `country` is where the visitor stood and not whose shop it was. No market is recorded beside it, so a screen over it is a figure of the whole platform and says so (docs/gcc/tracker/coverage-gaps.md, F-04)."
+            },
+            "analytics_visitors": {
+                "scope": "shared",
+                "why": "One browser that visited, under a random name. It may walk from one storefront to the next, so it belongs to none; `country` is where the visit came from and not a market."
+            },
+            "api_changes": {
+                "scope": "global",
+                "why": "What changed between two such days. It is read by developers and says nothing about any customer, shop or market."
+            },
+            "api_response_shapes": {
+                "scope": "global",
+                "why": "The names and kinds of the fields an address answers with, and no value of any of them. One shape serves every market, which is what it exists to show."
+            },
+            "api_snapshots": {
+                "scope": "global",
+                "why": "The addresses the programming interface offered on a day, so that the next day can be compared with it. The interface is one for the six markets."
+            },
+            "app_carousel_settings": {
+                "scope": "shared",
+                "why": "The words and pictures the app shows on its first opening, before the person has said which market they are in. That is why one set serves every market: there is no market yet to choose by."
+            },
+            "brand_claim_documents": {
+                "scope": "derived",
+                "by": "brand_claim_id -> brand_claims.seller_id",
+                "why": "The papers of one claim. They are read by the shop that filed them and by whoever decides the claim, so the claim answers whose they are."
+            },
+            "brand_claims": {
+                "scope": "seller",
+                "by": "seller_id",
+                "why": "A shop's claim to be entitled to a brand. The claim is the shop's and the brand is the catalogue's one row; neither is a market, and a claim that is accepted holds wherever the shop sells."
+            },
+            "business_settings": {
+                "scope": "global",
+                "why": "The platform's own settings by name. What a market decides for itself is not kept here twice: a storefront's currency, tax, wallet, brand and policy values are read from their own sources first, and this row is what stands where a market says nothing."
+            },
+            "category_governance": {
+                "scope": "derived",
+                "by": "category_id -> categories, which are shared by the storefronts the visibility mapping names",
+                "why": "What a category asks of a product before it is listed: attributes, a returns window, moderation. It follows the one central category; the rules a COUNTRY adds are policies of that country and not another row here."
+            },
+            "chattings": {
+                "scope": "derived",
+                "by": "shop_id -> shops.seller_id",
+                "why": "One message between a customer and a shop, a courier or the platform. `user_id` says which customer; the conversation belongs to the shop, and which customers a shop of one market may serve is asked of its orders (`CustomersASellerMayServe`)."
+            },
+            "colors": {
+                "scope": "global",
+                "why": "The names and codes of colours. A colour is the same in every market, and its name in a language is a translation; there is nothing in the row a country could own."
+            },
+            "commission_rules": {
+                "scope": "shared",
+                "why": "What the marketplace takes of a sale, by category, seller or product. A percentage is the same share of any currency; a fixed amount is in the platform's stored unit. A rule that names a product is read by an employee of that product's market only (`StaffCountryProductRowScope`)."
+            },
+            "contacts": {
+                "scope": "shared",
+                "why": "A message left on the contact form by somebody who need not be a customer. One desk answers them all; an issue that has to be worked by a market's own people is a `support_tickets` row, which names its market."
+            },
+            "currencies": {
+                "scope": "global",
+                "why": "The currencies there are and what each is worth. A storefront names the one it sells in (`gcc.storefronts.countries.*.currency`); the row itself is a fact about the money and belongs to nobody."
+            },
+            "customer_segments": {
+                "scope": "shared",
+                "why": "A named rule for grouping visitors, which sections of a page may be shown to. The rule is a definition; whose page it is used on is the theme's to say, and a theme belongs to one storefront."
+            },
+            "customer_wallet_histories": {
+                "scope": "customer",
+                "by": "customer_id",
+                "why": "One line written when points of the first version's wallet are turned into money, on the one old address that still does it. It names its customer and no market; a customer's movements of today are `wallet_transactions`."
+            },
+            "customer_wallets": {
+                "scope": "customer",
+                "by": "customer_id",
+                "why": "The wallet row of the platform's first version. What a customer holds today is `users.wallet_balance` and, per market, `customer_market_wallet_accounts`; this one is only ever found by its customer."
+            },
+            "customers": {
+                "scope": "unused",
+                "why": "A model with no fields, left from the first version. Customers are `users`; nothing names this class and no code reads the table it would point at."
+            },
+            "delivery_syria_governorate_rates": {
+                "scope": "provider_account",
+                "by": "the one delivery-Syria account the platform holds",
+                "why": "What one carrier outside the six markets charges per governorate, copied from its interface. It is that carrier's price list; no storefront of the six reads it."
+            },
+            "delivery_syria_parcels": {
+                "scope": "derived",
+                "by": "order_id -> orders.storefront_country",
+                "why": "A parcel handed to a carrier outside the six markets, for one order. Whose it is, is the order's to say; new carriers keep theirs in `order_shipments`."
+            },
+            "exchange_rate_logs": {
+                "scope": "derived",
+                "by": "currency_id -> currencies, which are global",
+                "why": "Who changed what a currency is worth, and from what to what. It is the history of a row that belongs to nobody, so it belongs to nobody either."
+            },
+            "experience_experiments": {
+                "scope": "derived",
+                "by": "section_uuid -> theme_sections -> theme_versions -> themes.storefront_country",
+                "why": "Two versions of one section shown to two halves of its visitors. The section belongs to one storefront's theme, so the experiment does as well."
+            },
+            "experience_pages": {
+                "scope": "derived",
+                "by": "theme_id -> themes.storefront_country",
+                "why": "A page built in the editor. A theme belongs to one storefront, and a page is part of a theme, so this is where a market keeps a page of its own."
+            },
+            "feature_deals": {
+                "scope": "unused",
+                "why": "A model left from an older version, named only by the two lists of models whose changes are recorded. The featured deal of today is a row of `flash_deals`."
+            },
+            "flash_deal_products": {
+                "scope": "derived",
+                "by": "flash_deal_id -> flash_deals, whose storefronts the visibility mapping names",
+                "why": "A product put into a deal. The product belongs to one storefront and the deal is shown in the ones it names, so the row needs no market of its own."
+            },
+            "help_topics": {
+                "scope": "shared",
+                "why": "The questions and answers of the help page and of the page a shop applies on. How the platform works is one answer in every market; what is promised by LAW in one country is that country's legal document."
+            },
+            "meta_app_integrations": {
+                "scope": "shared",
+                "why": "The identity of the ONE customer app at an advertising network. There is one app for the six markets, so there is one identity for each kind of telephone; whether an event may be sent to it is asked of the visitor's consent."
+            },
+            "migrations": {
+                "scope": "global",
+                "why": "The framework's own list of the changes the database has been given. There is one database for the six markets, and so one list."
+            },
+            "monitoring_alert_rules": {
+                "scope": "global",
+                "why": "What is worth waking somebody for. It is a fact about the one server that serves all six markets, may live in a database of its own, and holds nothing that a market, a shop or a customer owns."
+            },
+            "monitoring_alert_states": {
+                "scope": "global",
+                "why": "Whether each such rule is met just now. It is a fact about the one server that serves all six markets, may live in a database of its own, and holds nothing that a market, a shop or a customer owns."
+            },
+            "monitoring_backups": {
+                "scope": "global",
+                "why": "When a copy of the database was made and whether it can be read. It is a fact about the one server that serves all six markets, may live in a database of its own, and holds nothing that a market, a shop or a customer owns."
+            },
+            "monitoring_check_results": {
+                "scope": "global",
+                "why": "What a scheduled look at the shop's own pages found. It is a fact about the one server that serves all six markets, may live in a database of its own, and holds nothing that a market, a shop or a customer owns."
+            },
+            "monitoring_dependency_buckets": {
+                "scope": "global",
+                "why": "How quickly the services we depend on answered, minute by minute. It is a fact about the one server that serves all six markets, may live in a database of its own, and holds nothing that a market, a shop or a customer owns."
+            },
+            "monitoring_deployments": {
+                "scope": "global",
+                "why": "When a version was put on the server and which. It is a fact about the one server that serves all six markets, may live in a database of its own, and holds nothing that a market, a shop or a customer owns."
+            },
+            "monitoring_error_groups": {
+                "scope": "global",
+                "why": "Errors that are the same error, counted together. It is a fact about the one server that serves all six markets, may live in a database of its own, and holds nothing that a market, a shop or a customer owns."
+            },
+            "monitoring_errors": {
+                "scope": "global",
+                "why": "One error as it happened, scrubbed of what a person typed. It is a fact about the one server that serves all six markets, may live in a database of its own, and holds nothing that a market, a shop or a customer owns."
+            },
+            "monitoring_events": {
+                "scope": "global",
+                "why": "What the watching itself did: an alert raised, a job missed. It is a fact about the one server that serves all six markets, may live in a database of its own, and holds nothing that a market, a shop or a customer owns."
+            },
+            "monitoring_incidents": {
+                "scope": "global",
+                "why": "A disturbance from its beginning to its end. It is a fact about the one server that serves all six markets, may live in a database of its own, and holds nothing that a market, a shop or a customer owns."
+            },
+            "monitoring_request_buckets": {
+                "scope": "global",
+                "why": "How quickly each address answered, minute by minute. It is a fact about the one server that serves all six markets, may live in a database of its own, and holds nothing that a market, a shop or a customer owns."
+            },
+            "monitoring_scheduled_runs": {
+                "scope": "global",
+                "why": "When each scheduled command ran and how it ended. It is a fact about the one server that serves all six markets, may live in a database of its own, and holds nothing that a market, a shop or a customer owns."
+            },
+            "monitoring_series": {
+                "scope": "global",
+                "why": "A measurement of the machine over time. It is a fact about the one server that serves all six markets, may live in a database of its own, and holds nothing that a market, a shop or a customer owns."
+            },
+            "monitoring_settings": {
+                "scope": "global",
+                "why": "The limits the watching is set to. It is a fact about the one server that serves all six markets, may live in a database of its own, and holds nothing that a market, a shop or a customer owns."
+            },
+            "monitoring_slow_queries": {
+                "scope": "global",
+                "why": "A question to the database that took too long, without its values. It is a fact about the one server that serves all six markets, may live in a database of its own, and holds nothing that a market, a shop or a customer owns."
+            },
+            "monitoring_spans": {
+                "scope": "global",
+                "why": "One step of a request that was followed. It is a fact about the one server that serves all six markets, may live in a database of its own, and holds nothing that a market, a shop or a customer owns."
+            },
+            "monitoring_traces": {
+                "scope": "global",
+                "why": "One request that was followed from beginning to end. It is a fact about the one server that serves all six markets, may live in a database of its own, and holds nothing that a market, a shop or a customer owns."
+            },
+            "mtn_cash_terminals": {
+                "scope": "provider_account",
+                "by": "terminal_id",
+                "why": "The keys of one payment terminal of a provider outside the six markets. It belongs to that provider's account and to no company of the six."
+            },
+            "mtn_cash_transactions": {
+                "scope": "derived",
+                "by": "payment_id -> payment_requests.storefront_country",
+                "why": "What a provider outside the six markets answered about one payment. The payment says which market asked for it."
+            },
+            "notification_template_mappings": {
+                "scope": "provider_account",
+                "by": "provider",
+                "why": "Which template of a message provider is sent for which event. It names the provider's template and not a market; the words a market changes are `notification_messages` and `email_templates`, which carry one."
+            },
+            "notifications": {
+                "scope": "storefront",
+                "by": "storefront_countries, NULL being every market",
+                "why": "A broadcast and the markets it was aimed at (`BroadcastMarkets`). It is the one table whose set of markets is kept in the row: the row is a record of what was SENT, and who it went to must not change when a mapping is edited afterwards."
+            },
+            "order_details": {
+                "scope": "derived",
+                "by": "order_id -> orders.storefront_country",
+                "why": "A line of an order. The order names the storefront, the currency and the rate it was placed in, once, and a line can be of no other market than its order."
+            },
+            "order_fulfillments": {
+                "scope": "derived",
+                "by": "order_id -> orders.storefront_country; warehouse_id -> warehouses says where from",
+                "why": "The picking, packing and sending of one order's goods. The order says whose market it is and the warehouse says from where, so neither is written a second time."
+            },
+            "order_item_commissions": {
+                "scope": "derived",
+                "by": "order_id -> orders.storefront_country",
+                "why": "What the marketplace took of one line. It is written once from the line and its order, whose market and company it therefore has."
+            },
+            "password_resets": {
+                "scope": "visitor",
+                "by": "identity with user_type",
+                "why": "A number or an address and the code that was sent to it, before the person has proved who they are. The account it opens is one across markets, so the row names none."
+            },
+            "paytabs_invoices": {
+                "scope": "derived",
+                "by": "order_id -> orders.storefront_country",
+                "why": "What one gateway answered about the payment of one order. Only the payments screen of the watching reads it; the order says which market it was."
+            },
+            "product_batches": {
+                "scope": "derived",
+                "by": "product_id -> products.storefront_country",
+                "why": "A batch number and an expiry date of goods received. The product is one storefront's and carries the shop, so its batches are too."
+            },
+            "product_collections": {
+                "scope": "shared",
+                "why": "A named rule that picks products for a section. The rule holds no products: it is run in the storefront being served and can pick only that storefront's own (`StorefrontCatalog`), so one definition gives each market its own answer."
+            },
+            "product_metrics": {
+                "scope": "derived",
+                "by": "product_id -> products.storefront_country",
+                "why": "Thirty days of sales and views of one product, counted for ranking. The product belongs to one storefront, so a figure here is never a sum of two markets."
+            },
+            "product_moderation_events": {
+                "scope": "derived",
+                "by": "product_id -> products.storefront_country",
+                "why": "Why a product was accepted or sent back, and by whom. It is the history of one storefront's product and is read with it."
+            },
+            "product_price_changes": {
+                "scope": "derived",
+                "by": "product_id -> products.storefront_country",
+                "why": "What a product cost before and after a change, in the unit the product's own prices are kept in. The product says which storefront's money that is."
+            },
+            "product_search_index": {
+                "scope": "derived",
+                "by": "product_id -> products.storefront_country",
+                "why": "The words one product is found by, in one language. It is rebuilt from the product and read only through a search that is already narrowed to the storefront's products."
+            },
+            "product_stocks": {
+                "scope": "derived",
+                "by": "product_id -> products.storefront_country",
+                "why": "The stock of a variant as the first version kept it, still joined to its product. Whatever is in it is of the product, which one storefront owns."
+            },
+            "purchase_order_items": {
+                "scope": "derived",
+                "by": "purchase_order_id -> purchase_orders.seller_id",
+                "why": "A line of a purchase, in the currency of the purchase. It has no life outside it and is read with it."
+            },
+            "purchase_orders": {
+                "scope": "seller",
+                "by": "seller_id, 0 being the platform's own shop",
+                "why": "Goods bought from a supplier by one shop, in the currency the row names. Which company of the platform bought them is a question only the platform's own purchases ask, and the finance review's to answer."
+            },
+            "referrla_customers": {
+                "scope": "unused",
+                "why": "A model whose name was misspelt in an older version and which has no fields. Referrals are `referral_customers`; nothing of the application names this class."
+            },
+            "return_shipments": {
+                "scope": "derived",
+                "by": "order_id -> orders.storefront_country",
+                "why": "Goods on their way back for one order line. `refund_currency` and `source_country` were copied from the order when it was opened, so the order remains the one that says whose it is."
+            },
+            "reviews": {
+                "scope": "derived",
+                "by": "product_id -> products.storefront_country; order_id -> orders for a delivery man's",
+                "why": "What one customer says of one product. A product is one storefront's, so its stars are that storefront's; the customer is one across markets and is not its owner."
+            },
+            "search_functions": {
+                "scope": "unused",
+                "why": "A list of the panel's screens that an older version searched. The model is left and nothing reads it: the search of today is built from the routes an employee may open."
+            },
+            "seller_api_keys": {
+                "scope": "seller",
+                "by": "seller_id",
+                "why": "A key a shop gave to its own system, with what it may do. The markets it reaches are the shop's own grants, never the key's."
+            },
+            "seller_automation_actions": {
+                "scope": "derived",
+                "by": "run_id -> seller_automation_runs.seller_id",
+                "why": "One change a rule made, with what stood before it. It belongs to its run and is undone with it, by the shop whose rule it was."
+            },
+            "seller_automation_rules": {
+                "scope": "seller",
+                "by": "seller_id",
+                "why": "A rule a shop set for its own products. It runs as the shop and can touch nothing the shop could not."
+            },
+            "seller_automation_runs": {
+                "scope": "derived",
+                "by": "rule_id -> seller_automation_rules.seller_id",
+                "why": "One run of a shop's rule and what it changed. The rule says whose it is, and `seller_id` repeats it for the index only."
+            },
+            "seller_bulk_jobs": {
+                "scope": "seller",
+                "by": "seller_id",
+                "why": "A file a shop sent to change many of its products, and how far it got. The products it may change are the shop's."
+            },
+            "seller_insights": {
+                "scope": "seller",
+                "by": "seller_id",
+                "why": "Something the platform noticed about one shop and tells that shop. No other shop is ever shown it."
+            },
+            "seller_notification_deliveries": {
+                "scope": "seller",
+                "by": "seller_id",
+                "why": "A notice sent to one shop, and whether it arrived. It follows the shop and the topics its people chose."
+            },
+            "seller_pricing_policies": {
+                "scope": "seller",
+                "by": "seller_id",
+                "why": "The lowest price a shop will let its own rules set. The amount is in the unit the shop's products are priced in, and a shop's products of one market are all in one."
+            },
+            "seller_roles": {
+                "scope": "seller",
+                "by": "seller_id",
+                "why": "A role a shop defined for its own people. The markets a person of the shop works in are `seller_market_scopes`."
+            },
+            "seller_sla_breaches": {
+                "scope": "seller",
+                "by": "seller_id",
+                "why": "A promise one shop did not keep, and when it was put right. It is measured on that shop's orders and shown to that shop."
+            },
+            "seller_staff": {
+                "scope": "seller",
+                "by": "seller_id",
+                "why": "A person who works for one shop. Which of the shop's markets they work in is `seller_market_scopes`, a row for each."
+            },
+            "seller_wallet_histories": {
+                "scope": "unused",
+                "why": "The history a shop's wallet once kept. The model is left and nothing writes or reads it: a shop's movements are `vendor_ledger_entries`."
+            },
+            "seller_wallets": {
+                "scope": "seller",
+                "by": "seller_id; per company and currency where the ledgers are kept apart",
+                "why": "What a shop has earned and may withdraw. One row per shop as the platform began; a shop's money of two companies is told apart by the ledger's chains (`LedgerChain`), which is why the finance review is asked of it."
+            },
+            "seller_webhook_deliveries": {
+                "scope": "derived",
+                "by": "webhook_id -> seller_webhooks.seller_id",
+                "why": "One attempt to tell a shop's system of an event, with its answer. The address it was sent to says whose it is."
+            },
+            "seller_webhooks": {
+                "scope": "seller",
+                "by": "seller_id",
+                "why": "An address of a shop's own system that is told of its orders. What is sent is what the shop itself may read."
+            },
+            "sellers": {
+                "scope": "seller",
+                "by": "id",
+                "why": "The shop's owner, who is the seller itself. One seller may sell in several markets, which are rows of `seller_market_scopes`; `country_code` here is the dialling code of a telephone."
+            },
+            "seo_meta_translations": {
+                "scope": "derived",
+                "by": "seoable_id by seoable_type -> the product, category, brand or page it describes",
+                "why": "The search words of one thing in one language. Whose they are is whatever the thing is: a product's are one storefront's, a brand's are shared."
+            },
+            "seo_templates": {
+                "scope": "shared",
+                "why": "The pattern a page's title is built from when nobody wrote one, by kind of page and language. The names it is filled with are the storefront's own, so one pattern gives six titles."
+            },
+            "shipping_addresses": {
+                "scope": "customer",
+                "by": "customer_id with is_guest",
+                "why": "Where one person wants goods sent. The country in it is the DESTINATION: a customer of the Kuwaiti shop may keep an address in Bahrain, and the row is theirs in every market."
+            },
+            "shipping_zones": {
+                "scope": "shared",
+                "why": "What sending to a list of destination countries costs. The countries in it are destinations and not owners; the price is in the platform's stored unit and is printed in the order's money. A market's own methods are `shipping_methods`, which carry one."
+            },
+            "shops": {
+                "scope": "seller",
+                "by": "seller_id with author_type",
+                "why": "A seller's shop window: name, pictures, opening. It is one window in every market the seller was given; the platform's own shop is `author_type` admin."
+            },
+            "social_medias": {
+                "scope": "shared",
+                "why": "The platform's own pages at the social networks, which the foot of every page and e-mail names. They are the brand's, and the brand is one across the six markets."
+            },
+            "stock_movements": {
+                "scope": "derived",
+                "by": "product_id -> products.storefront_country; reference_type and reference_id say why",
+                "why": "One movement of a product's stock and what was left. The product is one storefront's and one shop's, so the count never adds two markets."
+            },
+            "suppliers": {
+                "scope": "seller",
+                "by": "seller_id, 0 being the platform's own shop",
+                "why": "Somebody a shop buys from. The platform's own suppliers may be a company's rather than the platform's, which is asked together with `purchase_orders`."
+            },
+            "support_ticket_convs": {
+                "scope": "derived",
+                "by": "support_ticket_id -> support_tickets.storefront_country",
+                "why": "One message of an issue. The issue names the customer and the market it was raised in, and a message can be of no other."
+            },
+            "telemetry_daily": {
+                "scope": "global",
+                "why": "Those requests added up by day. It is a figure of the server's work and not of any market's trade."
+            },
+            "telemetry_requests": {
+                "scope": "global",
+                "why": "One request to the server: its address, how long it took and how it ended. It measures the one server, is thrown away after some days and names no market."
+            },
+            "theme_assets": {
+                "scope": "derived",
+                "by": "theme_id -> themes.storefront_country",
+                "why": "A picture uploaded to one theme. When a theme is copied to another market its pictures are copied with it (`ThemeCopyToMarket`), so no row serves two."
+            },
+            "theme_blocks": {
+                "scope": "derived",
+                "by": "theme_section_id -> theme_sections -> theme_versions -> themes.storefront_country",
+                "why": "A block inside a section of a theme. It follows the section, which follows the version, which follows the storefront's theme."
+            },
+            "theme_sections": {
+                "scope": "derived",
+                "by": "theme_version_id -> theme_versions -> themes.storefront_country",
+                "why": "A section of one version of a theme, with its settings. It is only ever read through the version that is live in a storefront."
+            },
+            "theme_versions": {
+                "scope": "derived",
+                "by": "theme_id -> themes.storefront_country",
+                "why": "A saved state of a theme, published or not. A theme is made for one storefront and stays its own, so its versions do."
+            },
+            "transactions": {
+                "scope": "derived",
+                "by": "order_id -> orders.storefront_country",
+                "why": "A payment between two parties for one order, as the platform's first version recorded it. The order says which market and company it was for."
+            },
+            "users": {
+                "scope": "customer",
+                "by": "id",
+                "why": "The customer, who is one person with one account across the six markets (GCC-13). What they hold in a market is kept in that market's accounts; `country` here is a line of an old address."
+            },
+            "visit_sessions": {
+                "scope": "global",
+                "why": "A visit as the server's own counter saw it, before the analytics tables above existed. It measures the server's work over every market together."
+            },
+            "warehouse_stock": {
+                "scope": "warehouse",
+                "by": "warehouse_id",
+                "why": "How much of a product one warehouse holds. The place says whose stock it is, and a product is counted in each place it stands in."
+            },
+            "warehouses": {
+                "scope": "seller",
+                "by": "seller_id, 0 being the platform's own shop",
+                "why": "A place a shop sends goods from. The platform's own warehouses of the six markets are `inventory_locations`, which name the market they stand in."
+            },
+            "wishlists": {
+                "scope": "customer",
+                "by": "customer_id",
+                "why": "A product a customer wants to remember. The product is one storefront's, so a list read in a storefront shows only that storefront's goods."
+            },
+            "withdraw_requests": {
+                "scope": "seller",
+                "by": "seller_id, or delivery_man_id for a courier; country and currency_code say which money",
+                "why": "A shop's or a courier's request to be paid what is held for them. Which company pays is recorded where the accounts are kept per market (`AccountsPerMarket`)."
+            },
+            "zender_settings": {
+                "scope": "shared",
+                "why": "The account one message sender is reached by. A market that has a profile of its own in `notification_channel_profiles` is sent through that one and never through this."
+            }
         }
     },
     "owned_through_the_visibility_mapping": {
@@ -397,8 +942,9 @@
             "why": "The ledger holds no market and no country column of its own: the reminder reads the cart group's market through the products its rows name, which is the one place that answer lives (the recovery link carries it so the website does not open the cart in the default storefront). The customer is `customer_id` for an account and `email` with `is_guest` for a guest, so neither column alone owns the row. The derivation has a known end: the `carts` rows are deleted when the order is placed, and after that moment -- the moment a recovery is written against this row -- the market can no longer be derived from the parent. Nothing reads it then, and a row that had to answer for its market after the order would need a column of its own."
         },
         "add_fund_bonus_categories": {
-            "scope": "inherited",
-            "why": "A top-up bonus is an AMOUNT -- `bonus_amount`, `min_add_money_amount`, `max_bonus_amount` -- and an amount has a currency. One platform-wide row therefore promises 10 of something in six markets, which is the open question: either a bonus belongs to one market or the figures are read in each market's currency. Neither is decided, and guessing it would move money."
+            "scope": "country",
+            "by": "storefront_country, NULL being the default country's",
+            "why": "A top-up bonus is an amount, and an amount has a currency: ten of the row is ten riyals or ten dinars. The row is typed, printed and given in the money of the one market it names, and a market that has none gives none. `2027_03_20_100000` gives the column, `StorefrontMarketRows` is the rule and the model's own scope asks it on every read."
         },
         "address_cities": {
             "scope": "derived",
@@ -437,8 +983,9 @@
             "by": "account_id"
         },
         "analytic_scripts": {
-            "scope": "inherited",
-            "why": "The scripts a page carries, platform-wide today. Whether a market has its own analytics property is a real question with a real answer either way, and nothing in the code or the decisions says which. Filing it `global` would claim there is nothing per country to carry, which nobody has established."
+            "scope": "storefront",
+            "by": "storefront_country, NULL being the default storefront's",
+            "why": "The measuring accounts a storefront's pages carry. A visit to one market counted in another's account is that market's customers handed to an account their consent never named. `2027_03_20_100000` gives the column, `StorefrontMarketRows` is the rule and the model's own scope asks it on every read."
         },
         "approval_decisions": {
             "scope": "derived",
@@ -479,20 +1026,22 @@
             "by": "customer_id"
         },
         "blog_categories": {
-            "scope": "module_unscoped",
-            "why": "name, slug, status and a click count. As `blogs` above: no owner key, no market-aware read, and the decision open."
+            "scope": "shared",
+            "why": "Editorial content the platform writes once for every market, in each language. The names the posts are filed under, shared for the reason the posts are."
         },
         "blog_seos": {
-            "scope": "module_unscoped",
-            "why": "The post's SEO fields, hanging off `blog_id`. It is NOT `derived`: a derived entry promises that the parent answers the ownership question, and `blogs` has no owner key to answer it with, so a path to it would name nothing."
+            "scope": "derived",
+            "by": "blog_id -> blogs, which is shared",
+            "why": "The search fields of one post. A post is the platform's and is read in every storefront, so its description is too; the address each storefront's copy names as its own is built by the page and not kept here."
         },
         "blog_translations": {
-            "scope": "module_unscoped",
-            "why": "Locale rows for whatever `translation_type`/`translation_id` names -- today the module's own posts and categories. The platform's other translation table, `translations`, is in the frozen `inherited` bucket for the same reason: a locale is not an owner, and the rows it translates have no owner to inherit."
+            "scope": "derived",
+            "by": "translation_id -> blogs or blog_categories by translation_type, both shared",
+            "why": "The words of one post or category in one language. A language is not a market: Arabic is read in all six, so the row has no owner but the post it translates."
         },
         "blogs": {
-            "scope": "module_unscoped",
-            "why": "The post carries slug, readable_id, category, writer, title, description, publish and draft state, and no owner key of any kind. Nothing in `Modules/Blog` reads a storefront, market or country -- the model's only global scope is `translate` -- so one set of posts serves all six markets today. Whether editorial content should be per market is an open question and not something this register may answer by calling it `global`."
+            "scope": "shared",
+            "why": "Editorial content the platform writes once for every market, in each language. Nothing in it is a price, a promise or a legal text. A market that wants a page of its own builds it in its own theme (`experience_pages`), so the posts are not a storefront's; if one ever is, this row takes the same nullable column as the settings above."
         },
         "bnpl_attempt_operations": {
             "scope": "derived",
@@ -505,8 +1054,8 @@
             "why": "A buy-now-pay-later authorisation of one order in one market (D2). It carries the market itself rather than deriving it through payment_request_id because the attempt is created BEFORE the order exists -- an authorisation is what the order is placed on -- so at the moment the row is written there is no order to read a storefront from. Nullable for the same reason the gateway tables' is: a platform with storefronts off writes none, and a NULL here is 'the single market this installation has always had', never a seventh market."
         },
         "business_pages": {
-            "scope": "inherited",
-            "why": "Title, slug and description of a content page. A1-V2 settled that a page's robots and meta row belongs to one storefront, and `robots_meta_contents` took a column for it; whether the PAGES themselves are per market is the same question one level up and is not answered here."
+            "scope": "shared",
+            "why": "The pages that are the same everywhere. What differs by country is LEGAL text, and each market's own is owned by `storefront_legal_documents`, which `StorefrontLegalPages` serves in place of the page of the same name; a market column here would be a second owner of the same words."
         },
         "cart_shippings": {
             "scope": "derived",
@@ -587,8 +1136,9 @@
             "why": "'email:<address>' or 'phone:<number>', one row per identity across every market as GCC-13 requires. A payment confirmation writes the row BEFORE the account exists and fills user_id afterwards (D1-328); every other write of an account writes it with the account (a:466). The owner is the identity rather than a user id, because the row moves with it."
         },
         "delivery_country_codes": {
-            "scope": "inherited",
-            "why": "One row per country code the platform delivers to. The rows name countries, which is why it is tempting to call this `country` -- and it would be wrong: a destination is not a market, as `2026_12_31_100000` records for `payment_routing_rules`. What is open is whether the LIST is the platform's or each storefront's."
+            "scope": "storefront",
+            "by": "storefront_country, NULL being the default storefront's",
+            "why": "The countries ONE storefront delivers to. The code in the row is a destination and not its owner: Kuwait's shop may deliver to Bahrain while Oman's does not. `2027_03_20_100000` gives the column, `StorefrontMarketRows` is the rule and the model's own scope asks it on every read."
         },
         "delivery_histories": {
             "scope": "derived",
@@ -604,8 +1154,9 @@
             "why": "A courier is engaged by one shop and `seller_id` says which. The markets the shop serves are the shop's, so a courier gets no market column of his own."
         },
         "delivery_zip_codes": {
-            "scope": "inherited",
-            "why": "The sibling list of postal codes, open for the same reason, and H1-05 is where the per-market postal rule lives: a market that has its own rule may want its own list."
+            "scope": "storefront",
+            "by": "storefront_country, NULL being the default storefront's",
+            "why": "The post codes one storefront delivers to: a list typed for Riyadh would refuse every address of a country whose codes look different. `2027_03_20_100000` gives the column, `StorefrontMarketRows` is the rule and the model's own scope asks it on every read."
         },
         "deliveryman_notifications": {
             "scope": "derived",
@@ -681,8 +1232,9 @@
             "by": "payment_request_id"
         },
         "guest_users": {
-            "scope": "inherited",
-            "why": "An IP address and a push token, written before anybody is anybody. It is not a customer identity, which is what the `customer` scope means, and it is not the platform's, so the honest answer needs the question A2-07 asks about guest identity settled first."
+            "scope": "visitor",
+            "by": "id, which the device keeps and proves with its own secret",
+            "why": "An address, a push token and the secret of one device, written before anybody is anybody. It is not a customer, so nothing that is true of the `customer` scope is true of it; what a guest BUYS carries the market of the order."
         },
         "integration_settings": {
             "scope": "provider_account",
@@ -745,8 +1297,8 @@
             "why": "An invoice series belongs to the company that issues it (GCC-13, D1-03), and a tax authority reads a series as that company's own, unbroken: the platform's order id is shared by six markets, so two companies' invoices interleave in one sequence. `legal_entity_id` is the owner and `series_key` the series the number was drawn from; `(series_key, number)` is unique so a number cannot be issued twice, and `order_id` is unique so an order cannot be given a second one."
         },
         "login_setups": {
-            "scope": "inherited",
-            "why": "Key and value: which sign-in methods are offered and how. Whether a market offers its own set -- one country with the one-time code, another with a social provider -- is an operator decision nobody has taken."
+            "scope": "global",
+            "why": "Which ways of signing in the platform offers. A customer has ONE identity across the six markets (GCC-13), so a way that worked in one market and was refused in the next would lock the same person out of their own account."
         },
         "loyalty_point_transactions": {
             "scope": "storefront",
@@ -794,8 +1346,9 @@
             "why": "A market's own wording for one notification (I1-03), the push half of the same requirement as the e-mail templates. One row per `(user_type, key)` served every market, and the words a Kuwaiti customer is told an order is on its way in are not a translation question: the brand, the delivery promise and the legal phrasing differ per country. `2027_01_10_100000` gives the column; `MarketNotificationText` reads the lowest id for a market, since an installed dump may already hold two rows for one key."
         },
         "notification_seens": {
-            "scope": "inherited",
-            "why": "Three ids and no owner: `seller_id`, `user_id` and `notification_id`. The row says somebody saw something, and which of the three is its owner depends on what `notifications` itself belongs to, which is a dump table with no entry. Two plausible parents is exactly the case this bucket exists to hold open."
+            "scope": "derived",
+            "by": "notification_id -> notifications.storefront_countries",
+            "why": "The row says who has seen a broadcast. `user_id` and `seller_id` say who; WHICH markets the broadcast was for is the broadcast's own to say, and a person is only ever listed the ones of their market."
         },
         "notification_send_attempts": {
             "scope": "storefront",
@@ -863,8 +1416,9 @@
             ]
         },
         "offline_payment_methods": {
-            "scope": "inherited",
-            "why": "The methods a customer may pay by outside a gateway, with the fields each asks for. A market has its own banks and its own transfer rules, so a per-market list is likely right. A gateway ACCOUNT belongs to its country's company (DECISIONS.md, D2-08); nobody has yet said the same of the ways to pay outside a gateway."
+            "scope": "storefront",
+            "by": "storefront_country, NULL being the default storefront's",
+            "why": "A way to pay outside a gateway IS an account: the bank, the account number and the fields a customer fills in. Each country's company has its own (DECISIONS.md, D2-08), and a shopper of Kuwait who is shown the Saudi company's IBAN pays the wrong company. `2027_03_20_100000` gives the column, `StorefrontMarketRows` is the rule and the model's own scope asks it on every read."
         },
         "offline_payments": {
             "scope": "derived",
@@ -967,8 +1521,9 @@
             ]
         },
         "phone_or_email_verifications": {
-            "scope": "inherited",
-            "why": "A telephone number or an address and a token, written before an account exists. Like `guest_users`, its owner is an identity that is not yet one, and A2-06 is where that question lives."
+            "scope": "visitor",
+            "by": "phone_or_email",
+            "why": "A number or an address and the code sent to it, written before an account exists. The identity it proves is one across markets, so the row names no market; which channel the code left by is the market's own setting."
         },
         "platform_admin_audit_checkpoints": {
             "scope": "global",
@@ -1316,8 +1871,8 @@
             "by": "user_type with user_id -> the admin or seller whose sidebar it is"
         },
         "vendor_registration_reasons": {
-            "scope": "inherited",
-            "why": "The reasons a vendor application may be refused, as a list an operator maintains. Whether each market keeps its own wording is I1-03's question, which is answered for notifications and e-mail templates and not for this."
+            "scope": "shared",
+            "why": "The \"why sell with us\" points of the page a shop applies on: a title, a description and an order. A shop applies to the platform once and is given its markets afterwards (`seller_market_scopes`), so the page has one audience."
         },
         "vendor_withdraw_method_infos": {
             "scope": "seller",
@@ -1350,8 +1905,9 @@
             ]
         },
         "withdrawal_methods": {
-            "scope": "inherited",
-            "why": "The payout methods the platform offers vendors, which E-05 and G-14 already made withdrawal requests and payout details name. Whether a market offers its own set is the same open decision as the offline payment methods, and the two should be answered together."
+            "scope": "country",
+            "by": "storefront_country, NULL being the default country's",
+            "why": "How a company sends a shop its money. The six companies pay from six banks, so a withdrawal of money one of them holds is filed only against a method of its country, whichever of its shops the goods were sold in. `2027_03_20_100000` gives the column, `StorefrontMarketRows` is the rule and the model's own scope asks it on every read."
         }
     },
     "named_by_the_migration_plan": {

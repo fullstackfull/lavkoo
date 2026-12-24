@@ -35,6 +35,21 @@ None is answered here, and nothing in the platform's behaviour is an answer. The
 11. Are the terms a shop owner accepts a document apart from the terms a customer reads?
 12. Which wording and which record make a consent to marketing valid here, for e-mail, SMS, WhatsApp and notifications?
 13. Which personal data may leave the country or be handed to another company (couriers, payment, messaging, maps), and what must the customer be told?
+14. May the records of this country's company stand in one database and one folder with those of five other companies, or must they stand apart, and is a folder, a database or a server of their own enough? Today all six share one of each.
+15. May they stand on a server in another country, and does the answer change for a copy kept as a backup? Which country the server and its backups are in is for the operator to tell you.
+16. One backup holds the records of all six companies, and putting it back takes all six back together. May that be done to this company's books because another company's had to be, and who must be told or must agree?
+
+## What is kept of one country, and where
+
+For questions 7 and 13 to 16. [Each market examined](../audits/2026-12-22-six-markets/01-files-uploads-rollback-backups.md) has a file and a line for it.
+
+- **In the database:** the customer's name, phone, e-mail and addresses; orders, invoices, refunds and payment references; wallet and points movements; each shop's own details, bank account and earnings; what staff changed and when. A customer has one account for all six countries.
+- **In files:** documents a shop uploads, pictures, and the books, programs and other files a customer buys. The files that are sold share one folder.
+- **In a backup:** all of the above for all six countries, as one copy of the database and one archive of files. It is not encrypted by the script that makes it.
+- **For how long:** a legal text that was approved, and the receipt of an acceptance, are never deleted. For the rest the owner has set no period.
+- **Not known here:** in which country the live server and its backups stand, and who can read them.
+
+If the answer to 14 is a folder of its own, that is a small change for files sold from then on. If it is a database or a server of its own, one customer account over six countries cannot stay as it is, and the owner has to be told before anything is built.
 
 ## The words beside the marketing boxes
 

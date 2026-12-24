@@ -588,7 +588,7 @@ if (!function_exists('cacheRemoveByType')) {
         if ($type == 'business_settings') {
             Cache::forget(CACHE_BUSINESS_SETTINGS_TABLE);
             Cache::forget(CACHE_FOR_IN_HOUSE_SHIPPING_TYPE);
-            Cache::forget(CACHE_FOR_ANALYTIC_SCRIPT_ACTIVE_LIST);
+            cacheForgetInEveryStorefront(key: CACHE_FOR_ANALYTIC_SCRIPT_ACTIVE_LIST);
             cacheRemoveByType(type: 'products');
         } else if ($type == 'business_pages') {
             Cache::forget(CACHE_FOR_BUSINESS_PAGES_LIST);
@@ -675,7 +675,7 @@ if (!function_exists('cacheRemoveByType')) {
         } else if ($type == 'order_details') {
             Cache::forget(CACHE_ORDER_DETAILS_TABLE);
         } else if ($type == 'analytic_script') {
-            Cache::forget(CACHE_FOR_ANALYTIC_SCRIPT_ACTIVE_LIST);
+            cacheForgetInEveryStorefront(key: CACHE_FOR_ANALYTIC_SCRIPT_ACTIVE_LIST);
         } else if ($type == 'robots_meta_contents') {
             Cache::forget(CACHE_ROBOTS_META_CONTENT_TABLE);
         } else if ($type == 'file_manager') {

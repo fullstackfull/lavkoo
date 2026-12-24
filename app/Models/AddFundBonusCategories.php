@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\OneMarketsSettingsRowScope;
 use App\Services\Storefront\StorefrontCurrency;
+use App\Services\Storefront\StorefrontMarketRows;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -53,6 +55,9 @@ class AddFundBonusCategories extends Model
 
     protected $guarded = ['id'];
 
+    /** Which market a row is of decides who reads it; it is no part of what an app or a page is answered. */
+    protected $hidden = ['storefront_country'];
+
     protected $casts = [
         'id' => 'integer',
         'title' => 'string',
@@ -78,15 +83,29 @@ class AddFundBonusCategories extends Model
         'start_date_time',
         'end_date_time',
         'is_active',
+        'storefront_country',
     ];
 
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new OneMarketsSettingsRowScope(ofACountry: true));
+    }
+
     /**
-     * The bonuses there are to give in the storefront being served. Their amounts are in the platform's money and name no country, so one that sells in
-     * money of its own gives none: five riyals would have become five dinars.
+     * The bonuses there are to give in the storefront whose money is in force: its own, and the ones that name no market in the default storefront alone. The
+     * amounts of a bonus are in its market's money, so one market's is never another's: five riyals would become five dinars. A top-up a gateway confirms
+     * belongs to no storefront request, which is why the market is asked of the money and not left to the scope above.
+     *
+     * Before bonuses can name a market they are all in the platform's money, and a storefront that sells in money of its own gives none.
      */
     public function scopeInTheMoneyInForce(Builder $query): Builder
     {
-        return $query->when(app(StorefrontCurrency::class)->currencyCodeInForce() !== null, static fn (Builder $query): Builder => $query->whereRaw('1 = 0'));
+        $rows = app(StorefrontMarketRows::class);
+        $money = app(StorefrontCurrency::class);
+
+        return $rows->applies($this->getTable())
+            ? $rows->narrow($query, $this->getTable(), $money->countryInForce() ?? $rows->defaultCountry())
+            : $query->when($money->currencyCodeInForce() !== null, static fn (Builder $query): Builder => $query->whereRaw('1 = 0'));
     }
 
     public function scopeActive($query)

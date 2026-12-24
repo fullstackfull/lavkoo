@@ -55,7 +55,7 @@ const AWAITING = 'بانتظار مراجعة بشرية';
  * printing, from the live tracker, on every run.
  *
  * The same insertion measured against the text key: **eleven of the fourteen survive it and three do not**, and the three are not this
- * tool's doing. `m:949` (which has since left this class), `m:1015` and `m:1090` are in `build_blocked_list.php`'s own `READ_RATHER_THAN_MATCHED`, which is keyed BY LINE, so
+ * tool's doing. `m:949` and `m:1015` (which have since left this class) and `m:1090` are in `build_blocked_list.php`'s own `READ_RATHER_THAN_MATCHED`, which is keyed BY LINE, so
  * after a shift those readings land on whatever criterion now sits at those lines -- one of which then enters this class carrying no
  * proposal while the three real rows fall out of it. That is the upstream table going stale, and `TheBlockedListIsWhatItsToolProducesTest`
  * already fails loudly on it with the one command that fixes it. This tool's refusal in that window is correct: the class really does hold
@@ -187,22 +187,6 @@ const PROPOSALS = [
         'disabled' => <<<'TEXT'
             Nothing ships disabled, and eight coverage-gap units say in their own words that their annex was never opened. That is the
             state of the record, not a gate.
-            TEXT,
-    ],
-    'All of it is audited for SIX markets, not one (None of M2-18' => [
-        'reviewer' => 'a lawyer, per market, on where that market\'s data and backups may sit',
-        'packet' => 'NONE',
-        'proposal' => <<<'TEXT'
-            The row's own text names the reason and it has not moved: six markets means six legal entities whose digital files and
-            backups may not be allowed to sit in one place, and which jurisdiction permits what is a legal reading nobody has given.
-            No code decides it and no dormant switch makes it safe to assume one answer.
-            What is asked: per market, whether that market's law permits its customer and order data, and its backups, to be stored and
-            restored where this platform stores them -- and if not, what it requires instead. The answer is an input to the storage and
-            rollback design, not a check on it, which is why no proposal here can be more specific without inventing the law.
-            TEXT,
-        'disabled' => <<<'TEXT'
-            Only Saudi Arabia is active, so nothing is stored for a second legal entity yet; activating a market is the owner's and is
-            forbidden to this track. The storage and rollback design for six markets cannot be settled until this reading lands.
             TEXT,
     ],
     'Each finding names a file, a line and VERIFIED or INFERRED (' => [

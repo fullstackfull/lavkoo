@@ -23,6 +23,7 @@ use App\Services\CustomerWalletService;
 use App\Services\Staff\SensitiveAdminAction;
 use App\Services\Staff\StaffCustomerPickers;
 use App\Services\Storefront\LedgerOrigin;
+use App\Services\Storefront\MarketOfASettingsRow;
 use App\Services\Wallet\MarketBalanceReader;
 use App\Services\Wallet\MarketsOfAHandMadeCredit;
 use App\Traits\PaginatorTrait;
@@ -40,6 +41,8 @@ use App\Services\Customer\CustomerWalletWriter;
 class CustomerWalletController extends BaseController
 {
     use PaginatorTrait;
+
+    private const BONUSES = 'add_fund_bonus_categories';
 
     public function __construct(
         private readonly CustomerRepositoryInterface               $customerRepo,
@@ -233,7 +236,9 @@ class CustomerWalletController extends BaseController
 
     public function addBonusSetup(BonusSetupRequest $request): JsonResponse
     {
-        $data = [
+        $markets = app(MarketOfASettingsRow::class);
+        $market = $markets->namedIn(request: $request, table: self::BONUSES);
+        $data = $markets->inMoneyOf(market: $market, callback: static fn (): array => [
             'title' => $request['title'],
             'description' => $request['description'],
             'bonus_type' => $request['bonus_type'],
@@ -243,7 +248,7 @@ class CustomerWalletController extends BaseController
             'start_date_time' => $request['start_date_time'],
             'end_date_time' => $request['end_date_time'] ?? now()->addDay(7),
             'created_at' => now(),
-        ];
+        ]) + $markets->attributesFrom(request: $request, table: self::BONUSES);
         $this->addFundBonusCategoriesRepo->add(data: $data);
         return response()->json(['message' => translate('wallet_Bonus_added_Successfully')]);
     }
@@ -275,7 +280,9 @@ class CustomerWalletController extends BaseController
 
     public function update(BonusSetupRequest $request): JsonResponse
     {
-        $data = [
+        $bonus = $this->addFundBonusCategoriesRepo->getFirstWhere(params: ['id' => $request['id']]);
+        $markets = app(MarketOfASettingsRow::class);
+        $data = $bonus === null ? [] : $markets->inMoneyOf(market: $markets->of(row: $bonus), callback: static fn (): array => [
             'title' => $request['title'],
             'description' => $request['description'],
             'bonus_type' => $request['bonus_type'],
@@ -284,7 +291,7 @@ class CustomerWalletController extends BaseController
             'max_bonus_amount' => currencyConverter($request['max_bonus_amount']),
             'start_date_time' => $request['start_date_time'],
             'end_date_time' => $request['end_date_time'],
-        ];
+        ]);
         $this->addFundBonusCategoriesRepo->update(id: $request['id'], data: $data);
         return response()->json(['message' => translate('wallet_Bonus_updated_Successfully')]);
     }

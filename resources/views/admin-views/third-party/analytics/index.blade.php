@@ -26,6 +26,8 @@
             </span>
         </div>
 
+        @include('admin-views.third-party.analytics._market-choice')
+
         <div class="row g-3">
             <div class="col-lg-6">
                 <div class="card">
@@ -34,6 +36,7 @@
                         <form
                             action="{{ config('app.mode') != 'demo' ? route('admin.third-party.analytics-update') : 'javascript:' }}" method="post" enctype="multipart/form-data" id="google-analytics-status-form">
                             @csrf
+                            @include('admin-views.third-party.analytics._market-field')
                             <div class="view-details-container">
                                 <div class="d-flex justify-content-between align-items-center gap-3">
                                     <div>
@@ -100,6 +103,7 @@
                             id="google-tag-manager-status-form"
                         >
                             @csrf
+                            @include('admin-views.third-party.analytics._market-field')
                             <div class="view-details-container">
                                 <div class="d-flex justify-content-between align-items-center gap-3">
                                     <div>
@@ -163,6 +167,7 @@
                             id="linkedin-insight-status-form"
                         >
                             @csrf
+                            @include('admin-views.third-party.analytics._market-field')
                             <div class="view-details-container">
                                 <div class="d-flex justify-content-between align-items-center gap-3">
                                     <div>
@@ -225,6 +230,7 @@
                             id="meta-pixel-status-form"
                         >
                             @csrf
+                            @include('admin-views.third-party.analytics._market-field')
 
                             <div class="view-details-container">
                                 <div class="d-flex justify-content-between align-items-center gap-3">
@@ -288,6 +294,7 @@
                             id="pinterest-tag-status-form"
                         >
                             @csrf
+                            @include('admin-views.third-party.analytics._market-field')
 
                             <div class="view-details-container">
                                 <div class="d-flex justify-content-between align-items-center gap-3">
@@ -351,6 +358,7 @@
                             id="snapchat-tag-status-form"
                         >
                             @csrf
+                            @include('admin-views.third-party.analytics._market-field')
 
                             <div class="view-details-container">
                                 <div class="d-flex justify-content-between align-items-center gap-3">
@@ -416,6 +424,7 @@
                             id="tiktok-tag-status-form"
                         >
                             @csrf
+                            @include('admin-views.third-party.analytics._market-field')
 
                             <div class="view-details-container">
                                 <div class="d-flex justify-content-between align-items-center gap-3">
@@ -478,6 +487,7 @@
                             id="twitter-tag-status-form"
                         >
                             @csrf
+                            @include('admin-views.third-party.analytics._market-field')
 
                             <div class="view-details-container">
                                 <div class="d-flex justify-content-between align-items-center gap-3">

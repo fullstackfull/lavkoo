@@ -16,7 +16,7 @@
   {
    "row": "a:230",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: ownership."
+   "outcome": "Built, waiting for a CI run: ownership."
   },
   {
    "row": "a:234",
@@ -761,7 +761,7 @@
   {
    "row": "m:1015",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: sixmarkets. Waits outside the repositories for a lawyer on where the data may stay."
+   "outcome": "Built, waiting for a CI run: sixmarkets. Where the data may stay is asked of a lawyer per country, apart from this row."
   },
   {
    "row": "m:1090",

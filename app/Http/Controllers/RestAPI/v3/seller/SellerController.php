@@ -470,7 +470,7 @@ class SellerController extends Controller
 
     public function withdraw_request(Request $request): JsonResponse
     {
-        $method = app(VendorWithdrawalMethod::class)->offeredToVendors($request['withdraw_method_id']);
+        $method = app(VendorWithdrawalMethod::class)->offeredForTheWalletOf(sellerId: $request->seller['id'], methodId: $request['withdraw_method_id']);
 
         if (!$method) {
             return response()->json(['message' => translate('invalid_withdraw_request')], 403);
@@ -533,7 +533,7 @@ class SellerController extends Controller
 
     public function withdraw_request_update(Request $request): JsonResponse
     {
-        $method = app(VendorWithdrawalMethod::class)->offeredToVendors($request['withdraw_method_id']);
+        $method = app(VendorWithdrawalMethod::class)->offeredForTheWalletOf(sellerId: $request->seller['id'], methodId: $request['withdraw_method_id']);
         if (!$method) {
             return response()->json(['message' => translate('invalid_withdraw_request')], 403);
         }

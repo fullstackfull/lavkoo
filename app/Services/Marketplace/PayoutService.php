@@ -729,10 +729,12 @@ class PayoutService
     /** The market the old way of withdrawing takes its money from, and null while no market is told apart from another. */
     public function countryOfAnOldWithdrawal(int|string $sellerId): ?string
     {
-        if (!AccountsPerMarket::isOn()) {
-            return null;
-        }
+        return AccountsPerMarket::isOn() ? $this->countryTheWalletIsPaidFrom(sellerId: $sellerId) : null;
+    }
 
+    /** The country whose company pays what the shop's one wallet holds, and null where a shop of several markets keeps one account nobody has told apart. */
+    public function countryTheWalletIsPaidFrom(int|string $sellerId): ?string
+    {
         $chains = LedgerChain::areKeptApart() ? $this->ledger->chainsOfSeller(sellerId: $sellerId) : [];
 
         return $this->countryOfTheMoney(sellerId: $sellerId, chain: reset($chains) ?: null, currency: $this->ledger->currencyOfSeller(sellerId: $sellerId));

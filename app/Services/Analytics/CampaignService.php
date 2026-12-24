@@ -250,9 +250,6 @@ class CampaignService
                     'conversion_rate' => $campaign->sessions > 0
                         ? round(100 * $campaign->orders / $campaign->sessions, 2)
                         : null,
-                    'revenue_per_click' => $campaign->clicks > 0
-                        ? round((float) $campaign->revenue / $campaign->clicks, 2)
-                        : null,
                     'expired' => $campaign->expires_at !== null && Carbon::parse($campaign->expires_at)->isPast(),
                 ];
             })->all();

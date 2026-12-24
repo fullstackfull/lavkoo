@@ -231,6 +231,8 @@ class AnalyticsController extends BaseController
             'live' => ['live' => $this->reporting->live()],
             'campaigns' => [
                 'campaigns' => $this->campaigns->all(),
+                // A campaign's revenue is one sum of its whole life, in whatever money each sale was.
+                'has_one_money' => $this->reporting->hasOnlyEverSoldInOneCurrency(),
                 'allowed_hosts' => app(\App\Services\Analytics\Support\CampaignDestination::class)->allowedHosts(),
                 'ready' => $this->campaigns->ready(),
                 // Whether a short link opens the app on a phone that has it. Without this the
@@ -334,6 +336,7 @@ class AnalyticsController extends BaseController
         return [
             'visitor' => $visitorId,
             'journey' => $visitorId !== '' ? $this->reporting->journey($visitorId) : null,
+            'has_one_money' => $this->reporting->hasOnlyEverSoldInOneCurrency(),
         ];
     }
 

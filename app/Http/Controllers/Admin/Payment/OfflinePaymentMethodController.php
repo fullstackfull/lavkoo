@@ -7,6 +7,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Http\Requests\Admin\OfflinePaymentMethodRequest;
 use App\Services\OfflinePaymentMethodService;
+use App\Services\Storefront\MarketOfASettingsRow;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -81,7 +82,7 @@ class OfflinePaymentMethodController extends BaseController
             methodName: $request['method_name'],
             methodFields: $methodFields,
             methodInformation: $methodInformation, addOrUpdate: 'add'
-        ));
+        ) + app(MarketOfASettingsRow::class)->attributesFrom(request: $request, table: 'offline_payment_methods'));
 
         updateSetupGuideCacheKey(key: 'offline_payment_setup', panel: 'admin');
         return response()->json([

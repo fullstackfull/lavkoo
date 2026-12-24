@@ -14,6 +14,7 @@
 
             <div class="card card-body mb-20">
                 <div class="bg-section rounded-10 p-12 p-sm-20">
+                    @include('admin-views.partials._market-of-a-settings-row', ['table' => 'withdrawal_methods', 'row' => $withdrawalMethod])
                     <div class="row g-3">
                         <div class="col-lg-6">
                             <label for="method_name" class="form-label mb-2">{{ translate('method_name') }}</label>

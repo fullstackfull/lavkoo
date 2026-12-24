@@ -10,7 +10,9 @@ use App\Enums\ViewPaths\Admin\DeliveryRestriction;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\DeliveryCountryCodeAddRequest;
 use App\Http\Requests\Admin\DeliveryZipCodeAddRequest;
+use App\Models\DeliveryCountryCode;
 use App\Services\Address\DeliveryRestrictionNotice;
+use App\Services\Storefront\MarketOfASettingsRow;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -18,6 +20,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Collection;
 
 class DeliveryRestrictionController extends BaseController
 {
@@ -27,6 +30,7 @@ class DeliveryRestrictionController extends BaseController
         private readonly DeliveryCountryCodeRepositoryInterface $deliveryCountryCodeRepo,
         private readonly DeliveryZipCodeRepositoryInterface     $deliveryZipCodeRepo,
         private readonly DeliveryRestrictionNotice              $addressNotice,
+        private readonly MarketOfASettingsRow                   $markets,
     )
     {
     }
@@ -67,15 +71,16 @@ class DeliveryRestrictionController extends BaseController
         $countryRestrictionStatus = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'delivery_country_restriction']);
         $zipCodeAreaRestrictionStatus = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'delivery_zip_code_area_restriction']);
         $zipCodeFieldStatus = getWebConfig(name: 'zip_code_field_status');
-        $storedCountryCode = $storedCountries->pluck('country_code')->toArray();
+        $storedCountryCode = $this->codesEveryMarketHas(storedCountries: $storedCountries->getCollection());
         $storedZip = $this->deliveryZipCodeRepo->getListWhere(orderBy: ['id' => 'desc'], searchValue: requestString('search_zip_code') ?: null, dataLimit: PagedList::sizeOrTheShopsDefault());
         return view('admin-views.business-settings.delivery-restriction', compact('countries', 'storedCountries', 'storedCountryCode', 'storedZip', 'countryRestrictionStatus', 'zipCodeAreaRestrictionStatus', 'zipCodeFieldStatus') + ['addressZipNotice' => $this->addressNotice->forPage()]);
     }
 
     public function add(DeliveryCountryCodeAddRequest $request): RedirectResponse
     {
+        $market = $this->markets->attributesFrom(request: $request, table: 'delivery_country_codes');
         foreach ($request->input('country_code') as $code) {
-            $this->deliveryCountryCodeRepo->add(data: ['country_code' => $code, 'created_at' => now()]);
+            $this->deliveryCountryCodeRepo->add(data: ['country_code' => $code, 'created_at' => now()] + $market);
         }
         ToastMagic::success(translate('delivery_country_added_successfully'));
         return back();
@@ -91,14 +96,19 @@ class DeliveryRestrictionController extends BaseController
     public function addZipCode(DeliveryZipCodeAddRequest $request): RedirectResponse
     {
         $zipCodes = explode(',', $request['zipcode']);
-        $existingZipCodes = $this->deliveryZipCodeRepo->getListWhere(dataLimit: 'all')->pluck('zipcode')->toArray();
+        $market = $this->markets->attributesFrom(request: $request, table: 'delivery_zip_codes');
+        $existingZipCodes = $this->markets->servedIn(
+            rows: $this->deliveryZipCodeRepo->getListWhere(dataLimit: 'all'),
+            table: 'delivery_zip_codes',
+            market: $market[MarketOfASettingsRow::FIELD] ?? null,
+        )->pluck('zipcode')->toArray();
         $zipCodes = array_diff($zipCodes, $existingZipCodes);
         if (!$zipCodes) {
             ToastMagic::warning(translate('delivery_zip_code_already_exists'));
             return back();
         }
         foreach ($zipCodes as $code) {
-            $this->deliveryZipCodeRepo->add(data: ['zipcode' => $code]);
+            $this->deliveryZipCodeRepo->add(data: ['zipcode' => $code] + $market);
         }
         ToastMagic::success(translate('delivery_zip_code_added_successfully'));
         return back();
@@ -158,4 +168,18 @@ class DeliveryRestrictionController extends BaseController
         return back();
     }
 
+    /**
+     * The countries nobody can add again: a code one market already delivers to is still offered for the others.
+     *
+     * @param Collection<int, DeliveryCountryCode> $storedCountries
+     * @return list<string>
+     */
+    private function codesEveryMarketHas(Collection $storedCountries): array
+    {
+        $markets = $this->markets->choices(table: 'delivery_country_codes');
+
+        return $storedCountries->pluck('country_code')->unique()->filter(fn (string $code): bool => collect($markets)->every(
+            fn (string $market): bool => $this->markets->servedIn(rows: $storedCountries->where('country_code', $code), table: 'delivery_country_codes', market: $market)->isNotEmpty(),
+        ))->values()->all();
+    }
 }

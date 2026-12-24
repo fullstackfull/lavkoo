@@ -2022,5 +2022,21 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_03_20_100000_let_the_settings_rows_of_a_shop_name_their_market": {
+        "creates": [],
+        "adds": [
+            "storefront_country"
+        ],
+        "relies_on": {
+            "add_fund_bonus_categories": [],
+            "analytic_scripts": [],
+            "delivery_country_codes": [],
+            "delivery_zip_codes": [],
+            "offline_payment_methods": [],
+            "withdrawal_methods": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

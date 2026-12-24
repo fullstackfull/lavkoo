@@ -170,6 +170,14 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
         '2027_03_19_100000_let_a_points_row_name_its_currency' => [
             ['table' => 'loyalty_point_transactions', 'column' => 'currency_code', 'value' => 'KWD'],
         ],
+        '2027_03_20_100000_let_the_settings_rows_of_a_shop_name_their_market' => [
+            ['table' => 'offline_payment_methods', 'column' => 'storefront_country', 'value' => 'KW'],
+            ['table' => 'withdrawal_methods', 'column' => 'storefront_country', 'value' => 'KW'],
+            ['table' => 'add_fund_bonus_categories', 'column' => 'storefront_country', 'value' => 'KW'],
+            ['table' => 'delivery_country_codes', 'column' => 'storefront_country', 'value' => 'KW'],
+            ['table' => 'delivery_zip_codes', 'column' => 'storefront_country', 'value' => 'KW'],
+            ['table' => 'analytic_scripts', 'column' => 'storefront_country', 'value' => 'KW'],
+        ],
     ];
 
     private const BUILD_ITS_TABLE = 'build the table it alters (a builder in tests/Support, or TABLES_THE_PLATFORM_MIGRATES), or enter it in the '
@@ -185,9 +193,14 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
         '2022_04_06_020313_create_subscriptions_table',
         '2022_05_12_104247_create_wallet_transactions_table',
         '2022_05_14_063309_create_loyalty_point_transactions_table',
+        '2022_10_18_130938_create_delivery_zip_codes_table',
+        '2022_10_18_130956_create_delivery_country_codes_table',
         '2022_10_20_164712_create_delivery_man_transactions_table',
+        '2023_08_03_105256_create_offline_payment_methods_table',
+        '2023_08_12_102355_create_add_fund_bonus_categories_table',
         '2023_10_07_182714_create_notification_messages_table',
         '2024_06_12_105137_create_error_logs_table',
+        '2024_11_04_162929_create_analytic_scripts_table',
         '2025_05_27_202411_create_vendor_withdraw_method_infos_table',
         '2025_07_24_104352_create_order_details_rewards_table',
         '2026_01_11_211839_create_order_edit_histories_table',
@@ -278,7 +291,7 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
             $migration->up();
             $unused = $this->stateOf($everything);
 
-            foreach ($uses as ['table' => $table, 'column' => $column, 'value' => $value]) {
+            foreach ($this->inEveryMarket(uses: $uses) as ['table' => $table, 'column' => $column, 'value' => $value]) {
                 $this->assertGreaterThan(0, DB::table($table)->update([$column => $value]), "{$table} holds no row");
                 $inUse = $this->stateOf($everything);
 
@@ -299,6 +312,20 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
             $migration->down();
             $this->assertSame($before, $this->stateOf($everything), "{$name} does not roll back once nothing uses its column");
         }
+    }
+
+    /**
+     * A use that names a market is asked of each of the five that are not the default one, so that a way back is refused for any of them (M2-V5).
+     *
+     * @param list<array{table: string, column: string, value: string}> $uses
+     * @return list<array{table: string, column: string, value: string}>
+     */
+    private function inEveryMarket(array $uses): array
+    {
+        return array_merge(...array_map(static fn (array $use): array => array_map(
+            static fn (string $value): array => ['value' => $value] + $use,
+            $use['value'] === 'KW' ? ['AE', 'QA', 'KW', 'BH', 'OM'] : [$use['value']],
+        ), $uses));
     }
 
     public function test_a_migration_with_no_way_back_leaves_the_database_as_it_is_when_it_is_rolled_back(): void

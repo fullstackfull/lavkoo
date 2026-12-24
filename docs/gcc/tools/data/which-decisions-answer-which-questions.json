@@ -516,6 +516,8 @@
     "A warehouse of the platform belongs to one market, and a courier's city list can come from a file (`m:757`, `m:686`)": "It says which products a market's warehouse holds and how a courier's list comes in. How channel units leave the store's own stock and which couriers are signed stay the owner's; no numbered list asks this.",
     "An order that crosses a border names the tax it is really charged, and needs a carrier (`h:189`, `m:688`)": "It says which tax a cross-border order names. Q-11, which tax a route ought to carry, and Q-13, the permitted classes, stay a reviewer's; no numbered list asks how the shop names its tax.",
     "An overdue till sale is shown and is written off through the server (`k:467`, `k:468`)": "It answers `k:467` and `k:468` of OWNER_DECISION_REGISTER.md. No numbered list asks who lets a sale go that never reached the server.",
-    "The images a shop is asked for follow no theme (`k:413`, risk R-117)": "Q-43 asks whether the seller app draws a storefront's theme. This settles only the images it asks a shop for, and says that no theme decides them."
+    "The images a shop is asked for follow no theme (`k:413`, risk R-117)": "Q-43 asks whether the seller app draws a storefront's theme. This settles only the images it asks a shop for, and says that no theme decides them.",
+    "Every table has a written owner, and six settings tables name their market (`a:230`, A1-10)": "It settles the design question of A1-10, which no numbered list asks. The finance reading of order and ledger ownership stays a reviewer's.",
+    "The six companies keep one folder and one backup until a lawyer answers (`m:1015`, M2-V5)": "No numbered list asks it. It leaves the question of where a country's data may stand to a lawyer of that country."
   }
 }

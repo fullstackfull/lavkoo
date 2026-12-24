@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\OneMarketsSettingsRowScope;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -28,9 +29,13 @@ class AnalyticScript extends Model
         'script_id',
         'script',
         'is_active',
+        'storefront_country',
         'created_at',
         'updated_at',
     ];
+
+    /** Which market a row is of decides who reads it; it is no part of what an app or a page is answered. */
+    protected $hidden = ['storefront_country'];
 
     protected $casts = [
         'name' => 'string',
@@ -45,6 +50,8 @@ class AnalyticScript extends Model
     protected static function boot(): void
     {
         parent::boot();
+
+        static::addGlobalScope(new OneMarketsSettingsRowScope());
 
         static::saved(function ($model) {
             cacheRemoveByType(type: 'analytic_script');

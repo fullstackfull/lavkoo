@@ -3495,3 +3495,47 @@ theme of its own, that value describes none of them. Deleting the two banners th
 **What stays open.** Registration and the shop form still ask for a different ratio of the same banner, 3:1 and 4:1. That was recorded earlier and is not touched here.
 
 **Proof.** `test/shop_images` in the seller app.
+
+### Every table has a written owner, and six settings tables name their market (`a:230`, A1-10)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. It settles the choice A1-10 left between two designs.
+
+**What is decided.** The design the code already uses. A row that belongs to a market names it in a nullable `storefront_country`, and an empty one is the default storefront's; a ledger
+row names the selling company; every other row reads its owner through its parent. Six settings tables of the first shop join them: offline payment methods, withdrawal methods, top-up
+bonuses, delivery countries, delivery post codes and measuring scripts. `docs/gcc/table-ownership.json` holds an answer for every table the application touches, with its reason.
+
+**Refused, and why.** A `storefront_id` on seven anchor tables, as Discovery 03 proposed: it rewrites live keys and would be a second owner beside the one the product row carries. A
+column on `business_pages`: each market's legal text is owned by `storefront_legal_documents` already. Calling the blog `global`: there is something a market could want of its own, so the
+register has a word, `shared`, for one row set kept for all by choice. Copying the Saudi rows to the other markets: a customer would send money to another company's bank.
+
+**What changes.** With storefronts off, nothing. With them on, a market shows only its own bank account, bonus, delivery list and scripts, and none until an operator enters them. A bonus
+is typed and given in the money of its market. A withdrawal is filed only against a method of the country whose company pays the shop. An employee kept to some markets sees and writes
+those only.
+
+**How to reverse it.** `GCC_STOREFRONTS_ENABLED=false` makes every row everybody's again. The migration rolls back once no row names a market, and refuses before that.
+
+**What stays open.** It ships switched off, together with the storefronts. Each market's own methods, bonuses, delivery lists and scripts have to be entered before it opens. The panel's
+till offers the delivery countries and post codes of every market its cashier may see, not only of the market being sold in. A finance reviewer has yet to read the owners written for
+orders and ledgers.
+
+**Proof.** `TableOwnershipTest`, `ASettingsRowOfAShopStaysInItsMarketTest`, `AWithdrawalNamesAMethodVendorsAreOfferedTest`.
+
+### The six companies keep one folder and one backup until a lawyer answers (`m:1015`, M2-V5)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+
+**What is decided.** The four capabilities are examined for each of the six markets now, and what is shared is written down as shared. Where the data of a company may stand is asked of a
+lawyer of its country, as questions 14 to 16 of the review pack. Nothing here answers it.
+
+**Refused, and why.** A folder for each company, offered by a setting that ships off: the database and the backup would still be one, so it separates the least of the three and would look
+like an answer. The seller app also uploads a file before the product, and so the market, exists. Waiting for six opinions before examining anything: the doors of the files can be proved
+without them.
+
+**What changes.** Nothing that anybody sees. Three tests walk every market, and the lawyer's pack has three more questions and a page of what is kept where.
+
+**How to reverse it.** Build the folder when an answer asks for one: a file is stored under a name in the database, so old files stay readable where they are.
+
+**What stays open.** The answers of the lawyers. Putting back the books of one company alone: no script does it, and it needs that company's accountant.
+
+**Proof.** `TheFilesOfEveryMarketTest`, `ThePanelStreamsAPaidFileOnlyToStaffOfItsMarketTest`, `EveryColumnAddedToTheInstallationsTablesRollsBackTest`,
+`TheSixMarketsAuditNamesEveryMarketTest`.
