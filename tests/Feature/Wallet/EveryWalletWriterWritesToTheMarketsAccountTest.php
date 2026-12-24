@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsMarketAccountSchema;
 use Tests\Support\RestoresLanguageFiles;
+use Tests\Support\Wallet\ProvesMarketAccounts;
 use Tests\TestCase;
 
 /**
@@ -38,6 +39,7 @@ class EveryWalletWriterWritesToTheMarketsAccountTest extends TestCase
 {
     use BuildsMarketAccountSchema;
     use RestoresLanguageFiles;
+    use ProvesMarketAccounts;
 
     private const CUSTOMER = 1;
 
@@ -199,6 +201,7 @@ class EveryWalletWriterWritesToTheMarketsAccountTest extends TestCase
             $this->freshCustomer();
             app(CustomerMarketBalances::class)->credit(kind: MarketBalanceKind::Wallet, customerId: self::CUSTOMER, market: 'KW', amount: self::IN_THE_KUWAITI_ACCOUNT);
             config(['gcc.storefronts.market_accounts.writes_for' => ['KW'], 'gcc.storefronts.market_accounts.answers_for' => ['KW']]);
+            $this->theAccountsAreProvenFor('KW');
 
             $this->assertNotFalse($this->servedBy('KW', $write), "{$name} wrote nothing");
 
@@ -224,6 +227,7 @@ class EveryWalletWriterWritesToTheMarketsAccountTest extends TestCase
                 $this->freshCustomer();
                 app(CustomerMarketBalances::class)->credit(kind: MarketBalanceKind::Wallet, customerId: self::CUSTOMER, market: 'KW', amount: self::IN_THE_KUWAITI_ACCOUNT);
                 config(['gcc.storefronts.market_accounts.writes_for' => $listed, 'gcc.storefronts.market_accounts.answers_for' => $listed]);
+                $this->theAccountsAreProvenFor(...$listed);
 
                 $this->assertNotFalse($this->servedBy('KW', $write), "{$name} wrote nothing");
 
@@ -240,17 +244,31 @@ class EveryWalletWriterWritesToTheMarketsAccountTest extends TestCase
         }
     }
 
-    // ---- and each of them refuses a market with no open account ------------------------------------------------------------
+    // ---- and each of them opens the account of a first credit, and writes nowhere what the account refuses ------------------
 
-    public function test_no_writer_writes_anything_when_the_market_has_no_open_account(): void
+    public function test_every_writer_opens_the_account_of_a_customers_first_credit(): void
     {
         config(['gcc.storefronts.market_accounts.writes_for' => ['KW'], 'gcc.storefronts.market_accounts.answers_for' => ['KW']]);
+        $this->theAccountsAreProvenFor('KW');
 
         foreach ($this->theFiveWriters() as $name => $write) {
-            $this->assertFalse($this->servedBy('KW', $write), "{$name} wrote a movement into a market with no account");
+            $this->freshCustomer();
+            $this->servedBy('KW', $write);
+            $this->assertSame(self::A_TOP_UP, $this->marketWalletBalance(self::CUSTOMER, 'KW'), $name);
+        }
+    }
+
+    public function test_no_writer_writes_anything_the_markets_account_refuses(): void
+    {
+        config(['gcc.storefronts.market_accounts.writes_for' => ['KW'], 'gcc.storefronts.market_accounts.answers_for' => ['KW']]);
+        $this->theAccountsAreProvenFor('KW');
+        $this->anAccountThatRefusesEveryMovement(MarketBalanceKind::Wallet, self::CUSTOMER, 'KW');
+
+        foreach ($this->theFiveWriters() as $name => $write) {
+            $this->assertFalse($this->servedBy('KW', $write), "{$name} wrote a movement its account had refused");
         }
 
-        $this->assertNull($this->marketWalletBalance(self::CUSTOMER, 'KW'), 'no account was opened');
+        $this->assertSame(0.0, $this->marketWalletBalance(self::CUSTOMER, 'KW'));
         $this->assertSame(self::IN_THE_USERS_ROW, $this->theOneColumn(), 'and the column was not written to instead');
         $this->assertSame(0, DB::table(MarketBalanceKind::Wallet->ledgerTable())->count());
     }
@@ -300,6 +318,7 @@ class EveryWalletWriterWritesToTheMarketsAccountTest extends TestCase
         app(CustomerMarketBalances::class)->credit(kind: MarketBalanceKind::Wallet, customerId: self::CUSTOMER, market: 'KW', amount: self::IN_THE_KUWAITI_ACCOUNT);
         app(CustomerMarketBalances::class)->credit(kind: MarketBalanceKind::Wallet, customerId: self::CUSTOMER, market: 'SA', amount: 5.0);
         config(['gcc.storefronts.market_accounts.writes_for' => ['KW', 'SA'], 'gcc.storefronts.market_accounts.answers_for' => ['KW', 'SA']]);
+        $this->theAccountsAreProvenFor('KW', 'SA');
 
         $this->assertNotFalse($this->servedBy('KW', $write));
 

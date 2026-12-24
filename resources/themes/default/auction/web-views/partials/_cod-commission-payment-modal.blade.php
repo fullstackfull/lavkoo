@@ -1,6 +1,6 @@
 @php
     $codCommissionAmount  = $auctionProduct?->admin_commission ?? 0;
-    $codWalletBalance     = (float) (Auth::guard('customer')->user()?->wallet_balance ?? 0);
+    $codWalletBalance     = Auth::guard('customer')->check() ? (float) app(\App\Services\Wallet\MarketBalanceReader::class)->wallet(customer: Auth::guard('customer')->user()) : 0.0;
     $codWalletCoversAll   = $codWalletBalance >= $codCommissionAmount;
     $codWalletRemaining   = max(0, $codWalletBalance - $codCommissionAmount);
     $codWalletPaid        = min($codWalletBalance, $codCommissionAmount);

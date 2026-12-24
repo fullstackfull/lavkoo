@@ -505,6 +505,9 @@
     "A legal receipt names the text the customer was shown, not the one in force when the order is made (`j:329`)": "It says what a receipt names. No numbered list asks which documents need acceptance; that stays the owner's and a lawyer's.",
     "A product goes to a channel with the type, category and brand of that channel's own list (`h:751`, `h:752`, `h:753`)": "It says how a product type is chosen and what a mapping sends. No numbered list asks it.",
     "noon's items are found by the codes somebody names (`h:365`)": "It says what reading noon's listings means. The register asks it as an operation noon does not publish; no numbered list asks it.",
-    "An Amazon seller has one account here for each country (`h:484`)": "It says how many accounts an Amazon seller of several countries has here. The register asks it as a listing row for each marketplace; no numbered list asks it."
+    "An Amazon seller has one account here for each country (`h:484`)": "It says how many accounts an Amazon seller of several countries has here. The register asks it as a listing row for each marketplace; no numbered list asks it.",
+    "The accounts of a country are switched over once they are proven (`e:28`, `e:48`, `e:377`, `e:438`, `j:426`)": "It carries out option 2 of E-01, which the owner chose, and says when a country's accounts may be used. Which country goes first stays the owner's; no numbered list asks how it is proven.",
+    "Points are worth what the country's own rate says, in its own money (`e:49`, `e:119`, `j:427`)": "It says what a point is worth where a country has money of its own. Financial decision 1 answers it for the platform's money; no numbered list asks it for a country's own.",
+    "A country with money of its own gives no top-up bonus of the platform's": "It says that no bonus is given there. Whether a country gets one of its own stays the owner's; no numbered list asks it."
   }
 }

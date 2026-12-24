@@ -5,6 +5,9 @@ namespace App\Services\Pos;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Enums\LedgerActor;
 use App\Services\CartService;
+use App\Models\User;
+use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Wallet\MarketBalanceReader;
 
 /**
  * What is on a till counter, read once for both panels: whose cart it is, and what the goods on it come to.
@@ -30,6 +33,7 @@ final class TillCounter
         private readonly ProductRepositoryInterface  $productRepo,
         private readonly TillCustomers               $tillCustomers,
         private readonly CartService                 $cartService,
+        private readonly MarketBalanceReader         $balances,
     ) {
     }
 
@@ -40,7 +44,8 @@ final class TillCounter
      */
     public function cart(string $cartName, LedgerActor $panel): array
     {
-        $customerCartData = $this->whoseCartThisIs(cartName: $cartName, panel: $panel);
+        $customer = null;
+        $customerCartData = $this->whoseCartThisIs(cartName: $cartName, panel: $panel, customer: $customer);
 
         $cartItemData = $this->cartService->calculateCartItemsData(
             cartName: $cartName,
@@ -53,7 +58,10 @@ final class TillCounter
             ),
         );
 
-        return array_merge($customerCartData[$cartName], $cartItemData);
+        return array_merge($customerCartData[$cartName], $cartItemData, [
+            // What the customer has to pay with in the country these goods are sold in, or null when nobody is named at the counter.
+            'walletBalance' => $customer === null ? null : $this->balances->wallet(customer: $customer, market: (string) $cartItemData[StorefrontCatalog::COLUMN]),
+        ]);
     }
 
     /**
@@ -86,13 +94,15 @@ final class TillCounter
      *
      * @return array<string, array<string, mixed>>
      */
-    private function whoseCartThisIs(string $cartName, LedgerActor $panel): array
+    private function whoseCartThisIs(string $cartName, LedgerActor $panel, ?User &$customer): array
     {
         $shop = $this->tillCustomers->shopOf(panel: $panel);
 
         return $this->cartService->customerOfTheCart(
             cartName: $cartName,
-            customerById: fn (mixed $customerId): mixed => $this->tillCustomers->withId(customerId: $customerId, sellerId: $shop),
+            customerById: function (mixed $customerId) use ($shop, &$customer): mixed {
+                return $customer = $this->tillCustomers->withId(customerId: $customerId, sellerId: $shop);
+            },
         );
     }
 }

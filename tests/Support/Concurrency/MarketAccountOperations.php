@@ -3,6 +3,10 @@
 namespace Tests\Support\Concurrency;
 
 use App\Enums\Wallet\MarketBalanceKind;
+use App\Services\Customer\CustomerPointsWriter;
+use App\Services\Customer\CustomerWalletWriter;
+use App\Services\Customer\WalletPosting;
+use App\Services\Storefront\LedgerOrigin;
 use App\Services\Wallet\CustomerMarketBalances;
 
 /**
@@ -22,11 +26,7 @@ final class MarketAccountOperations
      */
     public static function credit(array $args): array
     {
-        config([
-            'gcc.storefronts.enabled' => true,
-            'gcc.storefronts.currency.enabled' => true,
-            'gcc.storefronts.market_accounts.enabled' => true,
-        ]);
+        self::switchTheAccountsOn();
         usleep((int) ($args['hold_microseconds'] ?? 0));
 
         $change = app(CustomerMarketBalances::class)->credit(
@@ -37,5 +37,42 @@ final class MarketAccountOperations
         );
 
         return ['applied' => $change->applied, 'refusal' => $change->refusal?->value, 'amount' => $change->amount, 'pid' => getmypid()];
+    }
+
+    /**
+     * One movement of an order through the writer everything on the platform uses, with Kuwait keeping its own account: `amount` is taken when it is
+     * below zero.
+     *
+     * @param array{kind: string, customer: int, order: int, amount: float} $args
+     */
+    public static function writeOfAnOrder(array $args): bool
+    {
+        self::switchTheAccountsOn();
+        config([
+            'gcc.storefronts.countries.KW.active' => true,
+            'gcc.storefronts.market_accounts.answers_for' => ['KW'],
+            'gcc.storefronts.market_accounts.writes_for' => ['KW'],
+        ]);
+        $origin = LedgerOrigin::order(id: (int) $args['order']);
+        $amount = (float) $args['amount'];
+
+        if (MarketBalanceKind::from((string) $args['kind']) === MarketBalanceKind::Loyalty) {
+            return CustomerPointsWriter::write((int) $args['customer'], (string) $args['order'], 0, 'order_place', $origin, pointsOfTheOrder: (int) $amount);
+        }
+
+        return CustomerWalletWriter::write(
+            customerId: (int) $args['customer'],
+            posting: WalletPosting::ofAStoredFigure(transactionType: $amount < 0 ? 'order_place' : 'order_refund', amount: abs($amount), reference: 'race'),
+            origin: $origin,
+        ) !== false;
+    }
+
+    private static function switchTheAccountsOn(): void
+    {
+        config([
+            'gcc.storefronts.enabled' => true,
+            'gcc.storefronts.currency.enabled' => true,
+            'gcc.storefronts.market_accounts.enabled' => true,
+        ]);
     }
 }

@@ -86,7 +86,10 @@ All thirteen went in on 2026-11-23, with the integration branch as `ebe35e87`; #
 5. The selling company of each storefront, the invoice numbering and the invoice currency.
 6. Who may record the independent legal review of a market. Whether a new version of a legal text needs a review of its own is settled above.
 7. Who may mark a storefront ready, activate it and pause it, and whether activation needs two people (#111).
-8. Whether a customer may see who credited their wallet, and the idempotency key of a ledger row (#109).
+8. Whether a customer may see who credited their wallet, and the idempotency key of a ledger row (#109). Two questions for the accountant, moved here on 2026-12-23 from the
+   list of what waits on a reviewer, because the columns they are about are built and tested: is it right for the books that a points row names the currency its points were
+   counted against, which is not the unit of its credit and debit; and is an EMPTY market on the rows written before the storefronts the right record of "the only market
+   there was", or a gap in an audit?
 9. Whether a storefront may fall back to its English text when the Arabic one is missing (#110).
 10. Who may take each step of the legal text workflow (draft, approve, publish, revoke), whether publishing and revoking need two people, and where the templates come from (#114). The screen of #115 answers the first as three permissions and leaves who holds them, and the other two, open.
 

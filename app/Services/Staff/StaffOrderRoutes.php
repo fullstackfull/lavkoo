@@ -98,9 +98,10 @@ final class StaffOrderRoutes
      *
      * The first two name a market through the SELLER, by the rule `StaffCountryScope::coversEverySeller()` reads from
      * `SellerMarketScope`, and the list and the export of those requests hold the ones the same rule lets the employee decide. The third
-     * names NO market and cannot: `users.wallet_balance` is one global balance, a customer belongs to no
-     * market in this schema, and the per-market accounts of GCC-15 are dormant -- so a hand-made credit is a platform act, and the honest
-     * scope for an employee of one market is that they may not make it. That is `unavailable`, the same answer this registry already gives
+     * names no market while a customer has the one balance: `users.wallet_balance` belongs to every market at once, so a hand-made credit is a
+     * platform act, and the honest scope for an employee of one market is that they may not make it. Once a country keeps wallets of its own the
+     * form names it and offers an employee their own countries only (`App\Services\Wallet\MarketsOfAHandMadeCredit`), but who may hand money out
+     * is not widened by that: the action stays `unavailable` here, the same answer this registry already gives
      * a restricted employee for a platform total they cannot be shown a share of.
      *
      * A rule that adds money to a wallet top-up (`addBonusSetup`, `updateStatus`, `deleteBonus`, `update`) is every market's at once, so

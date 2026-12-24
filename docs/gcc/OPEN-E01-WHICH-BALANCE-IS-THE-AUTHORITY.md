@@ -92,7 +92,7 @@ authorised — so these rows now wait on the rehearsal's report rather than on p
 
 | the brief's id | the criterion today | mark | what it waits on now |
 |---|---|---|---|
-| E-26 | `e:28` a gateway top-up of legal entity X credits only entity X's wallet | CODED | **the rehearsal's REPORT** — its authorisation was given on 2026-12-20 — and then, separately, a market listed |
+| E-26 | `e:28` a gateway top-up of legal entity X credits only entity X's wallet | CODED | since 2026-12-23 a CI run: the behaviour is built and proved by its own test, which is what the rule of 2026-11-22 asks. The rehearsal's report and a market listed are what USING it waits on |
 | E-46 | `e:48` points earned on a KW order leave the SA points balance unchanged | CODED | the same |
 | E-47 | `e:49` converting KW points credits only the KW wallet at the KW exchange rate | CODED | the same |
 | E-352 | `e:377` the reward is credited to the wallet of the market where the order was placed | CODED | the same |

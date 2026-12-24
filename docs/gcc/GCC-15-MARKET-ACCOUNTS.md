@@ -1,6 +1,10 @@
 # GCC-15: a wallet and a loyalty account per market
 
-Status: the foundation only, behind one switch that is off by default (`GCC_MARKET_ACCOUNTS`). Nothing in the application calls it yet, no balance has been migrated, and nothing here has been run on the pilot server or on production.
+**2026-12-23:** what this file describes is the first slice. Every writer and every reader now follows the market of a movement, behind the two
+lists `answers_for` and `writes_for`, which ship empty; see "The accounts of a country are switched over once they are proven" in
+[`DECISIONS.md`](DECISIONS.md), `config/gcc.php` and [`E01-REHEARSAL-RUNBOOK.md`](E01-REHEARSAL-RUNBOOK.md).
+
+Status of the first slice: the foundation only, behind one switch that is off by default (`GCC_MARKET_ACCOUNTS`). Nothing in the application calls it yet, no balance has been migrated, and nothing here has been run on the pilot server or on production.
 
 ## The rule
 

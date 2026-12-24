@@ -338,6 +338,7 @@ class TheSellerAppsTillTakesTheShopsOwnCouponTest extends SellerAppTillTestCase
     public function test_a_sale_is_a_use_of_the_coupon_in_the_store_of_its_goods(): void
     {
         $this->sellTheShelfInKuwaitsOwnMoney();
+        $this->theCustomerHoldsInTheWalletOf('KW', customerId: self::CUSTOMER, amount: 1000);
         (require database_path('migrations/2027_01_08_100000_create_coupon_redemptions_table.php'))->up();
         if (!Schema::hasColumn('coupons', 'storefront_country')) {
             Schema::table('coupons', static fn (Blueprint $table) => $table->string('storefront_country', 2)->nullable());

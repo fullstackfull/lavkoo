@@ -21,11 +21,21 @@ interface MarketAccountRepositoryInterface
     public function locked(int|string $customerId, string $market): ?MarketAccountRow;
 
     /**
-     * Opens the account with nothing in it, or leaves the one that is already there alone. Call it BEFORE the transaction that locks the
-     * account, never inside it: see the note on the implementation for what holding an opening inside a transaction does to two writers
-     * racing for the same new account.
+     * What the customer holds in these markets together, which is a figure of no one currency: it is only ever taken off the one column
+     * that added them up in the first place.
+     *
+     * @param list<string> $markets
+     * @param bool $underTheCustomersLock read what is committed now and not what the caller's transaction began with
      */
-    public function open(int|string $customerId, string $market, string $currencyCode, ?string $legalEntity): void;
+    public function heldIn(int|string $customerId, array $markets, bool $underTheCustomersLock = false): float;
+
+    /**
+     * Opens the account with this much in it, or leaves the one that is already there alone. Two writers racing for one new account must be
+     * kept apart by the caller: see the note on the implementation.
+     *
+     * @return bool whether this call opened it
+     */
+    public function open(int|string $customerId, string $market, string $currencyCode, ?string $legalEntity, float $amount = 0): bool;
 
     /** Writes what the account holds. The row must already be locked by `locked` in the same transaction. */
     public function writeAmount(int $accountId, float $amount): void;

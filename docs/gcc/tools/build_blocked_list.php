@@ -293,6 +293,14 @@ const READ_RATHER_THAN_MATCHED = [
     'j:109' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'j:329' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:430' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'e:28' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'e:48' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'e:49' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'e:119' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'e:377' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'e:438' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'j:426' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'j:427' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'h:365' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'h:484' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'h:715' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
@@ -357,11 +365,6 @@ const READ_RATHER_THAN_MATCHED = [
  * saying this, the entry fails rather than quietly standing.
  */
 const ALSO_WAITS_ON_AN_OWNER_DECISION = [
-    'e:28' => "neither of which a run touches: `writes_for` ships EMPTY, and listing a market needs the backfill rehearsed on a disposable copy of the real database, which is the owner's separate authorisation",
-    'e:48' => "`writes_for` ships EMPTY, and listing a market needs the backfill rehearsal, which is the owner's separate authorisation. No CI job has read this head yet",
-    'e:49' => "listing a market is the owner",
-    'e:438' => "which is the owner's separate authorisation",
-    'j:426' => "the thing to put to the owner is E-07, not a branch",
     'k:318' => 'That is a production read, which the charter reserves to the owner',
 ];
 

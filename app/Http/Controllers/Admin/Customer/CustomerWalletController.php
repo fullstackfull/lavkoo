@@ -24,6 +24,7 @@ use App\Services\Staff\SensitiveAdminAction;
 use App\Services\Staff\StaffCustomerPickers;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Wallet\MarketBalanceReader;
+use App\Services\Wallet\MarketsOfAHandMadeCredit;
 use App\Traits\PaginatorTrait;
 use Carbon\Carbon;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -48,6 +49,7 @@ class CustomerWalletController extends BaseController
         private readonly SensitiveAdminAction                      $sensitive,
         private readonly AuditLogger                               $audit,
         private readonly StaffCustomerPickers                      $customerPickers,
+        private readonly MarketsOfAHandMadeCredit                  $creditMarkets,
     )
     {
         // A restricted employee reads this customer's ledger narrowed to their own markets, and is refused an action with no rule
@@ -106,8 +108,9 @@ class CustomerWalletController extends BaseController
         // The range the report was actually drawn for, so the picker echoes what was applied
         // rather than re-reading the raw query — which is where the array reached htmlspecialchars().
         $dateRange = $isReadableRange ? $range : '';
+        $creditMarkets = $this->creditMarkets->offeredTo(admin: auth('admin')->user());
 
-        return view('admin-views.customer.wallet.report', compact('data', 'transactions', 'customerStatus', 'customer','customers','sidebarCustomers','dateRange'));
+        return view('admin-views.customer.wallet.report', compact('data', 'transactions', 'customerStatus', 'customer','customers','sidebarCustomers','dateRange','creditMarkets'));
     }
 
     public function addFund(AddFundRequest $request, CustomerWalletService $customerWalletService): JsonResponse
@@ -116,13 +119,15 @@ class CustomerWalletController extends BaseController
         // say which administrator put money into a customer's wallet by hand, or why. Written inside the transaction that credits the
         // wallet, so a credit that is rolled back takes its line with it; whether a line that cannot be written may STOP the credit is the
         // operator's choice, which `performMoneyAction()` carries.
-        $walletTransaction = $this->sensitive->performMoneyAction(fn (): bool|object => DB::transaction(function () use ($request): bool|object {
-            $credit = CustomerWalletWriter::record(
+        $market = $this->creditMarkets->marketOf(chosen: $request['market']);
+        $walletTransaction = $this->sensitive->performMoneyAction(fn (): bool|object => DB::transaction(function () use ($request, $market): bool|object {
+            // The amount is in the money of the wallet it goes into, so it is counted in the market that wallet belongs to.
+            $credit = withinTheMarketOf(market: $market, callback: static fn (): bool|object => CustomerWalletWriter::record(
                 customerId: $request['customer_id'],
                 amount: $request['amount'],
                 transactionType: 'add_fund_by_admin',
                 reference: ($request['reference'] ?? 'add_fund_by_admin'),
-                origin: LedgerOrigin::by(actor: LedgerActor::Admin));
+                origin: LedgerOrigin::by(actor: LedgerActor::Admin, market: $market)));
 
             if (is_object($credit)) {
                 $this->recordTheCredit(credit: $credit, reference: $request['reference'] ?? null);
@@ -131,10 +136,9 @@ class CustomerWalletController extends BaseController
             return $credit;
         }));
 
-        $customer = $this->customerRepo->getFirstWhere(params: ['id' => $request['customer_id']]);
-        $customerWalletService->sendPushNotificationMessage(request: $request, customer: $customer);
-
         if ($walletTransaction) {
+            $customer = $this->customerRepo->getFirstWhere(params: ['id' => $request['customer_id']]);
+            withinTheMarketOf(market: $market, callback: static fn (): bool => $customerWalletService->sendPushNotificationMessage(request: $request, customer: $customer));
             $data = [
                 'walletTransaction' => $walletTransaction,
                 'userName' => $customer['f_name'],
@@ -155,12 +159,9 @@ class CustomerWalletController extends BaseController
     /**
      * The audit line of one hand-made wallet credit: who credited whom, how much, why, and in which market (G-14).
      *
-     * The market is NOT passed, and that is a decision rather than an omission. For every other required line the market had to be named
-     * because the caller held it and the request did not -- the order's own snapshot, the storefront being switched, the market a product
-     * was copied into. A hand-made credit has no such thing: the market of the WALLET ROW is read off the request being served
-     * ({@see \App\Services\Storefront\LedgerAttribution}), which is the very fallback `AuditLogger` uses, so naming it here would restate
-     * one rule in two places. It would also be WORSE on an installation whose ledger attribution is dormant: the row has no market column
-     * at all there, and the line should still say which market the administrator was serving rather than throw that away.
+     * The market is the one the wallet row was written with: the country the administrator chose, or the default storefront's while there is
+     * one balance and nobody is asked ({@see MarketsOfAHandMadeCredit}). A row that carries none, with storefronts off or before the ledger
+     * has the column, names nothing here and the line falls back to what the request serves, as every line does.
      *
      * `before` and `after` are the customer's balance around this credit: `after` is read once after the write, and `before` is that
      * figure less what this row actually moved, so the two cannot disagree with each other. Neither is a figure the credit was DECIDED
@@ -171,7 +172,8 @@ class CustomerWalletController extends BaseController
     {
         $customer = $this->customerRepo->getFirstWhere(params: ['id' => $credit->user_id]);
         $moved = (float) $credit->credit + (float) $credit->admin_bonus;
-        $after = (float) app(MarketBalanceReader::class)->wallet($customer, (string) ($credit->{MarketBalanceKind::MARKET_COLUMN} ?? '') ?: null);
+        $market = (string) ($credit->{MarketBalanceKind::MARKET_COLUMN} ?? '') ?: null;
+        $after = (float) app(MarketBalanceReader::class)->wallet($customer, $market);
 
         $this->audit->record(
             action: 'customer.wallet_credited_by_hand',
@@ -184,6 +186,7 @@ class CustomerWalletController extends BaseController
                 'bonus' => (float) $credit->admin_bonus,
                 'reference' => $reference,
             ], static fn (mixed $value): bool => $value !== null && $value !== ''),
+            country: $market,
         );
     }
 

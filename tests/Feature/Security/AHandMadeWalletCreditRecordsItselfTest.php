@@ -25,6 +25,7 @@ use Tests\Support\BuildsAuditLogTable;
 use Tests\Support\BuildsLedgerWorld;
 use Tests\Support\BuildsMarketAccountSchema;
 use Tests\Support\RestoresLanguageFiles;
+use Tests\Support\Wallet\ProvesMarketAccounts;
 use Tests\TestCase;
 
 /**
@@ -47,6 +48,7 @@ class AHandMadeWalletCreditRecordsItselfTest extends TestCase
     use BuildsLedgerWorld;
     use BuildsMarketAccountSchema;
     use RestoresLanguageFiles;
+    use ProvesMarketAccounts;
 
     private const ROUTE = 'admin.customer.wallet.add-fund';
 
@@ -153,19 +155,15 @@ class AHandMadeWalletCreditRecordsItselfTest extends TestCase
         $this->assertSame(self::CREDITING_ADMIN, (int) $line['actor_id']);
     }
 
-    /**
-     * The market of the credit, which the line and the wallet row take from the same place: the storefront being served.
-     *
-     * That is why the call passes no `country` of its own, unlike every other required line -- see `recordTheCredit()`'s own note.
-     */
-    public function test_the_line_is_filed_under_the_market_being_served(): void
+    /** The market of the credit, which the line takes from the wallet row: the default storefront's while there is one balance, whatever serves the request. */
+    public function test_the_line_is_filed_under_the_market_the_wallet_row_names(): void
     {
         $this->switchMarketsOn();
 
         $this->servedFrom('KW', fn () => $this->credit());
 
-        $this->assertSame('KW', $this->theCreditsLine()['storefront_country']);
-        $this->assertSame('KW', DB::table('wallet_transactions')->orderByDesc('id')->value('storefront_country'), 'and the row says the same');
+        $this->assertSame('SA', $this->theCreditsLine()['storefront_country']);
+        $this->assertSame('SA', DB::table('wallet_transactions')->orderByDesc('id')->value('storefront_country'), 'and the row says the same');
     }
 
     /**
@@ -179,9 +177,10 @@ class AHandMadeWalletCreditRecordsItselfTest extends TestCase
     {
         $this->kuwaitKeepsItsOwnAccount(opening: self::ACCOUNT_OPENING);
 
-        $this->servedFrom('KW', fn () => $this->credit());
+        $this->credit(['market' => 'KW']);
 
         $line = $this->theCreditsLine();
+        $this->assertSame('KW', $line['storefront_country']);
         $this->assertSame(self::ACCOUNT_OPENING, (float) json_decode((string) $line['before'], true)['wallet_balance']);
         $this->assertSame(self::ACCOUNT_OPENING + self::CREDIT, (float) json_decode((string) $line['after'], true)['wallet_balance']);
         $this->assertSame(self::ACCOUNT_OPENING + self::CREDIT, $this->marketWalletBalance(self::CUSTOMER, 'KW'), 'and the account itself says the same');
@@ -267,9 +266,7 @@ class AHandMadeWalletCreditRecordsItselfTest extends TestCase
     /**
      * Kuwait switched over to its own wallet account, with the account opened the way the backfill opens one.
      *
-     * An account has to be open before the write: `MarketBalanceAuthority` moves an account that exists and never opens one from inside
-     * the writer's transaction, which is the rule `MarketAccountRepository::open` sets out, so a credit into a market with no account is
-     * refused rather than written.
+     * A credit would open one at nothing by itself; this one holds something already, so the line has a figure to start from.
      */
     private function kuwaitKeepsItsOwnAccount(float $opening): void
     {
@@ -281,6 +278,7 @@ class AHandMadeWalletCreditRecordsItselfTest extends TestCase
             // Rule 1: a market reads its own account before it writes to it, so the two lists are set together.
             'gcc.storefronts.market_accounts.answers_for' => ['KW'],
         ]);
+        $this->theAccountsAreProvenFor('KW');
 
         app(CustomerMarketBalances::class)->credit(kind: MarketBalanceKind::Wallet, customerId: self::CUSTOMER, market: 'KW', amount: $opening);
     }

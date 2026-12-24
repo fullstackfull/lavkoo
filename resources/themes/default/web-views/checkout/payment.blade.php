@@ -91,7 +91,7 @@
                                                                          alt="" />
                                                                     <span class="fs-12 text-start">
                                                                         {{ translate('pay_via_Wallet') }} <br>
-                                                                        <span class="fs-18 fw-semibold text-dark">{{ webCurrencyConverter(amount:auth('customer')->user()?->wallet_balance ?? 0 ) }}</span>
+                                                                        <span class="fs-18 fw-semibold text-dark">{{ webCurrencyConverter(amount: app(\App\Services\Wallet\MarketBalanceReader::class)->wallet(customer: auth('customer')->user()) ?? 0) }}</span>
                                                                     </span>
                                                                 </div>
                                                                 <button type="button"  data-toggle="modal"
@@ -319,7 +319,7 @@
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
-                    @php($customer_balance = auth('customer')->user()->wallet_balance)
+                    @php($customer_balance = app(\App\Services\Wallet\MarketBalanceReader::class)->wallet(customer: auth('customer')->user()))
                     @php($couponAmount = session()->has('coupon_discount') ? session('coupon_discount') : 0)
                     @php($totalAmount = $amount)
                     @php($remain_balance = $customer_balance - $totalAmount)

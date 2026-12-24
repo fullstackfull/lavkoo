@@ -8114,4 +8114,6 @@ return [
 	'trendyol_storefront_BH' => 'Baréin',
 	'trendyol_storefront_OM' => 'Omán',
 	'an_account_was_made_for_each_country' => 'Se creó una cuenta para cada país',
+	'country_of_the_wallet' => 'País del monedero',
+	'choose_the_country_whose_wallet_the_fund_goes_into' => 'Elija el país en cuyo monedero se añade el importe',
 ];

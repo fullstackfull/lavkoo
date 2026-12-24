@@ -35,8 +35,8 @@ use Illuminate\Support\Facades\Schema;
  * configuration does not name at all is refused. A second shop in a country has no account of its own: a caller that names it is answered by
  * the one account of its country, because a customer has one wallet in a country and not one per shop.
  *
- * Nothing in the application calls this service yet. The writers are wired market by market in a later slice (E-07), and a caller that pays
- * for an order has to answer a refusal with the refusal its own transaction rolls back on (E-10), never ignore it.
+ * The two writers of a balance reach it through {@see MarketBalanceAuthority}, for the markets an operator has listed, and the mirror and the
+ * backfill for the others. A caller that pays for an order answers a refusal with the refusal its own transaction rolls back on (E-10).
  */
 #[Singleton]
 final class CustomerMarketBalances
@@ -106,6 +106,61 @@ final class CustomerMarketBalances
         return $code !== null && $this->accounts($kind)->amountOf(customerId: $customerId, market: $code) !== null;
     }
 
+    /**
+     * What the customer holds in these countries together. It is a figure of no one currency, and has one use: taking what those countries
+     * hold off the one column that added them up ({@see MarketBalanceReader}).
+     *
+     * @param list<string> $markets countries, as the reader lists them
+     */
+    public function heldIn(MarketBalanceKind $kind, int|string $customerId, array $markets, bool $underTheCustomersLock = false): float
+    {
+        return $markets === [] || !$this->answersFromAccounts($kind)
+            ? 0.0
+            : $this->accounts($kind)->heldIn(customerId: $customerId, markets: $markets, underTheCustomersLock: $underTheCustomersLock);
+    }
+
+    /**
+     * Opens the customer's account with what they already hold there: nothing for the first credit of a country, and for a backfill whatever
+     * the balance says, a zero as a zero and a debt as a debt. An account that is open is left as it is.
+     *
+     * Call it under the lock of the customer's row or outside every transaction, never where two writers can race for one new account.
+     */
+    public function openWith(MarketBalanceKind $kind, int|string $customerId, string $market, float $amount): MarketBalanceChange
+    {
+        $code = StorefrontCountry::of($market);
+        $refusal = $this->refusalToHoldAnything(kind: $kind, market: $code);
+
+        if ($refusal !== null) {
+            return MarketBalanceChange::refused(refusal: $refusal, market: $code);
+        }
+
+        $currencyCode = (string) $this->currencyOfSales($code);
+        $opened = $this->accounts($kind)->open(
+            customerId: $customerId,
+            market: $code,
+            currencyCode: $currencyCode,
+            legalEntity: $this->legalEntity(market: $code),
+            amount: $amount,
+        );
+
+        return MarketBalanceChange::succeeded(
+            amount: $opened ? $amount : $this->accounts($kind)->amountOf(customerId: $customerId, market: $code) ?? 0.0,
+            market: $code,
+            currencyCode: $currencyCode,
+        );
+    }
+
+    /** Why this country can hold no account of this kind, or null when it can. */
+    private function refusalToHoldAnything(MarketBalanceKind $kind, string $market): ?MarketBalanceRefusal
+    {
+        return match (true) {
+            !$this->answersFromAccounts($kind) => MarketBalanceRefusal::Dormant,
+            $this->configuredMarket($market) === null => MarketBalanceRefusal::UnknownMarket,
+            $this->currencyOfSales($market) === null => MarketBalanceRefusal::CurrencyUnknown,
+            default => null,
+        };
+    }
+
     public function credit(MarketBalanceKind $kind, int|string $customerId, string $market, float $amount): MarketBalanceChange
     {
         return $this->change(kind: $kind, customerId: $customerId, market: $market, amount: $amount, isDebit: false);
@@ -120,9 +175,9 @@ final class CustomerMarketBalances
      * Moves an account that is already open by a signed amount, and never opens one: a credit of what is positive, a debit of what is
      * negative, and `NoAccount` for a customer who has no account in that market.
      *
-     * It exists for the shadow write (E-07), which runs inside the transaction of the writer it mirrors. Opening an account from inside
-     * that transaction is the one thing `MarketAccountRepository::open` says must not be done — both of InnoDB's orders deadlock — so a
-     * mirror writes only where the backfill has already been, and says so where it has not.
+     * It is what a writer moves an account with, after opening it under the customer's lock where that is allowed
+     * ({@see MarketBalanceAuthority::openForACredit()}), and what the mirror (E-07) moves one with: neither may open an account a backfill has
+     * not been to, because one opened at nothing would hide what the customer already held.
      */
     public function moveOpenAccount(MarketBalanceKind $kind, int|string $customerId, string $market, float $delta): MarketBalanceChange
     {

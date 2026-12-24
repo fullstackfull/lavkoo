@@ -76,9 +76,14 @@ class NothingReadsTheSharingKeyTest extends TestCase
     private const MAY_NAME_THE_KEY_OR_BUILD_A_NAME = [
         'app/Models/CustomerMarketLoyaltyAccount.php' => [self::SHARING_KEY],
         'app/Models/CustomerMarketWalletAccount.php' => [self::SHARING_KEY],
+        // The report of customers below zero: it adds up the points kept in the listed countries, and names no key.
+        'app/Repositories/CustomerRepository.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],
         'app/Services/Wallet/CustomerMarketBalances.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],
         'database/migrations/2026_12_05_120000_create_customer_market_balance_accounts.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],
         self::SHARING_KEY_MIGRATION => [PlatformWriteScanner::COLUMN_READ_OR_WRITTEN, self::SHARING_KEY],
+        // These two put one account in place to read its balance or its points back from a page, and name no key.
+        'tests/Feature/Address/PanelCustomerViewTest.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],
+        'tests/Feature/Loyalty/TheLoyaltyReportNamesTheCustomersBelowZeroTest.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],
         // Follows one amount into the wallet and into a market's own account, reads that account's balance, and names no key.
         'tests/Feature/Payments/OneAmountFollowsItsCurrencyThroughTheWholePaymentTest.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],
         // Reads the balance of the referrer's account in one market, and names no key: E-15's last criterion, the reward of an order

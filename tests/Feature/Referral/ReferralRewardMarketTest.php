@@ -3,16 +3,19 @@
 namespace Tests\Feature\Referral;
 
 use App\Enums\Wallet\MarketBalanceKind;
+use App\Models\User;
 use App\Services\Storefront\LedgerAttribution;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Wallet\CustomerMarketBalances;
+use App\Services\Wallet\MarketBalanceReader;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsReferralRewardWorld;
+use Tests\Support\Wallet\ProvesMarketAccounts;
 use Tests\TestCase;
 
 /**
@@ -34,6 +37,7 @@ use Tests\TestCase;
 class ReferralRewardMarketTest extends TestCase
 {
     use BuildsReferralRewardWorld;
+    use ProvesMarketAccounts;
 
     private const KUWAITI_ORDER = 401;
 
@@ -157,6 +161,7 @@ class ReferralRewardMarketTest extends TestCase
         app(CustomerMarketBalances::class)->credit(kind: MarketBalanceKind::Wallet, customerId: self::REFERRER_ID, market: 'KW', amount: 40.0);
         app(CustomerMarketBalances::class)->credit(kind: MarketBalanceKind::Wallet, customerId: self::REFERRER_ID, market: 'SA', amount: 7.0);
         config(['gcc.storefronts.market_accounts.writes_for' => ['KW', 'SA'], 'gcc.storefronts.market_accounts.answers_for' => ['KW', 'SA']]);
+        $this->theAccountsAreProvenFor('KW', 'SA');
         $this->makeOrder(id: self::KUWAITI_ORDER, attributes: ['storefront_country' => 'KW', 'order_status' => 'confirmed']);
 
         $this->deliverThroughAdminPanel(self::KUWAITI_ORDER);
@@ -168,21 +173,46 @@ class ReferralRewardMarketTest extends TestCase
     }
 
     /**
-     * And the money-safety half: a market that keeps its own balance and has no account open for this referrer is not credited at all --
-     * and because the credit is refused, `ReferralRewardService` removes the grant it had written, so the reward is still owed rather than
-     * marked as paid and lost. The precondition the backfill exists for is exactly this: no market is listed until every customer who can
-     * be paid in it has an account.
+     * The one a referral meets first: the referrer has never held money in Kuwait. The reward opens their account there, on every path, and what the
+     * other countries share does not move.
+     *
+     * @param array<string, mixed> $order
      */
-    public function test_a_reward_is_not_marked_as_paid_when_the_market_has_no_account_to_credit(): void
+    #[DataProvider('paths')]
+    public function test_a_referrer_who_never_held_money_in_the_country_is_paid_there(string $path, array $order): void
     {
         $this->openTheMarketAccounts();
         config(['gcc.storefronts.market_accounts.writes_for' => ['KW'], 'gcc.storefronts.market_accounts.answers_for' => ['KW']]);
+        $this->theAccountsAreProvenFor('KW');
+        $this->makeOrder(id: self::KUWAITI_ORDER, attributes: $order + ['storefront_country' => 'KW']);
+        $this->assertNull($this->accountBalance('KW'));
+
+        $this->{$path}(self::KUWAITI_ORDER);
+
+        $paid = (float) $this->referralRows()->sole()->credit;
+        $this->assertGreaterThan(0.0, $paid);
+        $this->assertEqualsWithDelta($paid, $this->accountBalance('KW'), 0.000001, $path);
+        $this->assertSame(1, DB::table('referral_reward_grants')->count());
+        $referrer = User::query()->findOrFail(self::REFERRER_ID);
+        $this->assertEqualsWithDelta(0.0, $this->servedFrom('SA', static fn (): float => app(MarketBalanceReader::class)->wallet($referrer)), 0.000001, 'Saudi Arabia shows none of it');
+    }
+
+    /**
+     * And the money-safety half: an account that cannot take the reward is not credited at all -- and because the credit is refused,
+     * `ReferralRewardService` removes the grant it had written, so the reward is still owed rather than marked as paid and lost.
+     */
+    public function test_a_reward_is_not_marked_as_paid_when_the_markets_account_refuses_it(): void
+    {
+        $this->openTheMarketAccounts();
+        $this->anAccountThatRefusesEveryMovement(MarketBalanceKind::Wallet, self::REFERRER_ID, 'KW');
+        config(['gcc.storefronts.market_accounts.writes_for' => ['KW'], 'gcc.storefronts.market_accounts.answers_for' => ['KW']]);
+        $this->theAccountsAreProvenFor('KW');
         $this->makeOrder(id: self::KUWAITI_ORDER, attributes: ['storefront_country' => 'KW', 'order_status' => 'confirmed']);
 
         $this->deliverThroughAdminPanel(self::KUWAITI_ORDER);
 
         $this->assertCount(0, $this->referralRows(), 'nothing was credited');
-        $this->assertNull($this->accountBalance('KW'), 'and no account was opened by the write');
+        $this->assertSame(0.0, $this->accountBalance('KW'));
         $this->assertEqualsWithDelta(0.0, $this->walletBalance(self::REFERRER_ID), 0.000001, 'nor was the column credited instead');
         $this->assertSame(0, DB::table('referral_reward_grants')->count(), 'the reward is still owed, not recorded as paid');
     }

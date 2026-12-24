@@ -111,6 +111,7 @@ class LedgerRowsAreAppendOnlyTest extends TestCase
         'database/migrations/2022_05_12_104247_create_wallet_transactions_table.php' => 'the wallet ledger\'s own create migration: its down() drops the table it made',
         'database/migrations/2022_05_14_063309_create_loyalty_point_transactions_table.php' => 'the loyalty ledger\'s own create migration: its down() drops the table it made',
         'database/migrations/2023_08_26_173523_add_payment_method_column_to_wallet_transactions_table.php' => 'its down() drops the one column its up() added, and payment_method holds no money',
+        'database/migrations/2027_03_19_100000_let_a_points_row_name_its_currency.php' => 'its down() drops the one column its up() added, and refuses while a row names a currency in it',
     ];
 
     /** The six files that append a movement: the check has to be reading them, or its silence means nothing. */

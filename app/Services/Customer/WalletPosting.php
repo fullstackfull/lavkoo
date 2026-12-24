@@ -228,12 +228,19 @@ final readonly class WalletPosting
 
     /**
      * Points are a count until a rule says what one is worth. Where the rule in force names a stored figure they reach the wallet the way
-     * every other stored figure does, and where it does not they are money in the store's own currency, which is divided like any other.
+     * every other stored figure does, and where it does not they are money in the store's own currency, which is divided like any other. In a
+     * country with money of its own they are that money, whoever asks, and nothing is converted.
      *
      * @param array<string, mixed>|object $paymentData
      */
     private static function ofPoints(float $points, string $formula, ?string $reference, array|object $paymentData): self
     {
+        $inTheMarketsOwnMoney = WhatAPointIsWorth::inTheMarketsOwnMoney($points);
+
+        if ($inTheMarketsOwnMoney !== null) {
+            return self::ofAStoredFigure(transactionType: 'loyalty_point', amount: $inTheMarketsOwnMoney, reference: $reference, paymentData: $paymentData);
+        }
+
         $storedFigure = WhatAPointIsWorth::storedFigureOf($points);
 
         if ($storedFigure !== null) {

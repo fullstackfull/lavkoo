@@ -751,7 +751,7 @@
         "loyalty_point_transactions": {
             "scope": "storefront",
             "by": "storefront_country, NULL being a row written before the order carried a market",
-            "why": "The market a point movement was made in (E-05), from the same migration and for the same reason as the wallet ledger, with one difference the migration states: a loyalty point has no currency, so this ledger gets no `currency_code`. A point earned in Kuwait and a point earned in Riyadh are not interchangeable once a market sets its own earn rule, and the column is what keeps them apart.",
+            "why": "The market a point movement was made in (E-05), from the same migration and for the same reason as the wallet ledger. A loyalty point has no currency; since `2027_03_19_100000_let_a_points_row_name_its_currency.php` the row names the money its points were counted against. A point earned in Kuwait and a point earned in Riyadh are not interchangeable once a market sets its own earn rule, and the column is what keeps them apart.",
             "also_owned_by": [
                 {
                     "scope": "legal_entity",

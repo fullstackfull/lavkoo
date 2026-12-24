@@ -1476,6 +1476,18 @@ No reader has been given them. **When 247 is merged, delete this part and extend
 | `resources/lang/sa/new-messages.php` | `trendyol_storefront_BH` | البحرين |
 | `resources/lang/sa/new-messages.php` | `trendyol_storefront_OM` | عُمان |
 
+## Held by pull request 248, a base this branch stands on
+
+These 3 lines are not on `main`. They are the lines of pull request 248, which is open, and this branch is stacked on it. They stand above the
+open-pull-requests heading because the gate of a stacked pull request asks where the lines its BASE holds are filed.
+No reader has been given them. **When 248 is merged, delete this part and extend the merged part's range over it.**
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `an_account_was_made_for_each_country` | أُنشئ حساب لكل دولة |
+| `resources/lang/ks/new-messages.php` | `an_account_was_made_for_each_country` | أُنشئ حساب لكل دولة |
+| `resources/lang/sa/new-messages.php` | `an_account_was_made_for_each_country` | أُنشئ حساب لكل دولة |
+
 ## Open pull requests
 
 Generated on 2026-12-14 by `docs/gcc/tools/list_arabic_strings.py <checkout of lavkoo>` against `main` at `1a47e320`, from the pull request refs of `lavkoo`
@@ -1491,12 +1503,12 @@ head `gcc/r15-bnpl-platform-core`), and GitHub reports no open pull request on t
 those 71 lines are not on `main`, no reader has been given them, and a branch reopened or cherry-picked would bring them in with
 nothing having asked. Read the heading as "text that unmerged pull request branches add", open or not.
 
-74 lines in 2 pull requests.
+77 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 71 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 248 | 3 | stacked on 247: a sales channel account stands for one country |
+| 249 | 6 | stacked on 248: the wallet and the points of a country |
 
 ## PR 220
 
@@ -1574,13 +1586,16 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/sa/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
 | `resources/lang/sa/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
 
-## PR 248
+## PR 249
 
 | File | Key | Text |
 |---|---|---|
-| `resources/lang/ae/new-messages.php` | `an_account_was_made_for_each_country` | أُنشئ حساب لكل دولة |
-| `resources/lang/ks/new-messages.php` | `an_account_was_made_for_each_country` | أُنشئ حساب لكل دولة |
-| `resources/lang/sa/new-messages.php` | `an_account_was_made_for_each_country` | أُنشئ حساب لكل دولة |
+| `resources/lang/ae/new-messages.php` | `country_of_the_wallet` | بلد المحفظة |
+| `resources/lang/ae/new-messages.php` | `choose_the_country_whose_wallet_the_fund_goes_into` | اختر البلد الذي يُضاف المبلغ إلى محفظته |
+| `resources/lang/ks/new-messages.php` | `country_of_the_wallet` | بلد المحفظة |
+| `resources/lang/ks/new-messages.php` | `choose_the_country_whose_wallet_the_fund_goes_into` | اختر البلد الذي يُضاف المبلغ إلى محفظته |
+| `resources/lang/sa/new-messages.php` | `country_of_the_wallet` | بلد المحفظة |
+| `resources/lang/sa/new-messages.php` | `choose_the_country_whose_wallet_the_fund_goes_into` | اختر البلد الذي يُضاف المبلغ إلى محفظته |
 
 ## The Flutter apps
 

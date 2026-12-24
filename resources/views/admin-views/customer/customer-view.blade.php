@@ -68,23 +68,32 @@
                                 </div>
                             </div>
                         </div>
-                        {{-- One global balance per customer: `users.wallet_balance` and `users.loyalty_point` carry no market, and the
-                             per-market accounts of GCC-15 are dormant, so neither figure can be split into the share that belongs to one
-                             market. A restricted employee is shown neither rather than a platform total (G-07). --}}
+                        {{-- One figure for every country that keeps a balance of its own, and one for the countries that share a balance, which is
+                             the only one while none is listed. That shared one belongs to no one country, so a restricted employee is shown
+                             neither card (G-07). --}}
                         @unless (app(\App\Services\Staff\StaffCountryScope::class)->restricts())
+                        @php($customerBalances = app(\App\Services\Wallet\MarketBalanceReader::class))
+                        @php($walletOfEachMarket = $customerBalances->ofEachMarket(kind: \App\Enums\Wallet\MarketBalanceKind::Wallet, customer: $customer))
+                        @php($pointsOfEachMarket = $customerBalances->ofEachMarket(kind: \App\Enums\Wallet\MarketBalanceKind::Loyalty, customer: $customer))
                         <div class="col-sm-6 col-xl-3">
                             <div class="bg-FFF9F0 p-3 rounded-10 h-100">
                                 <h2 class="text-warning mb-2 fw-bold">
-                                    {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $customer['wallet_balance'])) }}
+                                    {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $walletOfEachMarket[''])) }}
                                 </h2>
                                 <p class="fs-12 mb-0">{{ translate('Wallet Balance') }}</p>
+                                @foreach (array_filter($walletOfEachMarket, static fn (string $market): bool => $market !== '', ARRAY_FILTER_USE_KEY) as $market => $held)
+                                    <p class="fs-12 mb-0 mt-2">{{ \App\Services\Storefront\StorefrontChoice::nameOf($market) }}: <span class="fw-semibold">{{ cartMoney(cart: [\App\Services\Storefront\StorefrontCatalog::COLUMN => $market], amount: $held) }}</span></p>
+                                @endforeach
                             </div>
                         </div>
                         <div class="col-sm-6 col-xl-3">
                             <div class="bg-F0FFF3 p-3 rounded-10 h-100">
-                                <h2 class="text-warning mb-2 fw-bold">{{$customer['loyalty_point']}}</h2>
+                                <h2 class="text-warning mb-2 fw-bold">{{$pointsOfEachMarket['']}}</h2>
                                 <p class="fs-12 mb-0">{{ translate('Loyalty point') }}</p>
-@if (app(\App\Services\Wallet\MarketBalanceReader::class)->points(customer: $customer) < 0)
+                                @foreach (array_filter($pointsOfEachMarket, static fn (string $market): bool => $market !== '', ARRAY_FILTER_USE_KEY) as $market => $held)
+                                    <p class="fs-12 mb-0 mt-2">{{ \App\Services\Storefront\StorefrontChoice::nameOf($market) }}: <span class="fw-semibold">{{ $held }}</span></p>
+                                @endforeach
+@if (min($pointsOfEachMarket) < 0)
                                 <p class="fs-12 mb-0 mt-2 d-flex gap-2">
                                     <i class="fi fi-sr-info text-warning"></i>
                                     <span>{{ translate('a_refund_took_back_more_points_than_the_customer_still_had') }}</span>

@@ -201,7 +201,7 @@ final class TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest extends ApiAddress
         ];
     }
 
-    /** The counter sale a receipt is printed from: one cart of two of product 1, sold through the real place-order action against the wallet. */
+    /** The counter sale a receipt is printed from: one cart of two of product 1, sold through the real place-order action, paid by card: Kuwait has no wallet here, and a till takes none for its goods. */
     private function aCounterSaleOf(string $writer): Order
     {
         $this->theCountersGoodsBelongToTheShopOf($writer);
@@ -212,7 +212,7 @@ final class TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest extends ApiAddress
             $cartId => $this->heldCart(customerId: $this->customer->id, productId: 1, price: 30),
         ]);
 
-        app($writer)->placeOrder(Request::create('/pos/place-order', 'POST', ['amount' => 60, 'type' => 'wallet', 'fulfillment' => 'instant']));
+        app($writer)->placeOrder(Request::create('/pos/place-order', 'POST', ['amount' => 60, 'type' => 'card', 'fulfillment' => 'instant']));
 
         $order = Order::with(['customer', 'details.product'])->orderByDesc('id')->first();
 

@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $actor_type
  * @property int|null $actor_id
  * @property string|null $storefront_country
+ * @property string|null $currency_code
  * @property int|null $legal_entity_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -49,6 +50,7 @@ class LoyaltyPointTransaction extends Model
         'actor_type',
         'actor_id',
         'storefront_country',
+        'currency_code',
         'legal_entity_id',
     ];
 
@@ -63,6 +65,7 @@ class LoyaltyPointTransaction extends Model
         'actor_type',
         'actor_id',
         'storefront_country',
+        'currency_code',
         'legal_entity_id',
     ];
 

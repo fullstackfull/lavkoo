@@ -17,6 +17,7 @@ use Tests\Support\BuildsMarketAccountSchema;
 use Tests\Support\FollowsASaleThroughTheSellersAccounts;
 use Tests\Support\KeepsOrderDebugLogClean;
 use Tests\Support\PaysAtAnHonestGateway;
+use Tests\Support\Wallet\ProvesMarketAccounts;
 
 /**
  * d:146, "KWD, BHD and OMR amounts keep three decimals through order, wallet and commission", measured as the one sentence it is. The three tills are
@@ -51,6 +52,7 @@ class ThreeDecimalsThroughOrderCommissionAndWalletTest extends ApiAddressTestCas
     use FollowsASaleThroughTheSellersAccounts;
     use KeepsOrderDebugLogClean;
     use PaysAtAnHonestGateway;
+    use ProvesMarketAccounts;
 
     private const COMMISSION = '7.6';
 
@@ -337,6 +339,7 @@ class ThreeDecimalsThroughOrderCommissionAndWalletTest extends ApiAddressTestCas
             'gcc.storefronts.market_accounts.answers_for' => [$country],
             'gcc.storefronts.market_accounts.writes_for' => [$country],
         ]);
+        $this->theAccountsAreProvenFor($country);
     }
 
     /** And a platform whose own money the riyal is, so that the amounts are riyals wherever they stand. */

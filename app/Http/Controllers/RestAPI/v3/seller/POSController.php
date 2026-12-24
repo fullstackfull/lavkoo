@@ -49,7 +49,9 @@ use App\Services\Checkout\PointOfSaleSaleRule;
 use App\Services\Coupon\CouponRedemption;
 use App\Services\Storefront\OneSellingCompanyPerOrder;
 use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Storefront\StorefrontCurrency;
 use App\Models\User;
+use App\Services\Wallet\MarketBalanceReader;
 use App\Traits\API\v3\VendorPOSManagement;
 use App\Utils\CartManager;
 use App\Utils\Helpers;
@@ -452,13 +454,14 @@ class POSController extends Controller
                 return $this->notAvailableForThisSaleResponse(product: $line['product']);
             }
         }
+        $soldIn = StorefrontCatalog::soleMarketOf(products: array_column($cartLines, 'product'));
         $tillCoupon = SellerAppTillCoupon::ofASale(
             code: $request['coupon_code'],
             discountOnTheScreen: $request['coupon_discount_amount'],
             sellerId: $seller->id,
             customerId: $customerId,
             goodsTotal: SellerApiCartPrice::goodsTotal(lines: $cartLines),
-            soldIn: StorefrontCatalog::soleMarketOf(products: array_column($cartLines, 'product')),
+            soldIn: $soldIn,
         );
         // A 200 with a message and no `order_id` is the refusal the app shows a cashier, with the cart kept. It reads any other status as
         // a server it never reached: the sale is put away to be sent again and the cart is emptied.
@@ -483,6 +486,10 @@ class POSController extends Controller
         }
         $payByWallet = $paymentMethod === 'wallet' && $customerId != 0;
         if ($payByWallet) {
+            // The one balance is in the platform's money: goods sold in another market's are paid from it on no storefront, and at no till.
+            if (!withinTheMarketOf(market: $soldIn, callback: static fn (): bool => app(StorefrontCurrency::class)->hasAWallet())) {
+                return response()->json(['message' => translate('the_wallet_is_not_available_in_the_currency_of_this_storefront')]);
+            }
             // Asked for as a whole number, because MariaDB finds customer 91 for the word '91abc'.
             $customer = filter_var($customerId, FILTER_VALIDATE_INT) === false
                 ? null
@@ -490,7 +497,8 @@ class POSController extends Controller
             if ($customer === null) {
                 return response()->json(['message' => translate('Customer_not_found!')]);
             }
-            if (!$sale->isCoveredBy(walletBalance: $customer['wallet_balance'])) {
+            // What they hold in the country the goods are sold in, which is the balance the debit below is taken from.
+            if (!$sale->isCoveredBy(walletBalance: app(MarketBalanceReader::class)->wallet(customer: $customer, market: $soldIn))) {
                 return $this->walletBalanceNeededResponse();
             }
         }
@@ -505,7 +513,7 @@ class POSController extends Controller
         }
 
         try {
-            $generateOrderID = OrderManager::writeOrderRetryingOnDuplicateId(function () use ($request, $seller, $customerId, $tillCoupon, $paymentMethod, $sale, $tenderedAmount, $fulfillment, $isCashOnDelivery, $taxConfig, $deliveryShippingAddress, $payByWallet, $idempotencyKey) {
+            $generateOrderID = OrderManager::writeOrderRetryingOnDuplicateId(function () use ($request, $seller, $customerId, $tillCoupon, $paymentMethod, $sale, $tenderedAmount, $fulfillment, $isCashOnDelivery, $taxConfig, $deliveryShippingAddress, $payByWallet, $idempotencyKey, $soldIn) {
                 // Every product of the sale is locked here, in ascending id order, before a line is priced or taken and before the
                 // customer's wallet is touched. InventoryService::lockProductsForSale says why the order is the point.
                 app(InventoryService::class)->lockProductsForSale(productIds: collect($request['modified_cart'] ?? [])->pluck('id')->all());
@@ -517,11 +525,12 @@ class POSController extends Controller
                     // The debit names who took it. The app logs no guard in -- it carries a token the middleware resolves to a
                     // principal -- so this line used to record a movement nobody made; `LedgerActor::signedIn` reads that
                     // principal, which is what the audit trail already records for the same request. The amount is a stored figure, in
-                    // the unit the balance is kept in, so nothing converts it here.
+                    // the unit the balance is kept in, so nothing converts it here. The order does not exist yet, so the market of the
+                    // goods is named with it: named afterwards, the money would already have come out of another market's.
                     $walletDebit = CustomerWalletWriter::write(
                         customerId: $customerId,
                         posting: WalletPosting::ofAStoredFigure(transactionType: 'order_place', amount: $sale->amount, reference: 'order_place_in_pos'),
-                        origin: LedgerOrigin::by(actor: LedgerActor::Seller),
+                        origin: LedgerOrigin::by(actor: LedgerActor::Seller, market: $soldIn),
                     );
                     if ($walletDebit === false) {
                         throw new WalletDebitRefusedException(customerId: $customerId);

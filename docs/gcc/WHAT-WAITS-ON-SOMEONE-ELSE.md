@@ -7,22 +7,22 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-64 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+72 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
-6 more are filed under a class that IS right and wait first on a decision of the owner's all the same -- `e:28`, `e:48`, `e:49`, `e:438`, `j:426`, `k:318`. Each says so in
+1 more are filed under a class that IS right and wait first on a decision of the owner's all the same -- `k:318`. Each says so in
 its own words, carries that sentence in the tool, and belongs in the one consolidated owner-decision report as well as here.
 
 **119 criteria are not MET.**
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 53 |
+| a CI run reading a test already written | 61 |
 | the source of an add-on this repository does not hold | 1 |
-| production data, or a schema only the deployed install has | 20 |
-| a decision that is the owner's | 24 |
-| a human reviewer (legal, accounting, translation) | 10 |
+| production data, or a schema only the deployed install has | 14 |
+| a decision that is the owner's | 23 |
+| a human reviewer (legal, accounting, translation) | 9 |
 | a device, an app store or a signed build | 4 |
 | a staging or pilot environment | 5 |
 | a set of open pull requests that no longer exists | 0 |
@@ -62,7 +62,7 @@ its date.
 - names a criterion now MET: `a:211` `a:234` `a:576` `a:734` `a:779` `a:780` `b:29` `b:363` `b:404` `b:52` `c:353` `d:144` `d:360` `d:383` `d:424` `d:614` `e:375` `e:397` `e:437` `f:47` `g:254` `g:255` `g:299` `g:341` `g:342` `h:105` `i:113` `i:137` `i:285` `i:589` `i:660` `i:683` `l:332` `m:1172` `m:1193` `m:1259` `m:1303` `m:1412` `m:24` `m:308` `m:427` `m:541` `m:618` `m:780` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
-## a CI run reading a test already written — 53
+## a CI run reading a test already written — 61
 
 - `axis-a-six-country-base-and-customer-identity.md:737` — Registration and the account page show and store the choices in the website and the app
 - `axis-b-catalogue-and-products.md:75` — The customer app shows the chosen storefront's currency with that currency's decimals
@@ -72,14 +72,20 @@ its date.
 - `axis-d-orders-checkout-and-payments.md:241` — A refund made through the flow after an exchange-rate or settings change returns exactly the amount paid
 - `axis-d-orders-checkout-and-payments.md:553` — An attempt keeps its account after the account is edited or disabled; verification, settlement and refund use that account
 - `axis-d-orders-checkout-and-payments.md:812` — Amounts and fixed decimals follow the storefront's currency through the whole payment
+- `axis-e-wallets-loyalty-and-financial-records.md:28` — A gateway top-up of legal entity X credits only entity X's wallet
+- `axis-e-wallets-loyalty-and-financial-records.md:48` — Points earned on a KW order leave the SA points balance unchanged
+- `axis-e-wallets-loyalty-and-financial-records.md:49` — Converting KW points credits only the KW wallet at the KW exchange rate
+- `axis-e-wallets-loyalty-and-financial-records.md:119` — Each row carries storefront, legal entity and currency
 - `axis-e-wallets-loyalty-and-financial-records.md:257` — The admin and vendor POS charge the server-computed sale total in whole cents
 - `axis-e-wallets-loyalty-and-financial-records.md:331` — An admin-cancelled non-POS wallet-paid order returns its debit exactly once -- deliberately: a POS cancel refunds and a non-POS cancel does not, and ...
 - `axis-e-wallets-loyalty-and-financial-records.md:350` — REST and web conversions credit the same wallet amount for the same points under multi_currency
 - `axis-e-wallets-loyalty-and-financial-records.md:351` — A refund cannot take points below zero
 - `axis-e-wallets-loyalty-and-financial-records.md:352` — Admin, vendor, seller API and delivery-man deliveries earn points under one rule
 - `axis-e-wallets-loyalty-and-financial-records.md:353` — Delivery credits the points recorded per line and a refund debits the recorded points of that line
+- `axis-e-wallets-loyalty-and-financial-records.md:377` — The reward is credited to the wallet of the market where the order was placed **ROUND 14, 2026-12-05: built, and dormant until a market is listed.** ...
 - `axis-e-wallets-loyalty-and-financial-records.md:395` — Admin, vendor and seller-app POS debit the same cent amount as checkout
 - `axis-e-wallets-loyalty-and-financial-records.md:415` — A ledger chain and a settlement are keyed by seller, legal entity and currency
+- `axis-e-wallets-loyalty-and-financial-records.md:438` — The credit goes to the wallet of the market where it was made
 - `axis-g-admin-panel-and-staff-permissions.md:298` — Withdrawal and payout approvals, wallet adjustments and coupon changes are checked against the employee's country or entity
 - `axis-h-shipping-and-integrations.md:365` — noon listings are read into the product-mapping table so they can be linked -- **blocked by what noon publishes, which this criterion assumed away.** ...
 - `axis-h-shipping-and-integrations.md:484` — An Amazon account with several marketplaces writes price, stock and shipment confirmation to the marketplace of the listing
@@ -103,6 +109,8 @@ its date.
 - `axis-i-marketing-policies-and-operations.md:862` — Both apps look an address up only through the platform's own server and read no feed of the old brand, and no screen opens the health records of the ...
 - `axis-j-flutter-customer-app.md:109` — SA, AE and QA prices print with two decimals and their own symbol
 - `axis-j-flutter-customer-app.md:329` — An order carries the accepted document type, version and storefront so the server can record it
+- `axis-j-flutter-customer-app.md:426` — Points are earned in the storefront the order was placed in, at that storefront's rate
+- `axis-j-flutter-customer-app.md:427` — Point-to-wallet conversion credits the wallet of the same storefront, at that storefront's rate
 - `axis-k-flutter-seller-app.md:206` — A seller or staff token carries the markets and entities it may use; a request for a market outside the grant is refused by the server whatever the ...
 - `axis-k-flutter-seller-app.md:207` — Choosing a market in the app never grants access: X-Storefront outside the grant gets 403 and no data
 - `axis-k-flutter-seller-app.md:208` — A staff member can hold different permissions in different markets
@@ -122,17 +130,11 @@ its date.
 
 - `axis-m-security-tests-and-deployment.md:333` — A seeder creates six storefronts with invented sellers, customers, products, orders and wallets and no real personal data
 
-## production data, or a schema only the deployed install has — 20
+## production data, or a schema only the deployed install has — 14
 
 - `axis-a-six-country-base-and-customer-identity.md:230` — Every table and model has a recorded owner scope, and relations use storefront, entity or existing relations with a written reason, not a blanket ...
 - `axis-a-six-country-base-and-customer-identity.md:466` — A duplicate e-mail or phone cannot be stored: a unique key exists, or a duplicate report proves none
 - `axis-b-catalogue-and-products.md:214` — The seller app lets a seller choose a market and sends it with product requests that reach api/v3
-- `axis-e-wallets-loyalty-and-financial-records.md:28` — A gateway top-up of legal entity X credits only entity X's wallet
-- `axis-e-wallets-loyalty-and-financial-records.md:48` — Points earned on a KW order leave the SA points balance unchanged
-- `axis-e-wallets-loyalty-and-financial-records.md:49` — Converting KW points credits only the KW wallet at the KW exchange rate
-- `axis-e-wallets-loyalty-and-financial-records.md:377` — The reward is credited to the wallet of the market where the order was placed **ROUND 14, 2026-12-05: built, and dormant until a market is listed.** ...
-- `axis-e-wallets-loyalty-and-financial-records.md:438` — The credit goes to the wallet of the market where it was made
-- `axis-j-flutter-customer-app.md:426` — Points are earned in the storefront the order was placed in, at that storefront's rate
 - `axis-k-flutter-seller-app.md:318` — The shipped version clears the live published minimum, so login is reachable
 - `axis-k-flutter-seller-app.md:319` — The live seller_app_version_control values and the store versions are recorded with a date
 - `axis-m-security-tests-and-deployment.md:29` — The code, engine and APP_MODE the server runs are read before any change
@@ -145,7 +147,7 @@ its date.
 - `axis-m-security-tests-and-deployment.md:998` — No migration is created and run on live data
 - `axis-m-security-tests-and-deployment.md:1152` — No migration has run on a real database
 
-## a decision that is the owner's — 24
+## a decision that is the owner's — 23
 
 - `axis-d-orders-checkout-and-payments.md:77` — The invoice is numbered per entity, with Saudi order numbers unchanged
 - `axis-d-orders-checkout-and-payments.md:466` — A BNPL method is offered only where the storefront's account has it enabled for the order's currency and amount range
@@ -156,7 +158,6 @@ its date.
 - `axis-h-shipping-and-integrations.md:189` — A cross-border order shows which tax applies and the duty, or that the buyer pays it on delivery, before payment -- the DUTY half is done and proven ...
 - `axis-i-marketing-policies-and-operations.md:455` — The Saudi baseline pages exist as SA version 1 with their dates
 - `axis-i-marketing-policies-and-operations.md:861` — Each historical table (the audit trail, the ledgers, the stock movements and the orders) has a recorded period for which it is kept, and no job ...
-- `axis-j-flutter-customer-app.md:427` — Point-to-wallet conversion credits the wallet of the same storefront, at that storefront's rate
 - `axis-k-flutter-seller-app.md:413` — Shop banner and logo rules in registration and shop update do not depend on the single global active_theme
 - `axis-k-flutter-seller-app.md:467` — How long a sale may wait before the app gives up on it
 - `axis-k-flutter-seller-app.md:468` — Who may remove a failed sale
@@ -172,9 +173,8 @@ its date.
 - `axis-m-security-tests-and-deployment.md:1387` — Each owner approval precedes the work it enables
 - `axis-m-security-tests-and-deployment.md:1389` — README, STATUS and CLAUDE.md no longer contradict the charter, and the audit branch says the same
 
-## a human reviewer (legal, accounting, translation) — 10
+## a human reviewer (legal, accounting, translation) — 9
 
-- `axis-e-wallets-loyalty-and-financial-records.md:119` — Each row carries storefront, legal entity and currency
 - `axis-h-shipping-and-integrations.md:483` — The markets each channel serves are data verified against vendor documentation; QA, BH, OM accepted where the vendor serves them
 - `axis-i-marketing-policies-and-operations.md:412` — The Arabic wording of the GCC strings is approved by a native reader
 - `axis-i-marketing-policies-and-operations.md:590` — Each non-default country has a recorded independent legal review

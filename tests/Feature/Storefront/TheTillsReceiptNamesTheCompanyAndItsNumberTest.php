@@ -176,7 +176,7 @@ final class TheTillsReceiptNamesTheCompanyAndItsNumberTest extends ApiAddressTes
     {
         $this->aCartIsHeldAtTheCounterOf(writer: $writer, country: $country);
 
-        app($writer)->placeOrder(Request::create('/pos/place-order', 'POST', ['amount' => 60, 'type' => 'wallet', 'fulfillment' => 'instant']));
+        app($writer)->placeOrder(Request::create('/pos/place-order', 'POST', ['amount' => 60, 'type' => 'card', 'fulfillment' => 'instant']));
 
         return Order::with(['customer', 'details.product'])->orderByDesc('id')->firstOrFail();
     }

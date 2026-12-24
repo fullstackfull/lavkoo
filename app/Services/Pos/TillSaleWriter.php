@@ -29,6 +29,8 @@ use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\OneSellingCompanyPerOrder;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Storefront\StorefrontCurrency;
+use App\Services\Wallet\MarketBalanceReader;
 use App\Utils\OrderManager;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Database\Eloquent\Collection;
@@ -200,7 +202,14 @@ final class TillSaleWriter
         // leave the customer's wallet lighter, which is what a debit taken before the stock was checked would do.
         $payByWallet = $request['type'] == 'wallet' && $userId != 0;
         if ($payByWallet) {
-            $customerBalance = $this->tillCustomers->withId(customerId: $userId, sellerId: $shop) ?? 0;
+            // The one balance is in the platform's money: goods sold in another market's are paid from it on no storefront, and at no till.
+            if (!withinTheMarketOf(market: $market, callback: static fn (): bool => app(StorefrontCurrency::class)->hasAWallet())) {
+                ToastMagic::error(translate('the_wallet_is_not_available_in_the_currency_of_this_storefront'));
+                return response()->json();
+            }
+            $customer = $this->tillCustomers->withId(customerId: $userId, sellerId: $shop);
+            // What they hold in the country the goods are sold in, which is the balance the debit below is taken from.
+            $customerBalance = $customer === null ? null : app(MarketBalanceReader::class)->wallet(customer: $customer, market: $market);
             // A sale that does not cost a positive amount cannot be paid for out of a wallet, and the balance
             // comparison alone does not say so: `$balance < -100` is false of every balance, so a cart discounted past
             // its own lines would pass it and then CREDIT the customer — CustomerWalletWriter treats `order_place`
@@ -215,8 +224,8 @@ final class TillSaleWriter
                 return response()->json();
             }
             $isShortOfTheSale = $countedSale !== null
-                ? !$countedSale->isCoveredBy(walletBalance: $customerBalance['wallet_balance'])
-                : $customerBalance['wallet_balance'] < withinTheMarketOf(
+                ? !$countedSale->isCoveredBy(walletBalance: $customerBalance)
+                : $customerBalance < withinTheMarketOf(
                     market: $market,
                     callback: static fn (): float|int => currencyConverter(amount: $saleAmount),
                 );
@@ -261,6 +270,7 @@ final class TillSaleWriter
                                 callback: static fn (): WalletPosting => WalletPosting::of(transactionType: 'order_place', amount: $saleAmount, reference: 'order_place_in_pos'),
                             ),
                         panel: $panel,
+                        market: $market,
                     );
                     if (!$walletDebit) {
                         throw new WalletDebitFailedException(userId: $userId, amount: $saleAmount);
@@ -490,10 +500,11 @@ final class TillSaleWriter
      *
      * The copies called `CustomerTrait::createWalletTransaction`, which is a one-line delegation to this writer for every type but
      * `loyalty_point`; both POS order controllers already imported the writer without using it. The posting is built exactly as that
-     * delegation builds it for a sale, so the row, the balance check and the rollback are the ones the copies had.
+     * delegation builds it for a sale, so the row, the balance check and the rollback are the ones the copies had. It is taken before the
+     * order exists, so it names the market of the goods itself: named afterwards, the money would already have come out of another one's.
      */
-    private function debitTheWallet(int $customerId, WalletPosting $posting, LedgerActor $panel): bool|WalletTransaction
+    private function debitTheWallet(int $customerId, WalletPosting $posting, LedgerActor $panel, ?string $market): bool|WalletTransaction
     {
-        return CustomerWalletWriter::write(customerId: $customerId, posting: $posting, origin: LedgerOrigin::by(actor: $panel));
+        return CustomerWalletWriter::write(customerId: $customerId, posting: $posting, origin: LedgerOrigin::by(actor: $panel, market: $market));
     }
 }

@@ -27,6 +27,7 @@ use Tests\Support\DrivesTheAdminRefund;
 use Tests\Support\DrivesTheWebsitesPaymentPage;
 use Tests\Support\KeepsOrderDebugLogClean;
 use Tests\Support\PaysAtAnHonestGateway;
+use Tests\Support\Wallet\ProvesMarketAccounts;
 
 /**
  * d:812, "Amounts and fixed decimals follow the storefront's currency through the whole payment", measured as the one sentence it is.
@@ -62,6 +63,7 @@ class OneAmountFollowsItsCurrencyThroughTheWholePaymentTest extends ApiAddressTe
     use DrivesTheAdminRefund;
     use DrivesTheWebsitesPaymentPage;
     use KeepsOrderDebugLogClean;
+    use ProvesMarketAccounts;
     use PaysAtAnHonestGateway {
         BuildsStorefrontMoneyWorld::inStorefront insteadof PaysAtAnHonestGateway;
     }
@@ -332,6 +334,7 @@ class OneAmountFollowsItsCurrencyThroughTheWholePaymentTest extends ApiAddressTe
                 'gcc.storefronts.market_accounts.answers_for' => [$country],
                 'gcc.storefronts.market_accounts.writes_for' => [$country],
             ]);
+            $this->theAccountsAreProvenFor($country);
         }
 
         $this->refundItThroughTheAdminScreen($refundId)->assertOk();

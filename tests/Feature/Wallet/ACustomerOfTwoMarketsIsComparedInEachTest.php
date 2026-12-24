@@ -6,6 +6,7 @@ use App\Enums\Wallet\MarketBalanceKind;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\BuildsMarketAccountSchema;
+use Tests\Support\Wallet\ProvesMarketAccounts;
 use Tests\TestCase;
 
 /**
@@ -15,6 +16,7 @@ use Tests\TestCase;
 class ACustomerOfTwoMarketsIsComparedInEachTest extends TestCase
 {
     use BuildsMarketAccountSchema;
+    use ProvesMarketAccounts;
 
     private const ONE_BALANCE = 'class F: unexplained differences';
 
@@ -125,6 +127,7 @@ class ACustomerOfTwoMarketsIsComparedInEachTest extends TestCase
     public function test_a_market_that_writes_to_its_own_account_is_still_held_against_the_one_balance_that_records_it(): void
     {
         config(['gcc.storefronts.market_accounts.answers_for' => ['KW'], 'gcc.storefronts.market_accounts.writes_for' => ['KW']]);
+        $this->theAccountsAreProvenFor('KW');
         $this->seedCustomer(1, walletBalance: 0);
         $this->moved(customerId: 1, market: 'KW', amount: 50, held: 50);
 

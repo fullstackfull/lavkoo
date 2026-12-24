@@ -20,6 +20,7 @@ use Tests\Support\BuildsWalletAndVendorLedgerSchema;
 use Tests\Support\CapturesTableState;
 use Tests\Support\Loyalty\LoyaltyTables;
 use Tests\Support\RestoresLanguageFiles;
+use Tests\Support\Wallet\ProvesMarketAccounts;
 use Tests\TestCase;
 
 /**
@@ -42,6 +43,7 @@ class AMarketGoesBackToTheOneBalanceTest extends TestCase
     use BuildsWalletAndVendorLedgerSchema;
     use CapturesTableState;
     use RestoresLanguageFiles;
+    use ProvesMarketAccounts;
 
     private const TABLES_THAT_HOLD_MONEY = [
         'users', 'wallet_transactions', 'loyalty_point_transactions', 'customer_market_wallet_accounts', 'customer_market_loyalty_accounts',
@@ -281,6 +283,7 @@ class AMarketGoesBackToTheOneBalanceTest extends TestCase
     private function marketsWithTheirOwnBalance(string ...$markets): void
     {
         config(['gcc.storefronts.market_accounts.answers_for' => $markets, 'gcc.storefronts.market_accounts.writes_for' => $markets]);
+        $this->theAccountsAreProvenFor(...$markets);
     }
 
     private function takeOutOf(string $list, string $market): void

@@ -11,6 +11,11 @@ $isExpanded = $totalCartItemProduct > 0;
 // here because the change-amount script does that arithmetic in the browser and composes the text itself, so it is told the
 // cart's sign and its decimals rather than the platform's.
 $cartCurrency = cartCurrencySymbol(cart: $cartItems);
+// A country that sells in its own money and keeps no wallet in it takes none here either.
+$walletStatus = withinTheMarketOf(
+    market: data_get($cartItems, \App\Services\Storefront\StorefrontCatalog::COLUMN),
+    callback: fn () => getWebConfig('wallet_status'),
+) ?? 0;
 ?>
 
 <form action="{{route('admin.pos.place-order') }}" method="post" id='order-place'>
@@ -165,6 +170,11 @@ $cartCurrency = cartCurrencySymbol(cart: $cartItems);
             <input type="hidden" class="form-control total-amount" name="amount" min="0" step="0.01"
                    value="{{cartAmount(cart: $cartItems, amount: $cartItems['saleTotal'])}}"
                    readonly>
+            @if ($walletStatus && isset($cartItems['walletBalance']))
+                <input type="hidden" class="form-control customer-wallet-balance"
+                       value="{{ cartAmount(cart: $cartItems, amount: $cartItems['walletBalance']) }}"
+                       readonly>
+            @endif
             <div class="p-3 bg-section rounded">
                 <div class="mb-3">
                     <div class="text-dark fw-medium text-capitalize d-flex mb-3">{{ translate('order_fulfillment') }}:</div>
@@ -197,7 +207,6 @@ $cartCurrency = cartCurrencySymbol(cart: $cartItems);
                             <label for="card"
                                    class="btn text-dark border bg-white fw-normal btn-sm mb-0">{{ translate('card') }}</label>
                         </li>
-                        @php( $walletStatus = getWebConfig('wallet_status') ?? 0)
                         @if ($walletStatus)
                             <li class="{{ (str_contains(session('current_user'), 'walk-in-customer')) ? 'd-none':'' }}">
                                 <input type="radio" value="wallet" id="wallet" name="type" hidden>

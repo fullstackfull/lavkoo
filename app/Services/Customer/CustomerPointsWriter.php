@@ -10,6 +10,7 @@ use App\Services\Loyalty\WhenARefundWouldTakePointsBelowZero;
 use App\Services\Storefront\LedgerAttribution;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Wallet\MarketBalanceAuthority;
+use App\Services\Wallet\MarketBalanceReader;
 use Illuminate\Support\Str;
 
 /**
@@ -83,11 +84,16 @@ final class CustomerPointsWriter
             $attribution = app(LedgerAttribution::class)->of(table: (new LoyaltyPointTransaction())->getTable(), origin: $origin);
             $market = (string) ($attribution[MarketBalanceKind::MARKET_COLUMN] ?? '');
             $authority = app(MarketBalanceAuthority::class);
+            // The points of the listed countries are in the one column too and are nobody else's: every other market has the rest of it.
+            $reader = app(MarketBalanceReader::class);
+            $heldInTheMarket = $market !== '' && $reader->answersFromItsAccount($market)
+                ? $reader->points($customer, $market)
+                : $customer->loyalty_point - $reader->heldByTheListedMarkets(kind: MarketBalanceKind::Loyalty, customerId: $customer->id, underTheCustomersLock: true);
             $pointsHeld = $authority->balanceToJudge(
                 kind: MarketBalanceKind::Loyalty,
                 customerId: $customer->id,
                 market: $market,
-                otherwise: static fn (): float => (float) $customer->loyalty_point,
+                otherwise: static fn (): float => (float) $heldInTheMarket,
             );
 
             // A refund takes back more points than the customer still holds and the balance goes NEGATIVE: the conversion debit below
@@ -109,12 +115,16 @@ final class CustomerPointsWriter
             }
 
             $columnAfter = $customer->loyalty_point + $movement;
-            $rowBalance = $columnAfter;
+            $rowBalance = $heldInTheMarket + $movement;
+
+            if ($movement > 0) {
+                $authority->openForACredit(kind: MarketBalanceKind::Loyalty, customerId: $customer->id, market: $market);
+            }
 
             if ($authority->appliesTo($market)) {
                 $held = $authority->apply(kind: MarketBalanceKind::Loyalty, customerId: $customer->id, market: $market, delta: $movement);
 
-                // No account is open in that market, so nothing is written: not the account, not the column, not the ledger row.
+                // The account refused it, so nothing is written: not the account, not the column, not the ledger row.
                 if ($held === null) {
                     return false;
                 }

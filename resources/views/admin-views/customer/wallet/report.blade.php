@@ -270,7 +270,7 @@
             Swal.fire({
                 title: "{{ translate('are_you_sure') . '?' }} ",
                 text: '{{ translate('you_want_to_add_fund') }} ' + $('#amount').val() +
-                    ' {{ getCurrencyCode(type: 'default') . ' ' . translate('to') }} ' + $(
+                    ' ' + ($('#credit-market option:selected').data('currency') || '{{ getCurrencyCode(type: 'default') }}') + ' {{ translate('to') }} ' + $(
                         '#form-customer option:selected').text() + '{{ translate('to_wallet') }}',
                 icon: "warning",
                 showCancelButton: true,

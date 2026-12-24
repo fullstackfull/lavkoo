@@ -155,6 +155,31 @@ final class TheLoyaltyReportNamesTheCustomersBelowZeroTest extends PanelAddressT
         $this->assertSame($before, $this->panelIn(language: 'en'));
     }
 
+    /** A debt in one country is not paid by points of another: a customer the one column calls even, or well above zero, is named with the country. */
+    public function test_a_debt_in_one_country_is_reported_beside_points_held_in_another(): void
+    {
+        $even = $this->customerWith(points: 0, name: 'Even');
+        $rich = $this->customerWith(points: 100, name: 'Rich');
+        $owesOutside = $this->customerWith(points: 10, name: 'Outside');
+        $this->customerWith(points: 60, name: 'Nothing owed');
+        $this->runMarketAccountMigration();
+        $this->withMarketAccountsOn();
+        config(['gcc.storefronts.market_accounts.answers_for' => ['KW', 'QA']]);
+        foreach ([[$even, 'KW', -30], [$rich, 'KW', -5], [$rich, 'QA', -7], [$owesOutside, 'KW', 12], [$owesOutside + 1, 'QA', 60], [$rich, 'AE', -1]] as [$customer, $market, $points]) {
+            DB::table('customer_market_loyalty_accounts')->insert(['customer_id' => $customer, 'market' => $market, 'currency_code' => 'KWD', 'points' => $points]);
+        }
+
+        $panel = $this->panelIn(language: 'en');
+
+        $this->assertStringStartsWith('3 customers have a points balance below zero, by 44 in all.', $panel['sentence']);
+        $this->assertSame(
+            [['Even Alharbi', '-30'], ['Rich Alharbi', '-7'], ['Rich Alharbi', '-5'], ['Outside Alharbi', '-2']],
+            array_map(static fn (array $row): array => array_slice($row, 0, 2), $panel['listed']),
+        );
+        $this->assertNull($panel['under the list']);
+        $this->assertSame(2, substr_count($this->reportIn(language: 'en'), '<div class="fs-12 text-muted">Kuwait</div>'));
+    }
+
     /** What the report of every other shop was before the panel was written is what it still is. */
     public function test_a_shop_with_nobody_below_zero_sees_the_report_byte_for_byte_as_it_was(): void
     {

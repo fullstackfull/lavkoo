@@ -392,6 +392,7 @@ class OneCartCostsOneFigureAtEveryTillTest extends SellerAppTillTestCase
         $this->countAsTheCheckout();
         $this->stockTheShelves(lines: [[10.015, 1]]);
         $this->sellTheShelfInKuwaitsOwnMoney();
+        $this->theCustomerHoldsInTheWalletOf('KW', customerId: self::CUSTOMER, amount: 1000);
         config([WalletOrderDebit::MARKET_MINOR_UNIT_SWITCH => $inItsOwnMinorUnit]);
 
         $atTheCheckout = app(StorefrontCurrency::class)->within('KW', static fn (): float => WalletOrderDebit::forOrderAmount(10.015)->amountInUsd());

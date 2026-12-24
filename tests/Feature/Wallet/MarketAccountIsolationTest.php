@@ -171,7 +171,7 @@ class MarketAccountIsolationTest extends TestCase
         $movers = [];
 
         foreach ($this->platformSources() as $file => $code) {
-            foreach (['credit', 'debit', 'moveOpenAccount'] as $write) {
+            foreach (['credit', 'debit', 'moveOpenAccount', 'openWith'] as $write) {
                 if (preg_match('/->' . $write . '\(\s*kind:/', $code) === 1) {
                     $movers[$file][] = $write;
                 }
@@ -179,8 +179,8 @@ class MarketAccountIsolationTest extends TestCase
         }
 
         $this->assertSame([
-            'app/Console/Commands/WalletBackfillMarketAccountsCommand.php' => ['credit'],
-            'app/Services/Wallet/MarketBalanceAuthority.php' => ['moveOpenAccount'],
+            'app/Console/Commands/WalletBackfillMarketAccountsCommand.php' => ['openWith'],
+            'app/Services/Wallet/MarketBalanceAuthority.php' => ['moveOpenAccount', 'openWith'],
             'app/Services/Wallet/MarketShadowWrite.php' => ['moveOpenAccount'],
         ], $movers, 'a fourth place moves a market account now: it has to be given one market, and never two in one operation');
 

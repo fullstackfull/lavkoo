@@ -277,7 +277,7 @@ final class TheTillPricesItsCartInItsOwnMarketTest extends ApiAddressTestCase
         $this->theProductsBelongTo(self::KUWAIT);
 
         $screen = $this->theCartScreenOf($till);
-        app($writer)->placeOrder(Request::create('/pos/place-order', 'POST', ['amount' => 60, 'type' => 'wallet', 'fulfillment' => 'instant']));
+        app($writer)->placeOrder(Request::create('/pos/place-order', 'POST', ['amount' => 60, 'type' => 'card', 'fulfillment' => 'instant']));
 
         $order = DB::table('orders')->orderByDesc('id')->first();
 

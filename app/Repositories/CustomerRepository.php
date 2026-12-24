@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Contracts\Repositories\CustomerRepositoryInterface;
+use App\Models\CustomerMarketLoyaltyAccount;
 use App\Models\User;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Utils\DateRangeFilter;
@@ -244,6 +245,31 @@ class CustomerRepository implements CustomerRepositoryInterface
             ->orderBy('id')
             ->limit($dataLimit)
             ->get(['id', 'f_name', 'l_name', 'loyalty_point', 'customers_below_zero', 'points_below_zero']);
+    }
+
+    public function getListWithPointsBelowZeroInACountry(int $dataLimit, array $listedMarkets): Collection
+    {
+        $accounts = CustomerMarketLoyaltyAccount::query()->whereIn('market', $listedMarkets);
+        $heldThere = (clone $accounts)->groupBy('customer_id')->selectRaw('customer_id, SUM(points) AS held');
+
+        // What a customer holds outside the listed countries is the one column less what is kept in them.
+        $belowZero = $this->user->newQuery()
+            ->leftJoinSub($heldThere, 'held_there', 'held_there.customer_id', '=', 'users.id')
+            ->whereRaw('ROUND(COALESCE(users.loyalty_point, 0) - COALESCE(held_there.held, 0), 10) < 0')
+            ->selectRaw("users.id AS customer_id, '' AS market, ROUND(COALESCE(users.loyalty_point, 0) - COALESCE(held_there.held, 0), 10) AS points")
+            ->toBase()
+            ->unionAll((clone $accounts)->where('points', '<', 0)->select(['customer_id', 'market', 'points'])->toBase());
+
+        $inAll = DB::query()->fromSub(clone $belowZero, 'counted')
+            ->selectRaw('COUNT(DISTINCT counted.customer_id) AS customers_below_zero, SUM(counted.points) AS points_below_zero');
+
+        return $this->user->newQuery()
+            ->joinSub($belowZero, 'below_zero', 'below_zero.customer_id', '=', 'users.id')
+            ->crossJoinSub($inAll, 'in_all')
+            ->orderBy('below_zero.points')
+            ->orderBy('users.id')
+            ->limit($dataLimit)
+            ->get(['users.id', 'f_name', 'l_name', 'below_zero.market', 'below_zero.points', 'customers_below_zero', 'points_below_zero']);
     }
 
     public function deleteAuthAccessTokens(string|int $id): bool

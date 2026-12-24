@@ -164,8 +164,8 @@ class CustomerBalanceAnswersTest extends TestCase
 
         $this->assertSame(12.345, $inKuwait['wallet_balance'], 'the Kuwaiti account, in the third decimal the dinar is written with');
         $this->assertSame(9, $inKuwait['loyalty_point'], 'a point has never had a decimal, whichever side it is read from');
-        $this->assertSame(125.5, $inSaudiArabia['wallet_balance'], 'a market that has not been switched over answers the one column');
-        $this->assertSame(340, $inSaudiArabia['loyalty_point']);
+        $this->assertSame(113.155, $inSaudiArabia['wallet_balance'], 'a market that has not been switched over answers the one column less what Kuwait holds');
+        $this->assertSame(331, $inSaudiArabia['loyalty_point']);
     }
 
     /** And nothing else about the answer moves: the keys the app reads are all still there, balances replaced in the payload and not on the model. */

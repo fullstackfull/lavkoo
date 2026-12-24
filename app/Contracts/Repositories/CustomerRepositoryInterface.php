@@ -44,6 +44,16 @@ interface CustomerRepositoryInterface extends RepositoryInterface
      */
     public function getListWithPointsBelowZero(int $dataLimit): Collection;
 
+    /**
+     * The same report while countries keep their own points: a row is one balance below zero, with the country it is kept in as `market`, which is
+     * empty for the balance the other countries share. A debt in one country is reported though the customer holds as many points in another.
+     *
+     * @param int $dataLimit
+     * @param list<string> $listedMarkets the countries that answer from their own account
+     * @return Collection
+     */
+    public function getListWithPointsBelowZeroInACountry(int $dataLimit, array $listedMarkets): Collection;
+
     public function updateWhere(array $params, array $data): bool;
 
     /**

@@ -8,7 +8,8 @@ use App\Enums\LedgerActor;
  * What a ledger writer already knows about the movement it records (E-05): the order, the checkout, the refund or the payment behind it, and the staff member who made it. It
  * only carries what the caller has, so building one reads nothing; LedgerAttribution turns it into the columns of the ledger row, once the migration has run. A movement made by
  * a customer or by the system has no actor, and one whose source does not exist yet (a point-of-sale debit is taken before its order is saved) is given one
- * afterwards by {@see LedgerAttribution::nameTheSourceOf()}, inside the transaction that writes both.
+ * afterwards by {@see LedgerAttribution::nameTheSourceOf()}, inside the transaction that writes both. Such a debit, and a credit an administrator makes, name the storefront
+ * whose money they move, because nothing else they carry does.
  */
 final readonly class LedgerOrigin
 {
@@ -27,6 +28,7 @@ final readonly class LedgerOrigin
         public ?string $sourceType,
         public int|string|null $subject,
         public ?LedgerActor $actor,
+        public ?string $market = null,
     ) {
     }
 
@@ -64,9 +66,13 @@ final readonly class LedgerOrigin
         return new self(sourceType: self::CONVERSION, subject: $id, actor: null);
     }
 
-    /** A manual movement with no order, payment or refund behind it, such as a top-up by an administrator. */
-    public static function by(LedgerActor $actor): self
+    /**
+     * A manual movement with no order, payment or refund behind it, such as a top-up by an administrator.
+     *
+     * @param string|null $market the storefront whose money it moves, where the one who makes it says so
+     */
+    public static function by(LedgerActor $actor, ?string $market = null): self
     {
-        return new self(sourceType: null, subject: null, actor: $actor);
+        return new self(sourceType: null, subject: null, actor: $actor, market: $market);
     }
 }

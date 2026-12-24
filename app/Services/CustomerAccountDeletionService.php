@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\LoyaltyPointTransaction;
+use App\Services\Wallet\MarketBalanceReader;
+use App\Enums\Wallet\MarketBalanceKind;
 use App\Models\Order;
 use App\Models\User;
 use App\Models\WalletTransaction;
@@ -46,11 +48,22 @@ class CustomerAccountDeletionService
     /** A balance either way round is money, so a negative one counts: it is a debt the books have to keep. */
     private function holdsMoneyOrHistory(User $customer): bool
     {
-        return (float) $customer->wallet_balance !== 0.0
-            || (float) $customer->loyalty_point !== 0.0
+        return $this->holdsSomethingInACountry($customer)
             || WalletTransaction::where('user_id', $customer->id)->exists()
             || LoyaltyPointTransaction::where('user_id', $customer->id)->exists()
             || $this->hasAnOrderToGoOnNaming($customer);
+    }
+
+    /** In every country by itself: a debt in one and as much money in another are not nothing, though the one column adds them up to it. */
+    private function holdsSomethingInACountry(User $customer): bool
+    {
+        foreach (MarketBalanceKind::cases() as $kind) {
+            if (array_filter(app(MarketBalanceReader::class)->ofEachMarket(kind: $kind, customer: $customer), static fn (mixed $held): bool => (float) $held !== 0.0) !== []) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

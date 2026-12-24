@@ -167,6 +167,9 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
             ['table' => 'vendor_bank_change_logs', 'column' => 'country', 'value' => 'KW'],
             ['table' => 'vendor_payout_requests', 'column' => 'country', 'value' => 'KW'],
         ],
+        '2027_03_19_100000_let_a_points_row_name_its_currency' => [
+            ['table' => 'loyalty_point_transactions', 'column' => 'currency_code', 'value' => 'KWD'],
+        ],
     ];
 
     private const BUILD_ITS_TABLE = 'build the table it alters (a builder in tests/Support, or TABLES_THE_PLATFORM_MIGRATES), or enter it in the '

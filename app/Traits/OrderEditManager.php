@@ -11,6 +11,8 @@ use App\Library\Payment as PaymentInfo;
 use App\Library\Receiver;
 use App\Models\AdminWallet;
 use App\Services\Identity\GuestIdentifier;
+use App\Enums\Wallet\MarketBalanceKind;
+use App\Services\Wallet\MarketBalanceReader;
 use App\Services\Marketplace\PlatformWalletChain;
 use App\Models\Cart;
 use App\Models\CartShipping;
@@ -683,7 +685,7 @@ trait OrderEditManager
             $customer = User::where('id', $order['customer_id'])->first();
             $detailsRewards = OrderDetailsRewards::where(['order_id' => $order->id, 'reward_delivered' => 1])->get();
             $loyaltyPointReward = $detailsRewards->where('reward_type', 'loyalty_point')?->sum('reward_amount') ?? 0;
-            if ($customer && ($customer['loyalty_point'] < $loyaltyPointReward)) {
+            if ($customer && app(MarketBalanceReader::class)->forTheOrder(kind: MarketBalanceKind::Loyalty, customer: $customer, orderId: $order['id']) < $loyaltyPointReward) {
                 return [
                     'status' => 'error',
                     'message' => translate('This order cannot be modified because ')
@@ -930,7 +932,15 @@ trait OrderEditManager
                 if ($dueAmount <= 0) {
                     return ['status' => false, 'message' => translate('No_due_amount_to_pay')];
                 }
-                if (($customer['wallet_balance'] ?? 0) < $dueAmount) {
+                // What an order sold in a country's own money still owes is paid from the wallet of that country or not from one.
+                $isPayableFromAWallet = withinTheMarketOf(
+                    market: $lockedOrder[OrderStorefrontSnapshot::COLUMN],
+                    callback: static fn (): bool => app(StorefrontCurrency::class)->hasAWallet(),
+                );
+                if (!$isPayableFromAWallet) {
+                    return ['status' => false, 'message' => translate('the_wallet_is_not_available_in_the_currency_of_this_storefront')];
+                }
+                if ((app(MarketBalanceReader::class)->forTheOrder(kind: MarketBalanceKind::Wallet, customer: User::query()->find($customer['id']), orderId: $lockedOrder['id']) ?? 0) < $dueAmount) {
                     return ['status' => false, 'message' => translate('Insufficient_wallet_balance')];
                 }
 

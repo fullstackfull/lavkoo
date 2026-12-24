@@ -27,7 +27,7 @@ trait BuildsLedgerWorld
     private const LEDGER_NOW = '2026-12-05 10:00:00';
 
     /** @var list<string> */
-    private array $ledgerWorldTables = ['loyalty_point_transactions', 'wallet_transactions', 'add_fund_bonus_categories', 'refund_requests', 'payment_requests', 'legal_entities', 'orders', 'currencies', 'business_settings', 'users'];
+    private array $ledgerWorldTables = ['order_details', 'products', 'loyalty_point_transactions', 'wallet_transactions', 'add_fund_bonus_categories', 'refund_requests', 'payment_requests', 'legal_entities', 'orders', 'currencies', 'business_settings', 'users'];
 
     protected function buildLedgerWorld(bool $attributed = true): void
     {
@@ -40,6 +40,7 @@ trait BuildsLedgerWorld
 
         if ($attributed) {
             $this->ledgerMigration()->up();
+            (require database_path('migrations/2027_03_19_100000_let_a_points_row_name_its_currency.php'))->up();
         }
 
         $this->seedLedgerSettings();
@@ -161,6 +162,27 @@ trait BuildsLedgerWorld
         DB::table('orders')->insert(['id' => $id, 'order_group_id' => $group, 'storefront_country' => $country, 'currency_code' => $currency, 'currency_rate' => $currency === null ? null : 1, 'legal_entity_id' => $entityId, 'order_amount' => 10]);
 
         return $id;
+    }
+
+    /** What the order sold: one line for each country named, of a product that belongs to it. */
+    protected function ledgerOrderLines(int $orderId, string ...$countries): void
+    {
+        if (!Schema::hasTable('products')) {
+            Schema::create('products', function (Blueprint $table): void {
+                $table->id();
+                $table->char('storefront_country', 2)->default('SA');
+            });
+            Schema::create('order_details', function (Blueprint $table): void {
+                $table->id();
+                $table->unsignedBigInteger('order_id')->nullable();
+                $table->unsignedBigInteger('product_id')->nullable();
+            });
+            StorefrontCatalog::flush();
+        }
+
+        foreach ($countries as $country) {
+            DB::table('order_details')->insert(['order_id' => $orderId, 'product_id' => DB::table('products')->insertGetId(['storefront_country' => $country])]);
+        }
     }
 
     protected function ledgerRefund(int $id, int $orderId): int

@@ -729,7 +729,7 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
             'one claim, as its seller reads it: the claim' => ['vendor-views/refund/details', '$refund', 1],
             'the refunds that were paid' => ['admin-views/refund-transaction/list', '$refund_transaction', 1],
             'their sheet' => ['file-exports/refund-transaction-report', '$transaction', 1],
-            'the orders of a customer' => ['admin-views/customer/customer-view', '$order', 1, ["\$customer['wallet_balance']"]],
+            'the orders of a customer' => ['admin-views/customer/customer-view', '$order', 1, ["\$walletOfEachMarket['']"]],
             'the orders of a vendor' => ['admin-views/vendor/view/order', '$order', 1],
             'the window the platform adds a product to an order from' => ['admin-views/order/partials/_quick-view-details', '$order', 3],
             'the window a seller adds a product to an order from' => ['vendor-views/order/partials/_quick-view-details', '$order', 3],

@@ -37,7 +37,7 @@ class LedgerAttributionMigrationTest extends TestCase
         return ['user_id' => 1, 'transaction_id' => '9f2c1d3e-0000-4000-8000-000000000001', 'transaction_type' => 'order_place', 'reference' => 'order payment', 'created_at' => now(), 'updated_at' => now()];
     }
 
-    /** @return list<string> the columns the migration adds to a ledger: a loyalty point has no currency */
+    /** @return list<string> the columns the migration adds to a ledger: the currency of a points row came with a migration of its own */
     private static function columnsOf(string $table): array
     {
         return $table === 'wallet_transactions' ? self::LEDGER_COLUMNS : array_values(array_diff(self::LEDGER_COLUMNS, ['currency_code']));
@@ -57,7 +57,7 @@ class LedgerAttributionMigrationTest extends TestCase
         return $cases;
     }
 
-    public function test_the_wallet_ledger_gets_seven_nullable_columns_and_the_loyalty_ledger_six_because_a_point_has_no_currency(): void
+    public function test_the_wallet_ledger_gets_seven_nullable_columns_and_the_loyalty_ledger_six(): void
     {
         $this->ledgerMigration()->up();
 

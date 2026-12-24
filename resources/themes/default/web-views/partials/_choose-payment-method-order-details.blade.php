@@ -1,5 +1,5 @@
 @use('App\Services\Storefront\StorefrontPaymentMethods')
-@php($customer_balance = auth('customer')->user()?->wallet_balance ?? 0)
+@php($customer_balance = app(\App\Services\Wallet\MarketBalanceReader::class)->forTheOrder(kind: \App\Enums\Wallet\MarketBalanceKind::Wallet, customer: auth('customer')->user(), orderId: $order['id']) ?? 0)
 @php($couponAmount = session()->has('coupon_discount') ? session('coupon_discount') : 0)
 @php($totalAmount = $order['order_amount'] - $couponAmount)
 @php($remain_balance = $customer_balance - $order['edit_due_amount'])

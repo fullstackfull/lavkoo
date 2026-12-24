@@ -87,14 +87,6 @@ final class CustomerWalletWriter
         }
 
         return CustomerBalanceLock::apply($customerId, function (User $customer) use ($posting, $origin): bool|WalletTransaction {
-            // A debit never takes a wallet below nothing. The balance is read under the customer's row lock just above, so this
-            // judges the figure the write is about to be made from, not one another writer has since moved. Every other wallet
-            // writer on the platform asks the same question in the same place (WalletTransactionRepository, CustomerManager,
-            // CustomerTrait), and this one answers the six callers that now come through here.
-            // The balance a debit is judged against is the one of the market being served: its own account's once that market has been
-            // switched over, and this same column for every other market and for every write no storefront serves -- a queue worker, a
-            // panel, a console command (E-01). WHERE the movement is then written follows the same account for a market switched over for
-            // writes as well, which is what makes the question and the write agree ({@see MarketBalanceAuthority}).
             $transaction = new WalletTransaction();
             $transaction->user_id = $customer->id;
             $transaction->transaction_id = Str::uuid();
@@ -122,14 +114,6 @@ final class CustomerWalletWriter
             $movement = $posting->bonus + $posting->credit - $posting->debit;
             $marketKeepsItsOwnBalance = $authority->appliesTo($market);
 
-            // A debit never takes a wallet below nothing, and the balance it is judged against is the one it is about to be taken from:
-            // the market's own account for a market switched over for writes, and otherwise what the market being served reads -- its own
-            // account once that market reads from it, and this column for every other market and for every write no storefront serves, a
-            // queue worker, a panel, a console command. Read under the customer's row lock, so it judges the figure the write is made
-            // from and not one another writer has since moved; the account path judges again inside the account's own lock, which is the
-            // one that cannot be raced. Cast because the balance of a customer whose column was never filled is null, and nothing
-            // recorded is nothing to spend.
-            //
             // A posting whose amounts are already in the stored unit settles both balances to the cent, which is what the checkout's
             // wallet payment has always done with the figures it holds; every other posting is left at the precision it arrives in.
             // The places are the ones that payment itself was rounded at, two as it ships: a debit of 10.015 dinars taken from 150 and
@@ -138,37 +122,54 @@ final class CustomerWalletWriter
                 ? round($balance, WalletOrderDebit::places())
                 : $balance;
 
+            // What the listed countries hold is in the one column and is nobody else's, so the part that belongs to every other market, and to
+            // a movement that names none, is the column less that. It is the whole column while no country is listed.
+            $reader = app(MarketBalanceReader::class);
+            $servedMarket = $market === '' ? null : $market;
+            $ofTheListedMarkets = $reader->heldByTheListedMarkets(kind: MarketBalanceKind::Wallet, customerId: $customer->id, underTheCustomersLock: true);
+            $readsItsOwnAccount = $reader->answersFromItsAccount($servedMarket);
+            $heldInTheMarket = $readsItsOwnAccount
+                ? (float) $reader->wallet($customer, $servedMarket)
+                : (float) $customer->wallet_balance - $ofTheListedMarkets;
+
+            // A debit never takes a wallet below nothing, and the balance it is judged against is the one it is about to be taken from. Read
+            // under the customer's row lock, so it judges the figure the write is made from and not one another writer has since moved; a
+            // market's own account is judged again inside the account's own lock.
             $balanceBefore = $authority->balanceToJudge(
                 kind: MarketBalanceKind::Wallet,
                 customerId: $customer->id,
                 market: $market,
-                otherwise: static fn (): float => $settle((float) app(MarketBalanceReader::class)->wallet($customer)),
+                otherwise: static fn (): float => $settle($heldInTheMarket),
             );
 
             if (WalletOverdraft::refuses($balanceBefore, $posting->debit)) {
                 return false;
             }
 
-            $columnAfter = $settle((float) $customer->wallet_balance + $movement);
-            $transaction->balance = $columnAfter;
+            // The row carries what the market the movement was in ends with, because a statement of that market is read against it. A market
+            // that reads its own account moves the column by the movement and no more: the rest of the column is other markets' money.
+            $balanceAfter = $settle($heldInTheMarket + $movement);
+            $columnAfter = $readsItsOwnAccount ? (float) $customer->wallet_balance + $movement : $balanceAfter + $ofTheListedMarkets;
 
-            if ($marketKeepsItsOwnBalance) {
-                $held = $authority->apply(kind: MarketBalanceKind::Wallet, customerId: $customer->id, market: $market, delta: $movement);
-
-                // The account refused it -- there is none open in that market -- so nothing is written here either: not the account, not
-                // the column, not the ledger. The refusal is logged by the authority as the configuration error it is.
-                if ($held === null) {
-                    return false;
-                }
-
-                // The row carries the balance of the market the movement was in, because a statement of that market is read against it.
-                $transaction->balance = $held;
+            if ($movement > 0) {
+                $authority->openForACredit(kind: MarketBalanceKind::Wallet, customerId: $customer->id, market: $market);
             }
 
-            // The one column goes on recording every movement exactly as it does today, switched-over market or not: it is the platform's
-            // one total, every reader of it keeps the figure it has always read, and turning `writes_for` off leaves nothing in it that
-            // was ever wrong. What a switched-over market changes is which balance is READ, JUDGED and REPORTED as that market's --
-            // its own account's -- and not whether this column goes on being kept (E-01, option 2 of
+            if ($marketKeepsItsOwnBalance) {
+                $balanceAfter = $authority->apply(kind: MarketBalanceKind::Wallet, customerId: $customer->id, market: $market, delta: $movement);
+
+                // The account refused it, so nothing is written here either: not the account, not the column, not the ledger. The
+                // authority has logged why.
+                if ($balanceAfter === null) {
+                    return false;
+                }
+            }
+
+            $transaction->balance = $balanceAfter;
+
+            // The one column goes on recording every movement, switched-over market or not: it is the platform's one total, and turning
+            // `writes_for` off leaves nothing in it that was ever wrong. What a switched-over market changes is which balance is READ,
+            // JUDGED and REPORTED as that market's, and which part of this column the others may call theirs (E-01, option 2 of
             // docs/gcc/OPEN-E01-WHICH-BALANCE-IS-THE-AUTHORITY.md).
             $customer->wallet_balance = $columnAfter;
             $customer->save();

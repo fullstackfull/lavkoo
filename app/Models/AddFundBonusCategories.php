@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Services\Storefront\StorefrontCurrency;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -77,6 +79,15 @@ class AddFundBonusCategories extends Model
         'end_date_time',
         'is_active',
     ];
+
+    /**
+     * The bonuses there are to give in the storefront being served. Their amounts are in the platform's money and name no country, so one that sells in
+     * money of its own gives none: five riyals would have become five dinars.
+     */
+    public function scopeInTheMoneyInForce(Builder $query): Builder
+    {
+        return $query->when(app(StorefrontCurrency::class)->currencyCodeInForce() !== null, static fn (Builder $query): Builder => $query->whereRaw('1 = 0'));
+    }
 
     public function scopeActive($query)
     {
