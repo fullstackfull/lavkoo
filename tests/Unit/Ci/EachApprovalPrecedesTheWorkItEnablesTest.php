@@ -48,9 +48,13 @@ class EachApprovalPrecedesTheWorkItEnablesTest extends TestCase
         'lavkoo' => [
             'ebe35e87', 'a75ee775', '66d2b805', 'fb7753af', '32b90e98',
             'dd06beaa', '8feba418', '6e6d4ea4', '93551da3', '47b612a9', '1a47e320', '1684e835',
+            // The thirty of 2026-12-24, on the owner's words of that hour, which were written down after them.
+            '244443a3', 'af93a325', '635347cd', '1a15927f', '242069f2', '78c91ea1', '19dccc34', 'cb680e10', '599d7c56', 'b8f64003',
+            'f8a8f328', '64233ab1', '848c5fdd', 'df1499aa', '5fcee25d', 'b1b47059', '8c629067', '1f7829c1', '3bdb2f20', '87ed3318',
+            '02f58d23', '187d637f', 'dab94496', 'e2c290df', '16d716e9', 'f5b7cb6e', '2a642245', 'f41204f7', '310bb472', '13699359',
         ],
-        'lavkooapp' => ['9743e5ed', '0ef7f9c8', '92ebd6de', 'aa2cbc87', '5389391d', 'e5134be2'],
-        'lavkooappseller' => ['2fba4835', '6c976267', '142feb57', 'f6c402b5'],
+        'lavkooapp' => ['9743e5ed', '0ef7f9c8', '92ebd6de', 'aa2cbc87', '5389391d', 'e5134be2', '886253ad'],
+        'lavkooappseller' => ['2fba4835', '6c976267', '142feb57', 'f6c402b5', '3432d5d1'],
     ];
 
     private const KINDS = ['an approval written before it', 'words only', '**COUNTER-EXAMPLE**'];
