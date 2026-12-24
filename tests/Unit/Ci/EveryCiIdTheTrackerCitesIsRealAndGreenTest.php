@@ -124,7 +124,10 @@ class EveryCiIdTheTrackerCitesIsRealAndGreenTest extends TestCase
     // 2026-12-23, night: 464 -> 502. Twenty rows were raised to MET on runs 51319148638 and 51319149165 and, for two of them, on run
     // 51424990237 of the seller app: thirty-five jobs, each recorded `success`, and the three runs, the first two cited as `failure` and
     // `cancelled`. The one job of theirs that was stopped at its bound is not cited.
-    private const IDS_COLLECTED = 502;
+    // 2026-12-24: 502 -> 542. Sixty-one rows were raised to MET on run 51545597767, on run 51556422708 for the two walks on a phone and
+    // on run 51506228194 for the hotfix tip: 37 jobs, each recorded `success`, and the three runs, cited as `failure`, `cancelled` and
+    // `cancelled`. The one job of theirs that failed on a defect is named on each line and proves none.
+    private const IDS_COLLECTED = 542;
 
     private const REPOSITORIES = ['fullstackfull/lavkoo', 'fullstackfull/lavkooapp', 'fullstackfull/lavkooappseller'];
 

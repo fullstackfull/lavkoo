@@ -17,7 +17,7 @@ trusted.
   [`DEFERRED_RISKS.md`](DEFERRED_RISKS.md).
 - **"Settled, says the source"** is the source list's own column of 2026-11-12, "settled by GCC-07..GCC-20?": yes for 1, in part for 28 and
   no for 21. The D- decisions have no such column. A question it calls settled cannot read OPEN here without the tool refusing to run.
-- **P0 entries of the gap register:** 29, of which **6 CLOSED**, **20 closed in PART** and **3 OPEN**.
+- **P0 entries of the gap register:** 29, of which **9 CLOSED**, **17 closed in PART** and **3 OPEN**.
 - Sources: [`04-owner-questions-q01-q50.md`](audits/2026-11-12-1240-discovery-02-followup/04-owner-questions-q01-q50.md) (Q-01..Q-50 and
   the D-01..D-10 decision pack), [`05-gap-risk-register.md`](audits/2026-11-12-0115-discovery-01/05-gap-risk-register.md) (the R- ids and
   their grades), and, for answers, `docs/gcc/DECISIONS.md`, `docs/gcc/DEFERRED_RISKS.md`, `docs/gcc/EXECUTION_STATE.md`, `docs/gcc/OWNER_DECISIONS_AR.md`, `docs/gcc/AUTONOMOUS_DEVELOPMENT_CHARTER.md`, `docs/gcc/tracker/owner-decisions.md`, `docs/gcc/PHASE0-COUPON-GTE-SELLER-VERSION-OWNER-APPROVAL.md`, `docs/gcc/PHASE0-B-SAUDI-REGRESSION-CI-AUTHORIZATION.md`, `docs/gcc/PHASE0-D01B-LIMITED-AUTHORIZATION.md`, `docs/gcc/OPEN-VENDOR-LEDGER-REFERENCE-ID-TYPE.md`, `docs/gcc/OPEN-E01-WHICH-BALANCE-IS-THE-AUTHORITY.md`.
@@ -109,18 +109,18 @@ that a market may open or that a security finding is safe.
 | R-005 | country-context | لا عزل لنطاق الموظف: كل مشرف يرى كل المتاجر | CLOSED | `g:43`, `g:62`, `g:85`, `g:108`, `g:152`, `g:192`, `g:218`, `g:219`, `g:254`, `g:255`, `a:780`; in [74](https://github.com/fullstackfull/lavkoo/pull/74), [77](https://github.com/fullstackfull/lavkoo/pull/77), [82](https://github.com/fullstackfull/lavkoo/pull/82) | — |
 | R-006 | country-context | الكتالوج بلا بُعد متجر وقاعدة الظهور ليست نقطة مرور إلزامية | CLOSED | `a:231`, `b:25`, `b:30`, `b:317`, `b:29`; in [47](https://github.com/fullstackfull/lavkoo/pull/47), [48](https://github.com/fullstackfull/lavkoo/pull/48) | — |
 | R-007 | financial | السلة والطلب والقيود بلا كيان قانوني؛ البائع الداخلي ومحفظة المنصة بمفاتيح ثابتة | CLOSED | `a:232`, `d:51`, `d:74`, `d:97`, `d:98`, `d:292`, `e:416`, `d:55`; in [48](https://github.com/fullstackfull/lavkoo/pull/48), [90](https://github.com/fullstackfull/lavkoo/pull/90) | — |
-| R-008 | financial | أرصدة المحافظ والنقاط عامة لكل عميل بلا كيان أو عملة | **PART** | `e:26`, `e:27`, `e:70`, `e:161`, `e:162`, `e:163` | `e:28` CODED; `e:48` CODED; `e:49` CODED; `m:882` MISSING |
+| R-008 | financial | أرصدة المحافظ والنقاط عامة لكل عميل بلا كيان أو عملة | **PART** | `e:26`, `e:27`, `e:70`, `e:161`, `e:162`, `e:163`, `e:28`, `e:48`, `e:49` | `m:882` MISSING |
 | R-009 | financial | كتّاب متعددون لدفتر المحفظة والولاء دون كاتب موحّد | **PART** | `e:73`, `e:114`, `e:206`, `e:207`, `e:231`, `e:396`; in [9](https://github.com/fullstackfull/lavkoo/pull/9), [10](https://github.com/fullstackfull/lavkoo/pull/10), [12](https://github.com/fullstackfull/lavkoo/pull/12), [145](https://github.com/fullstackfull/lavkoo/pull/145) | SEC-E04-10, which this entry names and which the public triage still carries as OPEN (`docs/gcc/audits/2026-11-12-1240-discovery-02-followup/01-security-triage-public.md:168`) |
-| R-010 | financial | محافظ الإدارة والبائعين ودفاتر التسوية بمفاتيح لا تحمل الكيان أو العملة | **PART** | `e:413`, `e:414`, `e:416`, `e:417`; in [135](https://github.com/fullstackfull/lavkoo/pull/135) | `e:415` CODED |
+| R-010 | financial | محافظ الإدارة والبائعين ودفاتر التسوية بمفاتيح لا تحمل الكيان أو العملة | CLOSED | `e:413`, `e:414`, `e:416`, `e:417`, `e:415`; in [135](https://github.com/fullstackfull/lavkoo/pull/135) | — |
 | R-011 | financial | عملة الدفع تُشتق من إعداد عام أو الجلسة مع تحويل تلقائي | **PART** | `d:123`, `d:809`, `d:810`, `a:280`, `d:812`; in [87](https://github.com/fullstackfull/lavkoo/pull/87) | `d:811` CODED |
-| R-012 | financial | العرض بصفر خانات وتحويل صرف في العميل على كل مبلغ | **PART** | `j:108`, `j:110`, `j:111`; in [lavkooapp#19](https://github.com/fullstackfull/lavkooapp/pull/19) | `j:109` MISSING; `b:75` CODED |
-| R-013 | financial | عقد المال في API بلا عملة ولا خانات في الاتجاهين | **PART** | `a:671`, `j:286`, `k:227`, `k:229`, `k:388`; in [126](https://github.com/fullstackfull/lavkoo/pull/126), [lavkooappseller#12](https://github.com/fullstackfull/lavkooappseller/pull/12) | `b:75` CODED; a figure a seller types is still read in the platform's default currency, because the seller APIs are bound to no storefront (`docs/gcc/GCC-05-STOREFRONT-CURRENCY.md:77`) |
+| R-012 | financial | العرض بصفر خانات وتحويل صرف في العميل على كل مبلغ | CLOSED | `j:108`, `j:110`, `j:111`, `j:109`, `b:75`; in [lavkooapp#19](https://github.com/fullstackfull/lavkooapp/pull/19) | — |
+| R-013 | financial | عقد المال في API بلا عملة ولا خانات في الاتجاهين | **PART** | `a:671`, `j:286`, `k:227`, `k:229`, `k:388`, `b:75`; in [126](https://github.com/fullstackfull/lavkoo/pull/126), [lavkooappseller#12](https://github.com/fullstackfull/lavkooappseller/pull/12) | a figure a seller types is still read in the platform's default currency, because the seller APIs are bound to no storefront (`docs/gcc/GCC-05-STOREFRONT-CURRENCY.md:77`) |
 | R-014 | financial | منطق الدفع مبني على خانتين وتُرسل مبالغ مُقرَّبة للبوابات | CLOSED | `d:240`, `b:74`, `d:146`, `d:614`, `d:812`; in [103](https://github.com/fullstackfull/lavkoo/pull/103) | — |
 | R-015 | integration | حساب بوابة دفع واحد عام لكل مزوّد وصفوف الدفع بلا كيان | **PART** | `d:552`, `d:554`, `d:555`, `d:575`, `d:613`, `d:553`; in [152](https://github.com/fullstackfull/lavkoo/pull/152) | two gateways are wired to an account per company from start to end, Paymob and MyFatoorah; every other one is read from the platform's own row (`config/gcc.php:942`) |
 | R-016 | integration | MyFatoorah أحادي السوق بنيوياً | **PART** | `d:239`, `d:592`, `d:593`, `d:594`; in [152](https://github.com/fullstackfull/lavkoo/pull/152) | the platform's own connection still answers for every company that has no account of its own, and no company but the Saudi one has had an account checked (`config/myfatoorah.php:13`) |
 | R-017 | legal-compliance | الصفحات القانونية نموذج عالمي بلا دولة أو إصدار أو اعتماد | **PART** | `i:451`, `i:452`, `i:475`, `i:502`, `i:503`, `i:522`, `i:523`, `i:524`; in [38](https://github.com/fullstackfull/lavkoo/pull/38), [105](https://github.com/fullstackfull/lavkoo/pull/105), [110](https://github.com/fullstackfull/lavkoo/pull/110), [114](https://github.com/fullstackfull/lavkoo/pull/114), [115](https://github.com/fullstackfull/lavkoo/pull/115) | `i:455` CODED; `i:590` CODED |
-| R-018 | legal-compliance | الفاتورة ليست مستنداً قانونياً ثابتاً | **PART** | `d:75`, `d:76`, `d:178`; in [90](https://github.com/fullstackfull/lavkoo/pull/90) | `d:77` CODED; `i:859` MISSING; what tax a credit note must state and the rules of electronic invoicing in each country, which are a tax adviser's to record (Q-11) |
-| R-019 | legal-compliance | الضريبة إعداد عام واحد ونمط شمول واحد | **PART** | `d:174`, `d:175`, `d:176`, `h:188`, `h:190`; in [99](https://github.com/fullstackfull/lavkoo/pull/99) | `h:189` MISSING |
+| R-018 | legal-compliance | الفاتورة ليست مستنداً قانونياً ثابتاً | **PART** | `d:75`, `d:76`, `d:178`, `i:859`; in [90](https://github.com/fullstackfull/lavkoo/pull/90) | `d:77` CODED; what tax a credit note must state and the rules of electronic invoicing in each country, which are a tax adviser's to record (Q-11) |
+| R-019 | legal-compliance | الضريبة إعداد عام واحد ونمط شمول واحد | CLOSED | `d:174`, `d:175`, `d:176`, `h:188`, `h:190`, `h:189`; in [99](https://github.com/fullstackfull/lavkoo/pull/99) | — |
 | R-020 | country-context | تقارير وتجميعات عامة تعبر الكيانات والعملات | **PART** | `g:108`, `g:111`, `g:216`, `a:798`, `e:417`, `l:177`, `l:309`; in [82](https://github.com/fullstackfull/lavkoo/pull/82) | one chart of the seller's own report still draws a line that adds currencies up: its figures are decided, and the chart is not built (`docs/gcc/DECISIONS.md:1233`); three analytics tables add a seller's revenue up with no currency beside it, and whether they get one is the owner's to say (`docs/gcc/SELLER-REVENUE-ACROSS-CURRENCIES.md:27`) |
 | R-021 | process | خط أساس الانحدار الآلي للتجارة الأساسية غير موجود | **PART** | `m:488`, `m:489`, `m:490`, `d:426`; in [97](https://github.com/fullstackfull/lavkoo/pull/97), [104](https://github.com/fullstackfull/lavkoo/pull/104) | `m:491` MISSING |
 | R-022 | process | الـ commit المنشور والـ migrations المطبّقة على الإنتاج غير معروفة | **OPEN** | — | `m:29` MISSING; the same reading, asked of the owner: the migrations table and the commit that is deployed (Q-28) |
@@ -165,7 +165,7 @@ that a market may open or that a security finding is safe.
 | `b:29` | MET | Auction module products belong to one country or are hidden outside the default storefront | R-006 |
 | `b:30` | MET | A test fails when a customer-facing product read bypasses the storefront narrowing | R-006 |
 | `b:74` | MET | On the KW storefront a Kuwaiti product shows its price in KWD (symbol, rate, three decimals) on web and API | R-014 |
-| `b:75` | CODED | The customer app shows the chosen storefront's currency with that currency's decimals | R-012, R-013 |
+| `b:75` | MET | The customer app shows the chosen storefront's currency with that currency's decimals | R-012, R-013 |
 | `b:317` | MET | Every search entry returns only the storefront's own country's products | R-006 |
 | `d:51` | MET | Adding another country's product to a cart is refused with Product_is_unavailable and leaves the cart empty | R-007 |
 | `d:55` | MET | Checked rows spanning two countries or companies are refused at order time, with the switch off or an unbound request | R-007 |
@@ -205,9 +205,9 @@ that a market may open or that a security finding is safe.
 | `d:812` | MET | Amounts and fixed decimals follow the storefront's currency through the whole payment | R-011, R-014 |
 | `e:26` | MET | A KWD top-up or credit on storefront KW leaves the same customer's SAR wallet balance and ledger unchanged | R-008 |
 | `e:27` | MET | A wallet checkout on a switched-over storefront is refused when only another market's wallet holds money | R-008 |
-| `e:28` | CODED | A gateway top-up of legal entity X credits only entity X's wallet | R-008 |
-| `e:48` | CODED | Points earned on a KW order leave the SA points balance unchanged | R-008 |
-| `e:49` | CODED | Converting KW points credits only the KW wallet at the KW exchange rate | R-008 |
+| `e:28` | MET | A gateway top-up of legal entity X credits only entity X's wallet | R-008 |
+| `e:48` | MET | Points earned on a KW order leave the SA points balance unchanged | R-008 |
+| `e:49` | MET | Converting KW points credits only the KW wallet at the KW exchange rate | R-008 |
 | `e:70` | MET | A debit tagged storefront AE cannot reduce a KW account | R-008 |
 | `e:73` | MET | A source-scan test fails when code assigns wallet_balance or loyalty_point outside the single writer | R-009 |
 | `e:114` | MET | A wallet balance change and its ledger row commit or roll back together (all four writers) | R-009 |
@@ -221,7 +221,7 @@ that a market may open or that a security finding is safe.
 | `e:396` | MET | The four wallet writers apply one conversion, with no double conversion | R-009 |
 | `e:413` | MET | A seller ledger entry records its currency, is never edited and a repeated event is recorded once | R-003, R-010 |
 | `e:414` | MET | A settlement never nets entries of different currencies | R-010 |
-| `e:415` | CODED | A ledger chain and a settlement are keyed by seller, legal entity and currency | R-010 |
+| `e:415` | MET | A ledger chain and a settlement are keyed by seller, legal entity and currency | R-010 |
 | `e:416` | MET | The platform's own wallet is kept per legal entity and currency | R-007, R-010 |
 | `e:417` | MET | A platform summary reports sales and settlements per entity and currency and never across currencies | R-010, R-020 |
 | `g:43` | MET | The master admin is never restricted; an employee with no row is unrestricted; rows restrict to configured countries; an unknown, damaged or removed value grants nothing and never widens | R-005 |
@@ -237,7 +237,7 @@ that a market may open or that a security finding is safe.
 | `g:254` | MET | The same employee holds module permissions per country (role A in KW, role B in SA) and each request uses the one of the data it touches | R-005 |
 | `g:255` | MET | An employee is scoped by legal entity as well as by country and a request outside the entity is refused | R-005 |
 | `h:188` | MET | Checkout tax follows the selling entity's setup chosen by country, not one global default | R-019 |
-| `h:189` | MISSING | A cross-border order shows which tax applies and the duty, or that the buyer pays it on delivery, before payment | R-019 |
+| `h:189` | MET | A cross-border order shows which tax applies and the duty, or that the buyer pays it on delivery, before payment | R-019 |
 | `h:190` | MET | Tax and duty lines (rate, basis, payer) are stored on the order and printed on the invoice | R-019 |
 | `i:451` | MET | A row carries country, type, locale, version, status, approver, approval time, effective time and revocation time, and both migrations apply additively on SQLite, MySQL 8 and MariaDB 11.4.2 | R-017 |
 | `i:452` | MET | Several versions of one text coexist; the newest effective one is current and older rows stay as history | R-017 |
@@ -249,9 +249,9 @@ that a market may open or that a security finding is safe.
 | `i:523` | MET | GET /api/v1/business-pages returns the storefront's texts to the apps | R-017 |
 | `i:524` | MET | A storefront with no text in a locale shows no other country's text | R-017 |
 | `i:590` | CODED | Each non-default country has a recorded independent legal review (reviewer, reference, date) | R-017 |
-| `i:859` | MISSING | A refund on an invoiced order is given a credit note numbered in the selling company's own series | R-018 |
+| `i:859` | MET | A refund on an invoiced order is given a credit note numbered in the selling company's own series | R-018 |
 | `j:108` | MET | A KW, BH or OM price prints with three decimals and its own currency symbol | R-012 |
-| `j:109` | MISSING | SA, AE and QA prices print with two decimals and their own symbol | R-012 |
+| `j:109` | MET | SA, AE and QA prices print with two decimals and their own symbol | R-012 |
 | `j:110` | MET | No FX: no currency selector and no exchange-rate multiplication while storefronts are on | R-012 |
 | `j:111` | MET | Cart, checkout, order, wallet and coupon amounts all use one formatter | R-012 |
 | `j:131` | MET | Two storefronts never read each other's theme page (HTTP cache and local row) | R-026 |

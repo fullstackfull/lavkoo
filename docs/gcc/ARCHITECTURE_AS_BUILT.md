@@ -30,7 +30,7 @@ from the schema is worse than none, because it is the document a reader would tr
 
 What a `country_id` on every table would have done, done instead by a column on the few tables that own a market and by a
 derivation for the rest. DECISIONS guardrail 3 forbids the blanket column; `table-ownership.json` is what makes the
-derivation checkable: 155 tables, each with one of eleven scopes, and `derived` (38 tables) names the parent the market is
+derivation checkable: 197 tables, each with one of twelve scopes, and `derived` (83 tables) names the parent the market is
 read through.
 
 | what | where | note |
@@ -119,8 +119,8 @@ deploy, has to change.
 Report 02 maps the system as it is; this is the storage leg of that map, as built. Three kinds of storage carry this
 platform's data, and only one of them can be narrowed by market today.
 
-**The database is the source, and it is the only one of the three a market scope reaches.** 155 tables, each with one of
-eleven scopes in `table-ownership.json` (section 2), so the question "which market does this row belong to" has a written
+**The database is the source, and it is the only one of the three a market scope reaches.** 197 tables, each with one of
+twelve scopes in `table-ownership.json` (section 2), so the question "which market does this row belong to" has a written
 answer for every table -- either a column of its own or the parent it is derived through. The columns are listed in
 section 2; what matters here is that nothing else on this list has that property.
 
