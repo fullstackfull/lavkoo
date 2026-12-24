@@ -2049,5 +2049,17 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_03_22_100000_say_from_which_day_a_company_numbers_its_invoices": {
+        "creates": [],
+        "adds": [
+            "invoices_numbered_from",
+            "invoice_number_format"
+        ],
+        "relies_on": {
+            "legal_entities": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

@@ -23,6 +23,10 @@ final class CompanyNumberSeries
 
     private const MAXIMUM_PRINTED_LENGTH = 64;
 
+    private const TOKENS_OF_A_FORMAT = '/\{(?:series|year|country|number(?::\d{1,2})?)\}/';
+
+    private const TOKENS_OF_THE_NUMBER = '/\{number(?::\d{1,2})?\}/';
+
     /**
      * How many times one allocation may be tried. Eight rather than five, which CI exhausted, and bounded rather than endless: an
      * allocation that cannot get a number after eight tries with a growing pause is pathological contention, and failing is more honest
@@ -54,7 +58,7 @@ final class CompanyNumberSeries
             // highest number. Another company's series is not locked by it: a Kuwaiti paper does not wait for a Saudi one.
             $highest = (int) DB::table($table)->where('series_key', $series)->lockForUpdate()->max('number');
             $number = $highest + 1;
-            $formatted = $this->render(format: $format, series: $series, number: $number, order: $order, dated: $dated);
+            $formatted = $this->draw(format: $format, series: $series, number: $number, soldIn: data_get($order, 'storefront_country'), dated: $dated);
 
             if ($formatted === null) {
                 return null;
@@ -74,18 +78,19 @@ final class CompanyNumberSeries
         }));
     }
 
-    /** The format configured under this key, or null when the owner has not chosen one -- in which case nothing is numbered. */
+    /** The format configured under this key, or null when no paper can be numbered in it. */
     public function formatOf(string $configKey): ?string
     {
-        $format = config($configKey);
+        return $this->usable(config($configKey));
+    }
 
-        if (!is_string($format)) {
-            return null;
-        }
+    /** This format, or null when it is none: it names no number, or it holds a brace that is no token, which a paper would print as it stands. */
+    public function usable(mixed $format): ?string
+    {
+        $format = is_string($format) ? trim($format) : '';
+        $besideItsTokens = (string) preg_replace(self::TOKENS_OF_A_FORMAT, '', $format);
 
-        $format = trim($format);
-
-        return $format === '' || !str_contains($format, '{number') ? null : $format;
+        return preg_match(self::TOKENS_OF_THE_NUMBER, $format) === 1 && strpbrk($besideItsTokens, '{}') === false ? $format : null;
     }
 
     /**
@@ -174,11 +179,10 @@ final class CompanyNumberSeries
         return is_numeric($id) && (int) $id > 0 ? (int) $id : null;
     }
 
-    /** The text the paper prints, or null when the format produced nothing usable -- a paper gets no half-rendered identifier. */
-    private function render(string $format, string $series, int $number, mixed $order, mixed $dated): ?string
+    /** The text a paper of this number prints, or null when the format draws nothing usable -- a paper gets no half-rendered identifier. */
+    public function draw(string $format, string $series, int $number, mixed $soldIn, mixed $dated): ?string
     {
         $year = $dated === null ? date('Y') : date('Y', strtotime((string) $dated) ?: time());
-        $country = data_get($order, 'storefront_country');
 
         $text = preg_replace_callback(
             '/\{number:(\d{1,2})\}/',
@@ -188,7 +192,7 @@ final class CompanyNumberSeries
 
         $text = str_replace(
             ['{series}', '{number}', '{year}', '{country}'],
-            [$series, (string) $number, $year, is_string($country) ? StorefrontCountry::of($country) : ''],
+            [$series, (string) $number, $year, is_string($soldIn) ? StorefrontCountry::of($soldIn) : ''],
             $text,
         );
 

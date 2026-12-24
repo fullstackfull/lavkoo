@@ -1,7 +1,7 @@
 {{--
     The credit notes of an invoiced order (R-018), each on a page of its own behind the invoice, so that everybody who can open the invoice holds them.
 
-    Prints nothing at all unless credit notes are switched on with a format (`gcc.invoice.credit_notes`, which ships off and has none), the invoice carries a
+    Prints nothing at all unless credit notes are switched on (`gcc.invoice.credit_notes`, which ships off), the invoice carries a
     number of its company and money of the order was given back after it. Needs $order; reads $invoiceSettings of the invoice that includes it.
 --}}
 @use('App\Services\Refund\CreditNotes')

@@ -128,6 +128,7 @@ class ACompanyIsWrittenFromItsCountryTest extends TestCase
 
     /** The files that name the column and write it nowhere, each with what it does with it instead. */
     private const READS_ONLY = [
+        'app/Console/Commands/LegalEntityUpsertCommand.php' => 'asks whether the company has sold since the day its invoice numbers would begin',
         'app/Http/Controllers/Admin/Accounting/OdooMappingController.php' => 'files a mapping under the company of its connection, through OdooSchema',
         'app/Http/Middleware/ScopeGatewaySettingsToStaffCountries.php' => 'asks which country the company of an account belongs to',
         'app/Models/Scopes/StaffCountryCompanyRowScope.php' => 'narrows the rows to the companies of an employee',
@@ -143,6 +144,7 @@ class ACompanyIsWrittenFromItsCountryTest extends TestCase
         'app/Services/SalesChannels/Attention/AttentionRegistry.php' => 'names the column a list of postings shows the company from',
         'app/Services/Staff/StaffCompanyScope.php' => 'finds the country of the company of a connection',
         'app/Services/Staff/StaffIntegrationRoutes.php' => 'finds the country of the company of a row a screen opens',
+        'app/Services/Storefront/InvoiceNumberAllocator.php' => 'finds the company an order was sold by, for the day its numbers begin and the shape they have',
         'app/Models/OdooAccountMapping.php' => self::MODEL,
         'app/Models/OdooReconciliation.php' => self::MODEL,
         'app/Http/Controllers/Admin/Accounting/OdooConnectionController.php' => 'asks for the number in its form and hands it to OdooConnections, which finds the company',

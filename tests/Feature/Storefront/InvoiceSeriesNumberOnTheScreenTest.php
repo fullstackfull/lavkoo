@@ -3,8 +3,6 @@
 namespace Tests\Feature\Storefront;
 
 use App\Events\OrderPlacedEvent;
-use App\Models\LegalEntity;
-use App\Services\Storefront\InvoiceNumberAllocator;
 use App\Services\Storefront\LegalEntityRegistry;
 use App\Utils\OrderManager;
 use Illuminate\Events\CallQueuedListener;
@@ -21,26 +19,22 @@ use Tests\Support\BuildsOrderCurrencySurfaces;
 use Tests\Support\BuildsSixStorefrontCheckoutWorld;
 use Tests\Support\BuildsStorefrontCart;
 use Tests\Support\BuildsStorefrontCatalog;
+use Tests\Support\NumbersInvoicesPerCompany;
 use Tests\Support\TeachesSqliteTheDateFunctionsOfMysql;
 
 /**
- * The second and third of d:75's three deferrals: THE RENDERED INVOICE and THE OPERATOR'S SCREENS (GCC-13, D1-03). The first -- two
- * simultaneous allocations of one order on a real engine -- was driven in round 11 by Tests\Feature\Concurrency\InvoiceNumberConcurrencyTest,
- * which found and fixed a deadlock; this drives the two that were left, and leaves the row's residual as the owner's decision alone.
+ * The invoice number of the company that sold, on the papers and the screens (GCC-13, D1-03). What the allocator answers is InvoiceSeriesNumberTest's, and
+ * several numbered at one instant on a real engine is InvoiceNumberConcurrencyTest's.
  *
  * Every figure here is read out of the template a real route renders, inside that request, through the panel's own `generate-invoice` route
- * and the vendor panel's. Nothing calls the allocator directly: InvoiceSeriesNumberTest already asks it what it answers, and what was never
- * asked is what an operator SEES -- whether the number reaches the page, whether it stands beside the order id or in place of it, and whether
- * two operators looking at one invoice quote one number.
+ * and the vendor panel's. What is asked is what an operator SEES -- whether the number reaches the page, whether it stands beside the order id
+ * or in place of it, and whether two operators looking at one invoice quote one number.
  *
- * **What this says about the moment of assignment, which is the OWNER'S and not this test's.** The partial allocates while it renders, so
- * OPENING AN INVOICE IS WHAT ISSUES ITS NUMBER -- on a GET, from the panel or from the vendor's own copy, whoever gets there first. The
- * allocator's docblock states that reading ("this allocates at issuance -- the first time an invoice of that order is rendered") and the
- * criterion reserves the choice to the owner. So the case below pins the behaviour and names it rather than approving it: if the owner wants
- * a number issued when an invoice is SENT and not when it is looked at, this test is the one that has to change, and it says so.
+ * A number belongs to a sale (the owner's decision 1 of 2026-12-24): opening the invoice of an order that is neither paid nor delivered prints
+ * the order id alone and takes nothing out of a company's series.
  *
- * Saudi Arabia is unchanged throughout, which is the first two cases: with the switch off, or with no format chosen, the page prints the order
- * id exactly as it prints today and the series table stays empty.
+ * Saudi Arabia is unchanged throughout, which is the first two cases: with the switch off, or with a company that names no day, the page prints
+ * the order id exactly as it prints today and the series table stays empty.
  *
  * The six copies one order's invoice has are the last cases: the website's, the customer app's, the one the order e-mail carries, the seller
  * app's, the panel's and the vendor's own. The first three are one template, and it printed no number at all, so the company's series reached
@@ -53,6 +47,7 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
     use BuildsSixStorefrontCheckoutWorld;
     use BuildsStorefrontCart;
     use BuildsStorefrontCatalog;
+    use NumbersInvoicesPerCompany;
     use TeachesSqliteTheDateFunctionsOfMysql;
 
     private const TABLE = 'legal_entity_invoice_numbers';
@@ -66,7 +61,7 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
     /** The Kuwaiti company's series, as the registry freezes it onto an order it sold. */
     private const SERIES = 'KW';
 
-    /** A shape with one of every token, so that what prints is the owner's format and not an invented one. */
+    /** A shape with one of every token, so that what prints is the configured one and not the shipped one. */
     private const FORMAT = '{series}/{country}/{year}-{number:4}';
 
     private const ADMIN_TEMPLATE = 'admin-views.order.invoice';
@@ -84,7 +79,7 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
         // migration's own, and so is the json column the series key is frozen in. Both are additive and guarded, so running them here is
         // what running them on the server does.
         $this->runShippedMigration('2026_11_27_100100_add_legal_entity_to_orders_table');
-        $this->runShippedMigration('2027_02_02_100000_create_legal_entity_invoice_numbers_table');
+        $this->runTheMigrationsOfInvoiceNumbers();
     }
 
     private function runShippedMigration(string $name): void
@@ -93,20 +88,21 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
     }
 
     /** The company that sold this order, frozen onto it the way the registry freezes it: the series key is read from the order and never from the registry as it stands today. */
-    private function soldByACompanyWithASeries(object $order, ?string $series = self::SERIES): void
+    private function soldByACompanyWithASeries(object $order, ?string $series = self::SERIES, ?string $from = '2020-01-01'): void
     {
+        $company = $series === null ? null : $this->aCompanyThatNumbersItsInvoices(country: $order->storefront_country, series: $series, from: $from);
+
         DB::table('orders')->where('id', $order->id)->update([
-            'legal_entity_id' => $series === null ? null : 7,
+            'legal_entity_id' => $company?->id,
             'entity_snapshot' => json_encode(
                 $series === null ? ['legal_name' => 'Lavkoo Kuwait'] : ['legal_name' => 'Lavkoo Kuwait', 'invoice_series_key' => $series],
             ),
         ]);
     }
 
-    /** The owner's two decisions, as config: whether the series runs at all, and what an invoice number looks like. Neither has a default that numbers anything. */
-    private function theOwnerSwitchesTheSeriesOn(?string $format = self::FORMAT): void
+    private function theSeriesIsSwitchedOn(): void
     {
-        config(['gcc.invoice.series.enabled' => true, 'gcc.invoice.series.format' => $format]);
+        config(['gcc.invoice.series.enabled' => true, 'gcc.invoice.series.format' => self::FORMAT]);
     }
 
     private function thePanelInvoiceOf(object $order): string
@@ -129,13 +125,19 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
         return array_map(static fn (object $row): array => (array) $row, DB::table(self::TABLE)->orderBy('id')->get()->all());
     }
 
-    private function aKuwaitiOrderSoldByTheKuwaitiCompany(?string $series = self::SERIES): object
+    private function aKuwaitiOrderSoldByTheKuwaitiCompany(?string $series = self::SERIES, ?string $from = '2020-01-01'): object
     {
         $order = $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT);
-        $this->soldByACompanyWithASeries($order, $series);
+        $this->soldByACompanyWithASeries($order, $series, $from);
+        $this->itIsDeliveredAndPaid($order);
         $this->sellTheOrderToTheVendor($order, vendorId: self::VENDOR);
 
         return (object) ((array) DB::table('orders')->where('id', $order->id)->first() + ['customer' => $order->customer]);
+    }
+
+    private function itIsDeliveredAndPaid(object $order): void
+    {
+        DB::table('orders')->where('id', $order->id)->update(['order_status' => 'delivered', 'payment_status' => 'paid']);
     }
 
     /** The number the configured format produces for this order, worked out from the ORDER's own record rather than from the format's text. */
@@ -167,28 +169,16 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
         );
     }
 
-    /**
-     * The format has no default, on purpose: an invoice number's shape is a legal and fiscal choice and a made-up one would be a made-up
-     * identifier on a tax document. So the switch on its own numbers nothing, and the page is unchanged.
-     */
-    public function test_with_the_switch_on_but_no_format_chosen_the_invoice_is_still_unchanged(): void
+    /** Switching the series on numbers nothing by itself: a company names the day its numbers begin, and until then its invoices are what they were. */
+    public function test_with_the_switch_on_a_company_that_names_no_day_still_prints_the_order_id_alone(): void
     {
-        $order = $this->aKuwaitiOrderSoldByTheKuwaitiCompany();
-        $this->theOwnerSwitchesTheSeriesOn(format: null);
+        $order = $this->aKuwaitiOrderSoldByTheKuwaitiCompany(from: null);
+        $this->theSeriesIsSwitchedOn();
 
         $document = $this->thePanelInvoiceOf($order);
 
         $this->assertStringContainsString('#' . $order->id, $document);
-        $this->assertSame([], $this->theSeriesRows(), 'a switch with no format allocates nothing, so an operator cannot turn numbering on by halves');
-    }
-
-    /** A format that names no number is not a series, so it is ignored as completely as no format at all. */
-    public function test_a_format_that_names_no_number_is_not_a_series(): void
-    {
-        $order = $this->aKuwaitiOrderSoldByTheKuwaitiCompany();
-        $this->theOwnerSwitchesTheSeriesOn(format: 'INV-{year}-{country}');
-
-        $this->assertStringContainsString('#' . $order->id, $this->thePanelInvoiceOf($order));
+        $this->assertStringNotContainsString('Invoice number', $document);
         $this->assertSame([], $this->theSeriesRows());
     }
 
@@ -200,12 +190,12 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
     public function test_the_number_prints_beside_the_order_id_and_never_instead_of_it(): void
     {
         $order = $this->aKuwaitiOrderSoldByTheKuwaitiCompany();
-        $this->theOwnerSwitchesTheSeriesOn();
+        $this->theSeriesIsSwitchedOn();
         $expected = $this->theNumberThisOrderShouldPrint($order);
 
         $document = $this->thePanelInvoiceOf($order);
 
-        $this->assertStringContainsString($expected, $document, 'the number the owner\'s format produces reaches the rendered page');
+        $this->assertStringContainsString($expected, $document, 'the number the configured format produces reaches the rendered page');
         $this->assertStringContainsString('#' . $order->id, $document, 'and the order id is still on it');
         $this->assertLessThan(
             strpos($document, $expected),
@@ -224,7 +214,7 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
     public function test_the_tokens_are_read_off_the_order_and_not_invented(): void
     {
         $order = $this->aKuwaitiOrderSoldByTheKuwaitiCompany();
-        $this->theOwnerSwitchesTheSeriesOn();
+        $this->theSeriesIsSwitchedOn();
 
         $this->thePanelInvoiceOf($order);
         $rows = $this->theSeriesRows();
@@ -237,27 +227,32 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
     }
 
     /**
-     * WHAT ISSUES THE NUMBER IS THE RENDER, and that is the owner's decision to move, not this test's to approve. Before anybody opens the
-     * invoice the order has no number; one GET of the panel's invoice route gives it one, with the moment recorded.
-     *
-     * Written down because it is a consequence an operator can feel: a number is spent by LOOKING at an invoice, so an invoice opened and
-     * never sent has taken a number out of a company's series, and the series stays gapless only because the number stays with that order.
-     * If the owner rules that assignment belongs at sending, or at payment, this case is the one that fails and the one to rewrite.
+     * The paper of an order that is no sale yet carries the order id alone, however often it is opened; once the order is delivered the same page carries its
+     * number and the day the invoice was issued, which stays that day when the page is opened again later.
      */
-    public function test_the_render_is_what_issues_the_number_which_is_the_owners_decision_to_move(): void
+    public function test_an_invoice_is_issued_at_the_sale_and_not_by_whoever_looks_at_the_order_first(): void
     {
         $order = $this->aKuwaitiOrderSoldByTheKuwaitiCompany();
-        $this->theOwnerSwitchesTheSeriesOn();
+        DB::table('orders')->where('id', $order->id)->update(['order_status' => 'pending', 'payment_status' => 'unpaid']);
+        $this->theSeriesIsSwitchedOn();
 
-        $this->assertNull(app(InvoiceNumberAllocator::class)->of($order), 'an order nobody has looked at has no number');
-        $this->assertSame([], $this->theSeriesRows());
+        foreach (['thePanelInvoiceOf', 'theVendorsInvoiceOf', 'theWebsitesCopyOf'] as $open) {
+            $document = $this->{$open}($order);
+            $this->assertStringContainsString('#' . $order->id, $document);
+            $this->assertStringNotContainsString('Invoice number', $document);
+            $this->assertStringNotContainsString('Invoice date', $document);
+        }
+        $this->assertSame([], $this->theSeriesRows(), 'nothing was taken out of the series by looking');
 
+        $this->itIsDeliveredAndPaid($order);
+        $this->travelTo('2031-02-03 10:00:00');
         $this->thePanelInvoiceOf($order);
+        $this->travelTo('2031-04-05 10:00:00');
+        $openedAgain = $this->thePanelInvoiceOf($order);
 
-        $rows = $this->theSeriesRows();
-        $this->assertCount(1, $rows, 'one render, one number');
-        $this->assertSame((int) $order->id, (int) $rows[0]['order_id']);
-        $this->assertNotNull($rows[0]['allocated_at'], 'and the moment it was issued is recorded, because a tax document\'s number has one');
+        $this->assertMatchesRegularExpression('~>Invoice date</td>\s*<td[^>]*>: <span[^>]*>Feb 03, 2031</span>~', $openedAgain);
+        $this->assertStringContainsString($this->theNumberThisOrderShouldPrint($order), $openedAgain);
+        $this->assertCount(1, $this->theSeriesRows());
     }
 
     /**
@@ -270,7 +265,7 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
     public function test_the_vendors_copy_quotes_the_same_number_as_the_panels(): void
     {
         $order = $this->aKuwaitiOrderSoldByTheKuwaitiCompany();
-        $this->theOwnerSwitchesTheSeriesOn();
+        $this->theSeriesIsSwitchedOn();
         $expected = $this->theNumberThisOrderShouldPrint($order);
 
         $vendorsCopy = $this->theVendorsInvoiceOf($order);
@@ -288,7 +283,7 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
     public function test_an_order_whose_company_has_no_series_prints_the_order_id_alone(): void
     {
         $order = $this->aKuwaitiOrderSoldByTheKuwaitiCompany(series: null);
-        $this->theOwnerSwitchesTheSeriesOn();
+        $this->theSeriesIsSwitchedOn();
 
         $document = $this->thePanelInvoiceOf($order);
 
@@ -349,7 +344,7 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
     public function test_the_copy_that_is_opened_first_issues_the_number_once(string $open): void
     {
         $order = $this->aKuwaitiOrderSoldByTheKuwaitiCompany();
-        $this->theOwnerSwitchesTheSeriesOn();
+        $this->theSeriesIsSwitchedOn();
         $expected = $this->theNumberThisOrderShouldPrint($order);
 
         foreach (['first', 'second'] as $opening) {
@@ -362,7 +357,7 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
     public function test_the_six_copies_of_one_invoice_print_one_number(): void
     {
         $order = $this->aKuwaitiOrderSoldByTheKuwaitiCompany();
-        $this->theOwnerSwitchesTheSeriesOn();
+        $this->theSeriesIsSwitchedOn();
         $expected = $this->theNumberThisOrderShouldPrint($order);
 
         foreach (self::copiesOfAnInvoice() as $copy => [$open]) {
@@ -376,7 +371,7 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
     public function test_a_refund_puts_its_credit_note_behind_every_copy_of_the_invoice(string $open): void
     {
         $order = $this->aKuwaitiOrderSoldByTheKuwaitiCompany();
-        $this->theOwnerSwitchesTheSeriesOn();
+        $this->theSeriesIsSwitchedOn();
         $this->runShippedMigration('2027_03_18_100000_create_legal_entity_credit_notes_table');
         $this->oneRefundWasPaidOn($order, amount: 1.234);
 
@@ -453,8 +448,10 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
      * The one copy nobody opens: the order e-mail's is made by the checkout itself, and it is made once the order is committed. While it was made
      * inside the transaction that writes the order, the series stayed locked until the whole checkout committed, and orders of one company placed
      * at one instant were refused with a deadlock.
+     *
+     * This order is to be paid at the door, so what the customer is sent is the copy of an order and no invoice: it carries no number, and none was taken.
      */
-    public function test_the_order_mails_copy_is_made_after_the_order_is_committed_and_carries_its_number(): void
+    public function test_the_order_mails_copy_is_made_after_the_order_is_committed(): void
     {
         $this->aCheckoutWritesTheOrderMail();
         $transactionsOpenAtEachCopy = [];
@@ -468,7 +465,9 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
         });
 
         $this->assertSame([0], array_unique($transactionsOpenAtEachCopy), 'a copy was made while the checkout still held its locks');
-        $this->assertNumberedBesideItsOrderId(expected: $this->theNumberThisOrderShouldPrint($order), order: $order, document: $document, copy: "the e-mail's");
+        $this->assertStringContainsString('#' . $order->id, $document);
+        $this->assertStringNotContainsString('Invoice number', $document);
+        $this->assertSame([], $this->theSeriesRows());
         $this->assertCount(1, array_filter(array_column($this->theMailsOfTheCheckout(), 'attachmentPath')), 'the customer\'s mail carries the copy and the shop\'s does not');
     }
 
@@ -490,11 +489,10 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
     {
         $this->openTheAdminPanel();
         $this->switchTheOrderMailOn();
-        $this->runShippedMigration('2026_11_27_100000_create_legal_entities_table');
         app(LegalEntityRegistry::class)->flush();
-        LegalEntity::query()->create(['country' => 'KW', 'legal_name' => 'Kuwaiti company', 'invoice_series_key' => self::SERIES, 'status' => true]);
+        $this->aCompanyThatNumbersItsInvoices(country: 'KW', series: self::SERIES);
         config(['gcc.storefronts.legal_entities.enabled' => true]);
-        $this->theOwnerSwitchesTheSeriesOn();
+        $this->theSeriesIsSwitchedOn();
         Storage::fake('public');
         Queue::fake();
     }
@@ -523,7 +521,8 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
     public function test_a_saudi_order_keeps_its_order_number_with_a_company_and_without_one(): void
     {
         $order = $this->placeOrderFrom(country: 'SA', productId: self::SAUDI_PRODUCT);
-        $this->theOwnerSwitchesTheSeriesOn();
+        $this->itIsDeliveredAndPaid($order);
+        $this->theSeriesIsSwitchedOn();
 
         $withoutACompany = $this->theWebsitesCopyOf($order);
         $this->soldByACompanyWithASeries($order, series: 'SA');
@@ -533,36 +532,8 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
         $this->assertStringContainsString('Invoice number', $withACompany);
         $this->assertSame(
             $withoutACompany,
-            preg_replace('~<tr>\s*<td class="px-2 pt-1 pb-1">Invoice number</td>.*?</tr>\n~s', '', $withACompany),
-            'the number is a row that was added: take it out and every other byte is the invoice without a company',
+            preg_replace('~ *<tr>\s*<td class="px-2 pt-1 pb-1">Invoice (?:number|date)</td>.*?</tr>\n~s', '', $withACompany),
+            'the number and its day are rows that were added: take them out and every other byte is the invoice without a company',
         );
-    }
-
-    /**
-     * WHAT AN ORDER'S STATE HAS TO DO WITH IT TODAY: nothing. The number is given when a copy is rendered and no copy asks what became of the
-     * order, so an order that is still pending, one that was cancelled before anybody paid for it and one that failed each take a number the
-     * first time anybody opens their invoice, the customer included. Said here and not approved: the moment is the owner's.
-     */
-    #[DataProvider('statesOfAnOrder')]
-    public function test_an_order_takes_a_number_for_being_looked_at_whatever_became_of_it(string $orderStatus, string $paymentStatus): void
-    {
-        $order = $this->aKuwaitiOrderSoldByTheKuwaitiCompany();
-        DB::table('orders')->where('id', $order->id)->update(['order_status' => $orderStatus, 'payment_status' => $paymentStatus]);
-        $this->theOwnerSwitchesTheSeriesOn();
-
-        $this->theWebsitesCopyOf($order);
-
-        $this->assertSame([(int) $order->id], array_map(static fn (array $row): int => (int) $row['order_id'], $this->theSeriesRows()));
-    }
-
-    /** @return array<string, array{0: string, 1: string}> */
-    public static function statesOfAnOrder(): array
-    {
-        return [
-            'pending and not paid' => ['pending', 'unpaid'],
-            'cancelled before it was paid' => ['canceled', 'unpaid'],
-            'failed to deliver' => ['failed', 'unpaid'],
-            'returned' => ['returned', 'paid'],
-        ];
     }
 }

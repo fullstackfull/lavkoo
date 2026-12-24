@@ -23,8 +23,8 @@ use Throwable;
  * The return of an EDIT is not: the invoice of an edited order is printed again under its number with the lower amounts, and a note would take the same money
  * off a second time.
  *
- * What is the owner's: the switch and the format (`gcc.invoice.credit_notes`), which has no default for the reason {@see InvoiceNumberAllocator} gives. Whether
- * a note must also state the tax it takes back, and in which shape, is a tax adviser's to say for each country, so it states the amount and no tax.
+ * The switch and the format are `gcc.invoice.credit_notes`, and it ships off. Whether a note must also state the tax it takes back, and in which shape, is a
+ * tax adviser's to say for each country, so it states the amount and no tax.
  */
 final class CreditNotes
 {

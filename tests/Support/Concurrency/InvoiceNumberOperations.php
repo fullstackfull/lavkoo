@@ -12,12 +12,13 @@ use Illuminate\Support\Str;
  * the papers prints the number on.
  *
  * The order is built here rather than read from `orders`, because the allocator takes anything a number can be read off -- it asks for an
- * id, the company record frozen on the order and the date it was placed -- and the race is about the SERIES table, which is real.
+ * id, the company frozen on the order, whether it is paid and the date it was placed -- and the race is about the SERIES table, which is real.
+ * The companies are the test's own rows of the registry.
  */
 final class InvoiceNumberOperations
 {
     /**
-     * @param array{order: int, series: string, format: string, entity?: int|null, placed_at?: string} $args
+     * @param array{order: int, series: string, format: string, entity: int, placed_at?: string} $args
      * @return array{order: int, formatted: ?string}
      */
     public static function allocate(array $args): array
@@ -30,7 +31,7 @@ final class InvoiceNumberOperations
     /**
      * What one paper of the order prints as its number, off the line it includes for it: the row of an invoice, or the line of a till's receipt.
      *
-     * @param array{order: int, series: string, format: string, paper: string, entity?: int|null, placed_at?: string} $args `paper` is the view of that line
+     * @param array{order: int, series: string, format: string, paper: string, entity: int, placed_at?: string} $args `paper` is the view of that line
      * @return array{order: int, formatted: string}
      */
     public static function printOnAPaper(array $args): array
@@ -40,13 +41,13 @@ final class InvoiceNumberOperations
 
         $line = strip_tags(view((string) $args['paper'], ['order' => self::orderOf($args)])->render());
 
-        return ['order' => (int) $args['order'], 'formatted' => trim(Str::afterLast($line, ':'))];
+        return ['order' => (int) $args['order'], 'formatted' => Str::of($line)->after(':')->trim()->before("\n")->trim()->toString()];
     }
 
     /**
      * One credit note taken the way {@see CreditNotes} takes it, for one refund of an order that has an invoice.
      *
-     * @param array{order: int, refund: int, series: string, format: string} $args
+     * @param array{order: int, refund: int, series: string, format: string, entity: int} $args
      * @return array{order: int, formatted: ?string}
      */
     public static function creditNote(array $args): array
@@ -70,14 +71,15 @@ final class InvoiceNumberOperations
         config(['gcc.invoice.series.enabled' => true, 'gcc.invoice.series.format' => $format]);
     }
 
-    /** @param array{order: int, series: string, entity?: int|null, placed_at?: string} $args */
+    /** @param array{order: int, series: string, entity: int, placed_at?: string} $args */
     private static function orderOf(array $args): object
     {
         return (object) [
             'id' => (int) $args['order'],
-            'legal_entity_id' => $args['entity'] ?? 7,
+            'legal_entity_id' => (int) $args['entity'],
             'entity_snapshot' => json_encode(['legal_name' => 'A shop', 'invoice_series_key' => (string) $args['series']]),
             'storefront_country' => 'SA',
+            'payment_status' => 'paid',
             'created_at' => (string) ($args['placed_at'] ?? '2026-01-02 03:04:05'),
         ];
     }

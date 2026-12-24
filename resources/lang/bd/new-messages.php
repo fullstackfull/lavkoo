@@ -889,4 +889,5 @@ return [
 	'currency' => 'মুদ্রা',
 	'want_to_let_such_payments_be_charged_in_the_stores_own_currency' => 'এমন পেমেন্ট কি দোকানের নিজস্ব মুদ্রায় নেওয়া হবে?',
 	'with_it_off_such_a_payment_is_charged_in_the_stores_own_currency_and_refused_where_the_gateway_does_not_take_that_one_either' => 'বন্ধ থাকলে এমন পেমেন্ট সংরক্ষিত হারে দোকানের নিজস্ব মুদ্রায় নেওয়া হয়, আর গেটওয়ে সেটিও না নিলে প্রত্যাখ্যান করা হয়।',
+	'invoice_date' => 'চালানের তারিখ',
 ];

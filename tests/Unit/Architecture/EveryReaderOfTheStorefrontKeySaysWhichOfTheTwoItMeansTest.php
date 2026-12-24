@@ -131,6 +131,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/Staff/StaffCountryScope.php' => 'an employee is given countries, and sees every shop of each',
         'app/Services/Storefront/AuctionMarkets.php' => 'an operator names the countries that are offered auctions, and every shop of a country is offered them or none is',
         'app/Services/Storefront/CompanyNumberSeries.php' => 'the series is the company\'s, so its numbers read the same whichever shop of the country sold',
+        'app/Services/Storefront/InvoiceNumberAllocator.php' => 'hands the order to the series, whose numbers read the same whichever shop of the country sold',
         'app/Services/Storefront/LegalEntityRegistry.php' => 'one company sells for every shop of a country',
         'app/Services/Storefront/MarketOfASettingsRow.php' => 'a withdrawal method and a top-up bonus are the company\'s, and a country has one',
         'app/Services/Storefront/StorefrontCatalog.php' => 'hands the country of the shop being served to the readers above',

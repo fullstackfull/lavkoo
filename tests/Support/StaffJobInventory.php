@@ -170,7 +170,10 @@ final class StaffJobInventory
     // 50 since L-16 gave the platform's alerts a push (`gcc:platform-admin:alerts:push`, on the clock only while its switch is on). It reads every
     // market, as the sentence above says. Who hears of which market is not decided by the run: a phone hears the topics its operator's grant gives, and
     // an operator who is also an employee reaches no market through a grant that their staff scope withholds.
-    public const SCHEDULE_ENTRIES = 50;
+    //
+    // 51 since D1-03 numbers the invoices nobody opens (`gcc:invoice-numbers:issue`, on the clock only while its switch is on): every company's sales, each
+    // in the series of the company its order names.
+    public const SCHEDULE_ENTRIES = 51;
 
     public const SCHEDULE_CLOSURE = 'call: scheduler-heartbeat';
 

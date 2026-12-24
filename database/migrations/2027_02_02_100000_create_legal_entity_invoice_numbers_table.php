@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -15,9 +16,9 @@ use Illuminate\Support\Facades\Schema;
  * `(series_key, number)` is unique, so a number cannot be issued twice in one series even if two requests race, and `order_id` is unique,
  * so an order can never be given a second number -- the allocator reads an existing row before it writes one.
  *
- * **Additive and dormant.** Nothing allocates while `gcc.invoice.series.enabled` is off, which is how it ships, and nothing allocates
- * without a format, which is the owner's decision and has no default. With either absent, an invoice prints the order id exactly as it
- * prints today: the Saudi invoice is unchanged, byte for byte.
+ * **Additive and dormant.** Nothing allocates while `gcc.invoice.series.enabled` is off, which is how it ships, nor for a company that has
+ * not said from which day it numbers its invoices. An invoice then prints the order id exactly as it prints today: the Saudi invoice is
+ * unchanged, byte for byte.
  */
 return new class extends Migration
 {
@@ -49,8 +50,17 @@ return new class extends Migration
         });
     }
 
+    /** A number that was handed to a customer must not be given out again, so a table that has any is not dropped. */
     public function down(): void
     {
-        Schema::dropIfExists(self::TABLE);
+        if (!Schema::hasTable(self::TABLE)) {
+            return;
+        }
+
+        if (DB::table(self::TABLE)->exists()) {
+            throw new RuntimeException('Invoices have been numbered. Rolling this migration back would forget their numbers and use them a second time.');
+        }
+
+        Schema::drop(self::TABLE);
     }
 };

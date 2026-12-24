@@ -3,6 +3,7 @@
 namespace Tests\Feature\Refund;
 
 use App\Events\RefundEvent;
+use App\Models\LegalEntity;
 use App\Models\MyFatoorahRefund;
 use App\Models\Order;
 use App\Services\Refund\CancellationRefund;
@@ -13,6 +14,7 @@ use App\Services\Refund\WhenACancellationRefundsTheWallet;
 use App\Services\Storefront\InvoiceNumberAllocator;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
@@ -43,6 +45,7 @@ class ARefundOfAnInvoicedOrderIsGivenACreditNoteTest extends ApiAddressTestCase
         $this->buildTheTrail();
         (require database_path('migrations/2026_01_11_211839_create_order_edit_histories_table.php'))->up();
         (require database_path('migrations/2027_02_02_100000_create_legal_entity_invoice_numbers_table.php'))->up();
+        (require database_path('migrations/2027_03_22_100000_say_from_which_day_a_company_numbers_its_invoices.php'))->up();
         (require database_path(self::MIGRATION))->up();
         config([
             'gcc.storefronts.legal_entities.enabled' => true,
@@ -51,6 +54,7 @@ class ARefundOfAnInvoicedOrderIsGivenACreditNoteTest extends ApiAddressTestCase
         ]);
         $this->aCompanyIn('SA');
         $this->aCompanyIn('KW');
+        LegalEntity::query()->update(['invoices_numbered_from' => '2027-01-01']);
         $this->forgetWhatWasRemembered();
     }
 
@@ -127,8 +131,7 @@ class ARefundOfAnInvoicedOrderIsGivenACreditNoteTest extends ApiAddressTestCase
     public static function whatLeavesARefundWithoutANote(): array
     {
         return [
-            'as it ships' => [['gcc.invoice.credit_notes' => ['enabled' => false, 'format' => null]]],
-            'a format and no switch' => [['gcc.invoice.credit_notes.enabled' => false]],
+            'as it ships' => [['gcc.invoice.credit_notes' => ['enabled' => false, 'format' => '{series}-CN-{number:6}']]],
             'a switch and no format' => [['gcc.invoice.credit_notes.format' => null]],
             'a format that numbers nothing' => [['gcc.invoice.credit_notes.format' => 'CN-{year}']],
             'invoices that carry no number' => [['gcc.invoice.series.enabled' => false]],
@@ -149,11 +152,12 @@ class ARefundOfAnInvoicedOrderIsGivenACreditNoteTest extends ApiAddressTestCase
         $this->assertSame([], $this->notes());
     }
 
-    public function test_it_ships_off_and_without_a_format(): void
+    public function test_it_ships_off_with_the_shape_of_the_invoices(): void
     {
-        $shipped = (require config_path('gcc.php'))['invoice']['credit_notes'];
+        $shipped = (require config_path('gcc.php'))['invoice'];
 
-        $this->assertSame(['enabled' => false, 'format' => null], $shipped);
+        $this->assertSame(['enabled' => false, 'format' => '{series}-CN-{number:6}'], $shipped['credit_notes']);
+        $this->assertSame('{series}-{number:6}', $shipped['series']['format'], 'a note reads like the invoices of its company and is never taken for one');
     }
 
     public function test_an_order_refunded_before_its_invoice_was_opened_is_noted_when_the_invoice_is(): void
@@ -164,6 +168,17 @@ class ARefundOfAnInvoicedOrderIsGivenACreditNoteTest extends ApiAddressTestCase
 
         $this->invoice($order);
         $this->openTheNotesOf($order);
+
+        $this->assertSame([[$order, 'refund', 'INV-SA-CN-2027-0001', 'INV-SA-0001']], $this->notes());
+    }
+
+    /** The same sale when nobody opens its paper: the run that gives the invoice its number gives the note its own. */
+    public function test_an_order_refunded_before_its_invoice_was_numbered_is_noted_by_the_run_that_numbers_it(): void
+    {
+        [$order, $refund] = $this->sellAndAskForARefund('TXN-UNOPENED');
+        $this->refundItThroughTheAdminScreen($refund)->assertOk();
+
+        $this->assertSame(0, Artisan::call('gcc:invoice-numbers:issue'));
 
         $this->assertSame([[$order, 'refund', 'INV-SA-CN-2027-0001', 'INV-SA-0001']], $this->notes());
     }

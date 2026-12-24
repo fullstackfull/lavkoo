@@ -16,11 +16,14 @@ class LegalEntity extends Model
         'tax_registration_number',
         'commercial_registration_number',
         'invoice_series_key',
+        'invoices_numbered_from',
+        'invoice_number_format',
         'address',
         'status',
     ];
 
     protected $casts = [
+        'invoices_numbered_from' => 'date',
         'status' => 'boolean',
     ];
 }

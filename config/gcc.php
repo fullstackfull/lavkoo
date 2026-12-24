@@ -2636,20 +2636,30 @@ return [
     ],
 
     'invoice' => [
+        /*
+         * The invoice numbers of each company (GCC-13, D1-03): one sequence for each, beside the order's own number and never in its place. An order takes the
+         * next one when it is paid or delivered, whichever comes first. SHIPS OFF: every invoice carries the order's number alone, as it does today.
+         *
+         * On, it still numbers nothing until a company names the day its numbers begin (`gcc:legal-entity:upsert --invoices-from`), so switch it on first and
+         * name the days after: an order placed before its company's day keeps the invoice its customer holds.
+         *
+         * The format is what a company's numbers read unless it has one of its own (`--invoice-format`). Tokens: {series} the key of the company's series,
+         * {number} or {number:6} (with zeros up to six digits), {year} the year the order was placed in, {country} the country it was sold in. A number is
+         * printed as it was given: a format changed later changes none. See App\Services\Storefront\InvoiceNumberAllocator.
+         */
         'series' => [
             'enabled' => filter_var(env('GCC_INVOICE_SERIES_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
-            'format' => env('GCC_INVOICE_SERIES_FORMAT'),
+            'format' => env('GCC_INVOICE_SERIES_FORMAT', '{series}-{number:6}'),
         ],
 
         /*
          * The credit notes of an invoiced order (R-018): one for each refund, numbered in a sequence of their own under the same company's series key, and
-         * printed behind the invoice. Ships off and with no format, for the same reason the series above does, and takes the same tokens; {year} is the
-         * year the note is issued in. It asks nothing of an order whose invoice has no number, so it does nothing while the series is off.
-         * See App\Services\Refund\CreditNotes.
+         * printed behind the invoice. SHIPS OFF, and takes the tokens of the format above; {year} is the year the note is issued in. It asks nothing of an
+         * order whose invoice has no number, so it does nothing while the series is off. See App\Services\Refund\CreditNotes.
          */
         'credit_notes' => [
             'enabled' => filter_var(env('GCC_CREDIT_NOTES_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
-            'format' => env('GCC_CREDIT_NOTES_FORMAT'),
+            'format' => env('GCC_CREDIT_NOTES_FORMAT', '{series}-CN-{number:6}'),
         ],
     ],
 

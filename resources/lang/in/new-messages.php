@@ -728,4 +728,5 @@ return [
 	'currency' => 'मुद्रा',
 	'want_to_let_such_payments_be_charged_in_the_stores_own_currency' => 'क्या ऐसे भुगतान स्टोर की अपनी मुद्रा में लिए जाएँ?',
 	'with_it_off_such_a_payment_is_charged_in_the_stores_own_currency_and_refused_where_the_gateway_does_not_take_that_one_either' => 'बंद होने पर ऐसा भुगतान सहेजी गई दर पर स्टोर की अपनी मुद्रा में लिया जाता है, और यदि गेटवे वह मुद्रा भी नहीं लेता तो अस्वीकार किया जाता है।',
+	'invoice_date' => 'चालान की तारीख',
 ];
