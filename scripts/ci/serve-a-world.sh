@@ -48,12 +48,13 @@ trap 'stop; exit 0' EXIT INT TERM
 if [ -n "${STAND_IN_PROVIDER_PORT:-}" ]; then
     export STAND_IN_PROVIDER_FOLDER="$folder/provider"
     mkdir -p "$STAND_IN_PROVIDER_FOLDER"
-    php -d variables_order=EGPCS -S "127.0.0.1:$STAND_IN_PROVIDER_PORT" tests/Support/a-provider-that-takes-the-money.php &
+    php -d variables_order=EGPCS -d opcache.jit_buffer_size=0 -S "127.0.0.1:$STAND_IN_PROVIDER_PORT" tests/Support/a-provider-that-takes-the-money.php &
     provider=$!
 fi
 
-# Several workers, because a page of an app asks several questions at once.
+# Several workers, because a page of an app asks several questions at once. The workers share one just-in-time compiler where PHP has it on, and one of them
+# then dies now and again in the middle of an answer: 32 of 160 first questions came back empty with it, and none of 160 without. So it is off here.
 export APP_URL="http://127.0.0.1:$port" PHP_CLI_SERVER_WORKERS=4
-php -d variables_order=EGPCS -S "127.0.0.1:$port" -t public server.php &
+php -d variables_order=EGPCS -d opcache.jit_buffer_size=0 -S "127.0.0.1:$port" -t public server.php &
 server=$!
 wait "$server"
