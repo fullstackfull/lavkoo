@@ -5,10 +5,12 @@ namespace Tests\Feature\PlatformAdmin;
 use App\Console\ScheduleDefinition;
 use App\Exceptions\PlatformAdminAuditChainException;
 use App\Models\PlatformAdminAuditLog;
+use App\Services\Platform\Policy;
 use App\Services\PlatformAdmin\ConsoleOperator;
 use App\Services\PlatformAdmin\PlatformAdminAudit;
 use App\Services\PlatformAdmin\PlatformAdminAuditChain;
 use App\Services\PlatformAdmin\PlatformAdminAuditPruner;
+use App\Services\Storefront\StorefrontCountry;
 use Carbon\Carbon;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Artisan;
@@ -18,8 +20,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 
 /**
- * `gcc:platform-admin:audit:prune` is the only way a line leaves the trail. It needs the days to keep and `--confirm`, refuses a trail that does not verify,
- * cuts the run of old lines from the start and never the newest, leaves a checkpoint that the chain continues from, and says so in the chain.
+ * `gcc:platform-admin:audit:prune` is the only way a line leaves the trail. It needs the days to keep and `--confirm`, refuses while a country keeps the trail
+ * without end or for longer than that, refuses a trail that does not verify, cuts the run of old lines from the start and never the newest, leaves a checkpoint
+ * that the chain continues from, and says so in the chain.
  */
 class AuditPruneCommandTest extends PlatformAdminTestCase
 {
@@ -27,6 +30,14 @@ class AuditPruneCommandTest extends PlatformAdminTestCase
 
     /** @var list<int> the ids of the lines written by build(), in the order they were given */
     private array $ids = [];
+
+    /** Every country has said how long it keeps the trail, and one day is the shortest it can say: what the command does then is what most of these tests are about. */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->theCountriesKeepTheTrailFor(array_fill_keys(StorefrontCountry::served(), 1));
+    }
 
     protected function tearDown(): void
     {
@@ -47,6 +58,41 @@ class AuditPruneCommandTest extends PlatformAdminTestCase
         }
         $this->assertSame(3, DB::table('platform_admin_audit_logs')->count());
         $this->assertSame(0, DB::table('platform_admin_audit_checkpoints')->count());
+    }
+
+    /** The owner's decision 7 of 2026-12-24: no historical line leaves before the country it may belong to has said how long it is kept, and the trail is one chain for them all. */
+    public function test_nothing_leaves_while_one_country_keeps_the_trail_without_end(): void
+    {
+        $this->build(daysAgo: [5000, 4000, 1]);
+
+        $this->theCountriesKeepTheTrailFor([]);
+        [$exit, $output] = $this->prune(['--days' => 3650, '--confirm' => true]);
+        $this->assertSame(1, $exit);
+        $this->assertStringContainsString('the audit trail is kept without end by ' . implode(', ', StorefrontCountry::served()) . '.', $output);
+
+        $this->theCountriesKeepTheTrailFor(array_diff_key(array_fill_keys(StorefrontCountry::served(), 365), ['OM' => 0]));
+        [$exit, $output] = $this->prune(['--days' => 3650, '--confirm' => true]);
+        $this->assertSame(1, $exit);
+        $this->assertStringContainsString('the audit trail is kept without end by OM.', $output);
+
+        $this->assertSame(3, DB::table('platform_admin_audit_logs')->count());
+        $this->assertSame(0, DB::table('platform_admin_audit_checkpoints')->count());
+    }
+
+    public function test_it_keeps_what_the_country_that_keeps_the_longest_still_keeps(): void
+    {
+        $this->build(daysAgo: [5000, 4000, 2000, 1]);
+        $this->theCountriesKeepTheTrailFor(array_merge(array_fill_keys(StorefrontCountry::served(), 365), ['KW' => 3650]));
+
+        [$exit, $output] = $this->prune(['--days' => 3649, '--confirm' => true]);
+        $this->assertSame(1, $exit);
+        $this->assertStringContainsString('a country keeps the audit trail for 3650 days', $output);
+        $this->assertStringContainsString('--days=3650', $output);
+        $this->assertSame(4, DB::table('platform_admin_audit_logs')->count());
+
+        [$exit] = $this->prune(['--days' => 3650, '--confirm' => true]);
+        $this->assertSame(0, $exit);
+        $this->assertSame(['step.3', 'step.4', 'audit.pruned'], DB::table('platform_admin_audit_logs')->orderBy('id')->pluck('action')->all());
     }
 
     public function test_without_confirm_it_says_what_it_would_remove_and_changes_nothing(): void
@@ -393,6 +439,14 @@ class AuditPruneCommandTest extends PlatformAdminTestCase
         $exit = Artisan::call('gcc:platform-admin:audit:prune', $options);
 
         return [$exit, Artisan::output()];
+    }
+
+    /** @param array<string, int> $days the countries that have a period, and how long each is */
+    private function theCountriesKeepTheTrailFor(array $days): void
+    {
+        DB::table('business_settings')->updateOrInsert(['type' => 'records_kept_days_audit_trail'], ['value' => json_encode((object) $days)]);
+        cache()->flush();
+        app()->forgetInstance(Policy::class);
     }
 
     /** @return array{0: int, 1: string} */

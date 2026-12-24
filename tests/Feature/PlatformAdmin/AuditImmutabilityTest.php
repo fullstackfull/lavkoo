@@ -5,8 +5,10 @@ namespace Tests\Feature\PlatformAdmin;
 use App\Exceptions\PlatformAdminAuditImmutableException;
 use App\Models\PlatformAdminAuditLog;
 use App\Services\PlatformAdmin\PlatformAdminAudit;
+use Closure;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\TriesEveryWayToChangeALine;
 
 /**
  * A line of the trail is written once. Nothing built on the model, one line or a query, changes or removes one; a line leaves only by the console command
@@ -14,6 +16,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 class AuditImmutabilityTest extends PlatformAdminTestCase
 {
+    use TriesEveryWayToChangeALine;
+
     private PlatformAdminAuditLog $line;
 
     protected function setUp(): void
@@ -34,36 +38,15 @@ class AuditImmutabilityTest extends PlatformAdminTestCase
         $this->assertSame(2, PlatformAdminAuditLog::query()->count());
     }
 
-    /** @return array<string, array{string}> */
-    public static function ways(): array
-    {
-        return [
-            'update on the line' => ['line update'],
-            'a changed line saved' => ['line save'],
-            'delete on the line' => ['line delete'],
-            'destroy by id' => ['destroy'],
-            'increment on the line' => ['line increment'],
-            'update on a query' => ['query update'],
-            'delete on a query' => ['query delete'],
-            'delete on a query of one line' => ['query delete one'],
-            'forceDelete on a query' => ['query force delete'],
-            'increment on a query' => ['query increment'],
-            'decrement on a query' => ['query decrement'],
-            'upsert on a query' => ['query upsert'],
-            'truncate on a query' => ['query truncate'],
-            'updateOrCreate on an existing line' => ['update or create'],
-            'a query that updates every line through the model' => ['model update all'],
-        ];
-    }
-
-    #[DataProvider('ways')]
-    public function test_nothing_changes_or_removes_a_line_through_the_model_or_a_query_built_on_it(string $way): void
+    /** @param Closure(PlatformAdminAuditLog, string): mixed $change */
+    #[DataProvider('waysToChangeALine')]
+    public function test_nothing_changes_or_removes_a_line_through_the_model_or_a_query_built_on_it(Closure $change): void
     {
         $before = json_encode(DB::table('platform_admin_audit_logs')->orderBy('id')->get());
 
         try {
-            $this->attempt($way);
-            $this->fail("{$way} must be refused");
+            $change($this->line, 'token_id');
+            $this->fail('A line of the trail was changed or removed.');
         } catch (PlatformAdminAuditImmutableException $refusal) {
             $this->assertStringContainsString('append only', $refusal->getMessage());
             $this->assertStringContainsString('audit:prune', $refusal->getMessage());
@@ -78,31 +61,5 @@ class AuditImmutabilityTest extends PlatformAdminTestCase
 
         $this->assertSame(3, DB::table('platform_admin_audit_logs')->count());
         $this->assertSame(1, DB::table('platform_admin_audit_logs')->where('action', 'inserted')->delete(), 'what the prune command uses');
-    }
-
-    private function attempt(string $way): void
-    {
-        $id = $this->line->getKey();
-
-        match ($way) {
-            'line update' => $this->line->update(['action' => 'changed']),
-            'line save' => (function () {
-                $this->line->action = 'changed';
-                $this->line->save();
-            })(),
-            'line delete' => PlatformAdminAuditLog::query()->findOrFail($id)->delete(),
-            'destroy' => PlatformAdminAuditLog::destroy($id),
-            'line increment' => $this->line->increment('token_id'),
-            'query update' => PlatformAdminAuditLog::query()->where('admin_id', 7)->update(['action' => 'changed']),
-            'query delete' => PlatformAdminAuditLog::query()->delete(),
-            'query delete one' => PlatformAdminAuditLog::query()->whereKey($id)->delete(),
-            'query force delete' => PlatformAdminAuditLog::query()->forceDelete(),
-            'query increment' => PlatformAdminAuditLog::query()->increment('token_id'),
-            'query decrement' => PlatformAdminAuditLog::query()->decrement('token_id'),
-            'query upsert' => PlatformAdminAuditLog::query()->upsert([['id' => $id, 'action' => 'changed', 'created_at' => '2026-11-17 10:00:00']], ['id'], ['action']),
-            'query truncate' => PlatformAdminAuditLog::query()->truncate(),
-            'update or create' => PlatformAdminAuditLog::query()->updateOrCreate(['id' => $id], ['action' => 'changed']),
-            'model update all' => PlatformAdminAuditLog::query()->get()->each->update(['ip' => '203.0.113.9']),
-        };
     }
 }

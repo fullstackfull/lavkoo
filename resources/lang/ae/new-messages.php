@@ -18920,4 +18920,12 @@ return [
 	'the_provider_takes_this_currency_through_this_account' => 'يقبل المزوّد هذه العملة عبر هذا الحساب',
 	'want_to_let_such_payments_be_charged_in_the_stores_own_currency' => 'هل تريد تحصيل مثل هذه المدفوعات بعملة المتجر نفسه؟',
 	'with_it_off_such_a_payment_is_charged_in_the_stores_own_currency_and_refused_where_the_gateway_does_not_take_that_one_either' => 'عند الإيقاف، يُحصَّل مثل هذا الدفع بعملة المتجر نفسه حسب السعر المخزَّن، ويُرفض إن لم تقبلها البوابة أيضًا.',
+	'how_long_records_are_kept' => 'مدة الاحتفاظ بالسجلات',
+	'each_country_keeps_each_kind_of_record_for_its_own_number_of_days_and_nothing_is_removed_by_itself_when_they_have_passed' => 'تحتفظ كل دولة بكل نوع من السجلات عددًا من الأيام خاصًا بها، ولا يُحذف شيء تلقائيًا بعد انقضائها',
+	'days_the_audit_trail_is_kept' => 'عدد أيام الاحتفاظ بسجل التدقيق',
+	'the_oldest_lines_of_the_platforms_trail_can_only_be_cut_once_every_country_has_a_number_here' => 'لا يمكن حذف أقدم سطور سجل المنصة إلا بعد أن يكون لكل دولة رقم هنا',
+	'days_the_ledgers_and_the_invoice_numbers_are_kept' => 'عدد أيام الاحتفاظ بالسجلات المالية وأرقام الفواتير',
+	'days_the_stock_movements_are_kept' => 'عدد أيام الاحتفاظ بحركات المخزون',
+	'days_the_orders_and_their_returns_are_kept' => 'عدد أيام الاحتفاظ بالطلبات ومرتجعاتها',
+	'without_end' => 'بلا نهاية',
 ];

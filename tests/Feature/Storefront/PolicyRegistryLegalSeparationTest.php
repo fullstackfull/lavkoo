@@ -77,6 +77,9 @@ class PolicyRegistryLegalSeparationTest extends TestCase
             'second_approver_refund_amount_sar', 'second_approver_refund_amount_aed', 'second_approver_refund_amount_kwd',
             'second_approver_refund_amount_qar', 'second_approver_refund_amount_bhd', 'second_approver_refund_amount_omr',
         ],
+        'record_keeping' => [
+            'records_kept_days_audit_trail', 'records_kept_days_ledgers', 'records_kept_days_stock_movements', 'records_kept_days_orders',
+        ],
         'platform' => ['limit_automation_sweep', 'limit_audit_rows', 'limit_control_tower_rows', 'limit_admin_seller_rollup'],
     ];
 

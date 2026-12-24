@@ -193,13 +193,13 @@ class LegalVersusOperatingRulesTest extends TestCase
         }
     }
 
-    /** @param array<string, string> $valuesByType */
+    /** @param array<string, string|array<string, int>> $valuesByType */
     private function writeBusinessSettings(array $valuesByType): void
     {
         $this->rememberBusinessSettings(types: array_keys($valuesByType));
 
         foreach ($valuesByType as $type => $value) {
-            DB::table('business_settings')->updateOrInsert(['type' => $type], ['value' => $value, 'updated_at' => now()]);
+            DB::table('business_settings')->updateOrInsert(['type' => $type], ['value' => is_array($value) ? json_encode($value) : $value, 'updated_at' => now()]);
         }
 
         clearWebConfigCacheKeys();
@@ -216,7 +216,7 @@ class LegalVersusOperatingRulesTest extends TestCase
         return $settings;
     }
 
-    /** @return array<string, string> every operating rule of the registry at a value other than the one it holds */
+    /** @return array<string, string|array<string, int>> every operating rule of the registry at a value other than the one it holds */
     private function everyOperatingRuleMoved(): array
     {
         $values = [];
@@ -225,11 +225,12 @@ class LegalVersusOperatingRulesTest extends TestCase
                 'int' => (string) ($definition['default'] === $definition['max'] ? $definition['min'] : $definition['default'] + 1),
                 'decimal', 'ratio' => (string) ($definition['default'] === $definition['max'] ? $definition['min'] : $definition['default'] + 0.01),
                 'toggle' => $definition['default'] ? '0' : '1',
+                'days_by_country' => [self::STOREFRONT => $definition['min']],
                 default => null,
             };
         }
 
-        return array_filter($values, static fn (?string $value): bool => $value !== null);
+        return array_filter($values, static fn (string|array|null $value): bool => $value !== null);
     }
 
     private function readiness(): StorefrontLegalReadiness

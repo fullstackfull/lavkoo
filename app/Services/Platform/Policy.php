@@ -4,6 +4,7 @@ namespace App\Services\Platform;
 
 use App\Models\BusinessSetting;
 use App\Services\AuditLogger;
+use App\Services\Storefront\StorefrontCountry;
 
 /**
  * Reads and writes the rules declared in PolicyRegistry.
@@ -166,11 +167,16 @@ class Policy
                 'time' => 'required|date_format:H:i',
                 'choice' => 'required|in:' . implode(',', $definition['options'] ?? []),
                 'multi_choice' => 'array',
+                'days_by_country' => 'required|array:' . implode(',', StorefrontCountry::served()),
                 default => 'required',
             };
 
             if ($definition['type'] === 'multi_choice') {
                 $rules[$key . '.*'] = 'in:' . implode(',', $definition['options'] ?? []);
+            }
+
+            if ($definition['type'] === 'days_by_country') {
+                $rules[$key . '.*'] = "nullable|integer|min:{$definition['min']}|max:{$definition['max']}";
             }
         }
 
@@ -195,6 +201,7 @@ class Policy
             'decimal', 'ratio' => (float) $this->bounded($value, $definition, static fn ($raw) => (float) $raw),
             'toggle' => $value === null || $value === '' ? (bool) $default : filter_var($value, FILTER_VALIDATE_BOOLEAN),
             'multi_choice' => $this->choices($value, $definition),
+            'days_by_country' => $this->daysByCountry($value, $definition),
             'choice' => in_array($value, $definition['options'] ?? [], true) ? $value : $default,
             'time' => is_string($value) && preg_match('/^\d{1,2}:\d{2}$/', $value) ? $value : $default,
             default => $value === null || $value === '' ? $default : $value,
@@ -230,10 +237,33 @@ class Policy
         return $chosen === [] ? $definition['default'] : $chosen;
     }
 
+    /**
+     * The countries that have a number of days of their own, in the order the platform lists them. One that has none is left out, and so is a figure that is no
+     * number of days: what reads this takes a country that is not here as having no end, which is the answer that loses nothing.
+     *
+     * @return array<string, int>
+     */
+    private function daysByCountry(mixed $value, array $definition): array
+    {
+        $given = is_string($value) ? json_decode($value, associative: true) : $value;
+        $days = [];
+
+        foreach (StorefrontCountry::served() as $country) {
+            $daysThere = is_array($given) ? ($given[$country] ?? null) : null;
+
+            if (is_numeric($daysThere) && (int) $daysThere >= $definition['min']) {
+                $days[$country] = min($definition['max'], (int) $daysThere);
+            }
+        }
+
+        return $days;
+    }
+
     private function store(mixed $value, array $definition): string
     {
         return match ($definition['type']) {
             'multi_choice' => json_encode(array_values($value)),
+            'days_by_country' => json_encode((object) $value),
             'toggle' => $value ? '1' : '0',
             default => (string) $value,
         };

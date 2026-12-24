@@ -41,14 +41,19 @@
                             @csrf
                             @foreach ($meta['policies'] as $key => $field)
                                 <div class="col-md-6">
-                                    <label class="form-label fs-12 mb-1" for="{{ $key }}">{{ translate($field['label']) }}</label>
+                                    <label class="form-label fs-12 mb-1" id="{{ $key }}_label" for="{{ $key }}">{{ translate($field['label']) }}</label>
                                     @include('admin-views.settings.partials._policy-field', ['key' => $key, 'field' => $field, 'value' => $values[$key]])
                                     @if (!empty($field['help']))
                                         <small class="text-muted d-block mt-1">{{ translate($field['help']) }}.</small>
                                     @endif
                                     @error($key)<small class="text-danger d-block mt-1">{{ $message }}</small>@enderror
+                                    @error($key . '.*')<small class="text-danger d-block mt-1">{{ $message }}</small>@enderror
                                     <small class="text-muted d-block mt-1">
-                                        {{ translate('default') }}: {{ is_array($field['default']) ? implode(', ', $field['default']) : $field['default'] }}
+                                        {{ translate('default') }}: {{ match (true) {
+                                            $field['type'] === 'days_by_country' => translate('without_end'),
+                                            is_array($field['default']) => implode(', ', $field['default']),
+                                            default => $field['default'],
+                                        } }}
                                         @if (isset($field['min']))
                                             · {{ translate('allowed') }}: {{ $field['min'] }}–{{ $field['max'] }}
                                         @endif

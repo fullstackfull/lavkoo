@@ -8155,4 +8155,12 @@ return [
 	'want_to_let_such_payments_be_charged_in_the_stores_own_currency' => '¿Permitir que esos pagos se cobren en la moneda propia de la tienda?',
 	'with_it_off_such_a_payment_is_charged_in_the_stores_own_currency_and_refused_where_the_gateway_does_not_take_that_one_either' => 'Si está desactivado, ese pago se cobra en la moneda propia de la tienda al tipo de cambio guardado, y se rechaza si la pasarela tampoco la acepta.',
 	'invoice_date' => 'Fecha de la factura',
+	'how_long_records_are_kept' => 'Cuánto tiempo se conservan los registros',
+	'each_country_keeps_each_kind_of_record_for_its_own_number_of_days_and_nothing_is_removed_by_itself_when_they_have_passed' => 'Cada país conserva cada tipo de registro durante su propio número de días, y nada se elimina por sí solo cuando han pasado',
+	'days_the_audit_trail_is_kept' => 'Días que se conserva el registro de auditoría',
+	'the_oldest_lines_of_the_platforms_trail_can_only_be_cut_once_every_country_has_a_number_here' => 'Las líneas más antiguas del registro de la plataforma solo se pueden recortar cuando cada país tiene aquí un número',
+	'days_the_ledgers_and_the_invoice_numbers_are_kept' => 'Días que se conservan los libros contables y los números de factura',
+	'days_the_stock_movements_are_kept' => 'Días que se conservan los movimientos de existencias',
+	'days_the_orders_and_their_returns_are_kept' => 'Días que se conservan los pedidos y sus devoluciones',
+	'without_end' => 'Sin límite',
 ];

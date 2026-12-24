@@ -729,4 +729,12 @@ return [
 	'want_to_let_such_payments_be_charged_in_the_stores_own_currency' => 'क्या ऐसे भुगतान स्टोर की अपनी मुद्रा में लिए जाएँ?',
 	'with_it_off_such_a_payment_is_charged_in_the_stores_own_currency_and_refused_where_the_gateway_does_not_take_that_one_either' => 'बंद होने पर ऐसा भुगतान सहेजी गई दर पर स्टोर की अपनी मुद्रा में लिया जाता है, और यदि गेटवे वह मुद्रा भी नहीं लेता तो अस्वीकार किया जाता है।',
 	'invoice_date' => 'चालान की तारीख',
+	'how_long_records_are_kept' => 'रिकॉर्ड कितने समय तक रखे जाते हैं',
+	'each_country_keeps_each_kind_of_record_for_its_own_number_of_days_and_nothing_is_removed_by_itself_when_they_have_passed' => 'हर देश हर प्रकार के रिकॉर्ड को अपने तय दिनों तक रखता है, और अवधि पूरी होने पर कुछ भी अपने आप नहीं हटता',
+	'days_the_audit_trail_is_kept' => 'ऑडिट रिकॉर्ड रखने के दिन',
+	'the_oldest_lines_of_the_platforms_trail_can_only_be_cut_once_every_country_has_a_number_here' => 'प्लेटफ़ॉर्म के रिकॉर्ड की सबसे पुरानी पंक्तियाँ तभी हटाई जा सकती हैं जब यहाँ हर देश की संख्या दर्ज हो',
+	'days_the_ledgers_and_the_invoice_numbers_are_kept' => 'खाता-बही और इनवॉइस नंबर रखने के दिन',
+	'days_the_stock_movements_are_kept' => 'स्टॉक की आवाजाही रखने के दिन',
+	'days_the_orders_and_their_returns_are_kept' => 'ऑर्डर और उनकी वापसी रखने के दिन',
+	'without_end' => 'बिना किसी सीमा के',
 ];

@@ -111,9 +111,11 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/Payments/MethodsThisMarketCanCollectWith.php' => 'which methods a gateway can collect with is recorded for a country',
         'app/Services/Payments/PaymentAccountBinding.php' => 'the account that takes the money is the one of the country\'s company',
         'app/Services/Payments/PaymentMethodsOnTheRoute.php' => 'a way to pay is open on a route between two countries, the first read out of the shop a line is sold in',
+        'app/Services/Platform/Policy.php' => 'how long a record is kept is written down for a country, by whose law it is kept',
         'app/Services/PlatformAdmin/PlatformLegalEntities.php' => 'a selling company is registered once for a country',
         'app/Services/PlatformAdmin/PlatformMarketOperations.php' => 'counts the employees of the country; everything else it counts is the shop\'s and handed on by its key',
         'app/Services/PlatformAdmin/PlatformReportService.php' => 'a settlement is its company\'s, so it is reported once for the country the company sells in',
+        'app/Services/Retention/HistoricalRecords.php' => 'a record is kept for as long as the country that asks for the longest',
         'app/Services/Returns/CrossBorderReturn.php' => 'a parcel comes back from a country to a country, both read out of the rows of the order',
         'app/Services/SalesChannels/Dispatch/BuyerEchoScrubber.php' => 'a number is dialled with the code of a country',
         'app/Services/SalesChannels/Dispatch/ChannelOrderMarket.php' => 'a parcel is delivered in a country',
@@ -152,6 +154,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/Wallet/MarketsOfAHandMadeCredit.php' => 'the wallet a credit is put into is a country\'s',
         'app/Services/Wallet/ProvenMarketAccounts.php' => 'the proof is of the accounts of a country, read out of the shop a movement names',
         'app/Services/Wallet/Reconciliation/MarketAccountReconciler.php' => 'an account is compared with the rows of every shop of its country',
+        'resources/views/admin-views/settings/partials/_policy-field.blade.php' => 'the field that asks each country for how long it keeps a record',
     ];
 
     /** @var array<string, string> the readers that mean the SHOP itself, and why */

@@ -60,6 +60,9 @@ final class PlatformWriteScanner
 
     private const RAW_WRITE_VERBS = 'update|insert|delete|replace|truncate|alter|drop|load\s+data';
 
+    /** The edits after which the row is still there: a query builder's and a model's. */
+    private const EDITS_THAT_LEAVE_THE_ROW = 'update|updateOrInsert|updateOrCreate|upsert|increment|decrement|incrementEach|decrementEach|save|saveQuietly|forceFill|fill|push|touch|updateQuietly|restore';
+
     /** The calls that run SQL the scanner has to read: what is handed to one of them is a write unless its text says otherwise. */
     private const RAW_SQL_CALL = 'DB::(?:statement|unprepared|insert|update|delete|affectingStatement)\(|->(?:statement|unprepared|affectingStatement)\(';
 
@@ -1765,6 +1768,21 @@ final class PlatformWriteScanner
     public function rowsEditedIn(string $code): array
     {
         return $this->tablesTouchedIn($code, editsOnly: true);
+    }
+
+    /**
+     * Every table (or platform model) whose EXISTING rows the code REMOVES, which is the half of `rowsEditedIn()` a record kept for a period asks about. It is
+     * the same reading of the same code, with every way of changing a row and leaving it there taken out first; a table named at run time is reported as there.
+     *
+     * @return list<string> sorted
+     */
+    public function rowsRemovedIn(string $code): array
+    {
+        return $this->rowsEditedIn((string) preg_replace(
+            ['/(->|::)\s*(?:' . self::EDITS_THAT_LEAVE_THE_ROW . ')\s*\(/', '/(?<!\$this)(->\s*\w+\s*)=(?!=)/', '/\b(?:update|alter\s+table|rename\s+table)(?=\s+[`"\w{$])/i'],
+            ['$1changed(', '$1==', 'changed'],
+            $code,
+        ));
     }
 
     /**

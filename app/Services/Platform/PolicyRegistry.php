@@ -32,7 +32,7 @@ class PolicyRegistry
      * group => [title, help, module, policies[key => definition]]
      *
      * A definition is:
-     *   type     int | decimal | ratio | choice | multi_choice | time | toggle
+     *   type     int | decimal | ratio | choice | multi_choice | time | toggle | days_by_country
      *   default  the shipped value — what the constant held
      *   min/max  bounds for the numeric types; a stored value outside them is clamped, not obeyed
      *   step     the smallest change of a decimal, for one that is not kept in hundredths
@@ -493,6 +493,31 @@ class PolicyRegistry
                     'type' => 'decimal', 'default' => 0.0, 'min' => 0, 'max' => 100000000, 'step' => 0.001,
                     'label' => 'refund_amount_from_which_a_second_person_approves_omr',
                     'help' => 'zero_switches_the_second_approver_off',
+                ],
+            ],
+        ],
+
+        'record_keeping' => [
+            'title' => 'how_long_records_are_kept',
+            'help' => 'each_country_keeps_each_kind_of_record_for_its_own_number_of_days_and_nothing_is_removed_by_itself_when_they_have_passed',
+            'icon' => 'clock',
+            'policies' => [
+                'records_kept_days_audit_trail' => [
+                    'type' => 'days_by_country', 'default' => [], 'min' => 1, 'max' => 36500,
+                    'label' => 'days_the_audit_trail_is_kept',
+                    'help' => 'the_oldest_lines_of_the_platforms_trail_can_only_be_cut_once_every_country_has_a_number_here',
+                ],
+                'records_kept_days_ledgers' => [
+                    'type' => 'days_by_country', 'default' => [], 'min' => 1, 'max' => 36500,
+                    'label' => 'days_the_ledgers_and_the_invoice_numbers_are_kept',
+                ],
+                'records_kept_days_stock_movements' => [
+                    'type' => 'days_by_country', 'default' => [], 'min' => 1, 'max' => 36500,
+                    'label' => 'days_the_stock_movements_are_kept',
+                ],
+                'records_kept_days_orders' => [
+                    'type' => 'days_by_country', 'default' => [], 'min' => 1, 'max' => 36500,
+                    'label' => 'days_the_orders_and_their_returns_are_kept',
                 ],
             ],
         ],

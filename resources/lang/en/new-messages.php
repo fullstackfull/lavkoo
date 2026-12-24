@@ -12215,4 +12215,12 @@ return [
 	'the_provider_takes_this_currency_through_this_account' => 'The provider takes this currency through this account',
 	'want_to_let_such_payments_be_charged_in_the_stores_own_currency' => 'Let such payments be charged in the store\'s own currency?',
 	'with_it_off_such_a_payment_is_charged_in_the_stores_own_currency_and_refused_where_the_gateway_does_not_take_that_one_either' => 'With it off, such a payment is charged in the store\'s own currency at the stored rate, and refused where the gateway does not take that one either.',
+	'how_long_records_are_kept' => 'How long records are kept',
+	'each_country_keeps_each_kind_of_record_for_its_own_number_of_days_and_nothing_is_removed_by_itself_when_they_have_passed' => 'Each country keeps each kind of record for its own number of days, and nothing is removed by itself when they have passed',
+	'days_the_audit_trail_is_kept' => 'Days the audit trail is kept',
+	'the_oldest_lines_of_the_platforms_trail_can_only_be_cut_once_every_country_has_a_number_here' => 'The oldest lines of the platform\'s trail can only be cut once every country has a number here',
+	'days_the_ledgers_and_the_invoice_numbers_are_kept' => 'Days the ledgers and the invoice numbers are kept',
+	'days_the_stock_movements_are_kept' => 'Days the stock movements are kept',
+	'days_the_orders_and_their_returns_are_kept' => 'Days the orders and their returns are kept',
+	'without_end' => 'Without end',
 ];

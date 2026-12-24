@@ -518,6 +518,8 @@ class StorefrontLegalReadinessTest extends TestCase
     {
         $readsTheTableByName = [
             'app/Console/Commands/StorefrontSaudiLegalBaselineCommand.php',
+            // Only to say that the clean-database screen never offers or empties it.
+            'app/Http/Controllers/Admin/Settings/DatabaseSettingController.php',
             'app/Models/StorefrontLegalDocument.php',
             'app/Services/Platform/PolicyRegistry.php',
             'app/Services/Storefront/StorefrontLegalPublisher.php',
