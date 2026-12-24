@@ -9,7 +9,7 @@
             "main_merged": "the thirty pull requests 233 to 262, merged on the owner's word of 2026-12-24",
             "working_branch": "claude/r29-owner-closure",
             "working_head": "the head of the closing pull request",
-            "open_pull_requests": 1,
+            "open_pull_requests": "the closing one, and none once it is in `main`",
             "ci": "The run of `main` at `13699359` is green: 70 jobs passed and 9 were skipped by their own condition (51609508166). The closing pull request, [263](https://github.com/fullstackfull/lavkoo/pull/263), carries what the owner decided on 2026-12-24; every test of its run is green on all three engines (51656321208, head `bd4e4ce4`), and the two jobs that are red there speak of a deployment and test nothing. What was corrected after that head, the books of an edited order first of all, is read by the run of its last head."
         },
         {
@@ -19,7 +19,7 @@
             "main_merged": "pull request 36, merged on the owner's word of 2026-12-24",
             "working_branch": "claude/adoring-davinci-xtmecg",
             "working_head": "the head of the closing pull request",
-            "open_pull_requests": 1,
+            "open_pull_requests": "the closing one, and none once it is in `main`",
             "ci": "The run of `main` at `886253ad` is green (51609769133), and so is that of the closing pull request, [37](https://github.com/fullstackfull/lavkooapp/pull/37) (51656326528). The app was also walked from its start to a paid order on an emulated Android phone, against a served world."
         },
         {
@@ -29,12 +29,12 @@
             "main_merged": "pull request 30, merged on the owner's word of 2026-12-24",
             "working_branch": "claude/adoring-davinci-xtmecg",
             "working_head": "the head of the closing pull request",
-            "open_pull_requests": 1,
+            "open_pull_requests": "the closing one, and none once it is in `main`",
             "ci": "The run of `main` at `3432d5d1` is green (51609802087), and so is that of the closing pull request, [31](https://github.com/fullstackfull/lavkooappseller/pull/31) (51656329379). The app was also walked from its login to a sale at the till on an emulated Android phone, against a served world."
         }
     ],
     "next_actions": [
-        "The three closing pull requests go into `main` as soon as their last run holds no failed test, on the owner's word of 2026-12-24 ([`DECISIONS.md`](DECISIONS.md)). A merge into `main` deploys nothing.",
+        "The three closing pull requests go into `main` as soon as their last run holds no failed test, on the owner's word of 2026-12-24 ([`DECISIONS.md`](DECISIONS.md)). Whoever reads this page on `main` finds them there: it reached `main` with them. A merge into `main` deploys nothing.",
         "Then the launch, which is the owner's to begin: the acts of section 7, in the order of [`GO_NO_GO_TODAY.md`](GO_NO_GO_TODAY.md)."
     ],
     "owner_decisions_settled": [
