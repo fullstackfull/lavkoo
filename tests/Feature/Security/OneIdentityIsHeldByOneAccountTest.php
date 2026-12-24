@@ -93,6 +93,24 @@ class OneIdentityIsHeldByOneAccountTest extends TestCase
         $this->assertRefused('phone', $layla->id, fn () => $this->account(['email' => 'huda@example.test', 'phone' => '00966501234567']));
     }
 
+    /** A delete that looks for the rows of an account locks the place of the next one, although this account had none to give back. */
+    public function test_a_new_account_gives_nothing_back_so_it_never_stands_in_the_way_of_the_next(): void
+    {
+        $deletes = [];
+        DB::listen(static function (QueryExecuted $query) use (&$deletes): void {
+            if (str_starts_with($query->sql, 'delete') && str_contains($query->sql, CustomerIdentityClaims::TABLE)) {
+                $deletes[] = $query->sql;
+            }
+        });
+
+        $layla = $this->account(['email' => self::ADDRESS, 'phone' => self::NUMBER]);
+        $this->assertSame([], $deletes);
+
+        $layla->update(['phone' => '0559999999']);
+        $this->assertCount(1, $deletes, 'and one that changes its number gives the old one back');
+        $this->assertMatchesRegularExpression('/where ["`]id["`] in/', $deletes[0], 'by the row it read, not by looking for it');
+    }
+
     public function test_an_account_with_neither_owns_nothing_and_keeps_nobody_out(): void
     {
         $this->account(['email' => null, 'phone' => '']);
