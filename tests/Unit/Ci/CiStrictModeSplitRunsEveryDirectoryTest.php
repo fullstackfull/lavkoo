@@ -5,23 +5,23 @@ namespace Tests\Unit\Ci;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The two cells of the strict-mode job are still the whole list the one cell used to run (M1-16, M2-15).
+ * The cells of the strict-mode job are still the whole list the one cell used to run (M1-16, M2-15).
  *
  * ## The failure this ends
  *
  * `tests-strict-mode` ran 51 test paths in one phpunit, and in run 925 (`47734959031`, head `6f5f2129`) it reached its inner bound:
  * `TIMEOUT after 8400s in strict mode`, exit 124, no failure named. The workflow's own ceiling comment had already written down what to do
  * about that -- "split the path list into two matrix entries ... which halves the wall clock instead of buying more of it" -- so the list is
- * now two.
+ * now two. Since 2026-12-24 it is three: the larger cell was stopped at its bound again, on a slow runner, so the sales channels left it.
  *
  * A split list is a list that can LOSE a directory, silently, in exactly the way the step's own comment records happening once before: four
  * merges each wrote their own `run:` key, YAML kept the last, and eighteen directories left strict mode without anything going red. The
  * union is the thing worth pinning, so it is pinned here against the list as it stood before the split rather than against itself -- a test
- * that compared the two cells to their own union would pass on an empty pair.
+ * that compared the cells to their own union would pass on empty ones.
  *
  * ## What is checked
  *
- * That the two cells are DISJOINT (a directory run twice is wall clock paid twice for one answer), that their union is exactly
+ * That the cells are DISJOINT (a directory run twice is wall clock paid twice for one answer), that their union is exactly
  * {@see self::THE_LIST_BEFORE_THE_SPLIT}, and that every path named still exists in the tree -- because a path that has been renamed stops
  * being covered and phpunit says nothing about an argument that matches no file.
  *
@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  *
  * That either cell finishes inside its bound. That is a statement about a run, and
  * {@see CiNoJobIsCancelledByItsOwnCeilingTest} is where the readings are recorded against the bounds. If a cell comes in near 110 minutes
- * the remedy is to move a directory from one list to the other, which this test then holds to the same union.
+ * the remedy is to move a directory from one list to another, which this test then holds to the same union.
  */
 class CiStrictModeSplitRunsEveryDirectoryTest extends TestCase
 {
@@ -115,14 +115,14 @@ class CiStrictModeSplitRunsEveryDirectoryTest extends TestCase
         'tests/Feature/Shipping',
     ];
 
-    public function test_the_job_declares_two_cells_and_each_names_the_half_it_runs(): void
+    public function test_the_job_declares_three_cells_and_each_names_the_part_it_runs(): void
     {
         $cells = $this->cells();
 
         $this->assertCount(
-            2,
+            3,
             $cells,
-            'the strict-mode job is split in two; a third cell is welcome but it has to be declared here, or this test is measuring a '
+            'the strict-mode job is split in three; a fourth cell is welcome but it has to be declared here, or this test is measuring a '
             . 'shape the workflow no longer has',
         );
 
@@ -131,18 +131,18 @@ class CiStrictModeSplitRunsEveryDirectoryTest extends TestCase
         }
     }
 
-    public function test_no_directory_is_in_both_cells(): void
+    public function test_no_directory_is_in_two_cells(): void
     {
-        [$first, $second] = array_values($this->cells());
+        $timesNamed = array_count_values(array_merge(...array_values($this->cells())));
 
         $this->assertSame(
             [],
-            array_values(array_intersect($first, $second)),
-            'a directory in both cells is wall clock paid twice for one answer, and the point of the split is wall clock',
+            array_keys(array_filter($timesNamed, static fn (int $times): bool => $times > 1)),
+            'a directory in two cells is wall clock paid twice for one answer, and the point of the split is wall clock',
         );
     }
 
-    public function test_the_two_cells_together_are_the_list_the_one_cell_ran_and_what_has_been_added_since(): void
+    public function test_the_cells_together_are_the_list_the_one_cell_ran_and_what_has_been_added_since(): void
     {
         $together = array_merge(...array_values($this->cells()));
 
