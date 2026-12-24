@@ -433,8 +433,8 @@ foreach ($axes as $letter => $row) {
 }
 
 $out[] = 'The axis furthest from done is **' . $weakest['letter'] . ' (' . AXIS_NAMES[$weakest['letter']] . ')**, at '
-    . $weakest['in_code'] . ' of ' . $weakest['criteria'] . ' criteria in code: its open rows are the wallet and loyalty figures that wait on';
-$out[] = 'the balance-authority decision of section 7.';
+    . $weakest['in_code'] . ' of ' . $weakest['criteria'] . ' criteria in code: its open rows wait on a server,';
+$out[] = 'a named reviewer or the administrator of the repository, and section 3 counts them.';
 $out[] = 'A requirement count is not a criterion count: one requirement holds several criteria, so the two columns do not divide into each other.';
 $out[] = '';
 $out[] = '## 3. The four lists the directive asks for';
@@ -481,6 +481,10 @@ if ($gone > 0) {
 }
 
 $out[] = '| | **total not MET** | **' . ($listA + $listB + $listC + $listD + $gone) . '** |';
+$out[] = '';
+$out[] = 'Since 2026-12-20 the owner\'s delegation answers the engineering questions, and `docs/gcc/DECISIONS.md` holds each answer. What is still the';
+$out[] = 'owner\'s own is section 7, and it is short. **The paragraphs below are the record of the readings of 2026-12-18 and 2026-12-19.** They tell how';
+$out[] = 'the lists came to be what they are; the table above is what they are today.';
 $out[] = '';
 $out[] = '**Read list A before trusting it.** `nothing of the kinds above` means the criterion\'s sentence names no blocker, which is the honest';
 $out[] = 'answer and not a claim that the work is waiting to be typed. The directive asks that these be re-audited rather than assumed closed,';
@@ -659,7 +663,7 @@ $out[] = '';
 $out[] = '## 7. What the owner has to answer';
 $out[] = '';
 $out[] = 'One list, with the effect of each, rather than a question at the end of each task. The full register with alternatives is';
-$out[] = '`docs/gcc/OWNER_DECISION_REGISTER.md`.';
+$out[] = '`docs/gcc/OWNER_DECISION_REGISTER.md`, and where each of the 87 owner rows stands is `docs/gcc/OWNER-DECISIONS-CLOSURE-REPORT.md`.';
 $out[] = '';
 
 foreach ($context['owner_decisions_pending'] as $decision) {
@@ -698,8 +702,8 @@ $out[] = 'remaining programming work rather than the number of MISSING criteria 
 $out[] = 'answer. ' . $cards['next_closed'] . ' of the ' . $total['requirements'] . ' read Done, None or Nothing. The other ' . $openNext . ' read as work. They are not ' . $openNext . ' open pieces of';
 $out[] = 'work: **' . $cards['next_open_on_a_met_card'] . ' of them sit on a card whose every criterion is already MET and proven**, which is the state ' . $cards['fully_met'] . ' of the ' . $total['requirements'];
 $out[] = 'cards are in. The field was written once, during Discovery, and was never refreshed as rounds 14 to 23 merged -- 79 of those ' . $cards['next_open_on_a_met_card'] . ' name a';
-$out[] = 'pull request number or a `gcc/` or `wt/` branch, 48 distinct pull request numbers between them, and all three repositories have zero';
-$out[] = 'open pull requests (`docs/gcc/pull-request-landscape.json`), so what those 79 ask for cannot be started as written. The remaining ' . $cards['next_open_on_an_open_card'];
+$out[] = 'pull request number or a `gcc/` or `wt/` branch, 48 distinct pull request numbers between them, and all three repositories had zero';
+$out[] = 'open pull requests that day (`docs/gcc/pull-request-landscape.json`), so what those 79 ask for cannot be started as written. The remaining ' . $cards['next_open_on_an_open_card'];
 $out[] = 'open fields sit on the ' . $cards['with_an_open_criterion'] . ' cards that still hold a CODED or MISSING criterion, which is to say they belong to the ' . $notMet;
 $out[] = 'criteria of section 3 -- every one of which has now been read in its own words, with no application code this track may write in any of';
 $out[] = 'them. **So the honest count of remaining programming work is the one section 3 gives, not ' . $openNext . '.** The field is left as written, because';
@@ -724,12 +728,8 @@ $out[] = 'on the app\'s own branch -- the orders, returns, inventory, sellers, l
 $out[] = 'seller-name screens, each against a backend half that was already served and already tested, and `auth/step-up`, which the export flow';
 $out[] = 'needs. So **no served Super Admin route is unreachable from the app**, and what axis L still holds is not an app-caller gap.';
 $out[] = '';
-$out[] = 'What it does hold is seven criteria, and no code of this track closes any of them. Five are OWNER-RESERVED by the charter and say so on';
-$out[] = 'their own card: the level 2 and level 3 grants, the store-status switch, what pausing a store leaves working, and the seven dual-approval';
-$out[] = 'actions. The other two are blocked on owner answers section 7 already carries -- an alert\'s deep link to an entity waits on L-13\'s';
-$out[] = 'personal-data decision, and "the selected market propagates to exports, mutations and notifications" has its export and notification';
-$out[] = 'halves MET with its mutation half behind that same level 2/3 authorization. Axis L has 16 of its 18 cards fully MET.';
-$out[] = '';
+$out[] = 'What it does hold is ' . $axes['L']['MISSING'] . ' criteria. One is the store-status switch of level 3, which the owner has not authorised and which stays shut. The';
+$out[] = 'other, two people for each of seven acts (`l:333`), is built since 2026-12-23 behind settings that ship off, and waits for a CI run.';
 $out[] = 'Two of axis L\'s `(10)` fields are the clearest small example of why that field cannot be read mechanically, and they are now stale in both';
 $out[] = 'directions. L-14 and L-17 both OPEN with the word "Done" and then name what is not done -- L-14\'s "What remains of L-14 is the APP half: a';
 $out[] = 'report screen per market and the file hand-off", L-17\'s "What is left: a seller CI run on the app half". The counter above reads both as';
