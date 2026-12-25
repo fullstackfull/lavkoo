@@ -30,15 +30,18 @@
         ];
         $hasFilters = collect($currentFilters)->filter(fn ($value) => !is_null($value) && $value !== '' && $value !== [])->isNotEmpty();
 
-        $statusTiles = [
-            ['key' => 'pending',          'label' => translate('Pending'),           'value' => $allOrdersInfo['pending_order'],          'icon' => 'hourglass'],
-            ['key' => 'confirmed',        'label' => translate('Confirmed'),         'value' => $allOrdersInfo['confirmed_order'],        'icon' => 'check'],
-            ['key' => 'processing',       'label' => translate('Packaging'),         'value' => $allOrdersInfo['processing_order'],       'icon' => 'catalog'],
-            ['key' => 'out_for_delivery', 'label' => translate('Out_For_Delivery'),  'value' => $allOrdersInfo['out_for_delivery_order'], 'icon' => 'arrow-end'],
-            ['key' => 'delivered',        'label' => translate('Delivered'),         'value' => $allOrdersInfo['delivered_order'],        'icon' => 'orders'],
-            ['key' => 'canceled',         'label' => translate('Canceled'),          'value' => $allOrdersInfo['canceled_order'],         'icon' => 'close'],
-            ['key' => 'returned',         'label' => translate('Returned'),          'value' => $allOrdersInfo['returned_order'],         'icon' => 'refresh'],
-            ['key' => 'failed',           'label' => translate('Failed_to_Deliver'), 'value' => $allOrdersInfo['failed_order'],           'icon' => 'alert'],
+        $stage = fn (string $key, string $label, string $counted): array => ['label' => $label, 'count' => $allOrdersInfo[$counted], 'href' => route('admin.orders.list', [$key])];
+        $stages = [
+            $stage('pending', translate('Pending'), 'pending_order'),
+            $stage('confirmed', translate('Confirmed'), 'confirmed_order'),
+            $stage('processing', translate('Packaging'), 'processing_order'),
+            $stage('out_for_delivery', translate('Out_For_Delivery'), 'out_for_delivery_order'),
+            $stage('delivered', translate('Delivered'), 'delivered_order'),
+        ];
+        $exits = [
+            $stage('canceled', translate('Canceled'), 'canceled_order'),
+            $stage('returned', translate('Returned'), 'returned_order'),
+            $stage('failed', translate('Failed_to_Deliver'), 'failed_order'),
         ];
 
         // A bulk action may only set statuses that need no per-order input; the
@@ -69,34 +72,10 @@
             </x-slot:actions>
         </x-k.page-header>
 
-@if ($status == 'all')
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 16px;">
-        @foreach ($statusTiles as $tile)
-            <a href="{{ route('admin.orders.list', [$tile['key']]) }}" style="text-decoration: none; color: inherit;">
-                <div style="background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; text-align: center;">
-                    @php
-                        $icons = [
-                            'pending' => '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
-                            'confirmed' => '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
-                            'processing' => '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>',
-                            'out_for_delivery' => '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
-                            'delivered' => '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
-                            'canceled' => '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
-                            'returned' => '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>',
-                            'failed' => '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
-                        ];
-                    @endphp
-                    
-                    <div style="margin-bottom: 8px;">
-                        {!! $icons[$tile['key']] !!}
-                    </div>
-                    <div style="font-size: 13px; color: #6b7280; margin-bottom: 4px;">{{ $tile['label'] }}</div>
-                    <div style="font-size: 24px; font-weight: bold; color: #111827;">{{ $tile['value'] }}</div>
-                </div>
-            </a>
-        @endforeach
-    </div>
-@endif
+        @if ($status == 'all')
+            <x-k.journey class="mb-3" :steps="$stages" :exits="$exits" aria-label="{{ translate('where_the_orders_are') }}" />
+        @endif
+
         <x-k.data-view :title="translate('order_List')" :count="$orders->total()" :selectable="true"
                        searchName="searchValue" :searchValue="$searchValue"
                        :searchPlaceholder="translate('search_by_Order_ID')">
@@ -162,22 +141,12 @@
                                    aria-label="{{ translate('select_order') }} {{ $order['id'] }}">
                         </td>
 
-<td>
-    <div class="k-row" style="gap:var(--k-size-1)">
-        <a href="{{ route('admin.orders.details', ['id' => $order['id']]) }}" 
-           style="font-weight:500; color: #000000 !important; text-decoration: none;">
-            <span class="k-num" style="color: #000000 !important;">{{ $order['id'] }}</span>
-        </a>                                
-
-                                
-                                
-@if ($order->order_type == 'POS')
-    <x-k.badge tone="dark" :dot="false" 
-               style="background-color: #ffffff !important; color: #000000 !important;">
-        {{ translate('POS') }}
-    </x-k.badge>
-@endif                                
-                                
+                        <td>
+                            <div class="k-row k-row--tight">
+                                <a class="k-table__key k-num" href="{{ route('admin.orders.details', ['id' => $order['id']]) }}">{{ $order['id'] }}</a>
+                                @if ($order->order_type == 'POS')
+                                    <x-k.badge tone="dark" :dot="false">{{ translate('POS') }}</x-k.badge>
+                                @endif
                                 @if ($order->edited_status == 1 && $order?->latestEditHistory?->order_due_payment_status == 'unpaid' && $order?->latestEditHistory?->order_due_payment_method != 'offline_payment' && $order?->latestEditHistory?->order_due_payment_method != 'cash_on_delivery' && $order?->latestEditHistory?->order_due_amount > 0)
                                     <span title="{{ translate('customer_will_pay_due_the_amount') }}" class="k-text-subtle">
                                         <x-k.icon name="alert" :size="14" />
@@ -198,63 +167,51 @@
                             <div class="k-text-subtle">{{ date('h:i A', strtotime($order['created_at'])) }}</div>
                         </td>
 
-<td>
-    @if ($order->is_guest)
-        <strong style="color: #000000 !important;">{{ translate('guest_customer') }}</strong>
-    @elseif ($order->customer_id == 0)
-        <strong style="color: #000000 !important;">{{ translate('Walk-In-Customer') }}</strong>
-    @elseif ($order->customer)
-        <span class="k-row" style="color: #000000 !important;">
-            <x-k.avatar :name="$order->customer['f_name'] . ' ' . $order->customer['l_name']" />
-            <span style="min-inline-size:0; color: #000000 !important;">
-                <a class="k-truncate" 
-                   style="display:block; font-weight:500; color: #000000 !important; text-decoration: none !important;"
-                   href="{{ route('admin.customer.view', ['user_id' => $order->customer['id']]) }}">
-                    {{ $order->customer['f_name'] . ' ' . $order->customer['l_name'] }}
-                </a>
-                @if ($order->customer['phone'])
-                    <a class="k-text-subtle" 
-                       href="tel:{{ $order->customer['phone'] }}" 
-                       style="color: #000000 !important; text-decoration: none !important;">
-                        {{ $order->customer['phone'] }}
-                    </a>
-                @else
-                    <a class="k-text-subtle" 
-                       href="mailto:{{ $order->customer['email'] }}" 
-                       style="color: #000000 !important; text-decoration: none !important;">
-                        {{ $order->customer['email'] }}
-                    </a>
-                @endif
-            </span>
-        </span>
-    @else
-        <x-k.badge tone="danger">{{ translate('Customer_not_found!') }}</x-k.badge>
-    @endif
-</td>
-<td style="color: #000000;">
-    @if (isset($order->seller_id) && isset($order->seller_is))
-        <a class="k-truncate" style="display:block;max-inline-size:220px; color: #000000 !important; text-decoration: none;"
-           href="{{ $order->seller_is == 'seller' && $order->seller?->shop ? route('admin.vendors.view', ['id' => $order->seller->shop->id]) : route('admin.business-settings.inhouse-shop') }}">
-            @if ($order->seller_is == 'seller')
-                {{ $order->seller?->shop?->name ?? translate('Store_not_found') }}
-            @else
-                {{ getInHouseShopConfig(key: 'name') }}
-            @endif
-        </a>
-    @else
-        <span style="color: #000000;">{{ translate('Store_not_found') }}</span>
-    @endif
-</td>
+                        <td>
+                            @if ($order->is_guest)
+                                <strong>{{ translate('guest_customer') }}</strong>
+                            @elseif ($order->customer_id == 0)
+                                <strong>{{ translate('Walk-In-Customer') }}</strong>
+                            @elseif ($order->customer)
+                                <span class="k-row">
+                                    <x-k.avatar :name="$order->customer['f_name'] . ' ' . $order->customer['l_name']" />
+                                    <span class="k-table__who">
+                                        <a class="k-table__key k-truncate" href="{{ route('admin.customer.view', ['user_id' => $order->customer['id']]) }}">
+                                            {{ $order->customer['f_name'] . ' ' . $order->customer['l_name'] }}
+                                        </a>
+                                        @if ($order->customer['phone'])
+                                            <a class="k-text-subtle" dir="ltr" href="tel:{{ $order->customer['phone'] }}">{{ $order->customer['phone'] }}</a>
+                                        @else
+                                            <a class="k-text-subtle" href="mailto:{{ $order->customer['email'] }}">{{ $order->customer['email'] }}</a>
+                                        @endif
+                                    </span>
+                                </span>
+                            @else
+                                <x-k.badge tone="danger">{{ translate('Customer_not_found!') }}</x-k.badge>
+                            @endif
+                        </td>
 
-
-
+                        <td>
+                            @if (isset($order->seller_id) && isset($order->seller_is))
+                                <a class="k-table__shop k-truncate"
+                                   href="{{ $order->seller_is == 'seller' && $order->seller?->shop ? route('admin.vendors.view', ['id' => $order->seller->shop->id]) : route('admin.business-settings.inhouse-shop') }}">
+                                    @if ($order->seller_is == 'seller')
+                                        {{ $order->seller?->shop?->name ?? translate('Store_not_found') }}
+                                    @else
+                                        {{ getInHouseShopConfig(key: 'name') }}
+                                    @endif
+                                </a>
+                            @else
+                                {{ translate('Store_not_found') }}
+                            @endif
+                        </td>
 
                         <td class="k-table__num">
                             <div class="k-num">{{ orderMoney(order: $order, amount: $orderTotalPriceSummary['totalAmount']) }}</div>
                             @if ($order->payment_status == 'paid')
-                                <span class="k-text-subtle" style="color:var(--k-success-text)">{{ translate('paid') }}</span>
+                                <span class="k-table__paid">{{ translate('paid') }}</span>
                             @else
-                                <span class="k-text-subtle" style="color:var(--k-danger-text)">{{ translate('unpaid') }}</span>
+                                <span class="k-table__unpaid">{{ translate('unpaid') }}</span>
                             @endif
                         </td>
 
@@ -336,21 +293,8 @@
     @endif
 @endsection
 
-
-
-
-
-
-
-
-
-
-
-
-
 @push('script')
     <script src="{{ dynamicAsset(path: 'public/assets/back-end/js/admin/order.js') }}"></script>
-    
     <script>
         "use strict";
         (function () {

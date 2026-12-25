@@ -10,10 +10,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/featured_deal.png') }}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('Feature_Deal') }}
-            </h2>
+            </h1>
             @if ($promotionMarkets->mayChangeWhatEveryMarketShares())
             <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#prioritySetModal" >
                 <span data-bs-toggle="tooltip" data-bs-title="Now you can set priority of products.">{{ translate('product_priority_Setup') }}</span>

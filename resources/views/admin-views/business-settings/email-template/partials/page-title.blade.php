@@ -2,9 +2,9 @@
     use App\Enums\EmailTemplateKey;
 @endphp
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
-    <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
+    <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
         {{translate('email_template')}}
-    </h2>
+    </h1>
     <div>
         <div class="dropdown">
             <button class="dropdown-toggle form-control pe-4" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">

@@ -11,10 +11,9 @@
     <div class="content container-fluid">
 
         <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3 mb-sm-20">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/profile_setting.png') }}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('Profile_Information') }}
-            </h2>
+            </h1>
 
             <a class="btn btn-primary px-3 rounded" href="{{ route('admin.dashboard.index') }}">
                 <i class="fi fi-rr-home"></i>

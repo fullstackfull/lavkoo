@@ -6,11 +6,11 @@
     <div class="content container-fluid">
         <div>
             <div class="d-flex flex-wrap gap-3 align-items-center justify-content-end mb-20">
-                <h2 class="h1 mb-0 d-flex gap-2 align-items-center flex-grow-1">
+                <h1 class="h1 mb-0 d-flex gap-2 align-items-center flex-grow-1">
                     {{ translate('Product_Gallery') }}
                     <span
                         class="badge text-dark bg-body-secondary fw-semibold rounded-50">{{ $products->total() }}</span>
-                </h2>
+                </h1>
                 <div class="d-flex gap-3 align-items-center gallery-search-filter">
                     <div class="flex-grow-1 min-w-300 min-w-100-mobile">
                         <form action="{{ route('admin.products.product-gallery') }}">

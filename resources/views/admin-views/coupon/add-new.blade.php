@@ -13,10 +13,9 @@
     @endphp
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/coupon_setup.png') }}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{translate('coupon_setup')}}
-            </h2>
+            </h1>
         </div>
 
         <div class="row">
@@ -179,11 +178,11 @@
 
                     <x-slot:tabs>
                         <a class="k-tab" href="{{ route('admin.coupon.add', ['searchValue' => request('searchValue')]) }}"
-                           aria-selected="{{ request()->filled('status') ? 'false' : 'true' }}">{{ translate('all') }}</a>
+                           aria-current="{{ request()->filled('status') ? 'false' : 'true' }}">{{ translate('all') }}</a>
                         <a class="k-tab" href="{{ route('admin.coupon.add', ['status' => 1, 'searchValue' => request('searchValue')]) }}"
-                           aria-selected="{{ request('status') === '1' ? 'true' : 'false' }}">{{ translate('active') }}</a>
+                           aria-current="{{ request('status') === '1' ? 'true' : 'false' }}">{{ translate('active') }}</a>
                         <a class="k-tab" href="{{ route('admin.coupon.add', ['status' => 0, 'searchValue' => request('searchValue')]) }}"
-                           aria-selected="{{ request('status') === '0' ? 'true' : 'false' }}">{{ translate('Disabled') }}</a>
+                           aria-current="{{ request('status') === '0' ? 'true' : 'false' }}">{{ translate('Disabled') }}</a>
                     </x-slot:tabs>
 
                     <x-slot:bulk>

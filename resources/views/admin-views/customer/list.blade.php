@@ -31,9 +31,9 @@
 
         {{-- Filters stay an ordinary GET form so a filtered view remains shareable
              and bookmarkable — the same contract the data-view's search uses. --}}
-        <x-k.card style="margin-block-end:var(--k-size-4)">
+        <x-k.card class="k-strip">
             <form action="{{ url()->current() }}" method="GET">
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--k-size-4)">
+                <div class="k-strip__fields">
                     <x-k.field :label="translate('Order_Date')" name="order_date">
                         <input type="text" id="order_date" name="order_date"
                                class="k-input js-daterangepicker-with-range cursor-pointer"
@@ -65,14 +65,13 @@
                         </select>
                     </x-k.field>
 
-                    <x-k.field :label="translate('Choose_First')" name="choose_first"
-                               :hint="translate('Ex') . ' : 100'">
+                    <x-k.field :label="translate('Choose_First')" name="choose_first">
                         <input type="number" id="choose_first" class="k-input" min="1"
                                value="{{ requestString('choose_first') }}" name="choose_first"
                                placeholder="{{ translate('Ex') }} : 100">
                     </x-k.field>
 
-                    <div class="k-row" style="align-items:flex-end;gap:var(--k-size-2)">
+                    <div class="k-strip__go">
                         <x-k.button variant="primary" type="submit">{{ translate('Filter') }}</x-k.button>
                         <x-k.button variant="ghost" :href="route('admin.customer.list')">{{ translate('reset') }}</x-k.button>
                     </div>

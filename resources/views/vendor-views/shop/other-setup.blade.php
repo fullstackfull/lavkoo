@@ -11,9 +11,9 @@ $freeDeliveryResponsibility = getWebConfig(name: 'free_delivery_responsibility')
 
 @section('content')
     <div class="content container-fluid">
-        <h2 class="h1 mb-0 text-capitalize d-flex mb-3">
+        <h1 class="h1 mb-0 text-capitalize d-flex mb-3">
             {{ translate('Other_Setup') }}
-        </h2>
+        </h1>
 
         @include('vendor-views.shop.inline-menu')
 

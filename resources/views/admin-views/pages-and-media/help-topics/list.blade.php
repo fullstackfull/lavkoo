@@ -5,10 +5,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img src="{{dynamicAsset(path: 'public/assets/new/back-end/img/Pages.png')}}" width="20" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{translate('pages')}}
-            </h2>
+            </h1>
         </div>
         @include('admin-views.pages-and-media._pages-and-media-inline-menu')
 

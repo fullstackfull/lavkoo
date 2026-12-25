@@ -6,10 +6,9 @@
     <div class="content container-fluid">
 
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex gap-2 text-capitalize">
-                <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/most-demanded.png') }}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex gap-2 text-capitalize">
                 {{ translate('edit_most_demanded') }}
-            </h2>
+            </h1>
         </div>
 
         <div class="row mb-3">

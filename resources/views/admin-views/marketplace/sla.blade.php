@@ -8,7 +8,7 @@
     <div class="content container-fluid">
         <div class="mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
             <div>
-                <h2 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-shield-exclamation"></i> {{ translate('seller_sla') }}</h2>
+                <h1 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-shield-exclamation"></i> {{ translate('seller_sla') }}</h1>
                 <p class="mb-0 fs-12">{{ translate('policy_thresholds_over_the_scorecard_metrics_with_a_breach_ledger') }}.</p>
             </div>
             <div class="d-flex align-items-center gap-2">

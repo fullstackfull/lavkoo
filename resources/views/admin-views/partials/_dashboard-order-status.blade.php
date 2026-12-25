@@ -1,124 +1,27 @@
-<div class="col-12 col-md-6 col-xl-3">
-    <a class="business-analytics border card" href="{{ route('admin.orders.list', ['all']) }}">
-        <h4 class="business-analytics__subtitle">{{ translate('total_Order') }}</h4>
-        <h3 class="h2">{{ $data['order'] }}</h3>
-        <img  src="{{ dynamicAsset(path: 'public/assets/back-end/img/all-orders.png') }}" width="30" height="30" class="position-absolute end-3 top-3" alt="">
-    </a>
+@php
+    $ordersIn = fn (string $status): string => route('admin.orders.list', [$status]);
+@endphp
+<div class="k-stats k-overview__totals">
+    <x-k.stat :label="translate('total_Order')" :value="$data['order']" icon="orders" :href="$ordersIn('all')" />
+    <x-k.stat :label="translate('total_Stores')" :value="$data['store']" icon="store" :href="route('admin.vendors.vendor-list')" />
+    <x-k.stat :label="translate('Total_Products')" :value="$data['product']" icon="catalog" />
+    <x-k.stat :label="translate('Total_Customers')" :value="$data['customer']" icon="customers" :href="route('admin.customer.list')" />
 </div>
-<div class="col-12 col-md-6 col-xl-3">
-    <a class="business-analytics border get-view-by-onclick card" href="{{ route('admin.vendors.vendor-list') }}">
-        <h4>{{ translate('total_Stores') }}</h4>
-        <h3 class="h2">{{ $data['store'] }}</h3>
-        <img width="30" src="{{ dynamicAsset(path: 'public/assets/back-end/img/total-stores.png') }}" class="position-absolute end-3 top-3" alt="">
-    </a>
-</div>
-<div class="col-12 col-md-6 col-xl-3">
-    <a class="business-analytics border card">
-        <h4 class="business-analytics__subtitle">{{ translate('Total_Products') }}</h4>
-        <h3 class="h2">{{ $data['product'] }}</h3>
-        <img width="30" src="{{ dynamicAsset(path: 'public/assets/back-end/img/total-product.png') }}" class="position-absolute end-3 top-3" alt="">
-    </a>
-</div>
-<div class="col-12 col-md-6 col-xl-3">
-    <a class="business-analytics border card" href="{{ route('admin.customer.list') }}">
-        <h4 class="business-analytics__subtitle">{{ translate('Total_Customers') }}</h4>
-        <h3 class="h2">{{ $data['customer'] }}</h3>
-        <img width="30" src="{{ dynamicAsset(path: 'public/assets/back-end/img/total-customer.png') }}" class="position-absolute end-3 top-3" alt="">
-    </a>
-</div>
-
-<div class="col-12 col-md-6 col-xl-3">
-    <a class="d-flex gap-3 align-items-center justify-content-between p-20 bg-section rounded" href="{{ route('admin.orders.list',['pending'])}}">
-        <div class="d-flex gap-3 align-items-center">
-            <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/pending.png') }}" alt="">
-            <h4 class="mb-0">{{ translate('Pending') }}</h4>
-        </div>
-        <span class="h3 mb-0">
-            {{ $data['pending']}}
-        </span>
-    </a>
-</div>
-
-<div class="col-12 col-md-6 col-xl-3">
-    <a class="d-flex gap-3 align-items-center justify-content-between p-20 bg-section rounded order-stats_confirmed" href="{{ route('admin.orders.list',['confirmed'])}}">
-        <div class="d-flex gap-3 align-items-center">
-            <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/confirmed.png') }}" alt="">
-            <h4 class="mb-0">{{ translate('Confirmed') }}</h4>
-        </div>
-        <span class="h3 mb-0">
-            {{ $data['confirmed']}}
-        </span>
-    </a>
-</div>
-
-<div class="col-12 col-md-6 col-xl-3">
-    <a class="d-flex gap-3 align-items-center justify-content-between p-20 bg-section rounded order-stats_packaging" href="{{ route('admin.orders.list',['processing'])}}">
-        <div class="d-flex gap-3 align-items-center">
-            <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/packaging.png') }}" alt="">
-            <h4 class="mb-0">{{ translate('Packaging') }}</h4>
-        </div>
-        <span class="h3 mb-0">
-            {{ $data['processing']}}
-        </span>
-    </a>
-</div>
-
-<div class="col-12 col-md-6 col-xl-3">
-    <a class="d-flex gap-3 align-items-center justify-content-between p-20 bg-section rounded order-stats_out-for-delivery" href="{{ route('admin.orders.list',['out_for_delivery'])}}">
-        <div class="d-flex gap-3 align-items-center">
-            <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/out-of-delivery.png') }}" alt="">
-            <h4 class="mb-0">{{ translate('Out_For_Delivery') }}</h4>
-        </div>
-        <span class="h3 mb-0">
-            {{ $data['out_for_delivery']}}
-        </span>
-    </a>
-</div>
-
-<div class="col-12 col-md-6 col-xl-3">
-    <div class="d-flex gap-3 align-items-center justify-content-between p-20 bg-section rounded order-stats_delivered cursor-pointer get-view-by-onclick" data-link="{{ route('admin.orders.list',['delivered'])}}">
-        <div class="d-flex gap-3 align-items-center">
-            <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/delivered.png') }}" alt="">
-            <h4 class="mb-0">{{ translate('Delivered') }}</h4>
-        </div>
-        <span class="h3 mb-0">
-            {{ $data['delivered'] }}
-        </span>
-    </div>
-</div>
-
-<div class="col-12 col-md-6 col-xl-3">
-    <div class="d-flex gap-3 align-items-center justify-content-between p-20 bg-section rounded order-stats_canceled cursor-pointer get-view-by-onclick" data-link="{{ route('admin.orders.list',['canceled'])}}">
-        <div class="d-flex gap-3 align-items-center">
-            <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/canceled.png') }}" alt="">
-            <h4 class="mb-0">{{ translate('Canceled') }}</h4>
-        </div>
-        <span class="h3 mb-0">
-            {{ $data['canceled'] }}
-        </span>
-    </div>
-</div>
-
-<div class="col-12 col-md-6 col-xl-3">
-    <div class="d-flex gap-3 align-items-center justify-content-between p-20 bg-section rounded order-stats_returned cursor-pointer get-view-by-onclick" data-link="{{ route('admin.orders.list',['returned'])}}">
-        <div class="d-flex gap-3 align-items-center">
-            <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/returned.png') }}" alt="">
-            <h4 class="mb-0">{{ translate('Returned') }}</h4>
-        </div>
-        <span class="h3 mb-0">
-            {{ $data['returned'] }}
-        </span>
-    </div>
-</div>
-
-<div class="col-12 col-md-6 col-xl-3">
-    <div class="d-flex gap-3 align-items-center justify-content-between p-20 bg-section rounded order-stats_failed cursor-pointer get-view-by-onclick" data-link="{{ route('admin.orders.list',['failed'])}}">
-        <div class="d-flex gap-3 align-items-center">
-            <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/failed-to-deliver.png') }}" alt="">
-            <h4 class="mb-0">{{ translate('Failed_To_Delivery') }}</h4>
-        </div>
-        <span class="h3 mb-0">
-            {{ $data['failed'] }}
-        </span>
-    </div>
-</div>
+<x-k.journey :title="translate('where_the_orders_are')"
+             :steps="[
+                 ['label' => translate('Pending'), 'count' => $data['pending'], 'href' => $ordersIn('pending')],
+                 ['label' => translate('Confirmed'), 'count' => $data['confirmed'], 'href' => $ordersIn('confirmed')],
+                 ['label' => translate('Packaging'), 'count' => $data['processing'], 'href' => $ordersIn('processing')],
+                 ['label' => translate('Out_For_Delivery'), 'count' => $data['out_for_delivery'], 'href' => $ordersIn('out_for_delivery')],
+                 ['label' => translate('Delivered'), 'count' => $data['delivered'], 'href' => $ordersIn('delivered')],
+             ]"
+             :exits="[
+                 ['label' => translate('Canceled'), 'count' => $data['canceled'], 'href' => $ordersIn('canceled')],
+                 ['label' => translate('Returned'), 'count' => $data['returned'], 'href' => $ordersIn('returned')],
+                 ['label' => translate('Failed_To_Delivery'), 'count' => $data['failed'], 'href' => $ordersIn('failed')],
+             ]" />
+<x-k.attention :items="[
+    ['count' => $data['failed'], 'text' => translate('deliveries_failed'), 'href' => $ordersIn('failed'), 'tone' => 'danger'],
+    ['count' => $data['pending'], 'text' => translate('orders_wait_to_be_confirmed'), 'href' => $ordersIn('pending')],
+    ['count' => $data['confirmed'], 'text' => translate('confirmed_orders_are_not_packed_yet'), 'href' => $ordersIn('confirmed')],
+]" />

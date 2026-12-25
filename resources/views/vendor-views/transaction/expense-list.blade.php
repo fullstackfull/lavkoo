@@ -3,15 +3,14 @@
 @section('content')
     <div class="content container-fluid ">
         <div class="mb-4">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/order_report.png') }}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{translate('transaction_report')}}
-            </h2>
+            </h1>
         </div>
 
         @include('vendor-views.transaction.transaction-report-inline-menu')
 
-        <div class="card mb-2">
+        <div class="card k-report-filter">
             <div class="card-body">
                 <form action="#" id="form-data" method="GET">
                     <h4 class="mb-3">{{translate('filter_Data')}}</h4>
@@ -50,9 +49,9 @@
             </div>
         </div>
 
-        <div class="store-report-content mb-2">
-            <div class="left-content expense--content">
-                <div class="left-content-card">
+        <div class="k-report">
+            <div class="k-report__figures">
+                <div class="card card-body">
                     <img src="{{dynamicAsset(path: 'public/assets/back-end/img/expense.svg')}}" alt="">
                     <div class="info">
                         @foreach($expense_blocks as $block)<h4 class="subtitle">{{ orderMoney(order: $block, amount: $block['totals']['total_expense']) }}</h4>@if(count($expense_blocks) > 1)<div class="fs-12 text-muted">{{ orderCurrencyCode(order: $block) }}</div>@endif
@@ -67,7 +66,7 @@
                         </h6>
                     </div>
                 </div>
-                <div class="left-content-card">
+                <div class="card card-body">
                     <img src="{{dynamicAsset(path: 'public/assets/back-end/img/free-delivery.svg')}}" alt="">
                     <div class="info">
                         @foreach($expense_blocks as $block)<h4 class="subtitle">{{ orderMoney(order: $block, amount: $block['totals']['free_delivery']) }}</h4>@if(count($expense_blocks) > 1)<div class="fs-12 text-muted">{{ orderCurrencyCode(order: $block) }}</div>@endif
@@ -75,7 +74,7 @@
                         @endforeach<h6 class="subtext">{{translate('free_Delivery')}}</h6>
                     </div>
                 </div>
-                <div class="left-content-card">
+                <div class="card card-body">
                     <img src="{{dynamicAsset(path: 'public/assets/back-end/img/coupon-discount.svg')}}" alt="">
                     <div class="info">
                         @foreach($expense_blocks as $block)<h4 class="subtitle">{{ orderMoney(order: $block, amount: $block['totals']['coupon_discount']) }}</h4>@if(count($expense_blocks) > 1)<div class="fs-12 text-muted">{{ orderCurrencyCode(order: $block) }}</div>@endif
@@ -94,7 +93,7 @@
             @foreach($expense_transaction_chart['discount_amount'] as $amount)
                 @php($chartVal[] = usdToDefaultCurrency(amount: $amount))
             @endforeach
-            <div class="center-chart-area">
+            <div class="k-report__chart">
                 @include('layouts.vendor.partials._apexcharts',['title'=>'expense_Statistics','statisticsValue'=>$chartVal,'label'=> $chartDataExpenseTransactionLabel,'statisticsTitle'=>'total_expense_amount'])
             </div>
         </div>

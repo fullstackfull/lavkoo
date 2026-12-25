@@ -5,10 +5,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 text-capitalize mb-1 d-flex gap-2 align-items-center">
-                <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/inhouse-product-list.png') }}" alt="">
+            <h1 class="h1 text-capitalize mb-1 d-flex gap-2 align-items-center">
                 {{ translate('update_product') }}
-            </h2>
+            </h1>
         </div>
 
         <div class="row mt-20">

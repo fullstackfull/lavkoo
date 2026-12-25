@@ -6,7 +6,7 @@
     <div class="content container-fluid">
         <div class="mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
             <div>
-                <h2 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-balance-scale-right"></i> {{ translate('financial_reconciliation') }}</h2>
+                <h1 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-balance-scale-right"></i> {{ translate('financial_reconciliation') }}</h1>
                 <p class="mb-0 fs-12">{{ translate('integrity_checks_over_the_ledger_commissions_and_settlements') }}.</p>
             </div>
             <span class="k-badge k-badge--{{ $clean ? 'success' : 'danger' }} fs-14 px-3 py-2">

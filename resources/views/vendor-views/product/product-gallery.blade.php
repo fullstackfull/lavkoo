@@ -7,10 +7,9 @@
         <div>
             <div class="d-flex flex-wrap gap-3 align-items-center justify-content-end mb-20">
                 <div class="mb-0 d-flex gap-2 align-items-center flex-grow-1">
-                    <h2 class="h1 mb-0">
-                        <img src="{{dynamicAsset(path: 'public/assets/back-end/img/all-orders.png')}}" class="mb-1 me-1" alt="">
+                    <h1 class="h1 mb-0">
                         {{translate('product_gallery')}}
-                    </h2>
+                    </h1>
                     <span class="badge badge-soft-dark radius-50 fz-14">{{$products->total()}}</span>
                 </div>
                 <div class="d-flex gap-3 align-items-center gallery-search-filter">

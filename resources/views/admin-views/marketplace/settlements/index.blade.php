@@ -12,10 +12,10 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2">
                 <i class="fi fi-rr-coins"></i>
                 {{ translate('vendor_settlements') }}
-            </h2>
+            </h1>
             <p class="mb-0 fs-12">{{ translate('every_figure_here_comes_from_the_vendor_ledger_and_nothing_is_paid_without_approval') }}</p>
         </div>
 

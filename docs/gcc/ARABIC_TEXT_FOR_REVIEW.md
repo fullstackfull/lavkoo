@@ -1662,14 +1662,14 @@ merged, so its lines stand in the merged part above and on this list no longer.
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-3622 lines in 2 pull requests.
+3676 lines in 2 pull requests.
 
 Pull request 264's head was read from `HEAD` (c97e56b0b) in this run rather than from the remote ref, which is what a line adds to this list before it is pushed.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 264 | 3550 | LAVKOO Signature Glass and Theme Studio 2.0 |
+| 264 | 3604 | LAVKOO Signature Glass and Theme Studio 2.0 |
 
 ## PR 220
 
@@ -5300,6 +5300,60 @@ Pull request 264's head was read from `HEAD` (c97e56b0b) in this run rather than
 | `resources/lang/sa/new-messages.php` | `Category_Banner` | بانر القسم |
 | `resources/lang/sa/new-messages.php` | `Theme_Banner` | بانر التصميم |
 | `resources/lang/sa/new-messages.php` | `Your_Order_Has_been_placed_successfully,_and_your_account_has_been_created_using_your_information` | تم استلام طلبك بنجاح، وأُنشئ حسابك بالبيانات التي أدخلتها. |
+| `resources/lang/sa/new-messages.php` | `find_a_page` | ابحث عن صفحة |
+| `resources/lang/sa/new-messages.php` | `no_page_of_the_menu_has_that_name` | لا توجد صفحة في القائمة بهذا الاسم |
+| `resources/lang/sa/new-messages.php` | `where_the_orders_are` | أين وصلت الطلبات |
+| `resources/lang/sa/new-messages.php` | `deliveries_failed` | طلبات تعذّر توصيلها |
+| `resources/lang/sa/new-messages.php` | `orders_wait_to_be_confirmed` | طلبات تنتظر التأكيد |
+| `resources/lang/sa/new-messages.php` | `confirmed_orders_are_not_packed_yet` | طلبات مؤكدة لم تُجهَّز بعد |
+| `resources/lang/sa/new-messages.php` | `needs_your_attention` | يحتاج إلى متابعتك |
+| `resources/lang/sa/new-messages.php` | `nothing_is_waiting_for_you_in_this_period` | لا شيء بانتظارك في هذه الفترة |
+| `resources/lang/sa/new-messages.php` | `on_this_page` | في هذه الصفحة |
+| `resources/lang/sa/new-messages.php` | `every_shop_every_order_one_place` | كل المتاجر وكل الطلبات في مكان واحد |
+| `resources/lang/sa/new-messages.php` | `your_orders_products_and_payouts_in_one_place` | طلباتك ومنتجاتك ومستحقاتك في مكان واحد |
+| `resources/lang/sa/new-messages.php` | `sign_in_to_run_your_shop` | سجّل الدخول لإدارة متجرك |
+| `resources/lang/sa/new-messages.php` | `sign_in_to_run_the_stores` | سجّل الدخول لإدارة المتاجر |
+| `resources/lang/sa/new-messages.php` | `choose_a_new_password_for_your_shop_account` | اختر كلمة مرور جديدة لحساب متجرك |
+| `resources/lang/sa/new-messages.php` | `write_the_new_password` | اكتب كلمة المرور الجديدة |
+| `resources/lang/sa/new-messages.php` | `text_format` | تنسيق النص |
+| `resources/lang/sa/new-messages.php` | `chart` | رسم بياني |
+| `resources/lang/sa/new-messages.php` | `highest` | الأعلى |
+| `resources/lang/ae/new-messages.php` | `find_a_page` | ابحث عن صفحة |
+| `resources/lang/ae/new-messages.php` | `no_page_of_the_menu_has_that_name` | لا توجد صفحة في القائمة بهذا الاسم |
+| `resources/lang/ae/new-messages.php` | `where_the_orders_are` | أين وصلت الطلبات |
+| `resources/lang/ae/new-messages.php` | `deliveries_failed` | طلبات تعذّر توصيلها |
+| `resources/lang/ae/new-messages.php` | `orders_wait_to_be_confirmed` | طلبات تنتظر التأكيد |
+| `resources/lang/ae/new-messages.php` | `confirmed_orders_are_not_packed_yet` | طلبات مؤكدة لم تُجهَّز بعد |
+| `resources/lang/ae/new-messages.php` | `needs_your_attention` | يحتاج إلى متابعتك |
+| `resources/lang/ae/new-messages.php` | `nothing_is_waiting_for_you_in_this_period` | لا شيء بانتظارك في هذه الفترة |
+| `resources/lang/ae/new-messages.php` | `on_this_page` | في هذه الصفحة |
+| `resources/lang/ae/new-messages.php` | `every_shop_every_order_one_place` | كل المتاجر وكل الطلبات في مكان واحد |
+| `resources/lang/ae/new-messages.php` | `your_orders_products_and_payouts_in_one_place` | طلباتك ومنتجاتك ومستحقاتك في مكان واحد |
+| `resources/lang/ae/new-messages.php` | `sign_in_to_run_your_shop` | سجّل الدخول لإدارة متجرك |
+| `resources/lang/ae/new-messages.php` | `sign_in_to_run_the_stores` | سجّل الدخول لإدارة المتاجر |
+| `resources/lang/ae/new-messages.php` | `choose_a_new_password_for_your_shop_account` | اختر كلمة مرور جديدة لحساب متجرك |
+| `resources/lang/ae/new-messages.php` | `write_the_new_password` | اكتب كلمة المرور الجديدة |
+| `resources/lang/ae/new-messages.php` | `text_format` | تنسيق النص |
+| `resources/lang/ae/new-messages.php` | `chart` | رسم بياني |
+| `resources/lang/ae/new-messages.php` | `highest` | الأعلى |
+| `resources/lang/ks/new-messages.php` | `find_a_page` | ابحث عن صفحة |
+| `resources/lang/ks/new-messages.php` | `no_page_of_the_menu_has_that_name` | لا توجد صفحة في القائمة بهذا الاسم |
+| `resources/lang/ks/new-messages.php` | `where_the_orders_are` | أين وصلت الطلبات |
+| `resources/lang/ks/new-messages.php` | `deliveries_failed` | طلبات تعذّر توصيلها |
+| `resources/lang/ks/new-messages.php` | `orders_wait_to_be_confirmed` | طلبات تنتظر التأكيد |
+| `resources/lang/ks/new-messages.php` | `confirmed_orders_are_not_packed_yet` | طلبات مؤكدة لم تُجهَّز بعد |
+| `resources/lang/ks/new-messages.php` | `needs_your_attention` | يحتاج إلى متابعتك |
+| `resources/lang/ks/new-messages.php` | `nothing_is_waiting_for_you_in_this_period` | لا شيء بانتظارك في هذه الفترة |
+| `resources/lang/ks/new-messages.php` | `on_this_page` | في هذه الصفحة |
+| `resources/lang/ks/new-messages.php` | `every_shop_every_order_one_place` | كل المتاجر وكل الطلبات في مكان واحد |
+| `resources/lang/ks/new-messages.php` | `your_orders_products_and_payouts_in_one_place` | طلباتك ومنتجاتك ومستحقاتك في مكان واحد |
+| `resources/lang/ks/new-messages.php` | `sign_in_to_run_your_shop` | سجّل الدخول لإدارة متجرك |
+| `resources/lang/ks/new-messages.php` | `sign_in_to_run_the_stores` | سجّل الدخول لإدارة المتاجر |
+| `resources/lang/ks/new-messages.php` | `choose_a_new_password_for_your_shop_account` | اختر كلمة مرور جديدة لحساب متجرك |
+| `resources/lang/ks/new-messages.php` | `write_the_new_password` | اكتب كلمة المرور الجديدة |
+| `resources/lang/ks/new-messages.php` | `text_format` | تنسيق النص |
+| `resources/lang/ks/new-messages.php` | `chart` | رسم بياني |
+| `resources/lang/ks/new-messages.php` | `highest` | الأعلى |
 
 Two texts of this pull request stand in the code and not in `resources/lang`, where the tool does not look, so they are written here by hand: the first screen a design begins with.
 

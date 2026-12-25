@@ -7,10 +7,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex gap-2 align-items-center">
-                <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/seller_sale.png')}}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex gap-2 align-items-center">
                 {{translate('product_Report')}}
-            </h2>
+            </h1>
         </div>
 
         @include('admin-views.report.product-report-inline-menu')

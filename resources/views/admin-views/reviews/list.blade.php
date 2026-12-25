@@ -5,11 +5,10 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex gap-2 align-items-center">
-                <img width="20" src="{{dynamicAsset(path: 'public/assets/back-end/img/customer_review.png')}}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex gap-2 align-items-center">
                 {{translate('customer_reviews')}}
                 <span class="badge badge-info text-bg-info">{{ $reviews->total() }}</span>
-            </h2>
+            </h1>
         </div>
 
         @php($reviewFilterActive = request('product_id') || request('customer_id') || request('status') || request('from') || request('to'))

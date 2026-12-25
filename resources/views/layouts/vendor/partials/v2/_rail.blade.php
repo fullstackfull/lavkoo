@@ -12,6 +12,9 @@
 @endphp
 
 <aside class="v2-rail">
+    <a class="v2-rail-mark" href="{{ route('vendor.dashboard.index') }}" aria-label="{{ translate('dashboard') }}">
+        <img src="{{ dynamicAsset(path: 'public/assets/lavkoo/brand/lavkoo-monogram-ivory.svg') }}" alt="" width="44" height="24">
+    </a>
     <div class="v2-rail-items">
         {{-- HOME (Dashboard + POS) --}}
         <button class="v2-rail-btn" type="button" data-section="home" data-label="{{ translate('home') }}" aria-label="{{ translate('home') }}">
@@ -19,6 +22,7 @@
                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-8.5Z"/>
             </svg>
+            <span class="v2-rail-label">{{ translate('home') }}</span>
         </button>
 
         {{-- CATALOG (Products + Product Reviews) — sits directly under Home,
@@ -29,6 +33,7 @@
                 <path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/>
                 <path d="M3 7.5 12 12l9-4.5M12 12v9"/>
             </svg>
+            <span class="v2-rail-label">{{ translate('catalog') }}</span>
         </button>
 
         {{-- ORDERS (Orders + Refund Requests) --}}
@@ -38,6 +43,7 @@
                 <path d="M6 8h12l-1 11.2a1 1 0 0 1-1 .8H8a1 1 0 0 1-1-.8L6 8Z"/>
                 <path d="M9 8V6a3 3 0 0 1 6 0v2"/>
             </svg>
+            <span class="v2-rail-label">{{ translate('orders') }}</span>
         </button>
 
         @if ($v2HasAuction)
@@ -49,6 +55,7 @@
                     <path d="m9 10-6 6 2 2 6-6"/>
                     <path d="M4 20h10"/>
                 </svg>
+                <span class="v2-rail-label">{{ translate('Auction_Management') }}</span>
             </button>
         @endif
 
@@ -60,6 +67,7 @@
                 <path d="M16 9v6"/>
                 <path d="M7 15v2a2 2 0 0 0 4 0v-1"/>
             </svg>
+            <span class="v2-rail-label">{{ translate('marketing') }}</span>
         </button>
 
         {{-- REPORTS --}}
@@ -69,6 +77,7 @@
                 <path d="M5 20V11M11 20V5M17 20v-6"/>
                 <path d="M3 20h18"/>
             </svg>
+            <span class="v2-rail-label">{{ translate('reports') }}</span>
         </button>
 
         {{-- PEOPLE (Delivery Man + Support) — merged single rail entry,
@@ -81,6 +90,7 @@
                 <circle cx="17" cy="10" r="2.5"/>
                 <path d="M15 20c.4-2.2 2-3.5 4-3.5s3.6 1.3 4 3.5"/>
             </svg>
+            <span class="v2-rail-label">{{ translate('people') }}</span>
         </button>
 
         {{-- SETTINGS (Shipping, Withdraws, Bank, Shop) — last rail entry,
@@ -93,6 +103,7 @@
                 <circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/>
                 <circle cx="7"  cy="17" r="2" fill="currentColor" stroke="none"/>
             </svg>
+            <span class="v2-rail-label">{{ translate('settings') }}</span>
         </button>
     </div>
 

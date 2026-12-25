@@ -72,8 +72,8 @@
                         @if($orders->count()>0)
                             <div class="row g-3">
                                 @foreach($orders as $order)
-                                    <div class="col-md-6">
-                                        <div class="cus-shadow rounded-8 p-xl-3 p-2">
+                                    <div class="col-12">
+                                        <div class="lk-order-row">
                                             <div class="media-order">
                                                 <a href="{{ route('account-order-details', ['id'=>$order->id]) }}"
                                                    class="d-block position-relative w-70px border rounded h-70px min-w-60px">
@@ -143,48 +143,6 @@
                                                                 @endif
                                                             </div>
                                                         </div>
-                                                        <div class="btn-group myorder-dropdown">
-                                                            <button class="btn p-0 bg-transparent m-0 outline-0"
-                                                                    type="button" data-toggle="dropdown"
-                                                                    aria-expanded="false">
-                                                                <i class="fi fi-rr-menu-dots-vertical fs-14"></i>
-                                                            </button>
-                                                            <ul class="dropdown-menu dropdown-menu-right p-2">
-                                                                <li>
-                                                                    <div class="dropdown-item w-100">
-                                                                        <a class="d-flex align-items-center justify-content-between w-100 fs-14 gap-2"
-                                                                           href="{{route('generate-invoice',[$order->id]) }}"
-                                                                           title="{{ translate('download_invoice') }}">
-                                                                            {{ translate('Download Invoice') }} <i
-                                                                                class="fi fi-rr-download web-text-primary"></i>
-                                                                        </a>
-                                                                    </div>
-                                                                </li>
-                                                                <li>
-                                                                    <div class="dropdown-item w-100">
-                                                                        <a class="d-flex align-items-center justify-content-between w-100 fs-14 gap-2"
-                                                                           href="{{ route('account-order-details', ['id'=>$order->id]) }}"
-                                                                           title="{{ translate('view_order_details') }}">
-                                                                            {{ translate('View Order Details') }} <i
-                                                                                class="fa fa-eye web-text-primary"></i>
-                                                                        </a>
-                                                                    </div>
-                                                                </li>
-                                                                @if($order->edited_status == 1 && $order?->latestEditHistory?->order_due_payment_status == 'unpaid' && $order?->latestEditHistory?->order_due_payment_method != "offline_payment" && $order?->latestEditHistory?->order_due_payment_method != "cash_on_delivery" && $order?->latestEditHistory?->order_due_amount > 0)
-                                                                    <li>
-                                                                        <button
-                                                                            class="dropdown-item d-flex align-items-center justify-content-between fs-14 gap-2"
-                                                                            type="button"
-                                                                            title="{{ translate('view_order_details') }}"
-                                                                            data-toggle="modal"
-                                                                            data-target="#choosePaymentMethodModal-{{ $order->id }}">
-                                                                            {{ translate('Pay Due') }}
-                                                                            <i class="bi bi-eye-fill"></i>
-                                                                        </button>
-                                                                    </li>
-                                                                @endif
-                                                            </ul>
-                                                        </div>
                                                     </div>
                                                     <span class="fs-12 font-weight-medium">
                                                         <span class="text-dark fw-semibold">
@@ -203,6 +161,21 @@
                                                         </div>
                                                     </div>
                                                 </div>
+                                            </div>
+                                            @include('web-views.partials._order-progress', ['order' => $order])
+                                            <div class="lk-order-row__do">
+                                                <a class="btn btn--primary" href="{{ route('account-order-details', ['id' => $order->id]) }}">
+                                                    {{ translate('View Order Details') }}
+                                                </a>
+                                                <a class="btn btn-outline-primary" href="{{ route('generate-invoice', [$order->id]) }}">
+                                                    <i class="fi fi-rr-download"></i> {{ translate('Download Invoice') }}
+                                                </a>
+                                                @if($order->edited_status == 1 && $order?->latestEditHistory?->order_due_payment_status == 'unpaid' && $order?->latestEditHistory?->order_due_payment_method != "offline_payment" && $order?->latestEditHistory?->order_due_payment_method != "cash_on_delivery" && $order?->latestEditHistory?->order_due_amount > 0)
+                                                    <button type="button" class="btn btn-outline-primary" data-toggle="modal"
+                                                            data-target="#choosePaymentMethodModal-{{ $order->id }}">
+                                                        {{ translate('Pay Due') }}
+                                                    </button>
+                                                @endif
                                             </div>
                                         </div>
                                     </div>

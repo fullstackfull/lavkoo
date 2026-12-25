@@ -6,10 +6,9 @@
     <div class="content container-fluid">
 
         <div class="mb-4">
-            <h2 class="h1 mb-1 text-capitalize d-flex gap-2">
-                <img src="{{dynamicAsset(path: 'public/assets/back-end/img/bulk-import.png')}}" alt="">
+            <h1 class="h1 mb-1 text-capitalize d-flex gap-2">
                 {{translate('Bulk_Import')}}
-            </h2>
+            </h1>
         </div>
 
         <div class="card mb-20">

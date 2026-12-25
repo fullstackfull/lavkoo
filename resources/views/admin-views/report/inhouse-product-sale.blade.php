@@ -7,10 +7,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/inhouse_sale.png')}}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{translate('inhouse_sale')}}
-            </h2>
+            </h1>
         </div>
 
         {{-- The category filter submits itself; the table sits on the data-view. --}}

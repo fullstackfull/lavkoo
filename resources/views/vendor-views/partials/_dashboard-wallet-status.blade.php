@@ -1,107 +1,15 @@
-<div class="col-xl-4">
-    <!-- Card -->
-    <div class="card h-100 d-flex justify-content-center align-items-center">
-        <div class="card-body d-flex flex-column gap-10 align-items-center justify-content-center">
-            <img width="48" class="mb-2" src="{{ dynamicAsset(path: 'public/assets/back-end/img/withdraw.png') }}" alt="">
-            <h3 class="for-card-count mb-0 fz-24">
-                {{ $walletMoney->written(amount: $dashboardData['totalEarning']) }}
-            </h3>
-            <div class="font-weight-bold text-capitalize mb-30">
-                {{ translate('withdrawable_balance') }}
-            </div>
-            <a href="javascript:"
-               class="btn btn--primary px-4 w-100"
-               data-toggle="modal" data-target="#balance-modal">
-                {{ translate('withdraw') }}
-            </a>
-        </div>
-    </div>
-</div>
-<div class="col-xl-8">
-    <div class="row g-2">
-        <div class="col-md-6">
-            <div class="card card-body h-100 justify-content-center">
-                <div class="d-flex gap-2 justify-content-between align-items-center">
-                    <div class="d-flex flex-column align-items-start">
-                        <h3 class="mb-1 fz-24">
-                            {{ $walletMoney->written(amount: $dashboardData['pendingWithdraw']) }}
-                        </h3>
-                        <div class="text-capitalize mb-0">{{ translate('pending_Withdraw') }}</div>
-                    </div>
-                    <div>
-                        <img width="40" class="mb-2" src="{{ dynamicAsset(path: 'public/assets/back-end/img/pw.png') }}"
-                             alt="">
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-6">
-            <div class="card card-body h-100 justify-content-center">
-                <div class="d-flex gap-2 justify-content-between align-items-center">
-                    <div class="d-flex flex-column align-items-start">
-                        <h3 class="mb-1 fz-24">{{ $walletMoney->written(amount: $dashboardData['adminCommission']) }}</h3>
-                        <div class="text-capitalize mb-0">{{ translate('total_Commission') }}</div>
-                    </div>
-                    <div>
-                        <img width="40" src="{{ dynamicAsset(path: 'public/assets/back-end/img/tcg.png') }}" alt="">
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-6">
-            <div class="card card-body h-100 justify-content-center">
-                <div class="d-flex gap-2 justify-content-between align-items-center">
-                    <div class="d-flex flex-column align-items-start">
-                        <h3 class="mb-1 fz-24">
-                            {{ $walletMoney->written(amount: $dashboardData['withdrawn']) }}
-                        </h3>
-                        <div class="text-capitalize mb-0">{{ translate('already_Withdrawn') }}</div>
-                    </div>
-                    <div>
-                        <img width="40" src="{{ dynamicAsset(path: 'public/assets/back-end/img/aw.png') }}" alt="">
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-6">
-            <div class="card card-body h-100 justify-content-center">
-                <div class="d-flex gap-2 justify-content-between align-items-center">
-                    <div class="d-flex flex-column align-items-start">
-                        <h3 class="mb-1 fz-24">{{ $walletMoney->written(amount: $dashboardData['deliveryManChargeEarned']) }}</h3>
-                        <div class="text-capitalize mb-0">{{ translate('total_delivery_charge_earned') }}</div>
-                    </div>
-                    <div>
-                        <img width="40" src="{{ dynamicAsset(path: 'public/assets/back-end/img/tdce.png') }}" alt="">
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-6">
-            <div class="card card-body h-100 justify-content-center">
-                <div class="d-flex gap-2 justify-content-between align-items-center">
-                    <div class="d-flex flex-column align-items-start">
-                        <h3 class="mb-1 fz-24">{{ $walletMoney->written(amount: $dashboardData['collectedTotalTax']) }}</h3>
-                        <div class="text-capitalize mb-0">{{ translate('total_tax') }}</div>
-                    </div>
-                    <div>
-                        <img width="40" src="{{ dynamicAsset(path: 'public/assets/back-end/img/ttg.png') }}" alt="">
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-6">
-            <div class="card card-body h-100 justify-content-center">
-                <div class="d-flex gap-2 justify-content-between align-items-center">
-                    <div class="d-flex flex-column align-items-start">
-                        <h3 class="mb-1 fz-24">{{ $walletMoney->written(amount: $dashboardData['collectedCash']) }}</h3>
-                        <div class="text-capitalize mb-0">{{ translate('collected_cash') }}</div>
-                    </div>
-                    <div>
-                        <img width="40" src="{{ dynamicAsset(path: 'public/assets/back-end/img/cc.png') }}" alt="">
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
+<x-k.ledger :title="translate('vendor_Wallet')"
+            :leadLabel="translate('withdrawable_balance')"
+            :leadAmount="$walletMoney->written(amount: $dashboardData['totalEarning'])"
+            :rows="[
+                ['label' => translate('pending_Withdraw'), 'amount' => $walletMoney->written(amount: $dashboardData['pendingWithdraw'])],
+                ['label' => translate('already_Withdrawn'), 'amount' => $walletMoney->written(amount: $dashboardData['withdrawn'])],
+                ['label' => translate('total_Commission'), 'amount' => $walletMoney->written(amount: $dashboardData['adminCommission'])],
+                ['label' => translate('total_delivery_charge_earned'), 'amount' => $walletMoney->written(amount: $dashboardData['deliveryManChargeEarned'])],
+                ['label' => translate('total_tax'), 'amount' => $walletMoney->written(amount: $dashboardData['collectedTotalTax'])],
+                ['label' => translate('collected_cash'), 'amount' => $walletMoney->written(amount: $dashboardData['collectedCash'])],
+            ]">
+    <x-slot:action>
+        <a href="javascript:" class="k-ledger__button" role="button" data-toggle="modal" data-target="#balance-modal">{{ translate('withdraw') }}</a>
+    </x-slot:action>
+</x-k.ledger>

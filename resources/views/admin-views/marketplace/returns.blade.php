@@ -9,7 +9,7 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-undo"></i> {{ translate('returns') }} <span class="fs-12 text-muted">(RMA)</span></h2>
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-undo"></i> {{ translate('returns') }} <span class="fs-12 text-muted">(RMA)</span></h1>
             <p class="mb-0 fs-12">{{ translate('authorize_returns_track_them_back_and_restock_on_receipt') }}.</p>
         </div>
 

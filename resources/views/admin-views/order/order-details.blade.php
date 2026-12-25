@@ -9,35 +9,61 @@
     @php($shippingAddress = $order['shipping_address_data'] ?? null)
     @php($unifiedAddress = AddressSchema::enabled())
     <div class="content container-fluid">
-        <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
-            <h2 class="fs-20 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img width="20" height="20"
-                     src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/all-orders.png') }}" alt="">
-                <span>{{translate('order_Details')}}</span>
-            </h2>
-            <div class="d-flex gap-1 align-items-center">
-                <a href="{{ $previousOrder ? route('admin.orders.details', [$previousOrder['id']]) : 'javascript:' }}"
-                   class="btn btn-circle text-primary bg-primary bg-opacity-10 border-0 {{ $previousOrder ? '' : 'disabled opacity-40' }}">
-                    <i class="fi fi-sr-angle-left d-flex"></i>
-                </a>
-                <a href="{{ $nextOrder ? route('admin.orders.details', [$nextOrder['id']]) : 'javascript:' }}"
-                   class="btn btn-circle text-primary bg-primary bg-opacity-10 border-0 {{ $nextOrder ? '' : 'disabled opacity-40' }}">
-                    <i class="fi fi-sr-angle-right d-flex"></i>
-                </a>
-            </div>
-        </div>
+        <x-k.page-header :title="translate('Order_Details') . ' #' . $order['id']" :subtitle="date('d M, Y , h:i A', strtotime($order['created_at']))">
+            <x-slot:actions>
+                <div class="k-page-head__group">
+                    @if ($order->verificationImages && count($order->verificationImages)>0 && $order->verification_status ==1)
+                        <div>
+                            <button class="btn btn-primary btn-sm px-4" data-bs-toggle="modal"
+                                    data-bs-target="#order_verification_modal">
+                                <i class="fi fi-sr-shield-trust"></i> {{ translate('order_verification') }}
+                            </button>
+                        </div>
+                    @endif
+                    @if($isOrderEditable['status'] === true)
+                        <button type="button" class="btn btn-outline-primary btn-sm"
+                               data-bs-toggle="modal"
+                               data-bs-target="#confirm-edit-order-modal">
+                            <i class="fi fi-sr-pencil"></i> {{ translate('Edit_Products') }}
+                        </button>
+                    @else
+                        <button type="button" class="btn btn-outline-primary btn-sm opacity-50"
+                               data-bs-toggle="tooltip" data-bs-placement="top"
+                               data-bs-title="{{ $isOrderEditable['message'] }}" aria-disabled="true">
+                            <i class="fi fi-sr-pencil"></i> {{ translate('Edit_Products') }}
+                        </button>
+                    @endif
+                    <a class="btn btn-primary btn-sm" target="_blank"
+                       href={{ route('admin.orders.generate-invoice', [$order['id']]) }}>
+                        <img alt="" class="me-1"
+                             src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/icons/uil_invoice.svg') }}">
+                        {{translate('print_Invoice')}}
+                    </a>
+                </div>
+                <div class="k-page-head__group">
+                    <a href="{{ $previousOrder ? route('admin.orders.details', [$previousOrder['id']]) : 'javascript:' }}"
+                       class="btn btn-circle text-primary bg-primary bg-opacity-10 border-0 {{ $previousOrder ? '' : 'disabled opacity-40' }}">
+                        <x-k.icon name="chevron-start" :size="18" directional /><span class="visually-hidden">{{ translate('previous') }}</span>
+                    </a>
+                    <a href="{{ $nextOrder ? route('admin.orders.details', [$nextOrder['id']]) : 'javascript:' }}"
+                       class="btn btn-circle text-primary bg-primary bg-opacity-10 border-0 {{ $nextOrder ? '' : 'disabled opacity-40' }}">
+                        <x-k.icon name="chevron-end" :size="18" directional /><span class="visually-hidden">{{ translate('next') }}</span>
+                    </a>
+                </div>
+            </x-slot:actions>
+        </x-k.page-header>
+
+        <x-k.stages :status="$order['order_status']" class="mb-3" />
 
         <div class="row g-3" id="printableArea">
-            <div class="col-xl-8">
-                <div class="card h-100">
+            <div class="col-xl-8 d-flex flex-column gap-3">
+                <div class="card">
                     <div class="card-body">
                         <div class="d-flex flex-wrap flex-md-nowrap gap-10 justify-content-between mb-4">
                             <div class="d-flex flex-column gap-3 flex-1">
                                 <h4 class="text-capitalize fs-16 fw-bold d-flex align-items-center gap-3 flex-wrap mb-0">
                                     <span class="d-flex align-items-center gap-2">
-                                        <span>
-                                            {{ translate('Order_Details') }} #{{ $order['id'] }}
-                                        </span>
+                                        <span>{{ translate('products') }}</span>
 
                                         @if($order?->edited_status == 1)
                                             <span class="badge badge-info text-bg-info">
@@ -46,10 +72,6 @@
                                         @endif
                                     </span>
                                 </h4>
-                                <div class="fs-12">
-                                    {{ date('d M, Y , h:i A', strtotime($order['created_at'])) }}
-                                </div>
-
                                 <div class="d-flex flex-column gap-3">
                                     <div class="d-flex flex-wrap gap-2">
                                         @if ($linkedOrders->count() >0)
@@ -112,37 +134,6 @@
 
                             </div>
                             <div class="text-sm-end flex-grow-1">
-                                <div class="d-flex flex-wrap gap-10 justify-content-start justify-content-lg-end">
-                                    @if ($order->verificationImages && count($order->verificationImages)>0 && $order->verification_status ==1)
-                                        <div>
-                                            <button class="btn btn-primary btn-sm px-4" data-bs-toggle="modal"
-                                                    data-bs-target="#order_verification_modal">
-                                                <i class="fi fi-sr-shield-trust"></i> {{ translate('order_verification') }}
-                                            </button>
-                                        </div>
-                                    @endif
-
-                                    @if($isOrderEditable['status'] === true)
-                                        <buton type="button" class="btn btn-outline-primary btn-sm"
-                                               data-bs-toggle="modal"
-                                               data-bs-target="#confirm-edit-order-modal">
-                                            <i class="fi fi-sr-pencil"></i> {{ translate('Edit_Products') }}
-                                        </buton>
-                                    @else
-                                        <buton type="button" class="btn btn-outline-primary btn-sm opacity-50"
-                                               data-bs-toggle="tooltip" data-bs-placement="top"
-                                               data-bs-title="{{ $isOrderEditable['message'] }}" disabled>
-                                            <i class="fi fi-sr-pencil"></i> {{ translate('Edit_Products') }}
-                                        </buton>
-                                    @endif
-
-                                    <a class="btn btn-primary btn-sm" target="_blank"
-                                       href={{ route('admin.orders.generate-invoice', [$order['id']]) }}>
-                                        <img alt="" class="me-1"
-                                             src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/icons/uil_invoice.svg') }}">
-                                        {{translate('print_Invoice')}}
-                                    </a>
-                                </div>
                                 <div class="d-flex flex-column gap-2 mt-3">
                                     <div
                                         class="order-status d-flex justify-content-sm-end gap-10 text-capitalize fs-12">
@@ -610,6 +601,276 @@
                             </div>
                         @endif
                     </div>
+                </div>
+
+                <div class="k-order__people">
+                @php($billing=$order['billing_address_data'])
+
+                <div class="card">
+                    @if(!empty((array) $shippingAddress))
+                        <div class="card-body">
+                            <div class="d-flex gap-2 align-items-center justify-content-between mb-3">
+                                <h4 class="d-flex gap-2 fs-14 fw-bold mb-0">
+                                    <img
+                                        src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/vendor-information.png')}}"
+                                        alt="">
+                                    {{translate('shipping_address')}}
+                                </h4>
+                                @if($order['order_status'] != 'delivered')
+                                    <button
+                                        class="btn btn-outline-primary icon-btn"
+                                        title="Edit"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#shippingAddressUpdateModal">
+                                        <i class="fi fi-sr-pencil" style="font-size: 15px;"></i>
+                                    </button>
+                                @endif
+                            </div>
+                            <table class="overflow-wrap-anywhere">
+                                <tbody>
+                                <tr>
+                                    <td class="px-0 py-2 text-nowrap">{{translate('name')}}</td>
+                                    <td class="px-3 py-2">:</td>
+                                    <td class="px-0 py-2">
+                                                <span class="fw-semibold">
+                                                {{$shippingAddress->contact_person_name ?? null}}
+                                                </span>
+                                        {{ $order->is_guest ? '('. translate('guest_customer') .')':''}}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="px-0 py-2 text-nowrap">{{translate('contact')}}</td>
+                                    <td class="px-3 py-2">:</td>
+                                    <td class="fw-semibold px-0 py-2">{{$shippingAddress->phone ?? null}}</td>
+                                </tr>
+                                @if ($order->is_guest && ($shippingAddress->email ?? null))
+                                    <tr>
+                                        <td class="px-0 py-2 text-nowrap">{{translate('email')}}</td>
+                                        <td class="px-3 py-2">:</td>
+                                        <td class="px-0 py-2" class="fw-semibold">{{$shippingAddress->email}}</td>
+                                    </tr>
+                                @endif
+                                <tr>
+                                    <td class="px-0 py-2 text-nowrap">{{translate('country')}}</td>
+                                    <td class="px-3 py-2">:</td>
+                                    <td class="px-0 py-2" class="fw-semibold">{{$shippingAddress->country ?? null}}</td>
+                                </tr>
+                                @foreach(AddressSnapshotLines::location($shippingAddress) as $line)
+                                    <tr>
+                                        <td class="px-0 py-2 text-nowrap">{{translate($line['label'])}}</td>
+                                        <td class="px-3 py-2">:</td>
+                                        <td class="px-0 py-2">{{$line['value']}}</td>
+                                    </tr>
+                                @endforeach
+                                <tr>
+                                    <td class="px-0 py-2 text-nowrap">{{ translate('Address') }}</td>
+                                    <td class="px-3 py-2">:</td>
+                                    <td class="px-0 py-2">
+                                        <div class="d-flex align-items-start gap-2">
+                                            <span>{{$shippingAddress->address  ?? translate('empty')}}</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    @elseif($physicalProduct)
+                        <div class="card-body">
+                            <div class="media align-items-center">
+                                <span>{{translate('no_shipping_address_found')}}</span>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+
+                @if (getWebConfig('map_api_status') == 1 && isset($shippingAddress?->latitude) && isset($shippingAddress?->longitude))
+                    <div class="card card-body">
+                        <div class="d-flex justify-content-between gap-3 align-items-center flex-wrap">
+                            <h3 class="mb-0">{{ translate('Shipping_Location') }}</h3>
+                            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal"
+                                    data-bs-target="#locationModal">{{ translate('On_Map') }}</button>
+                        </div>
+                    </div>
+                @endif
+                @if(!empty((array) $billing))
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex gap-2 align-items-center justify-content-between mb-3">
+                                <h4 class="d-flex gap-2 fs-14 fw-bold mb-0">
+                                    <img
+                                        src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/vendor-information.png')}}"
+                                        alt="">
+                                    {{translate('billing_address')}}
+                                </h4>
+                                @if($order['order_status'] != 'delivered')
+                                    <button
+                                        class="btn btn-outline-primary icon-btn"
+                                        title="{{ translate('edit') }}"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#billingAddressUpdateModal">
+                                        <i class="fi fi-sr-pencil" style="font-size: 15px;"></i>
+                                    </button>
+                                @endif
+                            </div>
+                            <table class="overflow-wrap-anywhere">
+                                <tbody>
+                                <tr>
+                                    <td class="px-0 py-2 text-nowrap">{{translate('name')}}</td>
+                                    <td class="px-3 py-2">:</td>
+                                    <td class="px-0 py-2">
+                                        <span class="fw-semibold">
+                                            {{$billing->contact_person_name ?? null}}
+                                        </span>
+                                        {{ $order->is_guest ? '('. translate('guest_customer') .')':''}}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="px-0 py-2 text-nowrap">{{translate('contact')}}</td>
+                                    <td class="px-3 py-2">:</td>
+                                    <td class="px-0 py-2 fw-semibold">{{$billing->phone ?? null}}</td>
+                                </tr>
+                                @if ($order->is_guest && ($billing->email ?? null))
+                                    <tr>
+                                        <td class="px-0 py-2 text-nowrap">{{translate('email')}}</td>
+                                        <td class="px-3 py-2">:</td>
+                                        <td class="px-0 py-2 fw-semibold">{{$billing->email}}</td>
+                                    </tr>
+                                @endif
+                                <tr>
+                                    <td class="px-0 py-2 text-nowrap">{{translate('country')}}</td>
+                                    <td class="px-3 py-2">:</td>
+                                    <td class="px-0 py-2 fw-semibold">{{$billing->country ?? null}}</td>
+                                </tr>
+                                @foreach(AddressSnapshotLines::location($billing) as $line)
+                                    <tr>
+                                        <td class="px-0 py-2 text-nowrap">{{translate($line['label'])}}</td>
+                                        <td class="px-3 py-2">:</td>
+                                        <td class="px-0 py-2 fw-semibold">{{$line['value']}}</td>
+                                    </tr>
+                                @endforeach
+                                <tr>
+                                    <td class="px-0 py-2 text-nowrap">{{ translate('Address') }}</td>
+                                    <td class="px-3 py-2">:</td>
+                                    <td class="px-0 py-2">
+                                        <div class="d-flex align-items-start gap-2">
+                                            <span>{{$billing->address ?? null}}</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                @endif
+                @if(!$order->is_guest && $order->customer)
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex gap-2 align-items-center justify-content-between mb-3">
+                                <h4 class="d-flex gap-2 fs-14 fw-bold mb-0">
+                                    <img
+                                        src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/vendor-information.png')}}"
+                                        alt="">
+                                    {{translate('customer_information')}}
+                                </h4>
+                            </div>
+
+                            <div class="media flex-wrap gap-3 gap-sm-4">
+                                <a class="d-block"
+                                   href="{{ route('admin.customer.view', ['user_id' => $order->customer['id']]) }}"
+                                   target="_blank">
+                                    <img class="avatar rounded-circle avatar-70 object-fit-cover"
+                                         src="{{ getStorageImages(path: $order->customer->image_full_url , type: 'backend-basic') }}"
+                                         alt="{{translate('Image')}}">
+                                </a>
+                                <div class="media-body d-flex flex-column gap-1">
+                                    <a class="text-dark"
+                                       href="{{ route('admin.customer.view', ['user_id' => $order->customer['id']]) }}"
+                                       target="_blank">
+                                        <span
+                                            class="fw-semibold">{{ $order->customer['f_name'].' '.$order->customer['l_name']}} </span>
+                                    </a>
+
+
+                                    @if($order?->customer?->email !== 'walking@customer.com')
+                                        <span class="text-dark fs-12"> <span class="fw-bold">{{ $orderCount }}</span> {{translate('orders')}}</span>
+                                        <span class="text-dark break-all fs-12">
+                                        <a href="tel:{{ $order->customer['phone'] }}"
+                                           class="fw-semibold text-dark text-decoration-none">
+                                            {{ $order->customer['phone'] }}
+                                        </a>
+                                    </span>
+                                        <span class="text-dark break-all fs-12">
+                                        <a href="mailto:{{ $order->customer['email'] }}"
+                                           class="text-dark text-decoration-none">
+                                            {{ $order->customer['email'] }}
+                                        </a>
+                                    </span>
+                                    @endif
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="d-flex gap-2 fs-14 fw-bold mb-3">
+                            <img src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/shop-information.png') }}"
+                                 alt="">
+                            {{ translate('shop_Information') }}
+                        </h4>
+                        <div class="media d-flex gap-3 align-items-center">
+                            @if($order->seller_is == 'admin')
+                                <a class="d-block" target="_blank" aria-label="{{ translate('shop') }}"
+                                   href="{{ route('admin.business-settings.inhouse-shop') }}">
+                                    <img class="avatar rounded avatar-70 img-fit-contain "
+                                         src="{{ getStorageImages(path: getInHouseShopConfig(key: 'image_full_url'), type: 'shop') }}"
+                                         alt="">
+                                </a>
+                                <div class="media-body d-flex flex-column gap-2">
+                                    <a class="fs-14 fw-semibold mb-0 text-dark hover-c1"
+                                       href="{{ route('admin.business-settings.inhouse-shop') }}"
+                                       target="_blank">{{ getInHouseShopConfig(key: 'name') }}</a>
+                                    <span class="text-dark fs-12"><strong>{{ $totalDelivered }}</strong> {{translate('orders_Served')}}</span>
+                                </div>
+                            @else
+                                @if(!empty($order->seller->shop))
+                                    <a class="d-block" target="_blank" aria-label="{{ translate('shop') }}"
+                                       href="{{ route('admin.vendors.view', ['id' => $order->seller->id]) }}">
+                                        <img class="avatar rounded avatar-70 img-fit"
+                                             src="{{ getStorageImages(path:$order->seller->shop->image_full_url , type: 'backend-basic') }}"
+                                             alt="">
+                                    </a>
+                                    <div class="media-body d-flex flex-column gap-2">
+                                        <a class="fs-14 fw-semibold mb-0 text-dark hover-c1" target="_blank"
+                                           href="{{ route('admin.vendors.view', ['id' => $order->seller->id]) }}">
+                                            {{ $order->seller->shop->name }}
+                                        </a>
+                                        <span class="text-dark fs-12"><strong>{{ $totalDelivered }}</strong> {{translate('orders_Served')}}</span>
+                                        <span class="text-dark fs-12">
+                                        <a class="text-decoration-none text-dark" href="tel:{{ $order->seller->shop->contact }}">
+                                            <strong>{{ $order->seller->shop->contact }}</strong>
+                                        </a>
+                                    </span>
+                                        <div class="d-flex align-items-start gap-2">
+                                            <img
+                                                src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/location.png')}}"
+                                                class="mt-1" alt="">
+                                            {{ $order->seller->shop->address }}
+                                        </div>
+                                    </div>
+                                @else
+                                    <div class="text-center p-4">
+                                        <img class="w-25"
+                                             src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/empty-state-icon/shop-not-found.png')}}"
+                                             alt="{{translate('image_description')}}">
+                                        <p class="mb-0 fs-12">{{ translate('no_shop_found').'!'}}</p>
+                                    </div>
+                                @endif
+                            @endif
+                        </div>
+                    </div>
+                </div>
                 </div>
             </div>
 
@@ -1161,273 +1422,6 @@
                 @include('admin-views.order._fulfillments-card', ['order' => $order])
                 @include('admin-views.order._pay-later-card', ['order' => $order])
 
-                @php($billing=$order['billing_address_data'])
-
-                <div class="card">
-                    @if(!empty((array) $shippingAddress))
-                        <div class="card-body">
-                            <div class="d-flex gap-2 align-items-center justify-content-between mb-3">
-                                <h4 class="d-flex gap-2 fs-14 fw-bold mb-0">
-                                    <img
-                                        src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/vendor-information.png')}}"
-                                        alt="">
-                                    {{translate('shipping_address')}}
-                                </h4>
-                                @if($order['order_status'] != 'delivered')
-                                    <button
-                                        class="btn btn-outline-primary icon-btn"
-                                        title="Edit"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#shippingAddressUpdateModal">
-                                        <i class="fi fi-sr-pencil" style="font-size: 15px;"></i>
-                                    </button>
-                                @endif
-                            </div>
-                            <table class="overflow-wrap-anywhere">
-                                <tbody>
-                                <tr>
-                                    <td class="px-0 py-2 text-nowrap">{{translate('name')}}</td>
-                                    <td class="px-3 py-2">:</td>
-                                    <td class="px-0 py-2">
-                                                <span class="fw-semibold">
-                                                {{$shippingAddress->contact_person_name ?? null}}
-                                                </span>
-                                        {{ $order->is_guest ? '('. translate('guest_customer') .')':''}}
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="px-0 py-2 text-nowrap">{{translate('contact')}}</td>
-                                    <td class="px-3 py-2">:</td>
-                                    <td class="fw-semibold px-0 py-2">{{$shippingAddress->phone ?? null}}</td>
-                                </tr>
-                                @if ($order->is_guest && ($shippingAddress->email ?? null))
-                                    <tr>
-                                        <td class="px-0 py-2 text-nowrap">{{translate('email')}}</td>
-                                        <td class="px-3 py-2">:</td>
-                                        <td class="px-0 py-2" class="fw-semibold">{{$shippingAddress->email}}</td>
-                                    </tr>
-                                @endif
-                                <tr>
-                                    <td class="px-0 py-2 text-nowrap">{{translate('country')}}</td>
-                                    <td class="px-3 py-2">:</td>
-                                    <td class="px-0 py-2" class="fw-semibold">{{$shippingAddress->country ?? null}}</td>
-                                </tr>
-                                @foreach(AddressSnapshotLines::location($shippingAddress) as $line)
-                                    <tr>
-                                        <td class="px-0 py-2 text-nowrap">{{translate($line['label'])}}</td>
-                                        <td class="px-3 py-2">:</td>
-                                        <td class="px-0 py-2">{{$line['value']}}</td>
-                                    </tr>
-                                @endforeach
-                                <tr>
-                                    <td class="px-0 py-2 text-nowrap">{{ translate('Address') }}</td>
-                                    <td class="px-3 py-2">:</td>
-                                    <td class="px-0 py-2">
-                                        <div class="d-flex align-items-start gap-2">
-                                            <span>{{$shippingAddress->address  ?? translate('empty')}}</span>
-                                        </div>
-                                    </td>
-                                </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    @elseif($physicalProduct)
-                        <div class="card-body">
-                            <div class="media align-items-center">
-                                <span>{{translate('no_shipping_address_found')}}</span>
-                            </div>
-                        </div>
-                    @endif
-                </div>
-
-                @if (getWebConfig('map_api_status') == 1 && isset($shippingAddress?->latitude) && isset($shippingAddress?->longitude))
-                    <div class="card card-body">
-                        <div class="d-flex justify-content-between gap-3 align-items-center flex-wrap">
-                            <h3 class="mb-0">{{ translate('Shipping_Location') }}</h3>
-                            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal"
-                                    data-bs-target="#locationModal">{{ translate('On_Map') }}</button>
-                        </div>
-                    </div>
-                @endif
-                @if(!empty((array) $billing))
-                    <div class="card">
-                        <div class="card-body">
-                            <div class="d-flex gap-2 align-items-center justify-content-between mb-3">
-                                <h4 class="d-flex gap-2 fs-14 fw-bold mb-0">
-                                    <img
-                                        src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/vendor-information.png')}}"
-                                        alt="">
-                                    {{translate('billing_address')}}
-                                </h4>
-                                @if($order['order_status'] != 'delivered')
-                                    <button
-                                        class="btn btn-outline-primary icon-btn"
-                                        title="{{ translate('edit') }}"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#billingAddressUpdateModal">
-                                        <i class="fi fi-sr-pencil" style="font-size: 15px;"></i>
-                                    </button>
-                                @endif
-                            </div>
-                            <table class="overflow-wrap-anywhere">
-                                <tbody>
-                                <tr>
-                                    <td class="px-0 py-2 text-nowrap">{{translate('name')}}</td>
-                                    <td class="px-3 py-2">:</td>
-                                    <td class="px-0 py-2">
-                                        <span class="fw-semibold">
-                                            {{$billing->contact_person_name ?? null}}
-                                        </span>
-                                        {{ $order->is_guest ? '('. translate('guest_customer') .')':''}}
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="px-0 py-2 text-nowrap">{{translate('contact')}}</td>
-                                    <td class="px-3 py-2">:</td>
-                                    <td class="px-0 py-2 fw-semibold">{{$billing->phone ?? null}}</td>
-                                </tr>
-                                @if ($order->is_guest && ($billing->email ?? null))
-                                    <tr>
-                                        <td class="px-0 py-2 text-nowrap">{{translate('email')}}</td>
-                                        <td class="px-3 py-2">:</td>
-                                        <td class="px-0 py-2 fw-semibold">{{$billing->email}}</td>
-                                    </tr>
-                                @endif
-                                <tr>
-                                    <td class="px-0 py-2 text-nowrap">{{translate('country')}}</td>
-                                    <td class="px-3 py-2">:</td>
-                                    <td class="px-0 py-2 fw-semibold">{{$billing->country ?? null}}</td>
-                                </tr>
-                                @foreach(AddressSnapshotLines::location($billing) as $line)
-                                    <tr>
-                                        <td class="px-0 py-2 text-nowrap">{{translate($line['label'])}}</td>
-                                        <td class="px-3 py-2">:</td>
-                                        <td class="px-0 py-2 fw-semibold">{{$line['value']}}</td>
-                                    </tr>
-                                @endforeach
-                                <tr>
-                                    <td class="px-0 py-2 text-nowrap">{{ translate('Address') }}</td>
-                                    <td class="px-3 py-2">:</td>
-                                    <td class="px-0 py-2">
-                                        <div class="d-flex align-items-start gap-2">
-                                            <span>{{$billing->address ?? null}}</span>
-                                        </div>
-                                    </td>
-                                </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                @endif
-                @if(!$order->is_guest && $order->customer)
-                    <div class="card">
-                        <div class="card-body">
-                            <div class="d-flex gap-2 align-items-center justify-content-between mb-3">
-                                <h4 class="d-flex gap-2 fs-14 fw-bold mb-0">
-                                    <img
-                                        src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/vendor-information.png')}}"
-                                        alt="">
-                                    {{translate('customer_information')}}
-                                </h4>
-                            </div>
-
-                            <div class="media flex-wrap gap-3 gap-sm-4">
-                                <a class="d-block"
-                                   href="{{ route('admin.customer.view', ['user_id' => $order->customer['id']]) }}"
-                                   target="_blank">
-                                    <img class="avatar rounded-circle avatar-70 object-fit-cover"
-                                         src="{{ getStorageImages(path: $order->customer->image_full_url , type: 'backend-basic') }}"
-                                         alt="{{translate('Image')}}">
-                                </a>
-                                <div class="media-body d-flex flex-column gap-1">
-                                    <a class="text-dark"
-                                       href="{{ route('admin.customer.view', ['user_id' => $order->customer['id']]) }}"
-                                       target="_blank">
-                                        <span
-                                            class="fw-semibold">{{ $order->customer['f_name'].' '.$order->customer['l_name']}} </span>
-                                    </a>
-
-
-                                    @if($order?->customer?->email !== 'walking@customer.com')
-                                        <span class="text-dark fs-12"> <span class="fw-bold">{{ $orderCount }}</span> {{translate('orders')}}</span>
-                                        <span class="text-dark break-all fs-12">
-                                        <a href="tel:{{ $order->customer['phone'] }}"
-                                           class="fw-semibold text-dark text-decoration-none">
-                                            {{ $order->customer['phone'] }}
-                                        </a>
-                                    </span>
-                                        <span class="text-dark break-all fs-12">
-                                        <a href="mailto:{{ $order->customer['email'] }}"
-                                           class="text-dark text-decoration-none">
-                                            {{ $order->customer['email'] }}
-                                        </a>
-                                    </span>
-                                    @endif
-
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                @endif
-                <div class="card">
-                    <div class="card-body">
-                        <h4 class="d-flex gap-2 fs-14 fw-bold mb-3">
-                            <img src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/shop-information.png') }}"
-                                 alt="">
-                            {{ translate('shop_Information') }}
-                        </h4>
-                        <div class="media d-flex gap-3 align-items-center">
-                            @if($order->seller_is == 'admin')
-                                <a class="d-block" target="_blank"
-                                   href="{{ route('admin.business-settings.inhouse-shop') }}">
-                                    <img class="avatar rounded avatar-70 img-fit-contain "
-                                         src="{{ getStorageImages(path: getInHouseShopConfig(key: 'image_full_url'), type: 'shop') }}"
-                                         alt="">
-                                </a>
-                                <div class="media-body d-flex flex-column gap-2">
-                                    <a class="fs-14 fw-semibold mb-0 text-dark hover-c1"
-                                       href="{{ route('admin.business-settings.inhouse-shop') }}"
-                                       target="_blank">{{ getInHouseShopConfig(key: 'name') }}</a>
-                                    <span class="text-dark fs-12"><strong>{{ $totalDelivered }}</strong> {{translate('orders_Served')}}</span>
-                                </div>
-                            @else
-                                @if(!empty($order->seller->shop))
-                                    <a class="d-block" target="_blank"
-                                       href="{{ route('admin.vendors.view', ['id' => $order->seller->id]) }}">
-                                        <img class="avatar rounded avatar-70 img-fit"
-                                             src="{{ getStorageImages(path:$order->seller->shop->image_full_url , type: 'backend-basic') }}"
-                                             alt="">
-                                    </a>
-                                    <div class="media-body d-flex flex-column gap-2">
-                                        <a class="fs-14 fw-semibold mb-0 text-dark hover-c1" target="_blank"
-                                           href="{{ route('admin.vendors.view', ['id' => $order->seller->id]) }}">
-                                            {{ $order->seller->shop->name }}
-                                        </a>
-                                        <span class="text-dark fs-12"><strong>{{ $totalDelivered }}</strong> {{translate('orders_Served')}}</span>
-                                        <span class="text-dark fs-12">
-                                        <a class="text-decoration-none text-dark" href="tel:{{ $order->seller->shop->contact }}">
-                                            <strong>{{ $order->seller->shop->contact }}</strong>
-                                        </a>
-                                    </span>
-                                        <div class="d-flex align-items-start gap-2">
-                                            <img
-                                                src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/location.png')}}"
-                                                class="mt-1" alt="">
-                                            {{ $order->seller->shop->address }}
-                                        </div>
-                                    </div>
-                                @else
-                                    <div class="text-center p-4">
-                                        <img class="w-25"
-                                             src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/empty-state-icon/shop-not-found.png')}}"
-                                             alt="{{translate('image_description')}}">
-                                        <p class="mb-0 fs-12">{{ translate('no_shop_found').'!'}}</p>
-                                    </div>
-                                @endif
-                            @endif
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
     </div>

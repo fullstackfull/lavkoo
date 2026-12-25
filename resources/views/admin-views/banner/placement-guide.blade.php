@@ -70,10 +70,10 @@
 @section('content')
     <div class="content container-fluid">
         <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2">
                 <x-k.icon name="image" :size="20" />
                 {{ translate('banner_placement_guide') }}
-            </h2>
+            </h1>
             <a href="{{ route('admin.banner.list') }}" class="k-btn k-btn--secondary text-capitalize">
                 {{ translate('back_to_banners') }}
             </a>

@@ -11,9 +11,9 @@
     <div class="content container-fluid">
 
         <div class="mb-3 mb-sm-20">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('system_Setup') }}
-            </h2>
+            </h1>
         </div>
         @include('admin-views.system-setup.system-settings-inline-menu')
 

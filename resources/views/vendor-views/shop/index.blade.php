@@ -6,7 +6,7 @@
     <div class="content container-fluid">
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
             <div class="">
-                <h2 class="h1 mb-0 text-capitalize d-flex">{{ translate('Shop_Settings') }}</h2>
+                <h1 class="h1 mb-0 text-capitalize d-flex">{{ translate('Shop_Settings') }}</h1>
                 @include('vendor-views.shop.inline-menu')
             </div>
 

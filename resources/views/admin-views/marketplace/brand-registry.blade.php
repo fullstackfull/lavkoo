@@ -5,10 +5,10 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2">
                 <i class="fi fi-rr-shield-check"></i>
                 {{ translate('brand_registry') }}
-            </h2>
+            </h1>
             <p class="mb-0 fs-12">{{ translate('decide_who_may_sell_under_a_brand_and_on_what_evidence') }}.</p>
         </div>
 

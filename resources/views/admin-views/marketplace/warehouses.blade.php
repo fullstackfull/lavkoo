@@ -5,7 +5,7 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-warehouse-alt"></i> {{ translate('warehouses') }}</h2>
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-warehouse-alt"></i> {{ translate('warehouses') }}</h1>
             <p class="mb-0 fs-12">{{ translate('locations_partition_sellable_stock_they_do_not_change_it') }}.</p>
         </div>
 

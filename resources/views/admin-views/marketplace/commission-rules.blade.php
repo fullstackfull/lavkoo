@@ -5,7 +5,7 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-badge-percent"></i> {{ translate('commission_rules') }}</h2>
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-badge-percent"></i> {{ translate('commission_rules') }}</h1>
             <p class="mb-0 fs-12">{{ translate('set_the_marketplace_commission_by_scope_and_priority_with_no_active_rule_the_legacy_flat_percentage_applies') }}.</p>
         </div>
 

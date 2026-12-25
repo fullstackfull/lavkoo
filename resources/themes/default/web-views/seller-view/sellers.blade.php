@@ -89,9 +89,9 @@
             <section class="col-lg-9">
                 <div class="row">
                     @if(count($vendorsList) > 0)
-                        <div class="row mx-n2 __min-h-200px w-100">
+                        <div class="lk-shops">
                             @foreach ($vendorsList as $vendorItem)
-                                <div class="col-lg-4 col-md-6 col-sm-12 px-2 pb-4 text-center">
+                                <div class="lk-shops__one text-center">
                                     <a href="{{route('vendor-shop',['slug' => $vendorItem['slug']])}}" class="others-store-card text-capitalize">
                                         <div class="overflow-hidden other-store-banner">
                                             <img class="w-100 h-100 object-cover" alt="" src="{{ getStorageImages(path: $vendorItem->banner_full_url, type: 'shop-banner') }}">

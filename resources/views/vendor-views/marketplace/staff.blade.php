@@ -5,7 +5,7 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0">{{ translate('staff_and_roles') }}</h2>
+            <h1 class="h1 mb-0">{{ translate('staff_and_roles') }}</h1>
             <p class="mb-0 fs-12">{{ translate('define_roles_and_add_your_team') }}.</p>
         </div>
 

@@ -5,97 +5,44 @@
 @endpush
 
 @section('content')
-    <div class="content container-fluid">
-        @include('vendor-views.partials._operational-kpis')
-        <div class="page-header pb-0 border-0 mb-3">
-            <div class="flex-between row align-items-center mx-1">
-                <div>
-                    <h1 class="page-header-title text-capitalize">{{translate('welcome').' '.auth('seller')->user()->f_name.' '.auth('seller')->user()->l_name}}</h1>
-                    <p class="mb-0">{{ translate('monitor_your_business_analytics_and_statistics').'.'}}</p>
-                </div>
+    <div class="content container-fluid k-overview">
+        <x-k.page-header :title="translate('welcome').' '.auth('seller')->user()->f_name.' '.auth('seller')->user()->l_name"
+                         :subtitle="translate('monitor_your_business_analytics_and_statistics').'.'">
+            <x-slot:actions>
+                <label class="sr-only" for="statistics_type">{{ translate('Business_Analytics') }}</label>
+                <select class="custom-select w-auto" id="statistics_type" name="statistics_type">
+                    <option value="overall" {{ session('vendor_statistics_type') == 'overall' ? 'selected' : '' }}>{{ translate('Overall_Statistics') }}</option>
+                    <option value="today" {{ session('vendor_statistics_type') == 'today' ? 'selected' : '' }}>{{ translate('Today_Statistics') }}</option>
+                    <option value="this_week" {{ session('vendor_statistics_type') == 'this_week' ? 'selected' : '' }}>{{ translate('This_Week_Statistics') }}</option>
+                    <option value="this_month" {{ session('vendor_statistics_type') == 'this_month' ? 'selected' : '' }}>{{ translate('This_Month_Statistics') }}</option>
+                    <option value="this_year" {{ session('vendor_statistics_type') == 'this_year' ? 'selected' : '' }}>{{ translate('This_Year_Statistics') }}</option>
+                </select>
+                <x-k.button :href="route('vendor.products.list', ['type' => 'all'])" icon="catalog">{{ translate('products') }}</x-k.button>
+            </x-slot:actions>
+        </x-k.page-header>
 
-                <div>
-                    <a class="btn btn--primary" href="{{route('vendor.products.list',['type'=>'all'])}}">
-                        <i class="tio-premium-outlined me-1"></i> {{translate('products')}}
-                    </a>
-                </div>
+        <div class="k-overview__now">
+            @include('vendor-views.partials._operational-kpis')
+            <div class="k-overview__part" id="order_stats">
+                @include('vendor-views.partials._dashboard-order-status', ['orderStatus' => $dashboardData['orderStatus']])
             </div>
         </div>
-        <div class="card mb-3 remove-card-shadow">
-            <div class="card-body">
-                <div class="row justify-content-between align-items-center g-2 mb-3">
-                    <div class="col-sm-6 col-md-8">
-                        <h4 class="d-flex align-items-center text-capitalize gap-10 mb-0">
-                            <img src="{{dynamicAsset(path: 'public/assets/back-end/img/business_analytics.png')}}" alt="">
-                            {{ translate('Business_Analytics') }}
-                        </h4>
-                    </div>
-                    <div class="col-sm-6 col-md-4 d-flex justify-content-sm-end">
-                        <div class="min-w-200">
-                            <select class="custom-select w-auto" id="statistics_type" name="statistics_type">
-                                <option value="overall"
-                                    {{ session()->has('vendor_statistics_type') && session('vendor_statistics_type') == 'overall' ? 'selected' : '' }}>
-                                    {{ translate('Overall_Statistics') }}
-                                </option>
-                                <option value="today"
-                                    {{ session()->has('vendor_statistics_type') && session('vendor_statistics_type') == 'today' ? 'selected' : '' }}>
-                                    {{ translate('Today_Statistics') }}
-                                </option>
-                                <option value="this_week"
-                                    {{ session()->has('vendor_statistics_type') && session('vendor_statistics_type') == 'this_week' ? 'selected' : '' }}>
-                                    {{ translate('This_Week_Statistics') }}
-                                </option>
-                                <option value="this_month"
-                                    {{ session()->has('vendor_statistics_type') && session('vendor_statistics_type') == 'this_month' ? 'selected' : '' }}>
-                                    {{ translate('This_Month_Statistics') }}
-                                </option>
-                                <option value="this_year"
-                                    {{ session()->has('vendor_statistics_type') && session('vendor_statistics_type') == 'this_year' ? 'selected' : '' }}>
-                                    {{ translate('This_Year_Statistics') }}
-                                </option>
 
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                <div class="row g-2" id="order_stats">
-                    @include('vendor-views.partials._dashboard-order-status',['orderStatus'=>$dashboardData['orderStatus']])
-                </div>
-            </div>
-        </div>
-        <div class="card mb-3 remove-card-shadow">
-            <div class="card-body">
-                <div class="row justify-content-between align-items-center g-2 mb-3">
-                    <div class="col-sm-6">
-                        <h4 class="d-flex align-items-center text-capitalize gap-10 mb-0">
-                            <img width="20" class="mb-1" src="{{dynamicAsset(path: 'public/assets/back-end/img/admin-wallet.png')}}" alt="">
-                            {{translate('vendor_Wallet')}}
-                        </h4>
-                    </div>
-                </div>
-                <div class="row g-2" id="order_stats">
-                    @include('vendor-views.partials._dashboard-wallet-status',['dashboardData' => $dashboardData])
-                </div>
-            </div>
-        </div>
+        @include('vendor-views.partials._dashboard-wallet-status', ['dashboardData' => $dashboardData])
 
         @if(!empty($dashboardData['auction_wallet_visible']))
-        <div class="card mb-3 remove-card-shadow">
-            <div class="card-body">
-                <div class="row justify-content-between align-items-center g-2 mb-3">
-                    <div class="col-sm-6">
-                        <h4 class="d-flex align-items-center text-capitalize gap-10 mb-0">
-                            <img width="20" class="mb-1" src="{{dynamicAsset(path: 'public/assets/back-end/img/admin-wallet.png')}}" alt="">
-                            {{translate('auction_Wallet')}}
-                        </h4>
-                    </div>
-                </div>
-                <div class="row g-2" id="order_stats">
-                    @include('vendor-views.partials._dashboard-auction-wallet-status',['dashboardData' => $dashboardData])
-                </div>
-            </div>
-        </div>
+            @include('vendor-views.partials._dashboard-auction-wallet-status', ['dashboardData' => $dashboardData])
         @endif
+
+        <div id="earn-statistics-div">
+            @include('vendor-views.dashboard.partials.earning-statistics')
+        </div>
+
+        <div class="k-overview__leaders">
+            @include('vendor-views.partials._top-selling-products', ['topSell' => $dashboardData['topSell']])
+            @include('vendor-views.partials._top-rated-products', ['topRatedProducts' => $dashboardData['topRatedProducts']])
+            @include('vendor-views.partials._top-rated-delivery-man', ['topRatedDeliveryMan' => $dashboardData['topRatedDeliveryMan']])
+        </div>
 
         <div class="modal fade" id="balance-modal" tabindex="-1" aria-labelledby="balanceModalLabel" aria-hidden="true">
             <div class="modal-dialog" role="document">
@@ -121,26 +68,6 @@
                             </button>
                         </div>
                     </form>
-                </div>
-            </div>
-        </div>
-        <div class="row g-2">
-            <div class="col-12" id="earn-statistics-div">
-                @include('vendor-views.dashboard.partials.earning-statistics')
-            </div>
-            <div class="col-lg-6">
-                <div class="card h-100 remove-card-shadow">
-                    @include('vendor-views.partials._top-rated-products',['topRatedProducts'=>$dashboardData['topRatedProducts']])
-                </div>
-            </div>
-            <div class="col-lg-6">
-                <div class="card h-100 remove-card-shadow">
-                    @include('vendor-views.partials._top-selling-products',['topSell'=>$dashboardData['topSell']])
-                </div>
-            </div>
-            <div class="col-12">
-                <div class="card h-100 remove-card-shadow">
-                    @include('vendor-views.partials._top-rated-delivery-man',['topRatedDeliveryMan'=>$dashboardData['topRatedDeliveryMan']])
                 </div>
             </div>
         </div>

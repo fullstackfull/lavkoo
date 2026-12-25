@@ -1,6 +1,5 @@
 @php
     use App\Utils\Helpers;
-    $v2Logo = getWebConfig(name: 'company_web_logo');
     $v2Favicon = getWebConfig(name: 'company_fav_icon');
     $v2Local = session()->has('local') ? session('local') : 'en';
     $v2Languages = getWebConfig(name: 'language') ?? [];
@@ -29,9 +28,6 @@
 
 <header class="v2-header">
     <div class="v2-header-brand">
-        <a class="v2-brand-logo" href="{{ route('admin.dashboard.index') }}" title="{{ translate('dashboard') }}">
-            <img src="{{ getStorageImages(path: $v2Logo, type: 'backend-logo') }}" alt="{{ translate('logo') }}">
-        </a>
         {{-- Compact "mini" mark shown only when the sidebar is collapsed. --}}
         <a class="v2-brand-logo-mini" href="{{ route('admin.dashboard.index') }}" title="{{ translate('dashboard') }}">
             <img src="{{ getStorageImages(path: $v2Favicon, type: 'backend-logo') }}" alt="{{ translate('logo') }}">
