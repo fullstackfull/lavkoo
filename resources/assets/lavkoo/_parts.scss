@@ -156,7 +156,7 @@ body.lk .ml-news-form { gap: 8px; input { min-height: 50px; border: var(--lk-hai
   body.lk .ml-sections .ml-rail .ml-card { width: 214px; min-width: 214px; }
   body.lk .ml-sections .ml-sec-head { margin-bottom: 18px; }
   body.lk .ml-cat-tile__name { padding: 8px 5px; font-size: 14.5px; overflow-wrap: normal; }
-  body.lk[data-lk-category="pills"] .ml-cats--tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-items: stretch; gap: 12px; .ml-cat-tile img { width: 48px; height: 48px; margin-inline-start: 6px; } .ml-cat-tile__name { padding-inline: 10px; } }
+  body.lk[data-lk-category="pills"] .ml-cats--tiles { grid-template-columns: repeat(var(--tb-cols-sm, 2), minmax(0, 1fr)); justify-items: stretch; gap: 12px; .ml-cat-tile img { width: 48px; height: 48px; margin-inline-start: 6px; } .ml-cat-tile__name { padding-inline: 10px; } }
   /* The caption lies over the lower part of the picture, so the picture is looked at above it. */
   body.lk .ml-hero {
     background-image: url("../scene/light-tall.webp");

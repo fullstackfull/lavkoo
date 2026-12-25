@@ -12,6 +12,8 @@
         @continue(($s['visible'] ?? true) === false)
 
         @if (($__section['type'] ?? null) === 'announcement_bar' && trim((string) ($s['text'] ?? '')) !== '')
+            @php $__ownWidths = theme_section_breakpoint_css(settings: $s, selector: '.tb-announcement[data-tb-section="' . (int) ($__section['id'] ?? 0) . '"]'); @endphp
+            @if ($__ownWidths)<style>{!! $__ownWidths !!}</style>@endif
             <div class="tb-announcement text-center position-relative px-4 py-2"
                  data-tb-section="{{ $__section['id'] ?? '' }}"
                  data-tb-dismiss-key="tb-announcement-{{ $__section['id'] ?? 0 }}"

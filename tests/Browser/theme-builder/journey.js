@@ -41,7 +41,7 @@ const openTab = async (tab) => { await page.click(`#tb-tabs [data-tab="${tab}"]`
 /* Another value than the one that is there, inside the field's rules. */
 function another(key, field, now) {
     switch (field.type) {
-        case 'select': case 'source': { if (key === 'section_motion') return now === 'rise' ? 'wipe' : 'rise'; const rest = field.options.filter((option) => option !== now && !(['section_motion', 'frame'].includes(key) && ['theme', 'none'].includes(option))); return key === 'when_over' ? 'message' : key === 'source' ? 'best_selling' : rest[0]; }
+        case 'select': case 'source': { if (key === 'section_motion') return now === 'rise' ? 'wipe' : 'rise'; const rest = field.options.filter((option) => option !== now && !(['section_motion', 'frame'].includes(key) && ['theme', 'none'].includes(option))); return key === 'when_over' ? 'message' : rest.includes('best_selling') ? 'best_selling' : rest[0]; }
         case 'number': {
             if (key === 'min') return 0;
             if (key === 'max') return 900;

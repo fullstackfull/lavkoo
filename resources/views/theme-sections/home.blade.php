@@ -64,7 +64,8 @@
        unless the merchant says otherwise, so a 6-column desktop row is still readable. */
     .ml-grid{ display:grid; gap:var(--tb-gap,20px); grid-template-columns:repeat(var(--tb-cols,4),minmax(0,1fr)); }
     @media (max-width:767.98px){ .ml-grid{ grid-template-columns:repeat(var(--tb-cols-sm,2),minmax(0,1fr)); } }
-    .tbs-category_grid .ml-grid{ --tb-cols-sm:3; justify-items:center; }
+    .tbs-category_grid .ml-grid{ justify-items:center; }
+    @media (max-width:767.98px){ .tbs-category_grid .ml-grid{ grid-template-columns:repeat(var(--tb-cols-sm,3),minmax(0,1fr)); } }
 
     .tbs-align-center{ text-align:center; }
     .tbs-align-center .ml-sec-head{ flex-direction:column; align-items:center; text-align:center; }
