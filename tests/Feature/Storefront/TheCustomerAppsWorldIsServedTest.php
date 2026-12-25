@@ -123,7 +123,7 @@ class TheCustomerAppsWorldIsServedTest extends ApiAddressTestCase
         }
     }
 
-    /** The world a phone is looked at in: the Emirates wear a look over a whole page, and the Saudi theme beside it stays classic. */
+    /** The world a phone is looked at in: the Emirates wear what was chosen for them over a whole page, and none of it reaches the Saudi theme beside it. */
     public function test_one_market_of_the_world_can_wear_a_look(): void
     {
         $this->dressTheMarket(market: 'AE', preset: 'signature_glass');
@@ -131,12 +131,13 @@ class TheCustomerAppsWorldIsServedTest extends ApiAddressTestCase
         $this->drawThePicturesIn($folder);
         $address = $this->serveTheWorldIn($folder);
 
-        [$worn, $classic] = array_map(fn (string $market): array => $this->askTheServedWorld($address . '/api/v1/theme/home', [StorefrontResolver::HEADER => $market])['body'], ['AE', 'SA']);
+        [$worn, $beside] = array_map(fn (string $market): array => $this->askTheServedWorld($address . '/api/v1/theme/home', [StorefrontResolver::HEADER => $market])['body'], ['AE', 'SA']);
 
         $this->assertSame('signature_glass', $worn['tokens']['experience']['preset']);
         $this->assertSame(['spacer', 'hero_banner', 'category_grid', 'product_slider', 'split_banner', 'product_slider'], array_column($worn['sections'], 'type'));
-        $this->assertArrayNotHasKey('experience', $classic['tokens']);
-        $this->assertSame(['spacer'], array_column($classic['sections'], 'type'));
+        $this->assertTrue($worn['tokens']['experience']['motion']['celebration']);
+        $this->assertFalse($beside['tokens']['experience']['motion']['celebration'] ?? false);
+        $this->assertSame(['spacer'], array_column($beside['sections'], 'type'));
 
         $shelf = $this->askTheServedWorld($address . '/api/v1/products/featured?limit=8&offset=1', $this->signedInAt($address))['body']['products'];
         $this->assertCount(8, $shelf);
