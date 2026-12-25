@@ -182,8 +182,10 @@ class StorefrontThemeRenderer
                 $viewer->locale,
                 $this->registry->localeOverrideKeys((string) ($section['type'] ?? '')),
             );
+            // The app is a phone, and there the page would fall back to a phone's own number of columns.
+            $onThePhone = $forApp && !empty($section['settings']['columns_' . SettingVersions::APP]) ? ['columns_' . SettingVersions::MOBILE => null] : [];
             $section['settings'] = SettingVersions::fold(
-                settings: $section['settings'],
+                settings: $section['settings'] + $onThePhone,
                 schema: $this->registry->schemaFor((string) ($section['type'] ?? '')),
                 market: static fn (): ?string => StorefrontContext::current()->storefront,
                 app: $forApp,

@@ -442,6 +442,21 @@ class ThemeStudioTest extends TestCase
         $this->assertSame(['spacer'], $drawn([StorefrontThemeRenderer::PREVIEW_SURFACE_KEY => 'customer_app']));
     }
 
+    public function test_a_number_of_columns_chosen_for_the_app_is_the_one_its_preview_draws(): void
+    {
+        ThemeSection::query()->create(['theme_version_id' => $this->drafts['SA']->id, 'page' => 'home', 'type' => 'usp_strip', 'sort_order' => 5, 'settings' => ['columns' => 4, 'columns_app' => 1]]);
+        session([StorefrontThemeRenderer::PREVIEW_SESSION_KEY => $this->drafts['SA']->id]);
+        $drawn = function (array $query): array {
+            $this->app->instance('request', Request::create('/', 'GET', $query));
+            Facade::clearResolvedInstance('request');
+
+            return collect(app(StorefrontThemeRenderer::class)->sectionsFor('home'))->firstWhere('type', 'usp_strip')['settings'];
+        };
+
+        $this->assertStringContainsString('--tb-cols-sm:1;', theme_section_breakpoint_css(settings: $drawn([StorefrontThemeRenderer::PREVIEW_SURFACE_KEY => 'customer_app']), selector: '#one'));
+        $this->assertSame('', theme_section_breakpoint_css(settings: $drawn([]), selector: '#one'));
+    }
+
     public function test_two_windows_on_two_versions_each_show_their_own_and_a_version_never_opened_is_not_shown(): void
     {
         $other = app(ThemeManager::class)->createDraftFrom($this->published['SA']);
