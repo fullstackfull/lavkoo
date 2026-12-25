@@ -79,6 +79,16 @@
         const row = tab.closest(".order-details-nav"), at = tab.getBoundingClientRect(), box = row.getBoundingClientRect();
         row.scrollLeft += (at.left + at.right - box.left - box.right) / 2;
     });
+    const chat = document.querySelector(".lk-chat");
+    if (chat) {
+        chat.addEventListener("click", (event) => {
+            if (event.target.closest(".get-ajax-message-view")) {
+                chat.classList.add("is-reading");
+            } else if (event.target.closest(".lk-chat__back")) {
+                chat.classList.remove("is-reading");
+            }
+        });
+    }
     const bar = document.querySelector(".navbar-sticky");
     if (bar && window.jQuery) {
         jQuery(bar).on("shown.bs.dropdown hidden.bs.dropdown", (event) => bar.classList.toggle("is-open", event.type === "shown"));

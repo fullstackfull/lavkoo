@@ -21,7 +21,7 @@
                 <div class="col-xl-8 col-lg-7 col-md-6">
                     <div class="d-flex flex-column gap-1 text-primary">
                         <h4 class="mb-0 text-start fw-bold text-primary text-uppercase">
-                            {{ translate('category') }}
+                            {{ translate('Categories') }}
                         </h4>
                         <p class="fs-14 fw-semibold mb-0">
                             {{ translate('Find_your_favorite_categories') }}
