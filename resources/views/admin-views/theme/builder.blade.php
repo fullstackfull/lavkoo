@@ -364,7 +364,7 @@
                                  data-channels="{{ implode(',', $section['channels'] ?? []) }}"
                                  aria-current="false">
                                 <span class="tb-item__grip"><i class="fi fi-rr-menu-burger"></i></span>
-                                <span class="tb-item__label" role="button" tabindex="0">{{ translate($section['label']) }}</span>
+                                <span class="tb-item__label" role="button" tabindex="0" @if (is_string($section['settings']['title'] ?? null) && trim($section['settings']['title']) !== '') data-said="{{ $section['settings']['title'] }}" @endif>{{ translate($section['label']) }}</span>
                                 {{-- A section can be added, visible, and still show nothing: a coupon
                                      strip with no live coupon, a showcase with no category chosen.
                                      The storefront is right to skip those, but until this badge the

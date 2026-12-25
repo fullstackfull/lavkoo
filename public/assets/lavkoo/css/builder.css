@@ -53,6 +53,7 @@
 .tb-item.is-dragging { opacity: .45; } .tb-item.is-drop { border-style: dashed; border-color: var(--s-accent); }
 .tb-item__grip { color: var(--s-faint); cursor: grab; display: flex; }
 .tb-item__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tb-item__label[data-said]::after { content: attr(data-said) / ""; display: block; overflow: hidden; color: var(--s-soft); font-size: .72rem; text-overflow: ellipsis; }
 .tb-item__count { font-size: .7rem; color: var(--s-soft); }
 .tb-item__eye { border: 0; background: transparent; color: var(--s-faint); cursor: pointer; min-width: 1.5rem; min-height: 1.5rem; padding: 0 .15rem; display: flex; align-items: center; justify-content: center; }
 .tb-item__eye:hover { color: var(--s-strong); }

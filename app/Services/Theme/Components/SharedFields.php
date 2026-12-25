@@ -14,6 +14,7 @@ final class SharedFields
     public const PICTURES_OF_A_SECTION = [
         'image_fit'   => ['type' => 'select', 'label' => 'image_fit', 'default' => 'cover', 'options' => ['cover', 'contain']],
         'focal_point' => ['type' => 'focal', 'label' => 'focal_point', 'default' => null, 'hint' => 'drag_the_dot_onto_the_part_of_the_picture_that_must_stay_in_view'],
+        'mirror'      => ['type' => 'select', 'label' => 'turn_the_picture_round', 'default' => 'none', 'options' => ['none', 'in_left_to_right', 'in_right_to_left'], 'hint' => 'so_that_its_empty_side_stays_under_the_words_in_the_other_direction_of_reading'],
     ];
 
     /** The same two for one card. `section` is "as the section says". */

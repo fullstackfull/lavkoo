@@ -2,12 +2,14 @@
 
 namespace App\Services\Theme\Starters;
 
+use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Services\Theme\Components\ComponentSamples;
 use App\Services\Theme\LinkComposer;
 use App\Services\Theme\LocalisedSettings;
 use App\Services\Theme\SectionRegistry;
+use App\Services\Theme\Studio\ReadyPictures;
 use Illuminate\Support\Collection;
 
 /**
@@ -26,8 +28,12 @@ final class StarterContent
         'hair' => ['شعر', 'hair'],
         'makeup' => ['مكياج', 'ميكب', 'ميك اب', 'makeup', 'make-up', 'make up', 'cosmetic'],
         'fragrance' => ['عطور', 'عطر', 'perfume', 'fragrance'],
+        'wellness' => ['العافية', 'الصحة', 'مكملات', 'wellness', 'wellbeing', 'supplement', 'vitamin'],
         'body' => ['العناية الشخصية', 'الجسم', 'استحمام', 'personal care', 'body', 'bath'],
     ];
+
+    /** A section that stands on one of these is left out where the shop has nothing for it. */
+    private const STANDS_ON = ['category_id', 'source_id', 'brand_id'];
 
     /** @var array<string, array{id: ?int}> */
     private array $found = [];
@@ -53,7 +59,7 @@ final class StarterContent
         foreach ($written as $name => $section) {
             [$type, $settings, $cards] = (is_string($name) ? $this->part(name: ltrim($name, '@'), wears: $section) : $section) + [2 => []];
             $settings = $this->bound(array_replace($settings, $wears[$type] ?? []), schema: $this->registry->schemaFor($type));
-            if (array_key_exists('category_id', $settings) && $settings['category_id'] === null) {
+            if (in_array(null, array_intersect_key($settings, array_flip(self::STANDS_ON)), true)) {
                 continue;
             }
 
@@ -120,6 +126,10 @@ final class StarterContent
                 }
             } elseif (isset($value['picture'])) {
                 $bound[$key] = ComponentSamples::picture($value['picture']);
+            } elseif (isset($value['photo'])) {
+                $bound = array_replace($bound, ReadyPictures::filling(key: $key, scene: $value['photo'], cut: $value['cut'] ?? 'desktop', field: $schema[$key]));
+            } elseif (isset($value['brand'])) {
+                $bound[$key] = $this->firstBrand();
             } elseif (isset($value['category'])) {
                 $bound[$key] = $this->categoryOf($value['category']);
                 if ($bound[$key] === null) {
@@ -133,9 +143,12 @@ final class StarterContent
         return $bound;
     }
 
-    /** Where a link goes. One to a kind of category this shop has none of opens all its products. */
+    /** Where a link goes. One to a kind of category this shop has none of opens all its products, and a department opens its own page. */
     private function addressOf(array $link): string
     {
+        if ($link['to'] === 'department') {
+            $link = $this->categoryOf($link['of']) === null ? ['to' => 'collection', 'of' => 'all'] : ['to' => 'page', 'of' => $link['page']];
+        }
         $reference = $link['to'] === 'category' ? $this->categoryOf($link['of']) : $link['of'];
         $address = $reference === null ? null : $this->links->compose($link['to'], $reference);
 
@@ -147,6 +160,11 @@ final class StarterContent
         return ($this->found[$kind] ??= ['id' => $this->mainCategories()->first(
             static fn (Category $category): bool => str($category->getRawOriginal('name') . ' ' . $category->translations->where('key', 'name')->implode('value', ' '))->lower()->contains(self::KINDS[$kind]),
         )?->id])['id'];
+    }
+
+    private function firstBrand(): ?int
+    {
+        return Brand::query()->where('status', 1)->whereIn('id', Product::query()->active()->select('brand_id'))->orderBy('id')->value('id');
     }
 
     private function mainCategories(): Collection

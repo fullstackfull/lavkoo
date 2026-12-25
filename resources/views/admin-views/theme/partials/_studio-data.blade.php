@@ -18,6 +18,7 @@
         'describe' => route('admin.theme.studio.media.describe'),
         'crop' => route('admin.theme.studio.media.crop'),
         'exchange' => route('admin.theme.studio.media.exchange'),
+        'adopt' => route('admin.theme.studio.media.adopt'),
         'parts' => route('admin.theme.studio.parts'),
         'take' => route('admin.theme.studio.parts.take'),
         'keep' => route('admin.theme.studio.parts.keep'),

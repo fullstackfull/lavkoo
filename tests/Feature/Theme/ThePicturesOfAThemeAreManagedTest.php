@@ -8,6 +8,7 @@ use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\Theme\Studio\PictureSizes;
+use App\Services\Theme\Studio\ReadyPictures;
 use App\Services\Theme\Studio\ThemeMedia;
 use App\Services\Theme\ThemeAssetService;
 use App\Services\Theme\ThemeManager;
@@ -125,7 +126,7 @@ class ThePicturesOfAThemeAreManagedTest extends TestCase
         $shown = ['image' => $old->url, 'image_mobile' => $old->url, 'image_fit' => 'contain', 'image_focal' => '20,30', 'title' => 'Ivory'];
         [$inDraft, $live] = array_map(fn (ThemeVersion $version): ThemeBlock => $this->slideOn($version, $shown), [$this->draft, $this->published]);
 
-        $this->assertSame(1, app(ThemeMedia::class)->exchange(draft: $this->draft, old: $old, new: $new));
+        $this->assertSame(1, app(ThemeMedia::class)->exchange(draft: $this->draft, old: '/' . $old->path, new: $new->url));
 
         $this->assertEquals(['image' => $new->url, 'image_mobile' => $new->url] + $shown, $inDraft->fresh()->settings);
         $this->assertEquals($shown, $live->fresh()->settings);
@@ -143,6 +144,36 @@ class ThePicturesOfAThemeAreManagedTest extends TestCase
         $slide->update(['settings' => []]);
         $this->assertTrue($media->remove($asset));
         $this->assertSame([], Storage::disk('public')->allFiles());
+    }
+
+    public function test_the_pictures_that_come_with_the_shop_are_a_shelf_of_their_own_and_take_the_place_of_another(): void
+    {
+        $shelf = ReadyPictures::shelf(words: '', inArabic: true);
+
+        $this->assertCount(array_sum(array_map(static fn (array $scene): int => count($scene['cuts']), ReadyPictures::scenes())), $shelf);
+        $this->assertSame(['ready:fragrance-desktop', 'ready:fragrance-phone', 'ready:fragrance-app', 'ready:fragrance-square'], array_slice(array_column(ReadyPictures::shelf(words: 'perfume bottles on deep', inArabic: false), 'id'), 0, 4));
+        foreach (['ready:nothing-desktop', 'ready:silk-square', '../silk-desktop', 'ready:silk-desktop/../../.env', 7, null] as $id) {
+            $this->assertNull(ReadyPictures::find(id: $id, inArabic: false));
+        }
+
+        $own = $this->upload(width: 100, height: 50);
+        $slide = $this->slideOn($this->draft, ['image' => $own->url]);
+        $ready = ReadyPictures::address(scene: 'makeup');
+        $this->assertSame(1, app(ThemeMedia::class)->exchange(draft: $this->draft, old: '/' . $own->path, new: $ready));
+        $this->assertSame($ready, $slide->fresh()->settings['image']);
+    }
+
+    public function test_a_picture_that_came_with_the_shop_is_copied_to_the_theme_to_be_cropped_and_stays_where_it_was(): void
+    {
+        $copied = app(ThemeMedia::class)->adopt(theme: $this->theme, id: 'ready:skincare-desktop', inArabic: false, adminId: 1);
+
+        $this->assertNull($copied['error']);
+        $this->assertSame('Skin care bottles on a stone base among green leaves', $copied['asset']->label);
+        $this->assertStringEndsWith('-1920x720.webp', $copied['asset']->path);
+        $this->assertTrue(Storage::disk('public')->exists($copied['asset']->path));
+        $this->assertNull(app(ThemeMedia::class)->crop(asset: $copied['asset'], part: ['left' => 0, 'top' => 0, 'width' => 500, 'height' => 500], adminId: 1)['error']);
+        $this->assertFileExists(ReadyPictures::file(ReadyPictures::address(scene: 'skincare')));
+        $this->assertSame('the_image_was_not_found', app(ThemeMedia::class)->adopt(theme: $this->theme, id: 'ready:nothing-desktop', inArabic: false, adminId: 1)['error']);
     }
 
     public function test_the_library_is_searched_by_the_words_of_a_picture(): void

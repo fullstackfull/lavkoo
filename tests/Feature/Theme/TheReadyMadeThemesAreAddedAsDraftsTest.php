@@ -7,8 +7,11 @@ use App\Models\Theme;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\Theme\SectionRegistry;
+use App\Services\Theme\ShopScreens;
 use App\Services\Theme\Starters\StarterDefinitions;
 use App\Services\Theme\Starters\StarterThemeLibrary;
+use App\Services\Theme\Studio\PictureSizes;
+use App\Services\Theme\Studio\ReadyPictures;
 use App\Services\Theme\ThemeCopyToMarket;
 use App\Services\Theme\ThemePortabilityService;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +21,7 @@ use Tests\Support\BuildsThemeWorld;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
 
-/** Six themes with whole pages, added beside what a market has: as drafts, once each, out of what this shop really sells. */
+/** A whole beauty shop and six looks with whole pages, added beside what a market has: as drafts, once each, out of what this shop really sells. */
 class TheReadyMadeThemesAreAddedAsDraftsTest extends TestCase
 {
     use BuildsStaffScopeWorld;
@@ -70,14 +73,14 @@ class TheReadyMadeThemesAreAddedAsDraftsTest extends TestCase
         $this->assertSame($before, $this->everythingAboutThemes());
     }
 
-    public function test_the_six_arrive_as_drafts_of_their_own_market_and_nothing_that_was_there_changes(): void
+    public function test_they_arrive_as_drafts_of_their_own_market_and_nothing_that_was_there_changes(): void
     {
         $live = $this->rowsOf($this->live);
 
         $this->artisan('theme:starters', ['market' => 'KW', '--apply' => true])->assertSuccessful();
 
         $added = Theme::query()->where('id', '!=', $this->live->id)->get();
-        $this->assertCount(6, $added);
+        $this->assertCount(7, $added);
         $this->assertSame(['KW'], $added->pluck('storefront_country')->unique()->values()->all());
         $this->assertSame([false], $added->pluck('is_active')->map(static fn (mixed $active): bool => (bool) $active)->unique()->values()->all());
         $this->assertSame([ThemeVersion::STATUS_DRAFT], ThemeVersion::query()->whereIn('theme_id', $added->pluck('id'))->pluck('status')->unique()->values()->all());
@@ -111,7 +114,10 @@ class TheReadyMadeThemesAreAddedAsDraftsTest extends TestCase
         foreach (array_keys(app(StarterThemeLibrary::class)->all()) as $starter) {
             foreach (app(StarterThemeLibrary::class)->payload($starter)['sections'] as $section) {
                 $where = "{$starter} / {$section['page']} / {$section['type']}";
-                $this->assertContains($section['page'] === 'header' ? 'header' : 'home', $registry->types()[$section['type']]['pages'], $where);
+                $this->assertTrue(match (true) {
+                    ShopScreens::has(slug: $section['page']) => $section['type'] === ShopScreens::THE_PAGE || ShopScreens::takes(slug: $section['page'], type: $section['type']),
+                    default => in_array($section['page'] === 'header' ? 'header' : 'home', $registry->types()[$section['type']]['pages'], true),
+                }, $where);
                 $this->assertEquals($section['settings'], array_intersect_key($registry->normalizeSettings($section['type'], $section['settings']), $section['settings']), $where);
                 foreach ($section['blocks'] as $card) {
                     $this->assertTrue($registry->hasBlockType($section['type'], $card['type']), $where);
@@ -121,15 +127,53 @@ class TheReadyMadeThemesAreAddedAsDraftsTest extends TestCase
         }
     }
 
-    public function test_the_six_differ_in_what_they_are_made_of_and_not_only_in_colour(): void
+    public function test_they_differ_in_what_they_are_made_of_and_not_only_in_colour(): void
     {
         $homes = array_map(
             static fn (string $starter): array => array_column(app(StarterThemeLibrary::class)->pageOf(starter: $starter, page: 'home'), 'type'),
             array_keys(app(StarterThemeLibrary::class)->all()),
         );
 
-        $this->assertCount(6, array_unique($homes, SORT_REGULAR));
+        $this->assertCount(7, array_unique($homes, SORT_REGULAR));
         $this->assertGreaterThanOrEqual(20, count(array_unique(array_merge(...$homes))));
+    }
+
+    public function test_the_beauty_shop_arranges_every_page_the_shop_has_and_never_leaves_out_what_the_page_does(): void
+    {
+        $installed = app(StarterThemeLibrary::class)->install(starter: 'beauty_house', storefront: 'KW');
+        $written = ThemeSection::query()->where('theme_version_id', $installed['version']->id)->get()->groupBy('page');
+
+        foreach (ShopScreens::slugs() as $slug) {
+            $this->assertCount(1, $written[$slug]->where('type', ShopScreens::THE_PAGE), $slug);
+        }
+        $this->assertSame([], array_diff($written['shop-checkout']->pluck('type')->all(), ['page_core', 'usp_strip']));
+        $this->assertGreaterThanOrEqual(15, ExperiencePage::query()->where('theme_id', $installed['theme']->id)->where('kind', ExperiencePage::KIND_CUSTOM)->count());
+        $this->assertSame('signature_glass', $installed['version']->settings['experience']['preset']);
+    }
+
+    public function test_every_picture_of_the_beauty_shop_is_one_of_the_register_and_stands_on_the_disk_in_both_formats(): void
+    {
+        $payload = (string) json_encode(app(StarterThemeLibrary::class)->payload('beauty_house'), JSON_UNESCAPED_SLASHES);
+        preg_match_all('~' . ReadyPictures::FOLDER . '[^"]+~', $payload, $shown);
+        $known = [];
+        foreach (ReadyPictures::scenes() as $scene => $about) {
+            foreach ($about['cuts'] as $cut) {
+                $known[] = ReadyPictures::address(scene: $scene, cut: $cut);
+            }
+        }
+
+        $this->assertNotEmpty($shown[0]);
+        $this->assertSame([], array_values(array_diff(array_unique($shown[0]), $known)));
+        $this->assertStringNotContainsString('placeholders/', $payload);
+        foreach ($known as $address) {
+            $file = ReadyPictures::file($address);
+            $size = PictureSizes::of($address);
+            $this->assertSame([$size['width'], $size['height']], array_slice((array) getimagesize($file), 0, 2), $address);
+            foreach ([$file, ...PictureSizes::copiesOf($file)] as $copy) {
+                $this->assertFileExists($copy);
+                $this->assertFileExists(str_replace('.webp', '.avif', $copy));
+            }
+        }
     }
 
     public function test_a_shelf_opens_the_category_the_shop_has_and_one_it_has_not_is_left_out_and_named(): void

@@ -15,6 +15,7 @@ return [
         'subtitle'    => ['type' => 'text',    'label' => 'subtitle', 'default' => ''],
         'link'        => ['type' => 'link',    'label' => 'link', 'default' => ''],
         'button_text' => ['type' => 'text',    'label' => 'button_text', 'default' => ''],
+        'place'       => ['type' => 'select',  'label' => 'content_position', 'default' => 'center', 'options' => ['start', 'center', 'end']],
         'height'      => ['type' => 'number', 'label' => 'height', 'default' => 320, 'min' => 120, 'max' => 900, 'step' => 10, 'responsive' => true],
         'overlay'     => ['type' => 'number', 'label' => 'overlay_opacity', 'default' => 45, 'min' => 0, 'max' => 100, 'step' => 5],
         'text_color'  => ['type' => 'color',   'label' => 'text_color', 'default' => '#ffffff'],

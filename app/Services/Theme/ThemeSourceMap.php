@@ -2,8 +2,8 @@
 
 namespace App\Services\Theme;
 
-use Illuminate\Support\Carbon;
 use App\Services\Theme\Components\ComponentLibrary;
+use Illuminate\Support\Carbon;
 
 /**
  * Where a section's DATA comes from, named per instance.

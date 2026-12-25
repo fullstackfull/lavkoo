@@ -24,7 +24,7 @@
         confirmDeleteSection: words["delete_this_section_and_everything_in_it"],
         confirmDeleteImage: words["delete_this_image_from_the_library"],
         deleteImage: words["delete_image"],
-        blocks: words["items"],
+        blocks: words["what_the_section_shows"],
         addBlock: words["add_item"],
         backToSection: words["back_to_section"],
         noBlocks: words["nothing_here_yet_add_the_first_item"],

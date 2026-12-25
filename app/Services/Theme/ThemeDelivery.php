@@ -605,7 +605,9 @@ class ThemeDelivery
      */
     private function shape(array $settings, ViewerContext $viewer): array
     {
-        return $this->actions->annotate($this->absolutize($this->forBreakpoint($settings, $viewer->device)));
+        return $this->actions->annotate(
+            $this->actions->annotate($this->absolutize($this->forBreakpoint($settings, $viewer->device))), linkKey: 'second_link', actionKey: 'second_action',
+        );
     }
 
     /**

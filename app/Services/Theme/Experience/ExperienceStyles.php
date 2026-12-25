@@ -143,6 +143,16 @@ final class ExperienceStyles
         return $fit === 'contain' ? "{$style}{$position}:center;" : $style;
     }
 
+    /** The class that turns the pictures of a section round for one direction of reading, or nothing. */
+    public static function turned(array $section): string
+    {
+        return match ($section['mirror'] ?? null) {
+            'in_left_to_right' => 'lk-turned-ltr',
+            'in_right_to_left' => 'lk-turned-rtl',
+            default => '',
+        };
+    }
+
     /** @return array<int, string> */
     private static function panes(array $glass): array
     {

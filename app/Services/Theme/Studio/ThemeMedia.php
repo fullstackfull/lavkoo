@@ -77,6 +77,16 @@ final class ThemeMedia
             + (Schema::hasTable('theme_saved_parts') ? ThemeSavedPart::query()->tap($holding('sections'))->count() : 0);
     }
 
+    /** @return array{asset: ?ThemeAsset, error: ?string} */
+    public function adopt(Theme $theme, string $id, bool $inArabic, ?int $adminId): array
+    {
+        $ready = ReadyPictures::find(id: $id, inArabic: $inArabic);
+
+        return $ready === null
+            ? ['asset' => null, 'error' => 'the_image_was_not_found']
+            : $this->files->adopt(theme: $theme, file: ReadyPictures::file($ready['address']), label: $ready['label'], adminId: $adminId);
+    }
+
     /** Removes a picture nothing shows. @return bool false when something does, and then nothing is removed */
     public function remove(ThemeAsset $asset): bool
     {
@@ -84,16 +94,16 @@ final class ThemeMedia
     }
 
     /**
-     * Shows one picture wherever a draft shows another. Only the address changes: the place, the crop, the focal point and the words beside it stay.
+     * Shows the picture of one address wherever a draft shows another. Only the address changes: the place, the crop, the focal point and the words beside it stay.
      *
      * @return int the sections and cards it was changed in
      */
-    public function exchange(ThemeVersion $draft, ThemeAsset $old, ThemeAsset $new): int
+    public function exchange(ThemeVersion $draft, string $old, string $new): int
     {
         $exchanged = static function (mixed $settings) use (&$exchanged, $old, $new): mixed {
             return is_array($settings)
                 ? array_map($exchanged, $settings)
-                : (is_string($settings) && str_ends_with($settings, '/' . $old->path) ? $new->url : $settings);
+                : (is_string($settings) && str_ends_with($settings, $old) ? $new : $settings);
         };
 
         return DB::transaction(function () use ($draft, $exchanged): int {

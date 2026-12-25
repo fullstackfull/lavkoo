@@ -26,6 +26,8 @@ use App\Services\Theme\ExperiencePageService;
 use App\Services\Theme\LinkComposer;
 use App\Services\Theme\SectionReadiness;
 use App\Services\Theme\SectionRegistry;
+use App\Services\Theme\Starters\StarterContent;
+use App\Services\Theme\Studio\ReadyPictures;
 use App\Services\Theme\Studio\ThemeMedia;
 use App\Services\Theme\ShopScreens;
 use App\Services\Theme\StorefrontThemeRenderer;
@@ -789,8 +791,12 @@ class ThemeBuilderController extends BaseController
         if (!$theme) {
             return $this->ok(['items' => [], 'more' => false]);
         }
+        $words = mb_substr(trim((string) $request->string('search')), 0, 120);
+        if ($request->input('shelf') === 'ready') {
+            return $this->ok(['items' => ReadyPictures::shelf(words: $words, inArabic: StarterContent::isArabic(getDefaultLanguage())), 'more' => false]);
+        }
 
-        return $this->ok($this->media->library(theme: $theme, search: mb_substr(trim((string) $request->string('search')), 0, 120), page: $request->integer('page', 1)));
+        return $this->ok($this->media->library(theme: $theme, search: $words, page: $request->integer('page', 1)));
     }
 
     /**

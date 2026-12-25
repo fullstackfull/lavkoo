@@ -21,6 +21,8 @@
     let handTo = null;
     let shownInDraft = "";
     let page = 1;
+    let shelf = "";
+    const shelves = find("ts-media-shelves");
     let known = new Map();
 
     const say = (text) => { find("ts-media-said").textContent = text || ""; };
@@ -29,7 +31,7 @@
     function draw(items, isMore) {
         if (!isMore) { grid.replaceChildren(); known = new Map(); }
         items.forEach((item) => {
-            known.set(item.id, item);
+            known.set(String(item.id), item);
             const cell = document.createElement("button");
             cell.type = "button";
             cell.className = "tb-media-item";
@@ -49,11 +51,12 @@
         page = isMore ? page + 1 : 1;
         const mine = ++asked;
         const sought = find("ts-media-search").value.trim();
-        return fetch(data.urls.library + "?" + new URLSearchParams({ version_id: version, search: sought, page }), { headers: { "X-Requested-With": "XMLHttpRequest" } })
+        return fetch(data.urls.library + "?" + new URLSearchParams({ version_id: version, search: sought, page, shelf }), { headers: { "X-Requested-With": "XMLHttpRequest" } })
             .then((answer) => answer.json())
             .then((answer) => {
                 if (mine !== asked) return;
                 draw(answer.items || [], isMore);
+                lookFor();
                 find("ts-media-more").hidden = !answer.more;
                 say(known.size ? "" : (sought ? words.no_picture_matches_your_search : words.no_images_uploaded_yet));
             }, () => say(words.could_not_save_try_again));
@@ -64,23 +67,39 @@
         chosen = item;
         side.hidden = !item;
         body.classList.toggle("has-one", !!item);
-        grid.querySelectorAll(".tb-media-item").forEach((cell) => cell.setAttribute("aria-pressed", String(!!item && Number(cell.dataset.id) === item.id)));
+        grid.querySelectorAll(".tb-media-item").forEach((cell) => cell.setAttribute("aria-pressed", String(!!item && cell.dataset.id === String(item.id))));
         if (!item) return;
         find("ts-media-picture").src = item.url;
         find("ts-media-picture").alt = item.label || "";
         find("ts-media-facts").textContent = [item.type, item.width ? `${item.width} × ${item.height}` : "", item.size].filter(Boolean).join(" · ");
         find("ts-media-use").hidden = !handTo;
         if (find("ts-media-words")) find("ts-media-words").value = item.label || "";
-        if (find("ts-media-crop")) find("ts-media-crop").hidden = !item.canCrop;
+        if (find("ts-media-crop")) {
+            find("ts-media-crop").hidden = !item.canCrop;
+            find("ts-media-ready").hidden = !item.isReady;
+            find("ts-media-own").hidden = find("ts-media-remove").hidden = !!item.isReady;
+        }
         if (find("ts-media-exchange")) find("ts-media-exchange").hidden = !shownNow() || shownNow().id === item.id;
     }
 
     /* The picture the field showed when the manager was opened, when it is one of this library. */
-    const shownNow = () => [...known.values()].find((item) => item.url === shownInDraft);
+    let shown = null;
+    const shownNow = () => shown;
+    const lookFor = () => { shown = [...known.values()].find((item) => item.url === shownInDraft) || shown; };
+
+    function turnTo(name) {
+        shelf = name;
+        shelves.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.shelf === name)));
+        return load(false);
+    }
+    shelves.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-shelf]");
+        if (button) { choose(null); turnTo(button.dataset.shelf); }
+    });
 
     grid.addEventListener("click", (event) => {
         const cell = event.target.closest(".tb-media-item");
-        if (cell) choose(known.get(Number(cell.dataset.id)));
+        if (cell) choose(known.get(cell.dataset.id));
     });
     grid.addEventListener("dblclick", () => { if (handTo && chosen) use(); });
     find("ts-media-more").addEventListener("click", () => load(true));
@@ -120,8 +139,8 @@
         studio.setStatus(text, refused.length ? "error" : "saved");
         if (whenOne && kept.length) whenOne(kept[0]);
         if (dialog.classList.contains("is-open")) {
-            await load(false);
-            if (kept.length) choose(known.get(kept[0].id) || null);
+            await turnTo("");
+            if (kept.length) choose(known.get(String(kept[0].id)) || null);
         }
         say(text);
     }
@@ -159,10 +178,16 @@
                 if (!result.ok) return;
                 say(result.body.changed ? `${words.shown_in_its_place_in} ${result.body.changed}` : words.the_draft_does_not_show_that_picture);
                 shownInDraft = item.url;
+                shown = item;
                 handTo = null;
                 choose(item);
                 studio.reopen();
                 studio.refreshPreview();
+            });
+        });
+        find("ts-media-adopt").addEventListener("click", () => {
+            ask(data.urls.adopt, { version_id: version, id: chosen.id }).then((result) => {
+                if (result.ok) turnTo("").then(() => { choose(known.get(String(result.body.item.id)) || result.body.item); say(words.saved); });
             });
         });
         find("ts-media-crop").addEventListener("click", startCrop);
@@ -174,7 +199,7 @@
             part.height = Math.min(part.height, 1000 - part.top);
             ask(data.urls.crop, { id: item.id, ...part }).then((result) => {
                 if (!result.ok) return;
-                load(false).then(() => { choose(known.get(result.body.item.id) || result.body.item); say(words.picture_cropped_the_first_one_is_still_here); });
+                load(false).then(() => { choose(known.get(String(result.body.item.id)) || result.body.item); say(words.picture_cropped_the_first_one_is_still_here); });
             });
         });
     }
@@ -256,7 +281,8 @@
             find("ts-media-search").value = "";
             choose(null);
             dialog.classList.add("is-open");
-            load(false).then(() => { const now = shownNow(); if (now) choose(now); });
+            shown = null;
+            turnTo(shownInDraft.includes("/lavkoo/beauty/") ? "ready" : "").then(() => { if (shown) choose(shown); });
         },
         upload(whom) {
             whenUploaded = whom;

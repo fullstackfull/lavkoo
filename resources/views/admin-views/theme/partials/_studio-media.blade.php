@@ -7,6 +7,10 @@
         </div>
         <div class="ts-media__tools">
             <input type="search" class="tb-input" id="ts-media-search" placeholder="{{ translate('search_pictures_by_description') }}" aria-label="{{ translate('search_pictures_by_description') }}">
+            <div class="tb-seg" role="group" aria-label="{{ translate('pictures') }}" id="ts-media-shelves">
+                <button type="button" data-shelf="" aria-pressed="true">{{ translate('my_pictures') }}</button>
+                <button type="button" data-shelf="ready" aria-pressed="false">{{ translate('demonstration_pictures') }}</button>
+            </div>
             @if($editable)
                 <button type="button" class="tb-icon-btn tb-icon-btn--primary" id="ts-media-add"><i class="fi fi-rr-upload"></i>{{ translate('upload') }}</button>
                 <input type="file" id="tb-file" accept="{{ $uploadAccept }}" multiple hidden>
@@ -40,9 +44,15 @@
                 <div id="ts-media-work">
                     <button type="button" class="tb-icon-btn tb-icon-btn--primary" id="ts-media-use">{{ translate('use_this_picture') }}</button>
                     @if($editable)
+                        <div id="ts-media-ready" hidden>
+                            <p class="tb-hint">{{ translate('made_for_this_theme_to_show_it_it_shows_no_real_product_replace_it_with_your_own_before_you_open') }}</p>
+                            <button type="button" class="tb-icon-btn" id="ts-media-adopt"><i class="fi fi-rr-copy-alt"></i>{{ translate('copy_to_my_pictures_to_crop_it') }}</button>
+                        </div>
+                        <div id="ts-media-own">
                         <label for="ts-media-words">{{ translate('what_the_picture_shows') }}</label>
                         <input type="text" class="tb-input" id="ts-media-words" maxlength="120">
                         <p class="tb-hint">{{ translate('read_aloud_to_people_who_cannot_see_it_and_written_beside_it_where_it_is_put') }}</p>
+                        </div>
                         <div class="ts-media__actions">
                             <button type="button" class="tb-icon-btn" id="ts-media-crop"><i class="fi fi-rr-crop-alt"></i>{{ translate('crop') }}</button>
                             <button type="button" class="tb-icon-btn" id="ts-media-exchange" hidden>{{ translate('replace_everywhere_in_this_draft') }}</button>

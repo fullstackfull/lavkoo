@@ -6,13 +6,16 @@ use App\Http\Controllers\Controller;
 use App\Http\Middleware\MeetOtherEditorsOfAThemeDraft;
 use App\Http\Middleware\RememberThemeDraft;
 use App\Http\Middleware\ScopePromotionsToStaffCountries;
+use App\Models\Theme;
 use App\Models\ThemeAsset;
 use App\Models\ThemeSavedPart;
 use App\Models\ThemeVersion;
 use App\Services\AuditLogger;
 use App\Services\Theme\Experience\ExperienceContract;
 use App\Services\Theme\Experience\ExperiencePresets;
+use App\Services\Theme\Starters\StarterContent;
 use App\Services\Theme\Starters\StarterThemeLibrary;
+use App\Services\Theme\Studio\ReadyPictures;
 use App\Services\Theme\Studio\ThemeDraftHistory;
 use App\Services\Theme\Studio\ThemeLookEditor;
 use App\Services\Theme\Studio\ThemeMedia;
@@ -232,13 +235,55 @@ class ThemeStudioController extends Controller
     {
         $version = ThemeVersion::query()->with('theme')->find($request->integer('version_id'));
 
-        return $this->refusalOf($version, writes: false) ?? $this->refusalToArrange($version) ?? $this->withPicture($request, function (ThemeAsset $asset) use ($request, $version): JsonResponse {
-            $other = ThemeAsset::query()->where('theme_id', $asset->theme_id)->find($request->integer('with'));
+        $refusal = $this->refusalOf($version, writes: false) ?? $this->refusalToArrange($version);
+        if ($refusal !== null) {
+            return $refusal;
+        }
+        [$old, $new] = array_map(fn (string $which): ?array => $this->placeOfPicture(id: $request->input($which), theme: $version->theme), ['id', 'with']);
 
-            return $other === null || $asset->theme_id !== $version->theme_id
-                ? $this->fail(translate('the_image_was_not_found'))
-                : response()->json(['status' => 'success', 'changed' => $this->media->exchange(draft: $version, old: $asset, new: $other)]);
-        });
+        return match (true) {
+            config('app.mode') === 'demo' => $this->fail(translate('you_can_not_update_this_on_demo_mode')),
+            $old === null || $new === null => $this->fail(translate('the_image_was_not_found')),
+            !$this->permissions->canEdit() => $this->fail(translate('you_do_not_have_permission_to_edit_a_theme')),
+            default => response()->json(['status' => 'success', 'changed' => $this->media->exchange(draft: $version, old: $old['ending'], new: $new['url'])]),
+        };
+    }
+
+    /** Copies a picture that came with the theme to the theme's own, where it can be cropped and described. */
+    public function adoptMedia(Request $request): JsonResponse
+    {
+        $theme = ThemeVersion::query()->with('theme')->find($request->integer('version_id'))?->theme;
+
+        return match (true) {
+            config('app.mode') === 'demo' => $this->fail(translate('you_can_not_update_this_on_demo_mode')),
+            $theme === null => $this->fail(translate('the_image_was_not_found')),
+            !$this->permissions->canEdit() => $this->fail(translate('you_do_not_have_permission_to_edit_a_theme')),
+            default => $this->adopted($this->media->adopt(theme: $theme, id: (string) $request->string('id'), inArabic: StarterContent::isArabic(getDefaultLanguage()), adminId: auth('admin')->id())),
+        };
+    }
+
+    /** @param  array{asset: ?ThemeAsset, error: ?string}  $kept */
+    private function adopted(array $kept): JsonResponse
+    {
+        return $kept['asset'] === null
+            ? $this->fail(translate($kept['error']))
+            : response()->json(['status' => 'success', 'item' => $this->media->described($kept['asset'])]);
+    }
+
+    /**
+     * Where a picture is: one of this theme's own, or one that came with the shop. The ending finds it in a draft that was written under another domain as well.
+     *
+     * @return array{ending: string, url: string}|null
+     */
+    private function placeOfPicture(mixed $id, Theme $theme): ?array
+    {
+        $ready = ReadyPictures::find(id: $id, inArabic: false);
+        if ($ready !== null) {
+            return ['ending' => $ready['address'], 'url' => $ready['address']];
+        }
+        $asset = ThemeAsset::query()->where('theme_id', $theme->id)->find((int) $id);
+
+        return $asset === null ? null : ['ending' => '/' . $asset->path, 'url' => $asset->url];
     }
 
     /** @param  callable(ThemeAsset): JsonResponse  $work */

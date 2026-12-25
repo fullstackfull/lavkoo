@@ -97,6 +97,12 @@ class ThemeAssetService
             : $this->keep(theme: $asset->theme, bytes: $cut['bytes'], extension: $cut['extension'], mime: 'image/webp', label: $asset->label, adminId: $adminId);
     }
 
+    /** Keeps a copy of a picture that came with the theme among the pictures of one theme, where it can be cropped, described and deleted like any other. */
+    public function adopt(Theme $theme, string $file, string $label, ?int $adminId = null): array
+    {
+        return $this->keep(theme: $theme, bytes: (string) file_get_contents($file), extension: 'webp', mime: 'image/webp', label: $label, adminId: $adminId);
+    }
+
     /**
      * The name is generated and the directory is fixed: no part of the path comes from a request.
      *

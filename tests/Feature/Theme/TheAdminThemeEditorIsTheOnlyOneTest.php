@@ -106,6 +106,7 @@ class TheAdminThemeEditorIsTheOnlyOneTest extends TestCase
         'admin.theme.settings.update' => 'ThemeSettingsController',
         'admin.theme.store' => 'ThemeManagementController',
         'admin.theme.studio.look' => 'ThemeStudioController',
+        'admin.theme.studio.media.adopt' => 'ThemeStudioController',
         'admin.theme.studio.media.crop' => 'ThemeStudioController',
         'admin.theme.studio.media.describe' => 'ThemeStudioController',
         'admin.theme.studio.media.exchange' => 'ThemeStudioController',

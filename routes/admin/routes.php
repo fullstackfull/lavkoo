@@ -1831,6 +1831,7 @@ Route::post(
                 Route::post('media/describe', 'describeMedia')->name('media.describe');
                 Route::post('media/crop', 'cropMedia')->name('media.crop');
                 Route::post('media/exchange', 'exchangeMedia')->name('media.exchange');
+                Route::post('media/adopt', 'adoptMedia')->name('media.adopt');
             });
         });
 

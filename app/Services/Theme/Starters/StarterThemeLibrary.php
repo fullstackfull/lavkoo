@@ -30,38 +30,44 @@ final class StarterThemeLibrary
     /** @return array<string, array{name: string, label: string, hint: string, pages: array<string, array{ar: string, en: string}>}> */
     public function all(): array
     {
-        $presets = ExperiencePresets::all();
+        $ready = [];
+        foreach (StarterDefinitions::SHOPS as $shop) {
+            $ready[$shop] = StarterDefinitions::theme($shop);
+        }
 
-        return array_combine(array_keys($presets), array_map(static fn (string $starter, array $preset): array => [
-            'name' => str($preset['label'])->headline()->replace('Lavkoo', 'LAVKOO')->value(),
-            'label' => $preset['label'],
-            'hint' => $preset['hint'],
-            'pages' => array_combine(
-                array_keys(StarterDefinitions::theme($starter)['pages']),
-                array_map(static fn (string $slug): array => StarterDefinitions::page($slug)['title'], array_keys(StarterDefinitions::theme($starter)['pages'])),
-            ),
-        ], array_keys($presets), $presets));
+        foreach ($ready += ExperiencePresets::all() as $starter => $about) {
+            $slugs = array_keys(StarterDefinitions::theme($starter)['pages']);
+            $ready[$starter] = [
+                'name' => str($about['label'])->headline()->replace('Lavkoo', 'LAVKOO')->value(),
+                'label' => $about['label'],
+                'hint' => $about['hint'],
+                'pages' => array_combine($slugs, array_map(static fn (string $slug): array => StarterDefinitions::pageOf($starter, $slug)['title'], $slugs)),
+            ];
+        }
+
+        return $ready;
     }
 
     public function has(mixed $starter): bool
     {
-        return ExperiencePresets::exists($starter);
+        return ExperiencePresets::exists($starter) || in_array($starter, StarterDefinitions::SHOPS, true);
     }
 
     /** @return array<string, mixed> the starter in the shape of an exported file */
     public function payload(string $starter): array
     {
         $about = $this->all()[$starter];
+        $written = StarterDefinitions::theme($starter);
 
         return [
             'format_version' => ThemePortabilityService::FORMAT_VERSION,
             'theme' => ['name' => $about['name']],
-            'settings' => ['experience' => ['preset' => $starter]],
+            'settings' => ['experience' => ['preset' => $written['look']]],
             'pages' => array_map(fn (string $slug, array $title): array => ['slug' => $slug, 'title' => $this->content->inTheShopsLanguage($title)], array_keys($about['pages']), $about['pages']),
             'sections' => array_merge(
                 $this->pageOf(starter: $starter, page: 'home'),
                 $this->pageOf(starter: $starter, page: 'header'),
-                ...array_map(fn (string $slug): array => $this->pageOf(starter: $starter, page: $slug), array_keys($about['pages'])),
+                ...array_map(fn (string $slug): array => $this->pageOf(starter: $starter, page: $slug), array_keys($about['pages'] + $written['screens'])),
             ),
         ];
     }
@@ -70,10 +76,15 @@ final class StarterThemeLibrary
     public function pageOf(string $starter, string $page): array
     {
         $written = StarterDefinitions::theme($starter);
+        if (in_array($page, ['home', 'header'], true)) {
+            return $this->content->sections(written: $written[$page], page: $page);
+        }
+        if (isset($written['screens'][$page])) {
+            return $this->content->sections(written: $written['screens'][$page], page: $page);
+        }
+        $own = StarterDefinitions::pageOf($starter, $page);
 
-        return in_array($page, ['home', 'header'], true)
-            ? $this->content->sections(written: $written[$page], page: $page)
-            : $this->content->sections(written: StarterDefinitions::page($page)['sections'], page: $page, wears: $written['pages'][$page]);
+        return $this->content->sections(written: $own['sections'], page: $page, wears: $own['wears']);
     }
 
     /**

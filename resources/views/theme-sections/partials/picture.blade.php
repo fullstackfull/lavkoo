@@ -5,6 +5,7 @@
     $__src = ($card['image'] ?? null) ?: ($card['image_mobile'] ?? null) ?: ($placeholder ?? null);
     $__alt = ($card['image_alt'] ?? null) ?: ($card['title'] ?? '');
     $__class = $class ?? '';
+    $__turned = ExperienceStyles::turned(section: $section ?? []);
     $__loading = $loading ?? 'lazy';
     $__sizes = $__loading === 'lazy' ? 'auto, 100vw' : '100vw';
     $__size = PictureSizes::of($__src);
@@ -15,16 +16,18 @@
     @if ($opensThePage ?? false)
         @push('first_pictures')
             @if (!empty($card['image_mobile']))
-                <link rel="preload" as="image" fetchpriority="high" media="(max-width:767.98px)" href="{{ $card['image_mobile'] }}" @if (!empty($__phone['srcset'])) imagesrcset="{{ $__phone['srcset'] }}" imagesizes="{{ $__sizes }}" @endif>
+                <link rel="preload" as="image" fetchpriority="high" media="(max-width:767.98px)" href="{{ $card['image_mobile'] }}" @if ($__lighter = PictureSizes::lighter($card['image_mobile'])) type="image/avif" imagesrcset="{{ $__lighter }}" imagesizes="{{ $__sizes }}" @elseif (!empty($__phone['srcset'])) imagesrcset="{{ $__phone['srcset'] }}" imagesizes="{{ $__sizes }}" @endif>
             @endif
-            <link rel="preload" as="image" fetchpriority="high" @if (!empty($card['image_mobile'])) media="(min-width:768px)" @endif href="{{ $__src }}" @if (!empty($__size['srcset'])) imagesrcset="{{ $__size['srcset'] }}" imagesizes="{{ $__sizes }}" @endif>
+            <link rel="preload" as="image" fetchpriority="high" @if (!empty($card['image_mobile'])) media="(min-width:768px)" @endif href="{{ $__src }}" @if ($__lighter = PictureSizes::lighter($__src)) type="image/avif" imagesrcset="{{ $__lighter }}" imagesizes="{{ $__sizes }}" @elseif (!empty($__size['srcset'])) imagesrcset="{{ $__size['srcset'] }}" imagesizes="{{ $__sizes }}" @endif>
         @endpush
     @endif
-    <picture class="lk-picture @if (!empty($card['image_dark'])) lk-in-light @endif">
+    <picture class="lk-picture {{ $__turned }} @if (!empty($card['image_dark'])) lk-in-light @endif">
+        @if (!empty($card['image_mobile']) && ($__lighter = PictureSizes::lighter($card['image_mobile'])))<source media="(max-width:767.98px)" type="image/avif" srcset="{{ $__lighter }}" sizes="{{ $__sizes }}">@endif
         @if (!empty($card['image_mobile']))<source media="(max-width:767.98px)" srcset="{{ ($__phone['srcset'] ?? '') ?: $card['image_mobile'] }}" @if(!empty($__phone['srcset'])) sizes="{{ $__sizes }}" @endif>@endif
+        @if ($__lighter = PictureSizes::lighter($__src))<source type="image/avif" srcset="{{ $__lighter }}" sizes="{{ $__sizes }}">@endif
         <img src="{{ $__src }}" alt="{{ $__alt }}" @if ($__size) width="{{ $__size['width'] }}" height="{{ $__size['height'] }}" @endif @if (!empty($__size['srcset'])) srcset="{{ $__size['srcset'] }}" sizes="{{ $__sizes }}" @endif loading="{{ $__loading }}" @if ($opensThePage ?? false) fetchpriority="high" @endif decoding="async" class="{{ $__class }}" @if ($__fit) style="{{ $__fit }}" @endif>
     </picture>
     @if (!empty($card['image_dark']))
-        <picture class="lk-picture lk-in-dark"><img src="{{ $card['image_dark'] }}" alt="{{ $__alt }}" @if (!empty($__dark['srcset'])) srcset="{{ $__dark['srcset'] }}" sizes="auto, 100vw" @endif loading="lazy" decoding="async" class="{{ $__class }}" @if ($__fit) style="{{ $__fit }}" @endif></picture>
+        <picture class="lk-picture {{ $__turned }} lk-in-dark"><img src="{{ $card['image_dark'] }}" alt="{{ $__alt }}" @if (!empty($__dark['srcset'])) srcset="{{ $__dark['srcset'] }}" sizes="auto, 100vw" @endif loading="lazy" decoding="async" class="{{ $__class }}" @if ($__fit) style="{{ $__fit }}" @endif></picture>
     @endif
 @endif

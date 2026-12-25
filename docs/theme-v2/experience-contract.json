@@ -1065,6 +1065,15 @@
                     "focal_point": {
                         "type": "focal",
                         "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
                     }
                 }
             },
@@ -1167,6 +1176,15 @@
                     "focal_point": {
                         "type": "focal",
                         "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
                     }
                 }
             },
@@ -1317,6 +1335,15 @@
                     "focal_point": {
                         "type": "focal",
                         "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
                     }
                 }
             },
@@ -1581,6 +1608,15 @@
                     "focal_point": {
                         "type": "focal",
                         "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
                     }
                 }
             },
@@ -1700,6 +1736,15 @@
                     "focal_point": {
                         "type": "focal",
                         "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
                     }
                 }
             },
@@ -1739,6 +1784,15 @@
                     "focal_point": {
                         "type": "focal",
                         "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
                     }
                 }
             },
@@ -1797,6 +1851,15 @@
                     "focal_point": {
                         "type": "focal",
                         "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
                     }
                 }
             },
@@ -1832,6 +1895,15 @@
                         "type": "text",
                         "default": ""
                     },
+                    "place": {
+                        "type": "select",
+                        "default": "center",
+                        "options": [
+                            "start",
+                            "center",
+                            "end"
+                        ]
+                    },
                     "height": {
                         "type": "number",
                         "default": 320,
@@ -1866,6 +1938,15 @@
                     "focal_point": {
                         "type": "focal",
                         "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
                     }
                 }
             },
@@ -1952,6 +2033,15 @@
                     "focal_point": {
                         "type": "focal",
                         "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
                     }
                 }
             },
@@ -2455,6 +2545,15 @@
                     "focal_point": {
                         "type": "focal",
                         "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
                     }
                 }
             },
@@ -2717,6 +2816,15 @@
                     "focal_point": {
                         "type": "focal",
                         "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
                     }
                 }
             },
@@ -3060,6 +3168,15 @@
                     "focal_point": {
                         "type": "focal",
                         "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
                     }
                 }
             },
@@ -3309,6 +3426,15 @@
                     "focal_point": {
                         "type": "focal",
                         "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
                     }
                 }
             },

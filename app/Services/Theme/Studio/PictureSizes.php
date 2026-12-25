@@ -9,13 +9,13 @@ use Illuminate\Contracts\Filesystem\Filesystem;
  * The smaller copies of a picture of the theme library, and the name that tells about them.
  *
  * A picture whose size could be read is stored as `…-1920x700.jpg`, and beside it stands one WebP for each width of the ladder it is wider than:
- * `…-1920x700.w960.webp`. Whoever draws the address knows from the name alone which widths there are, so no page asks the disk or the database for them.
+ * `…-1920x700.w960.webp`. The pictures that come with the ready-made shop are named the same way and stand in AVIF as well. Whoever draws the address knows from the name alone which widths there are, so no page asks the disk or the database for them.
  */
 final class PictureSizes
 {
     public const LADDER = [480, 960, 1600];
 
-    private const NAME = '~^(.*/theme-assets/.+-(\d{1,5})x(\d{1,5}))\.(?:jpg|png|webp)$~';
+    private const NAME = '~^(.*/(?:theme-assets|lavkoo/beauty)/.+-(\d{1,5})x(\d{1,5}))\.(?:jpg|png|webp)$~';
 
     private const RASTER = ['jpg', 'png', 'webp'];
 
@@ -32,6 +32,14 @@ final class PictureSizes
         $copies = array_map(static fn (int $width): string => "{$said[1]}.w{$width}.webp {$width}w", self::widthsBelow((int) $said[2]));
 
         return ['width' => (int) $said[2], 'height' => (int) $said[3], 'srcset' => $copies === [] ? '' : implode(', ', [...$copies, "{$address} {$said[2]}w"])];
+    }
+
+    /** The same widths in the lighter format, for a picture that came with the theme. */
+    public static function lighter(?string $address): string
+    {
+        $size = str_contains((string) $address, ReadyPictures::FOLDER) ? self::of($address) : null;
+
+        return $size === null ? '' : str_replace('.webp', '.avif', $size['srcset'] ?: "{$address} {$size['width']}w");
     }
 
     /** @return array<int, string> the copies that stand beside a stored file */
