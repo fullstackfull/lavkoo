@@ -187,6 +187,10 @@ class SaudiRouteSurfaceTest extends TestCase
         'POST admin/theme/studio/media/describe | admin.theme.studio.media.describe',
         'POST admin/theme/studio/media/crop | admin.theme.studio.media.crop',
         'POST admin/theme/studio/media/exchange | admin.theme.studio.media.exchange',
+        // F-035, what picture fits each field of a component as it is set now. It is asked with settings nobody saved yet, so it is a POST, and it writes nothing.
+        'POST admin/theme/studio/pictures | admin.theme.studio.pictures',
+        // F-035, what fits an upload, for the two apps. A public read of figures the forms already show, kept for an hour by any cache.
+        'GET api/v1/media-specifications | api.v1.media-specifications',
     ];
 
     /**

@@ -1662,12 +1662,12 @@ merged, so its lines stand in the merged part above and on this list no longer.
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-7729 lines in 2 pull requests.
+8077 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 264 | 7657 | One word for a set of products in Arabic |
+| 264 | 8005 | feat(api): the apps can ask what fits an upload |
 
 ## PR 220
 
@@ -3439,6 +3439,117 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `set_its_discount_to_zero_or_give_the_products_that_discount_themselves` | اجعل خصمها صفرًا، أو ضع الخصم نفسه على المنتجات |
 | `resources/lang/ae/new-messages.php` | `the_app_writes_on_a_pane_in_the_ink_that_reads_best_on_it` | يكتب التطبيق النص على لوح باللون الأوضح قراءةً عليه |
 | `resources/lang/ae/new-messages.php` | `the_app_writes_the_words_under_the_picture` | يكتب التطبيق النص تحت الصورة |
+| `resources/lang/ae/new-messages.php` | `picture_guidance_up_to` | حتى :weight |
+| `resources/lang/ae/new-messages.php` | `more_about_what_fits` | المزيد عما يناسب هذا الحقل |
+| `resources/lang/ae/new-messages.php` | `picture_guidance_for` | الغرض منها |
+| `resources/lang/ae/new-messages.php` | `recommended_size` | المقاس الموصى به |
+| `resources/lang/ae/new-messages.php` | `picture_shape` | نسبة الأبعاد |
+| `resources/lang/ae/new-messages.php` | `smallest_size_that_stays_sharp` | أصغر مقاس يبقى واضحًا |
+| `resources/lang/ae/new-messages.php` | `formats_this_field_takes` | الصيغ المقبولة |
+| `resources/lang/ae/new-messages.php` | `best_format` | الصيغة الأفضل |
+| `resources/lang/ae/new-messages.php` | `heaviest_file_this_field_takes` | أكبر حجم للملف |
+| `resources/lang/ae/new-messages.php` | `weight_to_aim_for` | الحجم المستهدف بعد الضغط |
+| `resources/lang/ae/new-messages.php` | `transparent_background` | الخلفية الشفافة |
+| `resources/lang/ae/new-messages.php` | `transparency_no` | غير مطلوبة |
+| `resources/lang/ae/new-messages.php` | `transparency_welcome` | مناسبة هنا وليست مطلوبة |
+| `resources/lang/ae/new-messages.php` | `transparency_needed` | مطلوبة، لتظهر على أي لون |
+| `resources/lang/ae/new-messages.php` | `any_shape_fits` | أي نسبة أبعاد |
+| `resources/lang/ae/new-messages.php` | `how_the_picture_is_placed` | طريقة العرض |
+| `resources/lang/ae/new-messages.php` | `place_cover` | تملأ مكانها، ويُقص ما لا يناسب نسبة الأبعاد |
+| `resources/lang/ae/new-messages.php` | `place_contain` | تظهر كاملة دون قص |
+| `resources/lang/ae/new-messages.php` | `safe_part_of_the_picture` | المنطقة الآمنة |
+| `resources/lang/ae/new-messages.php` | `keep_what_matters_inside` | ضع الوجوه والكلمات في الوسط، ضمن :width% من العرض و:height% من الارتفاع |
+| `resources/lang/ae/new-messages.php` | `version_for_phones` | نسخة الهاتف |
+| `resources/lang/ae/new-messages.php` | `version_for_the_app` | نسخة التطبيق |
+| `resources/lang/ae/new-messages.php` | `picture_judged_good` | هذه الصورة مناسبة |
+| `resources/lang/ae/new-messages.php` | `file_judged_good` | هذا الملف مناسب |
+| `resources/lang/ae/new-messages.php` | `picture_is_small` | مقاسها :size، وقد تبدو غير واضحة هنا إذا قلّ عن :least |
+| `resources/lang/ae/new-messages.php` | `picture_shape_is_cut` | نسبة أبعادها :ratio ونسبة هذا المكان :wanted، لذلك سيُقص جزء منها |
+| `resources/lang/ae/new-messages.php` | `picture_shape_leaves_room` | نسبة أبعادها :ratio ونسبة هذا المكان :wanted، لذلك سيبقى فراغ حولها |
+| `resources/lang/ae/new-messages.php` | `picture_is_heavy` | حجمها :weight، والأسرع في الفتح نحو :aim |
+| `resources/lang/ae/new-messages.php` | `file_is_over_the_limit` | حجمه :weight، وهذا الحقل يقبل حتى :largest، لذلك لن يُحفظ |
+| `resources/lang/ae/new-messages.php` | `format_is_not_taken` | هذا الحقل يقبل :formats |
+| `resources/lang/ae/new-messages.php` | `picture_was_squeezed` | ضُغطت الصورة كثيرًا وقد تبدو غير واضحة |
+| `resources/lang/ae/new-messages.php` | `picture_has_no_transparency` | صيغة JPG لا تدعم الخلفية الشفافة، والأفضل هنا PNG أو WEBP |
+| `resources/lang/ae/new-messages.php` | `preview_of_the_cut` | شكلها بعد القص، وضع المهم داخل الخط المتقطع |
+| `resources/lang/ae/new-messages.php` | `preview_of_the_picture` | شكلها عند العرض |
+| `resources/lang/ae/new-messages.php` | `file_is_not_a_picture_we_can_read` | تعذرت قراءة هذا الملف كصورة |
+| `resources/lang/ae/new-messages.php` | `large_picture_at_the_top_of_a_page_on_computers` | صورة كبيرة أعلى الصفحة على أجهزة الكمبيوتر |
+| `resources/lang/ae/new-messages.php` | `large_picture_at_the_top_of_a_page_on_phones` | صورة كبيرة أعلى الصفحة على الهواتف |
+| `resources/lang/ae/new-messages.php` | `slide_at_the_top_of_the_app` | شريحة أعلى التطبيق |
+| `resources/lang/ae/new-messages.php` | `banner_that_takes_the_whole_width_of_the_page` | بانر بعرض الصفحة كاملًا |
+| `resources/lang/ae/new-messages.php` | `banner_that_shares_its_row_with_another` | بانر يشارك الصف مع بانر آخر |
+| `resources/lang/ae/new-messages.php` | `square_banner_in_a_row_or_a_grid` | بانر مربع في صف أو شبكة |
+| `resources/lang/ae/new-messages.php` | `tall_banner_in_a_row_or_a_story` | بانر طولي في صف أو قصة |
+| `resources/lang/ae/new-messages.php` | `picture_for_the_sections_of_a_theme` | صورة لأقسام الثيم |
+| `resources/lang/ae/new-messages.php` | `slideshow_at_the_top_of_the_home_page` | العرض المتحرك أعلى الصفحة الرئيسية |
+| `resources/lang/ae/new-messages.php` | `wide_strip_between_the_sections_of_a_page` | شريط عريض بين أقسام الصفحة |
+| `resources/lang/ae/new-messages.php` | `banner_above_the_footer_of_the_home_page` | بانر فوق تذييل الصفحة الرئيسية |
+| `resources/lang/ae/new-messages.php` | `window_that_opens_over_the_home_page_on_the_first_visit` | نافذة تفتح فوق الصفحة الرئيسية عند الزيارة الأولى |
+| `resources/lang/ae/new-messages.php` | `banner_at_the_top_of_a_category_or_brand_page` | بانر أعلى صفحة الفئة أو العلامة التجارية |
+| `resources/lang/ae/new-messages.php` | `banner_whose_shape_its_theme_section_decides` | بانر يحدد قسم الثيم نسبة أبعاده |
+| `resources/lang/ae/new-messages.php` | `the_version_of_a_banner_shown_on_phones` | نسخة البانر المعروضة على الهواتف |
+| `resources/lang/ae/new-messages.php` | `picture_of_a_deal_on_the_home_page_and_in_the_app` | صورة العرض في الصفحة الرئيسية والتطبيق |
+| `resources/lang/ae/new-messages.php` | `picture_beside_the_most_wanted_product` | صورة بجانب المنتج الأكثر طلبًا |
+| `resources/lang/ae/new-messages.php` | `slides_of_the_app_uploaded_together` | شرائح التطبيق، وتُرفع معًا |
+| `resources/lang/ae/new-messages.php` | `product_in_lists_and_on_its_own_page` | المنتج في القوائم وفي صفحته |
+| `resources/lang/ae/new-messages.php` | `product_in_one_of_its_colours` | المنتج بأحد ألوانه |
+| `resources/lang/ae/new-messages.php` | `category_in_menus_rows_and_the_app` | الفئة في القوائم والصفوف والتطبيق |
+| `resources/lang/ae/new-messages.php` | `the_version_of_a_category_picture_shown_on_phones` | نسخة صورة الفئة المعروضة على الهواتف |
+| `resources/lang/ae/new-messages.php` | `logo_of_a_brand_in_lists_and_on_its_page` | شعار العلامة التجارية في القوائم وفي صفحتها |
+| `resources/lang/ae/new-messages.php` | `the_version_of_a_brand_logo_shown_on_phones` | نسخة شعار العلامة التجارية المعروضة على الهواتف |
+| `resources/lang/ae/new-messages.php` | `picture_the_assistant_reads_to_write_the_words` | صورة يقرؤها المساعد ليكتب النص |
+| `resources/lang/ae/new-messages.php` | `picture_shown_when_the_page_is_shared` | الصورة التي تظهر عند مشاركة الصفحة |
+| `resources/lang/ae/new-messages.php` | `logo_of_a_shop_on_its_page_and_beside_its_products` | شعار المتجر في صفحته وبجانب منتجاته |
+| `resources/lang/ae/new-messages.php` | `cover_across_the_top_of_a_shop` | غلاف أعلى صفحة المتجر |
+| `resources/lang/ae/new-messages.php` | `photo_of_a_person_in_a_small_circle` | صورة شخصية تظهر داخل دائرة صغيرة |
+| `resources/lang/ae/new-messages.php` | `logo_in_the_header_of_the_website` | الشعار في رأس الموقع |
+| `resources/lang/ae/new-messages.php` | `logo_in_the_header_on_phones_and_in_the_app` | الشعار في رأس الصفحة على الهواتف وفي التطبيق |
+| `resources/lang/ae/new-messages.php` | `logo_in_the_dark_footer_of_the_website` | الشعار في تذييل الموقع الداكن |
+| `resources/lang/ae/new-messages.php` | `small_icon_in_the_browser_tab` | الأيقونة الصغيرة في تبويب المتصفح |
+| `resources/lang/ae/new-messages.php` | `small_animation_shown_while_a_page_loads` | حركة صغيرة تظهر أثناء تحميل الصفحة |
+| `resources/lang/ae/new-messages.php` | `master_of_the_app_icon` | الأصل الرئيسي لأيقونة التطبيق |
+| `resources/lang/ae/new-messages.php` | `logo_printed_on_an_invoice` | الشعار المطبوع على الفاتورة |
+| `resources/lang/ae/new-messages.php` | `logo_of_a_way_to_pay` | شعار طريقة الدفع |
+| `resources/lang/ae/new-messages.php` | `icon_at_the_top_of_an_email` | أيقونة أعلى رسالة البريد الإلكتروني |
+| `resources/lang/ae/new-messages.php` | `logo_in_an_email` | الشعار في رسالة البريد الإلكتروني |
+| `resources/lang/ae/new-messages.php` | `wide_picture_in_an_email` | صورة عريضة في رسالة البريد الإلكتروني |
+| `resources/lang/ae/new-messages.php` | `picture_in_a_message_sent_to_phones` | صورة في الإشعار المرسل إلى الهواتف |
+| `resources/lang/ae/new-messages.php` | `banner_across_the_top_of_a_page_of_text` | بانر أعلى صفحة نصية |
+| `resources/lang/ae/new-messages.php` | `small_icon_beside_a_promise_to_customers` | أيقونة صغيرة بجانب وعد للعملاء |
+| `resources/lang/ae/new-messages.php` | `picture_on_the_page_that_invites_vendors` | صورة في صفحة دعوة البائعين |
+| `resources/lang/ae/new-messages.php` | `small_picture_beside_a_step_of_joining` | صورة صغيرة بجانب خطوة من خطوات الانضمام |
+| `resources/lang/ae/new-messages.php` | `cover_of_an_article` | غلاف المقال |
+| `resources/lang/ae/new-messages.php` | `icon_of_the_app_beside_an_article` | أيقونة التطبيق بجانب المقال |
+| `resources/lang/ae/new-messages.php` | `picture_behind_the_invitation_to_the_app` | صورة خلف دعوة تحميل التطبيق |
+| `resources/lang/ae/new-messages.php` | `pictures_kept_in_the_file_manager` | صور محفوظة في مدير الملفات |
+| `resources/lang/ae/new-messages.php` | `short_film_of_an_auction` | فيديو قصير للمزاد |
+| `resources/lang/ae/new-messages.php` | `photo_that_goes_with_a_review` | صورة مرفقة مع التقييم |
+| `resources/lang/ae/new-messages.php` | `photo_that_shows_what_is_wrong_with_the_product` | صورة توضح المشكلة في المنتج |
+| `resources/lang/ae/new-messages.php` | `photo_that_explains_a_question_to_support` | صورة توضح السؤال لفريق الدعم |
+| `resources/lang/ae/new-messages.php` | `photo_or_film_in_a_conversation` | صورة أو فيديو في محادثة |
+| `resources/lang/ae/new-messages.php` | `photo_of_an_identity_document` | صورة وثيقة الهوية |
+| `resources/lang/ae/new-messages.php` | `document_in_a_conversation` | مستند في محادثة |
+| `resources/lang/ae/new-messages.php` | `certificate_of_the_tax_number` | شهادة الرقم الضريبي |
+| `resources/lang/ae/new-messages.php` | `document_that_proves_who_a_vendor_is` | مستند يثبت هوية البائع |
+| `resources/lang/ae/new-messages.php` | `document_that_proves_the_right_to_a_brand` | مستند يثبت الحق في العلامة التجارية |
+| `resources/lang/ae/new-messages.php` | `file_the_customer_receives` | الملف الذي يستلمه العميل |
+| `resources/lang/ae/new-messages.php` | `part_a_customer_may_see_before_buying` | جزء يمكن للعميل رؤيته قبل الشراء |
+| `resources/lang/ae/new-messages.php` | `sheet_of_products_to_bring_in` | جدول المنتجات المطلوب استيرادها |
+| `resources/lang/ae/new-messages.php` | `design_saved_from_another_store` | تصميم محفوظ من متجر آخر |
+| `resources/lang/ae/new-messages.php` | `map_of_the_website_for_search_engines` | خريطة الموقع لمحركات البحث |
+| `resources/lang/ae/new-messages.php` | `folder_of_files_in_one_archive` | مجلد ملفات في أرشيف واحد |
+| `resources/lang/ae/new-messages.php` | `archive_of_a_new_version_or_an_addon` | أرشيف إصدار جديد أو إضافة |
+| `resources/lang/ae/new-messages.php` | `key_file_from_the_apple_developer_account` | ملف المفتاح من حساب مطوري Apple |
+| `resources/lang/ae/new-messages.php` | `picture_shown_in_search_results_and_when_the_page_is_shared` | الصورة التي تظهر في نتائج البحث وعند مشاركة الصفحة |
+| `resources/lang/ae/new-messages.php` | `picture_of_this_part_desktop` | صورة هذا القسم على أجهزة الكمبيوتر |
+| `resources/lang/ae/new-messages.php` | `picture_of_this_part_mobile` | صورة هذا القسم على الهواتف |
+| `resources/lang/ae/new-messages.php` | `picture_of_this_part_app` | صورة هذا القسم في التطبيق |
+| `resources/lang/ae/new-messages.php` | `drop_pictures_here_to_upload_them` | أفلت الصور هنا لرفعها |
+| `resources/lang/ae/new-messages.php` | `recommended_shape` | الموصى بها |
+| `resources/lang/ae/new-messages.php` | `go_back_to_the_original_picture` | العودة إلى الصورة الأصلية |
+| `resources/lang/ae/new-messages.php` | `this_picture_was_cropped_from_another_one_that_is_still_kept` | هذه الصورة مقصوصة من صورة أخرى ما زالت محفوظة |
+| `resources/lang/ae/new-messages.php` | `the_original_of_a_cropped_picture_is_kept` | هذه الصورة هي أصل صورة مقصوصة، لذلك يُحتفظ بها. احذف الصورة المقصوصة أولًا |
 | `resources/lang/ks/messages.php` | `About_Us` | من نحن |
 | `resources/lang/ks/messages.php` | `Action` | الإجراء |
 | `resources/lang/ks/messages.php` | `Add_Fund_To_Wallet` | إضافة رصيد إلى المحفظة |
@@ -4971,6 +5082,117 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `set_its_discount_to_zero_or_give_the_products_that_discount_themselves` | اجعل خصمها صفرًا، أو ضع الخصم نفسه على المنتجات |
 | `resources/lang/ks/new-messages.php` | `the_app_writes_on_a_pane_in_the_ink_that_reads_best_on_it` | يكتب التطبيق النص على لوح باللون الأوضح قراءةً عليه |
 | `resources/lang/ks/new-messages.php` | `the_app_writes_the_words_under_the_picture` | يكتب التطبيق النص تحت الصورة |
+| `resources/lang/ks/new-messages.php` | `picture_guidance_up_to` | حتى :weight |
+| `resources/lang/ks/new-messages.php` | `more_about_what_fits` | المزيد عما يناسب هذا الحقل |
+| `resources/lang/ks/new-messages.php` | `picture_guidance_for` | الغرض منها |
+| `resources/lang/ks/new-messages.php` | `recommended_size` | المقاس الموصى به |
+| `resources/lang/ks/new-messages.php` | `picture_shape` | نسبة الأبعاد |
+| `resources/lang/ks/new-messages.php` | `smallest_size_that_stays_sharp` | أصغر مقاس يبقى واضحًا |
+| `resources/lang/ks/new-messages.php` | `formats_this_field_takes` | الصيغ المقبولة |
+| `resources/lang/ks/new-messages.php` | `best_format` | الصيغة الأفضل |
+| `resources/lang/ks/new-messages.php` | `heaviest_file_this_field_takes` | أكبر حجم للملف |
+| `resources/lang/ks/new-messages.php` | `weight_to_aim_for` | الحجم المستهدف بعد الضغط |
+| `resources/lang/ks/new-messages.php` | `transparent_background` | الخلفية الشفافة |
+| `resources/lang/ks/new-messages.php` | `transparency_no` | غير مطلوبة |
+| `resources/lang/ks/new-messages.php` | `transparency_welcome` | مناسبة هنا وليست مطلوبة |
+| `resources/lang/ks/new-messages.php` | `transparency_needed` | مطلوبة، لتظهر على أي لون |
+| `resources/lang/ks/new-messages.php` | `any_shape_fits` | أي نسبة أبعاد |
+| `resources/lang/ks/new-messages.php` | `how_the_picture_is_placed` | طريقة العرض |
+| `resources/lang/ks/new-messages.php` | `place_cover` | تملأ مكانها، ويُقص ما لا يناسب نسبة الأبعاد |
+| `resources/lang/ks/new-messages.php` | `place_contain` | تظهر كاملة دون قص |
+| `resources/lang/ks/new-messages.php` | `safe_part_of_the_picture` | المنطقة الآمنة |
+| `resources/lang/ks/new-messages.php` | `keep_what_matters_inside` | ضع الوجوه والكلمات في الوسط، ضمن :width% من العرض و:height% من الارتفاع |
+| `resources/lang/ks/new-messages.php` | `version_for_phones` | نسخة الهاتف |
+| `resources/lang/ks/new-messages.php` | `version_for_the_app` | نسخة التطبيق |
+| `resources/lang/ks/new-messages.php` | `picture_judged_good` | هذه الصورة مناسبة |
+| `resources/lang/ks/new-messages.php` | `file_judged_good` | هذا الملف مناسب |
+| `resources/lang/ks/new-messages.php` | `picture_is_small` | مقاسها :size، وقد تبدو غير واضحة هنا إذا قلّ عن :least |
+| `resources/lang/ks/new-messages.php` | `picture_shape_is_cut` | نسبة أبعادها :ratio ونسبة هذا المكان :wanted، لذلك سيُقص جزء منها |
+| `resources/lang/ks/new-messages.php` | `picture_shape_leaves_room` | نسبة أبعادها :ratio ونسبة هذا المكان :wanted، لذلك سيبقى فراغ حولها |
+| `resources/lang/ks/new-messages.php` | `picture_is_heavy` | حجمها :weight، والأسرع في الفتح نحو :aim |
+| `resources/lang/ks/new-messages.php` | `file_is_over_the_limit` | حجمه :weight، وهذا الحقل يقبل حتى :largest، لذلك لن يُحفظ |
+| `resources/lang/ks/new-messages.php` | `format_is_not_taken` | هذا الحقل يقبل :formats |
+| `resources/lang/ks/new-messages.php` | `picture_was_squeezed` | ضُغطت الصورة كثيرًا وقد تبدو غير واضحة |
+| `resources/lang/ks/new-messages.php` | `picture_has_no_transparency` | صيغة JPG لا تدعم الخلفية الشفافة، والأفضل هنا PNG أو WEBP |
+| `resources/lang/ks/new-messages.php` | `preview_of_the_cut` | شكلها بعد القص، وضع المهم داخل الخط المتقطع |
+| `resources/lang/ks/new-messages.php` | `preview_of_the_picture` | شكلها عند العرض |
+| `resources/lang/ks/new-messages.php` | `file_is_not_a_picture_we_can_read` | تعذرت قراءة هذا الملف كصورة |
+| `resources/lang/ks/new-messages.php` | `large_picture_at_the_top_of_a_page_on_computers` | صورة كبيرة أعلى الصفحة على أجهزة الكمبيوتر |
+| `resources/lang/ks/new-messages.php` | `large_picture_at_the_top_of_a_page_on_phones` | صورة كبيرة أعلى الصفحة على الهواتف |
+| `resources/lang/ks/new-messages.php` | `slide_at_the_top_of_the_app` | شريحة أعلى التطبيق |
+| `resources/lang/ks/new-messages.php` | `banner_that_takes_the_whole_width_of_the_page` | بانر بعرض الصفحة كاملًا |
+| `resources/lang/ks/new-messages.php` | `banner_that_shares_its_row_with_another` | بانر يشارك الصف مع بانر آخر |
+| `resources/lang/ks/new-messages.php` | `square_banner_in_a_row_or_a_grid` | بانر مربع في صف أو شبكة |
+| `resources/lang/ks/new-messages.php` | `tall_banner_in_a_row_or_a_story` | بانر طولي في صف أو قصة |
+| `resources/lang/ks/new-messages.php` | `picture_for_the_sections_of_a_theme` | صورة لأقسام الثيم |
+| `resources/lang/ks/new-messages.php` | `slideshow_at_the_top_of_the_home_page` | العرض المتحرك أعلى الصفحة الرئيسية |
+| `resources/lang/ks/new-messages.php` | `wide_strip_between_the_sections_of_a_page` | شريط عريض بين أقسام الصفحة |
+| `resources/lang/ks/new-messages.php` | `banner_above_the_footer_of_the_home_page` | بانر فوق تذييل الصفحة الرئيسية |
+| `resources/lang/ks/new-messages.php` | `window_that_opens_over_the_home_page_on_the_first_visit` | نافذة تفتح فوق الصفحة الرئيسية عند الزيارة الأولى |
+| `resources/lang/ks/new-messages.php` | `banner_at_the_top_of_a_category_or_brand_page` | بانر أعلى صفحة الفئة أو العلامة التجارية |
+| `resources/lang/ks/new-messages.php` | `banner_whose_shape_its_theme_section_decides` | بانر يحدد قسم الثيم نسبة أبعاده |
+| `resources/lang/ks/new-messages.php` | `the_version_of_a_banner_shown_on_phones` | نسخة البانر المعروضة على الهواتف |
+| `resources/lang/ks/new-messages.php` | `picture_of_a_deal_on_the_home_page_and_in_the_app` | صورة العرض في الصفحة الرئيسية والتطبيق |
+| `resources/lang/ks/new-messages.php` | `picture_beside_the_most_wanted_product` | صورة بجانب المنتج الأكثر طلبًا |
+| `resources/lang/ks/new-messages.php` | `slides_of_the_app_uploaded_together` | شرائح التطبيق، وتُرفع معًا |
+| `resources/lang/ks/new-messages.php` | `product_in_lists_and_on_its_own_page` | المنتج في القوائم وفي صفحته |
+| `resources/lang/ks/new-messages.php` | `product_in_one_of_its_colours` | المنتج بأحد ألوانه |
+| `resources/lang/ks/new-messages.php` | `category_in_menus_rows_and_the_app` | الفئة في القوائم والصفوف والتطبيق |
+| `resources/lang/ks/new-messages.php` | `the_version_of_a_category_picture_shown_on_phones` | نسخة صورة الفئة المعروضة على الهواتف |
+| `resources/lang/ks/new-messages.php` | `logo_of_a_brand_in_lists_and_on_its_page` | شعار العلامة التجارية في القوائم وفي صفحتها |
+| `resources/lang/ks/new-messages.php` | `the_version_of_a_brand_logo_shown_on_phones` | نسخة شعار العلامة التجارية المعروضة على الهواتف |
+| `resources/lang/ks/new-messages.php` | `picture_the_assistant_reads_to_write_the_words` | صورة يقرؤها المساعد ليكتب النص |
+| `resources/lang/ks/new-messages.php` | `picture_shown_when_the_page_is_shared` | الصورة التي تظهر عند مشاركة الصفحة |
+| `resources/lang/ks/new-messages.php` | `logo_of_a_shop_on_its_page_and_beside_its_products` | شعار المتجر في صفحته وبجانب منتجاته |
+| `resources/lang/ks/new-messages.php` | `cover_across_the_top_of_a_shop` | غلاف أعلى صفحة المتجر |
+| `resources/lang/ks/new-messages.php` | `photo_of_a_person_in_a_small_circle` | صورة شخصية تظهر داخل دائرة صغيرة |
+| `resources/lang/ks/new-messages.php` | `logo_in_the_header_of_the_website` | الشعار في رأس الموقع |
+| `resources/lang/ks/new-messages.php` | `logo_in_the_header_on_phones_and_in_the_app` | الشعار في رأس الصفحة على الهواتف وفي التطبيق |
+| `resources/lang/ks/new-messages.php` | `logo_in_the_dark_footer_of_the_website` | الشعار في تذييل الموقع الداكن |
+| `resources/lang/ks/new-messages.php` | `small_icon_in_the_browser_tab` | الأيقونة الصغيرة في تبويب المتصفح |
+| `resources/lang/ks/new-messages.php` | `small_animation_shown_while_a_page_loads` | حركة صغيرة تظهر أثناء تحميل الصفحة |
+| `resources/lang/ks/new-messages.php` | `master_of_the_app_icon` | الأصل الرئيسي لأيقونة التطبيق |
+| `resources/lang/ks/new-messages.php` | `logo_printed_on_an_invoice` | الشعار المطبوع على الفاتورة |
+| `resources/lang/ks/new-messages.php` | `logo_of_a_way_to_pay` | شعار طريقة الدفع |
+| `resources/lang/ks/new-messages.php` | `icon_at_the_top_of_an_email` | أيقونة أعلى رسالة البريد الإلكتروني |
+| `resources/lang/ks/new-messages.php` | `logo_in_an_email` | الشعار في رسالة البريد الإلكتروني |
+| `resources/lang/ks/new-messages.php` | `wide_picture_in_an_email` | صورة عريضة في رسالة البريد الإلكتروني |
+| `resources/lang/ks/new-messages.php` | `picture_in_a_message_sent_to_phones` | صورة في الإشعار المرسل إلى الهواتف |
+| `resources/lang/ks/new-messages.php` | `banner_across_the_top_of_a_page_of_text` | بانر أعلى صفحة نصية |
+| `resources/lang/ks/new-messages.php` | `small_icon_beside_a_promise_to_customers` | أيقونة صغيرة بجانب وعد للعملاء |
+| `resources/lang/ks/new-messages.php` | `picture_on_the_page_that_invites_vendors` | صورة في صفحة دعوة البائعين |
+| `resources/lang/ks/new-messages.php` | `small_picture_beside_a_step_of_joining` | صورة صغيرة بجانب خطوة من خطوات الانضمام |
+| `resources/lang/ks/new-messages.php` | `cover_of_an_article` | غلاف المقال |
+| `resources/lang/ks/new-messages.php` | `icon_of_the_app_beside_an_article` | أيقونة التطبيق بجانب المقال |
+| `resources/lang/ks/new-messages.php` | `picture_behind_the_invitation_to_the_app` | صورة خلف دعوة تحميل التطبيق |
+| `resources/lang/ks/new-messages.php` | `pictures_kept_in_the_file_manager` | صور محفوظة في مدير الملفات |
+| `resources/lang/ks/new-messages.php` | `short_film_of_an_auction` | فيديو قصير للمزاد |
+| `resources/lang/ks/new-messages.php` | `photo_that_goes_with_a_review` | صورة مرفقة مع التقييم |
+| `resources/lang/ks/new-messages.php` | `photo_that_shows_what_is_wrong_with_the_product` | صورة توضح المشكلة في المنتج |
+| `resources/lang/ks/new-messages.php` | `photo_that_explains_a_question_to_support` | صورة توضح السؤال لفريق الدعم |
+| `resources/lang/ks/new-messages.php` | `photo_or_film_in_a_conversation` | صورة أو فيديو في محادثة |
+| `resources/lang/ks/new-messages.php` | `photo_of_an_identity_document` | صورة وثيقة الهوية |
+| `resources/lang/ks/new-messages.php` | `document_in_a_conversation` | مستند في محادثة |
+| `resources/lang/ks/new-messages.php` | `certificate_of_the_tax_number` | شهادة الرقم الضريبي |
+| `resources/lang/ks/new-messages.php` | `document_that_proves_who_a_vendor_is` | مستند يثبت هوية البائع |
+| `resources/lang/ks/new-messages.php` | `document_that_proves_the_right_to_a_brand` | مستند يثبت الحق في العلامة التجارية |
+| `resources/lang/ks/new-messages.php` | `file_the_customer_receives` | الملف الذي يستلمه العميل |
+| `resources/lang/ks/new-messages.php` | `part_a_customer_may_see_before_buying` | جزء يمكن للعميل رؤيته قبل الشراء |
+| `resources/lang/ks/new-messages.php` | `sheet_of_products_to_bring_in` | جدول المنتجات المطلوب استيرادها |
+| `resources/lang/ks/new-messages.php` | `design_saved_from_another_store` | تصميم محفوظ من متجر آخر |
+| `resources/lang/ks/new-messages.php` | `map_of_the_website_for_search_engines` | خريطة الموقع لمحركات البحث |
+| `resources/lang/ks/new-messages.php` | `folder_of_files_in_one_archive` | مجلد ملفات في أرشيف واحد |
+| `resources/lang/ks/new-messages.php` | `archive_of_a_new_version_or_an_addon` | أرشيف إصدار جديد أو إضافة |
+| `resources/lang/ks/new-messages.php` | `key_file_from_the_apple_developer_account` | ملف المفتاح من حساب مطوري Apple |
+| `resources/lang/ks/new-messages.php` | `picture_shown_in_search_results_and_when_the_page_is_shared` | الصورة التي تظهر في نتائج البحث وعند مشاركة الصفحة |
+| `resources/lang/ks/new-messages.php` | `picture_of_this_part_desktop` | صورة هذا القسم على أجهزة الكمبيوتر |
+| `resources/lang/ks/new-messages.php` | `picture_of_this_part_mobile` | صورة هذا القسم على الهواتف |
+| `resources/lang/ks/new-messages.php` | `picture_of_this_part_app` | صورة هذا القسم في التطبيق |
+| `resources/lang/ks/new-messages.php` | `drop_pictures_here_to_upload_them` | أفلت الصور هنا لرفعها |
+| `resources/lang/ks/new-messages.php` | `recommended_shape` | الموصى بها |
+| `resources/lang/ks/new-messages.php` | `go_back_to_the_original_picture` | العودة إلى الصورة الأصلية |
+| `resources/lang/ks/new-messages.php` | `this_picture_was_cropped_from_another_one_that_is_still_kept` | هذه الصورة مقصوصة من صورة أخرى ما زالت محفوظة |
+| `resources/lang/ks/new-messages.php` | `the_original_of_a_cropped_picture_is_kept` | هذه الصورة هي أصل صورة مقصوصة، لذلك يُحتفظ بها. احذف الصورة المقصوصة أولًا |
 | `resources/lang/sa/messages.php` | `3rd-party_storage` | التخزين الخارجي |
 | `resources/lang/sa/messages.php` | `3rd-party_storage_means_you_keep_your_product_pictures_on_a_different_online_storage_place_(like_google_cloud_or_amazon_s3)_instead_of_directly_on_servers.` | التخزين الخارجي يعني أنك تحتفظ بصور منتجك في مكان تخزين مختلف عبر الإنترنت (مثل google cloud أو amazon s3) بدلاً من وضعها مباشرة على الخوادم. |
 | `resources/lang/sa/messages.php` | `3rd_Party` | الخدمات الخارجية |
@@ -9407,6 +9629,132 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `set_its_discount_to_zero_or_give_the_products_that_discount_themselves` | اجعل خصمها صفرًا، أو ضع الخصم نفسه على المنتجات |
 | `resources/lang/sa/new-messages.php` | `the_app_writes_on_a_pane_in_the_ink_that_reads_best_on_it` | يكتب التطبيق النص على لوح باللون الأوضح قراءةً عليه |
 | `resources/lang/sa/new-messages.php` | `the_app_writes_the_words_under_the_picture` | يكتب التطبيق النص تحت الصورة |
+| `resources/lang/sa/new-messages.php` | `picture_guidance_up_to` | حتى :weight |
+| `resources/lang/sa/new-messages.php` | `more_about_what_fits` | المزيد عما يناسب هذا الحقل |
+| `resources/lang/sa/new-messages.php` | `picture_guidance_for` | الغرض منها |
+| `resources/lang/sa/new-messages.php` | `recommended_size` | المقاس الموصى به |
+| `resources/lang/sa/new-messages.php` | `picture_shape` | نسبة الأبعاد |
+| `resources/lang/sa/new-messages.php` | `smallest_size_that_stays_sharp` | أصغر مقاس يبقى واضحًا |
+| `resources/lang/sa/new-messages.php` | `formats_this_field_takes` | الصيغ المقبولة |
+| `resources/lang/sa/new-messages.php` | `best_format` | الصيغة الأفضل |
+| `resources/lang/sa/new-messages.php` | `heaviest_file_this_field_takes` | أكبر حجم للملف |
+| `resources/lang/sa/new-messages.php` | `weight_to_aim_for` | الحجم المستهدف بعد الضغط |
+| `resources/lang/sa/new-messages.php` | `transparent_background` | الخلفية الشفافة |
+| `resources/lang/sa/new-messages.php` | `transparency_no` | غير مطلوبة |
+| `resources/lang/sa/new-messages.php` | `transparency_welcome` | مناسبة هنا وليست مطلوبة |
+| `resources/lang/sa/new-messages.php` | `transparency_needed` | مطلوبة، لتظهر على أي لون |
+| `resources/lang/sa/new-messages.php` | `any_shape_fits` | أي نسبة أبعاد |
+| `resources/lang/sa/new-messages.php` | `how_the_picture_is_placed` | طريقة العرض |
+| `resources/lang/sa/new-messages.php` | `place_cover` | تملأ مكانها، ويُقص ما لا يناسب نسبة الأبعاد |
+| `resources/lang/sa/new-messages.php` | `place_contain` | تظهر كاملة دون قص |
+| `resources/lang/sa/new-messages.php` | `safe_part_of_the_picture` | المنطقة الآمنة |
+| `resources/lang/sa/new-messages.php` | `keep_what_matters_inside` | ضع الوجوه والكلمات في الوسط، ضمن :width% من العرض و:height% من الارتفاع |
+| `resources/lang/sa/new-messages.php` | `version_for_phones` | نسخة الهاتف |
+| `resources/lang/sa/new-messages.php` | `version_for_the_app` | نسخة التطبيق |
+| `resources/lang/sa/new-messages.php` | `picture_judged_good` | هذه الصورة مناسبة |
+| `resources/lang/sa/new-messages.php` | `file_judged_good` | هذا الملف مناسب |
+| `resources/lang/sa/new-messages.php` | `picture_is_small` | مقاسها :size، وقد تبدو غير واضحة هنا إذا قلّ عن :least |
+| `resources/lang/sa/new-messages.php` | `picture_shape_is_cut` | نسبة أبعادها :ratio ونسبة هذا المكان :wanted، لذلك سيُقص جزء منها |
+| `resources/lang/sa/new-messages.php` | `picture_shape_leaves_room` | نسبة أبعادها :ratio ونسبة هذا المكان :wanted، لذلك سيبقى فراغ حولها |
+| `resources/lang/sa/new-messages.php` | `picture_is_heavy` | حجمها :weight، والأسرع في الفتح نحو :aim |
+| `resources/lang/sa/new-messages.php` | `file_is_over_the_limit` | حجمه :weight، وهذا الحقل يقبل حتى :largest، لذلك لن يُحفظ |
+| `resources/lang/sa/new-messages.php` | `format_is_not_taken` | هذا الحقل يقبل :formats |
+| `resources/lang/sa/new-messages.php` | `picture_was_squeezed` | ضُغطت الصورة كثيرًا وقد تبدو غير واضحة |
+| `resources/lang/sa/new-messages.php` | `picture_has_no_transparency` | صيغة JPG لا تدعم الخلفية الشفافة، والأفضل هنا PNG أو WEBP |
+| `resources/lang/sa/new-messages.php` | `preview_of_the_cut` | شكلها بعد القص، وضع المهم داخل الخط المتقطع |
+| `resources/lang/sa/new-messages.php` | `preview_of_the_picture` | شكلها عند العرض |
+| `resources/lang/sa/new-messages.php` | `file_is_not_a_picture_we_can_read` | تعذرت قراءة هذا الملف كصورة |
+| `resources/lang/sa/new-messages.php` | `large_picture_at_the_top_of_a_page_on_computers` | صورة كبيرة أعلى الصفحة على أجهزة الكمبيوتر |
+| `resources/lang/sa/new-messages.php` | `large_picture_at_the_top_of_a_page_on_phones` | صورة كبيرة أعلى الصفحة على الهواتف |
+| `resources/lang/sa/new-messages.php` | `slide_at_the_top_of_the_app` | شريحة أعلى التطبيق |
+| `resources/lang/sa/new-messages.php` | `banner_that_takes_the_whole_width_of_the_page` | بانر بعرض الصفحة كاملًا |
+| `resources/lang/sa/new-messages.php` | `banner_that_shares_its_row_with_another` | بانر يشارك الصف مع بانر آخر |
+| `resources/lang/sa/new-messages.php` | `square_banner_in_a_row_or_a_grid` | بانر مربع في صف أو شبكة |
+| `resources/lang/sa/new-messages.php` | `tall_banner_in_a_row_or_a_story` | بانر طولي في صف أو قصة |
+| `resources/lang/sa/new-messages.php` | `picture_for_the_sections_of_a_theme` | صورة لأقسام الثيم |
+| `resources/lang/sa/new-messages.php` | `slideshow_at_the_top_of_the_home_page` | العرض المتحرك أعلى الصفحة الرئيسية |
+| `resources/lang/sa/new-messages.php` | `wide_strip_between_the_sections_of_a_page` | شريط عريض بين أقسام الصفحة |
+| `resources/lang/sa/new-messages.php` | `banner_above_the_footer_of_the_home_page` | بانر فوق تذييل الصفحة الرئيسية |
+| `resources/lang/sa/new-messages.php` | `window_that_opens_over_the_home_page_on_the_first_visit` | نافذة تفتح فوق الصفحة الرئيسية عند الزيارة الأولى |
+| `resources/lang/sa/new-messages.php` | `banner_at_the_top_of_a_category_or_brand_page` | بانر أعلى صفحة الفئة أو العلامة التجارية |
+| `resources/lang/sa/new-messages.php` | `banner_whose_shape_its_theme_section_decides` | بانر يحدد قسم الثيم نسبة أبعاده |
+| `resources/lang/sa/new-messages.php` | `the_version_of_a_banner_shown_on_phones` | نسخة البانر المعروضة على الهواتف |
+| `resources/lang/sa/new-messages.php` | `picture_of_a_deal_on_the_home_page_and_in_the_app` | صورة العرض في الصفحة الرئيسية والتطبيق |
+| `resources/lang/sa/new-messages.php` | `picture_beside_the_most_wanted_product` | صورة بجانب المنتج الأكثر طلبًا |
+| `resources/lang/sa/new-messages.php` | `slides_of_the_app_uploaded_together` | شرائح التطبيق، وتُرفع معًا |
+| `resources/lang/sa/new-messages.php` | `product_in_lists_and_on_its_own_page` | المنتج في القوائم وفي صفحته |
+| `resources/lang/sa/new-messages.php` | `product_in_one_of_its_colours` | المنتج بأحد ألوانه |
+| `resources/lang/sa/new-messages.php` | `category_in_menus_rows_and_the_app` | الفئة في القوائم والصفوف والتطبيق |
+| `resources/lang/sa/new-messages.php` | `the_version_of_a_category_picture_shown_on_phones` | نسخة صورة الفئة المعروضة على الهواتف |
+| `resources/lang/sa/new-messages.php` | `logo_of_a_brand_in_lists_and_on_its_page` | شعار العلامة التجارية في القوائم وفي صفحتها |
+| `resources/lang/sa/new-messages.php` | `the_version_of_a_brand_logo_shown_on_phones` | نسخة شعار العلامة التجارية المعروضة على الهواتف |
+| `resources/lang/sa/new-messages.php` | `picture_the_assistant_reads_to_write_the_words` | صورة يقرؤها المساعد ليكتب النص |
+| `resources/lang/sa/new-messages.php` | `picture_shown_when_the_page_is_shared` | الصورة التي تظهر عند مشاركة الصفحة |
+| `resources/lang/sa/new-messages.php` | `logo_of_a_shop_on_its_page_and_beside_its_products` | شعار المتجر في صفحته وبجانب منتجاته |
+| `resources/lang/sa/new-messages.php` | `cover_across_the_top_of_a_shop` | غلاف أعلى صفحة المتجر |
+| `resources/lang/sa/new-messages.php` | `photo_of_a_person_in_a_small_circle` | صورة شخصية تظهر داخل دائرة صغيرة |
+| `resources/lang/sa/new-messages.php` | `logo_in_the_header_of_the_website` | الشعار في رأس الموقع |
+| `resources/lang/sa/new-messages.php` | `logo_in_the_header_on_phones_and_in_the_app` | الشعار في رأس الصفحة على الهواتف وفي التطبيق |
+| `resources/lang/sa/new-messages.php` | `logo_in_the_dark_footer_of_the_website` | الشعار في تذييل الموقع الداكن |
+| `resources/lang/sa/new-messages.php` | `small_icon_in_the_browser_tab` | الأيقونة الصغيرة في تبويب المتصفح |
+| `resources/lang/sa/new-messages.php` | `small_animation_shown_while_a_page_loads` | حركة صغيرة تظهر أثناء تحميل الصفحة |
+| `resources/lang/sa/new-messages.php` | `master_of_the_app_icon` | الأصل الرئيسي لأيقونة التطبيق |
+| `resources/lang/sa/new-messages.php` | `logo_printed_on_an_invoice` | الشعار المطبوع على الفاتورة |
+| `resources/lang/sa/new-messages.php` | `logo_of_a_way_to_pay` | شعار طريقة الدفع |
+| `resources/lang/sa/new-messages.php` | `icon_at_the_top_of_an_email` | أيقونة أعلى رسالة البريد الإلكتروني |
+| `resources/lang/sa/new-messages.php` | `logo_in_an_email` | الشعار في رسالة البريد الإلكتروني |
+| `resources/lang/sa/new-messages.php` | `wide_picture_in_an_email` | صورة عريضة في رسالة البريد الإلكتروني |
+| `resources/lang/sa/new-messages.php` | `picture_in_a_message_sent_to_phones` | صورة في الإشعار المرسل إلى الهواتف |
+| `resources/lang/sa/new-messages.php` | `banner_across_the_top_of_a_page_of_text` | بانر أعلى صفحة نصية |
+| `resources/lang/sa/new-messages.php` | `small_icon_beside_a_promise_to_customers` | أيقونة صغيرة بجانب وعد للعملاء |
+| `resources/lang/sa/new-messages.php` | `picture_on_the_page_that_invites_vendors` | صورة في صفحة دعوة البائعين |
+| `resources/lang/sa/new-messages.php` | `small_picture_beside_a_step_of_joining` | صورة صغيرة بجانب خطوة من خطوات الانضمام |
+| `resources/lang/sa/new-messages.php` | `cover_of_an_article` | غلاف المقال |
+| `resources/lang/sa/new-messages.php` | `icon_of_the_app_beside_an_article` | أيقونة التطبيق بجانب المقال |
+| `resources/lang/sa/new-messages.php` | `picture_behind_the_invitation_to_the_app` | صورة خلف دعوة تحميل التطبيق |
+| `resources/lang/sa/new-messages.php` | `pictures_kept_in_the_file_manager` | صور محفوظة في مدير الملفات |
+| `resources/lang/sa/new-messages.php` | `short_film_of_an_auction` | فيديو قصير للمزاد |
+| `resources/lang/sa/new-messages.php` | `photo_that_goes_with_a_review` | صورة مرفقة مع التقييم |
+| `resources/lang/sa/new-messages.php` | `photo_that_shows_what_is_wrong_with_the_product` | صورة توضح المشكلة في المنتج |
+| `resources/lang/sa/new-messages.php` | `photo_that_explains_a_question_to_support` | صورة توضح السؤال لفريق الدعم |
+| `resources/lang/sa/new-messages.php` | `photo_or_film_in_a_conversation` | صورة أو فيديو في محادثة |
+| `resources/lang/sa/new-messages.php` | `photo_of_an_identity_document` | صورة وثيقة الهوية |
+| `resources/lang/sa/new-messages.php` | `document_in_a_conversation` | مستند في محادثة |
+| `resources/lang/sa/new-messages.php` | `certificate_of_the_tax_number` | شهادة الرقم الضريبي |
+| `resources/lang/sa/new-messages.php` | `document_that_proves_who_a_vendor_is` | مستند يثبت هوية البائع |
+| `resources/lang/sa/new-messages.php` | `document_that_proves_the_right_to_a_brand` | مستند يثبت الحق في العلامة التجارية |
+| `resources/lang/sa/new-messages.php` | `file_the_customer_receives` | الملف الذي يستلمه العميل |
+| `resources/lang/sa/new-messages.php` | `part_a_customer_may_see_before_buying` | جزء يمكن للعميل رؤيته قبل الشراء |
+| `resources/lang/sa/new-messages.php` | `sheet_of_products_to_bring_in` | جدول المنتجات المطلوب استيرادها |
+| `resources/lang/sa/new-messages.php` | `design_saved_from_another_store` | تصميم محفوظ من متجر آخر |
+| `resources/lang/sa/new-messages.php` | `map_of_the_website_for_search_engines` | خريطة الموقع لمحركات البحث |
+| `resources/lang/sa/new-messages.php` | `folder_of_files_in_one_archive` | مجلد ملفات في أرشيف واحد |
+| `resources/lang/sa/new-messages.php` | `archive_of_a_new_version_or_an_addon` | أرشيف إصدار جديد أو إضافة |
+| `resources/lang/sa/new-messages.php` | `key_file_from_the_apple_developer_account` | ملف المفتاح من حساب مطوري Apple |
+| `resources/lang/sa/new-messages.php` | `تأخّر_الطابور_—_لا_يجري_قياسه` | تأخّر الطابور — لا يجري قياسه |
+| `resources/lang/sa/new-messages.php` | `زمن_ريديس_—_لا_يجري_قياسه` | زمن ريديس — لا يجري قياسه |
+| `resources/lang/sa/new-messages.php` | `شهادة_TLS_—_لا_يجري_قياسه` | شهادة TLS — لا يجري قياسه |
+| `resources/lang/sa/new-messages.php` | `ex:دولار_الولايات_المتحدة` | Ex:دولار الولايات المتحدة |
+| `resources/lang/sa/new-messages.php` | `رئيسي` | رئيسي |
+| `resources/lang/sa/new-messages.php` | `map_api_key(العميل)` | Map api key(العميل) |
+| `resources/lang/sa/new-messages.php` | `سياسة_الخصوصية` | سياسة الخصوصية |
+| `resources/lang/sa/new-messages.php` | `الشروط_والأحكام` | الشروط والأحكام |
+| `resources/lang/sa/new-messages.php` | `مطلوب_اسم_منتج_المزاد_لإنشاء_العنوان` | مطلوب اسم منتج المزاد لإنشاء العنوان |
+| `resources/lang/sa/new-messages.php` | `مطلوب_اسم_منتج_المزاد_لإنشاء_الوصف` | مطلوب اسم منتج المزاد لإنشاء الوصف |
+| `resources/lang/sa/new-messages.php` | `مطلوب_اسم_منتج_المزاد_لإنشاء_الإعداد_العام` | مطلوب اسم منتج المزاد لإنشاء الإعداد العام |
+| `resources/lang/sa/new-messages.php` | `مطلوب_اسم_منتج_المزاد_لإنشاء_سياسة_الشحن` | مطلوب اسم منتج المزاد لإنشاء سياسة الشحن |
+| `resources/lang/sa/new-messages.php` | `مطلوب_اسم_منتج_المزاد_لإنشاء_معلومات_المزاد` | مطلوب اسم منتج المزاد لإنشاء معلومات المزاد |
+| `resources/lang/sa/new-messages.php` | `مطلوب_اسم_منتج_المزاد_لإنشاء_معلومات_تحسين_محركات_البحث` | مطلوب اسم منتج المزاد لإنشاء معلومات تحسين محركات البحث |
+| `resources/lang/sa/new-messages.php` | `عنوان_المدونة_مطلوب_لإنشاء_عنوان_المدونة` | عنوان المدونة مطلوب لإنشاء عنوان المدونة |
+| `resources/lang/sa/new-messages.php` | `عنوان_المقال_مطلوب_لتوليد_الوصف` | عنوان المقال مطلوب لتوليد الوصف |
+| `resources/lang/sa/new-messages.php` | `picture_of_this_part_desktop` | صورة هذا القسم على أجهزة الكمبيوتر |
+| `resources/lang/sa/new-messages.php` | `picture_of_this_part_mobile` | صورة هذا القسم على الهواتف |
+| `resources/lang/sa/new-messages.php` | `picture_of_this_part_app` | صورة هذا القسم في التطبيق |
+| `resources/lang/sa/new-messages.php` | `drop_pictures_here_to_upload_them` | أفلت الصور هنا لرفعها |
+| `resources/lang/sa/new-messages.php` | `recommended_shape` | الموصى بها |
+| `resources/lang/sa/new-messages.php` | `go_back_to_the_original_picture` | العودة إلى الصورة الأصلية |
+| `resources/lang/sa/new-messages.php` | `this_picture_was_cropped_from_another_one_that_is_still_kept` | هذه الصورة مقصوصة من صورة أخرى ما زالت محفوظة |
+| `resources/lang/sa/new-messages.php` | `the_original_of_a_cropped_picture_is_kept` | هذه الصورة هي أصل صورة مقصوصة، لذلك يُحتفظ بها. احذف الصورة المقصوصة أولًا |
 
 ### Outside the translation files (264)
 
