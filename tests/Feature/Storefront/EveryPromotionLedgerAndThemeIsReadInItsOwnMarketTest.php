@@ -9,7 +9,6 @@ use App\Models\Coupon;
 use App\Models\FlashDeal;
 use App\Models\LoyaltyPointTransaction;
 use App\Models\ShippingMethod;
-use App\Models\Theme;
 use App\Models\ThemeVersion;
 use App\Models\User;
 use App\Models\WalletTransaction;
@@ -237,7 +236,7 @@ class EveryPromotionLedgerAndThemeIsReadInItsOwnMarketTest extends TestCase
             ],
             'theme_versions' => [
                 'customers' => fn (string $market): array => $this->theVersionTheWebDrawsIn($market),
-                'staff' => fn (string $market): array => $this->theVersionsTheBuilderListsFor($market),
+                'staff' => fn (string $market): array => $this->theVersionsThePanelListsFor($market),
             ],
         ];
     }
@@ -322,12 +321,13 @@ class EveryPromotionLedgerAndThemeIsReadInItsOwnMarketTest extends TestCase
     }
 
     /** @return list<string> */
-    private function theVersionsTheBuilderListsFor(string $market): array
+    private function theVersionsThePanelListsFor(string $market): array
     {
         $this->openThePanelAsAnEmployeeOf(market: $market);
-        $themes = app(ThemeStorefrontSelection::class)->narrowThemes(Theme::query())->pluck('id');
+        $selection = app(ThemeStorefrontSelection::class);
+        $listed = app(StorefrontThemeResolver::class)->leftBehindIn(storefront: $selection->current(request: request()))->push($selection->theme(request: request()));
 
-        return $this->inTheOrderTheyWereWritten(ThemeVersion::query()->whereIn('theme_id', $themes)->pluck('label')->all());
+        return $this->inTheOrderTheyWereWritten(ThemeVersion::query()->whereIn('theme_id', $listed->pluck('id'))->pluck('label')->all());
     }
 
     /**

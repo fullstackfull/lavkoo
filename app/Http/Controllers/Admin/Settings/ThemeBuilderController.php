@@ -914,7 +914,7 @@ class ThemeBuilderController extends BaseController
      */
     private function resolveEditableDraft(?Request $request = null): ?ThemeVersion
     {
-        $theme = $this->themes->themeOf(storefront: $this->selection->current(request: $request));
+        $theme = $this->selection->theme(request: $request);
         if ($theme === null) {
             return null;
         }

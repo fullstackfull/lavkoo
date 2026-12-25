@@ -931,7 +931,7 @@
             "theme_versions": {
                 "derived_through": "themes",
                 "customers": "App\\Services\\Theme\\StorefrontThemeResolver::versionServedToTheWeb",
-                "staff": "App\\Services\\Theme\\ThemeStorefrontSelection::narrowThemes"
+                "staff": "App\\Services\\Theme\\ThemeStorefrontSelection::theme"
             }
         }
     },
