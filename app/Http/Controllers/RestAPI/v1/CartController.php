@@ -15,6 +15,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\ShippingType;
 use App\Services\Analytics\Analytics;
+use App\Services\Checkout\BundleDiscount;
 use App\Services\Notification\SellerPhones;
 use App\Services\RestockProductService;
 use App\Utils\CartManager;
@@ -39,6 +40,7 @@ class CartController extends Controller
         private readonly RestockProductRepositoryInterface         $restockProductRepo,
         private readonly RestockProductCustomerRepositoryInterface $restockProductCustomerRepo,
         private readonly SellerPhones                              $sellerPhones,
+        private readonly BundleDiscount                            $bundleDiscount,
     )
     {
     }
@@ -139,6 +141,7 @@ class CartController extends Controller
                 unset($data['product']['variation']);
                 return $data;
             });
+            $this->bundleDiscount->addTo(lines: $cart);
         }
 
         // Analytics: the same funnel step the web cart page records, from the app's side of it.

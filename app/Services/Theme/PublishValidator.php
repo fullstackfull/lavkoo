@@ -2,8 +2,10 @@
 
 namespace App\Services\Theme;
 
+use App\Models\Product;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
+use App\Services\Checkout\BundleOffers;
 use App\Services\Theme\Experience\ExperienceContrast;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -166,10 +168,10 @@ class PublishValidator
                 'it_will_show_on_the_website_and_not_in_the_mobile_app');
         }
 
-        if ($section->type === 'bundle' && (int) ($section->settings['discount'] ?? 0) > 0) {
+        if ($section->type === 'bundle' && $this->discountsAProductOfASeller($section->settings ?? [])) {
             $findings[] = $this->finding($section, self::WARNING,
-                'the_price_of_this_set_is_lower_than_what_the_basket_charges',
-                'set_its_discount_to_zero_or_give_the_products_that_discount_themselves');
+                'the_products_of_sellers_in_this_set_keep_their_own_price',
+                'the_discount_of_a_set_is_taken_off_the_shops_own_products_only');
         }
 
         if ($section->ends_at !== null && Carbon::now()->greaterThan($section->ends_at)) {
@@ -261,6 +263,17 @@ class PublishValidator
             'severity' => $severity, 'section_id' => null, 'uuid' => null, 'type' => null, 'label' => 'look_and_motion', 'page' => 'home',
             'reason_key' => $reasonKey, 'fix_key' => $fixKey,
         ];
+    }
+
+    /**
+     * A set that takes its discount off and holds a seller's product, whose price it leaves as it is.
+     *
+     * @param array<string, mixed> $settings
+     */
+    private function discountsAProductOfASeller(array $settings): bool
+    {
+        return BundleOffers::percentOf($settings) > 0 && app(BundleOffers::class)->productsOf($settings)
+            ->contains(static fn (Product $product): bool => !BundleOffers::isGivenOnProductsOf(seller: $product->added_by));
     }
 
     /**

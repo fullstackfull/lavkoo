@@ -258,14 +258,22 @@ class ThemeStudioTest extends TestCase
         $this->assertTrue(app(PublishValidator::class)->passes($this->drafts['SA']->fresh()));
     }
 
-    public function test_a_set_written_cheaper_than_the_basket_charges_is_said_before_publishing_and_stops_nothing(): void
+    /** The basket takes the discount of a set off the shop's own products only, so a set with a seller's product in it is not cheaper by the whole of it. */
+    public function test_a_set_that_leaves_the_price_of_a_seller_as_it_is_says_so_before_publishing_and_stops_nothing(): void
     {
+        DB::table('sellers')->insert(['id' => 7, 'status' => 'approved']);
+        DB::table('products')->insert(array_map(static fn (array $product): array => $product + ['unit_price' => 10], [
+            ['id' => 701, 'name' => 'Own', 'added_by' => 'admin', 'user_id' => 1], ['id' => 702, 'name' => 'Own too', 'added_by' => 'admin', 'user_id' => 1], ['id' => 703, 'name' => 'Of a seller', 'added_by' => 'seller', 'user_id' => 7],
+        ]));
         $draft = $this->drafts['SA'];
-        $set = ThemeSection::create(['theme_version_id' => $draft->id, 'type' => 'bundle', 'page' => 'home', 'sort_order' => 99, 'is_visible' => true, 'settings' => ['discount' => 15]]);
-        $warned = fn (): bool => in_array('the_price_of_this_set_is_lower_than_what_the_basket_charges', array_column(app(PublishValidator::class)->inspect($draft->fresh())['warnings'], 'reason_key'), true);
+        $set = ThemeSection::create(['theme_version_id' => $draft->id, 'type' => 'bundle', 'page' => 'home', 'sort_order' => 99, 'is_visible' => true, 'settings' => ['product_ids' => '701,703', 'discount' => 15]]);
+        $warned = fn (): bool => in_array('the_products_of_sellers_in_this_set_keep_their_own_price', array_column(app(PublishValidator::class)->inspect($draft->fresh())['warnings'], 'reason_key'), true);
 
         $this->assertTrue($warned());
-        $set->update(['settings' => ['discount' => 0]]);
+        $this->assertTrue(app(PublishValidator::class)->passes($draft->fresh()));
+        $set->update(['settings' => ['product_ids' => '701,703', 'discount' => 0]]);
+        $this->assertFalse($warned());
+        $set->update(['settings' => ['product_ids' => '701,702', 'discount' => 15]]);
         $this->assertFalse($warned());
     }
 

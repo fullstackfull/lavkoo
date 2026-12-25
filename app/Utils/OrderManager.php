@@ -85,6 +85,7 @@ use App\Services\Coupon\CouponDiscount;
 use App\Services\Coupon\CouponGrant;
 use App\Services\Coupon\CouponRedemption;
 use App\Services\Checkout\OneOrderPerCheckoutSubmit;
+use App\Services\Orders\BundleDiscountOfALine;
 use App\Services\Payments\OneOrderPerPayment;
 use App\Services\Payments\WhatAPaymentCovered;
 use App\Services\Pos\HowATillCountsASale;
@@ -1498,6 +1499,10 @@ class OrderManager
             }
 
             $productDiscount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $cartSingleItem['price']);
+            $bundleDiscount = BundleDiscountOfALine::ofTheBasket(
+                cartLine: $cartSingleItem,
+                leftOfThePrice: ($cartSingleItem['price'] - $productDiscount) * $cartSingleItem['quantity'],
+            );
             $orderDetails = [
                 'order_id' => $orderId,
                 'product_id' => $cartSingleItem['product_id'],
@@ -1505,7 +1510,7 @@ class OrderManager
                 'product_details' => json_encode($product),
                 'qty' => $cartSingleItem['quantity'],
                 'price' => $cartSingleItem['price'],
-                'discount' => $productDiscount * $cartSingleItem['quantity'],
+                'discount' => $productDiscount * $cartSingleItem['quantity'] + $bundleDiscount,
                 'discount_type' => 'discount_on_product',
                 'variant' => $cartSingleItem['variant'],
                 'variation' => $cartSingleItem['variations'],
@@ -1514,7 +1519,7 @@ class OrderManager
                 'payment_status' => 'unpaid',
                 'created_at' => now(),
                 'updated_at' => now()
-            ];
+            ] + BundleDiscountOfALine::toRecord(discount: $bundleDiscount);
 
             $appliedTaxAmount = 0;
             $appliedTaxRate = 0;
@@ -1538,7 +1543,7 @@ class OrderManager
                 $orderDetails['included_tax'] = collect($vendorCart['applied_tax_cart_list'])->where('cart_id', $cartSingleItem['id'])->sum('included_tax_amount');
             }
 
-            $finalAmount = ($cartSingleItem['price'] - $productDiscount) * $cartSingleItem['quantity'];
+            $finalAmount = ($cartSingleItem['price'] - $productDiscount) * $cartSingleItem['quantity'] - $bundleDiscount;
             $totalPrice += $finalAmount;
 
             if ($cartSingleItem['variant'] != null) {

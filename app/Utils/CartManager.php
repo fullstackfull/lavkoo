@@ -3,6 +3,7 @@
 namespace App\Utils;
 
 use App\Services\Analytics\Analytics;
+use App\Services\Checkout\BundleDiscount;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\Shipping\ChosenShippingMethod;
 use App\Services\Shipping\DestinationShippingCost;
@@ -123,7 +124,7 @@ class CartManager
             );
         }
 
-        return $cartItems;
+        return app(BundleDiscount::class)->addTo(lines: $cartItems);
     }
 
     public static function getCartListQueryAPI($request = null, $groupId = null, $type = null): Collection|array
@@ -156,7 +157,7 @@ class CartManager
                     price: $item->price
                 );
             }
-        return $cartItems;
+        return app(BundleDiscount::class)->addTo(lines: $cartItems);
     }
 
     public static function getCartListGroupQuery($groupId = null, $type = null): Collection|array
@@ -188,7 +189,7 @@ class CartManager
                 price: $item->price
             );
         }
-        return $cartItems->groupBy('cart_group_id');
+        return app(BundleDiscount::class)->addTo(lines: $cartItems)->groupBy('cart_group_id');
     }
 
     public static function get_cart_group_ids($request = null, $type = null)
@@ -380,8 +381,7 @@ class CartManager
         $total = 0;
         if (!empty($cart)) {
             foreach ($cart as $item) {
-                $discount = getProductPriceByType(product: $item['product'], type: 'discounted_amount', result: 'value', price: $item['price']);
-                $productSubtotal = ($item['price'] - $discount) * $item['quantity'];
+                $productSubtotal = ($item['price'] - $item['discount']) * $item['quantity'];
                 $total += $productSubtotal;
             }
         }
@@ -400,8 +400,7 @@ class CartManager
         $total = 0;
         if (!empty($cart)) {
             foreach ($cart as $item) {
-                $discount = getProductPriceByType(product: $item['product'], type: 'discounted_amount', result: 'value', price: $item['price']);
-                $productSubtotal = ($item['price'] - $discount) * $item['quantity'];
+                $productSubtotal = ($item['price'] - $item['discount']) * $item['quantity'];
                 $total += $productSubtotal;
             }
             $total += $shippingCost;
@@ -419,8 +418,7 @@ class CartManager
         $total = 0;
         if (!empty($cart)) {
             foreach ($cart as $item) {
-                $discount = getProductPriceByType(product: $item['product'], type: 'discounted_amount', result: 'value', price: $item['price']);
-                $productSubtotal = ($item['price'] - $discount) * $item['quantity'];
+                $productSubtotal = ($item['price'] - $item['discount']) * $item['quantity'];
                 $total += $productSubtotal;
             }
         }

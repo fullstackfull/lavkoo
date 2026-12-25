@@ -267,6 +267,13 @@ $admin_shipping = \App\Models\ShippingType::where('seller_id', 0)->first();
                                                     </div>
                                                 @endif
 
+                                                @if ($cartItem->bundleDiscount > 0)
+                                                    <div class="d-flex flex-wrap gap-2 text-success">
+                                                        <span class="fw-semibold">{{ translate('bundle_discount') }}</span>:
+                                                        <bdi dir="ltr">- {{ webCurrencyConverter(amount: $cartItem->bundleDiscount) }}</bdi>
+                                                    </div>
+                                                @endif
+
                                                 @if($product->product_type == 'physical' && $getProductCurrentStock < $cartItem['quantity'])
                                                     <div class="d-flex text-danger font-bold">
                                                         <span>{{ translate('Out_Of_Stock') }}</span>
@@ -575,6 +582,13 @@ $admin_shipping = \App\Models\ShippingType::where('seller_id', 0)->first();
 
                                         </div>
                                     </div>
+
+                                    @if ($cartItem->bundleDiscount > 0)
+                                        <div class="d-flex flex-wrap gap-2 text-success">
+                                            <span class="fw-semibold">{{ translate('bundle_discount') }}</span>:
+                                            <bdi dir="ltr">- {{ webCurrencyConverter(amount: $cartItem->bundleDiscount) }}</bdi>
+                                        </div>
+                                    @endif
 
                                     @if ($shipping_type != 'order_wise')
                                         <div class="d-flex flex-wrap gap-2 {{ $checkProductStatus == 0?'custom-cart-opacity-50':'' }}">
