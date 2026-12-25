@@ -13,6 +13,13 @@ use Tests\TestCase;
  */
 class GrantModelTest extends TestCase
 {
+    /** Daily management and theme drafts (the owner's directive of 2026-12-25): a key to an act, spelled out here as the others are below. */
+    private const DAILY_MANAGEMENT = [
+        'own_products', 'product_drafts', 'product_words', 'product_pictures', 'product_visibility', 'order_steps', 'support_status',
+        'banners', 'banner_drafts', 'banner_words', 'banner_visibility', 'coupon_drafts', 'campaign_drafts',
+        'themes', 'theme_drafts', 'theme_words', 'theme_arrangement', 'theme_look',
+    ];
+
     use BuildsPlatformAdminWorld;
 
     protected function setUp(): void
@@ -45,14 +52,18 @@ class GrantModelTest extends TestCase
             // L2-6, the last of the six the owner authorised: deciding whether one shop's team may carry out one of three delegated tasks. The key
             // buys a REQUIREMENT and never a grant, which is what keeps it in this class.
             'seller_task_approvals',
+            // What a market still lacks, which only reads; and then daily management and theme drafts, one key to an act, asked for by the owner on
+            // 2026-12-25 (F-036, F-037). Drafts, words, pictures and the switches the panel has: no price, no stock, no money, no publishing of a theme.
+            'market_readiness',
+            ...self::DAILY_MANAGEMENT,
         ];
 
         $this->assertSame($expected, PlatformAdminGrant::CAPABILITIES);
         // The number is in the assertion and not in the name of this test: a count in a name is checked by nothing, and one of them said
         // sixteen while the registry held fourteen.
-        $this->assertCount(21, PlatformAdminGrant::CAPABILITIES);
+        $this->assertCount(40, PlatformAdminGrant::CAPABILITIES);
         $this->assertSame(
-            ['support_assignment', 'stock_reviews', 'alert_acknowledgement', 'market_notes', 'market_settings', 'seller_task_approvals'],
+            ['support_assignment', 'stock_reviews', 'alert_acknowledgement', 'market_notes', 'market_settings', 'seller_task_approvals', ...self::DAILY_MANAGEMENT],
             PlatformAdminGrant::CAPABILITIES_OF_DAILY_OPERATIONS,
             'the acts of level 2 are named one at a time, and a key is added in the change that gates a route with it',
         );
@@ -74,10 +85,11 @@ class GrantModelTest extends TestCase
     {
         $this->assertSame([
             'health', 'reports', 'export', 'orders', 'returns', 'products', 'inventory',
-            'sellers', 'logistics', 'configuration',
+            'sellers', 'logistics', 'configuration', 'market_readiness',
             // Every act of daily operations is withheld, and for the strongest version of this rule: a key that CHANGES something must never be
             // acquired because a release shipped.
             'support_assignment', 'stock_reviews', 'alert_acknowledgement', 'market_notes', 'market_settings', 'seller_task_approvals',
+            ...self::DAILY_MANAGEMENT,
         ], PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT);
         $this->assertSame(
             PlatformAdminGrant::CAPABILITIES_OF_DAILY_OPERATIONS,

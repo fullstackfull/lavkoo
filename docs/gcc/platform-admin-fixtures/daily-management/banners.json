@@ -1,0 +1,33 @@
+{
+    "status": 200,
+    "body": {
+        "data": [
+            {
+                "id": 70,
+                "place": "Main Banner",
+                "state": "hidden",
+                "title": "Banner 70",
+                "sub_title": null,
+                "button_text": null,
+                "url": "https://example.test/offer",
+                "picture": "http://localhost/assets/back-end/img/placeholder/placeholder-4-1.png",
+                "may_change": true
+            }
+        ],
+        "meta": {
+            "market": "KW",
+            "generated_at": "2026-11-17T06:00:00Z",
+            "page": 1,
+            "per_page": 25,
+            "total": 1,
+            "has_more": false,
+            "places": [
+                "Main Banner",
+                "Popup Banner",
+                "Footer Banner",
+                "Main Section Banner",
+                "Home Promo Banner"
+            ]
+        }
+    }
+}

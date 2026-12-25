@@ -1,0 +1,13 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "draft_id": 2,
+            "stamp": "the-stamp-it-has-now",
+            "steps": {
+                "undo": 1,
+                "redo": 0
+            }
+        }
+    }
+}

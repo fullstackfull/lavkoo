@@ -7,6 +7,7 @@ use Carbon\Carbon;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\DailyManagementRoutes;
 
 /**
  * The parts of the API a grant includes, enforced by the route: every route of the API against every set of capabilities, read from the route table,
@@ -52,6 +53,10 @@ class CapabilitiesTest extends PlatformAdminTestCase
         'platform_admin.market_settings.write' => PlatformAdminGrant::CAPABILITY_MARKET_SETTINGS,
         'platform_admin.seller_task_approvals.view' => PlatformAdminGrant::CAPABILITY_SELLER_TASK_APPROVALS,
         'platform_admin.seller_task_approvals.decide' => PlatformAdminGrant::CAPABILITY_SELLER_TASK_APPROVALS,
+        // Daily management and theme drafts, asked for by the owner on 2026-12-25: one capability to an act, and none of them given by default.
+        ...DailyManagementRoutes::READINESS,
+        ...DailyManagementRoutes::READS,
+        ...DailyManagementRoutes::ACTS,
     ];
 
     /** What every admin who holds a grant may always do: say who they are, sign out, and prove the second factor again; and the two steps of the sign-in, which come before there is a grant to read. */
@@ -109,8 +114,17 @@ class CapabilitiesTest extends PlatformAdminTestCase
                 $expected[] = 'platform_admin_level:' . $this->levelAskedBy($route);
             }
 
-            if (in_array($route->getName(), self::STEP_UP_ROUTES, true)) {
+            if (in_array($route->getName(), self::STEP_UP_ROUTES, true) || isset(DailyManagementRoutes::ACTS[$route->getName()])) {
                 $expected[] = 'platform_admin_step_up';
+            }
+
+            // The hourly limit is asked last: a request that was refused for any other reason is not counted against the operator.
+            if (isset(DailyManagementRoutes::ACTS[$route->getName()])) {
+                $expected[] = 'platform_admin_act_limit';
+            }
+
+            if (isset(DailyManagementRoutes::THEME_READS[$route->getName()])) {
+                $expected[] = 'platform_admin_language';
             }
 
             $this->assertSame($expected, $middleware, $route->uri());

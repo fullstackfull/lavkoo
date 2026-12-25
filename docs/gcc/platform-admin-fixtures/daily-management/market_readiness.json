@@ -1,0 +1,47 @@
+{
+    "status": 200,
+    "body": {
+        "data": [
+            {
+                "requirement": "legal_texts",
+                "is_met": false
+            },
+            {
+                "requirement": "legal_review",
+                "is_met": false
+            },
+            {
+                "requirement": "currency",
+                "is_met": true
+            },
+            {
+                "requirement": "legal_entity",
+                "is_met": true
+            },
+            {
+                "requirement": "tax",
+                "is_met": false
+            },
+            {
+                "requirement": "payment_account",
+                "is_met": true
+            },
+            {
+                "requirement": "catalogue",
+                "is_met": true
+            },
+            {
+                "requirement": "theme",
+                "is_met": true
+            },
+            {
+                "requirement": "shipping",
+                "is_met": true
+            }
+        ],
+        "meta": {
+            "market": "KW",
+            "generated_at": "2026-11-17T06:00:00Z"
+        }
+    }
+}

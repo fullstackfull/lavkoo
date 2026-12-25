@@ -1,0 +1,32 @@
+{
+    "status": 200,
+    "body": {
+        "data": [
+            {
+                "id": 700,
+                "name": "Rose serum",
+                "code": "ROSE700",
+                "state": "hidden",
+                "picture": "http://localhost/assets/back-end/img/placeholder/product.png",
+                "updated_at": "2026-11-17T06:00:00Z"
+            }
+        ],
+        "meta": {
+            "market": "KW",
+            "generated_at": "2026-11-17T06:00:00Z",
+            "page": 1,
+            "per_page": 25,
+            "total": 1,
+            "has_more": false,
+            "categories": [
+                {
+                    "id": 5,
+                    "name": "Serums"
+                }
+            ],
+            "locales": [
+                "en"
+            ]
+        }
+    }
+}

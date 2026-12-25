@@ -1,0 +1,30 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "id": 700,
+            "name": "Rose serum",
+            "code": "ROSE700",
+            "state": "hidden",
+            "picture": "http://localhost/assets/back-end/img/placeholder/product.png",
+            "updated_at": "2026-11-17T06:00:00Z",
+            "market": "KW",
+            "words": [
+                {
+                    "locale": "en",
+                    "name": "Rose serum",
+                    "description": "Made of roses"
+                }
+            ],
+            "pictures": [
+                "http://localhost/assets/back-end/img/placeholder/product.png"
+            ],
+            "most_pictures": 12,
+            "has_price": true
+        },
+        "meta": {
+            "market": "KW",
+            "generated_at": "2026-11-17T06:00:00Z"
+        }
+    }
+}

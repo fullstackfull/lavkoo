@@ -8,10 +8,12 @@ use App\Services\PlatformAdmin\PlatformAdminGrantService;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\DailyManagementRoutes;
 
 /**
  * Level 3 of GCC-20 -- the critical actions, their dual approval and the store-status switch -- is NOT built, and it needs the owner's separate
- * authorization before one of it is (charter s.5, L-15). Level 2, daily operations, was authorised on 2026-12-20 and is built: six acts, no more. This
+ * authorization before one of it is (charter s.5, L-15). Level 2, daily operations, was authorised on 2026-12-20 and is built: six acts, and since the
+ * owner's directive of 2026-12-25 the acts of daily management and of theme drafts, none of which is of level 3 ({@see DailyManagementRoutes}). This
  * file is what makes waiting safe: it pins the three ways the API is closed, so that the day one of them is opened it has to be opened on purpose.
  *
  *  1. **Only levels 1 and 2 can be granted, and level 3 cannot.** The console refuses any other level, and so does the service it calls, whoever calls
@@ -24,9 +26,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
  *     than read as "higher than 2", which is the stronger property and the one this file now pins: a level nobody implemented buys nothing, anywhere.
  *     Every READ of the monitoring class is still answered byte for byte the same whatever such a row says, and `GET /me` still reports the level,
  *     which is the truth the shell is entitled to.
- *  3. **A route that changes business data must carry the step-up AND the level.** FOURTEEN routes change anything today. Eight of them change a
- *     session, a sign-in or this phone and never business data ({@see SESSION_AND_DEVICE_WRITES}); the other six are the acts of daily operations the
- *     owner authorised ({@see ACTS_OF_DAILY_OPERATIONS}), and each carries its own capability, `platform_admin_level:2` and a second factor proved
+ *  3. **A route that changes business data must carry the step-up AND the level.** Eight routes change a session, a sign-in or this phone and
+ *     never business data ({@see SESSION_AND_DEVICE_WRITES}); every other route that changes anything is an act the owner asked for by name
+ *     ({@see everyAct}), and each carries its own capability, `platform_admin_level:2` and a second factor proved
  *     minutes ago. A write that changed business data with none of those would be a level-2 or level-3 action let through on an unlocked phone, so it
  *     is refused here rather than noticed in review. The two lists are compared with the route file whole, and that is what holds the count.
  *
@@ -58,7 +60,7 @@ class LevelsTwoAndThreeAreNotBuiltTest extends PlatformAdminTestCase
      *
      * Each is named here rather than tolerated, and each has to carry three things the list above does not: a capability of its own that no grant holds
      * by default, `platform_admin_level:2`, and a second factor proved minutes before the request. A route that writes and is on NEITHER list fails
-     * this file -- which is what makes a seventh act of level 2, or any act of level 3, a change somebody has to make on purpose.
+     * this file -- which is what makes another act of level 2, or any act of level 3, a change somebody has to make on purpose.
      */
     private const ACTS_OF_DAILY_OPERATIONS = [
         'platform_admin.support_issues.assign',
@@ -68,6 +70,12 @@ class LevelsTwoAndThreeAreNotBuiltTest extends PlatformAdminTestCase
         'platform_admin.market_settings.write',
         'platform_admin.seller_task_approvals.decide',
     ];
+
+    /** @return list<string> the six acts of 2026-12-20, and the acts of daily management and of theme drafts the owner asked for on 2026-12-25 ({@see DailyManagementRoutes}) */
+    private static function everyAct(): array
+    {
+        return [...self::ACTS_OF_DAILY_OPERATIONS, ...array_keys(DailyManagementRoutes::ACTS)];
+    }
 
     /** The reads that are of ONE market and refuse "every market at once", so the walk below asks each for a market it may see. */
     /**
@@ -272,7 +280,7 @@ class LevelsTwoAndThreeAreNotBuiltTest extends PlatformAdminTestCase
             array_filter($this->platformRoutes(), static fn (RoutingRoute $route): bool => array_values(array_diff($route->methods(), ['HEAD'])) !== ['GET']),
         ));
         sort($writing);
-        $declared = array_merge(self::SESSION_AND_DEVICE_WRITES, self::ACTS_OF_DAILY_OPERATIONS);
+        $declared = array_merge(self::SESSION_AND_DEVICE_WRITES, self::everyAct());
         sort($declared);
 
         $this->assertSame($declared, $writing, 'a route of this API that writes something else is an act no owner has authorized');
@@ -281,7 +289,7 @@ class LevelsTwoAndThreeAreNotBuiltTest extends PlatformAdminTestCase
         // to escape the three things an act has to carry.
         $this->assertSame(
             [],
-            array_values(array_intersect(self::SESSION_AND_DEVICE_WRITES, self::ACTS_OF_DAILY_OPERATIONS)),
+            array_values(array_intersect(self::SESSION_AND_DEVICE_WRITES, self::everyAct())),
             'a route is a session write or an act of daily operations, never both',
         );
     }
@@ -340,7 +348,7 @@ class LevelsTwoAndThreeAreNotBuiltTest extends PlatformAdminTestCase
 
         $this->assertNotEmpty($carrying, 'if nothing carries the step-up the ratchet proves nothing: it would hold for a reason that is not the rule');
         $this->assertSame(
-            ['platform_admin.exports.orders', ...self::ACTS_OF_DAILY_OPERATIONS],
+            ['platform_admin.exports.orders', ...self::everyAct()],
             array_map(static fn (RoutingRoute $route): string => (string) $route->getName(), $carrying),
             'the export, because it takes a market\'s rows off the platform, and every act of daily operations, because it changes business data',
         );
