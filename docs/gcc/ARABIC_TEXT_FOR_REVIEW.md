@@ -1662,14 +1662,14 @@ merged, so its lines stand in the merged part above and on this list no longer.
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-3652 lines in 2 pull requests.
+3670 lines in 2 pull requests.
 
 Pull request 264's head was read from `HEAD` (c97e56b0b) in this run rather than from the remote ref, which is what a line adds to this list before it is pushed.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 264 | 3580 | LAVKOO Signature Glass and Theme Studio 2.0 |
+| 264 | 3598 | LAVKOO Signature Glass and Theme Studio 2.0 |
 
 ## PR 220
 
@@ -5330,6 +5330,24 @@ Pull request 264's head was read from `HEAD` (c97e56b0b) in this run rather than
 | `resources/lang/sa/new-messages.php` | `on_this_page` | في هذه الصفحة |
 | `resources/lang/ae/new-messages.php` | `on_this_page` | في هذه الصفحة |
 | `resources/lang/ks/new-messages.php` | `on_this_page` | في هذه الصفحة |
+| `resources/lang/sa/new-messages.php` | `every_shop_every_order_one_place` | كل المتاجر وكل الطلبات في مكان واحد |
+| `resources/lang/sa/new-messages.php` | `your_orders_products_and_payouts_in_one_place` | طلباتك ومنتجاتك ومستحقاتك في مكان واحد |
+| `resources/lang/sa/new-messages.php` | `sign_in_to_run_your_shop` | سجّل الدخول لإدارة متجرك |
+| `resources/lang/ae/new-messages.php` | `every_shop_every_order_one_place` | كل المتاجر وكل الطلبات في مكان واحد |
+| `resources/lang/ae/new-messages.php` | `your_orders_products_and_payouts_in_one_place` | طلباتك ومنتجاتك ومستحقاتك في مكان واحد |
+| `resources/lang/ae/new-messages.php` | `sign_in_to_run_your_shop` | سجّل الدخول لإدارة متجرك |
+| `resources/lang/ks/new-messages.php` | `every_shop_every_order_one_place` | كل المتاجر وكل الطلبات في مكان واحد |
+| `resources/lang/ks/new-messages.php` | `your_orders_products_and_payouts_in_one_place` | طلباتك ومنتجاتك ومستحقاتك في مكان واحد |
+| `resources/lang/ks/new-messages.php` | `sign_in_to_run_your_shop` | سجّل الدخول لإدارة متجرك |
+| `resources/lang/sa/new-messages.php` | `sign_in_to_run_the_stores` | سجّل الدخول لإدارة المتاجر |
+| `resources/lang/sa/new-messages.php` | `choose_a_new_password_for_your_shop_account` | اختر كلمة مرور جديدة لحساب متجرك |
+| `resources/lang/sa/new-messages.php` | `write_the_new_password` | اكتب كلمة المرور الجديدة |
+| `resources/lang/ae/new-messages.php` | `sign_in_to_run_the_stores` | سجّل الدخول لإدارة المتاجر |
+| `resources/lang/ae/new-messages.php` | `choose_a_new_password_for_your_shop_account` | اختر كلمة مرور جديدة لحساب متجرك |
+| `resources/lang/ae/new-messages.php` | `write_the_new_password` | اكتب كلمة المرور الجديدة |
+| `resources/lang/ks/new-messages.php` | `sign_in_to_run_the_stores` | سجّل الدخول لإدارة المتاجر |
+| `resources/lang/ks/new-messages.php` | `choose_a_new_password_for_your_shop_account` | اختر كلمة مرور جديدة لحساب متجرك |
+| `resources/lang/ks/new-messages.php` | `write_the_new_password` | اكتب كلمة المرور الجديدة |
 
 Two texts of this pull request stand in the code and not in `resources/lang`, where the tool does not look, so they are written here by hand: the first screen a design begins with.
 
