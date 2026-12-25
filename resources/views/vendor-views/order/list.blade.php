@@ -8,7 +8,7 @@
 
 @section('content')
     <div class="content container-fluid">
-        <x-k.page-header :title="($status == 'processing' ? translate('packaging') : ($status == 'failed' ? translate('failed_to_Deliver') : ($status == 'all' ? translate('all') : translate(str_replace('_', ' ', $status))))) . ' ' . translate('orders')" />
+        <x-k.page-header :title="translate('orders_list_' . $status)" />
 
         @if($status == 'all')
             @php($stage = fn (string $key, string $label, string $counted): array => ['label' => translate($label), 'count' => $allOrdersInfo[$counted], 'href' => route('vendor.orders.list', [$key])])

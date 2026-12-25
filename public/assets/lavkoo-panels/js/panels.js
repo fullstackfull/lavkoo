@@ -252,6 +252,27 @@
         }
     }).observe(shell, { attributes: true, attributeFilter: ['class'] });
 
+    // A notice stands at the foot of the page. The page keeps that much room under itself, and a bar with actions stays below the notice.
+    const ACTION_BARS = '.action-btn-wrapper.fixed, .fixed-bottom, .bottom-sticky, .offcanvas-footer';
+    const makeRoomForNotices = () => {
+        const page = document.querySelector('.v2-main');
+        if (!page) return;
+        const notices = [...document.querySelectorAll('.alert--message-2.active')].filter((notice) => notice.offsetHeight > 0);
+        const held = notices.reduce((sum, notice) => sum + notice.offsetHeight + 10, 0);
+        const { left, right } = page.getBoundingClientRect();
+        const start = document.documentElement.dir === 'rtl' ? window.innerWidth - right : left;
+        const width = Math.max(0, ...notices.map((notice) => notice.offsetWidth));
+        const notice = document.documentElement.dir === 'rtl' ? [right - width - 40, right] : [left, left + width + 40];
+        const bar = Math.max(0, ...[...page.querySelectorAll(ACTION_BARS)].filter((element) => getComputedStyle(element).position === 'fixed').map((element) => {
+            const box = element.getBoundingClientRect();
+            return box.height > 0 && box.left < notice[1] && box.right > notice[0] ? window.innerHeight - box.top : 0;
+        }));
+        const set = (name, value) => { if (document.body.style.getPropertyValue(name) !== value) document.body.style.setProperty(name, value); };
+        set('--p-notice', `${notices.length ? held + 16 : 0}px`);
+        set('--p-notice-start', `${Math.round(start) + 16}px`);
+        set('--p-bar', `${Math.round(bar)}px`);
+    };
+
     const start = () => {
         const shell = document.getElementById('appV2');
         if (shell) followTheShell(shell);
@@ -301,6 +322,14 @@
         if (page) new MutationObserver(nameWhatArrives).observe(page, { childList: true, subtree: true });
         document.addEventListener('v2:page-loaded', pageIsReady);
         window.addEventListener('resize', keepHeadsOfLongTables, { passive: true });
+        window.addEventListener('resize', makeRoomForNotices, { passive: true });
+        const noticesChange = new MutationObserver(makeRoomForNotices);
+        document.querySelectorAll('.alert--container').forEach((notices) => noticesChange.observe(notices, { attributes: true, attributeFilter: ['class', 'style'], childList: true, subtree: true }));
+        if (page) {
+            new ResizeObserver(makeRoomForNotices).observe(page);
+            page.addEventListener('scroll', makeRoomForNotices, { passive: true });
+        }
+        makeRoomForNotices();
     };
 
     document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();

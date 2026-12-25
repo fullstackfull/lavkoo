@@ -207,14 +207,15 @@
 .k-till .bottom-absolute-buttons { position: static; box-shadow: none; border-top: 1px solid var(--p-line); padding: 10px 0 0; background: none; border-radius: 0; }
 .k-till__bill > .card { padding: 0; }
 .k-till__bill dl { margin: 0; }
+.k-till .pos-hold-btn.bg-info { background: var(--p-tint) !important; border: 1px solid var(--p-line-strong); color: var(--p-text) !important; }
 .k-till__bill .bottom-absolute-buttons { position: sticky; bottom: 0; z-index: 2; background: var(--p-surface); padding: 12px 0; }
 @media (min-width: 992px) {
   .k-till { grid-template-columns: minmax(0, 1fr) minmax(350px, 400px); height: calc(100dvh - var(--p-under-bar) - 24px); min-height: 560px; }
   .k-till > div, .k-till__bill > .card { min-height: 0; max-height: 100%; height: 100%; }
+  .k-till > .k-till__shelf { max-height: calc(100% - var(--p-notice, 0px)); }
   .k-till__shelf > .card { min-height: 0; }
   .k-till #items { display: flex; .pos-item-wrap { flex: 1; } }
 }
-@media (min-width: 992px) { body.v2-active:has(.k-till) :is(.alert--container, .alert--message-2) { inset-inline-end: 440px !important; } [dir="rtl"] body.v2-active:has(.k-till) .alert--container { left: 440px; } }
 
 // ---- a report: what was asked, its figures in one row, how they moved and what they are made of, then the lines
 .k-report-filter { margin-bottom: 16px;
@@ -268,7 +269,7 @@
 .k-desk :is(.k-desk__make, .k-desk__list) > .row { --bs-gutter-x: 0; margin-inline: 0; > [class*="col-"] { padding-inline: 0; } }
 @mixin desk-side-by-side {
   & { grid-template-columns: 340px minmax(0, 1fr); }
-  > .k-desk__make { position: sticky; inset-block-start: 0; max-height: calc(100dvh - 96px); overflow-y: auto; scrollbar-width: thin; border-radius: var(--p-r); }
+  > .k-desk__make { position: sticky; inset-block-start: 0; max-height: calc(100dvh - 96px - var(--p-notice, 0px)); overflow-y: auto; scrollbar-width: thin; border-radius: var(--p-r); }
   > .k-desk__make :is(.row) > [class*="col-"] { flex: 0 0 100%; max-width: 100%; width: 100%; }
   > .k-desk__make .row > .col-6 { flex-basis: 50%; max-width: 50%; width: 50%; }
   > .k-desk__make :is(.bg-section, .bg-light) { padding: 0; background: none; border: 0; }
@@ -303,7 +304,7 @@
 .k-inbox .chat_list :is(h4, h5) { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 600 !important; > .float-end { float: none !important; flex: none; font-size: 12px; font-weight: 500; color: var(--p-text-2); } }
 .k-inbox .chat_list .chat_ib { min-width: 0; flex: 1; > span { font-size: 12.5px; margin: 0 !important; } p { color: var(--p-text-2); } }
 .k-inbox .chat_list .chat_img { width: 42px; height: 42px; flex: none; img { width: 42px; height: 42px; } }
-.v2-main .card-chat { padding: 0 !important; height: calc(100dvh - 176px); min-height: 460px; overflow: hidden; }
+.v2-main .card-chat { padding: 0 !important; height: calc(100dvh - 176px - var(--p-notice, 0px)); min-height: 460px; overflow: hidden; }
 .v2-main .card-chat > :is(.inbox_msg_header, .bg-section):first-child { margin: 0 !important; padding: 12px 18px !important; border: 0; border-block-end: 1px solid var(--p-line) !important; border-radius: 0 !important; background: var(--p-surface) !important; }
 .v2-main .card-chat .msg_history { padding: 18px !important; background: var(--p-surface-2); }
 .v2-main .card-chat .incoming_msg :is(p.bg-body, .message-text-section) { background: var(--p-surface) !important; color: var(--p-text) !important; border: 1px solid var(--p-line); border-radius: 16px; border-end-start-radius: 5px; }
@@ -313,8 +314,7 @@
 .v2-main .card-chat .type_msg :is(.radius-right-button) { background: none; padding: 5px; }
 .v2-main .card-chat .send-btn { width: 44px !important; height: 44px !important; min-width: 44px; padding: 0; display: grid; place-items: center; border-radius: 50% !important; background: var(--p-primary) !important; img { width: 18px; filter: brightness(0) invert(1); } }
 .k-talk__subject { flex: 1 1 220px; min-width: 0; }
-body:has(.v2-main .type_msg) .alert--container.active { inset-block: 84px auto !important; }
-@container (min-width: 860px) { .k-inbox { grid-template-columns: 310px minmax(0, 1fr); gap: 14px; .k-inbox__people > .card { height: calc(100dvh - 176px) !important; overflow-y: auto; } } }
+@container (min-width: 860px) { .k-inbox { grid-template-columns: 310px minmax(0, 1fr); gap: 14px; .k-inbox__people > .card { height: calc(100dvh - 176px - var(--p-notice, 0px)) !important; overflow-y: auto; } } }
 .v2-main > .content:has(.k-inbox, .k-tickets) { container-type: inline-size; }
 .k-inbox__people:only-child { grid-column: 1 / -1; }
 

@@ -7678,4 +7678,13 @@ ____________________________________________________on_search_engines_and_see_th
 	'text_format' => 'تنسيق النص',
 	'chart' => 'رسم بياني',
 	'highest' => 'الأعلى',
+	'orders_list_all' => 'جميع الطلبات',
+	'orders_list_pending' => 'الطلبات قيد الانتظار',
+	'orders_list_confirmed' => 'الطلبات المؤكدة',
+	'orders_list_processing' => 'الطلبات قيد التغليف',
+	'orders_list_out_for_delivery' => 'الطلبات الخارجة للتوصيل',
+	'orders_list_delivered' => 'الطلبات التي تم توصيلها',
+	'orders_list_returned' => 'الطلبات المرتجعة',
+	'orders_list_failed' => 'الطلبات التي تعذّر توصيلها',
+	'orders_list_canceled' => 'الطلبات الملغاة',
 ];

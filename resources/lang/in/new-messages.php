@@ -1712,4 +1712,13 @@ return [
 	'text_format' => 'Text format',
 	'chart' => 'Chart',
 	'highest' => 'Highest',
+	'orders_list_all' => 'All Orders',
+	'orders_list_pending' => 'Pending Orders',
+	'orders_list_confirmed' => 'Confirmed Orders',
+	'orders_list_processing' => 'Packaging Orders',
+	'orders_list_out_for_delivery' => 'Out for Delivery Orders',
+	'orders_list_delivered' => 'Delivered Orders',
+	'orders_list_returned' => 'Returned Orders',
+	'orders_list_failed' => 'Failed to Deliver Orders',
+	'orders_list_canceled' => 'Canceled Orders',
 ];

@@ -189,11 +189,11 @@
                                 </div>
                                 <div class="media-body">
                                     <h5 class="profile-name mb-0" id="profile_name">
-                                        <a href="{{ Request::is('admin/messages/index/customer') ? route('admin.customer.view', $lastChatUser->id) : route('admin.delivery-man.earning-statement-overview', $lastChatUser->id) }}" style="color: black; text-decoration: none;">
+                                        <a href="{{ Request::is('admin/messages/index/customer') ? route('admin.customer.view', $lastChatUser->id) : route('admin.delivery-man.earning-statement-overview', $lastChatUser->id) }}" style="color: inherit; text-decoration: none;">
                                             {{ $lastChatUser['f_name'].' '.$lastChatUser['l_name'] }}
                                         </a>
                                     </h5>
-                                    <a href="tel:{{$lastChatUser['phone']}}" style="color: black; text-decoration: none;">
+                                    <a href="tel:{{$lastChatUser['phone']}}" style="color: inherit; text-decoration: none;">
                                         <span class="fs-12" id="profile_phone">{{ $lastChatUser['country_code'] }} {{ $lastChatUser['phone'] }}</span>
                                     </a>
                                 </div>

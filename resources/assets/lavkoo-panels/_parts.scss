@@ -196,7 +196,6 @@ body.v2-active .toast { border-radius: 14px; }
 body.v2-active .action-btn-wrapper { background: none !important; }
 body.v2-active .fixed-bottom:has(> .action-btn-wrapper), body.v2-active .action-btn-wrapper-container.fixed { left: auto; right: auto; inset-inline-end: 28px; bottom: 20px; width: max-content; }
 body.v2-active .action-btn-wrapper.fixed { padding: 8px; border-radius: 999px; border: 1px solid var(--p-glass-edge); background: var(--p-glass) !important; -webkit-backdrop-filter: blur(var(--p-blur)); backdrop-filter: blur(var(--p-blur)); box-shadow: var(--p-float); }
-body.v2-active:has(.action-btn-wrapper.fixed) :is(.alert--container, .alert--message-2) { bottom: 92px; }
 @media (max-width: 767px) { body.v2-active .fixed-bottom:has(> .action-btn-wrapper), body.v2-active .action-btn-wrapper-container.fixed { inset-inline: 12px; bottom: 12px; width: auto; } }
 
 // ---- charts
