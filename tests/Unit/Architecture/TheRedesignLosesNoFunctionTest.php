@@ -1,0 +1,81 @@
+<?php
+
+namespace Tests\Unit\Architecture;
+
+use Tests\Support\FeaturePreservation;
+use Tests\Support\PageInventory;
+use Tests\Support\RouteInventory;
+use Tests\TestCase;
+
+/**
+ * The redesign of the panels and the shop moves controls and loses none.
+ *
+ * The owner's instruction is that no button, menu, field, filter, setting, report, tab or action goes without their word, not even an old
+ * one and not one that the demo data leaves empty. A page can only be looked at in the state it happens to be in, so what stood on every
+ * page before the first change is committed as a baseline and compared here with the templates in hand ({@see PageInventory} says what is
+ * read and what cannot be). The routes are compared with the middleware they are declared with: a panel address that lost its permission
+ * still answers, and nothing else would say so.
+ *
+ * When this fails, put the control back. If the owner agreed that it goes, or it was replaced by another that does the same, write the
+ * line it names below with the reason.
+ */
+final class TheRedesignLosesNoFunctionTest extends TestCase
+{
+    /** @var array<string, string> "page :: what is gone" => why, and what does its work now */
+    private const GONE_ON_PURPOSE = [
+    ];
+
+    /** @var array<string, string> a line of the route baseline => why it is gone or guarded differently */
+    private const ROUTES_CHANGED_ON_PURPOSE = [
+    ];
+
+    public function test_no_page_loses_a_control(): void
+    {
+        $lost = PageInventory::lost(before: FeaturePreservation::pagesBefore(), now: PageInventory::of(root: base_path()));
+
+        $this->assertSame([], array_values(array_diff($lost, array_keys(self::GONE_ON_PURPOSE))), 'a page can do less than before the redesign');
+        $this->assertSame([], array_values(array_diff(array_keys(self::GONE_ON_PURPOSE), $lost)), 'declared as gone and still there; take it off the list');
+    }
+
+    public function test_no_route_is_lost_or_guarded_differently(): void
+    {
+        $lost = array_values(array_diff(FeaturePreservation::routesBefore(), RouteInventory::lines()));
+
+        $this->assertSame([], array_values(array_diff($lost, array_keys(self::ROUTES_CHANGED_ON_PURPOSE))), 'a route is gone, renamed or has other middleware');
+    }
+
+    public function test_the_baseline_is_the_whole_of_the_panels_and_the_shop(): void
+    {
+        $before = FeaturePreservation::pagesBefore();
+        $orders = PageInventory::holds(inventory: $before, page: 'resources/views/admin-views/order/list.blade.php');
+
+        $this->assertGreaterThan(1500, count($before));
+        $this->assertGreaterThan(2400, count(FeaturePreservation::routesBefore()));
+        foreach (['route admin.orders.export-excel', 'route admin.orders.bulk-status', 'field payment_status[]', 'opens #offcanvasOrderFilter', '#from_date'] as $control) {
+            $this->assertContains($control, $orders);
+        }
+    }
+
+    public function test_a_control_that_moves_within_its_page_is_kept_and_one_that_goes_is_named(): void
+    {
+        $page = 'resources/views/admin-views/a.blade.php';
+        $part = 'resources/views/admin-views/partials/b.blade.php';
+        $before = [$page => ['in' => [$part], 'has' => ['field name']], $part => ['in' => [], 'has' => ['route admin.a.export']]];
+
+        $this->assertSame([], PageInventory::lost(before: $before, now: [$page => ['in' => [], 'has' => ['field name', 'route admin.a.export']]]));
+        $this->assertSame(
+            [$page . ' :: route admin.a.export'],
+            PageInventory::lost(before: $before, now: [$page => ['in' => [], 'has' => ['field name']], $part => $before[$part]]),
+        );
+        $this->assertSame([$page . ' :: the whole page'], PageInventory::lost(before: $before, now: [$part => $before[$part]]));
+    }
+
+    public function test_the_matrix_has_a_line_for_every_page(): void
+    {
+        $matrix = (string) file_get_contents(base_path(FeaturePreservation::MATRIX));
+
+        foreach (PageInventory::pages(FeaturePreservation::pagesBefore()) as $page) {
+            $this->assertStringContainsString('| `' . str_replace(['resources/views/', 'resources/themes/default/', '.blade.php'], '', $page) . '` |', $matrix);
+        }
+    }
+}
