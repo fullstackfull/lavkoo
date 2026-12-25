@@ -9,7 +9,7 @@
  *   php tests/Browser/theme-builder/shop.php versions THEME   its versions, oldest first
  *   php tests/Browser/theme-builder/shop.php second THEME     publishes another version of it, with one section on its home
  *   php tests/Browser/theme-builder/shop.php seen COOKIE      the visitor of that cookie has looked at some products
- *   php tests/Browser/theme-builder/shop.php product          a product that is sold, for looking at its page
+ *   php tests/Browser/theme-builder/shop.php product          a product that is sold and has a review, for looking at its page
  *   php tests/Browser/theme-builder/shop.php show THEME       that theme is the one the test shop shows
  */
 
@@ -81,6 +81,7 @@ echo json_encode(match ($argv[1] ?? '') {
 
         return ['seen' => $products->count()];
     })(),
-    'product' => ['slug' => DB::table('products')->where('status', 1)->where('request_status', 1)->orderBy('id')->value('slug')],
+    'product' => ['slug' => DB::table('products')->where('status', 1)->where('request_status', 1)
+        ->whereIn('id', DB::table('reviews')->where('status', 1)->select('product_id'))->orderBy('id')->value('slug')],
     'show' => ['shown' => app(ThemeManager::class)->activate(theme: $theme)->id],
 }, JSON_THROW_ON_ERROR), PHP_EOL;

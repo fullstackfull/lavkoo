@@ -120,6 +120,8 @@ const watchMotion = () => {
         const items = new Set(own.map((one) => one.item)).size;
         return {
             'plays entrance': [...new Set(own.map((one) => one.frames + one.timing))].join(' '),
+            // Two parts that are seen in different moments both start at once, and still are two.
+            'arrives in': `${items} parts`,
             'waits for': own.length ? (own[0].scrolled ? 'being seen' : 'the page') : 'nothing',
             'repeats': items && own.length > items ? 'every time' : 'once',
             'arrives as the theme says': section.dataset.before,

@@ -26,6 +26,8 @@ const drawn = () => {
         const parts = ['::before', '::after'].map((part) => { const own = getComputedStyle(node, part); return own.content === 'none' ? '' : own.backgroundColor + own.backgroundImage + own.opacity + own.width; });
         facts[place] = `${node.tagName}.${String(node.className.baseVal ?? node.className).slice(0, 60)}|${LOOK.map((key) => style[key]).join('|')}|${parts}|${[box.width, box.height].map(Math.round)}`;
     });
+    const marked = getComputedStyle(document.querySelector('p, h2, h3, a'), '::selection');
+    facts.marked = marked.color + marked.backgroundColor;
     return facts;
 };
 const apart = (one, other) => [...new Set([...Object.keys(one), ...Object.keys(other)])].filter((key) => one[key] !== other[key]);
@@ -53,8 +55,9 @@ async function controls(page) {
     for (const name of [...presets.slice(1), presets[0]]) {
         const [answer] = await Promise.all([sent(page), page.click(`.ts-preset[data-preset="${name}"]`)]);
         const { look } = await answer.json();
-        await page.waitForTimeout(400);
-        const worn = await page.frameLocator('#tb-frame').locator('body').getAttribute('data-lk-hero').catch(() => null);
+        // A look with another answer to movement is drawn by loading the page again.
+        const body = page.frameLocator('#tb-frame').locator(`body[data-lk-hero="${look.web.components.hero}"][data-lk-product-card="${look.web.components.product_card}"]`);
+        const worn = await body.waitFor({ state: 'attached', timeout: 30000 }).then(() => look.web.components.hero, () => 'another one');
         found.presets[name] = look.web.preset === name && worn === look.web.components.hero ? 'yes' : `no: ${look.web.preset}, the preview wears ${worn}`;
     }
     const goTo = async (part, surface) => {
@@ -103,8 +106,9 @@ async function controls(page) {
             if (found[surface][name] === 'yes' && String(now) !== String(chosen[`${surface} ${name}`])) found[surface][name] = `no: after reopening it says ${now} for ${chosen[`${surface} ${name}`]}`;
         }
     }
-    page.once('dialog', (dialog) => dialog.accept());
+    write('look-controls.json', found);
     await Promise.all([sent(page), page.locator('#ts-inspector > .ts-wide').last().click()]);
+    await page.waitForFunction(() => !document.querySelector('#ts-inspector .ts-row.is-own'), null, { timeout: 8000 }).catch(() => {});
     const left = await page.evaluate(() => document.querySelectorAll('#ts-inspector .ts-row.is-own').length);
     found.reset = left ? `no: ${left} are still changed` : 'yes';
     write('look-controls.json', found);
@@ -133,8 +137,22 @@ const PROBES = {
         return document.querySelectorAll('.lk-heart').length;
     }),
     page: async (page) => { await page.evaluate(() => scrollTo(0, 0)); await page.evaluate(() => { location.href = document.querySelector('.navbar-brand').href; }).catch(() => {}); await page.waitForTimeout(2500); return page.evaluate(() => window.__arrived); },
+    gallery: async (page) => page.evaluate(async () => {
+        const { swiper } = document.querySelector('.quickviewSlider2'); const pause = () => new Promise((done) => setTimeout(done, 500));
+        swiper.slideTo(1); const time = getComputedStyle(swiper.wrapperEl).transitionDuration; await pause(); swiper.slideTo(0); await pause();
+        return [time, swiper.activeIndex === 0 ? 'and back' : 'and stays'].join();
+    }),
+    // A picture that does not come: what stands in its place?
+    loading: async (page) => {
+        await page.route((url) => /\.(webp|png|jpe?g)($|\?)/.test(url.href), () => {});
+        await page.goto(page.url(), { waitUntil: 'domcontentloaded' }); await page.locator('.lk-waiting').first().waitFor({ state: 'attached' });
+        return page.evaluate(() => { const own = getComputedStyle(document.querySelector('.lk-waiting')); return own.animationName + own.backgroundImage.slice(0, 15); });
+    },
     celebration: async (page) => { await page.route('**/*', async (route) => { if (route.request().resourceType() !== 'document') return route.fallback(); const answer = await route.fetch(); return route.fulfill({ response: answer, body: (await answer.text()).replace('</main>', '</main><i data-lk-celebrate></i>').replace('</footer>', '</footer><i data-lk-celebrate></i>') }); }); await page.reload({ waitUntil: 'load' }); return page.evaluate(() => document.querySelectorAll('.lk-spark').length > 0); },
 };
+
+/* A name of the list below that is a movement, or the one part of the pages that is only seen while something is on its way. */
+const isTried = (part, key) => PROBES[key] && (part === 'motion' || key === 'loading');
 
 async function effects({ browser, context, page }) {
     await open(page);
@@ -157,6 +175,8 @@ async function effects({ browser, context, page }) {
         await visit(one, path);
         // The drawer and the chips are looked at as if they were open.
         await one.evaluate(() => { document.querySelectorAll('img').forEach((picture) => { picture.loading = 'eager'; }); document.querySelectorAll('.ml-reveal, .lk-rise').forEach((item) => item.classList.add('is-in')); document.querySelector('.k-cart-drawer')?.classList.add('show'); });
+        // A colour on its way to another one is no answer; the lengths of the movements are only looked at for the settings of movement.
+        await one.addStyleTag({ content: '*,*::before,*::after{transition:none!important}' }).then((sheet) => sheet.evaluate((node) => { node.id = 'at-once'; }));
         await one.waitForTimeout(500);
         pages.push({ name, path, one });
     }
@@ -170,10 +190,11 @@ async function effects({ browser, context, page }) {
     const plain = await save({});
     const calm = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', storageState: await context.storageState() });
     const probe = async (feature) => {
+        const path = feature === 'gallery' ? `/product/${product}` : '/';
         const own = await browser.newContext({ viewport: { width: 1280, height: 900 }, storageState: await context.storageState() });
         await own.route((url) => !url.href.startsWith(BASE), (route) => route.abort());
         const one = await own.newPage(); await one.addInitScript(() => { addEventListener('pagereveal', (event) => { window.__arrived = !!event.viewTransition; }); });
-        await visit(one, '/'); const answer = await PROBES[feature](one).catch((error) => `could not be tried: ${error.message.split('\n')[0].slice(0, 90)}`); await own.close(); return String(answer);
+        await visit(one, path); const answer = await PROBES[feature](one).catch((error) => `could not be tried: ${error.message.split('\n')[0].slice(0, 90)}`); await own.close(); return String(answer);
     };
     for (const [part, fields] of Object.entries(groups)) for (const [key, field] of Object.entries(fields)) {
         const name = `${part}.${key}`;
@@ -185,13 +206,14 @@ async function effects({ browser, context, page }) {
             const before = Object.keys(first).length ? await save(first) : plain;
             const after = await save({ ...first, [part]: { ...first[part], [key]: value } });
             let where = null; let parts = 0;
-            if (part === 'motion' && PROBES[key]) {
+            if (isTried(part, key)) {
                 const now = await probe(key); await save(first); const was = await probe(key);
                 if (now !== was && !/could not/.test(now + was)) { where = 'when it happens'; parts = `${was} became ${now}`; } else if (/could not/.test(now + was)) parts = now;
             } else if (name === 'motion.reduced_motion') {
                 const one = await calm.newPage(); await visit(one, '/'); await dress(one, before, false); const was = await one.evaluate(drawn); await dress(one, after, false); const differs = apart(was, await one.evaluate(drawn)); await one.close();
                 if (differs.length) { where = 'for who asked for less movement'; parts = differs.length; }
             } else for (const { name: place, one } of pages) {
+                await one.evaluate((moves) => { document.getElementById('at-once').sheet.disabled = moves; }, part === 'motion');
                 if (name === 'glass.fallback') await one.evaluate(() => document.documentElement.classList.add('lk-lite'));
                 await dress(one, before, dark); await one.waitForTimeout(30);
                 const was = await one.evaluate(drawn); await one.waitForTimeout(30); const noise = new Set(apart(was, await one.evaluate(drawn)));
@@ -203,12 +225,16 @@ async function effects({ browser, context, page }) {
                 if (differs.length) { where = place; parts = differs.length; break; }
             }
             // What the page's own script reads once is only seen by a page that is opened with it.
-            if (!where && !(part === 'motion' && PROBES[key])) for (const [place, path, width] of PLACES.slice(0, 5)) {
+            // It is opened twice before and twice with the value, since no two visits are quite the same; what then differs has to differ a second time.
+            if (!where && !(isTried(part, key))) for (const [place, path, width] of PLACES.slice(0, 5)) {
                 const one = await context.newPage(); await one.setViewportSize({ width, height: 900 });
+                await one.emulateMedia({ colorScheme: value === 'system' ? 'dark' : 'light' });
                 await one.addInitScript(() => { window.setInterval = () => 0; });
-                await save(first); await visit(one, path); const was = await one.evaluate(drawn); await visit(one, path); const noise = new Set(apart(was, await one.evaluate(drawn)));
-                await save({ ...first, [part]: { ...first[part], [key]: value } }); await visit(one, path);
-                const differs = apart(was, await one.evaluate(drawn)).filter((node) => !noise.has(node)); await one.close();
+                const twice = async (look) => { await save(look); const seen = []; for (let time = 0; time < 2; time++) { await visit(one, path); seen.push(await one.evaluate(drawn)); } return seen; };
+                const once = async () => { const was = await twice(first); const now = await twice({ ...first, [part]: { ...first[part], [key]: value } }); const noise = new Set([...apart(...was), ...apart(...now)]); return apart(was[0], now[0]).filter((node) => !noise.has(node)); };
+                let differs = await once();
+                if (differs.length) { const again = await once(); differs = differs.filter((node) => again.includes(node)); }
+                await one.close();
                 if (differs.length) { where = `${place}, opened anew`; parts = differs.length; break; }
             }
             found[name].push({ value, where, parts });

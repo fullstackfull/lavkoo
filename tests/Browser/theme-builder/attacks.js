@@ -3,6 +3,7 @@
  *
  *   node tests/Browser/theme-builder/attacks.js [component,component]
  */
+const FIRST = require('./context.json');
 const { BASE, read, schema, signIn, write } = require('./lib');
 
 const only = (process.argv[2] || '').split(',').filter(Boolean);
@@ -28,6 +29,8 @@ const alive = (id) => {
         for (const { name: attribute, value } of node.attributes) {
             const plain = value.replace(/[\s\0]/g, '');
             if (attribute.startsWith('on') && /__probe/.test(value)) found.push(`${name} ${attribute}`);
+            // The views write exactly this where a card leads nowhere, which is also where a refused address leads.
+            if (plain === 'javascript:void(0)') continue;
             if (['href', 'src', 'action', 'formaction', 'data', 'poster', 'xlink:href'].includes(attribute) && /^(javascript|data:text|vbscript):?/i.test(plain)) found.push(`${name} ${attribute}=${plain.slice(0, 24)}`);
             if (attribute === 'action' && /elsewhere/.test(value)) found.push('a form of somebody else');
             if (attribute === 'style' && /javascript:|probe|position:\s*fixed/.test(value)) found.push(`${name} style=${value.slice(0, 40)}`);
@@ -42,13 +45,14 @@ const alive = (id) => {
     const results = read('attacks.json', {});
     for (const section of plan.sections) {
         if (only.length ? !only.includes(section.type) : results[section.type]) continue;
-        const free = (fields) => Object.entries(fields).filter(([, field]) => !['select', 'source', 'boolean', 'number', 'focal', 'datetime', 'markets', 'resource', 'banner'].includes(field.type)).map(([key]) => key);
+        // A picture that is refused is no picture, and a component of pictures is then not drawn at all: the first trial leaves the sample's.
+        const free = (fields) => Object.entries(fields).filter(([, field]) => !['image', 'video', 'select', 'source', 'boolean', 'number', 'focal', 'datetime', 'markets', 'resource', 'banner'].includes(field.type)).map(([key]) => key);
         const all = Object.fromEntries(section.offered.map((key) => [key, section.own[key] || plan.common[key]]));
         const filled = (keys, value) => Object.fromEntries(keys.map((key) => [key, value]));
         const trials = [];
         Object.values(ATTACKS).forEach((attack) => {
             // Once where only free text is wrong, so that the component is drawn, and once with the attack in every setting there is.
-            trials.push({ settings: filled(free(all), attack), cards: Object.fromEntries(section.cards.map((kind) => [kind, filled(free(plan.cards[kind]), attack)])) });
+            trials.push({ settings: { ...FIRST[section.type]?.settings, ...filled(free(all), attack) }, cards: Object.fromEntries(section.cards.map((kind) => [kind, filled(free(plan.cards[kind]), attack)])) });
             trials.push({ settings: filled(Object.keys(all), attack), cards: Object.fromEntries(section.cards.map((kind) => [kind, filled(Object.keys(plan.cards[kind]), attack)])) });
         });
         const shop = await context.newPage();
@@ -72,6 +76,7 @@ const alive = (id) => {
             }
             if (await shop.evaluate(() => window.__probe === 1)) found.push('a script ran');
         }
+        if (!drawn) found.push('it was never drawn, so nothing was looked at');
         // The same eyes on a page where the attacks do live: an examination that finds nothing there proves nothing here.
         await shop.evaluate((attacks) => { const own = document.querySelector('[data-tb-section="-1"]') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'control' })); own.setAttribute('data-tb-section', '-1'); own.innerHTML += attacks.join(''); }, Object.values(ATTACKS).filter((one) => /</.test(one)));
         if ((await shop.evaluate(alive, -1)).length < 4) found.push('the examination is blind');
