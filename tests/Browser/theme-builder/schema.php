@@ -28,6 +28,7 @@ echo json_encode([
     'sections' => array_map(static fn (array $type, string $key): array => [
         'type' => $key, 'pages' => $type['pages'], 'category' => $type['category'], 'app' => ComponentLibrary::sections()[$key]['app'],
         'own' => $registry->ownSchemaFor($key), 'offered' => array_keys($registry->editableSchemaFor(type: $key, page: $type['pages'][0], hasLook: true)),
+        'inTheFooter' => in_array('footer', array_slice($type['pages'], 1), true) ? array_keys($registry->editableSchemaFor(type: $key, page: 'footer', hasLook: true)) : [],
         'cards' => $registry->blockTypesFor($key),
     ], $registry->types(), array_keys($registry->types())),
     'cards' => array_map(static fn (string $kind): array => $registry->blockSchemaFor($kind), array_combine(array_keys($registry->blockTypes()), array_keys($registry->blockTypes()))),

@@ -4,10 +4,12 @@
  * The server's side of the acceptance run, for an isolated test database only.
  *
  *   php tests/Browser/theme-builder/shop.php prepare          an empty draft of a theme of its own, and which theme the test shop shows now
+ *   php tests/Browser/theme-builder/shop.php complete         a whole ready-made theme as a draft of its own, for the look that all pages wear
  *   php tests/Browser/theme-builder/shop.php others THEME     a fingerprint of everything that belongs to any other theme
  *   php tests/Browser/theme-builder/shop.php versions THEME   its versions, oldest first
  *   php tests/Browser/theme-builder/shop.php second THEME     publishes another version of it, with one section on its home
  *   php tests/Browser/theme-builder/shop.php seen COOKIE      the visitor of that cookie has looked at some products
+ *   php tests/Browser/theme-builder/shop.php product          a product that is sold, for looking at its page
  *   php tests/Browser/theme-builder/shop.php show THEME       that theme is the one the test shop shows
  */
 
@@ -43,6 +45,13 @@ echo json_encode(match ($argv[1] ?? '') {
 
         return ['theme' => $made['theme']->id, 'version' => $made['version']->id, 'shown' => $shown];
     })(),
+    'complete' => (static function (): array {
+        $payload = app(StarterThemeLibrary::class)->payload('signature_glass');
+        $payload['theme']['name'] = 'Look acceptance ' . now()->format('Y-m-d H:i');
+        $made = app(ThemePortabilityService::class)->import(payload: $payload, adminId: 1, storefront: 'SA');
+
+        return ['theme' => $made['theme']->id, 'version' => $made['version']->id];
+    })(),
     'others' => (static function () use ($theme): array {
         $versions = DB::table('theme_versions')->where('theme_id', '!=', $theme->id)->orderBy('id')->get();
         $sections = DB::table('theme_sections')->whereIn('theme_version_id', $versions->pluck('id'))->orderBy('id')->get();
@@ -72,5 +81,6 @@ echo json_encode(match ($argv[1] ?? '') {
 
         return ['seen' => $products->count()];
     })(),
+    'product' => ['slug' => DB::table('products')->where('status', 1)->where('request_status', 1)->orderBy('id')->value('slug')],
     'show' => ['shown' => app(ThemeManager::class)->activate(theme: $theme)->id],
 }, JSON_THROW_ON_ERROR), PHP_EOL;

@@ -21,10 +21,14 @@ From the root of the repository:
 php tests/Browser/theme-builder/seed.php
 php tests/Browser/theme-builder/schema.php VERSION > "$STUDIO_OUT/schema.json"      # any draft of the Saudi shop, for the look the samples wear
 
-for pass in desktop tablet mobile dark app motion arrangements; do node tests/Browser/theme-builder/effects.js $pass; done
+for pass in desktop tablet mobile dark app motion arrangements footer; do node tests/Browser/theme-builder/effects.js $pass; done
 node tests/Browser/theme-builder/journey.js
 node tests/Browser/theme-builder/journey.js publish
 node tests/Browser/theme-builder/edges.js
+node tests/Browser/theme-builder/attacks.js
+AXE=path/to/axe.min.js node tests/Browser/theme-builder/a11y.js
+node tests/Browser/theme-builder/look.js controls
+node tests/Browser/theme-builder/look.js effects
 node tests/Browser/theme-builder/report.js
 ```
 
@@ -38,6 +42,9 @@ On four cores the journey takes about a minute for each component and a pass bet
 | `context.json` | what must be chosen first for a setting to have something to act on, where its own `depends_on` does not say it |
 | `journey.js` | adds a component by hand of the mouse and keyboard, changes everything, saves, reopens, copies, moves, hides, deletes, undoes, looks at it in every size, language, palette and surface; then publishes and restores |
 | `edges.js` | values outside their bounds, bad addresses, a second window, no network, leaving in the middle, files that are no pictures and very large ones |
+| `attacks.js` | script, markup and style sent as the value of every setting; nothing of it may come to life |
+| `a11y.js` | the screens of the studio read by axe in both languages, and the editor used without a mouse |
+| `look.js` | the look all pages wear: uses every control of its panel by hand, then lays each value beside the same pages without it |
 | `report.js`, `proofs.json`, `not-looked-at.md` | the document, the PHPUnit tests it leans on (each name is checked to exist), and what nobody looked at |
 | `pictures.js`, `pictures.php` | the small pictures of the components in the library of the studio |
 

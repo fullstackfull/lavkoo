@@ -78,10 +78,14 @@ async function set(key, field) {
         await box.locator('.tb-link > input[type="text"]').first().fill('/brands');
         await page.waitForFunction((name) => document.querySelector(`#tb-inspector [data-key="${name}"]`).value !== '', key, { timeout: 15000 });
     } else if (field.type === 'resource') {
-        await box.locator('.tb-picker input[type="search"]').click();
         const found = box.locator('.tb-picker__results button');
-        await found.first().waitFor({ timeout: 30000 });
-        await found.last().click();
+        // A set of products needs more than one to be a set.
+        for (let place = 0; place < (field.multiple ? 3 : 1); place++) {
+            await page.keyboard.press('Tab');
+            await box.locator('.tb-picker input[type="search"]').click();
+            await found.first().waitFor({ timeout: 30000 });
+            await found.nth(Math.max(0, await found.count() - 1 - place)).click();
+        }
     } else { await input.fill(String(value)); await input.press('Tab'); }
     if (['text', 'textarea'].includes(field.type) && !field.plain) {
         const english = page.locator(`#tb-inspector [data-key="${key}_en"]`);
