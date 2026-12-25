@@ -279,8 +279,8 @@
 @container (min-width: 1240px) { .k-desk--wide { @include desk-side-by-side; } }
 
 // ---- the head of a page: its name, and what can be done from there, on one line
-.v2-main > .content > div:has(> h1.h1:first-child) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-block: 0 18px !important; padding-block: 0 !important; > h1 { margin: 0; } > p { flex-basis: 100%; margin: 0; color: var(--p-text-2); } }
-.v2-main h1.h1 { > img[src*="/assets/"] { display: none; } }
+.v2-main > .content > div:has(> :is(h1, h2).h1:first-child) { display: flex; flex-flow: row wrap !important; align-items: center; gap: 10px 14px; margin-block: 0 18px !important; padding-block: 0 !important; > h1 { margin: 0; } > p { flex-basis: 100%; margin: 0 !important; color: var(--p-text-2); } }
+.v2-main :is(h1, h2).h1 { > img[src*="/assets/"] { display: none; } }
 .v2-main h1.h1 > i[class*="fi-"] { display: none; }
 .k-desk__make { :is(h1, h2, h3, h4, h5) { font-size: 16px; line-height: 1.4; > i { display: none; } } .p-sm-20.bg-section { padding: 0 !important; } .form-label { margin-block-end: 6px; } .row { row-gap: 4px; } }
 

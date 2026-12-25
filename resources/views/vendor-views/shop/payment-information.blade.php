@@ -185,18 +185,15 @@
                     </div>
 
                     @if ($vendorWithdrawMethods->isEmpty())
-                        <div class="my-5 text-center">
-                            <img class="mb-3"
-                                src="{{ dynamicAsset(path: 'public/assets/back-end/img/svg/no_payment.svg') }}"
-                                alt="">
-                            <p class="fs-16 text-muted">{{ translate('no_payment_info_added_yet') }}</p>
-
-                            <button type="button" class="btn btn--primary text-nowrap" data-toggle="offcanvas"
-                                data-target=".add-payment-offcanvas">
-                                <i class="fi fi-sr-add mt-1"></i>
-                                {{ translate('add_payment_info') }}
-                            </button>
-                        </div>
+                        <x-k.empty icon="reports" :title="translate('no_payment_info_added_yet')">
+                            <x-slot:action>
+                                <button type="button" class="btn btn--primary text-nowrap" data-toggle="offcanvas"
+                                    data-target=".add-payment-offcanvas">
+                                    <i class="fi fi-sr-add mt-1"></i>
+                                    {{ translate('add_payment_info') }}
+                                </button>
+                            </x-slot:action>
+                        </x-k.empty>
                     @endif
 
                     @include('vendor-views.shop.partials._payment-information-modals')

@@ -148,7 +148,7 @@
         find("ts-copy").addEventListener("click", copy);
         find("ts-paste").addEventListener("click", paste);
         find("ts-keep").addEventListener("click", () => studio.section() && keep("section", [Number(studio.section())], find("tb-inspector-title").textContent.trim()));
-        find("ts-keep-page").addEventListener("click", () => keep("page", [], ""));
+        find("ts-keep-page")?.addEventListener("click", () => keep("page", [], ""));
         find("ts-paste-below").addEventListener("click", paste);
         document.addEventListener("keydown", (event) => {
             const key = event.key.toLowerCase();
