@@ -5204,7 +5204,7 @@ return [
 	"have_positive_reviews_&_ratings_and_in_alphabetical_order" => "لديك تقييمات وتقييمات إيجابية وبالترتيب الأبجدي",
 	"have_thoughts_to_share" => 'شاركنا رأيك',
 	"he_direct_url_to_your_profile_on_that_platform." => "قام بتوجيه عنوان url إلى ملفك الشخصي على تلك المنصة.",
-	"header" => "header",
+	"header" => "الترويسة",
 	"header_Banner" => "راية الرأس",
 	"header_content" => "محتوى الرأس",
 	"header_logo:" => "شعار الرأس:",

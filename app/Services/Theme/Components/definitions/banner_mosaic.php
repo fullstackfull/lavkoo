@@ -12,14 +12,14 @@ return [
         // Locked = the composition never reflows: four columns on every screen, tiles
         // scaling with the container like one picture, instead of collapsing to two
         // columns on phones and stretching on wide monitors.
-        'layout_lock' => ['type' => 'boolean', 'label' => 'lock_layout_on_all_screen_sizes', 'default' => false],
+        'layout_lock' => ['type' => 'boolean', 'label' => 'lock_layout_on_all_screen_sizes', 'default' => false, 'depends_on' => ['display' => ['grid']]],
         // grid = the asymmetric wall above. swipe = ONE horizontally swipeable row —
         // small squares side by side that scroll, in the merchant's words. Squares
         // over a rectangle strip = a swipe section stacked above a grid/strip one.
         'display'     => ['type' => 'select', 'label' => 'display_mode', 'default' => 'grid',
                           'options' => ['grid', 'swipe']],
         // How long each frame of a multi-image tile holds before crossfading.
-        'rotate_ms'   => ['type' => 'number', 'label' => 'image_rotate_interval_ms', 'default' => 4000, 'min' => 1500, 'max' => 15000, 'step' => 500],
+        'rotate_ms'   => ['type' => 'number', 'label' => 'image_rotate_interval_ms', 'default' => 4000, 'min' => 1500, 'max' => 15000, 'step' => 500, 'hint' => 'for_cards_with_more_than_one_picture'],
         ...SharedFields::PICTURES_OF_A_SECTION,
     ],
 ];

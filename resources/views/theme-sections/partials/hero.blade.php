@@ -16,11 +16,20 @@
                 @php
                     $overlay = max(0, min(90, (int) ($slide['overlay'] ?? 35))) / 100;
                     $align = in_array($slide['align'] ?? 'start', ['center', 'end'], true) ? $slide['align'] : 'start';
+                    $frames = array_slice(array_values(array_filter($slide['images'] ?? [])), 1);
+                    $frameTime = max(1500, intdiv((int) ($settings['interval'] ?? 5000), count($frames) + 1));
                     $textColor = ($slide['text_color'] ?? null) ?: '#ffffff';
                 @endphp
                 <div class="ml-hero__slide {{ $loop->first ? 'is-active' : '' }}" style="height:var(--tb-h,{{ $height }}px)">
-                    <div class="ml-hero__media">
-                        @include('theme-sections.partials.picture', ['card' => $slide, 'section' => $settings, 'loading' => $loop->first ? 'eager' : 'lazy'])
+                    <div class="ml-hero__media {{ $frames !== [] ? 'is-frames' : '' }}" @if ($frames !== []) data-rotate="{{ $frameTime }}" @endif>
+                        @if ($frames === [])
+                            @include('theme-sections.partials.picture', ['card' => $slide, 'section' => $settings, 'loading' => $loop->first ? 'eager' : 'lazy'])
+                        @else
+                            <span class="ml-frame is-on">@include('theme-sections.partials.picture', ['card' => $slide, 'section' => $settings, 'loading' => $loop->first ? 'eager' : 'lazy'])</span>
+                            @foreach ($frames as $frame)
+                                <span class="ml-frame">@include('theme-sections.partials.picture', ['card' => ['image' => $frame, 'image_mobile' => null, 'image_dark' => null] + $slide, 'section' => $settings])</span>
+                            @endforeach
+                        @endif
                     </div>
                     <div class="ml-hero__scrim" style="background:linear-gradient(90deg,rgba(0,0,0,{{ $overlay }}) 0%,rgba(0,0,0,{{ $overlay / 3 }}) 55%,rgba(0,0,0,0) 100%)"></div>
                     @if (!empty($slide['title']) || !empty($slide['subtitle']) || !empty($slide['link']))

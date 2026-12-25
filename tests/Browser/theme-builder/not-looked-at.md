@@ -1,0 +1,5 @@
+- A physical phone or tablet, Safari and Firefox. The runs use Chromium at the sizes of a desk, a tablet and a phone.
+- The apps drawing the components themselves. The studio's app preview is the website's drawing at the size of a phone; the customer app has tests of its own.
+- Real photographs, films and prices. The test shop has test products and the placeholders that come with the themes.
+- Screen readers. Names, keyboard use and focus are checked, how it sounds is not.
+- The Arabic of the editor and of the ready-made themes, as a native reader reads it.

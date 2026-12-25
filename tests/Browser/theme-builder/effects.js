@@ -5,7 +5,7 @@
  *
  * Two untouched copies stand on each page, and whatever differs between those two is noise, not an effect.
  */
-const { BASE, facts, read, schema, signIn, write } = require('./lib');
+const { BASE, facts, haveLookedAt, read, schema, signIn, write } = require('./lib');
 
 const pass = process.argv[2] || 'desktop';
 const only = (process.argv[3] || '').split(',').filter(Boolean);
@@ -34,7 +34,7 @@ function valuesOf(key, field) {
         case 'boolean': return [field.default ? '0' : '1'];
         case 'number': return [...new Set([field.min, field.max, field.default === null ? Math.round((field.min + field.max) / 2) : null].filter((value) => value !== null && value !== undefined && value !== field.default))];
         case 'color': return ['#A32638'];
-        case 'text': case 'textarea': return [WORDS];
+        case 'text': case 'textarea': return [key === 'cutoff' ? '23:30' : WORDS];
         case 'richtext': return ['<h3>Probe words 7</h3><script>window.__probe=1</script><p onclick="window.__probe=1">Text</p>'];
         case 'image': return [PICTURE];
         case 'video': return ['/public/assets/lavkoo/placeholders/probe.mp4'];
@@ -131,6 +131,7 @@ const watchMotion = () => {
     const results = read(`effects-${pass}.json`, {});
     const address = (type, trials) => {
         const url = new URL(BASE);
+        url.searchParams.set('studio_version', plan.version);
         url.searchParams.set('component', type);
         url.searchParams.set('trials', JSON.stringify(trials));
         if (app) url.searchParams.set('studio_surface', 'customer_app');
@@ -138,12 +139,13 @@ const watchMotion = () => {
     };
     for (const section of plan.sections) {
         if (only.length ? !only.includes(section.type) : results[section.type]) continue;
-        if (app && !section.app.engine) continue;
+        if (app && !section.app?.engine) continue;
         const { trials, asked } = trialsOf(section);
         const found = [];
         const shop = await context.newPage();
-        if (section.type === 'recently_viewed') for (const product of plan.products) await shop.goto(`${BASE}/product/${product}`, { waitUntil: 'load', timeout: 60000 }).catch(() => {});
-        if (motion) await shop.addInitScript(watchMotion);
+        if (section.type === 'recently_viewed') await haveLookedAt(context);
+        // What moves by a clock would look like a change that a setting made.
+        await shop.addInitScript(motion ? watchMotion : () => { window.setInterval = () => 0; });
         const broken = [];
         shop.on('pageerror', (error) => broken.push(error.message.slice(0, 120)));
         for (let from = 0; asked.length && from < trials.length; from += STRETCH) {
@@ -151,7 +153,10 @@ const watchMotion = () => {
             const inThis = asked.filter((one) => one.tried >= from && one.tried < from + STRETCH);
             const needed = [0, 1, ...new Set(inThis.flatMap((one) => [one.base, one.tried]))].filter((value, place, all) => all.indexOf(value) === place);
             if (!inThis.length) continue;
-            const open = () => shop.goto(address(section.type, needed.map((place) => trials[place])), { waitUntil: 'domcontentloaded', timeout: 90000 });
+            // What a trial is laid beside is drawn twice: whatever differs between those two is noise.
+            const bases = [...new Set(inThis.map((one) => one.base))];
+            const placed = [...needed, ...bases];
+            const open = () => shop.goto(address(section.type, placed.map((place) => trials[place])), { waitUntil: 'domcontentloaded', timeout: 90000 });
             const answer = await open().catch(open);
             await shop.waitForLoadState('load', { timeout: 20000 }).catch(() => {});
             if (dark) await shop.evaluate(() => { document.documentElement.dataset.lkMode = document.documentElement.dataset.kTheme = 'dark'; });
@@ -160,21 +165,28 @@ const watchMotion = () => {
                     const sections = [...document.querySelectorAll('[data-tb-section^="-"]')];
                     sections.forEach((section) => { section.dataset.before = [...section.querySelectorAll('.ml-reveal')].some((item) => getComputedStyle(item).transitionDuration !== '0s'); });
                     const pause = (time) => new Promise((done) => setTimeout(done, time));
-                    for (const list of [sections, [...sections].reverse(), sections]) for (const section of list) { section.scrollIntoView({ block: 'center', behavior: 'instant' }); await pause(45); }
+                    for (const list of [sections, [...sections].reverse(), sections]) {
+                        for (const section of list) { section.scrollIntoView({ block: 'center', behavior: 'instant' }); await pause(45); }
+                        // Back to where none of them is on the screen, however low they are.
+                        window.scrollTo({ top: 0, behavior: 'instant' }); await pause(60);
+                    }
                 });
             } else await shop.addStyleTag({ content: '*,*::before,*::after{transition:none!important}img{content-visibility:visible}' });
             await shop.waitForTimeout(250);
             const seen = [];
-            for (let place = 0; place < needed.length; place++) seen.push(await shop.evaluate(motion ? (id) => window.__entrances(id) : facts, -1 - place));
+            for (let place = 0; place < placed.length; place++) seen.push(await shop.evaluate(motion ? (id) => window.__entrances(id) : facts, -1 - place));
             const at = (trial) => seen[needed.indexOf(trial)];
-            const noise = new Set(Object.keys(at(0) || {}).filter((name) => (at(1) || {})[name] !== at(0)[name]));
+            const apart = (one, other) => [...new Set([...Object.keys(one || {}), ...Object.keys(other || {})])].filter((name) => (one || {})[name] !== (other || {})[name]);
+            const noiseOf = new Map(bases.map((base, place) => [base, new Set([...apart(at(0), at(1)), ...apart(at(base), seen[needed.length + place])])]));
             inThis.forEach((one) => {
                 const [before, after] = [at(one.base), at(one.tried)];
+                const noise = noiseOf.get(one.base);
                 const kinds = !before || !after ? (before === after ? [] : [after ? 'appears' : 'gone'])
                     : [...new Set([...new Set([...Object.keys(before), ...Object.keys(after)])].filter((name) => before[name] !== after[name] && !noise.has(name)).map((name) => (motion ? name : name.split(' ')[0])))];
                 found.push({ key: one.key, value: one.value, changes: kinds.sort() });
             });
-            if (answer.status() !== 200 || !at(0)) broken.push(`status ${answer.status()}${at(0) ? '' : ', nothing drawn'}`);
+            const drawn = seen.some(Boolean);
+            if (answer.status() !== 200 || !drawn) broken.push(`status ${answer.status()}${drawn ? '' : ', nothing drawn'}`);
         }
         const probed = await shop.evaluate(() => window.__probe === 1).catch(() => false);
         await shop.close();

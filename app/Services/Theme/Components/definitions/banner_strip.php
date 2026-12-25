@@ -6,6 +6,7 @@ return [
     'order' => 80, 'category' => 'hero', 'performance' => 'light', 'accessibility' => ['text_on_picture'],
     'app' => ['version' => 1, 'engine' => 1],
     'preview' => 'strip', 'label' => 'banner_strip', 'pages' => ['home'], 'hint' => 'full_width_campaign_strip_with_parallax_background',
+    'without' => ['motion_stagger'],
     'schema' => [
         'image'       => ['type' => 'image',   'label' => 'background_image', 'default' => '', 'versions' => true],
         'eyebrow'     => ['type' => 'text',    'label' => 'eyebrow', 'default' => ''],

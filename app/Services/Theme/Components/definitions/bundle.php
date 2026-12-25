@@ -5,6 +5,7 @@ return [
     'app' => ['version' => 1, 'engine' => 1],
     'preview' => 'showcase', 'label' => 'bundle_buy_the_set', 'pages' => ['home'],
     'hint' => 'pick_the_products_of_a_set_show_what_it_costs_and_add_them_all_with_one_button',
+    'without' => ['motion_stagger'],
     'schema' => [
         'eyebrow'     => ['type' => 'text',    'label' => 'eyebrow', 'default' => ''],
         'title'       => ['type' => 'text',    'label' => 'title', 'default' => ''],

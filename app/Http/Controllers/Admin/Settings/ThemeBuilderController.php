@@ -102,6 +102,12 @@ class ThemeBuilderController extends BaseController
         // customer app; the theme editor keeps opening on the web, and both drive the same engine.
         $channel = Channel::normalize($request?->get('channel')) ?? Channel::WEB;
 
+        // A theme that predates the page table — or arrived through an import — gains its pages the first time somebody opens the builder,
+        // rather than needing a command. Before the pages are listed, or that first opening shows the home whatever page was asked for.
+        if ($version?->theme && $this->builder->isEditable($version)) {
+            $this->pages->ensureSystemPages($version->theme);
+        }
+
         // The pages this theme actually has, rather than a list written into three files. Falls
         // back to the guaranteed system pages while the pages table is still being migrated.
         $pages = $version?->theme
@@ -116,16 +122,10 @@ class ThemeBuilderController extends BaseController
         // this exact draft (its sections + global settings). Session-scoped and admin-only, exactly like
         // the explicit Preview button — nothing leaks to customers.
         if ($version) {
-            session([StorefrontThemeRenderer::PREVIEW_SESSION_KEY => $version->id]);
+            app(StorefrontThemeRenderer::class)->startPreviewing(version: $version);
         }
 
         if ($version && $this->builder->isEditable($version)) {
-            // A theme that predates the page table — or arrived through an import — gains its
-            // pages the first time somebody opens the builder, rather than needing a command.
-            if ($version->theme) {
-                $this->pages->ensureSystemPages($version->theme);
-            }
-
             // Register any banner-backed blocks composed before the smart link existed, so Banner
             // Setup catches up the moment the builder opens.
             app(\App\Services\Theme\ThemeBannerLink::class)->syncVersion($version);
@@ -191,11 +191,11 @@ class ThemeBuilderController extends BaseController
     /** The page being arranged, as the website draws it; composing for the app, with the sections and the values the app is sent. */
     private function previewAddress(ThemeVersion $version, string $page, string $channel): string
     {
-        $address = $this->themes->previewAddressOf(version: $version, page: $page);
+        $surface = $channel === Channel::CUSTOMER_APP ? [StorefrontThemeRenderer::PREVIEW_SURFACE_KEY => $channel] : [];
 
-        return $channel === Channel::CUSTOMER_APP
-            ? Uri::of($address)->withQuery([StorefrontThemeRenderer::PREVIEW_SURFACE_KEY => $channel])->value()
-            : $address;
+        return Uri::of($this->themes->previewAddressOf(version: $version, page: $page))
+            ->withQuery([StorefrontThemeRenderer::PREVIEW_VERSION_KEY => $version->id] + $surface)
+            ->value();
     }
 
     /** @return array<string, string> the markets a section of this version can be sent to, as this employee may name them */
@@ -210,7 +210,7 @@ class ThemeBuilderController extends BaseController
         $version = ThemeVersion::query()->with('theme')->findOrFail($request->integer('version'));
         $request->merge([ThemeStorefrontSelection::REQUEST_KEY => $this->themes->storefrontOf(theme: $version->theme)]);
         $this->selection->current(request: $request);
-        session([StorefrontThemeRenderer::PREVIEW_SESSION_KEY => $version->id]);
+        app(StorefrontThemeRenderer::class)->startPreviewing(version: $version);
         $hasLook = isset($this->themeManager->resolveSettings($version)['experience']);
         $types = $this->registry->types();
         $words = ThemeStudioWords::describing($types);
@@ -1037,7 +1037,7 @@ class ThemeBuilderController extends BaseController
             return back();
         }
 
-        session([StorefrontThemeRenderer::PREVIEW_SESSION_KEY => $version->id]);
+        app(StorefrontThemeRenderer::class)->startPreviewing(version: $version);
         ToastMagic::success(translate('previewing_draft_on_the_storefront') . ' #' . $version->id);
 
         return redirect(app(StorefrontThemeResolver::class)->previewAddressOf($version));
@@ -1084,7 +1084,7 @@ class ThemeBuilderController extends BaseController
 
     public function stopPreview(): RedirectResponse
     {
-        session()->forget(StorefrontThemeRenderer::PREVIEW_SESSION_KEY);
+        app(StorefrontThemeRenderer::class)->stopPreviewing();
         ToastMagic::success(translate('preview_ended'));
 
         return redirect()->route('admin.theme.builder.index');

@@ -5,7 +5,7 @@
  *   node tests/Browser/theme-builder/journey.js publish          after the components: publish, compare with the preview, restore, look at the other themes
  */
 const { execFileSync } = require('child_process');
-const { BASE, OUT, facts, read, schema, signIn, write } = require('./lib');
+const { BASE, OUT, facts, haveLookedAt, read, schema, signIn, write } = require('./lib');
 
 const plan = schema();
 const PHP = process.env.STUDIO_PHP || 'php';
@@ -41,7 +41,7 @@ const openTab = async (tab) => { await page.click(`#tb-tabs [data-tab="${tab}"]`
 /* Another value than the one that is there, inside the field's rules. */
 function another(key, field, now) {
     switch (field.type) {
-        case 'select': case 'source': { const rest = field.options.filter((option) => option !== now); return key === 'when_over' ? 'message' : key === 'source' ? 'best_selling' : rest[0]; }
+        case 'select': case 'source': { if (key === 'section_motion') return now === 'rise' ? 'wipe' : 'rise'; const rest = field.options.filter((option) => option !== now && !(['section_motion', 'frame'].includes(key) && ['theme', 'none'].includes(option))); return key === 'when_over' ? 'message' : key === 'source' ? 'best_selling' : rest[0]; }
         case 'number': {
             if (key === 'min') return 0;
             if (key === 'max') return 900;
@@ -74,8 +74,8 @@ async function set(key, field) {
     else if (field.type === 'focal') { await box.locator('.tb-focal__dot').focus(); for (let times = 0; times < 6; times++) await page.keyboard.press('ArrowDown'); }
     else if (field.type === 'banner') { const own = await input.locator('option').nth(1).getAttribute('value').catch(() => null); if (own === null) return undefined; await input.selectOption(own); }
     else if (field.type === 'link') {
-        await box.locator('.tb-link > select').selectOption('url');
-        await box.locator('.tb-link > input[type="text"]').fill('/brands');
+        await box.locator('.tb-link > select').first().selectOption('url');
+        await box.locator('.tb-link > input[type="text"]').first().fill('/brands');
         await page.waitForFunction((name) => document.querySelector(`#tb-inspector [data-key="${name}"]`).value !== '', key, { timeout: 15000 });
     } else if (field.type === 'resource') {
         await box.locator('.tb-picker input[type="search"]').click();
@@ -123,7 +123,9 @@ async function stillHolds(kept) {
 async function live(section) {
     const steps = {};
     const step = async (name, work) => {
+        const began = Date.now();
         try { const answer = await work(); steps[name] = answer === true ? 'yes' : answer; } catch (error) { steps[name] = `no: ${error.message.split('\n')[0].slice(0, 200)}`; await page.screenshot({ path: `${OUT}/fail-${section.type}-${name}.png` }).catch(() => {}); }
+        if (process.env.STUDIO_TIMES) console.log(`  ${name}: ${Date.now() - began} ms`);
     };
     const need = (truth, words) => { if (!truth) throw new Error(words); return true; };
     const zone = section.pages[0];
@@ -131,6 +133,7 @@ async function live(section) {
     let id; let first; let kept = {}; const cards = {};
     errors.length = 0;
     await openEditor(zone);
+    if (section.type === 'recently_viewed') await haveLookedAt(page.context());
     const before = await rows();
 
     await step('added', async () => {
@@ -139,7 +142,8 @@ async function live(section) {
         await page.waitForFunction((many) => document.querySelectorAll('#tb-structure .tb-item').length > many, before.length, { timeout: 30000 });
         await settled();
         id = (await rows()).find((one) => !before.includes(one));
-        await page.waitForFunction(([one, field]) => String(window.themeBuilder.section()) === one && document.querySelector(`#tb-inspector [data-field="${field}"]`), [id, section.offered.find((key) => (section.own[key] || plan.common[key]).group === 'content') || section.offered[0]], { timeout: 30000 });
+        await page.waitForFunction((one) => String(window.themeBuilder.section()) === one && document.querySelector('#tb-inspector [data-key], #tb-inspector [data-adds], #tb-inspector .tb-hint'), id, { timeout: 30000 });
+        await settled();
         return true;
     });
     if (!id) return steps;
@@ -241,9 +245,15 @@ async function live(section) {
         await page.click(`#tb-structure .tb-item[data-id="${id}"] .tb-item__label`); await settled();
         const wide = [];
         for (const device of ['tablet', 'mobile', 'desktop']) {
-            await page.click(`.tb-seg [data-device="${device}"]`); await page.waitForTimeout(500);
-            const over = await frame().evaluate((one) => { const node = document.querySelector(`[data-tb-section="${one}"]`); return document.documentElement.scrollWidth - innerWidth > 1 || node.getBoundingClientRect().width > innerWidth + 1; }, id);
-            if (over) wide.push(device);
+            await page.click(`.tb-seg [data-device="${device}"]`);
+            for (let before = 0, now = -1; before !== now;) { before = now; await page.waitForTimeout(350); now = await frame().evaluate(() => innerWidth); }
+            await inPreview(id);
+            const over = await frame().evaluate((one) => {
+                const past = [...document.querySelectorAll('body *')].find((node) => { const box = node.getBoundingClientRect(); return (box.right > innerWidth + 1 || box.left < -1) && box.width && getComputedStyle(node).position !== 'fixed'; });
+                const own = document.querySelector(`[data-tb-section="${one}"]`);
+                return document.documentElement.scrollWidth - innerWidth > 1 || own.getBoundingClientRect().width > innerWidth + 1 ? `${innerWidth} px: ${past?.className || past?.tagName}` : '';
+            }, id);
+            if (over) wide.push(`${device} ${over}`);
         }
         need(!wide.length, `wider than the screen on ${wide}`);
         return true;
@@ -251,7 +261,8 @@ async function live(section) {
     await step('Arabic and English', async () => {
         const directions = [];
         for (const language of ['en', 'sa']) {
-            await page.selectOption('#ts-language', language); await page.waitForTimeout(500); await page.waitForFunction(() => document.querySelector('#tb-loader')?.offsetParent === null || !document.querySelector('#tb-loader'), null, { timeout: 30000 }).catch(() => {});
+            await page.selectOption('#ts-language', language);
+            for (let tries = 0; tries < 60; tries++) { if (await frame()?.evaluate(() => document.documentElement.dir).catch(() => '') === (language === 'en' ? 'ltr' : 'rtl')) break; await page.waitForTimeout(300); }
             await inPreview(id);
             directions.push(await frame().evaluate(() => document.documentElement.dir));
             if (language === 'en' && kept.title) need((await preview().locator(`[data-tb-section="${id}"]`).first().innerText()).toLowerCase().includes(ENGLISH.toLowerCase()), 'the English words are not in the English preview');
@@ -266,6 +277,16 @@ async function live(section) {
         await page.click('#ts-mode [data-mode="light"]'); await page.waitForTimeout(300);
         return JSON.stringify(light) !== JSON.stringify(dark) || section.type === 'spacer' ? true : 'the same in both, its own colours cover it';
     });
+    await step('in the app', async () => {
+        await page.goto(`${BASE}/admin/theme/builder?version=${world.version}&page=${zone}&channel=customer_app`, { waitUntil: 'load', timeout: 90000 });
+        await page.waitForFunction(() => window.themeBuilder && document.querySelector('.tb-app').dataset.busy === '0');
+        const row = page.locator(`#tb-structure .tb-item[data-id="${id}"]`);
+        need(await row.count() === 1, 'the section is not in the list');
+        const marked = await row.locator('.tb-item__flag--webonly').count() > 0;
+        if (section.app?.engine) { need(!marked, 'it is marked as one for the website only'); await inPreview(id); return section.app.engine > 1 ? `in the preview, for apps that say they can draw engine ${section.app.engine}` : 'in the preview, for every app'; }
+        need(marked, 'nothing says that the app does not draw it');
+        return `marked as website only (${section.app})`;
+    });
     await step('no error on the page', async () => need(!errors.length, errors.join(' | ')));
 
     // The common look settings are put back so that the published page stays a page.
@@ -273,12 +294,82 @@ async function live(section) {
     return steps;
 }
 
+/* What a shopper sees of the composed home, section by section, without the numbers that tell a draft's rows from the published ones. */
+const shownHome = (target) => target.evaluate((read) => {
+    const look = new Function(`return ${read}`)();
+    return [...document.querySelectorAll('[data-tb-section]')].map((section) => look(section.dataset.tbSection));
+}, facts.toString());
+
+async function publishing(session) {
+    const steps = {};
+    const step = async (name, work) => { try { const answer = await work(); steps[name] = answer === true ? 'yes' : answer; } catch (error) { steps[name] = `no: ${error.message.split('\n')[0].slice(0, 260)}`; await page.screenshot({ path: `${OUT}/fail-publish-${name}.png` }).catch(() => {}); } console.log(`${name}: ${steps[name]}`); };
+    const need = (truth, words) => { if (!truth) throw new Error(words); return true; };
+    const buyer = await session.browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+    await buyer.route((url) => !url.href.startsWith(BASE), (route) => route.abort());
+    const calm = await session.context.newPage();
+    for (const one of [calm]) { await one.emulateMedia({ reducedMotion: 'reduce' }); await one.setViewportSize({ width: 1280, height: 900 }); }
+    const customer = await buyer.newPage();
+    for (const one of [calm, customer]) await one.addInitScript(() => { window.setInterval = () => 0; });
+    const visit = async (one, address) => { await one.goto(address, { waitUntil: 'load', timeout: 90000 }); await one.waitForTimeout(800); return shownHome(one); };
+    const older = await visit(customer, BASE);
+    let previewed; let published;
+
+    await step('the draft is not what customers see', async () => {
+        await openEditor('home');
+        previewed = await visit(calm, await page.getAttribute('#tb-frame', 'src'));
+        need(previewed.length > 1, 'the preview shows no sections');
+        return need(JSON.stringify(older) !== JSON.stringify(previewed), 'customers see the draft already');
+    });
+    await step('published and shown to customers', async () => {
+        await page.click('#tb-publish');
+        const form = page.locator('#tb-publish-panel form').first();
+        need(await form.count(), `it cannot be published: ${(await page.textContent('#ts-notices')).replace(/\s+/g, ' ').trim().slice(0, 200)}`);
+        await form.locator('input[name=change_note]').fill('Acceptance run');
+        await form.locator('input[name=activate]').check({ force: true });
+        await Promise.all([page.waitForNavigation({ timeout: 90000 }), form.locator('button[type=submit]').click()]);
+        published = shop('versions', world.theme).filter((version) => version.status === 'published');
+        return need(published.length === 1 && published[0].id === world.version, `published: ${JSON.stringify(published)}`);
+    });
+    await step('customers see what the preview showed', async () => {
+        const now = await visit(customer, BASE);
+        const words = (one) => JSON.stringify(Object.entries(one || {}).filter(([name]) => !name.startsWith('behaviour') && !name.includes('data-')));
+        const apart = previewed.map((one, place) => (words(one) === words(now[place]) ? null : place)).filter((place) => place !== null);
+        if (apart.length) { const [one, other] = [previewed[apart[0]] || {}, now[apart[0]] || {}]; const name = Object.keys(one).find((key) => one[key] !== other[key]); throw new Error(`${apart.length} of ${previewed.length} differ (${now.length} published), first at ${apart[0]}: ${name}: ${one[name]} / ${other[name]}`); }
+        return need(now.length === previewed.length, `${previewed.length} previewed, ${now.length} published`);
+    });
+    await step('a published version cannot be edited', async () => {
+        await page.goto(`${BASE}/admin/theme/builder?version=${world.version}&page=home`, { waitUntil: 'load' });
+        return need(!(await page.locator('#tb-delete:visible').count()), 'the published version still offers to delete a section');
+    });
+    await step('an earlier version is restored', async () => {
+        // A second version is published, so that there is an earlier one.
+        const next = shop('second', world.theme);
+        const changed = await visit(customer, BASE);
+        need(changed.length === 1, `the second version shows ${changed.length} sections`);
+        await page.goto(`${BASE}/admin/theme`, { waitUntil: 'load' });
+        const form = page.locator(`form[action$="version/restore"]:has(input[name=version_id][value="${world.version}"])`);
+        await form.first().evaluate((node) => node.submit()); await page.waitForLoadState('load'); await page.waitForTimeout(1500);
+        const draft = shop('versions', world.theme).filter((version) => version.status === 'draft').pop();
+        need(draft && draft.id > next.version, 'no draft was made of it');
+        need((await visit(customer, BASE)).length === 1, 'restoring published it by itself');
+        await page.goto(`${BASE}/admin/theme/builder?version=${draft.id}&page=home`, { waitUntil: 'load' });
+        const restored = await visit(calm, await page.getAttribute('#tb-frame', 'src'));
+        const words = (list) => JSON.stringify(list.map((one) => Object.entries(one || {}).filter(([name]) => name.startsWith('words') || name.startsWith('size'))));
+        return need(words(restored) === words(previewed), `the restored draft shows ${restored.length} sections, not the same ${previewed.length}`);
+    });
+    await step('the other themes are untouched', async () => { const now = shop('others', world.theme); return need(JSON.stringify(now) === JSON.stringify(world.others), `${JSON.stringify(world.others)} became ${JSON.stringify(now)}`); });
+    if (world.shown) await step('the earlier theme is shown again', async () => { shop('show', world.shown); return need(JSON.stringify(await visit(customer, BASE)) === JSON.stringify(older), 'the shop does not look as it did before the run'); });
+    write('publish.json', steps);
+}
+
 (async () => {
     require('fs').mkdirSync(`${OUT}/journey`, { recursive: true });
     const session = await signIn({ viewport: { width: 1600, height: 950 } });
     page = session.page;
-    page.on('pageerror', (error) => errors.push(error.message.slice(0, 160)));
+    // Leaving a page while its view transition runs is reported by the browser itself and is nobody's error.
+    page.on('pageerror', (error) => { if (!/Transition was (skipped|aborted)/.test(error.message)) errors.push(error.message.slice(0, 160)); });
     page.on('dialog', (dialog) => dialog.accept());
+    if (process.argv[2] === 'publish') { await publishing(session); await session.browser.close(); return; }
     const asked = (process.argv[2] || '').split(',').filter(Boolean);
     for (const section of plan.sections) {
         if (asked.length ? !asked.includes(section.type) : read(`journey/${section.type}.json`, null)) continue;

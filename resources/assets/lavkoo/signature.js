@@ -243,13 +243,15 @@
     }
 
     /* ---- a section with an entrance of its own ----------------------------------------------------------------------------------------------------------------- */
-    const PARTS = ".ml-sec-head, .ml-grid > *, .ml-rail > *, .ml-cats > *, .ml-mosaic > *, .ml-story > *, .ml-quotes > *, .lk-items > *";
+    const PARTS = ".ml-sec-head, .ml-grid > *, .ml-rail > *, .ml-cats > *, .ml-mosaic > *, .ml-story > *, .ml-quotes > *, .ml-brandgrid > *, .ml-stories > *, .ml-faq__list > *, .lk-items > *";
     const enter = (section) => {
         const own = innerWidth < 768 && section.dataset.lkEnterMobile || innerWidth < 992 && section.dataset.lkEnterTablet || section.dataset.lkEnter;
         const box = section.firstElementChild;
         if (own === "none" || !box || typeof box.animate !== "function") return;
         const parts = section.dataset.lkTogether ? [] : [...box.querySelectorAll(PARTS)].filter((part) => !part.parentElement.closest(".ml-grid > *, .ml-rail > *"));
-        const items = parts.length ? parts : [box];
+        // What holds no such part arrives as one, after the heading above it: nothing of a section is left standing while the rest moves.
+        const whole = section.dataset.lkTogether ? [] : [...box.children].filter((child) => child.getClientRects().length && !parts.some((part) => child.contains(part)));
+        const items = parts.length + whole.length ? [...parts, ...whole].sort((one, other) => (one.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)) : [box];
         const style = getComputedStyle(section);
         const read = (name, otherwise) => style.getPropertyValue(name).trim() || otherwise;
         const power = parseFloat(read("--lk-in-power", "1"));
