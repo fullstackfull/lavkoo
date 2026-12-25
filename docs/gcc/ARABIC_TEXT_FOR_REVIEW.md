@@ -1662,12 +1662,14 @@ merged, so its lines stand in the merged part above and on this list no longer.
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-783 lines in 2 pull requests.
+3615 lines in 2 pull requests.
+
+Pull request 264's head was read from `HEAD` (414c67640) in this run rather than from the remote ref, which is what a line adds to this list before it is pushed.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 264 | 711 | fix(theme): a market keeps the colours it chose, and undo takes back what was done and no more |
+| 264 | 3543 | LAVKOO Signature Glass and Theme Studio 2.0 |
 
 ## PR 220
 
@@ -1750,10 +1752,838 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 
 | File | Key | Text |
 |---|---|---|
+| `resources/lang/ae/new-messages.php` | `i_Accept` | موافق |
+| `resources/lang/ae/new-messages.php` | `no_thanks` | لا، شكرًا |
+| `resources/lang/ae/new-messages.php` | `Your_Privacy_Matter` | خصوصيتك تهمنا |
+| `resources/lang/ae/new-messages.php` | `Click_to_upload` | اضغط للرفع |
+| `resources/lang/ae/new-messages.php` | `home` | الرئيسية |
+| `resources/lang/ae/new-messages.php` | `please_go_back_to_the_homepage` | يمكنك العودة إلى الصفحة الرئيسية |
+| `resources/lang/ae/new-messages.php` | `the_page_you_requested_could_not_be_found` | لم نعثر على الصفحة التي تبحث عنها |
+| `resources/lang/ae/new-messages.php` | `we_are_sorry` | عذرًا |
+| `resources/lang/ae/new-messages.php` | `are_you_sure` | هل أنت متأكد؟ |
+| `resources/lang/ae/new-messages.php` | `Chat_with_us_on_WhatsApp` | تواصل معنا عبر واتساب |
+| `resources/lang/ae/new-messages.php` | `forgot_password` | نسيت كلمة المرور؟ |
+| `resources/lang/ae/new-messages.php` | `vendor_Apply` | طلب الانضمام كبائع |
+| `resources/lang/ae/new-messages.php` | `email` | البريد الإلكتروني |
+| `resources/lang/ae/new-messages.php` | `minimum_8_characters_long` | 8 أحرف على الأقل |
+| `resources/lang/ae/new-messages.php` | `upload_file` | رفع الملف |
+| `resources/lang/ae/new-messages.php` | `image_ratio` | أبعاد الصورة |
+| `resources/lang/ae/new-messages.php` | `shop_Name` | اسم المتجر |
+| `resources/lang/ae/new-messages.php` | `shop_address` | عنوان المتجر |
+| `resources/lang/ae/new-messages.php` | `upload_logo` | رفع الشعار |
+| `resources/lang/ae/new-messages.php` | `upload_banner` | رفع صورة الغلاف |
+| `resources/lang/ae/new-messages.php` | `i_agree_with_the` | أوافق على |
+| `resources/lang/ae/new-messages.php` | `your_registration_is_successful` | تم التسجيل بنجاح |
+| `resources/lang/ae/new-messages.php` | `want_to_apply_as_a_vendor` | هل تريد التقديم كبائع؟ |
+| `resources/lang/ae/new-messages.php` | `passwords_do_not_match` | كلمتا المرور غير متطابقتين |
+| `resources/lang/ae/new-messages.php` | `search_for_items` | ابحث عن المنتجات |
+| `resources/lang/ae/new-messages.php` | `expand_Menu` | فتح القائمة |
+| `resources/lang/ae/new-messages.php` | `sign_up` | إنشاء حساب |
+| `resources/lang/ae/new-messages.php` | `my_cart` | سلتي |
+| `resources/lang/ae/new-messages.php` | `shopping_cart` | سلة التسوق |
+| `resources/lang/ae/new-messages.php` | `cart` | السلة |
+| `resources/lang/ae/new-messages.php` | `categories` | الأقسام |
+| `resources/lang/ae/new-messages.php` | `brand` | العلامة التجارية |
+| `resources/lang/ae/new-messages.php` | `flash_deal` | عروض خاطفة |
+| `resources/lang/ae/new-messages.php` | `discounted_products` | منتجات مخفّضة |
+| `resources/lang/ae/new-messages.php` | `clearance_Sale` | تخفيضات التصفية |
+| `resources/lang/ae/new-messages.php` | `vendor_zone` | البائعون |
+| `resources/lang/ae/new-messages.php` | `become_a_vendor` | كن بائعًا |
+| `resources/lang/ae/new-messages.php` | `OTP_has_been_sent_again.` | أُرسل رمز التحقق مرة أخرى. |
+| `resources/lang/ae/new-messages.php` | `please_wait_for_new_code.` | يرجى انتظار الرمز الجديد. |
+| `resources/lang/ae/new-messages.php` | `password_do_not_match` | كلمتا المرور غير متطابقتين |
+| `resources/lang/ae/new-messages.php` | `password_match` | كلمتا المرور متطابقتان |
+| `resources/lang/ae/new-messages.php` | `password_Must_Be_6_Character` | يجب ألا تقل كلمة المرور عن 6 أحرف |
+| `resources/lang/ae/new-messages.php` | `send_successfully` | تم الإرسال بنجاح |
+| `resources/lang/ae/new-messages.php` | `update_successfully` | تم التحديث بنجاح |
+| `resources/lang/ae/new-messages.php` | `successfully_copied` | تم النسخ |
+| `resources/lang/ae/new-messages.php` | `copied_failed` | تعذّر النسخ |
+| `resources/lang/ae/new-messages.php` | `please_select_a_payment_Methods` | يرجى اختيار طريقة الدفع |
+| `resources/lang/ae/new-messages.php` | `cannot_input_minus_value` | لا يمكن إدخال قيمة سالبة |
+| `resources/lang/ae/new-messages.php` | `all_input_field_required` | جميع الحقول مطلوبة |
+| `resources/lang/ae/new-messages.php` | `no_data_found` | لا توجد بيانات |
+| `resources/lang/ae/new-messages.php` | `minimum_order_quantity_cannot_be_less_than_` | لا يمكن أن تقل كمية الطلب عن  |
+| `resources/lang/ae/new-messages.php` | `item_has_been_removed_from_cart` | أُزيل المنتج من السلة |
+| `resources/lang/ae/new-messages.php` | `sorry_stock_limit_exceeded` | عذرًا، الكمية المطلوبة غير متوفرة |
+| `resources/lang/ae/new-messages.php` | `sorry_the_minimum_order_quantity_does_not_match` | عذرًا، الكمية أقل من الحد الأدنى للطلب |
+| `resources/lang/ae/new-messages.php` | `at_least_one_uppercase_letter_` | حرف إنجليزي كبير واحد على الأقل |
+| `resources/lang/ae/new-messages.php` | `File_exceeds_10MB_size_limit` | حجم الملف يتجاوز 10 ميجابايت |
+| `resources/lang/ae/new-messages.php` | `Get_all_Answers` | إجابات جميع أسئلتك |
+| `resources/lang/ae/new-messages.php` | `Blog` | المدونة |
+| `resources/lang/ae/new-messages.php` | `Check_Latest_Blogs` | اقرأ أحدث المقالات |
+| `resources/lang/ae/new-messages.php` | `download_our_app` | حمّل تطبيقنا |
+| `resources/lang/ae/new-messages.php` | `best_selling_product` | الأكثر مبيعًا |
+| `resources/lang/ae/new-messages.php` | `track_order` | تتبّع الطلب |
+| `resources/lang/ae/new-messages.php` | `profile_info` | الملف الشخصي |
+| `resources/lang/ae/new-messages.php` | `wish_list` | المفضلة |
+| `resources/lang/ae/new-messages.php` | `your_Email_Address` | بريدك الإلكتروني |
+| `resources/lang/ae/new-messages.php` | `address` | العنوان |
+| `resources/lang/ae/new-messages.php` | `Out_of_stock` | نفدت الكمية |
+| `resources/lang/ae/new-messages.php` | `Okay` | حسنًا |
+| `resources/lang/ae/new-messages.php` | `Product_added_to_wishlist` | أُضيف المنتج إلى المفضلة |
+| `resources/lang/ae/new-messages.php` | `Please_Sign_in` | يرجى تسجيل الدخول |
+| `resources/lang/ae/new-messages.php` | `You_need_to_Sign_in_to_view_this_feature` | سجّل الدخول لاستخدام هذه الميزة |
+| `resources/lang/ae/new-messages.php` | `frequently_asked_question` | الأسئلة الشائعة |
+| `resources/lang/ae/new-messages.php` | `top_Stores` | أفضل المتاجر |
+| `resources/lang/ae/new-messages.php` | `Search_Store` | ابحث عن متجر |
+| `resources/lang/ae/new-messages.php` | `Flash_Deal_Products` | منتجات العروض الخاطفة |
+| `resources/lang/ae/new-messages.php` | `rating` | التقييم |
+| `resources/lang/ae/new-messages.php` | `reviews` | تقييمات |
+| `resources/lang/ae/new-messages.php` | `John_Doe` | محمد العلي |
+| `resources/lang/ae/new-messages.php` | `your_phone` | رقم هاتفك |
+| `resources/lang/ae/new-messages.php` | `contact_number` | رقم التواصل |
+| `resources/lang/ae/new-messages.php` | `subject` | الموضوع |
+| `resources/lang/ae/new-messages.php` | `short_title` | عنوان الرسالة |
+| `resources/lang/ae/new-messages.php` | `message` | الرسالة |
+| `resources/lang/ae/new-messages.php` | `forgot_Password` | نسيت كلمة المرور؟ |
+| `resources/lang/ae/new-messages.php` | `forgot_your_password` | نسيت كلمة المرور؟ |
+| `resources/lang/ae/new-messages.php` | `change_your_password_in_three_easy_steps.` | غيّر كلمة المرور في ثلاث خطوات سهلة. |
+| `resources/lang/ae/new-messages.php` | `this_helps_to_keep_your_new_password_secure.` | يساعد ذلك في الحفاظ على أمان كلمة المرور الجديدة. |
+| `resources/lang/ae/new-messages.php` | `use_your_registered_phone.` | استخدم رقم هاتفك المسجل. |
+| `resources/lang/ae/new-messages.php` | `we_will_send_you_a_temporary_OTP_in_your_phone` | سنرسل رمزًا مؤقتًا إلى هاتفك |
+| `resources/lang/ae/new-messages.php` | `use_the_OTP_code_to_change_your_password_on_our_secure_website.` | استخدم رمز التحقق لتغيير كلمة المرور على موقعنا الآمن. |
+| `resources/lang/ae/new-messages.php` | `must_use_country_code_before_phone_number` | ابدأ الرقم برمز الدولة |
+| `resources/lang/ae/new-messages.php` | `send_OTP` | إرسال رمز التحقق |
+| `resources/lang/ae/new-messages.php` | `track_Order_Result` | نتيجة تتبّع الطلب |
+| `resources/lang/ae/new-messages.php` | `order_id` | رقم الطلب |
+| `resources/lang/ae/new-messages.php` | `enter_your_order_ID_&_phone_number_to_get_delivery_updates` | أدخل رقم الطلب ورقم الهاتف لمعرفة حالة التوصيل |
+| `resources/lang/ae/new-messages.php` | `Blogs` | المقالات |
+| `resources/lang/ae/new-messages.php` | `Recent_Posts` | أحدث المقالات |
+| `resources/lang/ae/new-messages.php` | `Get_OTP` | إرسال رمز التحقق |
+| `resources/lang/ae/new-messages.php` | `In_this_article` | في هذا المقال |
+| `resources/lang/ae/new-messages.php` | `views` | المشاهدات |
+| `resources/lang/ae/new-messages.php` | `Share_this_article` | شارك هذا المقال |
+| `resources/lang/ae/new-messages.php` | `Popular_articles` | المقالات الأكثر قراءة |
+| `resources/lang/ae/new-messages.php` | `See_more` | عرض المزيد |
+| `resources/lang/ae/new-messages.php` | `Popular_Blogs` | المقالات الأكثر قراءة |
+| `resources/lang/ae/new-messages.php` | `register` | إنشاء حساب |
+| `resources/lang/ae/new-messages.php` | `Jhone` | محمد |
+| `resources/lang/ae/new-messages.php` | `Doe` | العلي |
+| `resources/lang/ae/new-messages.php` | `refer_code` | رمز الدعوة |
+| `resources/lang/ae/new-messages.php` | `use_referral_code` | استخدم رمز الدعوة |
+| `resources/lang/ae/new-messages.php` | `i_agree_to_Your` | أوافق على |
+| `resources/lang/ae/new-messages.php` | `or_continue_with` | أو تابع باستخدام |
+| `resources/lang/ae/new-messages.php` | `Already_have_account ` | لديك حساب بالفعل؟ |
+| `resources/lang/ae/new-messages.php` | `My_Shopping_Cart` | سلة التسوق |
+| `resources/lang/ae/new-messages.php` | `order_note` | ملاحظة على الطلب |
+| `resources/lang/ae/new-messages.php` | `tax` | الضريبة |
+| `resources/lang/ae/new-messages.php` | `proceed_to_Checkout` | إتمام الشراء |
+| `resources/lang/ae/new-messages.php` | `continue_Shopping` | متابعة التسوق |
+| `resources/lang/ae/new-messages.php` | `total_price` | الإجمالي |
+| `resources/lang/ae/new-messages.php` | `proceed_to_checkout` | إتمام الشراء |
+| `resources/lang/ae/new-messages.php` | `all_Categories` | جميع الأقسام |
+| `resources/lang/ae/new-messages.php` | `category` | القسم |
+| `resources/lang/ae/new-messages.php` | `Search_Categories` | ابحث في الأقسام |
+| `resources/lang/ae/new-messages.php` | `Search_Brands` | ابحث عن العلامات التجارية |
+| `resources/lang/ae/new-messages.php` | `flash_Deal_Products` | منتجات العروض الخاطفة |
+| `resources/lang/ae/new-messages.php` | `hurry_Up` | سارع |
+| `resources/lang/ae/new-messages.php` | `the_offer_is_limited` | العرض لفترة محدودة |
+| `resources/lang/ae/new-messages.php` | `grab_while_it_lasts` | اغتنمه قبل نفاد الكمية |
+| `resources/lang/ae/new-messages.php` | `seconds` | ثوانٍ |
+| `resources/lang/ae/new-messages.php` | `items_found` | نتيجة |
+| `resources/lang/ae/new-messages.php` | `Search_for_items...` | ابحث عن المنتجات... |
+| `resources/lang/ae/new-messages.php` | `sort_by` | ترتيب حسب |
+| `resources/lang/ae/new-messages.php` | `Low_to_High` | من الأقل إلى الأعلى |
+| `resources/lang/ae/new-messages.php` | `High_to_Low` | من الأعلى إلى الأقل |
+| `resources/lang/ae/new-messages.php` | `Alphabetical` | أبجديًا |
+| `resources/lang/ae/new-messages.php` | `Best_Selling` | الأكثر مبيعًا |
+| `resources/lang/ae/new-messages.php` | `physical` | عادي |
+| `resources/lang/ae/new-messages.php` | `Sort_By` | ترتيب حسب |
+| `resources/lang/ae/new-messages.php` | `Min` | الأدنى |
+| `resources/lang/ae/new-messages.php` | `Max` | الأعلى |
+| `resources/lang/ae/new-messages.php` | `search_by_brands` | ابحث بالعلامة التجارية |
+| `resources/lang/ae/new-messages.php` | `No_Data_Found` | لا توجد بيانات |
+| `resources/lang/ae/new-messages.php` | `Message` | الرسالة |
+| `resources/lang/ae/new-messages.php` | `out_of_stock` | نفدت الكمية |
+| `resources/lang/ae/new-messages.php` | `select` | اختر |
+| `resources/lang/ae/new-messages.php` | `SL` | م |
+| `resources/lang/ae/new-messages.php` | `Action` | الإجراء |
+| `resources/lang/ae/new-messages.php` | `Click to upload` | اضغط للرفع |
+| `resources/lang/ae/new-messages.php` | `Order_id` | رقم الطلب |
+| `resources/lang/ae/new-messages.php` | `dashboard` | لوحة التحكم |
+| `resources/lang/ae/new-messages.php` | `pending` | قيد الانتظار |
+| `resources/lang/ae/new-messages.php` | `packaging` | قيد التغليف |
+| `resources/lang/ae/new-messages.php` | `out_for_delivery` | خرج للتوصيل |
+| `resources/lang/ae/new-messages.php` | `delivered` | تم التوصيل |
+| `resources/lang/ae/new-messages.php` | `returned` | مُرتجع |
+| `resources/lang/ae/new-messages.php` | `sub_Categories` | الأقسام الفرعية |
+| `resources/lang/ae/new-messages.php` | `flash_Deals` | عروض خاطفة |
+| `resources/lang/ae/new-messages.php` | `deal_of_the_day` | عرض اليوم |
+| `resources/lang/ae/new-messages.php` | `featured_Deal` | عروض مميزة |
+| `resources/lang/ae/new-messages.php` | `Clearance_Sale` | تخفيضات التصفية |
+| `resources/lang/ae/new-messages.php` | `inbox` | الرسائل |
+| `resources/lang/ae/new-messages.php` | `blog` | المدونة |
+| `resources/lang/ae/new-messages.php` | `wallet` | المحفظة |
+| `resources/lang/ae/new-messages.php` | `failed_to_delivery` | تعذّر التوصيل |
+| `resources/lang/ae/new-messages.php` | `vendor` | البائع |
+| `resources/lang/ae/new-messages.php` | `all_categories` | جميع الأقسام |
+| `resources/lang/ae/new-messages.php` | `customer_Information` | بيانات العميل |
+| `resources/lang/ae/new-messages.php` | `coupon_Discount` | خصم الكوبون |
+| `resources/lang/ae/new-messages.php` | `Change_Amount` | مبلغ الباقي |
+| `resources/lang/ae/new-messages.php` | `country` | الدولة |
+| `resources/lang/ae/new-messages.php` | `coupon_discount` | خصم الكوبون |
+| `resources/lang/ae/new-messages.php` | `coupon_code` | رمز الكوبون |
+| `resources/lang/ae/new-messages.php` | `unpaid` | غير مدفوع |
+| `resources/lang/ae/new-messages.php` | `thanks_for_the_purchase` | شكرًا لتسوّقك معنا |
+| `resources/lang/ae/new-messages.php` | `total_Price` | الإجمالي |
+| `resources/lang/ae/new-messages.php` | `select_Category` | اختر القسم |
+| `resources/lang/ae/new-messages.php` | `no_product_found` | لا توجد منتجات |
+| `resources/lang/ae/new-messages.php` | `click_to_upload` | اضغط للرفع |
+| `resources/lang/ae/new-messages.php` | `View More` | عرض المزيد |
+| `resources/lang/ae/new-messages.php` | `free_delivery` | توصيل مجاني |
+| `resources/lang/ae/new-messages.php` | `deal_Of_The_Day` | عرض اليوم |
+| `resources/lang/ae/new-messages.php` | `Category` | القسم |
+| `resources/lang/ae/new-messages.php` | `Please_upload_a_smaller_file` | يرجى رفع ملف أصغر |
+| `resources/lang/ae/new-messages.php` | `offline_payment` | تحويل بنكي أو دفع يدوي |
+| `resources/lang/ae/new-messages.php` | `wallet_payment` | الدفع من المحفظة |
+| `resources/lang/ae/new-messages.php` | `filter` | تصفية |
+| `resources/lang/ae/new-messages.php` | `shop_name` | اسم المتجر |
+| `resources/lang/ae/new-messages.php` | `paid` | مدفوع |
+| `resources/lang/ae/new-messages.php` | `order_ID` | رقم الطلب |
+| `resources/lang/ae/new-messages.php` | `sl` | م |
+| `resources/lang/ae/new-messages.php` | `processing` | قيد التجهيز |
+| `resources/lang/ae/new-messages.php` | `Review` | تقييم |
+| `resources/lang/ae/new-messages.php` | `add_fund_by_admin` | رصيد أضافته الإدارة |
+| `resources/lang/ae/new-messages.php` | `order_place` | إنشاء طلب |
+| `resources/lang/ae/new-messages.php` | `point_to_wallet` | تحويل النقاط إلى المحفظة |
+| `resources/lang/ae/new-messages.php` | `upload_Banner` | رفع صورة الغلاف |
+| `resources/lang/ae/new-messages.php` | `go_to_chatbox` | الانتقال إلى المحادثات |
+| `resources/lang/ae/new-messages.php` | `total_Item_Price` | إجمالي المنتجات |
+| `resources/lang/ae/new-messages.php` | `no_review_found` | لا توجد تقييمات |
+| `resources/lang/ae/new-messages.php` | `cash_on_delivery` | الدفع عند الاستلام |
+| `resources/lang/ae/new-messages.php` | `Orders` | الطلبات |
+| `resources/lang/ae/new-messages.php` | `minimum_order_amount` | الحد الأدنى للطلب |
+| `resources/lang/ae/new-messages.php` | `OTP` | رمز التحقق |
+| `resources/lang/ae/new-messages.php` | `To` | إلى |
+| `resources/lang/ae/new-messages.php` | `About Us` | من نحن |
+| `resources/lang/ae/new-messages.php` | `failed_To_Delivery` | تعذّر التوصيل |
+| `resources/lang/ae/new-messages.php` | `out_For_Delivery` | خرج للتوصيل |
+| `resources/lang/ae/new-messages.php` | `order_placed_successfully` | تم استلام طلبك بنجاح |
+| `resources/lang/ae/new-messages.php` | `variation` | النوع |
+| `resources/lang/ae/new-messages.php` | `item_discount` | خصم المنتج |
+| `resources/lang/ae/new-messages.php` | `Inbox` | الرسائل |
+| `resources/lang/ae/new-messages.php` | `Shopping Cart` | سلة التسوق |
+| `resources/lang/ae/new-messages.php` | `coupons` | الكوبونات |
+| `resources/lang/ae/new-messages.php` | `customer_information` | بيانات العميل |
+| `resources/lang/ae/new-messages.php` | `change_amount` | مبلغ الباقي |
+| `resources/lang/ae/new-messages.php` | `customer_info` | بيانات العميل |
+| `resources/lang/ae/new-messages.php` | `customer_Info` | بيانات العميل |
+| `resources/lang/ae/new-messages.php` | `medium` | متوسطة |
+| `resources/lang/ae/new-messages.php` | `select_category` | اختر القسم |
+| `resources/lang/ae/new-messages.php` | `review` | تقييم |
+| `resources/lang/ae/new-messages.php` | `Upload_Image` | رفع صورة |
+| `resources/lang/ae/new-messages.php` | `you_have_not_any_conversation_yet` | لا توجد محادثات بعد |
+| `resources/lang/ae/new-messages.php` | `Know_about_our_company_more.` | تعرّف أكثر على شركتنا. |
+| `resources/lang/ae/new-messages.php` | `about_us` | من نحن |
+| `resources/lang/ae/new-messages.php` | `Or Sign in with` | أو سجّل الدخول باستخدام |
+| `resources/lang/ae/new-messages.php` | `Wishlist` | المفضلة |
+| `resources/lang/ae/new-messages.php` | `user_profile` | الملف الشخصي |
+| `resources/lang/ae/new-messages.php` | `my_Order` | طلباتي |
+| `resources/lang/ae/new-messages.php` | `hello` | مرحبًا |
+| `resources/lang/ae/new-messages.php` | `search_by_name` | ابحث بالاسم |
+| `resources/lang/ae/new-messages.php` | `top_rated` | الأعلى تقييمًا |
+| `resources/lang/ae/new-messages.php` | `Artist` | الفنان |
+| `resources/lang/ae/new-messages.php` | `best_sellings` | الأكثر مبيعًا |
+| `resources/lang/ae/new-messages.php` | `new_arrivals` | وصل حديثًا |
+| `resources/lang/ae/new-messages.php` | `clearance_sale` | تخفيضات التصفية |
+| `resources/lang/ae/new-messages.php` | `buy_now` | اشترِ الآن |
+| `resources/lang/ae/new-messages.php` | `Creator` | المبدع |
+| `resources/lang/ae/new-messages.php` | `top_sellers` | أفضل البائعين |
+| `resources/lang/ae/new-messages.php` | `expand_cart` | عرض السلة |
+| `resources/lang/ae/new-messages.php` | `minimum_Order_Amount` | الحد الأدنى للطلب |
+| `resources/lang/ae/new-messages.php` | `add_more_for_free_delivery` | أضف المزيد لتحصل على توصيل مجاني |
+| `resources/lang/ae/new-messages.php` | `you_have_Saved` | لقد وفّرت |
+| `resources/lang/ae/new-messages.php` | `please_provide_coupon_code` | يرجى إدخال رمز الكوبون |
+| `resources/lang/ae/new-messages.php` | `you_have_saved` | لقد وفّرت |
+| `resources/lang/ae/new-messages.php` | `you_Get_Free_Delivery_Bonus` | حصلت على توصيل مجاني |
+| `resources/lang/ae/new-messages.php` | `Update_this_Address` | تحديث هذا العنوان |
+| `resources/lang/ae/new-messages.php` | `Continue_Shopping` | متابعة التسوق |
+| `resources/lang/ae/new-messages.php` | `best_delivery_service_highly_recommended` | خدمة توصيل ممتازة، أنصح بها |
+| `resources/lang/ae/new-messages.php` | `chat_with_vendor` | محادثة البائع |
+| `resources/lang/ae/new-messages.php` | `delivery_man_info` | بيانات المندوب |
+| `resources/lang/ae/new-messages.php` | `my_order` | طلباتي |
+| `resources/lang/ae/new-messages.php` | `Restock_Requests` | طلبات إعادة التوفير |
+| `resources/lang/ae/new-messages.php` | `my_loyalty_point` | نقاط الولاء |
+| `resources/lang/ae/new-messages.php` | `my_Address` | عناويني |
+| `resources/lang/ae/new-messages.php` | `refer_&_earn` | ادعُ واربح |
+| `resources/lang/ae/new-messages.php` | `want_to_delete_this_account` | هل تريد حذف هذا الحساب؟ |
+| `resources/lang/ae/new-messages.php` | `no_product_found_in_restock_request` | لا توجد منتجات في طلبات إعادة التوفير |
+| `resources/lang/ae/new-messages.php` | `wishlist` | المفضلة |
+| `resources/lang/ae/new-messages.php` | `credit` | إضافة |
+| `resources/lang/ae/new-messages.php` | `add_Fund` | إضافة رصيد |
+| `resources/lang/ae/new-messages.php` | `if_you_want_to_add_fund_to_your_wallet_then_click_add_fund_button` | لإضافة رصيد إلى محفظتك اضغط على زر إضافة رصيد |
+| `resources/lang/ae/new-messages.php` | `add_fund_to_wallet` | إضافة رصيد إلى المحفظة |
+| `resources/lang/ae/new-messages.php` | `add_Fund_to_Wallet` | إضافة رصيد إلى المحفظة |
+| `resources/lang/ae/new-messages.php` | `add_fund_by_from_secured_digital_payment_gateways` | أضف رصيدًا عبر بوابات الدفع الآمنة |
+| `resources/lang/ae/new-messages.php` | `faster_&_secure_way_to_pay_bill` | طريقة سريعة وآمنة لدفع الفاتورة |
+| `resources/lang/ae/new-messages.php` | `Transaction_History` | سجل المعاملات |
+| `resources/lang/ae/new-messages.php` | `debit` | خصم |
+| `resources/lang/ae/new-messages.php` | `earn_by` | طريقة الكسب |
+| `resources/lang/ae/new-messages.php` | `Order_Refund` | استرداد مبلغ طلب |
+| `resources/lang/ae/new-messages.php` | `Converted_from_Loyalty_Point` | محوّل من نقاط الولاء |
+| `resources/lang/ae/new-messages.php` | `Added_via_Payment_Method` | مضاف عبر طريقة الدفع |
+| `resources/lang/ae/new-messages.php` | `earned_by_referral` | من دعوة صديق |
+| `resources/lang/ae/new-messages.php` | `clear_filter` | مسح التصفية |
+| `resources/lang/ae/new-messages.php` | `added_via_payment_method` | مضاف عبر طريقة الدفع |
+| `resources/lang/ae/new-messages.php` | `order_refund` | استرداد مبلغ طلب |
+| `resources/lang/ae/new-messages.php` | `converted_from_loyalty_point` | محوّل من نقاط الولاء |
+| `resources/lang/ae/new-messages.php` | `Thank_you_for_your_patience.` | شكرًا لصبرك. |
+| `resources/lang/ae/new-messages.php` | `We_will_get_back_to_you_soon.` | سنعود إليك قريبًا. |
+| `resources/lang/ae/new-messages.php` | `billing` | الفاتورة |
+| `resources/lang/ae/new-messages.php` | `Billing_address` | عنوان الفاتورة |
+| `resources/lang/ae/new-messages.php` | `low` | منخفضة |
+| `resources/lang/ae/new-messages.php` | `High` | مرتفعة |
+| `resources/lang/ae/new-messages.php` | `available_from_minimum_purchase` | متاح ابتداءً من حد الشراء الأدنى |
+| `resources/lang/ae/new-messages.php` | `profile_Info` | الملف الشخصي |
+| `resources/lang/ae/new-messages.php` | `authors` | المؤلفون |
+| `resources/lang/ae/new-messages.php` | `this_delivery_service_is_very_good_I_am_highly_impressed` | خدمة التوصيل ممتازة وتركت لدي انطباعًا رائعًا |
+| `resources/lang/ae/new-messages.php` | `variant` | النوع |
+| `resources/lang/ae/new-messages.php` | `save_this_Address` | حفظ هذا العنوان |
+| `resources/lang/ae/new-messages.php` | `track_Order` | تتبّع الطلب |
+| `resources/lang/ae/new-messages.php` | `quick_view` | نظرة سريعة |
+| `resources/lang/ae/new-messages.php` | `add_to_wishlist` | أضف إلى المفضلة |
+| `resources/lang/ae/new-messages.php` | `Passwords_do_not_match` | كلمتا المرور غير متطابقتين |
+| `resources/lang/ae/new-messages.php` | `please_select_a_payment_methods` | يرجى اختيار طريقة الدفع |
+| `resources/lang/ae/new-messages.php` | `Wish_List` | المفضلة |
+| `resources/lang/ae/new-messages.php` | `loyalty_point` | نقاط الولاء |
+| `resources/lang/ae/new-messages.php` | `go_back` | رجوع |
+| `resources/lang/ae/new-messages.php` | `doe` | العلي |
+| `resources/lang/ae/new-messages.php` | `My_Order` | طلباتي |
+| `resources/lang/ae/new-messages.php` | `flash_deals` | عروض خاطفة |
+| `resources/lang/ae/new-messages.php` | `top_stores` | أفضل المتاجر |
+| `resources/lang/ae/new-messages.php` | `blogs` | المقالات |
+| `resources/lang/ae/new-messages.php` | `update_this_Address` | تحديث هذا العنوان |
+| `resources/lang/ae/new-messages.php` | `You_cannot_add_product_to_cart_from_this_shop_for_now` | لا يمكن إضافة منتجات هذا المتجر إلى السلة حاليًا |
+| `resources/lang/ae/new-messages.php` | `Or_Sign_in_with` | أو سجّل الدخول باستخدام |
+| `resources/lang/ae/new-messages.php` | `see_less` | عرض أقل |
+| `resources/lang/ae/new-messages.php` | `see_more` | عرض المزيد |
+| `resources/lang/ae/new-messages.php` | `billing_address` | عنوان الفاتورة |
+| `resources/lang/ae/new-messages.php` | `add_fund` | إضافة رصيد |
+| `resources/lang/ae/new-messages.php` | `but_you_can_ask_or_still_message_us.` | يمكنك ترك رسالتك لنا. |
+| `resources/lang/ae/new-messages.php` | `describe_your_issue` | صف مشكلتك |
+| `resources/lang/ae/new-messages.php` | `currently_we_are_not_available.` | نحن غير متاحين حاليًا. |
+| `resources/lang/ae/new-messages.php` | `Low` | منخفضة |
+| `resources/lang/ae/new-messages.php` | `you_made_your_earning` | تحصل على مكافأتك |
+| `resources/lang/ae/new-messages.php` | `shop_now` | تسوّق الآن |
+| `resources/lang/ae/new-messages.php` | `Request_Restock` | أعلمني عند التوفر |
+| `resources/lang/ae/new-messages.php` | `continue_shopping` | متابعة التسوق |
+| `resources/lang/ae/new-messages.php` | `update_cart` | تحديث السلة |
+| `resources/lang/ae/new-messages.php` | `sorry` | عذرًا |
+| `resources/lang/ae/new-messages.php` | `Out_Of_Stock` | نفدت الكمية |
+| `resources/lang/ae/new-messages.php` | `loader` | جارٍ التحميل |
+| `resources/lang/ae/new-messages.php` | `no_delivery_man_assigned_yet` | لم يُعيَّن مندوب توصيل بعد |
+| `resources/lang/ae/new-messages.php` | `high` | مرتفعة |
+| `resources/lang/ae/new-messages.php` | `drop_here` | أفلت هنا |
+| `resources/lang/ae/new-messages.php` | `search_store` | ابحث عن متجر |
+| `resources/lang/ae/new-messages.php` | `this_order_is_a_POS_order.delivery_man_is_not_assigned_to_POS_orders` | هذا الطلب من نقطة بيع، ولا يُعيَّن مندوب لطلبات نقاط البيع |
+| `resources/lang/ae/new-messages.php` | `tax_fee` | الضريبة |
+| `resources/lang/ae/new-messages.php` | `item_Discount` | خصم المنتج |
+| `resources/lang/ae/new-messages.php` | `Loading` | جارٍ التحميل |
+| `resources/lang/ae/new-messages.php` | `refer_&_Earn` | ادعُ واربح |
+| `resources/lang/ae/new-messages.php` | `Point_to_wallet` | تحويل النقاط إلى المحفظة |
+| `resources/lang/ae/new-messages.php` | `enters_point_amount` | أدخل عدد النقاط |
+| `resources/lang/ae/new-messages.php` | `convert_point_to_wallet_money` | حوّل النقاط إلى رصيد في المحفظة |
+| `resources/lang/ae/new-messages.php` | `with_special_offer` | بعرض خاص |
+| `resources/lang/ae/new-messages.php` | `Search_Result_Found` | نتائج البحث |
+| `resources/lang/ae/new-messages.php` | `banner` | لافتة |
+| `resources/lang/ae/new-messages.php` | `Upload_File` | رفع الملف |
+| `resources/lang/ae/new-messages.php` | `out for delivery` | خرج للتوصيل |
+| `resources/lang/ae/new-messages.php` | `default` | الافتراضي |
+| `resources/lang/ae/new-messages.php` | `recommended_product` | منتج موصى به |
+| `resources/lang/ae/new-messages.php` | `Manual_Login` | تسجيل الدخول بكلمة المرور |
+| `resources/lang/ae/new-messages.php` | `OTP_Sign_in` | تسجيل الدخول برمز التحقق |
+| `resources/lang/ae/new-messages.php` | `see_the_latest_deals_and_exciting_new_offers` | اكتشف أحدث العروض والخصومات |
+| `resources/lang/ae/new-messages.php` | `select_all` | تحديد الكل |
+| `resources/lang/ae/new-messages.php` | `featured_deal` | عروض مميزة |
+| `resources/lang/ae/new-messages.php` | `Country` | الدولة |
+| `resources/lang/ae/new-messages.php` | `Upload_Logo` | رفع الشعار |
+| `resources/lang/ae/new-messages.php` | `free_Delivery` | توصيل مجاني |
+| `resources/lang/ae/new-messages.php` | `Order_ID` | رقم الطلب |
+| `resources/lang/ae/new-messages.php` | `best_selling` | الأكثر مبيعًا |
+| `resources/lang/ae/new-messages.php` | `all_shops` | جميع المتاجر |
+| `resources/lang/ae/new-messages.php` | `All_Shops` | جميع المتاجر |
+| `resources/lang/ae/new-messages.php` | `transaction_history` | سجل المعاملات |
+| `resources/lang/ae/new-messages.php` | `my_Loyalty_Point` | نقاط الولاء |
+| `resources/lang/ae/new-messages.php` | `convert_your_loyalty_point_to_wallet_money` | حوّل نقاط الولاء إلى رصيد في المحفظة |
+| `resources/lang/ae/new-messages.php` | `Earned_by_Referral` | من دعوة صديق |
+| `resources/lang/ae/new-messages.php` | `Add_fund_by_admin` | رصيد أضافته الإدارة |
+| `resources/lang/ae/new-messages.php` | `removed_from_wishlist` | أُزيل من المفضلة |
+| `resources/lang/ae/new-messages.php` | `item_price` | سعر المنتج |
+| `resources/lang/ae/new-messages.php` | `Proceed_to_Checkout` | إتمام الشراء |
+| `resources/lang/ae/new-messages.php` | `Item_has_been_removed_from_cart` | أُزيل المنتج من السلة |
+| `resources/lang/ae/new-messages.php` | `item_Price` | سعر المنتج |
+| `resources/lang/ae/new-messages.php` | `Total_Item` | عدد المنتجات |
+| `resources/lang/ae/new-messages.php` | `visit_store` | زيارة المتجر |
+| `resources/lang/ae/new-messages.php` | `save_this_address` | حفظ هذا العنوان |
+| `resources/lang/ae/new-messages.php` | `tracking_id` | رقم التتبع |
+| `resources/lang/ae/new-messages.php` | `my_Order_List` | طلباتي |
+| `resources/lang/ae/new-messages.php` | `my_order_list` | طلباتي |
+| `resources/lang/ae/new-messages.php` | `reorder` | إعادة الطلب |
+| `resources/lang/ae/new-messages.php` | `Total` | الإجمالي |
+| `resources/lang/ae/new-messages.php` | `submit_a_review` | إضافة تقييم |
+| `resources/lang/ae/new-messages.php` | `Refund_Request` | طلب استرداد المبلغ |
+| `resources/lang/ae/new-messages.php` | `Discount` | الخصم |
+| `resources/lang/ae/new-messages.php` | `Tax` | الضريبة |
+| `resources/lang/ae/new-messages.php` | `Coupon_discount` | خصم الكوبون |
+| `resources/lang/ae/new-messages.php` | `refund_reason` | سبب الاسترداد |
+| `resources/lang/ae/new-messages.php` | `refund_details` | تفاصيل الاسترداد |
+| `resources/lang/ae/new-messages.php` | `you_get_free_delivery_bonus` | حصلت على توصيل مجاني |
+| `resources/lang/ae/new-messages.php` | `refund_status` | حالة الاسترداد |
+| `resources/lang/ae/new-messages.php` | `product_not_uploaded_yet` | لم يُرفع المنتج بعد |
+| `resources/lang/ae/new-messages.php` | `Enters Point Amount` | أدخل عدد النقاط |
+| `resources/lang/ae/new-messages.php` | `Categories` | الأقسام |
+| `resources/lang/ae/new-messages.php` | `refund_pending` | الاسترداد قيد المراجعة |
+| `resources/lang/ae/new-messages.php` | `unit_Price` | سعر الوحدة |
+| `resources/lang/ae/new-messages.php` | `no_Data_found` | لا توجد بيانات |
+| `resources/lang/ae/new-messages.php` | `you_do_not_have_sufficient_balance_for_pay_this_order!!` | رصيدك لا يكفي لدفع هذا الطلب. |
+| `resources/lang/ae/new-messages.php` | `has_been_placed.` | قيد التجهيز. |
+| `resources/lang/ae/new-messages.php` | `all_product` | جميع المنتجات |
+| `resources/lang/ae/new-messages.php` | `added_to_wishlist` | أُضيف إلى المفضلة |
+| `resources/lang/ae/new-messages.php` | `wish_listed` | في المفضلة |
+| `resources/lang/ae/new-messages.php` | `select_Payment_Method` | اختر طريقة الدفع |
+| `resources/lang/ae/new-messages.php` | `your_payment_has_been_successfully_processed_and_your_order` | تم الدفع بنجاح، وطلبك |
+| `resources/lang/ae/new-messages.php` | `poor` | ضعيف |
+| `resources/lang/ae/new-messages.php` | `item_Description` | وصف المنتج |
+| `resources/lang/ae/new-messages.php` | `similar_products` | منتجات مشابهة |
+| `resources/lang/ae/new-messages.php` | `upload_images` | رفع الصور |
+| `resources/lang/ae/new-messages.php` | `free delivery` | توصيل مجاني |
+| `resources/lang/ae/new-messages.php` | `Order_Placed_Successfully` | تم استلام طلبك بنجاح |
+| `resources/lang/ae/new-messages.php` | `write_here` | اكتب هنا |
+| `resources/lang/ae/new-messages.php` | `chat` | محادثة |
+| `resources/lang/ae/new-messages.php` | `for_offline_payment_options,_please_follow_the_steps_below` | للدفع اليدوي، اتبع الخطوات التالية |
+| `resources/lang/ae/new-messages.php` | `give_a_refund_reason` | اذكر سبب الاسترداد |
+| `resources/lang/ae/new-messages.php` | `pay_offline` | تحويل بنكي أو دفع يدوي |
+| `resources/lang/ae/new-messages.php` | `refund_request` | طلب استرداد المبلغ |
+| `resources/lang/ae/new-messages.php` | `great` | رائع |
+| `resources/lang/ae/new-messages.php` | `john_doe` | محمد العلي |
+| `resources/lang/ae/new-messages.php` | `best_product,_highly_recommended` | منتج رائع، أنصح به |
+| `resources/lang/ae/new-messages.php` | `have_thoughts_to_share` | شاركنا رأيك |
+| `resources/lang/ae/new-messages.php` | `rate_the_quality` | قيّم الجودة |
+| `resources/lang/ae/new-messages.php` | `thank_you_for_your_patience.` | شكرًا لصبرك. |
+| `resources/lang/ae/new-messages.php` | `See_Less` | عرض أقل |
+| `resources/lang/ae/new-messages.php` | `live` | مباشر |
+| `resources/lang/ae/new-messages.php` | `flash deals` | عروض خاطفة |
+| `resources/lang/ae/new-messages.php` | `flash deal products` | منتجات العروض الخاطفة |
+| `resources/lang/ae/new-messages.php` | `Are_you_sure` | هل أنت متأكد؟ |
+| `resources/lang/ae/new-messages.php` | `notification` | الإشعارات |
+| `resources/lang/ae/new-messages.php` | `OTP_verification` | التحقق بالرمز |
+| `resources/lang/ae/new-messages.php` | `Notification` | الإشعارات |
+| `resources/lang/ae/new-messages.php` | `faster_&_secure_way_to_pay` | طريقة سريعة وآمنة للدفع |
+| `resources/lang/ae/new-messages.php` | `my_address` | عناويني |
+| `resources/lang/ae/new-messages.php` | `Sort_by` | ترتيب حسب |
+| `resources/lang/ae/new-messages.php` | `No_review_given_yet` | لا توجد تقييمات بعد |
+| `resources/lang/ae/new-messages.php` | `product_details_not_found` | لا توجد تفاصيل للمنتج |
+| `resources/lang/ae/new-messages.php` | `Convert point to wallet money` | حوّل النقاط إلى رصيد في المحفظة |
+| `resources/lang/ae/new-messages.php` | `insufficient_loyalty_point` | نقاط الولاء غير كافية |
+| `resources/lang/ae/new-messages.php` | `you_may_also_like` | قد يعجبك أيضًا |
+| `resources/lang/ae/new-messages.php` | `hurry_up` | سارع |
+| `resources/lang/ae/new-messages.php` | `though_it_is_a_demo_site` | هذا موقع تجريبي |
+| `resources/lang/ae/new-messages.php` | `deliveryman` | المندوب |
+| `resources/lang/ae/new-messages.php` | `no_Payment_Methods_Gateway_found` | لا توجد طرق دفع متاحة |
+| `resources/lang/ae/new-messages.php` | `Add_Fund_To_Wallet` | إضافة رصيد إلى المحفظة |
+| `resources/lang/ae/new-messages.php` | `Vendor` | البائع |
+| `resources/lang/ae/new-messages.php` | `Deliveryman` | المندوب |
+| `resources/lang/ae/new-messages.php` | `upload_Image` | رفع صورة |
+| `resources/lang/ae/new-messages.php` | `Order` | الطلب |
+| `resources/lang/ae/new-messages.php` | `product_not_found` | المنتج غير موجود |
+| `resources/lang/ae/new-messages.php` | `pay_via_online` | الدفع الإلكتروني |
+| `resources/lang/ae/new-messages.php` | `you_cannot_add_product_to_cart_from_this_shop_for_now` | لا يمكن إضافة منتجات هذا المتجر إلى السلة حاليًا |
+| `resources/lang/ae/new-messages.php` | `Reviews` | تقييمات |
+| `resources/lang/ae/new-messages.php` | `select_payment_method` | اختر طريقة الدفع |
+| `resources/lang/ae/new-messages.php` | `zip_Code` | الرمز البريدي |
+| `resources/lang/ae/new-messages.php` | `See_More` | عرض المزيد |
+| `resources/lang/ae/new-messages.php` | `Bring_Change_Instruction` | تعليمات إحضار الباقي |
+| `resources/lang/ae/new-messages.php` | `Insert_amount_if_you_need_deliveryman_to_bring` | أدخل المبلغ إذا كنت تحتاج أن يحضر المندوب باقيه |
+| `resources/lang/ae/new-messages.php` | `order_complete` | اكتمل الطلب |
+| `resources/lang/ae/new-messages.php` | `Thank_you_for_your_purchase!` | شكرًا لتسوّقك معنا! |
+| `resources/lang/ae/new-messages.php` | `Shop Name` | اسم المتجر |
+| `resources/lang/ae/new-messages.php` | `Minimum order amount` | الحد الأدنى للطلب |
+| `resources/lang/ae/new-messages.php` | `Coupons` | الكوبونات |
+| `resources/lang/ae/new-messages.php` | `No_result_found` | لا توجد نتائج |
+| `resources/lang/ae/new-messages.php` | `Offline_Payment` | تحويل بنكي أو دفع يدوي |
+| `resources/lang/ae/new-messages.php` | `Select_Category` | اختر القسم |
+| `resources/lang/ae/new-messages.php` | `see_More` | عرض المزيد |
+| `resources/lang/ae/new-messages.php` | `TIN_Certificate` | شهادة الرقم الضريبي |
+| `resources/lang/ae/new-messages.php` | `No_Blogs_Found` | لا توجد مقالات |
+| `resources/lang/ae/new-messages.php` | `Currently_no_blog_available_in_this_section` | لا توجد مقالات في هذا القسم حاليًا |
+| `resources/lang/ae/new-messages.php` | `flash_Deal` | عروض خاطفة |
+| `resources/lang/ae/new-messages.php` | `upload_image` | رفع صورة |
+| `resources/lang/ae/new-messages.php` | `Sort_By_Oldest` | الأقدم أولًا |
+| `resources/lang/ae/new-messages.php` | `Upload_image` | رفع صورة |
+| `resources/lang/ae/new-messages.php` | `offline_Payment` | تحويل بنكي أو دفع يدوي |
+| `resources/lang/ae/new-messages.php` | `Zip_Code` | الرمز البريدي |
+| `resources/lang/ae/new-messages.php` | `payment_note` | ملاحظة الدفع |
+| `resources/lang/ae/new-messages.php` | `referral_discount` | خصم الدعوة |
+| `resources/lang/ae/new-messages.php` | `You_have_not_any_order_yet` | لا توجد لديك طلبات بعد |
+| `resources/lang/ae/new-messages.php` | `pay_via_Wallet` | الدفع من المحفظة |
+| `resources/lang/ae/new-messages.php` | `chat_with_delivery_man` | محادثة المندوب |
+| `resources/lang/ae/new-messages.php` | `rate_the_delivery_quality` | قيّم خدمة التوصيل |
+| `resources/lang/ae/new-messages.php` | `best_delivery_service,_highly_recommended` | خدمة توصيل ممتازة، أنصح بها |
+| `resources/lang/ae/new-messages.php` | `Back` | رجوع |
+| `resources/lang/ae/new-messages.php` | `cash_on_Delivery` | الدفع عند الاستلام |
+| `resources/lang/ae/new-messages.php` | `select_a_payment_method_to_proceed` | اختر طريقة الدفع للمتابعة |
+| `resources/lang/ae/new-messages.php` | `tax_incl.` | شامل الضريبة |
+| `resources/lang/ae/new-messages.php` | `referral_Discount` | خصم الدعوة |
+| `resources/lang/ae/new-messages.php` | `Coupon_Discount` | خصم الكوبون |
+| `resources/lang/ae/new-messages.php` | `Shop_Name` | اسم المتجر |
+| `resources/lang/ae/new-messages.php` | `Product_review` | تقييمات المنتج |
+| `resources/lang/ae/new-messages.php` | `out_of_Stock` | نفدت الكمية |
+| `resources/lang/ae/new-messages.php` | `Referral_Discount` | خصم الدعوة |
+| `resources/lang/ae/new-messages.php` | `reference_ID` | الرقم المرجعي |
+| `resources/lang/ae/new-messages.php` | `earned by referral` | من دعوة صديق |
+| `resources/lang/ae/new-messages.php` | `admin_bonus` | مكافأة من الإدارة |
+| `resources/lang/ae/new-messages.php` | `order refund` | استرداد مبلغ طلب |
+| `resources/lang/ae/new-messages.php` | `point to wallet` | تحويل النقاط إلى المحفظة |
+| `resources/lang/ae/new-messages.php` | `order_Note` | ملاحظة على الطلب |
+| `resources/lang/ae/new-messages.php` | `Packaging` | قيد التغليف |
+| `resources/lang/ae/new-messages.php` | `Subject` | الموضوع |
+| `resources/lang/ae/new-messages.php` | `Chat_with_vendor` | محادثة البائع |
+| `resources/lang/ae/new-messages.php` | `Billing_Address` | عنوان الفاتورة |
+| `resources/lang/ae/new-messages.php` | `Create_an_account_with_the_above_info` | إنشاء حساب بهذه البيانات |
+| `resources/lang/ae/new-messages.php` | `in_change_ready_for_the_customer` | باقيًا جاهزًا للعميل |
+| `resources/lang/ae/new-messages.php` | `Referral_discount` | خصم الدعوة |
+| `resources/lang/ae/new-messages.php` | `insert_note` | أضف ملاحظة |
+| `resources/lang/ae/new-messages.php` | `refund_Details` | تفاصيل الاسترداد |
+| `resources/lang/ae/new-messages.php` | `pdf,_doc,_jpg._file_size_:_max_5_MB` | PDF أو DOC أو JPG، بحد أقصى 5 ميجابايت |
+| `resources/lang/ae/new-messages.php` | `resend_OTP` | إعادة إرسال الرمز |
+| `resources/lang/ae/new-messages.php` | `frequently_asked_questions` | الأسئلة الشائعة |
+| `resources/lang/ae/new-messages.php` | `got_questions_about_becoming_a_vendor` | لديك أسئلة عن الانضمام كبائع؟ |
+| `resources/lang/ae/new-messages.php` | `s` | ث |
+| `resources/lang/ae/new-messages.php` | `resend_code_within` | إعادة إرسال الرمز خلال |
+| `resources/lang/ae/new-messages.php` | `please_provide_OTP_sent_in_your_phone` | أدخل رمز التحقق المرسل إلى هاتفك |
+| `resources/lang/ae/new-messages.php` | `_this_will_help_make_your_profile_more_personalized` |  ليصبح ملفك الشخصي أكثر تخصيصًا |
+| `resources/lang/ae/new-messages.php` | `just_one_step_away` | بقيت خطوة واحدة |
+| `resources/lang/ae/new-messages.php` | `they_register` | يسجّل أصدقاؤك |
+| `resources/lang/ae/new-messages.php` | `invite_your_friends_&_businesses` | ادعُ أصدقاءك |
+| `resources/lang/ae/new-messages.php` | `No_address_found` | لا توجد عناوين |
+| `resources/lang/ae/new-messages.php` | `how_you_it_works` | كيف تعمل؟ |
+| `resources/lang/ae/new-messages.php` | `See_Preview` | معاينة |
+| `resources/lang/ae/new-messages.php` | `There_is_no_brands` | لا توجد علامات تجارية |
+| `resources/lang/ae/new-messages.php` | `There_is_no_category` | لا توجد أقسام |
+| `resources/lang/ae/new-messages.php` | `Find_your_favorite_categories` | ابحث عن أقسامك المفضلة |
+| `resources/lang/ae/new-messages.php` | `recent_posts` | أحدث المقالات |
+| `resources/lang/ae/new-messages.php` | `Home` | الرئيسية |
+| `resources/lang/ae/new-messages.php` | `Forgot_Password` | نسيت كلمة المرور؟ |
+| `resources/lang/ae/new-messages.php` | `my_Wishlists` | المفضلة |
+| `resources/lang/ae/new-messages.php` | `Medium` | متوسطة |
+| `resources/lang/ae/new-messages.php` | `You_have_not_added_product_to_wishlist_yet` | لم تضف أي منتج إلى المفضلة بعد |
+| `resources/lang/ae/new-messages.php` | `featured deal` | عروض مميزة |
+| `resources/lang/ae/new-messages.php` | `info_inquiry` | استفسار |
+| `resources/lang/ae/new-messages.php` | `Info inquiry` | استفسار |
+| `resources/lang/ae/new-messages.php` | `submit_a_ticket` | فتح تذكرة |
+| `resources/lang/ae/new-messages.php` | `partner_request` | طلب شراكة |
+| `resources/lang/ae/new-messages.php` | `you_will_get_response` | سيصلك الرد |
+| `resources/lang/ae/new-messages.php` | `submit_new_ticket` | فتح تذكرة جديدة |
+| `resources/lang/ae/new-messages.php` | `Update_Review` | تعديل التقييم |
+| `resources/lang/ae/new-messages.php` | `No_Product_Found` | لا توجد منتجات |
+| `resources/lang/ae/new-messages.php` | `Popular_blogs` | المقالات الأكثر قراءة |
+| `resources/lang/ae/new-messages.php` | `Product not found` | المنتج غير موجود |
+| `resources/lang/ae/new-messages.php` | `Loyalty point` | نقاط الولاء |
+| `resources/lang/ae/new-messages.php` | `Billing Address` | عنوان الفاتورة |
+| `resources/lang/ae/new-messages.php` | `Zip Code` | الرمز البريدي |
+| `resources/lang/ae/new-messages.php` | `No_Brand` | بدون علامة تجارية |
+| `resources/lang/ae/new-messages.php` | `Variant` | النوع |
+| `resources/lang/ae/new-messages.php` | `please_ensure_the_deliveryman_has` | يرجى التأكد من أن المندوب معه |
+| `resources/lang/ae/new-messages.php` | `Grab_This_Deal` | اغتنم العرض |
+| `resources/lang/ae/new-messages.php` | `your_cart_is_empty,_and_it_looks_like_you_haven’t_added_anything_yet.` | سلتك فارغة، لم تضف إليها أي منتج بعد. |
+| `resources/lang/ae/new-messages.php` | `Physical_Product` | منتج عادي |
+| `resources/lang/ae/new-messages.php` | `Digital_Product` | منتج رقمي |
+| `resources/lang/ae/new-messages.php` | `Detail_Description` | الوصف التفصيلي |
+| `resources/lang/ae/new-messages.php` | `Grab_this_Deal` | اغتنم العرض |
+| `resources/lang/ae/new-messages.php` | `explore_more` | اكتشف المزيد |
+| `resources/lang/ae/new-messages.php` | `you_have_not_added_product_to_wishlist_yet` | لم تضف أي منتج إلى المفضلة بعد |
+| `resources/lang/ae/new-messages.php` | `Tax_:_Inc.` | الضريبة: شاملة |
+| `resources/lang/ae/new-messages.php` | `Sign up` | إنشاء حساب |
+| `resources/lang/ae/new-messages.php` | `Earned_by_referral` | من دعوة صديق |
+| `resources/lang/ae/new-messages.php` | `Debit` | خصم |
+| `resources/lang/ae/new-messages.php` | `Credit` | إضافة |
+| `resources/lang/ae/new-messages.php` | `no_ticket_found` | لا توجد تذاكر |
+| `resources/lang/ae/new-messages.php` | `Or_copy_link` | أو انسخ الرابط |
+| `resources/lang/ae/new-messages.php` | `account` | حسابي |
+| `resources/lang/ae/new-messages.php` | `address_optional` | الرابط (اختياري) |
+| `resources/lang/ae/new-messages.php` | `add_a_page` | إضافة صفحة |
+| `resources/lang/ae/new-messages.php` | `Add_Fund` | إضافة رصيد |
+| `resources/lang/ae/new-messages.php` | `All_Brands` | جميع العلامات التجارية |
+| `resources/lang/ae/new-messages.php` | `all_brands` | جميع العلامات التجارية |
+| `resources/lang/ae/new-messages.php` | `Already_have_account_` | لديك حساب بالفعل؟ |
+| `resources/lang/ae/new-messages.php` | `Applied` | تم التطبيق |
+| `resources/lang/ae/new-messages.php` | `applied` | تم التطبيق |
+| `resources/lang/ae/new-messages.php` | `at_least_one_lowercase_letter_` | حرف إنجليزي صغير واحد على الأقل |
+| `resources/lang/ae/new-messages.php` | `a_new_page_is_composed_here_and_served_by_the_api_the_app_reaches_it_once_a_release_links_to_it` | تُصمَّم الصفحة الجديدة هنا، ويصل إليها التطبيق بعد إصدار يتضمن رابطها. |
+| `resources/lang/ae/new-messages.php` | `back_to_theme_management` | رجوع إلى تصميم المتجر |
+| `resources/lang/ae/new-messages.php` | `Banner` | لافتة |
+| `resources/lang/ae/new-messages.php` | `Below_Average` | أقل من المتوسط |
+| `resources/lang/ae/new-messages.php` | `built_in` | أساسية |
+| `resources/lang/ae/new-messages.php` | `Buy_now` | اشترِ الآن |
+| `resources/lang/ae/new-messages.php` | `campaign_overrides` | تغييرات الحملات |
+| `resources/lang/ae/new-messages.php` | `Cash_on_Delivery` | الدفع عند الاستلام |
+| `resources/lang/ae/new-messages.php` | `Cash_on_delivery` | الدفع عند الاستلام |
+| `resources/lang/ae/new-messages.php` | `Category_Banner` | بانر القسم |
+| `resources/lang/ae/new-messages.php` | `Category_Section_Banner` | بانر قسم الفئات |
+| `resources/lang/ae/new-messages.php` | `Change` | تغيير |
+| `resources/lang/ae/new-messages.php` | `change` | تغيير |
+| `resources/lang/ae/new-messages.php` | `Chat_With_Delivery_Man` | محادثة المندوب |
+| `resources/lang/ae/new-messages.php` | `Chat_With_Vendor` | محادثة البائع |
+| `resources/lang/ae/new-messages.php` | `check` | تحقق |
+| `resources/lang/ae/new-messages.php` | `choose_a_collection` | اختر مجموعة |
+| `resources/lang/ae/new-messages.php` | `choose_a_segment` | اختر فئة عملاء |
+| `resources/lang/ae/new-messages.php` | `choose_brand` | اختر علامة تجارية |
+| `resources/lang/ae/new-messages.php` | `compose` | التصميم |
+| `resources/lang/ae/new-messages.php` | `copy_an_image_url_here_and_paste_it_into_any_image_field_in_the_composer` | انسخ رابط الصورة من هنا والصقه في أي حقل صورة في الاستوديو. |
+| `resources/lang/ae/new-messages.php` | `copy_this_url_into_an_image_field` | انسخ هذا الرابط إلى حقل صورة |
+| `resources/lang/ae/new-messages.php` | `copy_this_url_into_a_theme_setting` | انسخ هذا الرابط إلى حقل الصورة |
+| `resources/lang/ae/new-messages.php` | `create_a_theme_first_then_upload_its_images_here` | ابدأ تصميم المتجر أولًا، ثم ارفع صوره هنا |
+| `resources/lang/ae/new-messages.php` | `Customer_Info` | بيانات العميل |
+| `resources/lang/ae/new-messages.php` | `Customer_info` | بيانات العميل |
+| `resources/lang/ae/new-messages.php` | `Customer_Information` | بيانات العميل |
+| `resources/lang/ae/new-messages.php` | `d` | ي |
+| `resources/lang/ae/new-messages.php` | `Dashboard` | لوحة التحكم |
+| `resources/lang/ae/new-messages.php` | `Deal_of_the_day` | عرض اليوم |
+| `resources/lang/ae/new-messages.php` | `default_type` | طلب عادي |
+| `resources/lang/ae/new-messages.php` | `Delivered` | تم التوصيل |
+| `resources/lang/ae/new-messages.php` | `Discounted_Products` | منتجات مخفّضة |
+| `resources/lang/ae/new-messages.php` | `display_mode` | طريقة العرض |
+| `resources/lang/ae/new-messages.php` | `Due` | المتبقي |
+| `resources/lang/ae/new-messages.php` | `due` | المتبقي |
+| `resources/lang/ae/new-messages.php` | `Due_(COD)` | المتبقي (عند الاستلام) |
+| `resources/lang/ae/new-messages.php` | `Due_Payment_For_Order` | دفع المبلغ المتبقي من الطلب |
+| `resources/lang/ae/new-messages.php` | `due_payment_for_order` | دفع المبلغ المتبقي من الطلب |
+| `resources/lang/ae/new-messages.php` | `Edited` | معدّل |
+| `resources/lang/ae/new-messages.php` | `enter_confirm_password` | أكّد كلمة المرور |
+| `resources/lang/ae/new-messages.php` | `evaluate` | تحقّق |
+| `resources/lang/ae/new-messages.php` | `everything_on_this_page_is_an_evaluation_of_the_live_configuration_nothing_here_changes_anything` | هذه الصفحة للفحص فقط ولا تغيّر شيئًا مما يراه العملاء. |
+| `resources/lang/ae/new-messages.php` | `experience_health` | فحص الجاهزية |
+| `resources/lang/ae/new-messages.php` | `Explore_More_Items` | اكتشف المزيد من المنتجات |
+| `resources/lang/ae/new-messages.php` | `export_the_current_experience` | تصدير التصميم الحالي |
+| `resources/lang/ae/new-messages.php` | `Failed_To_Delivery` | تعذّر التوصيل |
+| `resources/lang/ae/new-messages.php` | `file_size_is_larger` | حجم الملف أكبر من المسموح |
+| `resources/lang/ae/new-messages.php` | `findings` | الملاحظات |
+| `resources/lang/ae/new-messages.php` | `fix_the_sections_listed_beside_this_theme_first` | أصلح الأقسام المذكورة بجانب هذا التصميم أولًا |
+| `resources/lang/ae/new-messages.php` | `Flash_Deals` | عروض خاطفة |
+| `resources/lang/ae/new-messages.php` | `Footer_Banner` | بانر أسفل الصفحة |
+| `resources/lang/ae/new-messages.php` | `For_better_experience_download` | لتجربة أفضل حمّل |
+| `resources/lang/ae/new-messages.php` | `for_example_ramadan_banner` | مثال: بانر رمضان |
+| `resources/lang/ae/new-messages.php` | `Free_Delivery` | توصيل مجاني |
+| `resources/lang/ae/new-messages.php` | `frequently_bought_together` | تُشترى معًا غالبًا |
+| `resources/lang/ae/new-messages.php` | `Give_Review` | أضف تقييمك |
+| `resources/lang/ae/new-messages.php` | `global_styles` | الشعار والأيقونة |
+| `resources/lang/ae/new-messages.php` | `GOOD` | جيد |
+| `resources/lang/ae/new-messages.php` | `Good` | جيد |
+| `resources/lang/ae/new-messages.php` | `Go_Back` | رجوع |
+| `resources/lang/ae/new-messages.php` | `Go_To_Chatbox` | الانتقال إلى المحادثات |
+| `resources/lang/ae/new-messages.php` | `go_to_slide` | الانتقال إلى الشريحة |
+| `resources/lang/ae/new-messages.php` | `h` | س |
+| `resources/lang/ae/new-messages.php` | `Header_Banner` | بانر أعلى الصفحة |
+| `resources/lang/ae/new-messages.php` | `Hello` | مرحبًا |
+| `resources/lang/ae/new-messages.php` | `Home_Promo_Banner` | بانر ترويجي في الرئيسية |
+| `resources/lang/ae/new-messages.php` | `image_rotate_interval_ms` | المدة بين الصور (مللي ثانية) |
+| `resources/lang/ae/new-messages.php` | `Info_inquiry` | استفسار |
+| `resources/lang/ae/new-messages.php` | `insert_amount_of_you_need_deliveryman_to_bring` | أدخل المبلغ الذي تحتاج أن يحضر المندوب باقيه |
+| `resources/lang/ae/new-messages.php` | `Invalid_file_type_selected` | نوع الملف غير مدعوم |
+| `resources/lang/ae/new-messages.php` | `in_change_when_making_the_delivery` | باقيًا عند التوصيل |
+| `resources/lang/ae/new-messages.php` | `Item_Description` | وصف المنتج |
+| `resources/lang/ae/new-messages.php` | `Item_Discount` | خصم المنتج |
+| `resources/lang/ae/new-messages.php` | `item_found` | نتيجة |
+| `resources/lang/ae/new-messages.php` | `Item_List` | المنتجات |
+| `resources/lang/ae/new-messages.php` | `Item_Price` | سعر المنتج |
+| `resources/lang/ae/new-messages.php` | `Just_now` | الآن |
+| `resources/lang/ae/new-messages.php` | `just_now` | الآن |
+| `resources/lang/ae/new-messages.php` | `keep_it_handy_for_tracking.` | احتفظ بالرقم لتتبّع طلبك. |
+| `resources/lang/ae/new-messages.php` | `left_empty_it_is_made_from_the_name` | إذا تُرك فارغًا يُنشأ من الاسم |
+| `resources/lang/ae/new-messages.php` | `LIVE` | مباشر |
+| `resources/lang/ae/new-messages.php` | `Loader` | جارٍ التحميل |
+| `resources/lang/ae/new-messages.php` | `loading` | جارٍ التحميل |
+| `resources/lang/ae/new-messages.php` | `lock_layout_on_all_screen_sizes` | نفس التخطيط على كل الشاشات |
+| `resources/lang/ae/new-messages.php` | `look_back_days` | عدد الأيام السابقة |
+| `resources/lang/ae/new-messages.php` | `low_to_high` | من الأقل إلى الأعلى |
+| `resources/lang/ae/new-messages.php` | `Loyalty_Point` | نقاط الولاء |
+| `resources/lang/ae/new-messages.php` | `Loyalty_point` | نقاط الولاء |
+| `resources/lang/ae/new-messages.php` | `m` | د |
+| `resources/lang/ae/new-messages.php` | `Main_Banner` | البانر الرئيسي |
+| `resources/lang/ae/new-messages.php` | `Main_Section_Banner` | بانر القسم الرئيسي |
+| `resources/lang/ae/new-messages.php` | `max_limit_crossed` | تجاوزت الحد الأقصى |
+| `resources/lang/ae/new-messages.php` | `max_products_per_tab` | أقصى عدد منتجات في التبويب |
+| `resources/lang/ae/new-messages.php` | `media` | الصور |
+| `resources/lang/ae/new-messages.php` | `no_address_found` | لا توجد عناوين |
+| `resources/lang/ae/new-messages.php` | `No_brands_found` | لا توجد علامات تجارية |
+| `resources/lang/ae/new-messages.php` | `no_experiment_is_running` | لا توجد تجارب جارية |
+| `resources/lang/ae/new-messages.php` | `no_images_uploaded_for_this_theme_yet` | لم تُرفع أي صور بعد |
+| `resources/lang/ae/new-messages.php` | `No_notifications_yet` | لا توجد إشعارات بعد |
+| `resources/lang/ae/new-messages.php` | `No_product_found` | لا توجد منتجات |
+| `resources/lang/ae/new-messages.php` | `No_results_found` | لا توجد نتائج |
+| `resources/lang/ae/new-messages.php` | `No_Result_Found` | لا توجد نتائج |
+| `resources/lang/ae/new-messages.php` | `No_SEO_Description_Available` | لا يوجد وصف لمحركات البحث |
+| `resources/lang/ae/new-messages.php` | `No_shipping_options_available_at_this_shop` | لا تتوفر خيارات شحن لهذا المتجر |
+| `resources/lang/ae/new-messages.php` | `no_theme_version_is_available_create_a_theme_first` | لا يوجد تصميم لهذا المتجر بعد. ابدأ تصميمه أولًا. |
+| `resources/lang/ae/new-messages.php` | `Offline_payment` | تحويل بنكي أو دفع يدوي |
+| `resources/lang/ae/new-messages.php` | `only_image_file_is_allowed` | يُسمح بملفات الصور فقط |
+| `resources/lang/ae/new-messages.php` | `On_The_Way` | في الطريق |
+| `resources/lang/ae/new-messages.php` | `On_the_Way` | في الطريق |
+| `resources/lang/ae/new-messages.php` | `on_the_way` | في الطريق |
+| `resources/lang/ae/new-messages.php` | `Open_Theme_Builder` | فتح استوديو الثيم |
+| `resources/lang/ae/new-messages.php` | `Order_Id` | رقم الطلب |
+| `resources/lang/ae/new-messages.php` | `Order_Summary` | ملخص الطلب |
+| `resources/lang/ae/new-messages.php` | `Oty` | الكمية |
+| `resources/lang/ae/new-messages.php` | `Out_For_Delivery` | خرج للتوصيل |
+| `resources/lang/ae/new-messages.php` | `Out_for_Delivery` | خرج للتوصيل |
+| `resources/lang/ae/new-messages.php` | `Out_for_delivery` | خرج للتوصيل |
+| `resources/lang/ae/new-messages.php` | `Out_of_Stock` | نفدت الكمية |
+| `resources/lang/ae/new-messages.php` | `Paid` | مدفوع |
+| `resources/lang/ae/new-messages.php` | `Paid_by` | مدفوع بواسطة |
+| `resources/lang/ae/new-messages.php` | `Paid_By_Wallet` | مدفوع من المحفظة |
+| `resources/lang/ae/new-messages.php` | `Paid_by_Wallet` | مدفوع من المحفظة |
+| `resources/lang/ae/new-messages.php` | `Partially_Paid` | مدفوع جزئيًا |
+| `resources/lang/ae/new-messages.php` | `password_must_be_8+_chars_with_upper,_lower,_number_&_symbol` | يجب أن تتكون كلمة المرور من 8 أحرف على الأقل، وتشمل حرفًا إنجليزيًا كبيرًا وحرفًا صغيرًا ورقمًا ورمزًا |
+| `resources/lang/ae/new-messages.php` | `Payment_Note` | ملاحظة الدفع |
+| `resources/lang/ae/new-messages.php` | `Pay_Offline` | تحويل بنكي أو دفع يدوي |
+| `resources/lang/ae/new-messages.php` | `Pay_offline` | تحويل بنكي أو دفع يدوي |
+| `resources/lang/ae/new-messages.php` | `Pay_Via_Online` | الدفع الإلكتروني |
+| `resources/lang/ae/new-messages.php` | `Pay_via_online` | الدفع الإلكتروني |
+| `resources/lang/ae/new-messages.php` | `Pay_via_Wallet` | الدفع من المحفظة |
+| `resources/lang/ae/new-messages.php` | `Pending` | قيد الانتظار |
+| `resources/lang/ae/new-messages.php` | `phone_image` | صورة الجوال |
+| `resources/lang/ae/new-messages.php` | `Physical` | عادي |
+| `resources/lang/ae/new-messages.php` | `pick_a_segment_to_see_exactly_which_home_sections_that_shopper_gets_and_why` | اختر فئة لترى أقسام الصفحة الرئيسية التي تظهر لها وسبب ظهورها. |
+| `resources/lang/ae/new-messages.php` | `Please_login_to_see_notifications` | سجّل الدخول لعرض الإشعارات |
+| `resources/lang/ae/new-messages.php` | `please_remove_all_items_from_this_shop` | يرجى إزالة جميع منتجات هذا المتجر |
+| `resources/lang/ae/new-messages.php` | `please_select_a_payment_method` | يرجى اختيار طريقة الدفع |
+| `resources/lang/ae/new-messages.php` | `Poor` | ضعيف |
+| `resources/lang/ae/new-messages.php` | `preview_as_a_kind_of_shopper` | معاينة كفئة من العملاء |
+| `resources/lang/ae/new-messages.php` | `preview_as_of` | معاينة بتاريخ |
+| `resources/lang/ae/new-messages.php` | `preview_ended` | انتهت المعاينة |
+| `resources/lang/ae/new-messages.php` | `Previous` | السابق |
+| `resources/lang/ae/new-messages.php` | `Processing` | قيد التجهيز |
+| `resources/lang/ae/new-messages.php` | `Product_not_found` | المنتج غير موجود |
+| `resources/lang/ae/new-messages.php` | `Product_Price` | سعر المنتج |
+| `resources/lang/ae/new-messages.php` | `Profile_Info` | الملف الشخصي |
+| `resources/lang/ae/new-messages.php` | `published_versions_cannot_be_edited_duplicate_it_to_a_draft_first` | لا يمكن تعديل نسخة منشورة. انسخها إلى مسودة أولًا. |
+| `resources/lang/ae/new-messages.php` | `publishing_and_versions` | النشر والنسخ |
+| `resources/lang/ae/new-messages.php` | `Purchase_Complete` | اكتمل الشراء |
+| `resources/lang/ae/new-messages.php` | `purchase_complete` | اكتمل الشراء |
+| `resources/lang/ae/new-messages.php` | `Recently_Viewed` | شاهدته مؤخرًا |
+| `resources/lang/ae/new-messages.php` | `recently_viewed` | شاهدته مؤخرًا |
+| `resources/lang/ae/new-messages.php` | `recommended_products` | منتجات موصى بها |
+| `resources/lang/ae/new-messages.php` | `Refer_&_Earn` | ادعُ واربح |
+| `resources/lang/ae/new-messages.php` | `Refund_Details` | تفاصيل الاسترداد |
+| `resources/lang/ae/new-messages.php` | `Refund_reason` | سبب الاسترداد |
+| `resources/lang/ae/new-messages.php` | `refund_reason_is_required` | سبب الاسترداد مطلوب |
+| `resources/lang/ae/new-messages.php` | `Returned` | مُرتجع |
+| `resources/lang/ae/new-messages.php` | `Return_order_amount_by_admin` | مبلغ طلب أعادته الإدارة |
+| `resources/lang/ae/new-messages.php` | `return_order_amount_by_admin` | مبلغ طلب أعادته الإدارة |
+| `resources/lang/ae/new-messages.php` | `running_experiments` | التجارب الجارية |
+| `resources/lang/ae/new-messages.php` | `Search_by_name` | ابحث بالاسم |
+| `resources/lang/ae/new-messages.php` | `search_sections` | ابحث في الأقسام |
+| `resources/lang/ae/new-messages.php` | `See_less` | عرض أقل |
+| `resources/lang/ae/new-messages.php` | `Select_category` | اختر القسم |
+| `resources/lang/ae/new-messages.php` | `Select_Your_Country` | اختر الدولة |
+| `resources/lang/ae/new-messages.php` | `SEO_section_` | قسم تحسين محركات البحث |
+| `resources/lang/ae/new-messages.php` | `server_readiness` | جاهزية الخادم |
+| `resources/lang/ae/new-messages.php` | `shipping_Not_Available` | الشحن غير متاح |
+| `resources/lang/ae/new-messages.php` | `Shopping_Cart` | سلة التسوق |
+| `resources/lang/ae/new-messages.php` | `Shopping_cart` | سلة التسوق |
+| `resources/lang/ae/new-messages.php` | `Shop_Address` | عنوان المتجر |
+| `resources/lang/ae/new-messages.php` | `shop_by_category` | تسوّق حسب القسم |
+| `resources/lang/ae/new-messages.php` | `Shop_name` | اسم المتجر |
+| `resources/lang/ae/new-messages.php` | `shown` | ظاهر |
+| `resources/lang/ae/new-messages.php` | `show_a_qr_code` | إظهار رمز QR |
+| `resources/lang/ae/new-messages.php` | `show_the_brand_logo` | إظهار شعار العلامة |
+| `resources/lang/ae/new-messages.php` | `Sidebar_Banner` | بانر الشريط الجانبي |
+| `resources/lang/ae/new-messages.php` | `Sign_Up` | إنشاء حساب |
+| `resources/lang/ae/new-messages.php` | `Sign_up` | إنشاء حساب |
+| `resources/lang/ae/new-messages.php` | `Sl` | م |
+| `resources/lang/ae/new-messages.php` | `Is_It_You` | هل هذا أنت؟ |
+| `resources/lang/ae/new-messages.php` | `it_looks_like_the_email` | يبدو أن البريد الإلكتروني |
+| `resources/lang/ae/new-messages.php` | `you_entered_has_already_been_used_and_has_an_existing_account` | الذي أدخلته مستخدم من قبل وله حساب قائم |
+| `resources/lang/ae/new-messages.php` | `It’s_Me` | نعم، هذا أنا |
+| `resources/lang/ae/new-messages.php` | `Sorry_no_data_found_related_to_your_search` | عذرًا، لا توجد نتائج تطابق بحثك |
+| `resources/lang/ae/new-messages.php` | `sort_by_latest` | الأحدث أولًا |
+| `resources/lang/ae/new-messages.php` | `Sort_by_oldest` | الأقدم أولًا |
+| `resources/lang/ae/new-messages.php` | `sort_by_oldest` | الأقدم أولًا |
+| `resources/lang/ae/new-messages.php` | `Street_address,_house_number,_etc.` | الشارع ورقم المبنى |
+| `resources/lang/ae/new-messages.php` | `Submit_a_review` | إضافة تقييم |
+| `resources/lang/ae/new-messages.php` | `sub_categories` | الأقسام الفرعية |
+| `resources/lang/ae/new-messages.php` | `Tax_fee` | الضريبة |
+| `resources/lang/ae/new-messages.php` | `Thanks_for_the_purchase` | شكرًا لتسوّقك معنا |
+| `resources/lang/ae/new-messages.php` | `Thank_You_For_Your_Purchase!` | شكرًا لتسوّقك معنا! |
+| `resources/lang/ae/new-messages.php` | `Theme_Banner` | بانر التصميم |
+| `resources/lang/ae/new-messages.php` | `Theme_Builder` | استوديو الثيم |
+| `resources/lang/ae/new-messages.php` | `theme_image` | صورة التصميم |
+| `resources/lang/ae/new-messages.php` | `Theme_Images` | صور التصميم |
+| `resources/lang/ae/new-messages.php` | `Theme_Management` | تصميم المتجر |
+| `resources/lang/ae/new-messages.php` | `no_theme_the_built_in_pages_are_shown` | لا يوجد تصميم: تُعرض الصفحات الافتراضية |
+| `resources/lang/ae/new-messages.php` | `theme_version_not_found` | لم نجد نسخة التصميم |
+| `resources/lang/ae/new-messages.php` | `theme_version_published_successfully` | نُشرت نسخة التصميم |
+| `resources/lang/ae/new-messages.php` | `there_is_no_FAQs` | لا توجد أسئلة بعد |
+| `resources/lang/ae/new-messages.php` | `the_page_and_version_tables_are_migrated` | جداول الصفحات والنسخ جاهزة |
+| `resources/lang/ae/new-messages.php` | `the_scheduler_is_running` | الجدولة التلقائية تعمل |
+| `resources/lang/ae/new-messages.php` | `the_website_and_the_app_both_show_this_page` | تظهر هذه الصفحة في الموقع والتطبيق |
+| `resources/lang/ae/new-messages.php` | `this_section_could_not_be_added_the_version_may_be_published` | تعذّرت إضافة القسم، وقد تكون النسخة منشورة. |
+| `resources/lang/ae/new-messages.php` | `title_leave_empty_for_the_brand_name` | العنوان (اتركه فارغًا لاسم العلامة) |
+| `resources/lang/ae/new-messages.php` | `Top_Side_Banner` | بانر جانبي علوي |
+| `resources/lang/ae/new-messages.php` | `Total_Item_Price` | إجمالي المنتجات |
+| `resources/lang/ae/new-messages.php` | `Total_Payable` | المبلغ المستحق |
+| `resources/lang/ae/new-messages.php` | `Total_price` | الإجمالي |
+| `resources/lang/ae/new-messages.php` | `Track` | تتبّع |
+| `resources/lang/ae/new-messages.php` | `Track_Order` | تتبّع الطلب |
+| `resources/lang/ae/new-messages.php` | `transaction_yet` | معاملات بعد |
+| `resources/lang/ae/new-messages.php` | `Trending` | الأكثر رواجًا |
+| `resources/lang/ae/new-messages.php` | `unknown_section_type` | نوع قسم غير معروف |
+| `resources/lang/ae/new-messages.php` | `Unpaid` | غير مدفوع |
+| `resources/lang/ae/new-messages.php` | `Update_Cart` | تحديث السلة |
+| `resources/lang/ae/new-messages.php` | `update_review` | تعديل التقييم |
+| `resources/lang/ae/new-messages.php` | `upload_an_image` | رفع صورة |
+| `resources/lang/ae/new-messages.php` | `upload_logos_favicons_and_backgrounds_then_paste_the_url_into_a_theme_setting` | ارفع الشعارات وأيقونات الموقع والخلفيات، ثم الصق رابطها في حقل الصورة |
+| `resources/lang/ae/new-messages.php` | `Variation` | النوع |
+| `resources/lang/ae/new-messages.php` | `View_More` | عرض المزيد |
+| `resources/lang/ae/new-messages.php` | `Want_to_order_the_same_items_again` | هل تريد طلب المنتجات نفسها مرة أخرى؟ |
+| `resources/lang/ae/new-messages.php` | `website_only` | الموقع فقط |
+| `resources/lang/ae/new-messages.php` | `We_have_received_your_order_and_will_ship_it_shortly.` | استلمنا طلبك وسنشحنه قريبًا. |
+| `resources/lang/ae/new-messages.php` | `what_is_dressing_the_home_page` | ما يؤثر في الصفحة الرئيسية الآن |
+| `resources/lang/ae/new-messages.php` | `Your_Order_ID` | رقم طلبك |
+| `resources/lang/ae/new-messages.php` | `You_do_not_have_any` | لا توجد لديك أي |
+| `resources/lang/ae/new-messages.php` | `you_do_not_have_permission_to_view_a_theme` | ليست لديك صلاحية عرض التصميم |
+| `resources/lang/ae/new-messages.php` | `Zip_/_Postal_code` | الرمز البريدي |
+| `resources/lang/ae/new-messages.php` | `Zip_code` | الرمز البريدي |
+| `resources/lang/ae/new-messages.php` | `second_image_optional` | الصورة الثانية (اختيارية) |
+| `resources/lang/ae/new-messages.php` | `third_image_optional` | الصورة الثالثة (اختيارية) |
+| `resources/lang/ae/new-messages.php` | `no_link` | بدون رابط |
+| `resources/lang/ae/new-messages.php` | `a_list_page` | صفحة قائمة |
+| `resources/lang/ae/new-messages.php` | `a_page_you_composed` | صفحة من تصميمك |
+| `resources/lang/ae/new-messages.php` | `search_results` | نتائج البحث |
+| `resources/lang/ae/new-messages.php` | `another_address` | رابط آخر |
+| `resources/lang/ae/new-messages.php` | `flash_deal_products` | منتجات العروض الخاطفة |
+| `resources/lang/ae/new-messages.php` | `Thank_You_for_Your_Purchase!` | شكرًا لتسوّقك معنا! |
+| `resources/lang/ae/new-messages.php` | `We_have_received_your_order_and_will_process_it_shortly.` | استلمنا طلبك وسنبدأ تجهيزه قريبًا. |
+| `resources/lang/ae/new-messages.php` | `You_can_track_your_order_at_any_time_using_your_order_details.` | يمكنك تتبّع طلبك في أي وقت من تفاصيل الطلب. |
+| `resources/lang/ae/new-messages.php` | `tab_label` | اسم التبويب |
+| `resources/lang/ae/new-messages.php` | `tile_shape` | شكل البطاقات |
+| `resources/lang/ae/new-messages.php` | `label_leave_empty_to_build_it_from_the_range` | النص (اتركه فارغًا ليُكتب من النطاق) |
+| `resources/lang/ae/new-messages.php` | `to_leave_empty_for_no_ceiling` | إلى (اتركه فارغًا بلا حد أعلى) |
+| `resources/lang/ae/new-messages.php` | `swipe_row_height` | ارتفاع صف السحب |
+| `resources/lang/ae/new-messages.php` | `you_do_not_have_permission_to_edit_a_theme` | ليست لديك صلاحية تعديل التصميم |
+| `resources/lang/ae/new-messages.php` | `that_theme_version_was_not_found` | لم نجد نسخة التصميم هذه |
+| `resources/lang/ae/new-messages.php` | `the_theme_was_copied_as_a_draft_of_that_market` | نُسخ التصميم كمسودة لذلك المتجر |
+| `resources/lang/ae/new-messages.php` | `theme_imported_successfully` | استُورد ملف التصميم كمسودة |
+| `resources/lang/ae/new-messages.php` | `theme_not_found` | لم نجد التصميم |
+| `resources/lang/ae/new-messages.php` | `you_do_not_have_permission_to_publish_a_theme` | ليست لديك صلاحية نشر التصميم |
+| `resources/lang/ae/new-messages.php` | `this_section_is_limited_to_a_channel_that_does_not_render_themes_yet` | هذا القسم مخصص لقناة لا تعرض تصميم المتجر بعد |
+| `resources/lang/ae/new-messages.php` | `no_categories_found` | لا توجد أقسام |
+| `resources/lang/ae/new-messages.php` | `Any_query` | لديك استفسار؟ |
+| `resources/lang/ae/new-messages.php` | `Blog_Details` | تفاصيل المقال |
+| `resources/lang/ae/new-messages.php` | `Greetings` | مرحبًا |
+| `resources/lang/ae/new-messages.php` | `If_you_want_to_add_fund_to_your_wallet_then_click_add_fund_button` | لإضافة رصيد إلى محفظتك اضغط على زر إضافة رصيد |
+| `resources/lang/ae/new-messages.php` | `No_categories_found` | لا توجد أقسام |
+| `resources/lang/ae/new-messages.php` | `OTP_Verification` | التحقق بالرمز |
+| `resources/lang/ae/new-messages.php` | `Resend_OTP` | إعادة إرسال الرمز |
+| `resources/lang/ae/new-messages.php` | `already_have_store` | لديك متجر بالفعل؟ |
+| `resources/lang/ae/new-messages.php` | `guest_User` | زائر |
+| `resources/lang/ae/new-messages.php` | `item_removed` | أُزيل المنتج |
+| `resources/lang/ae/new-messages.php` | `payment_none` | غير مدفوع |
+| `resources/lang/ae/new-messages.php` | `very_good` | جيد جدًا |
+| `resources/lang/ae/new-messages.php` | `you_do_not_have_any` | لا توجد لديك أي |
 | `resources/lang/ae/new-messages.php` | `reduce_motion` | تقليل الحركة |
 | `resources/lang/ae/new-messages.php` | `main_menu` | القائمة الرئيسية |
 | `resources/lang/ae/new-messages.php` | `look_and_motion` | المظهر والحركة |
-| `resources/lang/ae/new-messages.php` | `look_group_preset` | الأنماط الجاهزة |
 | `resources/lang/ae/new-messages.php` | `look_group_colors` | الألوان |
 | `resources/lang/ae/new-messages.php` | `look_group_typography` | الخطوط |
 | `resources/lang/ae/new-messages.php` | `look_group_layout` | التخطيط والمسافات |
@@ -1894,16 +2724,6 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `look_option_dots` | نقاط |
 | `resources/lang/ae/new-messages.php` | `look_option_shimmer` | لمعان |
 | `resources/lang/ae/new-messages.php` | `look_option_pulse` | نبض |
-| `resources/lang/ae/new-messages.php` | `lavkoo_signature_glass` | لافكو سيجنتشر جلاس |
-| `resources/lang/ae/new-messages.php` | `pure_ivory` | العاجي النقي |
-| `resources/lang/ae/new-messages.php` | `forest` | الغابة |
-| `resources/lang/ae/new-messages.php` | `soft_beauty` | الجمال الهادئ |
-| `resources/lang/ae/new-messages.php` | `celebration` | الاحتفال |
-| `resources/lang/ae/new-messages.php` | `clear_illuminated_glass_over_warm_ivory_and_deep_green` | زجاج شفاف مضيء فوق العاجي الدافئ والأخضر العميق |
-| `resources/lang/ae/new-messages.php` | `quiet_ivory_surfaces_with_almost_no_glass` | أسطح عاجية هادئة وزجاج قليل جدًا |
-| `resources/lang/ae/new-messages.php` | `deep_green_scenes_with_ivory_type` | مشاهد خضراء عميقة بنصوص عاجية |
-| `resources/lang/ae/new-messages.php` | `sage_and_dusty_rose_with_rounder_shapes` | درجات الأخضر والوردي الهادئ بأشكال أكثر استدارة |
-| `resources/lang/ae/new-messages.php` | `champagne_light_for_ramadan_eid_national_and_shopping_days` | إضاءة شمبانية لرمضان والعيد والمناسبات الوطنية ومواسم التسوق |
 | `resources/lang/ae/new-messages.php` | `redo` | إعادة |
 | `resources/lang/ae/new-messages.php` | `undo_and_redo` | التراجع والإعادة |
 | `resources/lang/ae/new-messages.php` | `preview_light_or_dark` | معاينة الوضع الفاتح أو الداكن |
@@ -1912,7 +2732,6 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `move_down` | نقل للأسفل |
 | `resources/lang/ae/new-messages.php` | `reset_to_default` | إعادة إلى الافتراضي |
 | `resources/lang/ae/new-messages.php` | `reset_this_group` | إعادة هذه المجموعة إلى الافتراضي |
-| `resources/lang/ae/new-messages.php` | `reset_to_inherited` | العودة إلى الهوية العامة الموروثة |
 | `resources/lang/ae/new-messages.php` | `copy_section_to_market` | نسخ القسم إلى سوق… |
 | `resources/lang/ae/new-messages.php` | `add_a_section_after_this_one` | إضافة قسم بعد هذا القسم |
 | `resources/lang/ae/new-messages.php` | `empty_slot_only_you_see_this` | لا يظهر للزوار بعد، أكمل إعداداته |
@@ -1920,12 +2739,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `app_only` | التطبيق فقط |
 | `resources/lang/ae/new-messages.php` | `values_changed_here_reach_the_customer_app_and_leave_the_website_as_it_is` | ما تغيّره هنا يصل إلى تطبيق العميل فقط ولا يغيّر الموقع |
 | `resources/lang/ae/new-messages.php` | `where_the_change_applies` | أين يُطبَّق التغيير |
-| `resources/lang/ae/new-messages.php` | `theme_engine` | محرك الثيم |
 | `resources/lang/ae/new-messages.php` | `signature` | لافكو سيجنتشر |
-| `resources/lang/ae/new-messages.php` | `classic` | الكلاسيكي |
-| `resources/lang/ae/new-messages.php` | `choosing_a_preset_changes_this_draft_only` | اختيار نمط يغيّر هذه المسودة فقط ولا ينشر شيئًا |
-| `resources/lang/ae/new-messages.php` | `the_classic_theme_stays_exactly_as_customers_know_it` | يبقى الثيم الكلاسيكي كما يعرفه العملاء تمامًا |
-| `resources/lang/ae/new-messages.php` | `the_changes_you_made_to_the_look_will_be_replaced_you_can_undo_this` | ستُستبدل تعديلاتك على المظهر بهذا النمط. يمكنك التراجع بعد ذلك. |
 | `resources/lang/ae/new-messages.php` | `this_market_inherits_its_look_from_the_global_brand` | يرث هذا السوق مظهره من الهوية العامة. أي قيمة تغيّرها هنا تخص هذا السوق وحده. |
 | `resources/lang/ae/new-messages.php` | `palette` | لوحة الألوان |
 | `resources/lang/ae/new-messages.php` | `some_text_is_hard_to_read_publishing_waits_for_this` | بعض النصوص صعبة القراءة، ولن يتم النشر قبل إصلاحها |
@@ -1956,10 +2770,887 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `that_version_belongs_to_no_theme` | هذه النسخة لا تتبع أي ثيم |
 | `resources/lang/ae/new-messages.php` | `that_theme_already_belongs_to_that_market` | هذا الثيم يتبع تلك السوق بالفعل |
 | `resources/lang/ae/new-messages.php` | `the_colours_sizes_and_widths_of_this_version_are_chosen_in_theme_studio` | ألوان هذه النسخة وأحجامها وعروضها يحددها استوديو الثيم |
+| `resources/lang/ae/new-messages.php` | `Pay_Due_Bill` | ادفع المبلغ المتبقي |
+| `resources/lang/ae/new-messages.php` | `Pay_Due` | ادفع المتبقي |
+| `resources/lang/ae/new-messages.php` | `Your_deliveryman_is_coming` | المندوب في الطريق إليك |
+| `resources/lang/ae/new-messages.php` | `Order_has_been_canceled` | أُلغي الطلب |
+| `resources/lang/ae/new-messages.php` | `Order_Has_been_canceled` | أُلغي الطلب |
+| `resources/lang/ae/new-messages.php` | `Order_has_been_returned` | أُعيد الطلب |
+| `resources/lang/ae/new-messages.php` | `Order_processing_failed` | تعذّر تنفيذ الطلب |
+| `resources/lang/ae/new-messages.php` | `Didn\'t_receive_the_code?` | لم يصلك الرمز؟ |
+| `resources/lang/ae/new-messages.php` | `We’ve_sent_a_verification_code_to_` | أرسلنا رمز التحقق إلى  |
+| `resources/lang/ae/new-messages.php` | `&_your_OTP_will_be_expired_within_2min.` | وتنتهي صلاحية الرمز خلال دقيقتين. |
+| `resources/lang/ae/new-messages.php` | `change_your_password_in_two_easy_steps.` | غيّر كلمة المرور في خطوتين سهلتين. |
+| `resources/lang/ae/new-messages.php` | `please_provide_valid_password.` | أدخل كلمة مرور صالحة. |
+| `resources/lang/ae/new-messages.php` | `We_could_not_find_what_you_are_looking_for.` | لم نعثر على ما تبحث عنه. |
+| `resources/lang/ae/new-messages.php` | `Try_a_different_approach_or_keyword.` | جرّب كلمة بحث أخرى. |
+| `resources/lang/ae/new-messages.php` | `Phone_not_verified.` | رقم الهاتف غير موثّق. |
+| `resources/lang/ae/new-messages.php` | `Email_not_verified.` | البريد الإلكتروني غير موثّق. |
+| `resources/lang/ae/new-messages.php` | `verification_Successfully_Done!` | تم التحقق بنجاح! |
+| `resources/lang/ae/new-messages.php` | `Order_placed_&_Account_Created_Successfully` | تم استلام طلبك وإنشاء حسابك بنجاح |
+| `resources/lang/ae/new-messages.php` | `Order_Placed_&_Account_Created_Successfully` | تم استلام طلبك وإنشاء حسابك بنجاح |
+| `resources/lang/ae/new-messages.php` | `Your_Order_Has_been_placed_successfully,_and_your_account_has_been_created_using_your_information.` | تم استلام طلبك بنجاح، وأُنشئ حسابك بالبيانات التي أدخلتها. |
+| `resources/lang/ae/new-messages.php` | `We_have_emailed_your_order_details_for_your_reference.` | أرسلنا تفاصيل الطلب إلى بريدك الإلكتروني. |
+| `resources/lang/ae/new-messages.php` | `You_can_now_log_in_anytime_to_track_your_order_and_manage_your_purchase_easily.` | يمكنك تسجيل الدخول في أي وقت لتتبّع طلبك وإدارة مشترياتك. |
+| `resources/lang/ae/new-messages.php` | `your_order_is_being_processed_and_will_be_completed.` | طلبك قيد التجهيز. |
+| `resources/lang/ae/new-messages.php` | `You_will_receive_an_email_confirmation_when_your_order_is_placed.` | ستصلك رسالة تأكيد عبر البريد الإلكتروني. |
+| `resources/lang/ae/new-messages.php` | `payment_methods_are_not_available_at_this_time.` | طرق الدفع غير متاحة حاليًا. |
+| `resources/lang/ae/new-messages.php` | `we_apologize_for_any_inconvenience.` | نعتذر عن أي إزعاج. |
+| `resources/lang/ae/new-messages.php` | `Feel_free_to_call_or_mail_Us.` | تواصل معنا بالهاتف أو البريد الإلكتروني. |
+| `resources/lang/ae/new-messages.php` | `Feel_free_to_call_Us.` | اتصل بنا. |
+| `resources/lang/ae/new-messages.php` | `Feel_free_to_mail_Us.` | راسلنا عبر البريد الإلكتروني. |
+| `resources/lang/ae/new-messages.php` | `this_page_has_no_content_yet` | لا يوجد محتوى في هذه الصفحة بعد |
+| `resources/lang/ae/new-messages.php` | `Review_Comment` | نص التقييم |
+| `resources/lang/ae/new-messages.php` | `Vendor_Reply` | رد البائع |
+| `resources/lang/ae/new-messages.php` | `Req._Refund` | طلب استرداد |
+| `resources/lang/ae/new-messages.php` | `create_your_own_store.` | أنشئ متجرك. |
+| `resources/lang/ae/new-messages.php` | `as_the_referral_code_while_sign_up_into.` | رمز دعوة عند التسجيل في. |
+| `resources/lang/ae/new-messages.php` | `Please_select_an_option_to_pay_the_rest_of_the_amount` | اختر طريقة لدفع بقية المبلغ |
+| `resources/lang/ae/new-messages.php` | `Cash_on_Delivery_(_Due)_` | الدفع عند الاستلام (المتبقي)  |
+| `resources/lang/ae/new-messages.php` | `address_type_home` | المنزل |
+| `resources/lang/ae/new-messages.php` | `products_counted` | منتج |
+| `resources/lang/ae/new-messages.php` | `reset_the_whole_look` | إعادة المظهر إلى الأصل |
+| `resources/lang/ae/new-messages.php` | `every_change_made_to_the_look_of_this_draft_will_go_you_can_undo_this` | ستُزال كل التعديلات على مظهر هذه المسودة، ويمكنك التراجع عن ذلك. |
+| `resources/lang/ae/new-messages.php` | `look_hero_height_mobile` | ارتفاع البانر الرئيسي على الجوال |
+| `resources/lang/ae/new-messages.php` | `start_the_design_of_this_storefront_first` | ابدأ تصميم هذا المتجر أولًا |
+| `resources/lang/ae/new-messages.php` | `that_page_name_is_already_taken_or_cannot_be_used` | اسم الصفحة مستخدم أو غير مسموح به |
+| `resources/lang/ae/new-messages.php` | `page_created_successfully` | تم إنشاء الصفحة |
+| `resources/lang/ae/new-messages.php` | `page_updated_successfully` | تم تحديث الصفحة |
+| `resources/lang/ae/new-messages.php` | `page_deleted_successfully` | تم حذف الصفحة |
+| `resources/lang/ae/new-messages.php` | `a_built_in_page_cannot_be_turned_off` | لا يمكن إيقاف صفحة أساسية |
+| `resources/lang/ae/new-messages.php` | `a_built_in_page_cannot_be_deleted` | لا يمكن حذف صفحة أساسية |
+| `resources/lang/ae/new-messages.php` | `this_block_could_not_be_added_check_the_type_and_that_the_version_is_a_draft` | تعذّرت إضافة العنصر. تأكد من نوعه ومن أن النسخة مسودة. |
+| `resources/lang/ae/new-messages.php` | `this_block_could_not_be_duplicated` | تعذّر تكرار العنصر |
+| `resources/lang/ae/new-messages.php` | `no_file_was_uploaded` | لم يُرفع أي ملف |
+| `resources/lang/ae/new-messages.php` | `previewing_draft_on_the_storefront` | أنت تعاين مسودة على المتجر |
+| `resources/lang/ae/new-messages.php` | `this_storefront_already_has_its_design` | لهذا المتجر تصميمه بالفعل |
+| `resources/lang/ae/new-messages.php` | `the_design_is_ready_to_edit_and_nothing_is_live_until_you_publish_it` | التصميم جاهز للتعديل، ولن يظهر للعملاء شيء قبل النشر. |
+| `resources/lang/ae/new-messages.php` | `design_files` | ملفات التصميم |
+| `resources/lang/ae/new-messages.php` | `an_imported_file_becomes_a_new_draft_and_what_customers_see_stays_as_it_is_until_you_publish_it` | يصبح الملف المستورد مسودة جديدة، ويبقى ما يراه العملاء كما هو حتى تنشرها. |
+| `resources/lang/ae/new-messages.php` | `this_design_is_not_live_yet` | هذا التصميم غير منشور بعد |
+| `resources/lang/ae/new-messages.php` | `publish_this_version_to_show_its_sections_and_colours_to_customers` | انشر هذه النسخة لتظهر أقسامها وألوانها للعملاء |
+| `resources/lang/ae/new-messages.php` | `design_file` | ملف التصميم |
+| `resources/lang/ae/new-messages.php` | `import_a_design_file` | استيراد ملف تصميم |
+| `resources/lang/ae/new-messages.php` | `download_an_example_file` | تنزيل ملف نموذجي |
+| `resources/lang/ae/new-messages.php` | `publishing_a_draft_keeps_the_version_before_it_so_you_can_always_restore_it` | عند نشر مسودة تُحفظ النسخة السابقة، ويمكنك استعادتها متى شئت. |
+| `resources/lang/ae/new-messages.php` | `old_themes_no_longer_used` | قوالب قديمة لم تعد مستخدمة |
+| `resources/lang/ae/new-messages.php` | `customers_see_none_of_these_you_can_save_one_to_a_file_or_delete_it` | لا يرى العملاء أيًا منها. يمكنك حفظ أي قالب في ملف أو حذفه. |
+| `resources/lang/ae/new-messages.php` | `design_of_the_store` | تصميم المتجر |
+| `resources/lang/ae/new-messages.php` | `not_published_yet` | غير منشور بعد |
+| `resources/lang/ae/new-messages.php` | `visible_to_customers_now` | ظاهر للعملاء الآن |
+| `resources/lang/ae/new-messages.php` | `this_storefront_has_no_design_of_its_own_yet` | لا يوجد لهذا المتجر تصميم خاص به بعد |
+| `resources/lang/ae/new-messages.php` | `start_the_design_of_this_storefront` | ابدأ تصميم هذا المتجر |
+| `resources/lang/ae/new-messages.php` | `the_design_each_storefront_shows` | التصميم الظاهر في كل متجر |
+| `resources/lang/ae/new-messages.php` | `the_design_of_the_default_storefront` | تصميم المتجر الافتراضي |
+| `resources/lang/ae/new-messages.php` | `its_own_design` | تصميمه الخاص |
+| `resources/lang/ae/new-messages.php` | `image_fit` | طريقة ملء الصورة للمساحة |
+| `resources/lang/ae/new-messages.php` | `focal_point` | النقطة التي تبقى ظاهرة دائمًا |
+| `resources/lang/ae/new-messages.php` | `drag_the_dot_onto_the_part_of_the_picture_that_must_stay_in_view` | اسحب النقطة إلى الجزء المهم من الصورة ليبقى ظاهرًا على كل الشاشات، أو حرّكها بمفاتيح الأسهم. |
+| `resources/lang/ae/new-messages.php` | `back_to_the_middle` | إعادة إلى المنتصف |
+| `resources/lang/ae/new-messages.php` | `logo_and_icon_of_the_store` | شعار المتجر وأيقونته |
+| `resources/lang/ae/new-messages.php` | `colours_fonts_sizes_and_motion_are_chosen_in_the_theme_builder` | تُختار الألوان والخطوط والمقاسات والحركة من استوديو الثيم. |
+| `resources/lang/ae/new-messages.php` | `the_logo_the_website_and_the_app_show` | الشعار الذي يظهر في الموقع والتطبيق |
+| `resources/lang/ae/new-messages.php` | `App_Builder_Media` | الصور |
+| `resources/lang/ae/new-messages.php` | `the_image_table_has_not_been_migrated_yet` | جدول الصور غير موجود بعد، ويجب تشغيل الترحيل الخاص به أولًا. |
+| `resources/lang/ae/new-messages.php` | `create_a_theme_before_uploading_images` | ابدأ تصميم المتجر قبل رفع الصور |
+| `resources/lang/ae/new-messages.php` | `no_images_uploaded_yet_upload_one_and_its_url_works_in_every_image_field` | لا توجد صور بعد. ارفع صورة ليعمل رابطها في كل حقول الصور. |
+| `resources/lang/ae/new-messages.php` | `App_Builder_Sections` | الأقسام |
+| `resources/lang/ae/new-messages.php` | `App_Builder_Pages` | الصفحات |
+| `resources/lang/ae/new-messages.php` | `the_pages_table_has_not_been_migrated_yet_run_php_artisan_migrate_to_manage_pages` | جدول الصفحات غير موجود بعد، ويجب تشغيل الترحيل الخاص به أولًا. |
+| `resources/lang/ae/new-messages.php` | `create_a_theme_before_adding_pages` | ابدأ تصميم المتجر قبل إضافة الصفحات |
+| `resources/lang/ae/new-messages.php` | `delete_this_page_and_its_sections` | حذف الصفحة وأقسامها |
+| `resources/lang/ae/new-messages.php` | `no_pages_yet` | لا توجد صفحات بعد |
+| `resources/lang/ae/new-messages.php` | `all_good` | كل شيء سليم |
+| `resources/lang/ae/new-messages.php` | `nothing_is_quietly_wrong` | لا توجد مشكلات خفية |
+| `resources/lang/ae/new-messages.php` | `every_check_passed` | نجحت كل الفحوصات |
+| `resources/lang/ae/new-messages.php` | `no_campaign_is_dressing_the_page` | لا توجد حملة تغيّر الصفحة الآن |
+| `resources/lang/ae/new-messages.php` | `back_to_now` | العودة إلى الآن |
+| `resources/lang/ae/new-messages.php` | `because_` | لأن  |
+| `resources/lang/ae/new-messages.php` | `analytics_is_collecting_and_rolling_up` | التحليلات تجمع البيانات |
+| `resources/lang/ae/new-messages.php` | `look_option_cover` | ملء المساحة |
+| `resources/lang/ae/new-messages.php` | `look_option_contain` | الصورة كاملة |
+| `resources/lang/ae/new-messages.php` | `look_option_section` | حسب القسم |
+| `resources/lang/ae/new-messages.php` | `look_option_cards` | بطاقات |
+| `resources/lang/ae/new-messages.php` | `look_option_chips` | شرائح |
+| `resources/lang/ae/new-messages.php` | `look_option_featured` | مميزة |
+| `resources/lang/ae/new-messages.php` | `look_option_best_selling` | الأكثر مبيعًا |
+| `resources/lang/ae/new-messages.php` | `look_option_new_arrival` | وصل حديثًا |
+| `resources/lang/ae/new-messages.php` | `look_option_top_rated` | الأعلى تقييمًا |
+| `resources/lang/ae/new-messages.php` | `look_option_category` | قسم محدد |
+| `resources/lang/ae/new-messages.php` | `look_option_manual` | اختيار يدوي |
+| `resources/lang/ae/new-messages.php` | `look_option_collection` | مجموعة |
+| `resources/lang/ae/new-messages.php` | `look_option_rail` | صف متحرك |
+| `resources/lang/ae/new-messages.php` | `look_option_grid` | شبكة |
+| `resources/lang/ae/new-messages.php` | `look_option_carousel` | عرض دوّار |
+| `resources/lang/ae/new-messages.php` | `look_option_spotlight` | منتج بارز |
+| `resources/lang/ae/new-messages.php` | `look_option_list` | قائمة |
+| `resources/lang/ae/new-messages.php` | `look_option_overlap` | متداخل |
+| `resources/lang/ae/new-messages.php` | `look_option_swipe` | سحب |
+| `resources/lang/ae/new-messages.php` | `look_option_wide` | عريض |
+| `resources/lang/ae/new-messages.php` | `look_option_auto` | تلقائي |
+| `resources/lang/ae/new-messages.php` | `look_option_mosaic` | فسيفساء |
+| `resources/lang/ae/new-messages.php` | `look_option_strip` | شريط ممتد |
+| `resources/lang/ae/new-messages.php` | `look_option_split` | مقسوم |
+| `resources/lang/ae/new-messages.php` | `look_option_boxed` | داخل إطار |
+| `resources/lang/ae/new-messages.php` | `look_option_plain` | بسيط |
+| `resources/lang/ae/new-messages.php` | `look_option_marquee` | شريط متحرك |
+| `resources/lang/ae/new-messages.php` | `look_option_story` | قصة |
+| `resources/lang/ae/new-messages.php` | `look_option_banner` | بانر |
+| `resources/lang/ae/new-messages.php` | `look_option_card` | بطاقة |
+| `resources/lang/ae/new-messages.php` | `look_option_tickets` | قسائم |
+| `resources/lang/ae/new-messages.php` | `look_option_bubbles` | دوائر |
+| `resources/lang/ae/new-messages.php` | `look_option_storefront` | واجهة المتجر |
+| `resources/lang/ae/new-messages.php` | `look_option_logos` | شعارات |
+| `resources/lang/ae/new-messages.php` | `look_option_wall` | جدار |
+| `resources/lang/ae/new-messages.php` | `look_option_panel` | لوحة |
+| `resources/lang/ae/new-messages.php` | `look_option_two_column` | عمودان |
+| `resources/lang/ae/new-messages.php` | `look_option_ranked` | مرتّب بالأرقام |
+| `resources/lang/ae/new-messages.php` | `look_option_inline` | في سطر واحد |
+| `resources/lang/ae/new-messages.php` | `look_option_container` | بعرض الصفحة |
+| `resources/lang/ae/new-messages.php` | `look_option_full` | بعرض الشاشة |
+| `resources/lang/ae/new-messages.php` | `look_option_start` | البداية |
+| `resources/lang/ae/new-messages.php` | `look_option_center` | الوسط |
+| `resources/lang/ae/new-messages.php` | `look_option_end` | النهاية |
+| `resources/lang/ae/new-messages.php` | `look_option_small` | صغير |
+| `resources/lang/ae/new-messages.php` | `look_option_large` | كبير |
+| `resources/lang/ae/new-messages.php` | `look_option_shipping` | الشحن |
+| `resources/lang/ae/new-messages.php` | `look_option_authentic` | منتجات أصلية |
+| `resources/lang/ae/new-messages.php` | `look_option_returns` | الإرجاع |
+| `resources/lang/ae/new-messages.php` | `look_option_support` | الدعم |
+| `resources/lang/ae/new-messages.php` | `look_option_gift` | هدية |
+| `resources/lang/ae/new-messages.php` | `look_option_secure` | دفع آمن |
+| `resources/lang/ae/new-messages.php` | `look_option_products` | المنتجات |
+| `resources/lang/ae/new-messages.php` | `look_option_brands` | العلامات التجارية |
+| `resources/lang/ae/new-messages.php` | `look_option_categories` | الأقسام |
+| `resources/lang/ae/new-messages.php` | `look_option_customers` | العملاء |
+| `resources/lang/ae/new-messages.php` | `look_option_orders` | الطلبات |
+| `resources/lang/ae/new-messages.php` | `look_option_custom` | مخصص |
+| `resources/lang/ks/messages.php` | `About_Us` | من نحن |
+| `resources/lang/ks/messages.php` | `Action` | الإجراء |
+| `resources/lang/ks/messages.php` | `Add_Fund_To_Wallet` | إضافة رصيد إلى المحفظة |
+| `resources/lang/ks/messages.php` | `Add_fund_by_admin` | رصيد أضافته الإدارة |
+| `resources/lang/ks/messages.php` | `Added_via_Payment_Method` | مضاف عبر طريقة الدفع |
+| `resources/lang/ks/messages.php` | `All_Shops` | جميع المتاجر |
+| `resources/lang/ks/messages.php` | `Alphabetical` | أبجديًا |
+| `resources/lang/ks/messages.php` | `Applied` | تم التطبيق |
+| `resources/lang/ks/messages.php` | `Are_you_sure` | هل أنت متأكد؟ |
+| `resources/lang/ks/messages.php` | `Artist` | الفنان |
+| `resources/lang/ks/messages.php` | `Back` | رجوع |
+| `resources/lang/ks/messages.php` | `Banner` | لافتة |
+| `resources/lang/ks/messages.php` | `Best_Selling` | الأكثر مبيعًا |
+| `resources/lang/ks/messages.php` | `Billing_Address` | عنوان الفاتورة |
+| `resources/lang/ks/messages.php` | `Billing_address` | عنوان الفاتورة |
+| `resources/lang/ks/messages.php` | `Blog` | المدونة |
+| `resources/lang/ks/messages.php` | `Blogs` | المقالات |
+| `resources/lang/ks/messages.php` | `Bring_Change_Instruction` | تعليمات إحضار الباقي |
+| `resources/lang/ks/messages.php` | `Buy_now` | اشترِ الآن |
+| `resources/lang/ks/messages.php` | `Cash_on_Delivery` | الدفع عند الاستلام |
+| `resources/lang/ks/messages.php` | `Cash_on_delivery` | الدفع عند الاستلام |
+| `resources/lang/ks/messages.php` | `Categories` | الأقسام |
+| `resources/lang/ks/messages.php` | `Category` | القسم |
+| `resources/lang/ks/messages.php` | `Change` | تغيير |
+| `resources/lang/ks/messages.php` | `Change_Amount` | مبلغ الباقي |
+| `resources/lang/ks/messages.php` | `Chat_With_Delivery_Man` | محادثة المندوب |
+| `resources/lang/ks/messages.php` | `Chat_With_Vendor` | محادثة البائع |
+| `resources/lang/ks/messages.php` | `Chat_with_us_on_WhatsApp` | تواصل معنا عبر واتساب |
+| `resources/lang/ks/messages.php` | `Chat_with_vendor` | محادثة البائع |
+| `resources/lang/ks/messages.php` | `Check_Latest_Blogs` | اقرأ أحدث المقالات |
+| `resources/lang/ks/messages.php` | `Clearance_Sale` | تخفيضات التصفية |
+| `resources/lang/ks/messages.php` | `Click_to_upload` | اضغط للرفع |
+| `resources/lang/ks/messages.php` | `Continue_Shopping` | متابعة التسوق |
+| `resources/lang/ks/messages.php` | `Convert_point_to_wallet_money` | حوّل النقاط إلى رصيد في المحفظة |
+| `resources/lang/ks/messages.php` | `Converted_from_Loyalty_Point` | محوّل من نقاط الولاء |
+| `resources/lang/ks/messages.php` | `Country` | الدولة |
+| `resources/lang/ks/messages.php` | `Coupon_Discount` | خصم الكوبون |
+| `resources/lang/ks/messages.php` | `Coupon_discount` | خصم الكوبون |
+| `resources/lang/ks/messages.php` | `Coupons` | الكوبونات |
+| `resources/lang/ks/messages.php` | `Create_an_account_with_the_above_info` | إنشاء حساب بهذه البيانات |
+| `resources/lang/ks/messages.php` | `Creator` | المبدع |
+| `resources/lang/ks/messages.php` | `Credit` | إضافة |
+| `resources/lang/ks/messages.php` | `Currently_no_blog_available_in_this_section` | لا توجد مقالات في هذا القسم حاليًا |
+| `resources/lang/ks/messages.php` | `Customer_Info` | بيانات العميل |
+| `resources/lang/ks/messages.php` | `Customer_Information` | بيانات العميل |
+| `resources/lang/ks/messages.php` | `Customer_info` | بيانات العميل |
+| `resources/lang/ks/messages.php` | `Dashboard` | لوحة التحكم |
+| `resources/lang/ks/messages.php` | `Deal_of_the_day` | عرض اليوم |
+| `resources/lang/ks/messages.php` | `Debit` | خصم |
+| `resources/lang/ks/messages.php` | `Delivered` | تم التوصيل |
+| `resources/lang/ks/messages.php` | `Deliveryman` | المندوب |
+| `resources/lang/ks/messages.php` | `Detail_Description` | الوصف التفصيلي |
+| `resources/lang/ks/messages.php` | `Digital_Product` | منتج رقمي |
+| `resources/lang/ks/messages.php` | `Discount` | الخصم |
+| `resources/lang/ks/messages.php` | `Doe` | العلي |
+| `resources/lang/ks/messages.php` | `Due` | المتبقي |
+| `resources/lang/ks/messages.php` | `Due_Payment_For_Order` | دفع المبلغ المتبقي من الطلب |
+| `resources/lang/ks/messages.php` | `Earned_by_Referral` | من دعوة صديق |
+| `resources/lang/ks/messages.php` | `Earned_by_referral` | من دعوة صديق |
+| `resources/lang/ks/messages.php` | `Edited` | معدّل |
+| `resources/lang/ks/messages.php` | `Enters_Point_Amount` | أدخل عدد النقاط |
+| `resources/lang/ks/messages.php` | `Failed_To_Delivery` | تعذّر التوصيل |
+| `resources/lang/ks/messages.php` | `File_exceeds_10MB_size_limit` | حجم الملف يتجاوز 10 ميجابايت |
+| `resources/lang/ks/messages.php` | `Find_your_favorite_categories` | ابحث عن أقسامك المفضلة |
+| `resources/lang/ks/messages.php` | `Flash_Deal_Products` | منتجات العروض الخاطفة |
+| `resources/lang/ks/messages.php` | `Flash_Deals` | عروض خاطفة |
+| `resources/lang/ks/messages.php` | `Footer_Banner` | بانر أسفل الصفحة |
+| `resources/lang/ks/messages.php` | `For_better_experience_download` | لتجربة أفضل حمّل |
+| `resources/lang/ks/messages.php` | `Forgot_Password` | نسيت كلمة المرور؟ |
+| `resources/lang/ks/messages.php` | `Free_Delivery` | توصيل مجاني |
+| `resources/lang/ks/messages.php` | `Get_OTP` | إرسال رمز التحقق |
+| `resources/lang/ks/messages.php` | `Get_all_Answers` | إجابات جميع أسئلتك |
+| `resources/lang/ks/messages.php` | `Give_Review` | أضف تقييمك |
+| `resources/lang/ks/messages.php` | `Go_Back` | رجوع |
+| `resources/lang/ks/messages.php` | `Go_To_Chatbox` | الانتقال إلى المحادثات |
+| `resources/lang/ks/messages.php` | `Grab_This_Deal` | اغتنم العرض |
+| `resources/lang/ks/messages.php` | `Grab_this_Deal` | اغتنم العرض |
+| `resources/lang/ks/messages.php` | `Header_Banner` | بانر أعلى الصفحة |
+| `resources/lang/ks/messages.php` | `Hello` | مرحبًا |
+| `resources/lang/ks/messages.php` | `High` | مرتفعة |
+| `resources/lang/ks/messages.php` | `Home` | الرئيسية |
+| `resources/lang/ks/messages.php` | `In_this_article` | في هذا المقال |
+| `resources/lang/ks/messages.php` | `Inbox` | الرسائل |
+| `resources/lang/ks/messages.php` | `Info_inquiry` | استفسار |
+| `resources/lang/ks/messages.php` | `Insert_amount_if_you_need_deliveryman_to_bring` | أدخل المبلغ إذا كنت تحتاج أن يحضر المندوب باقيه |
+| `resources/lang/ks/messages.php` | `Invalid_file_type_selected` | نوع الملف غير مدعوم |
+| `resources/lang/ks/messages.php` | `Item_Description` | وصف المنتج |
+| `resources/lang/ks/messages.php` | `Item_Discount` | خصم المنتج |
+| `resources/lang/ks/messages.php` | `Item_List` | المنتجات |
+| `resources/lang/ks/messages.php` | `Item_Price` | سعر المنتج |
+| `resources/lang/ks/messages.php` | `Item_has_been_removed_from_cart` | أُزيل المنتج من السلة |
+| `resources/lang/ks/messages.php` | `Jhone` | محمد |
+| `resources/lang/ks/messages.php` | `John_Doe` | محمد العلي |
+| `resources/lang/ks/messages.php` | `Just_now` | الآن |
+| `resources/lang/ks/messages.php` | `Know_about_our_company_more.` | تعرّف أكثر على شركتنا. |
+| `resources/lang/ks/messages.php` | `Loader` | جارٍ التحميل |
+| `resources/lang/ks/messages.php` | `Loading` | جارٍ التحميل |
+| `resources/lang/ks/messages.php` | `Low` | منخفضة |
+| `resources/lang/ks/messages.php` | `Low_to_High` | من الأقل إلى الأعلى |
+| `resources/lang/ks/messages.php` | `Loyalty_Point` | نقاط الولاء |
+| `resources/lang/ks/messages.php` | `Loyalty_point` | نقاط الولاء |
+| `resources/lang/ks/messages.php` | `Main_Banner` | البانر الرئيسي |
+| `resources/lang/ks/messages.php` | `Main_Section_Banner` | بانر القسم الرئيسي |
+| `resources/lang/ks/messages.php` | `Manual_Login` | تسجيل الدخول بكلمة المرور |
+| `resources/lang/ks/messages.php` | `Max` | الأعلى |
+| `resources/lang/ks/messages.php` | `Medium` | متوسطة |
+| `resources/lang/ks/messages.php` | `Message` | الرسالة |
+| `resources/lang/ks/messages.php` | `Min` | الأدنى |
+| `resources/lang/ks/messages.php` | `Minimum_order_amount` | الحد الأدنى للطلب |
+| `resources/lang/ks/messages.php` | `My_Order` | طلباتي |
+| `resources/lang/ks/messages.php` | `My_Shopping_Cart` | سلة التسوق |
+| `resources/lang/ks/messages.php` | `No_Blogs_Found` | لا توجد مقالات |
+| `resources/lang/ks/messages.php` | `No_Brand` | بدون علامة تجارية |
+| `resources/lang/ks/messages.php` | `No_Data_Found` | لا توجد بيانات |
+| `resources/lang/ks/messages.php` | `No_Product_Found` | لا توجد منتجات |
+| `resources/lang/ks/messages.php` | `No_Result_Found` | لا توجد نتائج |
+| `resources/lang/ks/messages.php` | `No_SEO_Description_Available` | لا يوجد وصف لمحركات البحث |
+| `resources/lang/ks/messages.php` | `No_address_found` | لا توجد عناوين |
+| `resources/lang/ks/messages.php` | `No_brands_found` | لا توجد علامات تجارية |
+| `resources/lang/ks/messages.php` | `No_notifications_yet` | لا توجد إشعارات بعد |
+| `resources/lang/ks/messages.php` | `No_product_found` | لا توجد منتجات |
+| `resources/lang/ks/messages.php` | `No_result_found` | لا توجد نتائج |
+| `resources/lang/ks/messages.php` | `No_results_found` | لا توجد نتائج |
+| `resources/lang/ks/messages.php` | `No_review_given_yet` | لا توجد تقييمات بعد |
+| `resources/lang/ks/messages.php` | `No_shipping_options_available_at_this_shop` | لا تتوفر خيارات شحن لهذا المتجر |
+| `resources/lang/ks/messages.php` | `Notification` | الإشعارات |
+| `resources/lang/ks/messages.php` | `OTP` | رمز التحقق |
+| `resources/lang/ks/messages.php` | `OTP_Sign_in` | تسجيل الدخول برمز التحقق |
+| `resources/lang/ks/messages.php` | `OTP_has_been_sent_again.` | أُرسل رمز التحقق مرة أخرى. |
+| `resources/lang/ks/messages.php` | `OTP_verification` | التحقق بالرمز |
+| `resources/lang/ks/messages.php` | `Offline_Payment` | تحويل بنكي أو دفع يدوي |
+| `resources/lang/ks/messages.php` | `Offline_payment` | تحويل بنكي أو دفع يدوي |
+| `resources/lang/ks/messages.php` | `Okay` | حسنًا |
+| `resources/lang/ks/messages.php` | `On_The_Way` | في الطريق |
+| `resources/lang/ks/messages.php` | `On_the_Way` | في الطريق |
+| `resources/lang/ks/messages.php` | `Or_Sign_in_with` | أو سجّل الدخول باستخدام |
+| `resources/lang/ks/messages.php` | `Or_copy_link` | أو انسخ الرابط |
+| `resources/lang/ks/messages.php` | `Order` | الطلب |
+| `resources/lang/ks/messages.php` | `Order_ID` | رقم الطلب |
+| `resources/lang/ks/messages.php` | `Order_Id` | رقم الطلب |
+| `resources/lang/ks/messages.php` | `Order_Placed_Successfully` | تم استلام طلبك بنجاح |
+| `resources/lang/ks/messages.php` | `Order_Refund` | استرداد مبلغ طلب |
+| `resources/lang/ks/messages.php` | `Order_id` | رقم الطلب |
+| `resources/lang/ks/messages.php` | `Orders` | الطلبات |
+| `resources/lang/ks/messages.php` | `Oty` | الكمية |
+| `resources/lang/ks/messages.php` | `Out_For_Delivery` | خرج للتوصيل |
+| `resources/lang/ks/messages.php` | `Out_Of_Stock` | نفدت الكمية |
+| `resources/lang/ks/messages.php` | `Out_for_Delivery` | خرج للتوصيل |
+| `resources/lang/ks/messages.php` | `Out_for_delivery` | خرج للتوصيل |
+| `resources/lang/ks/messages.php` | `Out_of_Stock` | نفدت الكمية |
+| `resources/lang/ks/messages.php` | `Out_of_stock` | نفدت الكمية |
+| `resources/lang/ks/messages.php` | `Packaging` | قيد التغليف |
+| `resources/lang/ks/messages.php` | `Paid` | مدفوع |
+| `resources/lang/ks/messages.php` | `Paid_By_Wallet` | مدفوع من المحفظة |
+| `resources/lang/ks/messages.php` | `Paid_by_Wallet` | مدفوع من المحفظة |
+| `resources/lang/ks/messages.php` | `Partially_Paid` | مدفوع جزئيًا |
+| `resources/lang/ks/messages.php` | `Passwords_do_not_match` | كلمتا المرور غير متطابقتين |
+| `resources/lang/ks/messages.php` | `Pay_Offline` | تحويل بنكي أو دفع يدوي |
+| `resources/lang/ks/messages.php` | `Pay_Via_Online` | الدفع الإلكتروني |
+| `resources/lang/ks/messages.php` | `Pay_offline` | تحويل بنكي أو دفع يدوي |
+| `resources/lang/ks/messages.php` | `Pay_via_Wallet` | الدفع من المحفظة |
+| `resources/lang/ks/messages.php` | `Pay_via_online` | الدفع الإلكتروني |
+| `resources/lang/ks/messages.php` | `Payment_Note` | ملاحظة الدفع |
+| `resources/lang/ks/messages.php` | `Pending` | قيد الانتظار |
+| `resources/lang/ks/messages.php` | `Physical` | عادي |
+| `resources/lang/ks/messages.php` | `Physical_Product` | منتج عادي |
+| `resources/lang/ks/messages.php` | `Please_Sign_in` | يرجى تسجيل الدخول |
+| `resources/lang/ks/messages.php` | `Please_login_to_see_notifications` | سجّل الدخول لعرض الإشعارات |
+| `resources/lang/ks/messages.php` | `Please_upload_a_smaller_file` | يرجى رفع ملف أصغر |
+| `resources/lang/ks/messages.php` | `Point_to_wallet` | تحويل النقاط إلى المحفظة |
+| `resources/lang/ks/messages.php` | `Poor` | ضعيف |
+| `resources/lang/ks/messages.php` | `Popular_Blogs` | المقالات الأكثر قراءة |
+| `resources/lang/ks/messages.php` | `Popular_articles` | المقالات الأكثر قراءة |
+| `resources/lang/ks/messages.php` | `Popular_blogs` | المقالات الأكثر قراءة |
+| `resources/lang/ks/messages.php` | `Proceed_to_Checkout` | إتمام الشراء |
+| `resources/lang/ks/messages.php` | `Processing` | قيد التجهيز |
+| `resources/lang/ks/messages.php` | `Product_added_to_wishlist` | أُضيف المنتج إلى المفضلة |
+| `resources/lang/ks/messages.php` | `Product_not_found` | المنتج غير موجود |
+| `resources/lang/ks/messages.php` | `Product_review` | تقييمات المنتج |
+| `resources/lang/ks/messages.php` | `Profile_Info` | الملف الشخصي |
+| `resources/lang/ks/messages.php` | `Recent_Posts` | أحدث المقالات |
+| `resources/lang/ks/messages.php` | `Recently_Viewed` | شاهدته مؤخرًا |
+| `resources/lang/ks/messages.php` | `Refer_&_Earn` | ادعُ واربح |
+| `resources/lang/ks/messages.php` | `Referral_Discount` | خصم الدعوة |
+| `resources/lang/ks/messages.php` | `Referral_discount` | خصم الدعوة |
+| `resources/lang/ks/messages.php` | `Refund_Details` | تفاصيل الاسترداد |
+| `resources/lang/ks/messages.php` | `Refund_Request` | طلب استرداد المبلغ |
+| `resources/lang/ks/messages.php` | `Refund_reason` | سبب الاسترداد |
+| `resources/lang/ks/messages.php` | `Request_Restock` | أعلمني عند التوفر |
+| `resources/lang/ks/messages.php` | `Restock_Requests` | طلبات إعادة التوفير |
+| `resources/lang/ks/messages.php` | `Return_order_amount_by_admin` | مبلغ طلب أعادته الإدارة |
+| `resources/lang/ks/messages.php` | `Returned` | مُرتجع |
+| `resources/lang/ks/messages.php` | `Review` | تقييم |
+| `resources/lang/ks/messages.php` | `Reviews` | تقييمات |
+| `resources/lang/ks/messages.php` | `SL` | م |
+| `resources/lang/ks/messages.php` | `Search_Brands` | ابحث عن العلامات التجارية |
+| `resources/lang/ks/messages.php` | `Search_Categories` | ابحث في الأقسام |
+| `resources/lang/ks/messages.php` | `Search_Result_Found` | نتائج البحث |
+| `resources/lang/ks/messages.php` | `Search_Store` | ابحث عن متجر |
+| `resources/lang/ks/messages.php` | `Search_by_name` | ابحث بالاسم |
+| `resources/lang/ks/messages.php` | `Search_for_items...` | ابحث عن المنتجات... |
+| `resources/lang/ks/messages.php` | `See_Less` | عرض أقل |
+| `resources/lang/ks/messages.php` | `See_More` | عرض المزيد |
+| `resources/lang/ks/messages.php` | `See_Preview` | معاينة |
+| `resources/lang/ks/messages.php` | `See_less` | عرض أقل |
+| `resources/lang/ks/messages.php` | `See_more` | عرض المزيد |
+| `resources/lang/ks/messages.php` | `Select_Category` | اختر القسم |
+| `resources/lang/ks/messages.php` | `Select_Your_Country` | اختر الدولة |
+| `resources/lang/ks/messages.php` | `Select_category` | اختر القسم |
+| `resources/lang/ks/messages.php` | `Share_this_article` | شارك هذا المقال |
+| `resources/lang/ks/messages.php` | `Shop_Address` | عنوان المتجر |
+| `resources/lang/ks/messages.php` | `Shop_Name` | اسم المتجر |
+| `resources/lang/ks/messages.php` | `Shopping_cart` | سلة التسوق |
+| `resources/lang/ks/messages.php` | `Sidebar_Banner` | بانر الشريط الجانبي |
+| `resources/lang/ks/messages.php` | `Sign_Up` | إنشاء حساب |
+| `resources/lang/ks/messages.php` | `Sign_up` | إنشاء حساب |
+| `resources/lang/ks/messages.php` | `Sl` | م |
+| `resources/lang/ks/messages.php` | `Sorry_no_data_found_related_to_your_search` | عذرًا، لا توجد نتائج تطابق بحثك |
+| `resources/lang/ks/messages.php` | `Sort_By` | ترتيب حسب |
+| `resources/lang/ks/messages.php` | `Sort_By_Oldest` | الأقدم أولًا |
+| `resources/lang/ks/messages.php` | `Sort_by` | ترتيب حسب |
+| `resources/lang/ks/messages.php` | `Sort_by_oldest` | الأقدم أولًا |
+| `resources/lang/ks/messages.php` | `Submit_a_review` | إضافة تقييم |
+| `resources/lang/ks/messages.php` | `TIN_Certificate` | شهادة الرقم الضريبي |
+| `resources/lang/ks/messages.php` | `Tax` | الضريبة |
+| `resources/lang/ks/messages.php` | `Tax_:_Inc.` | الضريبة: شاملة |
+| `resources/lang/ks/messages.php` | `Tax_fee` | الضريبة |
+| `resources/lang/ks/messages.php` | `Thank_you_for_your_patience.` | شكرًا لصبرك. |
+| `resources/lang/ks/messages.php` | `Thank_you_for_your_purchase!` | شكرًا لتسوّقك معنا! |
+| `resources/lang/ks/messages.php` | `Thanks_for_the_purchase` | شكرًا لتسوّقك معنا |
+| `resources/lang/ks/messages.php` | `Themes_&_Addons` | الإضافات |
+| `resources/lang/ks/messages.php` | `There_is_no_brands` | لا توجد علامات تجارية |
+| `resources/lang/ks/messages.php` | `There_is_no_category` | لا توجد أقسام |
+| `resources/lang/ks/messages.php` | `To` | إلى |
+| `resources/lang/ks/messages.php` | `Top_Side_Banner` | بانر جانبي علوي |
+| `resources/lang/ks/messages.php` | `Total` | الإجمالي |
+| `resources/lang/ks/messages.php` | `Total_Item` | عدد المنتجات |
+| `resources/lang/ks/messages.php` | `Total_Item_Price` | إجمالي المنتجات |
+| `resources/lang/ks/messages.php` | `Total_price` | الإجمالي |
+| `resources/lang/ks/messages.php` | `Track` | تتبّع |
+| `resources/lang/ks/messages.php` | `Track_Order` | تتبّع الطلب |
+| `resources/lang/ks/messages.php` | `Transaction_History` | سجل المعاملات |
+| `resources/lang/ks/messages.php` | `Trending` | الأكثر رواجًا |
+| `resources/lang/ks/messages.php` | `Unpaid` | غير مدفوع |
+| `resources/lang/ks/messages.php` | `Update_Cart` | تحديث السلة |
+| `resources/lang/ks/messages.php` | `Update_Review` | تعديل التقييم |
+| `resources/lang/ks/messages.php` | `Update_this_Address` | تحديث هذا العنوان |
+| `resources/lang/ks/messages.php` | `Upload_File` | رفع الملف |
+| `resources/lang/ks/messages.php` | `Upload_Image` | رفع صورة |
+| `resources/lang/ks/messages.php` | `Upload_Logo` | رفع الشعار |
+| `resources/lang/ks/messages.php` | `Upload_image` | رفع صورة |
+| `resources/lang/ks/messages.php` | `Variant` | النوع |
+| `resources/lang/ks/messages.php` | `Variation` | النوع |
+| `resources/lang/ks/messages.php` | `Vendor` | البائع |
+| `resources/lang/ks/messages.php` | `Want_to_order_the_same_items_again` | هل تريد طلب المنتجات نفسها مرة أخرى؟ |
+| `resources/lang/ks/messages.php` | `We_will_get_back_to_you_soon.` | سنعود إليك قريبًا. |
+| `resources/lang/ks/messages.php` | `Wish_List` | المفضلة |
+| `resources/lang/ks/messages.php` | `Wishlist` | المفضلة |
+| `resources/lang/ks/messages.php` | `You_cannot_add_product_to_cart_from_this_shop_for_now` | لا يمكن إضافة منتجات هذا المتجر إلى السلة حاليًا |
+| `resources/lang/ks/messages.php` | `You_do_not_have_any` | لا توجد لديك أي |
+| `resources/lang/ks/messages.php` | `You_have_not_added_product_to_wishlist_yet` | لم تضف أي منتج إلى المفضلة بعد |
+| `resources/lang/ks/messages.php` | `You_have_not_any_order_yet` | لا توجد لديك طلبات بعد |
+| `resources/lang/ks/messages.php` | `You_need_to_Sign_in_to_view_this_feature` | سجّل الدخول لاستخدام هذه الميزة |
+| `resources/lang/ks/messages.php` | `Your_Privacy_Matter` | خصوصيتك تهمنا |
+| `resources/lang/ks/messages.php` | `about_us` | من نحن |
+| `resources/lang/ks/messages.php` | `action` | الإجراء |
+| `resources/lang/ks/messages.php` | `add_Fund` | إضافة رصيد |
+| `resources/lang/ks/messages.php` | `add_Fund_to_Wallet` | إضافة رصيد إلى المحفظة |
+| `resources/lang/ks/messages.php` | `add_fund` | إضافة رصيد |
+| `resources/lang/ks/messages.php` | `add_fund_by_admin` | رصيد أضافته الإدارة |
+| `resources/lang/ks/messages.php` | `add_fund_by_from_secured_digital_payment_gateways` | أضف رصيدًا عبر بوابات الدفع الآمنة |
+| `resources/lang/ks/messages.php` | `add_fund_to_wallet` | إضافة رصيد إلى المحفظة |
+| `resources/lang/ks/messages.php` | `add_more_for_free_delivery` | أضف المزيد لتحصل على توصيل مجاني |
+| `resources/lang/ks/messages.php` | `add_to_wishlist` | أضف إلى المفضلة |
+| `resources/lang/ks/messages.php` | `added_to_wishlist` | أُضيف إلى المفضلة |
+| `resources/lang/ks/messages.php` | `added_via_payment_method` | مضاف عبر طريقة الدفع |
+| `resources/lang/ks/messages.php` | `address` | العنوان |
+| `resources/lang/ks/messages.php` | `admin_bonus` | مكافأة من الإدارة |
+| `resources/lang/ks/messages.php` | `all_Categories` | جميع الأقسام |
+| `resources/lang/ks/messages.php` | `all_categories` | جميع الأقسام |
+| `resources/lang/ks/messages.php` | `all_input_field_required` | جميع الحقول مطلوبة |
+| `resources/lang/ks/messages.php` | `all_product` | جميع المنتجات |
+| `resources/lang/ks/messages.php` | `all_shops` | جميع المتاجر |
+| `resources/lang/ks/messages.php` | `are_you_sure` | هل أنت متأكد؟ |
+| `resources/lang/ks/messages.php` | `authors` | المؤلفون |
+| `resources/lang/ks/messages.php` | `available_from_minimum_purchase` | متاح ابتداءً من حد الشراء الأدنى |
+| `resources/lang/ks/messages.php` | `back` | رجوع |
+| `resources/lang/ks/messages.php` | `banner` | لافتة |
+| `resources/lang/ks/messages.php` | `become_a_vendor` | كن بائعًا |
+| `resources/lang/ks/messages.php` | `best_delivery_service,_highly_recommended` | خدمة توصيل ممتازة، أنصح بها |
+| `resources/lang/ks/messages.php` | `best_delivery_service_highly_recommended` | خدمة توصيل ممتازة، أنصح بها |
+| `resources/lang/ks/messages.php` | `best_product,_highly_recommended` | منتج رائع، أنصح به |
+| `resources/lang/ks/messages.php` | `best_selling` | الأكثر مبيعًا |
+| `resources/lang/ks/messages.php` | `best_selling_product` | الأكثر مبيعًا |
+| `resources/lang/ks/messages.php` | `best_sellings` | الأكثر مبيعًا |
+| `resources/lang/ks/messages.php` | `billing` | الفاتورة |
+| `resources/lang/ks/messages.php` | `billing_address` | عنوان الفاتورة |
+| `resources/lang/ks/messages.php` | `blog` | المدونة |
+| `resources/lang/ks/messages.php` | `blogs` | المقالات |
+| `resources/lang/ks/messages.php` | `but_you_can_ask_or_still_message_us.` | يمكنك ترك رسالتك لنا. |
+| `resources/lang/ks/messages.php` | `buy_now` | اشترِ الآن |
+| `resources/lang/ks/messages.php` | `cannot_input_minus_value` | لا يمكن إدخال قيمة سالبة |
+| `resources/lang/ks/messages.php` | `cart` | السلة |
+| `resources/lang/ks/messages.php` | `cash_on_Delivery` | الدفع عند الاستلام |
+| `resources/lang/ks/messages.php` | `cash_on_delivery` | الدفع عند الاستلام |
+| `resources/lang/ks/messages.php` | `categories` | الأقسام |
+| `resources/lang/ks/messages.php` | `category` | القسم |
+| `resources/lang/ks/messages.php` | `change_amount` | مبلغ الباقي |
+| `resources/lang/ks/messages.php` | `change_your_password_in_three_easy_steps.` | غيّر كلمة المرور في ثلاث خطوات سهلة. |
+| `resources/lang/ks/messages.php` | `chat` | محادثة |
+| `resources/lang/ks/messages.php` | `chat_with_delivery_man` | محادثة المندوب |
+| `resources/lang/ks/messages.php` | `chat_with_vendor` | محادثة البائع |
+| `resources/lang/ks/messages.php` | `city` | المدينة |
+| `resources/lang/ks/messages.php` | `clear` | مسح |
+| `resources/lang/ks/messages.php` | `clear_filter` | مسح التصفية |
+| `resources/lang/ks/messages.php` | `clearance_Sale` | تخفيضات التصفية |
+| `resources/lang/ks/messages.php` | `clearance_sale` | تخفيضات التصفية |
+| `resources/lang/ks/messages.php` | `click_to_upload` | اضغط للرفع |
+| `resources/lang/ks/messages.php` | `close` | إغلاق |
+| `resources/lang/ks/messages.php` | `contact_number` | رقم التواصل |
+| `resources/lang/ks/messages.php` | `continue_Shopping` | متابعة التسوق |
+| `resources/lang/ks/messages.php` | `continue_shopping` | متابعة التسوق |
+| `resources/lang/ks/messages.php` | `convert_point_to_wallet_money` | حوّل النقاط إلى رصيد في المحفظة |
+| `resources/lang/ks/messages.php` | `convert_your_loyalty_point_to_wallet_money` | حوّل نقاط الولاء إلى رصيد في المحفظة |
+| `resources/lang/ks/messages.php` | `converted_from_loyalty_point` | محوّل من نقاط الولاء |
+| `resources/lang/ks/messages.php` | `copied_failed` | تعذّر النسخ |
+| `resources/lang/ks/messages.php` | `copy` | نسخ |
+| `resources/lang/ks/messages.php` | `country` | الدولة |
+| `resources/lang/ks/messages.php` | `coupon_Discount` | خصم الكوبون |
+| `resources/lang/ks/messages.php` | `coupon_code` | رمز الكوبون |
+| `resources/lang/ks/messages.php` | `coupon_discount` | خصم الكوبون |
+| `resources/lang/ks/messages.php` | `coupons` | الكوبونات |
+| `resources/lang/ks/messages.php` | `credit` | إضافة |
+| `resources/lang/ks/messages.php` | `currently_we_are_not_available.` | نحن غير متاحين حاليًا. |
+| `resources/lang/ks/messages.php` | `customer_Info` | بيانات العميل |
+| `resources/lang/ks/messages.php` | `customer_Information` | بيانات العميل |
+| `resources/lang/ks/messages.php` | `customer_info` | بيانات العميل |
+| `resources/lang/ks/messages.php` | `customer_information` | بيانات العميل |
+| `resources/lang/ks/messages.php` | `d` | ي |
+| `resources/lang/ks/messages.php` | `dashboard` | لوحة التحكم |
+| `resources/lang/ks/messages.php` | `deal_Of_The_Day` | عرض اليوم |
+| `resources/lang/ks/messages.php` | `deal_of_the_day` | عرض اليوم |
+| `resources/lang/ks/messages.php` | `debit` | خصم |
+| `resources/lang/ks/messages.php` | `default` | الافتراضي |
+| `resources/lang/ks/messages.php` | `default_type` | طلب عادي |
+| `resources/lang/ks/messages.php` | `delivered` | تم التوصيل |
+| `resources/lang/ks/messages.php` | `delivery_man_info` | بيانات المندوب |
+| `resources/lang/ks/messages.php` | `deliveryman` | المندوب |
+| `resources/lang/ks/messages.php` | `describe_your_issue` | صف مشكلتك |
+| `resources/lang/ks/messages.php` | `discount` | الخصم |
+| `resources/lang/ks/messages.php` | `discounted_products` | منتجات مخفّضة |
+| `resources/lang/ks/messages.php` | `doe` | العلي |
+| `resources/lang/ks/messages.php` | `download_our_app` | حمّل تطبيقنا |
+| `resources/lang/ks/messages.php` | `drop_here` | أفلت هنا |
+| `resources/lang/ks/messages.php` | `due_payment_for_order` | دفع المبلغ المتبقي من الطلب |
+| `resources/lang/ks/messages.php` | `earn_by` | طريقة الكسب |
+| `resources/lang/ks/messages.php` | `earned_by_referral` | من دعوة صديق |
+| `resources/lang/ks/messages.php` | `enter_confirm_password` | أكّد كلمة المرور |
+| `resources/lang/ks/messages.php` | `enter_your_order_ID_&_phone_number_to_get_delivery_updates` | أدخل رقم الطلب ورقم الهاتف لمعرفة حالة التوصيل |
+| `resources/lang/ks/messages.php` | `enters_point_amount` | أدخل عدد النقاط |
+| `resources/lang/ks/messages.php` | `expand_Menu` | فتح القائمة |
+| `resources/lang/ks/messages.php` | `expand_cart` | عرض السلة |
+| `resources/lang/ks/messages.php` | `explore_more` | اكتشف المزيد |
+| `resources/lang/ks/messages.php` | `failed_To_Delivery` | تعذّر التوصيل |
+| `resources/lang/ks/messages.php` | `failed_to_delivery` | تعذّر التوصيل |
+| `resources/lang/ks/messages.php` | `faster_&_secure_way_to_pay` | طريقة سريعة وآمنة للدفع |
+| `resources/lang/ks/messages.php` | `faster_&_secure_way_to_pay_bill` | طريقة سريعة وآمنة لدفع الفاتورة |
+| `resources/lang/ks/messages.php` | `featured_Deal` | عروض مميزة |
+| `resources/lang/ks/messages.php` | `featured_deal` | عروض مميزة |
+| `resources/lang/ks/messages.php` | `file_size_is_larger` | حجم الملف أكبر من المسموح |
+| `resources/lang/ks/messages.php` | `filter` | تصفية |
+| `resources/lang/ks/messages.php` | `flash_Deal` | عروض خاطفة |
+| `resources/lang/ks/messages.php` | `flash_Deal_Products` | منتجات العروض الخاطفة |
+| `resources/lang/ks/messages.php` | `flash_Deals` | عروض خاطفة |
+| `resources/lang/ks/messages.php` | `flash_deal` | عروض خاطفة |
+| `resources/lang/ks/messages.php` | `flash_deal_products` | منتجات العروض الخاطفة |
+| `resources/lang/ks/messages.php` | `flash_deals` | عروض خاطفة |
+| `resources/lang/ks/messages.php` | `for_offline_payment_options,_please_follow_the_steps_below` | للدفع اليدوي، اتبع الخطوات التالية |
+| `resources/lang/ks/messages.php` | `forgot_Password` | نسيت كلمة المرور؟ |
+| `resources/lang/ks/messages.php` | `forgot_password` | نسيت كلمة المرور؟ |
+| `resources/lang/ks/messages.php` | `forgot_your_password` | نسيت كلمة المرور؟ |
+| `resources/lang/ks/messages.php` | `free_Delivery` | توصيل مجاني |
+| `resources/lang/ks/messages.php` | `free_delivery` | توصيل مجاني |
+| `resources/lang/ks/messages.php` | `frequently_asked_question` | الأسئلة الشائعة |
+| `resources/lang/ks/messages.php` | `frequently_asked_questions` | الأسئلة الشائعة |
+| `resources/lang/ks/messages.php` | `give_a_refund_reason` | اذكر سبب الاسترداد |
+| `resources/lang/ks/messages.php` | `go_back` | رجوع |
+| `resources/lang/ks/messages.php` | `go_to_chatbox` | الانتقال إلى المحادثات |
+| `resources/lang/ks/messages.php` | `got_questions_about_becoming_a_vendor` | لديك أسئلة عن الانضمام كبائع؟ |
+| `resources/lang/ks/messages.php` | `grab_while_it_lasts` | اغتنمه قبل نفاد الكمية |
+| `resources/lang/ks/messages.php` | `great` | رائع |
+| `resources/lang/ks/messages.php` | `h` | س |
+| `resources/lang/ks/messages.php` | `has_been_placed.` | قيد التجهيز. |
+| `resources/lang/ks/messages.php` | `have_thoughts_to_share` | شاركنا رأيك |
+| `resources/lang/ks/messages.php` | `hello` | مرحبًا |
+| `resources/lang/ks/messages.php` | `high` | مرتفعة |
+| `resources/lang/ks/messages.php` | `home` | الرئيسية |
+| `resources/lang/ks/messages.php` | `how_you_it_works` | كيف تعمل؟ |
+| `resources/lang/ks/messages.php` | `hurry_Up` | سارع |
+| `resources/lang/ks/messages.php` | `hurry_up` | سارع |
+| `resources/lang/ks/messages.php` | `i_Accept` | موافق |
+| `resources/lang/ks/messages.php` | `i_agree_to_Your` | أوافق على |
+| `resources/lang/ks/messages.php` | `i_agree_with_the` | أوافق على |
+| `resources/lang/ks/messages.php` | `if_you_want_to_add_fund_to_your_wallet_then_click_add_fund_button` | لإضافة رصيد إلى محفظتك اضغط على زر إضافة رصيد |
+| `resources/lang/ks/messages.php` | `image_ratio` | أبعاد الصورة |
+| `resources/lang/ks/messages.php` | `in_change_ready_for_the_customer` | باقيًا جاهزًا للعميل |
+| `resources/lang/ks/messages.php` | `in_change_when_making_the_delivery` | باقيًا عند التوصيل |
+| `resources/lang/ks/messages.php` | `inbox` | الرسائل |
+| `resources/lang/ks/messages.php` | `info_inquiry` | استفسار |
+| `resources/lang/ks/messages.php` | `insert_amount_of_you_need_deliveryman_to_bring` | أدخل المبلغ الذي تحتاج أن يحضر المندوب باقيه |
+| `resources/lang/ks/messages.php` | `insert_note` | أضف ملاحظة |
+| `resources/lang/ks/messages.php` | `insufficient_loyalty_point` | نقاط الولاء غير كافية |
+| `resources/lang/ks/messages.php` | `invite_your_friends_&_businesses` | ادعُ أصدقاءك |
+| `resources/lang/ks/messages.php` | `invoice` | الفاتورة |
+| `resources/lang/ks/messages.php` | `item_Description` | وصف المنتج |
+| `resources/lang/ks/messages.php` | `item_Discount` | خصم المنتج |
+| `resources/lang/ks/messages.php` | `item_Price` | سعر المنتج |
+| `resources/lang/ks/messages.php` | `item_discount` | خصم المنتج |
+| `resources/lang/ks/messages.php` | `item_found` | نتيجة |
+| `resources/lang/ks/messages.php` | `item_has_been_removed_from_cart` | أُزيل المنتج من السلة |
+| `resources/lang/ks/messages.php` | `item_price` | سعر المنتج |
+| `resources/lang/ks/messages.php` | `items_found` | نتيجة |
+| `resources/lang/ks/messages.php` | `john_doe` | محمد العلي |
+| `resources/lang/ks/messages.php` | `just_one_step_away` | بقيت خطوة واحدة |
+| `resources/lang/ks/messages.php` | `live` | مباشر |
+| `resources/lang/ks/messages.php` | `loader` | جارٍ التحميل |
+| `resources/lang/ks/messages.php` | `low` | منخفضة |
+| `resources/lang/ks/messages.php` | `loyalty_point` | نقاط الولاء |
+| `resources/lang/ks/messages.php` | `m` | د |
+| `resources/lang/ks/messages.php` | `max_limit_crossed` | تجاوزت الحد الأقصى |
+| `resources/lang/ks/messages.php` | `message` | الرسالة |
+| `resources/lang/ks/messages.php` | `minimum_8_characters_long` | 8 أحرف على الأقل |
+| `resources/lang/ks/messages.php` | `minimum_Order_Amount` | الحد الأدنى للطلب |
+| `resources/lang/ks/messages.php` | `minimum_order_amount` | الحد الأدنى للطلب |
+| `resources/lang/ks/messages.php` | `must_use_country_code_before_phone_number` | ابدأ الرقم برمز الدولة |
+| `resources/lang/ks/messages.php` | `my_Address` | عناويني |
+| `resources/lang/ks/messages.php` | `my_Loyalty_Point` | نقاط الولاء |
+| `resources/lang/ks/messages.php` | `my_Order` | طلباتي |
+| `resources/lang/ks/messages.php` | `my_Order_List` | طلباتي |
+| `resources/lang/ks/messages.php` | `my_Wishlists` | المفضلة |
+| `resources/lang/ks/messages.php` | `my_address` | عناويني |
+| `resources/lang/ks/messages.php` | `my_cart` | سلتي |
+| `resources/lang/ks/messages.php` | `my_loyalty_point` | نقاط الولاء |
+| `resources/lang/ks/messages.php` | `my_order` | طلباتي |
+| `resources/lang/ks/messages.php` | `my_order_list` | طلباتي |
+| `resources/lang/ks/messages.php` | `name` | الاسم |
+| `resources/lang/ks/messages.php` | `new_arrivals` | وصل حديثًا |
+| `resources/lang/ks/messages.php` | `no_Data_found` | لا توجد بيانات |
+| `resources/lang/ks/messages.php` | `no_Payment_Methods_Gateway_found` | لا توجد طرق دفع متاحة |
+| `resources/lang/ks/messages.php` | `no_address_found` | لا توجد عناوين |
+| `resources/lang/ks/messages.php` | `no_data_found` | لا توجد بيانات |
+| `resources/lang/ks/messages.php` | `no_delivery_man_assigned_yet` | لم يُعيَّن مندوب توصيل بعد |
+| `resources/lang/ks/messages.php` | `no_product_found` | لا توجد منتجات |
+| `resources/lang/ks/messages.php` | `no_product_found_in_restock_request` | لا توجد منتجات في طلبات إعادة التوفير |
+| `resources/lang/ks/messages.php` | `no_review_found` | لا توجد تقييمات |
+| `resources/lang/ks/messages.php` | `no_thanks` | لا، شكرًا |
+| `resources/lang/ks/messages.php` | `no_ticket_found` | لا توجد تذاكر |
+| `resources/lang/ks/messages.php` | `notification` | الإشعارات |
+| `resources/lang/ks/messages.php` | `offline_Payment` | تحويل بنكي أو دفع يدوي |
+| `resources/lang/ks/messages.php` | `offline_payment` | تحويل بنكي أو دفع يدوي |
+| `resources/lang/ks/messages.php` | `on_the_way` | في الطريق |
+| `resources/lang/ks/messages.php` | `only_image_file_is_allowed` | يُسمح بملفات الصور فقط |
+| `resources/lang/ks/messages.php` | `or_continue_with` | أو تابع باستخدام |
+| `resources/lang/ks/messages.php` | `order` | الطلب |
+| `resources/lang/ks/messages.php` | `order_ID` | رقم الطلب |
+| `resources/lang/ks/messages.php` | `order_Note` | ملاحظة على الطلب |
+| `resources/lang/ks/messages.php` | `order_id` | رقم الطلب |
+| `resources/lang/ks/messages.php` | `order_note` | ملاحظة على الطلب |
+| `resources/lang/ks/messages.php` | `order_place` | إنشاء طلب |
+| `resources/lang/ks/messages.php` | `order_placed_successfully` | تم استلام طلبك بنجاح |
+| `resources/lang/ks/messages.php` | `order_refund` | استرداد مبلغ طلب |
+| `resources/lang/ks/messages.php` | `orders` | الطلبات |
+| `resources/lang/ks/messages.php` | `out_For_Delivery` | خرج للتوصيل |
+| `resources/lang/ks/messages.php` | `out_for_delivery` | خرج للتوصيل |
+| `resources/lang/ks/messages.php` | `out_of_Stock` | نفدت الكمية |
+| `resources/lang/ks/messages.php` | `out_of_stock` | نفدت الكمية |
+| `resources/lang/ks/messages.php` | `packaging` | قيد التغليف |
+| `resources/lang/ks/messages.php` | `paid` | مدفوع |
+| `resources/lang/ks/messages.php` | `partner_request` | طلب شراكة |
+| `resources/lang/ks/messages.php` | `password_Must_Be_6_Character` | يجب ألا تقل كلمة المرور عن 6 أحرف |
+| `resources/lang/ks/messages.php` | `password_do_not_match` | كلمتا المرور غير متطابقتين |
+| `resources/lang/ks/messages.php` | `password_match` | كلمتا المرور متطابقتان |
+| `resources/lang/ks/messages.php` | `password_must_be_8+_chars_with_upper,_lower,_number_&_symbol` | يجب أن تتكون كلمة المرور من 8 أحرف على الأقل، وتشمل حرفًا إنجليزيًا كبيرًا وحرفًا صغيرًا ورقمًا ورمزًا |
+| `resources/lang/ks/messages.php` | `passwords_do_not_match` | كلمتا المرور غير متطابقتين |
+| `resources/lang/ks/messages.php` | `pay_offline` | تحويل بنكي أو دفع يدوي |
+| `resources/lang/ks/messages.php` | `pay_via_Wallet` | الدفع من المحفظة |
+| `resources/lang/ks/messages.php` | `pay_via_online` | الدفع الإلكتروني |
+| `resources/lang/ks/messages.php` | `payment_note` | ملاحظة الدفع |
+| `resources/lang/ks/messages.php` | `pdf,_doc,_jpg._file_size_:_max_5_MB` | PDF أو DOC أو JPG، بحد أقصى 5 ميجابايت |
+| `resources/lang/ks/messages.php` | `pending` | قيد الانتظار |
+| `resources/lang/ks/messages.php` | `phone` | الهاتف |
+| `resources/lang/ks/messages.php` | `physical` | عادي |
+| `resources/lang/ks/messages.php` | `please_ensure_the_deliveryman_has` | يرجى التأكد من أن المندوب معه |
+| `resources/lang/ks/messages.php` | `please_go_back_to_the_homepage` | يمكنك العودة إلى الصفحة الرئيسية |
+| `resources/lang/ks/messages.php` | `please_provide_OTP_sent_in_your_phone` | أدخل رمز التحقق المرسل إلى هاتفك |
+| `resources/lang/ks/messages.php` | `please_provide_coupon_code` | يرجى إدخال رمز الكوبون |
+| `resources/lang/ks/messages.php` | `please_remove_all_items_from_this_shop` | يرجى إزالة جميع منتجات هذا المتجر |
+| `resources/lang/ks/messages.php` | `please_select_a_payment_Methods` | يرجى اختيار طريقة الدفع |
+| `resources/lang/ks/messages.php` | `please_select_a_payment_method` | يرجى اختيار طريقة الدفع |
+| `resources/lang/ks/messages.php` | `please_select_a_payment_methods` | يرجى اختيار طريقة الدفع |
+| `resources/lang/ks/messages.php` | `please_wait_for_new_code.` | يرجى انتظار الرمز الجديد. |
+| `resources/lang/ks/messages.php` | `point_to_wallet` | تحويل النقاط إلى المحفظة |
+| `resources/lang/ks/messages.php` | `poor` | ضعيف |
+| `resources/lang/ks/messages.php` | `previous` | السابق |
+| `resources/lang/ks/messages.php` | `proceed_to_Checkout` | إتمام الشراء |
+| `resources/lang/ks/messages.php` | `proceed_to_checkout` | إتمام الشراء |
+| `resources/lang/ks/messages.php` | `processing` | قيد التجهيز |
+| `resources/lang/ks/messages.php` | `product_details_not_found` | لا توجد تفاصيل للمنتج |
+| `resources/lang/ks/messages.php` | `product_not_found` | المنتج غير موجود |
+| `resources/lang/ks/messages.php` | `product_not_uploaded_yet` | لم يُرفع المنتج بعد |
+| `resources/lang/ks/messages.php` | `profile_Info` | الملف الشخصي |
+| `resources/lang/ks/messages.php` | `profile_info` | الملف الشخصي |
+| `resources/lang/ks/messages.php` | `quick_view` | نظرة سريعة |
+| `resources/lang/ks/messages.php` | `rate_the_delivery_quality` | قيّم خدمة التوصيل |
+| `resources/lang/ks/messages.php` | `rate_the_quality` | قيّم الجودة |
+| `resources/lang/ks/messages.php` | `rating` | التقييم |
+| `resources/lang/ks/messages.php` | `recent_posts` | أحدث المقالات |
+| `resources/lang/ks/messages.php` | `recommended_product` | منتج موصى به |
+| `resources/lang/ks/messages.php` | `refer_&_Earn` | ادعُ واربح |
+| `resources/lang/ks/messages.php` | `refer_&_earn` | ادعُ واربح |
+| `resources/lang/ks/messages.php` | `refer_code` | رمز الدعوة |
+| `resources/lang/ks/messages.php` | `reference_ID` | الرقم المرجعي |
+| `resources/lang/ks/messages.php` | `referral_Discount` | خصم الدعوة |
+| `resources/lang/ks/messages.php` | `referral_discount` | خصم الدعوة |
+| `resources/lang/ks/messages.php` | `refund_details` | تفاصيل الاسترداد |
+| `resources/lang/ks/messages.php` | `refund_pending` | الاسترداد قيد المراجعة |
+| `resources/lang/ks/messages.php` | `refund_reason` | سبب الاسترداد |
+| `resources/lang/ks/messages.php` | `refund_reason_is_required` | سبب الاسترداد مطلوب |
+| `resources/lang/ks/messages.php` | `refund_request` | طلب استرداد المبلغ |
+| `resources/lang/ks/messages.php` | `refund_status` | حالة الاسترداد |
+| `resources/lang/ks/messages.php` | `register` | إنشاء حساب |
+| `resources/lang/ks/messages.php` | `removed_from_wishlist` | أُزيل من المفضلة |
+| `resources/lang/ks/messages.php` | `reorder` | إعادة الطلب |
+| `resources/lang/ks/messages.php` | `resend_OTP` | إعادة إرسال الرمز |
+| `resources/lang/ks/messages.php` | `resend_code_within` | إعادة إرسال الرمز خلال |
+| `resources/lang/ks/messages.php` | `return_order_amount_by_admin` | مبلغ طلب أعادته الإدارة |
+| `resources/lang/ks/messages.php` | `returned` | مُرتجع |
+| `resources/lang/ks/messages.php` | `review` | تقييم |
+| `resources/lang/ks/messages.php` | `reviews` | تقييمات |
+| `resources/lang/ks/messages.php` | `s` | ث |
+| `resources/lang/ks/messages.php` | `save_this_Address` | حفظ هذا العنوان |
+| `resources/lang/ks/messages.php` | `save_this_address` | حفظ هذا العنوان |
+| `resources/lang/ks/messages.php` | `search_by_brands` | ابحث بالعلامة التجارية |
+| `resources/lang/ks/messages.php` | `search_by_name` | ابحث بالاسم |
+| `resources/lang/ks/messages.php` | `search_for_items` | ابحث عن المنتجات |
+| `resources/lang/ks/messages.php` | `search_store` | ابحث عن متجر |
+| `resources/lang/ks/messages.php` | `seconds` | ثوانٍ |
+| `resources/lang/ks/messages.php` | `see_More` | عرض المزيد |
+| `resources/lang/ks/messages.php` | `see_less` | عرض أقل |
+| `resources/lang/ks/messages.php` | `see_more` | عرض المزيد |
+| `resources/lang/ks/messages.php` | `see_the_latest_deals_and_exciting_new_offers` | اكتشف أحدث العروض والخصومات |
+| `resources/lang/ks/messages.php` | `select` | اختر |
+| `resources/lang/ks/messages.php` | `select_Category` | اختر القسم |
+| `resources/lang/ks/messages.php` | `select_Payment_Method` | اختر طريقة الدفع |
+| `resources/lang/ks/messages.php` | `select_a_payment_method_to_proceed` | اختر طريقة الدفع للمتابعة |
+| `resources/lang/ks/messages.php` | `select_all` | تحديد الكل |
+| `resources/lang/ks/messages.php` | `select_category` | اختر القسم |
+| `resources/lang/ks/messages.php` | `select_payment_method` | اختر طريقة الدفع |
+| `resources/lang/ks/messages.php` | `send_OTP` | إرسال رمز التحقق |
+| `resources/lang/ks/messages.php` | `send_successfully` | تم الإرسال بنجاح |
+| `resources/lang/ks/messages.php` | `shipping_Not_Available` | الشحن غير متاح |
+| `resources/lang/ks/messages.php` | `shop_Name` | اسم المتجر |
+| `resources/lang/ks/messages.php` | `shop_address` | عنوان المتجر |
+| `resources/lang/ks/messages.php` | `shop_name` | اسم المتجر |
+| `resources/lang/ks/messages.php` | `shop_now` | تسوّق الآن |
+| `resources/lang/ks/messages.php` | `shopping_cart` | سلة التسوق |
+| `resources/lang/ks/messages.php` | `short_title` | عنوان الرسالة |
+| `resources/lang/ks/messages.php` | `sign_up` | إنشاء حساب |
+| `resources/lang/ks/messages.php` | `similar_products` | منتجات مشابهة |
+| `resources/lang/ks/messages.php` | `sl` | م |
+| `resources/lang/ks/messages.php` | `sorry` | عذرًا |
+| `resources/lang/ks/messages.php` | `sorry_stock_limit_exceeded` | عذرًا، الكمية المطلوبة غير متوفرة |
+| `resources/lang/ks/messages.php` | `sorry_the_minimum_order_quantity_does_not_match` | عذرًا، الكمية أقل من الحد الأدنى للطلب |
+| `resources/lang/ks/messages.php` | `sort_by` | ترتيب حسب |
+| `resources/lang/ks/messages.php` | `sort_by_latest` | الأحدث أولًا |
+| `resources/lang/ks/messages.php` | `sort_by_oldest` | الأقدم أولًا |
+| `resources/lang/ks/messages.php` | `sub_Categories` | الأقسام الفرعية |
+| `resources/lang/ks/messages.php` | `subject` | الموضوع |
+| `resources/lang/ks/messages.php` | `submit_a_review` | إضافة تقييم |
+| `resources/lang/ks/messages.php` | `submit_a_ticket` | فتح تذكرة |
+| `resources/lang/ks/messages.php` | `submit_new_ticket` | فتح تذكرة جديدة |
+| `resources/lang/ks/messages.php` | `successfully_copied` | تم النسخ |
+| `resources/lang/ks/messages.php` | `tax` | الضريبة |
+| `resources/lang/ks/messages.php` | `tax_fee` | الضريبة |
+| `resources/lang/ks/messages.php` | `thank_you_for_your_patience.` | شكرًا لصبرك. |
+| `resources/lang/ks/messages.php` | `thanks_for_the_purchase` | شكرًا لتسوّقك معنا |
+| `resources/lang/ks/messages.php` | `the_offer_is_limited` | العرض لفترة محدودة |
+| `resources/lang/ks/messages.php` | `the_page_you_requested_could_not_be_found` | لم نعثر على الصفحة التي تبحث عنها |
+| `resources/lang/ks/messages.php` | `themes_and_addons` | الإضافات |
+| `resources/lang/ks/messages.php` | `there_is_no_FAQs` | لا توجد أسئلة بعد |
+| `resources/lang/ks/messages.php` | `they_register` | يسجّل أصدقاؤك |
+| `resources/lang/ks/messages.php` | `this_delivery_service_is_very_good_I_am_highly_impressed` | خدمة التوصيل ممتازة وتركت لدي انطباعًا رائعًا |
+| `resources/lang/ks/messages.php` | `this_helps_to_keep_your_new_password_secure.` | يساعد ذلك في الحفاظ على أمان كلمة المرور الجديدة. |
+| `resources/lang/ks/messages.php` | `this_order_is_a_POS_order.delivery_man_is_not_assigned_to_POS_orders` | هذا الطلب من نقطة بيع، ولا يُعيَّن مندوب لطلبات نقاط البيع |
+| `resources/lang/ks/messages.php` | `though_it_is_a_demo_site` | هذا موقع تجريبي |
+| `resources/lang/ks/messages.php` | `to` | إلى |
+| `resources/lang/ks/messages.php` | `top_Stores` | أفضل المتاجر |
+| `resources/lang/ks/messages.php` | `top_rated` | الأعلى تقييمًا |
+| `resources/lang/ks/messages.php` | `top_sellers` | أفضل البائعين |
+| `resources/lang/ks/messages.php` | `top_stores` | أفضل المتاجر |
+| `resources/lang/ks/messages.php` | `total` | الإجمالي |
+| `resources/lang/ks/messages.php` | `total_Item_Price` | إجمالي المنتجات |
+| `resources/lang/ks/messages.php` | `total_Price` | الإجمالي |
+| `resources/lang/ks/messages.php` | `total_price` | الإجمالي |
+| `resources/lang/ks/messages.php` | `track_Order` | تتبّع الطلب |
+| `resources/lang/ks/messages.php` | `track_Order_Result` | نتيجة تتبّع الطلب |
+| `resources/lang/ks/messages.php` | `track_order` | تتبّع الطلب |
+| `resources/lang/ks/messages.php` | `tracking_id` | رقم التتبع |
+| `resources/lang/ks/messages.php` | `transaction_history` | سجل المعاملات |
+| `resources/lang/ks/messages.php` | `transaction_yet` | معاملات بعد |
+| `resources/lang/ks/messages.php` | `type` | النوع |
+| `resources/lang/ks/messages.php` | `unpaid` | غير مدفوع |
+| `resources/lang/ks/messages.php` | `update_cart` | تحديث السلة |
+| `resources/lang/ks/messages.php` | `update_review` | تعديل التقييم |
+| `resources/lang/ks/messages.php` | `update_successfully` | تم التحديث بنجاح |
+| `resources/lang/ks/messages.php` | `update_this_Address` | تحديث هذا العنوان |
+| `resources/lang/ks/messages.php` | `upload_Banner` | رفع صورة الغلاف |
+| `resources/lang/ks/messages.php` | `upload_Image` | رفع صورة |
+| `resources/lang/ks/messages.php` | `upload_banner` | رفع صورة الغلاف |
+| `resources/lang/ks/messages.php` | `upload_file` | رفع الملف |
+| `resources/lang/ks/messages.php` | `upload_image` | رفع صورة |
+| `resources/lang/ks/messages.php` | `upload_images` | رفع الصور |
+| `resources/lang/ks/messages.php` | `upload_logo` | رفع الشعار |
+| `resources/lang/ks/messages.php` | `use_referral_code` | استخدم رمز الدعوة |
+| `resources/lang/ks/messages.php` | `use_the_OTP_code_to_change_your_password_on_our_secure_website.` | استخدم رمز التحقق لتغيير كلمة المرور على موقعنا الآمن. |
+| `resources/lang/ks/messages.php` | `use_your_registered_phone.` | استخدم رقم هاتفك المسجل. |
+| `resources/lang/ks/messages.php` | `user_profile` | الملف الشخصي |
+| `resources/lang/ks/messages.php` | `variant` | النوع |
+| `resources/lang/ks/messages.php` | `variation` | النوع |
+| `resources/lang/ks/messages.php` | `vendor` | البائع |
+| `resources/lang/ks/messages.php` | `vendor_Apply` | طلب الانضمام كبائع |
+| `resources/lang/ks/messages.php` | `vendor_zone` | البائعون |
+| `resources/lang/ks/messages.php` | `views` | المشاهدات |
+| `resources/lang/ks/messages.php` | `visit_store` | زيارة المتجر |
+| `resources/lang/ks/messages.php` | `wallet` | المحفظة |
+| `resources/lang/ks/messages.php` | `wallet_payment` | الدفع من المحفظة |
+| `resources/lang/ks/messages.php` | `want_to_apply_as_a_vendor` | هل تريد التقديم كبائع؟ |
+| `resources/lang/ks/messages.php` | `want_to_delete_this_account` | هل تريد حذف هذا الحساب؟ |
+| `resources/lang/ks/messages.php` | `we_are_sorry` | عذرًا |
+| `resources/lang/ks/messages.php` | `we_will_send_you_a_temporary_OTP_in_your_phone` | سنرسل رمزًا مؤقتًا إلى هاتفك |
+| `resources/lang/ks/messages.php` | `wish_list` | المفضلة |
+| `resources/lang/ks/messages.php` | `wish_listed` | في المفضلة |
+| `resources/lang/ks/messages.php` | `wishlist` | المفضلة |
+| `resources/lang/ks/messages.php` | `with_special_offer` | بعرض خاص |
+| `resources/lang/ks/messages.php` | `write_here` | اكتب هنا |
+| `resources/lang/ks/messages.php` | `you_Get_Free_Delivery_Bonus` | حصلت على توصيل مجاني |
+| `resources/lang/ks/messages.php` | `you_cannot_add_product_to_cart_from_this_shop_for_now` | لا يمكن إضافة منتجات هذا المتجر إلى السلة حاليًا |
+| `resources/lang/ks/messages.php` | `you_do_not_have_sufficient_balance_for_pay_this_order!!` | رصيدك لا يكفي لدفع هذا الطلب. |
+| `resources/lang/ks/messages.php` | `you_get_free_delivery_bonus` | حصلت على توصيل مجاني |
+| `resources/lang/ks/messages.php` | `you_have_Saved` | لقد وفّرت |
+| `resources/lang/ks/messages.php` | `you_have_not_added_product_to_wishlist_yet` | لم تضف أي منتج إلى المفضلة بعد |
+| `resources/lang/ks/messages.php` | `you_have_not_any_conversation_yet` | لا توجد محادثات بعد |
+| `resources/lang/ks/messages.php` | `you_have_saved` | لقد وفّرت |
+| `resources/lang/ks/messages.php` | `you_made_your_earning` | تحصل على مكافأتك |
+| `resources/lang/ks/messages.php` | `you_may_also_like` | قد يعجبك أيضًا |
+| `resources/lang/ks/messages.php` | `you_will_get_response` | سيصلك الرد |
+| `resources/lang/ks/messages.php` | `your_Email_Address` | بريدك الإلكتروني |
+| `resources/lang/ks/messages.php` | `your_cart_is_empty,_and_it_looks_like_you_haven’t_added_anything_yet.` | سلتك فارغة، لم تضف إليها أي منتج بعد. |
+| `resources/lang/ks/messages.php` | `your_payment_has_been_successfully_processed_and_your_order` | تم الدفع بنجاح، وطلبك |
+| `resources/lang/ks/messages.php` | `your_phone` | رقم هاتفك |
+| `resources/lang/ks/messages.php` | `your_registration_is_successful` | تم التسجيل بنجاح |
+| `resources/lang/ks/messages.php` | `no_categories_found` | لا توجد أقسام |
+| `resources/lang/ks/messages.php` | `change` | تغيير |
+| `resources/lang/ks/new-messages.php` | `account` | حسابي |
+| `resources/lang/ks/new-messages.php` | `all_brands` | جميع العلامات التجارية |
+| `resources/lang/ks/new-messages.php` | `applied` | تم التطبيق |
+| `resources/lang/ks/new-messages.php` | `at_least_one_lowercase_letter_` | حرف إنجليزي صغير واحد على الأقل |
+| `resources/lang/ks/new-messages.php` | `at_least_one_uppercase_letter_` | حرف إنجليزي كبير واحد على الأقل |
+| `resources/lang/ks/new-messages.php` | `banner` | لافتة |
+| `resources/lang/ks/new-messages.php` | `brand` | العلامة التجارية |
+| `resources/lang/ks/new-messages.php` | `category` | القسم |
+| `resources/lang/ks/new-messages.php` | `change` | تغيير |
+| `resources/lang/ks/new-messages.php` | `check` | تحقق |
+| `resources/lang/ks/new-messages.php` | `copy_this_url_into_a_theme_setting` | انسخ هذا الرابط إلى حقل الصورة |
+| `resources/lang/ks/new-messages.php` | `create_a_theme_first_then_upload_its_images_here` | ابدأ تصميم المتجر أولًا، ثم ارفع صوره هنا |
+| `resources/lang/ks/new-messages.php` | `due` | المتبقي |
+| `resources/lang/ks/new-messages.php` | `email` | البريد الإلكتروني |
+| `resources/lang/ks/new-messages.php` | `frequently_bought_together` | تُشترى معًا غالبًا |
+| `resources/lang/ks/new-messages.php` | `go_to_slide` | الانتقال إلى الشريحة |
+| `resources/lang/ks/new-messages.php` | `high` | مرتفعة |
+| `resources/lang/ks/new-messages.php` | `keep_it_handy_for_tracking.` | احتفظ بالرقم لتتبّع طلبك. |
+| `resources/lang/ks/new-messages.php` | `low` | منخفضة |
+| `resources/lang/ks/new-messages.php` | `medium` | متوسطة |
+| `resources/lang/ks/new-messages.php` | `minimum_order_quantity_cannot_be_less_than_` | لا يمكن أن تقل كمية الطلب عن  |
+| `resources/lang/ks/new-messages.php` | `no_images_uploaded_for_this_theme_yet` | لم تُرفع أي صور بعد |
+| `resources/lang/ks/new-messages.php` | `no_theme_version_is_available_create_a_theme_first` | لا يوجد تصميم لهذا المتجر بعد. ابدأ تصميمه أولًا. |
+| `resources/lang/ks/new-messages.php` | `Open_Theme_Builder` | فتح استوديو الثيم |
+| `resources/lang/ks/new-messages.php` | `out_for_delivery` | خرج للتوصيل |
+| `resources/lang/ks/new-messages.php` | `out_of_stock` | نفدت الكمية |
+| `resources/lang/ks/new-messages.php` | `physical` | عادي |
+| `resources/lang/ks/new-messages.php` | `recommended_products` | منتجات موصى بها |
+| `resources/lang/ks/new-messages.php` | `review` | تقييم |
+| `resources/lang/ks/new-messages.php` | `seconds` | ثوانٍ |
+| `resources/lang/ks/new-messages.php` | `shop_by_category` | تسوّق حسب القسم |
+| `resources/lang/ks/new-messages.php` | `Is_It_You` | هل هذا أنت؟ |
+| `resources/lang/ks/new-messages.php` | `it_looks_like_the_email` | يبدو أن البريد الإلكتروني |
+| `resources/lang/ks/new-messages.php` | `you_entered_has_already_been_used_and_has_an_existing_account` | الذي أدخلته مستخدم من قبل وله حساب قائم |
+| `resources/lang/ks/new-messages.php` | `It’s_Me` | نعم، هذا أنا |
+| `resources/lang/ks/new-messages.php` | `sub_categories` | الأقسام الفرعية |
+| `resources/lang/ks/new-messages.php` | `Thank_You_For_Your_Purchase!` | شكرًا لتسوّقك معنا! |
+| `resources/lang/ks/new-messages.php` | `Theme_Builder` | استوديو الثيم |
+| `resources/lang/ks/new-messages.php` | `theme_image` | صورة التصميم |
+| `resources/lang/ks/new-messages.php` | `Theme_Images` | صور التصميم |
+| `resources/lang/ks/new-messages.php` | `Theme_Management` | تصميم المتجر |
+| `resources/lang/ks/new-messages.php` | `theme_version_published_successfully` | نُشرت نسخة التصميم |
+| `resources/lang/ks/new-messages.php` | `upload_logos_favicons_and_backgrounds_then_paste_the_url_into_a_theme_setting` | ارفع الشعارات وأيقونات الموقع والخلفيات، ثم الصق رابطها في حقل الصورة |
+| `resources/lang/ks/new-messages.php` | `your_email_address` | بريدك الإلكتروني |
+| `resources/lang/ks/new-messages.php` | `Why_shop_with_us_?` | لماذا تتسوق معنا؟ |
+| `resources/lang/ks/new-messages.php` | `Thank_You_for_Your_Purchase!` | شكرًا لتسوّقك معنا! |
+| `resources/lang/ks/new-messages.php` | `We_have_received_your_order_and_will_process_it_shortly.` | استلمنا طلبك وسنبدأ تجهيزه قريبًا. |
+| `resources/lang/ks/new-messages.php` | `You_can_track_your_order_at_any_time_using_your_order_details.` | يمكنك تتبّع طلبك في أي وقت من تفاصيل الطلب. |
+| `resources/lang/ks/new-messages.php` | `Copy` | نسخ |
+| `resources/lang/ks/new-messages.php` | `Add_Fund` | إضافة رصيد |
+| `resources/lang/ks/new-messages.php` | `back_to_theme_management` | رجوع إلى تصميم المتجر |
+| `resources/lang/ks/new-messages.php` | `design` | التصميم |
+| `resources/lang/ks/new-messages.php` | `recently_viewed` | شاهدته مؤخرًا |
+| `resources/lang/ks/new-messages.php` | `_this_will_help_make_your_profile_more_personalized` |  ليصبح ملفك الشخصي أكثر تخصيصًا |
+| `resources/lang/ks/new-messages.php` | `refund_Status` | حالة الاسترداد |
+| `resources/lang/ks/new-messages.php` | `refund_Reason` | سبب الاسترداد |
+| `resources/lang/ks/new-messages.php` | `Resend_OTP` | إعادة إرسال الرمز |
+| `resources/lang/ks/new-messages.php` | `change_your_password_in_two_easy_steps.` | غيّر كلمة المرور في خطوتين سهلتين. |
+| `resources/lang/ks/new-messages.php` | `please_provide_valid_password.` | أدخل كلمة مرور صالحة. |
+| `resources/lang/ks/new-messages.php` | `Discounted_Products` | منتجات مخفّضة |
 | `resources/lang/ks/new-messages.php` | `reduce_motion` | تقليل الحركة |
 | `resources/lang/ks/new-messages.php` | `main_menu` | القائمة الرئيسية |
 | `resources/lang/ks/new-messages.php` | `look_and_motion` | المظهر والحركة |
-| `resources/lang/ks/new-messages.php` | `look_group_preset` | الأنماط الجاهزة |
 | `resources/lang/ks/new-messages.php` | `look_group_colors` | الألوان |
 | `resources/lang/ks/new-messages.php` | `look_group_typography` | الخطوط |
 | `resources/lang/ks/new-messages.php` | `look_group_layout` | التخطيط والمسافات |
@@ -2100,16 +3791,6 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `look_option_dots` | نقاط |
 | `resources/lang/ks/new-messages.php` | `look_option_shimmer` | لمعان |
 | `resources/lang/ks/new-messages.php` | `look_option_pulse` | نبض |
-| `resources/lang/ks/new-messages.php` | `lavkoo_signature_glass` | لافكو سيجنتشر جلاس |
-| `resources/lang/ks/new-messages.php` | `pure_ivory` | العاجي النقي |
-| `resources/lang/ks/new-messages.php` | `forest` | الغابة |
-| `resources/lang/ks/new-messages.php` | `soft_beauty` | الجمال الهادئ |
-| `resources/lang/ks/new-messages.php` | `celebration` | الاحتفال |
-| `resources/lang/ks/new-messages.php` | `clear_illuminated_glass_over_warm_ivory_and_deep_green` | زجاج شفاف مضيء فوق العاجي الدافئ والأخضر العميق |
-| `resources/lang/ks/new-messages.php` | `quiet_ivory_surfaces_with_almost_no_glass` | أسطح عاجية هادئة وزجاج قليل جدًا |
-| `resources/lang/ks/new-messages.php` | `deep_green_scenes_with_ivory_type` | مشاهد خضراء عميقة بنصوص عاجية |
-| `resources/lang/ks/new-messages.php` | `sage_and_dusty_rose_with_rounder_shapes` | درجات الأخضر والوردي الهادئ بأشكال أكثر استدارة |
-| `resources/lang/ks/new-messages.php` | `champagne_light_for_ramadan_eid_national_and_shopping_days` | إضاءة شمبانية لرمضان والعيد والمناسبات الوطنية ومواسم التسوق |
 | `resources/lang/ks/new-messages.php` | `redo` | إعادة |
 | `resources/lang/ks/new-messages.php` | `undo_and_redo` | التراجع والإعادة |
 | `resources/lang/ks/new-messages.php` | `preview_light_or_dark` | معاينة الوضع الفاتح أو الداكن |
@@ -2118,7 +3799,6 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `move_down` | نقل للأسفل |
 | `resources/lang/ks/new-messages.php` | `reset_to_default` | إعادة إلى الافتراضي |
 | `resources/lang/ks/new-messages.php` | `reset_this_group` | إعادة هذه المجموعة إلى الافتراضي |
-| `resources/lang/ks/new-messages.php` | `reset_to_inherited` | العودة إلى الهوية العامة الموروثة |
 | `resources/lang/ks/new-messages.php` | `copy_section_to_market` | نسخ القسم إلى سوق… |
 | `resources/lang/ks/new-messages.php` | `add_a_section_after_this_one` | إضافة قسم بعد هذا القسم |
 | `resources/lang/ks/new-messages.php` | `empty_slot_only_you_see_this` | لا يظهر للزوار بعد، أكمل إعداداته |
@@ -2126,12 +3806,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `app_only` | التطبيق فقط |
 | `resources/lang/ks/new-messages.php` | `values_changed_here_reach_the_customer_app_and_leave_the_website_as_it_is` | ما تغيّره هنا يصل إلى تطبيق العميل فقط ولا يغيّر الموقع |
 | `resources/lang/ks/new-messages.php` | `where_the_change_applies` | أين يُطبَّق التغيير |
-| `resources/lang/ks/new-messages.php` | `theme_engine` | محرك الثيم |
 | `resources/lang/ks/new-messages.php` | `signature` | لافكو سيجنتشر |
-| `resources/lang/ks/new-messages.php` | `classic` | الكلاسيكي |
-| `resources/lang/ks/new-messages.php` | `choosing_a_preset_changes_this_draft_only` | اختيار نمط يغيّر هذه المسودة فقط ولا ينشر شيئًا |
-| `resources/lang/ks/new-messages.php` | `the_classic_theme_stays_exactly_as_customers_know_it` | يبقى الثيم الكلاسيكي كما يعرفه العملاء تمامًا |
-| `resources/lang/ks/new-messages.php` | `the_changes_you_made_to_the_look_will_be_replaced_you_can_undo_this` | ستُستبدل تعديلاتك على المظهر بهذا النمط. يمكنك التراجع بعد ذلك. |
 | `resources/lang/ks/new-messages.php` | `this_market_inherits_its_look_from_the_global_brand` | يرث هذا السوق مظهره من الهوية العامة. أي قيمة تغيّرها هنا تخص هذا السوق وحده. |
 | `resources/lang/ks/new-messages.php` | `palette` | لوحة الألوان |
 | `resources/lang/ks/new-messages.php` | `some_text_is_hard_to_read_publishing_waits_for_this` | بعض النصوص صعبة القراءة، ولن يتم النشر قبل إصلاحها |
@@ -2186,10 +3861,953 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `that_version_belongs_to_no_theme` | هذه النسخة لا تتبع أي ثيم |
 | `resources/lang/ks/new-messages.php` | `that_theme_already_belongs_to_that_market` | هذا الثيم يتبع تلك السوق بالفعل |
 | `resources/lang/ks/new-messages.php` | `the_colours_sizes_and_widths_of_this_version_are_chosen_in_theme_studio` | ألوان هذه النسخة وأحجامها وعروضها يحددها استوديو الثيم |
+| `resources/lang/ks/new-messages.php` | `Pay_Due_Bill` | ادفع المبلغ المتبقي |
+| `resources/lang/ks/new-messages.php` | `Pay_Due` | ادفع المتبقي |
+| `resources/lang/ks/new-messages.php` | `Your_deliveryman_is_coming` | المندوب في الطريق إليك |
+| `resources/lang/ks/new-messages.php` | `Order_has_been_canceled` | أُلغي الطلب |
+| `resources/lang/ks/new-messages.php` | `Order_Has_been_canceled` | أُلغي الطلب |
+| `resources/lang/ks/new-messages.php` | `Order_has_been_returned` | أُعيد الطلب |
+| `resources/lang/ks/new-messages.php` | `Order_processing_failed` | تعذّر تنفيذ الطلب |
+| `resources/lang/ks/new-messages.php` | `Didn\'t_receive_the_code?` | لم يصلك الرمز؟ |
+| `resources/lang/ks/new-messages.php` | `We’ve_sent_a_verification_code_to_` | أرسلنا رمز التحقق إلى  |
+| `resources/lang/ks/new-messages.php` | `&_your_OTP_will_be_expired_within_2min.` | وتنتهي صلاحية الرمز خلال دقيقتين. |
+| `resources/lang/ks/new-messages.php` | `We_could_not_find_what_you_are_looking_for.` | لم نعثر على ما تبحث عنه. |
+| `resources/lang/ks/new-messages.php` | `Try_a_different_approach_or_keyword.` | جرّب كلمة بحث أخرى. |
+| `resources/lang/ks/new-messages.php` | `Phone_not_verified.` | رقم الهاتف غير موثّق. |
+| `resources/lang/ks/new-messages.php` | `Email_not_verified.` | البريد الإلكتروني غير موثّق. |
+| `resources/lang/ks/new-messages.php` | `verification_Successfully_Done!` | تم التحقق بنجاح! |
+| `resources/lang/ks/new-messages.php` | `Order_placed_&_Account_Created_Successfully` | تم استلام طلبك وإنشاء حسابك بنجاح |
+| `resources/lang/ks/new-messages.php` | `Order_Placed_&_Account_Created_Successfully` | تم استلام طلبك وإنشاء حسابك بنجاح |
+| `resources/lang/ks/new-messages.php` | `Your_Order_Has_been_placed_successfully,_and_your_account_has_been_created_using_your_information.` | تم استلام طلبك بنجاح، وأُنشئ حسابك بالبيانات التي أدخلتها. |
+| `resources/lang/ks/new-messages.php` | `We_have_emailed_your_order_details_for_your_reference.` | أرسلنا تفاصيل الطلب إلى بريدك الإلكتروني. |
+| `resources/lang/ks/new-messages.php` | `You_can_now_log_in_anytime_to_track_your_order_and_manage_your_purchase_easily.` | يمكنك تسجيل الدخول في أي وقت لتتبّع طلبك وإدارة مشترياتك. |
+| `resources/lang/ks/new-messages.php` | `your_order_is_being_processed_and_will_be_completed.` | طلبك قيد التجهيز. |
+| `resources/lang/ks/new-messages.php` | `You_will_receive_an_email_confirmation_when_your_order_is_placed.` | ستصلك رسالة تأكيد عبر البريد الإلكتروني. |
+| `resources/lang/ks/new-messages.php` | `payment_methods_are_not_available_at_this_time.` | طرق الدفع غير متاحة حاليًا. |
+| `resources/lang/ks/new-messages.php` | `we_apologize_for_any_inconvenience.` | نعتذر عن أي إزعاج. |
+| `resources/lang/ks/new-messages.php` | `Feel_free_to_call_or_mail_Us.` | تواصل معنا بالهاتف أو البريد الإلكتروني. |
+| `resources/lang/ks/new-messages.php` | `Feel_free_to_call_Us.` | اتصل بنا. |
+| `resources/lang/ks/new-messages.php` | `Feel_free_to_mail_Us.` | راسلنا عبر البريد الإلكتروني. |
+| `resources/lang/ks/new-messages.php` | `this_page_has_no_content_yet` | لا يوجد محتوى في هذه الصفحة بعد |
+| `resources/lang/ks/new-messages.php` | `Review_Comment` | نص التقييم |
+| `resources/lang/ks/new-messages.php` | `Vendor_Reply` | رد البائع |
+| `resources/lang/ks/new-messages.php` | `Req._Refund` | طلب استرداد |
+| `resources/lang/ks/new-messages.php` | `create_your_own_store.` | أنشئ متجرك. |
+| `resources/lang/ks/new-messages.php` | `as_the_referral_code_while_sign_up_into.` | رمز دعوة عند التسجيل في. |
+| `resources/lang/ks/new-messages.php` | `Please_select_an_option_to_pay_the_rest_of_the_amount` | اختر طريقة لدفع بقية المبلغ |
+| `resources/lang/ks/new-messages.php` | `Cash_on_Delivery_(_Due)_` | الدفع عند الاستلام (المتبقي)  |
+| `resources/lang/ks/new-messages.php` | `address_type_home` | المنزل |
+| `resources/lang/ks/new-messages.php` | `products_counted` | منتج |
+| `resources/lang/ks/new-messages.php` | `reset_the_whole_look` | إعادة المظهر إلى الأصل |
+| `resources/lang/ks/new-messages.php` | `every_change_made_to_the_look_of_this_draft_will_go_you_can_undo_this` | ستُزال كل التعديلات على مظهر هذه المسودة، ويمكنك التراجع عن ذلك. |
+| `resources/lang/ks/new-messages.php` | `look_hero_height_mobile` | ارتفاع البانر الرئيسي على الجوال |
+| `resources/lang/ks/new-messages.php` | `start_the_design_of_this_storefront_first` | ابدأ تصميم هذا المتجر أولًا |
+| `resources/lang/ks/new-messages.php` | `that_page_name_is_already_taken_or_cannot_be_used` | اسم الصفحة مستخدم أو غير مسموح به |
+| `resources/lang/ks/new-messages.php` | `page_created_successfully` | تم إنشاء الصفحة |
+| `resources/lang/ks/new-messages.php` | `page_updated_successfully` | تم تحديث الصفحة |
+| `resources/lang/ks/new-messages.php` | `page_deleted_successfully` | تم حذف الصفحة |
+| `resources/lang/ks/new-messages.php` | `a_built_in_page_cannot_be_turned_off` | لا يمكن إيقاف صفحة أساسية |
+| `resources/lang/ks/new-messages.php` | `a_built_in_page_cannot_be_deleted` | لا يمكن حذف صفحة أساسية |
+| `resources/lang/ks/new-messages.php` | `this_block_could_not_be_added_check_the_type_and_that_the_version_is_a_draft` | تعذّرت إضافة العنصر. تأكد من نوعه ومن أن النسخة مسودة. |
+| `resources/lang/ks/new-messages.php` | `this_block_could_not_be_duplicated` | تعذّر تكرار العنصر |
+| `resources/lang/ks/new-messages.php` | `no_file_was_uploaded` | لم يُرفع أي ملف |
+| `resources/lang/ks/new-messages.php` | `previewing_draft_on_the_storefront` | أنت تعاين مسودة على المتجر |
+| `resources/lang/ks/new-messages.php` | `this_storefront_already_has_its_design` | لهذا المتجر تصميمه بالفعل |
+| `resources/lang/ks/new-messages.php` | `the_design_is_ready_to_edit_and_nothing_is_live_until_you_publish_it` | التصميم جاهز للتعديل، ولن يظهر للعملاء شيء قبل النشر. |
+| `resources/lang/ks/new-messages.php` | `design_files` | ملفات التصميم |
+| `resources/lang/ks/new-messages.php` | `an_imported_file_becomes_a_new_draft_and_what_customers_see_stays_as_it_is_until_you_publish_it` | يصبح الملف المستورد مسودة جديدة، ويبقى ما يراه العملاء كما هو حتى تنشرها. |
+| `resources/lang/ks/new-messages.php` | `this_design_is_not_live_yet` | هذا التصميم غير منشور بعد |
+| `resources/lang/ks/new-messages.php` | `publish_this_version_to_show_its_sections_and_colours_to_customers` | انشر هذه النسخة لتظهر أقسامها وألوانها للعملاء |
+| `resources/lang/ks/new-messages.php` | `design_file` | ملف التصميم |
+| `resources/lang/ks/new-messages.php` | `import_a_design_file` | استيراد ملف تصميم |
+| `resources/lang/ks/new-messages.php` | `download_an_example_file` | تنزيل ملف نموذجي |
+| `resources/lang/ks/new-messages.php` | `publishing_a_draft_keeps_the_version_before_it_so_you_can_always_restore_it` | عند نشر مسودة تُحفظ النسخة السابقة، ويمكنك استعادتها متى شئت. |
+| `resources/lang/ks/new-messages.php` | `old_themes_no_longer_used` | قوالب قديمة لم تعد مستخدمة |
+| `resources/lang/ks/new-messages.php` | `customers_see_none_of_these_you_can_save_one_to_a_file_or_delete_it` | لا يرى العملاء أيًا منها. يمكنك حفظ أي قالب في ملف أو حذفه. |
+| `resources/lang/ks/new-messages.php` | `design_of_the_store` | تصميم المتجر |
+| `resources/lang/ks/new-messages.php` | `not_published_yet` | غير منشور بعد |
+| `resources/lang/ks/new-messages.php` | `visible_to_customers_now` | ظاهر للعملاء الآن |
+| `resources/lang/ks/new-messages.php` | `this_storefront_has_no_design_of_its_own_yet` | لا يوجد لهذا المتجر تصميم خاص به بعد |
+| `resources/lang/ks/new-messages.php` | `start_the_design_of_this_storefront` | ابدأ تصميم هذا المتجر |
+| `resources/lang/ks/new-messages.php` | `the_design_each_storefront_shows` | التصميم الظاهر في كل متجر |
+| `resources/lang/ks/new-messages.php` | `the_design_of_the_default_storefront` | تصميم المتجر الافتراضي |
+| `resources/lang/ks/new-messages.php` | `its_own_design` | تصميمه الخاص |
+| `resources/lang/ks/new-messages.php` | `image_fit` | طريقة ملء الصورة للمساحة |
+| `resources/lang/ks/new-messages.php` | `focal_point` | النقطة التي تبقى ظاهرة دائمًا |
+| `resources/lang/ks/new-messages.php` | `drag_the_dot_onto_the_part_of_the_picture_that_must_stay_in_view` | اسحب النقطة إلى الجزء المهم من الصورة ليبقى ظاهرًا على كل الشاشات، أو حرّكها بمفاتيح الأسهم. |
+| `resources/lang/ks/new-messages.php` | `back_to_the_middle` | إعادة إلى المنتصف |
+| `resources/lang/ks/new-messages.php` | `logo_and_icon_of_the_store` | شعار المتجر وأيقونته |
+| `resources/lang/ks/new-messages.php` | `colours_fonts_sizes_and_motion_are_chosen_in_the_theme_builder` | تُختار الألوان والخطوط والمقاسات والحركة من استوديو الثيم. |
+| `resources/lang/ks/new-messages.php` | `the_logo_the_website_and_the_app_show` | الشعار الذي يظهر في الموقع والتطبيق |
+| `resources/lang/ks/new-messages.php` | `App_Builder_Media` | الصور |
+| `resources/lang/ks/new-messages.php` | `the_image_table_has_not_been_migrated_yet` | جدول الصور غير موجود بعد، ويجب تشغيل الترحيل الخاص به أولًا. |
+| `resources/lang/ks/new-messages.php` | `create_a_theme_before_uploading_images` | ابدأ تصميم المتجر قبل رفع الصور |
+| `resources/lang/ks/new-messages.php` | `upload_an_image` | رفع صورة |
+| `resources/lang/ks/new-messages.php` | `for_example_ramadan_banner` | مثال: بانر رمضان |
+| `resources/lang/ks/new-messages.php` | `copy_an_image_url_here_and_paste_it_into_any_image_field_in_the_composer` | انسخ رابط الصورة من هنا والصقه في أي حقل صورة في الاستوديو. |
+| `resources/lang/ks/new-messages.php` | `copy_this_url_into_an_image_field` | انسخ هذا الرابط إلى حقل صورة |
+| `resources/lang/ks/new-messages.php` | `no_images_uploaded_yet_upload_one_and_its_url_works_in_every_image_field` | لا توجد صور بعد. ارفع صورة ليعمل رابطها في كل حقول الصور. |
+| `resources/lang/ks/new-messages.php` | `compose` | التصميم |
+| `resources/lang/ks/new-messages.php` | `media` | الصور |
+| `resources/lang/ks/new-messages.php` | `experience_health` | فحص الجاهزية |
+| `resources/lang/ks/new-messages.php` | `global_styles` | الشعار والأيقونة |
+| `resources/lang/ks/new-messages.php` | `publishing_and_versions` | النشر والنسخ |
+| `resources/lang/ks/new-messages.php` | `App_Builder_Sections` | الأقسام |
+| `resources/lang/ks/new-messages.php` | `search_sections` | ابحث في الأقسام |
+| `resources/lang/ks/new-messages.php` | `website_only` | الموقع فقط |
+| `resources/lang/ks/new-messages.php` | `export_the_current_experience` | تصدير التصميم الحالي |
+| `resources/lang/ks/new-messages.php` | `App_Builder_Pages` | الصفحات |
+| `resources/lang/ks/new-messages.php` | `the_pages_table_has_not_been_migrated_yet_run_php_artisan_migrate_to_manage_pages` | جدول الصفحات غير موجود بعد، ويجب تشغيل الترحيل الخاص به أولًا. |
+| `resources/lang/ks/new-messages.php` | `create_a_theme_before_adding_pages` | ابدأ تصميم المتجر قبل إضافة الصفحات |
+| `resources/lang/ks/new-messages.php` | `built_in` | أساسية |
+| `resources/lang/ks/new-messages.php` | `delete_this_page_and_its_sections` | حذف الصفحة وأقسامها |
+| `resources/lang/ks/new-messages.php` | `no_pages_yet` | لا توجد صفحات بعد |
+| `resources/lang/ks/new-messages.php` | `add_a_page` | إضافة صفحة |
+| `resources/lang/ks/new-messages.php` | `address_optional` | الرابط (اختياري) |
+| `resources/lang/ks/new-messages.php` | `left_empty_it_is_made_from_the_name` | إذا تُرك فارغًا يُنشأ من الاسم |
+| `resources/lang/ks/new-messages.php` | `the_website_and_the_app_both_show_this_page` | تظهر هذه الصفحة في الموقع والتطبيق |
+| `resources/lang/ks/new-messages.php` | `a_new_page_is_composed_here_and_served_by_the_api_the_app_reaches_it_once_a_release_links_to_it` | تُصمَّم الصفحة الجديدة هنا، ويصل إليها التطبيق بعد إصدار يتضمن رابطها. |
+| `resources/lang/ks/new-messages.php` | `server_readiness` | جاهزية الخادم |
+| `resources/lang/ks/new-messages.php` | `all_good` | كل شيء سليم |
+| `resources/lang/ks/new-messages.php` | `nothing_is_quietly_wrong` | لا توجد مشكلات خفية |
+| `resources/lang/ks/new-messages.php` | `findings` | الملاحظات |
+| `resources/lang/ks/new-messages.php` | `every_check_passed` | نجحت كل الفحوصات |
+| `resources/lang/ks/new-messages.php` | `what_is_dressing_the_home_page` | ما يؤثر في الصفحة الرئيسية الآن |
+| `resources/lang/ks/new-messages.php` | `campaign_overrides` | تغييرات الحملات |
+| `resources/lang/ks/new-messages.php` | `no_campaign_is_dressing_the_page` | لا توجد حملة تغيّر الصفحة الآن |
+| `resources/lang/ks/new-messages.php` | `preview_as_of` | معاينة بتاريخ |
+| `resources/lang/ks/new-messages.php` | `evaluate` | تحقّق |
+| `resources/lang/ks/new-messages.php` | `back_to_now` | العودة إلى الآن |
+| `resources/lang/ks/new-messages.php` | `running_experiments` | التجارب الجارية |
+| `resources/lang/ks/new-messages.php` | `no_experiment_is_running` | لا توجد تجارب جارية |
+| `resources/lang/ks/new-messages.php` | `preview_as_a_kind_of_shopper` | معاينة كفئة من العملاء |
+| `resources/lang/ks/new-messages.php` | `choose_a_segment` | اختر فئة عملاء |
+| `resources/lang/ks/new-messages.php` | `shown` | ظاهر |
+| `resources/lang/ks/new-messages.php` | `because_` | لأن  |
+| `resources/lang/ks/new-messages.php` | `pick_a_segment_to_see_exactly_which_home_sections_that_shopper_gets_and_why` | اختر فئة لترى أقسام الصفحة الرئيسية التي تظهر لها وسبب ظهورها. |
+| `resources/lang/ks/new-messages.php` | `everything_on_this_page_is_an_evaluation_of_the_live_configuration_nothing_here_changes_anything` | هذه الصفحة للفحص فقط ولا تغيّر شيئًا مما يراه العملاء. |
+| `resources/lang/ks/new-messages.php` | `this_section_could_not_be_added_the_version_may_be_published` | تعذّرت إضافة القسم، وقد تكون النسخة منشورة. |
+| `resources/lang/ks/new-messages.php` | `published_versions_cannot_be_edited_duplicate_it_to_a_draft_first` | لا يمكن تعديل نسخة منشورة. انسخها إلى مسودة أولًا. |
+| `resources/lang/ks/new-messages.php` | `unknown_section_type` | نوع قسم غير معروف |
+| `resources/lang/ks/new-messages.php` | `no_link` | بدون رابط |
+| `resources/lang/ks/new-messages.php` | `a_list_page` | صفحة قائمة |
+| `resources/lang/ks/new-messages.php` | `a_page_you_composed` | صفحة من تصميمك |
+| `resources/lang/ks/new-messages.php` | `search_results` | نتائج البحث |
+| `resources/lang/ks/new-messages.php` | `another_address` | رابط آخر |
+| `resources/lang/ks/new-messages.php` | `preview_ended` | انتهت المعاينة |
+| `resources/lang/ks/new-messages.php` | `the_page_and_version_tables_are_migrated` | جداول الصفحات والنسخ جاهزة |
+| `resources/lang/ks/new-messages.php` | `the_scheduler_is_running` | الجدولة التلقائية تعمل |
+| `resources/lang/ks/new-messages.php` | `analytics_is_collecting_and_rolling_up` | التحليلات تجمع البيانات |
+| `resources/lang/ks/new-messages.php` | `choose_a_collection` | اختر مجموعة |
+| `resources/lang/ks/new-messages.php` | `swipe_row_height` | ارتفاع صف السحب |
+| `resources/lang/ks/new-messages.php` | `image_rotate_interval_ms` | المدة بين الصور (مللي ثانية) |
+| `resources/lang/ks/new-messages.php` | `lock_layout_on_all_screen_sizes` | نفس التخطيط على كل الشاشات |
+| `resources/lang/ks/new-messages.php` | `display_mode` | طريقة العرض |
+| `resources/lang/ks/new-messages.php` | `max_products_per_tab` | أقصى عدد منتجات في التبويب |
+| `resources/lang/ks/new-messages.php` | `choose_brand` | اختر علامة تجارية |
+| `resources/lang/ks/new-messages.php` | `title_leave_empty_for_the_brand_name` | العنوان (اتركه فارغًا لاسم العلامة) |
+| `resources/lang/ks/new-messages.php` | `show_the_brand_logo` | إظهار شعار العلامة |
+| `resources/lang/ks/new-messages.php` | `look_back_days` | عدد الأيام السابقة |
+| `resources/lang/ks/new-messages.php` | `phone_image` | صورة الجوال |
+| `resources/lang/ks/new-messages.php` | `show_a_qr_code` | إظهار رمز QR |
+| `resources/lang/ks/new-messages.php` | `second_image_optional` | الصورة الثانية (اختيارية) |
+| `resources/lang/ks/new-messages.php` | `third_image_optional` | الصورة الثالثة (اختيارية) |
+| `resources/lang/ks/new-messages.php` | `tile_shape` | شكل البطاقات |
+| `resources/lang/ks/new-messages.php` | `tab_label` | اسم التبويب |
+| `resources/lang/ks/new-messages.php` | `label_leave_empty_to_build_it_from_the_range` | النص (اتركه فارغًا ليُكتب من النطاق) |
+| `resources/lang/ks/new-messages.php` | `to_leave_empty_for_no_ceiling` | إلى (اتركه فارغًا بلا حد أعلى) |
+| `resources/lang/ks/new-messages.php` | `look_option_cover` | ملء المساحة |
+| `resources/lang/ks/new-messages.php` | `look_option_contain` | الصورة كاملة |
+| `resources/lang/ks/new-messages.php` | `look_option_section` | حسب القسم |
+| `resources/lang/ks/new-messages.php` | `look_option_cards` | بطاقات |
+| `resources/lang/ks/new-messages.php` | `look_option_chips` | شرائح |
+| `resources/lang/ks/new-messages.php` | `look_option_featured` | مميزة |
+| `resources/lang/ks/new-messages.php` | `look_option_best_selling` | الأكثر مبيعًا |
+| `resources/lang/ks/new-messages.php` | `look_option_new_arrival` | وصل حديثًا |
+| `resources/lang/ks/new-messages.php` | `look_option_top_rated` | الأعلى تقييمًا |
+| `resources/lang/ks/new-messages.php` | `look_option_category` | قسم محدد |
+| `resources/lang/ks/new-messages.php` | `look_option_manual` | اختيار يدوي |
+| `resources/lang/ks/new-messages.php` | `look_option_collection` | مجموعة |
+| `resources/lang/ks/new-messages.php` | `look_option_rail` | صف متحرك |
+| `resources/lang/ks/new-messages.php` | `look_option_grid` | شبكة |
+| `resources/lang/ks/new-messages.php` | `look_option_carousel` | عرض دوّار |
+| `resources/lang/ks/new-messages.php` | `look_option_spotlight` | منتج بارز |
+| `resources/lang/ks/new-messages.php` | `look_option_list` | قائمة |
+| `resources/lang/ks/new-messages.php` | `look_option_overlap` | متداخل |
+| `resources/lang/ks/new-messages.php` | `look_option_swipe` | سحب |
+| `resources/lang/ks/new-messages.php` | `look_option_wide` | عريض |
+| `resources/lang/ks/new-messages.php` | `look_option_auto` | تلقائي |
+| `resources/lang/ks/new-messages.php` | `look_option_mosaic` | فسيفساء |
+| `resources/lang/ks/new-messages.php` | `look_option_strip` | شريط ممتد |
+| `resources/lang/ks/new-messages.php` | `look_option_split` | مقسوم |
+| `resources/lang/ks/new-messages.php` | `look_option_boxed` | داخل إطار |
+| `resources/lang/ks/new-messages.php` | `look_option_plain` | بسيط |
+| `resources/lang/ks/new-messages.php` | `look_option_marquee` | شريط متحرك |
+| `resources/lang/ks/new-messages.php` | `look_option_story` | قصة |
+| `resources/lang/ks/new-messages.php` | `look_option_banner` | بانر |
+| `resources/lang/ks/new-messages.php` | `look_option_card` | بطاقة |
+| `resources/lang/ks/new-messages.php` | `look_option_tickets` | قسائم |
+| `resources/lang/ks/new-messages.php` | `look_option_bubbles` | دوائر |
+| `resources/lang/ks/new-messages.php` | `look_option_storefront` | واجهة المتجر |
+| `resources/lang/ks/new-messages.php` | `look_option_logos` | شعارات |
+| `resources/lang/ks/new-messages.php` | `look_option_wall` | جدار |
+| `resources/lang/ks/new-messages.php` | `look_option_panel` | لوحة |
+| `resources/lang/ks/new-messages.php` | `look_option_two_column` | عمودان |
+| `resources/lang/ks/new-messages.php` | `look_option_ranked` | مرتّب بالأرقام |
+| `resources/lang/ks/new-messages.php` | `look_option_inline` | في سطر واحد |
+| `resources/lang/ks/new-messages.php` | `look_option_container` | بعرض الصفحة |
+| `resources/lang/ks/new-messages.php` | `look_option_full` | بعرض الشاشة |
+| `resources/lang/ks/new-messages.php` | `look_option_start` | البداية |
+| `resources/lang/ks/new-messages.php` | `look_option_center` | الوسط |
+| `resources/lang/ks/new-messages.php` | `look_option_end` | النهاية |
+| `resources/lang/ks/new-messages.php` | `look_option_small` | صغير |
+| `resources/lang/ks/new-messages.php` | `look_option_large` | كبير |
+| `resources/lang/ks/new-messages.php` | `look_option_shipping` | الشحن |
+| `resources/lang/ks/new-messages.php` | `look_option_authentic` | منتجات أصلية |
+| `resources/lang/ks/new-messages.php` | `look_option_returns` | الإرجاع |
+| `resources/lang/ks/new-messages.php` | `look_option_support` | الدعم |
+| `resources/lang/ks/new-messages.php` | `look_option_gift` | هدية |
+| `resources/lang/ks/new-messages.php` | `look_option_secure` | دفع آمن |
+| `resources/lang/ks/new-messages.php` | `look_option_products` | المنتجات |
+| `resources/lang/ks/new-messages.php` | `look_option_brands` | العلامات التجارية |
+| `resources/lang/ks/new-messages.php` | `look_option_categories` | الأقسام |
+| `resources/lang/ks/new-messages.php` | `look_option_customers` | العملاء |
+| `resources/lang/ks/new-messages.php` | `look_option_orders` | الطلبات |
+| `resources/lang/ks/new-messages.php` | `look_option_custom` | مخصص |
+| `resources/lang/sa/messages.php` | `About_Us` | من نحن |
+| `resources/lang/sa/messages.php` | `Action` | الإجراء |
+| `resources/lang/sa/messages.php` | `Add_Fund_To_Wallet` | إضافة رصيد إلى المحفظة |
+| `resources/lang/sa/messages.php` | `Add_fund_by_admin` | رصيد أضافته الإدارة |
+| `resources/lang/sa/messages.php` | `Added_via_Payment_Method` | مضاف عبر طريقة الدفع |
+| `resources/lang/sa/messages.php` | `All_Shops` | جميع المتاجر |
+| `resources/lang/sa/messages.php` | `Alphabetical` | أبجديًا |
+| `resources/lang/sa/messages.php` | `Are_you_sure` | هل أنت متأكد؟ |
+| `resources/lang/sa/messages.php` | `Artist` | الفنان |
+| `resources/lang/sa/messages.php` | `Back` | رجوع |
+| `resources/lang/sa/messages.php` | `Banner` | لافتة |
+| `resources/lang/sa/messages.php` | `Best_Selling` | الأكثر مبيعًا |
+| `resources/lang/sa/messages.php` | `Billing_Address` | عنوان الفاتورة |
+| `resources/lang/sa/messages.php` | `Billing_address` | عنوان الفاتورة |
+| `resources/lang/sa/messages.php` | `Blog` | المدونة |
+| `resources/lang/sa/messages.php` | `Blogs` | المقالات |
+| `resources/lang/sa/messages.php` | `Bring_Change_Instruction` | تعليمات إحضار الباقي |
+| `resources/lang/sa/messages.php` | `Buy_now` | اشترِ الآن |
+| `resources/lang/sa/messages.php` | `Cash_on_Delivery` | الدفع عند الاستلام |
+| `resources/lang/sa/messages.php` | `Cash_on_delivery` | الدفع عند الاستلام |
+| `resources/lang/sa/messages.php` | `Categories` | الأقسام |
+| `resources/lang/sa/messages.php` | `Category` | القسم |
+| `resources/lang/sa/messages.php` | `Change_Amount` | مبلغ الباقي |
+| `resources/lang/sa/messages.php` | `Chat_With_Delivery_Man` | محادثة المندوب |
+| `resources/lang/sa/messages.php` | `Chat_With_Vendor` | محادثة البائع |
+| `resources/lang/sa/messages.php` | `Chat_with_us_on_WhatsApp` | تواصل معنا عبر واتساب |
+| `resources/lang/sa/messages.php` | `Chat_with_vendor` | محادثة البائع |
+| `resources/lang/sa/messages.php` | `Check_Latest_Blogs` | اقرأ أحدث المقالات |
+| `resources/lang/sa/messages.php` | `Clearance_Sale` | تخفيضات التصفية |
+| `resources/lang/sa/messages.php` | `Click_to_upload` | اضغط للرفع |
+| `resources/lang/sa/messages.php` | `Continue_Shopping` | متابعة التسوق |
+| `resources/lang/sa/messages.php` | `Convert_point_to_wallet_money` | حوّل النقاط إلى رصيد في المحفظة |
+| `resources/lang/sa/messages.php` | `Converted_from_Loyalty_Point` | محوّل من نقاط الولاء |
+| `resources/lang/sa/messages.php` | `Country` | الدولة |
+| `resources/lang/sa/messages.php` | `Coupon_Discount` | خصم الكوبون |
+| `resources/lang/sa/messages.php` | `Coupon_discount` | خصم الكوبون |
+| `resources/lang/sa/messages.php` | `Coupons` | الكوبونات |
+| `resources/lang/sa/messages.php` | `Create_an_account_with_the_above_info` | إنشاء حساب بهذه البيانات |
+| `resources/lang/sa/messages.php` | `Creator` | المبدع |
+| `resources/lang/sa/messages.php` | `Credit` | إضافة |
+| `resources/lang/sa/messages.php` | `Currently_no_blog_available_in_this_section` | لا توجد مقالات في هذا القسم حاليًا |
+| `resources/lang/sa/messages.php` | `Customer_info` | بيانات العميل |
+| `resources/lang/sa/messages.php` | `Debit` | خصم |
+| `resources/lang/sa/messages.php` | `Delivered` | تم التوصيل |
+| `resources/lang/sa/messages.php` | `Deliveryman` | المندوب |
+| `resources/lang/sa/messages.php` | `Detail_Description` | الوصف التفصيلي |
+| `resources/lang/sa/messages.php` | `Digital_Product` | منتج رقمي |
+| `resources/lang/sa/messages.php` | `Discount` | الخصم |
+| `resources/lang/sa/messages.php` | `Doe` | العلي |
+| `resources/lang/sa/messages.php` | `Due_Payment_For_Order` | دفع المبلغ المتبقي من الطلب |
+| `resources/lang/sa/messages.php` | `Earned_by_Referral` | من دعوة صديق |
+| `resources/lang/sa/messages.php` | `Earned_by_referral` | من دعوة صديق |
+| `resources/lang/sa/messages.php` | `Edited` | معدّل |
+| `resources/lang/sa/messages.php` | `Enters_Point_Amount` | أدخل عدد النقاط |
+| `resources/lang/sa/messages.php` | `Failed_To_Delivery` | تعذّر التوصيل |
+| `resources/lang/sa/messages.php` | `File_exceeds_10MB_size_limit` | حجم الملف يتجاوز 10 ميجابايت |
+| `resources/lang/sa/messages.php` | `Find_your_favorite_categories` | ابحث عن أقسامك المفضلة |
+| `resources/lang/sa/messages.php` | `Flash_Deal_Products` | منتجات العروض الخاطفة |
+| `resources/lang/sa/messages.php` | `Footer_Banner` | بانر أسفل الصفحة |
+| `resources/lang/sa/messages.php` | `For_better_experience_download` | لتجربة أفضل حمّل |
+| `resources/lang/sa/messages.php` | `Forgot_Password` | نسيت كلمة المرور؟ |
+| `resources/lang/sa/messages.php` | `Free_Delivery` | توصيل مجاني |
+| `resources/lang/sa/messages.php` | `Get_OTP` | إرسال رمز التحقق |
+| `resources/lang/sa/messages.php` | `Get_all_Answers` | إجابات جميع أسئلتك |
+| `resources/lang/sa/messages.php` | `Give_Review` | أضف تقييمك |
+| `resources/lang/sa/messages.php` | `Go_Back` | رجوع |
+| `resources/lang/sa/messages.php` | `Grab_This_Deal` | اغتنم العرض |
+| `resources/lang/sa/messages.php` | `Grab_this_Deal` | اغتنم العرض |
+| `resources/lang/sa/messages.php` | `Header_Banner` | بانر أعلى الصفحة |
+| `resources/lang/sa/messages.php` | `High` | مرتفعة |
+| `resources/lang/sa/messages.php` | `High_to_Low` | من الأعلى إلى الأقل |
+| `resources/lang/sa/messages.php` | `Home` | الرئيسية |
+| `resources/lang/sa/messages.php` | `In_this_article` | في هذا المقال |
+| `resources/lang/sa/messages.php` | `Inbox` | الرسائل |
+| `resources/lang/sa/messages.php` | `Info_inquiry` | استفسار |
+| `resources/lang/sa/messages.php` | `Insert_amount_if_you_need_deliveryman_to_bring` | أدخل المبلغ إذا كنت تحتاج أن يحضر المندوب باقيه |
+| `resources/lang/sa/messages.php` | `Invalid_file_type_selected` | نوع الملف غير مدعوم |
+| `resources/lang/sa/messages.php` | `Item_Discount` | خصم المنتج |
+| `resources/lang/sa/messages.php` | `Item_List` | المنتجات |
+| `resources/lang/sa/messages.php` | `Item_Price` | سعر المنتج |
+| `resources/lang/sa/messages.php` | `Item_has_been_removed_from_cart` | أُزيل المنتج من السلة |
+| `resources/lang/sa/messages.php` | `Jhone` | محمد |
+| `resources/lang/sa/messages.php` | `John_Doe` | محمد العلي |
+| `resources/lang/sa/messages.php` | `Know_about_our_company_more.` | تعرّف أكثر على شركتنا. |
+| `resources/lang/sa/messages.php` | `Loader` | جارٍ التحميل |
+| `resources/lang/sa/messages.php` | `Loading` | جارٍ التحميل |
+| `resources/lang/sa/messages.php` | `Low` | منخفضة |
+| `resources/lang/sa/messages.php` | `Low_to_High` | من الأقل إلى الأعلى |
+| `resources/lang/sa/messages.php` | `Loyalty_point` | نقاط الولاء |
+| `resources/lang/sa/messages.php` | `Main_Banner` | البانر الرئيسي |
+| `resources/lang/sa/messages.php` | `Main_Section_Banner` | بانر القسم الرئيسي |
+| `resources/lang/sa/messages.php` | `Manual_Login` | تسجيل الدخول بكلمة المرور |
+| `resources/lang/sa/messages.php` | `Max` | الأعلى |
+| `resources/lang/sa/messages.php` | `Medium` | متوسطة |
+| `resources/lang/sa/messages.php` | `Message` | الرسالة |
+| `resources/lang/sa/messages.php` | `Min` | الأدنى |
+| `resources/lang/sa/messages.php` | `Minimum_order_amount` | الحد الأدنى للطلب |
+| `resources/lang/sa/messages.php` | `My_Order` | طلباتي |
+| `resources/lang/sa/messages.php` | `My_Shopping_Cart` | سلة التسوق |
+| `resources/lang/sa/messages.php` | `No_Blogs_Found` | لا توجد مقالات |
+| `resources/lang/sa/messages.php` | `No_Brand` | بدون علامة تجارية |
+| `resources/lang/sa/messages.php` | `No_Data_Found` | لا توجد بيانات |
+| `resources/lang/sa/messages.php` | `No_Product_Found` | لا توجد منتجات |
+| `resources/lang/sa/messages.php` | `No_Result_Found` | لا توجد نتائج |
+| `resources/lang/sa/messages.php` | `No_address_found` | لا توجد عناوين |
+| `resources/lang/sa/messages.php` | `No_result_found` | لا توجد نتائج |
+| `resources/lang/sa/messages.php` | `No_review_given_yet` | لا توجد تقييمات بعد |
+| `resources/lang/sa/messages.php` | `No_shipping_options_available_at_this_shop` | لا تتوفر خيارات شحن لهذا المتجر |
+| `resources/lang/sa/messages.php` | `Notification` | الإشعارات |
+| `resources/lang/sa/messages.php` | `OTP` | رمز التحقق |
+| `resources/lang/sa/messages.php` | `OTP_Sign_in` | تسجيل الدخول برمز التحقق |
+| `resources/lang/sa/messages.php` | `OTP_has_been_sent_again.` | أُرسل رمز التحقق مرة أخرى. |
+| `resources/lang/sa/messages.php` | `OTP_verification` | التحقق بالرمز |
+| `resources/lang/sa/messages.php` | `Offline_Payment` | تحويل بنكي أو دفع يدوي |
+| `resources/lang/sa/messages.php` | `Offline_payment` | تحويل بنكي أو دفع يدوي |
+| `resources/lang/sa/messages.php` | `Okay` | حسنًا |
+| `resources/lang/sa/messages.php` | `Or_Sign_in_with` | أو سجّل الدخول باستخدام |
+| `resources/lang/sa/messages.php` | `Or_copy_link` | أو انسخ الرابط |
+| `resources/lang/sa/messages.php` | `Order` | الطلب |
+| `resources/lang/sa/messages.php` | `Order_ID` | رقم الطلب |
+| `resources/lang/sa/messages.php` | `Order_Placed_Successfully` | تم استلام طلبك بنجاح |
+| `resources/lang/sa/messages.php` | `Order_Refund` | استرداد مبلغ طلب |
+| `resources/lang/sa/messages.php` | `Order_id` | رقم الطلب |
+| `resources/lang/sa/messages.php` | `Orders` | الطلبات |
+| `resources/lang/sa/messages.php` | `Oty` | الكمية |
+| `resources/lang/sa/messages.php` | `Out_For_Delivery` | خرج للتوصيل |
+| `resources/lang/sa/messages.php` | `Out_Of_Stock` | نفدت الكمية |
+| `resources/lang/sa/messages.php` | `Out_for_Delivery` | خرج للتوصيل |
+| `resources/lang/sa/messages.php` | `Out_of_Stock` | نفدت الكمية |
+| `resources/lang/sa/messages.php` | `Out_of_stock` | نفدت الكمية |
+| `resources/lang/sa/messages.php` | `Packaging` | قيد التغليف |
+| `resources/lang/sa/messages.php` | `Paid` | مدفوع |
+| `resources/lang/sa/messages.php` | `Passwords_do_not_match` | كلمتا المرور غير متطابقتين |
+| `resources/lang/sa/messages.php` | `Pay_offline` | تحويل بنكي أو دفع يدوي |
+| `resources/lang/sa/messages.php` | `Pay_via_Wallet` | الدفع من المحفظة |
+| `resources/lang/sa/messages.php` | `Pay_via_online` | الدفع الإلكتروني |
+| `resources/lang/sa/messages.php` | `Payment_Note` | ملاحظة الدفع |
+| `resources/lang/sa/messages.php` | `Pending` | قيد الانتظار |
+| `resources/lang/sa/messages.php` | `Physical` | عادي |
+| `resources/lang/sa/messages.php` | `Physical_Product` | منتج عادي |
+| `resources/lang/sa/messages.php` | `Please_Sign_in` | يرجى تسجيل الدخول |
+| `resources/lang/sa/messages.php` | `Please_upload_a_smaller_file` | يرجى رفع ملف أصغر |
+| `resources/lang/sa/messages.php` | `Point_to_wallet` | تحويل النقاط إلى المحفظة |
+| `resources/lang/sa/messages.php` | `Poor` | ضعيف |
+| `resources/lang/sa/messages.php` | `Popular_Blogs` | المقالات الأكثر قراءة |
+| `resources/lang/sa/messages.php` | `Popular_articles` | المقالات الأكثر قراءة |
+| `resources/lang/sa/messages.php` | `Popular_blogs` | المقالات الأكثر قراءة |
+| `resources/lang/sa/messages.php` | `Proceed_to_Checkout` | إتمام الشراء |
+| `resources/lang/sa/messages.php` | `Processing` | قيد التجهيز |
+| `resources/lang/sa/messages.php` | `Product_added_to_wishlist` | أُضيف المنتج إلى المفضلة |
+| `resources/lang/sa/messages.php` | `Product_not_found` | المنتج غير موجود |
+| `resources/lang/sa/messages.php` | `Product_review` | تقييمات المنتج |
+| `resources/lang/sa/messages.php` | `Recent_Posts` | أحدث المقالات |
+| `resources/lang/sa/messages.php` | `Referral_Discount` | خصم الدعوة |
+| `resources/lang/sa/messages.php` | `Referral_discount` | خصم الدعوة |
+| `resources/lang/sa/messages.php` | `Refund_Details` | تفاصيل الاسترداد |
+| `resources/lang/sa/messages.php` | `Refund_Request` | طلب استرداد المبلغ |
+| `resources/lang/sa/messages.php` | `Refund_reason` | سبب الاسترداد |
+| `resources/lang/sa/messages.php` | `Request_Restock` | أعلمني عند التوفر |
+| `resources/lang/sa/messages.php` | `Restock_Requests` | طلبات إعادة التوفير |
+| `resources/lang/sa/messages.php` | `Return_order_amount_by_admin` | مبلغ طلب أعادته الإدارة |
+| `resources/lang/sa/messages.php` | `Returned` | مُرتجع |
+| `resources/lang/sa/messages.php` | `Review` | تقييم |
+| `resources/lang/sa/messages.php` | `Reviews` | تقييمات |
+| `resources/lang/sa/messages.php` | `SL` | م |
+| `resources/lang/sa/messages.php` | `Search_Brands` | ابحث عن العلامات التجارية |
+| `resources/lang/sa/messages.php` | `Search_Categories` | ابحث في الأقسام |
+| `resources/lang/sa/messages.php` | `Search_Result_Found` | نتائج البحث |
+| `resources/lang/sa/messages.php` | `Search_Store` | ابحث عن متجر |
+| `resources/lang/sa/messages.php` | `Search_for_items...` | ابحث عن المنتجات... |
+| `resources/lang/sa/messages.php` | `See_Less` | عرض أقل |
+| `resources/lang/sa/messages.php` | `See_More` | عرض المزيد |
+| `resources/lang/sa/messages.php` | `See_Preview` | معاينة |
+| `resources/lang/sa/messages.php` | `See_more` | عرض المزيد |
+| `resources/lang/sa/messages.php` | `Select_Category` | اختر القسم |
+| `resources/lang/sa/messages.php` | `Select_Your_Country` | اختر الدولة |
+| `resources/lang/sa/messages.php` | `Share_this_article` | شارك هذا المقال |
+| `resources/lang/sa/messages.php` | `Shop_Name` | اسم المتجر |
+| `resources/lang/sa/messages.php` | `Sidebar_Banner` | بانر الشريط الجانبي |
+| `resources/lang/sa/messages.php` | `Sign_up` | إنشاء حساب |
+| `resources/lang/sa/messages.php` | `Sl` | م |
+| `resources/lang/sa/messages.php` | `Sort_By` | ترتيب حسب |
+| `resources/lang/sa/messages.php` | `Sort_By_Oldest` | الأقدم أولًا |
+| `resources/lang/sa/messages.php` | `Sort_by` | ترتيب حسب |
+| `resources/lang/sa/messages.php` | `Submit_a_review` | إضافة تقييم |
+| `resources/lang/sa/messages.php` | `TIN_Certificate` | شهادة الرقم الضريبي |
+| `resources/lang/sa/messages.php` | `Tax` | الضريبة |
+| `resources/lang/sa/messages.php` | `Tax_:_Inc.` | الضريبة: شاملة |
+| `resources/lang/sa/messages.php` | `Tax_fee` | الضريبة |
+| `resources/lang/sa/messages.php` | `Thank_You_for_Your_Purchase!` | شكرًا لتسوّقك معنا! |
+| `resources/lang/sa/messages.php` | `Thank_you_for_your_patience.` | شكرًا لصبرك. |
+| `resources/lang/sa/messages.php` | `Thank_you_for_your_purchase!` | شكرًا لتسوّقك معنا! |
+| `resources/lang/sa/messages.php` | `Thanks_for_the_purchase` | شكرًا لتسوّقك معنا |
+| `resources/lang/sa/messages.php` | `Themes_&_Addons` | الإضافات |
+| `resources/lang/sa/messages.php` | `There_is_no_brands` | لا توجد علامات تجارية |
+| `resources/lang/sa/messages.php` | `There_is_no_category` | لا توجد أقسام |
+| `resources/lang/sa/messages.php` | `To` | إلى |
+| `resources/lang/sa/messages.php` | `Top_Side_Banner` | بانر جانبي علوي |
+| `resources/lang/sa/messages.php` | `Total` | الإجمالي |
+| `resources/lang/sa/messages.php` | `Total_Item` | عدد المنتجات |
+| `resources/lang/sa/messages.php` | `Total_price` | الإجمالي |
+| `resources/lang/sa/messages.php` | `Transaction_History` | سجل المعاملات |
+| `resources/lang/sa/messages.php` | `Unpaid` | غير مدفوع |
+| `resources/lang/sa/messages.php` | `Update_Cart` | تحديث السلة |
+| `resources/lang/sa/messages.php` | `Update_Review` | تعديل التقييم |
+| `resources/lang/sa/messages.php` | `Update_this_Address` | تحديث هذا العنوان |
+| `resources/lang/sa/messages.php` | `Upload_File` | رفع الملف |
+| `resources/lang/sa/messages.php` | `Upload_Image` | رفع صورة |
+| `resources/lang/sa/messages.php` | `Upload_Logo` | رفع الشعار |
+| `resources/lang/sa/messages.php` | `Upload_image` | رفع صورة |
+| `resources/lang/sa/messages.php` | `Variant` | النوع |
+| `resources/lang/sa/messages.php` | `Variation` | النوع |
+| `resources/lang/sa/messages.php` | `Vendor` | البائع |
+| `resources/lang/sa/messages.php` | `Want_to_order_the_same_items_again` | هل تريد طلب المنتجات نفسها مرة أخرى؟ |
+| `resources/lang/sa/messages.php` | `We_have_received_your_order_and_will_process_it_shortly.` | استلمنا طلبك وسنبدأ تجهيزه قريبًا. |
+| `resources/lang/sa/messages.php` | `We_will_get_back_to_you_soon.` | سنعود إليك قريبًا. |
+| `resources/lang/sa/messages.php` | `Why_shop_with_us_?` | لماذا تتسوق معنا؟ |
+| `resources/lang/sa/messages.php` | `Wish_List` | المفضلة |
+| `resources/lang/sa/messages.php` | `Wishlist` | المفضلة |
+| `resources/lang/sa/messages.php` | `You_can_track_your_order_at_any_time_using_your_order_details.` | يمكنك تتبّع طلبك في أي وقت من تفاصيل الطلب. |
+| `resources/lang/sa/messages.php` | `You_cannot_add_product_to_cart_from_this_shop_for_now` | لا يمكن إضافة منتجات هذا المتجر إلى السلة حاليًا |
+| `resources/lang/sa/messages.php` | `You_do_not_have_any` | لا توجد لديك أي |
+| `resources/lang/sa/messages.php` | `You_have_not_added_product_to_wishlist_yet` | لم تضف أي منتج إلى المفضلة بعد |
+| `resources/lang/sa/messages.php` | `You_have_not_any_order_yet` | لا توجد لديك طلبات بعد |
+| `resources/lang/sa/messages.php` | `You_need_to_Sign_in_to_view_this_feature` | سجّل الدخول لاستخدام هذه الميزة |
+| `resources/lang/sa/messages.php` | `Your_Privacy_Matter` | خصوصيتك تهمنا |
+| `resources/lang/sa/messages.php` | `about_us` | من نحن |
+| `resources/lang/sa/messages.php` | `action` | الإجراء |
+| `resources/lang/sa/messages.php` | `add_Fund` | إضافة رصيد |
+| `resources/lang/sa/messages.php` | `add_Fund_to_Wallet` | إضافة رصيد إلى المحفظة |
+| `resources/lang/sa/messages.php` | `add_fund` | إضافة رصيد |
+| `resources/lang/sa/messages.php` | `add_fund_by_admin` | رصيد أضافته الإدارة |
+| `resources/lang/sa/messages.php` | `add_fund_by_from_secured_digital_payment_gateways` | أضف رصيدًا عبر بوابات الدفع الآمنة |
+| `resources/lang/sa/messages.php` | `add_fund_to_wallet` | إضافة رصيد إلى المحفظة |
+| `resources/lang/sa/messages.php` | `add_more_for_free_delivery` | أضف المزيد لتحصل على توصيل مجاني |
+| `resources/lang/sa/messages.php` | `add_to_wishlist` | أضف إلى المفضلة |
+| `resources/lang/sa/messages.php` | `added_to_wishlist` | أُضيف إلى المفضلة |
+| `resources/lang/sa/messages.php` | `added_via_payment_method` | مضاف عبر طريقة الدفع |
+| `resources/lang/sa/messages.php` | `address` | العنوان |
+| `resources/lang/sa/messages.php` | `admin_bonus` | مكافأة من الإدارة |
+| `resources/lang/sa/messages.php` | `all_Categories` | جميع الأقسام |
+| `resources/lang/sa/messages.php` | `all_categories` | جميع الأقسام |
+| `resources/lang/sa/messages.php` | `all_input_field_required` | جميع الحقول مطلوبة |
+| `resources/lang/sa/messages.php` | `all_product` | جميع المنتجات |
+| `resources/lang/sa/messages.php` | `all_shops` | جميع المتاجر |
+| `resources/lang/sa/messages.php` | `are_you_sure` | هل أنت متأكد؟ |
+| `resources/lang/sa/messages.php` | `authors` | المؤلفون |
+| `resources/lang/sa/messages.php` | `available_from_minimum_purchase` | متاح ابتداءً من حد الشراء الأدنى |
+| `resources/lang/sa/messages.php` | `back` | رجوع |
+| `resources/lang/sa/messages.php` | `banner` | لافتة |
+| `resources/lang/sa/messages.php` | `become_a_vendor` | كن بائعًا |
+| `resources/lang/sa/messages.php` | `best_delivery_service,_highly_recommended` | خدمة توصيل ممتازة، أنصح بها |
+| `resources/lang/sa/messages.php` | `best_delivery_service_highly_recommended` | خدمة توصيل ممتازة، أنصح بها |
+| `resources/lang/sa/messages.php` | `best_product,_highly_recommended` | منتج رائع، أنصح به |
+| `resources/lang/sa/messages.php` | `best_selling` | الأكثر مبيعًا |
+| `resources/lang/sa/messages.php` | `best_selling_product` | الأكثر مبيعًا |
+| `resources/lang/sa/messages.php` | `best_sellings` | الأكثر مبيعًا |
+| `resources/lang/sa/messages.php` | `billing` | الفاتورة |
+| `resources/lang/sa/messages.php` | `billing_address` | عنوان الفاتورة |
+| `resources/lang/sa/messages.php` | `blog` | المدونة |
+| `resources/lang/sa/messages.php` | `blogs` | المقالات |
+| `resources/lang/sa/messages.php` | `but_you_can_ask_or_still_message_us.` | يمكنك ترك رسالتك لنا. |
+| `resources/lang/sa/messages.php` | `buy_now` | اشترِ الآن |
+| `resources/lang/sa/messages.php` | `cannot_input_minus_value` | لا يمكن إدخال قيمة سالبة |
+| `resources/lang/sa/messages.php` | `cart` | السلة |
+| `resources/lang/sa/messages.php` | `cash_on_Delivery` | الدفع عند الاستلام |
+| `resources/lang/sa/messages.php` | `cash_on_delivery` | الدفع عند الاستلام |
+| `resources/lang/sa/messages.php` | `categories` | الأقسام |
+| `resources/lang/sa/messages.php` | `category` | القسم |
+| `resources/lang/sa/messages.php` | `change_amount` | مبلغ الباقي |
+| `resources/lang/sa/messages.php` | `change_your_password_in_three_easy_steps.` | غيّر كلمة المرور في ثلاث خطوات سهلة. |
+| `resources/lang/sa/messages.php` | `chat` | محادثة |
+| `resources/lang/sa/messages.php` | `chat_with_delivery_man` | محادثة المندوب |
+| `resources/lang/sa/messages.php` | `chat_with_vendor` | محادثة البائع |
+| `resources/lang/sa/messages.php` | `city` | المدينة |
+| `resources/lang/sa/messages.php` | `clear` | مسح |
+| `resources/lang/sa/messages.php` | `clear_filter` | مسح التصفية |
+| `resources/lang/sa/messages.php` | `clearance_Sale` | تخفيضات التصفية |
+| `resources/lang/sa/messages.php` | `clearance_sale` | تخفيضات التصفية |
+| `resources/lang/sa/messages.php` | `click_to_upload` | اضغط للرفع |
+| `resources/lang/sa/messages.php` | `close` | إغلاق |
+| `resources/lang/sa/messages.php` | `contact_number` | رقم التواصل |
+| `resources/lang/sa/messages.php` | `continue_Shopping` | متابعة التسوق |
+| `resources/lang/sa/messages.php` | `continue_shopping` | متابعة التسوق |
+| `resources/lang/sa/messages.php` | `convert_point_to_wallet_money` | حوّل النقاط إلى رصيد في المحفظة |
+| `resources/lang/sa/messages.php` | `convert_your_loyalty_point_to_wallet_money` | حوّل نقاط الولاء إلى رصيد في المحفظة |
+| `resources/lang/sa/messages.php` | `converted_from_loyalty_point` | محوّل من نقاط الولاء |
+| `resources/lang/sa/messages.php` | `copied_failed` | تعذّر النسخ |
+| `resources/lang/sa/messages.php` | `copy` | نسخ |
+| `resources/lang/sa/messages.php` | `country` | الدولة |
+| `resources/lang/sa/messages.php` | `coupon_Discount` | خصم الكوبون |
+| `resources/lang/sa/messages.php` | `coupon_code` | رمز الكوبون |
+| `resources/lang/sa/messages.php` | `coupon_discount` | خصم الكوبون |
+| `resources/lang/sa/messages.php` | `coupons` | الكوبونات |
+| `resources/lang/sa/messages.php` | `credit` | إضافة |
+| `resources/lang/sa/messages.php` | `currently_we_are_not_available.` | نحن غير متاحين حاليًا. |
+| `resources/lang/sa/messages.php` | `customer_Info` | بيانات العميل |
+| `resources/lang/sa/messages.php` | `customer_Information` | بيانات العميل |
+| `resources/lang/sa/messages.php` | `customer_info` | بيانات العميل |
+| `resources/lang/sa/messages.php` | `customer_information` | بيانات العميل |
+| `resources/lang/sa/messages.php` | `dashboard` | لوحة التحكم |
+| `resources/lang/sa/messages.php` | `deal_Of_The_Day` | عرض اليوم |
+| `resources/lang/sa/messages.php` | `deal_of_the_day` | عرض اليوم |
+| `resources/lang/sa/messages.php` | `debit` | خصم |
+| `resources/lang/sa/messages.php` | `default` | الافتراضي |
+| `resources/lang/sa/messages.php` | `default_type` | طلب عادي |
+| `resources/lang/sa/messages.php` | `delivered` | تم التوصيل |
+| `resources/lang/sa/messages.php` | `delivery_man_info` | بيانات المندوب |
+| `resources/lang/sa/messages.php` | `deliveryman` | المندوب |
+| `resources/lang/sa/messages.php` | `describe_your_issue` | صف مشكلتك |
+| `resources/lang/sa/messages.php` | `discount` | الخصم |
+| `resources/lang/sa/messages.php` | `discounted_products` | منتجات مخفّضة |
+| `resources/lang/sa/messages.php` | `doe` | العلي |
+| `resources/lang/sa/messages.php` | `download_our_app` | حمّل تطبيقنا |
+| `resources/lang/sa/messages.php` | `drop_here` | أفلت هنا |
+| `resources/lang/sa/messages.php` | `due_payment_for_order` | دفع المبلغ المتبقي من الطلب |
+| `resources/lang/sa/messages.php` | `earn_by` | طريقة الكسب |
+| `resources/lang/sa/messages.php` | `earned_by_referral` | من دعوة صديق |
+| `resources/lang/sa/messages.php` | `enter_your_order_ID_&_phone_number_to_get_delivery_updates` | أدخل رقم الطلب ورقم الهاتف لمعرفة حالة التوصيل |
+| `resources/lang/sa/messages.php` | `enters_point_amount` | أدخل عدد النقاط |
+| `resources/lang/sa/messages.php` | `expand_Menu` | فتح القائمة |
+| `resources/lang/sa/messages.php` | `expand_cart` | عرض السلة |
+| `resources/lang/sa/messages.php` | `explore_more` | اكتشف المزيد |
+| `resources/lang/sa/messages.php` | `failed_To_Delivery` | تعذّر التوصيل |
+| `resources/lang/sa/messages.php` | `failed_to_delivery` | تعذّر التوصيل |
+| `resources/lang/sa/messages.php` | `faster_&_secure_way_to_pay` | طريقة سريعة وآمنة للدفع |
+| `resources/lang/sa/messages.php` | `faster_&_secure_way_to_pay_bill` | طريقة سريعة وآمنة لدفع الفاتورة |
+| `resources/lang/sa/messages.php` | `featured_Deal` | عروض مميزة |
+| `resources/lang/sa/messages.php` | `featured_deal` | عروض مميزة |
+| `resources/lang/sa/messages.php` | `file_size_is_larger` | حجم الملف أكبر من المسموح |
+| `resources/lang/sa/messages.php` | `filter` | تصفية |
+| `resources/lang/sa/messages.php` | `flash_Deal` | عروض خاطفة |
+| `resources/lang/sa/messages.php` | `flash_Deal_Products` | منتجات العروض الخاطفة |
+| `resources/lang/sa/messages.php` | `flash_Deals` | عروض خاطفة |
+| `resources/lang/sa/messages.php` | `flash_deal` | عروض خاطفة |
+| `resources/lang/sa/messages.php` | `flash_deal_products` | منتجات العروض الخاطفة |
+| `resources/lang/sa/messages.php` | `flash_deals` | عروض خاطفة |
+| `resources/lang/sa/messages.php` | `for_offline_payment_options,_please_follow_the_steps_below` | للدفع اليدوي، اتبع الخطوات التالية |
+| `resources/lang/sa/messages.php` | `forgot_Password` | نسيت كلمة المرور؟ |
+| `resources/lang/sa/messages.php` | `forgot_password` | نسيت كلمة المرور؟ |
+| `resources/lang/sa/messages.php` | `forgot_your_password` | نسيت كلمة المرور؟ |
+| `resources/lang/sa/messages.php` | `free_Delivery` | توصيل مجاني |
+| `resources/lang/sa/messages.php` | `free_delivery` | توصيل مجاني |
+| `resources/lang/sa/messages.php` | `frequently_asked_question` | الأسئلة الشائعة |
+| `resources/lang/sa/messages.php` | `frequently_asked_questions` | الأسئلة الشائعة |
+| `resources/lang/sa/messages.php` | `give_a_refund_reason` | اذكر سبب الاسترداد |
+| `resources/lang/sa/messages.php` | `go_back` | رجوع |
+| `resources/lang/sa/messages.php` | `go_to_chatbox` | الانتقال إلى المحادثات |
+| `resources/lang/sa/messages.php` | `got_questions_about_becoming_a_vendor` | لديك أسئلة عن الانضمام كبائع؟ |
+| `resources/lang/sa/messages.php` | `grab_while_it_lasts` | اغتنمه قبل نفاد الكمية |
+| `resources/lang/sa/messages.php` | `great` | رائع |
+| `resources/lang/sa/messages.php` | `has_been_placed.` | قيد التجهيز. |
+| `resources/lang/sa/messages.php` | `have_thoughts_to_share` | شاركنا رأيك |
+| `resources/lang/sa/messages.php` | `hello` | مرحبًا |
+| `resources/lang/sa/messages.php` | `high` | مرتفعة |
+| `resources/lang/sa/messages.php` | `home` | الرئيسية |
+| `resources/lang/sa/messages.php` | `how_you_it_works` | كيف تعمل؟ |
+| `resources/lang/sa/messages.php` | `hurry_Up` | سارع |
+| `resources/lang/sa/messages.php` | `hurry_up` | سارع |
+| `resources/lang/sa/messages.php` | `i_Accept` | موافق |
+| `resources/lang/sa/messages.php` | `i_agree_to_Your` | أوافق على |
+| `resources/lang/sa/messages.php` | `i_agree_with_the` | أوافق على |
+| `resources/lang/sa/messages.php` | `if_you_want_to_add_fund_to_your_wallet_then_click_add_fund_button` | لإضافة رصيد إلى محفظتك اضغط على زر إضافة رصيد |
+| `resources/lang/sa/messages.php` | `image_ratio` | أبعاد الصورة |
+| `resources/lang/sa/messages.php` | `in_change_ready_for_the_customer` | باقيًا جاهزًا للعميل |
+| `resources/lang/sa/messages.php` | `in_change_when_making_the_delivery` | باقيًا عند التوصيل |
+| `resources/lang/sa/messages.php` | `inbox` | الرسائل |
+| `resources/lang/sa/messages.php` | `info_inquiry` | استفسار |
+| `resources/lang/sa/messages.php` | `insert_amount_of_you_need_deliveryman_to_bring` | أدخل المبلغ الذي تحتاج أن يحضر المندوب باقيه |
+| `resources/lang/sa/messages.php` | `insert_note` | أضف ملاحظة |
+| `resources/lang/sa/messages.php` | `insufficient_loyalty_point` | نقاط الولاء غير كافية |
+| `resources/lang/sa/messages.php` | `invite_your_friends_&_businesses` | ادعُ أصدقاءك |
+| `resources/lang/sa/messages.php` | `invoice` | الفاتورة |
+| `resources/lang/sa/messages.php` | `item_Description` | وصف المنتج |
+| `resources/lang/sa/messages.php` | `item_Discount` | خصم المنتج |
+| `resources/lang/sa/messages.php` | `item_Price` | سعر المنتج |
+| `resources/lang/sa/messages.php` | `item_discount` | خصم المنتج |
+| `resources/lang/sa/messages.php` | `item_has_been_removed_from_cart` | أُزيل المنتج من السلة |
+| `resources/lang/sa/messages.php` | `item_price` | سعر المنتج |
+| `resources/lang/sa/messages.php` | `items_found` | نتيجة |
+| `resources/lang/sa/messages.php` | `john_doe` | محمد العلي |
+| `resources/lang/sa/messages.php` | `just_one_step_away` | بقيت خطوة واحدة |
+| `resources/lang/sa/messages.php` | `live` | مباشر |
+| `resources/lang/sa/messages.php` | `loader` | جارٍ التحميل |
+| `resources/lang/sa/messages.php` | `low` | منخفضة |
+| `resources/lang/sa/messages.php` | `loyalty_point` | نقاط الولاء |
+| `resources/lang/sa/messages.php` | `max_limit_crossed` | تجاوزت الحد الأقصى |
+| `resources/lang/sa/messages.php` | `message` | الرسالة |
+| `resources/lang/sa/messages.php` | `minimum_8_characters_long` | 8 أحرف على الأقل |
+| `resources/lang/sa/messages.php` | `minimum_Order_Amount` | الحد الأدنى للطلب |
+| `resources/lang/sa/messages.php` | `minimum_order_amount` | الحد الأدنى للطلب |
+| `resources/lang/sa/messages.php` | `must_use_country_code_before_phone_number` | ابدأ الرقم برمز الدولة |
+| `resources/lang/sa/messages.php` | `my_Address` | عناويني |
+| `resources/lang/sa/messages.php` | `my_Loyalty_Point` | نقاط الولاء |
+| `resources/lang/sa/messages.php` | `my_Order` | طلباتي |
+| `resources/lang/sa/messages.php` | `my_Order_List` | طلباتي |
+| `resources/lang/sa/messages.php` | `my_Wishlists` | المفضلة |
+| `resources/lang/sa/messages.php` | `my_address` | عناويني |
+| `resources/lang/sa/messages.php` | `my_cart` | سلتي |
+| `resources/lang/sa/messages.php` | `my_loyalty_point` | نقاط الولاء |
+| `resources/lang/sa/messages.php` | `my_order` | طلباتي |
+| `resources/lang/sa/messages.php` | `my_order_list` | طلباتي |
+| `resources/lang/sa/messages.php` | `name` | الاسم |
+| `resources/lang/sa/messages.php` | `new_arrivals` | وصل حديثًا |
+| `resources/lang/sa/messages.php` | `no_Data_found` | لا توجد بيانات |
+| `resources/lang/sa/messages.php` | `no_Payment_Methods_Gateway_found` | لا توجد طرق دفع متاحة |
+| `resources/lang/sa/messages.php` | `no_data_found` | لا توجد بيانات |
+| `resources/lang/sa/messages.php` | `no_delivery_man_assigned_yet` | لم يُعيَّن مندوب توصيل بعد |
+| `resources/lang/sa/messages.php` | `no_product_found` | لا توجد منتجات |
+| `resources/lang/sa/messages.php` | `no_product_found_in_restock_request` | لا توجد منتجات في طلبات إعادة التوفير |
+| `resources/lang/sa/messages.php` | `no_review_found` | لا توجد تقييمات |
+| `resources/lang/sa/messages.php` | `no_thanks` | لا، شكرًا |
+| `resources/lang/sa/messages.php` | `no_ticket_found` | لا توجد تذاكر |
+| `resources/lang/sa/messages.php` | `notification` | الإشعارات |
+| `resources/lang/sa/messages.php` | `offline_Payment` | تحويل بنكي أو دفع يدوي |
+| `resources/lang/sa/messages.php` | `offline_payment` | تحويل بنكي أو دفع يدوي |
+| `resources/lang/sa/messages.php` | `only_image_file_is_allowed` | يُسمح بملفات الصور فقط |
+| `resources/lang/sa/messages.php` | `or_continue_with` | أو تابع باستخدام |
+| `resources/lang/sa/messages.php` | `order` | الطلب |
+| `resources/lang/sa/messages.php` | `order_ID` | رقم الطلب |
+| `resources/lang/sa/messages.php` | `order_Note` | ملاحظة على الطلب |
+| `resources/lang/sa/messages.php` | `order_id` | رقم الطلب |
+| `resources/lang/sa/messages.php` | `order_note` | ملاحظة على الطلب |
+| `resources/lang/sa/messages.php` | `order_place` | إنشاء طلب |
+| `resources/lang/sa/messages.php` | `order_placed_successfully` | تم استلام طلبك بنجاح |
+| `resources/lang/sa/messages.php` | `order_refund` | استرداد مبلغ طلب |
+| `resources/lang/sa/messages.php` | `orders` | الطلبات |
+| `resources/lang/sa/messages.php` | `out_For_Delivery` | خرج للتوصيل |
+| `resources/lang/sa/messages.php` | `out_for_delivery` | خرج للتوصيل |
+| `resources/lang/sa/messages.php` | `out_of_Stock` | نفدت الكمية |
+| `resources/lang/sa/messages.php` | `out_of_stock` | نفدت الكمية |
+| `resources/lang/sa/messages.php` | `packaging` | قيد التغليف |
+| `resources/lang/sa/messages.php` | `paid` | مدفوع |
+| `resources/lang/sa/messages.php` | `partner_request` | طلب شراكة |
+| `resources/lang/sa/messages.php` | `password_Must_Be_6_Character` | يجب ألا تقل كلمة المرور عن 6 أحرف |
+| `resources/lang/sa/messages.php` | `password_do_not_match` | كلمتا المرور غير متطابقتين |
+| `resources/lang/sa/messages.php` | `password_match` | كلمتا المرور متطابقتان |
+| `resources/lang/sa/messages.php` | `password_must_be_8+_chars_with_upper,_lower,_number_&_symbol` | يجب أن تتكون كلمة المرور من 8 أحرف على الأقل، وتشمل حرفًا إنجليزيًا كبيرًا وحرفًا صغيرًا ورقمًا ورمزًا |
+| `resources/lang/sa/messages.php` | `passwords_do_not_match` | كلمتا المرور غير متطابقتين |
+| `resources/lang/sa/messages.php` | `pay_offline` | تحويل بنكي أو دفع يدوي |
+| `resources/lang/sa/messages.php` | `pay_via_Wallet` | الدفع من المحفظة |
+| `resources/lang/sa/messages.php` | `pay_via_online` | الدفع الإلكتروني |
+| `resources/lang/sa/messages.php` | `payment_note` | ملاحظة الدفع |
+| `resources/lang/sa/messages.php` | `pdf,_doc,_jpg._file_size_:_max_5_MB` | PDF أو DOC أو JPG، بحد أقصى 5 ميجابايت |
+| `resources/lang/sa/messages.php` | `pending` | قيد الانتظار |
+| `resources/lang/sa/messages.php` | `phone` | الهاتف |
+| `resources/lang/sa/messages.php` | `physical` | عادي |
+| `resources/lang/sa/messages.php` | `please_ensure_the_deliveryman_has` | يرجى التأكد من أن المندوب معه |
+| `resources/lang/sa/messages.php` | `please_go_back_to_the_homepage` | يمكنك العودة إلى الصفحة الرئيسية |
+| `resources/lang/sa/messages.php` | `please_provide_OTP_sent_in_your_phone` | أدخل رمز التحقق المرسل إلى هاتفك |
+| `resources/lang/sa/messages.php` | `please_provide_coupon_code` | يرجى إدخال رمز الكوبون |
+| `resources/lang/sa/messages.php` | `please_remove_all_items_from_this_shop` | يرجى إزالة جميع منتجات هذا المتجر |
+| `resources/lang/sa/messages.php` | `please_select_a_payment_Methods` | يرجى اختيار طريقة الدفع |
+| `resources/lang/sa/messages.php` | `please_select_a_payment_methods` | يرجى اختيار طريقة الدفع |
+| `resources/lang/sa/messages.php` | `please_wait_for_new_code.` | يرجى انتظار الرمز الجديد. |
+| `resources/lang/sa/messages.php` | `point_to_wallet` | تحويل النقاط إلى المحفظة |
+| `resources/lang/sa/messages.php` | `poor` | ضعيف |
+| `resources/lang/sa/messages.php` | `previous` | السابق |
+| `resources/lang/sa/messages.php` | `proceed_to_Checkout` | إتمام الشراء |
+| `resources/lang/sa/messages.php` | `proceed_to_checkout` | إتمام الشراء |
+| `resources/lang/sa/messages.php` | `processing` | قيد التجهيز |
+| `resources/lang/sa/messages.php` | `product_details_not_found` | لا توجد تفاصيل للمنتج |
+| `resources/lang/sa/messages.php` | `product_not_found` | المنتج غير موجود |
+| `resources/lang/sa/messages.php` | `product_not_uploaded_yet` | لم يُرفع المنتج بعد |
+| `resources/lang/sa/messages.php` | `profile_Info` | الملف الشخصي |
+| `resources/lang/sa/messages.php` | `profile_info` | الملف الشخصي |
+| `resources/lang/sa/messages.php` | `quick_view` | نظرة سريعة |
+| `resources/lang/sa/messages.php` | `rate_the_delivery_quality` | قيّم خدمة التوصيل |
+| `resources/lang/sa/messages.php` | `rate_the_quality` | قيّم الجودة |
+| `resources/lang/sa/messages.php` | `rating` | التقييم |
+| `resources/lang/sa/messages.php` | `recent_posts` | أحدث المقالات |
+| `resources/lang/sa/messages.php` | `recommended_product` | منتج موصى به |
+| `resources/lang/sa/messages.php` | `refer_&_Earn` | ادعُ واربح |
+| `resources/lang/sa/messages.php` | `refer_&_earn` | ادعُ واربح |
+| `resources/lang/sa/messages.php` | `refer_code` | رمز الدعوة |
+| `resources/lang/sa/messages.php` | `reference_ID` | الرقم المرجعي |
+| `resources/lang/sa/messages.php` | `referral_Discount` | خصم الدعوة |
+| `resources/lang/sa/messages.php` | `referral_discount` | خصم الدعوة |
+| `resources/lang/sa/messages.php` | `refund_details` | تفاصيل الاسترداد |
+| `resources/lang/sa/messages.php` | `refund_pending` | الاسترداد قيد المراجعة |
+| `resources/lang/sa/messages.php` | `refund_reason` | سبب الاسترداد |
+| `resources/lang/sa/messages.php` | `refund_reason_is_required` | سبب الاسترداد مطلوب |
+| `resources/lang/sa/messages.php` | `refund_request` | طلب استرداد المبلغ |
+| `resources/lang/sa/messages.php` | `refund_status` | حالة الاسترداد |
+| `resources/lang/sa/messages.php` | `register` | إنشاء حساب |
+| `resources/lang/sa/messages.php` | `removed_from_wishlist` | أُزيل من المفضلة |
+| `resources/lang/sa/messages.php` | `reorder` | إعادة الطلب |
+| `resources/lang/sa/messages.php` | `resend_OTP` | إعادة إرسال الرمز |
+| `resources/lang/sa/messages.php` | `resend_code_within` | إعادة إرسال الرمز خلال |
+| `resources/lang/sa/messages.php` | `return_order_amount_by_admin` | مبلغ طلب أعادته الإدارة |
+| `resources/lang/sa/messages.php` | `returned` | مُرتجع |
+| `resources/lang/sa/messages.php` | `review` | تقييم |
+| `resources/lang/sa/messages.php` | `reviews` | تقييمات |
+| `resources/lang/sa/messages.php` | `s` | ث |
+| `resources/lang/sa/messages.php` | `save_this_Address` | حفظ هذا العنوان |
+| `resources/lang/sa/messages.php` | `save_this_address` | حفظ هذا العنوان |
+| `resources/lang/sa/messages.php` | `search_by_brands` | ابحث بالعلامة التجارية |
+| `resources/lang/sa/messages.php` | `search_by_name` | ابحث بالاسم |
+| `resources/lang/sa/messages.php` | `search_for_items` | ابحث عن المنتجات |
+| `resources/lang/sa/messages.php` | `search_store` | ابحث عن متجر |
+| `resources/lang/sa/messages.php` | `seconds` | ثوانٍ |
+| `resources/lang/sa/messages.php` | `see_More` | عرض المزيد |
+| `resources/lang/sa/messages.php` | `see_less` | عرض أقل |
+| `resources/lang/sa/messages.php` | `see_more` | عرض المزيد |
+| `resources/lang/sa/messages.php` | `see_the_latest_deals_and_exciting_new_offers` | اكتشف أحدث العروض والخصومات |
+| `resources/lang/sa/messages.php` | `select` | اختر |
+| `resources/lang/sa/messages.php` | `select_Category` | اختر القسم |
+| `resources/lang/sa/messages.php` | `select_Payment_Method` | اختر طريقة الدفع |
+| `resources/lang/sa/messages.php` | `select_a_payment_method_to_proceed` | اختر طريقة الدفع للمتابعة |
+| `resources/lang/sa/messages.php` | `select_all` | تحديد الكل |
+| `resources/lang/sa/messages.php` | `select_category` | اختر القسم |
+| `resources/lang/sa/messages.php` | `select_payment_method` | اختر طريقة الدفع |
+| `resources/lang/sa/messages.php` | `send_OTP` | إرسال رمز التحقق |
+| `resources/lang/sa/messages.php` | `send_successfully` | تم الإرسال بنجاح |
+| `resources/lang/sa/messages.php` | `shipping_Not_Available` | الشحن غير متاح |
+| `resources/lang/sa/messages.php` | `shop_Name` | اسم المتجر |
+| `resources/lang/sa/messages.php` | `shop_address` | عنوان المتجر |
+| `resources/lang/sa/messages.php` | `shop_name` | اسم المتجر |
+| `resources/lang/sa/messages.php` | `shop_now` | تسوّق الآن |
+| `resources/lang/sa/messages.php` | `shopping_cart` | سلة التسوق |
+| `resources/lang/sa/messages.php` | `short_title` | عنوان الرسالة |
+| `resources/lang/sa/messages.php` | `sign_up` | إنشاء حساب |
+| `resources/lang/sa/messages.php` | `similar_products` | منتجات مشابهة |
+| `resources/lang/sa/messages.php` | `sl` | م |
+| `resources/lang/sa/messages.php` | `sorry` | عذرًا |
+| `resources/lang/sa/messages.php` | `sorry_stock_limit_exceeded` | عذرًا، الكمية المطلوبة غير متوفرة |
+| `resources/lang/sa/messages.php` | `sorry_the_minimum_order_quantity_does_not_match` | عذرًا، الكمية أقل من الحد الأدنى للطلب |
+| `resources/lang/sa/messages.php` | `sort_by` | ترتيب حسب |
+| `resources/lang/sa/messages.php` | `sort_by_latest` | الأحدث أولًا |
+| `resources/lang/sa/messages.php` | `sort_by_oldest` | الأقدم أولًا |
+| `resources/lang/sa/messages.php` | `sub_Categories` | الأقسام الفرعية |
+| `resources/lang/sa/messages.php` | `subject` | الموضوع |
+| `resources/lang/sa/messages.php` | `submit_a_review` | إضافة تقييم |
+| `resources/lang/sa/messages.php` | `submit_a_ticket` | فتح تذكرة |
+| `resources/lang/sa/messages.php` | `submit_new_ticket` | فتح تذكرة جديدة |
+| `resources/lang/sa/messages.php` | `successfully_copied` | تم النسخ |
+| `resources/lang/sa/messages.php` | `tax` | الضريبة |
+| `resources/lang/sa/messages.php` | `tax_fee` | الضريبة |
+| `resources/lang/sa/messages.php` | `thank_you_for_your_patience.` | شكرًا لصبرك. |
+| `resources/lang/sa/messages.php` | `thanks_for_the_purchase` | شكرًا لتسوّقك معنا |
+| `resources/lang/sa/messages.php` | `the_offer_is_limited` | العرض لفترة محدودة |
+| `resources/lang/sa/messages.php` | `the_page_you_requested_could_not_be_found` | لم نعثر على الصفحة التي تبحث عنها |
+| `resources/lang/sa/messages.php` | `themes_and_addons` | الإضافات |
+| `resources/lang/sa/messages.php` | `they_register` | يسجّل أصدقاؤك |
+| `resources/lang/sa/messages.php` | `this_delivery_service_is_very_good_I_am_highly_impressed` | خدمة التوصيل ممتازة وتركت لدي انطباعًا رائعًا |
+| `resources/lang/sa/messages.php` | `this_helps_to_keep_your_new_password_secure.` | يساعد ذلك في الحفاظ على أمان كلمة المرور الجديدة. |
+| `resources/lang/sa/messages.php` | `this_order_is_a_POS_order.delivery_man_is_not_assigned_to_POS_orders` | هذا الطلب من نقطة بيع، ولا يُعيَّن مندوب لطلبات نقاط البيع |
+| `resources/lang/sa/messages.php` | `though_it_is_a_demo_site` | هذا موقع تجريبي |
+| `resources/lang/sa/messages.php` | `to` | إلى |
+| `resources/lang/sa/messages.php` | `top_Stores` | أفضل المتاجر |
+| `resources/lang/sa/messages.php` | `top_rated` | الأعلى تقييمًا |
+| `resources/lang/sa/messages.php` | `top_sellers` | أفضل البائعين |
+| `resources/lang/sa/messages.php` | `top_stores` | أفضل المتاجر |
+| `resources/lang/sa/messages.php` | `total` | الإجمالي |
+| `resources/lang/sa/messages.php` | `total_Item_Price` | إجمالي المنتجات |
+| `resources/lang/sa/messages.php` | `total_Price` | الإجمالي |
+| `resources/lang/sa/messages.php` | `total_price` | الإجمالي |
+| `resources/lang/sa/messages.php` | `track_Order` | تتبّع الطلب |
+| `resources/lang/sa/messages.php` | `track_Order_Result` | نتيجة تتبّع الطلب |
+| `resources/lang/sa/messages.php` | `track_order` | تتبّع الطلب |
+| `resources/lang/sa/messages.php` | `tracking_id` | رقم التتبع |
+| `resources/lang/sa/messages.php` | `transaction_history` | سجل المعاملات |
+| `resources/lang/sa/messages.php` | `transaction_yet` | معاملات بعد |
+| `resources/lang/sa/messages.php` | `type` | النوع |
+| `resources/lang/sa/messages.php` | `unpaid` | غير مدفوع |
+| `resources/lang/sa/messages.php` | `update_cart` | تحديث السلة |
+| `resources/lang/sa/messages.php` | `update_review` | تعديل التقييم |
+| `resources/lang/sa/messages.php` | `update_successfully` | تم التحديث بنجاح |
+| `resources/lang/sa/messages.php` | `update_this_Address` | تحديث هذا العنوان |
+| `resources/lang/sa/messages.php` | `upload_Banner` | رفع صورة الغلاف |
+| `resources/lang/sa/messages.php` | `upload_Image` | رفع صورة |
+| `resources/lang/sa/messages.php` | `upload_banner` | رفع صورة الغلاف |
+| `resources/lang/sa/messages.php` | `upload_file` | رفع الملف |
+| `resources/lang/sa/messages.php` | `upload_image` | رفع صورة |
+| `resources/lang/sa/messages.php` | `upload_images` | رفع الصور |
+| `resources/lang/sa/messages.php` | `upload_logo` | رفع الشعار |
+| `resources/lang/sa/messages.php` | `use_referral_code` | استخدم رمز الدعوة |
+| `resources/lang/sa/messages.php` | `use_the_OTP_code_to_change_your_password_on_our_secure_website.` | استخدم رمز التحقق لتغيير كلمة المرور على موقعنا الآمن. |
+| `resources/lang/sa/messages.php` | `use_your_registered_phone.` | استخدم رقم هاتفك المسجل. |
+| `resources/lang/sa/messages.php` | `user_profile` | الملف الشخصي |
+| `resources/lang/sa/messages.php` | `variant` | النوع |
+| `resources/lang/sa/messages.php` | `variation` | النوع |
+| `resources/lang/sa/messages.php` | `vendor` | البائع |
+| `resources/lang/sa/messages.php` | `vendor_Apply` | طلب الانضمام كبائع |
+| `resources/lang/sa/messages.php` | `vendor_zone` | البائعون |
+| `resources/lang/sa/messages.php` | `views` | المشاهدات |
+| `resources/lang/sa/messages.php` | `visit_store` | زيارة المتجر |
+| `resources/lang/sa/messages.php` | `wallet` | المحفظة |
+| `resources/lang/sa/messages.php` | `wallet_payment` | الدفع من المحفظة |
+| `resources/lang/sa/messages.php` | `want_to_apply_as_a_vendor` | هل تريد التقديم كبائع؟ |
+| `resources/lang/sa/messages.php` | `want_to_delete_this_account` | هل تريد حذف هذا الحساب؟ |
+| `resources/lang/sa/messages.php` | `we_are_sorry` | عذرًا |
+| `resources/lang/sa/messages.php` | `we_will_send_you_a_temporary_OTP_in_your_phone` | سنرسل رمزًا مؤقتًا إلى هاتفك |
+| `resources/lang/sa/messages.php` | `wish_list` | المفضلة |
+| `resources/lang/sa/messages.php` | `wish_listed` | في المفضلة |
+| `resources/lang/sa/messages.php` | `wishlist` | المفضلة |
+| `resources/lang/sa/messages.php` | `with_special_offer` | بعرض خاص |
+| `resources/lang/sa/messages.php` | `write_here` | اكتب هنا |
+| `resources/lang/sa/messages.php` | `you_Get_Free_Delivery_Bonus` | حصلت على توصيل مجاني |
+| `resources/lang/sa/messages.php` | `you_cannot_add_product_to_cart_from_this_shop_for_now` | لا يمكن إضافة منتجات هذا المتجر إلى السلة حاليًا |
+| `resources/lang/sa/messages.php` | `you_do_not_have_sufficient_balance_for_pay_this_order!!` | رصيدك لا يكفي لدفع هذا الطلب. |
+| `resources/lang/sa/messages.php` | `you_get_free_delivery_bonus` | حصلت على توصيل مجاني |
+| `resources/lang/sa/messages.php` | `you_have_Saved` | لقد وفّرت |
+| `resources/lang/sa/messages.php` | `you_have_not_added_product_to_wishlist_yet` | لم تضف أي منتج إلى المفضلة بعد |
+| `resources/lang/sa/messages.php` | `you_have_not_any_conversation_yet` | لا توجد محادثات بعد |
+| `resources/lang/sa/messages.php` | `you_have_saved` | لقد وفّرت |
+| `resources/lang/sa/messages.php` | `you_made_your_earning` | تحصل على مكافأتك |
+| `resources/lang/sa/messages.php` | `you_may_also_like` | قد يعجبك أيضًا |
+| `resources/lang/sa/messages.php` | `you_will_get_response` | سيصلك الرد |
+| `resources/lang/sa/messages.php` | `your_Email_Address` | بريدك الإلكتروني |
+| `resources/lang/sa/messages.php` | `your_cart_is_empty,_and_it_looks_like_you_haven’t_added_anything_yet.` | سلتك فارغة، لم تضف إليها أي منتج بعد. |
+| `resources/lang/sa/messages.php` | `your_payment_has_been_successfully_processed_and_your_order` | تم الدفع بنجاح، وطلبك |
+| `resources/lang/sa/messages.php` | `your_phone` | رقم هاتفك |
+| `resources/lang/sa/messages.php` | `your_registration_is_successful` | تم التسجيل بنجاح |
+| `resources/lang/sa/new-messages.php` | `account` | حسابي |
+| `resources/lang/sa/new-messages.php` | `All_Brands` | جميع العلامات التجارية |
+| `resources/lang/sa/new-messages.php` | `all_brands` | جميع العلامات التجارية |
+| `resources/lang/sa/new-messages.php` | `Applied` | تم التطبيق |
+| `resources/lang/sa/new-messages.php` | `applied` | تم التطبيق |
+| `resources/lang/sa/new-messages.php` | `at_least_one_lowercase_letter_` | حرف إنجليزي صغير واحد على الأقل |
+| `resources/lang/sa/new-messages.php` | `at_least_one_uppercase_letter_` | حرف إنجليزي كبير واحد على الأقل |
+| `resources/lang/sa/new-messages.php` | `brand` | العلامة التجارية |
+| `resources/lang/sa/new-messages.php` | `category` | القسم |
+| `resources/lang/sa/new-messages.php` | `change` | تغيير |
+| `resources/lang/sa/new-messages.php` | `check` | تحقق |
+| `resources/lang/sa/new-messages.php` | `copy_this_url_into_a_theme_setting` | انسخ هذا الرابط إلى حقل الصورة |
+| `resources/lang/sa/new-messages.php` | `create_a_theme_first_then_upload_its_images_here` | ابدأ تصميم المتجر أولًا، ثم ارفع صوره هنا |
+| `resources/lang/sa/new-messages.php` | `Dashboard` | لوحة التحكم |
+| `resources/lang/sa/new-messages.php` | `due` | المتبقي |
+| `resources/lang/sa/new-messages.php` | `email` | البريد الإلكتروني |
+| `resources/lang/sa/new-messages.php` | `frequently_bought_together` | تُشترى معًا غالبًا |
+| `resources/lang/sa/new-messages.php` | `Go_To_Chatbox` | الانتقال إلى المحادثات |
+| `resources/lang/sa/new-messages.php` | `Hello` | مرحبًا |
+| `resources/lang/sa/new-messages.php` | `high` | مرتفعة |
+| `resources/lang/sa/new-messages.php` | `Just_now` | الآن |
+| `resources/lang/sa/new-messages.php` | `low` | منخفضة |
+| `resources/lang/sa/new-messages.php` | `Loyalty_Point` | نقاط الولاء |
+| `resources/lang/sa/new-messages.php` | `medium` | متوسطة |
+| `resources/lang/sa/new-messages.php` | `minimum_order_quantity_cannot_be_less_than_` | لا يمكن أن تقل كمية الطلب عن  |
+| `resources/lang/sa/new-messages.php` | `No_brands_found` | لا توجد علامات تجارية |
+| `resources/lang/sa/new-messages.php` | `no_images_uploaded_for_this_theme_yet` | لم تُرفع أي صور بعد |
+| `resources/lang/sa/new-messages.php` | `No_notifications_yet` | لا توجد إشعارات بعد |
+| `resources/lang/sa/new-messages.php` | `no_theme_version_is_available_create_a_theme_first` | لا يوجد تصميم لهذا المتجر بعد. ابدأ تصميمه أولًا. |
+| `resources/lang/sa/new-messages.php` | `On_The_Way` | في الطريق |
+| `resources/lang/sa/new-messages.php` | `On_the_Way` | في الطريق |
+| `resources/lang/sa/new-messages.php` | `on_the_way` | في الطريق |
+| `resources/lang/sa/new-messages.php` | `Open_Theme_Builder` | فتح استوديو الثيم |
+| `resources/lang/sa/new-messages.php` | `out_for_delivery` | خرج للتوصيل |
+| `resources/lang/sa/new-messages.php` | `out_of_stock` | نفدت الكمية |
+| `resources/lang/sa/new-messages.php` | `Paid_By_Wallet` | مدفوع من المحفظة |
+| `resources/lang/sa/new-messages.php` | `Pay_Offline` | تحويل بنكي أو دفع يدوي |
+| `resources/lang/sa/new-messages.php` | `Pay_Via_Online` | الدفع الإلكتروني |
+| `resources/lang/sa/new-messages.php` | `physical` | عادي |
+| `resources/lang/sa/new-messages.php` | `Please_login_to_see_notifications` | سجّل الدخول لعرض الإشعارات |
+| `resources/lang/sa/new-messages.php` | `Profile_Info` | الملف الشخصي |
+| `resources/lang/sa/new-messages.php` | `Purchase_Complete` | اكتمل الشراء |
+| `resources/lang/sa/new-messages.php` | `Recently_Viewed` | شاهدته مؤخرًا |
+| `resources/lang/sa/new-messages.php` | `recommended_products` | منتجات موصى بها |
+| `resources/lang/sa/new-messages.php` | `Refer_&_Earn` | ادعُ واربح |
+| `resources/lang/sa/new-messages.php` | `review` | تقييم |
+| `resources/lang/sa/new-messages.php` | `Search_by_name` | ابحث بالاسم |
+| `resources/lang/sa/new-messages.php` | `Select_category` | اختر القسم |
+| `resources/lang/sa/new-messages.php` | `SEO_section_` | قسم تحسين محركات البحث |
+| `resources/lang/sa/new-messages.php` | `shop_by_category` | تسوّق حسب القسم |
+| `resources/lang/sa/new-messages.php` | `Is_It_You` | هل هذا أنت؟ |
+| `resources/lang/sa/new-messages.php` | `it_looks_like_the_email` | يبدو أن البريد الإلكتروني |
+| `resources/lang/sa/new-messages.php` | `you_entered_has_already_been_used_and_has_an_existing_account` | الذي أدخلته مستخدم من قبل وله حساب قائم |
+| `resources/lang/sa/new-messages.php` | `It’s_Me` | نعم، هذا أنا |
+| `resources/lang/sa/new-messages.php` | `Theme_Builder` | استوديو الثيم |
+| `resources/lang/sa/new-messages.php` | `theme_image` | صورة التصميم |
+| `resources/lang/sa/new-messages.php` | `Theme_Images` | صور التصميم |
+| `resources/lang/sa/new-messages.php` | `Theme_Management` | تصميم المتجر |
+| `resources/lang/sa/new-messages.php` | `no_theme_the_built_in_pages_are_shown` | لا يوجد تصميم: تُعرض الصفحات الافتراضية |
+| `resources/lang/sa/new-messages.php` | `Track_Order` | تتبّع الطلب |
+| `resources/lang/sa/new-messages.php` | `Trending` | الأكثر رواجًا |
+| `resources/lang/sa/new-messages.php` | `upload_logos_favicons_and_backgrounds_then_paste_the_url_into_a_theme_setting` | ارفع الشعارات وأيقونات الموقع والخلفيات، ثم الصق رابطها في حقل الصورة |
+| `resources/lang/sa/new-messages.php` | `loading` | جارٍ التحميل |
+| `resources/lang/sa/new-messages.php` | `product_not_found` | المنتج غير موجود |
+| `resources/lang/sa/new-messages.php` | `live` | مباشر |
+| `resources/lang/sa/new-messages.php` | `sub_categories` | الأقسام الفرعية |
+| `resources/lang/sa/new-messages.php` | `Discounted_Products` | منتجات مخفّضة |
+| `resources/lang/sa/new-messages.php` | `Already_have_account_` | لديك حساب بالفعل؟ |
+| `resources/lang/sa/new-messages.php` | `go_to_slide` | الانتقال إلى الشريحة |
+| `resources/lang/sa/new-messages.php` | `LIVE` | مباشر |
+| `resources/lang/sa/new-messages.php` | `you_do_not_have_permission_to_edit_a_theme` | ليست لديك صلاحية تعديل التصميم |
+| `resources/lang/sa/new-messages.php` | `back_to_theme_management` | رجوع إلى تصميم المتجر |
+| `resources/lang/sa/new-messages.php` | `fix_the_sections_listed_beside_this_theme_first` | أصلح الأقسام المذكورة بجانب هذا التصميم أولًا |
+| `resources/lang/sa/new-messages.php` | `that_theme_version_was_not_found` | لم نجد نسخة التصميم هذه |
+| `resources/lang/sa/new-messages.php` | `the_theme_was_copied_as_a_draft_of_that_market` | نُسخ التصميم كمسودة لذلك المتجر |
+| `resources/lang/sa/new-messages.php` | `theme_imported_successfully` | استُورد ملف التصميم كمسودة |
+| `resources/lang/sa/new-messages.php` | `theme_not_found` | لم نجد التصميم |
+| `resources/lang/sa/new-messages.php` | `theme_version_not_found` | لم نجد نسخة التصميم |
+| `resources/lang/sa/new-messages.php` | `theme_version_published_successfully` | نُشرت نسخة التصميم |
+| `resources/lang/sa/new-messages.php` | `you_do_not_have_permission_to_publish_a_theme` | ليست لديك صلاحية نشر التصميم |
+| `resources/lang/sa/new-messages.php` | `you_do_not_have_permission_to_view_a_theme` | ليست لديك صلاحية عرض التصميم |
+| `resources/lang/sa/new-messages.php` | `Sort_by_oldest` | الأقدم أولًا |
+| `resources/lang/sa/new-messages.php` | `this_section_is_limited_to_a_channel_that_does_not_render_themes_yet` | هذا القسم مخصص لقناة لا تعرض تصميم المتجر بعد |
+| `resources/lang/sa/new-messages.php` | `Change` | تغيير |
+| `resources/lang/sa/new-messages.php` | `Customer_Info` | بيانات العميل |
+| `resources/lang/sa/new-messages.php` | `Customer_Information` | بيانات العميل |
+| `resources/lang/sa/new-messages.php` | `Due` | المتبقي |
+| `resources/lang/sa/new-messages.php` | `Item_Description` | وصف المنتج |
+| `resources/lang/sa/new-messages.php` | `No_SEO_Description_Available` | لا يوجد وصف لمحركات البحث |
+| `resources/lang/sa/new-messages.php` | `No_product_found` | لا توجد منتجات |
+| `resources/lang/sa/new-messages.php` | `No_results_found` | لا توجد نتائج |
+| `resources/lang/sa/new-messages.php` | `Order_Id` | رقم الطلب |
+| `resources/lang/sa/new-messages.php` | `Partially_Paid` | مدفوع جزئيًا |
+| `resources/lang/sa/new-messages.php` | `Sorry_no_data_found_related_to_your_search` | عذرًا، لا توجد نتائج تطابق بحثك |
+| `resources/lang/sa/new-messages.php` | `Total_Item_Price` | إجمالي المنتجات |
+| `resources/lang/sa/new-messages.php` | `Track` | تتبّع |
+| `resources/lang/sa/new-messages.php` | `d` | ي |
+| `resources/lang/sa/new-messages.php` | `enter_confirm_password` | أكّد كلمة المرور |
+| `resources/lang/sa/new-messages.php` | `h` | س |
+| `resources/lang/sa/new-messages.php` | `m` | د |
+| `resources/lang/sa/new-messages.php` | `no_address_found` | لا توجد عناوين |
+| `resources/lang/sa/new-messages.php` | `no_categories_found` | لا توجد أقسام |
+| `resources/lang/sa/new-messages.php` | `please_select_a_payment_method` | يرجى اختيار طريقة الدفع |
+| `resources/lang/sa/new-messages.php` | `there_is_no_FAQs` | لا توجد أسئلة بعد |
+| `resources/lang/sa/new-messages.php` | `Any_query` | لديك استفسار؟ |
+| `resources/lang/sa/new-messages.php` | `Blog_Details` | تفاصيل المقال |
+| `resources/lang/sa/new-messages.php` | `Greetings` | مرحبًا |
+| `resources/lang/sa/new-messages.php` | `If_you_want_to_add_fund_to_your_wallet_then_click_add_fund_button` | لإضافة رصيد إلى محفظتك اضغط على زر إضافة رصيد |
+| `resources/lang/sa/new-messages.php` | `No_categories_found` | لا توجد أقسام |
+| `resources/lang/sa/new-messages.php` | `OTP_Verification` | التحقق بالرمز |
+| `resources/lang/sa/new-messages.php` | `Resend_OTP` | إعادة إرسال الرمز |
+| `resources/lang/sa/new-messages.php` | `already_have_store` | لديك متجر بالفعل؟ |
+| `resources/lang/sa/new-messages.php` | `guest_User` | زائر |
+| `resources/lang/sa/new-messages.php` | `item_removed` | أُزيل المنتج |
+| `resources/lang/sa/new-messages.php` | `payment_none` | غير مدفوع |
+| `resources/lang/sa/new-messages.php` | `very_good` | جيد جدًا |
+| `resources/lang/sa/new-messages.php` | `you_do_not_have_any` | لا توجد لديك أي |
 | `resources/lang/sa/new-messages.php` | `reduce_motion` | تقليل الحركة |
 | `resources/lang/sa/new-messages.php` | `main_menu` | القائمة الرئيسية |
 | `resources/lang/sa/new-messages.php` | `look_and_motion` | المظهر والحركة |
-| `resources/lang/sa/new-messages.php` | `look_group_preset` | الأنماط الجاهزة |
 | `resources/lang/sa/new-messages.php` | `look_group_colors` | الألوان |
 | `resources/lang/sa/new-messages.php` | `look_group_typography` | الخطوط |
 | `resources/lang/sa/new-messages.php` | `look_group_layout` | التخطيط والمسافات |
@@ -2330,16 +4948,6 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `look_option_dots` | نقاط |
 | `resources/lang/sa/new-messages.php` | `look_option_shimmer` | لمعان |
 | `resources/lang/sa/new-messages.php` | `look_option_pulse` | نبض |
-| `resources/lang/sa/new-messages.php` | `lavkoo_signature_glass` | لافكو سيجنتشر جلاس |
-| `resources/lang/sa/new-messages.php` | `pure_ivory` | العاجي النقي |
-| `resources/lang/sa/new-messages.php` | `forest` | الغابة |
-| `resources/lang/sa/new-messages.php` | `soft_beauty` | الجمال الهادئ |
-| `resources/lang/sa/new-messages.php` | `celebration` | الاحتفال |
-| `resources/lang/sa/new-messages.php` | `clear_illuminated_glass_over_warm_ivory_and_deep_green` | زجاج شفاف مضيء فوق العاجي الدافئ والأخضر العميق |
-| `resources/lang/sa/new-messages.php` | `quiet_ivory_surfaces_with_almost_no_glass` | أسطح عاجية هادئة وزجاج قليل جدًا |
-| `resources/lang/sa/new-messages.php` | `deep_green_scenes_with_ivory_type` | مشاهد خضراء عميقة بنصوص عاجية |
-| `resources/lang/sa/new-messages.php` | `sage_and_dusty_rose_with_rounder_shapes` | درجات الأخضر والوردي الهادئ بأشكال أكثر استدارة |
-| `resources/lang/sa/new-messages.php` | `champagne_light_for_ramadan_eid_national_and_shopping_days` | إضاءة شمبانية لرمضان والعيد والمناسبات الوطنية ومواسم التسوق |
 | `resources/lang/sa/new-messages.php` | `redo` | إعادة |
 | `resources/lang/sa/new-messages.php` | `undo_and_redo` | التراجع والإعادة |
 | `resources/lang/sa/new-messages.php` | `preview_light_or_dark` | معاينة الوضع الفاتح أو الداكن |
@@ -2348,7 +4956,6 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `move_down` | نقل للأسفل |
 | `resources/lang/sa/new-messages.php` | `reset_to_default` | إعادة إلى الافتراضي |
 | `resources/lang/sa/new-messages.php` | `reset_this_group` | إعادة هذه المجموعة إلى الافتراضي |
-| `resources/lang/sa/new-messages.php` | `reset_to_inherited` | العودة إلى الهوية العامة الموروثة |
 | `resources/lang/sa/new-messages.php` | `copy_section_to_market` | نسخ القسم إلى سوق… |
 | `resources/lang/sa/new-messages.php` | `add_a_section_after_this_one` | إضافة قسم بعد هذا القسم |
 | `resources/lang/sa/new-messages.php` | `empty_slot_only_you_see_this` | لا يظهر للزوار بعد، أكمل إعداداته |
@@ -2356,12 +4963,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `app_only` | التطبيق فقط |
 | `resources/lang/sa/new-messages.php` | `values_changed_here_reach_the_customer_app_and_leave_the_website_as_it_is` | ما تغيّره هنا يصل إلى تطبيق العميل فقط ولا يغيّر الموقع |
 | `resources/lang/sa/new-messages.php` | `where_the_change_applies` | أين يُطبَّق التغيير |
-| `resources/lang/sa/new-messages.php` | `theme_engine` | محرك الثيم |
 | `resources/lang/sa/new-messages.php` | `signature` | لافكو سيجنتشر |
-| `resources/lang/sa/new-messages.php` | `classic` | الكلاسيكي |
-| `resources/lang/sa/new-messages.php` | `choosing_a_preset_changes_this_draft_only` | اختيار نمط يغيّر هذه المسودة فقط ولا ينشر شيئًا |
-| `resources/lang/sa/new-messages.php` | `the_classic_theme_stays_exactly_as_customers_know_it` | يبقى الثيم الكلاسيكي كما يعرفه العملاء تمامًا |
-| `resources/lang/sa/new-messages.php` | `the_changes_you_made_to_the_look_will_be_replaced_you_can_undo_this` | ستُستبدل تعديلاتك على المظهر بهذا النمط. يمكنك التراجع بعد ذلك. |
 | `resources/lang/sa/new-messages.php` | `this_market_inherits_its_look_from_the_global_brand` | يرث هذا السوق مظهره من الهوية العامة. أي قيمة تغيّرها هنا تخص هذا السوق وحده. |
 | `resources/lang/sa/new-messages.php` | `palette` | لوحة الألوان |
 | `resources/lang/sa/new-messages.php` | `some_text_is_hard_to_read_publishing_waits_for_this` | بعض النصوص صعبة القراءة، ولن يتم النشر قبل إصلاحها |
@@ -2461,6 +5063,243 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `that_version_belongs_to_no_theme` | هذه النسخة لا تتبع أي ثيم |
 | `resources/lang/sa/new-messages.php` | `that_theme_already_belongs_to_that_market` | هذا الثيم يتبع تلك السوق بالفعل |
 | `resources/lang/sa/new-messages.php` | `the_colours_sizes_and_widths_of_this_version_are_chosen_in_theme_studio` | ألوان هذه النسخة وأحجامها وعروضها يحددها استوديو الثيم |
+| `resources/lang/sa/new-messages.php` | `We_have_received_your_order_and_will_ship_it_shortly.` | استلمنا طلبك وسنشحنه قريبًا. |
+| `resources/lang/sa/new-messages.php` | `Your_Order_ID` | رقم طلبك |
+| `resources/lang/sa/new-messages.php` | `keep_it_handy_for_tracking.` | احتفظ بالرقم لتتبّع طلبك. |
+| `resources/lang/sa/new-messages.php` | `Explore_More_Items` | اكتشف المزيد من المنتجات |
+| `resources/lang/sa/new-messages.php` | `Pay_Due_Bill` | ادفع المبلغ المتبقي |
+| `resources/lang/sa/new-messages.php` | `Pay_Due` | ادفع المتبقي |
+| `resources/lang/sa/new-messages.php` | `Your_deliveryman_is_coming` | المندوب في الطريق إليك |
+| `resources/lang/sa/new-messages.php` | `Order_has_been_canceled` | أُلغي الطلب |
+| `resources/lang/sa/new-messages.php` | `Order_Has_been_canceled` | أُلغي الطلب |
+| `resources/lang/sa/new-messages.php` | `Order_has_been_returned` | أُعيد الطلب |
+| `resources/lang/sa/new-messages.php` | `Order_processing_failed` | تعذّر تنفيذ الطلب |
+| `resources/lang/sa/new-messages.php` | `Didn\'t_receive_the_code?` | لم يصلك الرمز؟ |
+| `resources/lang/sa/new-messages.php` | `We’ve_sent_a_verification_code_to_` | أرسلنا رمز التحقق إلى  |
+| `resources/lang/sa/new-messages.php` | `&_your_OTP_will_be_expired_within_2min.` | وتنتهي صلاحية الرمز خلال دقيقتين. |
+| `resources/lang/sa/new-messages.php` | `_this_will_help_make_your_profile_more_personalized` |  ليصبح ملفك الشخصي أكثر تخصيصًا |
+| `resources/lang/sa/new-messages.php` | `change_your_password_in_two_easy_steps.` | غيّر كلمة المرور في خطوتين سهلتين. |
+| `resources/lang/sa/new-messages.php` | `please_provide_valid_password.` | أدخل كلمة مرور صالحة. |
+| `resources/lang/sa/new-messages.php` | `We_could_not_find_what_you_are_looking_for.` | لم نعثر على ما تبحث عنه. |
+| `resources/lang/sa/new-messages.php` | `Try_a_different_approach_or_keyword.` | جرّب كلمة بحث أخرى. |
+| `resources/lang/sa/new-messages.php` | `Phone_not_verified.` | رقم الهاتف غير موثّق. |
+| `resources/lang/sa/new-messages.php` | `Email_not_verified.` | البريد الإلكتروني غير موثّق. |
+| `resources/lang/sa/new-messages.php` | `verification_Successfully_Done!` | تم التحقق بنجاح! |
+| `resources/lang/sa/new-messages.php` | `Order_placed_&_Account_Created_Successfully` | تم استلام طلبك وإنشاء حسابك بنجاح |
+| `resources/lang/sa/new-messages.php` | `Order_Placed_&_Account_Created_Successfully` | تم استلام طلبك وإنشاء حسابك بنجاح |
+| `resources/lang/sa/new-messages.php` | `Your_Order_Has_been_placed_successfully,_and_your_account_has_been_created_using_your_information.` | تم استلام طلبك بنجاح، وأُنشئ حسابك بالبيانات التي أدخلتها. |
+| `resources/lang/sa/new-messages.php` | `We_have_emailed_your_order_details_for_your_reference.` | أرسلنا تفاصيل الطلب إلى بريدك الإلكتروني. |
+| `resources/lang/sa/new-messages.php` | `You_can_now_log_in_anytime_to_track_your_order_and_manage_your_purchase_easily.` | يمكنك تسجيل الدخول في أي وقت لتتبّع طلبك وإدارة مشترياتك. |
+| `resources/lang/sa/new-messages.php` | `your_order_is_being_processed_and_will_be_completed.` | طلبك قيد التجهيز. |
+| `resources/lang/sa/new-messages.php` | `You_will_receive_an_email_confirmation_when_your_order_is_placed.` | ستصلك رسالة تأكيد عبر البريد الإلكتروني. |
+| `resources/lang/sa/new-messages.php` | `payment_methods_are_not_available_at_this_time.` | طرق الدفع غير متاحة حاليًا. |
+| `resources/lang/sa/new-messages.php` | `we_apologize_for_any_inconvenience.` | نعتذر عن أي إزعاج. |
+| `resources/lang/sa/new-messages.php` | `Feel_free_to_call_or_mail_Us.` | تواصل معنا بالهاتف أو البريد الإلكتروني. |
+| `resources/lang/sa/new-messages.php` | `Feel_free_to_call_Us.` | اتصل بنا. |
+| `resources/lang/sa/new-messages.php` | `Feel_free_to_mail_Us.` | راسلنا عبر البريد الإلكتروني. |
+| `resources/lang/sa/new-messages.php` | `this_page_has_no_content_yet` | لا يوجد محتوى في هذه الصفحة بعد |
+| `resources/lang/sa/new-messages.php` | `Zip_/_Postal_code` | الرمز البريدي |
+| `resources/lang/sa/new-messages.php` | `Street_address,_house_number,_etc.` | الشارع ورقم المبنى |
+| `resources/lang/sa/new-messages.php` | `Review_Comment` | نص التقييم |
+| `resources/lang/sa/new-messages.php` | `Vendor_Reply` | رد البائع |
+| `resources/lang/sa/new-messages.php` | `Req._Refund` | طلب استرداد |
+| `resources/lang/sa/new-messages.php` | `create_your_own_store.` | أنشئ متجرك. |
+| `resources/lang/sa/new-messages.php` | `as_the_referral_code_while_sign_up_into.` | رمز دعوة عند التسجيل في. |
+| `resources/lang/sa/new-messages.php` | `Product_Price` | سعر المنتج |
+| `resources/lang/sa/new-messages.php` | `Paid_by` | مدفوع بواسطة |
+| `resources/lang/sa/new-messages.php` | `Total_Payable` | المبلغ المستحق |
+| `resources/lang/sa/new-messages.php` | `Please_select_an_option_to_pay_the_rest_of_the_amount` | اختر طريقة لدفع بقية المبلغ |
+| `resources/lang/sa/new-messages.php` | `Cash_on_Delivery_(_Due)_` | الدفع عند الاستلام (المتبقي)  |
+| `resources/lang/sa/new-messages.php` | `Due_(COD)` | المتبقي (عند الاستلام) |
+| `resources/lang/sa/new-messages.php` | `address_type_home` | المنزل |
+| `resources/lang/sa/new-messages.php` | `products_counted` | منتج |
+| `resources/lang/sa/new-messages.php` | `reset_the_whole_look` | إعادة المظهر إلى الأصل |
+| `resources/lang/sa/new-messages.php` | `every_change_made_to_the_look_of_this_draft_will_go_you_can_undo_this` | ستُزال كل التعديلات على مظهر هذه المسودة، ويمكنك التراجع عن ذلك. |
+| `resources/lang/sa/new-messages.php` | `look_hero_height_mobile` | ارتفاع البانر الرئيسي على الجوال |
+| `resources/lang/sa/new-messages.php` | `start_the_design_of_this_storefront_first` | ابدأ تصميم هذا المتجر أولًا |
+| `resources/lang/sa/new-messages.php` | `that_page_name_is_already_taken_or_cannot_be_used` | اسم الصفحة مستخدم أو غير مسموح به |
+| `resources/lang/sa/new-messages.php` | `page_created_successfully` | تم إنشاء الصفحة |
+| `resources/lang/sa/new-messages.php` | `page_updated_successfully` | تم تحديث الصفحة |
+| `resources/lang/sa/new-messages.php` | `page_deleted_successfully` | تم حذف الصفحة |
+| `resources/lang/sa/new-messages.php` | `a_built_in_page_cannot_be_turned_off` | لا يمكن إيقاف صفحة أساسية |
+| `resources/lang/sa/new-messages.php` | `a_built_in_page_cannot_be_deleted` | لا يمكن حذف صفحة أساسية |
+| `resources/lang/sa/new-messages.php` | `this_block_could_not_be_added_check_the_type_and_that_the_version_is_a_draft` | تعذّرت إضافة العنصر. تأكد من نوعه ومن أن النسخة مسودة. |
+| `resources/lang/sa/new-messages.php` | `this_block_could_not_be_duplicated` | تعذّر تكرار العنصر |
+| `resources/lang/sa/new-messages.php` | `no_file_was_uploaded` | لم يُرفع أي ملف |
+| `resources/lang/sa/new-messages.php` | `previewing_draft_on_the_storefront` | أنت تعاين مسودة على المتجر |
+| `resources/lang/sa/new-messages.php` | `this_storefront_already_has_its_design` | لهذا المتجر تصميمه بالفعل |
+| `resources/lang/sa/new-messages.php` | `the_design_is_ready_to_edit_and_nothing_is_live_until_you_publish_it` | التصميم جاهز للتعديل، ولن يظهر للعملاء شيء قبل النشر. |
+| `resources/lang/sa/new-messages.php` | `design_files` | ملفات التصميم |
+| `resources/lang/sa/new-messages.php` | `an_imported_file_becomes_a_new_draft_and_what_customers_see_stays_as_it_is_until_you_publish_it` | يصبح الملف المستورد مسودة جديدة، ويبقى ما يراه العملاء كما هو حتى تنشرها. |
+| `resources/lang/sa/new-messages.php` | `this_design_is_not_live_yet` | هذا التصميم غير منشور بعد |
+| `resources/lang/sa/new-messages.php` | `publish_this_version_to_show_its_sections_and_colours_to_customers` | انشر هذه النسخة لتظهر أقسامها وألوانها للعملاء |
+| `resources/lang/sa/new-messages.php` | `design_file` | ملف التصميم |
+| `resources/lang/sa/new-messages.php` | `import_a_design_file` | استيراد ملف تصميم |
+| `resources/lang/sa/new-messages.php` | `download_an_example_file` | تنزيل ملف نموذجي |
+| `resources/lang/sa/new-messages.php` | `publishing_a_draft_keeps_the_version_before_it_so_you_can_always_restore_it` | عند نشر مسودة تُحفظ النسخة السابقة، ويمكنك استعادتها متى شئت. |
+| `resources/lang/sa/new-messages.php` | `old_themes_no_longer_used` | قوالب قديمة لم تعد مستخدمة |
+| `resources/lang/sa/new-messages.php` | `customers_see_none_of_these_you_can_save_one_to_a_file_or_delete_it` | لا يرى العملاء أيًا منها. يمكنك حفظ أي قالب في ملف أو حذفه. |
+| `resources/lang/sa/new-messages.php` | `design_of_the_store` | تصميم المتجر |
+| `resources/lang/sa/new-messages.php` | `not_published_yet` | غير منشور بعد |
+| `resources/lang/sa/new-messages.php` | `visible_to_customers_now` | ظاهر للعملاء الآن |
+| `resources/lang/sa/new-messages.php` | `this_storefront_has_no_design_of_its_own_yet` | لا يوجد لهذا المتجر تصميم خاص به بعد |
+| `resources/lang/sa/new-messages.php` | `start_the_design_of_this_storefront` | ابدأ تصميم هذا المتجر |
+| `resources/lang/sa/new-messages.php` | `the_design_each_storefront_shows` | التصميم الظاهر في كل متجر |
+| `resources/lang/sa/new-messages.php` | `the_design_of_the_default_storefront` | تصميم المتجر الافتراضي |
+| `resources/lang/sa/new-messages.php` | `its_own_design` | تصميمه الخاص |
+| `resources/lang/sa/new-messages.php` | `image_fit` | طريقة ملء الصورة للمساحة |
+| `resources/lang/sa/new-messages.php` | `focal_point` | النقطة التي تبقى ظاهرة دائمًا |
+| `resources/lang/sa/new-messages.php` | `drag_the_dot_onto_the_part_of_the_picture_that_must_stay_in_view` | اسحب النقطة إلى الجزء المهم من الصورة ليبقى ظاهرًا على كل الشاشات، أو حرّكها بمفاتيح الأسهم. |
+| `resources/lang/sa/new-messages.php` | `back_to_the_middle` | إعادة إلى المنتصف |
+| `resources/lang/sa/new-messages.php` | `logo_and_icon_of_the_store` | شعار المتجر وأيقونته |
+| `resources/lang/sa/new-messages.php` | `colours_fonts_sizes_and_motion_are_chosen_in_the_theme_builder` | تُختار الألوان والخطوط والمقاسات والحركة من استوديو الثيم. |
+| `resources/lang/sa/new-messages.php` | `the_logo_the_website_and_the_app_show` | الشعار الذي يظهر في الموقع والتطبيق |
+| `resources/lang/sa/new-messages.php` | `App_Builder_Media` | الصور |
+| `resources/lang/sa/new-messages.php` | `the_image_table_has_not_been_migrated_yet` | جدول الصور غير موجود بعد، ويجب تشغيل الترحيل الخاص به أولًا. |
+| `resources/lang/sa/new-messages.php` | `create_a_theme_before_uploading_images` | ابدأ تصميم المتجر قبل رفع الصور |
+| `resources/lang/sa/new-messages.php` | `upload_an_image` | رفع صورة |
+| `resources/lang/sa/new-messages.php` | `for_example_ramadan_banner` | مثال: بانر رمضان |
+| `resources/lang/sa/new-messages.php` | `copy_an_image_url_here_and_paste_it_into_any_image_field_in_the_composer` | انسخ رابط الصورة من هنا والصقه في أي حقل صورة في الاستوديو. |
+| `resources/lang/sa/new-messages.php` | `copy_this_url_into_an_image_field` | انسخ هذا الرابط إلى حقل صورة |
+| `resources/lang/sa/new-messages.php` | `no_images_uploaded_yet_upload_one_and_its_url_works_in_every_image_field` | لا توجد صور بعد. ارفع صورة ليعمل رابطها في كل حقول الصور. |
+| `resources/lang/sa/new-messages.php` | `compose` | التصميم |
+| `resources/lang/sa/new-messages.php` | `media` | الصور |
+| `resources/lang/sa/new-messages.php` | `experience_health` | فحص الجاهزية |
+| `resources/lang/sa/new-messages.php` | `global_styles` | الشعار والأيقونة |
+| `resources/lang/sa/new-messages.php` | `publishing_and_versions` | النشر والنسخ |
+| `resources/lang/sa/new-messages.php` | `App_Builder_Sections` | الأقسام |
+| `resources/lang/sa/new-messages.php` | `search_sections` | ابحث في الأقسام |
+| `resources/lang/sa/new-messages.php` | `website_only` | الموقع فقط |
+| `resources/lang/sa/new-messages.php` | `export_the_current_experience` | تصدير التصميم الحالي |
+| `resources/lang/sa/new-messages.php` | `App_Builder_Pages` | الصفحات |
+| `resources/lang/sa/new-messages.php` | `the_pages_table_has_not_been_migrated_yet_run_php_artisan_migrate_to_manage_pages` | جدول الصفحات غير موجود بعد، ويجب تشغيل الترحيل الخاص به أولًا. |
+| `resources/lang/sa/new-messages.php` | `create_a_theme_before_adding_pages` | ابدأ تصميم المتجر قبل إضافة الصفحات |
+| `resources/lang/sa/new-messages.php` | `built_in` | أساسية |
+| `resources/lang/sa/new-messages.php` | `delete_this_page_and_its_sections` | حذف الصفحة وأقسامها |
+| `resources/lang/sa/new-messages.php` | `no_pages_yet` | لا توجد صفحات بعد |
+| `resources/lang/sa/new-messages.php` | `add_a_page` | إضافة صفحة |
+| `resources/lang/sa/new-messages.php` | `address_optional` | الرابط (اختياري) |
+| `resources/lang/sa/new-messages.php` | `left_empty_it_is_made_from_the_name` | إذا تُرك فارغًا يُنشأ من الاسم |
+| `resources/lang/sa/new-messages.php` | `the_website_and_the_app_both_show_this_page` | تظهر هذه الصفحة في الموقع والتطبيق |
+| `resources/lang/sa/new-messages.php` | `a_new_page_is_composed_here_and_served_by_the_api_the_app_reaches_it_once_a_release_links_to_it` | تُصمَّم الصفحة الجديدة هنا، ويصل إليها التطبيق بعد إصدار يتضمن رابطها. |
+| `resources/lang/sa/new-messages.php` | `server_readiness` | جاهزية الخادم |
+| `resources/lang/sa/new-messages.php` | `all_good` | كل شيء سليم |
+| `resources/lang/sa/new-messages.php` | `nothing_is_quietly_wrong` | لا توجد مشكلات خفية |
+| `resources/lang/sa/new-messages.php` | `findings` | الملاحظات |
+| `resources/lang/sa/new-messages.php` | `every_check_passed` | نجحت كل الفحوصات |
+| `resources/lang/sa/new-messages.php` | `what_is_dressing_the_home_page` | ما يؤثر في الصفحة الرئيسية الآن |
+| `resources/lang/sa/new-messages.php` | `campaign_overrides` | تغييرات الحملات |
+| `resources/lang/sa/new-messages.php` | `no_campaign_is_dressing_the_page` | لا توجد حملة تغيّر الصفحة الآن |
+| `resources/lang/sa/new-messages.php` | `preview_as_of` | معاينة بتاريخ |
+| `resources/lang/sa/new-messages.php` | `evaluate` | تحقّق |
+| `resources/lang/sa/new-messages.php` | `back_to_now` | العودة إلى الآن |
+| `resources/lang/sa/new-messages.php` | `running_experiments` | التجارب الجارية |
+| `resources/lang/sa/new-messages.php` | `no_experiment_is_running` | لا توجد تجارب جارية |
+| `resources/lang/sa/new-messages.php` | `preview_as_a_kind_of_shopper` | معاينة كفئة من العملاء |
+| `resources/lang/sa/new-messages.php` | `choose_a_segment` | اختر فئة عملاء |
+| `resources/lang/sa/new-messages.php` | `shown` | ظاهر |
+| `resources/lang/sa/new-messages.php` | `because_` | لأن  |
+| `resources/lang/sa/new-messages.php` | `pick_a_segment_to_see_exactly_which_home_sections_that_shopper_gets_and_why` | اختر فئة لترى أقسام الصفحة الرئيسية التي تظهر لها وسبب ظهورها. |
+| `resources/lang/sa/new-messages.php` | `everything_on_this_page_is_an_evaluation_of_the_live_configuration_nothing_here_changes_anything` | هذه الصفحة للفحص فقط ولا تغيّر شيئًا مما يراه العملاء. |
+| `resources/lang/sa/new-messages.php` | `this_section_could_not_be_added_the_version_may_be_published` | تعذّرت إضافة القسم، وقد تكون النسخة منشورة. |
+| `resources/lang/sa/new-messages.php` | `published_versions_cannot_be_edited_duplicate_it_to_a_draft_first` | لا يمكن تعديل نسخة منشورة. انسخها إلى مسودة أولًا. |
+| `resources/lang/sa/new-messages.php` | `unknown_section_type` | نوع قسم غير معروف |
+| `resources/lang/sa/new-messages.php` | `no_link` | بدون رابط |
+| `resources/lang/sa/new-messages.php` | `a_list_page` | صفحة قائمة |
+| `resources/lang/sa/new-messages.php` | `a_page_you_composed` | صفحة من تصميمك |
+| `resources/lang/sa/new-messages.php` | `search_results` | نتائج البحث |
+| `resources/lang/sa/new-messages.php` | `another_address` | رابط آخر |
+| `resources/lang/sa/new-messages.php` | `preview_ended` | انتهت المعاينة |
+| `resources/lang/sa/new-messages.php` | `the_page_and_version_tables_are_migrated` | جداول الصفحات والنسخ جاهزة |
+| `resources/lang/sa/new-messages.php` | `the_scheduler_is_running` | الجدولة التلقائية تعمل |
+| `resources/lang/sa/new-messages.php` | `analytics_is_collecting_and_rolling_up` | التحليلات تجمع البيانات |
+| `resources/lang/sa/new-messages.php` | `choose_a_collection` | اختر مجموعة |
+| `resources/lang/sa/new-messages.php` | `swipe_row_height` | ارتفاع صف السحب |
+| `resources/lang/sa/new-messages.php` | `image_rotate_interval_ms` | المدة بين الصور (مللي ثانية) |
+| `resources/lang/sa/new-messages.php` | `lock_layout_on_all_screen_sizes` | نفس التخطيط على كل الشاشات |
+| `resources/lang/sa/new-messages.php` | `display_mode` | طريقة العرض |
+| `resources/lang/sa/new-messages.php` | `max_products_per_tab` | أقصى عدد منتجات في التبويب |
+| `resources/lang/sa/new-messages.php` | `choose_brand` | اختر علامة تجارية |
+| `resources/lang/sa/new-messages.php` | `title_leave_empty_for_the_brand_name` | العنوان (اتركه فارغًا لاسم العلامة) |
+| `resources/lang/sa/new-messages.php` | `show_the_brand_logo` | إظهار شعار العلامة |
+| `resources/lang/sa/new-messages.php` | `look_back_days` | عدد الأيام السابقة |
+| `resources/lang/sa/new-messages.php` | `phone_image` | صورة الجوال |
+| `resources/lang/sa/new-messages.php` | `show_a_qr_code` | إظهار رمز QR |
+| `resources/lang/sa/new-messages.php` | `second_image_optional` | الصورة الثانية (اختيارية) |
+| `resources/lang/sa/new-messages.php` | `third_image_optional` | الصورة الثالثة (اختيارية) |
+| `resources/lang/sa/new-messages.php` | `tile_shape` | شكل البطاقات |
+| `resources/lang/sa/new-messages.php` | `tab_label` | اسم التبويب |
+| `resources/lang/sa/new-messages.php` | `label_leave_empty_to_build_it_from_the_range` | النص (اتركه فارغًا ليُكتب من النطاق) |
+| `resources/lang/sa/new-messages.php` | `to_leave_empty_for_no_ceiling` | إلى (اتركه فارغًا بلا حد أعلى) |
+| `resources/lang/sa/new-messages.php` | `look_option_cover` | ملء المساحة |
+| `resources/lang/sa/new-messages.php` | `look_option_contain` | الصورة كاملة |
+| `resources/lang/sa/new-messages.php` | `look_option_section` | حسب القسم |
+| `resources/lang/sa/new-messages.php` | `look_option_cards` | بطاقات |
+| `resources/lang/sa/new-messages.php` | `look_option_chips` | شرائح |
+| `resources/lang/sa/new-messages.php` | `look_option_featured` | مميزة |
+| `resources/lang/sa/new-messages.php` | `look_option_best_selling` | الأكثر مبيعًا |
+| `resources/lang/sa/new-messages.php` | `look_option_new_arrival` | وصل حديثًا |
+| `resources/lang/sa/new-messages.php` | `look_option_top_rated` | الأعلى تقييمًا |
+| `resources/lang/sa/new-messages.php` | `look_option_category` | قسم محدد |
+| `resources/lang/sa/new-messages.php` | `look_option_manual` | اختيار يدوي |
+| `resources/lang/sa/new-messages.php` | `look_option_collection` | مجموعة |
+| `resources/lang/sa/new-messages.php` | `look_option_rail` | صف متحرك |
+| `resources/lang/sa/new-messages.php` | `look_option_grid` | شبكة |
+| `resources/lang/sa/new-messages.php` | `look_option_carousel` | عرض دوّار |
+| `resources/lang/sa/new-messages.php` | `look_option_spotlight` | منتج بارز |
+| `resources/lang/sa/new-messages.php` | `look_option_list` | قائمة |
+| `resources/lang/sa/new-messages.php` | `look_option_overlap` | متداخل |
+| `resources/lang/sa/new-messages.php` | `look_option_swipe` | سحب |
+| `resources/lang/sa/new-messages.php` | `look_option_wide` | عريض |
+| `resources/lang/sa/new-messages.php` | `look_option_auto` | تلقائي |
+| `resources/lang/sa/new-messages.php` | `look_option_mosaic` | فسيفساء |
+| `resources/lang/sa/new-messages.php` | `look_option_strip` | شريط ممتد |
+| `resources/lang/sa/new-messages.php` | `look_option_split` | مقسوم |
+| `resources/lang/sa/new-messages.php` | `look_option_boxed` | داخل إطار |
+| `resources/lang/sa/new-messages.php` | `look_option_plain` | بسيط |
+| `resources/lang/sa/new-messages.php` | `look_option_marquee` | شريط متحرك |
+| `resources/lang/sa/new-messages.php` | `look_option_story` | قصة |
+| `resources/lang/sa/new-messages.php` | `look_option_banner` | بانر |
+| `resources/lang/sa/new-messages.php` | `look_option_card` | بطاقة |
+| `resources/lang/sa/new-messages.php` | `look_option_tickets` | قسائم |
+| `resources/lang/sa/new-messages.php` | `look_option_bubbles` | دوائر |
+| `resources/lang/sa/new-messages.php` | `look_option_storefront` | واجهة المتجر |
+| `resources/lang/sa/new-messages.php` | `look_option_logos` | شعارات |
+| `resources/lang/sa/new-messages.php` | `look_option_wall` | جدار |
+| `resources/lang/sa/new-messages.php` | `look_option_panel` | لوحة |
+| `resources/lang/sa/new-messages.php` | `look_option_two_column` | عمودان |
+| `resources/lang/sa/new-messages.php` | `look_option_ranked` | مرتّب بالأرقام |
+| `resources/lang/sa/new-messages.php` | `look_option_inline` | في سطر واحد |
+| `resources/lang/sa/new-messages.php` | `look_option_container` | بعرض الصفحة |
+| `resources/lang/sa/new-messages.php` | `look_option_full` | بعرض الشاشة |
+| `resources/lang/sa/new-messages.php` | `look_option_start` | البداية |
+| `resources/lang/sa/new-messages.php` | `look_option_center` | الوسط |
+| `resources/lang/sa/new-messages.php` | `look_option_end` | النهاية |
+| `resources/lang/sa/new-messages.php` | `look_option_small` | صغير |
+| `resources/lang/sa/new-messages.php` | `look_option_large` | كبير |
+| `resources/lang/sa/new-messages.php` | `look_option_shipping` | الشحن |
+| `resources/lang/sa/new-messages.php` | `look_option_authentic` | منتجات أصلية |
+| `resources/lang/sa/new-messages.php` | `look_option_returns` | الإرجاع |
+| `resources/lang/sa/new-messages.php` | `look_option_support` | الدعم |
+| `resources/lang/sa/new-messages.php` | `look_option_gift` | هدية |
+| `resources/lang/sa/new-messages.php` | `look_option_secure` | دفع آمن |
+| `resources/lang/sa/new-messages.php` | `look_option_products` | المنتجات |
+| `resources/lang/sa/new-messages.php` | `look_option_brands` | العلامات التجارية |
+| `resources/lang/sa/new-messages.php` | `look_option_categories` | الأقسام |
+| `resources/lang/sa/new-messages.php` | `look_option_customers` | العملاء |
+| `resources/lang/sa/new-messages.php` | `look_option_orders` | الطلبات |
+| `resources/lang/sa/new-messages.php` | `look_option_custom` | مخصص |
+| `resources/lang/sa/new-messages.php` | `Home_Promo_Banner` | بانر ترويجي في الرئيسية |
+| `resources/lang/sa/new-messages.php` | `Category_Section_Banner` | بانر قسم الفئات |
+| `resources/lang/sa/new-messages.php` | `Category_Banner` | بانر القسم |
+| `resources/lang/sa/new-messages.php` | `Theme_Banner` | بانر التصميم |
+
+Two texts of this pull request stand in the code and not in `resources/lang`, where the tool does not look, so they are written here by hand: the first screen a design begins with.
+
+| File | Key | Text |
+|---|---|---|
+| `app/Services/Theme/ThemePortabilityService.php` | `title` | جمال منتقى... عناية أرقى.', 'title_en' => 'Curated Beauty. Elevated Care. |
+| `app/Services/Theme/ThemePortabilityService.php` | `button_text` | تسوّق الآن', 'button_text_en' => 'Shop now', 'link' => '/products', 'align' => 'end |
 
 ## The Flutter apps
 

@@ -138,8 +138,8 @@ with a test, or with a run in the browser where the fault was in the studio's ow
 Nothing here deploys anything. When the owner decides to:
 
 1. **Read the check "What this change asks of a deployment"** of the pull request: it lists what this change alone needs. It has no migration, no new package, and deletes no file.
-2. **Build the package** with `scripts/deploy/build-overlay.php --base=<what the server runs> --head=<the release>`, and name what lies outside the application folders after reading it:
-   `--outside=public/assets/lavkoo --outside=public/assets/front-end/css/theme.css`.
+2. **Build the package** with `scripts/deploy/build-overlay.php --base=<what the server runs> --head=<the release>`, and add `--outside=public` after
+   reading what lies there: the 21 files of `public/assets/lavkoo` and `public/assets/front-end/css/theme.css`. Tried from `main` to this branch: the package builds, nothing is refused.
 3. **Back up, install, then `php artisan optimize:clear`**, as `docs/gcc/RELEASE_PATH_BEYOND_THE_OVERLAY.md` describes.
 4. **Look at the shop**: home, list, product, cart, payment page and an order, in light and dark, on a phone and on a desk. The new look is live from this moment.
 5. **Way back**: install the previous package and clear the caches. No data has to be restored.

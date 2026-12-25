@@ -13,7 +13,7 @@
                 <h2 class="text-center pt-3">{{translate('page_Not_found')}}</h2>
 
                 <p class="text-center h4 lead py-2">
-                    {{translate('we_are_sorry')}}{{ session('direction') === 'rtl' ? '،' : ',' }} {{translate('the_page_you_requested_could_not_be_found')}}
+                    {{translate('we_are_sorry')}}. {{translate('the_page_you_requested_could_not_be_found')}}
                     <br>
                     {{translate('please_go_back_to_the_homepage')}}
                 </p>
