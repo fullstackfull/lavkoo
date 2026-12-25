@@ -136,7 +136,7 @@
                             @endif
                         </x-slot:actions>
 
-                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
                             @foreach ($tiles as $tile)
                                 <a href="{{ $tile['href'] ?? '#' }}" style="padding:12px 16px;border-inline-end:1px solid var(--sc-line-soft);color:inherit;display:block">
                                     <div style="font-size:22px;line-height:1;font-family:var(--font-heading);font-variant-numeric:tabular-nums;color:var(--st-{{ $tile['count'] > 0 ? $tile['tone'] : 'neutral' }})">

@@ -6,9 +6,9 @@
 
 @section('content')
     <div class="content container-fluid">
-        <h2 class="h1 mb-20 text-capitalize d-flex align-items-center gap-2">
+        <h1 class="h1 mb-20 text-capitalize d-flex align-items-center gap-2">
             {{ translate('Customer_Wallet') }}
-        </h2>
+        </h1>
         <div class="card card-body mb-3">
             <div class="d-flex gap-3 flex-wrap justify-content-between align-items-center">
                 <div>

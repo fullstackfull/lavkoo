@@ -5,10 +5,10 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2">
                 <i class="fi fi-rr-apps"></i>
                 {{ translate('category_governance') }}
-            </h2>
+            </h1>
             <p class="mb-0 fs-12">
                 {{ translate('return_window_tax_class_and_required_attributes_per_category') }}.
                 {{ translate('a_blank_field_inherits_the_store_default') }} ({{ translate('return_window') }}: {{ $globalReturnDays }} {{ translate('days') }}).

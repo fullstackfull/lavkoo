@@ -7,10 +7,9 @@
     @php($direction = Session::get('direction') === 'rtl' ? 'right' : 'left')
     <div class="content container-fluid">
         <div class="mb-4 pb-2">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/business-setup.png') }}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('business_Setup') }}
-            </h2>
+            </h1>
         </div>
 
         @include('admin-views.third-party._third-party-payment-method-menu')

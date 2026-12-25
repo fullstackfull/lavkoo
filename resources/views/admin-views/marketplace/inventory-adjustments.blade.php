@@ -9,7 +9,7 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-boxes"></i> {{ translate('inventory_adjustments') }}</h2>
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-boxes"></i> {{ translate('inventory_adjustments') }}</h1>
             <p class="mb-0 fs-12">{{ translate('adjust_stock_with_a_reason_and_keep_an_auditable_history') }}.</p>
         </div>
 

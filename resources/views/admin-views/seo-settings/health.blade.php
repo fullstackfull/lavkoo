@@ -9,7 +9,7 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0">{{ translate('SEO_Health') }}</h2>
+            <h1 class="h1 mb-0">{{ translate('SEO_Health') }}</h1>
             <p class="mb-0 fs-12">{{ translate('audited_against_the_resolved_title_and_description_for_each_product_-_translation,_then_per-product,_then_template') }}.</p>
         </div>
 

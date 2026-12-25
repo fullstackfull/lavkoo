@@ -5,7 +5,7 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0">{{ translate('account_verification') }} <span class="fs-12 text-muted">(KYC)</span></h2>
+            <h1 class="h1 mb-0">{{ translate('account_verification') }} <span class="fs-12 text-muted">(KYC)</span></h1>
             <p class="mb-0 fs-12">{{ translate('submit_your_identity_and_business_documents_for_review') }}.</p>
         </div>
 

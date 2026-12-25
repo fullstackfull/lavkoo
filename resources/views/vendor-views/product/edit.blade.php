@@ -13,9 +13,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2 flex-grow-1">
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2 flex-grow-1">
                 {{ translate(request('product-gallery')==1 ?'product_Add' :'product_Edit') }}
-            </h2>
+            </h1>
 
             @if(getActiveAIProviderConfigCache())
             <div class="form-control border-0 badge-pill bg-white d-flex justify-content-center align-items-center px-12 py-2 shadow-sm w-auto text-nowrap" id="ai-remaining-count">
@@ -28,6 +28,8 @@
 
         </div>
 
+        <div class="k-editor">
+        <x-k.contents of="product_form" />
         <form class="product-form text-start form-advance-validation form-advance-file-validation" action="{{request('product-gallery')==1?route('vendor.products.add') : route('vendor.products.update',$product->id)}}" method="post"
               enctype="multipart/form-data" id="product_form">
             @csrf
@@ -78,6 +80,7 @@
             @endif
 
         </form>
+        </div>
     </div>
 
     {{-- Where the gallery's copy leaves its source's market, the variation requests carry the flag too: they re-render the price of every variant,

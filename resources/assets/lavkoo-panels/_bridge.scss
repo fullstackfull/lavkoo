@@ -1,0 +1,130 @@
+// The panels stand on two Bootstraps, the theme of the platform and the token layer of Kohl. Their variables are pointed at ours, so that a page nobody touched takes the look by itself.
+:root, :root[data-bs-theme="light"], :root[data-bs-theme="dark"], :root[data-k-theme="light"], :root[data-k-theme="dark"] {
+  --bs-primary: var(--p-primary);
+  --bs-primary-rgb: var(--p-primary-rgb);
+  --bs-primary-text-emphasis: var(--p-primary);
+  --bs-primary-bg-subtle: var(--p-tint);
+  --bs-primary-border-subtle: var(--p-line-strong);
+  --bs-secondary: var(--p-accent-text);
+  --bs-secondary-color: var(--p-muted);
+  --bs-secondary-bg: var(--p-surface-3);
+  --bs-tertiary-bg: var(--p-surface-2);
+  --bs-tertiary-color: var(--p-muted);
+  --bs-dark: var(--p-text);
+  --bs-dark-rgb: 11, 46, 34;
+  --bs-light: var(--p-surface-2);
+  --bs-light-rgb: 247, 244, 234;
+  --bs-link-color: var(--p-link);
+  --bs-link-color-rgb: 30, 91, 76;
+  --bs-link-hover-color: var(--p-primary);
+  --bs-heading-color: var(--p-text);
+  --bs-body-color: var(--p-text-2);
+  --bs-body-bg: var(--p-surface);
+  --bs-body-bg-rgb: 255, 253, 247;
+  --bs-emphasis-color: var(--p-text);
+  --bs-border-color: var(--p-line);
+  --bs-border-color-translucent: var(--p-line);
+  --bs-border-radius: var(--p-r-sm);
+  --bs-border-radius-sm: var(--p-r-xs);
+  --bs-border-radius-lg: var(--p-r);
+  --bs-success: #1e5b4c;
+  --bs-success-rgb: 30, 91, 76;
+  --success-dark: var(--p-ok);
+  --bs-warning: #b87510;
+  --bs-warning-rgb: 184, 117, 16;
+  --warning-dark: var(--p-warn);
+  --bs-danger: #b13244;
+  --bs-danger-rgb: 177, 50, 68;
+  --danger-dark: var(--p-bad);
+  --bs-info: #2a6f8a;
+  --bs-info-rgb: 42, 111, 138;
+  --info-dark: var(--p-info);
+  --bs-body-font-family: var(--p-font);
+  --body-light-color: var(--p-muted);
+  --border-dark: var(--p-line-strong);
+  --section-bg: var(--p-surface-2);
+  --section-bg2: var(--p-surface-3);
+  --bg-shade: var(--p-surface);
+  --title-color: var(--p-text);
+  --title-clr: var(--p-text);
+  --shadow-color-rgb: 11, 46, 34;
+  --bs-box-shadow-sm: var(--p-lift);
+  --bs-box-shadow: var(--p-lift);
+  --bs-box-shadow-lg: var(--p-float);
+
+  --k-font-ui: var(--p-font);
+  --k-font-ar: var(--p-font);
+  --k-font-display: var(--p-font);
+  --k-canvas: var(--p-canvas);
+  --k-surface: var(--p-surface);
+  --k-surface-sunk: var(--p-surface-2);
+  --k-surface-raised: var(--p-surface);
+  --k-border: var(--p-line);
+  --k-border-strong: var(--p-line-strong);
+  --k-text: var(--p-text);
+  --k-text-muted: var(--p-muted);
+  --k-text-subtle: var(--p-muted);
+  --k-text-inverse: var(--p-on-primary);
+  --k-accent: var(--p-primary);
+  --k-accent-hover: var(--p-primary-hover);
+  --k-accent-soft: var(--p-tint);
+  --k-accent-contrast: var(--p-on-primary);
+  --k-success: var(--p-ok);
+  --k-success-soft: var(--p-ok-soft);
+  --k-success-text: var(--p-ok);
+  --k-warning: var(--p-warn);
+  --k-warning-soft: var(--p-warn-soft);
+  --k-warning-text: var(--p-warn);
+  --k-danger: var(--p-bad);
+  --k-danger-soft: var(--p-bad-soft);
+  --k-danger-text: var(--p-bad);
+  --k-info: var(--p-info);
+  --k-info-soft: var(--p-info-soft);
+  --k-radius-sm: var(--p-r-xs);
+  --k-radius-md: var(--p-r-sm);
+  --k-radius-lg: var(--p-r);
+  --k-shadow-1: none;
+  --k-shadow-2: var(--p-lift);
+  --k-shadow-3: var(--p-float);
+  --k-focus-ring: var(--p-ring);
+}
+
+:root[data-k-theme="dark"] {
+  --bs-body-bg-rgb: 10, 45, 33;
+  --bs-dark-rgb: 247, 244, 234;
+  --bs-light-rgb: 14, 53, 40;
+  --bs-link-color-rgb: 227, 203, 169;
+}
+
+.k-console { --k-control-height: var(--p-touch); --k-card-radius: var(--p-r); --k-table-head-bg: var(--p-surface-2); }
+
+.app-v2, .app-v2.v2-theme-dark {
+  --v2-bg: transparent;
+  --v2-surface: var(--p-surface);
+  --v2-surface-2: var(--p-surface-2);
+  --v2-border: var(--p-line);
+  --v2-border-strong: var(--p-line-strong);
+  --v2-hairline: var(--p-line);
+  --v2-chip: var(--p-surface-3);
+  --v2-fg: var(--p-text);
+  --v2-fg-dim: var(--p-text-2);
+  --v2-fg-muted: var(--p-muted);
+  --v2-primary: var(--p-primary);
+  --v2-primary-hover: var(--p-primary-hover);
+  --v2-primary-soft: var(--p-tint);
+  --v2-primary-softer: var(--p-surface-2);
+  --v2-primary-ring: color-mix(in srgb, var(--p-accent) 55%, transparent);
+  --v2-success: var(--p-ok);
+  --v2-success-soft: var(--p-ok-soft);
+  --v2-warn: var(--p-warn);
+  --v2-warn-soft: var(--p-warn-soft);
+  --v2-danger: var(--p-bad);
+  --v2-danger-soft: var(--p-bad-soft);
+  --v2-info: var(--p-info);
+  --v2-info-soft: var(--p-info-soft);
+  --v2-shadow-xs: none;
+  --v2-shadow-sm: var(--p-lift);
+  --v2-shadow-md: var(--p-float);
+  --v2-shadow-lg: var(--p-float);
+  --v2-font: var(--p-font);
+}

@@ -9,13 +9,13 @@
 @section('content')
     <div class="content container-fluid">
         <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2">
-                <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/inhouse-product-list.png') }}"
-                     alt="{{ translate('product_Edit') }}">
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2">
                 {{ translate(request('product-gallery') == 1 ?'product_Add' : 'product_Edit') }}
-            </h2>
+            </h1>
         </div>
 
+        <div class="k-editor">
+        <x-k.contents of="product_form" />
         <form class="product-form text-start form-advance-validation form-advance-file-validation" enctype="multipart/form-data" id="product_form" method="POST"
               action="{{ request('product-gallery') == 1 ? route('admin.products.add') : route('admin.products.update', $product->id) }}" novalidate="novalidate">
             @csrf
@@ -45,6 +45,7 @@
                 </button>
             </div>
         </form>
+        </div>
 
         @if(getActiveAIProviderConfigCache())
         <div class="floating-ai-button">

@@ -5,9 +5,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2">
                 <i class="fi fi-rr-truck-side"></i> {{ translate('suppliers') }}
-            </h2>
+            </h1>
             <a href="{{ route('admin.marketplace.purchase-orders.index') }}" class="btn btn-outline-primary btn-sm">
                 {{ translate('purchase_orders') }}
             </a>

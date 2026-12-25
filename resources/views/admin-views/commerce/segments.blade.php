@@ -7,7 +7,7 @@
         @include('admin-views.commerce._nav', ['current' => 'segments'])
 
         <div class="d-flex align-items-center gap-2 mb-3">
-            <h2 class="h1 mb-0">{{ translate('customer_segments') }}</h2>
+            <h1 class="h1 mb-0">{{ translate('customer_segments') }}</h1>
             @if (!$enabled)
                 <span class="badge badge-soft-danger">{{ translate('commerce_experience_is_switched_off') }}</span>
             @endif

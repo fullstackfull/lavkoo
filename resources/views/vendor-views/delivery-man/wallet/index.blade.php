@@ -5,10 +5,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img src="{{dynamicAsset(path: 'public/assets/back-end/img/add-new-seller.png')}}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{translate('earning_Statement')}}
-            </h2>
+            </h1>
         </div>
         @include('vendor-views.delivery-man.pages-inline-menu')
         <div class="flex-between d-sm-flex row align-items-center justify-content-between mb-2 mx-1">
@@ -18,92 +17,16 @@
             </div>
             <div></div>
         </div>
-        <div class="card mb-3">
-            <div class="card-body">
-
-                <div class="row justify-content-between align-items-center g-2 mb-3">
-                    <div class="col-sm-6">
-                        <h4 class="d-flex align-items-center text-capitalize gap-10 mb-0">
-                            <img width="20" class="mb-1" src="{{dynamicAsset(path: 'public/assets/back-end/img/admin-wallet.png')}}" alt="">
-                            {{translate('deliveryman_Wallet')}}
-                        </h4>
-                    </div>
-                </div>
-
-                <div class="row g-2" id="order_stats">
-                    <div class="col-lg-4">
-                        <div class="card h-100 d-flex justify-content-center align-items-center">
-                            <div class="card-body d-flex flex-column gap-10 align-items-center justify-content-center">
-                                <img width="48" src="{{dynamicAsset(path: 'public/assets/back-end/img/cc.png')}}" alt="">
-                                <h3 class="for-card-count mb-0 fz-24">{{ riderMoneyOfEach(account: $riderAccount ?? null, figure: 'cash_in_hand') ?? ($deliveryMan->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount:$deliveryMan->wallet->cash_in_hand), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount: 0, currencyCode: getCurrencyCode())) }}</h3>
-                                <div class="font-weight-bold text-capitalize mb-30">
-                                    {{translate('cash_in_hand')}}
-                                </div>
-                            </div>
-                            <a href="{{ route('vendor.delivery-man.wallet.cash-collect', ['id' => $deliveryMan->id]) }}" class="btn btn--primary mb-4 text-capitalize">{{translate('collect_cash')}}</a>
-                        </div>
-                    </div>
-                    <div class="col-lg-8">
-                        <div class="row g-2">
-                            <div class="col-md-6">
-                                <div class="card card-body h-100 justify-content-center py-5">
-                                    <div class="d-flex gap-2 justify-content-between align-items-center">
-                                        <div class="d-flex flex-column align-items-start">
-                                            <h3 class="mb-1 fz-24">{{ riderMoneyOfEach(account: $riderAccount ?? null, figure: 'current_balance') ?? ($deliveryMan->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount:$deliveryMan->wallet->current_balance), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount:0, currencyCode: getCurrencyCode())) }}</h3>
-                                            <div class="text-capitalize mb-0">{{translate('Current_Balance')}}</div>
-                                        </div>
-                                        <div>
-                                            <img width="40" src="{{dynamicAsset(path: 'public/assets/back-end/img/withdraw-icon.png')}}" alt="">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="card card-body h-100 justify-content-center py-5">
-                                    <div class="d-flex gap-2 justify-content-between align-items-center">
-                                        <div class="d-flex flex-column align-items-start">
-                                            <h3 class="mb-1 fz-24">{{ riderMoneyOfEach(account: $riderAccount ?? null, figure: 'total_withdraw') ?? ($deliveryMan->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount:$deliveryMan->wallet->total_withdraw), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount:0, currencyCode: getCurrencyCode())) }}</h3>
-                                            <div class="text-capitalize mb-0">{{translate('total_withdrawn')}}</div>
-                                        </div>
-                                        <div>
-                                            <img width="40" src="{{dynamicAsset(path: 'public/assets/back-end/img/aw.png')}}" alt="">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="card card-body h-100 justify-content-center py-5">
-                                    <div class="d-flex gap-2 justify-content-between align-items-center">
-                                        <div class="d-flex flex-column align-items-start">
-                                            <h3 class="mb-1 fz-24">{{ riderMoneyOfEach(account: $riderAccount ?? null, figure: 'pending_withdraw') ?? ($deliveryMan->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount:$deliveryMan->wallet->pending_withdraw), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount:0, currencyCode: getCurrencyCode())) }}</h3>
-                                            <div class="text-capitalize mb-0">{{translate('pending_withdraw')}}</div>
-                                        </div>
-                                        <div>
-                                            <img width="40" class="mb-2" src="{{dynamicAsset(path: 'public/assets/back-end/img/pw.png')}}" alt="">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="card card-body h-100 justify-content-center py-5">
-                                    <div class="d-flex gap-2 justify-content-between align-items-center">
-                                        <div class="d-flex flex-column align-items-start">
-                                            <h3 class="mb-1 fz-24">
-                                                {{ riderMoneyOfEach(account: $riderAccount ?? null, figure: 'withdrawable_balance') ?? (empty($withdrawableBalance) ? setCurrencySymbol(amount: 0, currencyCode: getCurrencyCode()) : setCurrencySymbol(amount: usdToDefaultCurrency(amount: $withdrawableBalance), currencyCode: getCurrencyCode())) }}
-                                            </h3>
-                                            <div class="text-capitalize mb-0">{{translate('withdrawable_balance')}}</div>
-                                        </div>
-                                        <div>
-                                            <img width="40" class="mb-2" src="{{dynamicAsset(path: 'public/assets/back-end/img/withdraw.png')}}" alt="">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <x-k.ledger class="mb-3" id="order_stats" :title="translate('deliveryman_Wallet')" :leadLabel="translate('cash_in_hand')"
+                    :leadAmount="riderMoneyOfEach(account: $riderAccount ?? null, figure: 'cash_in_hand') ?? ($deliveryMan->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount:$deliveryMan->wallet->cash_in_hand), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount: 0, currencyCode: getCurrencyCode()))"
+                    :rows="[
+                        ['label' => translate('Current_Balance'), 'amount' => riderMoneyOfEach(account: $riderAccount ?? null, figure: 'current_balance') ?? ($deliveryMan->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount:$deliveryMan->wallet->current_balance), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount:0, currencyCode: getCurrencyCode()))],
+                        ['label' => translate('total_withdrawn'), 'amount' => riderMoneyOfEach(account: $riderAccount ?? null, figure: 'total_withdraw') ?? ($deliveryMan->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount:$deliveryMan->wallet->total_withdraw), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount:0, currencyCode: getCurrencyCode()))],
+                        ['label' => translate('pending_withdraw'), 'amount' => riderMoneyOfEach(account: $riderAccount ?? null, figure: 'pending_withdraw') ?? ($deliveryMan->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount:$deliveryMan->wallet->pending_withdraw), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount:0, currencyCode: getCurrencyCode()))],
+                        ['label' => translate('withdrawable_balance'), 'amount' => riderMoneyOfEach(account: $riderAccount ?? null, figure: 'withdrawable_balance') ?? (empty($withdrawableBalance) ? setCurrencySymbol(amount: 0, currencyCode: getCurrencyCode()) : setCurrencySymbol(amount: usdToDefaultCurrency(amount: $withdrawableBalance), currencyCode: getCurrencyCode()))],
+                    ]">
+            <x-slot:action><a href="{{ route('vendor.delivery-man.wallet.cash-collect', ['id' => $deliveryMan->id]) }}" class="btn btn--primary text-capitalize">{{translate('collect_cash')}}</a></x-slot:action>
+        </x-k.ledger>
 
         <div class="row">
             <div class="col-md-6 mt-3">

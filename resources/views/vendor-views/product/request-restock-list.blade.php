@@ -6,11 +6,10 @@
     <div class="content container-fluid">
 
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex gap-2 align-items-center">
-                <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/inhouse-product-list.png') }}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex gap-2 align-items-center">
                 {{ translate('Request_Restock_List') }}
                 <span class="badge badge-soft-dark radius-50 fz-14 ms-1">{{ $totalRestockProducts }}</span>
-            </h2>
+            </h1>
         </div>
 
         <div class="row mt-20">

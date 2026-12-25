@@ -11,11 +11,9 @@
 
     <div class="content container-fluid">
         <div class="d-flex justify-content-between flex-wrap align-items-center gap-3 mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img width="20" src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/refund_transaction.png') }}"
-                     alt="{{ translate('refund_details') }}">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('refund_details') }}
-            </h2>
+            </h1>
             <div class="d-flex flex-wrap gap-3">
                 @if ($refund->change_by !='admin')
                     @if($refund['status'] != 'rejected' && $refund['denied_count'] < 2)

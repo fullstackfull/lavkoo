@@ -6,9 +6,9 @@
     <div class="content container-fluid text-start">
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3">
             <div class="flex-grow-1">
-                <h2 class="h1 text-capitalize mb-1">
+                <h1 class="h1 text-capitalize mb-1">
                     {{ translate('product_details') }}
-                </h2>
+                </h1>
                 <p class="mb-0">
                     {{ translate('Created_At') }} {{ date('d M, Y', strtotime($product['created_at'])) }}
                 </p>
@@ -378,9 +378,9 @@
                                                 <div class="tab-pane fade {{ $language == $defaultLanguage ? 'show active' : '' }} language-wise-details"
                                                      id="{{ $language }}-page-form" aria-labelledby="{{ $language }}-link">
                                                     <div class="d-flex gap-2 align-items-center mb-2">
-                                                        <h2 class="h1 mb-0 text-dark">
+                                                        <h1 class="h1 mb-0 text-dark">
                                                             {{ $translate[$language]['name'] ?? $product['name'] }}
-                                                        </h2>
+                                                        </h1>
                                                     </div>
                                                     <div class="position-relative bg-section rounded-10 p-2">
                                                         <div class="bg-white rounded p-3 text_editor_wrapper">

@@ -5,7 +5,7 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-shuffle"></i> {{ translate('payment_orchestration') }}</h2>
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-shuffle"></i> {{ translate('payment_orchestration') }}</h1>
             <p class="mb-0 fs-12">{{ translate('hide_or_prefer_gateways_by_amount_and_country_no_rule_means_the_gateways_are_offered_as_today') }}.</p>
         </div>
 

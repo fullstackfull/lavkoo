@@ -13,11 +13,9 @@
             <div class="row align-items-center">
                 <div class="col-sm mb-2 mb-sm-0">
                     <div class="mb-3">
-                        <h2 class="h1 mb-0 text-capitalize d-flex gap-2">
-                            <img width="20"
-                                 src="{{dynamicAsset(path: 'public/assets/back-end/img/add-new-seller.png') }}" alt="">
+                        <h1 class="h1 mb-0 text-capitalize d-flex gap-2">
                             {{ translate('customer_details') }}
-                        </h2>
+                        </h1>
                     </div>
                 </div>
             </div>
@@ -120,104 +118,17 @@
                 </div>
             </div>
 
-            {{-- Order-stats are always rendered as a horizontal scrollable
-                 row (col-lg-12), regardless of whether the customer has any
-                 saved addresses or any orders. The previous 2-row 6-cell
-                 grid (shown only when addresses === 0) didn't include the
-                 Refunded card and was visually inconsistent with the
-                 with-orders state. --}}
-                <div class="col-lg-12">
-                    <div class="card overflow-hidden">
-                        <div class="card-body">
-                            <div class="d-flex gap-3 overflow-x-auto custom-scrollable">
-                                <div class="flex-grow-1 flex-shrink-0 user-select-none">
-                                    <a class="order-stats">
-                                        <div class="order-stats__content">
-                                            <img width="20"
-                                                 src="{{dynamicAsset(path:'public/assets/back-end/img/customer/total-order.png') }}"
-                                                 alt="">
-                                            <h4 class="order-stats__subtitle text-capitalize">{{ translate('total_orders') }}</h4>
-                                        </div>
-                                        <span
-                                            class="order-stats__title text-success">{{$orderStatusArray['total_order']}}</span>
-                                    </a>
-                                </div>
-                                <div class="flex-grow-1 flex-shrink-0 user-select-none">
-                                    <a class="order-stats">
-                                        <div class="order-stats__content">
-                                            <img width="20"
-                                                 src="{{dynamicAsset(path:'public/assets/back-end/img/customer/ongoing.png') }}"
-                                                 alt="">
-                                            <h4 class="order-stats__subtitle">{{ translate('ongoing') }}</h4>
-                                        </div>
-                                        <span
-                                            class="order-stats__title text-success">{{$orderStatusArray['ongoing']}}</span>
-                                    </a>
-                                </div>
-                                <div class="flex-grow-1 flex-shrink-0 user-select-none">
-                                    <a class="order-stats">
-                                        <div class="order-stats__content">
-                                            <img width="20"
-                                                 src="{{dynamicAsset(path:'public/assets/back-end/img/customer/completed.png') }}"
-                                                 alt="">
-                                            <h4 class="order-stats__subtitle">{{ translate('completed') }}</h4>
-                                        </div>
-                                        <span
-                                            class="order-stats__title text-success">{{$orderStatusArray['completed']}}</span>
-                                    </a>
-                                </div>
-                                <div class="flex-grow-1 flex-shrink-0 user-select-none">
-                                    <a class="order-stats">
-                                        <div class="order-stats__content">
-                                            <img width="20"
-                                                 src="{{dynamicAsset(path:'public/assets/back-end/img/customer/canceled.png') }}"
-                                                 alt="">
-                                            <h4 class="order-stats__subtitle">{{ translate('canceled') }}</h4>
-                                        </div>
-                                        <span
-                                            class="order-stats__title text-success">{{$orderStatusArray['canceled']}}</span>
-                                    </a>
-                                </div>
-                                <div class="flex-grow-1 flex-shrink-0 user-select-none">
-                                    <a class="order-stats">
-                                        <div class="order-stats__content">
-                                            <img width="20"
-                                                 src="{{dynamicAsset(path:'public/assets/back-end/img/customer/returned.png') }}"
-                                                 alt="">
-                                            <h4 class="order-stats__subtitle">{{ translate('returned') }}</h4>
-                                        </div>
-                                        <span
-                                            class="order-stats__title text-success">{{$orderStatusArray['returned']}}</span>
-                                    </a>
-                                </div>
-                                <div class="flex-grow-1 flex-shrink-0 user-select-none">
-                                    <a class="order-stats">
-                                        <div class="order-stats__content">
-                                            <img width="20"
-                                                 src="{{dynamicAsset(path:'public/assets/back-end/img/customer/failed.png') }}"
-                                                 alt="">
-                                            <h4 class="order-stats__subtitle">{{ translate('failed') }}</h4>
-                                        </div>
-                                        <span
-                                            class="order-stats__title text-success">{{$orderStatusArray['failed']}}</span>
-                                    </a>
-                                </div>
-                                <div class="flex-grow-1 flex-shrink-0 user-select-none">
-                                    <a class="order-stats">
-                                        <div class="order-stats__content">
-                                            <img width="20"
-                                                 src="{{dynamicAsset(path:'public/assets/back-end/img/customer/refunded.png') }}"
-                                                 alt="">
-                                            <h4 class="order-stats__subtitle">{{ translate('refunded') }}</h4>
-                                        </div>
-                                        <span
-                                            class="order-stats__title text-success">{{$orderStatusArray['refunded']}}</span>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="col-lg-12">
+                <x-k.figures class="custom-scrollable" :rows="[
+                    ['label' => translate('total_orders'), 'value' => $orderStatusArray['total_order']],
+                    ['label' => translate('ongoing'), 'value' => $orderStatusArray['ongoing']],
+                    ['label' => translate('completed'), 'value' => $orderStatusArray['completed']],
+                    ['label' => translate('canceled'), 'value' => $orderStatusArray['canceled']],
+                    ['label' => translate('returned'), 'value' => $orderStatusArray['returned']],
+                    ['label' => translate('failed'), 'value' => $orderStatusArray['failed']],
+                    ['label' => translate('refunded'), 'value' => $orderStatusArray['refunded']],
+                ]" />
+            </div>
             <div class="col-lg-12">
                 <div class="card">
                     <div class="card-body">

@@ -5,9 +5,7 @@
 @section('content')
     <div class="content container-fluid">
         <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
-            <h2 class="h1 mb-0">
-                <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/brand-setup.png') }}" class="mb-1 me-1"
-                    alt="">
+            <h1 class="h1 mb-0">
                 @if ($category['position'] == 1)
                     {{ translate('sub') }}
                 @elseif($category['position'] == 2)
@@ -15,7 +13,7 @@
                 @endif
                 {{ translate('category') }}
                 {{ translate('update') }}
-            </h2>
+            </h1>
         </div>
 
         <div class="row">

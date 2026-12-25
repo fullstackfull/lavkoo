@@ -5,7 +5,7 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-shield-check"></i> {{ translate('authentication_security') }}</h2>
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-shield-check"></i> {{ translate('authentication_security') }}</h1>
             <p class="mb-0 fs-12">{{ translate('the_bot_defence_on_your_sign_in_forms_and_how_a_customer_recovers_their_account') }}.</p>
         </div>
 

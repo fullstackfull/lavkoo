@@ -9,13 +9,12 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/seller-reports.png')}}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{translate('vendor_Reports')}}
-            </h2>
+            </h1>
         </div>
 
-        <div class="card mb-3">
+        <div class="card k-report-filter">
             <div class="card-body">
                 <form action="" id="form-data" method="GET">
                     <h3 class="mb-3">{{translate('filter_Data')}}</h3>
@@ -71,8 +70,8 @@
             </div>
         </div>
 
-        <div class="d-flex flex-wrap gap-3 mb-3">
-            <div class="d-flex flex-column gap-3 flex-grow-1">
+        <div class="k-report">
+            <div class="k-report__figures">
                 <div class="card card-body">
                     <div class="d-flex gap-3 align-items-center">
                         <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/products.svg')}}" alt="back-end/img">
@@ -136,11 +135,11 @@
             @foreach($chart_data['order_amount'] as $amount)
                 @php($chartVal[] = usdToDefaultCurrency(amount: $amount))
             @endforeach
-            <div class="center-chart-area flex-grow-1">
+            <div class="k-report__chart">
                 @include('layouts.admin.partials._apexcharts',['title'=>'order_statistics','statisticsValue'=>$chartVal,'label'=> $chartDataOrderAmountLabel, 'statisticsTitle'=>'total_order_amount'])
             </div>
-            <div class="flex-grow-1">
-                <div class="card h-100 bg-white payment-statistics-shadow">
+            <div class="k-report__shares">
+                <div class="card h-100">
                     <div class="card-body d-flex flex-column justify-content-center align-items-center text-center">
                         <div class="earning-statistics-content">
                             <img class="mb-4" src="{{ dynamicAsset(path: 'public/assets/back-end/img/earnings.svg')}}"

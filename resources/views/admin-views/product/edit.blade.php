@@ -9,10 +9,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2">
-                <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/inhouse-product-list.png') }}" alt="">
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2">
                 {{ translate(request('product-gallery')==1 ?'product_Add' : 'product_Edit') }}
-            </h2>
+            </h1>
         </div>
 
         <form class="product-form text-start"

@@ -9,10 +9,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/flash_deal.png') }}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('flash_deals') }}
-            </h2>
+            </h1>
             <div class="d-flex flex-wrap gap-3 align-items-center">
                 @if ($promotionMarkets->mayChangeWhatEveryMarketShares())
                 <button class="btn btn-secondary min-w-200" data-bs-toggle="modal" data-bs-target="#prioritySetModal">

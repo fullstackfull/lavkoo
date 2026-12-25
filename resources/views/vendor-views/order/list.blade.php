@@ -8,44 +8,23 @@
 
 @section('content')
     <div class="content container-fluid">
-        <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
-            <h2 class="h1 mb-0">
-                <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/all-orders.png') }}" class="mb-1 me-1"
-                     alt="">
-                <span class="page-header-title">
-                    @if($status =='processing')
-                        {{translate('packaging')}}
-                    @elseif($status =='failed')
-                        {{translate('failed_to_Deliver')}}
-                    @elseif($status == 'all')
-                        {{translate('all')}}
-                    @else
-                        {{translate(str_replace('_',' ',$status))}}
-                    @endif
-                </span>
-                {{translate('orders')}}
-            </h2>
-            <span class="badge badge-soft-dark radius-50 fz-14">{{$orders->total()}}</span>
-        </div>
+        <x-k.page-header :title="($status == 'processing' ? translate('packaging') : ($status == 'failed' ? translate('failed_to_Deliver') : ($status == 'all' ? translate('all') : translate(str_replace('_', ' ', $status))))) . ' ' . translate('orders')" />
 
         @if($status == 'all')
-            @php($orderSummaryTiles = [
-                ['status' => 'pending', 'label' => 'Pending', 'icon' => 'clock', 'count' => $allOrdersInfo['pending_order']],
-                ['status' => 'confirmed', 'label' => 'Confirmed', 'icon' => 'check', 'count' => $allOrdersInfo['confirmed_order']],
-                ['status' => 'processing', 'label' => 'Packaging', 'icon' => 'orders', 'count' => $allOrdersInfo['processing_order']],
-                ['status' => 'out_for_delivery', 'label' => 'Out_for_Delivery', 'icon' => 'arrow-end', 'count' => $allOrdersInfo['out_for_delivery_order']],
-                ['status' => 'delivered', 'label' => 'Delivered', 'icon' => 'store', 'count' => $allOrdersInfo['delivered_order']],
-                ['status' => 'canceled', 'label' => 'Canceled', 'icon' => 'close', 'count' => $allOrdersInfo['canceled_order']],
-                ['status' => 'returned', 'label' => 'Returned', 'icon' => 'refresh', 'count' => $allOrdersInfo['returned_order']],
-                ['status' => 'failed', 'label' => 'Failed_to_Deliver', 'icon' => 'alert', 'count' => $allOrdersInfo['failed_order']],
-            ])
-            <h3 class="mb-3">{{ translate('Current_Order_Summary') }}</h3>
-            <div class="k-stats" style="margin-block-end:16px">
-                @foreach($orderSummaryTiles as $tile)
-                    <x-k.stat :label="translate($tile['label'])" :value="$tile['count']" :icon="$tile['icon']"
-                              :href="route('vendor.orders.list', [$tile['status']])" />
-                @endforeach
-            </div>
+            @php($stage = fn (string $key, string $label, string $counted): array => ['label' => translate($label), 'count' => $allOrdersInfo[$counted], 'href' => route('vendor.orders.list', [$key])])
+            <x-k.journey class="mb-3" :title="translate('Current_Order_Summary')"
+                         :steps="[
+                             $stage('pending', 'Pending', 'pending_order'),
+                             $stage('confirmed', 'Confirmed', 'confirmed_order'),
+                             $stage('processing', 'Packaging', 'processing_order'),
+                             $stage('out_for_delivery', 'Out_for_Delivery', 'out_for_delivery_order'),
+                             $stage('delivered', 'Delivered', 'delivered_order'),
+                         ]"
+                         :exits="[
+                             $stage('canceled', 'Canceled', 'canceled_order'),
+                             $stage('returned', 'Returned', 'returned_order'),
+                             $stage('failed', 'Failed_to_Deliver', 'failed_order'),
+                         ]" />
         @endif
 
         <x-k.data-view :title="translate('order_list')" :count="$orders->total()"
@@ -95,7 +74,7 @@
                         <td><span class="k-num">{{ $orders->firstItem() + $key }}</span></td>
                         <td>
                             <div class="d-flex align-items-center gap-1">
-                                <a class="title-color hover-c1"
+                                <a class="k-table__key k-num"
                                    href="{{route('vendor.orders.details',$order['id'])}}">{{ $order['id'] }}@if($order->order_type == 'POS') <span class="text--primary">(POS)</span>@endif</a>
                                 @if( $order->edited_status == 1 && $order?->latestEditHistory?->order_due_payment_status == 'unpaid' && $order?->latestEditHistory?->order_due_payment_method != "offline_payment" && $order?->latestEditHistory?->order_due_payment_method != "cash_on_delivery" && $order?->latestEditHistory?->order_due_amount > 0)
                                     <span class="flex-shrink-0" data-toggle="tooltip"

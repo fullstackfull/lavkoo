@@ -5,9 +5,9 @@
 @section('content')
     <div class="content container-fluid main-card {{ Session::get('direction') }}">
         <div class="mb-4">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('add_new_Vendor') }}
-            </h2>
+            </h1>
         </div>
 
         <form action="{{ route('admin.vendors.add') }}" enctype="multipart/form-data" id="add-vendor-form" method="POST"

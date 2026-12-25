@@ -7,10 +7,9 @@
     @php($direction = Session::get('direction'))
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2 text-capitalize">
-                <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/add-new-seller.png') }}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2 text-capitalize">
                 {{ translate('employee_role_setup') }}
-            </h2>
+            </h1>
         </div>
         <div class="card">
             <div class="card-body">

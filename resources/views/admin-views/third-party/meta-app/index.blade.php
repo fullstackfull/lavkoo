@@ -7,9 +7,9 @@
 <div class="content container-fluid">
 
     <div class="mb-3">
-        <h2 class="h1 mb-0">
+        <h1 class="h1 mb-0">
             {{ translate('Meta_App_Tracking') }}
-        </h2>
+        </h1>
     </div>
 
     <div class="bg-info bg-opacity-10 fs-12 px-12 py-10 text-dark rounded mb-3">

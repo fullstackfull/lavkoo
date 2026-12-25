@@ -133,46 +133,10 @@
                 </div>
             </div>
         </form>
-        <div class="card card-body mb-20">
-            <div class="row g-4">
-                <div class="col-lg-6">
-                    <div class="d-flex align-items-center h-100">
-                        <div class="w-100 h-100 bg-info-dark bg-opacity-10 d-flex align-items-center gap-2 justify-content-between p-3 rounded-10 flex-sm-nowrap flex-wrap">
-                            <div class="d-flex gap-3 align-items-center">
-                                <img width="30" class="aspect-1"
-                                     src="{{ dynamicAsset(path: 'public/assets/back-end/img/total-order-amount.png') }}"
-                                     alt="">
-                                <div class="flex-grow-1 d-flex gap-2 align-items-center flex-wrap">
-                                    <span class="line-1 text-body mb-0"
-                                          title="{{ translate('Total_Income') }}">{{ translate('Total_Income') }}</span>
-                                    <span class="overflow-wrap-anywhere fw-bold text-info h2 mb-0">
-                                        {{ $reportMoney->printed(figures: $totalBase) }}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-6">
-                    <div class="d-flex align-items-center h-100">
-                        <div class="w-100 h-100 bg-warning-dark bg-opacity-10 d-flex align-items-center gap-2 justify-content-between p-3 rounded-10 flex-sm-nowrap flex-wrap">
-                            <div class="d-flex gap-3 align-items-center">
-                                <img width="30" class="aspect-1"
-                                     src="{{ dynamicAsset(path: 'public/assets/back-end/img/total-vat-amount.png') }}"
-                                     alt="">
-                                <div class="flex-grow-1 d-flex gap-2 align-items-center flex-wrap">
-                                    <span class="line-1 text-body mb-0"
-                                          title="{{ translate('Total_Tax') }}">{{ translate('Total_Tax') }}</span>
-                                    <span class="overflow-wrap-anywhere fw-bold text-warning-dark h2 mb-0">
-                                        {{ $reportMoney->printed(figures: $totalTax) }}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <x-k.figures class="mb-20" :rows="[
+            ['label' => translate('Total_Income'), 'value' => $reportMoney->printed(figures: $totalBase)],
+            ['label' => translate('Total_Tax'), 'value' => $reportMoney->printed(figures: $totalTax)],
+        ]" />
         <div class="card">
             <div class="card-body d-flex flex-column gap-20">
                 <div class="d-flex justify-content-between align-items-center gap-20 flex-wrap">

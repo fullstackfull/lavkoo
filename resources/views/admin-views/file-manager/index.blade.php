@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="content container-fluid">
-        <h2 class="mb-3 h1 mb-0 text-capitalize"> {{ translate('file_manager') }} </h2>
+        <h1 class="mb-3 h1 mb-0 text-capitalize"> {{ translate('file_manager') }} </h1>
 
         <ul class="nav nav-pills nav--tab mb-4">
             <li class="nav-item">
