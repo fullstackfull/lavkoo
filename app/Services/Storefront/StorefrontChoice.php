@@ -3,6 +3,7 @@
 namespace App\Services\Storefront;
 
 use App\Enums\GlobalConstant;
+use App\Services\Markets\MarketRegister;
 use Illuminate\Container\Attributes\Singleton;
 
 /**
@@ -83,12 +84,18 @@ final class StorefrontChoice
 
     /**
      * The country's name as the platform already spells it (GlobalConstant::COUNTRIES), or the code when it spells it nowhere. A second
-     * shop in a country carries its own key beside that name, because two entries of one name in a list cannot be told apart.
+     * shop in a country carries its own key beside that name, because two entries of one name in a list cannot be told apart. What the register
+     * of markets calls it wins, in the language the page is read in.
      */
     public static function nameOf(string $country): string
     {
         $code = strtoupper(trim($country));
         $standsIn = StorefrontCountry::of($code);
+        $named = MarketRegister::nameIn(storefront: $code, locale: app()->getLocale());
+
+        if ($named !== null) {
+            return $named;
+        }
 
         foreach (GlobalConstant::COUNTRIES as $listed) {
             if (($listed['code'] ?? null) === $standsIn) {

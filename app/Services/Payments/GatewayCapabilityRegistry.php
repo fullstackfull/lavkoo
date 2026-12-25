@@ -2,6 +2,7 @@
 
 namespace App\Services\Payments;
 
+use App\Services\Markets\MarketRegister;
 use App\Services\Storefront\StorefrontCountry;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Carbon;
@@ -66,8 +67,9 @@ final class GatewayCapabilityRegistry
     public const METHOD_NOT_CONFIRMED = 'this_method_is_not_one_the_entry_confirms';
 
     /**
-     * The six GCC COUNTRIES, written here rather than read from `gcc.storefronts.countries` because this is called WHILE that file is being
-     * loaded and the configuration does not exist yet. A provider confirms a merchant account for a country, so a second shop in one of them
+     * The six GCC COUNTRIES the configuration file lists its cells for, written here rather than read from `gcc.storefronts.countries` because
+     * this is called WHILE that file is being loaded and the configuration does not exist yet. A country that was added from the panel gets its
+     * cells, each of them unconfirmed, from the register of markets ({@see MarketRegister}) and not from this list. A provider confirms a merchant account for a country, so a second shop in one of them
      * has no cell of its own here: {@see entryFor()} reads its country's.
      */
     public const MARKETS = ['SA', 'AE', 'KW', 'QA', 'BH', 'OM'];
@@ -111,10 +113,16 @@ final class GatewayCapabilityRegistry
         return $this->mode() === self::ENFORCE;
     }
 
-    /** Whether this cell is confirmed. True for everything while the registry is off. */
+    /** Whether a cell has to be confirmed for this market. In one that was added from the panel it always has to be: nothing a gateway does elsewhere says it serves there. */
+    public function isEnforcedIn(string $country): bool
+    {
+        return $this->isEnforced() || MarketRegister::added(StorefrontCountry::of($country));
+    }
+
+    /** Whether this cell is confirmed. True for everything while the registry is off, in the markets the platform ships with. */
     public function confirms(string $gateway, string $country, ?string $currency = null, ?string $method = null): bool
     {
-        return !$this->isEnforced() || $this->refusalFor(gateway: $gateway, country: $country, currency: $currency, method: $method) === null;
+        return !$this->isEnforcedIn($country) || $this->refusalFor(gateway: $gateway, country: $country, currency: $currency, method: $method) === null;
     }
 
     /**
@@ -181,7 +189,7 @@ final class GatewayCapabilityRegistry
      */
     public function confirmedOf(array $gateways, string $country, ?string $currency = null, ?string $method = null): array
     {
-        if (!$this->isEnforced()) {
+        if (!$this->isEnforcedIn($country)) {
             return array_values($gateways);
         }
 

@@ -33,7 +33,8 @@
 
     $catalog = app(AddressCatalog::class);
     $regions = $catalog->regions();
-    $marketsWithPlaces = config('address.other_markets_places', false) ? AddressCountry::spellingsOf($regions->pluck('country_code')->unique()->all()) : [];
+    $marketsOfTheRegions = $regions->pluck('country_code')->unique();
+    $marketsWithPlaces = AddressCountry::spellingsOf(config('address.other_markets_places', false) ? $marketsOfTheRegions->all() : $marketsOfTheRegions->intersect((array) config('address.markets_whose_places_are_checked'))->all());
     $selectedRegionId = (int) data_get($address, 'region_id', 0);
     $selectedCity = ($cityId = (int) data_get($address, 'city_id', 0)) > 0 ? $catalog->city($cityId) : null;
     $locale = app()->getLocale();

@@ -74,6 +74,39 @@ final class MarketRegister
         return (bool) (config(self::STOREFRONTS)[strtoupper(trim($storefront))][self::ADDED] ?? false);
     }
 
+    /** @return list<string> the countries whose own shop was added from the panel, which no list written in the code can name */
+    public static function addedCountries(): array
+    {
+        return array_keys(array_filter(
+            (array) config(self::STOREFRONTS),
+            static fn (array $entry): bool => ($entry[self::ADDED] ?? false) && !isset($entry['country']),
+        ));
+    }
+
+    /** @return list<string> the currencies only markets that were added from the panel trade in */
+    public static function addedCurrencies(): array
+    {
+        $entries = collect((array) config(self::STOREFRONTS))->groupBy(static fn (array $entry): int => (int) ($entry[self::ADDED] ?? false));
+
+        return $entries->get(1, collect())->pluck('currency')->diff($entries->get(0, collect())->pluck('currency'))->unique()->values()->all();
+    }
+
+    /** What the register calls this storefront in a language, or null where it says nothing and the platform's own list of countries is asked. */
+    public static function nameIn(string $storefront, string $locale): ?string
+    {
+        $entry = config(self::STOREFRONTS)[strtoupper(trim($storefront))] ?? [];
+
+        return $entry['names'][$locale] ?? (($entry[self::ADDED] ?? false) ? $entry['name'] : null);
+    }
+
+    /** @return list<string> every name the register gives this storefront, in whichever language */
+    public static function namesOf(string $storefront): array
+    {
+        $entry = config(self::STOREFRONTS)[strtoupper(trim($storefront))] ?? [];
+
+        return array_values(array_unique([...array_filter([$entry['name'] ?? null]), ...array_values($entry['names'] ?? [])]));
+    }
+
     public static function isRetired(string $storefront): bool
     {
         return (bool) (config(self::STOREFRONTS)[strtoupper(trim($storefront))][self::RETIRED] ?? false);

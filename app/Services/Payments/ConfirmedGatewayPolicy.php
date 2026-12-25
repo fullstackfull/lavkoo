@@ -85,13 +85,9 @@ final class ConfirmedGatewayPolicy
      */
     public function refusalFor(string $gateway, string $currencyCode): ?string
     {
-        if (!$this->capabilities->isEnforced()) {
-            return null;
-        }
-
         $country = StorefrontCatalog::country();
 
-        if ($country === null) {
+        if ($country === null || !$this->capabilities->isEnforcedIn($country)) {
             return null;
         }
 

@@ -12,6 +12,7 @@ use App\Models\InventoryCostLayer;
 use App\Models\InventoryLocation;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Fulfillment\Support\SafeToast;
+use App\Services\Markets\MarketRegister;
 use App\Services\OperationalCosts\Data\LayerReceipt;
 use App\Services\OperationalCosts\Exceptions\CostInputMissing;
 use App\Services\OperationalCosts\InventoryCostLayerService;
@@ -70,7 +71,7 @@ class ProductCostController extends Controller
             'productNames' => $this->productNames->lookup($page->pluck('product_id')),
             'stock' => $this->openStock($query),
             'currency' => $this->fx->baseCurrency(),
-            'currencyCodes' => array_values(array_unique([$this->fx->baseCurrency(), 'USD', 'EUR', 'AED', 'TRY'])),
+            'currencyCodes' => array_values(array_unique([$this->fx->baseCurrency(), 'USD', 'EUR', 'AED', 'TRY', ...MarketRegister::addedCurrencies()])),
             'sellers' => SellerScope::options('inventory_cost_layers'),
             'sourceTypes' => RecordPurchaseCostRequest::SOURCE_TYPES,
         ]);
