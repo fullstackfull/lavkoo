@@ -30,6 +30,13 @@
   box-shadow: var(--lk-shadow-2);
 }
 
+// A sheet that opens over the page is read on, so its glass keeps most of the surface.
+@mixin sheet-of-glass {
+  background: color-mix(in srgb, var(--lk-surface) calc(70% + 24% * var(--lk-glass-share)), transparent) !important;
+  @include glass-live;
+  html.lk-lite & { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--lk-surface) !important; }
+}
+
 // A pane the look may turn to glass: solid until it does, solid again on a device or a page that cannot afford it.
 @mixin pane($name, $radius: var(--lk-r-glass)) {
   @include solid($radius);
@@ -50,7 +57,7 @@
 :root { --lk-lit: 1; --lk-dim: 1.04; }
 html[data-lk-mode="dark"] { --lk-lit: .26; --lk-dim: .62; }
 
-html:has(body.lk) { background: var(--lk-background); scroll-padding-top: 110px; }
+html:has(body.lk) { background: var(--lk-background); font-size: calc(100% * var(--lk-scale, 1)); scroll-padding-top: 110px; }
 
 // The colours that are made from the palette. A section with a palette of its own makes them again.
 @mixin made-colours {
