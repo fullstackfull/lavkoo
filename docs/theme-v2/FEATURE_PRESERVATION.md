@@ -730,7 +730,7 @@ theme to customers, and the ready-made themes in the App Builder. What is still 
 | My loyalty point | `web-views/users-profile/user-loyalty` | part of another page | - | sends `loyalty-exchange-currency`; 4 fields; 21 links; 1 windows | same address, same page | the guard, TheLoyaltyPageSaysWhyPointsAreBelowZeroTest |
 | My Wallet | `web-views/users-profile/user-wallet` | part of another page | - | sends `customer.add-fund-request`; 7 fields; 21 links; 1 windows | same address, same page | the guard |
 | Theme sections: footer | `theme-sections/footer` | part of another page | - | sends `subscription`; 1 fields; 1 links | same address, same page | the guard |
-| Theme sections: header | `theme-sections/header` | part of another page | - | shows only | same address, same page | the guard, AnAnnouncementIsHiddenOnTheScreenItWasHiddenOnTest |
+| Theme sections: header | `theme-sections/header` | part of another page | - | shows only | same address, same page | the guard, AnAnnouncementIsHiddenOnTheScreenItWasHiddenOnTest, TheComponentsOfABeautyShopTest |
 | Theme sections: home | `theme-sections/home` | part of another page | - | shows only | same address, same page | the guard, StorefrontCouponOnTheCustomersPagesTest, StorefrontThemeBannerCardsTest and 2 more |
 | Theme sections: page | `theme-sections/page` | `p/{slug}` | - | shows only | same address, same page | the guard |
 | Types: app download | `theme-sections/types/app_download` | part of another page | - | shows only | same address, same page | the guard |
@@ -759,7 +759,7 @@ theme to customers, and the ready-made themes in the App Builder. What is still 
 | Types: promotional banner | `theme-sections/types/promotional_banner` | part of another page | - | shows only | same address, same page | the guard |
 | Types: recently viewed | `theme-sections/types/recently_viewed` | part of another page | - | 2 fields; 1 links | same address, same page | the guard |
 | Types: shipping cutoff | `theme-sections/types/shipping_cutoff` | part of another page | - | shows only | same address, same page | the guard |
-| Types: spacer | `theme-sections/types/spacer` | part of another page | - | shows only | same address, same page | the guard |
+| Types: spacer | `theme-sections/types/spacer` | part of another page | - | shows only | same address, same page | the guard, SectionsStandAroundThePagesTheShopHasTest |
 | Types: split banner | `theme-sections/types/split_banner` | part of another page | - | shows only | same address, same page | the guard |
 | Types: stats bar | `theme-sections/types/stats_bar` | part of another page | - | shows only | same address, same page | the guard |
 | Types: store banner | `theme-sections/types/store_banner` | part of another page | - | shows only | same address, same page | the guard |

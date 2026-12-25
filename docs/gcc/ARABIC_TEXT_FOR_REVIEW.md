@@ -9704,18 +9704,18 @@ foreach (['home' => ['ar' => 'الصفحة الرئيسية', 'en' => 'Home page
 
 ## Open pull requests
 
-What pull request 267 adds to the branch it stands on, read between `7de8468f` and its own head.
+What pull request 268 adds to the branch it stands on, read between `7de8468f` and its own head.
 
 **This heading overstates one thing: pull request 220 is CLOSED, not merged** (`state=closed`, `merged=false`, head `gcc/r15-bnpl-platform-core`). The tool reads
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-639 lines in 2 pull requests.
+656 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 267 | 567 | A click on the page in the preview opens its settings, and the two new addresses are declared |
+| 268 | 584 | F-040: a card of a plain list sells like the card of a section and of the app |
 
 ## PR 220
 
@@ -9794,7 +9794,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
 | `resources/lang/sa/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
 
-## PR 267
+## PR 268
 
 | File | Key | Text |
 |---|---|---|
@@ -9982,6 +9982,14 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `go_back_to_the_original_picture` | العودة إلى الصورة الأصلية |
 | `resources/lang/ae/new-messages.php` | `this_picture_was_cropped_from_another_one_that_is_still_kept` | هذه الصورة مقصوصة من صورة أخرى ما زالت محفوظة |
 | `resources/lang/ae/new-messages.php` | `the_original_of_a_cropped_picture_is_kept` | هذه الصورة هي أصل صورة مقصوصة، لذلك يُحتفظ بها. احذف الصورة المقصوصة أولًا |
+| `resources/lang/ae/new-messages.php` | `look_search` | شكل البحث |
+| `resources/lang/ae/new-messages.php` | `look_departments` | قائمة الأقسام |
+| `resources/lang/ae/new-messages.php` | `look_option_field` | حقل في الشريط |
+| `resources/lang/ae/new-messages.php` | `look_option_own_line` | سطر مستقل |
+| `resources/lang/ae/new-messages.php` | `look_option_round` | زر يفتح البحث |
+| `resources/lang/ae/new-messages.php` | `look_option_shelf` | صور صغيرة مع الفروع |
+| `resources/lang/ae/new-messages.php` | `look_option_pictures` | صور كبيرة |
+| `resources/lang/ae/new-messages.php` | `look_option_columns` | أعمدة بالأسماء فقط |
 | `resources/lang/ks/new-messages.php` | `screen_products` | قائمة المنتجات |
 | `resources/lang/ks/new-messages.php` | `screen_category` | منتجات قسم |
 | `resources/lang/ks/new-messages.php` | `screen_categories` | كل الأقسام |
@@ -10166,6 +10174,14 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `go_back_to_the_original_picture` | العودة إلى الصورة الأصلية |
 | `resources/lang/ks/new-messages.php` | `this_picture_was_cropped_from_another_one_that_is_still_kept` | هذه الصورة مقصوصة من صورة أخرى ما زالت محفوظة |
 | `resources/lang/ks/new-messages.php` | `the_original_of_a_cropped_picture_is_kept` | هذه الصورة هي أصل صورة مقصوصة، لذلك يُحتفظ بها. احذف الصورة المقصوصة أولًا |
+| `resources/lang/ks/new-messages.php` | `look_search` | شكل البحث |
+| `resources/lang/ks/new-messages.php` | `look_departments` | قائمة الأقسام |
+| `resources/lang/ks/new-messages.php` | `look_option_field` | حقل في الشريط |
+| `resources/lang/ks/new-messages.php` | `look_option_own_line` | سطر مستقل |
+| `resources/lang/ks/new-messages.php` | `look_option_round` | زر يفتح البحث |
+| `resources/lang/ks/new-messages.php` | `look_option_shelf` | صور صغيرة مع الفروع |
+| `resources/lang/ks/new-messages.php` | `look_option_pictures` | صور كبيرة |
+| `resources/lang/ks/new-messages.php` | `look_option_columns` | أعمدة بالأسماء فقط |
 | `resources/lang/sa/new-messages.php` | `screen_products` | قائمة المنتجات |
 | `resources/lang/sa/new-messages.php` | `screen_category` | منتجات قسم |
 | `resources/lang/sa/new-messages.php` | `screen_categories` | كل الأقسام |
@@ -10365,8 +10381,9 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `go_back_to_the_original_picture` | العودة إلى الصورة الأصلية |
 | `resources/lang/sa/new-messages.php` | `this_picture_was_cropped_from_another_one_that_is_still_kept` | هذه الصورة مقصوصة من صورة أخرى ما زالت محفوظة |
 | `resources/lang/sa/new-messages.php` | `the_original_of_a_cropped_picture_is_kept` | هذه الصورة هي أصل صورة مقصوصة، لذلك يُحتفظ بها. احذف الصورة المقصوصة أولًا |
+| `resources/lang/sa/new-messages.php` | `look_option_own_line` | سطر مستقل |
 
-### Outside the translation files (267)
+### Outside the translation files (268)
 
 Each line holds the Arabic beside its English, as it stands in the code.
 
