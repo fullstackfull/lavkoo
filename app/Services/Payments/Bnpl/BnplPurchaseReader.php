@@ -8,6 +8,7 @@ use App\Models\ShippingAddress;
 use App\Models\User;
 use App\Services\Address\AddressCountry;
 use App\Services\Address\AddressSnapshot;
+use App\Services\Checkout\BundleOffers;
 use App\Services\Identity\CustomerPhone;
 use App\Services\Payments\PaymentSettlementScope;
 use App\Services\Storefront\PaymentStorefront;
@@ -74,6 +75,7 @@ final class BnplPurchaseReader
             addressId: $recorded['address_id'] ?? null,
             billingAddressId: $recorded['billing_address_id'] ?? null,
             newCustomer: null,
+            bundleOffers: $recorded[BundleOffers::KEPT_WITH_A_PAYMENT_AS] ?? [],
         );
         $sellers = $settlement->run(static fn (): array => OrderManager::processOrderGenerateData(data: [
             'coupon_code' => $recorded['coupon_code'] ?? null,

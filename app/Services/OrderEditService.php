@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Product;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
+use App\Services\Orders\BundleDiscountOfALine;
 use App\Traits\ProductTrait;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
@@ -181,7 +182,7 @@ class OrderEditService
                 }
             }
             if ($product) {
-                $products[$this->getSessionKeyOfDetail(details: $details)] = [
+                $products[$this->getSessionKeyOfDetail(details: $details)] = BundleDiscountOfALine::keptThroughAnEdit(order: $order, editedLine: [
                     'existing_product' => true,
                     'existing_product_modified' => true,
                     'product_type' => $product['product_type'] ?? 'physical',
@@ -214,7 +215,7 @@ class OrderEditService
                     'refund_request' => $details['refund_request'],
                     'refund_started_at' => now(),
                     'created_at' => $details['created_at'],
-                ];
+                ]);
             }
         }
         return $products;
@@ -354,7 +355,7 @@ class OrderEditService
 
         $taxConfig = self::getTaxSystemTypeOfOrder(order: $order);
 
-        $productData = [
+        $productData = BundleDiscountOfALine::keptThroughAnEdit(order: $order, editedLine: [
             'current_stock' => $currentStock,
             'existing_product' => (bool)$searchProductInDetails,
             'existing_product_modified' => (bool)$searchProductInDetails,
@@ -385,7 +386,7 @@ class OrderEditService
             'refund_request' => 0,
             'refund_started_at' => now(),
             'created_at' => $searchProductInDetails ? $searchProductInDetails['created_at'] : Carbon::now(),
-        ];
+        ]);
 
         if ($existingItem !== null) {
             $productData['existing_product'] = (bool)$searchProductInDetails;
@@ -449,8 +450,10 @@ class OrderEditService
         foreach ($productList as $key => $productListItem) {
             foreach ($requestProducts as $requestKey => $requestItem) {
                 if ($requestKey == $key) {
-                    $productListItem['qty'] = $requestItem['qty'];
-                    $filteredProducts[$key] = $productListItem;
+                    $filteredProducts[$key] = BundleDiscountOfALine::keptThroughAnEdit(
+                        order: $order,
+                        editedLine: ['qty' => $requestItem['qty']] + BundleDiscountOfALine::withoutIt(editedLine: $productListItem),
+                    );
                 }
             }
         }
@@ -733,7 +736,7 @@ class OrderEditService
 
             $taxConfig = self::getTaxSystemTypeOfOrder(order: $order);
 
-            $productList[$this->generateProductIndex(id: $product['id'], variant: $productItem['variant'])] = [
+            $productList[$this->generateProductIndex(id: $product['id'], variant: $productItem['variant'])] = BundleDiscountOfALine::keptThroughAnEdit(order: $order, editedLine: [
                 'current_stock' => $currentStock,
                 'existing_product' => (bool)$searchProductInDetails,
                 'existing_product_modified' => (bool)$searchProductInDetails,
@@ -763,7 +766,7 @@ class OrderEditService
                 'refund_request' => 0,
                 'refund_started_at' => now(),
                 'created_at' => $searchProductInDetails ? $searchProductInDetails['created_at'] : Carbon::now(),
-            ];
+            ]);
         }
 
         return [

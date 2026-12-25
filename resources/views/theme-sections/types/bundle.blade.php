@@ -29,7 +29,9 @@
                 <b>{{ webCurrencyConverter(amount: $set['discounted']) }}</b>
                 @if ($set['saved'] > 0)
                     <del>{{ webCurrencyConverter(amount: $set['total']) }}</del>
-                    <span class="ml-off">-{{ $set['percent'] }}%</span>
+                    @if ($set['percent'] > 0)
+                        <span class="ml-off">-{{ $set['percent'] }}%</span>
+                    @endif
                 @endif
             </div>
             <button type="button" class="ml-btn ml-btn-gold" data-ml-bundle

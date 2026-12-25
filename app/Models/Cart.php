@@ -44,6 +44,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 class Cart extends Model
 {
+    /** What the sets of the basket take off this line, already inside `discount`. Worked out on every read and never stored: a set can end. */
+    public float $bundleDiscount = 0.0;
 
     protected $casts = [
         'id' => 'integer',

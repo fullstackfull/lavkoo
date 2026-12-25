@@ -1827,6 +1827,9 @@ function updateCartQuantity(cart_id, product_id, action, event) {
                     $(`.discount_price_of_${cart_id}`).html(
                         response["discount_price"]
                     );
+                    Object.entries(response["price_of_each_line"] || {}).forEach(
+                        ([line, price]) => $(`.discount_price_of_${line}`).html(price)
+                    );
                     $(`.quantity_price_of_${cart_id}`).html(
                         response["quantity_price"]
                     );

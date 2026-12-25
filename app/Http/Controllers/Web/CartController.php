@@ -328,7 +328,9 @@ class CartController extends Controller
         }
 
         $quantity_price = webCurrencyConverter($product['price'] * (int)$product['quantity']);
-        $discount_price = webCurrencyConverter(($product['price'] - $product['discount']) * (int)$product['quantity']);
+        // One line more or less completes a set or breaks it, and that changes the price of the other lines of the set too.
+        $priceOfEachLine = $cart->mapWithKeys(static fn (Cart $line): array => [$line['id'] => webCurrencyConverter(($line['price'] - $line['discount']) * (int)$line['quantity'])]);
+        $discount_price = $priceOfEachLine->get($product['id']) ?? webCurrencyConverter(($product['price'] - $product['discount']) * (int)$product['quantity']);
         $total_discount = 0;
         foreach ($cart as $cartItem) {
             $sub_total += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
@@ -357,6 +359,7 @@ class CartController extends Controller
             'qty' => $response['status'] == 0 ? $response['qty'] : $request->quantity,
             'total_price' => $total_price,
             'discount_price' => $discount_price,
+            'price_of_each_line' => $priceOfEachLine,
             'quantity_price' => $quantity_price,
             'total_discount_price' => $total_discount_price,
             'free_delivery_status' => $free_delivery_status,

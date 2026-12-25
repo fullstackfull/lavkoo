@@ -4,6 +4,7 @@ namespace App\Services\Theme;
 
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
+use App\Services\Commerce\SegmentResolver;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Theme\Components\ComponentSamples;
 use App\Services\Theme\Components\SettingVersions;
@@ -100,13 +101,60 @@ class StorefrontThemeRenderer
                     app(ComponentSamples::class)->requested(request: request(), page: $page) ?? $this->buildSections($previewVersionId, $page),
                     $page,
                     forApp: $showsTheApp,
-                    platform: $showsTheApp ? ViewerContext::PLATFORM_APP : ViewerContext::PLATFORM_WEB,
+                    viewer: $this->visitor(platform: $showsTheApp ? ViewerContext::PLATFORM_APP : ViewerContext::PLATFORM_WEB),
                 );
             } catch (\Throwable) {
                 return null;
             }
         }
 
+        return $this->publishedSectionsFor(page: $page, channel: $channel, viewer: $this->visitor());
+    }
+
+    /**
+     * The sections of one type a shopper is shown on the website now, on whichever page they stand. What an administrator previews is not
+     * among them. The shopper is named by the caller, because a basket is also priced where nobody is signed in.
+     *
+     * @param int|null $customerId a registered customer, null for a guest
+     * @return list<array<string, mixed>>
+     */
+    public function publishedSectionsOfType(string $type, ?int $customerId): array
+    {
+        if (!$this->tablesReady()) {
+            return [];
+        }
+
+        $viewer = $this->viewerNamed(customerId: $customerId);
+
+        return collect($this->pagesOfTheWebsiteWith(type: $type))
+            ->flatMap(fn (string $page): array => $this->publishedSectionsFor(page: $page, channel: ThemeVersion::CHANNEL_WEB, viewer: $viewer, customerId: $customerId) ?? [])
+            ->where('type', $type)
+            ->values()
+            ->all();
+    }
+
+    /** @return list<string> the pages of the published version that hold a section of this type and that the website serves */
+    private function pagesOfTheWebsiteWith(string $type): array
+    {
+        $version = $this->versionServedToTheWeb();
+        if ($version === null) {
+            return [];
+        }
+
+        $served = ['home', ...app(ExperiencePageService::class)->servableSlugs($version->theme_id, Channel::WEB)];
+
+        return ThemeSection::query()
+            ->where('theme_version_id', $version->id)
+            ->where('type', $type)
+            ->where('is_visible', true)
+            ->whereIn('page', $served)
+            ->distinct()
+            ->pluck('page')
+            ->all();
+    }
+
+    private function publishedSectionsFor(string $page, string $channel, ViewerContext $viewer, ?int $customerId = null): ?array
+    {
         try {
             // Wrapped in an array so the common "nothing published" result is cached
             // too: Cache::remember treats a bare null as a miss, and this runs several
@@ -123,7 +171,7 @@ class StorefrontThemeRenderer
             // the cache: a campaign that opens at 09:00 would otherwise open up to a TTL late, and
             // a guest and a signed-in customer would share whichever of them warmed the entry.
             // What is cached is the shape of the page; what varies per request is who may see it.
-            return $this->runnable($cached['sections'] ?? null, $page, forApp: $channel === ThemeVersion::CHANNEL_APP);
+            return $this->runnable($cached['sections'] ?? null, $page, forApp: $channel === ThemeVersion::CHANNEL_APP, viewer: $viewer, customerId: $customerId);
         } catch (\Throwable) {
             // A theme problem must never take the storefront down.
             return null;
@@ -136,35 +184,22 @@ class StorefrontThemeRenderer
      * @param  array<int, array<string, mixed>>|null  $sections
      * @return array<int, array<string, mixed>>|null
      */
-    private function runnable(?array $sections, string $page = 'home', bool $forApp = false, string $platform = ViewerContext::PLATFORM_WEB): ?array
+    private function runnable(?array $sections, string $page, bool $forApp, ViewerContext $viewer, ?int $customerId = null): ?array
     {
         if ($sections === null) {
             return null;
         }
 
-        $viewer = new ViewerContext(
-            platform: $platform,
-            // One response serves every width on the web, so breakpoint hiding stays a CSS
-            // concern; only rules that cannot be expressed in CSS are decided here.
-            device: ViewerContext::DEVICE_DESKTOP,
-            // Guarded because this also runs from the console and from early-boot paths where no
-            // session guard is resolvable. A viewer we cannot identify is a guest, which is the
-            // narrower audience and therefore the safe assumption.
-            authenticated: $this->customerIsSignedIn(),
-            locale: $this->visitorLanguage(),
-            segments: $this->viewerSegments(),
-        );
-
         $runnable = array_values(array_filter(
             $sections,
-            fn (array $section) => $this->visibility->passes($section, $viewer) && ($platform === ViewerContext::PLATFORM_WEB || $this->capabilities->isAppSafe((string) $section['type'])),
+            fn (array $section) => $this->visibility->passes($section, $viewer) && ($viewer->platform === ViewerContext::PLATFORM_WEB || $this->capabilities->isAppSafe((string) $section['type'])),
         ));
 
         // Experiment assignments for this viewer (Phase 3.5) — empty means control everywhere,
         // which is also the answer to every failure (§48).
         try {
             $assignments = app(\App\Services\Commerce\ExperimentResolver::class)
-                ->assignmentsFor($page, $this->webExperimentSubject());
+                ->assignmentsFor($page, $customerId === null ? $this->webExperimentSubject() : self::subjectOf($customerId));
         } catch (\Throwable) {
             $assignments = [];
         }
@@ -257,6 +292,32 @@ class StorefrontThemeRenderer
         return $runnable === [] ? null : $runnable;
     }
 
+    /** Whoever makes this request, as the sections are filtered for them. */
+    private function visitor(string $platform = ViewerContext::PLATFORM_WEB): ViewerContext
+    {
+        return new ViewerContext(
+            platform: $platform,
+            // One response serves every width on the web, so breakpoint hiding stays a CSS
+            // concern; only rules that cannot be expressed in CSS are decided here.
+            device: ViewerContext::DEVICE_DESKTOP,
+            // Guarded because this also runs from the console and from early-boot paths where no
+            // session guard is resolvable. A viewer we cannot identify is a guest, which is the
+            // narrower audience and therefore the safe assumption.
+            authenticated: $this->customerIsSignedIn(),
+            locale: $this->visitorLanguage(),
+            segments: $this->viewerSegments(),
+        );
+    }
+
+    private function viewerNamed(?int $customerId): ViewerContext
+    {
+        return new ViewerContext(
+            authenticated: $customerId !== null,
+            locale: $this->visitorLanguage(),
+            segments: $this->segmentsOf($customerId),
+        );
+    }
+
     /**
      * The shop's own code for the visitor's language, which is what the overrides are written under. Laravel's locale is not it on the
      * website: it stays the installation's until the first translate(), and then reads `ar` for `sa`. Where the list of languages cannot be
@@ -293,7 +354,7 @@ class StorefrontThemeRenderer
         try {
             $customerId = auth('customer')->id() ?: auth('api')->id();
             if ($customerId) {
-                return 'c' . $customerId;
+                return self::subjectOf((int) $customerId);
             }
 
             $visitorId = app(\App\Services\Analytics\VisitorContext::class)->visitorId(request());
@@ -313,14 +374,26 @@ class StorefrontThemeRenderer
     private function viewerSegments(): array
     {
         try {
-            $customerId = auth('customer')->id() ?: auth('api')->id();
-
-            return $customerId
-                ? app(\App\Services\Commerce\SegmentResolver::class)->segmentsFor((int) $customerId)
-                : [];
+            return $this->segmentsOf((int) (auth('customer')->id() ?: auth('api')->id()) ?: null);
         } catch (\Throwable) {
             return [];
         }
+    }
+
+    /** @return array<int, string> */
+    private function segmentsOf(?int $customerId): array
+    {
+        try {
+            return $customerId === null ? [] : app(SegmentResolver::class)->segmentsFor($customerId);
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    /** What an experiment tells a registered customer apart by. */
+    private static function subjectOf(int $customerId): string
+    {
+        return 'c' . $customerId;
     }
 
     /**
