@@ -273,3 +273,5 @@ body.lk .bg-aliceblue { background-color: var(--lk-surface-alt) !important; }
 body.lk form[action*="digital-product-download-pos"] { padding: 0 !important; border: 0 !important; }
 body.lk .__account-address .card { overflow: hidden; }
 body.lk .donate-now li :is(label, input) { border-radius: 12px !important; }
+body.lk .coupon-code-form .form-control { align-items: center; height: auto; min-height: 48px; .svg { margin: 0 !important; } }
+@media (min-width: 992px) { body.lk section:has(.checkout-steps-custom) ~ .order-summery-aside { padding-top: 30px !important; } }
