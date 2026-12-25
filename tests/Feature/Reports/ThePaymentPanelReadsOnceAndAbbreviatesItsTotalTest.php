@@ -141,19 +141,19 @@ class ThePaymentPanelReadsOnceAndAbbreviatesItsTotalTest extends TestCase
                                         </div>
                                     </div>
                                     <div class="apex-legends">
-                                        <div data-color="#A2CEEE">
+                                        <div data-k-slice="2">
                                             <span>{$cash} (SR7,150.37)</span>
                                         </div>
-                                        <div data-color="#004188">
+                                        <div data-k-slice="1">
                                             <span>{$digital} (SR0.00) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
                                         </div>
-                                        <div data-color="#0177CD">
+                                        <div data-k-slice="3">
                                             <span>{$wallet} (SR0.00)</span>
                                         </div>
-                                        <div data-color="#7B94A4">
+                                        <div data-k-slice="4">
                                             <span>{$offline} (SR0.00)</span>
                                         </div>
-                                        <div data-color="#FFA500">
+                                        <div data-k-slice="5">
                                             <span>{$returned} (SR0.00)</span>
                                         </div>
                                     </div>

@@ -83,14 +83,14 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
 
         $dashboard = $this->vendorPage('vendor.dashboard.index');
         $this->assertStringContainsString('27.755KD Withdrawable balance', $dashboard);
-        $this->assertStringContainsString('2.250KD Total Commission', $dashboard);
+        $this->assertStringContainsString('Total Commission 2.250KD', $dashboard);
 
         $shop = $this->adminPage('admin.vendors.view', ['id' => self::TILL_SELLER]);
         $this->assertStringContainsString('27.755KD Withdrawable balance', $shop);
-        $this->assertStringContainsString('2.250KD Total Commission given', $shop);
+        $this->assertStringContainsString('Total Commission given 2.250KD', $shop);
 
         $platform = $this->adminPage('admin.dashboard.index');
-        $this->assertStringContainsString('2.250KD Commission earned', $platform, "the platform's own wallet holds the commission of that one sale");
+        $this->assertStringContainsString('Commission earned 2.250KD', $platform, "the platform's own wallet holds the commission of that one sale");
         $this->assertStringContainsString('The till shop 27.755KD', $platform, 'the list of the shops that sell most');
     }
 
@@ -119,10 +119,10 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
 
         $shop = $this->adminPage('admin.vendors.view', ['id' => self::TILL_SELLER]);
         $this->assertStringContainsString($balance . ' Withdrawable balance', $shop);
-        $this->assertStringContainsString($commission . ' Total Commission given', $shop);
+        $this->assertStringContainsString('Total Commission given ' . $commission, $shop);
 
         $platform = $this->adminPage('admin.dashboard.index');
-        $this->assertStringContainsString($commission . ' Commission earned', $platform);
+        $this->assertStringContainsString('Commission earned ' . $commission, $platform);
         $this->assertStringContainsString('The till shop ' . $balance, $platform);
     }
 
@@ -140,7 +140,7 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
 
         $withdrawals = $this->vendorPage('vendor.business-settings.withdraw.index');
         $this->assertStringContainsString($asEver(1234.567) . ' Current Balance', $withdrawals);
-        $this->assertStringContainsString($asEver(50.5) . ' Requested Balance', $withdrawals);
+        $this->assertStringContainsString('Requested Balance ' . $asEver(50.5), $withdrawals);
         $this->assertStringContainsString($asEver(1234.567) . ' Withdrawable balance', $this->vendorPage('vendor.dashboard.index'));
         $this->assertStringContainsString($asEver(1234.567) . ' Withdrawable balance', $this->adminPage('admin.vendors.view', ['id' => self::TILL_SELLER]));
         $this->assertStringContainsString($asEver(50.5), $this->adminPage('admin.vendors.withdraw_list'));
@@ -176,10 +176,10 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
             round((float) DB::table('admin_wallets')->where(PlatformWalletChain::CURRENCY_COLUMN, 'KWD')->value('commission_earned'), 6),
             'the premise: the dinars have a row of their own',
         );
-        $this->assertStringContainsString('0.00SAR Commission earned', $this->adminPage('admin.dashboard.index'));
+        $this->assertStringContainsString('Commission earned 0.00SAR', $this->adminPage('admin.dashboard.index'));
 
         $this->aSaleIsSettled(orderId: 400, currency: 'KWD', on: now()->subMonth());
-        $this->assertStringContainsString('0.000 ' . self::ADDS_SEVERAL . ' Commission earned', $this->adminPage('admin.dashboard.index'));
+        $this->assertStringContainsString('Commission earned 0.000 ' . self::ADDS_SEVERAL, $this->adminPage('admin.dashboard.index'));
     }
 
     /** An order paid in advance waits in the platform's row from the day it is placed. It is in the shop's from the day it is settled. */
@@ -191,7 +191,7 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
         $this->theWalletHolds(total: 40);
 
         $this->assertStringContainsString('40.00SAR Withdrawable balance', $this->vendorPage('vendor.dashboard.index'));
-        $this->assertStringContainsString(self::ADDS_SEVERAL . ' Commission earned', $this->adminPage('admin.dashboard.index'));
+        $this->assertStringContainsString('Commission earned 0.000 ' . self::ADDS_SEVERAL, $this->adminPage('admin.dashboard.index'));
     }
 
     // ---------------------------------------------------------------- the withdrawals
