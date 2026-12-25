@@ -24,6 +24,7 @@ final class PageInventory
     public const AREAS = [
         'resources/views/admin-views' => 'admin',
         'resources/views/vendor-views' => 'vendor',
+        'resources/views/seller-views' => 'seller',
         'resources/views/layouts' => 'layout',
         'resources/views/components' => 'component',
         'resources/views/partials' => 'partial',

@@ -31,7 +31,56 @@ final class FeaturePreservation
      *
      * @var array<string, string>
      */
-    public const PLACES = [];
+    public const PLACES = [
+        'resources/views/seller-views/audit/index.blade.php' => 'same address, same places on the page; the frame, type and colours of the other panels',
+        'resources/views/seller-views/automation/builder.blade.php' => 'same address, same places on the page; the frame, type and colours of the other panels',
+        'resources/views/seller-views/automation/history.blade.php' => 'same address, same places on the page; the frame, type and colours of the other panels',
+        'resources/views/seller-views/automation/index.blade.php' => 'same address, same places on the page; the frame, type and colours of the other panels',
+        'resources/views/seller-views/automation/preview.blade.php' => 'same address, same places on the page; the frame, type and colours of the other panels',
+        'resources/views/seller-views/control-tower.blade.php' => 'same address, same places on the page; the frame, type and colours of the other panels',
+        'resources/views/seller-views/foundation.blade.php' => 'same address, same places on the page; the frame, type and colours of the other panels',
+        'resources/views/seller-views/help.blade.php' => 'same address, same places on the page; the frame, type and colours of the other panels',
+        'resources/views/seller-views/home.blade.php' => 'same address, same places on the page; the frame, type and colours of the other panels',
+        'resources/views/seller-views/inventory/index.blade.php' => 'same address, same places on the page; the frame, type and colours of the other panels',
+        'resources/views/seller-views/inventory/movements.blade.php' => 'same address, same places on the page; the frame, type and colours of the other panels',
+        'resources/views/seller-views/issues/index.blade.php' => 'same address, same places on the page; the frame, type and colours of the other panels',
+        'resources/views/seller-views/issues/show.blade.php' => 'same address, same places on the page; the frame, type and colours of the other panels',
+        'resources/views/seller-views/opportunities/index.blade.php' => 'same address, same places on the page; the frame, type and colours of the other panels',
+        'resources/views/seller-views/orders/index.blade.php' => 'same address, same places on the page; the frame, type and colours of the other panels',
+        'resources/views/seller-views/orders/show.blade.php' => 'same address, same places on the page; the frame, type and colours of the other panels',
+        'resources/views/seller-views/permission-denied.blade.php' => 'same address, same places on the page; the frame, type and colours of the other panels',
+        'resources/views/seller-views/products/index.blade.php' => 'same address, same places on the page; the frame, type and colours of the other panels',
+        'resources/views/admin-views/product/update/index.blade.php' => 'same address; an index of the parts of the form beside it, save always in reach',
+        'resources/views/vendor-views/product/add-new.blade.php' => 'same address; an index of the parts of the form beside it, save always in reach',
+        'resources/views/vendor-views/product/edit.blade.php' => 'same address; an index of the parts of the form beside it, save always in reach',
+        'resources/views/admin-views/system/dashboard.blade.php' => 'same address; figures of the day and the list of what waits first, then money, charts and the leaders, each with its link',
+        'resources/views/vendor-views/dashboard/index.blade.php' => 'same address; figures of the day and the list of what waits first, then the wallet, charts and the leaders',
+        'resources/views/admin-views/order/list.blade.php' => 'same address; the states stand as tabs over the list, the filters open beside it, export in the title',
+        'resources/views/vendor-views/order/list.blade.php' => 'same address; the states stand as tabs over the list, export in the title',
+        'resources/views/admin-views/order/order-details.blade.php' => 'same address; the stages of the order under the title, the goods and sums in the wide column, status, people and delivery in the narrow one',
+        'resources/views/vendor-views/order/order-details.blade.php' => 'same address; the stages of the order under the title, the goods and sums in the wide column, status, people and delivery in the narrow one',
+        'resources/views/admin-views/pos/index.blade.php' => 'same address; goods on one side, the bill always in sight on the other; the filters open from their button',
+        'resources/views/vendor-views/pos/index.blade.php' => 'same address; goods on one side, the bill always in sight on the other',
+        'resources/views/admin-views/product/add/index.blade.php' => 'same address; an index of the parts of the form beside it, save always in reach',
+        'resources/views/admin-views/customer/list.blade.php' => 'same address; the questions put to the list stand in one line above it',
+        'resources/views/admin-views/business-settings/website-info.blade.php' => 'same address; an index of the parts of the form beside it',
+        'resources/views/admin-views/business-settings/website-setup.blade.php' => 'same address; an index of the parts of the form beside it',
+        'resources/views/admin-views/business-settings/product-settings.blade.php' => 'same address; an index of the parts of the form beside it',
+        'resources/views/admin-views/business-settings/invoice-settings/index.blade.php' => 'same address; an index of the parts of the form beside it',
+        'resources/views/admin-views/business-settings/priority-setup/index.blade.php' => 'same address; an index of the parts of the form beside it',
+        'resources/views/admin-views/customer/customer-settings.blade.php' => 'same address; an index of the parts of the form beside it',
+        'resources/views/admin-views/report/order-index.blade.php' => 'same address; the question in one line, the figures beside the chart, the table below',
+        'resources/views/admin-views/report/admin-earning.blade.php' => 'same address; the question in one line, the figures beside the chart, the table below',
+        'resources/views/admin-views/transaction/order-list.blade.php' => 'same address; the question in one line, the figures beside the chart, the table below',
+        'resources/views/vendor-views/report/order-report.blade.php' => 'same address; the question in one line, the figures beside the chart, the table below',
+        'resources/views/vendor-views/transaction/order-list.blade.php' => 'same address; the question in one line, the figures beside the chart, the table below',
+        'resources/views/admin-views/auth/login.blade.php' => 'same address; one page of entry shared by both panels',
+        'resources/views/vendor-views/auth/login.blade.php' => 'same address; one page of entry shared by both panels',
+        'resources/views/vendor-views/auth/staff-login.blade.php' => 'same address; one page of entry shared by both panels',
+        'resources/views/vendor-views/auth/forgot-password/index.blade.php' => 'same address; one page of entry shared by both panels',
+        'resources/views/vendor-views/auth/forgot-password/verify-otp-view.blade.php' => 'same address; one page of entry shared by both panels',
+        'resources/views/vendor-views/auth/forgot-password/reset-password-view.blade.php' => 'same address; one page of entry shared by both panels',
+    ];
 
     /** @return array<string, array{in: list<string>, has: list<string>}> */
     public static function pagesBefore(): array
@@ -83,7 +132,7 @@ final class FeaturePreservation
     }
 
     private const HEADINGS = [
-        'admin' => 'Administration panel', 'vendor' => 'Seller panel', 'layout' => 'Shells, menus and windows shared by the pages', 'shop' => 'Shop',
+        'admin' => 'Administration panel', 'vendor' => 'Seller panel', 'seller' => 'Seller Center', 'layout' => 'Shells, menus and windows shared by the pages', 'shop' => 'Shop',
         'module' => 'Modules', 'component' => 'Components', 'partial' => 'Shared parts', 'export' => 'Exported files',
     ];
 
