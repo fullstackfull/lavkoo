@@ -7,16 +7,19 @@
  *   php tests/Browser/theme-builder/shop.php others THEME     a fingerprint of everything that belongs to any other theme
  *   php tests/Browser/theme-builder/shop.php versions THEME   its versions, oldest first
  *   php tests/Browser/theme-builder/shop.php second THEME     publishes another version of it, with one section on its home
+ *   php tests/Browser/theme-builder/shop.php seen COOKIE      the visitor of that cookie has looked at some products
  *   php tests/Browser/theme-builder/shop.php show THEME       that theme is the one the test shop shows
  */
 
 use App\Models\Theme;
 use App\Models\ThemeVersion;
+use App\Services\Analytics\AnalyticsEvent;
 use App\Services\Theme\Starters\StarterThemeLibrary;
 use App\Services\Theme\ThemeManager;
 use App\Services\Theme\ThemePortabilityService;
 use App\Services\Theme\StorefrontThemeResolver;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Cookie\CookieValuePrefix;
 use Illuminate\Support\Facades\DB;
 
 require getcwd() . '/vendor/autoload.php';
@@ -27,7 +30,7 @@ if ($app->environment('production', 'live') || preg_match('/(test|studio|local|d
     exit('This is not a test database: ' . DB::getDatabaseName() . PHP_EOL);
 }
 
-$theme = isset($argv[2]) ? Theme::query()->findOrFail((int) $argv[2]) : null;
+$theme = isset($argv[2]) && $argv[1] !== 'seen' ? Theme::query()->findOrFail((int) $argv[2]) : null;
 
 echo json_encode(match ($argv[1] ?? '') {
     'prepare' => (static function (): array {
@@ -58,6 +61,16 @@ echo json_encode(match ($argv[1] ?? '') {
         app(ThemeManager::class)->publish(version: $next, changeNote: 'Second');
 
         return ['version' => $next->id];
+    })(),
+    'seen' => (static function () use ($argv): array {
+        $visitor = CookieValuePrefix::remove(app('encrypter')->decrypt($argv[2], false));
+        $products = DB::table('products')->where('status', 1)->where('request_status', 1)->orderBy('id')->limit(24)->pluck('id');
+        DB::table('analytics_events')->where('visitor_id', $visitor)->delete();
+        DB::table('analytics_events')->insert($products->map(static fn (int $id): array => [
+            'name' => AnalyticsEvent::PRODUCT_VIEWED, 'visitor_id' => $visitor, 'entity_type' => 'product', 'entity_id' => (string) $id, 'occurred_at' => now(),
+        ])->all());
+
+        return ['seen' => $products->count()];
     })(),
     'show' => ['shown' => app(ThemeManager::class)->activate(theme: $theme)->id],
 }, JSON_THROW_ON_ERROR), PHP_EOL;

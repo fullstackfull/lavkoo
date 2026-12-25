@@ -5,7 +5,7 @@
  *   node tests/Browser/theme-builder/journey.js publish          after the components: publish, compare with the preview, restore, look at the other themes
  */
 const { execFileSync } = require('child_process');
-const { BASE, OUT, facts, read, schema, signIn, write } = require('./lib');
+const { BASE, OUT, facts, haveLookedAt, read, schema, signIn, write } = require('./lib');
 
 const plan = schema();
 const PHP = process.env.STUDIO_PHP || 'php';
@@ -133,6 +133,7 @@ async function live(section) {
     let id; let first; let kept = {}; const cards = {};
     errors.length = 0;
     await openEditor(zone);
+    if (section.type === 'recently_viewed') await haveLookedAt(page.context());
     const before = await rows();
 
     await step('added', async () => {

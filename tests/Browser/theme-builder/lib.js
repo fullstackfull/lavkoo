@@ -2,6 +2,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 
 const BASE = process.env.STUDIO_URL || 'http://127.0.0.1:8330';
 const OUT = process.env.STUDIO_OUT || path.join(process.cwd(), 'storage', 'acceptance');
@@ -33,6 +34,12 @@ exports.signIn = async (options = {}) => {
 
 exports.write = (name, value) => fs.writeFileSync(path.join(OUT, name), JSON.stringify(value, null, 1));
 exports.read = (name, otherwise) => (fs.existsSync(path.join(OUT, name)) ? JSON.parse(fs.readFileSync(path.join(OUT, name), 'utf8')) : otherwise);
+
+/* The shop does not count what an admin looks at, so the test shop is told which products this visitor has seen. */
+exports.haveLookedAt = async (context) => {
+    const visitor = (await context.cookies()).find(({ name }) => name === 'k_vid');
+    execFileSync(process.env.STUDIO_PHP || 'php', ['tests/Browser/theme-builder/shop.php', 'seen', decodeURIComponent(visitor.value)]);
+};
 
 /* Runs inside the page: what a shopper sees of one section, as a list of named facts that can be compared with another's. */
 exports.facts = (id) => {

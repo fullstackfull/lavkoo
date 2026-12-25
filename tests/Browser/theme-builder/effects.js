@@ -5,7 +5,7 @@
  *
  * Two untouched copies stand on each page, and whatever differs between those two is noise, not an effect.
  */
-const { BASE, facts, read, schema, signIn, write } = require('./lib');
+const { BASE, facts, haveLookedAt, read, schema, signIn, write } = require('./lib');
 
 const pass = process.argv[2] || 'desktop';
 const only = (process.argv[3] || '').split(',').filter(Boolean);
@@ -142,7 +142,7 @@ const watchMotion = () => {
         const { trials, asked } = trialsOf(section);
         const found = [];
         const shop = await context.newPage();
-        if (section.type === 'recently_viewed') for (const product of plan.products) await shop.goto(`${BASE}/product/${product}`, { waitUntil: 'load', timeout: 60000 }).catch(() => {});
+        if (section.type === 'recently_viewed') await haveLookedAt(context);
         // What moves by a clock would look like a change that a setting made.
         await shop.addInitScript(motion ? watchMotion : () => { window.setInterval = () => 0; });
         const broken = [];

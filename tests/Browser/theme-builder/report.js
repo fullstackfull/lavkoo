@@ -1,0 +1,87 @@
+/*
+ * docs/theme-v2/BUILDER_ACCEPTANCE.md, written from what the runs left behind and from nothing else.
+ *
+ *   node tests/Browser/theme-builder/report.js
+ */
+const fs = require('fs');
+const path = require('path');
+const { execFileSync } = require('child_process');
+const { read, schema } = require('./lib');
+
+const plan = schema();
+const PASSES = { desktop: 'On a wide screen', tablet: 'Own value for a tablet', mobile: 'Own value for a phone', dark: 'Own value in the dark palette', app: 'Own value for the app', motion: 'Motion', arrangements: 'Again in each arrangement' };
+const STEPS = [
+    ['Add it to a page', 'added'], ['Its own settings appear, and only those', 'its settings'], ['Change every setting it offers', 'every setting changed'], ['Change every setting of its cards', 'every card setting changed'],
+    ['The change shows in the preview', 'seen in the preview'], ['Saved as a draft', 'saved as a draft'], ['Reopen the editor: every value is still there', 'kept after reopening'], ['Duplicate', 'duplicated'],
+    ['Reorder, by keyboard', 'moved with the keyboard'], ['Hide and show', 'hidden and shown'], ['Delete from the draft, undo, redo', 'deleted, undone, redone'], ['Desk, tablet and phone', 'on every screen size'],
+    ['Arabic and English', 'Arabic and English'], ['Light and dark', 'light and dark'], ['The website and the app', 'in the app'], ['No error of a script on the way', 'no error on the page'],
+];
+const failed = (answer) => answer === undefined || /^no\b/.test(answer);
+const lines = [];
+const say = (...text) => lines.push(...text);
+
+const journeys = Object.fromEntries(plan.sections.map(({ type }) => [type, read(`journey/${type}.json`, null)]));
+const lived = Object.values(journeys).filter(Boolean);
+const effects = Object.fromEntries(Object.keys(PASSES).map((pass) => [pass, read(`effects-${pass}.json`, {})]));
+
+/* A setting works when a value of it changes what a shopper sees. A choice that changes nothing is named, since it can only be the one that is worn already. */
+const judged = Object.fromEntries(Object.entries(effects).map(([pass, found]) => {
+    const settings = {}; let broken = 0;
+    Object.entries(found).forEach(([type, { settings: tried, broken: errors, ranForeignScript }]) => {
+        if ((errors || []).length || ranForeignScript) broken++;
+        tried.forEach(({ key, value, changes }) => { const one = (settings[`${type}.${key}`] ||= { with: 0, without: [] }); if (changes.length) one.with++; else one.without.push(value); });
+    });
+    const all = Object.entries(settings);
+    return [pass, { components: Object.keys(found).length, settings: all.length, values: all.reduce((sum, [, one]) => sum + one.with + one.without.length, 0), idle: all.filter(([, one]) => !one.with), quiet: all.filter(([, one]) => one.with && one.without.length), broken }];
+}));
+
+const git = (...of) => execFileSync('git', of, { encoding: 'utf8' }).trim();
+const offered = plan.sections.reduce((sum, section) => sum + section.offered.length, 0);
+const ofCards = Object.values(plan.cards).reduce((sum, fields) => sum + Object.keys(fields).length, 0);
+say('# Theme Studio: acceptance of the builder', '', '<!-- Written by tests/Browser/theme-builder/report.js from the results of the runs. Do not edit by hand. -->', '',
+    `Run of ${new Date().toISOString().slice(0, 10)} at ${git('rev-parse', '--short', 'HEAD')}, on an isolated test shop with test products. How to repeat it: [tests/Browser/theme-builder/README.md](../../tests/Browser/theme-builder/README.md).`, '',
+    `${plan.sections.length} components, ${offered} settings offered over all of them, ${Object.keys(plan.cards).length} kinds of cards with ${ofCards} settings. ${lived.length} components went through the editor by hand of a browser, ${lived.filter(({ steps }) => !Object.values(steps).some(failed)).length} of them without a failed step.`, '',
+    '## The steps', '', '| Step | Components that passed | Did not pass |', '| --- | --- | --- |');
+STEPS.forEach(([words, name]) => {
+    const asked = plan.sections.filter(({ type, cards }) => name !== 'every card setting changed' || cards.length);
+    const not = asked.filter(({ type }) => failed(journeys[type]?.steps[name]));
+    say(`| ${words} | ${asked.length - not.length} of ${asked.length} | ${not.map(({ type }) => `\`${type}\``).join(', ')} |`);
+});
+const once = read('publish.json', {});
+Object.entries(once).forEach(([name, answer]) => say(`| ${name[0].toUpperCase()}${name.slice(1)} (once, for the page that holds all components) | ${failed(answer) ? 'no' : 'yes'} | ${failed(answer) ? answer.replace(/\|/g, '/') : ''} |`));
+if (!Object.keys(once).length) say('| Publish, compare, restore | not run | |');
+
+say('', '## Does every setting do something?', '', 'Each value is drawn beside the same component without it, and what a shopper sees of the two is compared.', '', '| Pass | Components | Settings | Values | Settings without effect | Components with a script error |', '| --- | --- | --- | --- | --- | --- |');
+Object.entries(judged).forEach(([pass, one]) => say(`| ${PASSES[pass]} | ${one.components} | ${one.settings} | ${one.values} | ${one.idle.length} | ${one.broken} |`));
+const list = (which, words) => { const found = Object.entries(judged).flatMap(([pass, one]) => one[which].map(([key, { without }]) => `- \`${key}\` = ${without.map((value) => `\`${String(value).slice(0, 40)}\``).join(', ')} (${PASSES[pass].toLowerCase()})`)); if (found.length) say('', words, '', ...found); };
+list('idle', 'Settings no value of which changed anything:');
+list('quiet', 'Settings that work, with single values that changed nothing on the test shop. Each is the value the component wears already there, or a bound its content does not reach:');
+
+say('', '## What a day at work does to an editor', '', '| Case | Result |', '| --- | --- |');
+const edges = read('edges.json', {});
+Object.entries(edges).forEach(([name, answer]) => say(`| ${name[0].toUpperCase()}${name.slice(1)} | ${String(answer).replace(/\|/g, '/')} |`));
+if (!Object.keys(edges).length) say('| not run | |');
+
+say('', '## What the server refuses by itself', '', 'Proven without a browser, by tests that run on every change:', '', '| Rule | Tests |', '| --- | --- |');
+const sources = ['tests/Feature', 'tests/Unit'].flatMap((folder) => git('ls-files', folder).split('\n')).filter((file) => file.endsWith('Test.php'));
+require('./proofs.json').forEach(([rule, tests]) => {
+    tests.forEach((name) => { const [test, method] = name.split('::'); const file = sources.find((one) => path.basename(one) === `${test}.php`); if (!file || !fs.readFileSync(file, 'utf8').includes(`function ${method}(`)) throw new Error(`There is no ${name}`); });
+    say(`| ${rule} | ${tests.map((name) => `\`${name}\``).join('<br>')} |`);
+});
+
+say('', '## Component by component', '', '`x` passed, `–` failed or not run, blank does not apply.', '', `| Component | ${STEPS.map((_, place) => place + 1).join(' | ')} | Settings changed | Settings that change what is seen |`, `| --- |${STEPS.map(() => ' --- |').join('')} --- | --- |`);
+plan.sections.forEach((section) => {
+    const one = journeys[section.type];
+    const cells = STEPS.map(([, name]) => (name === 'every card setting changed' && !section.cards.length ? '' : failed(one?.steps[name]) ? '–' : 'x'));
+    const tried = ['desktop', 'motion'].flatMap((pass) => effects[pass][section.type]?.settings || []);
+    const keys = [...new Set(tried.map(({ key }) => key))];
+    say(`| \`${section.type}\` | ${cells.join(' | ')} | ${one ? one.settings.length : 0} of ${section.offered.length} | ${keys.filter((key) => tried.some((it) => it.key === key && it.changes.length)).length} of ${keys.length} |`);
+});
+say('', 'The numbers above are the steps of the first table in their order. "Settings changed" is what could be changed in one arrangement: a setting that belongs to another arrangement is hidden there, and the second table tries it where it belongs.');
+const web = plan.sections.filter(({ app }) => !app?.engine);
+say('', '## Only on the website', '', ...web.map(({ type, app }) => `- \`${type}\`: ${String(app).replace(/_/g, ' ')}`), '', 'The editor marks these in the list, in the library and in the inspector.');
+const bad = Object.entries(journeys).flatMap(([type, one]) => (one ? Object.entries(one.steps).filter(([, answer]) => failed(answer)).map(([name, answer]) => `- \`${type}\`, ${name}: ${answer}`) : [`- \`${type}\`: not run`]));
+say('', '## What did not pass', '', ...(bad.length ? bad : ['Nothing failed in the runs above.']));
+say('', '## Not looked at', '', ...fs.readFileSync(path.join(__dirname, 'not-looked-at.md'), 'utf8').trim().split('\n'), '');
+fs.writeFileSync('docs/theme-v2/BUILDER_ACCEPTANCE.md', lines.join('\n'));
+console.log(`${lines.length} lines, ${bad.length} not passed, idle: ${Object.values(judged).reduce((sum, one) => sum + one.idle.length, 0)}`);
