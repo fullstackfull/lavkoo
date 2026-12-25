@@ -1828,6 +1828,9 @@ Route::post(
                 Route::post('parts/keep', 'keepPart')->name('parts.keep');
                 Route::post('parts/put', 'putPart')->name('parts.put');
                 Route::post('parts/forget', 'forgetPart')->name('parts.forget');
+                Route::post('media/describe', 'describeMedia')->name('media.describe');
+                Route::post('media/crop', 'cropMedia')->name('media.crop');
+                Route::post('media/exchange', 'exchangeMedia')->name('media.exchange');
             });
         });
 

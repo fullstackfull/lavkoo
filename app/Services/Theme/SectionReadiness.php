@@ -72,13 +72,13 @@ class SectionReadiness
      *   settings          one of these settings of its own says something
      *   blocks            a card with one of these filled in
      *   products          the setting that names its products, and at least one of them is on sale here
-     *   products_of_cards the setting of its cards that does
+     *   picks             the setting of its cards that does
      *   until             the setting that holds its last moment, where it goes with it
      */
     private function hasWhatItNeeds(string $type, array $settings, array $blocks, array $resolved): bool
     {
         $needs = $this->needsOf($type);
-        $isPicking = isset($needs['products']) || isset($needs['products_of_cards']);
+        $isPicking = isset($needs['products']) || isset($needs['picks']);
 
         return (!isset($needs['settings']) || array_filter(array_intersect_key($settings, array_flip($needs['settings']))) !== [])
             && (!isset($needs['blocks']) || $this->cardsOf($type, $blocks) !== [])
@@ -99,7 +99,7 @@ class SectionReadiness
     public function pickedFor(string $type, array $settings, array $blocks): Collection
     {
         $needs = $this->needsOf($type);
-        $ofCards = $needs['products_of_cards'] ?? $needs['looks_up'] ?? null;
+        $ofCards = $needs['picks'] ?? $needs['looks_up'] ?? null;
         $ids = $ofCards !== null
             ? array_map(static fn (array $block): string => (string) ($block['settings'][$ofCards] ?? ''), $blocks)
             : (isset($needs['products']) ? explode(',', (string) ($settings[$needs['products']] ?? '')) : []);

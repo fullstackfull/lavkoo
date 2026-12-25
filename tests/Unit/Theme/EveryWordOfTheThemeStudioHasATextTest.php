@@ -59,8 +59,8 @@ class EveryWordOfTheThemeStudioHasATextTest extends TestCase
     {
         $studio = new ReflectionClass(ThemeStudioWords::class);
 
-        foreach (['builder.js' => 'BUILDER', 'workshop.js' => 'WORKSHOP'] as $script => $list) {
-            preg_match_all('/(?<!\.)\bwords(?:\.|\[")([A-Za-z_]+)/', (string) file_get_contents(resource_path("assets/lavkoo/{$script}")), $keys);
+        foreach (['builder.js' => 'BUILDER', 'media.js' => 'MEDIA', 'workshop.js' => 'WORKSHOP'] as $script => $list) {
+            preg_match_all('/(?<!\.)\bwords(?:\.|\[")([A-Za-z0-9_]+)/', (string) file_get_contents(resource_path("assets/lavkoo/{$script}")), $keys);
 
             $this->assertNotSame([], $keys[1], "{$script} asks for no word at all, so this test reads it wrongly");
             $this->assertSame([], array_values(array_diff(array_unique($keys[1]), $studio->getConstant($list))), $script);
@@ -71,7 +71,7 @@ class EveryWordOfTheThemeStudioHasATextTest extends TestCase
     private function everyWord(): array
     {
         $studio = new ReflectionClass(ThemeStudioWords::class);
-        $words = [...array_values($studio->getConstant('SENTENCES')), ...$studio->getConstant('BUILDER'), ...$studio->getConstant('WORKSHOP')];
+        $words = [...array_values($studio->getConstant('SENTENCES')), ...$studio->getConstant('BUILDER'), ...$studio->getConstant('MEDIA'), ...$studio->getConstant('WORKSHOP')];
         $words = [...$words, ...array_map(static fn (string $group): string => 'look_group_' . $group, $studio->getConstant('GROUPS'))];
         $words = [...$words, ...array_map(static fn (string $option): string => 'look_option_' . $option, ThemeStudioWords::choices())];
 

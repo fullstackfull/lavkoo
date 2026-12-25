@@ -2049,91 +2049,19 @@
     });
 
     // ---------- media ----------------------------------------------------------------
-    var fileInput = document.getElementById('tb-file');
-    var mediaOverlay = document.getElementById('tb-media');
-    var mediaGrid = document.getElementById('tb-media-grid');
-    var mediaTarget = null;
-    var mediaPaint = null;
-
-    function pickFile(target, paint) {
-        mediaTarget = target;
-        mediaPaint = paint;
-        fileInput.value = '';
-        fileInput.click();
+    /* A chosen picture changes the address and nothing else; words beside it are only written where there are none yet. */
+    function wearPicture(target, paint, item) {
+        target.value = item.url;
+        if (paint) paint();
+        var host = target.closest('.tb-field') && target.closest('.tb-field').parentElement;
+        var said = host && host.querySelector('[data-key="' + target.dataset.key + '_alt"]');
+        if (said && !said.value && item.label) said.value = item.label;
+        scheduleAutosave();
     }
 
-    fileInput && fileInput.addEventListener('change', function () {
-        var file = fileInput.files && fileInput.files[0];
-        if (!file || !mediaTarget) return;
+    function pickFile(target, paint) { window.studioMedia.upload(wearPicture.bind(null, target, paint)); }
 
-        var form = new FormData();
-        form.append('image', file);
-        form.append('version_id', versionId);
-        setStatus(T.uploading, 'saving');
-
-        fetch(root.dataset.urlMediaUpload, {
-            method: 'POST',
-            headers: {'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': csrf ? csrf.getAttribute('content') : ''},
-            body: form
-        }).then(function (response) { return response.json(); }).then(function (body) {
-            if (body.status !== 'success' || !body.url) {
-                setStatus(body.message || T.failed, 'error');
-                return;
-            }
-            mediaTarget.value = body.url;
-            if (mediaPaint) mediaPaint();
-            scheduleAutosave();
-        }).catch(function () { setStatus(T.failed, 'error'); });
-    });
-
-    function openLibrary(target, paint) {
-        mediaTarget = target;
-        mediaPaint = paint;
-        mediaGrid.innerHTML = '';
-        mediaOverlay.classList.add('is-open');
-
-        getJson(root.dataset.urlMediaLibrary + '?version_id=' + encodeURIComponent(versionId)).then(function (data) {
-            var items = (data && data.items) || [];
-            if (!items.length) {
-                mediaGrid.innerHTML = '<p class="tb-hint">' + T.emptyLibrary + '</p>';
-                return;
-            }
-            items.forEach(function (item) {
-                var cell = document.createElement('div');
-                cell.className = 'tb-media-item';
-                cell.title = item.label || '';
-
-                var pick = document.createElement('button');
-                pick.type = 'button';
-                pick.className = 'tb-media-pick';
-                pick.innerHTML = '<img src="' + item.url + '" alt="">';
-                pick.addEventListener('click', function () {
-                    mediaTarget.value = item.url;
-                    if (mediaPaint) mediaPaint();
-                    mediaOverlay.classList.remove('is-open');
-                    scheduleAutosave();
-                });
-                cell.appendChild(pick);
-
-                if (editable) {
-                    var trash = document.createElement('button');
-                    trash.type = 'button';
-                    trash.className = 'tb-media-trash';
-                    trash.title = T.deleteImage;
-                    trash.innerHTML = '<i class="fi fi-rr-trash"></i>';
-                    trash.addEventListener('click', function (event) {
-                        event.stopPropagation();
-                        if (!confirm(T.confirmDeleteImage)) return;
-                        post(root.dataset.urlMediaDelete, {id: item.id})
-                            .then(notify).then(function (result) { if (result.ok) cell.remove(); });
-                    });
-                    cell.appendChild(trash);
-                }
-
-                mediaGrid.appendChild(cell);
-            });
-        });
-    }
+    function openLibrary(target, paint) { window.studioMedia.open(wearPicture.bind(null, target, paint), target.value); }
 
     // ---------- overlays --------------------------------------------------------------
     document.querySelectorAll('.tb-overlay').forEach(function (overlay) {
@@ -2155,6 +2083,7 @@
         notify: notify,
         setStatus: setStatus,
         refreshPreview: refreshPreview,
+        reopen: function () { var row = structure.querySelector('.tb-item[data-id="' + state.sectionId + '"]'); return row ? selectSection(row, false) : null; },
         selectSection: selectSection,
         section: function () { return state.sectionId; },
         rows: function () { return Array.prototype.slice.call(structure.querySelectorAll('.tb-item')); },

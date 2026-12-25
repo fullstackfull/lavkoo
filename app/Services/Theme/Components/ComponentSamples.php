@@ -115,7 +115,7 @@ final class ComponentSamples
     {
         return match (true) {
             $key === 'eyebrow' => translate('sample_eyebrow'),
-            in_array($key, ['title', 'question', 'label', 'text', 'name'], true) => translate($isLong ? 'sample_long_title' : ['sample_title', 'sample_title_two', 'sample_title_three'][$position % 3]),
+            in_array($key, ['title', 'question', 'label', 'text', 'name'], true) => $isLong ? translate('sample_long_title') : [translate('sample_title'), translate('sample_title_two'), translate('sample_title_three')][$position % 3],
             in_array($key, ['subtitle', 'body', 'answer', 'content', 'description'], true) => translate($isLong ? 'sample_long_text' : 'sample_text'),
             $key === 'button_text' => translate('discover'),
             in_array($key, ['image_alt', 'badge', 'over_text'], true) => translate('sample_title'),

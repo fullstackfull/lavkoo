@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Middleware\MeetOtherEditorsOfAThemeDraft;
 use App\Http\Middleware\RememberThemeDraft;
 use App\Http\Middleware\ScopePromotionsToStaffCountries;
+use App\Models\ThemeAsset;
 use App\Models\ThemeSavedPart;
 use App\Models\ThemeVersion;
 use App\Services\AuditLogger;
@@ -13,6 +14,7 @@ use App\Services\Theme\Experience\ExperienceContract;
 use App\Services\Theme\Experience\ExperiencePresets;
 use App\Services\Theme\Studio\ThemeDraftHistory;
 use App\Services\Theme\Studio\ThemeLookEditor;
+use App\Services\Theme\Studio\ThemeMedia;
 use App\Services\Theme\Studio\ThemeParts;
 use App\Services\Theme\StorefrontThemeRenderer;
 use App\Services\Theme\ThemeBuilderService;
@@ -39,9 +41,10 @@ class ThemeStudioController extends Controller
         private readonly StorefrontThemeRenderer $storefront,
         private readonly ThemeParts $parts,
         private readonly ThemeBuilderService $builder,
+        private readonly ThemeMedia $media,
     ) {
         $this->middleware(ScopePromotionsToStaffCountries::class);
-        $this->middleware([MeetOtherEditorsOfAThemeDraft::class, RememberThemeDraft::class])->only(['saveLook', 'putPart']);
+        $this->middleware([MeetOtherEditorsOfAThemeDraft::class, RememberThemeDraft::class])->only(['saveLook', 'putPart', 'exchangeMedia']);
         $this->middleware(MeetOtherEditorsOfAThemeDraft::class)->only(['undo', 'redo']);
     }
 
@@ -194,6 +197,53 @@ class ThemeStudioController extends Controller
         $this->parts->forget($part);
 
         return response()->json(['status' => 'success', 'parts' => $this->parts->kept()]);
+    }
+
+    /** What a picture shows, in words: kept with it, and written beside it where it is put. */
+    public function describeMedia(Request $request): JsonResponse
+    {
+        return $this->withPicture($request, function (ThemeAsset $asset) use ($request): JsonResponse {
+            return response()->json(['status' => 'success', 'item' => $this->media->described($this->media->describe(asset: $asset, words: (string) $request->string('label')))]);
+        });
+    }
+
+    public function cropMedia(Request $request): JsonResponse
+    {
+        return $this->withPicture($request, function (ThemeAsset $asset) use ($request): JsonResponse {
+            $part = array_map(static fn (string $side): int => max(0, min(1000, $request->integer($side))), ['left' => 'left', 'top' => 'top', 'width' => 'width', 'height' => 'height']);
+            $cropped = $this->media->crop(asset: $asset, part: $part, adminId: auth('admin')->id());
+
+            return $cropped['asset'] === null
+                ? $this->fail(translate($cropped['error']))
+                : response()->json(['status' => 'success', 'item' => $this->media->described($cropped['asset'])]);
+        });
+    }
+
+    /** Shows another picture wherever the draft shows this one, everything around it left as it is. */
+    public function exchangeMedia(Request $request): JsonResponse
+    {
+        $version = ThemeVersion::query()->with('theme')->find($request->integer('version_id'));
+
+        return $this->refusalOf($version, writes: false) ?? $this->refusalToArrange($version) ?? $this->withPicture($request, function (ThemeAsset $asset) use ($request, $version): JsonResponse {
+            $other = ThemeAsset::query()->where('theme_id', $asset->theme_id)->find($request->integer('with'));
+
+            return $other === null || $asset->theme_id !== $version->theme_id
+                ? $this->fail(translate('the_image_was_not_found'))
+                : response()->json(['status' => 'success', 'changed' => $this->media->exchange(draft: $version, old: $asset, new: $other)]);
+        });
+    }
+
+    /** @param  callable(ThemeAsset): JsonResponse  $work */
+    private function withPicture(Request $request, callable $work): JsonResponse
+    {
+        $asset = ThemeAsset::query()->with('theme')->find($request->integer('id'));
+
+        return match (true) {
+            config('app.mode') === 'demo' => $this->fail(translate('you_can_not_update_this_on_demo_mode')),
+            $asset?->theme === null => $this->fail(translate('the_image_was_not_found')),
+            !$this->permissions->canEdit() => $this->fail(translate('you_do_not_have_permission_to_edit_a_theme')),
+            default => $work($asset),
+        };
     }
 
     private function partOf(Request $request): ?ThemeSavedPart

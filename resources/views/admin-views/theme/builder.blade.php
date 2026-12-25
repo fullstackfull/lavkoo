@@ -1,6 +1,9 @@
 @extends('layouts.admin.app')
+@use('App\Models\ExperiencePage')
 @use('App\Services\Theme\Studio\ThemeStudioWords')
 @php($studioWords = ThemeStudioWords::all())
+@php($componentWords = ThemeStudioWords::describing($sectionTypes ?? []))
+@php($titleOfPage = fn (string $slug): string => in_array($slug, ExperiencePage::SYSTEM_SLUGS, true) ? $studioWords['pages'][$slug] : (collect($pages)->firstWhere('slug', $slug)['title'] ?? $slug))
 
 @section('title', translate('Theme_Builder'))
 
@@ -86,7 +89,7 @@
                             <a class="{{ $page === $availablePage['slug'] ? 'is-active' : '' }} {{ $availablePage['enabled'] ? '' : 'is-off' }}"
                                title="{{ $availablePage['enabled'] ? '' : translate('this_page_is_turned_off') }}"
                                href="{{ route('admin.theme.builder.index', ['page' => $availablePage['slug'], 'version' => $version->id, 'channel' => $channel]) }}">
-                                {{ translate($availablePage['title']) }}
+                                {{ $titleOfPage($availablePage['slug']) }}
                             </a>
                         @endforeach
                         @if ($editable)
@@ -160,7 +163,7 @@
             <div class="ts-context" role="group" aria-label="{{ translate('what_you_are_editing') }}">
                 <span class="ts-at ts-at--{{ $editable ? 'draft' : 'live' }}">{{ $editable ? translate('draft_customers_do_not_see_it') : translate('published_version_read_only') }}</span>
                 <span class="ts-at"><i class="fi fi-rr-marker"></i>{{ $marketName }}</span>
-                <span class="ts-at"><i class="fi fi-rr-document"></i>{{ translate(collect($pages)->firstWhere('slug', $page)['title'] ?? $page) }}</span>
+                <span class="ts-at"><i class="fi fi-rr-document"></i><span dir="auto">{{ $titleOfPage($page) }}</span></span>
                 <span class="ts-at" id="ts-at-section" hidden></span>
                 <span class="ts-at" id="ts-at-app" hidden></span>
                 @if ($look['inherits'] ?? false)
@@ -505,12 +508,12 @@
                                             @else
                                                 <span class="tb-thumb" data-shape="{{ $definition['preview'] ?? 'block' }}" aria-hidden="true"></span>
                                             @endif
-                                            <strong>{{ translate($definition['label']) }}</strong>
-                                            <span>{{ translate($definition['hint'] ?? $definition['label']) }}</span>
+                                            <strong>{{ $componentWords[$definition['label']] }}</strong>
+                                            <span>{{ $componentWords[$definition['hint'] ?? $definition['label']] }}</span>
                                             <span class="tb-chips">
                                                 <span class="tb-chip {{ $reachesTheApp ? 'tb-chip--app' : 'tb-chip--web' }}">{{ $reachesTheApp ? translate('website_and_app') : translate('web_only') }}</span>
                                                 @if (count($definition['variants'] ?? []) > 1)
-                                                    <span class="tb-chip tb-chip--variant" title="{{ implode('، ', array_map(fn ($variant) => $studioWords['options'][$variant] ?? translate($variant), $definition['variants'])) }}">{{ count($definition['variants']) }} {{ translate('styles') }}</span>
+                                                    <span class="tb-chip tb-chip--variant" title="{{ implode('، ', array_map(fn ($variant) => $studioWords['options'][$variant] ?? $variant, $definition['variants'])) }}">{{ count($definition['variants']) }} {{ translate('styles') }}</span>
                                                 @endif
                                             </span>
                                         </button>
@@ -529,29 +532,17 @@
                 </div>
             </div>
 
-            {{-- media library --}}
-            <div class="tb-overlay" id="tb-media">
-                <div class="tb-dialog">
-                    <div class="tb-dialog__head">
-                        <span class="tb-dialog__title">{{ translate('choose_an_image') }}</span>
-                        <button type="button" class="tb-icon-btn" data-close aria-label="{{ translate('close') }}"><i class="fi fi-rr-cross-small"></i></button>
-                    </div>
-                    <div class="tb-dialog__body">
-                        <div class="tb-media-grid" id="tb-media-grid"></div>
-                        <p class="tb-hint mt-3 mb-0">{{ translate('images_uploaded_from_any_image_field_appear_here') }}</p>
-                    </div>
-                </div>
-            </div>
+            @include('admin-views.theme.partials._studio-media')
 
             @include('admin-views.theme.partials._studio-data', ['words' => $studioWords])
 
-            <input type="file" id="tb-file" accept="{{ $uploadAccept }}" hidden>
         </div>
     @endif
 @endsection
 
 @push('script')
     <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/builder.js') }}?v={{ @filemtime(public_path('assets/lavkoo/js/builder.js')) ?: 1 }}"></script>
+    <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/media.js') }}?v={{ @filemtime(public_path('assets/lavkoo/js/media.js')) ?: 1 }}"></script>
     <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/workshop.js') }}?v={{ @filemtime(public_path('assets/lavkoo/js/workshop.js')) ?: 1 }}"></script>
     <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/studio.js') }}?v={{ @filemtime(public_path('assets/lavkoo/js/studio.js')) ?: 1 }}"></script>
 @endpush

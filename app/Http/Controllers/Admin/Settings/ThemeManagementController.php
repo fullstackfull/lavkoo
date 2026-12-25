@@ -11,6 +11,7 @@ use App\Services\AuditLogger;
 use App\Services\Theme\BuilderReadiness;
 use App\Services\Theme\PublishValidator;
 use App\Services\Theme\Starters\StarterThemeLibrary;
+use App\Services\Theme\Studio\ThemeMedia;
 use App\Services\Theme\StorefrontThemeResolver;
 use App\Services\Theme\ThemeScheduleClock;
 use App\Services\Theme\ThemeStorefrontSelection;
@@ -49,6 +50,7 @@ class ThemeManagementController extends BaseController
         private readonly BuilderReadiness          $readiness,
         private readonly StorefrontThemeResolver   $storefrontThemes,
         private readonly ThemeStorefrontSelection  $selection,
+        private readonly ThemeMedia                $media,
         private readonly ThemeCopyToMarket         $copies,
         private readonly AuditLogger               $audit,
         private readonly StarterThemeLibrary       $starters,
@@ -758,8 +760,9 @@ class ThemeManagementController extends BaseController
         }
 
         if ($asset) {
-            $this->assets->delete($asset);
-            ToastMagic::success(translate('asset_deleted_successfully'));
+            $this->media->remove($asset)
+                ? ToastMagic::success(translate('asset_deleted_successfully'))
+                : ToastMagic::error(translate('this_picture_is_still_shown_somewhere_so_it_was_kept'));
         }
 
         return $this->backToIndex();

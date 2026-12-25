@@ -199,3 +199,26 @@ details.tb-compat > div { margin-top: .4rem; }
 .tb-app .tb-data-note { margin-bottom: .9rem; }
 .tb-delivery-group { padding-top: .2rem; }
 .tb-app .tb-delivery-check { font-weight: 400; color: var(--s-ink); font-size: .8rem; }
+
+/* ---- the pictures ---- */
+.tb-dialog.ts-media { width: min(1080px, 94vw); height: min(760px, 90vh); max-height: none; display: flex; flex-direction: column; }
+.ts-media__tools { display: flex; gap: .5rem; padding: .7rem 1rem; border-bottom: 1px solid var(--s-line); }
+.ts-media__tools .tb-input { flex: 1; }
+.ts-media__body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr; }
+.ts-media__body.has-one { grid-template-columns: minmax(0, 1fr) 320px; }
+.ts-media__body.is-over { outline: 2px dashed var(--s-accent); outline-offset: -8px; }
+.ts-media__shelf, .ts-media__one { overflow: auto; padding: 1rem; }
+.ts-media__one { border-inline-start: 1px solid var(--s-line); background: var(--s-pane); }
+.ts-media__one label { display: block; margin: 1rem 0 .3rem; font-size: .78rem; color: var(--s-soft); }
+.ts-media__actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; }
+.ts-media .tb-media-item { padding: 0; cursor: pointer; }
+.ts-media .tb-media-item[aria-pressed="true"] { border-color: var(--s-accent); box-shadow: 0 0 0 2px var(--s-accent); }
+#ts-media-more { margin: .8rem auto; display: flex; }
+#ts-media-more[hidden], .ts-media__one[hidden] { display: none; }
+.ts-crop { position: relative; width: fit-content; max-width: 100%; margin: 0 auto .5rem; direction: ltr; overflow: hidden; background: repeating-conic-gradient(var(--s-line) 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
+.ts-crop img { display: block; max-width: 100%; max-height: 300px; }
+.ts-crop__part { position: absolute; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--s-strong), 0 0 0 100vmax rgb(5 53 34 / .5); cursor: move; touch-action: none; }
+.ts-crop__part[hidden] { display: none; }
+.ts-crop__part i { position: absolute; right: -2px; bottom: -2px; width: 24px; height: 24px; background: linear-gradient(135deg, transparent 50%, #fff 50%); cursor: nwse-resize; }
+.ts-media .tb-seg { flex-wrap: wrap; }
+@media (max-width: 767.98px) { .ts-media__body.has-one { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } .ts-media__one { border-inline-start: 0; border-top: 1px solid var(--s-line); } }

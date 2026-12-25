@@ -4,7 +4,7 @@
         @php($isOwn = $availablePage['kind'] !== 'system')
         <li class="{{ $availablePage['slug'] === $page ? 'is-current' : '' }} {{ $availablePage['enabled'] ? '' : 'is-off' }}">
             <a href="{{ $addressOf($availablePage['slug']) }}" @if($availablePage['slug'] === $page) aria-current="page" @endif>
-                <strong dir="auto">{{ translate($availablePage['title']) }}</strong>
+                <strong dir="auto">{{ $titleOfPage($availablePage['slug']) }}</strong>
                 <small dir="ltr">{{ $isOwn ? '/p/' . $availablePage['slug'] : ($availablePage['slug'] === 'home' ? '/' : translate('on_every_page')) }}</small>
             </a>
             @if ($isOwn && $editable && !empty($availablePage['id']))
@@ -28,7 +28,7 @@
         <label for="ts-page-slug">{{ translate('address_in_latin_letters') }}</label>
         <input type="text" id="ts-page-slug" name="slug" class="tb-input" maxlength="60" pattern="[a-z0-9\-]+" dir="ltr" placeholder="gift-guide">
         <label class="ts-check"><input type="checkbox" name="shared" value="1" checked> {{ translate('on_the_website_and_in_the_app') }}</label>
-        <button type="submit" class="tb-icon-btn tb-icon-btn--primary ts-wide">{{ translate('add_page') }}</button>
+        <button type="submit" class="tb-icon-btn tb-icon-btn--primary ts-wide">{{ translate('Add_Page') }}</button>
     </form>
     <a class="tb-hint" href="{{ route('admin.app-builder.pages', ['channel' => $channel]) }}">{{ translate('manage_pages') }}</a>
 @endif

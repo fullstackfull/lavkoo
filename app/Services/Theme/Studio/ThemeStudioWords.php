@@ -40,6 +40,12 @@ final class ThemeStudioWords
     ];
 
     /** What workshop.js says. */
+    private const MEDIA = [
+        'Uploading', 'could_not_save_try_again', 'crop_this_picture', 'delete_this_image_from_the_library', 'no_images_uploaded_yet', 'no_picture_matches_your_search',
+        'part_of_the_picture', 'picture_cropped_the_first_one_is_still_here', 'saved', 'shown_in_its_place_in', 'show_this_picture_where_the_draft_shows_the_other',
+        'the_draft_does_not_show_that_picture', 'the_file_is_larger_than_5mb', 'uploaded',
+    ];
+
     private const WORKSHOP = [
         'add', 'add_below_them', 'cancel', 'delete', 'keep_this_page_layout', 'keep_this_section', 'kept_things_can_be_added_to_any_page', 'name_it', 'nothing_kept_yet',
         'remove_this_from_the_library', 'replace_the_sections_here', 'replacing_can_be_undone', 'save', 'section', 'section_copied',
@@ -54,8 +60,19 @@ final class ThemeStudioWords
             'fields' => self::named('look_', array_values(array_unique(array_merge(...array_values(array_map(array_keys(...), ExperienceContract::groups())))))),
             'options' => self::options(),
             'builder' => self::named('', self::BUILDER),
+            'pages' => ['home' => translate('Home'), 'header' => translate('header'), 'footer' => translate('Footer')],
+            'media' => self::named('', self::MEDIA),
             'workshop' => self::named('', self::WORKSHOP),
         ];
+    }
+
+    /**
+     * @param  array<string, array<string, mixed>>  $definitions
+     * @return array<string, string> the names and the short descriptions of these components or looks, by their keys
+     */
+    public static function describing(array $definitions): array
+    {
+        return self::named('', array_values(array_unique([...array_column($definitions, 'label'), ...array_column($definitions, 'hint')])));
     }
 
     /** @return array<string, string> every choice of a select of the studio, by the name it is stored under */

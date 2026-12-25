@@ -25,6 +25,7 @@ use App\Services\Theme\ExperiencePageService;
 use App\Services\Theme\LinkComposer;
 use App\Services\Theme\SectionReadiness;
 use App\Services\Theme\SectionRegistry;
+use App\Services\Theme\Studio\ThemeMedia;
 use App\Services\Theme\StorefrontThemeRenderer;
 use App\Services\Theme\StorefrontThemeResolver;
 use App\Services\Theme\ThemeStorefrontSelection;
@@ -56,6 +57,7 @@ class ThemeBuilderController extends BaseController
         private readonly ExperiencePageService $pages,
         private readonly StorefrontThemeResolver $themes,
         private readonly ThemeStorefrontSelection $selection,
+        private readonly ThemeMedia $media,
         private readonly ThemeLookEditor $look,
         private readonly ThemeDraftHistory $history,
         private readonly ThemeCopyToMarket $copies,
@@ -740,7 +742,7 @@ class ThemeBuilderController extends BaseController
         $result = $this->assets->upload($theme, $file, $request->get('label'), auth('admin')->id());
 
         return $result['asset']
-            ? $this->ok(['url' => $result['asset']->url, 'id' => $result['asset']->id])
+            ? $this->ok($this->media->described($result['asset']))
             : $this->fail(translate($result['error'] ?? 'the_upload_failed'));
     }
 
@@ -749,27 +751,18 @@ class ThemeBuilderController extends BaseController
     {
         $theme = $this->resolveThemeFor($request);
         if (!$theme) {
-            return $this->ok(['items' => []]);
+            return $this->ok(['items' => [], 'more' => false]);
         }
 
-        $items = ThemeAsset::where('theme_id', $theme->id)
-            ->latest('id')->take(60)->get()
-            ->map(fn (ThemeAsset $asset) => [
-                'id' => $asset->id, 'url' => $asset->url, 'label' => $asset->label, 'size' => $asset->size_for_humans,
-            ])
-            ->filter(fn (array $item) => !empty($item['url']))
-            ->values()->all();
-
-        return $this->ok(['items' => $items]);
+        return $this->ok($this->media->library(theme: $theme, search: mb_substr(trim((string) $request->string('search')), 0, 120), page: $request->integer('page', 1)));
     }
 
     /**
      * Delete an image from the theme's library (builder-side, JSON).
      *
      * The management screen already had a delete, but it redirects — the builder needs an answer
-     * it can act on without leaving the editor. Deleting only removes the LIBRARY entry and its
-     * file; a section still pointing at the URL keeps its own copy of the string, so a delete can
-     * never blank a published page on its own.
+     * it can act on without leaving the editor. A picture some section, card or look still shows is not
+     * deleted: its file is what those pages draw, the published one included.
      */
     public function deleteMedia(Request $request): JsonResponse
     {
@@ -785,9 +778,7 @@ class ThemeBuilderController extends BaseController
             return $this->fail(translate('the_image_was_not_found'));
         }
 
-        $this->assets->delete($asset);
-
-        return $this->ok();
+        return $this->media->remove($asset) ? $this->ok() : $this->fail(translate('this_picture_is_still_shown_somewhere_so_it_was_kept'));
     }
 
     /**

@@ -34,7 +34,7 @@ class ExperiencePageController extends Controller
     public function show(string $slug): View
     {
         $previewed = $this->renderer->versionPreviewed()?->theme;
-        $theme = $previewed ?? $this->themes->activeTheme();
+        $theme = $this->themes->activeTheme() ?? $previewed;
 
         if ($theme === null) {
             throw new NotFoundHttpException();
@@ -51,9 +51,10 @@ class ExperiencePageController extends Controller
         // for the app is the app's alone, and a 404 is the honest answer for it here — not an
         // empty page that looks like the shop is broken.
         $servable = $this->pages->servableSlugs($theme->id, Channel::WEB);
-        $page = $this->pages->find($theme->id, $slug);
+        // Whoever previews a draft also sees the pages of its theme that are switched off, or that are the app's.
+        $page = ($previewed === null ? null : $this->pages->find($previewed->id, $slug)) ?? $this->pages->find($theme->id, $slug);
 
-        if ($previewed !== null ? $page === null : !in_array($slug, $servable, true)) {
+        if ($page?->theme_id !== $previewed?->id && !in_array($slug, $servable, true)) {
             throw new NotFoundHttpException();
         }
 

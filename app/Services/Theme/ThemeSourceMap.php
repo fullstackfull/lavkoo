@@ -249,7 +249,7 @@ class ThemeSourceMap
     private function namedProducts(string $type, array $settings, array $blocks): array
     {
         $needs = ComponentLibrary::sections()[$type]['needs'] ?? [];
-        $ofCards = $needs['products_of_cards'] ?? $needs['looks_up'] ?? null;
+        $ofCards = $needs['picks'] ?? $needs['looks_up'] ?? null;
         $ids = array_values(array_unique(array_filter(array_map(intval(...), $ofCards !== null
             ? array_map(static fn (array $block): string => (string) ($block['settings'][$ofCards] ?? ''), $blocks)
             : explode(',', (string) ($settings[$needs['products'] ?? ''] ?? ''))))));

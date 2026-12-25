@@ -9,9 +9,9 @@
         <b class="lk-count__over">{{ $s['over_text'] ?: translate('the_time_is_over') }}</b>
     @else
         <div class="lk-count__clock" role="timer" data-ml-countdown="{{ \Illuminate\Support\Carbon::parse($s['ends_on'])->getTimestamp() }}">
-            @foreach (['days', 'hours', 'minutes', 'seconds'] as $unit)
+            @foreach (['days' => translate('days'), 'hours' => translate('hours'), 'minutes' => translate('minutes'), 'seconds' => translate('seconds')] as $unit => $unitName)
                 @continue($unit === 'seconds' && !$s['show_seconds'])
-                <span><b data-unit="{{ $unit }}">00</b><small>{{ translate($unit) }}</small></span>
+                <span><b data-unit="{{ $unit }}">00</b><small>{{ $unitName }}</small></span>
             @endforeach
         </div>
     @endif
