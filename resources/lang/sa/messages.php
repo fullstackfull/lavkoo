@@ -284,7 +284,7 @@ return [
 	"By_Turning_Off_Vendor_Review_Reply_Option" => "عن طريق إيقاف تشغيل خيار الرد على مراجعة البائع",
 	"By_Turning_On_Vendor_Review_Reply_Option" => "عن طريق تشغيل خيار الرد على مراجعة البائع",
 	"By_selecting_this_option_VAT_is_included_in_the_product_price." => "من خلال تحديد هذا الخيار، يتم تضمين ضريبة القيمة المضافة في سعر المنتج.",
-	"COD" => "COD",
+	"COD" => "الدفع عند الاستلام",
 	"CSV" => "CSV",
 	"Cancel" => "إلغاء",
 	"Canceled" => "تم الإلغاء",
