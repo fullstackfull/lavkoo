@@ -62,14 +62,28 @@ const EDITOR = `${BASE}/admin/theme/builder?version=${version}&page=home`;
         await reads(41);
         return `yes, meanwhile: ${said}`;
     });
-    await step('a server that fails is said, and the change is kept', async () => {
-        await page.route('**/admin/theme/**', (route) => (route.request().method() === 'POST' ? route.fulfill({ status: 500, contentType: 'application/json', body: '{}' }) : route.continue()));
-        await type(43); await page.waitForTimeout(1500);
+    const failing = (route) => (route.request().method() === 'POST' ? route.fulfill({ status: 500, contentType: 'application/json', body: '{}' }) : route.continue());
+    const isKept = async (value) => {
+        await page.waitForTimeout(1500);
         need(await page.locator('.tb-app.has-unsaved').count(), 'nothing says that it is not saved');
-        need(await height().inputValue() === '43', 'the change is gone from the field');
-        await page.unroute('**/admin/theme/**');
+        return need(await height().inputValue() === String(value), 'the change is gone from the field');
+    };
+    await step('a server that fails is said, and the change is kept', async () => {
+        await page.route('**/admin/theme/**', failing);
+        try { await type(43); await isKept(43); } finally { await page.unroute('**/admin/theme/**', failing); }
         await type(44); await settled();
         return reads(44);
+    });
+    await step('it is kept as well when the section was still being read', async () => {
+        await opened();
+        const slowly = async (route) => { if (route.request().method() === 'GET') { await new Promise((go) => setTimeout(go, 1200)); await route.continue(); } else await failing(route); };
+        await page.route('**/admin/theme/**', slowly);
+        try {
+            await page.locator('#tb-structure .tb-item').first().locator('.tb-item__label').click();
+            await type(46); await page.waitForTimeout(2500); await isKept(46);
+        } finally { await page.unroute('**/admin/theme/**', slowly); }
+        await type(47); await settled();
+        return reads(47);
     });
     await step('leaving at once keeps the last change', async () => { await type(52); return reads(52); });
     await step('closing the tab at once keeps the last change', async () => {

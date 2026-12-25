@@ -1732,6 +1732,11 @@
                 flushAutosave();
                 return saving.then(function () { return loadSection(sectionId, sectionType, scrollPreview, true); });
             }
+            // It could not be written: what was typed stays in front of whoever typed it, and is sent with the next change.
+            if (state.dirty) {
+                document.querySelectorAll('.tb-item').forEach(function (item) { item.setAttribute('aria-current', String(item.dataset.id === String(state.sectionId))); });
+                return;
+            }
             state.blockId = null;
             state.component = data.component || null;
             state.sectionId = sectionId;
