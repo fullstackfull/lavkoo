@@ -125,6 +125,8 @@ with a test, or with a run in the browser where the fault was in the studio's ow
 | `4ee2569b`, `cec5c10a` | language of the visitor, pages that read badly |
 | `257a2fbc`, `67405ebc` | registers and CI |
 | `4b89d326`, `feeb1511` | names for a screen reader, the scheduled publish |
+| `8e401991` | the repairs of the independent reading: the colours a market chose, and undo |
+| `098c8c3e` and the commit after it | what the whole suite of CI asked for: the product code guard and two registers |
 
 ## Known limitations
 
