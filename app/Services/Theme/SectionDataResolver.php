@@ -89,6 +89,7 @@ class SectionDataResolver
                 ->groupBy('dimension_key')
                 ->selectRaw('dimension_key AS term, SUM(events) AS searches')
                 ->orderByDesc('searches')
+                ->orderBy('term')
                 ->limit($limit)
                 ->get());
         });
@@ -200,9 +201,9 @@ class SectionDataResolver
             $query = Product::active()->with('brand:id,name,slug');
 
             $query = match ($source->kind) {
-                'best_selling' => $query->withCount('orderDetails')->orderByDesc('order_details_count'),
+                'best_selling' => $query->withCount('orderDetails')->orderByDesc('order_details_count')->orderBy('id'),
                 'new_arrival'  => $query->latest('id'),
-                'top_rated'    => $query->withAvg('reviews', 'rating')->orderByDesc('reviews_avg_rating'),
+                'top_rated'    => $query->withAvg('reviews', 'rating')->orderByDesc('reviews_avg_rating')->orderBy('id'),
                 'category'     => $this->scopedToCategory($query, (int) $source->id)->latest('id'),
                 'brand'        => $query->where('brand_id', (int) $source->id)->latest('id'),
                 default        => $query->where('featured', 1)->latest('id'),
@@ -294,7 +295,7 @@ class SectionDataResolver
                 ->where(fn ($query) => $query
                     ->where('author_type', 'admin')
                     ->orWhereHas('seller', fn ($seller) => $seller->where('status', 'approved')))
-                ->when($ids !== [], fn ($query) => $query->whereIn('id', $ids), fn ($query) => $query->orderByDesc($this->averageRatingOfAShop()))
+                ->when($ids !== [], fn ($query) => $query->whereIn('id', $ids), fn ($query) => $query->orderByDesc($this->averageRatingOfAShop())->orderBy('id'))
                 ->with(['seller' => fn ($query) => $query->withCount('orders')
                     ->with(['product.reviews' => fn ($reviews) => $reviews->active()])])
                 ->take($ids !== [] ? count($ids) : $this->bounded($limit, 24))
