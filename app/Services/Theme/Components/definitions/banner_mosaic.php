@@ -12,7 +12,7 @@ return [
         // Locked = the composition never reflows: four columns on every screen, tiles
         // scaling with the container like one picture, instead of collapsing to two
         // columns on phones and stretching on wide monitors.
-        'layout_lock' => ['type' => 'boolean', 'label' => 'lock_layout_on_all_screen_sizes', 'default' => false],
+        'layout_lock' => ['type' => 'boolean', 'label' => 'lock_layout_on_all_screen_sizes', 'default' => false, 'depends_on' => ['display' => ['grid']]],
         // grid = the asymmetric wall above. swipe = ONE horizontally swipeable row —
         // small squares side by side that scroll, in the merchant's words. Squares
         // over a rectangle strip = a swipe section stacked above a grid/strip one.

@@ -143,7 +143,8 @@ const watchMotion = () => {
         const found = [];
         const shop = await context.newPage();
         if (section.type === 'recently_viewed') for (const product of plan.products) await shop.goto(`${BASE}/product/${product}`, { waitUntil: 'load', timeout: 60000 }).catch(() => {});
-        if (motion) await shop.addInitScript(watchMotion);
+        // What moves by a clock would look like a change that a setting made.
+        await shop.addInitScript(motion ? watchMotion : () => { window.setInterval = () => 0; });
         const broken = [];
         shop.on('pageerror', (error) => broken.push(error.message.slice(0, 120)));
         for (let from = 0; asked.length && from < trials.length; from += STRETCH) {

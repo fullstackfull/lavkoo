@@ -90,7 +90,7 @@ foreach ($products as $position => $product) {
         $put('reviews', ['product_id' => $product, 'customer_id' => $customer, 'comment' => "A test review of {$rating}, written for a test shop, number {$position}"], ['status' => 1, 'rating' => $rating, 'added_by' => 'customer']);
     }
 }
-$put('product_collections', ['slug' => 'second-test-collection'], ['name' => 'Second test collection', 'status' => 1, 'rules' => json_encode([]), 'sort_by' => 'price_desc']);
+$put('product_collections', ['slug' => 'second-test-collection'], ['name' => 'Second test collection', 'status' => 1, 'rules' => json_encode([['field' => 'category', 'operator' => 'in', 'value' => [(int) DB::table('products')->min('category_id')]]]), 'sort_by' => 'price_desc']);
 $category = (int) DB::table('categories')->where('position', 0)->orderBy('id')->value('id');
 $put('banners', ['banner_type' => 'Category Banner', 'resource_id' => $category], ['resource_type' => 'category', 'published' => 1, 'theme' => 'default', 'photo' => DB::table('banners')->whereNotNull('photo')->value('photo'), 'title' => 'Test category', 'url' => '/products']);
 $seller = (array) DB::table('sellers')->orderBy('id')->first();

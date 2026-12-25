@@ -123,7 +123,9 @@ async function stillHolds(kept) {
 async function live(section) {
     const steps = {};
     const step = async (name, work) => {
+        const began = Date.now();
         try { const answer = await work(); steps[name] = answer === true ? 'yes' : answer; } catch (error) { steps[name] = `no: ${error.message.split('\n')[0].slice(0, 200)}`; await page.screenshot({ path: `${OUT}/fail-${section.type}-${name}.png` }).catch(() => {}); }
+        if (process.env.STUDIO_TIMES) console.log(`  ${name}: ${Date.now() - began} ms`);
     };
     const need = (truth, words) => { if (!truth) throw new Error(words); return true; };
     const zone = section.pages[0];
@@ -252,7 +254,8 @@ async function live(section) {
     await step('Arabic and English', async () => {
         const directions = [];
         for (const language of ['en', 'sa']) {
-            await page.selectOption('#ts-language', language); await page.waitForTimeout(500); await page.waitForFunction(() => document.querySelector('#tb-loader')?.offsetParent === null || !document.querySelector('#tb-loader'), null, { timeout: 30000 }).catch(() => {});
+            await page.selectOption('#ts-language', language);
+            for (let tries = 0; tries < 60; tries++) { if (await frame()?.evaluate(() => document.documentElement.dir).catch(() => '') === (language === 'en' ? 'ltr' : 'rtl')) break; await page.waitForTimeout(300); }
             await inPreview(id);
             directions.push(await frame().evaluate(() => document.documentElement.dir));
             if (language === 'en' && kept.title) need((await preview().locator(`[data-tb-section="${id}"]`).first().innerText()).toLowerCase().includes(ENGLISH.toLowerCase()), 'the English words are not in the English preview');
@@ -278,7 +281,8 @@ async function live(section) {
     require('fs').mkdirSync(`${OUT}/journey`, { recursive: true });
     const session = await signIn({ viewport: { width: 1600, height: 950 } });
     page = session.page;
-    page.on('pageerror', (error) => errors.push(error.message.slice(0, 160)));
+    // Leaving a page while its view transition runs is reported by the browser itself and is nobody's error.
+    page.on('pageerror', (error) => { if (!/Transition was skipped/.test(error.message)) errors.push(error.message.slice(0, 160)); });
     page.on('dialog', (dialog) => dialog.accept());
     const asked = (process.argv[2] || '').split(',').filter(Boolean);
     for (const section of plan.sections) {

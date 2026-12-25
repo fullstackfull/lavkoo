@@ -542,8 +542,8 @@
     /* square shares small's cell in the grid; strip is the full-width rectangle row. */
     .ml-tile--strip{ grid-column:1 / -1 }
     /* A multi-frame tile crossfades through its images in place. Frames stack; .is-on shows. */
-    .ml-tile--frames .ml-tile__frame{ position:absolute; inset:0; opacity:0; transition:opacity .9s var(--ml-ease); }
-    .ml-tile--frames .ml-tile__frame.is-on{ opacity:1; }
+    .ml-tile--frames .ml-tile__frame, .ml-hero__media .ml-frame{ position:absolute; inset:0; opacity:0; transition:opacity .9s var(--ml-ease); }
+    .ml-tile--frames .ml-tile__frame.is-on, .ml-hero__media .ml-frame.is-on{ opacity:1; }
     .ml-tile--frames{ min-height:80px; }
     /* The swipe row: one horizontally snap-scrolling strip; shapes set width against the height. */
     .ml-mswipe{ display:flex; overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch;
@@ -1439,11 +1439,11 @@
             paint();
         });
 
-        // Multi-frame mosaic tiles: crossfade through the frames in place, at the section's own
+        // Tiles and slides with several pictures: crossfade through the frames in place, at the section's own
         // interval. Paused while the tab is hidden — a background tab must not burn the cycle.
-        document.querySelectorAll('.ml-tile--frames').forEach(function (tile) {
-            var frames = tile.querySelectorAll('.ml-tile__frame');
-            if (frames.length < 2) return;
+        document.querySelectorAll('.ml-tile--frames, .ml-hero__media.is-frames').forEach(function (tile) {
+            var frames = tile.querySelectorAll('.ml-tile__frame, .ml-frame');
+            if (frames.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             var at = 0;
             setInterval(function () {
                 if (document.hidden) return;
