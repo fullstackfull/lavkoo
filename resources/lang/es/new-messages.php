@@ -9190,7 +9190,7 @@ return [
 	'folder_of_files_in_one_archive' => 'Folder of files in one archive',
 	'archive_of_a_new_version_or_an_addon' => 'Archive of a new version or an add-on',
 	'key_file_from_the_apple_developer_account' => 'Key file from the Apple developer account',
-	'picture_shown_in_search_results_and_when_the_page_is_shared' => 'Picture shown in search results and when the page is shared',
+	'picture_shown_in_search_results_and_when_the_page_is_shared' => 'Imagen que se ve en los resultados de búsqueda y al compartir la página',
 	'picture_of_this_part_desktop' => 'Picture of this part, on computers',
 	'picture_of_this_part_mobile' => 'Picture of this part, on phones',
 	'picture_of_this_part_app' => 'Picture of this part, in the app',

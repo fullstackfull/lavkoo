@@ -17969,7 +17969,7 @@ return [
 	'this_action_covers_every_market_of_the_shop_and_your_account_does_not' => 'هذا الإجراء يشمل كل أسواق المتجر، وحسابك لا يشملها',
 	'totals_of_different_currencies_are_not_added' => 'لا تُجمع مبالغ بعملات مختلفة',
 	'upload_file_must_be_jpeg_jpg_png_gif_webp_format' => 'Upload file must be jpeg jpg png gif webp format',
-	'each_uploaded_image_may_not_be_greater_than_2_MB' => 'Each uploaded image may not be greater than 2 MB',
+	'each_uploaded_image_may_not_be_greater_than_2_MB' => 'لا يزيد حجم كل صورة على 2 ميجابايت',
 	'mail' => 'البريد الإلكتروني',
 	'whatsapp' => 'واتساب',
 	'notification_accounts_per_market' => 'حسابات الإشعارات لكل سوق',

@@ -524,7 +524,7 @@ Route::get('/cash', function () {
     });
 
     // Writes a row for an address anybody can type, so it is asked for far less often than a page.
-    Route::post('newsletter', [NewsletterController::class, 'signUp'])->middleware(['throttle:10,1', 'storefront', 'storefront.available'])->name('api.v1.newsletter');
+    Route::post('newsletter', [NewsletterController::class, 'signUp'])->middleware(['throttle:10,1', 'storefront'])->name('api.v1.newsletter');
 
     Route::group(['prefix' => 'banners'], function () {
         Route::controller(BannerController::class)->group(function () {

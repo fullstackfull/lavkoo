@@ -36,6 +36,10 @@ foreach (['flash_deal' => 'Test flash deal', 'feature_deal' => 'Test featured de
         $put('flash_deal_products', ['flash_deal_id' => $deal, 'product_id' => $product], ['discount' => 10, 'discount_type' => 'percent']);
     }
 }
+// Enough of them, under enough letters, for a list of brands to have something to shorten and something to jump by.
+foreach (['Amber', 'Cedar', 'Dune', 'Fern', 'Grove', 'Iris', 'Lotus', 'Moss', 'Neroli', 'Olive', 'Pearl', 'Sage'] as $name) {
+    $put('brands', ['name' => "{$name} test brand"], ['status' => 1, 'image' => 'def.png', 'image_storage_type' => 'public', 'slug' => strtolower($name) . '-test-brand']);
+}
 $put('deal_of_the_days', ['title' => 'Test deal of the day'], ['product_id' => $products[1], 'discount' => 10, 'discount_type' => 'percent', 'status' => 1]);
 $put('coupons', ['code' => 'TESTONLY'], ['added_by' => 'admin', 'title' => 'Test coupon', 'coupon_type' => 'discount_on_purchase', 'coupon_bearer' => 'inhouse', 'seller_id' => 0, 'customer_id' => 0, 'start_date' => $now->copy()->subDay(), 'expire_date' => $now->copy()->addDays(20), 'min_purchase' => 100, 'max_discount' => 20, 'discount' => 10, 'discount_type' => 'percentage', 'status' => 1, 'limit' => 5]);
 $setup = $put('stock_clearance_setups', ['setup_by' => 'admin'], ['user_id' => 1, 'shop_id' => 0, 'is_active' => 1, 'discount_type' => 'flat', 'discount_amount' => 5, 'offer_active_time' => 'always', 'show_in_homepage' => 1, 'show_in_shop' => 1, 'duration_start_date' => $now->copy()->subDay(), 'duration_end_date' => $now->copy()->addDays(20)]);

@@ -237,7 +237,7 @@ body.lk .__inline-52 .brand_div { padding: 0 0 18px; overflow: hidden; img { wid
 @media (max-width: 575.98px) { body.lk .brand_div-wrap { grid-template-columns: 1fr 1fr; gap: 12px; } body.lk .brand_div { min-height: 150px; img { width: 84px; height: 84px; } } }
 
 // The account: its pages have a title one can see, and stand clear of the list beside them
-@media (min-width: 992px) { body.lk .__customer-profile, body.lk .row > .col-lg-3:has(> .__customer-sidebar) + section { padding-inline-start: 22px !important; } body.lk .__customer-sidebar { position: sticky; top: 100px; } }
+@media (min-width: 992px) { body.lk .__customer-profile, body.lk .row > .col-lg-3:has(> .__customer-sidebar) + section { padding-inline-start: 22px !important; } body.lk .lk-screen[data-lk-side="end"] .row > .col-lg-3:has(> .__customer-sidebar) + section { padding-inline: 0 22px !important; } body.lk .__customer-sidebar { position: sticky; top: 100px; } }
 body.lk :is(.__customer-profile, .col-lg-3:has(> .__customer-sidebar) + section) :is(h1, h2, h3, h4, h5):is(.fs-16, .fs-18, .fs-20).font-bold:not(.text-capitalize.fs-16.font-bold:only-child) { font-size: clamp(1.25rem, 1.1rem + .7vw, 1.65rem) !important; }
 @media (max-width: 767.98px) { body.lk .checkout_details .card, body.lk .user-profile-container > .row { margin-inline: 12px; } }
 

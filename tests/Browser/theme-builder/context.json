@@ -35,6 +35,11 @@
       }
     }
   },
+  "campaign_takeover.when_over": {
+    "settings": {
+      "ends_on": "2026-01-01T10:00"
+    }
+  },
   "countdown.over_text": {
     "settings": {
       "when_over": "message",

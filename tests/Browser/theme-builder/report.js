@@ -19,6 +19,8 @@ const STEPS = [
 const FEW = 10;
 const named = (types) => (types.length > FEW ? `${types.length} components` : types.map((type) => `\`${type}\``).join(', '));
 const failed = (answer) => answer === undefined || /^no\b/.test(answer);
+/* What a page is there for, its list or its form, is protected: the editor offers no copy, no move, no hiding and no deletion of it. */
+const offeredNot = (type, name) => /^not offered/.test(journeys[type]?.steps[name] || '');
 const lines = [];
 const say = (...text) => lines.push(...text);
 
@@ -46,7 +48,7 @@ say('# Theme Studio: acceptance of the builder', '', '<!-- Written by tests/Brow
     `${plan.sections.length} components, ${offered} settings offered over all of them, ${Object.keys(plan.cards).length} kinds of cards with ${ofCards} settings. ${lived.length} components went through the editor by hand of a browser, ${lived.filter(({ steps }) => !Object.values(steps).some(failed)).length} of them without a failed step.`, '',
     '## The steps', '', '| Step | Components that passed | Did not pass |', '| --- | --- | --- |');
 STEPS.forEach(([words, name]) => {
-    const asked = plan.sections.filter(({ type, cards }) => name !== 'every card setting changed' || cards.length);
+    const asked = plan.sections.filter(({ type, cards }) => (name !== 'every card setting changed' || cards.length) && !offeredNot(type, name));
     const not = asked.filter(({ type }) => failed(journeys[type]?.steps[name]));
     say(`| ${words} | ${asked.length - not.length} of ${asked.length} | ${named(not.map(({ type }) => type))} |`);
 });
@@ -113,7 +115,7 @@ require('./proofs.json').forEach(([rule, tests]) => {
 say('', '## Component by component', '', '`x` passed, `–` failed or not run, blank does not apply.', '', `| Component | ${STEPS.map((_, place) => place + 1).join(' | ')} | Settings changed | Settings that change what is seen |`, `| --- |${STEPS.map(() => ' --- |').join('')} --- | --- |`);
 plan.sections.forEach((section) => {
     const one = journeys[section.type];
-    const cells = STEPS.map(([, name]) => (name === 'every card setting changed' && !section.cards.length ? '' : failed(one?.steps[name]) ? '–' : 'x'));
+    const cells = STEPS.map(([, name]) => ((name === 'every card setting changed' && !section.cards.length) || offeredNot(section.type, name) ? '' : failed(one?.steps[name]) ? '–' : 'x'));
     const tried = ['desktop', 'motion'].flatMap((pass) => effects[pass][section.type]?.settings || []);
     const keys = [...new Set(tried.map(({ key }) => key))];
     say(`| \`${section.type}\` | ${cells.join(' | ')} | ${one ? one.settings.length : 0} of ${section.offered.length} | ${keys.filter((key) => tried.some((it) => it.key === key && it.changes.length)).length} of ${keys.length} |`);

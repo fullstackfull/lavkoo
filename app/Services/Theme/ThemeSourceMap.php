@@ -68,6 +68,12 @@ class ThemeSourceMap
         ]));
     }
 
+    /** The endpoint of the deal answers its product alone, and the website writes what the deal is called above it. */
+    private function titleOfTheDealOfTheDay(): array
+    {
+        return array_filter(['title' => app(SectionDataResolver::class)->dealOfTheDay()['deal']->title ?? null]);
+    }
+
     /** The deal the website counts down, to the end of its last day. */
     private function flashDealOfTheWebsite(array $settings): array
     {
@@ -124,7 +130,7 @@ class ThemeSourceMap
             // The web counts this section down to midnight; the app ticks against the same
             // moment, carried the same way the flash deal carries its end.
             'deal_of_the_day' => $this->api('/api/v1/dealsoftheday/deal-of-the-day')
-                + ['deal_ends_at' => now()->endOfDay()->toIso8601String()],
+                + ['deal_ends_at' => now()->endOfDay()->toIso8601String()] + $this->titleOfTheDealOfTheDay(),
             'featured_deal' => $this->api('/api/v1/deals/featured'),
             'clearance_sale' => $this->api('/api/v1/products/clearance-sale'),
 

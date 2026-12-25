@@ -26,6 +26,7 @@ echo json_encode([
     'version' => $version->id,
     'address' => app(StorefrontThemeResolver::class)->previewAddressOf(version: $version, page: 'home'),
     'common' => $registry->commonSchema(),
+    'screens' => ShopScreens::slugs(),
     'sections' => array_map(static fn (array $type, string $key): array => [
         'type' => $key, 'pages' => $type['pages'], 'category' => $type['category'], 'app' => ComponentLibrary::sections()[$key]['app'],
         'own' => $registry->ownSchemaFor($key), 'offered' => array_keys($registry->editableSchemaFor(type: $key, page: $key === ShopScreens::THE_PAGE ? 'shop-products' : $type['pages'][0], hasLook: true)),

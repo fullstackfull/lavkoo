@@ -23,10 +23,17 @@ exports.signIn = async ({ session = 'session', ...options } = {}) => {
     page.setDefaultTimeout(30000);
     const answer = await page.goto(`${BASE}/admin/theme`, { waitUntil: 'domcontentloaded' });
     if (answer.status() !== 200 || !/\/admin\/theme/.test(page.url())) {
-        await page.goto(`${BASE}/login/admin`);
-        await page.fill('input[name=email]', process.env.STUDIO_EMAIL || 'admin@example.test');
-        await page.fill('input[name=password]', process.env.STUDIO_PASSWORD || '12345678');
-        await page.locator('button[type=submit]').first().click();
+        await context.clearCookies();
+        // The shop lets only so many sign in within a minute; the run waits its turn.
+        for (let isRefused = true; isRefused;) {
+            await page.goto(`${BASE}/login/admin`);
+            await page.fill('input[name=email]', process.env.STUDIO_EMAIL || 'admin@example.test');
+            await page.fill('input[name=password]', process.env.STUDIO_PASSWORD || '12345678');
+            const said = page.waitForResponse((answer) => answer.request().method() === 'POST' && /\/login$/.test(new URL(answer.url()).pathname));
+            await page.locator('button[type=submit]').first().click();
+            isRefused = (await said).status() === 429;
+            if (isRefused) await page.waitForTimeout(61000);
+        }
         await page.waitForURL((url) => !/login/.test(url.pathname));
         await context.storageState({ path: kept });
     }

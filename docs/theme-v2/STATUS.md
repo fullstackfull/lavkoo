@@ -16,7 +16,7 @@ Branch `feature/lavkoo-theme-studio-v2` in `lavkoo` and `lavkooapp`, `feature/la
 | 7 Theme Studio Pro and the components | done | [THEME_STUDIO_PRO.md](THEME_STUDIO_PRO.md) |
 | 8 Six ready-made themes | done | [STARTER_THEMES.md](STARTER_THEMES.md) |
 | 9 Pictures and motion | done | [THEME_STUDIO_PRO.md](THEME_STUDIO_PRO.md) |
-| 10 Acceptance of the builder | done in a browser: 53 of 53 components through every step; what was not looked at is listed there | [BUILDER_ACCEPTANCE.md](BUILDER_ACCEPTANCE.md) |
+| 10 Acceptance of the builder | done in a browser: 60 of 60 components through every step; what was not looked at is listed there | [BUILDER_ACCEPTANCE.md](BUILDER_ACCEPTANCE.md) |
 | 11 Regression and devices | automatic part done; a real phone and an iOS build are not | "Tests", "What only an outside test can close" |
 | 12 Handover | this page | |
 | 13 Beauty platform | built on top of this branch: a ready beauty shop, sections around the shop's own pages, picture guidance, one look in the website and the app | [BEAUTY_PLATFORM.md](BEAUTY_PLATFORM.md) |
@@ -89,15 +89,15 @@ Some 2,600 lines that were in English, or translated word for word ("the wise sy
 
 ## Theme Studio Pro
 
-53 components in one registry, a definition and a view for each: a new one appears in the library, the inspector, the checks before publishing and the playground by itself.
+60 components in one registry, a definition and a view for each: a new one appears in the library, the inspector, the checks before publishing and the playground by itself.
 
 | | Number |
 |---|---|
-| Components that went through the editor by hand of a browser, every step | 53 of 53 |
+| Components that went through the editor by hand of a browser, every step | 60 of 60 |
 | Settings offered over all of them; kinds of cards, and their settings | 1,540; 24, with 142 |
 | Settings without any effect: desk, tablet, phone, dark, app, motion, each arrangement, footer | 0 in all eight passes |
 | Settings withdrawn because they did nothing where they were offered | 13 |
-| Hostile values sent to every component (script, markup, style, addresses) | 53 of 53 drawn clean |
+| Hostile values sent to every component (script, markup, style, addresses) | 59 of 59 drawn clean; the row that stands for the page itself takes no text |
 | Screens of the studio read by axe-core in both languages; walks by keyboard alone | 22 without a finding; 6 |
 
 The result of each component is in [BUILDER_ACCEPTANCE.md](BUILDER_ACCEPTANCE.md). Film: [from a ready-made theme to publishing and back](recordings/studio-design-to-publish.mp4) (82 seconds: choose a theme, add a section, change

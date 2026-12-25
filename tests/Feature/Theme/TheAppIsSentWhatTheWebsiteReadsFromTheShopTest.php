@@ -5,6 +5,7 @@ namespace Tests\Feature\Theme;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Coupon;
+use App\Models\DealOfTheDay;
 use App\Models\ExperiencePage;
 use App\Models\Product;
 use App\Models\Review;
@@ -251,6 +252,19 @@ class TheAppIsSentWhatTheWebsiteReadsFromTheShopTest extends TestCase
 
         $this->assertSame(['source' => 'flash_deal', 'source_id' => 3, 'limit' => 6, 'guest_id' => 1], $sent['params']);
         $this->assertSame(['Three days of care', $ends->getTimestamp()], [$sent['title'], Carbon::parse($sent['deal_ends_at'])->getTimestamp()]);
+    }
+
+    public function test_the_deal_of_the_day_is_called_what_the_website_calls_it(): void
+    {
+        $deal = $this->named(new DealOfTheDay(), ['title' => 'A cleanser for less, today']);
+
+        $sent = $this->delivered(type: 'deal_of_the_day', shop: ['dealOfTheDay' => ['deal' => $deal, 'product' => new Product()]])['source'];
+        $this->assertSame(['/api/v1/dealsoftheday/deal-of-the-day', 'A cleanser for less, today'], [$sent['endpoint'], $sent['title']]);
+
+        $resolver = Mockery::mock(SectionDataResolver::class)->makePartial();
+        $resolver->shouldReceive('dealOfTheDay')->andReturn(null);
+        $this->app->instance(SectionDataResolver::class, $resolver);
+        $this->assertArrayNotHasKey('title', app(ThemeSourceMap::class)->for('deal_of_the_day', [], []));
     }
 
     public function test_a_flash_deal_that_does_not_run_is_said_to_be_none(): void

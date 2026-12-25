@@ -36,10 +36,16 @@ The same theme, the same data, the website at the width of a phone beside the ap
 | Sellers, one seller | same | same | same value |
 | Questions | the app asked them in the order of the panel, the website in the reverse; one order now | same | none |
 
+![The website and the app: home, gifts, skin care](screenshots/website-and-app.webp)
+
+35 pages were laid side by side. 36 of the 60 kinds of section stand on them: 21 look the same, 11 differ in one of the small ways below, and four were put right after the comparison and not photographed again. The other kinds, except the columns of the footer, are drawn by the app and covered by its tests, without a picture beside the website.
+
 What stays different, and why:
 
 * **The header, the menu of departments and the columns of the footer** belong to the website. The app has its own bar and navigation, and the shapes of search and departments do not act on it.
 * **Halalas.** The website writes `94.35`, the app `94`. The app obeys `GCC_STOREFRONT_APP_WRITES_DECIMALS`, which ships switched off. What is charged is the same. Switching it on is a decision of the owner.
+* **Small ones**: a row that is swiped has no arrows in the app, the departments carry "view all" there, goods that are already in the basket show their quantity on the card, and a department page of the ready shop uses
+  the picture chosen for the app, which is cropped for a phone. All of it is meant.
 * **An installed app of today** draws what it knows. The new kinds of section show from the build that draws them; until then such an app is sent the page without them, as before.
 
 ## Faults found on the way and put right here
@@ -48,6 +54,8 @@ What stays different, and why:
 * A product beside another one ("similar products") showed the badge of a clearance and the price without it. It shows the price that is charged.
 * The API of the questions also answered questions that were switched off and those meant for sellers.
 * A shelf sent the number of its reviews without their average, which the app draws as "0.0".
+* The deal of the day was called by its product in the app and by its own title on the website; the label over a clearance used another word; the icons of the numbers strip were too large and a gallery of free shapes was cut to squares on the website.
+* The editor forgot what had just been typed when saving failed while a section was opening, and its publish window covered the publish button on a narrow bar.
 * The number beside a brand in the filters was white on white in dark mode.
 
 ## What only somebody else can close

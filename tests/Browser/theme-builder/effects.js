@@ -5,6 +5,7 @@
  *
  * Two untouched copies stand on each page, and whatever differs between those two is noise, not an effect.
  */
+const { execFileSync } = require('child_process');
 const { BASE, facts, haveLookedAt, picturesAreIn, read, schema, signIn, write } = require('./lib');
 
 const pass = process.argv[2] || 'desktop';
@@ -42,7 +43,7 @@ function valuesOf(key, field) {
         case 'video': return ['/public/assets/lavkoo/placeholders/probe.mp4'];
         case 'link': return ['/brands?probe=7'];
         case 'focal': return ['5,95'];
-        case 'datetime': return [new Date(Date.now() + 12 * 864e5).toISOString().slice(0, 16)];
+        case 'datetime': return [new Date(Date.now() + 12 * 864e5).toISOString().slice(0, 16), '2026-01-01T10:00'];
         case 'banner': return [String(plan.rows.banner[2])];
         case 'resource': { const ids = other(plan.rows[field.resource || 'category'], []); return field.multiple ? [ids.slice(-2).reverse().join(',')] : [...new Set([ids[0], ids[ids.length - 1]])].map(String); }
         case 'markets': return ['AE'];
@@ -129,6 +130,82 @@ const watchMotion = () => {
     };
 };
 
+/* Where everything of the page stands and what it wears, for a setting that arranges the page itself. */
+const standing = () => [...document.body.querySelectorAll('*')].filter((node) => node.offsetParent).map((node) => {
+    const { x, width, height } = node.getBoundingClientRect(); const worn = getComputedStyle(node);
+    return [node.tagName, Math.round(x), Math.round(width), Math.round(height), worn.textAlign, worn.backgroundColor, worn.borderTopWidth].join(' ');
+}).join('\n');
+
+/* The editor shows a stand-in for a page that needs a customer or a basket first, so the draft is read on the page itself, by a customer. */
+const FOR_A_CUSTOMER = { 'shop-cart': 'shop-cart', 'shop-checkout': 'checkout-details', 'shop-account': 'user-account', 'shop-wishlist': 'wishlists', 'shop-orders': 'account-oder', 'shop-wallet': 'wallet', 'shop-loyalty': 'loyalty' };
+async function asACustomer(page, address) {
+    for (let tries = 0; tries < 2; tries++) {
+        const answer = await page.goto(`${BASE}/${address}`, { waitUntil: 'load', timeout: 60000 });
+        if (answer.status() === 200 && page.url().includes(address) && await page.locator('.lk-screen[data-tb-section]').count()) return;
+        await page.goto(`${BASE}/customer/auth/login`, { waitUntil: 'load' });
+        if (!/login/.test(page.url())) continue;
+        await page.fill('input[name=user_identity]:visible', process.env.STUDIO_CUSTOMER || 'customer@example.test');
+        await page.fill('input[name=password]:visible', process.env.STUDIO_CUSTOMER_PASSWORD || '12345678');
+        await page.locator('form:has(input[name=user_identity]) button[type=submit]').first().click();
+        await page.waitForTimeout(5000);
+    }
+    throw new Error(`${address} was not reached: ${page.url()}`);
+}
+
+/* What a page is there for has no place in a list of trials: each value is chosen in the editor of each page that offers it, and the page is read beside itself without it. */
+async function onEachPage(page, section) {
+    const { version } = JSON.parse(execFileSync(process.env.STUDIO_PHP || 'php', ['tests/Browser/theme-builder/shop.php', 'prepare'], { encoding: 'utf8' }).trim().split('\n').pop());
+    const found = [], broken = [];
+    page.on('pageerror', (error) => { if (!/Transition was (skipped|aborted)/.test(error.message)) broken.push(error.message.slice(0, 120)); });
+    const settled = async () => {
+        await page.waitForTimeout(1100);
+        await page.waitForFunction(() => { const root = document.querySelector('.tb-app'); return root.dataset.busy === '0' && !root.classList.contains('has-unsaved'); });
+        await page.waitForTimeout(1200);
+    };
+    // Wide enough that the page has room to be wider than the theme makes it.
+    await page.setViewportSize({ width: 2300, height: 1000 });
+    // A session of its own: signing in as a customer renews the one it happens in, and the editor could no longer save.
+    const { page: customer, browser: another } = await signIn({ session: 'session-customer', viewport: { width: 1920, height: 1000 }, reducedMotion: 'reduce' });
+    await customer.goto(`${BASE}/admin/theme/builder?version=${version}`, { waitUntil: 'load', timeout: 90000 }); // A draft is seen by whoever has its editor open.
+    let zone;
+    const drawn = async () => {
+        if (FOR_A_CUSTOMER[zone]) {
+            await asACustomer(customer, `${FOR_A_CUSTOMER[zone]}?studio_version=${version}`);
+            await customer.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' });
+            return customer.evaluate(standing);
+        }
+        const frame = page.frames().find((one) => one.parentFrame() === page.mainFrame());
+        await frame.waitForLoadState('load', { timeout: 30000 }).catch(() => {});
+        return frame.evaluate(standing);
+    };
+    for (zone of plan.screens) {
+        if (process.env.STUDIO_PAGES && !process.env.STUDIO_PAGES.split(',').includes(zone)) continue;
+        await page.goto(`${BASE}/admin/theme/builder?version=${version}&page=${zone}`, { waitUntil: 'load', timeout: 90000 });
+        await page.waitForFunction(() => window.themeBuilder && document.querySelector('.tb-app').dataset.busy === '0');
+        // The page itself takes its place in the list with the first section that is put beside it.
+        await page.click('#tb-open-picker'); await page.click('.tb-card[data-type="divider"]'); await settled();
+        await page.locator(`#tb-structure .tb-item[data-type="${section.type}"] .tb-item__label`).click();
+        await page.locator('#tb-inspector [data-key]').first().waitFor(); await settled();
+        const offered = [];
+        for (const tab of await page.$$eval('#tb-tabs [data-tab]', (list) => list.filter((one) => !one.hidden).map((one) => one.dataset.tab))) {
+            await page.click(`#tb-tabs [data-tab="${tab}"]`);
+            const keys = await page.$$eval('#tb-inspector [data-key]', (list) => [...new Set(list.filter((one) => one.offsetParent).map((one) => one.dataset.key))]);
+            for (const key of keys.filter((one) => section.own[one])) {
+                const field = section.own[key];
+                const control = page.locator(`#tb-inspector [data-key="${key}"]`).first();
+                const choose = async (value) => { if (field.type === 'select') await control.selectOption(String(value)); else await control.fill(String(value)); await settled(); return drawn(); };
+                const without = await drawn();
+                for (const value of valuesOf(key, field)) found.push({ key: `${key} @page=${zone}`, value, changes: await choose(value) === without ? [] : ['look'] });
+                if (await choose(field.default ?? '') !== without) broken.push(`${key} on ${zone} does not go back`);
+                offered.push(key);
+            }
+        }
+        console.log(zone, offered.join(' '));
+    }
+    await another.close();
+    return { settings: found, broken: [...new Set(broken)], ranForeignScript: false };
+}
+
 (async () => {
     const { browser, context, page } = await signIn({ viewport: { width, height: 900 }, reducedMotion: motion ? 'no-preference' : 'reduce' });
     await page.goto(`${BASE}/admin/theme/builder/components?version=${plan.version}`, { waitUntil: 'domcontentloaded' });
@@ -146,6 +223,12 @@ const watchMotion = () => {
         if (only.length ? !only.includes(section.type) : results[section.type]) continue;
         if (app && !section.app?.engine) continue;
         if (footer && !section.inTheFooter.length) continue;
+        if (section.pages.includes('screen')) {
+            if (pass === 'desktop') results[section.type] = await onEachPage(await context.newPage(), section); else delete results[section.type];
+            write(`effects-${pass}.json`, results);
+            console.log(section.type, 'none:', (results[section.type]?.settings || []).filter((one) => !one.changes.length).map((one) => `${one.key}=${one.value}`).join(', ') || '-', results[section.type]?.broken || '');
+            continue;
+        }
         const { trials, asked } = trialsOf(section);
         const found = [];
         const shop = await context.newPage();
