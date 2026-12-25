@@ -117,6 +117,7 @@ body.lk .bootstrap-select {
   .dropdown-menu { border: var(--lk-hairline); background-color: var(--lk-surface) !important; color: var(--lk-text); }
   .dropdown-menu .dropdown-item { background: none; color: var(--lk-text) !important; &:hover, &.active, &.selected { background-color: color-mix(in srgb, var(--lk-primary) 12%, transparent) !important; } }
 }
+body.lk .checkout_details { padding-right: 0; }
 body.lk .checkout_details .card { overflow: hidden; > .card-body, > .card { border-radius: inherit; } }
 body.lk .checkout_details .list-group-item { border-radius: inherit; background-color: transparent !important; color: var(--lk-text); }
 body.lk .bring_change_amount_details { border: var(--lk-hairline) !important; background-color: var(--lk-surface-alt) !important; .opacity-50 { opacity: .85 !important; } }

@@ -96,7 +96,7 @@ body.lk :focus-visible { outline: 2.5px solid var(--lk-primary); outline-offset:
 // The utilities older pages colour themselves with.
 body.lk {
   .bg-white, .bg-light, .bg-body, .__card, .card, .modal-content, .dropdown-menu, .bg--secondary, .list-group-item { background-color: var(--lk-surface) !important; color: var(--lk-text); }
-  .bg-secondary, .bg-section, .bg-F6F7F9, .bg-f8f8f8, .bg-chat { background-color: var(--lk-surface-alt) !important; }
+  .bg-secondary, .bg-section, .bg-F6F7F9, .bg-f8f8f8, .bg-chat, .light-box { background-color: var(--lk-surface-alt) !important; }
   .text-dark, .text-body, .title-color, .text-black, .text-title, .title-semidark, .__color-222324 { color: var(--lk-text) !important; }
   .text-muted, .text-secondary, .text-secondary-50, .fs-12.text-muted, .opacity-50.text-dark { color: var(--lk-muted-text) !important; }
   .text-primary, .web-text-primary, .text-accent, .text-base, .text-base-2 { color: var(--lk-primary) !important; }

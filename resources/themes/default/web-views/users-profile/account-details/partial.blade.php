@@ -39,21 +39,21 @@
             @if($order['order_status'] == 'confirmed' || $order['order_status'] == 'delivered' || $order['order_status'] == 'processing' ? 'badge-soft-success':'')
                 <span
                     class="fs-12 font-semibold rounded badge __badge {{$order['order_status'] == 'confirmed' || $order['order_status'] == 'delivered' || $order['order_status'] == 'processing' ? 'badge-soft-success border-soft-success':''}}">
-                    {{ $order['order_status'] == 'processing' ? translate('packaging') : $order['order_status'] }}
+                    {{ $order['order_status'] == 'processing' ? translate('packaging') : translate($order['order_status']) }}
                 </span>
             @elseif($order['order_status'] == 'failed' || $order['order_status'] == 'canceled' || $order['order_status'] == 'returned' ? 'badge-soft-danger':'')
                 <span
                     class="fs-12 font-semibold rounded badge __badge {{$order['order_status'] == 'failed' || $order['order_status'] == 'canceled' || $order['order_status'] == 'returned' ? 'badge-soft-danger':''}}">
-                    {{ $order['order_status'] == 'failed' ? translate('Failed_To_Delivery') : $order['order_status'] }}
+                    {{ $order['order_status'] == 'failed' ? translate('Failed_To_Delivery') : translate($order['order_status']) }}
                 </span>
             @elseif($order['order_status'] == 'pending' || $order['order_status'] == 'out_for_delivery' ? 'badge-soft-primary':'')
                 <span
                     class="fs-12 font-semibold rounded badge __badge {{$order['order_status'] == 'pending' || $order['order_status'] == 'out_for_delivery' ? 'badge-soft-primary border-soft-primary':''}}">
-                    {{ $order['order_status'] == 'out_for_delivery' ? translate('Out_For_Delivery') : $order['order_status'] }}
+                    {{ $order['order_status'] == 'out_for_delivery' ? translate('Out_For_Delivery') : translate($order['order_status']) }}
                 </span>
             @else
                 <span class="fs-12 font-semibold badge __badge-soft-primary rounded">
-                    {{ $order['order_status']}}
+                    {{ translate($order['order_status']) }}
                 </span>
             @endif
         </div>
