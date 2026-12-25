@@ -13,9 +13,10 @@ exports.BASE = BASE;
 exports.OUT = OUT;
 exports.schema = () => JSON.parse(fs.readFileSync(path.join(OUT, 'schema.json'), 'utf8'));
 
-exports.signIn = async (options = {}) => {
+/* A run that changes the language of the panel signs in for itself, so as not to change it for the others. */
+exports.signIn = async ({ session = 'session', ...options } = {}) => {
     const browser = await chromium.launch();
-    const kept = path.join(OUT, 'session.json');
+    const kept = path.join(OUT, `${session}.json`);
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...options, storageState: fs.existsSync(kept) ? kept : undefined });
     await context.route((url) => !url.href.startsWith(BASE), (route) => (/^(data|blob):/.test(route.request().url()) ? route.continue() : route.abort()));
     const page = await context.newPage();

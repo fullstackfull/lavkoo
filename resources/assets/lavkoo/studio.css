@@ -9,7 +9,7 @@ body:not(.ts-looking) .ts-look-only, body.ts-looking .ts-sections-only { display
 .tb-app .ts-groups { display: flex; flex-direction: column; gap: .3rem; }
 .tb-app .ts-groups button { display: flex; align-items: center; gap: .6rem; width: 100%; min-height: 44px; padding: .5rem .7rem; border: 1px solid var(--s-line); border-radius: .55rem; background: var(--s-raised); color: var(--s-ink); font-size: .85rem; text-align: start; }
 .tb-app .ts-groups button:hover:not(:disabled) { border-color: var(--s-line-strong); background: var(--s-hover); }
-.tb-app .ts-groups button[aria-current="true"] { border-color: var(--s-accent); background: var(--s-on); color: var(--s-on-accent); }
+.tb-app .ts-groups button[aria-current="true"] { border-color: var(--s-accent); background: var(--s-on); color: var(--s-strong); }
 .tb-app .ts-groups button:disabled { opacity: .4; cursor: not-allowed; }
 .tb-app .ts-groups button.is-own::after { content: ""; width: 7px; height: 7px; margin-inline-start: auto; border-radius: 50%; background: #c9a77e; }
 
@@ -114,7 +114,7 @@ body:not(.ts-paging) .ts-pages-only, body.ts-paging .tb-pane--rail .ts-sections-
 .ts-pages li { display: flex; align-items: center; gap: .3rem; border-radius: .5rem; }
 .ts-pages li.is-current { background: var(--s-on); box-shadow: inset 3px 0 0 var(--s-accent); }
 [dir="rtl"] .ts-pages li.is-current { box-shadow: inset -3px 0 0 var(--s-accent); }
-.ts-pages li.is-off a { opacity: .6; }
+.ts-pages li.is-off strong { color: var(--s-soft); text-decoration: line-through; }
 .ts-pages a { flex: 1; min-width: 0; padding: .55rem .7rem; color: var(--s-ink); text-decoration: none; }
 .ts-pages a:hover { color: var(--s-strong); }
 .ts-pages strong { display: block; font-size: .84rem; font-weight: 600; }

@@ -67,6 +67,12 @@ const attacked = Object.entries(attacks);
 say('', '## Script, markup and style sent as a setting', '', attacked.length ? `Six attacks were put in every setting of ${attacked.length} components and of their cards (${attacked.reduce((sum, [, one]) => sum + one.settings, 0)} settings), and the document that was drawn was examined for what came to life of them. ${attacked.filter(([, one]) => !one.found.length).length} components were clean${attacked.some(([, one]) => one.found.length) ? ':' : '.'}` : 'Not run.');
 attacked.filter(([, one]) => one.found.length).forEach(([type, one]) => say(`- \`${type}\`: ${one.found.join(', ')}`));
 
+const walk = read('a11y.json', { screens: {}, keyboard: {} });
+const screens = Object.entries(walk.screens);
+say('', '## Read by axe, and walked without a mouse', '', screens.length ? `${screens.length} screens of the studio, in Arabic and English, against WCAG 2.2 A and AA: ${screens.filter(([, found]) => !found.length).length} without a finding.${walk.shell?.length ? ` The bar around the studio, which every page of the panel wears, has findings of its own: ${walk.shell.map((one) => `\`${one}\``).join(', ')}.` : ''}` : 'Not run.', '');
+screens.filter(([, found]) => found.length).forEach(([name, found]) => say(`- ${name}: ${found.map(({ id, where }) => `${id} (${where[0]})`).join('; ')}`));
+if (screens.length) say('', '| Without a mouse | Result |', '| --- | --- |', ...Object.entries(walk.keyboard).map(([name, answer]) => `| ${name[0].toUpperCase()}${name.slice(1)} | ${answer.replace(/\|/g, '/')} |`));
+
 say('', '## What the server refuses by itself', '', 'Proven without a browser, by tests that run on every change:', '', '| Rule | Tests |', '| --- | --- |');
 const sources = ['tests/Feature', 'tests/Unit'].flatMap((folder) => git('ls-files', folder).split('\n')).filter((file) => file.endsWith('Test.php'));
 require('./proofs.json').forEach(([rule, tests]) => {
