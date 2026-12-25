@@ -1,11 +1,19 @@
+@use('App\Services\Theme\ShopScreens')
 @php($addressOf = fn (string $slug): string => route('admin.theme.builder.index', ['page' => $slug, 'version' => $version->id, 'channel' => $channel]))
 <ul class="ts-pages">
     @foreach ($pages as $availablePage)
-        @php($isOwn = $availablePage['kind'] !== 'system')
+        @php($isOwn = $availablePage['kind'] === 'custom')
+        @if ($availablePage['kind'] === ShopScreens::ZONE && !$loop->first && $pages[$loop->index - 1]['kind'] !== ShopScreens::ZONE)
+            <li class="ts-pages__head">{{ translate('pages_the_shop_already_has') }}</li>
+        @endif
         <li class="{{ $availablePage['slug'] === $page ? 'is-current' : '' }} {{ $availablePage['enabled'] ? '' : 'is-off' }}">
             <a href="{{ $addressOf($availablePage['slug']) }}" @if($availablePage['slug'] === $page) aria-current="page" @endif>
                 <strong dir="auto">{{ $titleOfPage($availablePage['slug']) }}</strong>
-                <small dir="ltr">{{ $isOwn ? '/p/' . $availablePage['slug'] : ($availablePage['slug'] === 'home' ? '/' : translate('on_every_page')) }}</small>
+                <small dir="auto">{{ $isOwn ? '/p/' . $availablePage['slug'] : match (true) {
+                    $availablePage['slug'] === 'home' => '/',
+                    $availablePage['kind'] === ShopScreens::ZONE => translate('website_only'),
+                    default => translate('on_every_page'),
+                } }}</small>
             </a>
             @if ($isOwn && $editable && !empty($availablePage['id']))
                 <form method="post" action="{{ route('admin.app-builder.pages.update') }}">

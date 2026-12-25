@@ -45,9 +45,10 @@ class ThemeBuilderService
     /** Append a section to a page, at the end of the current order. */
     public function addSection(ThemeVersion $version, string $page, string $type, array $settings = []): ?ThemeSection
     {
-        if (!$this->isEditable($version) || !$this->registry->has($type)) {
+        if (!$this->isEditable($version) || !$this->registry->has($type) || !$this->mayStandOn(page: $page, type: $type)) {
             return null;
         }
+        $this->keepThePageItselfOn(version: $version, page: $page);
 
         $nextOrder = (int) ThemeSection::where('theme_version_id', $version->id)
             ->where('page', $page)->max('sort_order');
@@ -74,6 +75,35 @@ class ThemeBuilderService
         );
 
         return $section;
+    }
+
+    private function mayStandOn(string $page, string $type): bool
+    {
+        return ShopScreens::has(slug: $page) ? ShopScreens::takes(slug: $page, type: $type) : $type !== ShopScreens::THE_PAGE;
+    }
+
+    /** What stands for the page itself is written with the first section put beside it, so there is a place above it and one below. */
+    public function keepThePageItselfOn(ThemeVersion $version, string $page): void
+    {
+        $there = ThemeSection::query()->where('theme_version_id', $version->id)->where('page', $page);
+        if (!ShopScreens::has(slug: $page) || $there->clone()->where('type', ShopScreens::THE_PAGE)->exists()) {
+            return;
+        }
+
+        $there->clone()->increment('sort_order');
+        ThemeSection::create([
+            'theme_version_id' => $version->id,
+            'page' => $page,
+            'type' => ShopScreens::THE_PAGE,
+            'sort_order' => 1,
+            'is_visible' => true,
+            'settings' => $this->sectionSettings(type: ShopScreens::THE_PAGE, settings: []),
+        ]);
+    }
+
+    private function isThePageItself(ThemeSection $section): bool
+    {
+        return $section->type === ShopScreens::THE_PAGE;
     }
 
     private function sectionSettings(string $type, array $settings, array $before = []): array
@@ -121,7 +151,7 @@ class ThemeBuilderService
      */
     public function setDeliveryRules(ThemeSection $section, array $rules): bool
     {
-        if (!$this->isEditable($section->version)) {
+        if (!$this->isEditable($section->version) || $this->isThePageItself(section: $section)) {
             return false;
         }
 
@@ -243,7 +273,7 @@ class ThemeBuilderService
 
     public function setSectionVisibility(ThemeSection $section, bool $visible): bool
     {
-        if (!$this->isEditable($section->version)) {
+        if (!$this->isEditable($section->version) || $this->isThePageItself(section: $section)) {
             return false;
         }
         $section->is_visible = $visible;
@@ -297,7 +327,7 @@ class ThemeBuilderService
     /** Duplicate a section (with its blocks) directly after the original. */
     public function duplicateSection(ThemeSection $section): ?ThemeSection
     {
-        if (!$this->isEditable($section->version)) {
+        if (!$this->isEditable($section->version) || $this->isThePageItself(section: $section)) {
             return null;
         }
 
@@ -338,7 +368,7 @@ class ThemeBuilderService
     /** Delete a section and close the gap in the ordering. */
     public function deleteSection(ThemeSection $section): bool
     {
-        if (!$this->isEditable($section->version)) {
+        if (!$this->isEditable($section->version) || $this->isThePageItself(section: $section)) {
             return false;
         }
 
@@ -547,24 +577,27 @@ class ThemeBuilderService
     /** The full ordered structure of a page — what the builder's left panel renders. */
     public function getPageStructure(ThemeVersion $version, string $page): array
     {
-        return ThemeSection::with('blocks')
+        $rows = ThemeSection::with('blocks')
             ->where('theme_version_id', $version->id)
             ->where('page', $page)
             ->orderBy('sort_order')
-            ->get()
+            ->get();
+
+        return $rows
             ->map(fn (ThemeSection $s) => [
                 'id'         => $s->id,
                 'type'       => $s->type,
                 'label'      => $this->registry->types()[$s->type]['label'] ?? $s->type,
                 'sort_order' => $s->sort_order,
                 'is_visible' => $s->is_visible,
+                'is_locked'  => $this->isThePageItself(section: $s),
                 'settings'   => $s->settings,
                 // For the structure panel's small badges: a scheduled or targeted section should
                 // not look identical to one that always runs everywhere.
                 'delivery'   => $this->deliverySummary($s),
                 // Whether the customer app can draw this type at all — the per-section half of
                 // the compatibility card, shown where the merchant is actually arranging sections.
-                'app_safe'   => app(\App\Services\Theme\ComponentCapabilityRegistry::class)->isAppSafe($s->type),
+                'app_safe'   => !ShopScreens::has(slug: $s->page) && app(\App\Services\Theme\ComponentCapabilityRegistry::class)->isAppSafe($s->type),
                 // The channels the merchant limited this section to, if any — the other half of
                 // "will the app get this": one is what the app CAN draw, this is what it is ALLOWED
                 // to draw. Empty means every channel.

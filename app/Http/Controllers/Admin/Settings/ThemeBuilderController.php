@@ -27,6 +27,7 @@ use App\Services\Theme\LinkComposer;
 use App\Services\Theme\SectionReadiness;
 use App\Services\Theme\SectionRegistry;
 use App\Services\Theme\Studio\ThemeMedia;
+use App\Services\Theme\ShopScreens;
 use App\Services\Theme\StorefrontThemeRenderer;
 use App\Services\Theme\StorefrontThemeResolver;
 use App\Services\Theme\ThemeStorefrontSelection;
@@ -113,6 +114,7 @@ class ThemeBuilderController extends BaseController
         $pages = $version?->theme
             ? $this->pages->forChannel($version->theme->id, $channel)
             : $this->pages->forChannel(0, $channel);
+        $pages = $channel === Channel::WEB ? [...$pages, ...ShopScreens::pages()] : $pages;
 
         $slugs = array_column($pages, 'slug');
         $page = $request?->get('page', 'home') ?: 'home';
@@ -149,6 +151,7 @@ class ThemeBuilderController extends BaseController
             'sectionTypes'  => $version ? $this->registry->forPage($page) : [],
             // The same types, grouped into the families the picker browses by.
             'sectionCatalogue' => $version ? $this->registry->catalogue($page) : [],
+            'described'     => $version ? ThemeStudioWords::describing($this->registry->forPage($page) + array_intersect_key($this->registry->types(), [ShopScreens::THE_PAGE => true])) : [],
             'blockLabels'   => array_map(fn ($block) => $block['label'], $this->registry->blockTypes()),
             'goLive'        => $version ? $this->goLiveState($version) : null,
             // What the customer app will and will not show of this version — surfaced while the
@@ -358,7 +361,7 @@ class ThemeBuilderController extends BaseController
             // arranged, where it leads, and what the merchant types.
             'fieldGroups'  => $this->registry->fieldGroupsFor($type),
             'styleKeys'    => array_values(array_intersect(array_keys($schema), array_keys($this->registry->commonSchema()))),
-            'component'    => $this->componentCard($type),
+            'component'    => (ShopScreens::has(slug: $page) ? ['app' => false] : []) + $this->componentCard($type),
             'accepts'      => $this->registry->blockTypesFor($type),
             'blockLabels'  => $this->blockLabelMap($type),
             'blocks'       => $blocks,

@@ -272,7 +272,7 @@ class ThemePortabilityService
         $this->pages->ensureSystemPages($theme);
 
         foreach (array_slice(array_filter($pages, is_array(...)), 0, self::MAX_PAGES) as $page) {
-            if (!is_string($page['slug'] ?? null) || in_array($page['slug'], ExperiencePage::SYSTEM_SLUGS, true)) {
+            if (!is_string($page['slug'] ?? null) || in_array($page['slug'], ExperiencePage::SYSTEM_SLUGS, true) || ShopScreens::has(slug: $page['slug'])) {
                 continue;
             }
             $made = $this->pages->create(
@@ -311,12 +311,19 @@ class ThemePortabilityService
             // A type may only land on a page its definition names — a file must not graft a
             // footer column into the home page or invent pages a typo at a time.
             $allowedPages = $this->registry->types()[(string) $raw['type']]['pages'] ?? ['home'];
+            $isThePageItself = $raw['type'] === ShopScreens::THE_PAGE;
+            if ($isThePageItself) {
+                $allowedPages = [$page];
+            }
             if (!in_array($page, $allowedPages, true) && !in_array('home', $allowedPages, true)) {
                 $page = $allowedPages[0] ?? 'home';
             } elseif (!in_array($page, $allowedPages, true)) {
                 // Custom pages are legal homes for home-capable types; anything else falls
                 // back to the type's first legal page.
                 $page = in_array('home', $allowedPages, true) ? $page : ($allowedPages[0] ?? 'home');
+            }
+            if (ShopScreens::has(slug: $page) ? !$isThePageItself && !ShopScreens::takes(slug: $page, type: (string) $raw['type']) : $isThePageItself) {
+                continue;
             }
             $order[$page] = ($order[$page] ?? 0) + 1;
 

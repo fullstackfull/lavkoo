@@ -1,0 +1,19 @@
+// The shop's own pages as the editor arranges them. Only where things stand: what the page does is never touched.
+@media (min-width: 992px) {
+  body.lk .lk-screen {
+    &[data-lk-side="start"] .row > :is(aside, .lk-item__pictures, .lk-talk__side) { order: -1; }
+    &[data-lk-side="end"] .row > :is(aside, .lk-item__pictures, .lk-talk__side) { order: 2; }
+  }
+  @each $count in 2, 3, 4, 5 {
+    body.lk .lk-screen[data-lk-columns="#{$count}"] #ajax-products-view > .product-with-bg { flex: 0 0 calc(100% / #{$count}); max-width: calc(100% / #{$count}); }
+  }
+}
+body.lk .lk-screen {
+  &[data-lk-width="narrow"] .container { max-width: 1040px; }
+  &[data-lk-width="wide"] .container { max-width: 1560px; }
+  &[data-lk-width="full"] .container { max-width: none; padding-inline: clamp(16px, 3vw, 56px); }
+  &[data-lk-heading="center"] :is(.bg-primary-light, .lk-list-head) { text-align: center; .text-start { text-align: center !important; } }
+  &[data-lk-heading="plain"] .bg-primary-light { padding-inline: 0 !important; background: none !important; border: 0; box-shadow: none; }
+}
+.lk-page-core { display: grid; place-content: center; gap: 6px; min-height: 260px; padding: 24px; border: 2px dashed color-mix(in srgb, currentColor 30%, transparent); border-radius: 24px; text-align: center; }
+.lk-page-core span { max-width: 46ch; opacity: .75; font-size: .92em; }

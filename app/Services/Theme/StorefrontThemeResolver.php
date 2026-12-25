@@ -180,6 +180,8 @@ final class StorefrontThemeResolver
     {
         $address = $page === null || in_array($page, ExperiencePage::SYSTEM_SLUGS, true) ? ['home', []] : ['experience-page', ['slug' => $page]];
         $storefront = $version->theme ? $this->storefrontOf(theme: $version->theme) : $this->defaultStorefront();
+        $own = $page === null ? null : ShopScreens::sampleOf(slug: $page);
+        $address = $own ?? $address;
 
         if (!$this->keepsThemesByStorefront() || $storefront === $this->requestStorefront()) {
             return route(...$address);

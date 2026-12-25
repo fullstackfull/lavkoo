@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ExperiencePage;
 use App\Services\Theme\Channel;
 use App\Services\Theme\ExperiencePageService;
+use App\Services\Theme\ShopScreens;
 use App\Services\Theme\StorefrontThemeRenderer;
 use App\Services\Theme\StorefrontThemeResolver;
 use Illuminate\Contracts\View\View;
@@ -50,6 +51,12 @@ class ExperiencePageController extends Controller
         // The website may show a page that is shared or made for the web. A page a merchant made
         // for the app is the app's alone, and a 404 is the honest answer for it here — not an
         // empty page that looks like the shop is broken.
+        if (ShopScreens::has(slug: $slug)) {
+            abort_if($previewed === null, 404);
+
+            return view('theme-sections.page', ['pageSlug' => $slug, 'pageTitle' => translate(ShopScreens::titleOf(slug: $slug))]);
+        }
+
         $servable = $this->pages->servableSlugs($theme->id, Channel::WEB);
         $ofTheDraft = $previewed === null ? null : $this->pages->find($previewed->id, $slug);
         $page = $ofTheDraft ?? $this->pages->find($theme->id, $slug);

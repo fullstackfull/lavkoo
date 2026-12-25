@@ -1359,6 +1359,7 @@
         tabsBar.hidden = false;
         finder.hidden = false;
         actionsBar.hidden = !state.sectionId;
+        actionsBar.classList.toggle('is-locked', Boolean(structure.querySelector('.tb-item[data-id="' + state.sectionId + '"][data-locked="1"]')));
         inspectorTitle.textContent = state.sectionLabel || T.settings;
 
         // A data-driven section with nothing to draw renders nothing at all; say so here

@@ -314,9 +314,13 @@ class SectionRegistry
         return $this->blockTypes()[$blockType]['image_key'] ?? null;
     }
 
-    /** Section types available for a given page: the header's, the footer's, and for the home page and every page the merchant composed the same ones. */
+    /** Section types available for a given page: the header's, the footer's, for a page the shop already has the ones that fit it, and for the home page and every page the merchant composed the same ones. */
     public function forPage(string $page): array
     {
+        if (ShopScreens::has(slug: $page)) {
+            return array_filter($this->types(), static fn (string $type): bool => ShopScreens::takes(slug: $page, type: $type), ARRAY_FILTER_USE_KEY);
+        }
+
         $zone = in_array($page, ['header', 'footer'], true) ? $page : 'home';
 
         return array_filter($this->types(), fn ($def) => in_array($zone, $def['pages'] ?? [], true));
@@ -412,7 +416,11 @@ class SectionRegistry
 
         $arrangement = $this->fieldGroupsFor($type)['layout'] ?? [];
         $schema = $common;
-        foreach (array_reverse($this->ownSchemaFor($type)) as $key => $field) {
+        $own = $this->ownSchemaFor($type);
+        if ($type === ShopScreens::THE_PAGE) {
+            $own = array_intersect_key($own, array_flip(ShopScreens::arrangedBy(slug: $page)));
+        }
+        foreach (array_reverse($own) as $key => $field) {
             $schema = [$key => $field + ['group' => in_array($key, $arrangement, true) ? CommonFields::DESIGN : 'content']] + $schema;
         }
 

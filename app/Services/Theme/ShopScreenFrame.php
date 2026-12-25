@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Services\Theme;
+
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Http\Request;
+use Throwable;
+
+/**
+ * What a theme stands above and below one of the shop's own pages, and how the page itself is arranged between them.
+ */
+final class ShopScreenFrame
+{
+    private const PUSHED = ['first_pictures'];
+
+    public function __construct(
+        private readonly StorefrontThemeRenderer $renderer,
+        private readonly Factory $views,
+    ) {
+    }
+
+    /** @return array{above: string, below: string, page: array<string, scalar|null>, slug: ?string} */
+    public function of(Request $request): array
+    {
+        $slug = ShopScreens::ofRequest(request: $request);
+        $nothing = ['above' => '', 'below' => '', 'page' => [], 'slug' => $slug];
+        $sections = $slug === null ? null : $this->renderer->sectionsFor($slug);
+        if (!$sections) {
+            return $nothing;
+        }
+
+        $place = array_key_first(array_filter($sections, static fn (array $section): bool => $section['type'] === ShopScreens::THE_PAGE));
+        $fitting = static fn (array $some): array => array_values(array_filter($some, static fn (array $section): bool => ShopScreens::takes(slug: $slug, type: $section['type'])));
+
+        return [
+            'above' => $this->drawn(slug: $slug, sections: $fitting($place === null ? [] : array_slice($sections, 0, $place))),
+            'below' => $this->drawn(slug: $slug, sections: $fitting($place === null ? $sections : array_slice($sections, $place + 1))),
+            'page' => $place === null ? [] : array_intersect_key($sections[$place]['settings'], array_flip(ShopScreens::arrangedBy(slug: $slug))),
+            'slug' => $slug,
+        ];
+    }
+
+    /**
+     * Drawn by a view factory of its own. The page around it is already half written when this is asked for, and a view that throws empties the factory it is in:
+     * the shop's page would come out blank because of a banner above it.
+     */
+    private function drawn(string $slug, array $sections): string
+    {
+        if ($sections === []) {
+            return '';
+        }
+
+        $apart = clone $this->views;
+        $apart->flushState();
+        $apart->share('__env', $apart);
+
+        try {
+            $drawn = trim($apart->make('theme-sections.home', ['__pageSlug' => $slug, '__sections' => $sections])->render());
+        } catch (Throwable $fault) {
+            report($fault);
+
+            return '';
+        }
+        foreach (self::PUSHED as $stack) {
+            $pushed = $apart->yieldPushContent($stack);
+            if ($pushed !== '') {
+                $this->views->startPush($stack, $pushed);
+            }
+        }
+
+        return $drawn;
+    }
+}

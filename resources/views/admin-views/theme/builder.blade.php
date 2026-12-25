@@ -1,8 +1,9 @@
 @extends('layouts.admin.app')
 @use('App\Models\ExperiencePage')
+@use('App\Services\Theme\ShopScreens')
 @use('App\Services\Theme\Studio\ThemeStudioWords')
 @php($studioWords = ThemeStudioWords::all())
-@php($componentWords = ThemeStudioWords::describing($sectionTypes ?? []))
+@php($componentWords = $described ?? [])
 @php($titleOfPage = fn (string $slug): string => in_array($slug, ExperiencePage::SYSTEM_SLUGS, true) ? $studioWords['pages'][$slug] : (collect($pages)->firstWhere('slug', $slug)['title'] ?? $slug))
 
 @section('title', translate('Theme_Builder'))
@@ -83,6 +84,7 @@
                          it is a page they turned off, not a page that stopped existing. --}}
                     <nav class="tb-seg">
                         @foreach ($pages as $availablePage)
+                            @continue($availablePage['kind'] === ShopScreens::ZONE && $availablePage['slug'] !== $page)
                             <a class="{{ $page === $availablePage['slug'] ? 'is-active' : '' }} {{ $availablePage['enabled'] ? '' : 'is-off' }}"
                                title="{{ $availablePage['enabled'] ? '' : translate('this_page_is_turned_off') }}"
                                href="{{ route('admin.theme.builder.index', ['page' => $availablePage['slug'], 'version' => $version->id, 'channel' => $channel]) }}">
@@ -352,10 +354,11 @@
                     </div>
                     <div class="tb-pane__body ts-sections-only" id="tb-structure">
                         @forelse ($structure as $section)
-                            <div class="tb-item {{ $section['is_visible'] ? '' : 'is-hidden' }}"
+                            <div class="tb-item {{ $section['is_visible'] ? '' : 'is-hidden' }} {{ $section['is_locked'] ? 'is-locked' : '' }}"
                                  draggable="{{ $editable ? 'true' : 'false' }}"
                                  data-id="{{ $section['id'] }}"
                                  data-type="{{ $section['type'] }}"
+                                 data-locked="{{ $section['is_locked'] ? 1 : 0 }}"
                                  data-visible="{{ $section['is_visible'] ? 1 : 0 }}"
                                  data-app-safe="{{ empty($section['app_safe']) ? 0 : 1 }}"
                                  data-channels="{{ implode(',', $section['channels'] ?? []) }}"
@@ -367,7 +370,7 @@
                                      The storefront is right to skip those, but until this badge the
                                      builder gave no hint, so the merchant either thought the theme
                                      was broken or thought the section was there. --}}
-                                @if (empty($section['app_safe']))
+                                @if (empty($section['app_safe']) && !$section['is_locked'])
                                     <span class="tb-item__flag tb-item__flag--webonly" title="{{ translate('this_section_renders_on_the_website_only_the_mobile_app_has_no_renderer_for_it') }}"><i class="fi fi-rr-browser"></i></span>
                                 @endif
                                 @if (!empty($section['delivery']['scheduled']))
@@ -395,6 +398,9 @@
                                 @if (count($section['blocks']))
                                     <span class="tb-item__count">{{ count($section['blocks']) }}</span>
                                 @endif
+                                @if ($section['is_locked'])
+                                    <span class="tb-item__flag" title="{{ translate('what_this_page_does_stays_in_its_place_and_cannot_be_removed') }}"><i class="fi fi-rr-lock"></i></span>
+                                @else
                                 <button type="button" class="tb-item__eye" data-action="toggle"
                                         title="{{ translate('show_hide') }}" aria-label="{{ translate('show_hide') }}" {{ $editable ? '' : 'disabled' }}>
                                     <i class="fi {{ $section['is_visible'] ? 'fi-rr-eye' : 'fi-rr-eye-crossed' }}"></i>
@@ -405,9 +411,10 @@
                                         title="{{ translate('delete') }}" aria-label="{{ translate('delete') }}" {{ $editable ? '' : 'disabled' }}>
                                     <i class="fi fi-rr-trash"></i>
                                 </button>
+                                @endif
                             </div>
                         @empty
-                            <p class="tb-empty" id="tb-empty">{{ translate('no_sections_yet_add_your_first_one') }}</p>
+                            <p class="tb-empty" id="tb-empty">{{ translate(ShopScreens::has(slug: $page) ? 'what_you_add_stands_above_or_below_what_this_page_does' : 'no_sections_yet_add_your_first_one') }}</p>
                         @endforelse
                     </div>
                     @if ($editable)

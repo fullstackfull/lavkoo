@@ -1,3 +1,4 @@
+@php($__screen = app(\App\Services\Theme\ShopScreenFrame::class)->of(request: request()))
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ session()->get('direction') ?? 'ltr' }}">
 
@@ -176,7 +177,15 @@
     <span class="loader"></span>
 </div>
 
-@yield('content')
+{!! $__screen['above'] !!}
+@if ($__screen['page'] !== [])
+    <div class="lk-screen"@foreach ($__screen['page'] as $arranged => $value) data-lk-{{ str_replace('page_', '', $arranged) }}="{{ $value }}"@endforeach>
+        @yield('content')
+    </div>
+@else
+    @yield('content')
+@endif
+{!! $__screen['below'] !!}
 
 <span id="message-otp-sent-again" data-text="{{ translate('OTP_has_been_sent_again.') }}"></span>
 <span id="message-wait-for-new-code" data-text="{{ translate('please_wait_for_new_code.') }}"></span>

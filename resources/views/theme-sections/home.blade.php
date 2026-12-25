@@ -14,7 +14,7 @@
     // renders; a custom page passes its own slug and gets the same shell, the same partials and the
     // same data resolution — one renderer, however many pages a merchant makes.
     $__pageSlug = $__pageSlug ?? 'home';
-    $__sections = app(\App\Services\Theme\StorefrontThemeRenderer::class)->sectionsFor($__pageSlug);
+    $__sections = $__sections ?? app(\App\Services\Theme\StorefrontThemeRenderer::class)->sectionsFor($__pageSlug);
     $__look = app(\App\Services\Theme\StorefrontThemeRenderer::class)->publishedGlobalSettings(app(\App\Services\Theme\ThemeManager::class))['experience'] ?? null;
     $__startingPadding = app(\App\Services\Theme\SectionRegistry::class)->commonSchema()['padding_top']['default'];
     $__resolver = app(\App\Services\Theme\SectionDataResolver::class);
@@ -1047,7 +1047,8 @@
 <script>
     "use strict";
     (function () {
-        var root = document.querySelector('.ml-sections');
+        var before = document.currentScript && document.currentScript.previousElementSibling;
+        var root = before && before.classList.contains('ml-sections') ? before : document.querySelector('.ml-sections');
         if (!root) return;
         var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

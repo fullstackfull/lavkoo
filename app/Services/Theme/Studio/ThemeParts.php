@@ -7,6 +7,7 @@ use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\AuditLogger;
 use App\Services\Theme\SectionRegistry;
+use App\Services\Theme\ShopScreens;
 use App\Services\Theme\StorefrontThemeResolver;
 use App\Services\Theme\ThemeBuilderService;
 use App\Services\Theme\ThemePortabilityService;
@@ -49,7 +50,7 @@ final class ThemeParts
      */
     public function take(ThemeVersion $version, string $page, array $sectionIds = []): array
     {
-        $sections = ThemeSection::query()->with('blocks')->where('theme_version_id', $version->id)->where('page', $page)
+        $sections = ThemeSection::query()->with('blocks')->where('theme_version_id', $version->id)->where('page', $page)->where('type', '!=', ShopScreens::THE_PAGE)
             ->when($sectionIds !== [], static fn ($query) => $query->whereIn('id', $sectionIds))
             ->orderBy('sort_order')->limit(self::MOST_SECTIONS)->get();
 
@@ -109,6 +110,7 @@ final class ThemeParts
         [$fitting, $others] = collect($sections)->partition(fn (array $section): bool => $this->fits(type: $section['type'] ?? null, page: $page))->all();
 
         $placed = DB::transaction(function () use ($version, $page, $fitting, $after, $isReplacing, $ofAnotherMarket): array {
+            $this->builder->keepThePageItselfOn(version: $version, page: $page);
             $there = ThemeSection::query()->where('theme_version_id', $version->id)->where('page', $page)->orderBy('sort_order')->pluck('id')->all();
             $placed = $this->portability->place(version: $version, sections: $fitting->map(fn (array $section): array => $this->ownCopyOf(section: $section, page: $page, ofAnotherMarket: $ofAnotherMarket))->values()->all());
 
@@ -132,6 +134,10 @@ final class ThemeParts
 
     private function fits(mixed $type, string $page): bool
     {
+        if (ShopScreens::has(slug: $page)) {
+            return is_string($type) && ShopScreens::takes(slug: $page, type: $type);
+        }
+
         $pages = is_string($type) && $this->registry->has($type) ? $this->registry->types()[$type]['pages'] : [];
 
         return in_array($page, $pages, true) || (in_array('home', $pages, true) && !in_array($page, ['header', 'footer'], true));

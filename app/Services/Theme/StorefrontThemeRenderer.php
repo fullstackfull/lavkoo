@@ -445,6 +445,7 @@ class StorefrontThemeRenderer
         } catch (\Throwable) {
             // The built-ins still flush.
         }
+        $pages = [...$pages, ...ShopScreens::slugs()];
 
         $keysOf = static fn (string $key): array => $storefronts === null ? StorefrontContext::keysForEveryStorefront($key) : StorefrontContext::keysForStorefronts(countries: $storefronts, key: $key);
 

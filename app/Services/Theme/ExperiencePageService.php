@@ -171,7 +171,7 @@ class ExperiencePageService
 
         $slug = $this->normaliseSlug($slug ?: $title);
 
-        if ($slug === null || $this->find($theme->id, $slug) !== null) {
+        if ($slug === null || ShopScreens::has(slug: $slug) || $this->find($theme->id, $slug) !== null) {
             return null;
         }
 
