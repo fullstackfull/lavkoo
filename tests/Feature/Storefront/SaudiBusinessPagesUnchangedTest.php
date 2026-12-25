@@ -2,8 +2,11 @@
 
 namespace Tests\Feature\Storefront;
 
+use App\Models\BusinessPage;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsStorefrontLegalPages;
 use Tests\Support\RestoresLanguageFiles;
@@ -131,12 +134,28 @@ class SaudiBusinessPagesUnchangedTest extends TestCase
 
         $this->assertSame(
             '<!doctype html> <html lang="en" dir="ltr"> <head><title>Terms And Conditions</title></head> <body> <div class="container for-container">'
-            . ' <div class="business-pages-banner-section mt-4 " data-bg-img="' . url('/assets/front-end/img/placeholder/business-page.png') . '">'
+            . ' <div class="business-pages-banner-section mt-4 " >'
             . ' <div class="container"> <h1 class="text-center text-capitalize font-semi-bold fs-24">Terms And Conditions</h1> </div> </div>'
             . ' <div class="card my-4"> <div class="card-body"> <div class="for-padding"> <p>Saudi terms-and-conditions text</p> </div> </div> </div>'
             . ' </div> </body> </html>',
             preg_replace('/\s+/', ' ', trim($response->getContent())),
         );
+    }
+
+    /** A page without a picture of its own no longer wears the stock one; the picture an administrator gave it stays where it was. */
+    public function test_a_business_page_shows_the_picture_it_was_given(): void
+    {
+        Storage::fake('public')->put('business-pages/terms.webp', 'picture');
+        DB::table('attachments')->insert([
+            'attachable_type' => BusinessPage::class,
+            'attachable_id' => BusinessPage::where('slug', 'terms-and-conditions')->value('id'),
+            'file_type' => 'banner',
+            'file_name' => 'terms.webp',
+            'storage_disk' => 'public',
+        ]);
+        Cache::flush();
+
+        $this->assertMatchesRegularExpression('#business-pages-banner-section[^>]*data-bg-img="[^"]*business-pages/terms\.webp"#', $this->get('/business-page/terms-and-conditions')->assertOk()->getContent());
     }
 
     #[DataProvider('requestsOfTheDefaultStorefront')]

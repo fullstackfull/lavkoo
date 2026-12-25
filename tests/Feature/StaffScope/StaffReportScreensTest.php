@@ -427,7 +427,9 @@ class StaffReportScreensTest extends TestCase
     {
         $dashboard = (string) file_get_contents(resource_path('views/admin-views/system/dashboard.blade.php'));
 
-        $this->assertMatchesRegularExpression("/@if\\(empty\\(\\\$data\\['wallet_figures_hidden'\\]\\)\\)\\s*<div class=\"card mb-3 remove-card-shadow\">(?:(?!@endif).)*_dashboard-wallet-stats/s", $dashboard);
+        $this->assertMatchesRegularExpression("/@if\\(empty\\(\\\$data\\['wallet_figures_hidden'\\]\\)\\)(?:(?!@endif|@else).)*_dashboard-wallet-stats/s", $dashboard);
+        $this->assertSame(1, substr_count($dashboard, '_dashboard-wallet-stats'), 'the card stands on the page once, inside that condition');
+        $this->assertStringNotContainsString('Admin_Wallet', $dashboard, 'and its title is part of the card, so it goes with it');
     }
 
     public function test_the_report_of_the_wallets_of_the_vendors_is_unavailable_to_a_restricted_employee_and_the_same_for_one_that_does_not_exist(): void

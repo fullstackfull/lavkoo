@@ -31,8 +31,8 @@
          the sidebar. Without this the home section is hard-shown until
          vendor-v2.js's DOMContentLoaded boot runs hydrateActive() — that
          gap is the visible "Dashboard flicker" on every navigation.
-         Reads the rendered hrefs (same source-of-truth vendor-v2.js uses
-         for pickActiveSectionFromURL), so URL changes flow through with
+         Reads the rendered hrefs and keeps the last section that has the
+         page, as pickActiveSectionFromURL in vendor-v2.js does, so URL changes flow through with
          no separate pattern map to maintain. --}}
     <script>
     (function () {
@@ -52,7 +52,6 @@
                     break;
                 }
             }
-            if (match) break;
         }
         if (!match) return;
         for (var k = 0; k < sections.length; k++) {

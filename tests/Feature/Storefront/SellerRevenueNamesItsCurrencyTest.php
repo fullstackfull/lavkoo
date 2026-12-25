@@ -397,7 +397,7 @@ class SellerRevenueNamesItsCurrencyTest extends TestCase
         $card = $this->theRevenueCard();
 
         $this->assertStringContainsString('1,000SR', $card, 'the month\'s own sales, through the money component the card has always used');
-        $this->assertStringContainsString('<div class="text-muted small">SAR</div>', $card, 'and the code of the money it is in');
+        $this->assertStringContainsString('<small>SAR</small>', $card, 'and the code of the money it is in');
         $this->assertStringNotContainsString(translate(SellerMarketTotals::CURRENCIES_DIFFER), $card);
         $this->assertStringContainsString('badge-soft-success', $card, 'the comparison against the month before is still made: 1,000 against 200');
     }
@@ -412,7 +412,7 @@ class SellerRevenueNamesItsCurrencyTest extends TestCase
         $card = $this->theRevenueCard();
 
         $this->assertStringContainsString('13.166KD', $card);
-        $this->assertStringContainsString('<div class="text-muted small">KWD</div>', $card);
+        $this->assertStringContainsString('<small>KWD</small>', $card);
         $this->assertStringNotContainsString('SR', $card, 'and nothing of it is a riyal');
     }
 
