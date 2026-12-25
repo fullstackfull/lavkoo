@@ -30,6 +30,8 @@ body.lk .search_button { position: absolute; inset-inline: auto 4px !important; 
 body.lk .search_button .input-group-text { justify-content: center; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: inherit; font-size: 17px; }
 body.lk .search_button i, body.lk .search_button .input-group-text i.text-absolute-white { color: inherit !important; }
 body.lk .search_form { position: relative; }
+body.lk .search-bar-input::-webkit-search-cancel-button { filter: grayscale(1); }
+@media (max-width: 991.98px) { body.lk .search_form input.search-bar-input.form-control { padding-inline-end: 18px !important; } }
 body.lk .search-card { margin-top: 10px; border: var(--lk-hairline); border-radius: var(--lk-r-card) !important; box-shadow: var(--lk-shadow-2) !important; overflow: hidden; }
 
 body.lk .navbar-toolbar { gap: 4px; }
