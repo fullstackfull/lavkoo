@@ -98,6 +98,19 @@ class EachComponentIsLookedAtAloneTest extends TestCase
         $this->assertNull(app(ComponentSamples::class)->requested(request: Request::create('/', 'GET', ['component' => 'nothing']), page: 'home'));
     }
 
+    public function test_a_component_that_stands_in_the_footer_too_is_looked_at_there_when_that_is_asked_for(): void
+    {
+        $samples = app(ComponentSamples::class);
+        $asked = static fn (string $type, string $place, string $page): array => array_column($samples->requested(
+            request: Request::create('/', 'GET', ['component' => $type, ComponentSamples::PLACE => $place]), page: $page,
+        ) ?? [], 'type');
+
+        $this->assertSame(['newsletter'], $asked('newsletter', 'footer', 'footer'));
+        $this->assertSame(['spacer'], $asked('newsletter', 'footer', 'home'));
+        $this->assertSame(['newsletter'], $asked('newsletter', 'nowhere', 'home'));
+        $this->assertSame(['faq'], $asked('faq', 'footer', 'home'));
+    }
+
     /** @return array<int, array<string, mixed>> */
     private function asked(string $type, array $query = []): array
     {

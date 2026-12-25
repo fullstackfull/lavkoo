@@ -52,6 +52,13 @@
     .tb-footer .tb-news-form input::placeholder{ color:rgba(255,255,255,.55); }
     .tb-footer .tb-news-form button{ border:0; border-radius:100px; padding:.7rem 1.5rem; font-weight:700;
         background:var(--web-primary, #673ab7); color:#fff; }
+    .tb-footer .tb-news--inline{ justify-content:space-between; }
+    .tb-footer .tb-news--inline > *{ flex:0 1 auto; width:auto; }
+    .tb-footer .tb-news--inline .tb-news-form{ min-width:min(420px,80vw); }
+    @media (min-width:768px){ .tb-footer .tb-news--split > :first-child{ flex:0 0 66.66%; max-width:66.66%; } .tb-footer .tb-news--split > :last-child{ flex:0 0 33.33%; max-width:33.33%; } }
+    .tb-footer .tb-news--split h5{ font-size:1.4rem; text-transform:none; letter-spacing:0; }
+    .tb-footer .tb-news--split .tb-news-form{ flex-direction:column; }
+    .tb-footer .tb-apps__picture{ display:block; max-width:100%; max-height:120px; margin-bottom:.75rem; border-radius:12px; }
     .tb-footer .tb-footer__bottom{ border-top:1px solid rgba(255,255,255,.08); padding-block:1rem; font-size:.85rem; }
     .tb-footer .tb-apps img{ max-height:44px; }
 </style>
@@ -131,6 +138,7 @@
                                             @break
 
                                         @case('apps')
+                                            @if (!empty($b['image']))<img class="tb-apps__picture" src="{{ $b['image'] }}" alt="" loading="lazy">@endif
                                             <div class="d-flex flex-wrap gap-2 tb-apps">
                                                 @if (!empty($b['google_play']))
                                                     <a href="{{ $b['google_play'] }}" target="_blank" rel="noopener">
@@ -151,7 +159,7 @@
                         @break
 
                     @case('newsletter')
-                        <div class="row align-items-center g-3">
+                        <div class="row align-items-center g-3 tb-news--{{ $s['style'] ?? 'panel' }}">
                             <div class="col-md-6">
                                 <h5 class="mb-1">{{ $s['title'] ?: translate('newsletter') }}</h5>
                                 <div class="mobile-fs-12">{{ $s['subtitle'] ?: translate('subscribe_to_our_new_channel_to_get_latest_updates') }}</div>

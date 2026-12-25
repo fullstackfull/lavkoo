@@ -436,11 +436,11 @@
                         <span id="tb-inspector-title">{{ translate('settings') }}</span>
                         <input type="search" id="ts-find" class="tb-input" placeholder="{{ translate('find_a_setting') }}" aria-label="{{ translate('find_a_setting') }}">
                     </div>
-                    <div class="tb-tabs ts-sections-only" id="tb-tabs" hidden>
-                        <button type="button" data-tab="content" class="is-active">{{ translate('content') }}</button>
-                        <button type="button" data-tab="design">{{ translate('design') }}</button>
-                        <button type="button" data-tab="motion">{{ translate('motion') }}</button>
-                        <button type="button" data-tab="visibility">{{ translate('visibility') }}</button>
+                    <div class="tb-tabs ts-sections-only" id="tb-tabs" role="tablist" aria-label="{{ translate('settings') }}" hidden>
+                        <button type="button" role="tab" aria-selected="true" aria-controls="tb-inspector" data-tab="content" class="is-active">{{ translate('content') }}</button>
+                        <button type="button" role="tab" aria-selected="false" aria-controls="tb-inspector" data-tab="design">{{ translate('design') }}</button>
+                        <button type="button" role="tab" aria-selected="false" aria-controls="tb-inspector" data-tab="motion">{{ translate('motion') }}</button>
+                        <button type="button" role="tab" aria-selected="false" aria-controls="tb-inspector" data-tab="visibility">{{ translate('visibility') }}</button>
                     </div>
                     <div class="tb-pane__body ts-sections-only">
                         <div id="tb-inspector">
@@ -471,9 +471,9 @@
 
             {{-- add-section picker --}}
             <div class="tb-overlay" id="tb-picker">
-                <div class="tb-dialog">
+                <div class="tb-dialog" role="dialog" aria-modal="true" aria-labelledby="tb-picker-title">
                     <div class="tb-dialog__head">
-                        <span class="tb-dialog__title">{{ translate('add_a_section') }}</span>
+                        <span class="tb-dialog__title" id="tb-picker-title">{{ translate('add_a_section') }}</span>
                         <button type="button" class="tb-icon-btn" data-close aria-label="{{ translate('close') }}"><i class="fi fi-rr-cross-small"></i></button>
                     </div>
                     <div class="ts-shelves" role="tablist" aria-label="{{ translate('add_a_section') }}">

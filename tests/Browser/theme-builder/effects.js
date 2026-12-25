@@ -1,11 +1,11 @@
 /*
  * Every setting of every component, one value at a time, laid beside the same component without it: does a shopper see a difference?
  *
- *   node tests/Browser/theme-builder/effects.js desktop|tablet|mobile|dark|app|motion|arrangements [component,component]
+ *   node tests/Browser/theme-builder/effects.js desktop|tablet|mobile|dark|app|motion|arrangements|footer [component,component]
  *
  * Two untouched copies stand on each page, and whatever differs between those two is noise, not an effect.
  */
-const { BASE, facts, haveLookedAt, read, schema, signIn, write } = require('./lib');
+const { BASE, facts, haveLookedAt, picturesAreIn, read, schema, signIn, write } = require('./lib');
 
 const pass = process.argv[2] || 'desktop';
 const only = (process.argv[3] || '').split(',').filter(Boolean);
@@ -18,8 +18,10 @@ const PASSES = {
     motion: { width: 1280, suffixes: [''], motion: true },
     // Every own setting again in each arrangement the component offers: one that does nothing in an arrangement must not be shown in it.
     arrangements: { width: 1280, suffixes: [''], arranged: true },
+    // A component of the pages that may stand in the footer as well is drawn by the footer there.
+    footer: { width: 1280, suffixes: [''], footer: true },
 };
-const { width, suffixes, dark, app, motion, arranged } = PASSES[pass];
+const { width, suffixes, dark, app, motion, arranged, footer } = PASSES[pass];
 const plan = schema();
 const WORDS = 'Probe <i>words</i> 7';
 const PICTURE = '/public/assets/lavkoo/placeholders/tall-forest.webp';
@@ -77,7 +79,7 @@ function trialsOf(section) {
     };
     const through = (fields, wrap, kind) => Object.entries(fields).forEach(([key, field]) => suffixes.forEach((suffix) => {
         if (!suffix && (field.group === 'motion') !== Boolean(motion)) return;
-        if (suffix && !((field.responsive && suffix !== '_dark') || field.versions)) return;
+        if (suffix && !(field.responsive ? suffix !== '_dark' : field.versions && suffix !== '_tablet')) return;
         valuesOf(key, field).slice(0, suffix ? 2 : 20).forEach((value) => ask(key + suffix, field, value, wrap, kind));
     }));
     if (arranged) {
@@ -94,7 +96,7 @@ function trialsOf(section) {
         }));
         return { trials, asked };
     }
-    const offered = Object.fromEntries(section.offered.map((key) => [key, section.own[key] || plan.common[key]]));
+    const offered = Object.fromEntries((footer ? section.inTheFooter : section.offered).map((key) => [key, section.own[key] || plan.common[key]]));
     through(offered, (settings) => (Object.keys(settings).length ? { settings } : {}));
     section.cards.forEach((kind) => through(plan.cards[kind], (settings) => (Object.keys(settings).length ? { cards: { [kind]: settings } } : {}), kind));
     return { trials, asked };
@@ -135,11 +137,13 @@ const watchMotion = () => {
         url.searchParams.set('component', type);
         url.searchParams.set('trials', JSON.stringify(trials));
         if (app) url.searchParams.set('studio_surface', 'customer_app');
+        if (footer) url.searchParams.set('component_place', 'footer');
         return url.toString();
     };
     for (const section of plan.sections) {
         if (only.length ? !only.includes(section.type) : results[section.type]) continue;
         if (app && !section.app?.engine) continue;
+        if (footer && !section.inTheFooter.length) continue;
         const { trials, asked } = trialsOf(section);
         const found = [];
         const shop = await context.newPage();
@@ -171,7 +175,7 @@ const watchMotion = () => {
                         window.scrollTo({ top: 0, behavior: 'instant' }); await pause(60);
                     }
                 });
-            } else await shop.addStyleTag({ content: '*,*::before,*::after{transition:none!important}img{content-visibility:visible}' });
+            } else { await picturesAreIn(shop); await shop.addStyleTag({ content: '*,*::before,*::after{transition:none!important}img{content-visibility:visible}' }); }
             await shop.waitForTimeout(250);
             const seen = [];
             for (let place = 0; place < placed.length; place++) seen.push(await shop.evaluate(motion ? (id) => window.__entrances(id) : facts, -1 - place));

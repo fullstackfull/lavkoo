@@ -53,8 +53,8 @@
 .tb-item.is-dragging { opacity: .45; } .tb-item.is-drop { border-style: dashed; border-color: var(--s-accent); }
 .tb-item__grip { color: var(--s-faint); cursor: grab; display: flex; }
 .tb-item__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tb-item__count { font-size: .68rem; color: var(--s-faint); }
-.tb-item__eye { border: 0; background: transparent; color: var(--s-faint); cursor: pointer; padding: 0 .15rem; display: flex; }
+.tb-item__count { font-size: .7rem; color: var(--s-soft); }
+.tb-item__eye { border: 0; background: transparent; color: var(--s-faint); cursor: pointer; min-width: 1.5rem; min-height: 1.5rem; padding: 0 .15rem; display: flex; align-items: center; justify-content: center; }
 .tb-item__eye:hover { color: var(--s-strong); }
 .tb-item__trash:hover { color: var(--s-bad); }
 .tb-item.is-hidden .tb-item__label { color: var(--s-faint); text-decoration: line-through; }
@@ -81,7 +81,7 @@
 .tb-compat i { color: var(--s-info); margin-top: .15rem; }
 /* A section the chosen channel will not receive: still listed, still editable, visibly
    not part of what that client gets. */
-.tb-seg a.is-off { opacity: .45; text-decoration: line-through; }
+.tb-seg a.is-off { font-style: italic; text-decoration: line-through; }
 .tb-item__reach { display: inline-flex; align-items: center; gap: .2rem; font-size: .62rem;
                   padding: .12rem .3rem; border-radius: .3rem; background: var(--s-on); color: var(--s-good); }
 .tb-item.is-off-channel { opacity: .42; }

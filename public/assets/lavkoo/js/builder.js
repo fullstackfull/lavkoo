@@ -1417,21 +1417,6 @@
             row.draggable = editable;
             row.dataset.id = block.id;
             row.dataset.type = block.type;
-            row.tabIndex = 0;
-            row.setAttribute('role', 'button');
-            row.setAttribute('aria-label', block.label);
-            row.addEventListener('keydown', function (event) {
-                if (event.target !== row) return;
-                if (event.key === 'Enter') { event.preventDefault(); openBlock(block.id); }
-                var step = event.altKey && {ArrowUp: -1, ArrowDown: 1}[event.key];
-                if (!step || !editable) return;
-                event.preventDefault();
-                var other = step > 0 ? row.nextElementSibling : row.previousElementSibling;
-                if (!other) return;
-                if (step > 0) other.after(row); else other.before(row);
-                saveBlockOrder(list).then(function () { var moved = inspector.querySelector('.tb-block[data-id="' + block.id + '"]'); if (moved) moved.focus(); });
-            });
-
             var thumb = document.createElement('div');
             thumb.className = 'tb-block__thumb';
             if (block.image) {
@@ -1446,6 +1431,18 @@
             var label = document.createElement('span');
             label.className = 'tb-block__label';
             label.textContent = block.label;
+            label.tabIndex = 0;
+            label.setAttribute('role', 'button');
+            label.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openBlock(block.id); }
+                var step = event.altKey && {ArrowUp: -1, ArrowDown: 1}[event.key];
+                if (!step || !editable) return;
+                event.preventDefault();
+                var other = step > 0 ? row.nextElementSibling : row.previousElementSibling;
+                if (!other) return;
+                if (step > 0) other.after(row); else other.before(row);
+                saveBlockOrder(list).then(function () { var moved = inspector.querySelector('.tb-block[data-id="' + block.id + '"] .tb-block__label'); if (moved) moved.focus(); });
+            });
 
             var eye = document.createElement('button');
             eye.type = 'button';
@@ -2044,7 +2041,7 @@
         flushAutosave();
         finder.value = '';
         state.tab = button.dataset.tab;
-        tabsBar.querySelectorAll('button').forEach(function (other) { other.classList.toggle('is-active', other === button); });
+        tabsBar.querySelectorAll('button').forEach(function (other) { other.classList.toggle('is-active', other === button); other.setAttribute('aria-selected', String(other === button)); });
         renderInspector();
     });
 
@@ -2072,9 +2069,39 @@
         });
     });
 
+    // Whoever works by keyboard stays inside an open dialog, and comes back to where it was opened from.
+    var cameFrom = null;
+    document.addEventListener('focusin', function (event) { if (!event.target.closest('.tb-overlay')) cameFrom = event.target; });
+    document.querySelectorAll('.tb-overlay').forEach(function (overlay) {
+        var wasOpen = false;
+        new MutationObserver(function () {
+            var isOpen = overlay.classList.contains('is-open');
+            if (wasOpen && !isOpen && cameFrom && cameFrom.isConnected && (document.activeElement === document.body || overlay.contains(document.activeElement))) cameFrom.focus();
+            wasOpen = isOpen;
+        }).observe(overlay, {attributes: true, attributeFilter: ['class']});
+    });
     document.addEventListener('keydown', function (event) {
-        if (event.key !== 'Escape') return;
-        document.querySelectorAll('.tb-overlay.is-open').forEach(function (overlay) { overlay.classList.remove('is-open'); });
+        var open = document.querySelectorAll('.tb-overlay.is-open');
+        if (event.key === 'Escape') open.forEach(function (overlay) { overlay.classList.remove('is-open'); });
+        if (event.key !== 'Tab' || !open.length || document.querySelector('dialog[open]')) return;
+        var stops = Array.prototype.filter.call(open[open.length - 1].querySelectorAll('a[href], button, input, select, textarea, [tabindex="0"]'), function (stop) { return !stop.disabled && stop.offsetParent; });
+        var edge = event.shiftKey ? stops[0] : stops[stops.length - 1];
+        if (!stops.length || (document.activeElement !== edge && open[open.length - 1].contains(document.activeElement))) return;
+        event.preventDefault();
+        (event.shiftKey ? stops[stops.length - 1] : stops[0]).focus();
+    });
+
+    // The arrows walk along a row of tabs, in the direction the row is read.
+    document.addEventListener('keydown', function (event) {
+        var row = event.target.closest('[role="tablist"]');
+        var step = {ArrowRight: 1, ArrowLeft: -1}[event.key];
+        if (!row || !step || event.altKey) return;
+        var tabs = Array.prototype.filter.call(row.querySelectorAll('[role="tab"]'), function (tab) { return !tab.disabled && tab.offsetParent; });
+        var next = tabs[(tabs.indexOf(event.target.closest('[role="tab"]')) + (getComputedStyle(row).direction === 'rtl' ? -step : step) + tabs.length) % tabs.length];
+        if (!next) return;
+        event.preventDefault();
+        next.focus();
+        next.click();
     });
 
     // What Theme Studio's own script asks of this one: the same transport, the same preview and the same selection.

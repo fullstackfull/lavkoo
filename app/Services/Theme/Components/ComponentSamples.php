@@ -21,6 +21,9 @@ final class ComponentSamples
     /** The component a previewed page draws alone, and what is tried on it. */
     public const QUERY = 'component';
 
+    /** Which of the places a component may stand in it is looked at in; the first of them where none is named. */
+    public const PLACE = 'component_place';
+
     /** How many arrangements of one component a page draws at most. */
     private const MOST_TRIALS = 120;
 
@@ -49,7 +52,8 @@ final class ComponentSamples
             return null;
         }
         $zones = $this->registry->types()[$type]['pages'];
-        if ($page !== $zones[0]) {
+        $place = in_array($request->query(self::PLACE), $zones, true) ? $request->query(self::PLACE) : $zones[0];
+        if ($page !== $place) {
             return $page === 'home' ? [$this->section(type: 'spacer', settings: ['height' => 260])] : null;
         }
         $tried = is_array($request->query('try')) ? $request->query('try') : [];

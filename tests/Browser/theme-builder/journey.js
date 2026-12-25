@@ -41,7 +41,7 @@ const openTab = async (tab) => { await page.click(`#tb-tabs [data-tab="${tab}"]`
 /* Another value than the one that is there, inside the field's rules. */
 function another(key, field, now) {
     switch (field.type) {
-        case 'select': case 'source': { if (key === 'section_motion') return now === 'rise' ? 'wipe' : 'rise'; const rest = field.options.filter((option) => option !== now && !(['section_motion', 'frame'].includes(key) && ['theme', 'none'].includes(option))); return key === 'when_over' ? 'message' : key === 'source' ? 'best_selling' : rest[0]; }
+        case 'select': case 'source': { if (key === 'section_motion') return now === 'rise' ? 'wipe' : 'rise'; const rest = field.options.filter((option) => option !== now && !(['section_motion', 'frame'].includes(key) && ['theme', 'none'].includes(option))); return key === 'when_over' ? 'message' : rest.includes('best_selling') ? 'best_selling' : rest[0]; }
         case 'number': {
             if (key === 'min') return 0;
             if (key === 'max') return 900;
@@ -78,10 +78,14 @@ async function set(key, field) {
         await box.locator('.tb-link > input[type="text"]').first().fill('/brands');
         await page.waitForFunction((name) => document.querySelector(`#tb-inspector [data-key="${name}"]`).value !== '', key, { timeout: 15000 });
     } else if (field.type === 'resource') {
-        await box.locator('.tb-picker input[type="search"]').click();
         const found = box.locator('.tb-picker__results button');
-        await found.first().waitFor({ timeout: 30000 });
-        await found.last().click();
+        // A set of products needs more than one to be a set.
+        for (let place = 0; place < (field.multiple ? 3 : 1); place++) {
+            await page.keyboard.press('Tab');
+            await box.locator('.tb-picker input[type="search"]').click();
+            await found.first().waitFor({ timeout: 30000 });
+            await found.nth(Math.max(0, await found.count() - 1 - place)).click();
+        }
     } else { await input.fill(String(value)); await input.press('Tab'); }
     if (['text', 'textarea'].includes(field.type) && !field.plain) {
         const english = page.locator(`#tb-inspector [data-key="${key}_en"]`);
@@ -124,7 +128,8 @@ async function live(section) {
     const steps = {};
     const step = async (name, work) => {
         const began = Date.now();
-        try { const answer = await work(); steps[name] = answer === true ? 'yes' : answer; } catch (error) { steps[name] = `no: ${error.message.split('\n')[0].slice(0, 200)}`; await page.screenshot({ path: `${OUT}/fail-${section.type}-${name}.png` }).catch(() => {}); }
+        // The preview may be loading again just then, which is no answer about the component.
+        try { const answer = await work().catch((error) => { if (/context was destroyed|reading 'getBoundingClientRect'/.test(error.message)) return page.waitForTimeout(2500).then(work); throw error; }); steps[name] = answer === true ? 'yes' : answer; } catch (error) { steps[name] = `no: ${error.message.split('\n')[0].slice(0, 200)}`; await page.screenshot({ path: `${OUT}/fail-${section.type}-${name}.png` }).catch(() => {}); }
         if (process.env.STUDIO_TIMES) console.log(`  ${name}: ${Date.now() - began} ms`);
     };
     const need = (truth, words) => { if (!truth) throw new Error(words); return true; };

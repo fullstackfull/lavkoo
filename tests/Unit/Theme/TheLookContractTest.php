@@ -220,6 +220,33 @@ class TheLookContractTest extends TestCase
         $this->assertSame(['ltr', 'rtl'], $seen);
     }
 
+    /** A control that moves nothing is worse than none, so every name a look is written with has to be read by what draws the pages. */
+    public function test_everything_a_look_says_is_read_by_what_draws_the_pages(): void
+    {
+        $styles = (string) file_get_contents(public_path('assets/lavkoo/css/signature.css'));
+        $script = (string) file_get_contents(resource_path('assets/lavkoo/signature.js'));
+        $groups = ExperienceContract::groups();
+        $isStyled = static fn (string $attribute, string $value, string $how = '='): bool => preg_match("/\\[{$attribute}{$how}\"?{$value}\"?\\]/", $styles) === 1;
+        preg_match_all('/(--lk-[a-z0-9-]+):/', ExperienceStyles::css((new ExperienceResolver())->resolve(own: [])), $written);
+
+        // The tint reaches the panes mixed into --lk-glass, and one arrangement of each part is the one drawn without a rule of its own.
+        $unread = array_filter(array_diff(array_unique($written[1]), ['--lk-glass-tint']), static fn (string $name): bool => preg_match("/var\\({$name}[,)]/", $styles . $script) !== 1);
+        foreach ($groups['components'] as $component => $field) {
+            $attribute = 'data-lk-' . str_replace('_', '-', $component);
+            $plain = array_filter($field['options'], static fn (string $variant): bool => !$isStyled($attribute, $variant));
+            array_push($unread, ...(count($plain) > 1 ? [$attribute] : []));
+        }
+        foreach (array_keys(array_filter($groups['glass'], static fn (array $field): bool => in_array('glass', $field['options'] ?? [], true))) as $pane) {
+            array_push($unread, ...($isStyled('data-lk-glass', $pane, '~=') ? [] : ["glass.{$pane}"]));
+        }
+        foreach (array_keys(array_filter($groups['motion'], static fn (array $field): bool => $field['type'] === 'boolean')) as $movement) {
+            $isScripted = preg_match("/(can|moves\\.has)\\(\"{$movement}\"\\)/", $script) === 1;
+            array_push($unread, ...($isScripted || $isStyled('data-lk-moves', $movement, '~=') ? [] : ["motion.{$movement}"]));
+        }
+
+        $this->assertSame([], array_values($unread));
+    }
+
     public function test_what_the_browser_receives_is_what_the_sources_say(): void
     {
         foreach (['js/signature.js', 'js/studio.js', 'js/builder.js', 'js/media.js', 'js/workshop.js', 'js/playground.js', 'css/studio.css', 'css/builder.css'] as $file) {
