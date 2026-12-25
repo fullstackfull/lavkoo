@@ -702,7 +702,7 @@ the studio's settings. Compared with this same tool, no other page of either pan
 | Partials: robotsMetaContentData | `web-views/partials/_robotsMetaContentData` | part of another page | - | shows only | same address, same page | the guard |
 | Partials: search result | `web-views/partials/_search-result` | part of another page | - | shows only | same address, same page | the guard |
 | All Brands | `web-views/products/brands` | part of another page | - | 1 fields; 2 links | same address, same page | the guard |
-| All Categories | `web-views/products/categories` | `categories` | - | 1 fields; 2 links | same address, same page | the guard, ADatabaseErrorInsideAnAiHelperIsAJsonRefusalTest, AProductIsPricedInItsOwnMoneyOnEveryScreenTest and 36 more |
+| All Categories | `web-views/products/categories` | `categories` | - | 1 fields; 2 links | same address, same page | the guard, ADatabaseErrorInsideAnAiHelperIsAJsonRefusalTest, AProductIsPricedInItsOwnMoneyOnEveryScreenTest and 38 more |
 | Products: details | `web-views/products/details` | part of another page | - | sends `messages`; 10 fields; 10 links; 6 windows | same address, same page | the guard |
 | Flash Deal Products | `web-views/products/flash-deals` | part of another page | - | sends `POST {{ url()->current() }}`; 8 fields; 6 links | same address, same page | the guard |
 | Partials: filter product filter | `web-views/products/partials/_filter-product-filter` | part of another page | - | 1 fields | same address, same page | the guard |

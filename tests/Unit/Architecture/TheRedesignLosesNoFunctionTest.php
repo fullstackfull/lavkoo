@@ -23,7 +23,22 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 {
     /** @var array<string, string> "page :: what is gone" => why, and what does its work now */
     private const GONE_ON_PURPOSE = [
-        'resources/themes/default/web-views/pages/help-topics.blade.php :: opens #collapseTwo{{ $helps[$i][\'id\'] }}' => 'the questions stand in one list instead of two halves, so each opens as #collapseTwo{{ $help[id] }}',
+        'resources/themes/default/web-views/pages/help-topics.blade.php :: opens #collapseTwo{{ $helps[$i][\'id\'] }}' => 'every question still opens its answer; the two columns are one list, so the target is written with $help',
+        'resources/views/admin-views/theme/builder.blade.php :: #tb-file' => 'it stands on the page still; the script that uses it is now media.js, which finds it by its bare name',
+        'resources/views/admin-views/theme/builder.blade.php :: #tb-media' => 'it stands on the page still; the script that uses it is now media.js, which finds it by its bare name',
+        'resources/views/admin-views/theme/builder.blade.php :: #tb-media-grid' => 'it stands on the page still; the script that uses it is now media.js, which finds it by its bare name',
+        'resources/views/admin-views/theme/builder.blade.php :: data-url-media-delete' => 'media.js reads the address from the data of the page (data.urls); the attribute still stands and nothing reads it',
+        'resources/views/admin-views/theme/builder.blade.php :: data-url-media-library' => 'media.js reads the address from the data of the page (data.urls); the attribute still stands and nothing reads it',
+        'resources/views/admin-views/theme/builder.blade.php :: data-url-media-upload' => 'media.js reads the address from the data of the page (data.urls); the attribute still stands and nothing reads it',
+        'resources/views/admin-views/theme/partials/_storefront-field.blade.php :: the whole page' => 'a new theme is made for the storefront chosen at the top of the theme page, so the form does not ask for it a second time',
+        'resources/views/theme-sections/types/banner_strip.blade.php :: address {{ $image ?: $placeholder }}' => 'the picture is drawn by one partial for every section (partials/picture), which also carries the frame, the phone and the dark picture',
+        'resources/views/theme-sections/types/coupon_strip.blade.php :: when $coupon->discount_type === \'percent\'' => 'the condition reads both words a coupon stores for a percentage',
+        'resources/views/theme-sections/types/hero_banner.blade.php :: when $picture = ExperienceStyles::picture(card: $slide, section: $settings)' => 'the picture is drawn by one partial for every section (partials/picture), which also carries the frame, the phone and the dark picture',
+        'resources/views/theme-sections/types/split_banner.blade.php :: .ml-split' => 'signature.js marks what enters by [data-lk-enter]; the class still stands on the panel',
+        'resources/views/theme-sections/types/split_banner.blade.php :: when $picture = ExperienceStyles::picture(card: $card, section: $settings)' => 'the picture is drawn by one partial for every section (partials/picture), which also carries the frame, the phone and the dark picture',
+        'resources/views/theme-sections/types/store_banner.blade.php :: .ml-split' => 'signature.js marks what enters by [data-lk-enter]; the class still stands on the panel',
+        'resources/views/theme-sections/types/store_banner.blade.php :: address {{ $image ?: $placeholder }}' => 'the picture is drawn by one partial for every section (partials/picture), which also carries the frame, the phone and the dark picture',
+        'resources/views/theme-sections/types/store_banner.blade.php :: when $picture = ExperienceStyles::picture(card: $slide, section: $settings)' => 'the picture is drawn by one partial for every section (partials/picture), which also carries the frame, the phone and the dark picture',
         'resources/views/admin-views/report/admin-earning.blade.php :: data-color' => 'the colours of the legend come from the stylesheet, so they follow light and dark',
         'resources/views/admin-views/report/order-index.blade.php :: data-color' => 'the colours of the legend come from the stylesheet, so they follow light and dark',
         'resources/views/admin-views/report/seller-earning.blade.php :: data-color' => 'the colours of the legend come from the stylesheet, so they follow light and dark',

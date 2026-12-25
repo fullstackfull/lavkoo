@@ -1,4 +1,3 @@
-```blade
 @extends('layouts.admin.app')
 
 @section('title', translate('Meta_App_Tracking'))
@@ -257,4 +256,3 @@
     }
 </script>
 @endsection
-```

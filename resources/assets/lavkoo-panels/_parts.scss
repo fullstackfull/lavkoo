@@ -281,3 +281,12 @@ body.v2-active .v2-main :is(.bg-FFF9F0, .bg-F0FFF3) h2 { color: var(--p-text) !i
 }
 body.v2-active .v2-main code:not([class*="hl"]) { color: var(--p-accent-ink, var(--p-text)); }
 body .mon-status__score { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 4px; small { grid-column: 1 / -1; } }
+body.v2-active .ab-nav { background: var(--p-surface); border-color: var(--p-line); border-radius: var(--p-r);
+  nav a { color: var(--p-text-2); min-height: 36px; border-radius: 999px; }
+  nav a:hover { background: var(--p-surface-2); }
+  nav a.is-active { background: var(--p-tint); color: var(--p-text); }
+}
+
+// A link that is the way into a row is as tall as a finger on a phone.
+@media (max-width: 767px) { body.v2-active .v2-main :is(.k-table, .table) td > a:not(.btn):not(:has(img)):not(.d-flex) { display: inline-flex; align-items: center; min-height: 44px; } }
+body.v2-active .v2-main :is(label, div):has(> .drop-label) { background-color: var(--p-surface-2) !important; border-color: var(--p-line-strong) !important; }
