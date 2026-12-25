@@ -46,7 +46,7 @@
                     </div>
                 </div>
             @empty
-                <p class="text-muted py-3 mb-0">{{ translate('No_data_found') }}</p>
+                <p class="text-muted py-3 mb-0">{{ translate('no_Data_Found') }}</p>
             @endforelse
         </div>
     </div>
