@@ -275,3 +275,10 @@ body.lk .__account-address .card { overflow: hidden; }
 body.lk .donate-now li :is(label, input) { border-radius: 12px !important; }
 body.lk .coupon-code-form .form-control { align-items: center; height: auto; min-height: 48px; .svg { margin: 0 !important; } }
 @media (min-width: 992px) { body.lk section:has(.checkout-steps-custom) ~ .order-summery-aside { padding-top: 30px !important; } }
+
+/* The state of an order is read before anything else on its row, so its words keep to the inks that pass on their own tint. */
+@each $kind, $ink in (primary: text, info: text, success: success, warning: warning, danger: error) {
+  body.lk .badge-soft-#{$kind} { background-color: color-mix(in srgb, var(--lk-#{if($ink == text, primary, $ink)}) 12%, var(--lk-surface)) !important; color: var(--lk-#{$ink}) !important; }
+}
+body.lk .font-nameA { color: var(--lk-text) !important; }
+body.lk .donate-now li input[type="radio"]:checked + label { background: var(--lk-primary) !important; color: var(--lk-on-primary) !important; }

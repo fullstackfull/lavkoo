@@ -34,7 +34,7 @@
                         <div class="d-flex justify-content-end mb-2 mb-sm-0 d-sm-none">
                             <div class="position-relative">
                                 <button type="button"
-                                        class="border-0 bg-transparent p-0 how-to-use-info-button rounded-circle lh-1">
+                                        aria-label="{{ translate('how_to_use') }}" class="border-0 bg-transparent p-0 how-to-use-info-button rounded-circle lh-1">
                                     <img src="{{theme_asset(path: 'public/assets/front-end/img/icons/icon-i.png')}}"
                                          alt=""
                                          width="18">

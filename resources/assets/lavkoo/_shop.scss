@@ -203,7 +203,7 @@ body.lk .lk-way {
   .is-done .lk-i { border-color: var(--lk-primary); color: var(--lk-primary); }
   .is-here { font-weight: 700; .lk-i { border-color: var(--lk-primary); background: var(--lk-primary); color: var(--lk-on-primary); } }
 }
-@media (max-width: 575.98px) { body.lk .lk-way { li { font-size: 11.5px; } li:not(.is-here) span { opacity: .85; } } }
+@media (max-width: 575.98px) { body.lk .lk-way { li { font-size: 11.5px; } } }
 
 // The list of orders: one row for one order, with what can be done with it in sight
 body.lk .user-profile-container .card.customer-profile-orders:has(.lk-order-row) { border: 0 !important; background: none !important; box-shadow: none !important; > .card-body { padding: 0 !important; } }

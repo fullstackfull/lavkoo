@@ -86,7 +86,7 @@
                             <div class="form-group col-md-6 {{ $zipFieldStatus ? '' : 'd-none' }}"{{ $otherRow }}>
                                 <label for="zip_code">{{translate('zip_code')}}</label>
                                 @if($zip_restrict_status)
-                                    <select name="zip" class="form-control selectpicker" data-live-search="true" id="" required>
+                                    <select name="zip" class="form-control selectpicker" data-live-search="true" id="zip_code" required>
                                         @foreach($delivery_zipcodes as $zip)
                                             <option value="{{ $zip->zipcode }}" {{ $zip->zipcode == $shippingAddress->zip? 'selected' : ''}}>{{ $zip->zipcode }}</option>
                                         @endforeach
@@ -98,8 +98,8 @@
                         </div>
                         <div class="form-row">
                             <div class="form-group col-md-12">
-                                <label for="city">{{translate('country')}}</label>
-                                <select name="country" class="form-control selectpicker" data-live-search="true" id="" required>
+                                <label for="address-country">{{translate('country')}}</label>
+                                <select name="country" class="form-control selectpicker" data-live-search="true" id="address-country" required>
                                     @if($country_restrict_status)
                                         @foreach($delivery_countries as $country)
                                             <option value="{{$country['name']}}" {{ $country['name'] == $shippingAddress->country || ($savedInSaudiArabia && $country['code'] === 'SA') ? 'selected' : ''}}>{{$country['name']}}</option>
@@ -134,7 +134,7 @@
                         <div class="form-row">
                             <div class=" col-md-12">
                                 <div class="form-group mb-1">
-                                    <label for="own_address">{{ $unified_address ? translate('address_street_details') : translate('address') }}</label>
+                                    <label for="address">{{ $unified_address ? translate('address_street_details') : translate('address') }}</label>
                                     <textarea class="form-control" id="address"
                                               type="text"  name="address" required>{{$shippingAddress->address}}</textarea>
                                     <span class="fs-14 text-danger font-semi-bold opacity-0 map-address-alert">
