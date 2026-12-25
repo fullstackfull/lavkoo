@@ -15,18 +15,15 @@
     <title>@yield('title', translate('seller_center'))</title>
     <link rel="shortcut icon" href="{{ getStorageImages(path: getWebConfig(name: 'company_fav_icon'), type: 'backend-logo') }}">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    {{-- Inter for Latin, Cairo for Arabic — the same scale in both (handoff 03 §5, 10 B4). --}}
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Cairo:wght@400;500;600&display=swap" rel="stylesheet">
-
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/seller-center/css/tokens.css') }}">
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/seller-center/css/sc.css') }}">
+    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/css/seller-center.css') }}">
+    {{-- The light or dark chosen in the vendor panel, known before the first paint. --}}
+    <script>(function(){try{document.documentElement.setAttribute('data-k-theme',localStorage.getItem('6v_vendor_v2_theme')==='"dark"'?'dark':'light');}catch(e){}})();</script>
     @stack('css')
 </head>
 {{-- `dir`, `lang` and the density are set once on the app root and read by every rule below. --}}
-<body class="sc" lang="{{ $scLocale }}" dir="{{ $scDirection }}" data-density="{{ $scDensity }}"
-      @if ($scLocale === 'ar') style="--font-heading:'Cairo',system-ui,sans-serif;--font-body:'Cairo',system-ui,sans-serif" @endif>
+<body class="sc" lang="{{ $scLocale }}" dir="{{ $scDirection }}" data-density="{{ $scDensity }}">
 
 @include('layouts.seller.partials._topbar')
 
