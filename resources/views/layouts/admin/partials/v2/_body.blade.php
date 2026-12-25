@@ -52,7 +52,6 @@
                     break;
                 }
             }
-            if (match) break;
         }
         if (!match) return;
         for (var k = 0; k < sections.length; k++) {
