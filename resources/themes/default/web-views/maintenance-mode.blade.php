@@ -8,14 +8,15 @@
     <link rel="apple-touch-icon" sizes="180x180" href="{{ $web_config['fav_icon']['path'] ?? ''}}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ $web_config['fav_icon']['path'] ?? '' }}">
     <link rel="stylesheet" media="screen" href="{{theme_asset(path: 'public/assets/front-end/css/theme.css')}}">
+    @include('errors.partials.look')
 </head>
 
 <body>
 
-<div class="container">
+<div class="container full-height">
     <div class="min-vh-100 row justify-content-between align-items-center maintenance-mode-container">
         <div class="col-12">
-            <div class="text-center">
+            <div class="text-center text-primary">
                 <img class="object-fit-contain height-300px" src="{{ theme_asset(path: 'public/assets/front-end/img/maintenance-mode-icon.png') }}" alt="{{ translate('maintenance') }}">
             </div>
             <div class="text-center mt-2 mt-lg-3">
@@ -54,16 +55,16 @@
             <div class="text-center my-5">
 
                 @if($maintenanceMessages['business_number'] == 1 && $maintenanceMessages['business_email'] == 1)
-                    <p class="info">{{ translate('Any_query') }}? {{ translate('Feel_free_to_call_or_mail_Us.') }}</p>
+                    <p class="info">{{ translate('Any_query') }}<br>{{ translate('Feel_free_to_call_or_mail_Us.') }}</p>
                 @elseif($maintenanceMessages['business_number'] == 1)
-                    <p class="info">{{ translate('Any_query') }}? {{ translate('Feel_free_to_call_Us.') }}</p>
+                    <p class="info">{{ translate('Any_query') }}<br>{{ translate('Feel_free_to_call_Us.') }}</p>
                 @elseif($maintenanceMessages['business_email'] == 1)
-                    <p class="info">{{ translate('Any_query') }}? {{ translate('Feel_free_to_mail_Us.') }}</p>
+                    <p class="info">{{ translate('Any_query') }}<br>{{ translate('Feel_free_to_mail_Us.') }}</p>
                 @endif
 
                 @if($maintenanceMessages['business_number'] == 1)
                     <div>
-                        <a href="tel:{{ getWebConfig(name: 'company_phone')}}">{{ getWebConfig(name: 'company_phone') }}</a>
+                        <a href="tel:{{ getWebConfig(name: 'company_phone')}}"><bdi dir="ltr">{{ getWebConfig(name: 'company_phone') }}</bdi></a>
                     </div>
                 @endif
 
