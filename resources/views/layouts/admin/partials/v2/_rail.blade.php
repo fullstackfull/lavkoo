@@ -135,7 +135,7 @@
             <button type="button" class="v2-rail-setup"
                     data-v2-setup-trigger
                     data-label="{{ translate('Setup_Guide') }} · {{ $v2SetupRail['completePercent'] ?? 0 }}%"
-                    aria-label="{{ translate('Setup_Guide') }}">
+                    aria-label="{{ translate('Setup_Guide') }} {{ $v2SetupRail['completePercent'] ?? 0 }}%">
                 <img src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/setup_guide.png') }}" alt="">
                 <span class="v2-rail-setup-badge">{{ $v2SetupRail['completePercent'] ?? 0 }}%</span>
             </button>

@@ -181,7 +181,7 @@
         <div class="v2-dropdown">
             <button class="v2-icon-btn" type="button" data-v2-dropdown-toggle
                     data-v2-tooltip="{{ translate('Inbox') }}"
-                    aria-label="{{ translate('Inbox') }}">
+                    aria-label="{{ translate('Inbox') }} {{ $v2VendorMsgTotal > 99 ? '99+' : ($v2VendorMsgTotal ?: '') }}">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M4 5h16a1 1 0 0 1 1 1v12a2 2 0 0 1-2 2H8l-4 3V6a1 1 0 0 1 1-1Z"/>
@@ -226,7 +226,7 @@
         <div class="v2-dropdown">
             <button class="v2-icon-btn" type="button" data-v2-dropdown-toggle
                     data-v2-tooltip="{{ translate('pending_Orders') }}"
-                    aria-label="{{ translate('pending_Orders') }}">
+                    aria-label="{{ translate('pending_Orders') }} {{ $v2VendorPendingCount > 99 ? '99+' : ($v2VendorPendingCount ?: '') }}">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M5 8h14l-1 12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 8Z"/>

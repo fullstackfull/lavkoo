@@ -56,13 +56,13 @@
     <div class="v2-header-right">
         {{-- Search --}}
         <button class="v2-search-btn" id="v2-header-search" type="button"
-                data-v2-tooltip="{{ translate('Search') }} · ⌘K" aria-label="{{ translate('Search') }}…">
+                data-v2-tooltip="{{ translate('Search') }} · ⌘K" aria-label="{{ translate('Search') }}… ⌘K">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
             </svg>
             <span>{{ translate('Search') }}…</span>
-            <span class="v2-kbd-group" aria-hidden="true"><span class="v2-kbd">⌘</span><span class="v2-kbd">K</span></span>
+            <span class="v2-kbd-group"><span class="v2-kbd">⌘</span><span class="v2-kbd">K</span></span>
         </button>
 
         {{-- Website link --}}
@@ -81,7 +81,7 @@
         @if (Helpers::module_permission_check('orders'))
             <div class="v2-dropdown">
                 <button class="v2-icon-btn" type="button" data-v2-dropdown-toggle
-                        data-v2-tooltip="{{ translate('pending_Orders') }}" aria-label="{{ translate('pending_Orders') }}">
+                        data-v2-tooltip="{{ translate('pending_Orders') }}" aria-label="{{ translate('pending_Orders') }} {{ $v2PendingOrderCount > 99 ? '99+' : ($v2PendingOrderCount ?: '') }}">
                     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M5 8h14l-1 12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 8Z"/>
@@ -184,7 +184,7 @@
         {{-- Messages --}}
         @if (Helpers::module_permission_check('people'))
             <a class="v2-icon-btn" href="{{ route('admin.contact.list') }}"
-               data-v2-tooltip="{{ translate('message') }}" aria-label="{{ translate('message') }}">
+               data-v2-tooltip="{{ translate('message') }}" aria-label="{{ translate('message') }} {{ $v2UnseenMessages > 99 ? '99+' : ($v2UnseenMessages ?: '') }}">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M4 5h16a1 1 0 0 1 1 1v12a2 2 0 0 1-2 2H8l-4 3V6a1 1 0 0 1 1-1Z"/>
