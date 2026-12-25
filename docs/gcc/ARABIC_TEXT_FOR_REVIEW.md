@@ -1662,14 +1662,14 @@ merged, so its lines stand in the merged part above and on this list no longer.
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-3615 lines in 2 pull requests.
+3620 lines in 2 pull requests.
 
-Pull request 264's head was read from `HEAD` (414c67640) in this run rather than from the remote ref, which is what a line adds to this list before it is pushed.
+Pull request 264's head was read from `HEAD` (c97e56b0b) in this run rather than from the remote ref, which is what a line adds to this list before it is pushed.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 264 | 3543 | LAVKOO Signature Glass and Theme Studio 2.0 |
+| 264 | 3548 | Merge branch 'feature/lavkoo-theme-studio-v2' of https://github.com/fullstackfull/lavkoo into feature/lavkoo-t |
 
 ## PR 220
 
@@ -2266,6 +2266,7 @@ Pull request 264's head was read from `HEAD` (414c67640) in this run rather than
 | `resources/lang/ae/new-messages.php` | `Forgot_Password` | نسيت كلمة المرور؟ |
 | `resources/lang/ae/new-messages.php` | `my_Wishlists` | المفضلة |
 | `resources/lang/ae/new-messages.php` | `Medium` | متوسطة |
+| `resources/lang/ae/new-messages.php` | `Variant:` | النوع: |
 | `resources/lang/ae/new-messages.php` | `You_have_not_added_product_to_wishlist_yet` | لم تضف أي منتج إلى المفضلة بعد |
 | `resources/lang/ae/new-messages.php` | `featured deal` | عروض مميزة |
 | `resources/lang/ae/new-messages.php` | `info_inquiry` | استفسار |
@@ -2925,6 +2926,7 @@ Pull request 264's head was read from `HEAD` (414c67640) in this run rather than
 | `resources/lang/ae/new-messages.php` | `look_option_customers` | العملاء |
 | `resources/lang/ae/new-messages.php` | `look_option_orders` | الطلبات |
 | `resources/lang/ae/new-messages.php` | `look_option_custom` | مخصص |
+| `resources/lang/ae/new-messages.php` | `Your_Order_Has_been_placed_successfully,_and_your_account_has_been_created_using_your_information` | تم استلام طلبك بنجاح، وأُنشئ حسابك بالبيانات التي أدخلتها. |
 | `resources/lang/ks/messages.php` | `About_Us` | من نحن |
 | `resources/lang/ks/messages.php` | `Action` | الإجراء |
 | `resources/lang/ks/messages.php` | `Add_Fund_To_Wallet` | إضافة رصيد إلى المحفظة |
@@ -3177,6 +3179,7 @@ Pull request 264's head was read from `HEAD` (414c67640) in this run rather than
 | `resources/lang/ks/messages.php` | `Upload_Logo` | رفع الشعار |
 | `resources/lang/ks/messages.php` | `Upload_image` | رفع صورة |
 | `resources/lang/ks/messages.php` | `Variant` | النوع |
+| `resources/lang/ks/messages.php` | `Variant:` | النوع: |
 | `resources/lang/ks/messages.php` | `Variation` | النوع |
 | `resources/lang/ks/messages.php` | `Vendor` | البائع |
 | `resources/lang/ks/messages.php` | `Want_to_order_the_same_items_again` | هل تريد طلب المنتجات نفسها مرة أخرى؟ |
@@ -4074,6 +4077,8 @@ Pull request 264's head was read from `HEAD` (414c67640) in this run rather than
 | `resources/lang/ks/new-messages.php` | `look_option_customers` | العملاء |
 | `resources/lang/ks/new-messages.php` | `look_option_orders` | الطلبات |
 | `resources/lang/ks/new-messages.php` | `look_option_custom` | مخصص |
+| `resources/lang/ks/new-messages.php` | `Your_Order_Has_been_placed_successfully,_and_your_account_has_been_created_using_your_information` | تم استلام طلبك بنجاح، وأُنشئ حسابك بالبيانات التي أدخلتها. |
+| `resources/lang/ks/new-messages.php` | `you_do_not_have_any` | لا توجد لديك أي |
 | `resources/lang/sa/messages.php` | `About_Us` | من نحن |
 | `resources/lang/sa/messages.php` | `Action` | الإجراء |
 | `resources/lang/sa/messages.php` | `Add_Fund_To_Wallet` | إضافة رصيد إلى المحفظة |
@@ -4285,6 +4290,7 @@ Pull request 264's head was read from `HEAD` (414c67640) in this run rather than
 | `resources/lang/sa/messages.php` | `Upload_Logo` | رفع الشعار |
 | `resources/lang/sa/messages.php` | `Upload_image` | رفع صورة |
 | `resources/lang/sa/messages.php` | `Variant` | النوع |
+| `resources/lang/sa/messages.php` | `Variant:` | النوع: |
 | `resources/lang/sa/messages.php` | `Variation` | النوع |
 | `resources/lang/sa/messages.php` | `Vendor` | البائع |
 | `resources/lang/sa/messages.php` | `Want_to_order_the_same_items_again` | هل تريد طلب المنتجات نفسها مرة أخرى؟ |
@@ -5293,6 +5299,7 @@ Pull request 264's head was read from `HEAD` (414c67640) in this run rather than
 | `resources/lang/sa/new-messages.php` | `Category_Section_Banner` | بانر قسم الفئات |
 | `resources/lang/sa/new-messages.php` | `Category_Banner` | بانر القسم |
 | `resources/lang/sa/new-messages.php` | `Theme_Banner` | بانر التصميم |
+| `resources/lang/sa/new-messages.php` | `Your_Order_Has_been_placed_successfully,_and_your_account_has_been_created_using_your_information` | تم استلام طلبك بنجاح، وأُنشئ حسابك بالبيانات التي أدخلتها. |
 
 Two texts of this pull request stand in the code and not in `resources/lang`, where the tool does not look, so they are written here by hand: the first screen a design begins with.
 
