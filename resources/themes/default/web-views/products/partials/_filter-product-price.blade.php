@@ -19,7 +19,7 @@
                 <input type="number" id="max_price" name="max_price" class="form-control form-control--sm bg-black-09"
                        placeholder="{{ $priceFilterSign }}{{ getProductMaxUnitPriceRange(type: 'web') }}">
             </div>
-            <button class="btn btn--primary py-1 px-2 fs-13 action-search-products-by-price" id="">
+            <button class="btn btn--primary py-1 px-2 fs-13 action-search-products-by-price" aria-label="{{ translate('apply') }}">
                 <i class="text-absolute-white czi-arrow-{{ session('direction') === "rtl" ? 'left' : 'right' }}"></i>
             </button>
         </div>

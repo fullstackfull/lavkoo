@@ -33,7 +33,7 @@
 <div class="col-12 position-static mt-3">
     <div class="chat_with_seller-buttons">
         @if (auth('customer')->id())
-            <button class="btn w-100 d-block text-center web--bg-primary text-white"
+            <button class="btn w-100 d-block text-center web--bg-primary text-white" aria-label="{{ translate('chat_with_vendor') }}"
                     data-toggle="modal"
                     data-target="#chatting_modal"
                     {{ $chatDisabled ? 'disabled' : '' }}>
@@ -45,7 +45,7 @@
             </button>
         @else
             <a href="{{ route('customer.auth.login') }}"
-               class="btn w-100 d-block text-center web--bg-primary text-white">
+               class="btn w-100 d-block text-center web--bg-primary text-white" aria-label="{{ translate('chat_with_vendor') }}">
                 <img class="mb-1" alt=""
                      src="{{ theme_asset(path: 'public/assets/front-end/img/chat-16-filled-icon.png') }}">
                 <span class="d-none d-sm-inline-block text-capitalize">

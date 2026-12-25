@@ -3472,4 +3472,11 @@ return [
 	'minimal_luxury_beauty' => 'جمال فاخر بسيط',
 	'english' => 'الإنجليزية',
 	'Arabic' => 'العربية',
+	'back_to_top' => 'العودة إلى الأعلى',
+	'close_the_menu' => 'إغلاق القائمة',
+	'the_theme_could_not_be_copied' => 'تعذّر نسخ الثيم',
+	'themes_do_not_belong_to_storefronts_yet' => 'الثيمات غير مخصصة للأسواق بعد',
+	'that_is_not_a_market_this_platform_serves' => 'هذه السوق ليست من أسواق المنصة',
+	'that_version_belongs_to_no_theme' => 'هذه النسخة لا تتبع أي ثيم',
+	'that_theme_already_belongs_to_that_market' => 'هذا الثيم يتبع تلك السوق بالفعل',
 ];

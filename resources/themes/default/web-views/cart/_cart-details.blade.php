@@ -74,7 +74,7 @@ $admin_shipping = \App\Models\ShippingType::where('seller_id', 0)->first();
                                 @if($cartItem->seller_is=='admin')
                                     <div class="d-flex gap-2">
                                         <div class="d-flex gap-3 align-items-center">
-                                            <input type="checkbox" class="shop-head-check shop-head-check-desktop">
+                                            <input type="checkbox" class="shop-head-check shop-head-check-desktop" aria-label="{{ translate('select_all') }}">
                                             <a href="{{route('vendor-shop',['slug'=> getInHouseShopConfig(key:'slug')])}}"
                                                class="text-primary d-flex align-items-center gap-2 fs-16">
                                                 <img class="svg" src="{{theme_asset(path: 'public/assets/front-end/img/cart-store-new.svg')}}" alt="">
@@ -97,7 +97,7 @@ $admin_shipping = \App\Models\ShippingType::where('seller_id', 0)->first();
                                     <div class="d-flex gap-2">
                                         @if($shopIdentity)
                                             <div class="d-flex gap-3 align-items-center">
-                                                <input type="checkbox" class="shop-head-check shop-head-check-desktop">
+                                                <input type="checkbox" class="shop-head-check shop-head-check-desktop" aria-label="{{ translate('select_all') }}">
                                                 <a href="{{ route('vendor-shop',['slug' => $shopIdentity->slug]) }}"
                                                    class="text-primary d-flex align-items-center gap-2 fs-16">
                                                     <img class="svg" src="{{theme_asset(path: 'public/assets/front-end/img/cart-store-new.svg')}}" alt="">
@@ -244,7 +244,7 @@ $admin_shipping = \App\Models\ShippingType::where('seller_id', 0)->first();
                             <tr>
                                 <td class="__w-45">
                                     <div class="d-flex gap-3 align-items-center">
-                                        <input type="checkbox" class="shop-item-check shop-item-check-desktop" value="{{ $cartItem['id'] }}" {{ $cartItem['is_checked'] ? 'checked' : '' }}>
+                                        <input type="checkbox" class="shop-item-check shop-item-check-desktop" aria-label="{{ translate('select') }}: {{ $cartItem['name'] }}" value="{{ $cartItem['id'] }}" {{ $cartItem['is_checked'] ? 'checked' : '' }}>
 
                                         <div class="d-flex gap-3">
                                             <div class="">
@@ -321,7 +321,7 @@ $admin_shipping = \App\Models\ShippingType::where('seller_id', 0)->first();
                                             <input type="text" class="qty_input cartQuantity{{ $cartItem['id'] }} action-change-update-cart-quantity-list"
                                                    value="{{$cartItem['quantity']}}"
                                                    name="quantity[{{ $cartItem['id'] }}]"
-                                                   id="cart_quantity_web{{$cartItem['id']}}"
+                                                   id="cart_quantity_web{{$cartItem['id']}}" aria-label="{{ translate('quantity') }}"
                                                    data-current-stock="{{ $getProductCurrentStock }}"
                                                    data-minimum-order="{{ $product->minimum_order_qty }}"
                                                    data-cart-id="{{ $cartItem['id'] }}"
@@ -426,7 +426,7 @@ $admin_shipping = \App\Models\ShippingType::where('seller_id', 0)->first();
                             @if($cartItem->seller_is=='admin')
                                 <div class="d-flex gap-2">
                                     <div class="d-flex gap-3 align-items-center">
-                                        <input type="checkbox" class="shop-head-check shop-head-check-mobile">
+                                        <input type="checkbox" class="shop-head-check shop-head-check-mobile" aria-label="{{ translate('select_all') }}">
                                         <a href="{{route('vendor-shop',['slug'=> getInHouseShopConfig(key:'slug')])}}"
                                            class="text-primary d-flex align-items-center gap-2 fs-16">
                                             <img class="svg" src="{{theme_asset(path: 'public/assets/front-end/img/cart-store-new.svg')}}" alt="">
@@ -449,7 +449,7 @@ $admin_shipping = \App\Models\ShippingType::where('seller_id', 0)->first();
                                 <div class="d-flex gap-2">
                                     @if($shopIdentity)
                                         <div class="d-flex gap-3 align-items-center">
-                                            <input type="checkbox" class="shop-head-check shop-head-check-mobile">
+                                            <input type="checkbox" class="shop-head-check shop-head-check-mobile" aria-label="{{ translate('select_all') }}">
                                             <a href="{{ route('vendor-shop',['slug' => $shopIdentity->slug]) }}"
                                                class="text-primary d-flex align-items-center gap-2 fs-16">
                                                 <img class="svg" src="{{theme_asset(path: 'public/assets/front-end/img/cart-store-new.svg')}}" alt="">
@@ -486,7 +486,7 @@ $admin_shipping = \App\Models\ShippingType::where('seller_id', 0)->first();
 
                                         @if(count($shippings) > 0)
                                             <div class="d-sm-flex">
-                                                <select class="form-control fs-13 font-weight-bold text-capitalize border-aliceblue max-240px action-set-shipping-id"
+                                                <select class="form-control fs-13 font-weight-bold text-capitalize border-aliceblue max-240px action-set-shipping-id" aria-label="{{ translate('choose_shipping_method') }}"
                                                         data-product-id="{{ $cartItem['cart_group_id'] }}">
                                                     <option>{{ translate('choose_shipping_method')}}</option>
                                                     @foreach($shippings as $shipping)
@@ -553,7 +553,7 @@ $admin_shipping = \App\Models\ShippingType::where('seller_id', 0)->first();
                     <div
                         class="d-flex justify-content-between gap-3 p-3 fs-12  {{count($group)-1 == $cart_key ? '' :'border-bottom border-aliceblue'}}">
                         <div class="d-flex gap-3 align-items-center">
-                            <input type="checkbox" class="shop-item-check shop-item-check-mobile" value="{{ $cartItem['id'] }}" {{ $cartItem['is_checked'] ? 'checked' : '' }}>
+                            <input type="checkbox" class="shop-item-check shop-item-check-mobile" aria-label="{{ translate('select') }}: {{ $cartItem['name'] }}" value="{{ $cartItem['id'] }}" {{ $cartItem['is_checked'] ? 'checked' : '' }}>
                             <div class="d-flex align-items-center gap-3">
                                 <div class="">
                                     <a href="{{ $checkProductStatus == 1 ? route('product',$cartItem['slug']) : 'javascript:'}}"
@@ -621,7 +621,7 @@ $admin_shipping = \App\Models\ShippingType::where('seller_id', 0)->first();
                                     </span>
                                     <input type="number" class="qty_input cartQuantity{{ $cartItem['id'] }} action-change-update-cart-quantity-list-mobile"
                                            value="{{$cartItem['quantity']}}" name="quantity[{{ $cartItem['id'] }}]"
-                                           id="cart_quantity_mobile{{$cartItem['id']}}"
+                                           id="cart_quantity_mobile{{$cartItem['id']}}" aria-label="{{ translate('quantity') }}"
                                            data-minimum-order="{{ $product->minimum_order_qty }}"
                                            data-cart-id="{{ $cartItem['id'] }}"
                                            data-increment="0"
@@ -709,7 +709,7 @@ $admin_shipping = \App\Models\ShippingType::where('seller_id', 0)->first();
                 <div class="px-3 px-md-0 mb-3">
                     <div class="row">
                         <div class="col-12">
-                            <select class="form-control border-aliceblue action-set-shipping-id"
+                            <select class="form-control border-aliceblue action-set-shipping-id" aria-label="{{ translate('choose_shipping_method') }}"
                                     data-product-id="all_cart_group">
                                 <option>{{ translate('choose_shipping_method')}}</option>
                                 @foreach($shippings as $shipping)
@@ -748,7 +748,7 @@ $admin_shipping = \App\Models\ShippingType::where('seller_id', 0)->first();
                 <div class="mb-lg-3">
                     <div class="row">
                         <div class="col-12">
-                            <label for="phoneLabel" class="form-label input-label fs-14 font-semibold">
+                            <label for="order_note" class="form-label input-label fs-14 font-semibold">
                                 {{ translate('order_note') }}
                                 <span class="input-label-secondary">({{ translate('optional') }})</span>
                             </label>

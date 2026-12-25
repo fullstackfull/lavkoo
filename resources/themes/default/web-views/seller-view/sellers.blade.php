@@ -34,7 +34,7 @@
                         <div class="d-flex align-items-center gap-2 position-relative">
                             <input class="form-control appended-form-control pe-5rem search-page-button-input" type="search" autocomplete="off"
                                 placeholder="{{ translate('Search_Store') }}" name="shop_name" value="{{ $shopName }}">
-                            <button class="input-group-append-overlay search_button d-md-block search-page-button" data-name="name">
+                            <button class="input-group-append-overlay search_button d-md-block search-page-button" aria-label="{{ translate('search') }}" data-name="name">
                                 <span class="input-group-text">
                                     <i class="czi-search text-absolute-white"></i>
                                 </span>

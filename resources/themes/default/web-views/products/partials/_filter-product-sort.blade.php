@@ -1,6 +1,6 @@
 <div class="d-lg-none">
     <h6 class="font-semibold fs-13 mb-2">{{ translate('Sort_By') }}</h6>
-    <select class="form-control product-list-filter-input" name="sort_by">
+    <select class="form-control product-list-filter-input" name="sort_by" aria-label="{{ translate('sort_by') }}">
         <option value="latest" {{ request('sort_by') == 'latest' ? 'selected':'' }}>
             {{ translate('Default') }}
         </option>

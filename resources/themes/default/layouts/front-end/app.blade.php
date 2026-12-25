@@ -238,7 +238,7 @@
             </div>
         @endif
     </div>
-    <a class="btn-scroll-top btn--primary" href="#top" data-scroll>
+    <a class="btn-scroll-top btn--primary" aria-label="{{ translate('back_to_top') }}" href="#top" data-scroll>
         <i class="btn-scroll-top-icon czi-arrow-up"></i>
     </a>
 </div>

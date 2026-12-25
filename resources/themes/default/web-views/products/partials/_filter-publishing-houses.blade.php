@@ -14,7 +14,7 @@
             </div>
         </div>
 
-        <ul class="__brands-cate-wrap attribute-list" data-simplebar
+        <div class="__brands-cate-wrap attribute-list" data-simplebar
             data-simplebar-auto-hide="false">
             <div class="no-data-found text-muted" style="display:none;">{{ translate('No_Data_Found') }}</div>
             @foreach($productPublishingHouses as $publishingHouseItem)
@@ -42,6 +42,6 @@
                     </li>
                 </ul>
             @endforeach
-        </ul>
+        </div>
     </div>
 @endif

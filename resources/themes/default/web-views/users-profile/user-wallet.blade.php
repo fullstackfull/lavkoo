@@ -21,7 +21,7 @@
                         <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
                             <h5 class="font-bold m-0 fs-16">{{ translate('wallet') }}</h5>
 
-                            <button class="profile-aside-btn btn btn--primary px-2 rounded px-2 py-1 d-lg-none">
+                            <button class="profile-aside-btn btn btn--primary px-2 rounded px-2 py-1 d-lg-none" aria-label="{{ translate('menu') }}">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 15 15"
                                      fill="none">
                                     <path fill-rule="evenodd" clip-rule="evenodd"

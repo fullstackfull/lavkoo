@@ -202,7 +202,7 @@
                                 </button>
 
                                 <div class="d-flex justify-content-end d-lg-none">
-                                    <button class="profile-aside-btn btn btn--primary px-2 rounded px-2 py-1">
+                                    <button class="profile-aside-btn btn btn--primary px-2 rounded px-2 py-1" aria-label="{{ translate('menu') }}">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 15 15"
                                              fill="none">
                                             <path fill-rule="evenodd" clip-rule="evenodd"

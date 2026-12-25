@@ -12425,4 +12425,11 @@ return [
 	'section_glass' => 'Section glass',
 	'create_a_draft_to_edit' => 'Create a draft to edit',
 	'Arabic' => 'Arabic',
+	'back_to_top' => 'Back to top',
+	'close_the_menu' => 'Close the menu',
+	'the_theme_could_not_be_copied' => 'The theme could not be copied',
+	'themes_do_not_belong_to_storefronts_yet' => 'Themes do not belong to storefronts yet',
+	'that_is_not_a_market_this_platform_serves' => 'That is not a market this platform serves',
+	'that_version_belongs_to_no_theme' => 'That version belongs to no theme',
+	'that_theme_already_belongs_to_that_market' => 'That theme already belongs to that market',
 ];

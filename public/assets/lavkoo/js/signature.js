@@ -214,6 +214,15 @@
         }
     });
 
+    /* ---- a row that opens a page by a click opens it from the keyboard too ------------------------------------------------------------------------------------- */
+    document.querySelectorAll(".get-view-by-onclick").forEach((row) => {
+        if (row.matches("a, button") || row.querySelector("a, button")) return;
+        row.tabIndex = 0;
+        row.setAttribute("role", "link");
+        if (row.matches("li")) row.parentElement.setAttribute("role", "none");
+        row.addEventListener("keydown", (event) => { if (event.key === "Enter") row.click(); });
+    });
+
     /* ---- a page nobody is looking at does not move, and an order that was placed is marked once ------------------------------------------------------------------ */
     document.addEventListener("visibilitychange", () => root.classList.toggle("lk-hidden", document.hidden));
     if (can("celebration") && document.querySelector("[data-lk-celebrate]")) {

@@ -1,6 +1,6 @@
 <div>
     <h6 class="font-semibold fs-13 mb-3">{{ translate('categories') }}</h6>
-    <div class="accordion mt-n1 product-categories-list" id="shop-categories">
+    <div class="accordion mt-n1 product-categories-list" id="shop-categories" tabindex="0" role="group" aria-label="{{ translate('categories') }}">
         @foreach($productCategories as $category)
             <?php
                 $dropdownActive = false;

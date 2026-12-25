@@ -34,6 +34,12 @@ final class ThemeStudioWords
     /** @return array<string, string> */
     public static function options(): array
     {
+        return self::named('look_option_', self::choices());
+    }
+
+    /** @return array<int, string> every choice a value of a look may be, by the name it is stored under */
+    public static function choices(): array
+    {
         $options = ['theme', 'rise', 'zoom'];
 
         foreach (ExperienceContract::groups() as $fields) {
@@ -42,7 +48,7 @@ final class ThemeStudioWords
             }
         }
 
-        return self::named('look_option_', array_values(array_unique($options)));
+        return array_values(array_unique($options));
     }
 
     /**

@@ -47,6 +47,9 @@ body.lk .btn.chat-with-seller, body.lk .__inline-31 .btn { display: inline-flex 
 body.lk .product-details-sticky { inset-inline: 12px !important; bottom: 12px !important; width: auto !important; max-width: calc(var(--lk-container) + 30px); margin-inline: auto; }
 .product-details-sticky.product-details-sticky-section { @include pane(buy_bar); }
 body.lk .product-details-sticky { --lk-glass: color-mix(in srgb, var(--lk-surface) 88%, transparent); background-color: var(--lk-glass) !important; }
+body.lk .product-details-sticky .quantity-box { flex: 0 0 auto; width: auto !important; border: var(--lk-hairline) !important; border-radius: 999px !important; background: var(--lk-surface); .btn-number { justify-content: center; width: 38px !important; } .input-number { flex: 0 0 34px; border: 0 !important; background: none !important; width: 34px !important; min-width: 34px; padding: 0 !important; color: var(--lk-text) !important; font-weight: 700; } }
+@media (max-width: 575.98px) { body.lk .product-details-sticky :is(.element-center, .btn:not(.btn-number)) { min-width: 0; padding-inline: 10px !important; font-size: 14px !important; white-space: nowrap; } body.lk .product-details-sticky .product-add-and-buy-section { flex: 1 1 0; min-width: 0; } body.lk .product-details-sticky .btn:not(.btn-number) { flex: 1 1 auto; } }
+@media (max-width: 374.98px) { body.lk .product-details-sticky .quantity-box { .btn-number { width: 28px !important; } .input-number { flex-basis: 26px; width: 26px !important; min-width: 26px; } } body.lk .product-details-sticky :is(.element-center, .btn:not(.btn-number)) { padding-inline: 6px !important; font-size: 13px !important; } }
 
 // Cart and checkout: clear surfaces, no glass beneath a figure somebody pays
 body.lk :is(.__cart-total, .cart_total) { border: 0 !important; border-radius: var(--lk-r-card) !important; box-shadow: none !important; }
@@ -132,3 +135,6 @@ body.lk #accordion {
   .card-body { padding: 0 34px 14px; color: var(--lk-muted-text); }
 }
 body.lk .__inline-60 { ul { padding: 0; } .col-lg-2:empty { display: none; } .col-lg-10 { flex: 0 0 100%; max-width: 100%; margin-top: 0 !important; > .container { padding: 0 !important; > .row { padding-top: 12px !important; } } } }
+body.lk .contact-us-page { background: none !important; h1.headerTitle { color: var(--lk-text) !important; } }
+body.lk .opacity-50 { color: var(--lk-muted-text); opacity: 1 !important; }
+body.lk [role="link"].get-view-by-onclick { min-height: 24px; }

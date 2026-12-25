@@ -137,7 +137,7 @@
                 @endif
 
                 <div class="d-flex pb-0">
-                    <a href="{{ route('product', $product->slug) }}" class="{{ $preset['imageLink'] }}">
+                    <a href="{{ route('product', $product->slug) }}" class="{{ $preset['imageLink'] }}"@if (!$preset['showAlt']) aria-label="{{ $product['name'] }}"@endif>
                         <img alt="{{ $preset['showAlt'] ? $product['name'] : '' }}"
                              @if ($preset['imageClass'] !== '') class="{{ $preset['imageClass'] }}" @endif
                              src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}"
@@ -159,7 +159,7 @@
                                      alt="{{ $typeLabel }}">
                             </div>
                         </div>
-                        <a class="btn-circle stopPropagation action-product-quick-view" href="javascript:"
+                        <a class="btn-circle stopPropagation action-product-quick-view" href="javascript:" role="button" aria-label="{{ translate('quick_view') }}"
                            data-product-id="{{ $product->id }}">
                             <i class="czi-eye align-middle"></i>
                         </a>

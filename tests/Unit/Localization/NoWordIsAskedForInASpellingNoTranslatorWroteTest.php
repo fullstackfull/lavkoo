@@ -73,8 +73,12 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      * names come from the closed lists of `App\Services\Approvals`, and which of them a change has is known only when it is asked for, so the key
      * cannot be written in the page. What this census cannot see of it, {@see EveryWordOfAWaitingChangeHasATextTest} holds: every name on those
      * lists has a text in each of the seven languages, in the spelling the page asks for.
+     *
+     * Seven more were decided on 2026-12-25 (F-033): the theme studio names every group, value and choice of a look from the one contract the
+     * website and the apps are drawn from, so a value added there appears in the studio without a second list to keep.
+     * {@see \Tests\Unit\Theme\EveryWordOfTheThemeStudioHasATextTest} holds that each of them has a text in each of the seven languages.
      */
-    private const CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1551;
+    private const CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1558;
 
     /**
      * The sixteen corrections that reached `resources/views` and never reached the theme copy beside it.

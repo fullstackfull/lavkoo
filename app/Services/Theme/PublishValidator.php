@@ -212,12 +212,17 @@ class PublishValidator
     /**
      * Findings about the look of the version: words nobody could read stop it, and what only some customers will see is said.
      *
-     * Asked of both surfaces, because a version may keep colours of its own for the app.
+     * Asked of both surfaces, because a version may keep colours of its own for the app. A version that says nothing about its look only
+     * inherits one, and that one was judged when its own theme published it.
      *
      * @return array<int, array<string, mixed>>
      */
     private function inspectLook(ThemeVersion $version): array
     {
+        if (empty($version->settings['experience'])) {
+            return [];
+        }
+
         $findings = [];
 
         foreach (ThemeVersion::CHANNELS as $channel) {

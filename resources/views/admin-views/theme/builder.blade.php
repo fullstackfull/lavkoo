@@ -49,7 +49,7 @@
         .tb-item { display: flex; align-items: center; gap: .5rem; padding: .55rem .6rem; margin-bottom: .35rem;
             border: 1px solid #232a34; border-radius: .45rem; background: #171c24; cursor: pointer; transition: .15s ease; }
         .tb-item:hover { border-color: #33404f; background: #1c222b; }
-        .tb-item[aria-selected="true"] { border-color: #3d8b7a; background: #17322c; }
+        .tb-item[aria-current="true"] { border-color: #3d8b7a; background: #17322c; }
         .tb-item.is-dragging { opacity: .45; } .tb-item.is-drop { border-style: dashed; border-color: #3d8b7a; }
         .tb-item__grip { color: #5d6673; cursor: grab; display: flex; }
         .tb-item__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -647,9 +647,9 @@
                                  data-visible="{{ $section['is_visible'] ? 1 : 0 }}"
                                  data-app-safe="{{ empty($section['app_safe']) ? 0 : 1 }}"
                                  data-channels="{{ implode(',', $section['channels'] ?? []) }}"
-                                 aria-selected="false">
+                                 aria-current="false">
                                 <span class="tb-item__grip"><i class="fi fi-rr-menu-burger"></i></span>
-                                <span class="tb-item__label">{{ translate($section['label']) }}</span>
+                                <span class="tb-item__label" role="button" tabindex="0">{{ translate($section['label']) }}</span>
                                 {{-- A section can be added, visible, and still show nothing: a coupon
                                      strip with no live coupon, a showcase with no category chosen.
                                      The storefront is right to skip those, but until this badge the
@@ -684,13 +684,13 @@
                                     <span class="tb-item__count">{{ count($section['blocks']) }}</span>
                                 @endif
                                 <button type="button" class="tb-item__eye" data-action="toggle"
-                                        title="{{ translate('show_hide') }}" {{ $editable ? '' : 'disabled' }}>
+                                        title="{{ translate('show_hide') }}" aria-label="{{ translate('show_hide') }}" {{ $editable ? '' : 'disabled' }}>
                                     <i class="fi {{ $section['is_visible'] ? 'fi-rr-eye' : 'fi-rr-eye-crossed' }}"></i>
                                 </button>
                                 {{-- Delete lives on the row itself: hiding and removing are different
                                      intentions, and the merchant should not have to hunt for removal. --}}
                                 <button type="button" class="tb-item__eye tb-item__trash" data-action="remove"
-                                        title="{{ translate('delete') }}" {{ $editable ? '' : 'disabled' }}>
+                                        title="{{ translate('delete') }}" aria-label="{{ translate('delete') }}" {{ $editable ? '' : 'disabled' }}>
                                     <i class="fi fi-rr-trash"></i>
                                 </button>
                             </div>
@@ -839,6 +839,8 @@
                 inherit: @json(translate('inherit')),
                 visible: @json(translate('visible')),
                 hidden: @json(translate('hidden')),
+                showHide: @json(translate('show_hide')),
+                remove: @json(translate('delete')),
                 confirm: @json(translate('are_you_sure')),
                 confirmDeleteSection: @json(translate('delete_this_section_and_everything_in_it')),
                 confirmDeleteImage: @json(translate('delete_this_image_from_the_library')),
@@ -1534,6 +1536,14 @@
                 return wrapper;
             }
 
+            var namedFields = 0;
+            function nameTheField(label) {
+                var field = label.parentElement.querySelector('input:not([type="hidden"]), select, textarea');
+                if (!field) return;
+                field.id = field.id || 'tb-field-' + (++namedFields);
+                label.htmlFor = field.id;
+            }
+
             function renderFields(host, schema, settings, keys, links) {
                 keys.forEach(function (key) {
                     var field = schema[key];
@@ -1594,6 +1604,7 @@
                             var input = buildInput(responsiveField, responsiveKey, settings[responsiveKey], true);
                             input.dataset.optional = '1';
                             column.appendChild(input);
+                            nameTheField(subLabel);
                             group.appendChild(column);
                         });
                         wrapper.appendChild(group);
@@ -1617,11 +1628,13 @@
                             var input = buildInput(localeField, localeKey, settings[localeKey], true);
                             input.dataset.optional = '1';
                             column.appendChild(input);
+                            nameTheField(subLabel);
                             localeGroup.appendChild(column);
                         });
                         wrapper.appendChild(localeGroup);
                     }
 
+                    nameTheField(label);
                     host.appendChild(wrapper);
                 });
 
@@ -1791,6 +1804,8 @@
                     var eye = document.createElement('button');
                     eye.type = 'button';
                     eye.className = 'tb-item__eye';
+                    eye.title = T.showHide;
+                    eye.setAttribute('aria-label', T.showHide);
                     eye.disabled = !editable;
                     eye.innerHTML = '<i class="fi ' + (block.is_visible ? 'fi-rr-eye' : 'fi-rr-eye-crossed') + '"></i>';
                     eye.addEventListener('click', function (event) {
@@ -1807,6 +1822,8 @@
                     var remove = document.createElement('button');
                     remove.type = 'button';
                     remove.className = 'tb-item__eye';
+                    remove.title = T.remove;
+                    remove.setAttribute('aria-label', T.remove);
                     remove.disabled = !editable;
                     remove.innerHTML = '<i class="fi fi-rr-trash"></i>';
                     remove.addEventListener('click', function (event) {
@@ -1957,8 +1974,8 @@
             // ---------- sections ------------------------------------------------------------
             function selectSection(item, scrollPreview) {
                 flushAutosave();
-                document.querySelectorAll('.tb-item').forEach(function (other) { other.setAttribute('aria-selected', 'false'); });
-                item.setAttribute('aria-selected', 'true');
+                document.querySelectorAll('.tb-item').forEach(function (other) { other.setAttribute('aria-current', 'false'); });
+                item.setAttribute('aria-current', 'true');
                 state.blockId = null;
                 state.sectionLabel = item.querySelector('.tb-item__label').textContent.trim();
                 loadSection(item.dataset.id, item.dataset.type, scrollPreview !== false);
@@ -2095,6 +2112,11 @@
                 });
             });
 
+            structure.addEventListener('keydown', function (event) {
+                if ((event.key !== 'Enter' && event.key !== ' ') || !event.target.matches('.tb-item__label')) return;
+                event.preventDefault();
+                event.target.click();
+            });
             structure.addEventListener('click', function (event) {
                 var toggle = event.target.closest('[data-action="toggle"]');
                 var remove = event.target.closest('[data-action="remove"]');

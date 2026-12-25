@@ -134,7 +134,7 @@
         <div class="navbar navbar-expand-md navbar-light">
             <div class="container ">
                 <div>
-                    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarCollapse">
+                    <button class="navbar-toggler" aria-label="{{ translate('menu') }}" type="button" data-toggle="collapse" data-target="#navbarCollapse">
                         <span class="navbar-toggler-icon"></span>
                     </button>
                     <a class="navbar-brand d-sm-none system-logo-element"
@@ -167,7 +167,7 @@
 
                             <input type="hidden" name="global_search_input" value="1">
 
-                            <button class="input-group-append-overlay search_button d-none d-md-block" type="submit">
+                            <button class="input-group-append-overlay search_button d-none d-md-block" aria-label="{{ translate('search') }}" type="submit">
                                 <span class="input-group-text __text-20px">
                                     <i class="czi-search text-white"></i>
                                 </span>
@@ -202,7 +202,7 @@
                         </div>
                     </a>
                     <div class="navbar-tool open-search-form-mobile d-lg-none {{Session::get('direction') === "rtl" ? 'mr-md-3' : 'ml-md-3'}}">
-                        <a class="navbar-tool-icon-box bg-secondary" href="javascript:">
+                        <a class="navbar-tool-icon-box bg-secondary" aria-label="{{ translate('search') }}" role="button" href="javascript:">
                             <i class="tio-search"></i>
                         </a>
                     </div>

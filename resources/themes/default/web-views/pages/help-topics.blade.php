@@ -24,7 +24,7 @@
                         <section class="container pt-4 pb-5 ">
                             <div class="row pt-4">
                                 <div class="col-sm-6">
-                                    <ul class="list-unstyled">
+                                    <div class="list-unstyled">
                                         @for($i=0;$i<$first;$i++)
                                             <div id="accordion">
                                                 <div class="row mb-0 text-black">
@@ -47,11 +47,11 @@
                                                 </div>
                                             </div>
                                         @endfor
-                                    </ul>
+                                    </div>
                                 </div>
 
                                 <div class="col-sm-6">
-                                    <ul class="list-unstyled">
+                                    <div class="list-unstyled">
                                         @for($i=$first; $i<$length; $i++)
                                             <div id="accordion">
                                                 <div class="row mb-0 text-black">
@@ -74,7 +74,7 @@
                                                 </div>
                                             </div>
                                         @endfor
-                                    </ul>
+                                    </div>
                                 </div>
 
                             </div>

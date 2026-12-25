@@ -33,8 +33,8 @@
                                 <div class="row">
                                     <div class="col-sm-6">
                                         <div class="form-group">
-                                            <label>{{ translate('your_name') }}</label>
-                                            <input class="form-control name" name="name" type="text"
+                                            <label for="cf-name">{{ translate('your_name') }}</label>
+                                            <input id="cf-name" class="form-control name" name="name" type="text"
                                                 value="{{ old('name') }}" placeholder="{{ translate('John_Doe') }}"
                                                 required>
                                         </div>
@@ -42,7 +42,7 @@
                                     <div class="col-sm-6">
                                         <div class="form-group">
                                             <label for="cf-email">{{ translate('email_address') }}</label>
-                                            <input class="form-control email" name="email" type="email"
+                                            <input id="cf-email" class="form-control email" name="email" type="email"
                                                 value="{{ old('email') }}"
                                                 placeholder="{{ translate('enter_email_address') }}" required>
 
@@ -51,7 +51,7 @@
                                     <div class="col-sm-6">
                                         <div class="form-group">
                                             <label for="cf-phone">{{ translate('your_phone') }}</label>
-                                            <input class="form-control mobile_number phone-input-with-country-picker"
+                                            <input id="cf-phone" class="form-control mobile_number phone-input-with-country-picker"
                                                 type="tel" value="{{ old('mobile_number') }}" name="mobile_number"
                                                 placeholder="{{ translate('contact_number') }}" required>
                                         </div>
@@ -59,7 +59,7 @@
                                     <div class="col-sm-6">
                                         <div class="form-group">
                                             <label for="cf-subject">{{ translate('subject') }}:</label>
-                                            <input class="form-control subject" type="text" name="subject"
+                                            <input id="cf-subject" class="form-control subject" type="text" name="subject"
                                                 value="{{ old('subject') }}" placeholder="{{ translate('short_title') }}"
                                                 required>
 
@@ -68,7 +68,7 @@
                                     <div class="col-md-12">
                                         <div class="form-group">
                                             <label for="cf-message">{{ translate('message') }}</label>
-                                            <textarea class="form-control message" name="message" rows="6" required>{{ old('subject') }}</textarea>
+                                            <textarea id="cf-message" class="form-control message" name="message" rows="6" required>{{ old('subject') }}</textarea>
                                         </div>
                                     </div>
                                 </div>

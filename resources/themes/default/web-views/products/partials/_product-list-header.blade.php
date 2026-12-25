@@ -38,7 +38,7 @@
                     <div class="d-flex align-items-center gap-2 position-relative flex-grow-1">
                         <input class="form-control appended-form-control pe-5rem search-page-button-input" type="search" autocomplete="off"
                                placeholder="{{ translate('Search_for_items...') }}" name="product_name" value="{{ request('product_name') }}">
-                        <button class="input-group-append-overlay search_button d-md-block search-page-button" data-name="name">
+                        <button class="input-group-append-overlay search_button d-md-block search-page-button" aria-label="{{ translate('search') }}" data-name="name">
                         <span class="input-group-text">
                             <i class="czi-search text-absolute-white"></i>
                         </span>
@@ -53,7 +53,7 @@
                     @include('web-views.partials._svg-icon-container', ['iconType' => 'sorting'])
                     <label class="for-sorting" for="sorting">{{ translate('sort_by') }}</label>
 
-                    <select class="product-list-filter-input" name="sort_by">
+                    <select class="product-list-filter-input" name="sort_by" aria-label="{{ translate('sort_by') }}">
                         <option value="latest" {{ request('sort_by') == 'latest' ? 'selected':'' }}>
                             {{ translate('Default') }}
                         </option>
@@ -87,7 +87,7 @@
                     <label class="for-sorting" for="sorting">
                         <span>{{ translate('Filter_By') }}</span>
                     </label>
-                    <select class="product-list-filter-input" name="data_from">
+                    <select class="product-list-filter-input" name="data_from" aria-label="{{ translate('filter') }}">
                         <option value="default" {{ $data['data_from'] == '' ? 'selected':'' }}>
                             {{ translate('Default') }}
                         </option>
