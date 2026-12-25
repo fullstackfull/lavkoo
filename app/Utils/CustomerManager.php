@@ -204,7 +204,7 @@ class CustomerManager
             $totalAmount = 0;
             if (!empty($cart)) {
                 foreach ($cart as $item) {
-                    $totalAmount += ($item['price'] - $item['discount']) * $item['quantity'];
+                    $totalAmount += ($item['price'] - CartManager::discountOfAUnit(line: $item)) * $item['quantity'];
                 }
             }
             $couponDiscount = is_null($couponDiscount) ? 0 : (float)$couponDiscount;

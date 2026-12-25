@@ -376,12 +376,20 @@ class CartManager
         }
     }
 
+    /** What comes off one unit now: the product's own discount worked out again, never the one the row was saved with, and the unit's share of what a set takes off. */
+    public static function discountOfAUnit(Cart $line): float
+    {
+        $ofTheProduct = (float) getProductPriceByType(product: $line->product, type: 'discounted_amount', result: 'value', price: $line->price);
+
+        return $line->bundleDiscount > 0 ? $ofTheProduct + $line->bundleDiscount / $line->quantity : $ofTheProduct;
+    }
+
     public static function getCartListTotalAppliedDiscount($cart): float|int
     {
         $total = 0;
         if (!empty($cart)) {
             foreach ($cart as $item) {
-                $productSubtotal = ($item['price'] - $item['discount']) * $item['quantity'];
+                $productSubtotal = ($item['price'] - self::discountOfAUnit(line: $item)) * $item['quantity'];
                 $total += $productSubtotal;
             }
         }
@@ -400,7 +408,7 @@ class CartManager
         $total = 0;
         if (!empty($cart)) {
             foreach ($cart as $item) {
-                $productSubtotal = ($item['price'] - $item['discount']) * $item['quantity'];
+                $productSubtotal = ($item['price'] - self::discountOfAUnit(line: $item)) * $item['quantity'];
                 $total += $productSubtotal;
             }
             $total += $shippingCost;
@@ -418,7 +426,7 @@ class CartManager
         $total = 0;
         if (!empty($cart)) {
             foreach ($cart as $item) {
-                $productSubtotal = ($item['price'] - $item['discount']) * $item['quantity'];
+                $productSubtotal = ($item['price'] - self::discountOfAUnit(line: $item)) * $item['quantity'];
                 $total += $productSubtotal;
             }
         }
