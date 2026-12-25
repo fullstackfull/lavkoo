@@ -22,15 +22,18 @@
                 <div class="ml-hero__slide {{ $loop->first ? 'is-active' : '' }}" style="height:var(--tb-h,{{ $height }}px)">
                     <div class="ml-hero__media">
                         {{-- A phone-shaped artwork can be uploaded per slide; without one the desktop
-                             image is used at every width. --}}
+                             image is used at every width. A slide of words alone lies on the surface
+                             the stylesheet gives an empty frame. --}}
+                        @if (!empty($slide['image']) || !empty($slide['image_mobile']))
                         <picture>
                             @if (!empty($slide['image_mobile']))
                                 <source media="(max-width:767.98px)" srcset="{{ $slide['image_mobile'] }}">
                             @endif
-                            <img src="{{ ($slide['image'] ?? null) ?: $placeholder }}" alt="{{ $slide['title'] ?? '' }}"
+                            <img src="{{ ($slide['image'] ?? null) ?: $slide['image_mobile'] }}" alt="{{ $slide['title'] ?? '' }}"
                                  @if ($picture = ExperienceStyles::picture(card: $slide, section: $settings)) style="{{ $picture }}" @endif
                                  loading="{{ $loop->first ? 'eager' : 'lazy' }}">
                         </picture>
+                        @endif
                     </div>
                     <div class="ml-hero__scrim" style="background:linear-gradient(90deg,rgba(0,0,0,{{ $overlay }}) 0%,rgba(0,0,0,{{ $overlay / 3 }}) 55%,rgba(0,0,0,0) 100%)"></div>
                     @if (!empty($slide['title']) || !empty($slide['subtitle']) || !empty($slide['link']))

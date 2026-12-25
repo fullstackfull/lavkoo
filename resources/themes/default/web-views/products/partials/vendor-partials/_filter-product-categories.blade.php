@@ -29,7 +29,7 @@
                     <div>
                         <label class="for-hover-label cursor-pointer get-view-by-onclick d-flex gap-10px align-items-center {{ request('category_id') == $category['id'] ? 'text-primary' : '' }}"
                                data-link="{{ $categoryRoute }}">
-                            <img width="20" class="aspect-1 rounded-circle object-cover" src="{{ getStorageImages(path: $category->icon_full_url, type: 'category') }}" alt="{{ $category['name'] }}">
+                            <img loading="lazy" width="20" height="20" class="aspect-1 rounded-circle object-cover" src="{{ getStorageImages(path: $category->icon_full_url, type: 'category') }}" alt="{{ $category['name'] }}">
                             <span class="line--limit-2">
                                 {{$category['name']}}
                             </span>

@@ -28,7 +28,7 @@ body.lk .search_form input.search-bar-input.form-control {
 }
 body.lk .search_button { position: absolute; inset-inline: auto 4px !important; top: 4px !important; width: 38px; height: 38px !important; padding: 0; border: 0; border-radius: 50% !important; background: var(--lk-primary) !important; color: var(--lk-on-primary); }
 body.lk .search_button .input-group-text { justify-content: center; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: inherit; font-size: 17px; }
-body.lk .search_button i { color: inherit !important; }
+body.lk .search_button i, body.lk .search_button .input-group-text i.text-absolute-white { color: inherit !important; }
 body.lk .search_form { position: relative; }
 body.lk .search-card { margin-top: 10px; border: var(--lk-hairline); border-radius: var(--lk-r-card) !important; box-shadow: var(--lk-shadow-2) !important; overflow: hidden; }
 

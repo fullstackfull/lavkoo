@@ -175,7 +175,7 @@ return [
     "message" => "message",
     "send" => "send",
     "forgot_Password" => "forgot Password",
-    "forgot_your_password" => "forgot your password",
+    "forgot_your_password" => "Forgot your password?",
     "change_your_password_in_three_easy_steps." => "change your password in three easy steps.",
     "this_helps_to_keep_your_new_password_secure." => "this helps to keep your new password secure.",
     "1" => "1",
