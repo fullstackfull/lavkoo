@@ -16,6 +16,7 @@ use Illuminate\Http\RedirectResponse;
 use App\Services\Theme\Studio\ThemeDraftHistory;
 use App\Services\Theme\Studio\ThemeLookEditor;
 use App\Services\Theme\Studio\ThemeParts;
+use App\Services\Theme\Studio\ThemeStudioWords;
 use App\Services\Theme\ThemeCopyToMarket;
 use App\Services\Theme\Channel;
 use App\Services\Theme\Components\ComponentLibrary;
@@ -201,6 +202,36 @@ class ThemeBuilderController extends BaseController
     private function marketsToCopyTo(ThemeVersion $version): array
     {
         return array_intersect_key($this->selection->options(), array_flip($this->copies->marketsFor($version)));
+    }
+
+    /** Each component by itself, in every arrangement, worn in the look of one version. It only reads. */
+    public function components(Request $request): View
+    {
+        $version = ThemeVersion::query()->with('theme')->findOrFail($request->integer('version'));
+        $request->merge([ThemeStorefrontSelection::REQUEST_KEY => $this->themes->storefrontOf(theme: $version->theme)]);
+        $this->selection->current(request: $request);
+        session([StorefrontThemeRenderer::PREVIEW_SESSION_KEY => $version->id]);
+        $hasLook = isset($this->themeManager->resolveSettings($version)['experience']);
+        $types = $this->registry->types();
+        $words = ThemeStudioWords::describing($types);
+
+        return view('admin-views.theme.components', [
+            'version' => $version,
+            'address' => $this->previewAddress(version: $version, page: 'home', channel: Channel::WEB),
+            'surfaceKey' => StorefrontThemeRenderer::PREVIEW_SURFACE_KEY,
+            'appSurface' => Channel::CUSTOMER_APP,
+            'categories' => ThemeStudioWords::categories(),
+            'components' => array_map(fn (string $type): array => $this->componentCard($type) + [
+                'label' => $words[$types[$type]['label']],
+                'hint' => $words[$types[$type]['hint'] ?? $types[$type]['label']],
+                'category' => $types[$type]['category'],
+                'schema' => array_filter(
+                    $this->localizeSchema($this->registry->editableSchemaFor(type: $type, page: $types[$type]['pages'][0], hasLook: $hasLook)),
+                    static fn (array $field): bool => in_array($field['type'], ['select', 'boolean', 'number', 'color'], true),
+                ),
+            ], array_combine(array_keys($types), array_keys($types))),
+            'options' => ThemeStudioWords::options(),
+        ]);
     }
 
     public function addSection(Request $request): JsonResponse

@@ -16,9 +16,11 @@ use App\Models\ThemeBlock;
 use App\Models\ThemeSavedPart;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
+use App\Services\Theme\SectionRegistry;
 use App\Services\Theme\Studio\ThemeDraftHistory;
 use App\Services\Theme\ThemeManager;
 use App\Services\Theme\ThemePermissionService;
+use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
@@ -106,10 +108,29 @@ class TheSectionsOfADraftAreKeptAndPutTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_the_playground_opens_for_a_version_within_reach_and_changes_nothing(): void
+    {
+        $sections = ThemeSection::query()->count();
+
+        // The panel's chrome is not what is asked about, and a console process does not prepare it.
+        View::composer('admin-views.theme.components', static function (ViewContract $view) use (&$handed): void {
+            $handed = $view->getData();
+            throw new RuntimeException('drawn');
+        });
+        $this->get(route('admin.theme.builder.components', ['version' => $this->drafts['AE']->id]));
+        $this->assertSame($this->drafts['AE']->id, $handed['version']->id);
+        $this->assertSame(array_keys(app(SectionRegistry::class)->types()), array_keys($handed['components']));
+
+        $this->get(route('admin.theme.builder.components', ['version' => $this->drafts['KW']->id]))->assertNotFound();
+        $this->get(route('admin.theme.builder.components'))->assertNotFound();
+
+        $this->assertSame($sections, ThemeSection::query()->count());
+    }
+
     public function test_a_page_added_inside_the_editor_belongs_to_the_theme_being_edited_and_to_no_other(): void
     {
         $this->from(route('admin.theme.index'))
-            ->post(route('admin.app-builder.pages.store'), ['title' => 'Weekend', 'slug' => 'weekend', 'shared' => 1, 'version_id' => $this->drafts['AE']->id])
+            ->post(route('admin.app-builder.pages.store'), ['title' => 'Weekend', 'slug' => 'weekend', 'channel' => 'web', 'shared' => 1, 'version_id' => $this->drafts['AE']->id])
             ->assertRedirect(route('admin.theme.builder.index', ['page' => 'weekend', 'version' => $this->drafts['AE']->id, 'channel' => 'web']));
 
         $this->assertSame([$this->drafts['AE']->theme_id], ExperiencePage::query()->where('slug', 'weekend')->pluck('theme_id')->all());

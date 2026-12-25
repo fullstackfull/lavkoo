@@ -75,6 +75,12 @@ final class ThemeStudioWords
         return self::named('', array_values(array_unique([...array_column($definitions, 'label'), ...array_column($definitions, 'hint')])));
     }
 
+    /** @return array<string, string> the families of the library, by the name a component gives */
+    public static function categories(): array
+    {
+        return array_combine(array_keys(SectionRegistry::CATEGORIES), self::named('', array_values(SectionRegistry::CATEGORIES)));
+    }
+
     /** @return array<string, string> every choice of a select of the studio, by the name it is stored under */
     public static function options(): array
     {

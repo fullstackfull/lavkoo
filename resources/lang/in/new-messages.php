@@ -1691,4 +1691,13 @@ return [
 	'makeup' => 'Make-up',
 	'fragrance' => 'Fragrance',
 	'personal_care' => 'Personal care',
+	'all_side_by_side' => 'All together',
+	'back_to_the_editor' => 'Back to the editor',
+	'component_playground' => 'Component playground',
+	'filled_in' => 'Filled in',
+	'long_words' => 'Long words',
+	'look_at_each_component_alone' => 'Look at each component by itself',
+	'nothing_chosen' => 'Nothing chosen',
+	'screen_size' => 'Screen size',
+	'what_is_tried_here_is_not_kept_and_changes_no_page' => 'What is tried here is not kept and changes no page.',
 ];

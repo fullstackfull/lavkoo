@@ -58,10 +58,6 @@ class ExperiencePageController extends Controller
         if ($ofTheDraft === null && !in_array($slug, $servable, true)) {
             throw new NotFoundHttpException();
         }
-        // A page that so far stands on a draft alone is not an address of the shop yet.
-        if ($previewed === null && empty($this->renderer->sectionsFor($slug))) {
-            throw new NotFoundHttpException();
-        }
 
         return view('theme-sections.page', [
             'pageSlug'  => $slug,

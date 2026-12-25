@@ -216,6 +216,7 @@ final class StaffPromotionRoutes
             'resources' => ['list'],
             'resourceLabels' => ['list'],
             'sectionSchema' => ['theme_section.input:section_id?'],
+            'components' => ['theme_version.input:version'],
             'addSection' => ['theme_version.input:version_id'],
             'updateSection' => ['theme_section.input:section_id'],
             'reorderSections' => ['theme_version.input:version_id'],

@@ -1839,6 +1839,7 @@ Route::post(
             Route::controller(ThemeBuilderController::class)->group(function () {
                 Route::get('', 'index')->name('index');
                 Route::get('section-schema', 'sectionSchema')->name('section-schema');
+                Route::get('components', 'components')->name('components');
                 // Pickers: which category / brand / product / flash deal a section shows.
                 Route::get('resources', 'resources')->name('resources');
                 Route::get('resource-labels', 'resourceLabels')->name('resource-labels');

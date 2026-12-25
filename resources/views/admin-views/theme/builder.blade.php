@@ -487,6 +487,7 @@
                     <div class="tb-dialog__body" data-shelf-of="components">
                         <div class="ts-sift">
                             <input type="search" id="ts-library-search" class="tb-input" placeholder="{{ translate('search_components') }}" aria-label="{{ translate('search_components') }}">
+                            <a class="tb-hint" href="{{ route('admin.theme.builder.components', ['version' => $version->id]) }}">{{ translate('look_at_each_component_alone') }}</a>
                             <label class="ts-check"><input type="checkbox" id="ts-library-app"> {{ translate('only_what_the_app_shows_too') }}</label>
                         </div>
                         <div class="ts-families" id="ts-families" role="group" aria-label="{{ translate('category') }}">

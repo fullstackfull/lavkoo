@@ -39,6 +39,7 @@ class TheAdminThemeEditorIsTheOnlyOneTest extends TestCase
 
     private const EDITOR_VIEWS = [
         'builder.blade.php',
+        'components.blade.php',
         'index.blade.php',
         'partials/_publish-channel.blade.php',
         'partials/_show-to-customers.blade.php',
@@ -74,6 +75,7 @@ class TheAdminThemeEditorIsTheOnlyOneTest extends TestCase
         'admin.theme.builder.block.reorder' => 'ThemeBuilderController',
         'admin.theme.builder.block.toggle' => 'ThemeBuilderController',
         'admin.theme.builder.block.update' => 'ThemeBuilderController',
+        'admin.theme.builder.components' => 'ThemeBuilderController',
         'admin.theme.builder.index' => 'ThemeBuilderController',
         'admin.theme.builder.link.compose' => 'ThemeBuilderController',
         'admin.theme.builder.media.delete' => 'ThemeBuilderController',

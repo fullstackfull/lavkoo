@@ -21,6 +21,9 @@ final class ComponentSamples
     /** The component a previewed page draws alone, and what is tried on it. */
     public const QUERY = 'component';
 
+    /** How many arrangements of one component a page draws at most. */
+    private const MOST_TRIALS = 120;
+
     public const PICTURES = ['tall-sage', 'tall-ivory', 'tall-rose', 'tall-forest', 'tall-sand'];
 
     private const WIDE = ['wide-ivory', 'wide-sage', 'wide-rose', 'wide-forest', 'wide-sand'];
@@ -49,27 +52,59 @@ final class ComponentSamples
         if ($page !== $zones[0]) {
             return $page === 'home' ? [$this->section(type: 'spacer', settings: ['height' => 260])] : null;
         }
-        $tried = $request->query('try');
+        $tried = is_array($request->query('try')) ? $request->query('try') : [];
+        $trials = $this->trialsIn($request->query('trials'));
+        if ($trials !== []) {
+            return array_map(fn (array $trial, int $position): array => ['id' => -1 - $position] + $this->section(
+                type: $type, settings: $trial['settings'] ?? [], ofCards: $trial['cards'] ?? [],
+            ), $trials, array_keys($trials));
+        }
+        $arrangements = $this->arrangementsOf(type: $type, key: $request->query('every'));
 
-        return [$this->section(type: $type, settings: is_array($tried) ? $tried : [], isEmpty: $request->query('state') === 'empty', isLong: $request->query('state') === 'long')];
+        return array_map(fn (array $arrangement): array => $this->section(
+            type: $type, settings: $arrangement + $tried, isEmpty: $request->query('state') === 'empty', isLong: $request->query('state') === 'long',
+        ), $arrangements);
+    }
+
+    /** @return array<int, array{settings?: array<string, mixed>, cards?: array<string, array<string, mixed>>}> what the acceptance run lays side by side to compare */
+    private function trialsIn(mixed $written): array
+    {
+        $trials = is_string($written) ? json_decode($written, associative: true, depth: 5) : null;
+
+        return is_array($trials) ? array_slice(array_values(array_filter($trials, is_array(...))), 0, self::MOST_TRIALS) : [];
+    }
+
+    /** @return array<int, array<string, string>> one set of settings per choice of the select that is asked for in all its choices */
+    private function arrangementsOf(string $type, mixed $key): array
+    {
+        $field = is_string($key) ? $this->registry->schemaFor($type)[$key] ?? null : null;
+
+        return ($field['type'] ?? null) === 'select' ? array_map(static fn (string $choice): array => [$key => $choice], array_values($field['options'])) : [[]];
     }
 
     /**
      * @param  array<string, mixed>  $settings  tried on the sample, held to the component's own rules like any stored value
+     * @param  array<string, array<string, mixed>>  $ofCards  tried on the cards of a kind, held to theirs
      * @return array<string, mixed>
      */
-    public function section(string $type, array $settings = [], bool $isEmpty = false, bool $isLong = false): array
+    public function section(string $type, array $settings = [], bool $isEmpty = false, bool $isLong = false, array $ofCards = []): array
     {
         return [
             'id' => null, 'uuid' => "sample-{$type}", 'type' => $type, 'is_visible' => true,
             'starts_at' => null, 'ends_at' => null, 'platforms' => null, 'audience' => null, 'channels' => null,
-            'settings' => $this->registry->normalizeSettings($type, array_replace($isEmpty ? [] : $this->filled(type: $type, schema: $this->registry->ownSchemaFor($type), position: 0, isLong: $isLong), $settings)),
-            'blocks' => $isEmpty ? [] : $this->cards(type: $type, isLong: $isLong),
+            'settings' => $this->registry->normalizeSettings($type, array_replace(
+                $isEmpty ? [] : $this->filled(type: $type, schema: $this->registry->ownSchemaFor($type), position: 0, isLong: $isLong),
+                $this->registry->withinBounds(schema: $this->registry->schemaFor($type), settings: $settings),
+            )),
+            'blocks' => $isEmpty ? [] : $this->cards(type: $type, isLong: $isLong, tried: $ofCards),
         ];
     }
 
-    /** @return array<int, array<string, mixed>> */
-    public function cards(string $type, bool $isLong = false): array
+    /**
+     * @param  array<string, array<string, mixed>>  $tried
+     * @return array<int, array<string, mixed>>
+     */
+    public function cards(string $type, bool $isLong = false, array $tried = []): array
     {
         $kinds = $this->registry->blockTypesFor($type);
         if ($kinds === []) {
@@ -79,7 +114,10 @@ final class ComponentSamples
 
         return array_map(fn (string $kind, int $position): array => [
             'id' => null, 'type' => $kind,
-            'settings' => $this->registry->normalizeBlockSettings($kind, $this->filled(type: $type, schema: $this->registry->blockSchemaFor($kind), position: $position, isLong: $isLong)),
+            'settings' => $this->registry->normalizeBlockSettings($kind, array_replace(
+                $this->filled(type: $type, schema: $this->registry->blockSchemaFor($kind), position: $position, isLong: $isLong),
+                $this->registry->withinBounds(schema: $this->registry->blockSchemaFor($kind), settings: (array) ($tried[$kind] ?? [])),
+            )),
         ], array_values($kinds), array_keys(array_values($kinds)));
     }
 

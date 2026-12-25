@@ -19556,4 +19556,13 @@ return [
 	'hair_care' => 'العناية بالشعر',
 	'makeup' => 'المكياج',
 	'personal_care' => 'العناية الشخصية',
+	'all_side_by_side' => 'كلها معًا',
+	'back_to_the_editor' => 'العودة إلى المحرر',
+	'component_playground' => 'معرض المكونات',
+	'filled_in' => 'بمحتوى',
+	'long_words' => 'نص طويل',
+	'look_at_each_component_alone' => 'عاين كل مكوّن وحده',
+	'nothing_chosen' => 'بلا محتوى',
+	'screen_size' => 'حجم الشاشة',
+	'what_is_tried_here_is_not_kept_and_changes_no_page' => 'ما تجربه هنا لا يُحفظ ولا يغيّر أي صفحة.',
 ];

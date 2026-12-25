@@ -28,7 +28,7 @@ A second run adds nothing and leaves whatever has been edited since. To start on
 
 Open the draft in Theme Studio, replace the pictures and words, preview it in both languages, in light and dark, on the site and in the app, and then publish. Going back to an earlier version works as for every theme.
 
-- A page of a theme has an address (`/p/offers`) only once a version holding it is published. Until then it answers 404 to everybody but a preview.
+- A page of a theme (`/p/offers`) is an address of the shop once that theme is the one customers see. Until then it answers 404 to everybody but a preview.
 - Prices, offers, coupons, stock counts and reviews are never written into a theme. The sections that show them read them from the shop and stay out of the page when there is nothing to show.
 - The footer page is left empty on purpose. A themed footer replaces the built-in one, which carries the legal identity of the shop, so the starters only change how the built-in footer looks.
 - The Arabic and English texts are drafts and have not been approved by a native reader. They are in `app/Services/Theme/Starters`.

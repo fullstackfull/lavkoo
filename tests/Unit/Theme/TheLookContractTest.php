@@ -222,7 +222,7 @@ class TheLookContractTest extends TestCase
 
     public function test_what_the_browser_receives_is_what_the_sources_say(): void
     {
-        foreach (['js/signature.js', 'js/studio.js', 'js/builder.js', 'js/media.js', 'js/workshop.js', 'css/studio.css', 'css/builder.css'] as $file) {
+        foreach (['js/signature.js', 'js/studio.js', 'js/builder.js', 'js/media.js', 'js/workshop.js', 'js/playground.js', 'css/studio.css', 'css/builder.css'] as $file) {
             $this->assertFileEquals(resource_path('assets/lavkoo/' . basename($file)), public_path("assets/lavkoo/{$file}"), "run: scripts/build-look.sh ({$file})");
         }
     }

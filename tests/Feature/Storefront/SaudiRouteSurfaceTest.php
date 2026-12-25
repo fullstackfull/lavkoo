@@ -181,6 +181,8 @@ class SaudiRouteSurfaceTest extends TestCase
         'POST admin/theme/studio/parts/keep | admin.theme.studio.parts.keep',
         'POST admin/theme/studio/parts/put | admin.theme.studio.parts.put',
         'POST admin/theme/studio/parts/forget | admin.theme.studio.parts.forget',
+        // F-033, each component by itself.
+        'GET admin/theme/builder/components | admin.theme.builder.components',
         // F-033, the pictures of a theme: described, cropped into new ones, and exchanged in a draft.
         'POST admin/theme/studio/media/describe | admin.theme.studio.media.describe',
         'POST admin/theme/studio/media/crop | admin.theme.studio.media.crop',
