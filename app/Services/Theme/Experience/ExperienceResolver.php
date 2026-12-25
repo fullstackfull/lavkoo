@@ -14,6 +14,13 @@ use App\Models\ThemeVersion;
  */
 final class ExperienceResolver
 {
+    /** The settings of the older form that a look decides instead of it. */
+    public const DECIDED_BY_THE_LOOK = [
+        'colors' => ['primary', 'secondary', 'accent', 'background', 'surface', 'text', 'muted_text', 'border', 'success', 'warning', 'error'],
+        'typography' => ['base_font_size', 'line_height'],
+        'layout' => ['container_width', 'border_radius'],
+    ];
+
     /**
      * @param  array<string, mixed>  $own     `settings.experience` of the version
      * @param  array<string, mixed>  $shared  the same of the default storefront's published theme, or nothing
@@ -41,6 +48,36 @@ final class ExperienceResolver
             'engine' => ExperienceContract::ENGINE_SIGNATURE,
             'preset' => $preset,
         ] + array_replace_recursive(...$layers);
+    }
+
+    /**
+     * The look a version stands on: the shared one, unless the version chose colours or measures of its own in the older settings and says nothing of a look. Such
+     * a market is live in what it chose, and a look published for another market must not repaint it.
+     *
+     * @param  array<string, mixed>  $settings  the version's own settings
+     * @param  array<string, mixed>  $shared    the settings it inherits
+     * @return array<string, mixed>
+     */
+    public function lookBeneath(array $settings, array $shared): array
+    {
+        return self::lookIn($settings) === [] && self::choseWithoutALook($settings) ? [] : self::lookIn($shared);
+    }
+
+    /** @return array<string, mixed> */
+    public static function lookIn(array $settings): array
+    {
+        return is_array($settings['experience'] ?? null) ? $settings['experience'] : [];
+    }
+
+    public static function choseWithoutALook(array $settings): bool
+    {
+        foreach (self::DECIDED_BY_THE_LOOK as $group => $keys) {
+            if (is_array($settings[$group] ?? null) && array_intersect_key($settings[$group], array_flip($keys)) !== []) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -102,6 +139,20 @@ final class ExperienceResolver
         $ofTheApp = $this->differences(ExperienceContract::clean($input['app'] ?? null), $app);
 
         return $ofTheApp === [] ? $stored : $stored + ['app' => $ofTheApp];
+    }
+
+    /**
+     * What a file from elsewhere may bring. It is kept as it was said: what it stood on is not known here, so nothing can be left out for being the same.
+     *
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    public function accept(array $input): array
+    {
+        return array_filter([
+            'engine' => in_array($input['engine'] ?? null, ExperienceContract::ENGINES, true) ? $input['engine'] : null,
+            'preset' => ExperiencePresets::exists($input['preset'] ?? null) ? $input['preset'] : null,
+        ] + ExperienceContract::clean($input) + ['app' => ExperienceContract::clean($input['app'] ?? null)]);
     }
 
     /** @return array<string, array<string, mixed>> */

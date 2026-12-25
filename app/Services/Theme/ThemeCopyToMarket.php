@@ -11,6 +11,7 @@ use App\Models\ThemeVersion;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Storefront\StorefrontVisibility;
+use App\Services\Theme\Studio\ThemeDraftHistory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -68,6 +69,7 @@ class ThemeCopyToMarket
         private readonly ThemePortabilityService $portability,
         private readonly StorefrontThemeResolver $themes,
         private readonly ThemeManager $manager,
+        private readonly ThemeDraftHistory $history,
     ) {
     }
 
@@ -143,11 +145,14 @@ class ThemeCopyToMarket
             return ['version' => null, 'report' => [], 'refused' => $refused];
         }
 
+        $this->history->remember(version: $draft);
         $copies = DB::transaction(static fn (): array => $sections->map(static function (ThemeSection $section) use ($draft): int {
             $last = ThemeSection::query()->where('theme_version_id', $draft->id)->where('page', $section->page)->max('sort_order');
             $copy = ThemeSection::create([
                 'theme_version_id' => $draft->id, 'page' => $section->page, 'type' => $section->type, 'sort_order' => (int) $last + 1,
                 'is_visible' => $section->is_visible, 'settings' => $section->settings,
+                // When, where and to whom it is shown travels; the page row it sits on belongs to the theme it came from.
+                ...array_diff_key($section->copyableDeliveryRules(keepUuid: false), ['experience_page_id' => true]),
             ]);
             $section->blocks->each(static fn (ThemeBlock $block): ThemeBlock => ThemeBlock::create([
                 'theme_section_id' => $copy->id, 'type' => $block->type, 'sort_order' => $block->sort_order, 'is_visible' => $block->is_visible,

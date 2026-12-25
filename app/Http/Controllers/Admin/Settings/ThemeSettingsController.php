@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Admin\Settings;
 
 use App\Http\Controllers\BaseController;
+use App\Http\Middleware\RememberThemeDraft;
 use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Models\ThemeAsset;
 use App\Models\ThemeVersion;
-use App\Services\Theme\ThemePermissionService;
-use App\Services\Theme\ThemeManager;
+use App\Services\Theme\Experience\ExperienceResolver;
 use App\Services\Theme\StorefrontThemeRenderer;
+use App\Services\Theme\ThemeManager;
+use App\Services\Theme\ThemePermissionService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -38,6 +40,7 @@ class ThemeSettingsController extends BaseController
         // themes of their own markets. Inert while the switch is off, and it refuses an action this screen gains until somebody gives it a
         // rule in `StaffPromotionRoutes`.
         $this->middleware(ScopePromotionsToStaffCountries::class);
+        $this->middleware(RememberThemeDraft::class)->only('update');
     }
 
     public function index(Request|null $request, ?string $type = null): View|RedirectResponse
@@ -52,7 +55,8 @@ class ThemeSettingsController extends BaseController
 
         return view('admin-views.theme.settings', [
             'version'  => $version,
-            'settings' => $this->themeManager->resolveSettings($version),
+            'settings' => $this->themeManager->settingsWithoutTheLook($version),
+            'decidedByTheLook' => $this->decidedByTheLook($version),
             'defaults' => $this->themeManager->defaultSettings(),
             'editable' => $version?->status === ThemeVersion::STATUS_DRAFT,
             // Uploaded images for this theme, so branding fields can be filled by clicking a
@@ -95,11 +99,13 @@ class ThemeSettingsController extends BaseController
             return back();
         }
 
-        // The look Theme Studio keeps on this version is no field of this form, so the form does not take it away.
-        $version->settings = $this->sanitize(
-            (array) $request->get('settings', []),
-            $this->themeManager->defaultSettings()
-        ) + array_intersect_key($version->settings ?? [], ['experience' => true]);
+        // The look Theme Studio keeps on this version is no field of this form, nor is what that look decides, so the form takes neither away.
+        $sent = $this->sanitize((array) $request->get('settings', []), $this->themeManager->defaultSettings());
+        foreach ($this->decidedByTheLook($version) as $group => $keys) {
+            $keys = array_flip($keys);
+            $sent[$group] = array_diff_key($sent[$group] ?? [], $keys) + array_intersect_key($version->settings[$group] ?? [], $keys);
+        }
+        $version->settings = array_filter($sent) + array_intersect_key($version->settings ?? [], ['experience' => true]);
         $version->save();
 
         $this->storefront->flush();
@@ -125,6 +131,12 @@ class ThemeSettingsController extends BaseController
         ToastMagic::error(translate('this_theme_belongs_to_another_market') . '!');
 
         return redirect()->route('admin.theme.index');
+    }
+
+    /** @return array<string, array<int, string>> the fields of this form that have no say while the version is drawn in a look */
+    private function decidedByTheLook(?ThemeVersion $version): array
+    {
+        return isset($this->themeManager->resolveSettings($version)['experience']) ? ExperienceResolver::DECIDED_BY_THE_LOOK : [];
     }
 
     /**

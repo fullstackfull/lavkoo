@@ -161,26 +161,53 @@
     /* What this draft says itself, never what it only inherits: the server keeps no more than differs from what lies beneath. */
     const chosen = () => JSON.parse(JSON.stringify(look.own || {}));
 
+    let unsent = null;
+    let inFlight = 0;
+    let sent = Promise.resolve();
+
     function send(next, wait, part) {
         look.own = next;
         clearTimeout(timer);
-        const turn = ++waiting;
+        unsent = { look: next, part: part || "", redraw: !wait, turn: ++waiting };
         studio.setStatus(words.saving, "saving");
-        timer = setTimeout(() => {
-            studio.post(data.urls.look, { version_id: Number(app.dataset.version), look: next, part: part || "" }).then((result) => {
-                if (turn !== waiting) return;
-                if (!result.ok) {
-                    studio.setStatus(words.failed, "error");
-                    studio.notify(result);
-                    return;
-                }
-                studio.setStatus(words.saved, "saved");
-                wear(result.body.look);
-                history(result.body.history);
-                if (!wait) paint();
-            }).catch(() => studio.setStatus(words.failed, "error"));
-        }, wait || 0);
+        timer = setTimeout(flush, wait || 0);
     }
+
+    /* One save after the other, and what waits for a save waits for the last of them. */
+    function flush() {
+        clearTimeout(timer);
+        if (!unsent) return sent;
+        const { look: next, part, redraw, turn } = unsent;
+        unsent = null;
+        inFlight++;
+        sent = sent.then(() => studio.post(data.urls.look, { version_id: Number(app.dataset.version), look: next, part })).then((result) => {
+            if (turn !== waiting) return;
+            if (!result.ok) {
+                studio.setStatus(words.failed, "error");
+                studio.notify(result);
+                return;
+            }
+            studio.setStatus(words.saved, "saved");
+            wear(result.body.look);
+            history(result.body.history);
+            if (redraw) paint();
+        }).catch(() => studio.setStatus(words.failed, "error")).then(() => { inFlight--; });
+        return sent;
+    }
+
+    const saved = () => Promise.all([studio.settle(), flush()]);
+
+    /* Publishing takes what is on the screen, so a form that acts on this version waits for it. */
+    document.addEventListener("submit", (event) => {
+        if (event.target.dataset.waited || !(unsent || inFlight)) return;
+        event.preventDefault();
+        const button = event.submitter;
+        saved().then(() => {
+            event.target.dataset.waited = "1";
+            if (button && button.isConnected) button.click(); else event.target.requestSubmit();
+        });
+    });
+    window.addEventListener("beforeunload", (event) => { if (unsent || inFlight) event.preventDefault(); });
 
     function set(name, key, value, wait) {
         const next = chosen();
@@ -205,7 +232,7 @@
     }
 
     function travel(url) {
-        studio.settle().then(() => studio.post(url, { version_id: Number(app.dataset.version) })).then((result) => {
+        saved().then(() => studio.post(url, { version_id: Number(app.dataset.version) })).then((result) => {
             if (!result.ok) { studio.notify(result); history(null); return; }
             history(result.body.history);
             if (result.body.sections_changed) { location.reload(); return; }
@@ -357,7 +384,7 @@
         if (editable && data.has_shared && (look.own.preset || look.own.engine)) {
             const inherit = make("button", "tb-icon-btn ts-wide", words.reset_to_inherited);
             inherit.type = "button";
-            inherit.addEventListener("click", () => send({}));
+            inherit.addEventListener("click", () => send(Object.assign({}, look.to_inherit)));
             panel.append(inherit);
         }
     }

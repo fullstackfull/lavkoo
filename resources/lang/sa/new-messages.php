@@ -7155,4 +7155,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'that_is_not_a_market_this_platform_serves' => 'هذه السوق ليست من أسواق المنصة',
 	'that_version_belongs_to_no_theme' => 'هذه النسخة لا تتبع أي ثيم',
 	'that_theme_already_belongs_to_that_market' => 'هذا الثيم يتبع تلك السوق بالفعل',
+	'the_colours_sizes_and_widths_of_this_version_are_chosen_in_theme_studio' => 'ألوان هذه النسخة وأحجامها وعروضها يحددها استوديو الثيم',
 ];

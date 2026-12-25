@@ -16,7 +16,8 @@ Branch `feature/lavkoo-theme-studio-v2` in `lavkoo` and `lavkooapp`, from `main`
 | 7 Presets and market compatibility | done |
 | 8 Final visual QA | done for the website and the studio: [screenshots](screenshots), [recordings](recordings) |
 
-A shop that never opens the studio sees no change: a version with no look is drawn exactly as `main` draws it, and that is the preset called Classic.
+A shop that never opens the studio keeps its look: a version with no look is drawn as `main` draws it, and that is the preset called Classic. Three repairs reach it all the same: names
+for screen readers, a section text written per language, and a newsletter form that did nothing and now subscribes.
 
 ## What was studied, and what was done with it
 
@@ -58,6 +59,8 @@ were read for what they change in the storefront only. No file, name, colour, ke
 * **Pages are not kept or prefetched**, for the reason above.
 * **Presets change a draft and never publish.** Classic stays in the same list.
 * **The scoped employee** could not reach the studio's own controller; it now stands in the list of theme screens, behind the same market check as the builder.
+* **A market follows the look of the brand only while it chose nothing itself.** A market with colours or measures of its own in the older settings stays as it is when another market
+  publishes a look, until somebody chooses a look for it. While a look is worn, the older form shows those fields locked.
 * **No migration** was needed.
 
 
@@ -102,6 +105,9 @@ screen reader.
 By hand, in a browser on sample data: register and sign in, search, change of language, add to cart, quantity, shipping choice, address, up to the choice of payment. No order was
 paid: the container has no payment gateway and must not have one.
 
+An independent reading of the whole change found no way in for a script and no way across markets, and ten faults in inheritance, undo, copying and export. All ten are repaired, each
+with a test, or with a run in the browser where the fault was in the studio's own script (undo and publish now wait for a change that is still being saved).
+
 ## Pictures
 
 [screenshots](screenshots): 31 pictures taken from the running shop and studio, with sample products. `before-after-*` hold `main` on the left and this branch on the right.
@@ -127,6 +133,6 @@ paid: the container has no payment gateway and must not have one.
 * The sample products are drawn pictures. With real photographs on a coloured ground, `product.image_background` may need another choice.
 * Only the Saudi theme exists in the sample data. A look for the other five markets is proven by tests, not by a published theme.
 * The text of a banner that is linked from Banner Setup has one language and wins over the text of the slide, as before.
-* Two checks of CI, "What this change asks of a deployment" and "Deployment overlay", are red by design when a change adds files under `public/`. They ask the person who
-  deploys to name `--outside=public/assets/lavkoo`; pull request 263 showed the same.
+* "Deployment overlay" of CI is red on every pull request, for the reason in `docs/gcc/OWNER_DECISION_REGISTER.md`, section 0, row 12. For this change alone the person who
+  deploys names `--outside=public/assets/lavkoo`; "What this change asks of a deployment" lists the files and passes.
 * A browser without `backdrop-filter` gets solid panes, and one without cross-document transitions simply changes pages.

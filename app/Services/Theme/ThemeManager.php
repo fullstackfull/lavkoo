@@ -55,23 +55,29 @@ class ThemeManager
      */
     public function resolveSettings(?ThemeVersion $version, string $channel = ThemeVersion::CHANNEL_WEB): array
     {
-        $overrides = $version?->settings ?? [];
-        $shared = app(StorefrontThemeResolver::class)->sharedIdentityBeneath(version: $version, channel: $channel);
+        [$own, $shared] = $this->ownAndShared(version: $version, channel: $channel);
+        $looks = app(ExperienceResolver::class);
 
-        $overrides = is_array($overrides) ? $overrides : [];
-
-        $experience = app(ExperienceResolver::class);
-
-        return $experience->layOver(
-            settings: $this->deepMerge($this->deepMerge($this->defaultSettings(), $shared), $overrides),
-            experience: $experience->resolve(own: $this->experienceIn($overrides), shared: $this->experienceIn($shared), channel: $channel),
+        return $looks->layOver(
+            settings: $this->deepMerge($this->deepMerge($this->defaultSettings(), $shared), $own),
+            experience: $looks->resolve(own: ExperienceResolver::lookIn($own), shared: $looks->lookBeneath(settings: $own, shared: $shared), channel: $channel),
         );
     }
 
-    /** @return array<string, mixed> */
-    private function experienceIn(array $settings): array
+    /** The settings as they are without a look: what Classic draws, and what the older settings form edits. */
+    public function settingsWithoutTheLook(?ThemeVersion $version): array
     {
-        return is_array($settings['experience'] ?? null) ? $settings['experience'] : [];
+        [$own, $shared] = $this->ownAndShared(version: $version, channel: ThemeVersion::CHANNEL_WEB);
+
+        return array_diff_key($this->deepMerge($this->deepMerge($this->defaultSettings(), $shared), $own), ['experience' => true]);
+    }
+
+    /** @return array{0: array<string, mixed>, 1: array<string, mixed>} */
+    private function ownAndShared(?ThemeVersion $version, string $channel): array
+    {
+        $own = $version?->settings ?? [];
+
+        return [is_array($own) ? $own : [], app(StorefrontThemeResolver::class)->sharedIdentityBeneath(version: $version, channel: $channel)];
     }
 
     /** Create a theme together with an initial empty draft version. */

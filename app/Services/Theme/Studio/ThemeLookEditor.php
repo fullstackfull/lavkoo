@@ -9,6 +9,7 @@ use App\Services\Theme\Experience\ExperiencePresets;
 use App\Services\Theme\Experience\ExperienceResolver;
 use App\Services\Theme\Experience\ExperienceStyles;
 use App\Services\Theme\StorefrontThemeResolver;
+use Illuminate\Support\Facades\DB;
 
 /** The look of a draft as Theme Studio edits it: what it says itself, what it stands on, and what the two come to on each surface. */
 final class ThemeLookEditor
@@ -23,20 +24,24 @@ final class ThemeLookEditor
     /** @return array<string, mixed> */
     public function read(ThemeVersion $version): array
     {
-        return $this->describe($version, $this->chosenBy($version));
+        return $this->describe($version, ExperienceResolver::lookIn($version->settings ?? []));
     }
 
     /** Stores a look on a draft, and only what differs from what the draft would show without it. */
     public function save(ThemeVersion $version, array $look): array
     {
-        $stored = $this->resolver->store(input: $look, shared: $this->sharedBeneath($version));
-        $settings = is_array($version->settings) ? $version->settings : [];
-        unset($settings['experience']);
+        DB::transaction(function () use ($version, $look): void {
+            $draft = ThemeVersion::query()->draft()->lockForUpdate()->findOrFail($version->id);
+            $settings = is_array($draft->settings) ? $draft->settings : [];
+            $stored = $this->resolver->store(input: $look, shared: $this->sharedBeneath($draft, $look));
+            unset($settings['experience']);
 
-        $version->settings = $stored === [] ? $settings : $settings + ['experience' => $stored];
-        $version->save();
+            $draft->settings = $stored === [] ? $settings : $settings + ['experience' => $stored];
+            $draft->save();
+        });
+        $version->refresh();
 
-        return $this->describe($version, $stored);
+        return $this->read($version);
     }
 
     /** @return array<string, mixed> */
@@ -59,7 +64,8 @@ final class ThemeLookEditor
     /** @return array<string, mixed> */
     private function describe(ThemeVersion $version, array $own): array
     {
-        $shared = $this->sharedBeneath($version);
+        $brand = ExperienceResolver::lookIn($this->themes->sharedIdentityBeneath(version: $version));
+        $shared = $this->sharedBeneath($version, $own);
         $web = $this->resolver->resolve(own: $own, shared: $shared);
         $app = $this->resolver->resolve(own: $own, shared: $shared, channel: ThemeVersion::CHANNEL_APP);
         $bare = array_intersect_key($own, ['engine' => true, 'preset' => true]);
@@ -67,7 +73,10 @@ final class ThemeLookEditor
         return [
             'own' => $own === [] ? (object) [] : $own,
             'engine' => $web === null ? ExperienceContract::ENGINE_CLASSIC : ExperienceContract::ENGINE_SIGNATURE,
-            'shared' => $shared !== [],
+            'shared' => $brand !== [],
+            'to_inherit' => ($brand['engine'] ?? null) === ExperienceContract::ENGINE_SIGNATURE && ExperienceResolver::choseWithoutALook($version->settings ?? [])
+                ? ['engine' => ExperienceContract::ENGINE_SIGNATURE]
+                : (object) [],
             'inherits' => $shared !== [] && !ExperiencePresets::exists($own['preset'] ?? null),
             'web' => $web,
             'app' => $app === null ? null : ExperienceContract::forTheApp($app),
@@ -80,16 +89,11 @@ final class ThemeLookEditor
     }
 
     /** @return array<string, mixed> */
-    private function chosenBy(ThemeVersion $version): array
+    private function sharedBeneath(ThemeVersion $version, array $look): array
     {
-        return is_array($version->settings['experience'] ?? null) ? $version->settings['experience'] : [];
-    }
-
-    /** @return array<string, mixed> */
-    private function sharedBeneath(ThemeVersion $version): array
-    {
-        $shared = $this->themes->sharedIdentityBeneath(version: $version)['experience'] ?? [];
-
-        return is_array($shared) ? $shared : [];
+        return $this->resolver->lookBeneath(
+            settings: ['experience' => $look] + ($version->settings ?? []),
+            shared: $this->themes->sharedIdentityBeneath(version: $version),
+        );
     }
 }

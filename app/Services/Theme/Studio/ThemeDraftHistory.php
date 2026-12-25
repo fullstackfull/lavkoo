@@ -6,6 +6,7 @@ use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\Theme\PublishValidator;
+use App\Services\Theme\ThemeBannerLink;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -33,23 +34,45 @@ final class ThemeDraftHistory
 
     private const PREFIX = 'theme_draft_history_';
 
-    public function remember(ThemeVersion $version, string $subject): void
+    public function __construct(private readonly ThemeBannerLink $banners)
+    {
+    }
+
+    /**
+     * Keeps the draft as it stands. Changes that name the same `$gesture` in quick succession are one step; a change that names none is a step of its own.
+     *
+     * @return array<string, mixed>|null the trail before this step, for {@see takeBack()}
+     */
+    public function remember(ThemeVersion $version, ?string $gesture = null): ?array
     {
         if ($version->status !== ThemeVersion::STATUS_DRAFT) {
-            return;
+            return null;
         }
 
-        $trail = $this->trailOf($version);
+        $before = $trail = $this->trailOf($version);
         $now = now()->getTimestamp();
-        $continues = $trail['undo'] !== [] && $trail['subject'] === $subject && $now - $trail['at'] <= self::ONE_GESTURE_SECONDS;
+        $continues = $trail['undo'] !== [] && $gesture !== null && $trail['gesture'] === $gesture && $now - $trail['at'] <= self::ONE_GESTURE_SECONDS;
 
         if (!$continues) {
             $trail['undo'][] = $this->keep($version, $this->capture($version));
         }
 
-        $this->forgetSteps($version, $trail['redo']);
-        $this->forgetSteps($version, array_slice($trail['undo'], 0, -self::MOST_STEPS));
-        $this->write($version, ['undo' => array_slice($trail['undo'], -self::MOST_STEPS), 'redo' => [], 'subject' => $subject, 'at' => $now]);
+        $this->write($version, ['undo' => array_slice($trail['undo'], -self::MOST_STEPS), 'redo' => [], 'gesture' => $gesture, 'at' => $now]);
+
+        return $before;
+    }
+
+    /** The change was refused, so it is no step and what could be redone still can. */
+    public function takeBack(ThemeVersion $version, array $before): void
+    {
+        $this->forgetSteps($version, array_diff($this->trailOf($version)['undo'], $before['undo']));
+        $this->write($version, $before);
+    }
+
+    /** The change was made, so what the trail let go of is not kept either. */
+    public function settle(ThemeVersion $version, array $before): void
+    {
+        $this->forgetSteps($version, array_diff([...$before['undo'], ...$before['redo']], $this->trailOf($version)['undo']));
     }
 
     public function undo(ThemeVersion $version): ?string
@@ -90,10 +113,11 @@ final class ThemeDraftHistory
 
         if ($target !== null) {
             $this->restore($version, $target);
+            $this->tellTheBanners(present: $present['blocks'], restored: $target['blocks']);
             $trail[$to][] = $this->keep($version, $present);
         }
 
-        $this->write($version, ['subject' => null, 'at' => 0] + $trail);
+        $this->write($version, ['gesture' => null, 'at' => 0] + $trail);
 
         return match (true) {
             $target === null => null,
@@ -129,6 +153,21 @@ final class ThemeDraftHistory
 
         $version->refresh();
         PublishValidator::forget($version->id);
+    }
+
+    /** A slide linked to its own Theme Banner is drawn from that banner, so what came back to the slide goes to the banner too, as an edit would. */
+    private function tellTheBanners(array $present, array $restored): void
+    {
+        $settingsOf = static fn (?string $settings): array => (array) json_decode((string) $settings, true);
+        $present = array_column($present, 'settings', 'id');
+
+        foreach ($restored as $row) {
+            if (!array_key_exists($row['id'], $present) || $present[$row['id']] === $row['settings'] || empty($settingsOf($row['settings'])['banner_id'])) {
+                continue;
+            }
+
+            $this->banners->syncBlock(block: ThemeBlock::query()->findOrFail($row['id']), previousSettings: $settingsOf($present[$row['id']]));
+        }
     }
 
     /** @param class-string<Model> $model */
@@ -179,10 +218,10 @@ final class ThemeDraftHistory
         }
     }
 
-    /** @return array{undo: array<int, string>, redo: array<int, string>, subject: ?string, at: int} */
+    /** @return array{undo: array<int, string>, redo: array<int, string>, gesture: ?string, at: int} */
     private function trailOf(ThemeVersion $version): array
     {
-        return Cache::get(self::PREFIX . $version->id) ?? ['undo' => [], 'redo' => [], 'subject' => null, 'at' => 0];
+        return Cache::get(self::PREFIX . $version->id) ?? ['undo' => [], 'redo' => [], 'gesture' => null, 'at' => 0];
     }
 
     private function write(ThemeVersion $version, array $trail): void

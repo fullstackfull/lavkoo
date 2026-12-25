@@ -301,15 +301,76 @@ class ThemeStudioTest extends TestCase
         }
     }
 
-    public function test_the_older_settings_form_does_not_take_the_look_away(): void
+    public function test_the_older_settings_form_takes_neither_the_look_nor_the_classic_colours_beneath_it(): void
     {
+        $this->drafts['SA']->update(['settings' => ['colors' => ['primary' => '#123456']]]);
         $this->saveLook('SA', ['engine' => 'signature', 'preset' => 'forest'])->assertOk();
 
-        $this->post('/admin/theme/settings/update', ['version_id' => $this->drafts['SA']->id, 'settings' => ['colors' => ['primary' => '#123456']]])->assertRedirect();
+        $this->assertSame('#123456', app(ThemeManager::class)->settingsWithoutTheLook($this->drafts['SA']->fresh())['colors']['primary']);
+        $this->post('/admin/theme/settings/update', ['version_id' => $this->drafts['SA']->id, 'settings' => ['branding' => ['logo' => 'new.png'], 'colors' => ['primary' => '#000000']]])->assertRedirect();
 
         $settings = $this->drafts['SA']->fresh()->settings;
-        $this->assertSame('#123456', $settings['colors']['primary']);
+        $this->assertSame(['new.png', '#123456'], [$settings['branding']['logo'], $settings['colors']['primary']]);
         $this->assertSame(['engine' => 'signature', 'preset' => 'forest'], $settings['experience']);
+
+        $this->goBackOrForth('undo', 'SA')->assertOk()->assertJsonPath('look.web.preset', 'forest');
+        $this->assertArrayNotHasKey('branding', $this->drafts['SA']->fresh()->settings, 'a step of the settings form was not kept, so undo takes it together with something else');
+    }
+
+    public function test_a_market_live_in_colours_of_its_own_is_not_repainted_by_the_look_of_another(): void
+    {
+        $this->published['AE']->update(['settings' => ['colors' => ['primary' => '#AA0000']]]);
+        $this->drafts['AE']->update(['settings' => ['colors' => ['primary' => '#AA0000']]]);
+        $this->publishLook('SA', ['engine' => 'signature', 'preset' => 'forest']);
+        $themes = app(ThemeManager::class);
+
+        $live = $themes->resolveSettings($this->published['AE']->fresh());
+        $this->assertSame('#AA0000', $live['colors']['primary']);
+        $this->assertArrayNotHasKey('experience', $live);
+        $this->assertSame('forest', $themes->resolveSettings($this->published['KW']->fresh())['experience']['preset'], 'a market that chose nothing no longer follows the brand');
+
+        $this->saveLook('AE', ['engine' => 'signature'])->assertOk()->assertJsonPath('look.web.preset', 'forest')->assertJsonPath('look.to_inherit', ['engine' => 'signature']);
+        $this->saveLook('AE', [])->assertOk()->assertJsonPath('look.engine', 'classic');
+    }
+
+    public function test_a_copied_section_is_shown_when_and_to_whom_the_first_one_was_and_the_copy_can_be_undone(): void
+    {
+        $hero = ThemeSection::query()->create([
+            'theme_version_id' => $this->drafts['SA']->id, 'page' => 'home', 'type' => 'hero_banner', 'sort_order' => 2, 'settings' => ['height' => 420],
+            'starts_at' => '2027-02-08 00:00:00', 'ends_at' => '2027-03-09 00:00:00', 'platforms' => ['app'],
+        ]);
+
+        $this->postJson('/admin/theme/studio/sections/copy', ['version_id' => $this->drafts['SA']->id, 'sections' => [$hero->id], 'market' => 'AE'])->assertOk();
+
+        $copy = ThemeSection::query()->where('theme_version_id', $this->drafts['AE']->id)->where('type', 'hero_banner')->firstOrFail();
+        $this->assertSame([$hero->fresh()->getRawOriginal('starts_at'), $hero->fresh()->getRawOriginal('ends_at'), ['app']], [$copy->getRawOriginal('starts_at'), $copy->getRawOriginal('ends_at'), $copy->platforms]);
+        $this->assertNotSame($hero->fresh()->uuid, $copy->uuid);
+
+        $this->goBackOrForth('undo', 'AE')->assertOk()->assertJsonPath('sections_changed', true);
+        $this->assertNull(ThemeSection::query()->find($copy->id));
+    }
+
+    public function test_what_a_market_changed_of_the_brand_survives_an_export(): void
+    {
+        $this->publishLook('SA', ['engine' => 'signature', 'preset' => 'forest']);
+        $this->saveLook('AE', ['light' => ['highlight' => '#112233']])->assertOk();
+        $portability = app(ThemePortabilityService::class);
+
+        $portability->import(payload: json_decode((string) json_encode($portability->export(version: $this->drafts['AE']->fresh())), true), adminId: self::EMPLOYEE);
+
+        $this->assertSame(['light' => ['highlight' => '#112233']], $this->lookOf(ThemeVersion::query()->latest('id')->firstOrFail()));
+    }
+
+    public function test_a_refused_change_is_no_step_and_two_additions_are_two(): void
+    {
+        $add = fn () => $this->postJson('/admin/theme/builder/section/add', ['storefront' => 'SA', 'version_id' => $this->drafts['SA']->id, 'page' => 'home', 'type' => 'spacer'])->assertOk();
+        $add();
+        $add();
+        $this->goBackOrForth('undo', 'SA')->assertOk()->assertJsonPath('history', ['undo' => 1, 'redo' => 1]);
+
+        $this->saveLook('SA', ['glass' => ['blur' => 9000]])->assertUnprocessable();
+
+        $this->goBackOrForth('redo', 'SA')->assertOk()->assertJsonPath('history', ['undo' => 2, 'redo' => 0]);
     }
 
     private function saveLook(string $market, array $look, string $part = ''): TestResponse

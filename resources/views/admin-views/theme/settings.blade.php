@@ -24,6 +24,10 @@
                 </div>
             @endunless
 
+            @if($decidedByTheLook)
+                <div class="alert alert-info">{{ translate('the_colours_sizes_and_widths_of_this_version_are_chosen_in_theme_studio') }}</div>
+            @endif
+
             <form action="{{ route('admin.theme.settings.update') }}" method="post">
                 @csrf
                 <input type="hidden" name="version_id" value="{{ $version->id }}">
@@ -86,7 +90,7 @@
                                             <label class="form-label">{{ translate($key) }}</label>
                                             <div class="d-flex align-items-center gap-2">
                                                 <input type="color" name="settings[colors][{{ $key }}]"
-                                                       class="form-control form-control-color p-1" @disabled(!$editable)
+                                                       class="form-control form-control-color p-1" @disabled(!$editable || $decidedByTheLook)
                                                        value="{{ $settings['colors'][$key] ?? $default }}"
                                                        aria-label="{{ translate($key) }}">
                                                 <code dir="ltr" class="small">{{ $settings['colors'][$key] ?? $default }}</code>
@@ -121,13 +125,13 @@
                                     <div class="col-6 form-group">
                                         <label class="form-label">{{ translate('base_font_size') }}</label>
                                         <input type="number" name="settings[typography][base_font_size]"
-                                               class="form-control" @disabled(!$editable)
+                                               class="form-control" @disabled(!$editable || $decidedByTheLook)
                                                value="{{ $settings['typography']['base_font_size'] ?? 16 }}">
                                     </div>
                                     <div class="col-6 form-group">
                                         <label class="form-label">{{ translate('line_height') }}</label>
                                         <input type="number" step="0.1" name="settings[typography][line_height]"
-                                               class="form-control" @disabled(!$editable)
+                                               class="form-control" @disabled(!$editable || $decidedByTheLook)
                                                value="{{ $settings['typography']['line_height'] ?? 1.6 }}">
                                     </div>
                                 </div>
@@ -145,7 +149,7 @@
                                         <div class="col-md-4 form-group">
                                             <label class="form-label">{{ translate($field) }}</label>
                                             <input type="number" name="settings[layout][{{ $field }}]"
-                                                   class="form-control" @disabled(!$editable)
+                                                   class="form-control" @disabled(!$editable || in_array($field, $decidedByTheLook['layout'] ?? [], true))
                                                    value="{{ $settings['layout'][$field] ?? '' }}">
                                         </div>
                                     @endforeach

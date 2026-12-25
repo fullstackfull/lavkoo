@@ -535,7 +535,7 @@ class ThemePortabilityService
             }
         }
 
-        $look = is_array($settings['experience'] ?? null) ? $this->looks->store(input: $settings['experience']) : [];
+        $look = is_array($settings['experience'] ?? null) ? $this->looks->accept(input: $settings['experience']) : [];
 
         return $look === [] ? $clean : $clean + ['experience' => $look];
     }
