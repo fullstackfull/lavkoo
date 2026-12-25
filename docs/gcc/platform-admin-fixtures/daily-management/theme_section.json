@@ -22,7 +22,7 @@
                     "options": [
                         {
                             "value": "theme",
-                            "label": "Theme"
+                            "label": "As the theme"
                         },
                         {
                             "value": "stage",
@@ -42,7 +42,7 @@
                         },
                         {
                             "value": "centered",
-                            "label": "Centered"
+                            "label": "Centred logo"
                         }
                     ],
                     "min": null,
@@ -107,11 +107,11 @@
                     "options": [
                         {
                             "value": "cover",
-                            "label": "Cover"
+                            "label": "Fill the place"
                         },
                         {
                             "value": "contain",
-                            "label": "Contain"
+                            "label": "Whole picture"
                         }
                     ],
                     "min": null,
@@ -238,7 +238,7 @@
                                 },
                                 {
                                     "value": "center",
-                                    "label": "Center"
+                                    "label": "Centre"
                                 },
                                 {
                                     "value": "end",
@@ -295,15 +295,15 @@
                             "options": [
                                 {
                                     "value": "section",
-                                    "label": "Section"
+                                    "label": "As the section"
                                 },
                                 {
                                     "value": "cover",
-                                    "label": "Cover"
+                                    "label": "Fill the place"
                                 },
                                 {
                                     "value": "contain",
-                                    "label": "Contain"
+                                    "label": "Whole picture"
                                 }
                             ],
                             "min": null,

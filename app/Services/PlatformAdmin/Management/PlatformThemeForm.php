@@ -4,6 +4,7 @@ namespace App\Services\PlatformAdmin\Management;
 
 use App\Services\Theme\LocalisedSettings;
 use App\Services\Theme\SectionRegistry;
+use App\Services\Theme\Studio\ThemeStudioWords;
 
 /**
  * The fields of a section or of one of its cards that a phone may change, as the REGISTRY describes them (F-037).
@@ -87,13 +88,16 @@ final class PlatformThemeForm
      */
     private static function described(string $key, array $field, array $settings): array
     {
+        $choices = array_values($field['options'] ?? []);
+        $words = $choices === [] ? [] : ThemeStudioWords::options();
+
         return [
             'key' => $key,
             'type' => $field['type'],
             'label' => translate($field['label'] ?? $key),
             'hint' => empty($field['hint']) ? null : translate($field['hint']),
             'value' => $settings[$key] ?? null,
-            'options' => array_map(static fn (mixed $option): array => ['value' => $option, 'label' => translate((string) $option)], array_values($field['options'] ?? [])),
+            'options' => array_map(static fn (mixed $option): array => ['value' => $option, 'label' => $words[$option] ?? translate((string) $option)], $choices),
             'min' => $field['min'] ?? null,
             'max' => $field['max'] ?? null,
             'step' => $field['step'] ?? null,

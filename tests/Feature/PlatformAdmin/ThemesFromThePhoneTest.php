@@ -310,6 +310,12 @@ class ThemesFromThePhoneTest extends PlatformAdminTestCase
 
         $this->assertNotSame($labelsIn('en'), $labelsIn('ar'));
         $this->assertMatchesRegularExpression('/\p{Arabic}/u', implode(' ', $labelsIn('ar')));
+
+        $choices = collect($this->getJson(self::PREFIX . "/theme-sections/{$this->hero->id}?market=KW", $this->bearer($this->token) + ['Accept-Language' => 'ar'])
+            ->assertOk()->json('data.fields'))->flatMap(static fn (array $field): array => $field['options'])->pluck('label');
+        $this->assertNotEmpty($choices);
+        $this->assertSame([], $choices->reject(static fn (string $label): bool => preg_match('/\p{Arabic}/u', $label) === 1)->values()->all(),
+            'the choices of a section are named by the words of the web editor');
     }
 
     /** @param array<string, mixed> $body */
