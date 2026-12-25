@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\BuildsCodeScopeCatalog;
+use Tests\Support\BuildsTheRegisterOfMarkets;
 use Tests\TestCase;
 
 /**
@@ -26,6 +27,7 @@ use Tests\TestCase;
 class ProductCopyToCountryTest extends TestCase
 {
     use BuildsCodeScopeCatalog;
+    use BuildsTheRegisterOfMarkets;
 
     private ProductCopyToCountry $copier;
 
@@ -78,6 +80,26 @@ class ProductCopyToCountryTest extends TestCase
         $this->assertNotContains('SA', $targets);
         $this->assertContains('KW', $targets);
         $this->assertSame(count(config('gcc.storefronts.countries')) - 1, count($targets));
+    }
+
+    public function test_a_product_is_copied_into_a_market_that_was_added_with_its_code_and_without_its_price_or_its_stock(): void
+    {
+        $this->trackCountries();
+        $this->buildTheRegisterOfMarkets();
+        $this->addMarket($this->egypt());
+        $this->addMarket($this->wholesaleShopInEgypt());
+        $source = $this->sourceProduct(code: 'SKU100', extra: ['unit_price' => 100, 'current_stock' => 7]);
+
+        $this->assertSame(['EG', 'XE'], array_values(array_intersect($this->copier->targetsFor($source), ['EG', 'XE'])));
+
+        foreach (['EG', 'XE'] as $market) {
+            $copy = $this->copier->copy(source: $source, targetCountry: $market)->product->refresh();
+
+            $this->assertSame([$market, 'SKU100', 0.0, 0], [$copy->storefront_country, $copy->code, (float) $copy->unit_price, (int) $copy->current_stock]);
+        }
+
+        $source->refresh();
+        $this->assertSame([100.0, 7], [(float) $source->unit_price, (int) $source->current_stock]);
     }
 
     public function test_a_copy_into_the_source_country_is_refused(): void

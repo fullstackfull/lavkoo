@@ -3,6 +3,7 @@
 namespace App\Services\Storefront;
 
 use App\Models\Product;
+use Closure;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -61,13 +62,29 @@ final class StorefrontCatalogueReadiness
             return self::ONE_CATALOGUE_FOR_THE_PLATFORM;
         }
 
-        return $this->sellableProductsOf(country: $country)->exists() ? self::READY : self::NO_SELLABLE_PRODUCT;
+        return $this->askedInTheMarket(country: $country, question: static fn (Builder $products): bool => $products->exists()) ? self::READY : self::NO_SELLABLE_PRODUCT;
     }
 
     /** How many products of this market a customer of it could buy, for a report that wants the figure rather than the answer. */
     public function sellableProductCountOf(string $country): ?int
     {
-        return StorefrontCatalog::columnReady() ? $this->sellableProductsOf(country: $country)->count() : null;
+        return StorefrontCatalog::columnReady() ? $this->askedInTheMarket(country: $country, question: static fn (Builder $products): int => $products->count()) : null;
+    }
+
+    /**
+     * `Product::active()` narrows to the storefront being served, so the market is asked as its own customer asks: a visitor of the Saudi shop who reads the
+     * list of storefronts would otherwise be told that every other market has nothing to sell.
+     *
+     * @template TAnswer
+     * @param Closure(Builder<Product>): TAnswer $question
+     * @return TAnswer
+     */
+    private function askedInTheMarket(string $country, Closure $question): mixed
+    {
+        $ask = fn (): mixed => $question($this->sellableProductsOf(country: $country));
+        $market = StorefrontResolver::fromConfig()->contextOfRecordedCountry($country);
+
+        return $market === null ? $ask() : $market->serve(callback: $ask);
     }
 
     /**

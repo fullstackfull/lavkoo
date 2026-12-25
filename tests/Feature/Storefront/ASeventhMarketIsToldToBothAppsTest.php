@@ -2,11 +2,14 @@
 
 namespace Tests\Feature\Storefront;
 
+use App\Services\Storefront\MarketsAnOperatorHasOpened;
 use App\Services\Theme\LocalisedSettings;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\ActivatesStorefront;
 use Tests\Support\BuildsSellerMarketWorld;
 use Tests\Support\BuildsStorefrontLegalDocuments;
+use Tests\Support\BuildsTheRegisterOfMarkets;
 use Tests\Support\GrantsSellerMarkets;
 use Tests\TestCase;
 
@@ -21,8 +24,10 @@ use Tests\TestCase;
  */
 class ASeventhMarketIsToldToBothAppsTest extends TestCase
 {
+    use ActivatesStorefront;
     use BuildsSellerMarketWorld;
     use BuildsStorefrontLegalDocuments;
+    use BuildsTheRegisterOfMarkets;
     use GrantsSellerMarkets;
 
     private const DIRECTORY = 'docs/gcc/a-seventh-market';
@@ -92,6 +97,42 @@ class ASeventhMarketIsToldToBothAppsTest extends TestCase
             $answer->json('markets'),
         );
         $this->isTheRecorded('seller-markets', $answer->json());
+    }
+
+    /** The same market out of the register: both apps are told what they are told of one in the configuration, and nothing of it while it is closed. */
+    public function test_a_market_that_was_added_from_the_panel_is_told_as_one_of_the_configuration_is(): void
+    {
+        $countries = config('gcc.storefronts.countries');
+        unset($countries['JO']);
+        config(['gcc.storefronts.countries' => $countries, 'gcc.storefronts.currency.decimals.JOD' => null, 'gcc.storefronts.language.by_country.JO' => null, 'gcc.storefronts.lifecycle.opens_a_market' => true]);
+        $languages = DB::table('business_settings')->where('type', 'language')->value('value');
+        $this->buildTheRegisterOfMarkets();
+        DB::table('business_settings')->where('type', 'language')->update(['value' => $languages]);
+        Cache::flush();
+        LocalisedSettings::forget();
+        $this->addMarket([...$this->jordan(), 'default_language' => 'ar', 'languages' => null]);
+        $this->switchMarketScopesOn();
+        foreach (['SA', 'KW', 'JO'] as $market) {
+            $this->grantMarket(sellerId: self::SELLER, market: $market);
+        }
+
+        $this->assertNull(collect($this->getJson('/api/v1/storefronts')->json('storefronts'))->firstWhere('country', 'JO'), 'a customer is told nothing of a draft');
+        $this->assertFalse(collect($this->sellerApi('GET', 'seller-center/markets')->json('markets'))->firstWhere('country', 'JO')['active'], 'a seller prepares products for it');
+
+        $this->activateStorefrontFor('JO');
+        app(MarketsAnOperatorHasOpened::class)->forget();
+        Cache::flush();
+
+        $whatItIs = static fn (array $answer): array => array_diff_key(collect($answer['storefronts'])->firstWhere('country', 'JO'), ['state' => 1, 'sellable' => 1]);
+        $this->assertSame($whatItIs($this->recorded('storefronts')), $whatItIs($this->getJson('/api/v1/storefronts')->assertOk()->json()));
+        $this->assertSame($this->recorded('seller-markets'), $this->sellerApi('GET', 'seller-center/markets')->assertOk()->json());
+        $this->assertSame($this->recorded('deep-link'), $this->getJson('/api/v1/deep-link/resolve?url=' . urlencode('https://shop.test/jo/products'))->assertOk()->json());
+    }
+
+    /** @return array<string, mixed> */
+    private function recorded(string $name): array
+    {
+        return json_decode((string) file_get_contents(base_path(self::DIRECTORY . "/{$name}.json")), true, flags: JSON_THROW_ON_ERROR);
     }
 
     /** @param array<string, mixed> $answer */

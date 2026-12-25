@@ -2,14 +2,19 @@
 
 namespace Tests\Feature\PlatformAdmin;
 
+use App\Services\Storefront\MarketsAnOperatorHasOpened;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Tests\Support\ActivatesStorefront;
 use Tests\Support\BuildsStorefrontLegalDocuments;
+use Tests\Support\BuildsTheRegisterOfMarkets;
 
 class MarketsTest extends PlatformAdminTestCase
 {
+    use ActivatesStorefront;
     use BuildsStorefrontLegalDocuments;
+    use BuildsTheRegisterOfMarkets;
 
     private const URL = self::PREFIX . '/markets';
 
@@ -51,6 +56,25 @@ class MarketsTest extends PlatformAdminTestCase
         $this->assertTrue($markets['KW']['active']);
         $this->assertFalse($markets['AE']['active']);
         $this->assertSame([true, true, true, true, true, true], $markets->pluck('storefront_enabled')->values()->all(), 'the platform switch, repeated on each market so that each is self-contained');
+    }
+
+    public function test_a_market_that_was_added_is_reported_closed_until_it_is_opened_and_only_to_an_admin_who_holds_it(): void
+    {
+        $this->buildTheRegisterOfMarkets();
+        config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.lifecycle.opens_a_market' => true]);
+        $this->addMarket($this->egypt());
+        $owner = $this->mintToken($this->platformAdmin());
+        $ofKuwait = $this->mintToken($this->platformAdmin(countries: ['KW']));
+        $reported = fn (string $token): array => collect($this->getJson(self::URL, $this->bearer($token))->assertOk()->json('data.markets'))->keyBy('code')->all();
+
+        $this->assertSame(['EG', 'eg', 'EGP', false], array_values(array_intersect_key($reported($owner)['EG'], array_flip(['code', 'path', 'currency', 'active']))));
+        $this->assertCount(7, $reported($owner));
+        $this->assertSame(['KW'], array_keys($reported($ofKuwait)));
+
+        $this->activateStorefrontFor('EG');
+        app(MarketsAnOperatorHasOpened::class)->forget();
+
+        $this->assertTrue($reported($owner)['EG']['active']);
     }
 
     public function test_legal_readiness_is_what_the_storefront_gate_says_and_not_a_second_opinion(): void

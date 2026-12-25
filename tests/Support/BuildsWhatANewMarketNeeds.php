@@ -173,7 +173,7 @@ trait BuildsWhatANewMarketNeeds
 
     private function buildTheShelvesTheMethodsAndTheProducts(): void
     {
-        Schema::create('inventory_locations', static function (Blueprint $table): void {
+        $this->createOnce('inventory_locations', static function (Blueprint $table): void {
             $table->id();
             $table->string('code', 64)->unique();
             $table->string('name', 160);
@@ -190,7 +190,7 @@ trait BuildsWhatANewMarketNeeds
             $table->unsignedBigInteger('legal_entity_id')->nullable();
             $table->timestamps();
         });
-        Schema::create('shipping_methods', static function (Blueprint $table): void {
+        $this->createOnce('shipping_methods', static function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('creator_id')->nullable();
             $table->string('creator_type', 24)->nullable();
@@ -201,7 +201,7 @@ trait BuildsWhatANewMarketNeeds
             $table->string('storefront_country', 2)->nullable();
             $table->timestamps();
         });
-        Schema::create('currencies', static function (Blueprint $table): void {
+        $this->createOnce('currencies', static function (Blueprint $table): void {
             $table->id();
             $table->string('name')->nullable();
             $table->string('symbol')->nullable();
@@ -210,7 +210,7 @@ trait BuildsWhatANewMarketNeeds
             $table->boolean('status')->default(true);
             $table->timestamps();
         });
-        Schema::create('products', static function (Blueprint $table): void {
+        $this->createOnce('products', static function (Blueprint $table): void {
             $table->id();
             $table->string('name')->nullable();
             $table->string('slug')->nullable();
@@ -223,13 +223,13 @@ trait BuildsWhatANewMarketNeeds
             $table->string('storefront_country', 2)->nullable();
             $table->timestamps();
         });
-        Schema::create('sellers', static function (Blueprint $table): void {
+        $this->createOnce('sellers', static function (Blueprint $table): void {
             $table->id();
             $table->string('status')->nullable();
             $table->softDeletes();
             $table->timestamps();
         });
-        Schema::create('addon_settings', static function (Blueprint $table): void {
+        $this->createOnce('addon_settings', static function (Blueprint $table): void {
             $table->string('id', 36)->primary();
             $table->string('key_name')->nullable();
             $table->text('live_values')->nullable();
@@ -240,5 +240,13 @@ trait BuildsWhatANewMarketNeeds
             $table->text('additional_data')->nullable();
             $table->timestamps();
         });
+    }
+
+    /** A world that sells already has some of these tables, with more columns than are asked for here. */
+    private function createOnce(string $table, Closure $columns): void
+    {
+        if (!Schema::hasTable($table)) {
+            Schema::create($table, $columns);
+        }
     }
 }

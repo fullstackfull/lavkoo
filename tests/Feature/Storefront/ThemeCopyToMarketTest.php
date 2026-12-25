@@ -17,6 +17,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Tests\Support\BuildsTheRegisterOfMarkets;
 use Tests\Support\BuildsThemeWorld;
 use Tests\TestCase;
 
@@ -42,6 +43,7 @@ use Tests\TestCase;
  */
 class ThemeCopyToMarketTest extends TestCase
 {
+    use BuildsTheRegisterOfMarkets;
     use BuildsThemeWorld;
 
     private const ADMIN_ID = 7;
@@ -117,6 +119,26 @@ class ThemeCopyToMarketTest extends TestCase
         // And the market it was copied FROM is untouched: still active, still Saudi, still published.
         $this->assertTrue((bool) $this->saudi->refresh()->is_active);
         $this->assertSame('SA', $this->saudi->storefront_country);
+    }
+
+    public function test_a_theme_is_copied_into_a_market_that_was_added_and_into_a_second_shop_of_its_country(): void
+    {
+        $this->buildTheRegisterOfMarkets();
+        $this->addMarket($this->egypt());
+        $this->addMarket($this->wholesaleShopInEgypt());
+
+        $this->assertSame(['EG', 'XE'], array_values(array_intersect($this->copier()->marketsFor($this->saudiVersion), ['EG', 'XE'])), 'both are offered');
+
+        foreach (['EG', 'XE'] as $market) {
+            $copied = $this->copier()->copy($this->saudiVersion, $market, adminId: self::ADMIN_ID);
+
+            $this->assertNull($copied['refused']);
+            $this->assertSame([$market, ThemeVersion::STATUS_DRAFT], [$copied['theme']->storefront_country, $copied['version']->status]);
+            $this->assertFalse((bool) $copied['theme']->is_active);
+        }
+
+        $this->assertTrue((bool) $this->saudi->refresh()->is_active);
+        $this->assertSame(1, Theme::query()->where('storefront_country', 'SA')->count(), 'the source market has the one theme it had');
     }
 
     public function test_every_section_of_a_copy_gets_a_fresh_identity(): void
