@@ -3,17 +3,17 @@
 namespace App\Services\Theme;
 
 use App\Services\Theme\Experience\ExperienceContract;
-use App\Services\Theme\Experience\ExperiencePresets;
 use App\Services\Theme\Experience\ExperienceResolver;
 use App\Models\Theme;
 use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
- * Theme import / export / presets (Phase 1.1).
+ * Theme import and export (Phase 1.1).
  *
  * Import is the security-sensitive half: the payload is untrusted (an uploaded file or a pasted
  * blob), so nothing from it is written verbatim. Section and block types must exist in the
@@ -25,6 +25,8 @@ use Illuminate\Support\Str;
  */
 class ThemePortabilityService
 {
+    public const THEME_NAME = 'LAVKOO Signature Glass';
+
     /** Bumped when the payload shape changes, so old files can be recognised. */
     public const FORMAT_VERSION = 1;
 
@@ -180,104 +182,131 @@ class ThemePortabilityService
                 ...app(StorefrontThemeResolver::class)->newThemeAttributes(requestedCountry: $storefront),
             ]);
 
-            $version = ThemeVersion::create([
-                'theme_id' => $theme->id,
-                'label'    => 'Imported',
-                'status'   => ThemeVersion::STATUS_DRAFT,   // always a draft
-                'settings' => $this->sanitizeGlobalSettings($payload['settings'] ?? []),
-            ]);
-
-            $order = [];
-            foreach (($payload['sections'] ?? []) as $raw) {
-                if (!is_array($raw) || empty($raw['type']) || !$this->registry->has((string) $raw['type'])) {
-                    continue;
-                }
-                $page = is_string($raw['page'] ?? null) ? strtolower(trim($raw['page'])) : 'home';
-                if (!preg_match('/^[a-z0-9\-]{1,60}$/', $page)) {
-                    $page = 'home';
-                }
-                // A type may only land on a page its definition names — a file must not graft a
-                // footer column into the home page or invent pages a typo at a time.
-                $allowedPages = $this->registry->types()[(string) $raw['type']]['pages'] ?? ['home'];
-                if (!in_array($page, $allowedPages, true) && !in_array('home', $allowedPages, true)) {
-                    $page = $allowedPages[0] ?? 'home';
-                } elseif (!in_array($page, $allowedPages, true)) {
-                    // Custom pages are legal homes for home-capable types; anything else falls
-                    // back to the type's first legal page.
-                    $page = in_array('home', $allowedPages, true) ? $page : ($allowedPages[0] ?? 'home');
-                }
-                $order[$page] = ($order[$page] ?? 0) + 1;
-
-                $uuid = is_string($raw['uuid'] ?? null)
-                    && preg_match('/^[0-9a-f\-]{36}$/i', $raw['uuid'])
-                    ? strtolower($raw['uuid']) : null;
-
-                $attributes = [
-                    'theme_version_id' => $version->id,
-                    'page'             => $page,
-                    'type'             => (string) $raw['type'],
-                    'sort_order'       => $order[$page],   // re-sequenced; the file's order is not trusted
-                    'is_visible'       => (bool) ($raw['is_visible'] ?? true),
-                    'uuid'             => $uuid,
-                    'starts_at'        => $this->moment($raw['starts_at'] ?? null),
-                    'ends_at'          => $this->moment($raw['ends_at'] ?? null),
-                    'platforms'        => $this->tokenList($raw['platforms'] ?? null),
-                    'audience'         => $this->tokenList($raw['audience'] ?? null),
-                    'channels'         => $this->tokenList($raw['channels'] ?? null),
-                    'settings'         => $this->registry->normalizeSettings(
-                        (string) $raw['type'],
-                        is_array($raw['settings'] ?? null) ? $raw['settings'] : []
-                    ),
-                ];
-
-                // Identity and delivery-rule columns are additive migrations; an install that
-                // predates them must still import the parts its schema holds.
-                foreach (['uuid', 'starts_at', 'ends_at', 'platforms', 'audience', 'channels'] as $additive) {
-                    if (!$this->sectionColumn($additive)) {
-                        unset($attributes[$additive]);
-                    }
-                }
-
-                $section = ThemeSection::create($attributes);
-
-                $blocks = is_array($raw['blocks'] ?? null) ? array_slice($raw['blocks'], 0, self::MAX_BLOCKS_PER_SECTION) : [];
-                $blockOrder = 0;
-                foreach ($blocks as $block) {
-                    if (!is_array($block) || empty($block['type'])) {
-                        continue;
-                    }
-                    $blockType = (string) $block['type'];
-                    // Only block types the parent section actually declares, with settings
-                    // normalized against their schema — an imported file is untrusted input, so it
-                    // may not graft an arbitrary block type or arbitrary keys into a section.
-                    if (!$this->registry->hasBlockType((string) $raw['type'], $blockType)) {
-                        continue;
-                    }
-
-                    ThemeBlock::create([
-                        'theme_section_id' => $section->id,
-                        'type'             => $blockType,
-                        'sort_order'       => ++$blockOrder,
-                        'is_visible'       => (bool) ($block['is_visible'] ?? true),
-                        'settings'         => $this->registry->normalizeBlockSettings(
-                            $blockType,
-                            is_array($block['settings'] ?? null) ? $block['settings'] : []
-                        ),
-                    ]);
-                }
-            }
-
-            return ['theme' => $theme->refresh(), 'version' => $version->refresh(), 'result' => $result];
+            return ['theme' => $theme->refresh(), 'version' => $this->writeDraft($theme, $payload), 'result' => $result];
         });
     }
 
-    /** Built-in starting points a merchant can import in one click. */
+    /**
+     * Import a validated payload into a theme that already exists, as its newest draft. What customers see stays as it is until the draft is published, and
+     * the draft it takes the place of is kept among the versions that can be restored, unless it is waiting for its own hour to go live.
+     *
+     * @return array{theme:?Theme, version:?ThemeVersion, result:array}
+     */
+    public function importInto(Theme $theme, mixed $payload): array
+    {
+        $result = $this->validate($payload);
+        if (!$result['valid']) {
+            return ['theme' => null, 'version' => null, 'result' => $result];
+        }
+
+        return DB::transaction(function () use ($theme, $payload, $result) {
+            ThemeVersion::query()->draft()->where('theme_id', $theme->id)
+                ->when(Schema::hasColumn('theme_versions', 'publish_at'), static fn ($drafts) => $drafts->whereNull('publish_at'))
+                ->update(['status' => ThemeVersion::STATUS_ARCHIVED]);
+
+            return ['theme' => $theme, 'version' => $this->writeDraft($theme, $payload), 'result' => $result];
+        });
+    }
+
+    /** One draft from a payload that has passed {@see validate()}: every page, type and value is still read against the registry. */
+    private function writeDraft(Theme $theme, array $payload): ThemeVersion
+    {
+        $version = ThemeVersion::create([
+            'theme_id' => $theme->id,
+            'label'    => 'Imported',
+            'status'   => ThemeVersion::STATUS_DRAFT,   // always a draft
+            'settings' => $this->sanitizeGlobalSettings($payload['settings'] ?? []),
+        ]);
+
+        $order = [];
+        foreach (($payload['sections'] ?? []) as $raw) {
+            if (!is_array($raw) || empty($raw['type']) || !$this->registry->has((string) $raw['type'])) {
+                continue;
+            }
+            $page = is_string($raw['page'] ?? null) ? strtolower(trim($raw['page'])) : 'home';
+            if (!preg_match('/^[a-z0-9\-]{1,60}$/', $page)) {
+                $page = 'home';
+            }
+            // A type may only land on a page its definition names — a file must not graft a
+            // footer column into the home page or invent pages a typo at a time.
+            $allowedPages = $this->registry->types()[(string) $raw['type']]['pages'] ?? ['home'];
+            if (!in_array($page, $allowedPages, true) && !in_array('home', $allowedPages, true)) {
+                $page = $allowedPages[0] ?? 'home';
+            } elseif (!in_array($page, $allowedPages, true)) {
+                // Custom pages are legal homes for home-capable types; anything else falls
+                // back to the type's first legal page.
+                $page = in_array('home', $allowedPages, true) ? $page : ($allowedPages[0] ?? 'home');
+            }
+            $order[$page] = ($order[$page] ?? 0) + 1;
+
+            $uuid = is_string($raw['uuid'] ?? null)
+                && preg_match('/^[0-9a-f\-]{36}$/i', $raw['uuid'])
+                ? strtolower($raw['uuid']) : null;
+
+            $attributes = [
+                'theme_version_id' => $version->id,
+                'page'             => $page,
+                'type'             => (string) $raw['type'],
+                'sort_order'       => $order[$page],   // re-sequenced; the file's order is not trusted
+                'is_visible'       => (bool) ($raw['is_visible'] ?? true),
+                'uuid'             => $uuid,
+                'starts_at'        => $this->moment($raw['starts_at'] ?? null),
+                'ends_at'          => $this->moment($raw['ends_at'] ?? null),
+                'platforms'        => $this->tokenList($raw['platforms'] ?? null),
+                'audience'         => $this->tokenList($raw['audience'] ?? null),
+                'channels'         => $this->tokenList($raw['channels'] ?? null),
+                'settings'         => $this->registry->normalizeSettings(
+                    (string) $raw['type'],
+                    is_array($raw['settings'] ?? null) ? $raw['settings'] : []
+                ),
+            ];
+
+            // Identity and delivery-rule columns are additive migrations; an install that
+            // predates them must still import the parts its schema holds.
+            foreach (['uuid', 'starts_at', 'ends_at', 'platforms', 'audience', 'channels'] as $additive) {
+                if (!$this->sectionColumn($additive)) {
+                    unset($attributes[$additive]);
+                }
+            }
+
+            $section = ThemeSection::create($attributes);
+
+            $blocks = is_array($raw['blocks'] ?? null) ? array_slice($raw['blocks'], 0, self::MAX_BLOCKS_PER_SECTION) : [];
+            $blockOrder = 0;
+            foreach ($blocks as $block) {
+                if (!is_array($block) || empty($block['type'])) {
+                    continue;
+                }
+                $blockType = (string) $block['type'];
+                // Only block types the parent section actually declares, with settings
+                // normalized against their schema — an imported file is untrusted input, so it
+                // may not graft an arbitrary block type or arbitrary keys into a section.
+                if (!$this->registry->hasBlockType((string) $raw['type'], $blockType)) {
+                    continue;
+                }
+
+                ThemeBlock::create([
+                    'theme_section_id' => $section->id,
+                    'type'             => $blockType,
+                    'sort_order'       => ++$blockOrder,
+                    'is_visible'       => (bool) ($block['is_visible'] ?? true),
+                    'settings'         => $this->registry->normalizeBlockSettings(
+                        $blockType,
+                        is_array($block['settings'] ?? null) ? $block['settings'] : []
+                    ),
+                ]);
+            }
+        }
+
+        return $version->refresh();
+    }
+
     /** @var array<string, bool> memo: which additive theme_sections columns this install has */
     private array $sectionColumns = [];
 
     private function sectionColumn(string $column): bool
     {
-        return $this->sectionColumns[$column] ??= \Illuminate\Support\Facades\Schema::hasColumn('theme_sections', $column);
+        return $this->sectionColumns[$column] ??= Schema::hasColumn('theme_sections', $column);
     }
 
     /** A moment from an untrusted file, or null. */
@@ -314,72 +343,14 @@ class ThemePortabilityService
         return $tokens === [] ? null : array_slice($tokens, 0, 12);
     }
 
-    public function presets(): array
-    {
-        return [
-            'starter' => [
-                'label'   => 'starter_storefront',
-                'payload' => [
-                    'format_version' => self::FORMAT_VERSION,
-                    'theme'    => ['name' => 'Starter storefront'],
-                    'settings' => ['colors' => ['primary' => '#0f766e']],
-                    'sections' => [
-                        ['page' => 'home', 'type' => 'hero_banner',     'sort_order' => 1, 'is_visible' => true, 'settings' => []],
-                        ['page' => 'home', 'type' => 'category_grid',   'sort_order' => 2, 'is_visible' => true, 'settings' => ['limit' => 12]],
-                        ['page' => 'home', 'type' => 'product_slider',  'sort_order' => 3, 'is_visible' => true, 'settings' => ['source' => 'featured', 'limit' => 10]],
-                        ['page' => 'home', 'type' => 'brand_slider',    'sort_order' => 4, 'is_visible' => true, 'settings' => []],
-                        ['page' => 'footer', 'type' => 'footer_columns','sort_order' => 1, 'is_visible' => true, 'settings' => ['columns' => 4]],
-                    ],
-                ],
-            ],
-            'promotional' => [
-                'label'   => 'promotional_storefront',
-                'payload' => [
-                    'format_version' => self::FORMAT_VERSION,
-                    'theme'    => ['name' => 'Promotional storefront'],
-                    'settings' => ['colors' => ['primary' => '#c2410c', 'accent' => '#f59e0b']],
-                    'sections' => [
-                        ['page' => 'header', 'type' => 'announcement_bar', 'sort_order' => 1, 'is_visible' => true, 'settings' => []],
-                        ['page' => 'home', 'type' => 'hero_banner',        'sort_order' => 1, 'is_visible' => true, 'settings' => []],
-                        ['page' => 'home', 'type' => 'flash_deal',         'sort_order' => 2, 'is_visible' => true, 'settings' => ['countdown' => true]],
-                        ['page' => 'home', 'type' => 'product_slider',     'sort_order' => 3, 'is_visible' => true, 'settings' => ['source' => 'best_selling']],
-                        ['page' => 'home', 'type' => 'promotional_banner', 'sort_order' => 4, 'is_visible' => true, 'settings' => []],
-                        ['page' => 'home', 'type' => 'newsletter',         'sort_order' => 5, 'is_visible' => true, 'settings' => []],
-                    ],
-                ],
-            ],
-            // A professional cosmetics/beauty storefront: a full home composed for the Minimal Luxury
-            // renderer (refined neutrals, gold accent, generous spacing). One-click starting point.
-            'minimal_luxury' => [
-                'label'   => 'minimal_luxury_beauty',
-                'payload' => [
-                    'format_version' => self::FORMAT_VERSION,
-                    'theme'    => ['name' => 'Glossy Beauty', 'description' => 'A glossy, gradient-led storefront for beauty & cosmetics.'],
-                    'settings' => [
-                        // The palette the glossy renderer was designed around; it reaches the
-                        // storefront as --web-primary / --web-secondary once the version is published.
-                        'colors' => [
-                            'primary' => '#7B3FE4', 'secondary' => '#26ABF2', 'accent' => '#BF23CD',
-                            'background' => '#ffffff', 'surface' => '#F7F5FD', 'text' => '#14082E',
-                            'muted_text' => '#8B84A3', 'border' => '#E4DFF2',
-                        ],
-                        'typography' => ['base_font_size' => 16, 'line_height' => 1.7],
-                        'layout' => ['container_width' => 1380, 'page_spacing' => 32, 'border_radius' => 12, 'button_style' => 'rounded', 'card_style' => 'shadow'],
-                    ],
-                    'sections' => $this->minimalLuxurySections(),
-                ],
-            ],
-        ] + array_map(fn (string $look): array => $this->storefrontWearing($look), array_combine(array_keys(ExperiencePresets::all()), array_keys(ExperiencePresets::all())));
-    }
-
     /**
-     * A home page dressed in one of the looks of Theme Studio. Imported like any other preset: an inactive theme with one draft.
+     * The home page a market starts its design from, in the shape of an exported file: what the first draft of a market holds, and the example a merchant
+     * can download to read the format.
      *
-     * @return array{label: string, payload: array<string, mixed>}
+     * @return array<string, mixed>
      */
-    private function storefrontWearing(string $look): array
+    public function startingPoint(): array
     {
-        $label = ExperiencePresets::all()[$look]['label'];
         $sections = [
             ['hero_banner', ['height' => 560, 'height_mobile' => 480]],
             ['category_grid', ['style' => 'tiles', 'limit' => 8, 'columns' => 4]],
@@ -390,119 +361,12 @@ class ThemePortabilityService
         ];
 
         return [
-            'label' => $label,
-            'payload' => [
-                'format_version' => self::FORMAT_VERSION,
-                'theme' => ['name' => Str::headline($label)],
-                'settings' => ['experience' => ['engine' => ExperienceContract::ENGINE_SIGNATURE, 'preset' => $look]],
-                'sections' => array_map(static fn (array $section, int $position): array => [
-                    'page' => 'home', 'type' => $section[0], 'sort_order' => $position + 1, 'is_visible' => true, 'settings' => $section[1],
-                ], $sections, array_keys($sections)),
-            ],
-        ];
-    }
-
-    /**
-     * The example storefront, as a downloadable export file.
-     *
-     * Same payload the one-click preset imports — offered as a file so a merchant can read the
-     * format, edit it, and import it back, which is the answer to "what shape does a theme file
-     * have and where do I get one".
-     */
-    public function exampleTheme(): array
-    {
-        return $this->presets()['minimal_luxury']['payload'];
-    }
-
-    /**
-     * A complete beauty home page: hero with three slides, highlights, categories, an editorial
-     * split, product rows, a mosaic, the dashboard's own Main Banner, brands and a newsletter.
-     *
-     * Images are left blank on purpose — the storefront falls back to its placeholder, so the
-     * layout is visible immediately and the merchant only has to drop their own photos in.
-     */
-    private function minimalLuxurySections(): array
-    {
-        return [
-            ['page' => 'home', 'type' => 'hero_banner', 'sort_order' => 1, 'is_visible' => true,
-             'settings' => ['height' => 620, 'interval' => 6000, 'autoplay' => true, 'ken_burns' => true,
-                            'width' => 'full', 'padding_top' => 0, 'padding_bottom' => 0],
-             'blocks' => [
-                 ['type' => 'slide', 'is_visible' => true, 'settings' => [
-                     'eyebrow' => 'New Season', 'title' => 'Radiance, refined.',
-                     'subtitle' => 'Clean formulas and considered rituals for skin that looks like itself.',
-                     'button_text' => 'Shop the edit', 'align' => 'start', 'overlay' => 38]],
-                 ['type' => 'slide', 'is_visible' => true, 'settings' => [
-                     'eyebrow' => 'Bestsellers', 'title' => 'The glow everyone asks about',
-                     'subtitle' => 'Our most-loved serums, back in stock.',
-                     'button_text' => 'Discover', 'align' => 'center', 'overlay' => 42]],
-                 ['type' => 'slide', 'is_visible' => true, 'settings' => [
-                     'eyebrow' => 'Gifting', 'title' => 'Wrapped, ready, unforgettable',
-                     'subtitle' => 'Limited sets curated for the season.',
-                     'button_text' => 'Explore gifts', 'align' => 'end', 'overlay' => 40]],
-             ]],
-            ['page' => 'home', 'type' => 'usp_strip', 'sort_order' => 2, 'is_visible' => true,
-             'settings' => ['columns' => 4, 'style' => 'boxed', 'padding_top' => 36, 'padding_bottom' => 36],
-             'blocks' => [
-                 ['type' => 'usp', 'is_visible' => true, 'settings' => ['icon' => 'shipping', 'title' => 'Free delivery', 'subtitle' => 'On orders over the free-shipping threshold']],
-                 ['type' => 'usp', 'is_visible' => true, 'settings' => ['icon' => 'authentic', 'title' => '100% authentic', 'subtitle' => 'Sourced from authorised suppliers']],
-                 ['type' => 'usp', 'is_visible' => true, 'settings' => ['icon' => 'returns', 'title' => 'Easy returns', 'subtitle' => 'Change your mind within the return window']],
-                 ['type' => 'usp', 'is_visible' => true, 'settings' => ['icon' => 'support', 'title' => 'Beauty advice', 'subtitle' => 'Talk to us before you buy']],
-             ]],
-            ['page' => 'home', 'type' => 'category_grid', 'sort_order' => 3, 'is_visible' => true,
-             'settings' => ['eyebrow' => 'Explore', 'title' => 'Shop by Category', 'limit' => 6, 'columns' => 6,
-                            'padding_top' => 64, 'padding_bottom' => 40]],
-            ['page' => 'home', 'type' => 'product_slider', 'sort_order' => 4, 'is_visible' => true,
-             'settings' => ['eyebrow' => 'Just In', 'title' => 'New Arrivals', 'source' => 'new_arrival',
-                            'limit' => 8, 'columns' => 4, 'padding_top' => 40, 'padding_bottom' => 48]],
-            // A live countdown to the running flash deal (Promotion -> Flash deals). Renders nothing
-            // when no deal is running, so the preset is safe on a store without one.
-            ['page' => 'home', 'type' => 'flash_deal', 'sort_order' => 5, 'is_visible' => true,
-             'settings' => ['countdown' => true, 'width' => 'container', 'padding_top' => 8, 'padding_bottom' => 40]],
-            ['page' => 'home', 'type' => 'split_banner', 'sort_order' => 6, 'is_visible' => true,
-             'settings' => ['height' => 480, 'gap' => 0, 'padding_top' => 8, 'padding_bottom' => 48],
-             'blocks' => [
-                 ['type' => 'split', 'is_visible' => true, 'settings' => [
-                     'media_side' => 'start', 'eyebrow' => 'The Ritual',
-                     'title' => 'Three steps to a quiet glow',
-                     'body' => 'Cleanse, treat, protect. A short routine built from formulas that respect the skin barrier.',
-                     'button_text' => 'Build your routine']],
-             ]],
-            ['page' => 'home', 'type' => 'banner_mosaic', 'sort_order' => 7, 'is_visible' => true,
-             'settings' => ['height' => 240, 'gap' => 16, 'padding_top' => 8, 'padding_bottom' => 48],
-             'blocks' => [
-                 ['type' => 'mosaic_tile', 'is_visible' => true, 'settings' => ['span' => 'large', 'eyebrow' => 'Skincare', 'title' => 'Serums & Essences', 'button_text' => 'Shop']],
-                 ['type' => 'mosaic_tile', 'is_visible' => true, 'settings' => ['span' => 'small', 'title' => 'Lips']],
-                 ['type' => 'mosaic_tile', 'is_visible' => true, 'settings' => ['span' => 'small', 'title' => 'Fragrance']],
-                 ['type' => 'mosaic_tile', 'is_visible' => true, 'settings' => ['span' => 'wide', 'title' => 'Hair care', 'button_text' => 'Shop']],
-             ]],
-            ['page' => 'home', 'type' => 'product_slider', 'sort_order' => 8, 'is_visible' => true,
-             'settings' => ['eyebrow' => 'Loved by many', 'title' => 'Bestsellers', 'source' => 'best_selling',
-                            'limit' => 8, 'columns' => 4, 'padding_top' => 40, 'padding_bottom' => 48,
-                            'background' => '#f8f4ef']],
-            // Proof that the dashboard's Banners screen feeds the theme: whatever is published as a
-            // "Main Banner" appears here as a full-width strip, no theme edit needed.
-            ['page' => 'home', 'type' => 'store_banner', 'sort_order' => 9, 'is_visible' => true,
-             'settings' => ['banner_type' => 'Main Banner', 'layout' => 'strip', 'limit' => 1, 'height' => 360,
-                            'width' => 'full', 'padding_top' => 0, 'padding_bottom' => 0]],
-            ['page' => 'home', 'type' => 'brand_slider', 'sort_order' => 10, 'is_visible' => true,
-             'settings' => ['eyebrow' => 'Houses we carry', 'title' => 'Our Brands', 'limit' => 12,
-                            'style' => 'marquee', 'padding_top' => 56, 'padding_bottom' => 56]],
-            ['page' => 'home', 'type' => 'testimonials', 'sort_order' => 11, 'is_visible' => true,
-             'settings' => ['eyebrow' => 'Customer voices', 'title' => 'What shoppers say', 'limit' => 3,
-                            'min_rating' => 4, 'alignment' => 'center', 'padding_top' => 56, 'padding_bottom' => 56]],
-            ['page' => 'home', 'type' => 'faq', 'sort_order' => 12, 'is_visible' => true,
-             'settings' => ['eyebrow' => 'Help center', 'title' => 'Frequently asked questions',
-                            'subtitle' => 'Delivery, returns and authenticity - answered.',
-                            'button_text' => 'Contact us', 'padding_top' => 8, 'padding_bottom' => 64],
-             'blocks' => [
-                 ['type' => 'qa', 'is_visible' => true, 'settings' => ['question' => 'How long does delivery take?', 'answer' => 'Orders are prepared within one working day and delivered by the courier you choose at checkout.']],
-                 ['type' => 'qa', 'is_visible' => true, 'settings' => ['question' => 'Are the products original?', 'answer' => 'Every item is sourced from authorised suppliers and stored under the conditions the manufacturer requires.']],
-                 ['type' => 'qa', 'is_visible' => true, 'settings' => ['question' => 'Can I return an item?', 'answer' => 'Unopened items can be returned within the return window shown on the product page.']],
-             ]],
-            ['page' => 'home', 'type' => 'newsletter', 'sort_order' => 13, 'is_visible' => true,
-             'settings' => ['title' => 'Join the List', 'subtitle' => 'Be first to know about new arrivals and exclusive offers.',
-                            'width' => 'full', 'padding_top' => 0, 'padding_bottom' => 0]],
+            'format_version' => self::FORMAT_VERSION,
+            'theme' => ['name' => self::THEME_NAME],
+            'settings' => [],
+            'sections' => array_map(static fn (array $section, int $position): array => [
+                'page' => 'home', 'type' => $section[0], 'sort_order' => $position + 1, 'is_visible' => true, 'settings' => $section[1],
+            ], $sections, array_keys($sections)),
         ];
     }
 

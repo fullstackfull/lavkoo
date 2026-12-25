@@ -5,62 +5,25 @@ namespace App\Services\Theme\Experience;
 use App\Models\ThemeVersion;
 
 /**
- * Turns the few choices a version stores into the complete look a surface draws.
+ * Turns the few choices a version stores into the complete look a surface draws. There is one look, LAVKOO Signature Glass, and every version is drawn in it.
  *
- * Four layers, each over the one before: the contract's defaults, the preset, the shared identity a market inherits, and what this version says itself. A
- * version may also keep a set of its own for the customer app (`experience.app`), laid over last and only for that surface.
- *
- * A version that says nothing about an engine, or says `classic`, resolves to null, and everything that reads its settings reads what it read before.
+ * Three layers, each over the one before: the contract's defaults, the shared identity a market inherits, and what this version says itself. A version may
+ * also keep a set of its own for the customer app (`experience.app`), laid over last and only for that surface.
  */
 final class ExperienceResolver
 {
-    /** The settings of the older form that a look decides instead of it. */
-    public const DECIDED_BY_THE_LOOK = [
-        'colors' => ['primary', 'secondary', 'accent', 'background', 'surface', 'text', 'muted_text', 'border', 'success', 'warning', 'error'],
-        'typography' => ['base_font_size', 'line_height'],
-        'layout' => ['container_width', 'border_radius'],
-    ];
-
     /**
      * @param  array<string, mixed>  $own     `settings.experience` of the version
      * @param  array<string, mixed>  $shared  the same of the default storefront's published theme, or nothing
-     * @return array<string, mixed>|null
-     */
-    public function resolve(array $own, array $shared = [], string $channel = ThemeVersion::CHANNEL_WEB): ?array
-    {
-        if (($own['engine'] ?? $shared['engine'] ?? null) !== ExperienceContract::ENGINE_SIGNATURE) {
-            return null;
-        }
-
-        // A market that picks a preset of its own starts from that preset: the shared colours were chosen for another look.
-        $inherits = !ExperiencePresets::exists($own['preset'] ?? null);
-        $preset = $inherits ? ($shared['preset'] ?? null) : $own['preset'];
-        $preset = ExperiencePresets::exists($preset) ? $preset : ExperienceContract::DEFAULT_PRESET;
-
-        $layers = [ExperienceContract::defaults(), ExperiencePresets::valuesOf($preset)];
-        if ($inherits) {
-            $layers[] = $this->choicesOf($shared, $channel);
-        }
-        $layers[] = $this->choicesOf($own, $channel);
-
-        return [
-            'schema_version' => ExperienceContract::SCHEMA_VERSION,
-            'engine' => ExperienceContract::ENGINE_SIGNATURE,
-            'preset' => $preset,
-        ] + array_replace_recursive(...$layers);
-    }
-
-    /**
-     * The look a version stands on: the shared one, unless the version chose colours or measures of its own in the older settings and says nothing of a look. Such
-     * a market is live in what it chose, and a look published for another market must not repaint it.
-     *
-     * @param  array<string, mixed>  $settings  the version's own settings
-     * @param  array<string, mixed>  $shared    the settings it inherits
      * @return array<string, mixed>
      */
-    public function lookBeneath(array $settings, array $shared): array
+    public function resolve(array $own, array $shared = [], string $channel = ThemeVersion::CHANNEL_WEB): array
     {
-        return self::lookIn($settings) === [] && self::choseWithoutALook($settings) ? [] : self::lookIn($shared);
+        return [
+            'schema_version' => ExperienceContract::SCHEMA_VERSION,
+            'engine' => ExperienceContract::ENGINE,
+            'preset' => ExperienceContract::PRESET,
+        ] + array_replace_recursive(ExperienceContract::defaults(), $this->choicesOf($shared, $channel), $this->choicesOf($own, $channel));
     }
 
     /** @return array<string, mixed> */
@@ -69,33 +32,16 @@ final class ExperienceResolver
         return is_array($settings['experience'] ?? null) ? $settings['experience'] : [];
     }
 
-    public static function choseWithoutALook(array $settings): bool
-    {
-        foreach (self::DECIDED_BY_THE_LOOK as $group => $keys) {
-            if (is_array($settings[$group] ?? null) && array_intersect_key($settings[$group], array_flip($keys)) !== []) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     /**
      * The settings with the look laid over them: the four groups every reader already knows carry the new palette, so an app from before this contract is drawn
      * in the right colours, and the whole of it is under `experience` for the readers that know it.
      *
      * @param  array<string, mixed>  $settings  resolved settings without the look
-     * @param  array<string, mixed>|null  $experience
+     * @param  array<string, mixed>  $experience
      * @return array<string, mixed>
      */
-    public function layOver(array $settings, ?array $experience): array
+    public function layOver(array $settings, array $experience): array
     {
-        unset($settings['experience']);
-
-        if ($experience === null) {
-            return $settings;
-        }
-
         $palette = $experience[$experience['appearance']['color_mode'] === 'dark' ? 'dark' : 'light'];
         $settings['colors'] = [
             'primary' => $palette['primary'], 'secondary' => $palette['accent'], 'accent' => $palette['highlight'], 'background' => $palette['background'],
@@ -114,7 +60,7 @@ final class ExperienceResolver
     }
 
     /**
-     * What a version may store, from what a form sent: its engine, its preset, and only the values that differ from what it would show without them.
+     * What a version may store, from what a form sent: only the values that differ from what it would show without them.
      *
      * @param  array<string, mixed>  $input
      * @param  array<string, mixed>  $shared
@@ -122,21 +68,11 @@ final class ExperienceResolver
      */
     public function store(array $input, array $shared = []): array
     {
-        $engine = in_array($input['engine'] ?? null, ExperienceContract::ENGINES, true) ? $input['engine'] : null;
-        $stored = array_filter([
-            'engine' => $engine,
-            'preset' => ExperiencePresets::exists($input['preset'] ?? null) ? $input['preset'] : null,
-        ]);
-
-        if (($engine ?? $shared['engine'] ?? null) !== ExperienceContract::ENGINE_SIGNATURE) {
-            return $stored;
-        }
-
-        $web = $this->resolve(own: $stored, shared: $shared) ?? [];
-        $stored += $this->differences(ExperienceContract::clean($input), $web);
-
-        $app = $this->resolve(own: $stored, shared: $shared, channel: ThemeVersion::CHANNEL_APP) ?? [];
-        $ofTheApp = $this->differences(ExperienceContract::clean($input['app'] ?? null), $app);
+        $stored = $this->differences(ExperienceContract::clean($input), $this->resolve(own: [], shared: $shared));
+        $ofTheApp = $this->differences(
+            ExperienceContract::clean($input['app'] ?? null),
+            $this->resolve(own: $stored, shared: $shared, channel: ThemeVersion::CHANNEL_APP),
+        );
 
         return $ofTheApp === [] ? $stored : $stored + ['app' => $ofTheApp];
     }
@@ -149,10 +85,7 @@ final class ExperienceResolver
      */
     public function accept(array $input): array
     {
-        return array_filter([
-            'engine' => in_array($input['engine'] ?? null, ExperienceContract::ENGINES, true) ? $input['engine'] : null,
-            'preset' => ExperiencePresets::exists($input['preset'] ?? null) ? $input['preset'] : null,
-        ] + ExperienceContract::clean($input) + ['app' => ExperienceContract::clean($input['app'] ?? null)]);
+        return array_filter(ExperienceContract::clean($input) + ['app' => ExperienceContract::clean($input['app'] ?? null)]);
     }
 
     /** @return array<string, array<string, mixed>> */

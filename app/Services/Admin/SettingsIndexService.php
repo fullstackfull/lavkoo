@@ -107,7 +107,7 @@ class SettingsIndexService
                 'items'  => [
                     ['admin.theme.index', translate('Theme_Management'), translate('design_the_pages_of_the_installed_storefront'), 'theme design pages sections builder'],
                     ['admin.theme.builder.index', translate('Theme_Builder'), translate('arrange_the_sections_of_your_home_page'), 'builder sections drag banner'],
-                    ['admin.theme.settings.index', translate('Theme_Settings'), translate('colours_typography_and_layout_tokens'), 'colours colors typography layout'],
+                    ['admin.theme.settings.index', translate('logo_and_icon_of_the_store'), translate('the_logo_the_website_and_the_app_show'), 'logo icon favicon branding'],
                 ],
             ],
             [

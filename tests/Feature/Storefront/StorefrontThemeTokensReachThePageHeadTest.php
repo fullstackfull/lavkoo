@@ -193,21 +193,15 @@ class StorefrontThemeTokensReachThePageHeadTest extends TestCase
         $this->assertSame('17, 34, 51', $variables['--bs-base-rgb'] ?? null);
     }
 
-    /**
-     * And the head writes NOTHING while no theme is published, which is what the guard is for: a storefront keeps the colours of its
-     * business settings until a merchant publishes, and the variables of this block override them site-wide.
-     */
-    public function test_the_real_page_head_writes_no_variable_while_no_theme_is_published(): void
+    /** There is one theme and it is what a store looks like, so a store that published nothing yet is drawn in it as it ships. */
+    public function test_the_real_page_head_writes_the_look_as_it_ships_while_nothing_is_published(): void
     {
         Theme::query()->update(['is_active' => false]);
         $this->forgetWhatTheThemeResolverLearnt();
         Cache::flush();
         $this->serveRequestFromStorefront(country: 'SA');
 
-        $head = $this->renderedHead();
-
-        $this->assertSame('', trim($head), 'a storefront with no published theme has no token block in its head at all');
-        $this->assertSame([], $this->cssVariablesOfTheRealPageHead());
+        $this->assertSame(app(ThemeManager::class)->resolveSettings(version: null)['colors']['primary'], $this->cssVariablesOfTheRealPageHead()['--web-primary'] ?? null);
     }
 
     // ---- the head of a page a draft is being previewed on (F-07.1) ----------------------------------------------------------------------

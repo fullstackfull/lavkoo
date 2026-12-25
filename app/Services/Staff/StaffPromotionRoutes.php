@@ -179,7 +179,7 @@ final class StaffPromotionRoutes
             'updateStatus' => ['banner.input:id'],
             'delete' => ['banner.input:id'],
         ],
-        // The theme LIBRARY beside the builder: creating, activating, deleting, publishing, scheduling, restoring, exporting, copying and
+        // The theme page beside the builder: starting, deleting, publishing, scheduling, restoring, exporting, copying and
         // the asset shelf. A theme belongs to a storefront (`themes.storefront_country`, F-01), so every action that names one is judged by
         // the theme's own market -- and the EXPORT with them, because a version file holds another market's whole shop front (G-10).
         //
@@ -190,13 +190,11 @@ final class StaffPromotionRoutes
             // The library itself, narrowed by the storefront selector (`ThemeStorefrontSelection`), which offers a restricted employee only
             // the markets they hold.
             'index' => ['none'],
-            // Creating, importing and presetting make a theme in the SELECTED storefront, which is already one of the employee's.
+            // Starting and importing work on the SELECTED storefront, which is already one of the employee's.
             'store' => ['none'],
             'importTheme' => ['none'],
-            'importPreset' => ['none'],
             // A static example file of the import format, which names no market and holds nobody's shop.
             'downloadExample' => ['none'],
-            'activate' => ['theme.input:id'],
             'delete' => ['theme.input:id'],
             'uploadAsset' => ['theme.input:theme_id'],
             'deleteAsset' => ['theme_asset.input:id'],

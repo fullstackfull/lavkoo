@@ -5,7 +5,7 @@ namespace App\Services\Theme\Experience;
 /**
  * The vocabulary of a theme's look and movement, shared by the website, the customer app and Theme Studio.
  *
- * A theme version stores its choices under `settings.experience`, and only what differs from its preset. Every value has a type and a range here, so nothing
+ * A theme version stores its choices under `settings.experience`, and only what differs from the defaults here. Every value has a type and a range here, so nothing
  * a theme carries can be anything but a number, a colour, a switch or one of a list of words: there is no field a script, a style sheet or markup fits in.
  *
  * The names are a contract with every installed app. A name is never reused for another meaning, and a new one is added with a default that an older reader
@@ -15,13 +15,10 @@ final class ExperienceContract
 {
     public const SCHEMA_VERSION = 2;
 
-    public const ENGINE_CLASSIC = 'classic';
+    /** The one look there is. Both names are sent because an installed app asks for them before it draws. */
+    public const ENGINE = 'signature';
 
-    public const ENGINE_SIGNATURE = 'signature';
-
-    public const ENGINES = [self::ENGINE_CLASSIC, self::ENGINE_SIGNATURE];
-
-    public const DEFAULT_PRESET = 'signature_glass';
+    public const PRESET = 'signature_glass';
 
     /** The values of a group that only one surface draws; everything else reaches both. */
     public const WEB_ONLY = [
@@ -156,12 +153,12 @@ final class ExperienceContract
     {
         return [
             'schema_version' => self::SCHEMA_VERSION,
-            'engines' => self::ENGINES,
+            'engine' => self::ENGINE,
+            'preset' => self::PRESET,
             'web_only' => self::WEB_ONLY,
             'easings' => self::EASINGS,
             'motion_levels' => ExperienceMotion::LEVELS,
             'groups' => self::groups(),
-            'presets' => array_keys(ExperiencePresets::all()),
         ];
     }
 
@@ -173,7 +170,7 @@ final class ExperienceContract
 
     /**
      * The values that exist, inside their ranges. What has no name here is dropped, and what cannot be read as its type is dropped too, so the value beneath it
-     * -- the preset's, or the shared identity's -- shows through instead of a guess.
+     * -- the default, or the shared identity's -- shows through instead of a guess.
      *
      * @return array<string, array<string, mixed>>
      */

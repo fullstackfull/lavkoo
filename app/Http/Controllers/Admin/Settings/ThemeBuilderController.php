@@ -924,39 +924,19 @@ class ThemeBuilderController extends BaseController
     }
 
     /**
-     * The draft the builder opens on: the one belonging to the SELECTED storefront's active theme, created from its published version
-     * when it has none (F-15).
-     *
-     * It used to open on `activeThemePublishedVersion()` -- THE active theme -- and, failing that, on the newest draft row in the table.
-     * Once themes belong to storefronts both of those are "whichever of six the database answered first", so an admin working on the
-     * Emirati storefront could be handed a Saudi draft and compose into it. The fallbacks are kept, each narrowed to the selection, and
-     * the last of them is a draft of that storefront rather than of the table.
+     * The draft the builder opens on: the newest one of the selected storefront's theme, created from its published version when it has none (F-15).
      */
     private function resolveEditableDraft(?Request $request = null): ?ThemeVersion
     {
-        if (!$this->themes->keepsThemesByStorefront()) {
-            $published = $this->themeManager->activeThemePublishedVersion();
-
-            return $published
-                ? ($this->draftOf($published->theme_id) ?: $this->themeManager->createDraftFrom($published))
-                : ThemeVersion::where('status', ThemeVersion::STATUS_DRAFT)->latest('id')->first();
-        }
-
-        $themes = $this->selection->narrowThemes(\App\Models\Theme::query())->pluck('id');
-        if ($themes->isEmpty()) {
+        $theme = $this->themes->themeOf(storefront: $this->selection->current(request: $request));
+        if ($theme === null) {
             return null;
         }
 
-        $published = ThemeVersion::query()->whereIn('theme_id', $themes)->published()->latest('id')->first();
-        if ($published && $this->themes->publishesEachSurfaceApart()) {
-            $published = $this->themes->versionToEditFrom(theme: $published->theme);
-        }
-        if ($published) {
-            return $this->draftOf($published->theme_id) ?: $this->themeManager->createDraftFrom($published);
-        }
+        $draft = $this->draftOf($theme->id);
+        $published = $draft === null ? $this->themes->versionToEditFrom(theme: $theme) : null;
 
-        return ThemeVersion::query()->whereIn('theme_id', $themes)
-            ->where('status', ThemeVersion::STATUS_DRAFT)->latest('id')->first();
+        return $draft ?? ($published === null ? null : $this->themeManager->createDraftFrom($published));
     }
 
     private function draftOf(int|string $themeId): ?ThemeVersion

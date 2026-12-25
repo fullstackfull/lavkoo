@@ -7,7 +7,6 @@ use App\Http\Middleware\RememberThemeDraft;
 use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Models\ThemeAsset;
 use App\Models\ThemeVersion;
-use App\Services\Theme\Experience\ExperienceResolver;
 use App\Services\Theme\StorefrontThemeRenderer;
 use App\Services\Theme\ThemeManager;
 use App\Services\Theme\ThemePermissionService;
@@ -15,11 +14,12 @@ use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Global theme settings — branding, colors, typography, layout (Phase 1.2).
+ * The logo and the icon of the store. Its colours, fonts, sizes and motion are the look, which Theme Studio edits.
  *
  * ThemeManager already defined the settings schema and merge semantics, but there was no way for a
  * merchant to actually edit them, which made the whole global-settings feature unusable. This is
@@ -55,9 +55,7 @@ class ThemeSettingsController extends BaseController
 
         return view('admin-views.theme.settings', [
             'version'  => $version,
-            'settings' => $this->themeManager->settingsWithoutTheLook($version),
-            'decidedByTheLook' => $this->decidedByTheLook($version),
-            'defaults' => $this->themeManager->defaultSettings(),
+            'settings' => $this->themeManager->resolveSettings($version),
             'editable' => $version?->status === ThemeVersion::STATUS_DRAFT,
             // Uploaded images for this theme, so branding fields can be filled by clicking a
             // thumbnail instead of hand-copying a URL from the theme list.
@@ -99,13 +97,9 @@ class ThemeSettingsController extends BaseController
             return back();
         }
 
-        // The look Theme Studio keeps on this version is no field of this form, nor is what that look decides, so the form takes neither away.
-        $sent = $this->sanitize((array) $request->get('settings', []), $this->themeManager->defaultSettings());
-        foreach ($this->decidedByTheLook($version) as $group => $keys) {
-            $keys = array_flip($keys);
-            $sent[$group] = array_diff_key($sent[$group] ?? [], $keys) + array_intersect_key($version->settings[$group] ?? [], $keys);
-        }
-        $version->settings = array_filter($sent) + array_intersect_key($version->settings ?? [], ['experience' => true]);
+        // This form holds the logo and the icon alone: everything else a version keeps, its look first of all, is Theme Studio's.
+        $branding = $this->sanitize((array) $request->get('settings', []), Arr::only($this->themeManager->defaultSettings(), ['branding']));
+        $version->settings = array_filter(['branding' => $branding['branding'] ?? []] + ($version->settings ?? []));
         $version->save();
 
         $this->storefront->flush();
@@ -131,12 +125,6 @@ class ThemeSettingsController extends BaseController
         ToastMagic::error(translate('this_theme_belongs_to_another_market') . '!');
 
         return redirect()->route('admin.theme.index');
-    }
-
-    /** @return array<string, array<int, string>> the fields of this form that have no say while the version is drawn in a look */
-    private function decidedByTheLook(?ThemeVersion $version): array
-    {
-        return isset($this->themeManager->resolveSettings($version)['experience']) ? ExperienceResolver::DECIDED_BY_THE_LOOK : [];
     }
 
     /**

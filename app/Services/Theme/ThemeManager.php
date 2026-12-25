@@ -60,16 +60,8 @@ class ThemeManager
 
         return $looks->layOver(
             settings: $this->deepMerge($this->deepMerge($this->defaultSettings(), $shared), $own),
-            experience: $looks->resolve(own: ExperienceResolver::lookIn($own), shared: $looks->lookBeneath(settings: $own, shared: $shared), channel: $channel),
+            experience: $looks->resolve(own: ExperienceResolver::lookIn($own), shared: ExperienceResolver::lookIn($shared), channel: $channel),
         );
-    }
-
-    /** The settings as they are without a look: what Classic draws, and what the older settings form edits. */
-    public function settingsWithoutTheLook(?ThemeVersion $version): array
-    {
-        [$own, $shared] = $this->ownAndShared(version: $version, channel: ThemeVersion::CHANNEL_WEB);
-
-        return array_diff_key($this->deepMerge($this->deepMerge($this->defaultSettings(), $shared), $own), ['experience' => true]);
     }
 
     /** @return array{0: array<string, mixed>, 1: array<string, mixed>} */
@@ -244,6 +236,12 @@ class ThemeManager
         // is not live for it.
         if ($channel !== ThemeVersion::CHANNEL_WEB) {
             app(ThemeSyncBeacon::class)->announce(revision: (int) ($published->revision ?: 1), storefronts: $storefronts);
+        }
+
+        // There is one theme in a storefront, so the first publish of it is also what makes it the theme customers are served.
+        $theme ??= $published->theme;
+        if ($theme !== null && !$themes->themesSharingStorefrontWith(theme: $theme)->where('is_active', true)->exists()) {
+            $this->activate($theme);
         }
 
         // The system-wide trail (spec §49). Publishing is the action that changes what every

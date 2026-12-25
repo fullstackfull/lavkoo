@@ -8,7 +8,6 @@ use App\Models\ThemeVersion;
 use App\Services\Theme\Experience\ExperienceContract;
 use App\Services\Theme\Experience\ExperienceContrast;
 use App\Services\Theme\Experience\ExperienceMotion;
-use App\Services\Theme\Experience\ExperiencePresets;
 use App\Services\Theme\Experience\ExperienceResolver;
 use App\Services\Theme\Experience\ExperienceStyles;
 use App\Services\Theme\StorefrontThemeRenderer;
@@ -37,35 +36,19 @@ class TheLookContractTest extends TestCase
     {
         $document = json_decode((string) file_get_contents(base_path('docs/theme-v2/experience-contract.json')), true);
 
-        $sentToTheApp = ExperienceContract::forTheApp((new ExperienceResolver())->resolve(own: ['engine' => 'signature'], channel: ThemeVersion::CHANNEL_APP));
+        $sentToTheApp = ExperienceContract::forTheApp((new ExperienceResolver())->resolve(own: [], channel: ThemeVersion::CHANNEL_APP));
 
         $this->assertSame(json_decode((string) json_encode(ExperienceContract::document()), true), array_diff_key($document, ['example' => true]));
         $this->assertEquals($sentToTheApp, $document['example']);
         $this->assertSame(['off', 'subtle', 'elegant', 'enhanced'], ExperienceContract::groups()['motion']['level']['options']);
     }
 
-    public function test_every_default_and_every_preset_is_inside_the_contract(): void
+    public function test_the_one_look_is_inside_the_contract_and_readable_in_light_and_in_dark_and_through_its_glass(): void
     {
+        $look = (new ExperienceResolver())->resolve(own: []);
+
         $this->assertSame([], ExperienceContract::refused(ExperienceContract::defaults()));
-        $this->assertSame(['signature_glass', 'pure_ivory', 'forest', 'soft_beauty', 'celebration'], array_keys(ExperiencePresets::all()));
-        $this->assertSame('elegant', ExperienceContract::defaults()['motion']['level']);
-
-        foreach (ExperiencePresets::all() as $name => $preset) {
-            $this->assertSame([], ExperienceContract::refused($preset['values']), $name);
-        }
-    }
-
-    /** @return array<string, array{string}> */
-    public static function presets(): array
-    {
-        return array_combine($names = ['signature_glass', 'pure_ivory', 'forest', 'soft_beauty', 'celebration'], array_map(static fn (string $name): array => [$name], $names));
-    }
-
-    #[DataProvider('presets')]
-    public function test_a_preset_is_readable_in_light_and_in_dark_and_through_its_glass(string $preset): void
-    {
-        $look = (new ExperienceResolver())->resolve(own: ['engine' => 'signature', 'preset' => $preset]);
-
+        $this->assertSame('elegant', $look['motion']['level']);
         $this->assertSame([], (new ExperienceContrast())->failures($look));
         $this->assertSame([], (new ExperienceContrast())->glassIsTooClearIn($look));
     }
@@ -82,7 +65,7 @@ class TheLookContractTest extends TestCase
     /** Whatever a row in the database holds, the style element holds custom properties with plain values. */
     public function test_a_stylesheet_is_written_from_typed_values_only(): void
     {
-        $look = (new ExperienceResolver())->resolve(own: ['engine' => 'signature'] + self::HOSTILE);
+        $look = (new ExperienceResolver())->resolve(own: self::HOSTILE);
         $css = ExperienceStyles::css($look);
 
         foreach (['display:none', 'script', 'url(', 'onmouseover', '<', '@import'] as $foreign) {
@@ -96,21 +79,27 @@ class TheLookContractTest extends TestCase
         $this->assertSame(['data-lk-enter' => 'fade'], ExperienceStyles::sectionAttributes(['section_motion' => 'fade', 'height' => 300]));
     }
 
-    public function test_a_version_without_the_engine_or_with_the_classic_one_has_no_look(): void
+    /** @return array<string, array{array<string, mixed>}> what a version or a file may still say from when there was more than one look */
+    public static function looksOfTheirOwnName(): array
+    {
+        return ['nothing' => [[]], 'classic' => [['engine' => 'classic']], 'something newer' => [['engine' => 'something_newer']], 'another preset' => [['engine' => 'signature', 'preset' => 'forest']]];
+    }
+
+    #[DataProvider('looksOfTheirOwnName')]
+    public function test_there_is_one_look_whatever_a_version_says_of_another(array $own): void
     {
         $resolver = new ExperienceResolver();
-        $settings = ['colors' => ['primary' => '#0f766e'], 'layout' => ['border_radius' => 12]];
 
-        $this->assertNull($resolver->resolve(own: []));
-        $this->assertNull($resolver->resolve(own: ['engine' => 'classic'], shared: ['engine' => 'signature']), 'a market may stay on Classic under a global brand that moved');
-        $this->assertNull($resolver->resolve(own: ['engine' => 'something_newer']));
-        $this->assertSame($settings, $resolver->layOver(settings: $settings, experience: null));
+        $this->assertSame(['engine' => 'signature', 'preset' => 'signature_glass'], array_intersect_key($resolver->resolve(own: $own, shared: $own), ['engine' => true, 'preset' => true]));
+        $this->assertSame($resolver->resolve(own: []), $resolver->resolve(own: $own));
+        $this->assertSame([], $resolver->store(input: $own));
+        $this->assertSame([], $resolver->accept(input: $own));
     }
 
     public function test_only_what_differs_is_stored_so_a_market_keeps_following_the_brand(): void
     {
         $resolver = new ExperienceResolver();
-        $shared = ['engine' => 'signature', 'preset' => 'signature_glass', 'light' => ['accent' => '#A07040'], 'glass' => ['blur' => 20]];
+        $shared = ['light' => ['accent' => '#A07040'], 'glass' => ['blur' => 20]];
         $stored = $resolver->store(input: ['light' => ['accent' => '#a07040', 'highlight' => '#112233'], 'glass' => ['blur' => 20]], shared: $shared);
 
         $this->assertSame(['light' => ['highlight' => '#112233']], $stored);
@@ -119,25 +108,17 @@ class TheLookContractTest extends TestCase
         $this->assertSame([8, '#A07040', '#112233'], [$followed['glass']['blur'], $followed['light']['accent'], $followed['light']['highlight']]);
     }
 
-    public function test_a_market_with_a_preset_of_its_own_does_not_wear_the_colours_chosen_for_the_brands(): void
-    {
-        $look = (new ExperienceResolver())->resolve(own: ['preset' => 'forest'], shared: ['engine' => 'signature', 'preset' => 'signature_glass', 'light' => ['primary' => '#101010']]);
-
-        $this->assertSame('forest', $look['preset']);
-        $this->assertNotSame('#101010', $look['light']['primary']);
-    }
-
     public function test_the_app_may_differ_and_the_website_does_not_notice(): void
     {
         $resolver = new ExperienceResolver();
-        $own = $resolver->store(input: ['engine' => 'signature', 'glass' => ['blur' => 10], 'app' => ['glass' => ['blur' => 4], 'motion' => ['level' => 'subtle']]]);
+        $own = $resolver->store(input: ['glass' => ['blur' => 10], 'app' => ['glass' => ['blur' => 4], 'motion' => ['level' => 'subtle']]]);
 
         $web = $resolver->resolve(own: $own);
         $app = $resolver->resolve(own: $own, channel: ThemeVersion::CHANNEL_APP);
 
         $this->assertSame([10, 'elegant'], [$web['glass']['blur'], $web['motion']['level']]);
         $this->assertSame([4, 'subtle'], [$app['glass']['blur'], $app['motion']['level']]);
-        $this->assertSame($resolver->resolve(own: ['engine' => 'signature', 'glass' => ['blur' => 10]])['light'], $app['light']);
+        $this->assertSame($resolver->resolve(own: ['glass' => ['blur' => 10]])['light'], $app['light']);
     }
 
     public function test_motion_that_is_off_moves_nothing(): void

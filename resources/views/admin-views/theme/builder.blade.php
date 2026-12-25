@@ -368,7 +368,7 @@
                         <i class="fi fi-rr-angle-left"></i>
                     </a>
                     <span class="tb-brand">
-                        <span class="tb-brand__name">{{ $theme->name ?? translate('Theme_Builder') }}</span>
+                        <span class="tb-brand__name">{{ \App\Services\Theme\ThemePortabilityService::THEME_NAME }}</span>
                         <span class="tb-chip {{ $editable ? 'tb-chip--draft' : 'tb-chip--live' }}">
                             {{ $editable ? translate('draft') : translate('published') }} #{{ $version->id }}
                         </span>
@@ -524,24 +524,16 @@
                 <span class="tb-onphone__note" id="tb-onphone-note"></span>
             </div>
 
-            {{-- Go-live checklist: composing sections changes nothing for customers until the theme
-                 is active AND a version is published. Both fixes are one click, right here. --}}
+            {{-- Go-live checklist: composing sections changes nothing for customers until a
+                 version is published. The way there is one click, right here. --}}
             @if ($goLive && !$goLive['live'])
                 <div class="tb-golive">
                     <i class="fi fi-rr-rocket-lunch"></i>
                     <div class="tb-golive__body">
-                        <strong>{{ translate('this_theme_is_not_live_yet_the_storefront_still_shows_the_built_in_design') }}</strong>
-                        <span>{{ translate('activate_the_theme_and_publish_this_version_to_apply_its_sections_and_colors_to_the_store') }}</span>
+                        <strong>{{ translate('this_design_is_not_live_yet') }}</strong>
+                        <span>{{ translate('publish_this_version_to_show_its_sections_and_colours_to_customers') }}</span>
                     </div>
                     <div class="tb-golive__actions">
-                        @if (!$goLive['active'])
-                            <form method="post" action="{{ route('admin.theme.activate') }}">
-                                @csrf
-                                <input type="hidden" name="id" value="{{ $theme->id }}">
-                                <input type="hidden" name="return_to_builder" value="{{ $page }}">
-                                <button type="submit" class="k-btn k-btn--secondary">{{ translate('activate_theme') }}</button>
-                            </form>
-                        @endif
                         @if ($editable)
                             <form method="post" action="{{ route('admin.theme.version.publish') }}">
                                 @csrf
@@ -633,7 +625,7 @@
                     </div>
                     <div class="tb-pane__body ts-look-only">
                         <nav class="ts-groups" id="ts-groups" aria-label="{{ translate('look_and_motion') }}">
-                            @foreach (['preset' => 'magic-wand', 'colors' => 'palette', 'typography' => 'text', 'layout' => 'apps', 'shape' => 'square', 'glass' => 'layers', 'motion' => 'play', 'components' => 'settings-sliders', 'appearance' => 'moon'] as $lookGroup => $lookIcon)
+                            @foreach (['colors' => 'palette', 'typography' => 'text', 'layout' => 'apps', 'shape' => 'square', 'glass' => 'layers', 'motion' => 'play', 'components' => 'settings-sliders', 'appearance' => 'moon'] as $lookGroup => $lookIcon)
                                 <button type="button" data-group="{{ $lookGroup }}"><i class="fi fi-rr-{{ $lookIcon }}"></i> {{ translate('look_group_' . $lookGroup) }}</button>
                             @endforeach
                         </nav>
@@ -785,7 +777,7 @@
                                             <span class="tb-chip tb-chip--web">{{ translate('web_only') }}</span>
                                         @endif
                                         @foreach ($definition['variants'] ?? [] as $variant)
-                                            <span class="tb-chip tb-chip--variant">{{ translate($variant) }}</span>
+                                            <span class="tb-chip tb-chip--variant">{{ \App\Services\Theme\Studio\ThemeStudioWords::options()[$variant] ?? translate($variant) }}</span>
                                         @endforeach
                                         @foreach ($definition['blocks'] ?? [] as $blockType)
                                             <span class="tb-chip tb-chip--block">+ {{ translate($blockLabels[$blockType] ?? $blockType) }}</span>
@@ -883,6 +875,7 @@
                 upload: @json(translate('upload')),
                 library: @json(translate('library')),
                 clear: @json(translate('clear')),
+                backToTheMiddle: @json(translate('back_to_the_middle')),
                 uploading: @json(translate('Uploading')),
                 emptyLibrary: @json(translate('no_images_uploaded_yet')),
                 noLinkedBanner: @json(translate('no_linked_banner_use_the_image_below')),
@@ -1507,6 +1500,7 @@
                     } else {
                         preview.innerHTML = '<i class="fi fi-rr-picture"></i>';
                     }
+                    hidden.dispatchEvent(new CustomEvent('tb:picture', {bubbles: true}));
                 }
 
                 var side = document.createElement('div');
@@ -1536,6 +1530,100 @@
                 return wrapper;
             }
 
+            /** The part of a picture that stays in view when a screen crops it: a dot over the picture itself, dragged or moved with the arrow keys, kept as "x,y" in hundredths. */
+            function buildFocalField(field, key, value) {
+                var wrapper = document.createElement('div');
+                wrapper.className = 'tb-focal';
+
+                var hidden = document.createElement('input');
+                hidden.type = 'hidden';
+                hidden.dataset.key = key;
+                hidden.dataset.optional = '1';
+                hidden.value = value || '';
+
+                var stage = document.createElement('div');
+                stage.className = 'tb-focal__stage';
+                stage.dir = 'ltr';
+                var picture = document.createElement('img');
+                picture.alt = '';
+                picture.draggable = false;
+                var dot = document.createElement('button');
+                dot.type = 'button';
+                dot.className = 'tb-focal__dot';
+                dot.disabled = !editable;
+                dot.setAttribute('aria-label', field.label || key);
+                stage.append(picture, dot);
+
+                function point() {
+                    var parts = hidden.value.split(',').map(Number);
+                    return parts.length === 2 && parts.every(isFinite) ? parts : [50, 50];
+                }
+
+                function paint() {
+                    var at = point();
+                    dot.style.left = at[0] + '%';
+                    dot.style.top = at[1] + '%';
+                    dot.setAttribute('aria-description', at.join(', '));
+                }
+
+                function move(x, y) {
+                    var within = function (number) { return Math.max(0, Math.min(100, Math.round(number))); };
+                    hidden.value = within(x) + ',' + within(y);
+                    paint();
+                    scheduleAutosave();
+                }
+
+                function follow(event) {
+                    var box = stage.getBoundingClientRect();
+                    move((event.clientX - box.left) / box.width * 100, (event.clientY - box.top) / box.height * 100);
+                }
+
+                stage.addEventListener('pointerdown', function (event) {
+                    if (!editable) return;
+                    event.preventDefault();
+                    stage.setPointerCapture(event.pointerId);
+                    dot.focus();
+                    follow(event);
+                });
+                stage.addEventListener('pointermove', function (event) {
+                    if (stage.hasPointerCapture(event.pointerId)) follow(event);
+                });
+                dot.addEventListener('keydown', function (event) {
+                    var step = {ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2]}[event.key];
+                    if (!step) return;
+                    event.preventDefault();
+                    var at = point();
+                    move(at[0] + step[0], at[1] + step[1]);
+                });
+
+                var middle = document.createElement('button');
+                middle.type = 'button';
+                middle.className = 'tb-focal__reset';
+                middle.textContent = T.backToTheMiddle;
+                middle.disabled = !editable;
+                middle.addEventListener('click', function () { hidden.value = ''; paint(); scheduleAutosave(); });
+
+                wrapper.append(hidden, stage, middle);
+                paint();
+
+                // The picture it is laid over is the one chosen in the same form, whenever it changes there.
+                wrapper.showPicture = function (address) {
+                    picture.hidden = !address;
+                    if (address && picture.getAttribute('src') !== address) picture.src = address;
+                };
+                wrapper.showPicture('');
+
+                return wrapper;
+            }
+
+            function showFocalPictures(host, schema) {
+                host.querySelectorAll('.tb-focal').forEach(function (wrapper) {
+                    var field = schema[wrapper.querySelector('[data-key]').dataset.key] || {};
+                    var source = field.image_key && host.querySelector('[data-key="' + field.image_key + '"]');
+                    wrapper.showPicture(source ? source.value : '');
+                });
+            }
+
             var namedFields = 0;
             function nameTheField(label) {
                 var field = label.parentElement.querySelector('input:not([type="hidden"]), select, textarea');
@@ -1558,6 +1646,8 @@
 
                     if (field.type === 'image') {
                         wrapper.appendChild(buildImageField(field, key, settings[key]));
+                    } else if (field.type === 'focal') {
+                        wrapper.appendChild(buildFocalField(field, key, settings[key]));
                     } else if (field.type === 'resource') {
                         wrapper.appendChild(buildResourceField(field, key, settings[key], settings));
                     } else if (field.type === 'link') {
@@ -1639,9 +1729,12 @@
                 });
 
                 applyDependencies(host);
+                showFocalPictures(host, schema);
+                host.focalSchema = schema;
                 if (!host.dataset.dependencyBound) {
                     host.dataset.dependencyBound = '1';
                     host.addEventListener('change', function () { applyDependencies(host); });
+                    host.addEventListener('tb:picture', function () { showFocalPictures(host, host.focalSchema || {}); });
                 }
             }
 

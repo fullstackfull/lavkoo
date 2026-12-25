@@ -1790,7 +1790,6 @@ Route::post(
             Route::get('', 'index')->name('index');
             Route::post('store', 'store')->name('store');
             Route::post('delete', 'delete')->name('delete');
-            Route::post('activate', 'activate')->name('activate');
             Route::post('version/publish', 'publishVersion')->name('version.publish');
             Route::post('version/schedule', 'scheduleVersion')->name('version.schedule');
             Route::post('version/duplicate', 'duplicateVersion')->name('version.duplicate');
@@ -1801,7 +1800,6 @@ Route::post(
             // F-11: one market's theme becomes another market's DRAFT, with fresh section identities,
             // its own banner rows and its own asset files.
             Route::post('copy-to-market', 'copyToMarket')->name('copy-to-market');
-            Route::post('import-preset', 'importPreset')->name('import-preset');
             Route::post('asset/upload', 'uploadAsset')->name('asset.upload');
             // POST, not GET: deleting is state-changing, and a GET delete is reachable by any
             // <img src> on a page an admin happens to visit (no CSRF token involved).

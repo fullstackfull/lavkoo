@@ -5,6 +5,7 @@
 @use('App\Services\Storefront\ProductCountry')
 @use('App\Services\Theme\StorefrontThemeResolver')
 @use('App\Services\Theme\ThemeCopyToMarket')
+@use('App\Services\Theme\ThemePortabilityService')
 
 @section('content')
     @php $storefrontThemes = app(StorefrontThemeResolver::class); @endphp
@@ -13,7 +14,7 @@
             <h2 class="h1 mb-0 text-capitalize">{{ translate('Theme_Management') }}</h2>
             <div class="d-flex flex-wrap gap-2">
                 <a href="{{ route('admin.theme.settings.index') }}" class="btn btn-outline-primary">
-                    {{ translate('Theme_Settings') }}
+                    {{ translate('logo_and_icon_of_the_store') }}
                 </a>
                 <a href="{{ route('admin.theme.builder.index') }}" class="btn btn-primary">
                     {{ translate('Open_Theme_Builder') }}
@@ -21,105 +22,64 @@
             </div>
         </div>
 
-        <div class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <span>
-                <strong>{{ translate('this_is_the_only_theme_surface') }}.</strong>
-                {{ translate('everything_about_the_storefront_look_lives_here_the_active_theme_its_versions_the_section_builder_and_the_colour_and_typography_settings') }}
-            </span>
-        </div>
-
         @include('admin-views.theme.partials._storefronts-served')
 
         <div class="row g-3">
-            {{-- Create theme --}}
             <div class="col-lg-4">
                 <div class="card">
-                    <div class="card-header"><h5 class="mb-0">{{ translate('Create_Theme') }}</h5></div>
+                    <div class="card-header"><h5 class="mb-0">{{ translate('design_file') }}</h5></div>
                     <div class="card-body">
-                        <form action="{{ route('admin.theme.store') }}" method="post">
-                            @csrf
-                            <div class="form-group">
-                                <label class="form-label">{{ translate('theme_name') }} <span class="text-danger">*</span></label>
-                                <input type="text" name="name" class="form-control" value="{{ old('name') }}" required>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">{{ translate('description') }}</label>
-                                <input type="text" name="description" class="form-control" value="{{ old('description') }}">
-                            </div>
-                            @include('admin-views.theme.partials._storefront-field')
-                            <button type="submit" class="btn btn-primary">{{ translate('create') }}</button>
-                        </form>
-                        <hr>
-                        <h6>{{ translate('start_from_a_preset') }}</h6>
-                        <div class="d-flex flex-wrap gap-2 mb-3">
-                            @foreach($presets as $key => $preset)
-                                <form action="{{ route('admin.theme.import-preset') }}" method="post">
-                                    @csrf
-                                    <input type="hidden" name="preset" value="{{ $key }}">
-                                    <button type="submit" class="btn btn-sm btn-outline-primary">
-                                        {{ translate($preset['label']) }}
-                                    </button>
-                                </form>
-                            @endforeach
-                        </div>
-
-                        <h6>{{ translate('import_a_theme_file') }}</h6>
                         <form action="{{ route('admin.theme.import') }}" method="post" enctype="multipart/form-data" class="mb-2">
                             @csrf
                             <div class="form-group">
-                                <input type="file" name="theme_file" class="form-control" accept="application/json,.json" required>
-                                <small class="text-muted">{{ translate('imported_themes_are_created_inactive_as_a_draft_and_never_overwrite_an_existing_theme') }}</small>
+                                <label class="form-label" for="theme-file">{{ translate('import_a_design_file') }}</label>
+                                <input type="file" id="theme-file" name="theme_file" class="form-control" accept="application/json,.json" required>
+                                <small class="text-muted">{{ translate('an_imported_file_becomes_a_new_draft_and_what_customers_see_stays_as_it_is_until_you_publish_it') }}</small>
                             </div>
                             <button type="submit" class="btn btn-sm btn-secondary">{{ translate('import') }}</button>
                             <a href="{{ route('admin.theme.example') }}" class="btn btn-sm btn-outline-secondary">
-                                <i class="fi fi-rr-download"></i> {{ translate('download_example_theme') }}
+                                <i class="fi fi-rr-download"></i> {{ translate('download_an_example_file') }}
                             </a>
                         </form>
-
-                        {{-- Format help: this system uses its own JSON theme file (not a WordPress-style
-                             zip). Source it three ways: a preset above, the Export button on any version,
-                             or hand-authored JSON to the shape below. --}}
-                        <details class="mb-3">
-                            <summary class="small text-primary" style="cursor:pointer">{{ translate('what_file_format_is_expected') }}?</summary>
-                            <div class="mt-2 small text-muted">
-                                <p class="mb-1">{{ translate('a_json_file_in_this_shape_(not_a_zip)') }}:</p>
-<pre class="p-2 rounded" style="background:#0f172a;color:#e2e8f0;font-size:.72rem;overflow:auto;direction:ltr;text-align:left">{
-  "format_version": 1,
-  "theme": { "name": "My theme", "description": "..." },
-  "settings": {
-    "colors":     { "primary": "#1c1917", "accent": "#b08d57" },
-    "typography": { "base_font_size": 16, "line_height": 1.7 },
-    "layout":     { "container_width": 1240, "border_radius": 2 }
-  },
-  "sections": [
-    { "page": "home", "type": "hero_banner",   "sort_order": 1, "is_visible": true,
-      "settings": { "height": 560 }, "blocks": [] },
-    { "page": "home", "type": "product_slider", "sort_order": 2, "is_visible": true,
-      "settings": { "title": "New Arrivals", "source": "new_arrival", "limit": 8 } }
-  ]
-}</pre>
-                                <ul class="mb-0 ps-3">
-                                    <li>{{ translate('start_from_a_preset_above_-_the_fastest_way') }}.</li>
-                                    <li>{{ translate('or_click_export_on_any_theme_version_to_get_a_real_file_you_can_re-import') }}.</li>
-                                    <li>{{ translate('or_download_the_example_theme_above_edit_it_and_import_it_back') }}.</li>
-                                    <li>{{ translate('section_types') }}: hero_banner, category_grid, product_slider, promotional_banner, split_banner, banner_mosaic, banner_strip, store_banner, usp_strip, brand_slider, newsletter, custom_html, spacer.</li>
-                                    <li>{{ translate('store_banner_renders_whatever_you_publish_in_promotion_banners_so_a_banner_added_there_appears_in_the_theme') }}.</li>
-                                </ul>
-                            </div>
-                        </details>
-
                         <p class="text-muted mb-0 small">
-                            {{ translate('a_new_theme_starts_with_an_empty_draft_version_publishing_a_draft_archives_the_previous_published_version_so_you_can_always_roll_back') }}
+                            {{ translate('publishing_a_draft_keeps_the_version_before_it_so_you_can_always_restore_it') }}
                         </p>
                     </div>
                 </div>
+
+                @if($leftBehind->isNotEmpty())
+                    <details class="card mt-3" id="themes-left-behind">
+                        <summary class="card-header" style="cursor:pointer">
+                            {{ translate('old_themes_no_longer_used') }} <span class="badge badge-soft-secondary">{{ $leftBehind->count() }}</span>
+                        </summary>
+                        <div class="card-body">
+                            <p class="text-muted small">{{ translate('customers_see_none_of_these_you_can_save_one_to_a_file_or_delete_it') }}</p>
+                            @foreach($leftBehind as $old)
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border-top py-2" data-left-behind="{{ $old->id }}">
+                                    <span>{{ $old->name }}</span>
+                                    <span class="d-flex gap-1">
+                                        @if($oldVersion = $old->versions()->latest('id')->first())
+                                            <a href="{{ route('admin.theme.version.export', ['version_id' => $oldVersion->id]) }}" class="btn btn-sm btn-outline-secondary">{{ translate('export') }}</a>
+                                        @endif
+                                        @if(!$old->is_system)
+                                            <form action="{{ route('admin.theme.delete') }}" method="post" onsubmit="return confirm('{{ translate('delete_this_theme_and_all_its_versions') }}?')">
+                                                @csrf
+                                                <input type="hidden" name="id" value="{{ $old->id }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">{{ translate('delete') }}</button>
+                                            </form>
+                                        @endif
+                                    </span>
+                                </div>
+                            @endforeach
+                        </div>
+                    </details>
+                @endif
             </div>
 
-            {{-- Themes list --}}
             <div class="col-lg-8">
                 <div class="card">
                     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-                        <h5 class="mb-0">{{ translate('Themes') }} <span class="badge badge-soft-primary">{{ $themes->total() }}</span></h5>
+                        <h5 class="mb-0">{{ translate('design_of_the_store') }}</h5>
                         <form action="{{ route('admin.theme.index') }}" method="get" class="d-flex gap-2">
                             {{-- F-15: which storefront's themes this list is about. Rendered only where there is a choice to make, so a
                                  single-market installation sees the form it always saw. --}}
@@ -133,8 +93,6 @@
                                     @endforeach
                                 </select>
                             @endif
-                            <input type="text" name="searchValue" class="form-control form-control-sm" value="{{ $search }}" placeholder="{{ translate('search') }}">
-                            <button type="submit" class="btn btn-sm btn-primary">{{ translate('search') }}</button>
                         </form>
                     </div>
                     <div class="card-body p-0">
@@ -142,7 +100,7 @@
                             <table class="k-table">
                                 <thead>
                                     <tr>
-                                        <th>{{ translate('theme') }}</th>
+                                        <th>{{ translate('design') }}</th>
                                         <th class="text-center">{{ translate('versions') }}</th>
                                         <th class="text-center">{{ translate('status') }}</th>
                                         <th class="text-center">{{ translate('action') }}</th>
@@ -165,11 +123,7 @@
                                     @php $findings = $readiness[$theme->id] ?? ['blocking' => [], 'warnings' => []]; @endphp
                                     <tr>
                                         <td>
-                                            <div class="fw-bold">{{ $theme->name }}</div>
-                                            <small class="text-muted"><code dir="ltr">{{ $theme->slug }}</code></small>
-                                            @if($theme->is_system)
-                                                <span class="badge badge-soft-secondary">{{ translate('system') }}</span>
-                                            @endif
+                                            <div class="fw-bold" dir="ltr">{{ ThemePortabilityService::THEME_NAME }}</div>
                                             @if($storefrontThemes->keepsThemesByStorefront())
                                                 <span class="badge badge-soft-primary" dir="ltr" data-theme-storefront="{{ $storefrontThemes->storefrontOf(theme: $theme) }}">{{ ProductCountry::label(country: $storefrontThemes->storefrontOf(theme: $theme)) }}</span>
                                             @endif
@@ -237,21 +191,14 @@
                                             @endif
                                         </td>
                                         <td class="text-center">
-                                            @if($theme->is_active)
-                                                <span class="badge badge-soft-success">{{ translate('active') }}</span>
+                                            @if($theme->is_active && $liveVersions->isNotEmpty())
+                                                <span class="badge badge-soft-success">{{ translate('visible_to_customers_now') }}</span>
                                             @else
-                                                <span class="badge badge-soft-secondary">{{ translate('inactive') }}</span>
+                                                <span class="badge badge-soft-secondary">{{ translate('not_published_yet') }}</span>
                                             @endif
                                         </td>
                                         <td class="text-center">
                                             <div class="d-flex flex-wrap gap-1 justify-content-center">
-                                                @if(!$theme->is_active)
-                                                    <form action="{{ route('admin.theme.activate') }}" method="post">
-                                                        @csrf
-                                                        <input type="hidden" name="id" value="{{ $theme->id }}">
-                                                        <button type="submit" class="btn btn-sm btn-outline-primary">{{ translate('activate') }}</button>
-                                                    </form>
-                                                @endif
                                                 @if($latestDraft)
                                                     @php $report = $compatibility[$theme->id] ?? null; @endphp
                                                     @if($findings['blocking'])
@@ -351,28 +298,25 @@
                                                         <button type="submit" class="btn btn-sm btn-outline-secondary">{{ translate('duplicate_to_draft') }}</button>
                                                     </form>
                                                 @endif
-                                                @if(!$theme->is_active && !$theme->is_system)
-                                                    <form action="{{ route('admin.theme.delete') }}" method="post"
-                                                          onsubmit="return confirm('{{ translate('delete_this_theme_and_all_its_versions') }}?')">
-                                                        @csrf
-                                                        <input type="hidden" name="id" value="{{ $theme->id }}">
-                                                        <button type="submit" class="btn btn-sm btn-outline-danger">{{ translate('delete') }}</button>
-                                                    </form>
-                                                @endif
                                             </div>
                                         </td>
                                     </tr>
 
                                 @empty
-                                    <tr><td colspan="4" class="text-center py-4 text-muted">{{ translate('no_themes_yet') }}</td></tr>
+                                    <tr>
+                                        <td colspan="4" class="text-center py-4">
+                                            <p class="text-muted">{{ translate('this_storefront_has_no_design_of_its_own_yet') }}</p>
+                                            <form action="{{ route('admin.theme.store') }}" method="post">
+                                                @csrf
+                                                <button type="submit" class="btn btn-primary">{{ translate('start_the_design_of_this_storefront') }}</button>
+                                            </form>
+                                        </td>
+                                    </tr>
                                 @endforelse
                                 </tbody>
                             </table>
                         </div>
                     </div>
-                    @if($themes->hasPages())
-                        <div class="card-footer">{{ $themes->links() }}</div>
-                    @endif
                 </div>
             </div>
 
@@ -397,7 +341,7 @@
                             @forelse($themes as $theme)
                                 <details class="v2-theme-assets mb-2 border rounded p-2" @if($loop->first) open @endif>
                                     <summary class="text-primary" style="cursor:pointer;">
-                                        {{ $theme->name }}
+                                        {{ ThemePortabilityService::THEME_NAME }}
                                         <span class="badge badge-soft-info">{{ $theme->assets->count() }}</span>
                                         @if($theme->is_active)
                                             <span class="badge badge-soft-success">{{ translate('active') }}</span>

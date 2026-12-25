@@ -8,7 +8,6 @@ use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Models\ThemeVersion;
 use App\Services\AuditLogger;
 use App\Services\Theme\Experience\ExperienceContract;
-use App\Services\Theme\Experience\ExperiencePresets;
 use App\Services\Theme\Studio\ThemeDraftHistory;
 use App\Services\Theme\Studio\ThemeLookEditor;
 use App\Services\Theme\StorefrontThemeRenderer;
@@ -52,19 +51,7 @@ class ThemeStudioController extends Controller
             return $this->fail(translate('some_values_of_the_look_are_not_allowed'), ['refused' => $refused]);
         }
 
-        $before = $version->settings['experience'] ?? [];
-        $described = $this->look->save($version, $look);
-
-        if (($before['engine'] ?? null) !== ($look['engine'] ?? null) || ($before['preset'] ?? null) !== ($look['preset'] ?? null)) {
-            $this->audit->record(
-                action: 'theme.look_chosen',
-                subject: ['type' => ThemeVersion::class, 'id' => $version->id],
-                before: array_intersect_key($before, ['engine' => true, 'preset' => true]),
-                after: array_intersect_key($look, ['engine' => true, 'preset' => true]),
-            );
-        }
-
-        return $this->answer($version, $described);
+        return $this->answer($version, $this->look->save($version, $look));
     }
 
     public function undo(Request $request): JsonResponse
@@ -139,16 +126,8 @@ class ThemeStudioController extends Controller
             return ['look'];
         }
 
-        $refused = [];
-        foreach (['engine' => ExperienceContract::ENGINES, 'preset' => array_keys(ExperiencePresets::all())] as $key => $options) {
-            if (($look[$key] ?? null) !== null && !in_array($look[$key], $options, true)) {
-                $refused[] = $key;
-            }
-        }
-
         return [
-            ...$refused,
-            ...ExperienceContract::refused(array_diff_key($look, ['engine' => true, 'preset' => true, 'app' => true])),
+            ...ExperienceContract::refused(array_diff_key($look, ['app' => true])),
             ...array_map(static fn (string $path): string => "app.{$path}", ExperienceContract::refused($look['app'] ?? null)),
         ];
     }

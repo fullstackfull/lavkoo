@@ -129,7 +129,7 @@ class AThemeIsWorkedOnWithTheRoleOfItsStorefrontTest extends TestCase
         $this->assertSame([true, true], $this->capabilitiesOn(uri: '/admin/theme/version/publish', input: ['version_id' => $this->drafts['AE']->id]));
         $this->assertSame([true, true], $this->capabilitiesOn(uri: '/admin/theme/store', input: ['storefront' => 'AE']), 'the storefront the screens are set to');
         $this->assertSame([true, false], $this->capabilitiesOn(uri: '/admin/theme/store', input: ['storefront' => 'SA']));
-        $this->assertSame([false, false], $this->capabilitiesOn(uri: '/admin/theme/activate', input: ['theme_id' => 999999]), 'a theme nobody finds asks every country');
+        $this->assertSame([false, false], $this->capabilitiesOn(uri: '/admin/theme/delete', input: ['id' => 999999]), 'a theme nobody finds asks every country');
         $this->assertSame([false, false], $this->capabilitiesOn(uri: '/admin/commerce/collections/store', input: []), 'a collection dresses every storefront');
     }
 

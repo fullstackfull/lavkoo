@@ -24,7 +24,7 @@
 
     let look = data.look;
     let surface = app.dataset.channel === "customer_app" ? "app" : "web";
-    let group = remembered.read("group") || "preset";
+    let group = remembered.read("group") || "colors";
     let palette = "light";
     let mode = remembered.read("mode") || "";
 
@@ -34,7 +34,7 @@
     function dress() {
         const inside = page();
         const sheet = inside && inside.getElementById("lk-experience");
-        if (!look.web || !sheet) return false;
+        if (!sheet) return false;
         sheet.textContent = look.css;
         Object.entries(look.attributes).forEach(([name, value]) => inside.body.setAttribute(name, value));
         const root = inside.documentElement;
@@ -43,8 +43,7 @@
         return true;
     }
 
-    const redraws = (before, after) => !before.web || !after.web || before.engine !== after.engine
-        || before.web.appearance.allow_toggle !== after.web.appearance.allow_toggle
+    const redraws = (before, after) => before.web.appearance.allow_toggle !== after.web.appearance.allow_toggle
         || (before.web.motion.level === "off") !== (after.web.motion.level === "off");
 
     function wear(next) {
@@ -299,17 +298,15 @@
 
     function paint() {
         paintHistoryless();
-        const classic = !look.web;
-        if (classic) group = "preset";
+        if (!parts[group]) group = "colors";
         rail.querySelectorAll("button[data-group]").forEach((button) => {
             button.setAttribute("aria-current", String(button.dataset.group === group));
-            button.disabled = classic && button.dataset.group !== "preset";
             const own = (parts[button.dataset.group] || []).some((part) => Object.keys((surface === "app" ? look.own.app || {} : look.own)[part] || {}).length);
             button.classList.toggle("is-own", own);
         });
         panel.replaceChildren();
         panel.append(make("h3", "ts-title", words.groups[group]));
-        if (group === "preset") return paintPresets();
+        if (look.inherits) panel.append(make("p", "ts-note", words.inherited));
         panel.append(surfaceSwitch());
         if (group === "colors") paintColors();
         if (group === "glass") paintGlassNote();
@@ -322,7 +319,11 @@
             const back = make("button", "tb-icon-btn ts-wide", words.reset_group);
             back.type = "button";
             back.addEventListener("click", () => resetGroup(group));
-            panel.append(back);
+            const all = make("button", "tb-icon-btn ts-wide", words.reset_all);
+            all.type = "button";
+            all.disabled = !Object.keys(look.own).length;
+            all.addEventListener("click", () => { if (confirm(words.reset_all_ask)) send({}); });
+            panel.append(back, all);
         }
     }
 
@@ -345,48 +346,6 @@
         box.append(segmented([["web", words.web_and_app], ["app", words.app_only]], surface, (value) => { surface = value; paint(); }, words.surface));
         if (surface === "app") box.append(make("p", "tb-hint", words.app_only_hint));
         return box;
-    }
-
-    function paintPresets() {
-        const engine = segmented([["signature", words.engine_signature], ["classic", words.engine_classic]], look.engine, (value) => {
-            if (!editable) return;
-            send(Object.assign(chosen(), { engine: value }));
-        }, words.engine);
-        panel.append(engine, make("p", "tb-hint", look.web ? words.presets_hint : words.classic_hint));
-        const cards = make("div", "ts-presets");
-        Object.entries(data.schema.presets).forEach(([name, preset]) => {
-            const card = make("button", "ts-preset");
-            card.type = "button";
-            card.disabled = !editable;
-            card.setAttribute("aria-pressed", String(!!look.web && look.web.preset === name));
-            const colors = preset.colors[preset.colors.appearance.color_mode === "dark" ? "dark" : "light"];
-            const picture = make("span", "ts-preset__scene");
-            picture.style.background = `radial-gradient(circle at 78% 20%, ${colors.highlight}66, transparent 46%), linear-gradient(140deg, ${colors.background}, ${colors.surface_alt})`;
-            const pane = make("i");
-            pane.style.cssText = `background:${colors.glass_tint}b8;border-color:${colors.surface}`;
-            const pill = make("b");
-            pill.style.background = colors.primary;
-            const dot = make("em");
-            dot.style.background = colors.accent;
-            pane.append(pill, dot);
-            picture.append(pane);
-            card.append(picture, make("strong", "", preset.label), make("small", "", preset.hint));
-            card.addEventListener("click", () => {
-                const own = look.own;
-                const changed = Object.keys(own).some((key) => key !== "engine" && key !== "preset");
-                if (changed && !confirm(words.preset_replaces)) return;
-                send({ engine: "signature", preset: name });
-            });
-            cards.append(card);
-        });
-        panel.append(cards);
-        if (look.inherits) panel.append(make("p", "ts-note", words.inherited));
-        if (editable && data.has_shared && (look.own.preset || look.own.engine)) {
-            const inherit = make("button", "tb-icon-btn ts-wide", words.reset_to_inherited);
-            inherit.type = "button";
-            inherit.addEventListener("click", () => send(Object.assign({}, look.to_inherit)));
-            panel.append(inherit);
-        }
     }
 
     function paintColors() {

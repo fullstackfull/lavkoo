@@ -13,8 +13,10 @@ use App\Models\ThemeVersion;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffPromotionRoutes;
 use App\Services\Storefront\StorefrontVisibility;
+use App\Services\Theme\StorefrontThemeResolver;
 use App\Services\Theme\ThemeBuilderService;
 use App\Services\Theme\ThemePermissionService;
+use App\Services\Theme\ThemePortabilityService;
 use App\Services\Theme\ThemeStorefrontSelection;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -108,7 +110,8 @@ class AdminThemeStorefrontSelectorTest extends TestCase
         $data = $this->indexData();
 
         self::assertSame([], $data['storefrontChoices'], 'no selector while there is nothing to select');
-        self::assertSame(['Kuwaiti', 'Emirati', 'Saudi'], $this->themeNames($data), 'every theme, newest first, as the list always showed');
+        self::assertSame([app(StorefrontThemeResolver::class)->activeTheme()?->name], $this->themeNames($data), 'the one theme the platform serves');
+        self::assertCount(0, $data['leftBehind'], 'the theme of another market is not an old one');
         self::assertTrue(app(ThemePermissionService::class)->mayWorkOn($this->emirati), 'and no market refusal');
         self::assertSame(
             ['Second Emirati lamp', 'Emirati lamp', 'Saudi lamp'],
@@ -170,13 +173,33 @@ class AdminThemeStorefrontSelectorTest extends TestCase
         self::assertTrue($data['editable'], 'and the page the admin asked for is editable, not read-only');
     }
 
-    public function test_a_theme_created_from_a_markets_list_belongs_to_that_market(): void
+    public function test_the_design_of_a_market_is_started_once_and_belongs_to_that_market(): void
     {
+        Theme::query()->where('storefront_country', 'KW')->delete();
+        $this->signInAsRestrictedEmployee(countries: ['KW']);
         $this->indexData(['storefront' => 'KW']);
 
-        app(ThemeManagementController::class)->store(Request::create('/admin/theme', 'POST', ['name' => 'Kuwaiti second']));
+        app(ThemeManagementController::class)->store(Request::create('/admin/theme', 'POST'));
+        app(ThemeManagementController::class)->store(Request::create('/admin/theme', 'POST'));
 
-        self::assertSame('KW', Theme::query()->where('name', 'Kuwaiti second')->value('storefront_country'));
+        self::assertSame([[ThemePortabilityService::THEME_NAME, false]], Theme::query()->where('storefront_country', 'KW')->get()->map(static fn (Theme $theme): array => [$theme->name, $theme->is_active])->all());
+    }
+
+    public function test_an_old_theme_is_shown_apart_and_can_be_deleted_while_the_one_in_use_cannot(): void
+    {
+        $this->signInAsRestrictedEmployee(countries: ['AE']);
+        $old = $this->giveTheme(name: 'Kept from before', country: 'AE');
+        $data = $this->indexData(['storefront' => 'AE']);
+
+        self::assertSame(['Emirati'], $this->themeNames($data));
+        self::assertSame([$old->id], $data['leftBehind']->pluck('id')->all());
+
+        foreach ([$this->emirati, $old] as $theme) {
+            app(ThemeManagementController::class)->delete(Request::create('/admin/theme/delete', 'POST', ['id' => $theme->id]));
+        }
+
+        self::assertNotNull($this->emirati->fresh());
+        self::assertNull($old->fresh());
     }
 
     // ---- criterion 2: the pickers --------------------------------------------------------------------------------------------------
@@ -321,7 +344,7 @@ class AdminThemeStorefrontSelectorTest extends TestCase
         $answer = app(ThemeSettingsController::class)->update(
             Request::create('/admin/theme/settings/update', 'POST', [
                 'version_id' => $saudiDraft->id,
-                'settings' => ['colors' => ['primary' => '#000000']],
+                'settings' => ['branding' => ['logo' => 'theirs.png']],
             ]),
         );
 
@@ -337,13 +360,13 @@ class AdminThemeStorefrontSelectorTest extends TestCase
         app(ThemeSettingsController::class)->update(
             Request::create('/admin/theme/settings/update', 'POST', [
                 'version_id' => $saudiDraft->id,
-                'settings' => ['colors' => ['primary' => '#000000']],
+                'settings' => ['branding' => ['logo' => 'theirs.png']],
             ]),
         );
 
         self::assertSame(
-            '#000000',
-            $saudiDraft->fresh()->settings['colors']['primary'] ?? null,
+            'theirs.png',
+            $saudiDraft->fresh()->settings['branding']['logo'] ?? null,
             'the same call, by an employee of that market',
         );
     }

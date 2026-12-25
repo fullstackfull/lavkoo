@@ -51,9 +51,9 @@ trait BuildsThemePreviewWorld
 
     private const EMIRATI_PUBLISHED_PRIMARY = '#445566';
 
-    private const SAUDI_DRAFT_PRIMARY = '#005a5a';
+    private const SAUDI_DRAFT_PRIMARY = '#005A5A';
 
-    private const EMIRATI_DRAFT_PRIMARY = '#ae0000';
+    private const EMIRATI_DRAFT_PRIMARY = '#AE0000';
 
     /** What each spacer height is, in the words a failed assertion reads best in. */
     private const PAGES = [
@@ -107,7 +107,7 @@ trait BuildsThemePreviewWorld
         ];
 
         foreach ($primaries as [$version, $primary]) {
-            $version->update(['settings' => ['colors' => ['primary' => $primary]]]);
+            $version->update(['settings' => ['experience' => ['light' => ['primary' => $primary]]]]);
         }
     }
 

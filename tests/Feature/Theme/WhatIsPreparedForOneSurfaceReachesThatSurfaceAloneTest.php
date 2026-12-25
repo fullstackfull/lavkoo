@@ -244,8 +244,8 @@ class WhatIsPreparedForOneSurfaceReachesThatSurfaceAloneTest extends TestCase
     {
         $this->switchStorefrontThemesOn();
         config(['gcc.storefronts.themes.shared_identity' => true]);
-        $this->live->forceFill(['settings' => ['colors' => ['primary' => '#111111']]])->save();
-        $this->draft->forceFill(['settings' => ['colors' => ['primary' => '#222222']]])->save();
+        $this->live->forceFill(['settings' => ['experience' => ['light' => ['primary' => '#111111']]]])->save();
+        $this->draft->forceFill(['settings' => ['experience' => ['light' => ['primary' => '#222222']]]])->save();
         $emirati = $this->giveTheme(name: 'Emirati', country: 'AE', active: true);
         $this->givePublishedVersion(theme: $emirati, revision: 9, spacerHeight: 55);
 

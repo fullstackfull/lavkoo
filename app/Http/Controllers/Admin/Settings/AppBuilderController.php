@@ -117,11 +117,8 @@ class AppBuilderController extends BaseController
     }
 
     /**
-     * Ready-made starting points and the file form of a composed experience.
-     *
-     * All four actions already exist on Theme Management — presets, import, export, the annotated
-     * example — and stay there; this is the same catalogue shown where a merchant starting an app
-     * from nothing will actually look for it.
+     * The file form of a composed experience: import, export and the annotated example of Theme
+     * Management, shown where a merchant working on the app will look for them.
      */
     public function templates(Request $request): View
     {
@@ -139,7 +136,6 @@ class AppBuilderController extends BaseController
         return view('admin-views.app-builder.templates', [
             'channel'    => $this->channel($request),
             'theme'      => $theme,
-            'presets'    => $this->portability->presets(),
             'exportable' => $exportable,
             'editable'   => $this->permissions->canEdit(),
         ]);
@@ -251,7 +247,7 @@ class AppBuilderController extends BaseController
         $theme = $this->activeTheme();
 
         if ($theme === null) {
-            ToastMagic::error(translate('activate_a_theme_first') . '!');
+            ToastMagic::error(translate('start_the_design_of_this_storefront_first') . '!');
             return back();
         }
 

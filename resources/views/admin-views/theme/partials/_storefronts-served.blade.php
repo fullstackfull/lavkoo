@@ -6,14 +6,14 @@
 @php $served = app(StorefrontThemeResolver::class)->servedByStorefront(); @endphp
 @if ($served !== [])
     <div class="card mb-3" id="theme-storefronts">
-        <div class="card-header"><h5 class="mb-0">{{ translate('the_theme_each_storefront_serves') }}</h5></div>
+        <div class="card-header"><h5 class="mb-0">{{ translate('the_design_each_storefront_shows') }}</h5></div>
         <div class="card-body p-0">
             <div class="k-table-wrap">
                 <table class="k-table">
                     <thead>
                         <tr>
                             <th>{{ translate('theme_storefront') }}</th>
-                            <th>{{ translate('theme') }}</th>
+                            <th>{{ translate('design') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -22,10 +22,7 @@
                             <td class="fw-bold"><span dir="ltr">{{ $storefront['label'] }}</span></td>
                             <td>
                                 @if ($storefront['theme'])
-                                    {{ $storefront['theme']->name }}
-                                    @if ($storefront['inherited'])
-                                        <span class="badge badge-soft-secondary">{{ translate('the_default_storefronts_theme') }}</span>
-                                    @endif
+                                    {{ translate($storefront['inherited'] ? 'the_design_of_the_default_storefront' : 'its_own_design') }}
                                 @else
                                     <span class="text-muted">{{ translate('no_theme_the_built_in_pages_are_shown') }}</span>
                                 @endif

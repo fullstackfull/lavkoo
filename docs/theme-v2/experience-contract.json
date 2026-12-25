@@ -1,9 +1,7 @@
 {
     "schema_version": 2,
-    "engines": [
-        "classic",
-        "signature"
-    ],
+    "engine": "signature",
+    "preset": "signature_glass",
     "web_only": {
         "layout": [
             "container_width",
@@ -290,6 +288,13 @@
                 "min": 8,
                 "max": 96,
                 "unit": "px"
+            },
+            "hero_height_mobile": {
+                "type": "number",
+                "default": 52,
+                "min": 30,
+                "max": 80,
+                "unit": "%"
             },
             "grid_gap": {
                 "type": "number",
@@ -709,13 +714,6 @@
             }
         }
     },
-    "presets": [
-        "signature_glass",
-        "pure_ivory",
-        "forest",
-        "soft_beauty",
-        "celebration"
-    ],
     "example": {
         "schema_version": 2,
         "engine": "signature",
@@ -768,6 +766,7 @@
         },
         "layout": {
             "section_spacing_mobile": 40,
+            "hero_height_mobile": 52,
             "grid_gap": 20,
             "columns_mobile": 2,
             "image_ratio": "square"

@@ -9,8 +9,8 @@ use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Validation\Rule;
 
 /**
  * The one place that answers "which theme does this storefront serve" (GCC F-01). Every reader of the active theme asks here, and a scan test fails when a file reads
@@ -228,17 +228,6 @@ final class StorefrontThemeResolver
     }
 
     /**
-     * The validation of the storefront field of a new theme: a configured country. Every configured country is offered, open or not, because a theme is prepared
-     * before its storefront opens. Nothing is validated while themes are not kept by storefront.
-     *
-     * @return array<string, list<mixed>>
-     */
-    public function newThemeRules(): array
-    {
-        return $this->keepsThemesByStorefront() ? [self::COLUMN => ['nullable', Rule::in(ProductCountry::options())]] : [];
-    }
-
-    /**
      * What a theme that is created now records of its storefront: nothing while themes are not kept by storefront, NULL for the default storefront and for a country
      * that is not a configured one (the theme is then the default storefront's), the country otherwise.
      *
@@ -299,6 +288,29 @@ final class StorefrontThemeResolver
     public function versionServedToTheApps(): ?ThemeVersion
     {
         return $this->versionLiveFor(ThemeVersion::CHANNEL_APP, $this->activeTheme());
+    }
+
+    /** The one theme of a storefront: the active one, or the newest while none has gone live yet. Any other row is what an earlier release left behind. */
+    public function themeOf(string $storefront): ?Theme
+    {
+        $active = $this->themesIn(storefront: $storefront)->where('is_active', true)->orderBy('id')->first();
+
+        return $active ?? $this->themesIn(storefront: $storefront)->orderByDesc('id')->first();
+    }
+
+    /** @return Collection<int, Theme> the themes an earlier release left behind: no customer is served one, and none can go live again */
+    public function leftBehindIn(string $storefront): Collection
+    {
+        $kept = $this->themeOf(storefront: $storefront);
+
+        return $kept === null ? new Collection() : $this->themesIn(storefront: $storefront)->whereKeyNot($kept->id)->orderByDesc('id')->get()
+            ->filter(fn (Theme $theme): bool => $this->keepsThemesByStorefront() || in_array($theme->storefront_country, [null, $kept->storefront_country], true))
+            ->values();
+    }
+
+    private function themesIn(string $storefront): Builder
+    {
+        return $this->keepsThemesByStorefront() ? $this->themesOf(storefront: $storefront) : Theme::query();
     }
 
     private function activeThemeOf(string $storefront): ?Theme

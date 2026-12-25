@@ -17,6 +17,7 @@ use App\Models\ThemeVersion;
 use App\Services\Theme\LocalisedSettings;
 use App\Services\Theme\PublishValidator;
 use App\Services\Theme\StorefrontThemeRenderer;
+use App\Services\Theme\ThemeCopyToMarket;
 use App\Services\Theme\ThemeDelivery;
 use App\Services\Theme\ThemeManager;
 use App\Services\Theme\ThemePermissionService;
@@ -104,33 +105,32 @@ class ThemeStudioTest extends TestCase
     {
         $before = $this->published['SA']->fresh()->getRawOriginal();
 
-        $this->saveLook('SA', ['engine' => 'signature', 'preset' => 'forest', 'glass' => ['blur' => 9]])
+        $this->saveLook('SA', ['glass' => ['blur' => 9]])
             ->assertOk()
-            ->assertJsonPath('look.web.preset', 'forest')
+            ->assertJsonPath('look.web.preset', 'signature_glass')
             ->assertJsonPath('look.web.glass.blur', 9)
-            ->assertJsonPath('look.own.glass', ['blur' => 9])
+            ->assertJsonPath('look.own', ['glass' => ['blur' => 9]])
             ->assertJsonPath('history', ['undo' => 1, 'redo' => 0]);
 
-        $this->assertLook(['engine' => 'signature', 'preset' => 'forest', 'glass' => ['blur' => 9]], $this->drafts['SA']);
+        $this->assertLook(['glass' => ['blur' => 9]], $this->drafts['SA']);
         $this->assertSame($before, $this->published['SA']->fresh()->getRawOriginal());
-        $this->assertArrayNotHasKey('experience', app(ThemeManager::class)->resolveSettings($this->published['SA']->fresh()));
     }
 
     public function test_a_value_the_contract_does_not_know_is_refused_by_name_and_nothing_is_saved(): void
     {
         $this->saveLook('SA', [
-            'engine' => 'signature', 'preset' => 'mine', 'custom_css' => 'body{}',
+            'engine' => 'classic', 'preset' => 'forest', 'custom_css' => 'body{}',
             'light' => ['primary' => '#000;}body{x:y'], 'glass' => ['blur' => 9000], 'app' => ['motion' => ['level' => '<script>']],
         ])
             ->assertUnprocessable()
-            ->assertJsonPath('refused', ['preset', 'custom_css', 'light.primary', 'glass.blur', 'app.motion.level']);
+            ->assertJsonPath('refused', ['engine', 'preset', 'custom_css', 'light.primary', 'glass.blur', 'app.motion.level']);
 
         $this->assertSame([], $this->lookOf($this->drafts['SA']));
     }
 
     public function test_a_published_version_and_another_markets_theme_are_not_repainted(): void
     {
-        $look = ['engine' => 'signature', 'preset' => 'forest'];
+        $look = ['glass' => ['blur' => 9]];
 
         $this->postJson('/admin/theme/studio/look', ['version_id' => $this->published['SA']->id, 'look' => $look])->assertUnprocessable();
         foreach (['look', 'undo', 'redo', 'sections/copy'] as $action) {
@@ -147,7 +147,7 @@ class ThemeStudioTest extends TestCase
     {
         $this->partialMock(ThemePermissionService::class)->shouldReceive('canManageStyles')->andReturnFalse()->shouldReceive('mayWorkOnTheThemeOf')->andReturnTrue();
 
-        $this->saveLook('SA', ['engine' => 'signature'])->assertUnprocessable();
+        $this->saveLook('SA', ['glass' => ['blur' => 9]])->assertUnprocessable();
         $this->goBackOrForth('undo', 'SA')->assertUnprocessable();
 
         $this->assertSame([], $this->lookOf($this->drafts['SA']));
@@ -160,7 +160,7 @@ class ThemeStudioTest extends TestCase
         $rows = fn (): array => ThemeSection::query()->where('theme_version_id', $draft->id)->orderBy('id')->get()->map->getRawOriginal()->all();
         $untouched = $rows();
 
-        $this->saveLook('SA', ['engine' => 'signature', 'preset' => 'forest'])->assertOk();
+        $this->saveLook('SA', ['glass' => ['blur' => 9]])->assertOk();
         $this->postJson('/admin/theme/builder/section/add', ['storefront' => 'SA', 'version_id' => $draft->id, 'page' => 'home', 'type' => 'hero_banner'])->assertOk();
         $this->postJson('/admin/theme/builder/section/delete', ['storefront' => 'SA', 'section_id' => $section->id])->assertOk();
         $this->assertNull(ThemeSection::query()->find($section->id));
@@ -169,20 +169,20 @@ class ThemeStudioTest extends TestCase
         $this->assertNotNull(ThemeSection::query()->find($section->id), 'the section came back under another id');
         $this->goBackOrForth('undo', 'SA')->assertOk()->assertJsonPath('sections_changed', true);
         $this->assertSame($untouched, $rows());
-        $this->goBackOrForth('undo', 'SA')->assertOk()->assertJsonPath('sections_changed', false)->assertJsonPath('look.engine', 'classic');
+        $this->goBackOrForth('undo', 'SA')->assertOk()->assertJsonPath('sections_changed', false)->assertJsonPath('look.own', []);
         $this->goBackOrForth('undo', 'SA')->assertUnprocessable();
 
-        $this->goBackOrForth('redo', 'SA')->assertOk()->assertJsonPath('look.web.preset', 'forest');
-        $this->saveLook('SA', ['engine' => 'signature', 'preset' => 'pure_ivory'])->assertOk()->assertJsonPath('history.redo', 0);
+        $this->goBackOrForth('redo', 'SA')->assertOk()->assertJsonPath('look.web.glass.blur', 9);
+        $this->saveLook('SA', ['glass' => ['blur' => 12]])->assertOk()->assertJsonPath('history.redo', 0);
         $this->assertSame(40, $this->published['SA']->fresh()->sections()->firstOrFail()->settings['height'], 'the published theme lost its section');
     }
 
     public function test_a_change_to_another_value_is_a_step_of_its_own_and_one_drag_is_a_single_step(): void
     {
         foreach ([10, 12, 15] as $blur) {
-            $this->saveLook('SA', ['engine' => 'signature', 'glass' => ['blur' => $blur]], part: 'web.glass.blur')->assertOk();
+            $this->saveLook('SA', ['glass' => ['blur' => $blur]], part: 'web.glass.blur')->assertOk();
         }
-        $this->saveLook('SA', ['engine' => 'signature', 'glass' => ['blur' => 15, 'opacity' => 80]], part: 'web.glass.opacity')->assertOk()->assertJsonPath('history.undo', 2);
+        $this->saveLook('SA', ['glass' => ['blur' => 15, 'opacity' => 80]], part: 'web.glass.opacity')->assertOk()->assertJsonPath('history.undo', 2);
 
         $this->goBackOrForth('undo', 'SA')->assertOk()->assertJsonPath('look.own.glass', ['blur' => 15]);
     }
@@ -204,26 +204,26 @@ class ThemeStudioTest extends TestCase
 
     public function test_a_market_inherits_the_look_of_the_brand_and_may_go_its_own_way(): void
     {
-        $this->publishLook('SA', ['engine' => 'signature', 'preset' => 'signature_glass', 'light' => ['accent' => '#A07040']]);
+        $this->publishLook('SA', ['light' => ['accent' => '#A07040'], 'glass' => ['blur' => 9]]);
         $themes = app(ThemeManager::class);
 
         $inherited = $themes->resolveSettings($this->drafts['AE']->fresh());
-        $this->assertSame(['signature_glass', '#A07040'], [$inherited['experience']['preset'], $inherited['experience']['light']['accent']]);
+        $this->assertSame(['#A07040', 9], [$inherited['experience']['light']['accent'], $inherited['experience']['glass']['blur']]);
 
-        $this->saveLook('AE', ['preset' => 'soft_beauty'])->assertOk()->assertJsonPath('look.inherits', false);
-        $this->assertSame('soft_beauty', $themes->resolveSettings($this->drafts['AE']->fresh())['experience']['preset']);
-        $this->assertSame('signature_glass', $themes->resolveSettings($this->published['SA']->fresh())['experience']['preset']);
+        $this->saveLook('AE', ['light' => ['accent' => '#112233']])->assertOk()->assertJsonPath('look.inherits', true)->assertJsonPath('look.web.glass.blur', 9);
+        $this->assertSame('#112233', $themes->resolveSettings($this->drafts['AE']->fresh())['experience']['light']['accent']);
+        $this->assertSame('#A07040', $themes->resolveSettings($this->published['SA']->fresh())['experience']['light']['accent']);
 
-        $this->saveLook('AE', ['engine' => 'classic'])->assertOk();
-        $this->assertArrayNotHasKey('experience', $themes->resolveSettings($this->drafts['AE']->fresh()));
+        $this->saveLook('AE', [])->assertOk();
+        $this->assertSame('#A07040', $themes->resolveSettings($this->drafts['AE']->fresh())['experience']['light']['accent']);
     }
 
     /** The row says which market a theme belongs to, so a new default market takes neither the themes nor the looks of the others with it. */
     public function test_a_new_default_market_leaves_every_theme_with_its_own_market(): void
     {
         Theme::query()->whereNull('storefront_country')->update(['storefront_country' => 'SA']);
-        foreach (['SA' => 'signature_glass', 'AE' => 'forest', 'KW' => 'pure_ivory'] as $market => $preset) {
-            $this->publishLook($market, ['engine' => 'signature', 'preset' => $preset]);
+        foreach (['SA' => '#A07040', 'AE' => '#112233', 'KW' => '#445566'] as $market => $accent) {
+            $this->publishLook($market, ['light' => ['accent' => $accent]]);
         }
         $owned = Theme::query()->orderBy('id')->pluck('storefront_country', 'name')->all();
 
@@ -231,34 +231,31 @@ class ThemeStudioTest extends TestCase
         $this->forgetWhatTheThemeResolverLearnt();
 
         $this->assertSame($owned, Theme::query()->orderBy('id')->pluck('storefront_country', 'name')->all());
-        foreach (['SA' => 'signature_glass', 'AE' => 'forest', 'KW' => 'pure_ivory'] as $market => $preset) {
-            $this->assertSame($preset, app(ThemeManager::class)->resolveSettings($this->published[$market]->fresh())['experience']['preset'], $market);
+        foreach (['SA' => '#A07040', 'AE' => '#112233', 'KW' => '#445566'] as $market => $accent) {
+            $this->assertSame($accent, app(ThemeManager::class)->resolveSettings($this->published[$market]->fresh())['experience']['light']['accent'], $market);
         }
     }
 
     public function test_text_nobody_can_read_stops_publishing_and_the_studio_says_so_first(): void
     {
-        $this->saveLook('SA', ['engine' => 'signature', 'light' => ['text' => '#F7F4EA']])->assertOk()->assertJsonPath('look.contrast.0.mode', 'light');
+        $this->saveLook('SA', ['light' => ['text' => '#F7F4EA']])->assertOk()->assertJsonPath('look.contrast.0.mode', 'light');
 
         $this->assertFalse(app(PublishValidator::class)->passes($this->drafts['SA']->fresh()));
 
-        $this->saveLook('SA', ['engine' => 'signature'])->assertOk()->assertJsonPath('look.contrast', []);
+        $this->saveLook('SA', [])->assertOk()->assertJsonPath('look.contrast', []);
         $this->assertTrue(app(PublishValidator::class)->passes($this->drafts['SA']->fresh()));
     }
 
-    /** What an installed app reads keeps its place and its types; the look is one more key, and without it the answer is the one of before. */
+    /** What an installed app reads keeps its place and its types; the look is one more key. */
     public function test_an_app_from_before_the_look_finds_everything_where_it_was(): void
     {
         $viewer = new ViewerContext(platform: ViewerContext::PLATFORM_APP);
         $delivery = app(ThemeDelivery::class);
-        $classic = $delivery->previewPayload($this->drafts['SA'], 'home', $viewer)['tokens'];
-        $this->assertArrayNotHasKey('experience', $classic);
+        $signature = $delivery->previewPayload($this->drafts['SA'], 'home', $viewer)['tokens'];
 
-        $this->saveLook('SA', ['engine' => 'signature', 'preset' => 'signature_glass'])->assertOk();
-        $signature = $delivery->previewPayload($this->drafts['SA']->fresh(), 'home', $viewer)['tokens'];
-
-        $shape = static fn (array $tokens): array => array_map(static fn (mixed $group): mixed => is_array($group) ? collect($group)->keys()->sort()->values()->all() : gettype($group), $tokens);
-        $this->assertSame($shape($classic), $shape(array_diff_key($signature, ['experience' => true])));
+        $shape = static fn (array $tokens): array => array_map(static fn (array $group): array => array_map(get_debug_type(...), collect($group)->sortKeys()->all()), $tokens);
+        $before = array_intersect_key(app(ThemeManager::class)->defaultSettings(), ['colors' => true, 'typography' => true, 'layout' => true]);
+        $this->assertSame($shape($before), $shape(array_intersect_key($signature, $before)));
         $this->assertSame('#053522', strtoupper($signature['colors']['primary']));
         $this->assertSame('elegant', $signature['experience']['motion']['level']);
         $this->assertArrayNotHasKey('columns_desktop', $signature['experience']['layout']);
@@ -267,14 +264,15 @@ class ThemeStudioTest extends TestCase
     public function test_the_look_travels_with_an_exported_theme_and_a_foreign_file_brings_only_what_the_contract_knows(): void
     {
         $portability = app(ThemePortabilityService::class);
-        $this->saveLook('SA', ['engine' => 'signature', 'preset' => 'forest', 'glass' => ['blur' => 9]])->assertOk();
+        $this->saveLook('SA', ['glass' => ['blur' => 9]])->assertOk();
 
         $file = json_decode((string) json_encode($portability->export(version: $this->drafts['SA']->fresh())), true);
         $file['settings']['experience']['glass']['opacity'] = 'url(x)';
         $file['settings']['experience']['script'] = 'alert(1)';
+        $file['settings']['experience'] += ['engine' => 'classic', 'preset' => 'forest'];
         $portability->import(payload: $file, adminId: self::EMPLOYEE);
 
-        $this->assertLook(['engine' => 'signature', 'preset' => 'forest', 'glass' => ['blur' => 9]], ThemeVersion::query()->latest('id')->firstOrFail());
+        $this->assertLook(['glass' => ['blur' => 9]], ThemeVersion::query()->latest('id')->firstOrFail());
     }
 
     /** The website keeps the visitor's language under the shop's own code, which Laravel's locale is not: `sa` is read there as `ar`. */
@@ -301,36 +299,31 @@ class ThemeStudioTest extends TestCase
         }
     }
 
-    public function test_the_older_settings_form_takes_neither_the_look_nor_the_classic_colours_beneath_it(): void
+    public function test_the_logo_form_takes_away_nothing_else_the_draft_keeps(): void
     {
         $this->drafts['SA']->update(['settings' => ['colors' => ['primary' => '#123456']]]);
-        $this->saveLook('SA', ['engine' => 'signature', 'preset' => 'forest'])->assertOk();
+        $this->saveLook('SA', ['glass' => ['blur' => 9]])->assertOk();
 
-        $this->assertSame('#123456', app(ThemeManager::class)->settingsWithoutTheLook($this->drafts['SA']->fresh())['colors']['primary']);
         $this->post('/admin/theme/settings/update', ['version_id' => $this->drafts['SA']->id, 'settings' => ['branding' => ['logo' => 'new.png'], 'colors' => ['primary' => '#000000']]])->assertRedirect();
 
         $settings = $this->drafts['SA']->fresh()->settings;
-        $this->assertSame(['new.png', '#123456'], [$settings['branding']['logo'], $settings['colors']['primary']]);
-        $this->assertSame(['engine' => 'signature', 'preset' => 'forest'], $settings['experience']);
+        $this->assertSame(['new.png', '#123456', ['glass' => ['blur' => 9]]], [$settings['branding']['logo'], $settings['colors']['primary'], $settings['experience']]);
 
-        $this->goBackOrForth('undo', 'SA')->assertOk()->assertJsonPath('look.web.preset', 'forest');
-        $this->assertArrayNotHasKey('branding', $this->drafts['SA']->fresh()->settings, 'a step of the settings form was not kept, so undo takes it together with something else');
+        $this->goBackOrForth('undo', 'SA')->assertOk()->assertJsonPath('look.web.glass.blur', 9);
+        $this->assertArrayNotHasKey('branding', $this->drafts['SA']->fresh()->settings, 'a step of the logo form was not kept, so undo takes it together with something else');
     }
 
-    public function test_a_market_live_in_colours_of_its_own_is_not_repainted_by_the_look_of_another(): void
+    /** Colours of the older form have no say any more: there is one theme, and every version is drawn in it. */
+    public function test_a_version_from_before_the_look_is_drawn_in_it_and_keeps_what_it_had_stored(): void
     {
-        $this->published['AE']->update(['settings' => ['colors' => ['primary' => '#AA0000']]]);
-        $this->drafts['AE']->update(['settings' => ['colors' => ['primary' => '#AA0000']]]);
-        $this->publishLook('SA', ['engine' => 'signature', 'preset' => 'forest']);
-        $themes = app(ThemeManager::class);
+        $older = ['colors' => ['primary' => '#AA0000']];
+        $this->published['SA']->update(['settings' => $older]);
 
-        $live = $themes->resolveSettings($this->published['AE']->fresh());
-        $this->assertSame('#AA0000', $live['colors']['primary']);
-        $this->assertArrayNotHasKey('experience', $live);
-        $this->assertSame('forest', $themes->resolveSettings($this->published['KW']->fresh())['experience']['preset'], 'a market that chose nothing no longer follows the brand');
+        $live = app(ThemeManager::class)->resolveSettings($this->published['SA']->fresh());
 
-        $this->saveLook('AE', ['engine' => 'signature'])->assertOk()->assertJsonPath('look.web.preset', 'forest')->assertJsonPath('look.to_inherit', ['engine' => 'signature']);
-        $this->saveLook('AE', [])->assertOk()->assertJsonPath('look.engine', 'classic');
+        $this->assertSame(['signature', $live['experience']['light']['primary']], [$live['experience']['engine'], $live['colors']['primary']]);
+        $this->assertNotSame('#AA0000', $live['colors']['primary']);
+        $this->assertSame($older, $this->published['SA']->fresh()->settings);
     }
 
     public function test_a_copied_section_is_shown_when_and_to_whom_the_first_one_was_and_the_copy_can_be_undone(): void
@@ -350,9 +343,24 @@ class ThemeStudioTest extends TestCase
         $this->assertNull(ThemeSection::query()->find($copy->id));
     }
 
+    /** There is one theme in a market, so a design brought to it from another market or from a file is a draft of that theme and never a second one. */
+    public function test_a_design_brought_to_a_market_becomes_a_draft_of_the_theme_it_has(): void
+    {
+        $this->saveLook('SA', ['glass' => ['blur' => 9]])->assertOk();
+        $themes = Theme::query()->count();
+
+        $copied = app(ThemeCopyToMarket::class)->copy(source: $this->drafts['SA']->fresh(), market: 'AE', adminId: self::EMPLOYEE);
+
+        $this->assertNull($copied['refused']);
+        $this->assertSame([$themes, $this->published['AE']->theme_id], [Theme::query()->count(), $copied['version']->theme_id]);
+        $this->assertSame([ThemeVersion::STATUS_DRAFT, ThemeVersion::STATUS_ARCHIVED], [$copied['version']->status, $this->drafts['AE']->fresh()->status]);
+        $this->assertSame(ThemeVersion::STATUS_PUBLISHED, $this->published['AE']->fresh()->status);
+        $this->assertLook(['glass' => ['blur' => 9]], $copied['version']);
+    }
+
     public function test_what_a_market_changed_of_the_brand_survives_an_export(): void
     {
-        $this->publishLook('SA', ['engine' => 'signature', 'preset' => 'forest']);
+        $this->publishLook('SA', ['glass' => ['blur' => 9]]);
         $this->saveLook('AE', ['light' => ['highlight' => '#112233']])->assertOk();
         $portability = app(ThemePortabilityService::class);
 

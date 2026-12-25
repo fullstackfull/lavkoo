@@ -31,8 +31,8 @@ use Illuminate\Support\Str;
 /**
  * Admin management for the Theme System (Phase 1.1 UI).
  *
- * Covers the non-visual half of the theme workflow — list, create, duplicate a version into a new
- * draft, publish a draft, and activate a theme. The visual editor (Phase 1.2) builds on the same
+ * There is one theme, LAVKOO Signature Glass, and each storefront keeps its own settings and versions of it. This covers the
+ * non-visual half of the workflow — start it, duplicate a version into a new draft, publish, schedule and restore. The visual editor (Phase 1.2) builds on the same
  * services. All actions are non-destructive: publishing archives the previous version rather than
  * overwriting it, so rollback is always possible.
  */
@@ -64,18 +64,12 @@ class ThemeManagementController extends BaseController
         // not all migrations must still render this page rather than 500 on a missing table.
         $relations = Schema::hasTable('theme_assets') ? ['versions', 'assets'] : ['versions'];
 
-        // F-15: one storefront's themes at a time, chosen by the selector this page now carries. While themes do not belong to
-        // storefronts the selection is the default storefront, `isOffered()` is false, no selector renders and no filter is passed --
-        // so a single-market installation lists exactly what it listed.
+        // F-15: one storefront at a time, chosen by the selector this page carries. While themes do not belong to storefronts the
+        // selection is the default storefront and no selector renders.
         $selected = $this->selection->current(request: $request);
 
-        $themes = $this->themeRepo->getListWhere(
-            orderBy: ['id' => 'desc'],
-            searchValue: requestString('searchValue') ?: null,
-            filters: $this->selection->isOffered() ? [ThemeStorefrontSelection::REQUEST_KEY => $selected] : [],
-            relations: $relations,
-            dataLimit: 20,
-        );
+        $theme = $this->storefrontThemes->themeOf(storefront: $selected)?->load($relations);
+        $themes = collect(array_filter([$theme]));
 
         // App coverage per theme's latest draft, for the publish confirmation: "publish and the
         // app shows 9 of 11 sections" is a decision, the same sentence after publishing is a bug
@@ -104,8 +98,8 @@ class ThemeManagementController extends BaseController
             // while the scheduler is down would promise a merchant a midnight launch that never
             // happens — the same heartbeat the dashboard's health panel reads.
             'schedulerOk'  => $this->readiness->schedulerIsRunning(),
-            'search'       => $request?->get('searchValue'),
-            'presets'      => $this->portability->presets(),
+            // Rows of an earlier release, when there were several themes to choose from. Listed apart, so they can be saved to a file and deleted.
+            'leftBehind'   => $this->storefrontThemes->leftBehindIn(storefront: $selected),
             'assetsReady'  => Schema::hasTable('theme_assets'),
             'maxAssetSize' => ThemeAssetService::maxBytes(),
             // The selector, and what it is set to. Empty while there is no choice to make, which is what the view renders nothing for.
@@ -114,72 +108,30 @@ class ThemeManagementController extends BaseController
         ]);
     }
 
+    /** Start the design of the selected storefront, once: a draft of the one theme, which nobody is served until it is published. */
     public function store(Request $request): RedirectResponse
     {
         if ($this->blockedOnDemo()) {
             return $this->backToIndex();
         }
-
-        $validated = $request->validate([
-            'name'        => ['required', 'string', 'max:191'],
-            'description' => ['nullable', 'string', 'max:500'],
-            ...$this->storefrontThemes->newThemeRules(),
-        ]);
-
-        $slug = Str::slug($validated['name']);
-        if ($slug === '' || $this->themeRepo->slugExists($slug)) {
-            ToastMagic::error(translate('a_theme_with_this_name_already_exists') . '!');
-            return back()->withInput();
+        if (!$this->permissions->canEdit()) {
+            ToastMagic::error(translate('you_do_not_have_permission_to_edit_a_theme') . '!');
+            return $this->backToIndex();
         }
 
-        $this->themeManager->createTheme([
-            'name'            => $validated['name'],
-            'slug'            => $slug,
-            'description'     => $validated['description'] ?? null,
-            'is_active'       => false,
-            'is_system'       => false,
-            'created_by_type' => 'admin',
-            'created_by_id'   => auth('admin')->id(),
-            // A theme created from a storefront's own list belongs to that storefront unless the form says otherwise, so the admin does
-            // not have to say twice which market they are working on.
-            ...$this->storefrontThemes->newThemeAttributes(
-                requestedCountry: $validated[StorefrontThemeResolver::COLUMN] ?? $this->selection->current(request: $request),
-            ),
-        ]);
+        $storefront = $this->selection->current(request: $request);
+        if ($this->storefrontThemes->themeOf(storefront: $storefront) !== null) {
+            ToastMagic::error(translate('this_storefront_already_has_its_design') . '!');
+            return $this->backToIndex();
+        }
 
-        ToastMagic::success(translate('theme_created_successfully'));
-        return $this->backToIndex();
+        $this->portability->import(payload: $this->portability->startingPoint(), adminId: auth('admin')->id(), storefront: $storefront);
+        ToastMagic::success(translate('the_design_is_ready_to_edit_and_nothing_is_live_until_you_publish_it'));
+
+        return redirect()->route('admin.theme.builder.index');
     }
 
-    /** Activate a theme (exclusive — all others are deactivated atomically, or only those of its storefront while themes are kept by storefront). */
-    public function activate(Request $request): RedirectResponse
-    {
-        if ($this->blockedOnDemo()) {
-            return $this->backToIndex();
-        }
-
-        if (!$this->permissions->canPublish()) {
-            ToastMagic::error(translate('you_do_not_have_permission_to_publish_a_theme') . '!');
-            return $this->backToIndex();
-        }
-
-        $theme = $this->themeRepo->getFirstWhere(params: ['id' => $request['id']]);
-        if (!$theme instanceof Theme) {
-            ToastMagic::error(translate('theme_not_found') . '!');
-            return $this->backToIndex();
-        }
-
-        if ($refusal = $this->refuseAnotherMarket($theme)) {
-            return $refusal;
-        }
-
-        $this->themeManager->activate($theme);
-        ToastMagic::success(translate('theme_activated_successfully'));
-
-        return $this->backToIndex();
-    }
-
-    /** Delete a theme with all its versions and stored asset files. Active and system themes are protected. */
+    /** Delete a theme an earlier release left behind, with its versions and stored asset files. The one theme of a storefront is protected. */
     public function delete(Request $request): RedirectResponse
     {
         if ($this->blockedOnDemo()) {
@@ -201,7 +153,8 @@ class ThemeManagementController extends BaseController
             return $refusal;
         }
 
-        if ($theme->is_active || $theme->is_system) {
+        $kept = $this->storefrontThemes->themeOf(storefront: $this->storefrontThemes->storefrontOf(theme: $theme));
+        if ($theme->is_active || $theme->is_system || $theme->is($kept)) {
             ToastMagic::error(translate('active_and_system_themes_cannot_be_deleted') . '!');
             return $this->backToIndex();
         }
@@ -498,19 +451,19 @@ class ThemeManagementController extends BaseController
     /**
      * Download the example theme file.
      *
-     * Same payload the Minimal Luxury preset imports, handed over as a .json so a merchant can see
-     * exactly what a theme file looks like, edit it, and import it back.
+     * What a new storefront starts from, handed over as a .json so a merchant can see exactly what a
+     * theme file looks like, edit it, and import it back.
      */
     public function downloadExample(): StreamedResponse
     {
-        $payload = $this->portability->exampleTheme();
+        $payload = $this->portability->startingPoint();
 
         return response()->streamDownload(function () use ($payload) {
             echo json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-        }, 'example-theme-minimal-luxury.json', ['Content-Type' => 'application/json']);
+        }, 'lavkoo-signature-glass-example.json', ['Content-Type' => 'application/json']);
     }
 
-    /** Import an uploaded theme file into a NEW inactive theme (never overwrites, never publishes). */
+    /** Import an uploaded theme file as the newest draft of the selected storefront's theme. It publishes nothing, and the draft before it can be restored. */
     public function importTheme(Request $request): RedirectResponse
     {
         if ($this->blockedOnDemo()) {
@@ -523,7 +476,6 @@ class ThemeManagementController extends BaseController
 
         $request->validate([
             'theme_file' => ['required', 'file', 'mimetypes:application/json,text/plain', 'max:2048'],
-            'name'       => ['nullable', 'string', 'max:191'],
         ]);
 
         $decoded = json_decode(file_get_contents($request->file('theme_file')->getRealPath()), true);
@@ -532,12 +484,11 @@ class ThemeManagementController extends BaseController
             return $this->backToIndex();
         }
 
-        $imported = $this->portability->import(
-            payload: $decoded,
-            nameOverride: $request->get('name'),
-            adminId: auth('admin')->id(),
-            storefront: $this->selection->current(request: $request),
-        );
+        $storefront = $this->selection->current(request: $request);
+        $own = $this->storefrontThemes->themeOf(storefront: $storefront);
+        $imported = $own === null
+            ? $this->portability->import(payload: $decoded, nameOverride: ThemePortabilityService::THEME_NAME, adminId: auth('admin')->id(), storefront: $storefront)
+            : $this->portability->importInto(theme: $own, payload: $decoded);
 
         if (!$imported['theme']) {
             ToastMagic::error(translate('import_failed') . ': ' . implode(', ', $imported['result']['errors']));
@@ -577,7 +528,6 @@ class ThemeManagementController extends BaseController
         $request->validate([
             'version_id' => ['required', 'integer'],
             'market'     => ['required', 'string', 'size:2'],
-            'name'       => ['nullable', 'string', 'max:191'],
         ]);
 
         $version = ThemeVersion::query()->with('theme')->find($request->integer('version_id'));
@@ -598,7 +548,7 @@ class ThemeManagementController extends BaseController
             return $this->backToIndex();
         }
 
-        $copied = $this->copies->copy($version, (string) $request->input('market'), $request->get('name'), auth('admin')->id());
+        $copied = $this->copies->copy(source: $version, market: (string) $request->input('market'), adminId: auth('admin')->id());
 
         if ($copied['refused'] !== null) {
             ToastMagic::error(translate($copied['refused']) . '!');
@@ -652,32 +602,6 @@ class ThemeManagementController extends BaseController
         }
 
         return $warnings;
-    }
-
-    /** Create a theme from a built-in preset. */
-    public function importPreset(Request $request): RedirectResponse
-    {
-        if ($this->blockedOnDemo()) {
-            return $this->backToIndex();
-        }
-        if (!$this->permissions->canEdit()) {
-            ToastMagic::error(translate('you_do_not_have_permission_to_edit_a_theme') . '!');
-            return $this->backToIndex();
-        }
-
-        $presets = $this->portability->presets();
-        $key = (string) $request['preset'];
-        if (!array_key_exists($key, $presets)) {
-            ToastMagic::error(translate('unknown_preset') . '!');
-            return $this->backToIndex();
-        }
-
-        $imported = $this->portability->import($presets[$key]['payload'], $request->get('name'), auth('admin')->id());
-        $imported['theme']
-            ? ToastMagic::success(translate('theme_created_from_preset_successfully'))
-            : ToastMagic::error(translate('import_failed') . '!');
-
-        return $this->backToIndex();
     }
 
     /** Upload an image asset for a theme (logo, favicon, background). */

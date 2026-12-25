@@ -3,7 +3,6 @@
     'look' => $look,
     'schema' => $lookSchema,
     'history' => $history,
-    'has_shared' => (bool) ($look['shared'] ?? false),
     'words' => ThemeStudioWords::all(),
     'urls' => [
         'look' => route('admin.theme.studio.look'),

@@ -30,7 +30,7 @@
         </a>
         <a href="{{ route('admin.app-builder.templates', ['channel' => $channel]) }}"
            class="{{ ($current ?? '') === 'templates' ? 'is-active' : '' }}">
-            <i class="fi fi-rr-magic-wand"></i> {{ translate('templates') }}
+            <i class="fi fi-rr-document"></i> {{ translate('design_files') }}
         </a>
         <a href="{{ route('admin.app-builder.health', ['channel' => $channel]) }}"
            class="{{ ($current ?? '') === 'health' ? 'is-active' : '' }}">

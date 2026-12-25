@@ -329,11 +329,8 @@ class StorefrontThemeRenderer
     }
 
     /**
-     * Resolved global settings ONLY when an active theme has a published version; null otherwise.
-     *
-     * This is what the storefront `<head>` consults to override its design tokens: returning null when
-     * nothing is published preserves the contract that the storefront is unchanged until a merchant
-     * publishes a theme (globalSettings() can't be used for this because it returns defaults either way).
+     * What the storefront `<head>` draws every page from: the settings of the published version, or the look as it ships where nothing is published yet.
+     * Null only where the theme tables do not exist.
      */
     public function publishedGlobalSettings(ThemeManager $manager): ?array
     {
@@ -353,12 +350,10 @@ class StorefrontThemeRenderer
 
             // Cached like sectionsFor(): this runs in the storefront <head> on EVERY request, so an
             // uncached version lookup would hit the DB per page even with nothing published.
-            // Wrapped in an array so the common "no published theme" (null) result is cached too —
-            // Cache::remember treats a bare null as a miss and would re-query every request.
             $cached = Cache::remember(StorefrontContext::current()->scopedCacheKey(self::GLOBAL_SETTINGS_CACHE_KEY), self::CACHE_TTL, function () use ($manager) {
                 $version = $this->versionServedToTheWeb();
 
-                return ['settings' => $version ? $manager->resolveSettings($version) : null];
+                return ['settings' => $manager->resolveSettings($version)];
             });
 
             $settings = $cached['settings'] ?? null;

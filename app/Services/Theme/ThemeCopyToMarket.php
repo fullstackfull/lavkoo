@@ -78,7 +78,7 @@ class ThemeCopyToMarket
      *
      * @return array{theme: ?Theme, version: ?ThemeVersion, report: array<string, mixed>, refused: ?string}
      */
-    public function copy(ThemeVersion $source, string $market, ?string $name = null, ?int $adminId = null): array
+    public function copy(ThemeVersion $source, string $market, ?int $adminId = null): array
     {
         $market = strtoupper(trim($market));
         $refused = $this->whyItMayNotCopy($source, $market);
@@ -95,11 +95,10 @@ class ThemeCopyToMarket
             return $section;
         }, $payload['sections'] ?? []);
 
-        $imported = $this->portability->import(
-            $payload,
-            $name ?: $this->nameFor($source, $market),
-            $adminId,
-        );
+        $own = $this->themes->themeOf(storefront: $market);
+        $imported = $own === null
+            ? $this->portability->import(payload: $payload, nameOverride: ThemePortabilityService::THEME_NAME, adminId: $adminId, storefront: $market)
+            : $this->portability->importInto(theme: $own, payload: $payload);
 
         if ($imported['theme'] === null || $imported['version'] === null) {
             return ['theme' => null, 'version' => null, 'report' => $imported['result'], 'refused' => 'the_theme_could_not_be_copied'];
@@ -107,9 +106,6 @@ class ThemeCopyToMarket
 
         $theme = $imported['theme'];
         $version = $imported['version'];
-
-        $theme->storefront_country = $market;
-        $theme->save();
 
         $report = [
             'market' => $market,
@@ -170,15 +166,12 @@ class ThemeCopyToMarket
         ]];
     }
 
-    /** The draft a market's editor works on: the newest of its active theme, made from what that theme publishes when it has none. */
+    /** The draft a market's editor works on: the newest of its theme, made from what that theme publishes when it has none. */
     private function draftOfMarket(string $market): ?ThemeVersion
     {
-        $themes = Theme::query()->orderByDesc('is_active')->orderByDesc('id')->get()
-            ->filter(fn (Theme $theme): bool => $this->themes->storefrontOf(theme: $theme) === $market);
-        $active = $themes->firstWhere('is_active', true);
-
-        $draft = ThemeVersion::query()->draft()->whereIn('theme_id', $active ? [$active->id] : $themes->pluck('id'))->latest('id')->first();
-        $published = $draft === null && $active !== null ? $this->themes->versionToEditFrom(theme: $active) : null;
+        $theme = $this->themes->themeOf(storefront: $market);
+        $draft = $theme === null ? null : ThemeVersion::query()->draft()->where('theme_id', $theme->id)->latest('id')->first();
+        $published = $draft === null ? $this->themes->versionToEditFrom(theme: $theme) : null;
 
         return $draft ?? ($published === null ? null : $this->manager->createDraftFrom($published));
     }
@@ -516,10 +509,5 @@ class ThemeCopyToMarket
             ->whereIn('theme_section_id', ThemeSection::query()->where('theme_version_id', $version->id)
                 ->when($only !== null, static fn ($query) => $query->whereIn('id', $only))->select('id'))
             ->get();
-    }
-
-    private function nameFor(ThemeVersion $source, string $market): string
-    {
-        return trim(($source->theme?->name ?: 'Theme') . ' — ' . $market);
     }
 }

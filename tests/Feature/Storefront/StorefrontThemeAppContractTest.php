@@ -48,7 +48,7 @@ class StorefrontThemeAppContractTest extends TestCase
 
     private const SECTION_KEYS = ['uuid', 'id', 'type', 'variant', 'component_version', 'settings', 'blocks', 'cards', 'source', 'experiment', 'view_all'];
     private const BLOCK_KEYS = ['id', 'type', 'settings'];
-    private const TOKEN_KEYS = ['colors', 'typography', 'layout', 'branding'];
+    private const TOKEN_KEYS = ['colors', 'typography', 'layout', 'branding', 'experience'];
     private const COMPATIBILITY_KEYS = ['delivered', 'withheld'];
     private const VERSION_KEYS = ['revision', 'checksum', 'schema_version', 'engine_version', 'published_at'];
 

@@ -25,13 +25,13 @@ class SectionRegistry
     /** How a section draws its pictures, for every one of them that does not choose for itself. */
     private const PICTURES_OF_A_SECTION = [
         'image_fit'   => ['type' => 'select', 'label' => 'image_fit', 'default' => 'cover', 'options' => ['cover', 'contain']],
-        'focal_point' => ['type' => 'focal', 'label' => 'focal_point', 'default' => null, 'hint' => 'the_part_of_the_picture_that_stays_in_view_on_every_screen'],
+        'focal_point' => ['type' => 'focal', 'label' => 'focal_point', 'default' => null, 'hint' => 'drag_the_dot_onto_the_part_of_the_picture_that_must_stay_in_view'],
     ];
 
     /** The same two for one card. `section` is "as the section says". */
     private const PICTURE_OF_A_CARD = [
         'image_fit'   => ['type' => 'select', 'label' => 'image_fit', 'default' => 'section', 'options' => ['section', 'cover', 'contain']],
-        'focal_point' => ['type' => 'focal', 'label' => 'focal_point', 'default' => null, 'hint' => 'the_part_of_the_picture_that_stays_in_view_on_every_screen', 'image_key' => 'image'],
+        'focal_point' => ['type' => 'focal', 'label' => 'focal_point', 'default' => null, 'hint' => 'drag_the_dot_onto_the_part_of_the_picture_that_must_stay_in_view', 'image_key' => 'image'],
     ];
 
     /** Hard cap on repeatable child blocks per section, so a runaway UI cannot bloat a page. */

@@ -119,6 +119,12 @@
                         <span class="direction-ltr">{{ getWebConfig(name: 'company_phone') }}</span>
                     </a>
                 @endif
+                @if (($whatsapp = getWebConfig(name: 'whatsapp')) && ($whatsapp['status'] ?? 0) == 1 && !empty($whatsapp['phone']))
+                    <a class="k-foot__contact-line" href="https://wa.me/{{ $whatsapp['phone'] }}" target="_blank" rel="noopener">
+                        <i class="fa fa-whatsapp" aria-hidden="true"></i>
+                        <span>{{ translate('Chat_with_us_on_WhatsApp') }}</span>
+                    </a>
+                @endif
                 @if (getWebConfig(name: 'company_email'))
                     <a class="k-foot__contact-line" href="{{ 'mailto:' . getWebConfig(name: 'company_email') }}">
                         <i class="fi fi-rr-envelope"></i>
