@@ -1667,7 +1667,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 264 | 7598 | The Arabic review names the panels' words that changed |
+| 264 | 7598 | Two example addresses of the entry pages are named to the leak guard |
 
 ## PR 220
 
