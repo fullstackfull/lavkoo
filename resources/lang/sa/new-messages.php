@@ -9613,8 +9613,4 @@ ____________________________________________________on_search_engines_and_see_th
 	'set_its_discount_to_zero_or_give_the_products_that_discount_themselves' => 'اجعل خصمها صفرًا، أو ضع الخصم نفسه على المنتجات',
 	'the_app_writes_on_a_pane_in_the_ink_that_reads_best_on_it' => 'يكتب التطبيق النص على لوح باللون الأوضح قراءةً عليه',
 	'the_app_writes_the_words_under_the_picture' => 'يكتب التطبيق النص تحت الصورة',
-	'look_group_light' => 'ألوان الوضع الفاتح',
-	'look_group_dark' => 'ألوان الوضع الداكن',
-	'جمال_منتقى..._عناية_أرقى.' => 'جمال منتقى... عناية أرقى.',
-	'إضافات_جديدة_إلى_المتجر' => 'إضافات جديدة إلى المتجر',
 ];

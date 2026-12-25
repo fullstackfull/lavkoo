@@ -21,7 +21,7 @@ All times are UTC. "First written" is the commit that first put the words down. 
 | | Written before | Words only, or in the same commit | COUNTER-EXAMPLE |
 |---|---|---|---|
 | Approval documents (4) | 4 | 0 | 0 |
-| Dated approvals inside other documents (19) | 11 | 6 | 2 |
+| Dated approvals inside other documents (20) | 12 | 6 | 2 |
 | Merges into `main` of `lavkoo` (176) | 5 | 129 | 42 |
 | Merges into `main` of `lavkooapp` (15) | 5 | 3 | 7 |
 | Merges into `main` of `lavkooappseller` (15) | 8 | 2 | 5 |
@@ -61,6 +61,7 @@ a day's work. A reader chose the commits each approval allowed. The order betwee
 | [`2026-12-06-ROUND-14-MERGE-HANDOFF.md`](handoffs/2026-12-06-ROUND-14-MERGE-HANDOFF.md), "Pre-approval to merge into main once the final gates pass." | `f7410ccd`, 2026-12-06 13:14 | Written 7 h 27 min before `7df7b0f0` (the merge of pull request 219). The branch was squashed, so on `main` the words arrive with the merge itself. They were first written on the branch. |
 | [`DECISIONS.md`](DECISIONS.md), "2026-12-24 — Owner decision: the fifteen that close the development" | `c92ec28f`, 2026-12-24 15:42, in its message. Here only by `eb2b07f1`, 2026-12-24 18:58 | Written 36 min before `499407d0` (Tabby and Tamara, by each company's own account), 43 min before `b874bf32` (an order through both of them), 1 h 7 min before `65df1d24` (what each provider agreed to, on the company's account), 1 h 29 min before `80930911` (the currency of a payment), 1 h 56 min before `a4e170ac` (each company's own invoice numbers), 2 h 38 min before `ebcaee73` (how long each record is kept, and a trail nobody changes), 2 h 38 min before `bb1b7f9b` (a second factor for the panel's highest role), 2 h 38 min before `3518eaf6` (what MTN Cash and Paymera answer is checked), 2 h 39 min before `7adb0eb6` (no private key is served), 2 h 51 min before `b1cbef0d` (every call out checks who it speaks to). No order to read in `c92ec28f` (the market served first moves, and no record with it), the commit that wrote it down. The message came before all of it. Its words were first written in the message of the first commit; the record in `DECISIONS.md` was written the same evening, after the code. |
 | [`DECISIONS.md`](DECISIONS.md), "What was merged on 2026-12-24, on whose word" | `eb2b07f1`, 2026-12-24 18:58 | **COUNTER-EXAMPLE.** Written down 4 h 4 min after `244443a3` (the first of the thirty merges, pull request 233), 4 h 1 min after `13699359` (the last of them, pull request 262). The owner's words came before the merges, in the conversation. Nothing written in the repository before the merges says so. |
+| [`DECISIONS.md`](DECISIONS.md), "2026-12-25 — GCC-20 level 2: daily management of the platform" | `54892400`, 2026-12-25 19:10, in its message. Here only by `c03b7165`, 2026-12-25 20:04 | Written 54 min before `62889a63` (nineteen capabilities, a limit on acts), 54 min before `4c28f99f` (the routes and what stands behind them). The message came before the work. Its words were first written in the message of the commit that classed it; the record in `DECISIONS.md` was written the same evening, after the code. |
 
 ### Listed, because the history cannot place them
 

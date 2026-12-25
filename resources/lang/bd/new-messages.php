@@ -1903,6 +1903,4 @@ return [
 	'set_its_discount_to_zero_or_give_the_products_that_discount_themselves' => 'Set its discount to zero, or give the products that discount themselves',
 	'the_app_writes_on_a_pane_in_the_ink_that_reads_best_on_it' => 'The app writes on a pane, in the ink that reads best on it',
 	'the_app_writes_the_words_under_the_picture' => 'The app writes the words under the picture',
-	'look_group_light' => 'লাইট মোডের রং',
-	'look_group_dark' => 'ডার্ক মোডের রং',
 ];

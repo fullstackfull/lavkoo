@@ -385,6 +385,19 @@
             "note": "The owner's words came before the merges, in the conversation. Nothing written in the repository before the merges says so."
         },
         {
+            "key": "daily-management-from-the-phone",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-12-25 — GCC-20 level 2: daily management of the platform",
+            "date": "2026-12-25",
+            "quoted_in": "54892400",
+            "quote": "sections 13 to 16 of the owner's directive of 2026-12-25",
+            "work": {
+                "62889a63": "nineteen capabilities, a limit on acts",
+                "4c28f99f": "the routes and what stands behind them"
+            },
+            "note": "The message came before the work. Its words were first written in the message of the commit that classed it; the record in `DECISIONS.md` was written the same evening, after the code."
+        },
+        {
             "key": "nothing-waits",
             "in": "docs/gcc/OWNER_DECISION_REGISTER.md",
             "heading": "0. Nothing here waits for an answer to build with",
