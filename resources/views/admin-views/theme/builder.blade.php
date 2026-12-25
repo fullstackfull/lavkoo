@@ -90,6 +90,7 @@
                       display: flex; flex-direction: column; gap: .6rem; padding: 1rem;
                       border-radius: .75rem; background: #16202b; border: 1px solid #2b3a4a;
                       box-shadow: 0 12px 32px rgba(0,0,0,.45); }
+        .tb-publish .tb-onphone__close { inset-inline: auto .5rem; }
         .tb-publish strong { color: #fff; font-size: .85rem; }
         .tb-publish form { display: flex; flex-direction: column; gap: .4rem; }
         .tb-publish__stop { margin: 0; font-size: .75rem; color: #ff8f8f; }

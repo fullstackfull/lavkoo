@@ -104,7 +104,7 @@
                                                         </h6>
                                                     </div>
                                                     <span class="opacity-50 fs-12">
-                                                        {{ isset($order_details->reviewData->reply->created_at) ? $order_details->reviewData->reply->created_at->format('M-d-Y') : '' }}
+                                                        <bdi dir="ltr">{{ isset($order_details->reviewData->reply->created_at) ? $order_details->reviewData->reply->created_at->format('M-d-Y') : '' }}</bdi>
                                                     </span>
                                                 </div>
                                                 <p class="fs-14">

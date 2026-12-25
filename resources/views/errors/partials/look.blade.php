@@ -5,6 +5,8 @@
 @if ($experience)
     @include('partials.experience.head')
     <style>
+        body { --lk-font: var(--lk-font-en), var(--lk-font-ar), system-ui, sans-serif; }
+        [dir="rtl"] body { --lk-font: var(--lk-font-ar), var(--lk-font-en), system-ui, sans-serif; }
         body { display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 24px; background: var(--lk-background) url("{{ dynamicAsset(path: 'public/assets/lavkoo/scene/light-wide.webp') }}") center / cover; color: var(--lk-text); font-family: var(--lk-font); }
         [data-lk-mode="dark"] body { background-image: url("{{ dynamicAsset(path: 'public/assets/lavkoo/scene/dark-wide.webp') }}"); }
         .full-height { width: min(560px, 100%); padding: 48px 32px; border: 1px solid rgb(255 255 255 / .6); border-radius: 32px; background: color-mix(in srgb, var(--lk-surface) 82%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 30px 70px -30px rgb(5 53 34 / .5), inset 0 1.5px 0 rgb(255 255 255 / .7); }
@@ -16,6 +18,7 @@
         .full-height :is(h1, h2, h3, h4, p) { color: var(--lk-text); font-family: inherit; }
         .full-height h2 { font-weight: 700; }
         .full-height p { font-size: 17px; line-height: 1.8; }
+        .full-height .btn > span { display: none; }
         .full-height .btn { min-height: 48px; padding: 12px 32px; border: 0; border-radius: var(--lk-r-button); background: var(--lk-primary); color: var(--lk-on-primary); }
     </style>
 @endif

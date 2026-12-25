@@ -36,7 +36,7 @@
                         {{ webCurrencyConverter(amount: $order_details->price) }}
                         </span></small>
                     </div>
-                    <div><small class="text-muted">{{ $order_details->created_at->format('d M Y, h:i a') }}</small>
+                    <div><small class="text-muted"><bdi dir="ltr">{{ $order_details->created_at->format('d M Y, h:i a') }}</bdi></small>
                     </div>
                 </div>
             @else

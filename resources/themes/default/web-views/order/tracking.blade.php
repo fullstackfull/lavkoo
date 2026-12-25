@@ -43,7 +43,7 @@
                                     <h5 class="fs-12 mb-0">{{translate('verification_code')}}
                                         : {{ $orderDetails['verification_code'] }}</h5>
                                 @endif
-                                <p class="fs-12 mb-0">{{date('D, d M, Y ',strtotime($orderDetails['created_at']))}}</p>
+                                <p class="fs-12 mb-0"><bdi dir="ltr">{{date('D, d M, Y ',strtotime($orderDetails['created_at']))}}</bdi></p>
                             </div>
                         </div>
                         <div class="d-flex flex-column gap-2">
@@ -176,7 +176,7 @@
                                         <span
                                             class="text-capitalize text-dark fw-semibold">{{translate('Return_Payment_info')}}</span>
                                         <span
-                                            class="fs-12 fw-semibold text-{{$orderDetails['payment_status'] == 'paid' ? 'success' : 'danger'}} text-capitalize">{{$orderDetails['payment_status']}}</span>
+                                            class="fs-12 fw-semibold text-{{$orderDetails['payment_status'] == 'paid' ? 'success' : 'danger'}} text-capitalize">{{ translate($orderDetails['payment_status']) }}</span>
                                     </h6>
                                     <div class="fs-12 d-flex justify-content-start gap-2">
                                         <span class="text-muted text-capitalize">{{translate('Return_Payment_method')}} :</span>
@@ -491,7 +491,7 @@
                                                 </h6>
                                                 @if($statusData['date_time'])
                                                     <span class="title-semidark fs-14 m-0">
-                                                    {{ $statusData['date_time']->format('h:i A, d M Y') }}
+                                                    <bdi dir="ltr">{{ $statusData['date_time']->format('h:i A, d M Y') }}</bdi>
                                                 </span>
                                                 @endif
 
@@ -541,7 +541,7 @@
                                                 </h6>
                                                 @if($statusData['date_time'])
                                                     <span class="title-semidark fs-14 m-0">
-                                                {{ $statusData['date_time']->format('h:i A, d M Y') }}
+                                                <bdi dir="ltr">{{ $statusData['date_time']->format('h:i A, d M Y') }}</bdi>
                                             </span>
                                                 @endif
 
@@ -602,7 +602,7 @@
 
                                                 @if ($statusData['date_time'])
                                                     <span class="title-semidark fs-14 m-0">
-                                                    {{ $statusData['date_time']->format('h:i A, d M Y') }}
+                                                    <bdi dir="ltr">{{ $statusData['date_time']->format('h:i A, d M Y') }}</bdi>
                                                 </span>
                                                 @endif
 

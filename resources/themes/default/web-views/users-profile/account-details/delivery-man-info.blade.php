@@ -80,7 +80,7 @@
                                                     class="tio-star-half text-warning text-capitalize"></i></span> {{translate('delivery_man_Review')}}
                                         </h6>
                                         <div
-                                            class="fs-12 text-muted">{{date('M d , Y h:i A', strtotime($order->deliveryManReview->updated_at))}}</div>
+                                            class="fs-12 text-muted"><bdi dir="ltr">{{date('M d , Y h:i A', strtotime($order->deliveryManReview->updated_at))}}</bdi></div>
                                     </div>
                                     <p class="fs-12 text-muted">{{$order->deliveryManReview->comment}}</p>
                                 </div>

@@ -7136,7 +7136,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'the_colours_sizes_and_widths_of_this_version_are_chosen_in_theme_studio' => 'ألوان هذه النسخة وأحجامها وعروضها يحددها استوديو الثيم',
 	'We_have_received_your_order_and_will_ship_it_shortly.' => 'استلمنا طلبك وسنشحنه قريبًا.',
 	'Your_Order_ID' => 'رقم طلبك',
-	'keep_it_handy_for_tracking.' => 'احتفظ به لتتبّع الطلب.',
+	'keep_it_handy_for_tracking.' => 'احتفظ بالرقم لتتبّع طلبك.',
 	'Explore_More_Items' => 'اكتشف المزيد من المنتجات',
 	'Pay_Due_Bill' => 'ادفع المبلغ المتبقي',
 	'Pay_Due' => 'ادفع المتبقي',

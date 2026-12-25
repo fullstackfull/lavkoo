@@ -268,7 +268,7 @@
                                                         {{translate('phone')}}
                                                     </span>
                                                     <span class="px-1">:</span>
-                                                    {{$shippingAddress['phone']}}
+                                                    <bdi dir="ltr">{{$shippingAddress['phone']}}</bdi>
                                                 </span>
                                             </div>
                                             @if($unified_address)

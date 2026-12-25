@@ -100,7 +100,7 @@
                             <table class="k-table">
                                 <thead>
                                     <tr>
-                                        <th>{{ translate('design') }}</th>
+                                        <th class="w-50">{{ translate('design') }}</th>
                                         <th class="text-center">{{ translate('versions') }}</th>
                                         <th class="text-center">{{ translate('status') }}</th>
                                         <th class="text-center">{{ translate('action') }}</th>

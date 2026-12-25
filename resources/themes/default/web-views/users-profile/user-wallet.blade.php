@@ -127,7 +127,7 @@
                                                                 class="add-fund-carousel-card z-1 w-100 border rounded-10 p-4 ml-1">
                                                                 <div>
                                                                     <h4 class="mb-2 text-accent">{{ $bonus->title }}</h4>
-                                                                    <p class="mb-2 text-dark">{{ translate('valid_till') }} {{ date('d M, Y',strtotime($bonus->end_date_time)) }}</p>
+                                                                    <p class="mb-2 text-dark">{{ translate('valid_till') }} <bdi dir="ltr">{{ date('d M, Y',strtotime($bonus->end_date_time)) }}</bdi></p>
                                                                 </div>
                                                                 <div>
                                                                     @if ($bonus->bonus_type == 'percentage')
@@ -419,7 +419,7 @@
                                                         <div class="text-end small">
                                                             <div
                                                                 class="text-muted mb-1 text-nowrap text-capitalize font-semibold">
-                                                                {{ date('d M, Y H:i A', strtotime($item['created_at'])) }}
+                                                                <bdi dir="ltr">{{ date('d M, Y H:i A', strtotime($item['created_at'])) }}</bdi>
                                                             </div>
                                                             @if($item['debit'] != 0)
                                                                 <p class="text-danger fs-12">{{ translate('debit') }}</p>
@@ -464,7 +464,7 @@
                                                     </div>
                                                     <div class="text-end small">
                                                         <div
-                                                            class="text-muted mb-1 text-nowrap text-capitalize font-semibold">{{date('d M, Y H:i A',strtotime($item['created_at']))}}</div>
+                                                            class="text-muted mb-1 text-nowrap text-capitalize font-semibold"><bdi dir="ltr">{{date('d M, Y H:i A',strtotime($item['created_at']))}}</bdi></div>
                                                         @if($item['debit'] != 0)
                                                             <p class="text-danger fs-12 m-0">{{ translate('debit') }}</p>
                                                         @else

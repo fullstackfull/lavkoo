@@ -940,7 +940,7 @@ return [
 	'jobs_completed_over_time' => 'Jobs completed over time',
 	'join_campaign' => 'الانضمام للحملة',
 	'jump_to_a_section' => 'الانتقال إلى قسم',
-	'keep_it_handy_for_tracking.' => 'احتفظ به لتتبع الطلب.',
+	'keep_it_handy_for_tracking.' => 'احتفظ بالرقم لتتبّع طلبك.',
 	'keep_order' => 'إبقاء الطلب',
 	'kept_because' => 'سبب الاحتفاظ',
 	'key' => 'المفتاح',

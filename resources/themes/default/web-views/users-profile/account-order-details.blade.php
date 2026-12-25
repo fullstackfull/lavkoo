@@ -51,7 +51,7 @@
                                     <div class="d-flex align-items-center gap-2">
                                         <span
                                             class="m-0 fs-12 title-semidark lh-1">{{ translate('payment_status') }} :</span>
-                                        <h6 class="m-0 fs-12 text-success fw-semibold lh-1">{{ $order['payment_status'] }}</h6>
+                                        <h6 class="m-0 fs-12 text-success fw-semibold lh-1">{{ translate($order['payment_status']) }}</h6>
                                     </div>
                                     <div class="d-flex align-items-center gap-2">
                                         <span
@@ -138,7 +138,7 @@
                                                                         class="text-success text-capitalize fw-semibold">{{ translate("Partially_Paid") }}</span>
                                                                 @else
                                                                     <span
-                                                                        class="text-{{$order['payment_status'] == 'paid' ? 'success' : 'danger'}} text-capitalize fw-semibold">{{$order['payment_status']}}</span>
+                                                                        class="text-{{$order['payment_status'] == 'paid' ? 'success' : 'danger'}} text-capitalize fw-semibold">{{ translate($order['payment_status']) }}</span>
                                                                 @endif
                                                             </div>
                                                             <div class="fs-12 d-flex justify-content-start gap-2">
@@ -328,7 +328,7 @@
                                                     : {{ $shipping['contact_person_name'] ?? '' }}<br>
                                                     <span
                                                         class="min-w-60px title-semidark">{{ translate('phone') }}</span>
-                                                    : {{ $shipping['phone'] ?? '' }}<br>
+                                                    : <bdi dir="ltr">{{ $shipping['phone'] ?? '' }}</bdi><br>
                                                     @foreach(AddressSnapshotLines::location($shipping) as $line)
                                                         <span
                                                             class="min-w-60px title-semidark">{{ translate($line['label']) }}</span>
@@ -367,7 +367,7 @@
                                                         <span
                                                             class="min-w-60px title-semidark">{{ translate('phone') }}</span>
                                                         :
-                                                        {{ $billing['phone'] ?? '' }}<br>
+                                                        <bdi dir="ltr">{{ $billing['phone'] ?? '' }}</bdi><br>
                                                         @foreach(AddressSnapshotLines::location($billing) as $line)
                                                             <span
                                                                 class="min-w-60px title-semidark">{{ translate($line['label']) }}</span>

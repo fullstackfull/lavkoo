@@ -59,6 +59,8 @@ body:not(.ts-looking) .ts-look-only, body.ts-looking .ts-sections-only { display
 /* The panel's own notices wait until the editor is left: here they would lie over its buttons. */
 .alert--container { display: none !important; }
 .tb-app .tb-seg a { white-space: nowrap; }
+.tb-app .tb-publish .k-btn--primary { background: #2f6f62; border-color: #3d8b7a; color: #fff; }
+.tb-app .tb-publish .k-btn--secondary { background: transparent; border-color: #4a5461; color: #e6e9ed; }
 /* The bar holds the markets, the pages and every preview control: below the width that fits them on one line it takes a second one, so Publish is never cut off. */
 @media (max-width: 1560px) {
   .tb-app .tb-bar { height: auto; min-height: 54px; flex-wrap: wrap; justify-content: space-between; row-gap: 6px; padding-block: 8px; }
