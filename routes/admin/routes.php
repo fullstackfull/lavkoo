@@ -97,6 +97,7 @@ use App\Http\Controllers\Admin\Settings\SeoTemplateController;
 use App\Http\Controllers\Admin\Settings\SeoTranslationController;
 use App\Http\Controllers\Admin\Settings\ThemeBuilderController;
 use App\Http\Controllers\Admin\Settings\ThemeSettingsController;
+use App\Http\Controllers\Admin\Settings\ThemeStudioController;
 use App\Http\Controllers\Admin\ThirdParty\SocialMediaChatController;
 use App\Http\Controllers\Admin\Deliveryman\EmergencyContactController;
 use App\Http\Controllers\Admin\HelpAndSupport\SupportTicketController;
@@ -1812,6 +1813,16 @@ Route::post(
             Route::controller(ThemeSettingsController::class)->group(function () {
                 Route::get('', 'index')->name('index');
                 Route::post('update', 'update')->name('update');
+            });
+        });
+
+        // Theme Studio: the look of a draft, and its undo and redo.
+        Route::group(['prefix' => 'studio', 'as' => 'studio.'], function () {
+            Route::controller(ThemeStudioController::class)->group(function () {
+                Route::post('look', 'saveLook')->name('look');
+                Route::post('undo', 'undo')->name('undo');
+                Route::post('redo', 'redo')->name('redo');
+                Route::post('sections/copy', 'copySections')->name('sections.copy');
             });
         });
 

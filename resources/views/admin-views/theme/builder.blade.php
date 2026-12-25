@@ -321,6 +321,7 @@
             .tb-pane--rail, .tb-pane--inspector { max-height: 34vh; }
         }
     </style>
+    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo/css/studio.css') }}?v={{ @filemtime(public_path('assets/lavkoo/css/studio.css')) ?: 1 }}">
 @endpush
 
 @section('content')
@@ -411,6 +412,20 @@
 
                 <div class="tb-bar__group">
                     <span id="tb-status" class="tb-status" aria-live="polite"></span>
+                    <div class="tb-seg" role="group" aria-label="{{ translate('undo_and_redo') }}">
+                        <button type="button" id="ts-undo" title="{{ translate('undo') }}" aria-label="{{ translate('undo') }}" disabled><i class="fi fi-rr-undo"></i></button>
+                        <button type="button" id="ts-redo" title="{{ translate('redo') }}" aria-label="{{ translate('redo') }}" disabled><i class="fi fi-rr-redo"></i></button>
+                    </div>
+                    <div class="tb-seg" id="ts-mode" role="group" aria-label="{{ translate('preview_light_or_dark') }}">
+                        <button type="button" data-mode="light" title="{{ translate('look_option_light') }}" aria-label="{{ translate('look_option_light') }}"><i class="fi fi-rr-sun"></i></button>
+                        <button type="button" data-mode="dark" title="{{ translate('look_option_dark') }}" aria-label="{{ translate('look_option_dark') }}"><i class="fi fi-rr-moon"></i></button>
+                    </div>
+                    <select id="ts-language" class="ts-language" aria-label="{{ translate('preview_language') }}">
+                        @foreach (webConfigList(name: 'language') as $language)
+                            @continue(empty($language['status']))
+                            <option value="{{ $language['code'] }}" @selected($language['code'] === getDefaultLanguage())>{{ strtoupper($language['direction'] ?? 'ltr') }} · {{ translate($language['name']) }}</option>
+                        @endforeach
+                    </select>
                     {{-- Which client's eyes to look through. The device buttons change the frame's
                          width; this changes what the page actually consists of, which is a
                          different question and the one a merchant asks before publishing. --}}
@@ -445,7 +460,13 @@
                     @if ($editable)
                         <button type="button" id="tb-publish" class="tb-icon-btn tb-icon-btn--primary">{{ translate('publish') }}</button>
                     @else
-                        <a href="{{ route('admin.theme.index') }}" class="tb-icon-btn tb-icon-btn--primary">{{ translate('versions') }}</a>
+                        <a href="{{ route('admin.theme.index') }}" class="tb-icon-btn">{{ translate('versions') }}</a>
+                        <form action="{{ route('admin.theme.version.duplicate') }}" method="post">
+                            @csrf
+                            <input type="hidden" name="version_id" value="{{ $version->id }}">
+                            <input type="hidden" name="edit" value="1">
+                            <button type="submit" class="tb-icon-btn tb-icon-btn--primary">{{ translate('create_a_draft_to_edit') }}</button>
+                        </form>
                     @endif
                 </div>
             </header>
@@ -606,11 +627,18 @@
             <div class="tb-body">
                 {{-- LEFT: page structure --}}
                 <aside class="tb-pane tb-pane--rail">
-                    <div class="tb-pane__head">
-                        <span>{{ translate('sections') }}</span>
-                        <span class="tb-item__count">{{ count($structure) }}</span>
+                    <div class="ts-rail-tabs" role="tablist">
+                        <button type="button" role="tab" id="ts-tab-sections" aria-selected="true" aria-controls="tb-structure">{{ translate('sections') }} <span class="tb-item__count">{{ count($structure) }}</span></button>
+                        <button type="button" role="tab" id="ts-tab-look" aria-selected="false" aria-controls="ts-groups">{{ translate('look_and_motion') }}<span class="ts-count" id="ts-warnings" hidden></span></button>
                     </div>
-                    <div class="tb-pane__body" id="tb-structure">
+                    <div class="tb-pane__body ts-look-only">
+                        <nav class="ts-groups" id="ts-groups" aria-label="{{ translate('look_and_motion') }}">
+                            @foreach (['preset' => 'magic-wand', 'colors' => 'palette', 'typography' => 'text', 'layout' => 'apps', 'shape' => 'square', 'glass' => 'layers', 'motion' => 'play', 'components' => 'settings-sliders', 'appearance' => 'moon'] as $lookGroup => $lookIcon)
+                                <button type="button" data-group="{{ $lookGroup }}"><i class="fi fi-rr-{{ $lookIcon }}"></i> {{ translate('look_group_' . $lookGroup) }}</button>
+                            @endforeach
+                        </nav>
+                    </div>
+                    <div class="tb-pane__body ts-sections-only" id="tb-structure">
                         @forelse ($structure as $section)
                             <div class="tb-item {{ $section['is_visible'] ? '' : 'is-hidden' }}"
                                  draggable="{{ $editable ? 'true' : 'false' }}"
@@ -671,7 +699,7 @@
                         @endforelse
                     </div>
                     @if ($editable)
-                        <div class="tb-pane__foot">
+                        <div class="tb-pane__foot ts-sections-only">
                             <button type="button" id="tb-open-picker" class="tb-icon-btn tb-icon-btn--primary w-100 justify-content-center">
                                 <i class="fi fi-rr-plus"></i> {{ translate('add_section') }}
                             </button>
@@ -695,23 +723,35 @@
 
                 {{-- RIGHT: inspector --}}
                 <aside class="tb-pane tb-pane--inspector">
-                    <div class="tb-pane__head">
+                    <div class="tb-pane__body ts-look-only" id="ts-inspector" aria-live="off"></div>
+                    <div class="tb-pane__head ts-sections-only">
                         <span id="tb-inspector-title">{{ translate('settings') }}</span>
                     </div>
-                    <div class="tb-tabs" id="tb-tabs" hidden>
+                    <div class="tb-tabs ts-sections-only" id="tb-tabs" hidden>
                         <button type="button" data-tab="content" class="is-active">{{ translate('content') }}</button>
                         <button type="button" data-tab="style">{{ translate('design') }}</button>
                         <button type="button" data-tab="delivery">{{ translate('visibility') }}</button>
                     </div>
-                    <div class="tb-pane__body">
+                    <div class="tb-pane__body ts-sections-only">
                         <div id="tb-inspector">
                             <p class="tb-hint">{{ translate('select_a_section_on_the_left_or_click_it_directly_in_the_preview') }}</p>
                         </div>
                     </div>
-                    <div class="tb-pane__foot" id="tb-actions" hidden>
+                    <div class="tb-pane__foot ts-sections-only" id="tb-actions" hidden>
                         <button type="button" id="tb-save" class="tb-icon-btn tb-icon-btn--primary">{{ translate('save') }}</button>
                         <button type="button" id="tb-duplicate" class="tb-icon-btn">{{ translate('duplicate') }}</button>
                         <button type="button" id="tb-delete" class="tb-icon-btn tb-icon-btn--danger">{{ translate('delete') }}</button>
+                        <button type="button" class="tb-icon-btn" data-move="-1" title="{{ translate('move_up') }}" aria-label="{{ translate('move_up') }}"><i class="fi fi-rr-arrow-small-up"></i></button>
+                        <button type="button" class="tb-icon-btn" data-move="1" title="{{ translate('move_down') }}" aria-label="{{ translate('move_down') }}"><i class="fi fi-rr-arrow-small-down"></i></button>
+                        <button type="button" id="ts-reset-section" class="tb-icon-btn">{{ translate('reset_to_default') }}</button>
+                        @if (!empty($copyMarkets))
+                            <select id="ts-market" class="ts-language" aria-label="{{ translate('copy_section_to_market') }}">
+                                <option value="">{{ translate('copy_section_to_market') }}</option>
+                                @foreach ($copyMarkets as $marketCode => $marketName)
+                                    <option value="{{ $marketCode }}">{{ $marketName }}</option>
+                                @endforeach
+                            </select>
+                        @endif
                     </div>
                 </aside>
             </div>
@@ -772,6 +812,8 @@
                     </div>
                 </div>
             </div>
+
+            @include('admin-views.theme.partials._studio-data')
 
             <input type="file" id="tb-file" accept="{{ $uploadAccept }}" hidden>
         </div>
@@ -855,6 +897,8 @@
             // renders one extra input per entry; empty list, no extra inputs, exactly as before.
             // key => name of every live customer segment; ticks join the audience token list.
             var SEGMENT_AUDIENCES = @json($segmentAudiences ?? []);
+
+            var OPTION_NAMES = @json(\App\Services\Theme\Studio\ThemeStudioWords::options());
 
             var LOCALE_OVERRIDES = (function () {
                 try {
@@ -974,6 +1018,7 @@
                     // Capture phase: a click on a link inside the section selects the section
                     // instead of navigating the preview away from the page being edited.
                     node.addEventListener('click', function (event) {
+                        if (event.target.closest('.ts-add')) return;
                         event.preventDefault();
                         event.stopPropagation();
                         var item = structure.querySelector('.tb-item[data-id="' + node.getAttribute('data-tb-section') + '"]');
@@ -1067,7 +1112,7 @@
                     (field.options || []).forEach(function (option) {
                         var node = document.createElement('option');
                         node.value = option;
-                        node.textContent = option;
+                        node.textContent = OPTION_NAMES[option] || option;
                         if (String(option) === String(resolved)) node.selected = true;
                         input.appendChild(node);
                     });
@@ -2184,6 +2229,7 @@
 
             // ---------- autosave -------------------------------------------------------------
             var autosaveTimer = null;
+            var saving = Promise.resolve();
             var AUTOSAVE_DELAY = 700;
 
             function scheduleAutosave() {
@@ -2214,7 +2260,7 @@
                     : {url: root.dataset.urlUpdate, body: {section_id: state.sectionId, settings: fullSettings()}};
 
                 setStatus(T.saving, 'saving');
-                post(payload.url, payload.body).then(function (result) {
+                saving = post(payload.url, payload.body).then(function (result) {
                     if (!result.ok) {
                         setStatus(T.failed, 'error');   // keep `dirty` so the unload warning still fires
                         return;
@@ -2223,6 +2269,7 @@
                     // dirty for it would silently drop the merchant's latest keystrokes.
                     if (editSequence === savedAt) state.dirty = false;
                     if (result.body.blocks) state.blocks = result.body.blocks;
+                    window.themeBuilder.onSaved();
                     setStatus(editSequence === savedAt ? T.saved : T.unsaved, editSequence === savedAt ? 'saved' : 'saving');
                     refreshPreview();
                 }).catch(function () { setStatus(T.failed, 'error'); });
@@ -2344,6 +2391,20 @@
                 document.querySelectorAll('.tb-overlay.is-open').forEach(function (overlay) { overlay.classList.remove('is-open'); });
             });
 
+            // What Theme Studio's own script asks of this one: the same transport, the same preview and the same selection.
+            window.themeBuilder = {
+                post: post,
+                notify: notify,
+                setStatus: setStatus,
+                refreshPreview: refreshPreview,
+                selectSection: selectSection,
+                section: function () { return state.sectionId; },
+                settle: function () { flushAutosave(); return saving; },
+                openPicker: function (sectionId) { openPicker(sectionId); },
+                onSaved: function () {}
+            };
+            var openPicker = function () {};
+
             // Open on the first section so the inspector is never an empty panel.
             var firstSection = structure.querySelector('.tb-item');
             if (firstSection) selectSection(firstSection, false);
@@ -2351,11 +2412,48 @@
             if (!editable) return;   // read-only: browsing and preview only
 
             var picker = document.getElementById('tb-picker');
-            document.getElementById('tb-open-picker').addEventListener('click', function () { picker.classList.add('is-open'); });
+            var addedAfter = null;
+            openPicker = function (sectionId) {
+                addedAfter = sectionId || null;
+                picker.classList.add('is-open');
+            };
+            document.getElementById('tb-open-picker').addEventListener('click', function () { openPicker(null); });
+
+            function orderOfRows() {
+                return Array.prototype.map.call(structure.querySelectorAll('.tb-item'), function (item) { return item.dataset.id; });
+            }
+
+            function saveOrder(order) {
+                return post(root.dataset.urlReorder, {version_id: versionId, page: page, order: order}).then(notify);
+            }
+
+            document.querySelectorAll('[data-move]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    var item = structure.querySelector('.tb-item[data-id="' + state.sectionId + '"]');
+                    var other = item && (button.dataset.move === '1' ? item.nextElementSibling : item.previousElementSibling);
+                    if (!other || !other.classList.contains('tb-item')) return;
+                    if (button.dataset.move === '1') { other.after(item); } else { other.before(item); }
+                    saveOrder(orderOfRows()).then(function (result) { if (result.ok) { window.themeBuilder.onSaved(); refreshPreview(); } });
+                });
+            });
+
+            document.getElementById('ts-reset-section').addEventListener('click', function () {
+                if (!state.sectionId || !confirm(T.confirm)) return;
+                post(root.dataset.urlUpdate, {section_id: state.sectionId, settings: {}})
+                    .then(notify).then(function (result) { if (result.ok) { state.dirty = false; location.reload(); } });
+            });
             picker.querySelectorAll('.tb-card[data-type]').forEach(function (card) {
                 card.addEventListener('click', function () {
                     post(root.dataset.urlAdd, {version_id: versionId, page: page, type: card.dataset.type})
-                        .then(notify).then(function (result) { if (result.ok) location.reload(); });
+                        .then(notify).then(function (result) {
+                            if (!result.ok) return;
+                            var created = (result.body.section || []).slice(-1)[0];
+                            var order = orderOfRows();
+                            var place = order.indexOf(String(addedAfter));
+                            if (!created || place === -1) { location.reload(); return; }
+                            order.splice(place + 1, 0, String(created.id));
+                            saveOrder(order).then(function () { location.reload(); });
+                        });
                 });
             });
 
@@ -2409,4 +2507,5 @@
             });
         })();
     </script>
+    <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/studio.js') }}?v={{ @filemtime(public_path('assets/lavkoo/js/studio.js')) ?: 1 }}"></script>
 @endpush

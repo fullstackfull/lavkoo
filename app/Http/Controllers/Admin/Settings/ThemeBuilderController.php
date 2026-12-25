@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Settings;
 
 use App\Http\Controllers\BaseController;
+use App\Http\Middleware\RememberThemeDraft;
 use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Models\Theme;
 use App\Models\ThemeAsset;
@@ -11,6 +12,9 @@ use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\RedirectResponse;
+use App\Services\Theme\Studio\ThemeDraftHistory;
+use App\Services\Theme\Studio\ThemeLookEditor;
+use App\Services\Theme\ThemeCopyToMarket;
 use App\Services\Theme\Channel;
 use App\Services\Theme\ExperiencePageService;
 use App\Services\Theme\LinkComposer;
@@ -46,11 +50,18 @@ class ThemeBuilderController extends BaseController
         private readonly ExperiencePageService $pages,
         private readonly StorefrontThemeResolver $themes,
         private readonly ThemeStorefrontSelection $selection,
+        private readonly ThemeLookEditor $look,
+        private readonly ThemeDraftHistory $history,
+        private readonly ThemeCopyToMarket $copies,
     )
     {
             // Slice 4 of the staff country scopes (GCC-14c): a restricted employee reaches only the products of their own countries on
         // these screens, and only the themes of their own markets. Inert while the switch is off.
         $this->middleware(ScopePromotionsToStaffCountries::class);
+        $this->middleware(RememberThemeDraft::class)->only([
+            'addSection', 'updateSection', 'reorderSections', 'toggleSection', 'duplicateSection', 'deleteSection', 'updateDeliveryRules',
+            'addBlock', 'updateBlock', 'toggleBlock', 'reorderBlocks', 'duplicateBlock', 'deleteBlock',
+        ]);
 }
 
     public function index(Request|null $request, ?string $type = null): View
@@ -94,9 +105,11 @@ class ThemeBuilderController extends BaseController
         // Activate live preview for the version being edited so the builder's storefront iframe renders
         // this exact draft (its sections + global settings). Session-scoped and admin-only, exactly like
         // the explicit Preview button — nothing leaks to customers.
-        if ($version && $this->builder->isEditable($version)) {
+        if ($version) {
             session([StorefrontThemeRenderer::PREVIEW_SESSION_KEY => $version->id]);
+        }
 
+        if ($version && $this->builder->isEditable($version)) {
             // A theme that predates the page table — or arrived through an import — gains its
             // pages the first time somebody opens the builder, rather than needing a command.
             if ($version->theme) {
@@ -114,6 +127,10 @@ class ThemeBuilderController extends BaseController
             'theme'         => $version?->theme,
             'page'          => $page,
             'previewUrl'    => $this->builderPreviewUrl($page),
+            'look'          => $version ? $this->look->read($version) : null,
+            'lookSchema'    => $version ? $this->look->schema() : null,
+            'history'       => $version ? $this->history->depth($version) : null,
+            'copyMarkets'   => $version ? $this->marketsToCopyTo($version) : [],
             'structure'     => $version ? $this->builder->getPageStructure($version, $page) : [],
             'sectionTypes'  => $version ? $this->registry->forPage($page) : [],
             // The same types, grouped into the families the picker browses by.
@@ -147,6 +164,12 @@ class ThemeBuilderController extends BaseController
             'storefrontChoices' => $this->selection->isOffered() ? $this->selection->options() : [],
             'selectedStorefront' => $this->selection->current(request: $request),
         ]);
+    }
+
+    /** @return array<string, string> the markets a section of this version can be sent to, as this employee may name them */
+    private function marketsToCopyTo(ThemeVersion $version): array
+    {
+        return array_intersect_key($this->selection->options(), array_flip($this->copies->marketsFor($version)));
     }
 
     /**

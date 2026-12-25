@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\Settings\SiteMapController;
 use App\Http\Controllers\Admin\Settings\ThemeBuilderController;
 use App\Http\Controllers\Admin\Settings\ThemeManagementController;
 use App\Http\Controllers\Admin\Settings\ThemeSettingsController;
+use App\Http\Controllers\Admin\Settings\ThemeStudioController;
 use App\Services\Storefront\StorefrontVisibility;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -246,6 +247,14 @@ final class StaffPromotionRoutes
             // asked for by id, and is judged.
             'index' => ['theme_version.input:version?'],
             'update' => ['theme_version.input:version_id'],
+        ],
+        // Theme Studio: the look of a draft, and its undo and redo. Each names the version it changes.
+        ThemeStudioController::class => [
+            'saveLook' => ['theme_version.input:version_id'],
+            'undo' => ['theme_version.input:version_id'],
+            'redo' => ['theme_version.input:version_id'],
+            // As `copyToMarket`: the source is the row, and the action itself refuses a destination this employee does not hold.
+            'copySections' => ['theme_version.input:version_id'],
         ],
         // The App Builder: the same engine entered as the app. Its page writes name a page by the id the form posts, so each is judged by
         // the market of the theme the page hangs off.

@@ -36,6 +36,8 @@ class ThemeCacheKeysAreStorefrontAwareTest extends TestCase
         // copy -- it is the storefront's own key, not a global one, and the two tests below are what said so.
 
         'theme_publish_check_*' => 'The findings against one theme version, under the id of that version, which belongs to one theme and so to one storefront. They are asked in the admin panel and by theme:publish-due, which are bound to no storefront.',
+        'theme_draft_history_*' => 'Which steps one draft can go back to, under the id of that version, which belongs to one theme and so to one storefront. Only Theme Studio writes and reads it, in the admin panel, which is bound to no storefront.',
+        'theme_draft_history_*_*' => 'One of those steps: the rows of that draft as they stood before a change, under the id of the version and of the step.',
         'theme_section_reach' => 'The visitors of each section over thirty days, from the analytics rollup, which has no storefront dimension (AnalyticsReporting::DIMENSIONS). Only the admin builder and the campaign screen read it, and the admin panel is bound to no storefront.',
         'commerce_experiments_*' => 'The running experiments of one page, read from experiments that name no storefront (ExperienceExperiment has no storefront column). An experiment names a section by its uuid, so only a theme that holds that section is changed by it.',
         'commerce_experiment_reach' => 'The visitors of each variant over thirty days, counted over analytics events that carry no storefront. Only the admin experiments screen reads it.',

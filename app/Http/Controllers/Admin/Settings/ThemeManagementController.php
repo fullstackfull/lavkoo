@@ -432,10 +432,10 @@ class ThemeManagementController extends BaseController
             return $refusal;
         }
 
-        $this->themeManager->createDraftFrom($version);
+        $draft = $this->themeManager->createDraftFrom($version);
         ToastMagic::success(translate('draft_created_successfully'));
 
-        return $this->backToIndex();
+        return $request->boolean('edit') ? redirect()->route('admin.theme.builder.index', ['version' => $draft->id]) : $this->backToIndex();
     }
 
     /** Restore an archived/older version into a new draft (non-destructive). */

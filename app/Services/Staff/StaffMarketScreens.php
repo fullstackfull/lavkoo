@@ -33,6 +33,7 @@ use App\Http\Controllers\Admin\Settings\InhouseShopController;
 use App\Http\Controllers\Admin\Settings\ThemeBuilderController;
 use App\Http\Controllers\Admin\Settings\ThemeManagementController;
 use App\Http\Controllers\Admin\Settings\ThemeSettingsController;
+use App\Http\Controllers\Admin\Settings\ThemeStudioController;
 use App\Http\Controllers\Admin\Vendor\VendorController;
 use App\Services\Commerce\CampaignMarkets;
 use App\Services\Notification\CartMarketingMarkets;
@@ -98,7 +99,7 @@ final class StaffMarketScreens
     private const EVERY_MARKET = 'every_market';
 
     /** The screens that work on the themes of ONE storefront: the one a named theme belongs to, or the one the selector is set to. */
-    private const THEME_SCREENS = [ThemeManagementController::class, ThemeBuilderController::class, ThemeSettingsController::class, AppBuilderController::class];
+    private const THEME_SCREENS = [ThemeManagementController::class, ThemeBuilderController::class, ThemeSettingsController::class, ThemeStudioController::class, AppBuilderController::class];
 
     /**
      * Parts of a market's screen that name nothing of a market themselves: the empty form, the pickers, the POS cart, the filter of a list.
