@@ -16,8 +16,10 @@ use App\Services\Theme\Studio\ThemeDraftHistory;
 use App\Services\Theme\Studio\ThemeLookEditor;
 use App\Services\Theme\ThemeCopyToMarket;
 use App\Services\Theme\Channel;
+use App\Services\Theme\Components\ComponentLibrary;
 use App\Services\Theme\ExperiencePageService;
 use App\Services\Theme\LinkComposer;
+use App\Services\Theme\SectionReadiness;
 use App\Services\Theme\SectionRegistry;
 use App\Services\Theme\StorefrontThemeRenderer;
 use App\Services\Theme\StorefrontThemeResolver;
@@ -269,6 +271,8 @@ class ThemeBuilderController extends BaseController
 
         $settings = [];
         $blocks = [];
+        $page = 'home';
+        $hasLook = true;
         if ($request->filled('section_id')) {
             $section = ThemeSection::find($request['section_id']);
             // Normalising here means the form receives coerced values and drops stale keys, exactly
@@ -276,12 +280,15 @@ class ThemeBuilderController extends BaseController
             if ($section && $section->type === $type) {
                 $settings = $this->registry->normalizeSettings($type, $section->settings ?? []);
                 $blocks = $this->builder->getBlocks($section);
+                $page = $section->page;
+                $hasLook = isset($this->themeManager->resolveSettings($section->version)['experience']);
             }
         }
+        $schema = $this->registry->editableSchemaFor(type: $type, page: $page, hasLook: $hasLook);
 
         return $this->ok([
             'schema'       => $this->localizeSchema(
-                app(\App\Services\Theme\ThemeBannerLink::class)->hydrateSchema($this->registry->schemaFor($type))
+                app(\App\Services\Theme\ThemeBannerLink::class)->hydrateSchema($schema)
             ),
             'settings'     => $settings,
             // The builder splits the form into Content / Design tabs; the registry decides which
@@ -290,11 +297,12 @@ class ThemeBuilderController extends BaseController
             // The same keys, split into the drawers the inspector opens: what it shows, how it is
             // arranged, where it leads, and what the merchant types.
             'fieldGroups'  => $this->registry->fieldGroupsFor($type),
-            'styleKeys'    => array_keys($this->registry->commonSchema()),
+            'styleKeys'    => array_values(array_intersect(array_keys($schema), array_keys($this->registry->commonSchema()))),
+            'component'    => $this->componentCard($type),
             'accepts'      => $this->registry->blockTypesFor($type),
             'blockLabels'  => $this->blockLabelMap($type),
             'blocks'       => $blocks,
-            'dataNote'     => $this->dataNote($type, $settings),
+            'dataNote'     => $this->dataNote($type, $settings, $blocks),
             'delivery'     => isset($section) && $section
                 ? $this->builder->deliverySummary($section)
                 : null,
@@ -336,7 +344,7 @@ class ThemeBuilderController extends BaseController
      * merchant like a broken option ("the timer is not working"). Naming the missing data, and
      * where to create it, is the difference between a bug report and a two-minute fix.
      */
-    private function dataNote(string $type, array $settings): ?string
+    private function dataNote(string $type, array $settings, array $blocks = []): ?string
     {
         $resolver = app(\App\Services\Theme\SectionDataResolver::class);
 
@@ -368,8 +376,32 @@ class ThemeBuilderController extends BaseController
             'store_banner' => count($resolver->dashboardBanners((string) ($settings['banner_type'] ?? 'Main Banner'), (int) ($settings['limit'] ?? 6)))
                 ? null
                 : translate('no_published_banners_of_this_type_yet_add_one_under_promotion_banners'),
-            default => null,
+            default => $this->whatItWaitsFor($type, $settings, $blocks),
         };
+    }
+
+    /** Why a component whose definition says what it needs would draw nothing yet. */
+    private function whatItWaitsFor(string $type, array $settings, array $blocks): ?string
+    {
+        if (!isset(ComponentLibrary::sections()[$type]['needs']) && $type !== 'social_links') {
+            return null;
+        }
+        $reason = app(SectionReadiness::class)->verdict(type: $type, settings: $settings, blocks: $blocks)['reason_key'];
+
+        return $reason === null ? null : translate($reason);
+    }
+
+    /** What the library says about one component, beside its settings. */
+    private function componentCard(string $type): array
+    {
+        $definition = ComponentLibrary::sections()[$type];
+
+        return [
+            'accessibility' => array_map(static fn (string $note): string => translate("component_{$note}"), $definition['accessibility']),
+            'performance' => translate("component_{$definition['performance']}"),
+            'app' => is_array($definition['app']) ? $definition['app']['engine'] : 0,
+            'app_reason' => is_array($definition['app']) ? null : translate($definition['app']),
+        ];
     }
 
     /**

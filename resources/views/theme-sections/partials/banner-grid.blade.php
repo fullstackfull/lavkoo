@@ -47,10 +47,14 @@
                data-delay="{{ $loop->index % 6 }}" @if (count($frames) > 1) data-rotate="{{ $rotateMs }}" @endif
                href="{{ ($card['link'] ?? null) ?: 'javascript:void(0)' }}"
                style="{{ $aspect !== 'auto' && !$swipe ? 'aspect-ratio:' . $aspect . ';' : '' }}">
-                @foreach ($frames === [] ? [$placeholder] : $frames as $frame)
-                    <img src="{{ $frame }}" alt="{{ $card['title'] ?? '' }}" loading="lazy" @if ($picture = ExperienceStyles::picture(card: $card, section: $settings)) style="{{ $picture }}" @endif
-                         class="{{ count($frames) > 1 ? 'ml-tile__frame ' . ($loop->first ? 'is-on' : '') : '' }}">
-                @endforeach
+                @if (count($frames) < 2)
+                    @include('theme-sections.partials.picture', ['card' => $card, 'section' => $settings, 'placeholder' => $placeholder, 'class' => 'ml-tile__frame is-on'])
+                @else
+                    @foreach ($frames as $frame)
+                        <img src="{{ $frame }}" alt="{{ ($card['image_alt'] ?? null) ?: ($card['title'] ?? '') }}" loading="lazy" @if ($picture = ExperienceStyles::picture(card: $card, section: $settings)) style="{{ $picture }}" @endif
+                             class="{{ count($frames) > 1 ? 'ml-tile__frame ' . ($loop->first ? 'is-on' : '') : '' }}">
+                    @endforeach
+                @endif
                 @if (!empty($card['badge']))<span class="ml-tile__badge">{{ $card['badge'] }}</span>@endif
                 @if ($showText && (!empty($card['title']) || !empty($card['subtitle'])))
                     <span class="ml-tile__scrim"></span>

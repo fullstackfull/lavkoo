@@ -1,0 +1,149 @@
+<?php
+
+namespace App\Services\Theme\Components;
+
+use App\Models\Banner;
+use App\Models\Brand;
+use App\Models\Category;
+use App\Models\FlashDeal;
+use App\Models\Product;
+use App\Models\ProductCollection;
+use App\Models\Shop;
+use App\Services\Theme\SectionRegistry;
+use Illuminate\Http\Request;
+
+/**
+ * One component filled in, for looking at it alone: neutral words and pictures of our own, and the shop's own products, brands and categories where it draws
+ * them. Nothing here is ever stored or published.
+ */
+final class ComponentSamples
+{
+    /** The component a previewed page draws alone, and what is tried on it. */
+    public const QUERY = 'component';
+
+    public const PICTURES = ['tall-sage', 'tall-ivory', 'tall-rose', 'tall-forest', 'tall-sand'];
+
+    private const WIDE = ['wide-ivory', 'wide-sage', 'wide-rose', 'wide-forest', 'wide-sand'];
+
+    private const WIDE_IN = ['hero_banner', 'video_banner', 'banner_strip', 'brand_story'];
+
+    private const CARDS = ['banner_mosaic' => 4, 'usp_strip' => 4, 'image_gallery' => 6, 'stories' => 5, 'faq' => 4, 'banner_strip' => 1, 'split_banner' => 1];
+
+    public function __construct(private readonly SectionRegistry $registry)
+    {
+    }
+
+    public static function picture(string $name): string
+    {
+        return "/public/assets/lavkoo/placeholders/{$name}.webp";
+    }
+
+    /** The sections one zone of a previewed page draws when a component is looked at alone, or null for the page as it is. */
+    public function requested(Request $request, string $page): ?array
+    {
+        $type = $request->query(self::QUERY);
+        if (!is_string($type) || !$this->registry->has($type)) {
+            return null;
+        }
+        $zones = $this->registry->types()[$type]['pages'];
+        if ($page !== $zones[0]) {
+            return $page === 'home' ? [$this->section(type: 'spacer', settings: ['height' => 260])] : null;
+        }
+        $tried = $request->query('try');
+
+        return [$this->section(type: $type, settings: is_array($tried) ? $tried : [], isEmpty: $request->query('state') === 'empty', isLong: $request->query('state') === 'long')];
+    }
+
+    /**
+     * @param  array<string, mixed>  $settings  tried on the sample, held to the component's own rules like any stored value
+     * @return array<string, mixed>
+     */
+    public function section(string $type, array $settings = [], bool $isEmpty = false, bool $isLong = false): array
+    {
+        return [
+            'id' => null, 'uuid' => "sample-{$type}", 'type' => $type, 'is_visible' => true,
+            'starts_at' => null, 'ends_at' => null, 'platforms' => null, 'audience' => null, 'channels' => null,
+            'settings' => $this->registry->normalizeSettings($type, array_replace($isEmpty ? [] : $this->filled(type: $type, schema: $this->registry->ownSchemaFor($type), position: 0, isLong: $isLong), $settings)),
+            'blocks' => $isEmpty ? [] : $this->cards(type: $type, isLong: $isLong),
+        ];
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    public function cards(string $type, bool $isLong = false): array
+    {
+        $kinds = $this->registry->blockTypesFor($type);
+        if ($kinds === []) {
+            return [];
+        }
+        $kinds = count($kinds) > 1 ? $kinds : array_fill(0, self::CARDS[$type] ?? 3, reset($kinds));
+
+        return array_map(fn (string $kind, int $position): array => [
+            'id' => null, 'type' => $kind,
+            'settings' => $this->registry->normalizeBlockSettings($kind, $this->filled(type: $type, schema: $this->registry->blockSchemaFor($kind), position: $position, isLong: $isLong)),
+        ], array_values($kinds), array_keys(array_values($kinds)));
+    }
+
+    /**
+     * @param  array<string, array<string, mixed>>  $schema
+     * @return array<string, mixed>
+     */
+    private function filled(string $type, array $schema, int $position, bool $isLong): array
+    {
+        $values = [];
+
+        foreach ($schema as $key => $field) {
+            $value = match ($field['type']) {
+                'text', 'textarea' => $this->words(key: $key, position: $position, isLong: $isLong),
+                'richtext' => '<h3>' . e(translate('sample_title')) . '</h3><p>' . e(translate($isLong ? 'sample_long_text' : 'sample_text')) . '</p>',
+                'image' => in_array($key, ['image', 'after'], true) ? self::picture($this->pictureFor(type: $type, position: $key === 'after' ? $position + 1 : $position)) : null,
+                'link' => in_array($key, ['facebook', 'instagram', 'tiktok', 'youtube', 'x', 'google_play', 'app_store'], true) ? null : route('products'),
+                'resource' => $this->pick(resource: $field['resource'] ?? null, position: $position, isMultiple: !empty($field['multiple'])),
+                'datetime' => now()->addDays(3)->format('Y-m-d\TH:i'),
+                'focal' => $key === 'point' ? [30, 52, 70][$position % 3] . ',' . [40, 68, 55][$position % 3] : null,
+                default => null,
+            };
+
+            if ($value !== null && $value !== '') {
+                $values[$key] = $value;
+            }
+        }
+
+        return $type === 'banner_mosaic' && $position === 0 ? ['span' => 'large'] + $values : $values;
+    }
+
+    private function words(string $key, int $position, bool $isLong): ?string
+    {
+        return match (true) {
+            $key === 'eyebrow' => translate('sample_eyebrow'),
+            in_array($key, ['title', 'question', 'label', 'text', 'name'], true) => translate($isLong ? 'sample_long_title' : ['sample_title', 'sample_title_two', 'sample_title_three'][$position % 3]),
+            in_array($key, ['subtitle', 'body', 'answer', 'content', 'description'], true) => translate($isLong ? 'sample_long_text' : 'sample_text'),
+            $key === 'button_text' => translate('discover'),
+            in_array($key, ['image_alt', 'badge', 'over_text'], true) => translate('sample_title'),
+            $key === 'value' => (string) (120 * ($position + 1)),
+            default => null,
+        };
+    }
+
+    private function pictureFor(string $type, int $position): string
+    {
+        $pictures = in_array($type, self::WIDE_IN, true) ? self::WIDE : self::PICTURES;
+
+        return $pictures[$position % count($pictures)];
+    }
+
+    private function pick(?string $resource, int $position, bool $isMultiple): ?string
+    {
+        $query = match ($resource) {
+            'product', null => Product::active(),
+            'category' => Category::query()->where('position', 0)->whereIn('id', Product::active()->select('category_id'))->orderBy('priority'),
+            'brand' => Brand::query()->where('status', 1)->whereIn('id', Product::active()->select('brand_id')),
+            'shop' => Shop::query()->whereIn('seller_id', Product::active()->where('added_by', 'seller')->select('user_id')),
+            'flash_deal' => FlashDeal::query()->where(['deal_type' => 'flash_deal', 'status' => 1]),
+            'product_collection' => ProductCollection::query(),
+            default => Banner::query()->whereRaw('0 = 1'),
+        };
+        $ids = $query->limit($isMultiple ? 4 : $position + 1)->pluck('id')->all();
+
+        return $ids === [] ? null : (string) ($isMultiple ? implode(',', $ids) : end($ids));
+    }
+}

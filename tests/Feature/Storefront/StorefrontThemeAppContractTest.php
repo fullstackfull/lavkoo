@@ -35,6 +35,15 @@ class StorefrontThemeAppContractTest extends TestCase
         'vendor_showcase' => 'needs_a_by_id_shop_products_endpoint_the_api_only_serves_by_slug',
     ];
 
+    /** The section types that came with the second engine: a build that names no engine is one that shipped before them. */
+    private const OF_THE_SECOND_ENGINE = [
+        'video_banner', 'featured_product', 'countdown', 'shop_the_look', 'routine', 'brand_story', 'image_gallery', 'rich_text', 'content_columns', 'content_tabs',
+        'social_links', 'section_heading', 'button_group', 'divider',
+    ];
+
+    /** Why one of those is withheld from it. */
+    private const NEEDS_A_NEWER_BUILD = self::NOT_REPORTED;
+
     /** Why a section the app can draw is withheld from a build that did not say it holds it. */
     private const NOT_REPORTED = 'this_build_does_not_report_support_for_this_section';
 
@@ -134,10 +143,15 @@ class StorefrontThemeAppContractTest extends TestCase
 
         $home = $this->home();
 
-        $sent = ['spacer', ...array_values(array_diff($types, ['spacer'], array_keys(self::NEVER_SENT_TO_THE_APP)))];
+        $sent = ['spacer', ...array_values(array_diff($types, ['spacer'], array_keys(self::NEVER_SENT_TO_THE_APP), self::OF_THE_SECOND_ENGINE))];
         $this->assertSame($sent, $this->deliveredTypes($home), 'a section type that is neither sent nor named here is a type the app was never given a decision about: add it to the registry of what the app draws, or to the ones it does not');
         $this->assertSame(count($sent), $home->json('compatibility.delivered'));
-        $this->assertSame(self::NEVER_SENT_TO_THE_APP, $this->withheld($home));
+        $withheld = self::NEVER_SENT_TO_THE_APP + array_fill_keys(self::OF_THE_SECOND_ENGINE, self::NEEDS_A_NEWER_BUILD);
+        ksort($withheld);
+        $this->assertSame($withheld, $this->withheld($home));
+
+        $newer = $this->home(headers: ['X-UI-Engine' => '2']);
+        $this->assertSame(['spacer', ...array_values(array_diff($types, ['spacer'], array_keys(self::NEVER_SENT_TO_THE_APP)))], $this->deliveredTypes($newer), 'and a build of that engine is sent them all');
     }
 
     public function test_a_client_that_names_the_section_types_it_can_draw_is_not_sent_the_others_and_is_told_why(): void

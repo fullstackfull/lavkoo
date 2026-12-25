@@ -10,10 +10,9 @@ body.lk .btn.lk-done::after, body.lk .ml-cart-btn.lk-done::after { content: ""; 
 
 html.lk-js[data-lk-motion]:not([data-lk-motion="off"]) body.lk[data-lk-moves~="reveal"] .lk-rise { opacity: 0; transform: translateY(var(--lk-distance)); }
 html.lk-js body.lk .lk-rise.is-in { opacity: 1 !important; transform: none !important; transition: opacity var(--lk-time) var(--lk-ease) calc(var(--lk-order, 0) * var(--lk-stagger)), transform calc(var(--lk-time) * 1.2) var(--lk-ease) calc(var(--lk-order, 0) * var(--lk-stagger)); }
-html.lk-js[data-lk-motion]:not([data-lk-motion="off"]) body.lk[data-lk-moves~="reveal"] {
-  [data-lk-enter="fade"] .lk-rise:not(.is-in) { transform: none; }
-  [data-lk-enter="zoom"] .lk-rise:not(.is-in) { transform: scale(.94); }
-}
+// A section with an entrance of its own: the script plays it, and what waits for its turn is not seen yet
+body.lk [data-lk-enter] .ml-reveal { opacity: 1; transform: none; transition: none; }
+html.lk-js body.lk .lk-waits { opacity: 0; }
 
 // Images that have not arrived
 body.lk[data-lk-loading="shimmer"] .lk-waiting { background: linear-gradient(100deg, var(--lk-surface-alt) 32%, var(--lk-surface) 50%, var(--lk-surface-alt) 68%) 0 0 / 220% 100%; animation: lk-shimmer 1.5s linear infinite; }

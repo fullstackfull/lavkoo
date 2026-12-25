@@ -81,7 +81,7 @@
         @if ($breakpointCss)<style>{!! $breakpointCss !!}</style>@endif
         <div id="{{ $sectionKey }}" class="tb-footer__section tbf-align-{{ $align }}"
              data-tb-section="{{ $__section['id'] ?? '' }}" style="{{ $sectionStyle }}">
-            <div class="{{ ($s['width'] ?? 'container') === 'full' ? 'container-fluid' : 'container' }}">
+            <div class="{{ ($s['width'] ?? 'container') === 'full' ? 'container-fluid' : 'container' }}" @if (($s['width'] ?? '') === 'narrow') style="max-width:820px" @endif>
                 @switch($type)
 
                     @case('footer_columns')
@@ -165,8 +165,30 @@
                         </div>
                         @break
 
+                    @case('app_download')
+                        @php
+                            $storeLinks = app(\App\Services\DeepLink\AppLinkService::class);
+                            [$androidUrl, $iosUrl] = [$storeLinks->storeUrl('android'), $storeLinks->storeUrl('ios')];
+                        @endphp
+                        @if ($androidUrl || $iosUrl)
+                            <div class="d-flex flex-wrap align-items-center gap-4 tb-getapp">
+                                @if (!empty($s['image']))<img src="{{ $s['image'] }}" alt="" loading="lazy" style="max-height:120px">@endif
+                                <div class="flex-grow-1">
+                                    @if (!empty($s['eyebrow']))<small>{{ $s['eyebrow'] }}</small>@endif
+                                    <h5 class="mb-1">{{ $s['title'] ?: translate('get_the_app') }}</h5>
+                                    @if (!empty($s['subtitle']))<div class="mobile-fs-12">{{ $s['subtitle'] }}</div>@endif
+                                </div>
+                                <div class="d-flex flex-wrap gap-2 tb-apps {{ ($s['style'] ?? 'split') === 'strip' ? '' : 'flex-column' }}">
+                                    @if ($androidUrl)<a href="{{ $androidUrl }}" rel="noopener"><img src="{{ dynamicAsset(path: 'public/assets/front-end/img/media/google-app.png') }}" alt="Google Play"></a>@endif
+                                    @if ($iosUrl)<a href="{{ $iosUrl }}" rel="noopener"><img src="{{ dynamicAsset(path: 'public/assets/front-end/img/media/app-app.png') }}" alt="App Store"></a>@endif
+                                </div>
+                                @if ($s['qr'] ?? true)<div class="tb-getapp__qr" style="padding:8px;border-radius:10px;background:#fff;line-height:0">{!! app(\App\Services\Analytics\Support\QrCode::class)->svg(url('/'), 96) !!}</div>@endif
+                            </div>
+                        @endif
+                        @break
+
                     @case('custom_html')
-                        <div class="mobile-fs-12">{{ $s['content'] ?? '' }}</div>
+                        <div class="mobile-fs-12">{!! \App\Services\Fulfillment\Support\HtmlSanitizer::clean($s['content'] ?? '') !!}</div>
                         @break
 
                 @endswitch

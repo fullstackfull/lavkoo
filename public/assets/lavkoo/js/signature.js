@@ -218,15 +218,109 @@
                 seen.unobserve(entry.target);
             });
         }, { rootMargin: "0px 0px -6% 0px", threshold: .06 });
-        const cards = document.querySelectorAll(".product-single-hover, .brand_div, .others-store-card, [data-lk-enter] .ml-card, [data-lk-enter] .ml-cat-tile, [data-lk-enter] .ml-split");
+        const cards = document.querySelectorAll(".product-single-hover, .brand_div, .others-store-card");
         cards.forEach((card) => {
-            if (card.closest('[data-lk-enter="none"]')) return;
+            if (card.closest("[data-lk-enter]")) return;
             if (card.getBoundingClientRect().top > innerHeight) {
                 card.classList.add("lk-rise");
                 seen.observe(card);
             }
         });
     }
+
+    /* ---- a section with an entrance of its own ----------------------------------------------------------------------------------------------------------------- */
+    const PARTS = ".ml-sec-head, .ml-grid > *, .ml-rail > *, .ml-cats > *, .ml-mosaic > *, .ml-story > *, .ml-quotes > *, .lk-items > *";
+    const enter = (section) => {
+        const own = innerWidth < 768 && section.dataset.lkEnterMobile || innerWidth < 992 && section.dataset.lkEnterTablet || section.dataset.lkEnter;
+        const box = section.firstElementChild;
+        if (own === "none" || !box || typeof box.animate !== "function") return;
+        const parts = section.dataset.lkTogether ? [] : [...box.querySelectorAll(PARTS)].filter((part) => !part.parentElement.closest(".ml-grid > *, .ml-rail > *"));
+        const items = parts.length ? parts : [box];
+        const style = getComputedStyle(section);
+        const read = (name, otherwise) => style.getPropertyValue(name).trim() || otherwise;
+        const power = parseFloat(read("--lk-in-power", "1"));
+        const rtl = getComputedStyle(root).direction === "rtl" ? -1 : 1;
+        const way = section.dataset.lkWay || "up";
+        const shift = Math.round(34 * power) + "px";
+        const from = {
+            fade: {},
+            rise: { translate: { up: "0 " + shift, down: "0 -" + shift, forward: `calc(${shift} * ${-rtl}) 0`, backward: `calc(${shift} * ${rtl}) 0` }[way] },
+            zoom: { scale: String(1 - .09 * power) },
+            blur: { filter: `blur(${Math.round(12 * power)}px)` },
+            wipe: { opacity: 1, clipPath: { up: "inset(100% 0 0 0)", down: "inset(0 0 100% 0)", forward: rtl > 0 ? "inset(0 100% 0 0)" : "inset(0 0 0 100%)", backward: rtl > 0 ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" }[way] },
+        }[own];
+        if (!from) return;
+        const to = { opacity: 1, translate: "0 0", scale: "1", filter: "blur(0)", clipPath: "inset(0)" };
+        const start = Object.assign({ opacity: 0 }, from);
+        const end = Object.fromEntries(Object.keys(start).map((property) => [property, to[property]]));
+        const again = section.dataset.lkAgain === "every_time";
+        const play = (item, order) => {
+            item.classList.remove("lk-waits");
+            const move = item.animate([start, end], {
+                duration: parseFloat(read("--lk-in-time", "")) || time() || 1,
+                delay: (parseFloat(read("--lk-in-delay", "0")) || 0) + Math.min(order, 8) * (parseFloat(read("--lk-stagger", "0")) || 0),
+                easing: read("--lk-in-ease", "ease-out"),
+                fill: "backwards",
+            });
+            move.id = "lk-enter";
+        };
+        if (section.dataset.lkWhen === "page_opens" || !("IntersectionObserver" in window)) return items.forEach(play);
+        const watch = new IntersectionObserver((entries) => {
+            entries.filter((entry) => entry.isIntersecting && entry.target.classList.contains("lk-waits")).forEach((entry, order) => {
+                play(entry.target, order);
+                if (!again) watch.unobserve(entry.target);
+            });
+            if (again) entries.filter((entry) => !entry.isIntersecting).forEach((entry) => entry.target.classList.add("lk-waits"));
+        }, { threshold: .05 });
+        items.forEach((item) => {
+            item.classList.add("lk-waits");
+            watch.observe(item);
+        });
+    };
+    if (!still() && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll("[data-lk-enter]").forEach(enter);
+
+    /* ---- a film plays while it is looked at, without sound, and never for a visitor who asked for less movement ------------------------------------------------ */
+    document.querySelectorAll("[data-lk-film]").forEach((film) => {
+        const video = film.querySelector("video"), button = film.querySelector(".lk-film__play");
+        if (!video || !button) return;
+        let stopped = video.dataset.autoplay !== "1" || still() || matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const say = () => {
+            film.classList.toggle("is-playing", !video.paused);
+            button.setAttribute("aria-label", video.paused ? button.dataset.play : button.dataset.pause);
+        };
+        ["play", "pause", "ended"].forEach((name) => video.addEventListener(name, say));
+        button.addEventListener("click", () => {
+            stopped = !video.paused;
+            stopped ? video.pause() : video.play().catch(say);
+        });
+        if ("IntersectionObserver" in window) new IntersectionObserver(([entry]) => {
+            entry.isIntersecting && !stopped ? video.play().catch(say) : video.pause();
+        }, { threshold: .25 }).observe(film);
+    });
+
+    /* ---- several texts in one place --------------------------------------------------------------------------------------------------------------------------------- */
+    document.querySelectorAll("[data-lk-tabs]").forEach((group) => {
+        const tabs = [...group.querySelectorAll('[role="tab"]')];
+        const choose = (tab, focus) => {
+            tabs.forEach((other) => {
+                other.setAttribute("aria-selected", String(other === tab));
+                other.tabIndex = other === tab ? 0 : -1;
+                document.getElementById(other.getAttribute("aria-controls")).hidden = other !== tab;
+            });
+            if (focus) tab.focus();
+        };
+        tabs.forEach((tab, index) => {
+            tab.addEventListener("click", () => choose(tab));
+            tab.addEventListener("keydown", (event) => {
+                const rtl = getComputedStyle(group).direction === "rtl" ? -1 : 1;
+                const step = { ArrowRight: rtl, ArrowLeft: -rtl, ArrowDown: 1, ArrowUp: -1 }[event.key];
+                if (!step) return;
+                event.preventDefault();
+                choose(tabs[(index + step + tabs.length) % tabs.length], true);
+            });
+        });
+    });
+
     document.querySelectorAll(".ml-card__thumb img, .inline_product a img, .ml-cat-tile img").forEach((image) => {
         if (image.complete) return;
         const frame = image.closest("a, .ml-card__media");

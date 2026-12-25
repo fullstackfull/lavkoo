@@ -2,6 +2,8 @@
 
 namespace App\Services\Theme\Experience;
 
+use App\Services\Theme\Components\ComponentLibrary;
+
 /**
  * The vocabulary of a theme's look and movement, shared by the website, the customer app and Theme Studio.
  *
@@ -161,6 +163,7 @@ final class ExperienceContract
             'easings' => self::EASINGS,
             'motion_levels' => ExperienceMotion::LEVELS,
             'groups' => self::groups(),
+            'components' => ComponentLibrary::forTheApp(),
         ];
     }
 

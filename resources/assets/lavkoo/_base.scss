@@ -52,7 +52,8 @@ html[data-lk-mode="dark"] { --lk-lit: .26; --lk-dim: .62; }
 
 html:has(body.lk) { background: var(--lk-background); scroll-padding-top: 110px; }
 
-body.lk {
+// The colours that are made from the palette. A section with a palette of its own makes them again.
+@mixin made-colours {
   --lk-shadow-1: 0 1px 2px rgb(5 53 34 / calc(var(--lk-depth) * .12)), 0 6px 18px -10px rgb(5 53 34 / calc(var(--lk-depth) * .34));
   --lk-shadow-2: 0 2px 6px rgb(5 53 34 / calc(var(--lk-depth) * .12)), 0 24px 48px -26px rgb(5 53 34 / calc(var(--lk-depth) * .8));
   --lk-on-tint: color-mix(in srgb, var(--lk-primary) 9%, var(--lk-surface));
@@ -68,6 +69,10 @@ body.lk {
   --k-success: var(--lk-success); --k-success-text: var(--lk-success); --k-success-soft: color-mix(in srgb, var(--lk-success) 12%, var(--lk-surface));
   --k-warning: var(--lk-warning); --k-warning-text: var(--lk-warning); --k-warning-soft: color-mix(in srgb, var(--lk-warning) 12%, var(--lk-surface));
   --k-danger: var(--lk-error); --k-danger-text: var(--lk-error); --k-danger-soft: color-mix(in srgb, var(--lk-error) 10%, var(--lk-surface));
+}
+
+body.lk {
+  @include made-colours;
   --k-radius-sm: 8px; --k-radius-md: var(--lk-r-input); --k-radius-lg: var(--lk-r-card);
   --k-font-ui: var(--lk-font-en), var(--lk-font-ar), system-ui, sans-serif; --k-font-ar: var(--lk-font-ar), var(--lk-font-en), system-ui, sans-serif; --k-font-display: var(--k-font-ui);
   --k-ease: var(--lk-ease); --k-duration-fast: var(--lk-press); --k-duration-base: var(--lk-swift); --k-duration-slow: var(--lk-time);

@@ -1,5 +1,3 @@
-{{-- Rendered as MARKUP, exactly as the app draws it through its HTML widget: escaping it showed
-     shoppers the literal tags a merchant typed. The author is an admin behind theme_edit — the
-     same trust every business-settings HTML field already extends — and coercion has stripped
-     executable URL schemes before anything is stored. --}}
-<div class="ml-reveal ml-custom-html">{!! $s['content'] ?? '' !!}</div>
+@use('App\Services\Fulfillment\Support\HtmlSanitizer')
+{{-- Formatted text, printed as the app's own text widget prints it. A theme published before the text was cleaned on saving is cleaned here. --}}
+<div class="ml-reveal ml-custom-html">{!! HtmlSanitizer::clean($s['content'] ?? '') !!}</div>

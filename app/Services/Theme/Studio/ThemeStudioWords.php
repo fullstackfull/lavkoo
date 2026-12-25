@@ -68,7 +68,7 @@ final class ThemeStudioWords
      */
     private static function optionsIn(array $fields): array
     {
-        return array_map(strval(...), array_merge(...array_values(array_map(static fn (array $field): array => array_values($field['options'] ?? []), $fields))));
+        return array_map(strval(...), array_merge(...array_values(array_map(static fn (array $field): array => $field['type'] === 'markets' ? [] : array_values($field['options'] ?? []), $fields))));
     }
 
     /**

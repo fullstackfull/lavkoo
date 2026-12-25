@@ -5,6 +5,8 @@ namespace App\Services\Theme;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\Storefront\StorefrontContext;
+use App\Services\Theme\Components\ComponentSamples;
+use App\Services\Theme\Components\SettingVersions;
 use App\Services\Theme\Experience\ExperienceContract;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
@@ -81,7 +83,7 @@ class StorefrontThemeRenderer
         $previewVersionId = $this->activePreviewVersionId();
         if ($previewVersionId !== null) {
             try {
-                return $this->runnable($this->buildSections($previewVersionId, $page), $page);
+                return $this->runnable(app(ComponentSamples::class)->requested(request: request(), page: $page) ?? $this->buildSections($previewVersionId, $page), $page);
             } catch (\Throwable) {
                 return null;
             }
@@ -103,7 +105,7 @@ class StorefrontThemeRenderer
             // the cache: a campaign that opens at 09:00 would otherwise open up to a TTL late, and
             // a guest and a signed-in customer would share whichever of them warmed the entry.
             // What is cached is the shape of the page; what varies per request is who may see it.
-            return $this->runnable($cached['sections'] ?? null, $page);
+            return $this->runnable($cached['sections'] ?? null, $page, forApp: $channel === ThemeVersion::CHANNEL_APP);
         } catch (\Throwable) {
             // A theme problem must never take the storefront down.
             return null;
@@ -116,7 +118,7 @@ class StorefrontThemeRenderer
      * @param  array<int, array<string, mixed>>|null  $sections
      * @return array<int, array<string, mixed>>|null
      */
-    private function runnable(?array $sections, string $page = 'home'): ?array
+    private function runnable(?array $sections, string $page = 'home', bool $forApp = false): ?array
     {
         if ($sections === null) {
             return null;
@@ -153,7 +155,7 @@ class StorefrontThemeRenderer
         // own per-locale text, and no override key can ride a patch past the collapse. Done here,
         // once per request, so no partial ever meets a `title_ar` key.
         $experiments = app(\App\Services\Commerce\ExperimentResolver::class);
-        $runnable = array_map(function (array $section) use ($viewer, $assignments, $experiments) {
+        $runnable = array_map(function (array $section) use ($viewer, $assignments, $experiments, $forApp) {
             [$section['settings'], $section['experiment']] = $experiments
                 ->patch($section['uuid'] ?? null, $section['settings'] ?? [], $assignments);
 
@@ -162,12 +164,25 @@ class StorefrontThemeRenderer
                 $viewer->locale,
                 $this->registry->localeOverrideKeys((string) ($section['type'] ?? '')),
             );
-            $section['blocks'] = array_map(function (array $block) use ($viewer) {
+            $section['settings'] = SettingVersions::fold(
+                settings: $section['settings'],
+                schema: $this->registry->schemaFor((string) ($section['type'] ?? '')),
+                market: static fn (): ?string => StorefrontContext::current()->storefront,
+                app: $forApp,
+            );
+            $section['blocks'] = array_map(function (array $block) use ($viewer, $forApp) {
                 $block['settings'] = LocalisedSettings::collapse(
                     $block['settings'] ?? [],
                     $viewer->locale,
                     $this->registry->blockLocaleOverrideKeys((string) ($block['type'] ?? '')),
                 );
+                $block['settings'] = SettingVersions::fold(
+                    settings: $block['settings'],
+                    schema: $this->registry->blockSchemaFor((string) ($block['type'] ?? '')),
+                    market: static fn (): ?string => StorefrontContext::current()->storefront,
+                    app: $forApp,
+                );
+
                 return $block;
             }, $section['blocks'] ?? []);
 
