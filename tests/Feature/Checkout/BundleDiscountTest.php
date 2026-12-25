@@ -224,16 +224,20 @@ class BundleDiscountTest extends ApiAddressTestCase
         $this->assertEquals([1 => 10.0, 3 => 3.0], collect($lines)->pluck('discount', 'product_id')->all());
     }
 
-    public function test_reading_the_basket_twice_takes_the_discount_once_and_a_save_stores_none_of_it(): void
+    public function test_the_saving_is_worked_out_on_every_read_and_never_added_to_itself(): void
     {
         $this->sellASet(productIds: self::THE_SET, percent: 10);
         $customer = $this->makeCustomer();
         $this->fillTheCart($customer, ...self::THE_SET);
+        $discounts = fn (): array => $this->basketOf($customer)->pluck('discount', 'product_id')->map(static fn (mixed $discount): float => (float) $discount)->all();
 
-        $this->assertSame($this->savingsOf($customer), $this->savingsOf($customer));
-        $this->basketOf($customer)->each(static fn (Cart $line): bool => $line->fill(['name' => 'touched'])->save());
-        $this->assertSame([], array_filter(Schema::getColumnListing('carts'), static fn (string $column): bool => str_contains(strtolower($column), 'bundle')));
-        $this->assertSame(13.0, array_sum($this->savingsOf($customer)));
+        $this->assertSame([1 => 10.0, 3 => 3.0], $discounts());
+        $this->basketOf($customer)->each(static fn (Cart $line): bool => $line->save());
+        $this->assertSame([1 => 10.0, 3 => 3.0], $discounts());
+
+        ThemeSection::query()->where('type', 'bundle')->delete();
+        $this->startANewRequest();
+        $this->assertSame([1 => 0.0, 3 => 0.0], $discounts());
     }
 
     /** A payment is settled later than it was agreed: on the sets that were on sale when it started, whatever the website says by then. */
