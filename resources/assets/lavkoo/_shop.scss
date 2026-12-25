@@ -23,10 +23,6 @@
 @media (min-width: 1500px) {
   body.lk:not([data-lk-header="centered"]) { @include one-bar; }
 }
-/* The word beside an icon is read out, and seen where there is room for it. */
-@media (min-width: 1240px) and (max-width: 1519.98px) {
-  body.lk:not([data-lk-header="centered"]) .navbar-toolbar .navbar-tool-text { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
 
 // The departments: a shelf of pictures, with what each one holds written under it
 @media (min-width: 992px) {
@@ -273,3 +269,73 @@ html[data-lk-mode="dark"] body.lk .btn--primary img[src*="shopview-chat"] { filt
   body.lk .navbar-stuck-menu .navbar-nav { flex-wrap: nowrap; .nav-link, .nav-item > a { padding-inline: 10px !important; font-size: 14px; white-space: nowrap; } }
   body.lk .navbar-stuck-menu .__mega-nav { flex: none; width: auto !important; min-width: 0 !important; margin: 0 !important; .nav-item, .nav-link { width: auto !important; min-width: 0 !important; white-space: nowrap; } }
 }
+
+// The words of the toolbar give way first: later in English, whose menu is longer
+@mixin quiet-toolbar { body.lk:not([data-lk-header="centered"]) .navbar-toolbar .navbar-tool-text { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+@media (min-width: 1240px) and (max-width: 1399.98px) { @include quiet-toolbar; }
+@media (min-width: 1400px) and (max-width: 1519.98px) { html[dir="ltr"] { @include quiet-toolbar; } }
+
+// One slide says its words at a time: the old ones are gone before the new ones come
+body.lk .ml-hero__slide .ml-hero__cap { opacity: 0; transition: opacity .14s linear; }
+body.lk .ml-hero__slide.is-active .ml-hero__cap { opacity: 1; transition: opacity var(--lk-time) var(--lk-ease) .16s; }
+
+// ---- paying ------------------------------------------------------------------------------------------------------------------------------------------------
+// Every way to pay is one row with its mark first; the chosen one is ringed
+body.lk .checkout_details {
+  .p-20 > .d-flex:has(> .cod-for-cart, > .w-100 > .card) { flex-wrap: wrap !important; > * { height: auto !important; } }
+  .card .card.cursor-pointer { overflow: hidden; border: var(--lk-hairline); border-radius: 20px; background: var(--lk-surface); box-shadow: none; transition: border-color var(--lk-swift), box-shadow var(--lk-swift);
+    &:hover { border-color: var(--lk-primary); }
+    &:has(input[type="radio"]:checked) { border-color: var(--lk-primary) !important; box-shadow: inset 0 0 0 1px var(--lk-primary) !important; }
+    label { display: block; padding: 0 !important; }
+    .btn.btn-block { min-height: 72px; padding: 14px 20px !important; border: 0; text-align: start; }
+    .fs-12 { font-size: 15px !important; font-weight: 600; }
+  }
+  .bring_change_amount_details { margin: 0; padding: 18px !important; border: 0; border-radius: 20px !important; background: var(--lk-on-tint) !important; .fs-12 { font-size: 14px !important; } .opacity-50 { opacity: 1 !important; color: var(--lk-muted-text); } }
+  .p-20 > .bg-primary-light:has(label, h5) { padding: 22px 0 0 !important; border-top: var(--lk-hairline); border-radius: 0 !important; background: none !important; .fs-10 { font-size: 13px !important; color: var(--lk-muted-text); } }
+  .digital_payment label, .row > .col-12 > .bg-primary-light { min-height: 64px; margin-bottom: 12px !important; padding: 12px 20px !important; border: var(--lk-hairline); border-radius: 20px !important; background: var(--lk-surface) !important; transition: border-color var(--lk-swift);
+    &:hover { border-color: var(--lk-primary); }
+    &:has(> input:checked, > .d-flex input:checked) { border-color: var(--lk-primary); box-shadow: inset 0 0 0 1px var(--lk-primary); }
+    input { position: static; margin: 0; }
+    img { object-fit: contain; }
+    .form-check-label { font-weight: 600; }
+  }
+}
+body.lk .lk-item__buy, body.lk aside.col-lg-4:has(.cart_total, .__cart-total) { padding-top: 10px; }
+
+// ---- contact, questions, tracking ---------------------------------------------------------------------------------------------------------------------
+body.lk .lk-title { margin: 34px 0 24px; font-size: clamp(1.7rem, 1.2rem + 1.8vw, 2.6rem); font-weight: var(--lk-heading-weight); }
+body.lk .lk-talk {
+  overflow: hidden; margin: 28px 0 56px; border: var(--lk-hairline); border-radius: var(--lk-r-glass); background: var(--lk-surface); box-shadow: var(--lk-shadow-1);
+  .card { height: 100%; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .card-body { padding: clamp(20px, 4vw, 48px); }
+  .lk-talk__side { position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 260px; padding: clamp(24px, 4vw, 48px); background: #053522 url("../scene/dark-tall.webp") center / cover no-repeat; color: #F7F4EA;
+    &::after { content: ""; width: 104px; height: 48px; margin-top: auto; background: url("../brand/lavkoo-monogram-ivory.svg") 0 50% / contain no-repeat; opacity: .9; }
+    h1 { margin: 0 0 18px; color: #F7F4EA; font-size: clamp(1.8rem, 1.2rem + 2vw, 2.8rem); }
+    .k-foot__contact-line { display: flex; align-items: center; gap: 14px; min-height: 48px; color: #F7F4EA; font-size: 16px; text-decoration: none; i { flex: none; font-size: 20px; } }
+    a.k-foot__contact-line:hover span { text-decoration: underline; text-underline-offset: 5px; }
+  }
+}
+[dir="rtl"] body.lk .lk-talk__side::after { background-position: 100% 50% !important; }
+body.lk .lk-faq { max-width: 860px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+body.lk .lk-faq__one { margin-bottom: 12px; overflow: hidden; border: var(--lk-hairline); border-radius: var(--lk-r-card); background: var(--lk-surface); }
+body.lk .lk-faq__ask { display: flex; align-items: center; justify-content: space-between; gap: 20px; width: 100%; min-height: 68px; padding: 14px 24px; border: 0; background: none; color: var(--lk-text); font-size: 17px; font-weight: 600; text-align: start; }
+body.lk .lk-faq__sign { position: relative; flex: none; width: 18px; height: 18px; &::before, &::after { content: ""; position: absolute; inset: 8px 0; border-radius: 2px; background: currentColor; transition: transform var(--lk-swift) var(--lk-ease); } &::after { transform: rotate(90deg); } }
+body.lk .lk-faq__ask[aria-expanded="true"] .lk-faq__sign::after { transform: none; }
+body.lk .lk-faq__answer { padding: 0 24px 22px; color: var(--lk-muted-text); line-height: 1.9; }
+body.lk .tracking-page {
+  > .card { overflow: hidden; border: var(--lk-hairline) !important; border-radius: var(--lk-r-glass); }
+  .bg-section2 { border-radius: 24px !important; background: var(--lk-on-tint) !important; }
+  form .btn.btn--primary { min-height: 48px; }
+}
+
+// ---- after the order -------------------------------------------------------------------------------------------------------------------------------------
+body.lk #order_successfully {
+  .modal-content { overflow: hidden; border: 0; border-radius: var(--lk-r-glass); }
+  .modal-body { padding: 26px; }
+  .mb-20:has(> img[src*="checked-circle"]) { display: grid; place-items: center; width: 84px; height: 84px; margin: 0 auto 22px; border-radius: 50%; background: var(--lk-primary); > img { display: none; } &::before { content: ""; width: 38px; height: 38px; background: var(--lk-on-primary); -webkit-mask: var(--lk-i-check) center / contain no-repeat; mask: var(--lk-i-check) center / contain no-repeat; } }
+  h6 { font-size: 1.5rem !important; }
+}
+
+// A button that is only an icon is a circle
+body.lk .profile-aside-btn, body.lk .lk-order__invoice { flex: none; aspect-ratio: 1; min-width: 44px; padding: 0 !important; display: inline-grid; place-items: center; border-radius: 50% !important; }
+body.lk .customer-profile-wishlist .card-body { min-height: 340px; } body.lk #set-wish-list { height: auto !important; min-height: 240px; border: 0; background: none; box-shadow: none; }
