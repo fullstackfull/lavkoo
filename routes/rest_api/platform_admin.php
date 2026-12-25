@@ -24,11 +24,19 @@ use App\Http\Controllers\RestAPI\PlatformAdmin\v1\SellerTaskApprovalController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\SessionController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\StockReviewController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\SupportIssueController;
+use App\Http\Controllers\RestAPI\PlatformAdmin\v1\CampaignDraftController;
+use App\Http\Controllers\RestAPI\PlatformAdmin\v1\CouponDraftController;
+use App\Http\Controllers\RestAPI\PlatformAdmin\v1\MarketBannerController;
+use App\Http\Controllers\RestAPI\PlatformAdmin\v1\MarketReadinessController;
+use App\Http\Controllers\RestAPI\PlatformAdmin\v1\OrderStepController;
+use App\Http\Controllers\RestAPI\PlatformAdmin\v1\OwnProductController;
+use App\Http\Controllers\RestAPI\PlatformAdmin\v1\ThemeController;
+use App\Http\Controllers\RestAPI\PlatformAdmin\v1\ThemeDraftController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\VendorController;
 use Illuminate\Support\Facades\Route;
 
 /*
-| Platform admin API for the platform owner (GCC-20): level 1 monitors the markets, level 2 does the six acts of daily operations in them, and
+| Platform admin API for the platform owner (GCC-20): level 1 monitors the markets, level 2 does the daily operations and the daily management in them, and
 | level 3 is not authorised and is not here.
 |
 | Mapped under the `api` prefix by RouteServiceProvider, so the URLs are /api/platform-admin/v1/...
@@ -44,7 +52,7 @@ use Illuminate\Support\Facades\Route;
 | the ones among them that are not reads are the sign-in (two steps), the step-up, the sign-out, the ending of sessions (one, or all but the one
 | in use) and the registering and forgetting of a device of this session. What level 2 writes is said over its own routes, at the end.
 |
-| The export and the six acts also carry `platform_admin_step_up`: an export takes a market's rows OFF the platform and an act changes something in
+| The export and every act of level 2 also carry `platform_admin_step_up`: an export takes a market's rows OFF the platform and an act changes something in
 | it, so the second factor is proved again within minutes of the request and not merely at some point in the last eight hours.
 */
 Route::prefix('platform-admin/v1')->middleware('platform_admin')->name('platform_admin.')->group(function () {
@@ -74,6 +82,7 @@ Route::prefix('platform-admin/v1')->middleware('platform_admin')->name('platform
         Route::get('sellers', VendorController::class)->middleware('platform_admin_can:sellers')->name('sellers.view');
         Route::get('logistics', LogisticsController::class)->middleware('platform_admin_can:logistics')->name('logistics.view');
         Route::get('configuration', ConfigurationController::class)->middleware('platform_admin_can:configuration')->name('configuration.view');
+        Route::get('market-readiness', MarketReadinessController::class)->middleware('platform_admin_can:market_readiness')->name('market_readiness.view');
         Route::get('reports', ReportController::class)->middleware('platform_admin_can:reports')->name('reports.view');
         Route::get('exports/orders', [ExportController::class, 'orders'])->middleware(['platform_admin_can:export', 'platform_admin_step_up'])->name('exports.orders');
 
@@ -104,5 +113,44 @@ Route::prefix('platform-admin/v1')->middleware('platform_admin')->name('platform
         Route::post('market-settings', [MarketSettingController::class, 'write'])->middleware(['platform_admin_can:market_settings', 'platform_admin_level:2', 'platform_admin_step_up'])->name('market_settings.write');
         Route::get('seller-task-approvals', [SellerTaskApprovalController::class, 'index'])->middleware(['platform_admin_can:seller_task_approvals', 'platform_admin_level:2'])->name('seller_task_approvals.view');
         Route::post('seller-task-approvals', [SellerTaskApprovalController::class, 'decide'])->middleware(['platform_admin_can:seller_task_approvals', 'platform_admin_level:2', 'platform_admin_step_up'])->name('seller_task_approvals.decide');
+
+        /*
+        | Daily management (F-036) and theme drafts (F-037), still LEVEL 2, asked for by the owner on 2026-12-25 and recorded in docs/gcc/DECISIONS.md.
+        |
+        | They carry what the six acts carry, in the same order, and one thing more: every write is counted against the operator's hour
+        | (`platform_admin_act_limit`). Each act has a capability of its own, and what the employee's own role does not hold in the panel is refused here
+        | too. **None of them publishes a theme, switches a coupon on, starts a campaign, sets a price or a stock, or settles an order.**
+        */
+        Route::get('own-products', [OwnProductController::class, 'index'])->middleware(['platform_admin_can:own_products', 'platform_admin_level:2'])->name('own_products.view');
+        Route::get('own-products/{id}', [OwnProductController::class, 'show'])->whereNumber('id')->middleware(['platform_admin_can:own_products', 'platform_admin_level:2'])->name('own_products.one');
+        Route::post('own-products', [OwnProductController::class, 'store'])->middleware(['platform_admin_can:product_drafts', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('own_products.draft');
+        Route::post('own-products/{id}/words', [OwnProductController::class, 'words'])->whereNumber('id')->middleware(['platform_admin_can:product_words', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('own_products.words');
+        Route::post('own-products/{id}/pictures', [OwnProductController::class, 'picture'])->whereNumber('id')->middleware(['platform_admin_can:product_pictures', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('own_products.picture');
+        Route::post('own-products/{id}/visibility', [OwnProductController::class, 'visibility'])->whereNumber('id')->middleware(['platform_admin_can:product_visibility', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('own_products.visibility');
+        Route::get('orders/{id}/step', [OrderStepController::class, 'show'])->whereNumber('id')->middleware(['platform_admin_can:order_steps', 'platform_admin_level:2'])->name('order_steps.view');
+        Route::post('orders/{id}/step', [OrderStepController::class, 'move'])->whereNumber('id')->middleware(['platform_admin_can:order_steps', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('order_steps.move');
+        Route::post('support-issues/{id}/status', [SupportIssueController::class, 'setStatus'])->whereNumber('id')->middleware(['platform_admin_can:support_status', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('support_issues.status');
+        Route::get('banners', [MarketBannerController::class, 'index'])->middleware(['platform_admin_can:banners', 'platform_admin_level:2'])->name('banners.view');
+        Route::post('banners', [MarketBannerController::class, 'store'])->middleware(['platform_admin_can:banner_drafts', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('banners.draft');
+        Route::post('banners/{id}/words', [MarketBannerController::class, 'words'])->whereNumber('id')->middleware(['platform_admin_can:banner_words', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('banners.words');
+        Route::post('banners/{id}/visibility', [MarketBannerController::class, 'visibility'])->whereNumber('id')->middleware(['platform_admin_can:banner_visibility', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('banners.visibility');
+        Route::get('coupon-drafts', [CouponDraftController::class, 'index'])->middleware(['platform_admin_can:coupon_drafts', 'platform_admin_level:2'])->name('coupon_drafts.view');
+        Route::post('coupon-drafts', [CouponDraftController::class, 'store'])->middleware(['platform_admin_can:coupon_drafts', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('coupon_drafts.write');
+        Route::get('campaign-drafts', [CampaignDraftController::class, 'index'])->middleware(['platform_admin_can:campaign_drafts', 'platform_admin_level:2'])->name('campaign_drafts.view');
+        Route::post('campaign-drafts', [CampaignDraftController::class, 'store'])->middleware(['platform_admin_can:campaign_drafts', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('campaign_drafts.write');
+        Route::get('themes', [ThemeController::class, 'index'])->middleware(['platform_admin_can:themes', 'platform_admin_level:2', 'platform_admin_language'])->name('themes.view');
+        Route::get('theme-versions', [ThemeController::class, 'versions'])->middleware(['platform_admin_can:themes', 'platform_admin_level:2', 'platform_admin_language'])->name('theme_versions.view');
+        Route::get('theme-draft', [ThemeController::class, 'draft'])->middleware(['platform_admin_can:themes', 'platform_admin_level:2', 'platform_admin_language'])->name('theme_draft.view');
+        Route::get('theme-sections/{id}', [ThemeController::class, 'section'])->whereNumber('id')->middleware(['platform_admin_can:themes', 'platform_admin_level:2', 'platform_admin_language'])->name('theme_section.view');
+        Route::get('theme-look', [ThemeController::class, 'look'])->middleware(['platform_admin_can:themes', 'platform_admin_level:2', 'platform_admin_language'])->name('theme_look.view');
+        Route::get('theme-pictures', [ThemeController::class, 'pictures'])->middleware(['platform_admin_can:themes', 'platform_admin_level:2', 'platform_admin_language'])->name('theme_pictures.view');
+        Route::get('theme-preview', [ThemeController::class, 'preview'])->middleware(['platform_admin_can:themes', 'platform_admin_level:2', 'platform_admin_language'])->name('theme_preview.view');
+        Route::post('theme-draft', [ThemeDraftController::class, 'store'])->middleware(['platform_admin_can:theme_drafts', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('theme_draft.start');
+        Route::post('theme-draft/step', [ThemeDraftController::class, 'step'])->middleware(['platform_admin_can:theme_drafts', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('theme_draft.step');
+        Route::post('theme-sections/{id}/words', [ThemeDraftController::class, 'words'])->whereNumber('id')->middleware(['platform_admin_can:theme_words', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('theme_section.words');
+        Route::post('theme-pictures', [ThemeDraftController::class, 'picture'])->middleware(['platform_admin_can:theme_words', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('theme_pictures.keep');
+        Route::post('theme-draft/order', [ThemeDraftController::class, 'arrange'])->middleware(['platform_admin_can:theme_arrangement', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('theme_draft.order');
+        Route::post('theme-sections/{id}/visibility', [ThemeDraftController::class, 'visibility'])->whereNumber('id')->middleware(['platform_admin_can:theme_arrangement', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('theme_section.visibility');
+        Route::post('theme-look', [ThemeDraftController::class, 'look'])->middleware(['platform_admin_can:theme_look', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('theme_look.write');
     });
 });
