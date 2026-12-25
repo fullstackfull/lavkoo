@@ -62,7 +62,8 @@ class NoWorkOfAClosedPullRequestHasLeftTheTreeTest extends TestCase
 
     /**
      * And the list is still a list. A record emptied of its paths passes the case above by having nothing to check, so the floors are
-     * asserted too -- the same reason the citation check asserts its own count.
+     * asserted too -- the same reason the citation check asserts its own count. A path moved into `absent` is still recorded, with its
+     * reason, so the two halves together hold what was collected.
      */
     public function test_the_record_still_holds_what_was_collected(): void
     {
@@ -70,7 +71,7 @@ class NoWorkOfAClosedPullRequestHasLeftTheTreeTest extends TestCase
 
         $this->assertGreaterThanOrEqual(
             self::PATHS_COLLECTED,
-            count($record['files']),
+            count($record['files']) + count((array) ($record['absent'] ?? [])),
             'fewer paths are recorded than the ' . self::PATHS_COLLECTED . ' collected on 2026-12-08: a shorter list checks less',
         );
 

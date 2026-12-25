@@ -2517,7 +2517,7 @@ return [
 	'grid' => 'Grid',
 	'in_builder' => 'In builder',
 	'back_to_theme_management' => 'رجوع إلى تصميم المتجر',
-	'Footer' => 'Footer',
+	'Footer' => 'التذييل',
 	'manage_pages' => 'Manage pages',
 	'website' => 'Website',
 	'refresh_preview' => 'Refresh preview',
