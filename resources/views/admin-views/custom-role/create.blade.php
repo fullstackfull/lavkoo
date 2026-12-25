@@ -14,7 +14,7 @@
         <div class="card">
             <div class="card-body">
                 <form id="submit-create-role" method="post" action="{{ route('admin.custom-role.store') }}"
-                      class="text-start form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate>
+                      class="k-rights text-start form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate>
                     @csrf
                     <div class="row">
                         <div class="col-lg-6">

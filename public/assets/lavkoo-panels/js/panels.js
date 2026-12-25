@@ -278,7 +278,7 @@
         document.addEventListener('click', (event) => {
             const button = event.target.closest('[data-toggle="offcanvas"]');
             if (!button) return;
-            opener = button;
+            opener = button.matches('button, a') ? button : button.querySelector('button, a');
             setTimeout(() => openDrawer()?.querySelector('[data-dismiss="offcanvas"]:not(.offcanvas-overlay)')?.focus(), 350);
         });
         document.addEventListener('keydown', (event) => {
