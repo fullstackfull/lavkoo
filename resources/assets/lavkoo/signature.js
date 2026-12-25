@@ -75,6 +75,10 @@
     addEventListener("resize", clear, { passive: true });
     clear();
 
+    document.querySelectorAll(".order-details-nav .active").forEach((tab) => {
+        const row = tab.closest(".order-details-nav"), at = tab.getBoundingClientRect(), box = row.getBoundingClientRect();
+        row.scrollLeft += (at.left + at.right - box.left - box.right) / 2;
+    });
     const bar = document.querySelector(".navbar-sticky");
     if (bar && window.jQuery) {
         jQuery(bar).on("shown.bs.dropdown hidden.bs.dropdown", (event) => bar.classList.toggle("is-open", event.type === "shown"));
