@@ -1662,12 +1662,12 @@ merged, so its lines stand in the merged part above and on this list no longer.
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-7670 lines in 2 pull requests.
+7729 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 264 | 7598 | The list of added Arabic lines for the reader |
+| 264 | 7657 | One word for a set of products in Arabic |
 
 ## PR 220
 
@@ -2553,6 +2553,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `Pending` | قيد الانتظار |
 | `resources/lang/ae/new-messages.php` | `phone_image` | صورة الجوال |
 | `resources/lang/ae/new-messages.php` | `Physical` | عادي |
+| `resources/lang/ae/new-messages.php` | `pick_at_least_two_products_for_the_bundle` | اختر منتجين على الأقل للباقة |
 | `resources/lang/ae/new-messages.php` | `pick_at_least_two_products_they_are_added_to_the_cart_together` | اختر منتجين على الأقل — تُضاف إلى السلة معًا |
 | `resources/lang/ae/new-messages.php` | `pick_a_segment_to_see_exactly_which_home_sections_that_shopper_gets_and_why` | اختر فئة لترى أقسام الصفحة الرئيسية التي تظهر لها وسبب ظهورها. |
 | `resources/lang/ae/new-messages.php` | `pick_the_products_of_a_set_show_what_it_costs_and_add_them_all_with_one_button` | اختر منتجات الطقم، أظهر سعره، وأضفها كلها بزر واحد |
@@ -3340,6 +3341,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `this_draft_was_changed_elsewhere` | عُدّلت هذه المسودة من مكان آخر |
 | `resources/lang/ae/new-messages.php` | `this_section_does_not_move_by_itself` | ليس لهذا القسم حركة خاصة به |
 | `resources/lang/ae/new-messages.php` | `this_section_has_nothing_to_write` | لا يحتاج هذا القسم إلى محتوى تكتبه |
+| `resources/lang/ae/new-messages.php` | `this_is_no_address_a_link_can_lead_to` | لا يمكن أن يقود رابط إلى هذا العنوان. استخدم صفحة من المتجر أو https أو mailto أو tel. |
 | `resources/lang/ae/new-messages.php` | `turn_this_page_off` | إيقاف هذه الصفحة |
 | `resources/lang/ae/new-messages.php` | `turn_this_page_on` | تشغيل هذه الصفحة |
 | `resources/lang/ae/new-messages.php` | `use_this_page_layout` | استخدام تخطيط الصفحة هذا |
@@ -3419,6 +3421,24 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `skip_to_the_page` | انتقل إلى محتوى الصفحة |
 | `resources/lang/ae/new-messages.php` | `for_cards_with_more_than_one_picture` | للبطاقات التي فيها أكثر من صورة |
 | `resources/lang/ae/new-messages.php` | `invalid_order` | رقم الطلب أو البريد غير صحيح |
+| `resources/lang/ae/new-messages.php` | `a_row_is_swiped_on_a_phone_so_it_has_no_arrows` | يُسحب الصف بالإصبع في الجوال، فلا أسهم له |
+| `resources/lang/ae/new-messages.php` | `rail_looks_the_same_as_grid_in_the_app_which_shows_the_tiles_in_a_swiped_row_already` | التطبيق يعرض البطاقات في صف يُسحب أصلًا، فيتساوى فيه الشريط والشبكة |
+| `resources/lang/ae/new-messages.php` | `the_app_keeps_the_pictures_of_a_row_at_one_height_so_auto_is_not_drawn_there` | يُبقي التطبيق صور الصف بارتفاع واحد، فلا تظهر فيه النسبة التلقائية |
+| `resources/lang/ae/new-messages.php` | `the_app_arranges_the_tiles_for_a_phone_even_when_this_is_on` | يرتّب التطبيق البطاقات بما يناسب الجوال حتى مع تفعيل هذا الخيار |
+| `resources/lang/ae/new-messages.php` | `the_picture_stands_still_in_the_app` | تبقى الصورة ثابتة في التطبيق |
+| `resources/lang/ae/new-messages.php` | `the_slideshow_reaches_both_edges_of_a_phone_whatever_is_chosen` | يمتد عرض الشرائح في التطبيق إلى حافتي الجوال أيًّا كان الاختيار |
+| `resources/lang/ae/new-messages.php` | `story_looks_the_same_as_the_first_style_in_the_app` | يظهر نمط القصص في التطبيق مثل النمط الأول |
+| `resources/lang/ae/new-messages.php` | `the_app_shows_the_price_of_each_product_and_no_discount` | يعرض التطبيق سعر كل منتج دون خصم على الباقة |
+| `resources/lang/ae/new-messages.php` | `each_product_of_the_set_has_its_own_button_in_the_app` | لكل منتج في الباقة زره الخاص في التطبيق |
+| `resources/lang/ae/new-messages.php` | `whoever_is_in_the_app_has_nothing_to_scan` | من يستخدم التطبيق لا يحتاج إلى مسح رمز |
+| `resources/lang/ae/new-messages.php` | `the_app_keeps_the_text_in_one_column` | يعرض التطبيق النص في عمود واحد |
+| `resources/lang/ae/new-messages.php` | `the_app_keeps_words_off_the_edge_of_a_phone_so_full_is_not_drawn_there` | يُبعد التطبيق النص عن حافة الجوال، فلا يظهر فيه العرض الكامل |
+| `resources/lang/ae/new-messages.php` | `the_app_leaves_only_the_height_that_was_chosen` | يترك التطبيق الارتفاع المختار فقط |
+| `resources/lang/ae/new-messages.php` | `this_changes_only_the_price_written_here_the_basket_charges_each_product_at_its_own_price` | يغيّر هذا السعر المكتوب هنا فقط، أما السلة فتحسب كل منتج بسعره. |
+| `resources/lang/ae/new-messages.php` | `the_price_of_this_set_is_lower_than_what_the_basket_charges` | السعر المكتوب على هذه الباقة أقل مما تحسبه السلة |
+| `resources/lang/ae/new-messages.php` | `set_its_discount_to_zero_or_give_the_products_that_discount_themselves` | اجعل خصمها صفرًا، أو ضع الخصم نفسه على المنتجات |
+| `resources/lang/ae/new-messages.php` | `the_app_writes_on_a_pane_in_the_ink_that_reads_best_on_it` | يكتب التطبيق النص على لوح باللون الأوضح قراءةً عليه |
+| `resources/lang/ae/new-messages.php` | `the_app_writes_the_words_under_the_picture` | يكتب التطبيق النص تحت الصورة |
 | `resources/lang/ks/messages.php` | `About_Us` | من نحن |
 | `resources/lang/ks/messages.php` | `Action` | الإجراء |
 | `resources/lang/ks/messages.php` | `Add_Fund_To_Wallet` | إضافة رصيد إلى المحفظة |
@@ -4852,6 +4872,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `this_draft_was_changed_elsewhere` | عُدّلت هذه المسودة من مكان آخر |
 | `resources/lang/ks/new-messages.php` | `this_section_does_not_move_by_itself` | ليس لهذا القسم حركة خاصة به |
 | `resources/lang/ks/new-messages.php` | `this_section_has_nothing_to_write` | لا يحتاج هذا القسم إلى محتوى تكتبه |
+| `resources/lang/ks/new-messages.php` | `this_is_no_address_a_link_can_lead_to` | لا يمكن أن يقود رابط إلى هذا العنوان. استخدم صفحة من المتجر أو https أو mailto أو tel. |
 | `resources/lang/ks/new-messages.php` | `turn_this_page_off` | إيقاف هذه الصفحة |
 | `resources/lang/ks/new-messages.php` | `turn_this_page_on` | تشغيل هذه الصفحة |
 | `resources/lang/ks/new-messages.php` | `use_this_page_layout` | استخدام تخطيط الصفحة هذا |
@@ -4932,6 +4953,24 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `orders_list_canceled` | الطلبات الملغاة |
 | `resources/lang/ks/new-messages.php` | `skip_to_the_page` | انتقل إلى محتوى الصفحة |
 | `resources/lang/ks/new-messages.php` | `for_cards_with_more_than_one_picture` | للبطاقات التي فيها أكثر من صورة |
+| `resources/lang/ks/new-messages.php` | `a_row_is_swiped_on_a_phone_so_it_has_no_arrows` | يُسحب الصف بالإصبع في الجوال، فلا أسهم له |
+| `resources/lang/ks/new-messages.php` | `rail_looks_the_same_as_grid_in_the_app_which_shows_the_tiles_in_a_swiped_row_already` | التطبيق يعرض البطاقات في صف يُسحب أصلًا، فيتساوى فيه الشريط والشبكة |
+| `resources/lang/ks/new-messages.php` | `the_app_keeps_the_pictures_of_a_row_at_one_height_so_auto_is_not_drawn_there` | يُبقي التطبيق صور الصف بارتفاع واحد، فلا تظهر فيه النسبة التلقائية |
+| `resources/lang/ks/new-messages.php` | `the_app_arranges_the_tiles_for_a_phone_even_when_this_is_on` | يرتّب التطبيق البطاقات بما يناسب الجوال حتى مع تفعيل هذا الخيار |
+| `resources/lang/ks/new-messages.php` | `the_picture_stands_still_in_the_app` | تبقى الصورة ثابتة في التطبيق |
+| `resources/lang/ks/new-messages.php` | `the_slideshow_reaches_both_edges_of_a_phone_whatever_is_chosen` | يمتد عرض الشرائح في التطبيق إلى حافتي الجوال أيًّا كان الاختيار |
+| `resources/lang/ks/new-messages.php` | `story_looks_the_same_as_the_first_style_in_the_app` | يظهر نمط القصص في التطبيق مثل النمط الأول |
+| `resources/lang/ks/new-messages.php` | `the_app_shows_the_price_of_each_product_and_no_discount` | يعرض التطبيق سعر كل منتج دون خصم على الباقة |
+| `resources/lang/ks/new-messages.php` | `each_product_of_the_set_has_its_own_button_in_the_app` | لكل منتج في الباقة زره الخاص في التطبيق |
+| `resources/lang/ks/new-messages.php` | `whoever_is_in_the_app_has_nothing_to_scan` | من يستخدم التطبيق لا يحتاج إلى مسح رمز |
+| `resources/lang/ks/new-messages.php` | `the_app_keeps_the_text_in_one_column` | يعرض التطبيق النص في عمود واحد |
+| `resources/lang/ks/new-messages.php` | `the_app_keeps_words_off_the_edge_of_a_phone_so_full_is_not_drawn_there` | يُبعد التطبيق النص عن حافة الجوال، فلا يظهر فيه العرض الكامل |
+| `resources/lang/ks/new-messages.php` | `the_app_leaves_only_the_height_that_was_chosen` | يترك التطبيق الارتفاع المختار فقط |
+| `resources/lang/ks/new-messages.php` | `this_changes_only_the_price_written_here_the_basket_charges_each_product_at_its_own_price` | يغيّر هذا السعر المكتوب هنا فقط، أما السلة فتحسب كل منتج بسعره. |
+| `resources/lang/ks/new-messages.php` | `the_price_of_this_set_is_lower_than_what_the_basket_charges` | السعر المكتوب على هذه الباقة أقل مما تحسبه السلة |
+| `resources/lang/ks/new-messages.php` | `set_its_discount_to_zero_or_give_the_products_that_discount_themselves` | اجعل خصمها صفرًا، أو ضع الخصم نفسه على المنتجات |
+| `resources/lang/ks/new-messages.php` | `the_app_writes_on_a_pane_in_the_ink_that_reads_best_on_it` | يكتب التطبيق النص على لوح باللون الأوضح قراءةً عليه |
+| `resources/lang/ks/new-messages.php` | `the_app_writes_the_words_under_the_picture` | يكتب التطبيق النص تحت الصورة |
 | `resources/lang/sa/messages.php` | `3rd-party_storage` | التخزين الخارجي |
 | `resources/lang/sa/messages.php` | `3rd-party_storage_means_you_keep_your_product_pictures_on_a_different_online_storage_place_(like_google_cloud_or_amazon_s3)_instead_of_directly_on_servers.` | التخزين الخارجي يعني أنك تحتفظ بصور منتجك في مكان تخزين مختلف عبر الإنترنت (مثل google cloud أو amazon s3) بدلاً من وضعها مباشرة على الخوادم. |
 | `resources/lang/sa/messages.php` | `3rd_Party` | الخدمات الخارجية |
@@ -6563,6 +6602,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `you_do_not_have_permission_to_publish_a_theme` | ليست لديك صلاحية نشر التصميم |
 | `resources/lang/sa/new-messages.php` | `you_do_not_have_permission_to_view_a_theme` | ليست لديك صلاحية عرض التصميم |
 | `resources/lang/sa/new-messages.php` | `Sort_by_oldest` | الأقدم أولًا |
+| `resources/lang/sa/new-messages.php` | `pick_at_least_two_products_for_the_bundle` | اختر منتجين على الأقل للباقة |
 | `resources/lang/sa/new-messages.php` | `this_section_is_limited_to_a_channel_that_does_not_render_themes_yet` | هذا القسم مخصص لقناة لا تعرض تصميم المتجر بعد |
 | `resources/lang/sa/new-messages.php` | `Add_Delivery_Man` | إضافة مندوب |
 | `resources/lang/sa/new-messages.php` | `Add_Sub_Category` | إضافة قسم فرعي |
@@ -7366,6 +7406,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `this_draft_was_changed_elsewhere` | عُدّلت هذه المسودة من مكان آخر |
 | `resources/lang/sa/new-messages.php` | `this_section_does_not_move_by_itself` | ليس لهذا القسم حركة خاصة به |
 | `resources/lang/sa/new-messages.php` | `this_section_has_nothing_to_write` | لا يحتاج هذا القسم إلى محتوى تكتبه |
+| `resources/lang/sa/new-messages.php` | `this_is_no_address_a_link_can_lead_to` | لا يمكن أن يقود رابط إلى هذا العنوان. استخدم صفحة من المتجر أو https أو mailto أو tel. |
 | `resources/lang/sa/new-messages.php` | `turn_this_page_off` | إيقاف هذه الصفحة |
 | `resources/lang/sa/new-messages.php` | `turn_this_page_on` | تشغيل هذه الصفحة |
 | `resources/lang/sa/new-messages.php` | `use_this_page_layout` | استخدام تخطيط الصفحة هذا |
@@ -9348,6 +9389,24 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `GST_(7%)` | ضريبة السلع والخدمات (7%) |
 | `resources/lang/sa/new-messages.php` | `Leave_blank_to_keep_current_secret` | اتركه فارغًا للإبقاء على المفتاح الحالي |
 | `resources/lang/sa/new-messages.php` | `Enter_Zender_API_secret` | أدخل مفتاح Zender السري |
+| `resources/lang/sa/new-messages.php` | `a_row_is_swiped_on_a_phone_so_it_has_no_arrows` | يُسحب الصف بالإصبع في الجوال، فلا أسهم له |
+| `resources/lang/sa/new-messages.php` | `rail_looks_the_same_as_grid_in_the_app_which_shows_the_tiles_in_a_swiped_row_already` | التطبيق يعرض البطاقات في صف يُسحب أصلًا، فيتساوى فيه الشريط والشبكة |
+| `resources/lang/sa/new-messages.php` | `the_app_keeps_the_pictures_of_a_row_at_one_height_so_auto_is_not_drawn_there` | يُبقي التطبيق صور الصف بارتفاع واحد، فلا تظهر فيه النسبة التلقائية |
+| `resources/lang/sa/new-messages.php` | `the_app_arranges_the_tiles_for_a_phone_even_when_this_is_on` | يرتّب التطبيق البطاقات بما يناسب الجوال حتى مع تفعيل هذا الخيار |
+| `resources/lang/sa/new-messages.php` | `the_picture_stands_still_in_the_app` | تبقى الصورة ثابتة في التطبيق |
+| `resources/lang/sa/new-messages.php` | `the_slideshow_reaches_both_edges_of_a_phone_whatever_is_chosen` | يمتد عرض الشرائح في التطبيق إلى حافتي الجوال أيًّا كان الاختيار |
+| `resources/lang/sa/new-messages.php` | `story_looks_the_same_as_the_first_style_in_the_app` | يظهر نمط القصص في التطبيق مثل النمط الأول |
+| `resources/lang/sa/new-messages.php` | `the_app_shows_the_price_of_each_product_and_no_discount` | يعرض التطبيق سعر كل منتج دون خصم على الباقة |
+| `resources/lang/sa/new-messages.php` | `each_product_of_the_set_has_its_own_button_in_the_app` | لكل منتج في الباقة زره الخاص في التطبيق |
+| `resources/lang/sa/new-messages.php` | `whoever_is_in_the_app_has_nothing_to_scan` | من يستخدم التطبيق لا يحتاج إلى مسح رمز |
+| `resources/lang/sa/new-messages.php` | `the_app_keeps_the_text_in_one_column` | يعرض التطبيق النص في عمود واحد |
+| `resources/lang/sa/new-messages.php` | `the_app_keeps_words_off_the_edge_of_a_phone_so_full_is_not_drawn_there` | يُبعد التطبيق النص عن حافة الجوال، فلا يظهر فيه العرض الكامل |
+| `resources/lang/sa/new-messages.php` | `the_app_leaves_only_the_height_that_was_chosen` | يترك التطبيق الارتفاع المختار فقط |
+| `resources/lang/sa/new-messages.php` | `this_changes_only_the_price_written_here_the_basket_charges_each_product_at_its_own_price` | يغيّر هذا السعر المكتوب هنا فقط، أما السلة فتحسب كل منتج بسعره. |
+| `resources/lang/sa/new-messages.php` | `the_price_of_this_set_is_lower_than_what_the_basket_charges` | السعر المكتوب على هذه الباقة أقل مما تحسبه السلة |
+| `resources/lang/sa/new-messages.php` | `set_its_discount_to_zero_or_give_the_products_that_discount_themselves` | اجعل خصمها صفرًا، أو ضع الخصم نفسه على المنتجات |
+| `resources/lang/sa/new-messages.php` | `the_app_writes_on_a_pane_in_the_ink_that_reads_best_on_it` | يكتب التطبيق النص على لوح باللون الأوضح قراءةً عليه |
+| `resources/lang/sa/new-messages.php` | `the_app_writes_the_words_under_the_picture` | يكتب التطبيق النص تحت الصورة |
 
 ### Outside the translation files (264)
 
