@@ -16,6 +16,7 @@ body.lk .ml-sections {
   .ml-strip:is(.is-placed-start, .is-placed-end) { justify-content: flex-start; text-align: start; .ml-strip__body { align-items: flex-start; width: min(620px, 100%); padding-inline: clamp(22px, 5vw, 72px); h3 { font-size: clamp(1.8rem, 1.2rem + 2.6vw, 3.4rem); line-height: 1.15; } p { font-size: calc(17px * var(--lk-scale, 1)); line-height: 1.7; } } &::after { --lk-from: 90deg; content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(var(--lk-from), rgb(4 35 26 / .78), rgb(4 35 26 / .5) 40%, rgb(4 35 26 / 0) 72%); [dir="rtl"] & { --lk-from: 270deg; } } }
   .ml-strip.is-placed-end { justify-content: flex-end; &::after { --lk-from: 270deg; [dir="rtl"] & { --lk-from: 90deg; } } }
   @media (max-width: 767.98px) { .ml-strip:is(.is-placed-start, .is-placed-end) { align-items: flex-end; .ml-strip__body { padding-block: 26px; } &::after { background: linear-gradient(0deg, rgb(4 35 26 / .86), rgb(4 35 26 / .5) 38%, rgb(4 35 26 / 0) 70%); } } }
+  :is(.ml-price-tile, .ml-flash) { --ml-grad: linear-gradient(120deg, #053522, #1E5B4C); }
   .ml-price-tile { --ml-veil-from: rgb(4 35 26 / .72); --ml-veil-to: rgb(4 35 26 / .4); }
   :is(.ml-getapp, .ml-flash, .ml-dotd__copy) { color: #FFFDF7; > :is(h2, h3), .ml-flash__copy :is(h3, p), .ml-getapp__copy :is(h3, p) { color: #FFFDF7; } .ml-eyebrow { color: inherit; opacity: .85; } }
   :is(.ml-getapp, .ml-flash, .ml-dotd__copy, .ml-tile__body, .ml-strip__body) .ml-btn { border-color: #FFFDF7; background: #FFFDF7; color: #053522; &:hover { background: #F0E9DA; color: #053522; } }
@@ -150,8 +151,8 @@ body.lk .lk-ticker {
 }
 @keyframes lk-runs { to { transform: translateX(-100%); } } @keyframes lk-runs-rtl { to { transform: translateX(100%); } }
 html[dir="rtl"] body.lk .lk-ticker ul { animation-name: lk-runs-rtl; }
-html[data-lk-motion="off"] body.lk .lk-ticker { overflow-x: auto; ul { animation: none; } ul[aria-hidden] { display: none; } }
-@media (prefers-reduced-motion: reduce) { body.lk .lk-ticker { overflow-x: auto; ul { animation: none; } ul[aria-hidden] { display: none; } } }
+html[data-lk-motion="off"] body.lk .lk-ticker { ul { flex: 1; flex-wrap: wrap; justify-content: center; row-gap: 6px; animation: none; white-space: normal; } ul[aria-hidden] { display: none; } }
+@media (prefers-reduced-motion: reduce) { body.lk .lk-ticker { ul { flex: 1; flex-wrap: wrap; justify-content: center; row-gap: 6px; animation: none; white-space: normal; } ul[aria-hidden] { display: none; } } }
 
 // ---- a story and its products ----
 body.lk .lk-edit {

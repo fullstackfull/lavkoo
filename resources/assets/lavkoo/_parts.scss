@@ -79,7 +79,7 @@ body.lk[data-lk-product-card="framed"] :is(.ml-card, .product-single-hover) { bo
 
 // ---- home sections -----------------------------------------------------------------------------------------------------------------------------------------
 @mixin section-colours {
-  --ml-primary: var(--lk-primary); --ml-secondary: var(--lk-accent); --ml-grad: linear-gradient(120deg, var(--lk-primary), color-mix(in srgb, var(--lk-primary) 72%, #1E5B4C)); --ml-dark: linear-gradient(140deg, #053522, #0B2E22);
+  --ml-primary: var(--lk-primary); --ml-secondary: var(--lk-accent); --ml-on-grad: var(--lk-on-primary); --ml-grad: linear-gradient(120deg, var(--lk-primary), color-mix(in srgb, var(--lk-primary) 72%, #1E5B4C)); --ml-dark: linear-gradient(140deg, #053522, #0B2E22);
   --ml-ink: var(--lk-text); --ml-ink2: var(--lk-text); --ml-muted: var(--lk-muted-text); --ml-line: var(--lk-border); --ml-sand: var(--lk-surface-alt); --ml-paper: var(--lk-surface); --ml-gold-soft: var(--lk-accent);
   --ml-serif: var(--lk-font); --ml-shadow: var(--lk-shadow-1); --ml-shadow-lg: var(--lk-shadow-2); --ml-glow: var(--lk-shadow-1); --ml-ease: var(--lk-ease); --ml-spring: var(--lk-ease);
 }
@@ -158,7 +158,7 @@ body.lk .ml-news--split { grid-template: "title form" auto "words form" auto / m
   @media (max-width: 760px) { grid-template: "title" "words" "form" / minmax(0, 1fr); text-align: center; .ml-news-form { margin: 16px auto 0; } } }
 body.lk:has(.tbs-newsletter) :has(> .k-foot__news) { display: none; }
 html[data-lk-mode="dark"] body.lk .ml-news { background-image: url("../scene/dark-wide.webp"); color: #F7F4EA; :is(h3, p) { color: #F7F4EA; } }
-body.lk .ml-news-form { gap: 8px; input { min-height: 50px; border: var(--lk-hairline); border-radius: var(--lk-r-button); background: var(--lk-surface); color: var(--lk-text); &::placeholder { color: var(--lk-muted-text); opacity: 1; } } }
+body.lk .ml-news-form { gap: 8px; button { flex: none; width: auto; white-space: nowrap; } input { min-width: 0; min-height: 50px; border: var(--lk-hairline); border-radius: var(--lk-r-button); background: var(--lk-surface); color: var(--lk-text); &::placeholder { color: var(--lk-muted-text); opacity: 1; } } }
 
 @media (max-width: 767.98px) {
   body.lk .ml-sections .ml-rail .ml-card { width: 214px; min-width: 214px; }

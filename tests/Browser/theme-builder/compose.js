@@ -100,7 +100,8 @@ async function fillIn(wanted) {
     const opened = await signIn({ viewport: { width: 1440, height: 900 }, ...film });
     page = opened.page;
     const errors = [];
-    page.on('pageerror', (error) => errors.push(error.message));
+    /* The preview is drawn again while the one before it is still coming in. */
+    page.on('pageerror', (error) => /Transition was skipped/.test(error.message) || errors.push(error.message));
     /* A new order of the test shop asks for attention wherever the admin is. */
     await page.addLocatorHandler(page.locator('#popup-modal.show'), (box) => box.locator('button, a').first().click());
     const began = Date.now();

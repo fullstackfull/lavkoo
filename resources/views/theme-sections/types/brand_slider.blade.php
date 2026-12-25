@@ -44,7 +44,7 @@
         <div class="ml-marquee ml-reveal">
             <div class="ml-marquee__track">
                 @foreach ($brands->concat($brands) as $brand)
-                    <a href="{{ $brandUrl($brand) }}" class="ml-brand" aria-hidden="{{ $loop->index >= $brands->count() ? 'true' : 'false' }}">
+                    <a href="{{ $brandUrl($brand) }}" class="ml-brand" @if ($loop->index >= $brands->count()) aria-hidden="true" tabindex="-1" @endif>
                         <img src="{{ getStorageImages(path: $brand->image_full_url, type: 'brand') }}" alt="{{ $brand->name }}" loading="lazy">
                     </a>
                 @endforeach
