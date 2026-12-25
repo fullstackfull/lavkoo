@@ -191,7 +191,7 @@ body.lk .lk-chat__back { display: none; }
 body.lk .wallet-card-bg { right: auto; inset-inline-end: 12px; width: 46%; object-position: right bottom; }
 [dir="rtl"] body.lk .wallet-card-bg, body.lk[dir="rtl"] .wallet-card-bg { object-position: left bottom; }
 body.lk .__customer-sidebar > .border-bottom:last-child, body.lk .__customer-sidebar .border-bottom:not(:has(~ *)) { display: none; }
-@media (max-width: 991.98px) { body.lk:has(.lk-chat.is-reading) .floating-btn-grp { position: absolute; inset: 74px auto auto 70px; }  }
+@media (max-width: 991.98px) { body.lk:has(.lk-chat.is-reading) .floating-btn-grp { position: absolute; inset: 100px auto auto 66px; }  }
 body.lk .iti input.iti__tel-input { padding-right: 16px !important; }
 
 // ---- a forgotten password: the same sheet as coming in ---------------------------------------------------------------------------------------------------
