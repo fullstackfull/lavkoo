@@ -6,7 +6,6 @@ use App\Models\Theme;
 use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
-use App\Services\Theme\Experience\ExperienceContract;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -33,7 +32,7 @@ trait DressesTheWorldOfTheCustomerApp
 
         $theme = Theme::query()->where('storefront_country', $market)->firstOrFail();
         $version = ThemeVersion::query()->where('theme_id', $theme->id)->firstOrFail();
-        $version->update(['settings' => ['experience' => ['engine' => ExperienceContract::ENGINE_SIGNATURE, 'preset' => $preset, 'motion' => ['celebration' => true]]]]);
+        $version->update(['settings' => ['experience' => ['engine' => 'signature', 'preset' => $preset, 'motion' => ['celebration' => true]]]]);
 
         $slide = static fn (string $picture, string $title, string $subtitle): array => [
             'image' => "/storage/banner/{$picture}.png", 'eyebrow' => 'لافكو', 'title' => $title, 'subtitle' => $subtitle, 'link' => '/products', 'button_text' => 'تسوّق الآن',
