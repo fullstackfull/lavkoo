@@ -26,7 +26,7 @@ final class ExperienceContract
     /** The values of a group that only one surface draws; everything else reaches both. */
     public const WEB_ONLY = [
         'layout' => ['container_width', 'columns_desktop', 'columns_tablet', 'section_spacing'],
-        'components' => ['footer'],
+        'components' => ['footer', 'search', 'departments'],
         'glass' => ['chips', 'drawer'],
     ];
 
@@ -133,6 +133,8 @@ final class ExperienceContract
             ],
             'components' => [
                 'header' => self::choice('capsule', ['capsule', 'bar', 'centered']),
+                'search' => self::choice('field', ['field', 'own_line', 'round']),
+                'departments' => self::choice('shelf', ['shelf', 'pictures', 'columns']),
                 'hero' => self::choice('stage', ['stage', 'editorial', 'immersive']),
                 'product_card' => self::choice('signature', ['signature', 'minimal', 'framed']),
                 'category' => self::choice('tiles', ['tiles', 'circles', 'pills']),

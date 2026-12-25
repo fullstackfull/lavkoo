@@ -1927,4 +1927,12 @@ return [
 	'go_back_to_the_original_picture' => 'Go back to the original picture',
 	'this_picture_was_cropped_from_another_one_that_is_still_kept' => 'This picture was cropped from another one, which is still kept',
 	'the_original_of_a_cropped_picture_is_kept' => 'A cropped picture was made from this one, so it is kept. Delete the cropped one first',
+	'look_search' => 'खोज',
+	'look_departments' => 'विभाग मेनू',
+	'look_option_field' => 'बार में फ़ील्ड',
+	'look_option_own_line' => 'अपनी अलग पंक्ति',
+	'look_option_round' => 'खोलने वाला बटन',
+	'look_option_shelf' => 'छोटी तस्वीरें और उप-विभाग',
+	'look_option_pictures' => 'बड़ी तस्वीरें',
+	'look_option_columns' => 'नामों के स्तंभ',
 ];

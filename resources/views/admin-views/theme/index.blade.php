@@ -125,8 +125,8 @@
                                                 <div class="mt-2 small text-muted">
                                                     <strong>{{ translate('publishing_this_draft_as_it_is') }}:</strong>
                                                     <ul class="mb-0 ps-3">
-                                                        @foreach($findings['warnings'] as $finding)
-                                                            <li>@if($finding['label'] !== 'home'){{ translate($finding['label']) }} — @endif{{ translate($finding['reason_key']) }}.</li>
+                                                        @foreach(collect($findings['warnings'])->groupBy(fn (array $finding) => $finding['label'] . '|' . $finding['reason_key']) as $alike)
+                                                            <li>@if($alike[0]['label'] !== 'home'){{ translate($alike[0]['label']) }} — @endif{{ translate($alike[0]['reason_key']) }}{{ count($alike) > 1 ? ' ×' . count($alike) : '' }}.</li>
                                                         @endforeach
                                                     </ul>
                                                 </div>

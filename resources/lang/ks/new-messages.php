@@ -4206,4 +4206,12 @@ return [
 	'go_back_to_the_original_picture' => 'العودة إلى الصورة الأصلية',
 	'this_picture_was_cropped_from_another_one_that_is_still_kept' => 'هذه الصورة مقصوصة من صورة أخرى ما زالت محفوظة',
 	'the_original_of_a_cropped_picture_is_kept' => 'هذه الصورة هي أصل صورة مقصوصة، لذلك يُحتفظ بها. احذف الصورة المقصوصة أولًا',
+	'look_search' => 'شكل البحث',
+	'look_departments' => 'قائمة الأقسام',
+	'look_option_field' => 'حقل في الشريط',
+	'look_option_own_line' => 'سطر مستقل',
+	'look_option_round' => 'زر يفتح البحث',
+	'look_option_shelf' => 'صور صغيرة مع الفروع',
+	'look_option_pictures' => 'صور كبيرة',
+	'look_option_columns' => 'أعمدة بالأسماء فقط',
 ];

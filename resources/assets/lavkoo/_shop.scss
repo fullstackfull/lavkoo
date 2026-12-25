@@ -50,6 +50,48 @@
   }
 }
 
+// Two more ways to show the departments: pictures that lead, or names alone
+@media (min-width: 992px) {
+  body.lk[data-lk-departments="pictures"] .category-menu-wrap .category-menu {
+    display: flex; flex-flow: row wrap; justify-content: center; gap: 14px;
+    > li:not(:last-child) { flex: 1 1 145px; max-width: 230px; padding: 0 0 12px !important; overflow: hidden; border: var(--lk-hairline); text-align: center; }
+    > li:not(:last-child) > a { display: block; padding: 0; > span { flex-direction: column; gap: 10px !important; } img { width: 100%; height: auto; padding: 0; border-radius: 0 !important; object-fit: cover; } }
+    > li:last-child { flex: 1 0 100%; }
+    .mega_menu { justify-content: center; margin: 4px 10px 0; }
+  }
+  body.lk[data-lk-departments="columns"] .category-menu-wrap .category-menu {
+    display: block; columns: 4 200px; column-gap: 28px;
+    > li { break-inside: avoid; padding: 10px 12px !important; }
+    > li > a { min-height: 40px; border-bottom: 1px solid var(--lk-border); border-radius: 0; img { display: none; } }
+    > li:last-child { column-span: all; > a { border: 0; } }
+    .mega_menu { flex-direction: column; margin: 8px 0 0; }
+  }
+}
+
+// Where a customer looks for something: in the bar, on a line of its own, or behind a round button. These outweigh the places the bars above give the field.
+@mixin search-field { .navbar-sticky .search-form-mobile { grid-column: 1 / -1 !important; max-width: none !important; @content; } .navbar-sticky .navbar-toolbar { margin-inline-start: auto !important; } }
+body.lk[data-lk-search="own_line"] {
+  .open-search-form-mobile, .close-search-form-mobile { display: none !important; }
+  .navbar-sticky { flex-wrap: wrap; padding-top: 8px; }
+  .navbar-sticky > .navbar:first-of-type > .container { flex-wrap: wrap; }
+  @include search-field {
+    order: 9 !important; position: relative !important; inset: auto; z-index: 2; flex: 1 0 100% !important; grid-row: 2 !important; width: 100%; margin: 4px 0 12px !important; padding: 0; background: none !important; box-shadow: none; visibility: visible; transform: none;
+    .search_form { width: min(860px, 100%); margin-inline: auto; } .search_button { display: grid !important; place-items: center; }
+  }
+}
+@media (min-width: 992px) {
+  body.lk[data-lk-search="round"] {
+    .open-search-form-mobile { display: block !important; }
+    .close-search-form-mobile { display: block !important; min-width: 64px; min-height: 44px; }
+    .search_button { inset-inline: auto 76px !important; }
+    @include search-field {
+      position: absolute !important; inset: calc(100% + 10px) 0 auto; z-index: 5; grid-row: 1 !important; width: 100%; margin: 0 !important; padding: 18px 22px; border: var(--lk-hairline); border-radius: var(--lk-r-glass); background: var(--lk-surface) !important; box-shadow: var(--lk-shadow-2);
+      visibility: hidden; opacity: 0; transform: translateY(-8px); transition: opacity var(--lk-swift) var(--lk-ease), transform var(--lk-swift) var(--lk-ease), visibility 0s var(--lk-swift);
+      &.active { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+    }
+  }
+}
+
 // ---- the picture of a product fills its card, and the way in stands on the edge between the two -------------------------------------------------------------
 body.lk:not([data-lk-product-card="framed"]) {
   .product-single-hover { padding: 0; }

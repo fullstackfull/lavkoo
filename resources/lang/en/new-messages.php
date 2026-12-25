@@ -13168,4 +13168,12 @@ return [
 	'go_back_to_the_original_picture' => 'Go back to the original picture',
 	'this_picture_was_cropped_from_another_one_that_is_still_kept' => 'This picture was cropped from another one, which is still kept',
 	'the_original_of_a_cropped_picture_is_kept' => 'A cropped picture was made from this one, so it is kept. Delete the cropped one first',
+	'look_search' => 'Search',
+	'look_departments' => 'Departments menu',
+	'look_option_field' => 'Field in the bar',
+	'look_option_own_line' => 'A line of its own',
+	'look_option_round' => 'A button that opens it',
+	'look_option_shelf' => 'Small pictures with what is inside',
+	'look_option_pictures' => 'Large pictures',
+	'look_option_columns' => 'Columns of names',
 ];

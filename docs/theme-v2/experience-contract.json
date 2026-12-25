@@ -18,7 +18,9 @@
             "section_spacing"
         ],
         "components": [
-            "footer"
+            "footer",
+            "search",
+            "departments"
         ],
         "glass": [
             "chips",
@@ -632,6 +634,24 @@
                     "capsule",
                     "bar",
                     "centered"
+                ]
+            },
+            "search": {
+                "type": "select",
+                "default": "field",
+                "options": [
+                    "field",
+                    "own_line",
+                    "round"
+                ]
+            },
+            "departments": {
+                "type": "select",
+                "default": "shelf",
+                "options": [
+                    "shelf",
+                    "pictures",
+                    "columns"
                 ]
             },
             "hero": {

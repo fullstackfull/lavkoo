@@ -234,7 +234,7 @@ class StorefrontThemeAppCompatibilityTest extends TestCase
 
         $lines = array_map(fn (DOMNode $item): string => $this->textOf(node: $item), iterator_to_array($xpath->query('//li')));
         $counted = array_count_values($lines);
-        $this->assertSame(2, $counted[translate('Recently_Viewed') . ' — ' . translate(self::WHY_RECENTLY_VIEWED) . '.'] ?? 0, 'one line for each of the two sections');
+        $this->assertSame(1, $counted[translate('Recently_Viewed') . ' — ' . translate(self::WHY_RECENTLY_VIEWED) . ' ×2.'] ?? 0, 'one line that counts the two sections');
         $this->assertSame(1, $counted[translate('newsletter') . ' — ' . translate(self::WHY_NEWSLETTER) . '.'] ?? 0);
     }
 

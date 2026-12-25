@@ -10138,4 +10138,12 @@ ____________________________________________________on_search_engines_and_see_th
 	'go_back_to_the_original_picture' => 'العودة إلى الصورة الأصلية',
 	'this_picture_was_cropped_from_another_one_that_is_still_kept' => 'هذه الصورة مقصوصة من صورة أخرى ما زالت محفوظة',
 	'the_original_of_a_cropped_picture_is_kept' => 'هذه الصورة هي أصل صورة مقصوصة، لذلك يُحتفظ بها. احذف الصورة المقصوصة أولًا',
+	'look_search' => 'Look search',
+	'look_departments' => 'Look departments',
+	'look_option_field' => 'Look option field',
+	'look_option_round' => 'Look option round',
+	'look_option_shelf' => 'Look option shelf',
+	'look_option_pictures' => 'Look option pictures',
+	'look_option_columns' => 'Look option columns',
+	'look_option_own_line' => 'سطر مستقل',
 ];
