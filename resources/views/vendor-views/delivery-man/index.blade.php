@@ -9,7 +9,7 @@
                 {{translate('add_new_deliveryman')}}
             </h1>
         </div>
-        <form action="{{route('vendor.delivery-man.index')}}" method="post" enctype="multipart/form-data" id="add-delivery-man-form" class="form-advance-validation form-advance-inputs-validation form-advance-file-validation" novalidate="novalidate">
+        <form action="{{route('vendor.delivery-man.index')}}" method="post" enctype="multipart/form-data" id="add-delivery-man-form" class="k-two-parts form-advance-validation form-advance-inputs-validation form-advance-file-validation" novalidate="novalidate">
             @csrf
             <div class="card mb-3">
                 <div class="card-body">

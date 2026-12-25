@@ -21,7 +21,9 @@
             </div>
         </div>
 
-        <form action="{{ config('app.mode') != 'demo' ? route('admin.third-party.delivery-syria') : 'javascript:' }}"
+        <div class="k-editor">
+        <x-k.contents of="delivery-settings-form" />
+        <form id="delivery-settings-form" action="{{ config('app.mode') != 'demo' ? route('admin.third-party.delivery-syria') : 'javascript:' }}"
               method="POST">
             @csrf
 
@@ -161,6 +163,7 @@
                 </div>
             </div>
         </form>
+        </div>
 
         {{-- Inbound webhook endpoint --}}
         <div class="card mb-3">

@@ -13,8 +13,8 @@
             </p>
         </div>
 
-        <div class="row g-3">
-            <div class="col-lg-4">
+        <div class="k-desk">
+            <div class="k-desk__make">
                 <div class="card">
                     <div class="card-body">
                         <form action="{{ route('admin.attribute.option-values.store', ['attribute' => $attribute->id]) }}" method="post">
@@ -48,7 +48,7 @@
                 </div>
             </div>
 
-            <div class="col-lg-8">
+            <div class="k-desk__list">
                 <div class="card">
                     <div class="card-body">
                         <div class="table-responsive">

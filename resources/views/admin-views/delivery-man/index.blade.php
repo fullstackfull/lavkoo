@@ -12,7 +12,7 @@
 
         <div class="row">
             <div class="col-12">
-                <form action="{{route('admin.delivery-man.add') }}" method="post" enctype="multipart/form-data" id="add-delivery-man-form" class="form-advance-validation form-advance-file-validation" novalidate="novalidate">
+                <form action="{{route('admin.delivery-man.add') }}" method="post" enctype="multipart/form-data" id="add-delivery-man-form" class="k-two-parts form-advance-validation form-advance-file-validation" novalidate="novalidate">
                     @csrf
                     <div class="card">
                         <div class="card-body">

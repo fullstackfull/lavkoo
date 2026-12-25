@@ -10,7 +10,7 @@
     </div>
 
     <form action="{{route('admin.employee.update',[$employee['id']])}}" method="post" enctype="multipart/form-data"
-            class="text-start form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
+            class="k-two-parts text-start form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
         @csrf
         <div class="card">
             <div class="card-body">

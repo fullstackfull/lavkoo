@@ -6,13 +6,6 @@
     @php
         use App\Utils\OrderManager;
 
-        $statusHeading = match ($status) {
-            'processing' => translate('packaging_Orders'),
-            'failed'     => translate('failed_to_Deliver_Orders'),
-            'all'        => translate('all_Orders'),
-            default      => translate(str_replace('_', ' ', $status)) . ' ' . translate('Orders'),
-        };
-
         // Everything the export link and the pagination have to carry so a filtered
         // view exports and paginates the same rows it is showing.
         $currentFilters = [
@@ -63,7 +56,7 @@
     @endphp
 
     <div class="content container-fluid">
-        <x-k.page-header :title="$statusHeading">
+        <x-k.page-header :title="translate('orders_list_' . $status)">
             <x-slot:actions>
                 <x-k.button variant="secondary" icon="download"
                             :href="route('admin.orders.export-excel', ['status' => $status] + $currentFilters)">

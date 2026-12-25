@@ -28,240 +28,245 @@
             </div>
         </div>
 
-        <div class="card mb-3">
-            <div class="card-body">
-                <div class="mb-3 mb-sm-20">
-                    <h3>{{ translate('Add_New_Language') }}</h3>
-                    <p class="mb-0 fs-12">
-                        {{ translate('set_up_new_languages_in_your_system.') . ' ' . translate('to_make_the_order_from_versatile_customers_on_your_website_and_apps.') }}
-                    </p>
-                </div>
+        <div class="k-desk">
+            <div class="k-desk__make">
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="mb-3 mb-sm-20">
+                            <h3>{{ translate('Add_New_Language') }}</h3>
+                            <p class="mb-0 fs-12">
+                                {{ translate('set_up_new_languages_in_your_system.') . ' ' . translate('to_make_the_order_from_versatile_customers_on_your_website_and_apps.') }}
+                            </p>
+                        </div>
 
-                <form action="{{ route('admin.system-setup.language.add-new') }}" method="post" class="form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
-                    @csrf
-                    <div class="mb-3 mb-sm-20">
-                        <div class="p-12 p-sm-20 bg-section rounded">
-                            <div class="row g-4">
-                                <div class="col-xl-4 col-md-6">
-                                    <div class="form-group">
-                                        <label class="form-label" for="">
-                                            {{ translate('Language') }}
-                                        </label>
-                                        <input type="text" name="name" class="form-control"
-                                               data-required-msg="{{ translate('Language_field_is_required') }}"
-                                               placeholder="{{ translate('language_name') }}" required>
-                                        <input name="type" value="add" hidden>
-                                    </div>
-                                </div>
-
-                                <div class="col-xl-4 col-md-6">
-                                    <div class="form-group">
-                                        <label class="form-label" for="">
-                                            {{ translate('country_code') }}
-                                        </label>
-                                        <select name="code" class="custom-select image-var-select"
-                                                data-placeholder="Select from dropdown" data-required-msg="{{ translate('country_code_is_required') }}" required>
-                                            <option></option>
-                                            @foreach($languageLocaleList as $languageLocale)
-                                                @if($languageLocale['locale'] !='en')
-                                                    <option value="{{ strtolower($languageLocale['locale']) }}"
-                                                        data-image-url="{{ $languageLocale['flag'] }}">
-                                                        {{ ucwords($languageLocale['name']) }}
-                                                        @if(isset($languageLocale['script']))
-                                                            - {{ $languageLocale['script'] }}
-                                                        @endif
-                                                    </option>
-                                                @endif
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="col-xl-4 col-md-6">
-                                    <div class="form-group">
-                                        <label class="form-label" for="">
-                                            {{ translate('Direction') }}
-                                        </label>
-                                        <div
-                                            class="min-h-40 d-flex align-items-center gap-3 gap-lg-5 border rounded mb-2 px-3 py-1 bg-white">
-                                            <div class="form-check d-flex gap-1">
-                                                <input class="form-check-input radio--input" type="radio"
-                                                       name="direction" id="direction_left"
-                                                       value="ltr" checked>
-                                                <label class="form-check-label" for="direction_left">
-                                                    {{ translate('Left_to_Right') }}
+                        <form action="{{ route('admin.system-setup.language.add-new') }}" method="post" class="form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
+                            @csrf
+                            <div class="mb-3 mb-sm-20">
+                                <div class="p-12 p-sm-20 bg-section rounded">
+                                    <div class="row g-4">
+                                        <div class="col-xl-4 col-md-6">
+                                            <div class="form-group">
+                                                <label class="form-label" for="">
+                                                    {{ translate('Language') }}
                                                 </label>
+                                                <input type="text" name="name" class="form-control"
+                                                       data-required-msg="{{ translate('Language_field_is_required') }}"
+                                                       placeholder="{{ translate('language_name') }}" required>
+                                                <input name="type" value="add" hidden>
                                             </div>
-                                            <div class="form-check d-flex gap-1">
-                                                <input class="form-check-input radio--input" type="radio"
-                                                       name="direction" id="direction_right"
-                                                       value="rtl">
-                                                <label class="form-check-label" for="direction_right">
-                                                    {{ translate('Right_to_Left') }}
-                                                </label>
+                                        </div>
 
+                                        <div class="col-xl-4 col-md-6">
+                                            <div class="form-group">
+                                                <label class="form-label" for="">
+                                                    {{ translate('country_code') }}
+                                                </label>
+                                                <select name="code" class="custom-select image-var-select"
+                                                        data-placeholder="Select from dropdown" data-required-msg="{{ translate('country_code_is_required') }}" required>
+                                                    <option></option>
+                                                    @foreach($languageLocaleList as $languageLocale)
+                                                        @if($languageLocale['locale'] !='en')
+                                                            <option value="{{ strtolower($languageLocale['locale']) }}"
+                                                                data-image-url="{{ $languageLocale['flag'] }}">
+                                                                {{ ucwords($languageLocale['name']) }}
+                                                                @if(isset($languageLocale['script']))
+                                                                    - {{ $languageLocale['script'] }}
+                                                                @endif
+                                                            </option>
+                                                        @endif
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-xl-4 col-md-6">
+                                            <div class="form-group">
+                                                <label class="form-label" for="">
+                                                    {{ translate('Direction') }}
+                                                </label>
+                                                <div
+                                                    class="min-h-40 d-flex align-items-center gap-3 gap-lg-5 border rounded mb-2 px-3 py-1 bg-white">
+                                                    <div class="form-check d-flex gap-1">
+                                                        <input class="form-check-input radio--input" type="radio"
+                                                               name="direction" id="direction_left"
+                                                               value="ltr" checked>
+                                                        <label class="form-check-label" for="direction_left">
+                                                            {{ translate('Left_to_Right') }}
+                                                        </label>
+                                                    </div>
+                                                    <div class="form-check d-flex gap-1">
+                                                        <input class="form-check-input radio--input" type="radio"
+                                                               name="direction" id="direction_right"
+                                                               value="rtl">
+                                                        <label class="form-check-label" for="direction_right">
+                                                            {{ translate('Right_to_Left') }}
+                                                        </label>
+
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    </div>
 
-                    <div class="d-flex justify-content-end flex-wrap gap-3 mt-4">
-                        <button type="reset"
-                                class="btn btn-secondary px-3 px-sm-4 w-120">{{ translate('reset') }}</button>
-                        <button type="submit" class="btn btn-primary px-3 px-sm-4">
-                            {{ translate('submit') }}
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-body">
-                <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
-                    <h3 class="mb-0">
-                        {{ translate('language_list') }}
-                    </h3>
-
-                    <div class="d-flex gap-10 justify-content-sm-end">
-                        <form action="{{ route('admin.system-setup.language.index') }}" method="get">
-                            <div class="form-group">
-                                <div class="input-group">
-                                    <input type="search" class="form-control" name="search"
-                                           value="{{ requestString('search') }}"
-                                           placeholder="{{ translate('Search_Language') }}">
-                                    <div class="input-group-append search-submit">
-                                        <button type="submit">
-                                            <i class="fi fi-rr-search"></i>
-                                        </button>
-                                    </div>
-                                </div>
+                            <div class="d-flex justify-content-end flex-wrap gap-3 mt-4">
+                                <button type="reset"
+                                        class="btn btn-secondary px-3 px-sm-4 w-120">{{ translate('reset') }}</button>
+                                <button type="submit" class="btn btn-primary px-3 px-sm-4">
+                                    {{ translate('submit') }}
+                                </button>
                             </div>
                         </form>
                     </div>
                 </div>
+            </div>
+            <div class="k-desk__list">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+                            <h3 class="mb-0">
+                                {{ translate('language_list') }}
+                            </h3>
 
-                <div class="table-responsive pb-3">
-                    <table
-                        class="k-table">
-                        <thead>
-                        <tr>
-                            <th>{{ translate('SL') }}</th>
-                            <th>{{ translate('language') }}</th>
-                            <th>{{ translate('code') }}</th>
-                            <th class="text-center">{{ translate('status') }}</th>
-                            <th class="text-center">{{ translate('action') }}</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        @foreach($languageList as $key => $language)
-                            <tr>
-                                <td>{{ $key+1 }}</td>
-                                <td>
-                                    <div class="d-flex align-items-center gap-2 text-capitalize">
-                                        {{ $language['name'] }} ({{ $language['direction'] ?? 'ltr' }})
-                                        @if (array_key_exists('default', $language) && $language['default'])
-                                            <span class="badge text-bg-info badge-info badge-sm">
-                                                {{ translate('default') }}
-                                            </span>
-                                        @endif
-                                    </div>
-                                </td>
-                                <td>{{ $language['code'] }}</td>
-                                <td>
-                                    @if (array_key_exists('default', $language) && $language['default'])
-                                        <label class="switcher mx-auto" id="default-language-status-alert"
-                                               data-text="{{ translate('default_language_can_not_be_deactivate').'!' }}">
-                                            <input type="checkbox" class="switcher_input" checked disabled>
-                                            <span class="switcher_control"></span>
-                                        </label>
-                                    @else
-                                        <form action="{{ route('admin.system-setup.language.update-status') }}"
-                                              method="post" id="language-id-{{ $language['id'] }}-form" class="no-reload-form">
-                                            @csrf
-                                            <input type="hidden" name="code" value="{{ $language['code'] }}">
-                                            <label class="switcher mx-auto" for="language-status-{{ $language['id'] }}">
-                                                <input
-                                                    class="switcher_input custom-modal-plugin"
-                                                    type="checkbox" value="1" name="status"
-                                                    id="language-status-{{ $language['id'] }}"
-                                                    {{ $language['status'] == 1 ? 'checked' : ' '}}
-                                                    data-modal-type="input-change-form"
-                                                    data-modal-form="#language-id-{{ $language['id'] }}-form"
-                                                    data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/language-on.png') }}"
-                                                    data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/language-off.png') }}"
-                                                    data-on-title="{{ translate('want_to_Turn_ON_Language_Status').'?'}}"
-                                                    data-off-title="{{ translate('want_to_Turn_OFF_Language_Status').'?'}}"
-                                                    data-on-message="<p>{{ translate('if_enabled_this_language_will_be_available_throughout_the_entire_system') }}</p>"
-                                                    data-off-message="<p>{{ translate('if_disabled_this_language_will_be_hidden_from_the_entire_system') }}</p>"
-                                                    data-on-button-text="{{ translate('turn_on') }}"
-                                                    data-off-button-text="{{ translate('turn_off') }}">
-                                                <span class="switcher_control"></span>
-                                            </label>
-                                        </form>
-                                    @endif
-                                </td>
-                                <td class="text-center">
-                                    <div class="d-flex justify-content-center gap-3">
-                                        <a class="btn btn-outline-primary btn-xs"
-                                           href="{{ route('admin.system-setup.language.translate', ['lang' => $language['code']]) }}">
-                                            <i class="fi fi-sr-language-exchange"></i>
-                                            {{ translate('View') }}
-                                        </a>
-                                        <div class="dropdown">
-                                            <button class="btn btn-outline-primary btn-outline-primary-dark icon-btn"
-                                                    data-bs-toggle="dropdown">
-                                                <i class="fi fi-sr-menu-dots-vertical"></i>
-                                            </button>
-
-                                            <div class="dropdown-menu">
-
-                                                <button class="dropdown-item d-flex align-items-center gap-2 {{ (array_key_exists('default', $language) && $language['default'] === true) ? "mark-as-default-language-alert opacity-50" : "" }}"
-                                                        @if(!(array_key_exists('default', $language) && $language['default'] === true))
-                                                            data-bs-toggle="modal"
-                                                            data-bs-target="#languageDefaultModal{{ $language['id'] }}"
-                                                        @endif
-                                                >
-                                                    <i class="fi fi-rr-check-circle mt-1"></i>
-                                                    {{ translate('Mark_As_Default') }}
+                            <div class="d-flex gap-10 justify-content-sm-end">
+                                <form action="{{ route('admin.system-setup.language.index') }}" method="get">
+                                    <div class="form-group">
+                                        <div class="input-group">
+                                            <input type="search" class="form-control" name="search"
+                                                   value="{{ requestString('search') }}"
+                                                   placeholder="{{ translate('Search_Language') }}">
+                                            <div class="input-group-append search-submit">
+                                                <button type="submit">
+                                                    <i class="fi fi-rr-search"></i>
                                                 </button>
-
-                                                @if($language['code'] != 'en')
-                                                    <a class="dropdown-item d-flex align-items-center gap-2 pointer"
-                                                       data-bs-toggle="offcanvas"
-                                                       data-bs-target="#languageEditModal{{ $language['id'] }}">
-                                                        <i class="fi fi-rr-pen-circle mt-1"></i>
-                                                        {{ translate('edit') }}
-                                                    </a>
-                                                @endif
-
-                                                @if ($language['code'] == 'en' || $language['default'] === true)
-                                                    <button class="dropdown-item d-flex align-items-center gap-2 default-language-delete-alert opacity-50" data-code="{{ $language['code'] }}">
-                                                        <i class="fi fi-rr-trash mt-1"></i>
-                                                        {{ translate('delete') }}
-                                                    </button>
-                                                @else
-                                                    <button class="dropdown-item d-flex align-items-center gap-2"
-                                                            data-bs-toggle="modal"
-                                                            data-bs-target="#languageDeleteModal{{ $language['id'] }}">
-                                                        <i class="fi fi-rr-trash mt-1"></i>
-                                                        {{ translate('delete') }}
-                                                    </button>
-                                                @endif
                                             </div>
                                         </div>
                                     </div>
-                                </td>
-                            </tr>
-                        @endforeach
-                        </tbody>
-                    </table>
-                    @if(count($languageList) == 0)
-                        @include('layouts.admin.partials._empty-state', ['text' => 'no_language_found'], ['image' => 'default'])
-                    @endif
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive pb-3">
+                            <table
+                                class="k-table">
+                                <thead>
+                                <tr>
+                                    <th>{{ translate('SL') }}</th>
+                                    <th>{{ translate('language') }}</th>
+                                    <th>{{ translate('code') }}</th>
+                                    <th class="text-center">{{ translate('status') }}</th>
+                                    <th class="text-center">{{ translate('action') }}</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                @foreach($languageList as $key => $language)
+                                    <tr>
+                                        <td>{{ $key+1 }}</td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2 text-capitalize">
+                                                {{ $language['name'] }} ({{ $language['direction'] ?? 'ltr' }})
+                                                @if (array_key_exists('default', $language) && $language['default'])
+                                                    <span class="badge text-bg-info badge-info badge-sm">
+                                                        {{ translate('default') }}
+                                                    </span>
+                                                @endif
+                                            </div>
+                                        </td>
+                                        <td>{{ $language['code'] }}</td>
+                                        <td>
+                                            @if (array_key_exists('default', $language) && $language['default'])
+                                                <label class="switcher mx-auto" id="default-language-status-alert"
+                                                       data-text="{{ translate('default_language_can_not_be_deactivate').'!' }}">
+                                                    <input type="checkbox" class="switcher_input" checked disabled>
+                                                    <span class="switcher_control"></span>
+                                                </label>
+                                            @else
+                                                <form action="{{ route('admin.system-setup.language.update-status') }}"
+                                                      method="post" id="language-id-{{ $language['id'] }}-form" class="no-reload-form">
+                                                    @csrf
+                                                    <input type="hidden" name="code" value="{{ $language['code'] }}">
+                                                    <label class="switcher mx-auto" for="language-status-{{ $language['id'] }}">
+                                                        <input
+                                                            class="switcher_input custom-modal-plugin"
+                                                            type="checkbox" value="1" name="status"
+                                                            id="language-status-{{ $language['id'] }}"
+                                                            {{ $language['status'] == 1 ? 'checked' : ' '}}
+                                                            data-modal-type="input-change-form"
+                                                            data-modal-form="#language-id-{{ $language['id'] }}-form"
+                                                            data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/language-on.png') }}"
+                                                            data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/language-off.png') }}"
+                                                            data-on-title="{{ translate('want_to_Turn_ON_Language_Status').'?'}}"
+                                                            data-off-title="{{ translate('want_to_Turn_OFF_Language_Status').'?'}}"
+                                                            data-on-message="<p>{{ translate('if_enabled_this_language_will_be_available_throughout_the_entire_system') }}</p>"
+                                                            data-off-message="<p>{{ translate('if_disabled_this_language_will_be_hidden_from_the_entire_system') }}</p>"
+                                                            data-on-button-text="{{ translate('turn_on') }}"
+                                                            data-off-button-text="{{ translate('turn_off') }}">
+                                                        <span class="switcher_control"></span>
+                                                    </label>
+                                                </form>
+                                            @endif
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="d-flex justify-content-center gap-3">
+                                                <a class="btn btn-outline-primary btn-xs"
+                                                   href="{{ route('admin.system-setup.language.translate', ['lang' => $language['code']]) }}">
+                                                    <i class="fi fi-sr-language-exchange"></i>
+                                                    {{ translate('View') }}
+                                                </a>
+                                                <div class="dropdown">
+                                                    <button class="btn btn-outline-primary btn-outline-primary-dark icon-btn"
+                                                            data-bs-toggle="dropdown">
+                                                        <i class="fi fi-sr-menu-dots-vertical"></i>
+                                                    </button>
+
+                                                    <div class="dropdown-menu">
+
+                                                        <button class="dropdown-item d-flex align-items-center gap-2 {{ (array_key_exists('default', $language) && $language['default'] === true) ? "mark-as-default-language-alert opacity-50" : "" }}"
+                                                                @if(!(array_key_exists('default', $language) && $language['default'] === true))
+                                                                    data-bs-toggle="modal"
+                                                                    data-bs-target="#languageDefaultModal{{ $language['id'] }}"
+                                                                @endif
+                                                        >
+                                                            <i class="fi fi-rr-check-circle mt-1"></i>
+                                                            {{ translate('Mark_As_Default') }}
+                                                        </button>
+
+                                                        @if($language['code'] != 'en')
+                                                            <a class="dropdown-item d-flex align-items-center gap-2 pointer"
+                                                               data-bs-toggle="offcanvas"
+                                                               data-bs-target="#languageEditModal{{ $language['id'] }}">
+                                                                <i class="fi fi-rr-pen-circle mt-1"></i>
+                                                                {{ translate('edit') }}
+                                                            </a>
+                                                        @endif
+
+                                                        @if ($language['code'] == 'en' || $language['default'] === true)
+                                                            <button class="dropdown-item d-flex align-items-center gap-2 default-language-delete-alert opacity-50" data-code="{{ $language['code'] }}">
+                                                                <i class="fi fi-rr-trash mt-1"></i>
+                                                                {{ translate('delete') }}
+                                                            </button>
+                                                        @else
+                                                            <button class="dropdown-item d-flex align-items-center gap-2"
+                                                                    data-bs-toggle="modal"
+                                                                    data-bs-target="#languageDeleteModal{{ $language['id'] }}">
+                                                                <i class="fi fi-rr-trash mt-1"></i>
+                                                                {{ translate('delete') }}
+                                                            </button>
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                                </tbody>
+                            </table>
+                            @if(count($languageList) == 0)
+                                @include('layouts.admin.partials._empty-state', ['text' => 'no_language_found'], ['image' => 'default'])
+                            @endif
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

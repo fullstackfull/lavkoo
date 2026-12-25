@@ -81,136 +81,141 @@ use Illuminate\Support\Facades\Session;
             </div>
         </div>
         <div id="order_wise_shipping">
-            <div class="card mt-2">
-                <div class="card-header">
-                    <h5 class="text-capitalize mb-0 d-flex align-items-center gap-2">
-                        <img width="20" src="{{dynamicAsset(path: 'public/assets/back-end/img/delivery.png')}}" alt="">
-                        {{translate('add_order_wise_shipping')}}
-                    </h5>
-                </div>
-                <div class="card-body">
-                    <form action="{{route('vendor.business-settings.shipping-method.index')}}" method="post">
-                        @csrf
-                        <div class="row">
-                            <div class="col-xl-4 col-md-6">
-                                <div class="form-group">
-                                    <div class="row justify-content-center">
-                                        <div class="col-md-12">
-                                            <label class="title-color d-flex" for="title">{{translate('title')}}</label>
-                                            <input type="text" name="title" class="form-control" placeholder="{{translate('title')}}" required>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-xl-4 col-md-6">
-                                <div class="form-group">
-                                    <div class="row justify-content-center">
-                                        <div class="col-md-12">
-                                            <label class="title-color d-flex" for="duration">{{translate('duration')}}</label>
-                                            <input type="text" name="duration" class="form-control" placeholder="{{translate('ex').':'.translate('4_to_6_days')}}" required>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-xl-4 col-md-6">
-                                <div class="form-group">
-                                    <div class="row justify-content-center">
-                                        <div class="col-md-12">
-                                            <label class="title-color d-flex" for="cost">{{translate('cost')}}</label>
-                                            <input type="number" min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}" max="1000000" name="cost" class="form-control" placeholder="{{translate('ex').':'.usdToDefaultCurrency('10')}}" required>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+            <div class="k-desk">
+                <div class="k-desk__make">
+                    <div class="card mt-2">
+                        <div class="card-header">
+                            <h5 class="text-capitalize mb-0 d-flex align-items-center gap-2">
+                                <img width="20" src="{{dynamicAsset(path: 'public/assets/back-end/img/delivery.png')}}" alt="">
+                                {{translate('add_order_wise_shipping')}}
+                            </h5>
                         </div>
-                        <div class="d-flex justify-content-end gap-10">
-                            <button type="submit" class="btn btn--primary px-5">{{translate('submit')}}</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
-            <div class="card mt-2">
-                <div class="px-3 py-4">
-                    <h5 class="text-capitalize mb-0 d-flex align-items-center gap-2">
-                        <img width="20" src="{{dynamicAsset(path: 'public/assets/back-end/img/delivery.png')}}" alt="">
-                        {{translate('order_wise_shipping_method')}}
-                        <span class="badge badge-soft-dark radius-50 fs-12">{{ $shippingMethods->count() }}</span>
-                    </h5>
-                </div>
-                <div class="k-table-wrap">
-                    <table id="datatable"
-                           class="k-table">
-                        <thead>
-                        <tr>
-                            <th>{{translate('SL')}}</th>
-                            <th>{{translate('title')}}</th>
-                            <th>{{translate('duration')}}</th>
-                            <th>{{translate('cost')}}</th>
-                            <th class="text-center">{{translate('status')}}</th>
-                            <th class="text-center">{{translate('action')}}</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        @foreach($shippingMethods as $k=>$method)
-                            <tr>
-                                <th>{{$shippingMethods->firstItem()+$k}}</th>
-                                <td>{{$method['title']}}</td>
-                                <td>
-                                    {{$method['duration']}}
-                                </td>
-                                <td>
-                                    {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $method['cost']), currencyCode: getCurrencyCode(type: 'default'))}}
-                                </td>
-
-                                <td>
-                                    <form action="{{route('vendor.business-settings.shipping-method.update-status')}}" method="post" id="shipping-methods{{$method['id']}}-form" class="shipping_methods_form">
-                                        @csrf
-                                        <input type="hidden" name="id" value="{{$method['id']}}">
-                                        <label class="switcher mx-auto">
-                                            <input type="checkbox" class="switcher_input toggle-switch-message"
-                                                   id="shipping-methods{{$method['id']}}" name="status" value="1"
-                                                   {{$method->status == 1 ? 'checked' : ''}}
-                                                   data-modal-id = "toggle-status-modal"
-                                                   data-toggle-id = "shipping-methods{{$method['id']}}"
-                                                   data-on-image = "category-status-on.png"
-                                                   data-off-image = "category-status-off.png"
-                                                   data-on-title = "{{translate('want_to_Turn_ON_This_Shipping_Method').'?'}}"
-                                                   data-off-title = "{{translate('want_to_Turn_OFF_This_Shipping_Method').'?'}}"
-                                                   data-on-message = "<p>{{translate('if_you_enable_this_shipping_method_will_be_shown_in_the_user_app_and_website_for_customer_checkout')}}</p>"
-                                                   data-off-message = "<p>{{translate('if_you_disable_this_shipping_method_will_not_be_shown_in_the_user_app_and_website_for_customer_checkout')}}</p>">
-                                            <span class="switcher_control"></span>
-                                        </label>
-                                    </form>
-                                </td>
-                                <td>
-                                    <div class="d-flex gap-2 justify-content-center">
-                                        <a  class="btn btn-outline--primary btn-sm square-btn"
-                                            title="{{translate('edit')}}"
-                                            href="{{route('vendor.business-settings.shipping-method.update',[$method['id']])}}">
-                                            <i class="tio-edit"></i>
-                                        </a>
-                                        <a  class="btn btn-outline-danger btn-sm  delete-data-without-form"
-                                            data-action="{{route('vendor.business-settings.shipping-method.delete')}}"
-                                            data-id="{{ $method['id'] }}">
-                                            <i class="tio-delete"></i>
-                                        </a>
+                        <div class="card-body">
+                            <form action="{{route('vendor.business-settings.shipping-method.index')}}" method="post">
+                                @csrf
+                                <div class="row">
+                                    <div class="col-xl-4 col-md-6">
+                                        <div class="form-group">
+                                            <div class="row justify-content-center">
+                                                <div class="col-md-12">
+                                                    <label class="title-color d-flex" for="title">{{translate('title')}}</label>
+                                                    <input type="text" name="title" class="form-control" placeholder="{{translate('title')}}" required>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
-                                </td>
-                            </tr>
-                        @endforeach
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="table-responsive mt-4">
-                    <div class="px-4 d-flex justify-content-lg-end">
-                        {!! $shippingMethods->links() !!}
+                                    <div class="col-xl-4 col-md-6">
+                                        <div class="form-group">
+                                            <div class="row justify-content-center">
+                                                <div class="col-md-12">
+                                                    <label class="title-color d-flex" for="duration">{{translate('duration')}}</label>
+                                                    <input type="text" name="duration" class="form-control" placeholder="{{translate('ex').':'.translate('4_to_6_days')}}" required>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-xl-4 col-md-6">
+                                        <div class="form-group">
+                                            <div class="row justify-content-center">
+                                                <div class="col-md-12">
+                                                    <label class="title-color d-flex" for="cost">{{translate('cost')}}</label>
+                                                    <input type="number" min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}" max="1000000" name="cost" class="form-control" placeholder="{{translate('ex').':'.usdToDefaultCurrency('10')}}" required>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-end gap-10">
+                                    <button type="submit" class="btn btn--primary px-5">{{translate('submit')}}</button>
+                                </div>
+                            </form>
+                        </div>
                     </div>
                 </div>
-                @if(count($shippingMethods)==0)
-                    @include('layouts.vendor.partials._empty-state',['text'=>'no_data_found'],['image'=>'default'])
-                @endif
+                <div class="k-desk__list">
+                    <div class="card mt-2">
+                        <div class="px-3 py-4">
+                            <h5 class="text-capitalize mb-0 d-flex align-items-center gap-2">
+                                <img width="20" src="{{dynamicAsset(path: 'public/assets/back-end/img/delivery.png')}}" alt="">
+                                {{translate('order_wise_shipping_method')}}
+                                <span class="badge badge-soft-dark radius-50 fs-12">{{ $shippingMethods->count() }}</span>
+                            </h5>
+                        </div>
+                        <div class="k-table-wrap">
+                            <table id="datatable"
+                                   class="k-table">
+                                <thead>
+                                <tr>
+                                    <th>{{translate('SL')}}</th>
+                                    <th>{{translate('title')}}</th>
+                                    <th>{{translate('duration')}}</th>
+                                    <th>{{translate('cost')}}</th>
+                                    <th class="text-center">{{translate('status')}}</th>
+                                    <th class="text-center">{{translate('action')}}</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                @foreach($shippingMethods as $k=>$method)
+                                    <tr>
+                                        <th>{{$shippingMethods->firstItem()+$k}}</th>
+                                        <td>{{$method['title']}}</td>
+                                        <td>
+                                            {{$method['duration']}}
+                                        </td>
+                                        <td>
+                                            {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $method['cost']), currencyCode: getCurrencyCode(type: 'default'))}}
+                                        </td>
+
+                                        <td>
+                                            <form action="{{route('vendor.business-settings.shipping-method.update-status')}}" method="post" id="shipping-methods{{$method['id']}}-form" class="shipping_methods_form">
+                                                @csrf
+                                                <input type="hidden" name="id" value="{{$method['id']}}">
+                                                <label class="switcher mx-auto">
+                                                    <input type="checkbox" class="switcher_input toggle-switch-message"
+                                                           id="shipping-methods{{$method['id']}}" name="status" value="1"
+                                                           {{$method->status == 1 ? 'checked' : ''}}
+                                                           data-modal-id = "toggle-status-modal"
+                                                           data-toggle-id = "shipping-methods{{$method['id']}}"
+                                                           data-on-image = "category-status-on.png"
+                                                           data-off-image = "category-status-off.png"
+                                                           data-on-title = "{{translate('want_to_Turn_ON_This_Shipping_Method').'?'}}"
+                                                           data-off-title = "{{translate('want_to_Turn_OFF_This_Shipping_Method').'?'}}"
+                                                           data-on-message = "<p>{{translate('if_you_enable_this_shipping_method_will_be_shown_in_the_user_app_and_website_for_customer_checkout')}}</p>"
+                                                           data-off-message = "<p>{{translate('if_you_disable_this_shipping_method_will_not_be_shown_in_the_user_app_and_website_for_customer_checkout')}}</p>">
+                                                    <span class="switcher_control"></span>
+                                                </label>
+                                            </form>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex gap-2 justify-content-center">
+                                                <a  class="btn btn-outline--primary btn-sm square-btn"
+                                                    title="{{translate('edit')}}"
+                                                    href="{{route('vendor.business-settings.shipping-method.update',[$method['id']])}}">
+                                                    <i class="tio-edit"></i>
+                                                </a>
+                                                <a  class="btn btn-outline-danger btn-sm  delete-data-without-form"
+                                                    data-action="{{route('vendor.business-settings.shipping-method.delete')}}"
+                                                    data-id="{{ $method['id'] }}">
+                                                    <i class="tio-delete"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="table-responsive mt-4">
+                            <div class="px-4 d-flex justify-content-lg-end">
+                                {!! $shippingMethods->links() !!}
+                            </div>
+                        </div>
+                        @if(count($shippingMethods)==0)
+                            @include('layouts.vendor.partials._empty-state',['text'=>'no_data_found'],['image'=>'default'])
+                        @endif
+                    </div>
+                </div>
             </div>
         </div>
         <?php
