@@ -145,6 +145,9 @@ return [
     'app/Services/Marketplace/SellerMarketTotals.php' => ['STOREFRONT' => ['counts' => 1]],
     'app/Services/Marketplace/VendorWithdrawalMethod.php' => ['COUNTRY' => ['paidFrom' => 1]],
     'app/Services/Marketplace/WarehouseMarkets.php' => ['STOREFRONT' => ['derivable' => 1, 'marketsOf' => 1, 'warehouseIdsHolding' => 2]],
+    'app/Services/Markets/MarketRegister.php' => ['STOREFRONT' => ['-' => 1]],
+    'app/Services/Markets/MarketRegisterWriter.php' => ['STOREFRONT' => ['refusalOf' => 1]],
+    'app/Services/Markets/ShippedMarkets.php' => ['STOREFRONT' => ['rowOf' => 1]],
     'app/Services/MyFatoorah/CompanyConnection.php' => ['COUNTRY' => ['of' => 1]],
     'app/Services/Notification/MarketEmailTemplate.php' => ['STOREFRONT' => ['-' => 1, 'of' => 1, 'thePlatformsOwnRow' => 1, 'columnReady' => 1]],
     'app/Services/Notification/MarketNotificationText.php' => [

@@ -2,6 +2,7 @@
 
 namespace App\Services\Storefront;
 
+use App\Services\Markets\MarketRegister;
 use Illuminate\Http\Request;
 use InvalidArgumentException;
 
@@ -142,8 +143,9 @@ final class StorefrontResolver
         foreach (app(MarketsAnOperatorHasOpened::class)->codes() as $code) {
             // A market this map does not describe is not conjured by a record. Completeness is NOT checked here: the constructor
             // below refuses a configured market with no path or currency while storefronts are on, which is the only state this
-            // runs in, so a check here would be a branch nothing can reach. Pinned by the test of that refusal.
-            if (isset($countries[$code])) {
+            // runs in, so a check here would be a branch nothing can reach. Pinned by the test of that refusal. A retired market keeps the
+            // record of the day it was paused, and that record opens nothing any more.
+            if (isset($countries[$code]) && !($countries[$code][MarketRegister::RETIRED] ?? false)) {
                 $countries[$code]['active'] = true;
             }
         }

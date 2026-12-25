@@ -545,6 +545,15 @@ return [
             'OM' => ['path' => 'om', 'currency' => 'OMR', 'active' => false, 'name' => 'Oman', 'timezone' => 'Asia/Muscat'],
         ],
 
+        'register' => [
+            // Whether the markets of the register (the `markets` table, kept in the panel under Storefronts) join the ones above. Off by default, and off is the platform
+            // of today: not one query is made and this file is the whole answer. On, its rows are laid into the keys of this file when the application boots, so every
+            // reader goes on reading the same key (App\Services\Markets\MarketRegister). A market of this file keeps its code, country, path, currency, decimals and
+            // dialling code whatever a row says; a market that is only in the register always starts with `active` false and is opened by its lifecycle alone, for which
+            // `lifecycle.opens_a_market` below has to be on. The way there and the way back are written in docs/gcc/DYNAMIC-MARKETS.md.
+            'enabled' => filter_var(env('GCC_DYNAMIC_MARKETS', false), FILTER_VALIDATE_BOOLEAN),
+        ],
+
         'paths' => [
             // Off by default: the web routes answer at the root only, as today, and a country path answers 404. When it is on, a request under an ACTIVE market's path
             // (`/kw/shop-cart`) is served by the same route as `/shop-cart`, as that market: the segment is taken off before routing, so there is one route table and one

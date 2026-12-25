@@ -42,6 +42,7 @@ use App\Services\SellerIntelligence\Producers\StaleInventoryProducer;
 use App\Services\SellerIntelligence\Producers\ListingQualityProducer;
 use App\Services\SellerIntelligence\Producers\OrderSlaProducer;
 use App\Services\Marketplace\PricingPolicyService;
+use App\Services\Markets\MarketRegister;
 use App\Services\Payments\Bnpl\Providers\TabbyProvider;
 use App\Services\Payments\Bnpl\Providers\TamaraProvider;
 use App\Services\SellerAutomation\Actions\HideListingAction;
@@ -65,6 +66,7 @@ use Exception;
 use Illuminate\Foundation\AliasLoader;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Artisan;
@@ -192,6 +194,20 @@ class AppServiceProvider extends ServiceProvider
         if (!in_array(request()->ip(), ['127.0.0.1', '::1']) && env('FORCE_HTTPS')) {
             \URL::forceScheme('https');
         }
+
+        // The markets of the register join the ones of the configuration file, before anything asks which markets there are. A worker runs for days, so
+        // it reads the register again before each job; while GCC_DYNAMIC_MARKETS is off neither reads anything.
+        try {
+            app(MarketRegister::class)->applyToConfig();
+        } catch (\Throwable $theRegisterCouldNotBeRead) {
+            report($theRegisterCouldNotBeRead);
+        }
+
+        Event::listen(JobProcessing::class, static function (): void {
+            if (MarketRegister::isEnabled()) {
+                app(MarketRegister::class)->applyToConfig();
+            }
+        });
 
         // Which market a visitor who names none is served, when a person has recorded one (GCC-19, A1-03). Read once, here, and applied to
         // the configuration, so that the resolver stays a value object with no database behind it and the whole process -- a request, a
