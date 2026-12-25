@@ -227,6 +227,7 @@ trait BuildsFulfillmentSchema
         Schema::create('carts', function (Blueprint $t) {
             $t->id();
             $t->unsignedBigInteger('customer_id')->nullable();
+            $t->boolean('is_guest')->default(false);
             $t->string('cart_group_id')->nullable();
             $t->unsignedBigInteger('product_id')->nullable();
             $t->boolean('is_checked')->default(true);
