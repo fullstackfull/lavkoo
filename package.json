@@ -8,7 +8,6 @@
         "hot": "cross-env NODE_ENV=development node_modules/webpack-dev-server/bin/webpack-dev-server.js --inline --hot --disable-host-check --config=node_modules/laravel-mix/setup/webpack.config.js",
         "prod": "npm run production",
         "production": "cross-env NODE_ENV=production node_modules/webpack/bin/webpack.js --no-progress --hide-modules --config=node_modules/laravel-mix/setup/webpack.config.js",
-        "look": "sass --style=compressed --no-source-map resources/assets/lavkoo/signature.scss public/assets/lavkoo/css/signature.css && cp resources/assets/lavkoo/signature.js resources/assets/lavkoo/studio.js public/assets/lavkoo/js/ && cp resources/assets/lavkoo/studio.css public/assets/lavkoo/css/",
         "test:e2e": "npx playwright test",
         "test:e2e:ui": "npx playwright test --ui",
         "test:e2e:headed": "npx playwright test --headed",
