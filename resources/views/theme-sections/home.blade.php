@@ -359,16 +359,16 @@
 
     /* testimonials: cards is the default row; wall is a masonry of many short quotes, which reads
        as volume; compact drops the card to a single quoted line. */
-    .ml-quotes--wall{ column-count:3; column-gap:1rem; display:block; }
-    .ml-quotes--wall .ml-quote{ break-inside:avoid; margin-bottom:1rem; display:block; }
-    @media (max-width:900px){ .ml-quotes--wall{ column-count:2; } }
-    @media (max-width:600px){ .ml-quotes--wall{ column-count:1; } }
-    .ml-quotes--compact{ display:flex; flex-direction:column; gap:.5rem; }
-    .ml-quotes--compact .ml-quote{ display:flex; align-items:center; gap:.8rem; padding:.65rem .9rem; box-shadow:none;
+    .ml-quotes.ml-quotes--wall{ column-count:var(--tb-cols,3); column-gap:1rem; display:block; }
+    .ml-quotes.ml-quotes--wall .ml-quote{ break-inside:avoid; margin-bottom:1rem; display:block; }
+    @media (max-width:900px){ .ml-quotes.ml-quotes--wall{ column-count:2; } }
+    @media (max-width:600px){ .ml-quotes.ml-quotes--wall{ column-count:1; } }
+    .ml-quotes.ml-quotes--compact{ display:flex; flex-direction:column; gap:.5rem; }
+    .ml-quotes.ml-quotes--compact .ml-quote{ display:flex; align-items:center; gap:.8rem; padding:.65rem .9rem; box-shadow:none;
         border:1px solid var(--ml-line); }
-    .ml-quotes--compact .ml-quote__mark,
-    .ml-quotes--compact .ml-quote__stars{ display:none; }
-    .ml-quotes--compact .ml-quote p{ margin:0; flex:1 1 auto; font-size:.84rem; }
+    .ml-quotes.ml-quotes--compact .ml-quote__mark,
+    .ml-quotes.ml-quotes--compact .ml-quote__stars{ display:none; }
+    .ml-quotes.ml-quotes--compact .ml-quote p{ margin:0; flex:1 1 auto; font-size:.84rem; }
 
     /* faq: panel keeps the help card beside the questions; two_column splits a long list; cards
        turns each question into a tile for a short high-intent set. */
@@ -665,7 +665,8 @@
     .ml-usp-dark .ml-usp span{ color:#aaa2bd; }
 
     /* ---- testimonials ---------------------------------------------------------------------- */
-    .ml-quotes{ display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:13px; }
+    .ml-quotes{ display:grid; grid-template-columns:repeat(var(--tb-cols,3),minmax(0,1fr)); gap:13px; }
+    @media (max-width:767.98px){ .ml-quotes{ grid-template-columns:repeat(var(--tb-cols-sm,1),minmax(0,1fr)); } }
     .ml-quote{ border:1px solid var(--ml-line); border-radius:13px; padding:20px; background:#fff; }
     .ml-quote__mark{ width:36px; height:36px; border-radius:50%; background:var(--ml-sand);
         color:var(--ml-primary); display:grid; place-items:center; font-size:22px; font-family:Georgia,serif; }

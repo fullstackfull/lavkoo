@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Theme;
 
+use App\Http\Controllers\Admin\Settings\ThemeBuilderController;
 use App\Http\Middleware\ActivationCheckMiddleware;
 use App\Http\Middleware\ApplySeoRedirects;
 use App\Http\Middleware\DetectMobile;
@@ -116,6 +117,15 @@ class ThemeStudioTest extends TestCase
 
         $this->assertLook(['glass' => ['blur' => 9]], $this->drafts['SA']);
         $this->assertSame($before, $this->published['SA']->fresh()->getRawOriginal());
+    }
+
+    public function test_the_first_opening_of_a_theme_shows_the_page_that_was_asked_for(): void
+    {
+        DB::table('experience_pages')->delete();
+        $request = Request::create(uri: '/admin/theme/builder', parameters: ['version' => $this->drafts['SA']->id, 'page' => 'header']);
+        $request->setLaravelSession($this->app['session.store']);
+
+        $this->assertSame('header', app(ThemeBuilderController::class)->index(request: $request)->getData()['page']);
     }
 
     public function test_a_value_the_contract_does_not_know_is_refused_by_name_and_nothing_is_saved(): void

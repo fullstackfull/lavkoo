@@ -138,7 +138,7 @@ const watchMotion = () => {
     };
     for (const section of plan.sections) {
         if (only.length ? !only.includes(section.type) : results[section.type]) continue;
-        if (app && !section.app.engine) continue;
+        if (app && !section.app?.engine) continue;
         const { trials, asked } = trialsOf(section);
         const found = [];
         const shop = await context.newPage();

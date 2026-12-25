@@ -6,6 +6,7 @@
  *   php tests/Browser/theme-builder/shop.php prepare          an empty draft of a theme of its own, and which theme the test shop shows now
  *   php tests/Browser/theme-builder/shop.php others THEME     a fingerprint of everything that belongs to any other theme
  *   php tests/Browser/theme-builder/shop.php versions THEME   its versions, oldest first
+ *   php tests/Browser/theme-builder/shop.php second THEME     publishes another version of it, with one section on its home
  *   php tests/Browser/theme-builder/shop.php show THEME       that theme is the one the test shop shows
  */
 
@@ -50,5 +51,13 @@ echo json_encode(match ($argv[1] ?? '') {
             'sum' => hash('sha256', json_encode([$themes, $versions, $sections, $cards, $pages]))];
     })(),
     'versions' => ThemeVersion::query()->where('theme_id', $theme->id)->orderBy('id')->get(['id', 'status', 'label'])->all(),
+    'second' => (static function () use ($theme): array {
+        $payload = app(ThemePortabilityService::class)->export(ThemeVersion::query()->where('theme_id', $theme->id)->where('status', 'published')->firstOrFail());
+        $next = ThemeVersion::query()->create(['theme_id' => $theme->id, 'status' => ThemeVersion::STATUS_DRAFT, 'label' => 'Second', 'settings' => $payload['settings'] ?? []]);
+        $next->sections()->create(['page' => 'home', 'type' => 'spacer', 'sort_order' => 1, 'is_visible' => true, 'settings' => ['height' => 60]]);
+        app(ThemeManager::class)->publish(version: $next, changeNote: 'Second');
+
+        return ['version' => $next->id];
+    })(),
     'show' => ['shown' => app(ThemeManager::class)->activate(theme: $theme)->id],
 }, JSON_THROW_ON_ERROR), PHP_EOL;

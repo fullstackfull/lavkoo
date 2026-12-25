@@ -10,7 +10,7 @@ return [
         'style'      => ['type' => 'select', 'label' => 'display_style', 'default' => 'cards',
                          'options' => ['cards', 'wall', 'compact']],
         'limit'      => ['type' => 'number', 'label' => 'max_items', 'default' => 3, 'min' => 1, 'max' => 12],
-        'columns'    => ['type' => 'number', 'label' => 'columns', 'default' => 3, 'min' => 1, 'max' => 8, 'responsive' => true],
+        'columns'    => ['type' => 'number', 'label' => 'columns', 'default' => 3, 'min' => 1, 'max' => 8, 'responsive' => true, 'depends_on' => ['style' => ['cards', 'wall']]],
         'min_rating' => ['type' => 'number', 'label' => 'minimum_rating', 'default' => 4, 'min' => 1, 'max' => 5],
     ],
 ];

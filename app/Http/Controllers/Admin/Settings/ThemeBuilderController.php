@@ -102,6 +102,12 @@ class ThemeBuilderController extends BaseController
         // customer app; the theme editor keeps opening on the web, and both drive the same engine.
         $channel = Channel::normalize($request?->get('channel')) ?? Channel::WEB;
 
+        // A theme that predates the page table — or arrived through an import — gains its pages the first time somebody opens the builder,
+        // rather than needing a command. Before the pages are listed, or that first opening shows the home whatever page was asked for.
+        if ($version?->theme && $this->builder->isEditable($version)) {
+            $this->pages->ensureSystemPages($version->theme);
+        }
+
         // The pages this theme actually has, rather than a list written into three files. Falls
         // back to the guaranteed system pages while the pages table is still being migrated.
         $pages = $version?->theme
@@ -120,12 +126,6 @@ class ThemeBuilderController extends BaseController
         }
 
         if ($version && $this->builder->isEditable($version)) {
-            // A theme that predates the page table — or arrived through an import — gains its
-            // pages the first time somebody opens the builder, rather than needing a command.
-            if ($version->theme) {
-                $this->pages->ensureSystemPages($version->theme);
-            }
-
             // Register any banner-backed blocks composed before the smart link existed, so Banner
             // Setup catches up the moment the builder opens.
             app(\App\Services\Theme\ThemeBannerLink::class)->syncVersion($version);

@@ -11,6 +11,6 @@ return [
         'style'   => ['type' => 'select', 'label' => 'display_style', 'default' => 'tickets',
                       'options' => ['tickets', 'cards', 'strip']],
         'limit'   => ['type' => 'number', 'label' => 'max_items', 'default' => 4, 'min' => 1, 'max' => 12],
-        'columns' => ['type' => 'number', 'label' => 'columns', 'default' => 4, 'min' => 1, 'max' => 8, 'responsive' => true],
+        'columns' => ['type' => 'number', 'label' => 'columns', 'default' => 4, 'min' => 1, 'max' => 8, 'responsive' => true, 'depends_on' => ['style' => ['tickets', 'cards']]],
     ],
 ];
