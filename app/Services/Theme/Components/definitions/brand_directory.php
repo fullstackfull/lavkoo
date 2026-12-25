@@ -4,7 +4,7 @@ use App\Services\Theme\Components\SharedFields;
 
 return [
     'order' => 112, 'category' => 'brands', 'performance' => 'light', 'accessibility' => ['needs_heading'],
-    'app' => 'the_app_does_not_know_this_component_yet',
+    'app' => ['version' => 1, 'engine' => 3],
     'preview' => 'directory', 'label' => 'brand_directory', 'pages' => ['home'], 'hint' => 'every_brand_under_its_first_letter_with_the_letters_to_jump_by',
     'schema' => [
         ...SharedFields::HEADING,

@@ -5,7 +5,7 @@ use App\Services\Theme\Components\SharedFields;
 // The facts the catalogue holds about a few products, side by side. It keeps no list for a customer: which products stand here is chosen in the editor.
 return [
     'order' => 312, 'category' => 'products', 'performance' => 'light', 'accessibility' => ['needs_heading'],
-    'app' => 'the_app_does_not_know_this_component_yet',
+    'app' => ['version' => 1, 'engine' => 3],
     'preview' => 'compare', 'label' => 'compare_products', 'pages' => ['home'], 'hint' => 'two_to_four_products_you_choose_with_their_facts_side_by_side',
     'needs' => ['products' => 'product_ids'],
     'schema' => [

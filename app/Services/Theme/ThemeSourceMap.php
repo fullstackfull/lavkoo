@@ -2,6 +2,7 @@
 
 namespace App\Services\Theme;
 
+use Illuminate\Support\Carbon;
 use App\Services\Theme\Components\ComponentLibrary;
 
 /**
@@ -32,7 +33,7 @@ class ThemeSourceMap
     public function for(string $type, array $settings, array $blocks): array
     {
         return match ($type) {
-            'product_slider' => $this->products($settings),
+            'product_slider', 'editorial_collection' => $this->products($settings),
 
             'product_tabs' => [
                 'kind' => 'api',
@@ -44,7 +45,7 @@ class ThemeSourceMap
             ],
 
             'category_grid' => $this->api('/api/v1/categories'),
-            'brand_slider' => $this->api('/api/v1/brands'),
+            'brand_slider', 'brand_directory' => $this->api('/api/v1/brands'),
 
             // The showcases are product rails scoped to one picked category/brand — their data is
             // that scope's products, not the taxonomy list.
@@ -254,7 +255,11 @@ class ThemeSourceMap
             ? array_map(static fn (array $block): string => (string) ($block['settings'][$ofCards] ?? ''), $blocks)
             : explode(',', (string) ($settings[$needs['products'] ?? ''] ?? ''))))));
 
-        return $ids === [] ? ['kind' => 'inline'] : $this->api('/api/v1/products/by-ids', ['ids' => implode(',', $ids)]);
+        $endsOn = $settings[$needs['until'] ?? ''] ?? null;
+
+        // A moment is written in the time of the shop; a phone is told which moment that is, wherever it stands.
+        return ($ids === [] ? ['kind' => 'inline'] : $this->api('/api/v1/products/by-ids', ['ids' => implode(',', $ids)]))
+            + (empty($endsOn) ? [] : ['ends_at' => Carbon::parse($endsOn)->toIso8601String()]);
     }
 
     private function api(string $endpoint, array $params = [], ?string $note = null): array

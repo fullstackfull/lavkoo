@@ -4,7 +4,7 @@ use App\Services\Theme\Components\SharedFields;
 
 return [
     'order' => 45, 'category' => 'products', 'performance' => 'medium', 'accessibility' => ['needs_heading', 'describe_pictures'],
-    'app' => 'the_app_does_not_know_this_component_yet',
+    'app' => ['version' => 1, 'engine' => 3],
     'preview' => 'split', 'label' => 'editorial_collection', 'pages' => ['home'], 'hint' => 'a_large_picture_with_its_story_and_the_products_that_belong_to_it',
     'schema' => [
         ...SharedFields::HEADING,

@@ -4,7 +4,7 @@ use App\Services\Theme\Components\SharedFields;
 
 return [
     'order' => 24, 'category' => 'hero', 'performance' => 'light', 'accessibility' => ['keep_it_short'],
-    'app' => 'the_app_does_not_know_this_component_yet',
+    'app' => ['version' => 1, 'engine' => 3],
     'preview' => 'floating', 'label' => 'floating_strip', 'pages' => ['home'], 'hint' => 'a_short_offer_that_floats_over_the_page_and_can_be_closed',
     'needs' => ['settings' => ['text'], 'until' => 'ends_on'],
     'without' => ['padding_top', 'padding_bottom', 'width', 'alignment', 'heading_style', 'background', 'section_scheme', 'section_glass', 'image_ratio', 'frame', 'frame_radius', 'frame_border', 'frame_shadow',

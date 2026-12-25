@@ -4,7 +4,7 @@ use App\Services\Theme\Components\SharedFields;
 
 return [
     'order' => 22, 'category' => 'hero', 'performance' => 'medium', 'accessibility' => ['describe_pictures', 'text_on_picture'],
-    'app' => 'the_app_does_not_know_this_component_yet',
+    'app' => ['version' => 1, 'engine' => 3],
     'preview' => 'takeover', 'label' => 'campaign_takeover', 'pages' => ['home'], 'hint' => 'one_campaign_fills_the_screen_with_its_picture_its_words_and_its_clock',
     'needs' => ['settings' => ['title', 'image'], 'until' => 'ends_on'],
     'without' => ['motion_stagger'],

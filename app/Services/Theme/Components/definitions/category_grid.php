@@ -4,7 +4,6 @@ return [
     'order' => 30, 'category' => 'categories', 'performance' => 'light', 'accessibility' => ['needs_heading'],
     'app' => ['version' => 1, 'engine' => 1],
     'preview' => 'circles', 'label' => 'category_grid', 'pages' => ['home'], 'hint' => 'round_category_shortcuts_pulled_from_your_categories',
-    'website_only' => ['style' => 'rail_and_mosaic_look_like_tiles_in_the_app'],
     'schema' => [
         'eyebrow' => ['type' => 'text',   'label' => 'eyebrow', 'default' => ''],
         'title'   => ['type' => 'text',   'label' => 'title', 'default' => ''],

@@ -6,7 +6,9 @@ use App\Services\Theme\SectionDataResolver;
 use App\Services\Theme\SectionReadiness;
 use App\Services\Theme\SectionRegistry;
 use App\Services\Theme\StorefrontThemeRenderer;
+use App\Services\Theme\ThemeSourceMap;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
@@ -109,6 +111,17 @@ class TheComponentsOfABeautyShopTest extends TestCase
             $this->assertSame(1, substr_count($drawn, '<ul aria-hidden="true">') + substr_count($drawn, '<ul  aria-hidden="true" >'));
         }
         $this->assertSame('', trim(view('theme-sections.partials.ticker', ['s' => $settings, 'messages' => [$blocks[1]]])->render()));
+    }
+
+    public function test_the_app_is_told_where_the_products_are_and_which_moment_it_counts_to(): void
+    {
+        $hint = fn (string $type, array $settings): array => app(ThemeSourceMap::class)->for($type, app(SectionRegistry::class)->normalizeSettings($type, $settings), []);
+
+        $this->assertSame('/api/v1/products/new-arrival', $hint('editorial_collection', ['source' => 'new_arrival'])['endpoint']);
+        $this->assertSame('5,9', $hint('compare_products', ['product_ids' => '5,9'])['params']['ids']);
+        $this->assertSame('/api/v1/brands', $hint('brand_directory', [])['endpoint']);
+        $this->assertSame(Carbon::parse('2030-01-05 18:00')->toIso8601String(), $hint('campaign_takeover', ['title' => 'Season', 'ends_on' => '2030-01-05 18:00'])['ends_at']);
+        $this->assertSame(['kind' => 'inline'], $hint('campaign_takeover', ['title' => 'Season']));
     }
 
     /** @param  array<int|string, string|int>  $names */
