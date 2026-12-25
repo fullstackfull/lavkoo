@@ -23,6 +23,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 {
     /** @var array<string, string> "page :: what is gone" => why, and what does its work now */
     private const GONE_ON_PURPOSE = [
+        'resources/themes/default/web-views/pages/help-topics.blade.php :: opens #collapseTwo{{ $helps[$i][\'id\'] }}' => 'the questions stand in one list instead of two halves, so each opens as #collapseTwo{{ $help[id] }}',
         'resources/views/admin-views/report/admin-earning.blade.php :: data-color' => 'the colours of the legend come from the stylesheet, so they follow light and dark',
         'resources/views/admin-views/report/order-index.blade.php :: data-color' => 'the colours of the legend come from the stylesheet, so they follow light and dark',
         'resources/views/admin-views/report/seller-earning.blade.php :: data-color' => 'the colours of the legend come from the stylesheet, so they follow light and dark',
