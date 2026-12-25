@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\PlatformAdmin;
 
+use App\Models\ExperiencePage;
 use App\Models\ThemeSection;
 use App\Services\PlatformAdmin\Management\PlatformThemeDrafts;
 use App\Services\PlatformAdmin\Management\PlatformThemes;
@@ -316,6 +317,17 @@ class ThemesFromThePhoneTest extends PlatformAdminTestCase
         $this->assertNotEmpty($choices);
         $this->assertSame([], $choices->reject(static fn (string $label): bool => preg_match('/\p{Arabic}/u', $label) === 1)->values()->all(),
             'the choices of a section are named by the words of the web editor');
+    }
+
+    /** `translate()` writes a word it does not know into the language files, so what somebody typed is answered as it was typed and never passed to it. */
+    public function test_what_somebody_typed_is_not_taken_for_a_word_of_the_platform(): void
+    {
+        DB::table('theme_blocks')->where('id', $this->slide->id)->update(['settings' => json_encode(['title' => 'spf_50_for_every_day'])]);
+        ExperiencePage::query()->create(['theme_id' => $this->draft->theme_id, 'slug' => 'gift-guide', 'title' => 'gift_guide_2027', 'kind' => 'landing', 'is_enabled' => true, 'sort_order' => 9]);
+
+        $this->assertSame('spf_50_for_every_day', $this->read(token: $this->token, path: "theme-sections/{$this->hero->id}")->assertOk()->json('data.cards.0.label'));
+        $pages = $this->read(token: $this->token, path: 'theme-draft')->assertOk()->json('data.pages');
+        $this->assertSame('gift_guide_2027', array_column($pages, 'title', 'slug')['gift-guide']);
     }
 
     /** @param array<string, mixed> $body */

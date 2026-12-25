@@ -60,10 +60,16 @@ final class ThemeStudioWords
             'fields' => self::named('look_', array_values(array_unique(array_merge(...array_values(array_map(array_keys(...), ExperienceContract::groups())))))),
             'options' => self::options(),
             'builder' => self::named('', self::BUILDER),
-            'pages' => ['home' => translate('Home'), 'header' => translate('header'), 'footer' => translate('Footer')],
+            'pages' => self::pages(),
             'media' => self::named('', self::MEDIA),
             'workshop' => self::named('', self::WORKSHOP),
         ];
+    }
+
+    /** @return array<string, string> the pages every theme has, by their slugs. A page somebody made has a title of its own */
+    public static function pages(): array
+    {
+        return ['home' => translate('Home'), 'header' => translate('header'), 'footer' => translate('Footer')];
     }
 
     /**

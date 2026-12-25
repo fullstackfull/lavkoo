@@ -18,6 +18,7 @@ use App\Services\Theme\StorefrontThemeResolver;
 use App\Services\Theme\Studio\ThemeDraftHistory;
 use App\Services\Theme\Studio\ThemeLookEditor;
 use App\Services\Theme\Studio\ThemeMedia;
+use App\Services\Theme\Studio\ThemeStudioWords;
 use App\Services\Theme\ThemeBuilderService;
 use App\Services\Theme\ThemeManager;
 use App\Services\Theme\ThemePreviewToken;
@@ -116,6 +117,8 @@ final class PlatformThemes
         $section = $this->sectionOf(draft: $this->editable(market: $market), sectionId: $sectionId);
         $labelled = $this->builder->getBlocks(section: $section);
 
+        $namedByItsType = fn (array $card): bool => $card['label'] === $this->registry->blockLabel($card['type']);
+
         return $this->stamped(draft: $section->version) + [
             'id' => (int) $section->id,
             'page' => (string) $section->page,
@@ -127,7 +130,7 @@ final class PlatformThemes
         ) + [
             'cards' => array_map(fn (array $card): array => [
                 'id' => (int) $card['id'],
-                'label' => translate($card['label']),
+                'label' => $namedByItsType($card) ? translate($card['label']) : $card['label'],
                 'picture' => $card['image'],
                 'is_visible' => (bool) $card['is_visible'],
                 'is_drawn_from_a_banner' => !empty($card['settings']['banner_id']),
@@ -247,10 +250,12 @@ final class PlatformThemes
     /** @return list<array{slug: string, title: string}> */
     private function pagesOf(int $themeId): array
     {
+        $words = ThemeStudioWords::pages();
+        $named = static fn (string $slug, ?string $title = null): array => ['slug' => $slug, 'title' => $words[$slug] ?? ($title ?: $slug)];
         $pages = $this->pages->forTheme(themeId: $themeId, onlyEnabled: true)->unique('slug')
-            ->map(static fn (ExperiencePage $page): array => ['slug' => (string) $page->slug, 'title' => translate((string) ($page->title ?: $page->slug))])->values()->all();
+            ->map(static fn (ExperiencePage $page): array => $named(slug: (string) $page->slug, title: $page->title))->values()->all();
 
-        return $pages === [] ? array_map(static fn (string $slug): array => ['slug' => $slug, 'title' => translate($slug)], ExperiencePage::SYSTEM_SLUGS) : $pages;
+        return $pages === [] ? array_map($named, ExperiencePage::SYSTEM_SLUGS) : $pages;
     }
 
     /** @return array<string, mixed> */
