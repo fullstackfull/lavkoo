@@ -46,10 +46,10 @@ class TheFirstConversationIsTheOneOfTheSellerItNamesTest extends TestCase
             $table->timestamps();
         });
         $this->createSellerApiTable('storages', function (Blueprint $table): void {
-            $table->string('data_id')->nullable();
-            $table->string('data_type')->nullable();
+            $table->string('data_id');
+            $table->string('data_type');
             $table->string('key')->nullable();
-            $table->string('value')->nullable();
+            $table->string('value');
             $table->timestamps();
         });
         $this->createSellerApiTable('chattings', function (Blueprint $table): void {
