@@ -23,6 +23,7 @@
          surface. It styles nothing that does not opt in with a .k- class, so adding it
          cannot change an existing page. Built by `npm run prod` from resources/css/kohl. --}}
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/kohl/css/console.css') }}">
+    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/css/panels.css') }}">
 
     @stack('css_or_js')
 </head>
@@ -36,6 +37,7 @@
      light, and the header toggle is the only way into dark — which then stamps all three layers
      at once: Kohl tokens, Bootstrap 5.3's own dark theme, and the v2 shell palette. --}}
 <script>(function(){try{var t=localStorage.getItem('k-theme');t=(t==='dark')?'dark':'light';var r=document.documentElement;r.setAttribute('data-k-theme',t);r.setAttribute('data-bs-theme',t);}catch(e){}})();</script>
+<script src="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/js/panels.js') }}"></script>
 <body class="k k-console {{ config('app.mode') == 'demo' ? 'demo' : '' }} v2-active">
 <script type="text/javascript">
     localStorage.getItem('aside-mini') === 'true' ? document.body.classList.add('aside-mini') : document.body.classList.remove('aside-mini');

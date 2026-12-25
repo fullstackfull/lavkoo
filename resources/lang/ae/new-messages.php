@@ -19277,4 +19277,13 @@ return [
 	'look_option_orders' => 'الطلبات',
 	'look_option_custom' => 'مخصص',
 	'Your_Order_Has_been_placed_successfully,_and_your_account_has_been_created_using_your_information' => 'تم استلام طلبك بنجاح، وأُنشئ حسابك بالبيانات التي أدخلتها.',
+	'find_a_page' => 'ابحث عن صفحة',
+	'no_page_of_the_menu_has_that_name' => 'لا توجد صفحة في القائمة بهذا الاسم',
+	'where_the_orders_are' => 'أين وصلت الطلبات',
+	'deliveries_failed' => 'طلبات تعذّر توصيلها',
+	'orders_wait_to_be_confirmed' => 'طلبات تنتظر التأكيد',
+	'confirmed_orders_are_not_packed_yet' => 'طلبات مؤكدة لم تُجهَّز بعد',
+	'needs_your_attention' => 'يحتاج إلى متابعتك',
+	'nothing_is_waiting_for_you_in_this_period' => 'لا شيء بانتظارك في هذه الفترة',
+	'vendor_products' => 'منتجات البائعين',
 ];

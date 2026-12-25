@@ -22,10 +22,14 @@
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/back-end/css/vendor-v2.css') }}">
     {{-- Kohl console tokens + components, same layer the admin shell loads. --}}
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/kohl/css/console.css') }}">
+    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/css/panels.css') }}">
 
     @stack('css_or_js')
 </head>
 
+{{-- The light or dark the vendor chose is known before the first paint, and the page follows the shell. --}}
+<script>(function(){try{var t=localStorage.getItem('6v_vendor_v2_theme')==='"dark"'?'dark':'light';var r=document.documentElement;r.setAttribute('data-k-theme',t);r.setAttribute('data-bs-theme',t);}catch(e){}})();</script>
+<script src="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/js/panels.js') }}"></script>
 <body class="k k-console footer-offset {{ config('app.mode')=='demo'?'demo':'' }} v2-active" id="{{ config('app.mode')=='demo'?'demo':'' }}">
 
 @if(config('app.mode')=='demo')

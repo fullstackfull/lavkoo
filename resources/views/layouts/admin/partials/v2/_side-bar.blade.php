@@ -15,7 +15,19 @@
 @endphp
 
 <aside class="v2-ctxpanel" id="v2-ctxpanel">
+    <div class="v2-menu-top">
+        <a class="v2-brand-logo" href="{{ route('admin.dashboard.index') }}" title="{{ translate('dashboard') }}">
+            <img src="{{ getStorageImages(path: getWebConfig(name: 'company_web_logo'), type: 'backend-logo') }}" alt="{{ translate('logo') }}">
+        </a>
+        <label class="v2-menu-filter">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+            </svg>
+            <input type="search" id="v2-menu-filter" placeholder="{{ translate('find_a_page') }}" aria-label="{{ translate('find_a_page') }}" autocomplete="off">
+        </label>
+    </div>
     <div class="v2-ctx-scroll">
+    <p class="v2-menu-none" id="v2-menu-none" role="status" hidden>{{ translate('no_page_of_the_menu_has_that_name') }}</p>
 
     {{-- ================= HOME (active by default so menu shows even
          before JS has a chance to hydrate from URL or localStorage) ===== --}}

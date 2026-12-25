@@ -7368,4 +7368,13 @@ ____________________________________________________on_search_engines_and_see_th
 	'scheduled_publishes_and_nightly_rollups_will_not_fire_until_the_cron_is_installed' => 'Scheduled publishes and nightly rollups will not fire until the cron is installed',
 	'no_event_has_ever_been_recorded_visit_the_storefront_once_and_if_nothing_appears_check_that_the_analytics_middleware_is_in_the_web_group' => 'No event has ever been recorded visit the storefront once and if nothing appears check that the analytics middleware is in the web group',
 	'Your_Order_Has_been_placed_successfully,_and_your_account_has_been_created_using_your_information' => 'تم استلام طلبك بنجاح، وأُنشئ حسابك بالبيانات التي أدخلتها.',
+	'find_a_page' => 'ابحث عن صفحة',
+	'no_page_of_the_menu_has_that_name' => 'لا توجد صفحة في القائمة بهذا الاسم',
+	'where_the_orders_are' => 'أين وصلت الطلبات',
+	'deliveries_failed' => 'طلبات تعذّر توصيلها',
+	'orders_wait_to_be_confirmed' => 'طلبات تنتظر التأكيد',
+	'confirmed_orders_are_not_packed_yet' => 'طلبات مؤكدة لم تُجهَّز بعد',
+	'needs_your_attention' => 'يحتاج إلى متابعتك',
+	'nothing_is_waiting_for_you_in_this_period' => 'لا شيء بانتظارك في هذه الفترة',
+	'vendor_products' => 'منتجات البائعين',
 ];

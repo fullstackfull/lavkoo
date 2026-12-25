@@ -1354,4 +1354,13 @@ return [
 	'Item_Description' => 'আইটেম বিবরণ',
 	'no_address_found' => 'কোনো ঠিকানা পাওয়া যায়নি',
 	'you_do_not_have_any' => 'আপনার কোনটাই নেই',
+	'find_a_page' => 'Find a page',
+	'no_page_of_the_menu_has_that_name' => 'No page of the menu has that name',
+	'where_the_orders_are' => 'Where the orders are',
+	'deliveries_failed' => 'Deliveries that failed',
+	'orders_wait_to_be_confirmed' => 'Orders waiting to be confirmed',
+	'confirmed_orders_are_not_packed_yet' => 'Confirmed orders not packed yet',
+	'needs_your_attention' => 'Needs your attention',
+	'nothing_is_waiting_for_you_in_this_period' => 'Nothing is waiting for you in this period',
+	'vendor_products' => 'Vendor products',
 ];
