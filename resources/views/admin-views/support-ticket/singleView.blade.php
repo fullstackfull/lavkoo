@@ -14,7 +14,7 @@
             </h1>
         </div>
 
-        <div class="card card-body card-chat justify-content-center Chat pt-3 px-0 pb-0">
+        <div class="card card-body card-chat justify-content-center Chat pt-3 px-0 pb-0 k-talk">
             <div class="bg-section border-0 d-flex flex-wrap gap-3 justify-content-between align-items-center border px-3 py-2 rounded-8 mb-4 mx-3">
                 @foreach ($supportTicket as $ticket)
                     <div class="media d-flex gap-2 align-items-center">
@@ -28,6 +28,7 @@
                             <div class="fs-12">{{ isset($ticket->customer) ? $ticket->customer['phone'] : '' }}</div>
                         </div>
                     </div>
+                    <strong class="k-talk__subject">{{ $ticket['subject'] }}</strong>
                     <div class="d-flex align-items-center flex-wrap gap-3">
                         <div class="type fw-bold badge text-bg-info badge-info">
                             {{ translate(str_replace('_', ' ', $ticket['type'])) }}</div>

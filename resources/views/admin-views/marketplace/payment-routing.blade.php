@@ -9,8 +9,8 @@
             <p class="mb-0 fs-12">{{ translate('hide_or_prefer_gateways_by_amount_and_country_no_rule_means_the_gateways_are_offered_as_today') }}.</p>
         </div>
 
-        <div class="row">
-            <div class="col-lg-5">
+        <div class="k-desk">
+            <div class="k-desk__make">
                 <div class="card mb-3">
                     <div class="card-header"><h5 class="mb-0">{{ translate('add_rule') }}</h5></div>
                     <div class="card-body">
@@ -73,7 +73,7 @@
                 </div>
             </div>
 
-            <div class="col-lg-7">
+            <div class="k-desk__list">
                 <div class="card">
                     <div class="card-header"><h5 class="mb-0">{{ translate('rules') }}</h5></div>
                     <div class="card-body p-0">

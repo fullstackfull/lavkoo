@@ -10,6 +10,8 @@
             </h1>
         </div>
 
+        <div class="k-editor">
+        <x-k.contents of="add-vendor-form" />
         <form action="{{ route('admin.vendors.add') }}" enctype="multipart/form-data" id="add-vendor-form" method="POST"
             data-message="{{ translate('want_to_add_this_vendor') . '?' }}" class="form-advance-validation form-advance-inputs-validation form-advance-file-validation"
             data-redirect-route="{{ route('admin.vendors.vendor-list') }}" novalidate="novalidate">
@@ -414,6 +416,7 @@
                 </div>
             </div>
         </form>
+        </div>
     </div>
 @endsection
 

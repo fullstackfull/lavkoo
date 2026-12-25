@@ -168,7 +168,7 @@ body.lk .lk-door {
   @media (hover: hover) { &:hover { transform: translateY(-3px); border-color: var(--lk-accent); color: var(--lk-text); text-decoration: none; } }
 }
 @media (max-width: 575.98px) { body.lk .lk-doors { grid-template-columns: 1fr 1fr; gap: 10px; } body.lk .lk-door { padding: 12px; min-height: 76px; .lk-i { width: 42px; height: 42px; } } }
-@each $icon in (home, bag, check, wallet, award, ticket, chat, box, truck, bell, gift, pin, help) { .lk-i-#{$icon}::before { @include icon($icon); } }
+@each $icon in (home, bag, check, wallet, award, ticket, chat, box, truck, bell, gift, pin, help, left) { .lk-i-#{$icon}::before { @include icon($icon); } }
 
 // ---- the foot of the page: the shop and its letter first, then where everything is ----------------------------------------------------------------------------
 body.lk .k-foot .k-foot__lead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); align-items: center; gap: 28px 60px; padding-bottom: 40px; margin-bottom: 40px; border-bottom: 1px solid color-mix(in srgb, var(--lk-foot-text) 16%, transparent); h6 { font-size: clamp(1.25rem, 1rem + 1vw, 1.7rem); } .k-foot__logo img { height: 66px; } .k-foot__news { margin: 0; } }
@@ -341,3 +341,5 @@ body.lk .profile-aside-btn, body.lk .lk-order__invoice { flex: none; aspect-rati
 body.lk .customer-profile-wishlist .card-body { min-height: 340px; } body.lk #set-wish-list { height: auto !important; min-height: 240px; border: 0; background: none; box-shadow: none; }
 // The shop in the page of an order stands in the card itself
 body.lk .card-body > .media.border.rounded { padding: 0 !important; border: 0 !important; .other-store-logo { border: 0 !important; border-radius: 18px; } }
+// A picture before the word of a button stands beside it
+body.lk .btn > span:has(> svg:first-child) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; svg { flex: none; } }

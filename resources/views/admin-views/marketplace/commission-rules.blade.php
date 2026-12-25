@@ -9,8 +9,8 @@
             <p class="mb-0 fs-12">{{ translate('set_the_marketplace_commission_by_scope_and_priority_with_no_active_rule_the_legacy_flat_percentage_applies') }}.</p>
         </div>
 
-        <div class="row">
-            <div class="col-lg-5">
+        <div class="k-desk">
+            <div class="k-desk__make">
                 <div class="card mb-3">
                     <div class="card-header"><h5 class="mb-0">{{ translate('add_rule') }}</h5></div>
                     <div class="card-body">
@@ -78,7 +78,7 @@
                 </div>
             </div>
 
-            <div class="col-lg-7">
+            <div class="k-desk__list">
                 <div class="card">
                     <div class="card-header"><h5 class="mb-0">{{ translate('rules') }}</h5></div>
                     <div class="card-body p-0">

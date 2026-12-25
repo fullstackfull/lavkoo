@@ -5,7 +5,7 @@
 @section('content')
     <div class="container for-container">
         <div class="business-pages-banner-section mt-4 {{ empty($businessPage?->description) ? 'mb-4' : '' }}"
-             data-bg-img="{{ getStorageImages(path: $businessPage?->banner_full_url, type: 'business-page') }}">
+             @if (($businessPage?->banner_full_url['status'] ?? 404) == 200) data-bg-img="{{ getStorageImages(path: $businessPage?->banner_full_url, type: 'business-page') }}" @endif>
             <div class="container">
                 <h1 class="text-center text-capitalize font-semi-bold fs-24">{{ $businessPage?->title }}</h1>
             </div>

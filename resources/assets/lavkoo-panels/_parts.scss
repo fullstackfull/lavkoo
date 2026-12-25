@@ -96,6 +96,7 @@ body.v2-active .v2-main :is(.badge, .badge-soft) { border-radius: 999px; font-we
 @include tone(".badge-info, .badge-soft-info, .text-bg-info, .badge.bg-info, .badge--info, .badge-soft--info, .bg-info.bg-opacity-10, .badge-primary, .badge-soft-primary, .text-bg-primary, .badge.bg-primary, .badge-soft--primary", var(--p-info), var(--p-info-soft));
 @include tone(".badge-secondary, .badge-soft-secondary, .badge-soft-dark, .text-bg-secondary, .badge-soft, .badge.bg-secondary, .badge.badge-light, .badge-soft-light", var(--p-text), var(--p-surface-3));
 body.v2-active .v2-main :is(.bg-primary, .bg--primary):not(.badge, .btn, .bg-opacity-10) { background-color: var(--p-primary) !important; color: var(--p-on-primary); }
+body.v2-active .v2-main :is(.bg-primary, .bg--primary, .bg-c1).text-white:not(.bg-opacity-10) { background-color: var(--p-primary) !important; color: var(--p-on-primary) !important; }
 body.v2-active .v2-main .bg-primary.bg-opacity-10 { background-color: var(--p-tint) !important; }
 body.v2-active :is(.alert-info, .alert-soft-info, .alert-primary) { background: var(--p-info-soft); border-color: transparent; color: var(--p-info); }
 body.v2-active :is(.alert-warning, .alert-soft-warning) { background: var(--p-warn-soft); border-color: transparent; color: var(--p-warn); }
@@ -196,7 +197,6 @@ body.v2-active .toast { border-radius: 14px; }
 body.v2-active .action-btn-wrapper { background: none !important; }
 body.v2-active .fixed-bottom:has(> .action-btn-wrapper), body.v2-active .action-btn-wrapper-container.fixed { left: auto; right: auto; inset-inline-end: 28px; bottom: 20px; width: max-content; }
 body.v2-active .action-btn-wrapper.fixed { padding: 8px; border-radius: 999px; border: 1px solid var(--p-glass-edge); background: var(--p-glass) !important; -webkit-backdrop-filter: blur(var(--p-blur)); backdrop-filter: blur(var(--p-blur)); box-shadow: var(--p-float); }
-body.v2-active:has(.action-btn-wrapper.fixed) :is(.alert--container, .alert--message-2) { bottom: 92px; }
 @media (max-width: 767px) { body.v2-active .fixed-bottom:has(> .action-btn-wrapper), body.v2-active .action-btn-wrapper-container.fixed { inset-inline: 12px; bottom: 12px; width: auto; } }
 
 // ---- charts
@@ -290,3 +290,12 @@ body.v2-active .ab-nav { background: var(--p-surface); border-color: var(--p-lin
 // A link that is the way into a row is as tall as a finger on a phone.
 @media (max-width: 767px) { body.v2-active .v2-main :is(.k-table, .table) td > a:not(.btn):not(:has(img)):not(.d-flex) { display: inline-flex; align-items: center; min-height: 44px; } }
 body.v2-active .v2-main :is(label, div):has(> .drop-label) { background-color: var(--p-surface-2) !important; border-color: var(--p-line-strong) !important; }
+
+// A phone number is read from its plus sign on, in Arabic too.
+body.v2-active .v2-main a[href^="tel:"] { unicode-bidi: isolate; direction: ltr; }
+@media (min-width: 768px) { .k-overview .k-page-head__actions { flex-wrap: nowrap; .custom-select { width: auto !important; } } }
+@media (max-width: 767px) {
+  body.v2-active .v2-main :is(.k-btn, .ana-range__option, .ana-rail__item, .mon-range__option, .mon-rail__link, .dev-rail__item, a.k-row) { min-height: 44px; }
+  body.v2-active .v2-main :is(.ana-range__option, .mon-range__option) { display: inline-flex; align-items: center; }
+  body.v2-active .v2-main td :is(a.k-truncate, a.k-text-subtle, a.k-row, a.k-badge, a.k-table__key, a.k-num, a.hover-primary) { min-height: 36px; display: inline-flex; align-items: center; }
+}

@@ -28,7 +28,9 @@
 
         @include('admin-views.third-party.analytics._market-choice')
 
-        <div class="row g-3">
+        <div class="k-editor">
+        <x-k.contents of="analytics-tools" />
+        <div id="analytics-tools" class="row g-3">
             <div class="col-lg-6">
                 <div class="card">
                     <div class="card-body">
@@ -540,6 +542,7 @@
                     </div>
                 </div>
             </div>
+        </div>
         </div>
     </div>
 

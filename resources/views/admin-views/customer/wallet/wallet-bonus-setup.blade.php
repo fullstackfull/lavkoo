@@ -45,233 +45,238 @@
             </div>
         </div>
 
-        <div class="card">
-            <div class="card-body">
-                <form action="{{ route('admin.customer.wallet.bonus-setup') }}" id="add-wallet-bonus-setup" method="post" class="form-advance-validation form-advance-inputs-validation form-advance-file-validation" novalidate="novalidate">
-                    @csrf
-                    @include('admin-views.partials._market-of-a-settings-row', ['table' => 'add_fund_bonus_categories', 'asksForMoney' => true])
-                    <div class="row g-3">
-                        <div class="col-sm-6 col-md-6">
-                            <div class="form-group">
-                                <label for="bonus_title"
-                                       class="mb-2 text-capitalize d-flex">{{translate('bonus_title')}} <span class="text-danger">*</span> </label>
-                                <input type="text" name="title" class="form-control" id="bonus_title"
-                                       data-required-msg="{{translate('bonus_title_field_is_required')}}"
-                                       placeholder="{{translate('ex').':'.translate('EID_Dhamaka')}}" required>
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-md-6">
-                            <div class="form-group">
-                                <label for="short_desc"
-                                       class="mb-2 text-capitalize d-flex">{{translate('short_description')}}</label>
-                                <input type="text" name="description" class="form-control" id="short_desc"
-                                       placeholder="{{translate('ex').':'.translate('EID_Dhamaka')}}">
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-md-6 col-lg-4">
-                            <div class="form-group">
-                                <label for="bonus-type"
-                                       class="mb-2 text-capitalize d-flex">{{translate('bonus_type')}}</label>
-                                <div class="select-wrapper">
-                                    <select name="bonus_type" id="bonus-type" class="form-select"  data-required-msg="{{translate('bonus_type_field_is_required')}}" required>
-                                        <option value="percentage">{{translate('percentage').'(%)'}}</option>
-                                        <option value="fixed">{{translate('fixed_amount')}}</option>
-                                    </select>
+        <div class="k-desk k-desk--wide">
+            <div class="k-desk__make">
+                <div class="card">
+                    <div class="card-body">
+                        <form action="{{ route('admin.customer.wallet.bonus-setup') }}" id="add-wallet-bonus-setup" method="post" class="form-advance-validation form-advance-inputs-validation form-advance-file-validation" novalidate="novalidate">
+                            @csrf
+                            @include('admin-views.partials._market-of-a-settings-row', ['table' => 'add_fund_bonus_categories', 'asksForMoney' => true])
+                            <div class="row g-3">
+                                <div class="col-sm-6 col-md-6">
+                                    <div class="form-group">
+                                        <label for="bonus_title"
+                                               class="mb-2 text-capitalize d-flex">{{translate('bonus_title')}} <span class="text-danger">*</span> </label>
+                                        <input type="text" name="title" class="form-control" id="bonus_title"
+                                               data-required-msg="{{translate('bonus_title_field_is_required')}}"
+                                               placeholder="{{translate('ex').':'.translate('EID_Dhamaka')}}" required>
+                                    </div>
                                 </div>
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-md-6 col-lg-4" id="bonus_amount_area">
-                            <div class="form-group">
-                                <label for="bonus_amount"
-                                       class="mb-2 text-capitalize d-flex">
-                                        {{translate('bonus_amount')}} (<span id="bonus-title-percent">{{translate('%')}}</span>)
-                                </label>
-                                <input type="number" name="bonus_amount" min="0" class="form-control" value="0"
-                                       id="bonus_amount" placeholder="{{translate('ex').':'.'5'}}">
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-md-6 col-lg-4">
-                            <div class="form-group">
-                                <label for="min_add_money_amount"
-                                       class="mb-2 text-capitalize d-flex">{{translate('minimum_add_amount')}}
-                                    (<span class="settings-row-currency">{{ $currencySymbol }}</span>) <span class="text-danger">*</span> </label>
-                                <input type="number" name="min_add_money_amount" min="0" class="form-control"
-                                       id="min_add_money_amount" value="0" placeholder="{{translate('ex').':'.'100'}}"
-                                       data-required-msg="{{translate('min_add_money_amount_field_is_required')}}"
-                                       required>
-                            </div>
-                        </div>
+                                <div class="col-sm-6 col-md-6">
+                                    <div class="form-group">
+                                        <label for="short_desc"
+                                               class="mb-2 text-capitalize d-flex">{{translate('short_description')}}</label>
+                                        <input type="text" name="description" class="form-control" id="short_desc"
+                                               placeholder="{{translate('ex').':'.translate('EID_Dhamaka')}}">
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-6 col-lg-4">
+                                    <div class="form-group">
+                                        <label for="bonus-type"
+                                               class="mb-2 text-capitalize d-flex">{{translate('bonus_type')}}</label>
+                                        <div class="select-wrapper">
+                                            <select name="bonus_type" id="bonus-type" class="form-select"  data-required-msg="{{translate('bonus_type_field_is_required')}}" required>
+                                                <option value="percentage">{{translate('percentage').'(%)'}}</option>
+                                                <option value="fixed">{{translate('fixed_amount')}}</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-6 col-lg-4" id="bonus_amount_area">
+                                    <div class="form-group">
+                                        <label for="bonus_amount"
+                                               class="mb-2 text-capitalize d-flex">
+                                                {{translate('bonus_amount')}} (<span id="bonus-title-percent">{{translate('%')}}</span>)
+                                        </label>
+                                        <input type="number" name="bonus_amount" min="0" class="form-control" value="0"
+                                               id="bonus_amount" placeholder="{{translate('ex').':'.'5'}}">
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-6 col-lg-4">
+                                    <div class="form-group">
+                                        <label for="min_add_money_amount"
+                                               class="mb-2 text-capitalize d-flex">{{translate('minimum_add_amount')}}
+                                            (<span class="settings-row-currency">{{ $currencySymbol }}</span>) <span class="text-danger">*</span> </label>
+                                        <input type="number" name="min_add_money_amount" min="0" class="form-control"
+                                               id="min_add_money_amount" value="0" placeholder="{{translate('ex').':'.'100'}}"
+                                               data-required-msg="{{translate('min_add_money_amount_field_is_required')}}"
+                                               required>
+                                    </div>
+                                </div>
 
-                        <div class="col-sm-6 col-md-6 col-lg-4" id="max-bonus-amount-area">
-                            <div class="form-group">
-                                <label for="max_bonus_amount"
-                                       class="mb-2 text-capitalize d-flex">{{translate('maximum_bonus')}}
-                                    (<span class="settings-row-currency">{{ $currencySymbol }}</span>) </label>
-                                <input type="number" min="0" name="max_bonus_amount" value="0" class="form-control"
-                                       id="max_bonus_amount" placeholder="{{translate('ex').':'.'5000'}}">
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-md-6 col-lg-4">
-                            <div class="form-group">
-                                <label for="start-date-time"
-                                       class="mb-2 text-capitalize d-flex">{{translate('Start_Date')}} <span class="text-danger">*</span> </label>
-                                <input type="date" name="start_date_time" id="start-date-time" class="form-control"  data-required-msg="{{translate('start_date_field_is_required')}}"
-                                       required>
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-md-6 col-lg-4">
-                            <div class="form-group">
-                                <label for="end-date-time"
-                                       class="mb-2 text-capitalize d-flex">{{translate('End_Date')}} <span class="text-danger">*</span></label>
-                                <input type="date" name="end_date_time" id="end-date-time" class="form-control" data-required-msg="{{translate('end_date_field_is_required')}}" required>
-                            </div>
-                        </div>
+                                <div class="col-sm-6 col-md-6 col-lg-4" id="max-bonus-amount-area">
+                                    <div class="form-group">
+                                        <label for="max_bonus_amount"
+                                               class="mb-2 text-capitalize d-flex">{{translate('maximum_bonus')}}
+                                            (<span class="settings-row-currency">{{ $currencySymbol }}</span>) </label>
+                                        <input type="number" min="0" name="max_bonus_amount" value="0" class="form-control"
+                                               id="max_bonus_amount" placeholder="{{translate('ex').':'.'5000'}}">
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-6 col-lg-4">
+                                    <div class="form-group">
+                                        <label for="start-date-time"
+                                               class="mb-2 text-capitalize d-flex">{{translate('Start_Date')}} <span class="text-danger">*</span> </label>
+                                        <input type="date" name="start_date_time" id="start-date-time" class="form-control"  data-required-msg="{{translate('start_date_field_is_required')}}"
+                                               required>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-6 col-lg-4">
+                                    <div class="form-group">
+                                        <label for="end-date-time"
+                                               class="mb-2 text-capitalize d-flex">{{translate('End_Date')}} <span class="text-danger">*</span></label>
+                                        <input type="date" name="end_date_time" id="end-date-time" class="form-control" data-required-msg="{{translate('end_date_field_is_required')}}" required>
+                                    </div>
+                                </div>
 
-                        <div class="col-12">
-                            <div class="d-flex gap-3 justify-content-end">
-                                <button type="reset" class="btn btn-secondary">{{translate('reset')}}</button>
-                                <button type="button" class="btn btn-primary form-submit" data-form-id="add-wallet-bonus-setup">{{translate('submit')}}</button>
-                            </div>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <div class="card mt-3">
-            <div class="card-body">
-                <div class="row align-items-center mb-4">
-                    <div class="col-sm-4 col-md-6 col-lg-8 mb-2 mb-sm-0">
-                        <h3 class="mb-0 d-flex align-items-center gap-10">
-                            {{translate('wallet_Bonus_Table')}}
-                            <span class="badge badge-info text-bg-info">{{ $data->total() }}</span>
-                        </h3>
-                    </div>
-                    <div class="col-sm-8 col-md-6 col-lg-4">
-                        <form action="{{ url()->current() }}" method="GET">
-                            <div class="input-group">
-                                <input id="datatableSearch_" type="search" name="search" class="form-control"
-                                       placeholder="{{translate('search_by_bonus_title')}}"
-                                       value="{{ requestString('search') }}"
-                                       aria-label="Search orders">
-                                <div class="input-group-append search-submit">
-                                    <button type="submit">
-                                        <i class="fi fi-rr-search"></i>
-                                    </button>
+                                <div class="col-12">
+                                    <div class="d-flex gap-3 justify-content-end">
+                                        <button type="reset" class="btn btn-secondary">{{translate('reset')}}</button>
+                                        <button type="button" class="btn btn-primary form-submit" data-form-id="add-wallet-bonus-setup">{{translate('submit')}}</button>
+                                    </div>
                                 </div>
                             </div>
                         </form>
                     </div>
                 </div>
-
-                <div class="k-table-wrap">
-                    <table class="k-table">
-                        <thead>
-                        <tr>
-                            <th>{{translate('SL')}}</th>
-                            <th>{{translate('bonus_title')}}</th>
-                            <th>{{translate('bonus_info')}}</th>
-                            <th class="text-center">{{translate('bonus_amount')}}</th>
-                            <th class="text-center">{{translate('started_on')}}</th>
-                            <th class="text-center">{{translate('expires_on')}}</th>
-                            <th class="text-center">{{translate('status')}}</th>
-                            <th class="text-center">{{translate('action')}}</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        @foreach ($data as $key=>$item)
-                            @php
-                                $printed = fn (mixed $amount): string => $markets->inMoneyOf(market: $markets->of(row: $item), callback: fn (): string => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $amount)));
-                            @endphp
-                            <tr>
-                                <td>{{$data->firstItem()+$key}}</td>
-                                <td>{{ $item->title }} @include('admin-views.partials._market-mark-of-a-settings-row', ['row' => $item])</td>
-                                <td>
-                                    <div class="d-flex flex-column gap-1">
-                                        <div>{{translate('minimum_add_amount').' '.'-'}}
-                                             {{$printed($item->min_add_money_amount) }}</div>
-                                        @if ($item->bonus_type != "fixed")
-                                            <div>{{translate('maximum_bonus').' '.'-'}}
-                                                 {{$printed($item->max_bonus_amount) }}</div>
-                                        @endif
+            </div>
+            <div class="k-desk__list">
+                <div class="card mt-3">
+                    <div class="card-body">
+                        <div class="row align-items-center mb-4">
+                            <div class="col-sm-4 col-md-6 col-lg-8 mb-2 mb-sm-0">
+                                <h3 class="mb-0 d-flex align-items-center gap-10">
+                                    {{translate('wallet_Bonus_Table')}}
+                                    <span class="badge badge-info text-bg-info">{{ $data->total() }}</span>
+                                </h3>
+                            </div>
+                            <div class="col-sm-8 col-md-6 col-lg-4">
+                                <form action="{{ url()->current() }}" method="GET">
+                                    <div class="input-group">
+                                        <input id="datatableSearch_" type="search" name="search" class="form-control"
+                                               placeholder="{{translate('search_by_bonus_title')}}"
+                                               value="{{ requestString('search') }}"
+                                               aria-label="Search orders">
+                                        <div class="input-group-append search-submit">
+                                            <button type="submit">
+                                                <i class="fi fi-rr-search"></i>
+                                            </button>
+                                        </div>
                                     </div>
-                                </td>
-                                <td class="text-center">{{ $item->bonus_type == 'percentage' ? $item->bonus_amount.'%' : $printed($item->bonus_amount) }}</td>
-                                <td class="text-center">{{ date('d M, Y',strtotime($item->start_date_time)) }}</td>
-                                <td class="text-center">{{ date('d M, Y',strtotime($item->end_date_time)) }}</td>
-                                @php
-                                    $isExpired = Carbon\Carbon::now()->greaterThan(Carbon\Carbon::parse($item->end_date_time));
-                                @endphp
-                                <td>
-                                    <form action="{{route('admin.customer.wallet.bonus-setup-status')}}"
-                                          method="post"
-                                          id="bonus-setup-{{ $item->id }}-form"
-                                          class="no-reload-form">
-                                        @csrf
-                                        <input name="id" value="{{$item['id']}}" hidden>
-                                        <label class="switcher mx-auto"
-                                               for="bonus-setup-{{ $item->id }}"
-                                               @if($isExpired)
-                                                   data-toggle="tooltip"
-                                               data-placement="top"
-                                               title="{{ translate('end_date_time_is_expired_update_the_end_time') }}"
-                                               style="cursor: not-allowed; opacity: 0.6;"
-                                            @endif
-                                        >
+                                </form>
+                            </div>
+                        </div>
 
-                                            <input
-                                                class="switcher_input custom-modal-plugin"
-                                                type="checkbox"
-                                                value="1"
-                                                name="status"
-                                                id="bonus-setup-{{ $item->id }}"
-                                                {{ $item->is_active == 1 ? 'checked' : '' }}
-                                                {{ $isExpired ? 'disabled' : '' }}
-                                                @unless($isExpired)
-                                                    data-modal-type="input-change-form"
-                                                data-modal-form="#bonus-setup-{{ $item->id }}-form"
-                                                data-on-image="{{dynamicAsset(path: 'public/assets/back-end/img/modal/bonus-turn-on.png')}}"
-                                                data-off-image="{{dynamicAsset(path: 'public/assets/back-end/img/modal/bonus-turn-off.png')}}"
-                                                data-on-title="{{translate('are_you_sure_to_turn_on_this_bonus_status').'?'}}"
-                                                data-off-title="{{translate('are_you_sure_to_turn_off_this_bonus_status').'?'}}"
-                                                data-on-message="<p>{{translate('when_you_turn_on_the_bonus,_customer_will_receive_this_bonus_&_enjoy_it').'.'}}</p>"
-                                                data-off-message="<p>{{translate('when_you_turn_off_the_bonus,_this_bonus_offer_will_be_hidden_for_all_customer').'.'}}</p>"
-                                                data-on-button-text="{{ translate('turn_on') }}"
-                                                data-off-button-text="{{ translate('turn_off') }}"
-                                                @endunless
-                                            >
-                                            <span class="switcher_control"></span>
-                                        </label>
-                                    </form>
-                                </td>
-                                <td>
-                                    <div class="d-flex gap-10 justify-content-center">
-                                        <a title="{{translate('edit')}}"
-                                           type="button" class="btn btn-outline-primary icon-btn edit"
-                                           href="{{ route('admin.customer.wallet.bonus-setup-edit', ['id'=>$item->id]) }}">
-                                           <i class="fi fi-rr-pencil"></i>
-                                        </a>
-                                        <a title="{{translate('delete')}}" class="btn btn-outline-danger icon-btn delete-data"
-                                           data-id="wallet-bonus-{{$item['id']}}">
-                                           <i class="fi fi-rr-trash"></i>
-                                        </a>
-                                    </div>
-                                    <form action="{{route('admin.customer.wallet.bonus-setup-delete',['id'=>$item['id']])}}"
-                                          method="post" id="wallet-bonus-{{$item['id']}}">
-                                        @csrf @method('delete')
-                                    </form>
-                                </td>
-                            </tr>
-                        @endforeach
-                        </tbody>
-                    </table>
-                    <div class="d-flex justify-content-end p-4">
-                        {!! $data->links() !!}
+                        <div class="k-table-wrap">
+                            <table class="k-table">
+                                <thead>
+                                <tr>
+                                    <th>{{translate('SL')}}</th>
+                                    <th>{{translate('bonus_title')}}</th>
+                                    <th>{{translate('bonus_info')}}</th>
+                                    <th class="text-center">{{translate('bonus_amount')}}</th>
+                                    <th class="text-center">{{translate('started_on')}}</th>
+                                    <th class="text-center">{{translate('expires_on')}}</th>
+                                    <th class="text-center">{{translate('status')}}</th>
+                                    <th class="text-center">{{translate('action')}}</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                @foreach ($data as $key=>$item)
+                                    @php
+                                        $printed = fn (mixed $amount): string => $markets->inMoneyOf(market: $markets->of(row: $item), callback: fn (): string => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $amount)));
+                                    @endphp
+                                    <tr>
+                                        <td>{{$data->firstItem()+$key}}</td>
+                                        <td>{{ $item->title }} @include('admin-views.partials._market-mark-of-a-settings-row', ['row' => $item])</td>
+                                        <td>
+                                            <div class="d-flex flex-column gap-1">
+                                                <div>{{translate('minimum_add_amount').' '.'-'}}
+                                                     {{$printed($item->min_add_money_amount) }}</div>
+                                                @if ($item->bonus_type != "fixed")
+                                                    <div>{{translate('maximum_bonus').' '.'-'}}
+                                                         {{$printed($item->max_bonus_amount) }}</div>
+                                                @endif
+                                            </div>
+                                        </td>
+                                        <td class="text-center">{{ $item->bonus_type == 'percentage' ? $item->bonus_amount.'%' : $printed($item->bonus_amount) }}</td>
+                                        <td class="text-center">{{ date('d M, Y',strtotime($item->start_date_time)) }}</td>
+                                        <td class="text-center">{{ date('d M, Y',strtotime($item->end_date_time)) }}</td>
+                                        @php
+                                            $isExpired = Carbon\Carbon::now()->greaterThan(Carbon\Carbon::parse($item->end_date_time));
+                                        @endphp
+                                        <td>
+                                            <form action="{{route('admin.customer.wallet.bonus-setup-status')}}"
+                                                  method="post"
+                                                  id="bonus-setup-{{ $item->id }}-form"
+                                                  class="no-reload-form">
+                                                @csrf
+                                                <input name="id" value="{{$item['id']}}" hidden>
+                                                <label class="switcher mx-auto"
+                                                       for="bonus-setup-{{ $item->id }}"
+                                                       @if($isExpired)
+                                                           data-toggle="tooltip"
+                                                       data-placement="top"
+                                                       title="{{ translate('end_date_time_is_expired_update_the_end_time') }}"
+                                                       style="cursor: not-allowed; opacity: 0.6;"
+                                                    @endif
+                                                >
+
+                                                    <input
+                                                        class="switcher_input custom-modal-plugin"
+                                                        type="checkbox"
+                                                        value="1"
+                                                        name="status"
+                                                        id="bonus-setup-{{ $item->id }}"
+                                                        {{ $item->is_active == 1 ? 'checked' : '' }}
+                                                        {{ $isExpired ? 'disabled' : '' }}
+                                                        @unless($isExpired)
+                                                            data-modal-type="input-change-form"
+                                                        data-modal-form="#bonus-setup-{{ $item->id }}-form"
+                                                        data-on-image="{{dynamicAsset(path: 'public/assets/back-end/img/modal/bonus-turn-on.png')}}"
+                                                        data-off-image="{{dynamicAsset(path: 'public/assets/back-end/img/modal/bonus-turn-off.png')}}"
+                                                        data-on-title="{{translate('are_you_sure_to_turn_on_this_bonus_status').'?'}}"
+                                                        data-off-title="{{translate('are_you_sure_to_turn_off_this_bonus_status').'?'}}"
+                                                        data-on-message="<p>{{translate('when_you_turn_on_the_bonus,_customer_will_receive_this_bonus_&_enjoy_it').'.'}}</p>"
+                                                        data-off-message="<p>{{translate('when_you_turn_off_the_bonus,_this_bonus_offer_will_be_hidden_for_all_customer').'.'}}</p>"
+                                                        data-on-button-text="{{ translate('turn_on') }}"
+                                                        data-off-button-text="{{ translate('turn_off') }}"
+                                                        @endunless
+                                                    >
+                                                    <span class="switcher_control"></span>
+                                                </label>
+                                            </form>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex gap-10 justify-content-center">
+                                                <a title="{{translate('edit')}}"
+                                                   type="button" class="btn btn-outline-primary icon-btn edit"
+                                                   href="{{ route('admin.customer.wallet.bonus-setup-edit', ['id'=>$item->id]) }}">
+                                                   <i class="fi fi-rr-pencil"></i>
+                                                </a>
+                                                <a title="{{translate('delete')}}" class="btn btn-outline-danger icon-btn delete-data"
+                                                   data-id="wallet-bonus-{{$item['id']}}">
+                                                   <i class="fi fi-rr-trash"></i>
+                                                </a>
+                                            </div>
+                                            <form action="{{route('admin.customer.wallet.bonus-setup-delete',['id'=>$item['id']])}}"
+                                                  method="post" id="wallet-bonus-{{$item['id']}}">
+                                                @csrf @method('delete')
+                                            </form>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                                </tbody>
+                            </table>
+                            <div class="d-flex justify-content-end p-4">
+                                {!! $data->links() !!}
+                            </div>
+                        </div>
+                        @if(count($data) == 0)
+                            @include('layouts.admin.partials._empty-state',['text'=>'no_data_found'],['image'=>'default'])
+                        @endif
                     </div>
                 </div>
-                @if(count($data) == 0)
-                    @include('layouts.admin.partials._empty-state',['text'=>'no_data_found'],['image'=>'default'])
-                @endif
             </div>
         </div>
     </div>

@@ -19,6 +19,7 @@
      primary / secondary picker in business settings is intentionally
      NOT propagated here — v2 stays on its design colours. --}}
 
+<a class="v2-skip" href="#content">{{ translate('skip_to_the_page') }}</a>
 <div class="app-v2" id="appV2">
     @include('layouts.admin.partials.v2._header')
     @include('layouts.admin.partials.v2._rail')
@@ -64,7 +65,7 @@
     })();
     </script>
 
-    <main class="v2-main" id="content" role="main">
+    <main class="v2-main" id="content" role="main" tabindex="-1">
         @yield('content')
     </main>
 </div>

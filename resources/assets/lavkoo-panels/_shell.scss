@@ -228,12 +228,12 @@ body.v2-active {
 // ---- the page
 .app-v2 > .v2-main {
   grid-row: 1 / -1;
-  padding: var(--p-under-bar) var(--p-frame) 32px 16px !important;
+  padding: var(--p-under-bar) var(--p-frame) calc(32px + var(--p-notice, 0px)) 16px !important;
   scroll-padding-top: var(--p-under-bar);
   scrollbar-width: thin;
   scrollbar-color: var(--p-line-strong) transparent;
 }
-[dir="rtl"] .app-v2 > .v2-main { padding: var(--p-under-bar) 16px 32px var(--p-frame) !important; }
+[dir="rtl"] .app-v2 > .v2-main { padding: var(--p-under-bar) 16px calc(32px + var(--p-notice, 0px)) var(--p-frame) !important; }
 .app-v2 > .v2-main > .content { padding: 4px 4px 0; max-width: 1760px; margin-inline: auto; }
 .v2-tooltip, .v2-tooltip::before { background: var(--p-forest); }
 .v2-tooltip { font-family: var(--p-font); color: var(--p-forest-text); }
@@ -248,7 +248,7 @@ body.v2-active {
   .app-v2 { --p-frame: 8px; --v2-header-h: 56px; --v2-ctx-w: 256px; grid-template-rows: calc(var(--v2-header-h) + var(--p-frame)) minmax(0, 1fr); }
   .app-v2, [dir="rtl"] .app-v2 { grid-template-columns: minmax(0, 1fr) !important; grid-template-areas: "header" "main" !important; }
   .app-v2 > .v2-header, [dir="rtl"] .app-v2 > .v2-header { margin: var(--p-frame) var(--p-frame) 0; padding: 0 8px; gap: 4px; }
-  .app-v2 > .v2-main, [dir="rtl"] .app-v2 > .v2-main { padding: var(--p-under-bar) var(--p-frame) max(32px, env(safe-area-inset-bottom) + 16px) !important; }
+  .app-v2 > .v2-main, [dir="rtl"] .app-v2 > .v2-main { padding: var(--p-under-bar) var(--p-frame) calc(max(32px, env(safe-area-inset-bottom) + 16px) + var(--p-notice, 0px)) !important; }
   .app-v2 > .v2-ctxpanel, [dir="rtl"] .app-v2 > .v2-ctxpanel, .app-v2 > .v2-rail, [dir="rtl"] .app-v2 > .v2-rail { top: 0; margin-block: 0; margin-inline: 0; border-radius: 0; transition: transform .28s var(--p-ease), visibility .28s; }
   .app-v2 > .v2-ctxpanel, [dir="rtl"] .app-v2 > .v2-ctxpanel { background: var(--p-glass-solid); border: 0; border-start-end-radius: var(--p-r-lg); border-end-end-radius: var(--p-r-lg); }
   .app-v2:not(.v2-is-open-mobile) > .v2-ctxpanel { visibility: hidden; }
@@ -301,6 +301,21 @@ body.v2-active :is(.alert--message-2, .alert--message-3) {
 }
 body.v2-active .alert--message-2:is(.product-limited-stock-alert, .product-restock-stock-alert):not(.active) { visibility: hidden; }
 [dir="rtl"] .alert--message-2:not(.active) { transform: translateX(calc(-100% - 40px)); }
-.alert--container { top: auto; bottom: 20px; right: auto; left: auto; inset-inline-end: 20px; }
-[dir="rtl"] .alert--container { left: 20px; right: auto; }
+// A notice lies at the start of the page's foot, above a bar that is there, and the page keeps as much room under itself: nothing that is pressed stays beneath it.
+body.v2-active .alert--container, [dir="rtl"] body.v2-active .alert--container { position: fixed; z-index: 1040; inset: auto auto calc(var(--p-bar, 0px) + 16px) auto; inset-inline-start: var(--p-notice-start, 20px); width: 330px; max-width: calc(100vw - 24px); }
+body.v2-active :not(.alert--container) > .alert--message-2, [dir="rtl"] body.v2-active :not(.alert--container) > .alert--message-2 { inset: auto auto calc(var(--p-bar, 0px) + 16px) auto; inset-inline-start: var(--p-notice-start, 20px); }
+body.v2-active .alert--container .alert:not(.active) { display: none; }
+body.v2-active .alert--container .alert { position: static !important; width: 100% !important; max-width: none; margin-block-end: 0; & + .alert.active { margin-block-start: 10px; } }
+@media (max-width: 767px) { body.v2-active .alert--container { width: auto !important; inset-inline: 12px !important; max-width: none; } }
 body.v2-active:has(.app-v2.v2-is-open-mobile) :is(.alert--container, .alert--message-2) { visibility: hidden; }
+
+.v2-skip { position: fixed; z-index: 1100; inset-block-start: 12px; inset-inline-start: 12px; padding: 12px 20px; border-radius: 999px; background: var(--p-primary); color: var(--p-on-primary) !important; font-weight: 600; transform: translateY(-80px); &:focus { transform: none; } }
+.v2-main:focus { outline: none; }
+.offcanvas-sidebar .offcanvas-content { transition-property: inset-inline-end, visibility; }
+.offcanvas-sidebar:not(.active) .offcanvas-content { visibility: hidden; }
+
+// What is closed is out of the way of the keyboard too.
+.app-v2 > .v2-header .v2-dropdown > .v2-dropdown-menu { visibility: hidden; transition: opacity 160ms ease, transform 160ms ease, visibility 160ms; }
+.app-v2 > .v2-header .v2-dropdown.v2-is-open > .v2-dropdown-menu { visibility: visible; }
+.v2-setup-popover:not(.v2-is-open), .v2-rail-flyout:not(.v2-is-open) { visibility: hidden; }
+@media (max-width: 991px) { .app-v2:not(.v2-is-open-mobile) > :is(.v2-rail, .v2-ctxpanel) { visibility: hidden; } }

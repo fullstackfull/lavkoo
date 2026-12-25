@@ -14,8 +14,8 @@
             </h1>
         </div>
 
-        <div class="row">
-            <div class="col-xl-3 col-lg-4 chatSel">
+        <div class="k-inbox">
+            <div class="k-inbox__people chatSel">
                 <div class="card card-body px-0 h-100 position-relative max-h-100vh-150px">
                     <div class="inbox_people">
                         <form class="search-form mb-4 px-20" id="chat-search-form">
@@ -175,7 +175,7 @@
                 </div>
             </div>
 
-            <section class="col-xl-9 col-lg-8 mt-4 mt-lg-0">
+            <section class="k-inbox__talk">
                 <div class="card card-body card-chat justify-content-center Chat pt-3 px-0 pb-0">
                     @if(isset($lastChatUser))
                         <div class="inbox_msg_header d-flex flex-wrap gap-3 justify-content-between align-items-center border px-3 py-2 rounded mb-4 mx-3">
@@ -189,11 +189,11 @@
                                 </div>
                                 <div class="media-body">
                                     <h5 class="profile-name mb-0" id="profile_name">
-                                        <a href="{{ Request::is('admin/messages/index/customer') ? route('admin.customer.view', $lastChatUser->id) : route('admin.delivery-man.earning-statement-overview', $lastChatUser->id) }}" style="color: black; text-decoration: none;">
+                                        <a href="{{ Request::is('admin/messages/index/customer') ? route('admin.customer.view', $lastChatUser->id) : route('admin.delivery-man.earning-statement-overview', $lastChatUser->id) }}" style="color: inherit; text-decoration: none;">
                                             {{ $lastChatUser['f_name'].' '.$lastChatUser['l_name'] }}
                                         </a>
                                     </h5>
-                                    <a href="tel:{{$lastChatUser['phone']}}" style="color: black; text-decoration: none;">
+                                    <a href="tel:{{$lastChatUser['phone']}}" style="color: inherit; text-decoration: none;">
                                         <span class="fs-12" id="profile_phone">{{ $lastChatUser['country_code'] }} {{ $lastChatUser['phone'] }}</span>
                                     </a>
                                 </div>

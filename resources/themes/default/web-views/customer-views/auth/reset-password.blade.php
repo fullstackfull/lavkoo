@@ -5,16 +5,16 @@
 @section('content')
     <div class="container py-4 py-lg-5 my-4">
         <div class="row justify-content-center">
-            <div class="col-lg-8 col-md-10">
+            <div class="col-lg-8 col-md-10 card login-card lk-recover">
                 <h2 class="h3 mb-4">{{ translate('reset_your_password')}}</h2>
                 <p class="font-size-md">{{ translate('change_your_password_in_two_easy_steps.')}} {{ translate('this_helps_to_keep_your_new_password_secure.')}}</p>
-                <ol class="list-unstyled font-size-md">
-                    <li><span class="text-primary mr-2">{{ translate('1')}}.</span>{{ translate('new_Password')}}</li>
-                    <li><span class="text-primary mr-2">{{ translate('2')}}.</span>{{ translate('confirm_Password')}}
+                <ol class="lk-recover__steps">
+                    <li>{{ translate('new_Password')}}</li>
+                    <li>{{ translate('confirm_Password')}}
                     </li>
                 </ol>
-                <div class="card py-2 mt-4">
-                    <form class="card-body" method="POST"
+                <div class="mt-4">
+                    <form class="lk-recover__form" method="POST"
                           action="{{ route('customer.auth.password-recovery') }}">
                         @csrf
                         <div class="form-group d-none">

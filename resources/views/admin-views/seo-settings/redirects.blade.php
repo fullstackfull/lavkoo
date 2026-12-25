@@ -12,9 +12,9 @@
 
         @include('admin-views.seo-settings._inline-menu')
 
-        <div class="row g-3">
+        <div class="k-desk">
             {{-- Add / edit form --}}
-            <div class="col-lg-4">
+            <div class="k-desk__make">
                 <div class="card">
                     <div class="card-header">
                         <h5 class="mb-0" id="redirect-form-title">{{ translate('Add_Redirect') }}</h5>
@@ -63,7 +63,7 @@
             </div>
 
             {{-- List --}}
-            <div class="col-lg-8">
+            <div class="k-desk__list">
                 <div class="card">
                     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <h5 class="mb-0">{{ translate('Redirects') }} <span class="badge badge-soft-primary">{{ $redirects->total() }}</span></h5>

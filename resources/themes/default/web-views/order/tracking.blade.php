@@ -288,10 +288,10 @@
                                     @if($orderDetails['tax_model'] == 'exclude')
                                         <td>{{ webCurrencyConverter($orderDetails['total_tax_amount']) }}</td>
                                     @endif
-                                    <td>-{{ webCurrencyConverter($total_discount_on_product) }}</td>
-                                    <td>-{{ webCurrencyConverter($coupon_discount) }}</td>
+                                    <td><bdi dir="ltr">-{{ webCurrencyConverter($total_discount_on_product) }}</bdi></td>
+                                    <td><bdi dir="ltr">-{{ webCurrencyConverter($coupon_discount) }}</bdi></td>
                                     @if ($orderDetails['order_type'] == 'POS')
-                                        <td>-{{ webCurrencyConverter($extra_discount) }}</td>
+                                        <td><bdi dir="ltr">-{{ webCurrencyConverter($extra_discount) }}</bdi></td>
                                     @endif
                                     <td>{{ webCurrencyConverter($total_amount) }}</td>
                                 </tr>

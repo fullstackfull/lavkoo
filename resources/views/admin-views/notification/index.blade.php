@@ -10,8 +10,8 @@
                 {{translate('send_notification')}}
             </h1>
         </div>
-        <div class="row gx-2 gx-lg-3">
-            <div class="col-sm-12 col-lg-12 mb-3 mb-lg-2">
+        <div class="k-desk">
+            <div class="k-desk__make">
                 <div class="card">
                     <div class="card-body">
                         <form action="{{route('admin.notification.index')}}" method="post" class="text-start form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate"
@@ -99,7 +99,7 @@
                 </div>
             </div>
 
-            <div class="col-sm-12 col-lg-12 mb-3 mb-lg-2">
+            <div class="k-desk__list">
                 <x-k.data-view :title="translate('push_notification_table')" :count="$notifications->total()"
                                searchName="searchValue" :searchValue="$searchValue"
                                :searchPlaceholder="translate('search_by_title')">
