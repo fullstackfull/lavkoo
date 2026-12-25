@@ -16,7 +16,7 @@
                 <div class="ml-coupon__value">
                     @if ($coupon->coupon_type === 'free_delivery')
                         {{ translate('free_delivery') }}
-                    @elseif ($coupon->discount_type === 'percent')
+                    @elseif (in_array($coupon->discount_type, ['percent', 'percentage'], true))
                         {{ (int) $coupon->discount }}%
                     @else
                         {{ webCurrencyConverter(amount: $coupon->discount) }}

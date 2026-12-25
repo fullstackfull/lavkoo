@@ -36,11 +36,15 @@
             <a class="ml-tile ml-tile--{{ $span }} ml-reveal {{ count($frames) > 1 ? 'ml-tile--frames' : '' }}"
                data-delay="{{ $loop->index % 6 }}" @if (count($frames) > 1) data-rotate="{{ $rotateMs }}" @endif
                href="{{ ($card['link'] ?? null) ?: 'javascript:void(0)' }}"
-               style="color:{{ ($card['text_color'] ?? null) ?: '#ffffff' }}">
-                @foreach ($frames === [] ? [$placeholder] : $frames as $frame)
-                    <img src="{{ $frame }}" alt="{{ $card['title'] ?? '' }}" loading="lazy" @if ($picture = ExperienceStyles::picture(card: $card, section: $settings)) style="{{ $picture }}" @endif
-                         class="ml-tile__frame {{ $loop->first ? 'is-on' : '' }}">
-                @endforeach
+               style="color:{{ ($card['text_color'] ?? null) ?: '#ffffff' }}{{ in_array(strtolower($card['text_color'] ?? ''), ['', '#fff', '#ffffff'], true) ? '' : ';--lk-veil:0%' }}">
+                @if (count($frames) < 2)
+                    @include('theme-sections.partials.picture', ['card' => $card, 'section' => $settings, 'placeholder' => $placeholder, 'class' => 'ml-tile__frame is-on'])
+                @else
+                    @foreach ($frames as $frame)
+                        <img src="{{ $frame }}" alt="{{ ($card['image_alt'] ?? null) ?: ($card['title'] ?? '') }}" loading="lazy" @if ($picture = ExperienceStyles::picture(card: $card, section: $settings)) style="{{ $picture }}" @endif
+                             class="ml-tile__frame {{ $loop->first ? 'is-on' : '' }}">
+                    @endforeach
+                @endif
                 <span class="ml-tile__scrim" style="background:linear-gradient(180deg,rgba(0,0,0,{{ $overlay / 3 }}),rgba(0,0,0,{{ $overlay }}))"></span>
                 <span class="ml-tile__body">
                     @if (!empty($card['eyebrow']))<span class="ml-eyebrow" style="color:inherit;opacity:.85">{{ $card['eyebrow'] }}</span>@endif

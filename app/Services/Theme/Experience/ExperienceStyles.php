@@ -14,6 +14,8 @@ final class ExperienceStyles
 
     private const IMAGE_RATIOS = ['square' => '1 / 1', 'portrait' => '4 / 5', 'tall' => '3 / 4'];
 
+    private const INTENSITIES = ['gentle' => '.5', 'strong' => '1.8'];
+
     /** The parts of a page that can be a pane of glass, in the order they keep it when a page would hold more live panes than the theme allows. */
     private const PANES = ['header', 'mobile_nav', 'buy_bar', 'hero', 'drawer', 'chips'];
 
@@ -28,6 +30,9 @@ final class ExperienceStyles
             self::rule(':root', self::measures($experience) + ($mode === 'dark' ? $dark : $light)),
             self::rule('html[data-lk-mode=light]', $light),
             self::rule('html[data-lk-mode=dark]', $dark),
+            self::rule('body.lk [data-lk-scheme=light]', $light),
+            self::rule('body.lk [data-lk-scheme=dark]', $dark),
+            self::rule('body.lk [data-lk-scheme=brand]', self::palette(self::brand($experience['light']), $experience['glass']) + ['color-scheme' => 'dark']),
             '@media(max-width:991.98px){' . self::rule(':root', ['--lk-columns' => $experience['layout']['columns_tablet']]) . '}',
             '@media(max-width:767.98px){' . self::rule(':root', [
                 '--lk-columns' => $experience['layout']['columns_mobile'],
@@ -77,9 +82,44 @@ final class ExperienceStyles
      */
     public static function sectionAttributes(array $settings): array
     {
-        $chosen = static fn (string $key): ?string => ($settings[$key] ?? 'theme') === 'theme' ? null : $settings[$key];
+        $chosen = static fn (string $key, string $asBefore = 'theme'): ?string => in_array($settings[$key] ?? $asBefore, [$asBefore, 'theme', ''], true) ? null : (string) $settings[$key];
+        $boxed = $chosen('frame') !== null;
+        $moves = array_filter([$chosen('section_motion'), $chosen('section_motion_tablet'), $chosen('section_motion_mobile')], static fn (?string $motion): bool => $motion !== null && $motion !== 'none') !== [];
 
-        return array_filter(['data-lk-enter' => $chosen('section_motion'), 'data-lk-pane' => $chosen('section_glass'), 'data-lk-ratio' => $chosen('image_ratio')]);
+        return array_filter([
+            'data-lk-enter' => $chosen('section_motion') ?? ($moves ? 'none' : null),
+            'data-lk-enter-tablet' => $chosen('section_motion_tablet'),
+            'data-lk-enter-mobile' => $chosen('section_motion_mobile'),
+            'data-lk-way' => $moves ? $chosen('motion_direction', 'up') : null,
+            'data-lk-when' => $moves ? $chosen('motion_trigger', 'seen') : null,
+            'data-lk-again' => $moves ? $chosen('motion_repeat', 'once') : null,
+            'data-lk-together' => $moves && ($settings['motion_stagger'] ?? true) === false ? 'yes' : null,
+            'data-lk-pane' => $chosen('section_glass'),
+            'data-lk-ratio' => $chosen('image_ratio'),
+            'data-lk-scheme' => $chosen('section_scheme'),
+            'data-lk-frame' => $chosen('frame'),
+            'data-lk-border' => $boxed ? $chosen('frame_border', 'none') : null,
+            'data-lk-shadow' => $boxed ? $chosen('frame_shadow', 'none') : null,
+            'data-lk-own-hero' => $chosen('hero_style'),
+        ]);
+    }
+
+    /**
+     * The measures of what one section does differently, for its own rule: how long and how far it moves and how round its box is.
+     *
+     * @param  array<string, mixed>  $settings  the section's own, already normalised
+     */
+    public static function sectionMeasures(array $settings): string
+    {
+        $measures = array_filter([
+            '--lk-r-frame' => isset($settings['frame_radius']) ? (int) $settings['frame_radius'] . 'px' : null,
+            '--lk-in-time' => isset($settings['motion_duration']) ? (int) $settings['motion_duration'] . 'ms' : null,
+            '--lk-in-delay' => empty($settings['motion_delay']) ? null : (int) $settings['motion_delay'] . 'ms',
+            '--lk-in-power' => self::INTENSITIES[$settings['motion_intensity'] ?? ''] ?? null,
+            '--lk-in-ease' => isset(ExperienceContract::EASINGS[$settings['motion_easing'] ?? '']) ? 'cubic-bezier(' . implode(',', ExperienceContract::EASINGS[$settings['motion_easing']]) . ')' : null,
+        ], static fn (?string $value): bool => $value !== null);
+
+        return implode('', array_map(static fn (string $name, string $value): string => "{$name}:{$value};", array_keys($measures), $measures));
     }
 
     /**
@@ -107,6 +147,25 @@ final class ExperienceStyles
     private static function panes(array $glass): array
     {
         return array_values(array_filter(self::PANES, static fn (string $pane): bool => $glass['enabled'] && $glass[$pane] !== 'solid'));
+    }
+
+    /** The light palette turned round: a section that stands on the brand's own colour. */
+    private static function brand(array $colors): array
+    {
+        $on = static fn (int $share): string => self::mix(over: $colors['primary'], color: $colors['on_primary'], share: $share);
+
+        return [
+            'primary' => $colors['on_primary'], 'on_primary' => $colors['primary'],
+            'background' => $colors['primary'], 'surface' => $on(9), 'surface_alt' => $on(15), 'text' => $colors['on_primary'], 'muted_text' => $on(78), 'border' => $on(26),
+            'glass_tint' => $on(12),
+        ] + $colors;
+    }
+
+    private static function mix(string $over, string $color, int $share): string
+    {
+        [$below, $above] = array_map(static fn (string $hex): array => array_map(hexdec(...), str_split(ltrim($hex, '#'), 2)), [$over, $color]);
+
+        return sprintf('#%02X%02X%02X', ...array_map(static fn (int $one, int $other): int => (int) round($one + ($other - $one) * $share / 100), $below, $above));
     }
 
     /** @return array<string, string> */

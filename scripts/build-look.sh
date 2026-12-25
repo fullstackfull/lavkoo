@@ -6,5 +6,5 @@ cd "$(dirname "$0")/.."
 compiler=(npx --yes sass@1.77)
 command -v sass >/dev/null && compiler=(sass)
 "${compiler[@]}" --quiet --style=compressed --no-source-map resources/assets/lavkoo/signature.scss public/assets/lavkoo/css/signature.css
-cp resources/assets/lavkoo/signature.js resources/assets/lavkoo/studio.js public/assets/lavkoo/js/
-cp resources/assets/lavkoo/studio.css public/assets/lavkoo/css/
+cp resources/assets/lavkoo/{signature,builder,media,workshop,studio,playground}.js public/assets/lavkoo/js/
+cp resources/assets/lavkoo/{builder,studio}.css public/assets/lavkoo/css/

@@ -1,0 +1,268 @@
+/* Theme Studio: the pictures of the theme. Choosing one hands its address to whoever asked; the words, the crop, the focal point and the place stay theirs. */
+(function () {
+    "use strict";
+    const app = document.querySelector(".tb-app");
+    const source = document.getElementById("ts-data");
+    const studio = window.themeBuilder;
+    if (!app || !source || !studio) return;
+
+    const data = JSON.parse(source.textContent);
+    const words = data.words.media;
+    const version = Number(app.dataset.version);
+    const find = (id) => document.getElementById(id);
+    const dialog = find("tb-media");
+    const grid = find("tb-media-grid");
+    const body = find("ts-media-body");
+    const side = find("ts-media-one");
+    const files = find("tb-file");
+    const LARGEST = 5 * 1024 * 1024;
+
+    let chosen = null;
+    let handTo = null;
+    let shownInDraft = "";
+    let page = 1;
+    let known = new Map();
+
+    const say = (text) => { find("ts-media-said").textContent = text || ""; };
+
+    /* ---- the shelf ------------------------------------------------------------------------------------------------------------------------------- */
+    function draw(items, isMore) {
+        if (!isMore) { grid.replaceChildren(); known = new Map(); }
+        items.forEach((item) => {
+            known.set(item.id, item);
+            const cell = document.createElement("button");
+            cell.type = "button";
+            cell.className = "tb-media-item";
+            cell.dataset.id = item.id;
+            cell.setAttribute("aria-pressed", "false");
+            const picture = document.createElement("img");
+            picture.src = item.url;
+            picture.alt = item.label || `${item.type} ${item.size}`;
+            picture.loading = "lazy";
+            cell.append(picture);
+            grid.append(cell);
+        });
+    }
+
+    let asked = 0;
+    function load(isMore) {
+        page = isMore ? page + 1 : 1;
+        const mine = ++asked;
+        const sought = find("ts-media-search").value.trim();
+        return fetch(data.urls.library + "?" + new URLSearchParams({ version_id: version, search: sought, page }), { headers: { "X-Requested-With": "XMLHttpRequest" } })
+            .then((answer) => answer.json())
+            .then((answer) => {
+                if (mine !== asked) return;
+                draw(answer.items || [], isMore);
+                find("ts-media-more").hidden = !answer.more;
+                say(known.size ? "" : (sought ? words.no_picture_matches_your_search : words.no_images_uploaded_yet));
+            }, () => say(words.could_not_save_try_again));
+    }
+
+    function choose(item) {
+        endCrop();
+        chosen = item;
+        side.hidden = !item;
+        body.classList.toggle("has-one", !!item);
+        grid.querySelectorAll(".tb-media-item").forEach((cell) => cell.setAttribute("aria-pressed", String(!!item && Number(cell.dataset.id) === item.id)));
+        if (!item) return;
+        find("ts-media-picture").src = item.url;
+        find("ts-media-picture").alt = item.label || "";
+        find("ts-media-facts").textContent = [item.type, item.width ? `${item.width} × ${item.height}` : "", item.size].filter(Boolean).join(document.dir === "rtl" ? "، " : ", ");
+        find("ts-media-use").hidden = !handTo;
+        if (find("ts-media-words")) find("ts-media-words").value = item.label || "";
+        if (find("ts-media-crop")) find("ts-media-crop").hidden = !item.canCrop;
+        if (find("ts-media-exchange")) find("ts-media-exchange").hidden = !shownNow() || shownNow().id === item.id;
+    }
+
+    /* The picture the field showed when the manager was opened, when it is one of this library. */
+    const shownNow = () => [...known.values()].find((item) => item.url === shownInDraft);
+
+    grid.addEventListener("click", (event) => {
+        const cell = event.target.closest(".tb-media-item");
+        if (cell) choose(known.get(Number(cell.dataset.id)));
+    });
+    grid.addEventListener("dblclick", () => { if (handTo && chosen) use(); });
+    find("ts-media-more").addEventListener("click", () => load(true));
+    let typing = null;
+    find("ts-media-search").addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => load(false), 250); });
+
+    function use() {
+        handTo(chosen);
+        dialog.classList.remove("is-open");
+    }
+    find("ts-media-use").addEventListener("click", use);
+
+    /* ---- uploading -------------------------------------------------------------------------------------------------------------------------------- */
+    function send(file) {
+        if (file.size > LARGEST) return Promise.reject(new Error(words.the_file_is_larger_than_5mb));
+        const form = new FormData();
+        form.append("image", file);
+        form.append("version_id", version);
+        return fetch(data.urls.upload, { method: "POST", headers: { "X-Requested-With": "XMLHttpRequest", "X-CSRF-TOKEN": document.querySelector('meta[name="_token"], meta[name="csrf-token"]')?.content || "" }, body: form })
+            .then((answer) => answer.json().catch(() => ({})), () => ({}))
+            .then((answer) => {
+                if (answer.status !== "success" || !answer.url) throw new Error(answer.message || words.could_not_save_try_again);
+                return answer;
+            });
+    }
+
+    async function sendAll(list, whenOne) {
+        const kept = [];
+        const refused = [];
+        for (const file of list) {
+            const text = `${words.Uploading} ${file.name}`;
+            say(text);
+            studio.setStatus(text, "saving");
+            await send(file).then((item) => kept.push(item), (error) => refused.push(`${file.name}: ${error.message}`));
+        }
+        const text = refused.length ? refused.join(" ") : words.uploaded;
+        studio.setStatus(text, refused.length ? "error" : "saved");
+        if (whenOne && kept.length) whenOne(kept[0]);
+        if (dialog.classList.contains("is-open")) {
+            await load(false);
+            if (kept.length) choose(known.get(kept[0].id) || null);
+        }
+        say(text);
+    }
+
+    let whenUploaded = null;
+    if (files) {
+        files.addEventListener("change", () => { const list = [...files.files]; const whom = whenUploaded; whenUploaded = null; if (list.length) sendAll(list, whom); });
+        find("ts-media-add").addEventListener("click", () => { whenUploaded = null; files.value = ""; files.multiple = true; files.click(); });
+        ["dragover", "dragleave", "drop"].forEach((name) => body.addEventListener(name, (event) => {
+            event.preventDefault();
+            body.classList.toggle("is-over", name === "dragover");
+            if (name === "drop") sendAll([...event.dataTransfer.files]);
+        }));
+
+        /* ---- what may be done to one ---------------------------------------------------------------------------------------------------------------- */
+        const ask = (url, sent) => studio.post(url, sent).then((result) => {
+            if (!result.ok) say(result.body.message || words.could_not_save_try_again);
+            return result;
+        });
+
+        find("ts-media-words").addEventListener("change", (event) => {
+            const item = chosen;
+            ask(data.urls.describe, { id: item.id, label: event.target.value }).then((result) => { if (result.ok) { Object.assign(item, result.body.item); say(words.saved); } });
+        });
+        find("ts-media-remove").addEventListener("click", () => {
+            const item = chosen;
+            if (!confirm(words.delete_this_image_from_the_library)) return;
+            ask(data.urls.remove, { id: item.id }).then((result) => { if (result.ok) { choose(null); load(false); } });
+        });
+        find("ts-media-exchange").addEventListener("click", () => {
+            const old = shownNow();
+            const item = chosen;
+            if (!confirm(words.show_this_picture_where_the_draft_shows_the_other)) return;
+            ask(data.urls.exchange, { version_id: version, id: old.id, with: item.id }).then((result) => {
+                if (!result.ok) return;
+                say(result.body.changed ? `${words.shown_in_its_place_in} ${result.body.changed}` : words.the_draft_does_not_show_that_picture);
+                shownInDraft = item.url;
+                handTo = null;
+                choose(item);
+                studio.reopen();
+                studio.refreshPreview();
+            });
+        });
+        find("ts-media-crop").addEventListener("click", startCrop);
+        find("ts-crop-cancel").addEventListener("click", endCrop);
+        find("ts-crop-save").addEventListener("click", () => {
+            const item = chosen;
+            const part = Object.fromEntries(Object.entries(frame).map(([side_, value]) => [side_, Math.round(value * 1000)]));
+            part.width = Math.min(part.width, 1000 - part.left);
+            part.height = Math.min(part.height, 1000 - part.top);
+            ask(data.urls.crop, { id: item.id, ...part }).then((result) => {
+                if (!result.ok) return;
+                load(false).then(() => { choose(known.get(result.body.item.id) || result.body.item); say(words.picture_cropped_the_first_one_is_still_here); });
+            });
+        });
+    }
+
+    /* ---- the crop: a frame over the picture, in parts of its width and height, whatever size it is shown at --------------------------------------- */
+    const box = find("ts-crop");
+    const part = find("ts-crop-part");
+    const LEAST = 0.05;
+    let frame = { left: 0, top: 0, width: 1, height: 1 };
+    let shape = 0;
+
+    const clamp = (value, least, most) => Math.min(Math.max(value, least), most);
+    const across = () => (shape && chosen ? shape * chosen.height / chosen.width : 0);
+
+    function place(next) {
+        const ratio = across();
+        let width = clamp(next.width, LEAST, 1);
+        let height = ratio ? width / ratio : clamp(next.height, LEAST, 1);
+        if (height > 1) { height = 1; width = ratio; }
+        frame = { width, height, left: clamp(next.left, 0, 1 - width), top: clamp(next.top, 0, 1 - height) };
+        Object.entries(frame).forEach(([name, value]) => { part.style[name] = `${value * 100}%`; });
+        part.setAttribute("aria-valuenow", String(Math.round(frame.left * 100)));
+        part.setAttribute("aria-valuetext", `${Math.round(width * chosen.width)} × ${Math.round(height * chosen.height)}`);
+        find("ts-media-facts").textContent = `${Math.round(width * chosen.width)} × ${Math.round(height * chosen.height)}`;
+    }
+
+    function startCrop() {
+        part.hidden = false;
+        find("ts-crop-tools").hidden = false;
+        find("ts-media-work").hidden = true;
+        place({ left: .1, top: .1, width: .8, height: .8 });
+        part.focus();
+    }
+
+    function endCrop() {
+        const wasOpen = !part.hidden;
+        part.hidden = true;
+        find("ts-crop-tools").hidden = true;
+        find("ts-media-work").hidden = false;
+        if (wasOpen && chosen) choose(chosen);
+    }
+
+    find("ts-crop-tools").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-shape]");
+        if (!button) return;
+        shape = Number(button.dataset.shape);
+        button.parentElement.querySelectorAll("button").forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+        place(frame);
+    });
+
+    part.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        part.focus();
+        part.setPointerCapture(event.pointerId);
+        const room = box.getBoundingClientRect();
+        const from = { x: event.clientX, y: event.clientY, ...frame };
+        const isCorner = event.target !== part;
+        const move = (at) => {
+            const x = (at.clientX - from.x) / room.width;
+            const y = (at.clientY - from.y) / room.height;
+            place(isCorner ? { ...from, width: from.width + x, height: from.height + y } : { ...frame, left: from.left + x, top: from.top + y });
+        };
+        const end = () => { part.removeEventListener("pointermove", move); part.removeEventListener("pointerup", end); part.removeEventListener("pointercancel", end); };
+        part.addEventListener("pointermove", move);
+        part.addEventListener("pointerup", end);
+        part.addEventListener("pointercancel", end);
+    });
+    part.addEventListener("keydown", (event) => {
+        const by = { ArrowLeft: [-.01, 0], ArrowRight: [.01, 0], ArrowUp: [0, -.01], ArrowDown: [0, .01] }[event.key];
+        if (!by) return;
+        event.preventDefault();
+        place(event.shiftKey ? { ...frame, width: frame.width + by[0], height: frame.height + by[1] } : { ...frame, left: frame.left + by[0], top: frame.top + by[1] });
+    });
+
+    window.studioMedia = {
+        open(whom, showing) {
+            handTo = whom;
+            shownInDraft = showing || "";
+            find("ts-media-search").value = "";
+            choose(null);
+            dialog.classList.add("is-open");
+            load(false).then(() => { const now = shownNow(); if (now) choose(now); });
+        },
+        upload(whom) {
+            whenUploaded = whom;
+            files.value = "";
+            files.multiple = false;
+            files.click();
+        },
+    };
+})();

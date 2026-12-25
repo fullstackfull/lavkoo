@@ -66,7 +66,7 @@ class AdminThemeStorefrontTest extends TestCase
         $themes = Theme::query()->with('versions')->orderByDesc('id')->get();
 
         return view('admin-views.theme.index', [
-            'themes' => $themes, 'leftBehind' => collect(),
+            'themes' => $themes, 'otherThemes' => collect(), 'starters' => [], 'installedStarters' => [],
             'compatibility' => [], 'readiness' => [], 'schedulerOk' => true, 'assetsReady' => false, 'maxAssetSize' => 1024,
         ])->render();
     }

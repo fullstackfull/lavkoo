@@ -3,14 +3,22 @@
 namespace App\Http\Controllers\Admin\Settings;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\MeetOtherEditorsOfAThemeDraft;
 use App\Http\Middleware\RememberThemeDraft;
 use App\Http\Middleware\ScopePromotionsToStaffCountries;
+use App\Models\ThemeAsset;
+use App\Models\ThemeSavedPart;
 use App\Models\ThemeVersion;
 use App\Services\AuditLogger;
 use App\Services\Theme\Experience\ExperienceContract;
+use App\Services\Theme\Experience\ExperiencePresets;
+use App\Services\Theme\Starters\StarterThemeLibrary;
 use App\Services\Theme\Studio\ThemeDraftHistory;
 use App\Services\Theme\Studio\ThemeLookEditor;
+use App\Services\Theme\Studio\ThemeMedia;
+use App\Services\Theme\Studio\ThemeParts;
 use App\Services\Theme\StorefrontThemeRenderer;
+use App\Services\Theme\ThemeBuilderService;
 use App\Services\Theme\ThemeCopyToMarket;
 use App\Services\Theme\ThemePermissionService;
 use App\Services\Theme\ThemeStorefrontSelection;
@@ -32,9 +40,14 @@ class ThemeStudioController extends Controller
         private readonly ThemeCopyToMarket $copies,
         private readonly ThemeStorefrontSelection $selection,
         private readonly StorefrontThemeRenderer $storefront,
+        private readonly ThemeParts $parts,
+        private readonly ThemeBuilderService $builder,
+        private readonly ThemeMedia $media,
+        private readonly StarterThemeLibrary $starters,
     ) {
         $this->middleware(ScopePromotionsToStaffCountries::class);
-        $this->middleware(RememberThemeDraft::class)->only('saveLook');
+        $this->middleware([MeetOtherEditorsOfAThemeDraft::class, RememberThemeDraft::class])->only(['saveLook', 'putPart', 'exchangeMedia']);
+        $this->middleware(MeetOtherEditorsOfAThemeDraft::class)->only(['undo', 'redo']);
     }
 
     public function saveLook(Request $request): JsonResponse
@@ -106,6 +119,164 @@ class ThemeStudioController extends Controller
         ]);
     }
 
+    /** The sections and layouts kept to be used again. */
+    public function parts(Request $request): JsonResponse
+    {
+        $version = ThemeVersion::query()->with('theme')->find($request->integer('version_id'));
+
+        return $this->refusalOf($version, writes: false) ?? response()->json([
+            'status' => 'success', 'parts' => $this->parts->kept(), 'ready' => $this->starters->shelf(locale: getDefaultLanguage()),
+        ]);
+    }
+
+    /** What a copy of sections of this page is made of, for the clipboard of the editor. */
+    public function takeParts(Request $request): JsonResponse
+    {
+        $version = ThemeVersion::query()->with('theme')->find($request->integer('version_id'));
+
+        return $this->refusalOf($version, writes: false) ?? response()->json(['status' => 'success', 'taken' => $this->takenBy($request, $version)]);
+    }
+
+    public function keepPart(Request $request): JsonResponse
+    {
+        $version = ThemeVersion::query()->with('theme')->find($request->integer('version_id'));
+        $refusal = $this->refusalOf($version, writes: false) ?? $this->refusalToArrange();
+        if ($refusal !== null) {
+            return $refusal;
+        }
+
+        $kind = $request->input('kind') === ThemeSavedPart::PAGE ? ThemeSavedPart::PAGE : ThemeSavedPart::SECTION;
+        $name = mb_substr(trim(strip_tags((string) $request->string('name'))), 0, 120);
+        $taken = $this->takenBy($request, $version);
+        if ($name === '' || $taken['sections'] === [] || !$this->parts->canKeep()) {
+            return $this->fail(translate($this->parts->canKeep() ? 'choose_what_to_keep_and_give_it_a_name' : 'saved_sections_need_the_latest_database_update'));
+        }
+
+        $this->parts->keep(kind: $kind, name: $name, page: (string) $request->string('page'), taken: $taken, adminId: auth('admin')->id());
+
+        return response()->json(['status' => 'success', 'message' => translate('kept_in_your_library'), 'parts' => $this->parts->kept()]);
+    }
+
+    /** Puts kept or copied sections on a page of a draft. */
+    public function putPart(Request $request): JsonResponse
+    {
+        $version = ThemeVersion::query()->with('theme')->find($request->integer('version_id'));
+        $refusal = $this->refusalOf($version, writes: false) ?? $this->refusalToArrange($version);
+        if ($refusal !== null) {
+            return $refusal;
+        }
+
+        $part = $request->filled('part_id') ? $this->partOf($request) : null;
+        $from = match (true) {
+            $part !== null => ['market' => $part->storefront_country, 'sections' => $part->sections],
+            $request->filled('ready') => ['sections' => $this->starters->fromShelf((string) $request->string('ready'))],
+            default => $request->input('taken'),
+        };
+        if (!is_array($from['sections'] ?? null)) {
+            return $this->fail(translate('there_is_nothing_to_paste'));
+        }
+
+        $put = $this->parts->put(
+            version: $version,
+            page: (string) $request->string('page'),
+            sections: $from['sections'],
+            market: is_string($from['market'] ?? null) ? $from['market'] : null,
+            after: $request->integer('after') ?: null,
+            isReplacing: $request->boolean('replace'),
+        );
+
+        return $put['placed'] === []
+            ? $this->fail(translate('none_of_these_sections_can_stand_on_this_page'))
+            : response()->json(['status' => 'success', 'message' => translate('added_to_the_page')] + $put);
+    }
+
+    public function forgetPart(Request $request): JsonResponse
+    {
+        $version = ThemeVersion::query()->with('theme')->find($request->integer('version_id'));
+        $refusal = $this->refusalOf($version, writes: false) ?? $this->refusalToArrange();
+        if ($refusal !== null) {
+            return $refusal;
+        }
+
+        $part = $this->partOf($request);
+        if ($part === null) {
+            return $this->fail(translate('that_saved_section_was_not_found'));
+        }
+        $this->parts->forget($part);
+
+        return response()->json(['status' => 'success', 'parts' => $this->parts->kept()]);
+    }
+
+    /** What a picture shows, in words: kept with it, and written beside it where it is put. */
+    public function describeMedia(Request $request): JsonResponse
+    {
+        return $this->withPicture($request, function (ThemeAsset $asset) use ($request): JsonResponse {
+            return response()->json(['status' => 'success', 'item' => $this->media->described($this->media->describe(asset: $asset, words: (string) $request->string('label')))]);
+        });
+    }
+
+    public function cropMedia(Request $request): JsonResponse
+    {
+        return $this->withPicture($request, function (ThemeAsset $asset) use ($request): JsonResponse {
+            $part = array_map(static fn (string $side): int => max(0, min(1000, $request->integer($side))), ['left' => 'left', 'top' => 'top', 'width' => 'width', 'height' => 'height']);
+            $cropped = $this->media->crop(asset: $asset, part: $part, adminId: auth('admin')->id());
+
+            return $cropped['asset'] === null
+                ? $this->fail(translate($cropped['error']))
+                : response()->json(['status' => 'success', 'item' => $this->media->described($cropped['asset'])]);
+        });
+    }
+
+    /** Shows another picture wherever the draft shows this one, everything around it left as it is. */
+    public function exchangeMedia(Request $request): JsonResponse
+    {
+        $version = ThemeVersion::query()->with('theme')->find($request->integer('version_id'));
+
+        return $this->refusalOf($version, writes: false) ?? $this->refusalToArrange($version) ?? $this->withPicture($request, function (ThemeAsset $asset) use ($request, $version): JsonResponse {
+            $other = ThemeAsset::query()->where('theme_id', $asset->theme_id)->find($request->integer('with'));
+
+            return $other === null || $asset->theme_id !== $version->theme_id
+                ? $this->fail(translate('the_image_was_not_found'))
+                : response()->json(['status' => 'success', 'changed' => $this->media->exchange(draft: $version, old: $asset, new: $other)]);
+        });
+    }
+
+    /** @param  callable(ThemeAsset): JsonResponse  $work */
+    private function withPicture(Request $request, callable $work): JsonResponse
+    {
+        $asset = ThemeAsset::query()->with('theme')->find($request->integer('id'));
+
+        return match (true) {
+            config('app.mode') === 'demo' => $this->fail(translate('you_can_not_update_this_on_demo_mode')),
+            $asset?->theme === null => $this->fail(translate('the_image_was_not_found')),
+            !$this->permissions->canEdit() => $this->fail(translate('you_do_not_have_permission_to_edit_a_theme')),
+            default => $work($asset),
+        };
+    }
+
+    private function partOf(Request $request): ?ThemeSavedPart
+    {
+        $part = $this->parts->canKeep() ? ThemeSavedPart::query()->find($request->integer('part_id')) : null;
+
+        return $part !== null && $this->parts->mayUse($part) ? $part : null;
+    }
+
+    /** @return array{market: string, sections: array<int, array<string, mixed>>} */
+    private function takenBy(Request $request, ThemeVersion $version): array
+    {
+        return $this->parts->take(version: $version, page: (string) $request->string('page'), sectionIds: array_map(intval(...), (array) $request->input('sections', [])));
+    }
+
+    /** Arranging a page asks for less than repainting it: the capability of the builder's own section actions. */
+    private function refusalToArrange(?ThemeVersion $version = null): ?JsonResponse
+    {
+        return match (true) {
+            !$this->permissions->canEdit() => $this->fail(translate('you_do_not_have_permission_to_edit_a_theme')),
+            $version !== null && !$this->builder->isEditable($version) => $this->fail(translate('published_versions_cannot_be_edited_duplicate_it_to_a_draft_first')),
+            default => null,
+        };
+    }
+
     /** A step may carry colours as well as sections, so going back through them asks for what repainting asks for. */
     private function refusalOf(?ThemeVersion $version, bool $writes = true): ?JsonResponse
     {
@@ -127,7 +298,8 @@ class ThemeStudioController extends Controller
         }
 
         return [
-            ...ExperienceContract::refused(array_diff_key($look, ['app' => true])),
+            ...(($look['preset'] ?? null) === null || ExperiencePresets::exists($look['preset']) ? [] : ['preset']),
+            ...ExperienceContract::refused(array_diff_key($look, ['app' => true, 'preset' => true])),
             ...array_map(static fn (string $path): string => "app.{$path}", ExperienceContract::refused($look['app'] ?? null)),
         ];
     }

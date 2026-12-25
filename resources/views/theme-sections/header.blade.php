@@ -15,9 +15,9 @@
             <div class="tb-announcement text-center position-relative px-4 py-2"
                  data-tb-section="{{ $__section['id'] ?? '' }}"
                  data-tb-dismiss-key="tb-announcement-{{ $__section['id'] ?? 0 }}"
-                 style="background: {{ $s['background'] ?: 'var(--web-primary, #673ab7)' }}; color: #fff;">
+                @if ($s['background']) style="background: {{ $s['background'] }}; color: #fff" @endif>
                 @if (!empty($s['link']))
-                    <a href="{{ $s['link'] }}" class="text-white text-decoration-underline">{{ $s['text'] }}</a>
+                    <a href="{{ $s['link'] }}">{{ $s['text'] }}</a>
                 @else
                     <span>{{ $s['text'] }}</span>
                 @endif

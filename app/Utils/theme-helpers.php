@@ -37,6 +37,7 @@ if (!function_exists('theme_section_breakpoint_css')) {
             // --tb-cols-sm carries the phone count, which the grid prefers over the desktop one.
             'columns'        => fn ($value) => '--tb-cols:' . max(1, (int) $value) . ';--tb-cols-sm:' . max(1, (int) $value) . ';',
             'height'         => fn ($value) => '--tb-h:' . max(0, (int) $value) . 'px;',
+            'gap'            => fn ($value) => '--tb-gap:' . max(0, (int) $value) . 'px;',
         ];
         $css = '';
 

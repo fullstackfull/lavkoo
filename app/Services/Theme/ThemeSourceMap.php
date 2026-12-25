@@ -2,6 +2,8 @@
 
 namespace App\Services\Theme;
 
+use App\Services\Theme\Components\ComponentLibrary;
+
 /**
  * Where a section's DATA comes from, named per instance.
  *
@@ -86,8 +88,8 @@ class ThemeSourceMap
             'newsletter' => ['kind' => 'none',
                 'note' => 'No subscribe endpoint exists. Hide this section in the app.'],
 
-            // Everything else renders entirely from its own payload.
-            default => ['kind' => 'inline'],
+            // Everything else renders entirely from its own payload, beside the products it names.
+            default => $this->namedProducts($type, $settings, $blocks),
         };
     }
 
@@ -242,6 +244,17 @@ class ThemeSourceMap
             ? ['kind' => 'none', 'note' => 'No shop is chosen for this showcase. Hide this section.']
             : $this->api('/api/v1/seller/' . $slug . '/products',
                 ['limit' => max(1, (int) ($settings['limit'] ?? 10)), 'offset' => 1]);
+    }
+
+    private function namedProducts(string $type, array $settings, array $blocks): array
+    {
+        $needs = ComponentLibrary::sections()[$type]['needs'] ?? [];
+        $ofCards = $needs['picks'] ?? $needs['looks_up'] ?? null;
+        $ids = array_values(array_unique(array_filter(array_map(intval(...), $ofCards !== null
+            ? array_map(static fn (array $block): string => (string) ($block['settings'][$ofCards] ?? ''), $blocks)
+            : explode(',', (string) ($settings[$needs['products'] ?? ''] ?? ''))))));
+
+        return $ids === [] ? ['kind' => 'inline'] : $this->api('/api/v1/products/by-ids', ['ids' => implode(',', $ids)]);
     }
 
     private function api(string $endpoint, array $params = [], ?string $note = null): array

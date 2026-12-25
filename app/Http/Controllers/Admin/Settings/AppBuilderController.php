@@ -244,7 +244,12 @@ class AppBuilderController extends BaseController
             return back();
         }
 
-        $theme = $this->activeTheme();
+        // Asked for from inside the editor, the page belongs to the theme being edited. That is often a draft beside the live one.
+        $edited = $request->filled('version_id') ? ThemeVersion::query()->with('theme')->find($request->integer('version_id')) : null;
+        if ($edited !== null && ($refusal = $this->refuseAnotherMarket($edited))) {
+            return $refusal;
+        }
+        $theme = $edited?->theme ?? $this->activeTheme();
 
         if ($theme === null) {
             ToastMagic::error(translate('start_the_design_of_this_storefront_first') . '!');
@@ -269,7 +274,9 @@ class AppBuilderController extends BaseController
 
         ToastMagic::success(translate('page_created_successfully'));
 
-        return back();
+        return $edited === null ? back() : redirect()->route('admin.theme.builder.index', [
+            'page' => $page->slug, 'version' => $edited->id, 'channel' => $this->channel($request),
+        ]);
     }
 
     public function updatePage(Request $request): RedirectResponse
@@ -367,7 +374,7 @@ class AppBuilderController extends BaseController
      * another market's shop front. Creating one needs no such check: it is made in the theme the resolver answers for the storefront
      * being composed, which is already one of theirs. Returns null when the action may proceed.
      */
-    private function refuseAnotherMarket(ExperiencePage $page): ?RedirectResponse
+    private function refuseAnotherMarket(ExperiencePage|ThemeVersion $page): ?RedirectResponse
     {
         if ($this->permissions->mayWorkOnTheThemeOf($page)) {
             return null;

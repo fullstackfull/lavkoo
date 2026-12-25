@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Settings;
 
 use App\Http\Controllers\BaseController;
+use App\Http\Middleware\MeetOtherEditorsOfAThemeDraft;
 use App\Http\Middleware\RememberThemeDraft;
 use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Models\Theme;
@@ -14,11 +15,18 @@ use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\RedirectResponse;
 use App\Services\Theme\Studio\ThemeDraftHistory;
 use App\Services\Theme\Studio\ThemeLookEditor;
+use App\Services\Theme\Studio\ThemeParts;
+use App\Services\Theme\Studio\ThemeStudioWords;
 use App\Services\Theme\ThemeCopyToMarket;
 use App\Services\Theme\Channel;
+use App\Services\Theme\Components\ComponentLibrary;
+use App\Services\Theme\Components\SettingVersions;
+use App\Services\Storefront\ProductCountry;
 use App\Services\Theme\ExperiencePageService;
 use App\Services\Theme\LinkComposer;
+use App\Services\Theme\SectionReadiness;
 use App\Services\Theme\SectionRegistry;
+use App\Services\Theme\Studio\ThemeMedia;
 use App\Services\Theme\StorefrontThemeRenderer;
 use App\Services\Theme\StorefrontThemeResolver;
 use App\Services\Theme\ThemeStorefrontSelection;
@@ -50,19 +58,21 @@ class ThemeBuilderController extends BaseController
         private readonly ExperiencePageService $pages,
         private readonly StorefrontThemeResolver $themes,
         private readonly ThemeStorefrontSelection $selection,
+        private readonly ThemeMedia $media,
         private readonly ThemeLookEditor $look,
         private readonly ThemeDraftHistory $history,
         private readonly ThemeCopyToMarket $copies,
+        private readonly ThemeParts $parts,
     )
     {
             // Slice 4 of the staff country scopes (GCC-14c): a restricted employee reaches only the products of their own countries on
         // these screens, and only the themes of their own markets. Inert while the switch is off.
         $this->middleware(ScopePromotionsToStaffCountries::class);
-        $this->middleware(RememberThemeDraft::class)->only([
+        $this->middleware([MeetOtherEditorsOfAThemeDraft::class, RememberThemeDraft::class])->only([
             'addSection', 'updateSection', 'reorderSections', 'toggleSection', 'duplicateSection', 'deleteSection', 'updateDeliveryRules',
             'addBlock', 'updateBlock', 'toggleBlock', 'reorderBlocks', 'duplicateBlock', 'deleteBlock',
         ]);
-}
+    }
 
     public function index(Request|null $request, ?string $type = null): View
     {
@@ -126,10 +136,14 @@ class ThemeBuilderController extends BaseController
             'version'       => $version,
             'theme'         => $version?->theme,
             'page'          => $page,
-            'previewUrl'    => $version ? app(StorefrontThemeResolver::class)->previewAddressOf($version) : route('home'),
+            'previewUrl'    => $version ? $this->previewAddress(version: $version, page: $page, channel: $channel) : route('home'),
             'look'          => $version ? $this->look->read($version) : null,
             'lookSchema'    => $version ? $this->look->schema() : null,
             'history'       => $version ? $this->history->depth($version) : null,
+            'stamp'         => $version ? $this->history->stampOf($version) : null,
+            'keepsParts'    => $this->parts->canKeep(),
+            'marketNames'   => $this->marketNames(),
+            'marketName'    => $version?->theme ? ProductCountry::label(country: $this->themes->storefrontOf(theme: $version->theme)) : '',
             'copyMarkets'   => $version ? $this->marketsToCopyTo($version) : [],
             'structure'     => $version ? $this->builder->getPageStructure($version, $page) : [],
             'sectionTypes'  => $version ? $this->registry->forPage($page) : [],
@@ -166,10 +180,58 @@ class ThemeBuilderController extends BaseController
         ]);
     }
 
+    /** @return array<string, string> the markets a setting may hold a value of its own for */
+    private function marketNames(): array
+    {
+        $markets = SettingVersions::markets();
+
+        return array_combine($markets, array_map(static fn (string $market): string => ProductCountry::label(country: $market), $markets));
+    }
+
+    /** The page being arranged, as the website draws it; composing for the app, with the sections and the values the app is sent. */
+    private function previewAddress(ThemeVersion $version, string $page, string $channel): string
+    {
+        $address = $this->themes->previewAddressOf(version: $version, page: $page);
+
+        return $channel === Channel::CUSTOMER_APP
+            ? Uri::of($address)->withQuery([StorefrontThemeRenderer::PREVIEW_SURFACE_KEY => $channel])->value()
+            : $address;
+    }
+
     /** @return array<string, string> the markets a section of this version can be sent to, as this employee may name them */
     private function marketsToCopyTo(ThemeVersion $version): array
     {
         return array_intersect_key($this->selection->options(), array_flip($this->copies->marketsFor($version)));
+    }
+
+    /** Each component by itself, in every arrangement, worn in the look of one version. It only reads. */
+    public function components(Request $request): View
+    {
+        $version = ThemeVersion::query()->with('theme')->findOrFail($request->integer('version'));
+        $request->merge([ThemeStorefrontSelection::REQUEST_KEY => $this->themes->storefrontOf(theme: $version->theme)]);
+        $this->selection->current(request: $request);
+        session([StorefrontThemeRenderer::PREVIEW_SESSION_KEY => $version->id]);
+        $hasLook = isset($this->themeManager->resolveSettings($version)['experience']);
+        $types = $this->registry->types();
+        $words = ThemeStudioWords::describing($types);
+
+        return view('admin-views.theme.components', [
+            'version' => $version,
+            'address' => $this->previewAddress(version: $version, page: 'home', channel: Channel::WEB),
+            'surfaceKey' => StorefrontThemeRenderer::PREVIEW_SURFACE_KEY,
+            'appSurface' => Channel::CUSTOMER_APP,
+            'categories' => ThemeStudioWords::categories(),
+            'components' => array_map(fn (string $type): array => $this->componentCard($type) + [
+                'label' => $words[$types[$type]['label']],
+                'hint' => $words[$types[$type]['hint'] ?? $types[$type]['label']],
+                'category' => $types[$type]['category'],
+                'schema' => array_filter(
+                    $this->localizeSchema($this->registry->editableSchemaFor(type: $type, page: $types[$type]['pages'][0], hasLook: $hasLook)),
+                    static fn (array $field): bool => in_array($field['type'], ['select', 'boolean', 'number', 'color'], true),
+                ),
+            ], array_combine(array_keys($types), array_keys($types))),
+            'options' => ThemeStudioWords::options(),
+        ]);
     }
 
     public function addSection(Request $request): JsonResponse
@@ -269,6 +331,8 @@ class ThemeBuilderController extends BaseController
 
         $settings = [];
         $blocks = [];
+        $page = 'home';
+        $hasLook = true;
         if ($request->filled('section_id')) {
             $section = ThemeSection::find($request['section_id']);
             // Normalising here means the form receives coerced values and drops stale keys, exactly
@@ -276,12 +340,15 @@ class ThemeBuilderController extends BaseController
             if ($section && $section->type === $type) {
                 $settings = $this->registry->normalizeSettings($type, $section->settings ?? []);
                 $blocks = $this->builder->getBlocks($section);
+                $page = $section->page;
+                $hasLook = isset($this->themeManager->resolveSettings($section->version)['experience']);
             }
         }
+        $schema = $this->registry->editableSchemaFor(type: $type, page: $page, hasLook: $hasLook);
 
         return $this->ok([
             'schema'       => $this->localizeSchema(
-                app(\App\Services\Theme\ThemeBannerLink::class)->hydrateSchema($this->registry->schemaFor($type))
+                app(\App\Services\Theme\ThemeBannerLink::class)->hydrateSchema($schema)
             ),
             'settings'     => $settings,
             // The builder splits the form into Content / Design tabs; the registry decides which
@@ -290,11 +357,12 @@ class ThemeBuilderController extends BaseController
             // The same keys, split into the drawers the inspector opens: what it shows, how it is
             // arranged, where it leads, and what the merchant types.
             'fieldGroups'  => $this->registry->fieldGroupsFor($type),
-            'styleKeys'    => array_keys($this->registry->commonSchema()),
+            'styleKeys'    => array_values(array_intersect(array_keys($schema), array_keys($this->registry->commonSchema()))),
+            'component'    => $this->componentCard($type),
             'accepts'      => $this->registry->blockTypesFor($type),
             'blockLabels'  => $this->blockLabelMap($type),
             'blocks'       => $blocks,
-            'dataNote'     => $this->dataNote($type, $settings),
+            'dataNote'     => $this->dataNote($type, $settings, $blocks),
             'delivery'     => isset($section) && $section
                 ? $this->builder->deliverySummary($section)
                 : null,
@@ -321,6 +389,7 @@ class ThemeBuilderController extends BaseController
             'ends_at'   => $request->input('ends_at'),
             'platforms' => $request->input('platforms'),
             'audience'  => $request->input('audience'),
+            'channels'  => $request->input('channels'),
         ]);
 
         return $saved
@@ -336,7 +405,7 @@ class ThemeBuilderController extends BaseController
      * merchant like a broken option ("the timer is not working"). Naming the missing data, and
      * where to create it, is the difference between a bug report and a two-minute fix.
      */
-    private function dataNote(string $type, array $settings): ?string
+    private function dataNote(string $type, array $settings, array $blocks = []): ?string
     {
         $resolver = app(\App\Services\Theme\SectionDataResolver::class);
 
@@ -368,8 +437,32 @@ class ThemeBuilderController extends BaseController
             'store_banner' => count($resolver->dashboardBanners((string) ($settings['banner_type'] ?? 'Main Banner'), (int) ($settings['limit'] ?? 6)))
                 ? null
                 : translate('no_published_banners_of_this_type_yet_add_one_under_promotion_banners'),
-            default => null,
+            default => $this->whatItWaitsFor($type, $settings, $blocks),
         };
+    }
+
+    /** Why a component whose definition says what it needs would draw nothing yet. */
+    private function whatItWaitsFor(string $type, array $settings, array $blocks): ?string
+    {
+        if (!isset(ComponentLibrary::sections()[$type]['needs']) && $type !== 'social_links') {
+            return null;
+        }
+        $reason = app(SectionReadiness::class)->verdict(type: $type, settings: $settings, blocks: $blocks)['reason_key'];
+
+        return $reason === null ? null : translate($reason);
+    }
+
+    /** What the library says about one component, beside its settings. */
+    private function componentCard(string $type): array
+    {
+        $definition = ComponentLibrary::sections()[$type];
+
+        return [
+            'accessibility' => array_map(static fn (string $note): string => translate("component_{$note}"), $definition['accessibility']),
+            'performance' => translate("component_{$definition['performance']}"),
+            'app' => is_array($definition['app']) ? $definition['app']['engine'] : 0,
+            'app_reason' => is_array($definition['app']) ? null : translate($definition['app']),
+        ];
     }
 
     /**
@@ -680,7 +773,7 @@ class ThemeBuilderController extends BaseController
         $result = $this->assets->upload($theme, $file, $request->get('label'), auth('admin')->id());
 
         return $result['asset']
-            ? $this->ok(['url' => $result['asset']->url, 'id' => $result['asset']->id])
+            ? $this->ok($this->media->described($result['asset']))
             : $this->fail(translate($result['error'] ?? 'the_upload_failed'));
     }
 
@@ -689,27 +782,18 @@ class ThemeBuilderController extends BaseController
     {
         $theme = $this->resolveThemeFor($request);
         if (!$theme) {
-            return $this->ok(['items' => []]);
+            return $this->ok(['items' => [], 'more' => false]);
         }
 
-        $items = ThemeAsset::where('theme_id', $theme->id)
-            ->latest('id')->take(60)->get()
-            ->map(fn (ThemeAsset $asset) => [
-                'id' => $asset->id, 'url' => $asset->url, 'label' => $asset->label, 'size' => $asset->size_for_humans,
-            ])
-            ->filter(fn (array $item) => !empty($item['url']))
-            ->values()->all();
-
-        return $this->ok(['items' => $items]);
+        return $this->ok($this->media->library(theme: $theme, search: mb_substr(trim((string) $request->string('search')), 0, 120), page: $request->integer('page', 1)));
     }
 
     /**
      * Delete an image from the theme's library (builder-side, JSON).
      *
      * The management screen already had a delete, but it redirects — the builder needs an answer
-     * it can act on without leaving the editor. Deleting only removes the LIBRARY entry and its
-     * file; a section still pointing at the URL keeps its own copy of the string, so a delete can
-     * never blank a published page on its own.
+     * it can act on without leaving the editor. A picture some section, card or look still shows is not
+     * deleted: its file is what those pages draw, the published one included.
      */
     public function deleteMedia(Request $request): JsonResponse
     {
@@ -725,9 +809,7 @@ class ThemeBuilderController extends BaseController
             return $this->fail(translate('the_image_was_not_found'));
         }
 
-        $this->assets->delete($asset);
-
-        return $this->ok();
+        return $this->media->remove($asset) ? $this->ok() : $this->fail(translate('this_picture_is_still_shown_somewhere_so_it_was_kept'));
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\SocialMedia;
 use App\Services\Storefront\OrderStorefront;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontResolver;
@@ -358,6 +359,17 @@ class SectionDataResolver
         return \App\Services\ShopService::calculateReviews($shop);
     }
 
+    public function brand(int $id): ?Brand
+    {
+        return $id > 0 ? $this->safely(fn () => Brand::where('status', 1)->whereKey($id)->get(['id', 'name', 'slug', 'image', 'image_storage_type']))->first() : null;
+    }
+
+    /** The shop's own accounts, as its settings list them. */
+    public function socialAccounts(): Collection
+    {
+        return $this->safely(fn () => SocialMedia::where('active_status', 1)->get(['name', 'link', 'icon'])->filter(fn (SocialMedia $account): bool => filled($account->link))->values());
+    }
+
     public function brands(int $limit): Collection
     {
         return $this->safely(fn () => Brand::where('status', 1)
@@ -525,6 +537,8 @@ class SectionDataResolver
                 'banner_id'    => $linkedId > 0 ? $linkedId : null,
                 'image'        => $settings['image'] ?? null,
                 'image_mobile' => $settings['image_mobile'] ?? null,
+                'image_dark'   => $settings['image_dark'] ?? null,
+                'image_alt'    => $settings['image_alt'] ?? null,
                 'eyebrow'      => $settings['eyebrow'] ?? null,
                 'title'        => $settings['title'] ?? null,
                 'subtitle'     => $settings['subtitle'] ?? ($settings['body'] ?? null),

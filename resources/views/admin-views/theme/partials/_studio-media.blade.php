@@ -1,0 +1,56 @@
+{{-- The pictures of the theme: looked through, uploaded, described, cropped into new ones and exchanged in the draft. --}}
+<div class="tb-overlay" id="tb-media">
+    <div class="tb-dialog ts-media" role="dialog" aria-modal="true" aria-labelledby="ts-media-title">
+        <div class="tb-dialog__head">
+            <span class="tb-dialog__title" id="ts-media-title">{{ translate('choose_an_image') }}</span>
+            <button type="button" class="tb-icon-btn" data-close aria-label="{{ translate('close') }}"><i class="fi fi-rr-cross-small"></i></button>
+        </div>
+        <div class="ts-media__tools">
+            <input type="search" class="tb-input" id="ts-media-search" placeholder="{{ translate('search_pictures_by_description') }}" aria-label="{{ translate('search_pictures_by_description') }}">
+            @if($editable)
+                <button type="button" class="tb-icon-btn tb-icon-btn--primary" id="ts-media-add"><i class="fi fi-rr-upload"></i>{{ translate('upload') }}</button>
+                <input type="file" id="tb-file" accept="{{ $uploadAccept }}" multiple hidden>
+            @endif
+        </div>
+        <div class="ts-media__body" id="ts-media-body">
+            <div class="ts-media__shelf">
+                <p class="tb-hint" id="ts-media-said" role="status"></p>
+                <div class="tb-media-grid" id="tb-media-grid"></div>
+                <button type="button" class="tb-icon-btn" id="ts-media-more" hidden>{{ translate('show_more') }}</button>
+                <p class="tb-hint">{{ translate('drop_pictures_here_jpg_png_webp_gif_or_svg_up_to_5mb_each') }}</p>
+            </div>
+            <aside class="ts-media__one" id="ts-media-one" hidden>
+                <div class="ts-crop" id="ts-crop">
+                    <img id="ts-media-picture" alt="">
+                    <div class="ts-crop__part" id="ts-crop-part" role="slider" tabindex="0" aria-label="{{ translate('part_of_the_picture') }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><i></i></div>
+                </div>
+                <p class="tb-hint" id="ts-media-facts"></p>
+                <div id="ts-crop-tools" hidden>
+                    <div class="tb-seg" role="group" aria-label="{{ translate('shape') }}">
+                        @foreach (['' => translate('free'), '1' => '1:1', '1.3333' => '4:3', '0.75' => '3:4', '1.7778' => '16:9', '2.3333' => '21:9'] as $shape => $name)
+                            <button type="button" data-shape="{{ $shape }}" aria-pressed="{{ $shape === '' ? 'true' : 'false' }}">{{ $name }}</button>
+                        @endforeach
+                    </div>
+                    <p class="tb-hint">{{ translate('drag_the_frame_or_use_the_arrow_keys_with_shift_to_resize') }}</p>
+                    <div class="ts-media__actions">
+                        <button type="button" class="tb-icon-btn tb-icon-btn--primary" id="ts-crop-save">{{ translate('save_as_a_new_picture') }}</button>
+                        <button type="button" class="tb-icon-btn" id="ts-crop-cancel">{{ translate('cancel') }}</button>
+                    </div>
+                </div>
+                <div id="ts-media-work">
+                    <button type="button" class="tb-icon-btn tb-icon-btn--primary" id="ts-media-use">{{ translate('use_this_picture') }}</button>
+                    @if($editable)
+                        <label for="ts-media-words">{{ translate('what_the_picture_shows') }}</label>
+                        <input type="text" class="tb-input" id="ts-media-words" maxlength="120">
+                        <p class="tb-hint">{{ translate('read_aloud_to_people_who_cannot_see_it_and_written_beside_it_where_it_is_put') }}</p>
+                        <div class="ts-media__actions">
+                            <button type="button" class="tb-icon-btn" id="ts-media-crop"><i class="fi fi-rr-crop-alt"></i>{{ translate('crop') }}</button>
+                            <button type="button" class="tb-icon-btn" id="ts-media-exchange" hidden>{{ translate('replace_everywhere_in_this_draft') }}</button>
+                            <button type="button" class="tb-icon-btn tb-icon-btn--danger" id="ts-media-remove"><i class="fi fi-rr-trash"></i>{{ translate('delete') }}</button>
+                        </div>
+                    @endif
+                </div>
+            </aside>
+        </div>
+    </div>
+</div>

@@ -1,3 +1,4 @@
+@use('App\Services\Theme\Components\ComponentLibrary')
 @use('App\Services\Theme\Experience\ExperienceStyles')
 {{-- Storefront renderer for the visual Theme Builder's home sections (Phase 1 theme system).
      Renders the published version's sections when a merchant has composed any; when sectionsFor()
@@ -20,15 +21,6 @@
     $__ready = app(\App\Services\Theme\SectionReadiness::class);
     $__where = app(\App\Services\Theme\SectionDestination::class);
     $__placeholder = dynamicAsset(path: 'public/assets/front-end/img/image-place-holder.png');
-    // Types this file can draw. A section whose type has no renderer here is skipped entirely
-    // rather than emitting an empty padded <section>, which reads on the page as a broken gap.
-    $__renderable = ['hero_banner', 'category_grid', 'product_slider', 'brand_slider', 'promotional_banner',
-        'split_banner', 'banner_mosaic', 'banner_strip', 'store_banner', 'usp_strip', 'newsletter',
-        'custom_html', 'spacer', 'flash_deal', 'testimonials', 'faq', 'category_showcase',
-        'vendor_slider', 'vendor_showcase',
-        'deal_of_the_day', 'featured_deal', 'clearance_sale', 'coupon_strip', 'stats_bar', 'bundle',
-        'interest_tiles', 'stories', 'blog_posts', 'branches', 'shipping_cutoff', 'before_after',
-        'product_tabs', 'brand_showcase', 'trending_searches', 'recently_viewed', 'app_download', 'price_tiles'];
 @endphp
 
 @if (!empty($__sections))
@@ -135,6 +127,11 @@
     .ml-hero__track{ position:relative; }
     .ml-hero__slide{ position:absolute; inset:0; opacity:0; transition:opacity .8s var(--ml-ease); pointer-events:none; }
     .ml-hero__slide.is-active{ position:relative; opacity:1; pointer-events:auto; }
+    .ml-sections .tbs > .is-narrow{ max-width:820px; }
+    .lk-picture{ display:block; width:100%; height:100%; }
+    .ml-split__media .lk-picture{ position:absolute; inset:0; }
+    .lk-in-dark, html[data-lk-mode="dark"] .lk-in-light{ display:none; }
+    html[data-lk-mode="dark"] .lk-in-dark{ display:block; }
     .ml-hero__media{ position:absolute; inset:0; overflow:hidden; }
     .ml-hero__media picture{ display:block; width:100%; height:100%; }
     .ml-hero__media img{ width:100%; height:100%; object-fit:cover; display:block; }
@@ -593,7 +590,8 @@
     /* ---- full-width strip ---------------------------------------------------------------- */
     .ml-strip{ position:relative; display:flex; align-items:center; justify-content:center; text-align:center;
         overflow:hidden; border-radius:15px; }
-    .ml-strip__bg{ position:absolute; inset:-12% 0; background-size:cover; background-position:center; }
+    .ml-strip__bg{ position:absolute; inset:-12% 0; }
+    .ml-strip__bg img{ width:100%; height:100%; object-fit:cover; display:block; }
     .ml-strip.is-parallax .ml-strip__bg{ will-change:transform; }
     .ml-strip__scrim{ position:absolute; inset:0; background:var(--ml-ink); }
     .ml-strip__body{ position:relative; z-index:2; display:flex; flex-direction:column; align-items:center;
@@ -914,6 +912,8 @@
             $breakpointCss = theme_section_breakpoint_css(settings: $s, selector: '#' . $sectionKey);
             // Written on the element, these outrank what the section says for a tablet or a phone. A theme without a look keeps them there, as it was published.
             if ($__look !== null) {
+                $measures .= ExperienceStyles::sectionMeasures(settings: $s);
+                $wrapStyle = $bg && ($s['frame'] ?? 'theme') === 'box' ? "--tb-bg:{$bg};" : $wrapStyle;
                 $breakpointCss = "#{$sectionKey}{{$measures}}{$breakpointCss}";
             } else {
                 $wrapStyle = $measures . $wrapStyle;
@@ -966,8 +966,10 @@
                 'product_tabs' => $__resolver->blocksWithContent($__section['blocks'] ?? [], required: ['label']),
                 'branches' => $__resolver->blocksWithContent($__section['blocks'] ?? [], required: ['title']),
                 'before_after' => $__resolver->blocksWithContent($__section['blocks'] ?? [], required: ['image', 'after']),
-                default => $__section['blocks'] ?? [],
+                default => $__ready->cardsOf($type, $__section['blocks'] ?? []),
             };
+            $picked = $__ready->pickedFor($type, $s, $rawBlocks);
+            $accounts = $type === 'social_links' ? $__resolver->socialAccounts() : collect();
         @endphp
 
         {{-- One rule, asked once. It used to be eleven @continue lines here and nothing anywhere
@@ -975,7 +977,7 @@
              works. SectionReadiness holds the rule now; the builder asks the same object WHY, and a
              test holds the two answers together. Nothing is re-queried: what the view already
              resolved is handed over. --}}
-        @continue(($s['visible'] ?? true) === false || !in_array($type, $__renderable, true))
+        @continue(($s['visible'] ?? true) === false || !ComponentLibrary::draws(type: $type))
         @continue(!$__ready->willRender($type, $s, $rawBlocks, [
             'deal' => $deal,
             'showcase' => $showcase,
@@ -992,6 +994,8 @@
             'seenProducts' => $seenProducts->all(),
             'appStores' => $appStores,
             'sliderProducts' => $sliderProducts->all(),
+            'picked' => $picked,
+            'accounts' => $accounts,
         ]))
 
         @php
@@ -1022,19 +1026,17 @@
                          data-analytics-experiment="{{ $__section['experiment']['key'] }}:{{ $__section['experiment']['variant'] }}"
                      @endif
                  @endif>
-            <div class="{{ $full ? 'container-fluid px-0' : 'container' }}">
+            <div class="{{ $full ? 'container-fluid px-0' : 'container' }} {{ ($s['width'] ?? '') === 'narrow' ? 'is-narrow' : '' }}">
                 {{-- One partial per section type, resolved by name.
 
                      This was a single 1,244-line switch: every type's markup in one file, so
                      editing one rail meant scrolling past thirty-six others, and a mistake in any
-                     of them broke the whole page rather than one section. The types list at the
-                     top of this file is the gate — a section whose type has no partial never
-                     reaches here — and @includeIf is the second one, so a type that somehow slips
-                     through renders nothing instead of taking the storefront down.
+                     of them broke the whole page rather than one section. A section whose type has no
+                     partial never reaches here.
 
                      Everything the partials read is in scope here: $s, $blocks and the resolved
                      data above, exactly as it was inside the switch. --}}
-                @includeIf('theme-sections.types.' . $type)
+                @include(ComponentLibrary::viewOf(type: $type))
             </div>
         </section>
     @endforeach

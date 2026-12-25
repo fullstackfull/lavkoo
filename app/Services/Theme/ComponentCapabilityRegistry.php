@@ -2,6 +2,8 @@
 
 namespace App\Services\Theme;
 
+use App\Services\Theme\Components\ComponentLibrary;
+
 /**
  * What each client can actually draw, and what the server may therefore send it.
  *
@@ -31,88 +33,25 @@ class ComponentCapabilityRegistry
     /** The renderer generation shipped in the current app build. */
     public const CURRENT_ENGINE_VERSION = 1;
 
-    /**
-     * Section types the customer app can render, with the component version and the minimum
-     * engine generation each needs.
-     *
-     * `version` is the component's own contract: bump it when a section's settings change in a way
-     * an older renderer would draw wrongly, and the older client stops receiving it. `engine` is
-     * the renderer generation, for a section that needs a primitive earlier builds do not have.
-     *
-     * @var array<string, array{version: int, engine: int}>
-     */
-    private const APP_COMPONENTS = [
-        // Banner family — one renderer, several arrangements, all fed by `cards`.
-        'hero_banner'        => ['version' => 1, 'engine' => 1],
-        'promotional_banner' => ['version' => 1, 'engine' => 1],
-        'split_banner'       => ['version' => 1, 'engine' => 1],
-        'banner_mosaic'      => ['version' => 1, 'engine' => 1],
-        'banner_strip'       => ['version' => 1, 'engine' => 1],
-        'store_banner'       => ['version' => 1, 'engine' => 1],
-
-        // Product family — one renderer, fed by the section's `source`.
-        'product_slider'    => ['version' => 1, 'engine' => 1],
-        'featured_deal'     => ['version' => 1, 'engine' => 1],
-        'clearance_sale'    => ['version' => 1, 'engine' => 1],
-        'deal_of_the_day'   => ['version' => 1, 'engine' => 1],
-        'flash_deal'        => ['version' => 1, 'engine' => 1],
-        'category_showcase' => ['version' => 1, 'engine' => 1],
-        'brand_showcase'    => ['version' => 1, 'engine' => 1],
-        'bundle'            => ['version' => 1, 'engine' => 1],
-        'product_tabs'      => ['version' => 1, 'engine' => 1],
-
-        // Taxonomy rails.
-        'category_grid'  => ['version' => 1, 'engine' => 1],
-        'brand_slider'   => ['version' => 1, 'engine' => 1],
-        'vendor_slider'  => ['version' => 1, 'engine' => 1],
-
-        // Content and chrome — everything they need is inline in the payload.
-        'announcement_bar' => ['version' => 1, 'engine' => 1],
-        'usp_strip'        => ['version' => 1, 'engine' => 1],
-        'stats_bar'        => ['version' => 1, 'engine' => 1],
-        'testimonials'     => ['version' => 1, 'engine' => 1],
-        'faq'              => ['version' => 1, 'engine' => 1],
-        'interest_tiles'   => ['version' => 1, 'engine' => 1],
-        'price_tiles'      => ['version' => 1, 'engine' => 1],
-        'app_download'     => ['version' => 1, 'engine' => 1],
-
-        // Storytelling and utility — inline payloads, plus the authed coupon list.
-        'stories'         => ['version' => 1, 'engine' => 1],
-        'branches'        => ['version' => 1, 'engine' => 1],
-        'before_after'    => ['version' => 1, 'engine' => 1],
-        'shipping_cutoff' => ['version' => 1, 'engine' => 1],
-        'coupon_strip'    => ['version' => 1, 'engine' => 1],
-        'custom_html'     => ['version' => 1, 'engine' => 1],
-
-        // Layout primitives.
-        'spacer' => ['version' => 1, 'engine' => 1],
-    ];
-
-    /**
-     * Section types deliberately withheld from the app, and why — read by the builder's
-     * diagnostics so an absent rail is a stated decision rather than a mystery.
-     *
-     * @var array<string, string>
-     */
-    private const APP_EXCLUSIONS = [
-        'recently_viewed'   => 'backed_by_the_web_visitor_cookie_no_app_equivalent',
-        'blog_posts'        => 'the_blog_module_exposes_no_public_api',
-        'newsletter'        => 'the_app_has_no_newsletter_signup_surface',
-        'footer_columns'    => 'the_app_draws_its_own_navigation_chrome',
-        'trending_searches' => 'no_public_endpoint_for_search_terms',
-        'vendor_showcase'   => 'needs_a_by_id_shop_products_endpoint_the_api_only_serves_by_slug',
-    ];
-
     /** Whether the app has any renderer for this type at all. */
     public function isAppSafe(string $type): bool
     {
-        return array_key_exists($type, self::APP_COMPONENTS);
+        return $this->requirementFor($type) !== null;
     }
 
-    /** @return array{version: int, engine: int}|null */
+    /**
+     * The component version and the renderer generation the customer app needs for a type, or null for a type it cannot draw.
+     *
+     * `version` is the component's own contract: bump it when a section's settings change in a way an older renderer would draw wrongly, and the older client
+     * stops receiving it. `engine` is the renderer generation, for a section that needs a primitive earlier builds do not have.
+     *
+     * @return array{version: int, engine: int}|null
+     */
     public function requirementFor(string $type): ?array
     {
-        return self::APP_COMPONENTS[$type] ?? null;
+        $app = ComponentLibrary::sections()[$type]['app'] ?? null;
+
+        return is_array($app) ? $app : null;
     }
 
     /** Why a type is withheld from the app, when it is; null for a type the app can draw. */
@@ -122,7 +61,7 @@ class ComponentCapabilityRegistry
             return null;
         }
 
-        return self::APP_EXCLUSIONS[$type] ?? 'no_app_renderer_exists_for_this_section';
+        return ComponentLibrary::sections()[$type]['app'] ?? 'no_app_renderer_exists_for_this_section';
     }
 
     /**
@@ -160,7 +99,7 @@ class ComponentCapabilityRegistry
         $viewer ??= new ViewerContext(platform: ViewerContext::PLATFORM_APP);
 
         return array_values(array_filter(
-            array_keys(self::APP_COMPONENTS),
+            array_keys(ComponentLibrary::sections()),
             fn (string $type) => $this->clientHolds($type, $viewer),
         ));
     }
@@ -177,7 +116,7 @@ class ComponentCapabilityRegistry
     {
         $channels = [Channel::WEB];
 
-        if (isset(self::APP_COMPONENTS[$type])) {
+        if ($this->isAppSafe($type)) {
             $channels[] = Channel::CUSTOMER_APP;
         }
 
@@ -197,15 +136,9 @@ class ComponentCapabilityRegistry
             return false;
         }
 
-        // A build that reports an engine older than the component needs cannot draw it, even if
-        // it lists the type. A build that declares COMPONENTS but no engine is a capability-era
-        // build with engine 1 — not one exempt from the gate; only the truly pre-capability build
-        // (no components either) keeps the everything-app-safe legacy path above.
-        $engine = $viewer->uiEngineVersion > 0
-            ? $viewer->uiEngineVersion
-            : ($viewer->supportedComponents !== [] ? 1 : 0);
-
-        if ($engine > 0 && $engine < $requirement['engine']) {
+        // A build that reports an engine older than the component needs cannot draw it, even if it lists the type. One that reports none is of the first engine:
+        // everything it was ever sent is of that engine, and nothing newer reaches it.
+        if (max(1, $viewer->uiEngineVersion) < $requirement['engine']) {
             return false;
         }
 
@@ -229,9 +162,7 @@ class ComponentCapabilityRegistry
                 'app'     => $requirement !== null,
                 'version' => $requirement['version'] ?? null,
                 'engine'  => $requirement['engine'] ?? null,
-                'reason'  => $requirement === null
-                    ? (self::APP_EXCLUSIONS[$type] ?? 'no_app_renderer_exists_for_this_section')
-                    : null,
+                'reason'  => $this->exclusionReason($type),
             ];
         }
 

@@ -13,17 +13,19 @@ Branch `feature/lavkoo-theme-studio-v2` in `lavkoo` and `lavkooapp`, from `main`
 | 4 Website | done for every page reached by the review below |
 | 5 Customer app | see `docs/theme-v2/STATUS.md` of `lavkooapp` |
 | 6 Theme Studio 2.0 | done |
-| 7 One theme and market compatibility | done |
+| 7 Six ready-made themes and market compatibility | done |
 | 8 Final visual QA | done for the website and the studio: [screenshots](screenshots), [recordings](recordings) |
 | 9 Closing round: polish, Arabic, acceptance, purchase end to end, six markets, speed | done; what needs a person or a real device is under "What only an outside test can close" |
 
-**There is one theme, LAVKOO Signature Glass, and nothing to switch to** (the owner's instruction of 2026-12-25). The ready-made styles, the old look ("Classic"), "create a theme" and
-"activate" are gone from the studio. What stays: editing the one design, its sections, drafts, publishing, schedule, versions and restore, and a design file that becomes a new draft.
-Light and dark are two modes of that one theme, not two themes; the studio can fix one of them and hide the switch.
+**Six ready-made themes, one engine** (the owner's later instruction, which replaces "one theme" of the same week): LAVKOO Signature Glass, Pure Ivory, Forest, Soft Beauty, Celebration
+and Classic. Each is a set of values of the same contract, so a surface receives the resolved values and an app build that knows no name of a look draws them all the same. A storefront keeps
+as many themes as it likes and shows its customers one: starting from a ready-made theme writes an inactive theme with one draft, publishing it publishes it, and showing it to customers is an
+act of its own (or a box to tick while publishing). The theme set aside keeps its versions and can be shown again. Classic is the earlier flat storefront: no glass, no motion, square corners,
+and the colours a version already had in the older settings.
 
 **A release of this branch shows the new look at once**, on every market, whether or not anybody opens the studio: a stored version without a look is drawn in Signature Glass.
-Nothing stored is rewritten or deleted, so the way back is to install the previous release. Rows of older themes stay in the database, are drawn by nothing, and are listed apart in
-the studio, where the owner can export or delete them.
+Nothing stored is rewritten or deleted, so the way back is to install the previous release, or to choose Classic. Every theme that is not the one customers see is listed apart, where it can be
+opened, shown, exported or deleted.
 
 ## What was studied, and what was done with it
 
@@ -63,7 +65,8 @@ were read for what they change in the storefront only. No file, name, colour, ke
 * **Glass is live in few places** (header, bottom bar, open menus, the hero caption). Cards are solid with a glass edge, so a list of products costs no blur.
 * **Prices, totals, payment and forms sit on solid surfaces.**
 * **Pages are not kept or prefetched**, for the reason above.
-* **One theme.** The first publish of a storefront puts it in service; a design from a file or from another market becomes a draft of that market's own theme.
+* **The first publish of a storefront puts its theme in service**; from then on another theme takes its place only when somebody says so. A design from a file or from another market becomes a
+  draft of that market's own theme, or a theme of its own where that is asked for.
 * **The picture of the hero is framed in the studio**: how it fills its place, and the point that always stays in view, on every width.
 * **The scoped employee** could not reach the studio's own controller; it now stands in the list of theme screens, behind the same market check as the builder.
 * **A market follows the look of the brand only while it chose nothing itself.** A market with colours or measures of its own in the older settings stays as it is when another market
@@ -107,7 +110,7 @@ screen reader.
 
 | What | Result |
 |---|---|
-| The theme's own tests (contract, one theme, inheritance, bounds, contrast, preview, publish, rollback, copy between markets, undo, app payload, languages) | pass on SQLite, and on MariaDB 10.11 in strict mode |
+| The theme's own tests (contract, the six looks, inheritance, bounds, contrast, preview, publish, rollback, copy between markets, undo, app payload, languages) | pass on SQLite, and on MariaDB 10.11 in strict mode |
 | Theme, StaffScope, Permissions, Storefront, Security, Localization, Ci, before the last fixes | what failed was registers that did not know the new routes, and one fault of mine: scheduling read a theme that could not be read. All fixed, and those tests pass |
 | Everything else (cart, coupons, checkout, orders, payment, wallet, loyalty, markets, seller API) | runs in the CI of pull request 264 |
 

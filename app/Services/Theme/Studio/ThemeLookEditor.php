@@ -5,6 +5,7 @@ namespace App\Services\Theme\Studio;
 use App\Models\ThemeVersion;
 use App\Services\Theme\Experience\ExperienceContract;
 use App\Services\Theme\Experience\ExperienceContrast;
+use App\Services\Theme\Experience\ExperiencePresets;
 use App\Services\Theme\Experience\ExperienceResolver;
 use App\Services\Theme\Experience\ExperienceStyles;
 use App\Services\Theme\StorefrontThemeResolver;
@@ -32,7 +33,7 @@ final class ThemeLookEditor
         DB::transaction(function () use ($version, $look): void {
             $draft = ThemeVersion::query()->draft()->lockForUpdate()->findOrFail($version->id);
             $settings = is_array($draft->settings) ? $draft->settings : [];
-            $stored = $this->resolver->store(input: $look, shared: $this->sharedBeneath($draft));
+            $stored = $this->resolver->store(input: $look, shared: $this->sharedBeneath($draft), olderColors: ExperienceResolver::olderColorsIn($settings));
             unset($settings['experience']);
 
             $draft->settings = $stored === [] ? $settings : $settings + ['experience' => $stored];
@@ -49,6 +50,14 @@ final class ThemeLookEditor
         return [
             'groups' => ExperienceContract::groups(),
             'web_only' => ExperienceContract::WEB_ONLY,
+            'presets' => array_map(static fn (array $preset): array => [
+                'label' => translate($preset['label']),
+                'hint' => translate($preset['hint']),
+                'look' => array_intersect_key(
+                    array_replace_recursive(ExperienceContract::defaults(), $preset['values']),
+                    ['light' => true, 'dark' => true, 'appearance' => true, 'shape' => true, 'components' => true, 'glass' => true],
+                ),
+            ], ExperiencePresets::all()),
         ];
     }
 
@@ -56,14 +65,17 @@ final class ThemeLookEditor
     private function describe(ThemeVersion $version, array $own): array
     {
         $shared = $this->sharedBeneath($version);
-        $web = $this->resolver->resolve(own: $own, shared: $shared);
+        $older = ExperienceResolver::olderColorsIn($version->settings ?? []);
+        $web = $this->resolver->resolve(own: $own, shared: $shared, olderColors: $older);
+        $preset = array_intersect_key($own, ['preset' => true]);
 
         return [
             'own' => $own === [] ? (object) [] : $own,
-            'inherits' => $shared !== [],
+            'inherits' => $shared !== [] && $preset === [],
+            'has_shared' => $shared !== [],
             'web' => $web,
-            'app' => ExperienceContract::forTheApp($this->resolver->resolve(own: $own, shared: $shared, channel: ThemeVersion::CHANNEL_APP)),
-            'beneath' => $this->resolver->resolve(own: [], shared: $shared),
+            'app' => ExperienceContract::forTheApp($this->resolver->resolve(own: $own, shared: $shared, channel: ThemeVersion::CHANNEL_APP, olderColors: $older)),
+            'beneath' => $this->resolver->resolve(own: $preset, shared: $shared, olderColors: $older),
             'css' => ExperienceStyles::css($web),
             'attributes' => ExperienceStyles::attributes($web),
             'contrast' => $this->contrast->failures($web),

@@ -1,0 +1,63 @@
+/* Shared by the acceptance scripts. They run against an isolated test shop only (see README.md). */
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+
+const BASE = process.env.STUDIO_URL || 'http://127.0.0.1:8330';
+const OUT = process.env.STUDIO_OUT || path.join(process.cwd(), 'storage', 'acceptance');
+if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(BASE)) throw new Error('The acceptance run works on a local test shop only.');
+fs.mkdirSync(OUT, { recursive: true });
+
+exports.BASE = BASE;
+exports.OUT = OUT;
+exports.schema = () => JSON.parse(fs.readFileSync(path.join(OUT, 'schema.json'), 'utf8'));
+
+exports.signIn = async (options = {}) => {
+    const browser = await chromium.launch();
+    const kept = path.join(OUT, 'session.json');
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...options, storageState: fs.existsSync(kept) ? kept : undefined });
+    await context.route((url) => !url.href.startsWith(BASE), (route) => (/^(data|blob):/.test(route.request().url()) ? route.continue() : route.abort()));
+    const page = await context.newPage();
+    page.setDefaultTimeout(30000);
+    const answer = await page.goto(`${BASE}/admin/theme`, { waitUntil: 'domcontentloaded' });
+    if (answer.status() !== 200 || !/\/admin\/theme/.test(page.url())) {
+        await page.goto(`${BASE}/login/admin`);
+        await page.fill('input[name=email]', process.env.STUDIO_EMAIL || 'admin@example.test');
+        await page.fill('input[name=password]', process.env.STUDIO_PASSWORD || '12345678');
+        await page.locator('button[type=submit]').first().click();
+        await page.waitForURL((url) => !/login/.test(url.pathname));
+        await context.storageState({ path: kept });
+    }
+    return { browser, context, page };
+};
+
+exports.write = (name, value) => fs.writeFileSync(path.join(OUT, name), JSON.stringify(value, null, 1));
+exports.read = (name, otherwise) => (fs.existsSync(path.join(OUT, name)) ? JSON.parse(fs.readFileSync(path.join(OUT, name), 'utf8')) : otherwise);
+
+/* Runs inside the page: what a shopper sees of one section, as a list of named facts that can be compared with another's. */
+exports.facts = (id) => {
+    const section = document.querySelector(`[data-tb-section="${id}"]`);
+    if (!section) return null;
+    const LOOK = ['color', 'backgroundColor', 'backgroundImage', 'borderRadius', 'borderTopWidth', 'borderTopColor', 'borderTopStyle', 'boxShadow', 'opacity', 'fontSize', 'fontWeight', 'textAlign',
+        'objectFit', 'objectPosition', 'filter', 'backdropFilter', 'display', 'justifyContent', 'alignItems', 'columnGap', 'rowGap', 'aspectRatio', 'letterSpacing', 'animationName', 'animationDuration', 'visibility'];
+    const plain = (text) => text.replace(/-?\d{4,}|-\d+/g, '#');
+    const home = section.getBoundingClientRect();
+    const facts = {};
+    [section, ...section.querySelectorAll('*')].forEach((node, place) => {
+        const name = `${place}:${node.tagName}`;
+        const style = getComputedStyle(node);
+        const box = node.getBoundingClientRect();
+        facts[`markup ${name}`] = `${node.className.baseVal ?? node.className}`.replace(/\b(is-in|lk-rise|is-active)\b/g, '').trim();
+        facts[`look ${name}`] = LOOK.map((key) => style[key]).join('|') + ['::before', '::after'].map((part) => { const own = getComputedStyle(node, part); return own.content === 'none' ? '' : own.content + own.backgroundColor + own.backgroundImage + own.opacity; }).join('|');
+        facts[`size ${name}`] = [box.width, box.height, box.left - home.left, box.top - home.top].map(Math.round).join(',');
+        const words = [...node.childNodes].filter((child) => child.nodeType === 3).map((child) => child.textContent.trim()).join(' ').trim();
+        if (words && !node.closest('[data-unit]')) facts[`words ${name}`] = words;
+        for (const { name: key, value } of node.attributes) {
+            if (['class', 'style', 'id', 'data-tb-section', 'data-analytics-id', 'aria-controls', 'aria-labelledby', 'for'].includes(key)) continue;
+            facts[`${key === 'src' || key === 'srcset' || key === 'poster' ? 'picture' : key === 'href' ? 'link' : key.startsWith('data-') ? 'behaviour' : 'markup'} ${name} ${key}`] = plain(value);
+        }
+        if (node.tagName === 'IMG') facts[`picture ${name} shown`] = node.currentSrc;
+        if (node.getAttribute('style')) facts[`style ${name}`] = plain(node.getAttribute('style'));
+    });
+    return facts;
+};

@@ -1,0 +1,178 @@
+<?php
+
+namespace Tests\Unit\Theme;
+
+use App\Services\Theme\ComponentCapabilityRegistry;
+use App\Services\Theme\Components\ComponentLibrary;
+use App\Services\Theme\SectionReadiness;
+use App\Services\Theme\SectionRegistry;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+/**
+ * A component is its definition and its view. Whoever adds one learns here what is still missing, in every language, before a merchant sees it.
+ */
+class EveryComponentIsCompleteTest extends TestCase
+{
+    private const ZONES = ['home', 'header', 'footer'];
+
+    private const HAS_DATA = [
+        'number' => ['min', 'max'], 'select' => ['options'], 'source' => ['options'],
+    ];
+
+    /** @return array<string, array{0: string}> */
+    public static function everyComponent(): array
+    {
+        $types = array_keys(ComponentLibrary::sections());
+
+        return array_combine($types, array_map(static fn (string $type): array => [$type], $types));
+    }
+
+    #[DataProvider('everyComponent')]
+    public function test_it_says_everything_the_library_shows(string $type): void
+    {
+        $definition = ComponentLibrary::sections()[$type];
+
+        $this->assertMatchesRegularExpression('/^[a-z]+(_[a-z]+)*$/', $type);
+        $this->assertArrayHasKey($definition['category'], SectionRegistry::CATEGORIES);
+        $this->assertContains($definition['performance'], ComponentLibrary::PERFORMANCE);
+        $this->assertSame([], array_diff($definition['accessibility'], ComponentLibrary::ACCESSIBILITY));
+        $this->assertNotSame([], $definition['pages']);
+        $this->assertSame([], array_diff($definition['pages'], self::ZONES));
+        $this->assertNotEmpty($definition['hint'] ?? '', 'the library explains it in one sentence');
+        $this->assertSame([], array_diff($definition['blocks'] ?? [], array_keys(ComponentLibrary::blocks())), 'it accepts a card nobody defined');
+    }
+
+    #[DataProvider('everyComponent')]
+    public function test_the_website_can_draw_it(string $type): void
+    {
+        foreach (ComponentLibrary::sections()[$type]['pages'] as $zone) {
+            $this->assertTrue(match ($zone) {
+                'home' => ComponentLibrary::draws(type: $type),
+                default => str_contains((string) file_get_contents(resource_path("views/theme-sections/{$zone}.blade.php")), "'{$type}'"),
+            }, "there is no view for it in the {$zone}");
+        }
+    }
+
+    #[DataProvider('everyComponent')]
+    public function test_the_app_draws_it_or_the_studio_says_why_not(string $type): void
+    {
+        $app = ComponentLibrary::sections()[$type]['app'];
+
+        is_array($app)
+            ? $this->assertTrue($app['version'] >= 1 && $app['engine'] >= 1)
+            : $this->assertSame($app, app(ComponentCapabilityRegistry::class)->exclusionReason($type));
+    }
+
+    #[DataProvider('everyComponent')]
+    public function test_what_it_starts_with_is_valid_and_what_is_not_valid_never_stays(string $type): void
+    {
+        $registry = app(SectionRegistry::class);
+        $defaults = $registry->normalizeSettings($type, []);
+        $this->assertSame($defaults, $registry->normalizeSettings($type, $defaults), 'its own defaults are not valid settings');
+
+        $hostile = $registry->normalizeSettings($type, array_fill_keys(array_keys($registry->schemaFor($type)), '<script>alert(1)</script>javascript:'));
+        foreach ($registry->schemaFor($type) as $key => $field) {
+            match ($field['type']) {
+                'text', 'textarea' => $this->assertIsString($hostile[$key]),
+                'richtext' => $this->assertStringNotContainsString('<script', $hostile[$key]),
+                default => $this->assertEquals($field['default'] ?? null, $hostile[$key] === '' ? null : $hostile[$key], "{$key} kept a value it does not allow"),
+            };
+        }
+
+        app(SectionReadiness::class)->willRender($type, $defaults, [], []);
+    }
+
+    #[DataProvider('everyComponent')]
+    public function test_every_setting_is_typed_and_bounded(string $type): void
+    {
+        foreach (app(SectionRegistry::class)->schemaFor($type) as $key => $field) {
+            $this->assertBounded(key: $key, field: $field);
+        }
+        foreach (ComponentLibrary::sections()[$type]['blocks'] ?? [] as $block) {
+            foreach (ComponentLibrary::blocks()[$block]['schema'] as $key => $field) {
+                $this->assertBounded(key: "{$block}.{$key}", field: $field);
+            }
+        }
+    }
+
+    /** @return array<string, array{0: string}> */
+    public static function everyLanguage(): array
+    {
+        return EveryWordOfTheThemeStudioHasATextTest::everyLanguage();
+    }
+
+    #[DataProvider('everyLanguage')]
+    public function test_every_word_of_the_library_has_a_text(string $language): void
+    {
+        $texts = (include base_path("resources/lang/{$language}/messages.php")) + (include base_path("resources/lang/{$language}/new-messages.php"));
+        $arabic = in_array($language, ['ae', 'ks', 'sa'], true);
+
+        $this->assertSame([], array_values(array_filter(
+            self::everyWord(),
+            static fn (string $key): bool => trim((string) ($texts[$key] ?? '')) === '' || ($arabic && preg_match('/\p{Arabic}/u', $texts[$key]) !== 1 && preg_match('/^(TikTok|YouTube|FAQ)$/i', $texts[$key]) !== 1),
+        )), "these are not written in {$language}");
+    }
+
+    /** @return list<string> */
+    private static function everyWord(): array
+    {
+        $words = [...array_values(SectionRegistry::CATEGORIES)];
+
+        foreach (ComponentLibrary::ACCESSIBILITY as $note) {
+            $words[] = "component_{$note}";
+        }
+        foreach (ComponentLibrary::PERFORMANCE as $level) {
+            $words[] = "component_{$level}";
+        }
+
+        $registry = app(SectionRegistry::class);
+        foreach (ComponentLibrary::sections() as $type => $definition) {
+            $words = [...$words, $definition['label'], $definition['hint'], ...(is_string($definition['app']) ? [$definition['app']] : []), ...self::wordsOf($registry->schemaFor($type))];
+        }
+        foreach (ComponentLibrary::blocks() as $definition) {
+            $words = [...$words, $definition['label'], ...self::wordsOf($definition['schema'])];
+        }
+
+        return array_values(array_unique($words));
+    }
+
+    public function test_a_number_somebody_sets_is_brought_inside_its_bounds_and_one_that_was_there_before_is_left(): void
+    {
+        $registry = app(SectionRegistry::class);
+        $schema = $registry->schemaFor('spacer');
+
+        $this->assertSame(400, $registry->withinBounds(schema: $schema, settings: ['height' => 9000])['height']);
+        $this->assertSame(0, $registry->withinBounds(schema: $schema, settings: ['height' => -5])['height']);
+        $this->assertSame(400, $registry->withinBounds(schema: $schema, settings: ['height' => 40, 'height_mobile' => 9000])['height_mobile']);
+        $this->assertSame(900, $registry->withinBounds(schema: $schema, settings: ['height' => 900], before: ['height' => 900])['height']);
+        $this->assertSame(900, $registry->normalizeSettings('spacer', ['height' => 900])['height'], 'what a published page stores is drawn as it was');
+    }
+
+    /** @return list<string> */
+    private static function wordsOf(array $schema): array
+    {
+        $words = [];
+        foreach ($schema as $field) {
+            $words = [...$words, $field['label'], ...(isset($field['hint']) ? [$field['hint']] : []), ...array_map(static fn (string $option): string => str_contains($option, ' ') ? str_replace(' ', '_', $option) : ($field['type'] === 'markets' ? "market_{$option}" : "look_option_{$option}"), $field['options'] ?? [])];
+        }
+
+        return $words;
+    }
+
+    private function assertBounded(string $key, array $field): void
+    {
+        $this->assertContains($field['type'], SectionRegistry::FIELD_TYPES, $key);
+        $this->assertNotEmpty($field['label'], $key);
+
+        foreach (self::HAS_DATA[$field['type']] ?? [] as $needs) {
+            $this->assertArrayHasKey($needs, $field, "{$key} has no {$needs}");
+        }
+        if ($field['type'] === 'number' && $field['default'] !== null) {
+            $this->assertTrue($field['default'] >= $field['min'] && $field['default'] <= $field['max'], "{$key} starts outside its own bounds");
+        }
+        if (isset($field['options']) && $field['type'] !== 'markets') {
+            $this->assertContains($field['default'], $field['options'], "{$key} starts with an option it does not offer");
+        }
+    }
+}

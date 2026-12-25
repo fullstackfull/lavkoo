@@ -1,4 +1,3 @@
-@use('App\Services\Theme\Experience\ExperienceStyles')
 {{-- Editorial split panel: image on one side, copy on the other. The side is per panel, so
      stacking two panels gives the alternating layout luxury beauty stores use. --}}
 @php
@@ -13,8 +12,7 @@
             @php $reversed = ($card['media_side'] ?? 'start') === 'end'; @endphp
             <div class="ml-split ml-reveal {{ $reversed ? 'is-reversed' : '' }}" data-delay="{{ $loop->index % 6 }}">
                 <div class="ml-split__media" style="min-height:var(--tb-h,{{ $height }}px)">
-                    <img src="{{ ($card['image'] ?? null) ?: $placeholder }}" alt="{{ $card['title'] ?? '' }}" loading="lazy"
-                         @if ($picture = ExperienceStyles::picture(card: $card, section: $settings)) style="{{ $picture }}" @endif>
+                    @include('theme-sections.partials.picture', ['card' => $card, 'section' => $settings])
                 </div>
                 <div class="ml-split__body" @if (!empty($card['background'])) style="background:{{ $card['background'] }}" @endif>
                     @if (!empty($card['eyebrow']))<span class="ml-eyebrow">{{ $card['eyebrow'] }}</span>@endif

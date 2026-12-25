@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Services\Theme\Studio;
+
+use App\Models\Theme;
+use App\Models\ThemeAsset;
+use App\Models\ThemeBlock;
+use App\Models\ThemeSavedPart;
+use App\Models\ThemeSection;
+use App\Models\ThemeVersion;
+use App\Services\Theme\ThemeAssetService;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+
+/**
+ * The pictures of a theme, as the media manager of Theme Studio works with them: looked through, described, cropped into new ones, exchanged for one another
+ * in a draft, and removed only when nothing shows them.
+ */
+final class ThemeMedia
+{
+    public const PER_PAGE = 48;
+
+    public function __construct(private readonly ThemeAssetService $files)
+    {
+    }
+
+    /** @return array{items: array<int, array<string, mixed>>, more: bool} */
+    public function library(Theme $theme, string $search = '', int $page = 1): array
+    {
+        $assets = ThemeAsset::query()->where('theme_id', $theme->id)
+            ->when($search !== '', static fn (Builder $query) => $query->where('label', 'like', '%' . addcslashes($search, '%_\\') . '%'))
+            ->latest('id')->forPage(max(1, $page), self::PER_PAGE + 1)->get();
+
+        return [
+            'items' => $assets->take(self::PER_PAGE)->map($this->described(...))->filter(static fn (array $item): bool => !empty($item['url']))->values()->all(),
+            'more' => $assets->count() > self::PER_PAGE,
+        ];
+    }
+
+    /** @return array{id: int, url: ?string, label: ?string, size: string, type: string, width: ?int, height: ?int, canCrop: bool} */
+    public function described(ThemeAsset $asset): array
+    {
+        $size = PictureSizes::of('/' . $asset->path);
+
+        return [
+            'id' => $asset->id, 'url' => $asset->url, 'label' => $asset->label, 'size' => $asset->size_for_humans, 'type' => Str::upper(pathinfo($asset->path, PATHINFO_EXTENSION)),
+            'width' => $size['width'] ?? null, 'height' => $size['height'] ?? null, 'canCrop' => $size !== null,
+        ];
+    }
+
+    public function describe(ThemeAsset $asset, string $words): ThemeAsset
+    {
+        $asset->update(['label' => Str::limit(trim(strip_tags($words)), 120, '') ?: null]);
+
+        return $asset;
+    }
+
+    /** @return array{asset: ?ThemeAsset, error: ?string} */
+    public function crop(ThemeAsset $asset, array $part, ?int $adminId): array
+    {
+        return $this->files->crop(asset: $asset, part: $part, adminId: $adminId);
+    }
+
+    /**
+     * How many sections, cards, looks and saved parts show a picture, in any version of any theme: a design copied to another market keeps the address of the
+     * picture it was made with, and an older version may be published again.
+     */
+    public function placesOf(ThemeAsset $asset): int
+    {
+        $holding = static fn (string $column): \Closure => static fn (Builder $query) => $query->where($column, 'like', '%' . addcslashes(basename($asset->path), '%_\\') . '%');
+
+        return ThemeSection::query()->tap($holding('settings'))->count()
+            + ThemeBlock::query()->tap($holding('settings'))->count()
+            + ThemeVersion::query()->tap($holding('settings'))->count()
+            + (Schema::hasTable('theme_saved_parts') ? ThemeSavedPart::query()->tap($holding('sections'))->count() : 0);
+    }
+
+    /** Removes a picture nothing shows. @return bool false when something does, and then nothing is removed */
+    public function remove(ThemeAsset $asset): bool
+    {
+        return $this->placesOf($asset) === 0 && $this->files->delete($asset);
+    }
+
+    /**
+     * Shows one picture wherever a draft shows another. Only the address changes: the place, the crop, the focal point and the words beside it stay.
+     *
+     * @return int the sections and cards it was changed in
+     */
+    public function exchange(ThemeVersion $draft, ThemeAsset $old, ThemeAsset $new): int
+    {
+        $exchanged = static function (mixed $settings) use (&$exchanged, $old, $new): mixed {
+            return is_array($settings)
+                ? array_map($exchanged, $settings)
+                : (is_string($settings) && str_ends_with($settings, '/' . $old->path) ? $new->url : $settings);
+        };
+
+        return DB::transaction(function () use ($draft, $exchanged): int {
+            $sections = ThemeSection::query()->with('blocks')->where('theme_version_id', $draft->id)->get();
+            $changed = 0;
+            foreach ($sections->concat($sections->flatMap->blocks) as $row) {
+                $settings = $exchanged($row->settings ?? []);
+                if ($settings !== ($row->settings ?? [])) {
+                    $row->update(['settings' => $settings]);
+                    $changed++;
+                }
+            }
+
+            return $changed;
+        });
+    }
+}

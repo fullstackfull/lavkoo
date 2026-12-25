@@ -193,8 +193,10 @@ final class StaffPromotionRoutes
             // Starting and importing work on the SELECTED storefront, which is already one of the employee's.
             'store' => ['none'],
             'importTheme' => ['none'],
+            'importPreset' => ['none'],
             // A static example file of the import format, which names no market and holds nobody's shop.
             'downloadExample' => ['none'],
+            'activate' => ['theme.input:id'],
             'delete' => ['theme.input:id'],
             'uploadAsset' => ['theme.input:theme_id'],
             'deleteAsset' => ['theme_asset.input:id'],
@@ -214,6 +216,7 @@ final class StaffPromotionRoutes
             'resources' => ['list'],
             'resourceLabels' => ['list'],
             'sectionSchema' => ['theme_section.input:section_id?'],
+            'components' => ['theme_version.input:version'],
             'addSection' => ['theme_version.input:version_id'],
             'updateSection' => ['theme_section.input:section_id'],
             'reorderSections' => ['theme_version.input:version_id'],
@@ -253,6 +256,15 @@ final class StaffPromotionRoutes
             'redo' => ['theme_version.input:version_id'],
             // As `copyToMarket`: the source is the row, and the action itself refuses a destination this employee does not hold.
             'copySections' => ['theme_version.input:version_id'],
+            // Kept sections: each request names the version it takes from or puts to, and the action shows no part of a market this employee does not hold.
+            'parts' => ['theme_version.input:version_id'],
+            'takeParts' => ['theme_version.input:version_id'],
+            'keepPart' => ['theme_version.input:version_id'],
+            'putPart' => ['theme_version.input:version_id'],
+            'forgetPart' => ['theme_version.input:version_id'],
+            'describeMedia' => ['theme_asset.input:id'],
+            'cropMedia' => ['theme_asset.input:id'],
+            'exchangeMedia' => ['theme_version.input:version_id', 'theme_asset.input:id'],
         ],
         // The App Builder: the same engine entered as the app. Its page writes name a page by the id the form posts, so each is judged by
         // the market of the theme the page hangs off.

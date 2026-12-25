@@ -4,10 +4,12 @@ namespace App\Services\Theme;
 
 use App\Services\Theme\Experience\ExperienceContract;
 use App\Services\Theme\Experience\ExperienceResolver;
+use App\Models\ExperiencePage;
 use App\Models\Theme;
 use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -38,12 +40,14 @@ class ThemePortabilityService
 
     /** Hard caps so a malicious payload can't exhaust memory or create thousands of rows. */
     private const MAX_SECTIONS = 200;
+    private const MAX_PAGES = 40;
     private const MAX_BLOCKS_PER_SECTION = SectionRegistry::MAX_BLOCKS_PER_SECTION;
 
     public function __construct(
         private readonly SectionRegistry $registry,
         private readonly ThemeManager    $manager,
         private readonly ExperienceResolver $looks,
+        private readonly ExperiencePageService $pages,
     )
     {
     }
@@ -64,29 +68,59 @@ class ThemePortabilityService
                 'description' => $version->theme?->description,
             ],
             'settings' => $version->settings ?? [],
-            'sections' => $sections->map(fn (ThemeSection $s) => [
-                'page'       => $s->page,
-                'type'       => $s->type,
-                'sort_order' => $s->sort_order,
-                'is_visible' => (bool) $s->is_visible,
-                'settings'   => $s->settings ?? [],
-                // Identity and delivery rules travel with the section: an export that dropped
-                // them silently un-scheduled every timed section and re-minted every uuid on
-                // import — per-section app state and analytics history broke with it.
-                'uuid'       => $s->uuid ?? null,
-                'starts_at'  => $s->starts_at?->toIso8601String(),
-                'ends_at'    => $s->ends_at?->toIso8601String(),
-                'platforms'  => $s->platforms ?? null,
-                'audience'   => $s->audience ?? null,
-                'channels'   => $s->channels ?? null,
-                'blocks'     => $s->blocks->map(fn (ThemeBlock $b) => [
-                    'type'       => $b->type,
-                    'sort_order' => $b->sort_order,
-                    'is_visible' => (bool) $b->is_visible,
-                    'settings'   => $b->settings ?? [],
-                ])->values()->all(),
-            ])->values()->all(),
+            'pages'    => $this->pagesOf($version, $sections->pluck('page')->unique()->all()),
+            'sections' => $this->portable($sections),
         ];
+    }
+
+    /**
+     * The pages of its own a version has sections on. Their addresses are in the sections; their names, and which surface they are for, are here.
+     *
+     * @param  array<int, string>  $slugs
+     * @return array<int, array{slug: string, title: string, channel: string, is_enabled: bool}>
+     */
+    private function pagesOf(ThemeVersion $version, array $slugs): array
+    {
+        if (!$this->pages->isReady()) {
+            return [];
+        }
+
+        return $this->pages->forTheme($version->theme_id)
+            ->filter(static fn (ExperiencePage $page): bool => !$page->isSystem() && in_array($page->slug, $slugs, true))
+            ->map(static fn (ExperiencePage $page): array => ['slug' => $page->slug, 'title' => $page->displayTitle(), 'channel' => $page->channel, 'is_enabled' => $page->is_enabled])
+            ->values()->all();
+    }
+
+    /**
+     * Sections with their cards, their rules and their settings, as a file or another page can take them.
+     *
+     * @param  Collection<int, ThemeSection>  $sections
+     * @return array<int, array<string, mixed>>
+     */
+    public function portable(Collection $sections): array
+    {
+        return $sections->map(fn (ThemeSection $s) => [
+            'page'       => $s->page,
+            'type'       => $s->type,
+            'sort_order' => $s->sort_order,
+            'is_visible' => (bool) $s->is_visible,
+            'settings'   => $s->settings ?? [],
+            // Identity and delivery rules travel with the section: an export that dropped
+            // them silently un-scheduled every timed section and re-minted every uuid on
+            // import — per-section app state and analytics history broke with it.
+            'uuid'       => $s->uuid ?? null,
+            'starts_at'  => $s->starts_at?->toIso8601String(),
+            'ends_at'    => $s->ends_at?->toIso8601String(),
+            'platforms'  => $s->platforms ?? null,
+            'audience'   => $s->audience ?? null,
+            'channels'   => $s->channels ?? null,
+            'blocks'     => $s->blocks->map(fn (ThemeBlock $b) => [
+                'type'       => $b->type,
+                'sort_order' => $b->sort_order,
+                'is_visible' => (bool) $b->is_visible,
+                'settings'   => $b->settings ?? [],
+            ])->values()->all(),
+        ])->values()->all();
     }
 
     /**
@@ -223,9 +257,50 @@ class ThemePortabilityService
             'status'   => ThemeVersion::STATUS_DRAFT,   // always a draft
             'settings' => $this->sanitizeGlobalSettings($payload['settings'] ?? []),
         ]);
+        $this->makePages(theme: $theme, pages: is_array($payload['pages'] ?? null) ? $payload['pages'] : []);
+        $this->place(version: $version, sections: $payload['sections'] ?? []);
 
-        $order = [];
-        foreach (($payload['sections'] ?? []) as $raw) {
+        return $version->refresh();
+    }
+
+    /** The pages a payload names and its theme does not have yet. A page the theme has keeps its name and its state. */
+    private function makePages(Theme $theme, array $pages): void
+    {
+        if (!$this->pages->isReady() || $pages === []) {
+            return;
+        }
+        $this->pages->ensureSystemPages($theme);
+
+        foreach (array_slice(array_filter($pages, is_array(...)), 0, self::MAX_PAGES) as $page) {
+            if (!is_string($page['slug'] ?? null) || in_array($page['slug'], ExperiencePage::SYSTEM_SLUGS, true)) {
+                continue;
+            }
+            $made = $this->pages->create(
+                theme: $theme,
+                title: is_string($page['title'] ?? null) ? Str::limit(strip_tags($page['title']), 80, '') : '',
+                slug: $page['slug'],
+                channel: is_string($page['channel'] ?? null) ? $page['channel'] : ExperiencePage::CHANNEL_SHARED,
+            );
+            if ($made !== null && ($page['is_enabled'] ?? true) === false) {
+                $this->pages->update(page: $made, enabled: false);
+            }
+        }
+    }
+
+    /**
+     * Writes portable sections to a draft, after what each page of it already holds. Every page, type, setting and card is read against the registry, so whatever
+     * the list came from can add nothing the builder could not.
+     *
+     * @param  array<int, mixed>  $sections
+     * @return array<int, int> the new sections
+     */
+    public function place(ThemeVersion $version, array $sections): array
+    {
+        $order = ThemeSection::query()->where('theme_version_id', $version->id)->groupBy('page')->selectRaw('page, MAX(sort_order) AS last')->pluck('last', 'page')->map(static fn (mixed $last): int => (int) $last)->all();
+        $placed = [];
+        $rowOf = [];
+
+        foreach ($sections as $raw) {
             if (!is_array($raw) || empty($raw['type']) || !$this->registry->has((string) $raw['type'])) {
                 continue;
             }
@@ -252,6 +327,7 @@ class ThemePortabilityService
             $attributes = [
                 'theme_version_id' => $version->id,
                 'page'             => $page,
+                'experience_page_id' => $rowOf[$page] ??= $this->pages->idFor(themeId: $version->theme_id, slug: $page),
                 'type'             => (string) $raw['type'],
                 'sort_order'       => $order[$page],   // re-sequenced; the file's order is not trusted
                 'is_visible'       => (bool) ($raw['is_visible'] ?? true),
@@ -269,13 +345,14 @@ class ThemePortabilityService
 
             // Identity and delivery-rule columns are additive migrations; an install that
             // predates them must still import the parts its schema holds.
-            foreach (['uuid', 'starts_at', 'ends_at', 'platforms', 'audience', 'channels'] as $additive) {
+            foreach (['uuid', 'experience_page_id', 'starts_at', 'ends_at', 'platforms', 'audience', 'channels'] as $additive) {
                 if (!$this->sectionColumn($additive)) {
                     unset($attributes[$additive]);
                 }
             }
 
             $section = ThemeSection::create($attributes);
+            $placed[] = $section->id;
 
             $blocks = is_array($raw['blocks'] ?? null) ? array_slice($raw['blocks'], 0, self::MAX_BLOCKS_PER_SECTION) : [];
             $blockOrder = 0;
@@ -304,7 +381,7 @@ class ThemePortabilityService
             }
         }
 
-        return $version->refresh();
+        return $placed;
     }
 
     /** @var array<string, bool> memo: which additive theme_sections columns this install has */
