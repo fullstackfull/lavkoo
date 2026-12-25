@@ -769,6 +769,24 @@ class SectionDataResolver
      */
     public function categoryShowcase(array $settings): ?array
     {
+        $entrance = $this->categoryEntrance($settings);
+
+        return $entrance === null ? null : [
+            ...$entrance,
+            'products' => $this->productsFrom(
+                ContentSource::scoped('category', $entrance['category']->id, $settings['limit'] ?? null),
+            ),
+        ];
+    }
+
+    /**
+     * What stands before the products of a category: its banner and the ways into its sub-categories.
+     *
+     * @param  array<string, mixed>  $settings
+     * @return array{category: Category, banner: array<string, mixed>|null, sub_categories: Collection<int, Category>}|null
+     */
+    public function categoryEntrance(array $settings): ?array
+    {
         $categoryId = (int) ($settings['category_id'] ?? 0);
         if ($categoryId <= 0) {
             return null;
@@ -803,14 +821,7 @@ class SectionDataResolver
                 ? Category::where('parent_id', $categoryId)->orderBy('priority')->take(12)->get(['id', 'name', 'slug'])
                 : collect();
 
-            return [
-                'category'       => $category,
-                'banner'         => $banner,
-                'sub_categories' => $subCategories,
-                'products'       => $this->productsFrom(
-                    ContentSource::scoped('category', $categoryId, $settings['limit'] ?? null),
-                ),
-            ];
+            return ['category' => $category, 'banner' => $banner, 'sub_categories' => $subCategories];
         } catch (\Throwable $exception) {
             report($exception);
             return null;
