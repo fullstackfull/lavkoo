@@ -1,5 +1,11 @@
 @use('App\Services\Theme\Experience\ExperienceContract')
 @use('App\Services\Theme\Experience\ExperiencePresets')
+@use('App\Services\Theme\Starters\StarterContent')
+@use('App\Services\Theme\Studio\ThemeStudioWords')
+@php
+    $starterWords = ThemeStudioWords::describing($starters);
+    $wordsOfStarters = StarterContent::isArabic(getDefaultLanguage()) ? 'ar' : 'en';
+@endphp
 @if($otherThemes->isNotEmpty())
     <div class="card mb-3" id="other-themes">
         <div class="card-header">
@@ -68,7 +74,8 @@
                         </div>
                         <div class="p-3 d-flex flex-column gap-2 flex-grow-1">
                             <strong dir="ltr" class="text-start">{{ $about['name'] }}</strong>
-                            <span class="text-muted small flex-grow-1">{{ translate($about['hint']) }}</span>
+                            <span class="text-muted small flex-grow-1">{{ $starterWords[$about['hint']] }}</span>
+                            <span class="text-muted small">{{ translate('Home') }}@foreach($about['pages'] as $title)، {{ $title[$wordsOfStarters] }}@endforeach</span>
                             <form action="{{ route('admin.theme.import-preset') }}" method="post">
                                 @csrf
                                 <input type="hidden" name="preset" value="{{ $starter }}">
@@ -81,6 +88,11 @@
                 </div>
             @endforeach
         </div>
+        <form action="{{ route('admin.theme.import-preset') }}" method="post" class="mt-3">
+            @csrf
+            <input type="hidden" name="preset" value="{{ \App\Http\Controllers\Admin\Settings\ThemeManagementController::EVERY_STARTER }}">
+            <button type="submit" class="btn btn-sm btn-outline-secondary" @disabled(count($installedStarters) === count($starters))>{{ translate('add_all_of_them_as_drafts') }}</button>
+        </form>
         <form action="{{ route('admin.theme.store') }}" method="post" class="d-flex flex-wrap align-items-end gap-2 mt-4">
             @csrf
             <div>

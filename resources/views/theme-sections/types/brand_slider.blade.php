@@ -23,7 +23,7 @@
 
     @if ($brandStyle === 'story')
         <div class="ml-story">
-            @foreach ($brands->take(6) as $brand)
+            @foreach ($brands as $brand)
                 <a class="ml-storycard ml-reveal" data-delay="{{ $loop->index % 6 }}" href="{{ $brandUrl($brand) }}">
                     <img src="{{ getStorageImages(path: $brand->image_full_url, type: 'brand') }}" alt="{{ $brand->name }}" loading="lazy">
                     <h3>{{ $brand->name }}</h3>

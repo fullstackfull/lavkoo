@@ -41,6 +41,9 @@ use Illuminate\Validation\Rule;
  */
 class ThemeManagementController extends BaseController
 {
+    /** Asked for in place of the name of one ready-made theme, to add all of them. */
+    public const EVERY_STARTER = 'all';
+
     public function __construct(
         private readonly ThemeRepositoryInterface $themeRepo,
         private readonly ThemeManager             $themeManager,
@@ -175,6 +178,9 @@ class ThemeManagementController extends BaseController
             ToastMagic::error(translate('you_do_not_have_permission_to_edit_a_theme') . '!');
             return $this->backToIndex();
         }
+        if ($request->input('preset') === self::EVERY_STARTER) {
+            return $this->installEveryStarter(storefront: $this->selection->current(request: $request));
+        }
         if (!$this->starters->has($request->input('preset'))) {
             ToastMagic::error(translate('unknown_preset') . '!');
             return $this->backToIndex();
@@ -184,8 +190,32 @@ class ThemeManagementController extends BaseController
         $installed['created']
             ? ToastMagic::success(translate('the_design_is_ready_to_edit_and_nothing_is_live_until_you_publish_it'))
             : ToastMagic::info(translate('this_storefront_already_has_this_ready_made_theme_and_it_was_opened_as_it_is'));
+        $this->sayWhatWasLeftOut($installed['left_out']);
 
         return $this->openInTheStudio($installed['theme']);
+    }
+
+    /** All the ready-made themes this storefront does not have yet, each as a draft of its own. */
+    private function installEveryStarter(string $storefront): RedirectResponse
+    {
+        $installed = array_map(fn (string $starter): array => $this->starters->install(starter: $starter, storefront: $storefront, adminId: auth('admin')->id()), array_keys($this->starters->all()));
+        $new = count(array_filter(array_column($installed, 'created')));
+
+        ToastMagic::success(translate('ready_made_themes_added_as_drafts') . ': ' . $new . '. ' . translate('already_there') . ': ' . (count($installed) - $new));
+        $this->sayWhatWasLeftOut(array_unique(array_merge(...array_column($installed, 'left_out'))));
+
+        return $this->backToIndex();
+    }
+
+    /** @param  array<int, string>  $kinds  kinds of category the shop has none of */
+    private function sayWhatWasLeftOut(array $kinds): void
+    {
+        if ($kinds === []) {
+            return;
+        }
+        $names = ['skin' => translate('skin_care'), 'hair' => translate('hair_care'), 'makeup' => translate('makeup'), 'fragrance' => translate('fragrance'), 'body' => translate('personal_care')];
+
+        ToastMagic::info(translate('sections_were_left_out_because_the_shop_has_no_category_on_sale_for') . ': ' . implode('، ', array_intersect_key($names, array_flip($kinds))));
     }
 
     /** Which theme customers of its storefront see. A theme with nothing published has nothing to show them, so it cannot be chosen yet. */

@@ -20,6 +20,7 @@
                 'footer_columns' => count($section['blocks'] ?? []) > 0,
                 'custom_html'    => trim((string) ($settings['content'] ?? '')) !== '',
                 'newsletter'     => true,
+                'app_download'   => (bool) array_filter(array_map(app(\App\Services\DeepLink\AppLinkService::class)->storeUrl(...), ['android', 'ios'])),
                 default          => false,
             };
         })->values()->all();

@@ -68,6 +68,7 @@ class TheSectionsOfADraftAreKeptAndPutTest extends TestCase
         ]);
         $this->buildStaffAdminTables();
         $this->buildStaffProductTables();
+        $this->buildStaffPromotionTables();
         $this->runStaffScopeMigration();
         $this->primeTaxSystemCache();
         $this->buildThemeWorld();

@@ -53,7 +53,7 @@
         if (!tab) return;
         library.querySelectorAll("[data-shelf]").forEach((other) => other.setAttribute("aria-selected", String(other === tab)));
         library.querySelectorAll("[data-shelf-of]").forEach((shelf) => { shelf.hidden = shelf.dataset.shelfOf !== tab.dataset.shelf; });
-        if (tab.dataset.shelf === "kept") drawKept();
+        if (tab.dataset.shelf !== "components") drawShelves();
     });
 
     /* ---- what is kept, and the ready-made arrangements ------------------------------------------------------------------------------------------ */
@@ -81,7 +81,7 @@
 
     function partCard(part) {
         const card = make("div", "ts-part");
-        card.dataset.part = part.id;
+        card.dataset.part = part.id || part.ready;
         const text = make("div", "ts-part__text");
         text.append(make("strong", "", part.name), make("span", "", part.types.map((type) => data.labels[type] || type).join("، ")));
         const chips = make("div", "tb-chips");
@@ -91,23 +91,28 @@
         const buttons = make("div", "ts-part__buttons");
         const add = make("button", "tb-icon-btn tb-icon-btn--primary", words.add);
         add.type = "button";
-        add.addEventListener("click", () => use({ part_id: part.id }, part.kind === "page"));
+        add.addEventListener("click", () => use(part.ready ? { ready: part.ready } : { part_id: part.id }, part.kind === "page"));
+        buttons.append(add);
+        card.append(text, buttons);
+        if (part.ready) return card;
         const drop = make("button", "tb-icon-btn tb-icon-btn--danger", words.delete);
         drop.type = "button";
         drop.addEventListener("click", () => {
             if (!confirm(words.remove_this_from_the_library)) return;
             studio.post(data.urls.forget, { version_id: version, part_id: part.id }).then(studio.notify).then((result) => { if (result.ok) shelve(result.body.parts); });
         });
-        buttons.append(add, drop);
-        card.append(text, buttons);
+        buttons.append(drop);
         return card;
     }
 
     function shelve(parts) {
         find("ts-kept").replaceChildren(...(parts.length ? parts.map(partCard) : [make("p", "tb-hint", words.nothing_kept_yet)]));
     }
-    function drawKept() {
-        read(data.urls.parts, { version_id: version }).then((answer) => shelve(answer.parts || []));
+    function drawShelves() {
+        read(data.urls.parts, { version_id: version }).then((answer) => {
+            shelve(answer.parts || []);
+            find("ts-ready").replaceChildren(...(answer.ready || []).map(partCard));
+        });
     }
 
     function keep(kind, sections, name) {

@@ -12,6 +12,7 @@ use App\Models\ThemeVersion;
 use App\Services\AuditLogger;
 use App\Services\Theme\Experience\ExperienceContract;
 use App\Services\Theme\Experience\ExperiencePresets;
+use App\Services\Theme\Starters\StarterThemeLibrary;
 use App\Services\Theme\Studio\ThemeDraftHistory;
 use App\Services\Theme\Studio\ThemeLookEditor;
 use App\Services\Theme\Studio\ThemeMedia;
@@ -42,6 +43,7 @@ class ThemeStudioController extends Controller
         private readonly ThemeParts $parts,
         private readonly ThemeBuilderService $builder,
         private readonly ThemeMedia $media,
+        private readonly StarterThemeLibrary $starters,
     ) {
         $this->middleware(ScopePromotionsToStaffCountries::class);
         $this->middleware([MeetOtherEditorsOfAThemeDraft::class, RememberThemeDraft::class])->only(['saveLook', 'putPart', 'exchangeMedia']);
@@ -122,7 +124,9 @@ class ThemeStudioController extends Controller
     {
         $version = ThemeVersion::query()->with('theme')->find($request->integer('version_id'));
 
-        return $this->refusalOf($version, writes: false) ?? response()->json(['status' => 'success', 'parts' => $this->parts->kept()]);
+        return $this->refusalOf($version, writes: false) ?? response()->json([
+            'status' => 'success', 'parts' => $this->parts->kept(), 'ready' => $this->starters->shelf(locale: getDefaultLanguage()),
+        ]);
     }
 
     /** What a copy of sections of this page is made of, for the clipboard of the editor. */
@@ -163,7 +167,11 @@ class ThemeStudioController extends Controller
         }
 
         $part = $request->filled('part_id') ? $this->partOf($request) : null;
-        $from = $part !== null ? ['market' => $part->storefront_country, 'sections' => $part->sections] : $request->input('taken');
+        $from = match (true) {
+            $part !== null => ['market' => $part->storefront_country, 'sections' => $part->sections],
+            $request->filled('ready') => ['sections' => $this->starters->fromShelf((string) $request->string('ready'))],
+            default => $request->input('taken'),
+        };
         if (!is_array($from['sections'] ?? null)) {
             return $this->fail(translate('there_is_nothing_to_paste'));
         }

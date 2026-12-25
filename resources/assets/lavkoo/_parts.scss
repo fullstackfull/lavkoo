@@ -191,3 +191,33 @@ body.lk [data-lk-pane="glass"] :is(.ml-split__body, .ml-usp.is-boxed) { @include
 body.lk .ml-sections :is(.ml-hero__cap, .ml-split__body, .ml-news) :is(h2, h3, p, span) { unicode-bidi: plaintext; }
 html[dir="ltr"] body.lk .ml-hero__cap:not(.is-center) :is(h3, p, span) { text-align: left; }
 html[dir="rtl"] body.lk .ml-hero__cap:not(.is-center) :is(h3, p, span) { text-align: right; }
+
+/* ---- arrangements of single components that the first pages composed of them showed to be wrong ------------------------------------------------- */
+body.lk .ml-interests--circles { justify-content: safe center; gap: clamp(16px, 3vw, 40px); }
+body.lk .tbs .ml-interest--circles.ml-tile {
+  display: grid; justify-items: center; gap: 12px; width: clamp(104px, 28vw, 168px); aspect-ratio: auto; min-height: 0 !important; overflow: visible;
+  border-radius: 0; background: none; box-shadow: none; color: var(--lk-text) !important; text-align: center;
+  > img, > picture, > .ml-ph { position: static; display: block; width: 100%; height: auto; aspect-ratio: 1; }
+  img { width: 100%; height: 100%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
+  .ml-tile__scrim { display: none; }
+  .ml-tile__body { position: static; padding: 0; background: none; color: var(--lk-text); h4 { margin: 0; color: var(--lk-text); font-size: 1rem; text-shadow: none; } .ml-eyebrow, p { display: none; } }
+}
+body.lk .ml-dotd--banner { grid-template-columns: 1fr; justify-items: center; text-align: center; .ml-flash__count { justify-content: center; } }
+body.lk .ml-dotd--card { grid-template-columns: 1fr; max-width: 420px; margin-inline: auto; padding: 28px; text-align: center; .ml-flash__count { justify-content: center; } h2 { font-size: 1.35rem; } }
+body.lk .ml-storycard {
+  &:nth-child(n) { background: linear-gradient(155deg, color-mix(in srgb, var(--lk-accent) 26%, var(--lk-surface)), var(--lk-surface-alt)); }
+  &:nth-child(3n + 2) { background: linear-gradient(155deg, color-mix(in srgb, #C7D3C2 46%, var(--lk-surface)), var(--lk-surface-alt)); }
+  &:nth-child(3n) { background: linear-gradient(155deg, color-mix(in srgb, #D9A3AD 28%, var(--lk-surface)), var(--lk-surface-alt)); }
+  h3 { color: var(--lk-text); }
+  span { color: var(--lk-text); }
+}
+body.lk .tb-announcement { background: var(--lk-primary); color: var(--lk-on-primary); a, a:hover, button { color: inherit !important; } a { text-decoration: underline; } }
+body.lk .tb-announcement[style] a { color: inherit !important; }
+
+/* The arrows of a split or editorial first screen stand on its picture, never on its words. */
+@media (min-width: 768px) {
+  :is(body.lk[data-lk-hero="editorial"] .tbs:not([data-lk-own-hero]), body.lk [data-lk-own-hero="editorial"], body.lk [data-lk-own-hero="split"]) .ml-hero__nav { top: auto; bottom: 24px; transform: none;
+    &.is-prev { inset-inline: auto 74px; }
+    &.is-next { inset-inline: auto 24px; }
+  }
+}
