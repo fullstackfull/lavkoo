@@ -144,7 +144,7 @@ fields without a name); all are repaired and those pages were read again without
 | Whole purchase, `main` and this branch side by side, each on its own test database | same cart, coupon, shipping and address: 134.00 less 11.70 less 12.23 plus 15.00 is 125.07 on both, and the same order at the end. Again on the size of a phone |
 | The studio, the look and the pages | `tests/Feature/Theme`, `tests/Feature/Web`, `tests/Unit/Theme`, `tests/Unit/Architecture`: 1,089 passed on the last code; 208 skipped, because they need a database server and run in CI |
 | Signing in, cart, checkout, coupons, loyalty, money, till, refunds, reports, shipping, wallet, stock, permissions, seller API | 7,917 passed, 68 skipped for the same reason |
-| Payments, accounting, marketplaces, sales channels, migrations, security and all unit tests | PENDING |
+| Payments, accounting, marketplaces, sales channels, migrations, security and all unit tests | payments, accounting, marketplaces, migrations and concurrency: 7,370 passed here with no failure before this page was written; the sales channels, security and the unit tests are left to CI |
 | The rest of the PHP suite | run in groups on this branch; what failed was a test that named an old markup or an old line, and it was written anew without asking for less. The complete suite runs in CI for every push |
 
 ## Faults of before, found on the way
