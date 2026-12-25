@@ -111,7 +111,7 @@ class ThemeStudioTest extends TestCase
             ->assertJsonPath('look.own.glass', ['blur' => 9])
             ->assertJsonPath('history', ['undo' => 1, 'redo' => 0]);
 
-        $this->assertSame(['engine' => 'signature', 'preset' => 'forest', 'glass' => ['blur' => 9]], $this->lookOf($this->drafts['SA']));
+        $this->assertLook(['engine' => 'signature', 'preset' => 'forest', 'glass' => ['blur' => 9]], $this->drafts['SA']);
         $this->assertSame($before, $this->published['SA']->fresh()->getRawOriginal());
         $this->assertArrayNotHasKey('experience', app(ThemeManager::class)->resolveSettings($this->published['SA']->fresh()));
     }
@@ -274,7 +274,7 @@ class ThemeStudioTest extends TestCase
         $file['settings']['experience']['script'] = 'alert(1)';
         $portability->import(payload: $file, adminId: self::EMPLOYEE);
 
-        $this->assertSame(['engine' => 'signature', 'preset' => 'forest', 'glass' => ['blur' => 9]], $this->lookOf(ThemeVersion::query()->latest('id')->firstOrFail()));
+        $this->assertLook(['engine' => 'signature', 'preset' => 'forest', 'glass' => ['blur' => 9]], ThemeVersion::query()->latest('id')->firstOrFail());
     }
 
     /** The website keeps the visitor's language under the shop's own code, which Laravel's locale is not: `sa` is read there as `ar`. */
@@ -390,6 +390,12 @@ class ThemeStudioTest extends TestCase
     }
 
     /** @return array<string, mixed> */
+    /** MySQL keeps a JSON object in its own key order, so the look is compared by the names of its keys and the kind of its values. */
+    private function assertLook(array $expected, ThemeVersion $version): void
+    {
+        $this->assertJsonStringEqualsJsonString((string) json_encode($expected), (string) json_encode($this->lookOf($version)));
+    }
+
     private function lookOf(ThemeVersion $version): array
     {
         return $version->fresh()->settings['experience'] ?? [];
