@@ -2,7 +2,7 @@
 
 return [
     'order' => 270, 'category' => 'vendors', 'performance' => 'medium', 'accessibility' => ['needs_heading'],
-    'app' => 'needs_a_by_id_shop_products_endpoint_the_api_only_serves_by_slug',
+    'app' => ['version' => 1, 'engine' => 3],
     'preview' => 'showcase', 'label' => 'vendor_showcase', 'pages' => ['home'],
     'hint' => 'one_shop_with_its_cover_rating_and_products',
     'schema' => [

@@ -134,6 +134,31 @@ class SectionsStandAroundThePagesTheShopHasTest extends TestCase
         $this->assertNull($this->frameOf(route: 'home')['slug']);
     }
 
+    public function test_an_app_that_can_is_sent_the_same_sections_around_the_same_page_and_told_which_screens_have_any(): void
+    {
+        $above = $this->builder->addSection(version: $this->draft, page: 'shop-cart', type: 'usp_strip');
+        $below = $this->builder->addSection(version: $this->draft, page: 'shop-cart', type: 'spacer');
+        $this->builder->addSection(version: $this->draft, page: 'shop-brands', type: 'faq');
+        $this->builder->reorderSections($this->draft, 'shop-cart', [$above->id, $this->coreOf('shop-cart')->id, $below->id]);
+        ThemeSection::query()->create(['theme_version_id' => $this->draft->id, 'page' => 'shop-cart', 'type' => 'custom_html', 'sort_order' => 9, 'settings' => ['html' => 'not beside a basket']]);
+        app(ThemeManager::class)->publish($this->draft->fresh());
+
+        $sent = $this->getJson('/api/v1/theme/home?page=shop-cart', ['X-UI-Engine' => '3'])->assertOk();
+        $this->assertSame(['usp_strip', ShopScreens::THE_PAGE, 'spacer'], array_column($sent->json('sections'), 'type'));
+        $this->assertSame(['shop-brands', 'shop-cart'], $sent->json('screens'));
+        $this->assertSame(['shop-brands', 'shop-cart'], $this->getJson('/api/v1/theme/home', ['X-UI-Engine' => '3'])->json('screens'));
+    }
+
+    public function test_an_app_from_before_is_not_sent_them_and_reads_what_it_always_read(): void
+    {
+        $this->builder->addSection(version: $this->draft, page: 'shop-cart', type: 'usp_strip');
+        app(ThemeManager::class)->publish($this->draft->fresh());
+
+        $this->getJson('/api/v1/theme/home?page=shop-cart', ['X-UI-Engine' => '2'])->assertNotFound();
+        $this->getJson('/api/v1/theme/home?page=shop-cart')->assertNotFound();
+        $this->assertArrayNotHasKey('screens', $this->getJson('/api/v1/theme/home', ['X-UI-Engine' => '2'])->assertOk()->json());
+    }
+
     public function test_a_section_that_fails_leaves_the_page_around_it_whole(): void
     {
         $this->builder->addSection(version: $this->draft, page: 'shop-products', type: 'spacer');

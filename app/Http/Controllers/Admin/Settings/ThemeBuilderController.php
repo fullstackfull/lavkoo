@@ -116,7 +116,7 @@ class ThemeBuilderController extends BaseController
         $pages = $version?->theme
             ? $this->pages->forChannel($version->theme->id, $channel)
             : $this->pages->forChannel(0, $channel);
-        $pages = $channel === Channel::WEB ? [...$pages, ...ShopScreens::pages()] : $pages;
+        $pages = $channel === Channel::VENDOR_APP ? $pages : [...$pages, ...ShopScreens::pages()];
 
         $slugs = array_column($pages, 'slug');
         $page = $request?->get('page', 'home') ?: 'home';
@@ -363,7 +363,7 @@ class ThemeBuilderController extends BaseController
             // arranged, where it leads, and what the merchant types.
             'fieldGroups'  => $this->registry->fieldGroupsFor($type),
             'styleKeys'    => array_values(array_intersect(array_keys($schema), array_keys($this->registry->commonSchema()))),
-            'component'    => (ShopScreens::has(slug: $page) ? ['app' => false] : []) + $this->componentCard($type),
+            'component'    => $this->componentCard($type),
             'accepts'      => $this->registry->blockTypesFor($type),
             'blockLabels'  => $this->blockLabelMap($type),
             'blocks'       => $blocks,

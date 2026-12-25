@@ -6,13 +6,17 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Review;
+use App\Models\Shop;
 use App\Models\SocialMedia;
 use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
 use App\Services\Theme\SectionDataResolver;
 use App\Services\Theme\ThemeDelivery;
+use App\Services\Theme\ThemeSourceMap;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Route;
 use Mockery;
+use Modules\Blog\app\Models\Blog;
 use Tests\Support\BuildsThemeWorld;
 use Tests\TestCase;
 
@@ -60,7 +64,7 @@ class TheAppIsSentWhatTheWebsiteReadsFromTheShopTest extends TestCase
             ThemeBlock::query()->create(['theme_section_id' => $section->id, 'sort_order' => $position, 'is_visible' => true, ...$block]);
         }
 
-        $sections = $this->getJson('/api/v1/theme/home', ['X-UI-Components' => $type, 'X-UI-Engine' => '2', 'X-Platform' => 'android'])->assertOk()->json('sections');
+        $sections = $this->getJson('/api/v1/theme/home', ['X-UI-Components' => $type, 'X-UI-Engine' => '3', 'X-Platform' => 'android'])->assertOk()->json('sections');
         $sent = array_values(array_filter($sections, static fn (array $sent): bool => $sent['type'] === $type));
         $this->assertCount(1, $sent, "{$type} was not sent");
 
@@ -159,5 +163,50 @@ class TheAppIsSentWhatTheWebsiteReadsFromTheShopTest extends TestCase
         $unreadable = (new Review())->forceFill(['id' => 7, 'rating' => 5, 'comment' => ['not', 'a', 'text']])->setRelation('customer', null)->setRelation('product', null);
 
         $this->assertSame([], $this->delivered(type: 'testimonials', shop: ['testimonials' => collect([$unreadable])])['blocks']);
+    }
+
+    public function test_the_posts_of_the_blog_travel_with_their_picture_their_day_and_where_they_open(): void
+    {
+        $untranslated = new class extends Blog {
+            public function getTitleAttribute($title): ?string
+            {
+                return $title;
+            }
+        };
+        $post = $this->named($untranslated, ['title' => 'How to layer a serum', 'slug' => 'layer-a-serum', 'publish_date' => '2026-12-01 09:00:00', 'thumbnail' => 'serum.webp']);
+
+        $posts = $this->delivered(type: 'blog_posts', shop: ['blogPosts' => collect([$post])])['settings']['posts'];
+
+        $this->assertCount(1, $posts);
+        $this->assertSame('How to layer a serum', $posts[0]['title']);
+        $this->assertStringStartsWith('http', $posts[0]['image']);
+        $this->assertStringStartsWith('2026-12-01T09:00:00', $posts[0]['published_at']);
+        $this->assertStringContainsString('layer-a-serum', (string) $posts[0]['action']['url']);
+    }
+
+    public function test_the_searches_people_make_travel_with_the_section_that_shows_them(): void
+    {
+        $terms = collect([(object) ['term' => 'sunscreen', 'searches' => '12'], (object) ['term' => 'kohl', 'searches' => '3']]);
+
+        $this->assertSame([['term' => 'sunscreen', 'searches' => 12], ['term' => 'kohl', 'searches' => 3]],
+            $this->delivered(type: 'trending_searches', shop: ['trendingSearches' => $terms])['settings']['terms']);
+    }
+
+    public function test_one_seller_travels_as_a_shopper_may_see_them(): void
+    {
+        $shop = (new Shop())->forceFill(['id' => 4, 'seller_id' => 9, 'author_type' => 'seller', 'name' => 'Rose House', 'slug' => 'rose-house', 'image' => 'a.webp', 'banner' => 'b.webp']);
+        $shop->setRelation('storage', collect());
+
+        $sent = $this->delivered(type: 'vendor_showcase', settings: ['shop_id' => 4], shop: ['vendorShowcase' => ['shop' => $shop, 'products' => collect()]])['settings']['shop'];
+
+        $this->assertSame(['Rose House', 'rose-house', 9], [$sent['name'], $sent['slug'], $sent['seller_id']]);
+        $this->assertArrayNotHasKey('bank_name', $sent);
+    }
+
+    public function test_what_a_phone_remembers_and_what_it_writes_are_named_by_the_section(): void
+    {
+        $this->assertSame(['kind' => 'device', 'endpoint' => '/api/v1/products/by-ids', 'params' => ['guest_id' => 1]], $this->delivered(type: 'recently_viewed')['source']);
+        $this->assertSame(['kind' => 'form', 'endpoint' => '/api/v1/newsletter', 'params' => []], app(ThemeSourceMap::class)->for('newsletter', [], []));
+        $this->assertTrue(collect(Route::getRoutes()->get('POST'))->contains(static fn ($route): bool => $route->uri() === 'api/v1/newsletter'));
     }
 }

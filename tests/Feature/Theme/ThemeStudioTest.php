@@ -435,7 +435,7 @@ class ThemeStudioTest extends TestCase
 
     public function test_the_app_preview_leaves_what_the_app_is_sent_and_changes_nothing_a_customer_sees(): void
     {
-        foreach (['newsletter' => null, 'hero_banner' => ['app'], 'split_banner' => ['web']] as $type => $platforms) {
+        foreach (['footer_columns' => null, 'hero_banner' => ['app'], 'split_banner' => ['web']] as $type => $platforms) {
             ThemeSection::query()->create(['theme_version_id' => $this->drafts['SA']->id, 'page' => 'home', 'type' => $type, 'sort_order' => 5, 'settings' => [], 'platforms' => $platforms]);
         }
         $drawn = function (array $query): array {
@@ -446,7 +446,7 @@ class ThemeStudioTest extends TestCase
         };
         session([StorefrontThemeRenderer::PREVIEW_SESSION_KEY => $this->drafts['SA']->id]);
 
-        $this->assertSame(['newsletter', 'spacer', 'split_banner'], $drawn([]));
+        $this->assertSame(['footer_columns', 'spacer', 'split_banner'], $drawn([]));
         $this->assertSame(['hero_banner', 'spacer'], $drawn([StorefrontThemeRenderer::PREVIEW_SURFACE_KEY => 'customer_app']));
 
         session()->forget(StorefrontThemeRenderer::PREVIEW_SESSION_KEY);

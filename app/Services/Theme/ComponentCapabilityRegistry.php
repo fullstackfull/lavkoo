@@ -31,7 +31,7 @@ class ComponentCapabilityRegistry
     public const SCHEMA_VERSION = 1;
 
     /** The renderer generation shipped in the current app build. */
-    public const CURRENT_ENGINE_VERSION = 2;
+    public const CURRENT_ENGINE_VERSION = 3;
 
     /** Whether the app has any renderer for this type at all. */
     public function isAppSafe(string $type): bool
@@ -143,6 +143,12 @@ class ComponentCapabilityRegistry
         }
 
         return $viewer->canRender($type);
+    }
+
+    /** Whether a client can stand sections around the screens it draws itself. */
+    public function drawsAroundItsOwnScreens(ViewerContext $viewer): bool
+    {
+        return $viewer->channel() === Channel::CUSTOMER_APP && $this->clientHolds(ShopScreens::THE_PAGE, $viewer);
     }
 
     /**

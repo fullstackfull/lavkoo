@@ -77,17 +77,12 @@ class ThemeSourceMap
 
             'coupon_strip' => $this->couponHint(),
 
-            'recently_viewed' => ['kind' => 'none',
-                'note' => 'Backed by the web visitor cookie; no app equivalent yet. Hide this section in the app.'],
-            'blog_posts' => ['kind' => 'none',
-                'note' => 'The Blog module exposes no public API. Hide this section in the app.'],
-            'trending_searches' => ['kind' => 'none',
-                'note' => 'Search-term aggregation has no public endpoint. Hide this section in the app.'],
-            // The storefront's own newsletter form submits nowhere — there is no
-            // subscribe endpoint on either surface. An app screen that collected
-            // an address and dropped it would be worse than no section at all.
-            'newsletter' => ['kind' => 'none',
-                'note' => 'No subscribe endpoint exists. Hide this section in the app.'],
+            // The website remembers these by a cookie of its own; a phone remembers them itself and asks for them by their numbers.
+            'recently_viewed' => ['kind' => 'device', 'endpoint' => '/api/v1/products/by-ids', 'params' => ['guest_id' => 1]],
+
+            // What fills these is in the section itself; the newsletter also has an address its form writes to.
+            'blog_posts', 'trending_searches' => ['kind' => 'inline'],
+            'newsletter' => ['kind' => 'form', 'endpoint' => '/api/v1/newsletter', 'params' => []],
 
             // Everything else renders entirely from its own payload, beside the products it names.
             default => $this->namedProducts($type, $settings, $blocks),

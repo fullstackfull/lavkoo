@@ -4,7 +4,7 @@
 // Not a guess and not a hand-written list: a shop's own demand, on its own home page.
 return [
     'order' => 320, 'category' => 'discovery', 'performance' => 'light', 'accessibility' => ['needs_heading'],
-    'app' => 'no_public_endpoint_for_search_terms',
+    'app' => ['version' => 1, 'engine' => 3],
     'preview' => 'coupon', 'label' => 'trending_searches', 'pages' => ['home'],
     'hint' => 'the_terms_customers_actually_searched_for_taken_from_your_analytics',
     'schema' => [

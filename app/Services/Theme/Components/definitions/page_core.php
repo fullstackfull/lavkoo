@@ -5,7 +5,7 @@ use App\Services\Theme\ShopScreens;
 
 return [
     'order' => 1, 'category' => 'layout', 'performance' => 'light', 'accessibility' => [],
-    'app' => 'the_app_draws_this_page_itself',
+    'app' => ['version' => 1, 'engine' => 3],
     'preview' => 'bar', 'label' => 'the_page_itself', 'pages' => [ShopScreens::ZONE], 'hint' => 'what_this_page_does_stays_in_its_place_and_cannot_be_removed',
     'without' => array_keys(CommonFields::schema()),
     'schema' => [

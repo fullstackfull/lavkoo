@@ -12,6 +12,7 @@ use App\Services\Theme\ComponentCapabilityRegistry;
 use App\Services\Theme\ExperiencePageService;
 use App\Services\Theme\SectionDataResolver;
 use App\Services\Theme\SectionRegistry;
+use App\Services\Theme\ShopScreens;
 use App\Services\Theme\StorefrontThemeRenderer;
 use App\Services\Theme\StorefrontThemeResolver;
 use App\Services\Theme\ThemeDelivery;
@@ -85,6 +86,10 @@ class ThemeSectionController extends Controller
 
         if (!is_string($requested) || $requested === '') {
             return 'home';
+        }
+
+        if (ShopScreens::has(slug: $requested)) {
+            return $this->capabilities->drawsAroundItsOwnScreens($viewer) ? $requested : null;
         }
 
         $theme = $this->themes->activeTheme()?->id;

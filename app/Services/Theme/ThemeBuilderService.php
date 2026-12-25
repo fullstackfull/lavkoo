@@ -597,7 +597,7 @@ class ThemeBuilderService
                 'delivery'   => $this->deliverySummary($s),
                 // Whether the customer app can draw this type at all — the per-section half of
                 // the compatibility card, shown where the merchant is actually arranging sections.
-                'app_safe'   => !ShopScreens::has(slug: $s->page) && app(\App\Services\Theme\ComponentCapabilityRegistry::class)->isAppSafe($s->type),
+                'app_safe'   => app(\App\Services\Theme\ComponentCapabilityRegistry::class)->isAppSafe($s->type),
                 // The channels the merchant limited this section to, if any — the other half of
                 // "will the app get this": one is what the app CAN draw, this is what it is ALLOWED
                 // to draw. Empty means every channel.

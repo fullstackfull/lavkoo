@@ -254,12 +254,9 @@ The numbers above are the steps of the first table in their order. "Settings cha
 
 ## Only on the website
 
-- `blog_posts`: the blog module exposes no public api
-- `vendor_showcase`: needs a by id shop products endpoint the api only serves by slug
-- `trending_searches`: no public endpoint for search terms
-- `recently_viewed`: backed by the web visitor cookie no app equivalent
-- `newsletter`: the app has no newsletter signup surface
 - `footer_columns`: the app draws its own navigation chrome
+
+The other kinds reach the customer app from the build of the third engine on, the blog, one seller, the searches people make, the products last looked at and the newsletter among them, and so do the sections arranged around the shop's own pages. An older build is not sent what it cannot draw.
 
 The editor marks these in the list, in the library and in the inspector.
 

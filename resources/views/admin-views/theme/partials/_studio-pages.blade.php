@@ -11,7 +11,7 @@
                 <strong dir="auto">{{ $titleOfPage($availablePage['slug']) }}</strong>
                 <small dir="auto">{{ $isOwn ? '/p/' . $availablePage['slug'] : match (true) {
                     $availablePage['slug'] === 'home' => '/',
-                    $availablePage['kind'] === ShopScreens::ZONE => translate('website_only'),
+                    $availablePage['kind'] === ShopScreens::ZONE => translate('on_the_website_and_in_the_app'),
                     default => translate('on_every_page'),
                 } }}</small>
             </a>

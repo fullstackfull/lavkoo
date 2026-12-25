@@ -2,7 +2,7 @@
 
 return [
     'order' => 220, 'category' => 'content', 'performance' => 'light', 'accessibility' => ['needs_heading'],
-    'app' => 'the_blog_module_exposes_no_public_api',
+    'app' => ['version' => 1, 'engine' => 3],
     'preview' => 'tiles', 'label' => 'from_the_blog', 'pages' => ['home'],
     'hint' => 'the_newest_published_posts_from_your_blog',
     'schema' => [

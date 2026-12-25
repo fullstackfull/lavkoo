@@ -27,6 +27,7 @@ use App\Http\Controllers\RestAPI\v1\DealOfTheDayController;
 use App\Http\Controllers\RestAPI\v1\FlashDealController;
 use App\Http\Controllers\RestAPI\v1\GeneralController;
 use App\Http\Controllers\RestAPI\v1\MapApiController;
+use App\Http\Controllers\RestAPI\v1\NewsletterController;
 use App\Http\Controllers\RestAPI\v1\NotificationController;
 use App\Http\Controllers\RestAPI\v1\OrderController;
 use App\Http\Controllers\RestAPI\v1\OrderEditController;
@@ -515,6 +516,9 @@ Route::get('/cash', function () {
             Route::get('brand', 'brand')->name('api.v1.theme.brand');
         });
     });
+
+    // Writes a row for an address anybody can type, so it is asked for far less often than a page.
+    Route::post('newsletter', [NewsletterController::class, 'signUp'])->middleware(['throttle:10,1', 'storefront', 'storefront.available'])->name('api.v1.newsletter');
 
     Route::group(['prefix' => 'banners'], function () {
         Route::controller(BannerController::class)->group(function () {

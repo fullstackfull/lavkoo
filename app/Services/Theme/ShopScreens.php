@@ -4,6 +4,7 @@ namespace App\Services\Theme;
 
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\ExperiencePage;
 use App\Models\Product;
 use App\Models\Shop;
 use App\Services\Theme\Components\ComponentLibrary;
@@ -13,7 +14,7 @@ use Illuminate\Http\Request;
  * The pages the shop already has, as places a theme arranges sections around: above and below what the page itself does.
  *
  * What the page does is one locked row among those sections. It can be stood higher or lower and be given a width and a side for its column, and it cannot be
- * hidden, copied or removed. They are pages of the website; the apps draw their own.
+ * hidden, copied or removed. The website draws all of it; the customer app draws its own screen and stands the same sections around it.
  */
 final class ShopScreens
 {
@@ -78,7 +79,7 @@ final class ShopScreens
     public static function pages(): array
     {
         return array_map(static fn (string $slug): array => [
-            'id' => null, 'slug' => $slug, 'title' => translate(self::titleOf(slug: $slug)), 'kind' => self::ZONE, 'enabled' => true, 'channel' => Channel::WEB,
+            'id' => null, 'slug' => $slug, 'title' => translate(self::titleOf(slug: $slug)), 'kind' => self::ZONE, 'enabled' => true, 'channel' => ExperiencePage::CHANNEL_SHARED,
         ], self::slugs());
     }
 

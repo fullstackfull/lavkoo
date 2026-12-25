@@ -11,9 +11,13 @@ use App\Models\ThemeVersion;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Theme\Components\SettingVersions;
 use App\Services\Theme\Experience\ExperienceContract;
+use App\Services\VendorSummaryService;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Modules\Blog\app\Models\Blog;
 
 /**
  * The published theme, assembled for one client.
@@ -237,6 +241,10 @@ class ThemeDelivery
             ->orderBy('sort_order')
             ->get();
 
+        if (ShopScreens::has(slug: $page)) {
+            $rows = $rows->filter(static fn (ThemeSection $row): bool => $row->type === ShopScreens::THE_PAGE || ShopScreens::takes(slug: $page, type: $row->type));
+        }
+
         $sections = [];
         $withheld = [];
 
@@ -356,12 +364,27 @@ class ThemeDelivery
             ],
         ];
 
+        if ($this->capabilities->drawsAroundItsOwnScreens($viewer)) {
+            $payload['screens'] = $this->screensWithSections($version);
+        }
+
         // The ETag is computed over what is actually being delivered, not over the stored version:
         // two clients with different capabilities hold genuinely different pages and must not
         // share a validator, or the weaker one would be told it is up to date with the other's.
         $payload['checksum'] = substr(hash('sha256', json_encode($payload)), 0, 32);
 
         return $payload;
+    }
+
+    /** @return list<string> the screens of the shop something was arranged around, so that an app asks for those and for no other */
+    private function screensWithSections(ThemeVersion $version): array
+    {
+        return ThemeSection::query()
+            ->where('theme_version_id', $version->id)
+            ->whereIn('page', ShopScreens::slugs())
+            ->where('type', '!=', ShopScreens::THE_PAGE)
+            ->where('is_visible', true)
+            ->distinct()->orderBy('page')->pluck('page')->all();
     }
 
     /**
@@ -525,8 +548,31 @@ class ThemeDelivery
                 ->map(static fn (SocialMedia $account): array => ['name' => $account->name, 'link' => $account->link])->all()],
             'brand_story', 'brand_showcase' => $this->brandOf((int) ($settings['brand_id'] ?? 0)),
             'category_showcase' => $this->showcaseOf($settings),
+            'vendor_showcase' => $this->shopOf($settings),
+            'blog_posts' => ['posts' => $this->resolver->blogPosts(limit: (int) ($settings['limit'] ?? 3))->map($this->postAsRead(...))->values()->all()],
+            'trending_searches' => ['terms' => $this->resolver->trendingSearches(days: (int) ($settings['days'] ?? 30), limit: (int) ($settings['limit'] ?? 10))
+                ->map(static fn (object $term): array => ['term' => $term->term, 'searches' => (int) $term->searches])->values()->all()],
             default => [],
         };
+    }
+
+    /** @return array{}|array{shop: array<string, mixed>} */
+    private function shopOf(array $settings): array
+    {
+        $shown = $this->resolver->vendorShowcase($settings);
+
+        return $shown === null ? [] : ['shop' => app(VendorSummaryService::class)->summarizeShop($shown['shop'])];
+    }
+
+    /** @return array{title: string, image: string, published_at: string, action: array<string, mixed>} */
+    private function postAsRead(Blog $post): array
+    {
+        return [
+            'title' => (string) $post->title,
+            'image' => getStorageImages(path: $post->thumbnail_full_url, type: 'blog'),
+            'published_at' => Carbon::parse($post->publish_date)->toIso8601String(),
+            'action' => $this->actions->resolve(Route::has('frontend.blog.details') && $post->slug ? route('frontend.blog.details', ['slug' => $post->slug]) : null),
+        ];
     }
 
     /** @return array{}|array{brand: array{id: int, name: string, slug: string, image: string}} */

@@ -17,6 +17,7 @@ use App\Http\Middleware\RecordHttpTelemetry;
 use App\Models\Admin;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
+use App\Services\Theme\ComponentCapabilityRegistry;
 use App\Services\Theme\PublishValidator;
 use App\Services\Theme\ThemeCompatibilityReport;
 use DOMDocument;
@@ -45,6 +46,7 @@ class StorefrontThemeAppCompatibilityTest extends TestCase
 
     private const WHY_RECENTLY_VIEWED = 'backed_by_the_web_visitor_cookie_no_app_equivalent';
     private const WHY_NEWSLETTER = 'the_app_has_no_newsletter_signup_surface';
+    private const NOT_DRAWN = ['recently_viewed' => self::WHY_RECENTLY_VIEWED, 'newsletter' => self::WHY_NEWSLETTER];
 
     /** The admin who publishes, recorded as the actor of what the panel does. */
     private const ADMIN_ID = 7;
@@ -57,6 +59,28 @@ class StorefrontThemeAppCompatibilityTest extends TestCase
         View::getFinder()->prependLocation(base_path('tests/Support/views'));
         session(['local' => 'en']);
         $this->buildThemeWorld();
+        $this->app->instance(ComponentCapabilityRegistry::class, $this->anAppThatCannotDrawTwoOfThem());
+    }
+
+    /** The app of today draws every kind a home page takes, so the merchant's side is asked about one that does not draw two of them. */
+    private function anAppThatCannotDrawTwoOfThem(): ComponentCapabilityRegistry
+    {
+        return new class([...self::NOT_DRAWN, 'blog_posts' => 'nobody_asks']) extends ComponentCapabilityRegistry {
+            /** @param array<string, string> $notDrawn */
+            public function __construct(private readonly array $notDrawn)
+            {
+            }
+
+            public function requirementFor(string $type): ?array
+            {
+                return isset($this->notDrawn[$type]) ? null : parent::requirementFor($type);
+            }
+
+            public function exclusionReason(string $type): ?string
+            {
+                return $this->notDrawn[$type] ?? parent::exclusionReason($type);
+            }
+        };
     }
 
     protected function tearDown(): void
