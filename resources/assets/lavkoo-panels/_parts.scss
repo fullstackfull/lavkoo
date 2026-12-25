@@ -339,3 +339,4 @@ body.v2-active #loading #loader { border-top-color: var(--p-primary); &::before 
   form { flex: 1 1 100%; }
 }
 @media (max-width: 767px) { .v2-main .lk-designs tbody tr { grid-template: "name" "versions" "state" "act" / minmax(0, 1fr); } }
+.v2-main div:has(> #preview-title) { background: #fff; border-radius: 12px; }
