@@ -279,8 +279,8 @@
 @container (min-width: 1240px) { .k-desk--wide { @include desk-side-by-side; } }
 
 // ---- the head of a page: its name, and what can be done from there, on one line
-.v2-main > .content > div:has(> h1.h1:first-child) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-block: 0 18px !important; padding-block: 0 !important; > h1 { margin: 0; } > p { flex-basis: 100%; margin: 0; color: var(--p-text-2); } }
-.v2-main h1.h1 { > img[src*="/assets/"] { display: none; } }
+.v2-main > .content > div:has(> :is(h1, h2).h1:first-child) { display: flex; flex-flow: row wrap !important; align-items: center; gap: 10px 14px; margin-block: 0 18px !important; padding-block: 0 !important; > h1 { margin: 0; } > p { flex-basis: 100%; margin: 0 !important; color: var(--p-text-2); } }
+.v2-main :is(h1, h2).h1 { > img[src*="/assets/"] { display: none; } }
 .v2-main h1.h1 > i[class*="fi-"] { display: none; }
 .k-desk__make { :is(h1, h2, h3, h4, h5) { font-size: 16px; line-height: 1.4; > i { display: none; } } .p-sm-20.bg-section { padding: 0 !important; } .form-label { margin-block-end: 6px; } .row { row-gap: 4px; } }
 
@@ -332,3 +332,21 @@
 :root[data-k-theme="dark"] .v2-main .type_msg label img { filter: grayscale(1) brightness(1.9); }
 .v2-main .list-group-item.active { background: var(--p-tint); border-color: transparent; color: var(--p-link); font-weight: 600; .badge { background: var(--p-primary) !important; color: var(--p-on-primary) !important; } }
 .v2-main td img.max-w-50 { width: 50px; max-width: 50px; height: 50px; aspect-ratio: 1; }
+
+// ---- the rights of a role: what they belong to at the side, the rights themselves in a grid
+@media (min-width: 992px) {
+  .k-rights { display: grid; grid-template-columns: 210px minmax(0, 1fr); column-gap: 24px;
+    > * { grid-column: 1 / -1; }
+    > h5 { grid-column: 1; margin: 0 !important; padding-block: 18px; border-block-start: 1px solid var(--p-line); }
+    > h5 + .row { grid-column: 2; margin: 0 !important; padding-block: 16px; border-block-start: 1px solid var(--p-line); }
+  }
+}
+.k-rights > h5 { font-size: 14px; font-weight: 600; }
+
+// ---- a part of the settings: what it is about at the side, its fields beside it
+@mixin beside-its-title { display: grid; grid-template-columns: minmax(200px, 250px) minmax(0, 1fr); gap: 28px; align-items: start; > :first-child { margin: 6px 0 0 !important; } }
+$titled-part: ".card-body:has(> div:first-child:not(.row, .bg-section, .table-responsive) > :is(h1, h2, h3, h4, h5)):has(> .bg-section:nth-child(2):last-child)";
+@media (min-width: 1360px) { body.v2-active .v2-main .content:not(:has(.k-editor)) #{$titled-part} { @include beside-its-title; } }
+@media (min-width: 1800px) { body.v2-active .v2-main .k-editor #{$titled-part} { @include beside-its-title; } }
+.k-ledger__lead .btn { min-height: 44px; border-radius: 999px !important; background: #f7f4ea !important; border-color: #f7f4ea !important; color: #053522 !important; font-weight: 700; &.btn-outline--primary { background: transparent !important; color: #f7f4ea !important; } &:disabled { opacity: .8; } }
+[dir="rtl"] .k-ledger__amount { text-align: right; }

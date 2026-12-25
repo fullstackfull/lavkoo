@@ -15,7 +15,7 @@
                 {{ translate('Profile_Information') }}
             </h1>
 
-            <a class="btn btn-primary px-3 rounded" href="{{ route('admin.dashboard.index') }}">
+            <a class="btn btn-primary px-3" href="{{ route('admin.dashboard.index') }}">
                 <i class="fi fi-rr-home"></i>
                 <span class="d-none d-md-block">{{ translate('dashboard') }}</span>
             </a>

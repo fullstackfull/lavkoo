@@ -72,7 +72,7 @@
                     </div>
                     <div class="card-body p-0">
                         <div class="k-table-wrap">
-                            <table class="k-table">
+                            <table class="k-table lk-designs">
                                 <thead>
                                     <tr>
                                         <th class="w-50">{{ translate('design') }}</th>

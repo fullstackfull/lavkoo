@@ -8,7 +8,21 @@
 
 @section('content')
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('orders_list_' . $status)" />
+        @php
+            $statusHeading = match ($status) {
+                'all' => translate('orders_list_all'),
+                'pending' => translate('orders_list_pending'),
+                'confirmed' => translate('orders_list_confirmed'),
+                'processing' => translate('orders_list_processing'),
+                'out_for_delivery' => translate('orders_list_out_for_delivery'),
+                'delivered' => translate('orders_list_delivered'),
+                'returned' => translate('orders_list_returned'),
+                'failed' => translate('orders_list_failed'),
+                'canceled' => translate('orders_list_canceled'),
+                default => translate('order_List'),
+            };
+        @endphp
+        <x-k.page-header :title="$statusHeading" />
 
         @if($status == 'all')
             @php($stage = fn (string $key, string $label, string $counted): array => ['label' => translate($label), 'count' => $allOrdersInfo[$counted], 'href' => route('vendor.orders.list', [$key])])

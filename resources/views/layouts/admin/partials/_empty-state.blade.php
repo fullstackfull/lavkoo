@@ -1,10 +1,10 @@
-<div class="text-center p-4">
-    <img class="d-block mx-auto mb-3 w-{{ $width ?? 160 }}" alt=""
-         src="{{dynamicAsset(path: 'public/assets/new/back-end/img/empty-state-icon/'.$image.'.png')}}">
-    <p class="mb-0">{{ translate($text) }}</p>
+@php($icons = ['default' => 'search', 'product' => 'catalog', 'product-empty' => 'catalog', 'store' => 'catalog', 'user' => 'customers', 'deliveryman' => 'customers', 'offline-payment' => 'settings', 'faqs' => 'info', 'reason' => 'info', 'social-media-links' => 'external', 'no-customer-found' => 'customers'])
+<x-k.empty :icon="$icons[$image ?? 'default'] ?? 'search'" :title="translate($text)">
     @if($button ?? false)
-        <a href="{{ $route }}" class="btn btn-primary mt-3">
-            <i class="fi fi-sr-add"></i> {{ translate($buttonText) }}
-        </a>
+        <x-slot:action>
+            <a href="{{ $route }}" class="btn btn-primary">
+                <i class="fi fi-sr-add"></i> {{ translate($buttonText) }}
+            </a>
+        </x-slot:action>
     @endif
-</div>
+</x-k.empty>
