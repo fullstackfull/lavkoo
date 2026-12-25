@@ -30,7 +30,7 @@ use App\Services\Theme\ThemeManager;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route as RouteFacade;
+use Illuminate\Support\Uri;
 
 /**
  * Visual Theme Builder (Phase 1.2).
@@ -126,7 +126,7 @@ class ThemeBuilderController extends BaseController
             'version'       => $version,
             'theme'         => $version?->theme,
             'page'          => $page,
-            'previewUrl'    => $this->builderPreviewUrl($page),
+            'previewUrl'    => $version ? app(StorefrontThemeResolver::class)->previewAddressOf($version) : route('home'),
             'look'          => $version ? $this->look->read($version) : null,
             'lookSchema'    => $version ? $this->look->schema() : null,
             'history'       => $version ? $this->history->depth($version) : null,
@@ -170,20 +170,6 @@ class ThemeBuilderController extends BaseController
     private function marketsToCopyTo(ThemeVersion $version): array
     {
         return array_intersect_key($this->selection->options(), array_flip($this->copies->marketsFor($version)));
-    }
-
-    /**
-     * The storefront URL the builder iframe previews. Header/footer sections are global chrome, so the
-     * home page is the meaningful canvas for all three builder pages. Returns null if the storefront
-     * home route is unavailable, so the blade can fall back gracefully.
-     */
-    private function builderPreviewUrl(string $page): ?string
-    {
-        try {
-            return RouteFacade::has('home') ? route('home') : url('/');
-        } catch (\Throwable) {
-            return null;
-        }
     }
 
     public function addSection(Request $request): JsonResponse
@@ -972,7 +958,7 @@ class ThemeBuilderController extends BaseController
         session([StorefrontThemeRenderer::PREVIEW_SESSION_KEY => $version->id]);
         ToastMagic::success(translate('previewing_draft_on_the_storefront') . ' #' . $version->id);
 
-        return redirect('/');
+        return redirect(app(StorefrontThemeResolver::class)->previewAddressOf($version));
     }
 
     /**
@@ -1000,9 +986,9 @@ class ThemeBuilderController extends BaseController
         $minutes = (int) ($request['minutes'] ?? ThemePreviewToken::DEFAULT_MINUTES);
         $tokens = app(ThemePreviewToken::class);
 
-        $url = url('/') . '?' . http_build_query([
-            StorefrontThemeRenderer::PREVIEW_TOKEN_KEY => $tokens->mint($version, $minutes),
-        ]);
+        $url = Uri::of(app(StorefrontThemeResolver::class)->previewAddressOf($version))
+            ->withQuery([StorefrontThemeRenderer::PREVIEW_TOKEN_KEY => $tokens->mint($version, $minutes)])
+            ->value();
 
         return response()->json([
             'status'     => 'success',

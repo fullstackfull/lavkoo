@@ -161,8 +161,8 @@
         .tb-app input[type="checkbox"].tb-input:checked { background: #2f6f62; border-color: #3d8b7a; }
         .tb-app input[type="checkbox"].tb-input:checked::after { inset-inline-start: 18px; background: #fff; }
         .tb-sub { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; margin-top: .35rem; }
-        .tb-sub label { font-size: .66rem; color: #6f7885; display: block; margin-bottom: .15rem; }
-        .tb-group-title { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: #6f7885;
+        .tb-sub label { font-size: .66rem; color: #8d95a1; display: block; margin-bottom: .15rem; }
+        .tb-group-title { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: #8d95a1;
             margin: 1rem 0 .5rem; padding-top: .75rem; border-top: 1px solid #212832; }
         .tb-hint { font-size: .72rem; color: #7d8794; line-height: 1.5; }
         /* resource picker: what a section actually shows */
@@ -301,7 +301,7 @@
         .tb-chips { display: flex !important; flex-wrap: wrap; gap: .25rem; margin-top: .5rem; }
         .tb-chip { font-size: .62rem; line-height: 1; padding: .28rem .4rem; border-radius: .3rem;
             background: #1f262f; color: #97a1ad; text-transform: capitalize; }
-        .tb-chip--block { background: #23342f; color: #7fc3ae; }
+        .tb-chip--block, .tb-card .tb-chip--block { background: #23342f; color: #b4bcc7; }
         .tb-media-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(120px,1fr)); gap: .55rem; }
         .tb-media-item { position: relative; border: 1px solid #262c36; border-radius: .45rem; overflow: hidden;
             background: #171c24; aspect-ratio: 1/1; }
@@ -753,7 +753,7 @@
                 <div class="tb-dialog">
                     <div class="tb-dialog__head">
                         <span class="tb-dialog__title">{{ translate('add_a_section') }}</span>
-                        <button type="button" class="tb-icon-btn" data-close><i class="fi fi-rr-cross-small"></i></button>
+                        <button type="button" class="tb-icon-btn" data-close aria-label="{{ translate('close') }}"><i class="fi fi-rr-cross-small"></i></button>
                     </div>
                     <div class="tb-dialog__body">
                         {{-- Every card shows the shape the section takes on the page and the options it
@@ -796,7 +796,7 @@
                 <div class="tb-dialog">
                     <div class="tb-dialog__head">
                         <span class="tb-dialog__title">{{ translate('choose_an_image') }}</span>
-                        <button type="button" class="tb-icon-btn" data-close><i class="fi fi-rr-cross-small"></i></button>
+                        <button type="button" class="tb-icon-btn" data-close aria-label="{{ translate('close') }}"><i class="fi fi-rr-cross-small"></i></button>
                     </div>
                     <div class="tb-dialog__body">
                         <div class="tb-media-grid" id="tb-media-grid"></div>
@@ -1616,11 +1616,21 @@
                 return wrapper;
             }
 
+            /** What the section draws now: the picture of its first card, or of the banner it is linked to. */
+            function pictureInThePreview() {
+                try {
+                    var drawn = frame.contentDocument.querySelector('[data-tb-section="' + state.sectionId + '"] img');
+                    return drawn ? drawn.currentSrc || drawn.src : '';
+                } catch (foreign) {
+                    return '';
+                }
+            }
+
             function showFocalPictures(host, schema) {
                 host.querySelectorAll('.tb-focal').forEach(function (wrapper) {
                     var field = schema[wrapper.querySelector('[data-key]').dataset.key] || {};
                     var source = field.image_key && host.querySelector('[data-key="' + field.image_key + '"]');
-                    wrapper.showPicture(source ? source.value : '');
+                    wrapper.showPicture((source && source.value) || pictureInThePreview());
                 });
             }
 
@@ -2257,6 +2267,8 @@
                     label.textContent = labelText;
                     wrap.appendChild(label);
                     build(wrap);
+                    var timed = wrap.querySelector('[data-delivery-key]');
+                    if (timed) timed.setAttribute('aria-label', labelText);
                     if (hintText) {
                         var hint = document.createElement('p');
                         hint.className = 'tb-delivery-hint';

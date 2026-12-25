@@ -6,7 +6,9 @@ use App\Models\Theme;
 use App\Models\ThemeVersion;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontContext;
+use App\Services\Storefront\StorefrontPathPrefix;
 use App\Services\Storefront\StorefrontResolver;
+use App\Services\Storefront\StorefrontUrl;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -26,6 +28,9 @@ use Illuminate\Support\Facades\Schema;
 final class StorefrontThemeResolver
 {
     public const COLUMN = 'storefront_country';
+
+    /** Names, on the address of a preview, the storefront whose draft it shows while customers cannot reach that storefront. */
+    public const MARKET_NOT_OPEN_YET = 'market_not_open_yet';
 
     private const TABLE = 'themes';
 
@@ -147,7 +152,8 @@ final class StorefrontThemeResolver
 
     /**
      * Whether a version may be previewed on this request (F-07): while themes are kept by storefront, only a version of a theme of the storefront the request is served from, so a preview token or a
-     * session preview of one storefront's draft is ignored on every other storefront, as a foreign token is. A theme that names no country is the default storefront's. Any version while they are not.
+     * session preview of one storefront's draft is ignored on every other storefront, as a foreign token is. A storefront customers cannot reach yet has no address of its own, so its draft is shown on an
+     * address that names it ({@see previewAddressOf()}). A theme that names no country is the default storefront's. Any version while they are not.
      */
     public function mayPreview(ThemeVersion $version): bool
     {
@@ -157,7 +163,37 @@ final class StorefrontThemeResolver
 
         $theme = $version->theme;
 
-        return $theme !== null && $this->storefrontOf(theme: $theme) === $this->requestStorefront();
+        if ($theme === null) {
+            return false;
+        }
+
+        $storefront = $this->storefrontOf(theme: $theme);
+
+        return $storefront === $this->requestStorefront()
+            || ($storefront === request()->query(self::MARKET_NOT_OPEN_YET) && !$this->customersReach(storefront: $storefront));
+    }
+
+    /** Where a version is seen as the customers of its storefront see it, or will once that storefront opens. */
+    public function previewAddressOf(ThemeVersion $version): string
+    {
+        $storefront = $version->theme ? $this->storefrontOf(theme: $version->theme) : $this->defaultStorefront();
+
+        if (!$this->keepsThemesByStorefront() || $storefront === $this->requestStorefront()) {
+            return route('home');
+        }
+
+        if (!$this->customersReach(storefront: $storefront)) {
+            return route('home', [self::MARKET_NOT_OPEN_YET => $storefront]);
+        }
+
+        return app(StorefrontPathPrefix::class)->isEnabled()
+            ? app(StorefrontUrl::class)->of(url: route('home'), country: $storefront)
+            : route('home', ['storefront' => $storefront]);
+    }
+
+    private function customersReach(string $storefront): bool
+    {
+        return in_array($storefront, StorefrontResolver::fromConfig()->reachableCountries(), true);
     }
 
     /** The themes activating this one competes with: every theme while themes are not kept by storefront, else those of its storefront. */

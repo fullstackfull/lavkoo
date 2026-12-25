@@ -27,6 +27,12 @@ class ThemePortabilityService
 {
     public const THEME_NAME = 'LAVKOO Signature Glass';
 
+    /** The words of the brand on the first screen of a design that has only begun, so that it can be published as it stands. */
+    private const FIRST_SLIDE = [
+        'title' => 'جمال منتقى... عناية أرقى.', 'title_en' => 'Curated Beauty. Elevated Care.',
+        'button_text' => 'تسوّق الآن', 'button_text_en' => 'Shop now', 'link' => '/products', 'align' => 'end',
+    ];
+
     /** Bumped when the payload shape changes, so old files can be recognised. */
     public const FORMAT_VERSION = 1;
 
@@ -352,7 +358,7 @@ class ThemePortabilityService
     public function startingPoint(): array
     {
         $sections = [
-            ['hero_banner', ['height' => 560, 'height_mobile' => 480]],
+            ['hero_banner', ['height' => 560, 'height_mobile' => 480], [['type' => 'slide', 'settings' => self::FIRST_SLIDE]]],
             ['category_grid', ['style' => 'tiles', 'limit' => 8, 'columns' => 4]],
             ['product_slider', ['source' => 'featured', 'style' => 'rail', 'limit' => 10]],
             ['product_slider', ['source' => 'new_arrival', 'style' => 'grid', 'limit' => 8, 'columns' => 4]],
@@ -365,7 +371,7 @@ class ThemePortabilityService
             'theme' => ['name' => self::THEME_NAME],
             'settings' => [],
             'sections' => array_map(static fn (array $section, int $position): array => [
-                'page' => 'home', 'type' => $section[0], 'sort_order' => $position + 1, 'is_visible' => true, 'settings' => $section[1],
+                'page' => 'home', 'type' => $section[0], 'sort_order' => $position + 1, 'is_visible' => true, 'settings' => $section[1], 'blocks' => $section[2] ?? [],
             ], $sections, array_keys($sections)),
         ];
     }

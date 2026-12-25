@@ -128,6 +128,31 @@ class StorefrontThemePreviewStorefrontTest extends TestCase
         $this->assertWebsiteServes(height: $drawn, response: $this->offersPage(token: $this->previewTokenOf(version: $this->draftNamed(draft: $draft)), storefront: $storefront));
     }
 
+    // ---- a storefront customers cannot reach yet -------------------------------------------------------------------------------------------------
+
+    public function test_the_draft_of_a_storefront_that_is_not_open_is_previewed_on_the_address_that_names_it(): void
+    {
+        config(['gcc.storefronts.countries.AE.active' => false]);
+        $address = app(StorefrontThemeResolver::class)->previewAddressOf(version: $this->emiratiDraft);
+        $this->assertSame(route('home', [StorefrontThemeResolver::MARKET_NOT_OPEN_YET => 'AE']), $address);
+        $this->assertSame(route('home'), app(StorefrontThemeResolver::class)->previewAddressOf(version: $this->saudiDraft));
+
+        $named = '/p/offers?' . parse_url(url: $address, component: PHP_URL_QUERY);
+        $this->assertWebsiteServes(height: self::SAUDI_PUBLISHED, response: $this->get(uri: $named));
+
+        $this->startPreviewInTheSessionOf(version: $this->emiratiDraft);
+        $this->assertWebsiteServes(height: self::EMIRATI_DRAFT, response: $this->get(uri: $named));
+        $this->assertWebsiteServes(height: self::SAUDI_PUBLISHED, response: $this->offersPage());
+    }
+
+    public function test_the_draft_of_an_open_storefront_is_previewed_on_that_storefront_alone(): void
+    {
+        $this->assertSame(route('home', ['storefront' => 'AE']), app(StorefrontThemeResolver::class)->previewAddressOf(version: $this->emiratiDraft));
+
+        $this->startPreviewInTheSessionOf(version: $this->emiratiDraft);
+        $this->assertWebsiteServes(height: self::SAUDI_PUBLISHED, response: $this->get(uri: '/p/offers?' . StorefrontThemeResolver::MARKET_NOT_OPEN_YET . '=AE'));
+    }
+
     // ---- the preview of the session ------------------------------------------------------------------------------------------------------------
 
     #[DataProvider('draftsAndWhereTheyAreDrawn')]

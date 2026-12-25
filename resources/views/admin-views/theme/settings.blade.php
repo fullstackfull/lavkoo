@@ -66,8 +66,8 @@
                                 <div class="row">
                                     @foreach(['logo_width', 'logo_height'] as $field)
                                         <div class="col-6 form-group">
-                                            <label class="form-label">{{ translate($field) }}</label>
-                                            <input type="number" name="settings[branding][{{ $field }}]"
+                                            <label class="form-label" for="branding-{{ $field }}">{{ translate($field) }}</label>
+                                            <input type="number" id="branding-{{ $field }}" name="settings[branding][{{ $field }}]"
                                                    class="form-control" @disabled(!$editable)
                                                    value="{{ $settings['branding'][$field] ?? '' }}">
                                         </div>
