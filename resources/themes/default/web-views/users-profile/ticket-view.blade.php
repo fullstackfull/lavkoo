@@ -207,7 +207,7 @@
                                 </button>
                             </div>
                         </form>
-                        <x-media-guide for="ticket_reply" />
+                        <x-media-guide class="px-3 pb-3" for="ticket_reply" />
                     </div>
                     @endif
                 </div>

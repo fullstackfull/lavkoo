@@ -126,7 +126,6 @@
                     <div class="mt-3">
                         <h6 class="mb-4 text-capitalize">{{translate('upload_images')}}</h6>
                         <div class="mt-2">
-                            <x-media-guide for="review_photo" />
                             <div class="d-flex gap-2 flex-wrap">
                                 <div class="d-flex gap-4 flex-wrap coba_review" data-picture="review_photo">
                                     @if ($order_details?->reviewData && $order_details?->reviewData?->attachment_full_url && count($order_details->reviewData->attachment_full_url) > 0)

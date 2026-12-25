@@ -212,10 +212,10 @@
                     </div>
                 </div>
             </div>
+            @include('admin-views.partials._page-banner-field', ['currentBanner' => app(\App\Services\EntityPageBannerService::class)->ofTheForm('brand', (int) ($brand['id'] ?? 0))])
         </div>
 
         <div class="offcanvas-footer shadow-popup">
-    @include('admin-views.partials._page-banner-field', ['currentBanner' => app(\App\Services\EntityPageBannerService::class)->ofTheForm('brand', (int) ($brand['id'] ?? 0))])
             <div class="d-flex justify-content-center flex-wrap gap-3 bg-white px-3 py-2">
                 <button type="reset" id="reset" class="btn btn-secondary flex-grow-1">
                     {{ translate('reset') }}

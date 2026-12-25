@@ -62,8 +62,8 @@
                                             </svg>
                                             <input id="files" name="image" hidden type="file" data-picture="person" accept="{{ getFileUploadFormats(skip: '.svg,.gif') }}"  data-max-size="{{ getFileUploadMaxSize() }}">
                                         </label>
-                                        <x-media-guide for="person" />
                                     </div>
+                                    <x-media-guide class="mx-auto mb-3" style="max-width: 26rem" for="person" />
                                     <h5 class="text-capitalize fs-16 font-bold">
                                         {{ $customerDetail['f_name']. ' '.$customerDetail['l_name'] }}
                                     </h5>
