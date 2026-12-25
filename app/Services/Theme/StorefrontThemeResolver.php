@@ -2,6 +2,7 @@
 
 namespace App\Services\Theme;
 
+use App\Models\ExperiencePage;
 use App\Models\Theme;
 use App\Models\ThemeVersion;
 use App\Services\Storefront\ProductCountry;
@@ -174,21 +175,22 @@ final class StorefrontThemeResolver
     }
 
     /** Where a version is seen as the customers of its storefront see it, or will once that storefront opens. */
-    public function previewAddressOf(ThemeVersion $version): string
+    public function previewAddressOf(ThemeVersion $version, ?string $page = null): string
     {
+        $address = $page === null || in_array($page, ExperiencePage::SYSTEM_SLUGS, true) ? ['home', []] : ['experience-page', ['slug' => $page]];
         $storefront = $version->theme ? $this->storefrontOf(theme: $version->theme) : $this->defaultStorefront();
 
         if (!$this->keepsThemesByStorefront() || $storefront === $this->requestStorefront()) {
-            return route('home');
+            return route(...$address);
         }
 
         if (!$this->customersReach(storefront: $storefront)) {
-            return route('home', [self::MARKET_NOT_OPEN_YET => $storefront]);
+            return route($address[0], $address[1] + [self::MARKET_NOT_OPEN_YET => $storefront]);
         }
 
         return app(StorefrontPathPrefix::class)->isEnabled()
-            ? app(StorefrontUrl::class)->of(url: route('home'), country: $storefront)
-            : route('home', ['storefront' => $storefront]);
+            ? app(StorefrontUrl::class)->of(url: route(...$address), country: $storefront)
+            : route($address[0], $address[1] + ['storefront' => $storefront]);
     }
 
     private function customersReach(string $storefront): bool

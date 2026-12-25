@@ -93,6 +93,12 @@ final class ThemeDraftHistory
         return ['undo' => count($trail['undo']), 'redo' => count($trail['redo'])];
     }
 
+    /** What the draft holds, in one short word: two editors who read the same stamp are looking at the same draft. */
+    public function stampOf(ThemeVersion $version): string
+    {
+        return substr(hash('sha256', serialize([$version->status, $this->capture($version)])), 0, 20);
+    }
+
     /** Goes to the nearest step that differs from the draft as it stands, so a change that was refused does not cost a click. */
     private function travel(ThemeVersion $version, string $from, string $to): ?string
     {

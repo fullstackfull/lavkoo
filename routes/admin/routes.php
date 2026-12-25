@@ -1823,6 +1823,11 @@ Route::post(
                 Route::post('undo', 'undo')->name('undo');
                 Route::post('redo', 'redo')->name('redo');
                 Route::post('sections/copy', 'copySections')->name('sections.copy');
+                Route::get('parts', 'parts')->name('parts');
+                Route::get('parts/take', 'takeParts')->name('parts.take');
+                Route::post('parts/keep', 'keepPart')->name('parts.keep');
+                Route::post('parts/put', 'putPart')->name('parts.put');
+                Route::post('parts/forget', 'forgetPart')->name('parts.forget');
             });
         });
 

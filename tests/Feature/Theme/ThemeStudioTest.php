@@ -23,8 +23,10 @@ use App\Services\Theme\ThemeManager;
 use App\Services\Theme\ThemePermissionService;
 use App\Services\Theme\ThemePortabilityService;
 use App\Services\Theme\ViewerContext;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\View;
 use Illuminate\Testing\TestResponse;
@@ -379,6 +381,38 @@ class ThemeStudioTest extends TestCase
         $this->saveLook('SA', ['glass' => ['blur' => 9000]])->assertUnprocessable();
 
         $this->goBackOrForth('redo', 'SA')->assertOk()->assertJsonPath('history', ['undo' => 2, 'redo' => 0]);
+    }
+
+    /** The rules of one section, the app it is kept for included: the last was read by nobody, so ticking it did nothing. */
+    public function test_where_a_section_appears_is_kept_whole(): void
+    {
+        $section = $this->drafts['SA']->sections()->firstOrFail();
+
+        $this->postJson('/admin/theme/builder/section/delivery-rules', [
+            'storefront' => 'SA', 'version_id' => $this->drafts['SA']->id, 'section_id' => $section->id, 'platforms' => ['app'], 'audience' => ['guest'], 'channels' => ['customer_app'],
+        ])->assertOk();
+
+        $this->assertSame([['app'], ['guest'], ['customer_app']], [$section->fresh()->platforms, $section->fresh()->audience, $section->fresh()->channels]);
+    }
+
+    public function test_the_app_preview_leaves_what_the_app_is_sent_and_changes_nothing_a_customer_sees(): void
+    {
+        foreach (['newsletter' => null, 'hero_banner' => ['app'], 'split_banner' => ['web']] as $type => $platforms) {
+            ThemeSection::query()->create(['theme_version_id' => $this->drafts['SA']->id, 'page' => 'home', 'type' => $type, 'sort_order' => 5, 'settings' => [], 'platforms' => $platforms]);
+        }
+        $drawn = function (array $query): array {
+            $this->app->instance('request', Request::create('/', 'GET', $query));
+            Facade::clearResolvedInstance('request');
+
+            return collect(app(StorefrontThemeRenderer::class)->sectionsFor('home'))->pluck('type')->sort()->values()->all();
+        };
+        session([StorefrontThemeRenderer::PREVIEW_SESSION_KEY => $this->drafts['SA']->id]);
+
+        $this->assertSame(['newsletter', 'spacer', 'split_banner'], $drawn([]));
+        $this->assertSame(['hero_banner', 'spacer'], $drawn([StorefrontThemeRenderer::PREVIEW_SURFACE_KEY => 'customer_app']));
+
+        session()->forget(StorefrontThemeRenderer::PREVIEW_SESSION_KEY);
+        $this->assertSame(['spacer'], $drawn([StorefrontThemeRenderer::PREVIEW_SURFACE_KEY => 'customer_app']));
     }
 
     private function saveLook(string $market, array $look, string $part = ''): TestResponse

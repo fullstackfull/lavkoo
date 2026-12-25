@@ -255,6 +255,12 @@ final class StaffPromotionRoutes
             'redo' => ['theme_version.input:version_id'],
             // As `copyToMarket`: the source is the row, and the action itself refuses a destination this employee does not hold.
             'copySections' => ['theme_version.input:version_id'],
+            // Kept sections: each request names the version it takes from or puts to, and the action shows no part of a market this employee does not hold.
+            'parts' => ['theme_version.input:version_id'],
+            'takeParts' => ['theme_version.input:version_id'],
+            'keepPart' => ['theme_version.input:version_id'],
+            'putPart' => ['theme_version.input:version_id'],
+            'forgetPart' => ['theme_version.input:version_id'],
         ],
         // The App Builder: the same engine entered as the app. Its page writes name a page by the id the form posts, so each is judged by
         // the market of the theme the page hangs off.

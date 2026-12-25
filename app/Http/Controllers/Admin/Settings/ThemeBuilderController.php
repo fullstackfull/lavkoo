@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Settings;
 
 use App\Http\Controllers\BaseController;
+use App\Http\Middleware\MeetOtherEditorsOfAThemeDraft;
 use App\Http\Middleware\RememberThemeDraft;
 use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Models\Theme;
@@ -14,9 +15,12 @@ use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\RedirectResponse;
 use App\Services\Theme\Studio\ThemeDraftHistory;
 use App\Services\Theme\Studio\ThemeLookEditor;
+use App\Services\Theme\Studio\ThemeParts;
 use App\Services\Theme\ThemeCopyToMarket;
 use App\Services\Theme\Channel;
 use App\Services\Theme\Components\ComponentLibrary;
+use App\Services\Theme\Components\SettingVersions;
+use App\Services\Storefront\ProductCountry;
 use App\Services\Theme\ExperiencePageService;
 use App\Services\Theme\LinkComposer;
 use App\Services\Theme\SectionReadiness;
@@ -55,16 +59,17 @@ class ThemeBuilderController extends BaseController
         private readonly ThemeLookEditor $look,
         private readonly ThemeDraftHistory $history,
         private readonly ThemeCopyToMarket $copies,
+        private readonly ThemeParts $parts,
     )
     {
             // Slice 4 of the staff country scopes (GCC-14c): a restricted employee reaches only the products of their own countries on
         // these screens, and only the themes of their own markets. Inert while the switch is off.
         $this->middleware(ScopePromotionsToStaffCountries::class);
-        $this->middleware(RememberThemeDraft::class)->only([
+        $this->middleware([MeetOtherEditorsOfAThemeDraft::class, RememberThemeDraft::class])->only([
             'addSection', 'updateSection', 'reorderSections', 'toggleSection', 'duplicateSection', 'deleteSection', 'updateDeliveryRules',
             'addBlock', 'updateBlock', 'toggleBlock', 'reorderBlocks', 'duplicateBlock', 'deleteBlock',
         ]);
-}
+    }
 
     public function index(Request|null $request, ?string $type = null): View
     {
@@ -128,10 +133,14 @@ class ThemeBuilderController extends BaseController
             'version'       => $version,
             'theme'         => $version?->theme,
             'page'          => $page,
-            'previewUrl'    => $version ? app(StorefrontThemeResolver::class)->previewAddressOf($version) : route('home'),
+            'previewUrl'    => $version ? $this->previewAddress(version: $version, page: $page, channel: $channel) : route('home'),
             'look'          => $version ? $this->look->read($version) : null,
             'lookSchema'    => $version ? $this->look->schema() : null,
             'history'       => $version ? $this->history->depth($version) : null,
+            'stamp'         => $version ? $this->history->stampOf($version) : null,
+            'keepsParts'    => $this->parts->canKeep(),
+            'marketNames'   => $this->marketNames(),
+            'marketName'    => $version?->theme ? ProductCountry::label(country: $this->themes->storefrontOf(theme: $version->theme)) : '',
             'copyMarkets'   => $version ? $this->marketsToCopyTo($version) : [],
             'structure'     => $version ? $this->builder->getPageStructure($version, $page) : [],
             'sectionTypes'  => $version ? $this->registry->forPage($page) : [],
@@ -166,6 +175,24 @@ class ThemeBuilderController extends BaseController
             'storefrontChoices' => $this->selection->isOffered() ? $this->selection->options() : [],
             'selectedStorefront' => $this->selection->current(request: $request),
         ]);
+    }
+
+    /** @return array<string, string> the markets a setting may hold a value of its own for */
+    private function marketNames(): array
+    {
+        $markets = SettingVersions::markets();
+
+        return array_combine($markets, array_map(static fn (string $market): string => ProductCountry::label(country: $market), $markets));
+    }
+
+    /** The page being arranged, as the website draws it; composing for the app, with the sections and the values the app is sent. */
+    private function previewAddress(ThemeVersion $version, string $page, string $channel): string
+    {
+        $address = $this->themes->previewAddressOf(version: $version, page: $page);
+
+        return $channel === Channel::CUSTOMER_APP
+            ? Uri::of($address)->withQuery([StorefrontThemeRenderer::PREVIEW_SURFACE_KEY => $channel])->value()
+            : $address;
     }
 
     /** @return array<string, string> the markets a section of this version can be sent to, as this employee may name them */
@@ -329,6 +356,7 @@ class ThemeBuilderController extends BaseController
             'ends_at'   => $request->input('ends_at'),
             'platforms' => $request->input('platforms'),
             'audience'  => $request->input('audience'),
+            'channels'  => $request->input('channels'),
         ]);
 
         return $saved

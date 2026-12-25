@@ -2061,5 +2061,14 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_03_23_100000_create_theme_saved_parts_table": {
+        "creates": [
+            "theme_saved_parts"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

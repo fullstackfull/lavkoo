@@ -36,6 +36,7 @@ class StorefrontThemeRenderer
         // Defaulted (PHP 8.1 new-in-initializers) so every existing construction — tests
         // included — keeps working; the container still injects a shared instance in normal boot.
         private readonly SectionVisibility $visibility = new SectionVisibility(),
+        private readonly ComponentCapabilityRegistry $capabilities = new ComponentCapabilityRegistry(),
     ) {
     }
 
@@ -68,6 +69,9 @@ class StorefrontThemeRenderer
      */
     public const PREVIEW_TOKEN_KEY = 'theme_preview';
 
+    /** In a preview, `customer_app` leaves the sections and the values the app is sent. They are still drawn by the website, which is what the editor says beside it. */
+    public const PREVIEW_SURFACE_KEY = 'studio_surface';
+
     /**
      * The page as a surface is served it. The website asks for its own; the apps' older address `theme/sections` asks for the apps' (f:71), which
      * is the same page, from the same cache entry, unless the two were published apart.
@@ -83,7 +87,14 @@ class StorefrontThemeRenderer
         $previewVersionId = $this->activePreviewVersionId();
         if ($previewVersionId !== null) {
             try {
-                return $this->runnable(app(ComponentSamples::class)->requested(request: request(), page: $page) ?? $this->buildSections($previewVersionId, $page), $page);
+                $showsTheApp = request()->query(self::PREVIEW_SURFACE_KEY) === Channel::CUSTOMER_APP;
+
+                return $this->runnable(
+                    app(ComponentSamples::class)->requested(request: request(), page: $page) ?? $this->buildSections($previewVersionId, $page),
+                    $page,
+                    forApp: $showsTheApp,
+                    platform: $showsTheApp ? ViewerContext::PLATFORM_APP : ViewerContext::PLATFORM_WEB,
+                );
             } catch (\Throwable) {
                 return null;
             }
@@ -118,14 +129,14 @@ class StorefrontThemeRenderer
      * @param  array<int, array<string, mixed>>|null  $sections
      * @return array<int, array<string, mixed>>|null
      */
-    private function runnable(?array $sections, string $page = 'home', bool $forApp = false): ?array
+    private function runnable(?array $sections, string $page = 'home', bool $forApp = false, string $platform = ViewerContext::PLATFORM_WEB): ?array
     {
         if ($sections === null) {
             return null;
         }
 
         $viewer = new ViewerContext(
-            platform: ViewerContext::PLATFORM_WEB,
+            platform: $platform,
             // One response serves every width on the web, so breakpoint hiding stays a CSS
             // concern; only rules that cannot be expressed in CSS are decided here.
             device: ViewerContext::DEVICE_DESKTOP,
@@ -139,7 +150,7 @@ class StorefrontThemeRenderer
 
         $runnable = array_values(array_filter(
             $sections,
-            fn (array $section) => $this->visibility->passes($section, $viewer),
+            fn (array $section) => $this->visibility->passes($section, $viewer) && ($platform === ViewerContext::PLATFORM_WEB || $this->capabilities->isAppSafe((string) $section['type'])),
         ));
 
         // Experiment assignments for this viewer (Phase 3.5) — empty means control everywhere,
@@ -501,6 +512,14 @@ class StorefrontThemeRenderer
      * Checked in that order because the session is the cheaper answer and the one an admin
      * browsing their own storefront already has.
      */
+    /** The version this request is shown instead of the published one: whoever is previewing sees the pages of its theme, those switched off and those of the app included. */
+    public function versionPreviewed(): ?ThemeVersion
+    {
+        $versionId = $this->activePreviewVersionId();
+
+        return $versionId === null ? null : ThemeVersion::query()->with('theme')->find($versionId);
+    }
+
     /** Whether this request is drawing a draft, by a token on the URL or by the session of an admin. */
     public function isPreviewing(): bool
     {

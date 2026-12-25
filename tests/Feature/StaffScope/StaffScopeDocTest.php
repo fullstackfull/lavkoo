@@ -167,7 +167,8 @@ class StaffScopeDocTest extends TestCase
         // the theme it names rather than by the employee's list. 118 since a:234 put the featured deals' five actions beside the flash
         // deals', whose table they share, and 129 with the shops' clearance sales, their order and the box that orders the deals' products.
         // 133 with the theme studio's four: the look of a version, the step back, the step forward and the copy to another market.
-        $this->assertSame(133, array_sum(array_map(static fn (string $controller): int => count(StaffPromotionRoutes::rulesOf($controller)), StaffPromotionRoutes::controllers())));
+        // 138 with the five of the sections a team keeps by name: the list, what is taken, kept, put on a page and taken out of the list.
+        $this->assertSame(138, array_sum(array_map(static fn (string $controller): int => count(StaffPromotionRoutes::rulesOf($controller)), StaffPromotionRoutes::controllers())));
         $this->assertSame(52, array_sum(array_map(static fn (string $controller): int => count(StaffOrderRoutes::rulesOf($controller)), StaffOrderRoutes::orderScreenControllers())));
     }
 

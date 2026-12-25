@@ -21,7 +21,7 @@ class RememberThemeDraft
 
     public function handle(Request $request, Closure $next): Response
     {
-        $version = $request->isMethod('post') ? $this->versionBeingChanged($request) : null;
+        $version = $request->isMethod('post') ? self::versionBeingChanged($request) : null;
 
         $trail = $version === null ? null : $this->history->remember(version: $version, gesture: $this->gestureOf($request));
         $response = $next($request);
@@ -45,7 +45,7 @@ class RememberThemeDraft
             : null;
     }
 
-    private function versionBeingChanged(Request $request): ?ThemeVersion
+    public static function versionBeingChanged(Request $request): ?ThemeVersion
     {
         if ($request->filled('block_id')) {
             return ThemeBlock::query()->find($request->integer('block_id'))?->section?->version;

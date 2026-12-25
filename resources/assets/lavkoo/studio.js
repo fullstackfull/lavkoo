@@ -233,10 +233,12 @@
     function travel(url) {
         saved().then(() => studio.post(url, { version_id: Number(app.dataset.version) })).then((result) => {
             if (!result.ok) { studio.notify(result); history(null); return; }
-            history(result.body.history);
-            if (result.body.sections_changed) { location.reload(); return; }
-            wear(result.body.look);
-            paint();
+            const { look: next, history: depth, sections_changed: moved } = result.body;
+            return (moved ? studio.redrawRows() : Promise.resolve()).then(() => {
+                history(depth);
+                wear(next);
+                if (document.body.classList.contains("ts-looking")) paint();
+            });
         });
     }
     find("ts-undo").addEventListener("click", () => travel(data.urls.undo));

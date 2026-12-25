@@ -195,7 +195,7 @@ class ThemeBuilderService
      *
      * @return array<string, int|null>
      */
-    private function pageReference(ThemeVersion $version, string $page): array
+    public function pageReference(ThemeVersion $version, string $page): array
     {
         if (!\Illuminate\Support\Facades\Schema::hasColumn((new ThemeSection())->getTable(), 'experience_page_id')) {
             return [];

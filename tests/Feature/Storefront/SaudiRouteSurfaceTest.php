@@ -175,6 +175,12 @@ class SaudiRouteSurfaceTest extends TestCase
         'POST admin/theme/studio/redo | admin.theme.studio.redo',
         'POST admin/theme/studio/sections/copy | admin.theme.studio.sections.copy',
         'POST admin/theme/studio/undo | admin.theme.studio.undo',
+        // F-033, sections copied, kept by name and put on a page of a draft. None publishes.
+        'GET admin/theme/studio/parts | admin.theme.studio.parts',
+        'GET admin/theme/studio/parts/take | admin.theme.studio.parts.take',
+        'POST admin/theme/studio/parts/keep | admin.theme.studio.parts.keep',
+        'POST admin/theme/studio/parts/put | admin.theme.studio.parts.put',
+        'POST admin/theme/studio/parts/forget | admin.theme.studio.parts.forget',
     ];
 
     /**

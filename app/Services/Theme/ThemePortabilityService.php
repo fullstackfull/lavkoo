@@ -8,6 +8,7 @@ use App\Models\Theme;
 use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -64,29 +65,40 @@ class ThemePortabilityService
                 'description' => $version->theme?->description,
             ],
             'settings' => $version->settings ?? [],
-            'sections' => $sections->map(fn (ThemeSection $s) => [
-                'page'       => $s->page,
-                'type'       => $s->type,
-                'sort_order' => $s->sort_order,
-                'is_visible' => (bool) $s->is_visible,
-                'settings'   => $s->settings ?? [],
-                // Identity and delivery rules travel with the section: an export that dropped
-                // them silently un-scheduled every timed section and re-minted every uuid on
-                // import — per-section app state and analytics history broke with it.
-                'uuid'       => $s->uuid ?? null,
-                'starts_at'  => $s->starts_at?->toIso8601String(),
-                'ends_at'    => $s->ends_at?->toIso8601String(),
-                'platforms'  => $s->platforms ?? null,
-                'audience'   => $s->audience ?? null,
-                'channels'   => $s->channels ?? null,
-                'blocks'     => $s->blocks->map(fn (ThemeBlock $b) => [
-                    'type'       => $b->type,
-                    'sort_order' => $b->sort_order,
-                    'is_visible' => (bool) $b->is_visible,
-                    'settings'   => $b->settings ?? [],
-                ])->values()->all(),
-            ])->values()->all(),
+            'sections' => $this->portable($sections),
         ];
+    }
+
+    /**
+     * Sections with their cards, their rules and their settings, as a file or another page can take them.
+     *
+     * @param  Collection<int, ThemeSection>  $sections
+     * @return array<int, array<string, mixed>>
+     */
+    public function portable(Collection $sections): array
+    {
+        return $sections->map(fn (ThemeSection $s) => [
+            'page'       => $s->page,
+            'type'       => $s->type,
+            'sort_order' => $s->sort_order,
+            'is_visible' => (bool) $s->is_visible,
+            'settings'   => $s->settings ?? [],
+            // Identity and delivery rules travel with the section: an export that dropped
+            // them silently un-scheduled every timed section and re-minted every uuid on
+            // import — per-section app state and analytics history broke with it.
+            'uuid'       => $s->uuid ?? null,
+            'starts_at'  => $s->starts_at?->toIso8601String(),
+            'ends_at'    => $s->ends_at?->toIso8601String(),
+            'platforms'  => $s->platforms ?? null,
+            'audience'   => $s->audience ?? null,
+            'channels'   => $s->channels ?? null,
+            'blocks'     => $s->blocks->map(fn (ThemeBlock $b) => [
+                'type'       => $b->type,
+                'sort_order' => $b->sort_order,
+                'is_visible' => (bool) $b->is_visible,
+                'settings'   => $b->settings ?? [],
+            ])->values()->all(),
+        ])->values()->all();
     }
 
     /**
@@ -223,9 +235,24 @@ class ThemePortabilityService
             'status'   => ThemeVersion::STATUS_DRAFT,   // always a draft
             'settings' => $this->sanitizeGlobalSettings($payload['settings'] ?? []),
         ]);
+        $this->place(version: $version, sections: $payload['sections'] ?? []);
 
-        $order = [];
-        foreach (($payload['sections'] ?? []) as $raw) {
+        return $version->refresh();
+    }
+
+    /**
+     * Writes portable sections to a draft, after what each page of it already holds. Every page, type, setting and card is read against the registry, so whatever
+     * the list came from can add nothing the builder could not.
+     *
+     * @param  array<int, mixed>  $sections
+     * @return array<int, int> the new sections
+     */
+    public function place(ThemeVersion $version, array $sections): array
+    {
+        $order = ThemeSection::query()->where('theme_version_id', $version->id)->groupBy('page')->selectRaw('page, MAX(sort_order) AS last')->pluck('last', 'page')->map(static fn (mixed $last): int => (int) $last)->all();
+        $placed = [];
+
+        foreach ($sections as $raw) {
             if (!is_array($raw) || empty($raw['type']) || !$this->registry->has((string) $raw['type'])) {
                 continue;
             }
@@ -276,6 +303,7 @@ class ThemePortabilityService
             }
 
             $section = ThemeSection::create($attributes);
+            $placed[] = $section->id;
 
             $blocks = is_array($raw['blocks'] ?? null) ? array_slice($raw['blocks'], 0, self::MAX_BLOCKS_PER_SECTION) : [];
             $blockOrder = 0;
@@ -304,7 +332,7 @@ class ThemePortabilityService
             }
         }
 
-        return $version->refresh();
+        return $placed;
     }
 
     /** @var array<string, bool> memo: which additive theme_sections columns this install has */
