@@ -6,9 +6,7 @@
     "measured_against": "245102a375cf45263d647e2d7f0c51648883ce9a",
     "closed_unmerged_pull_requests": 144,
     "pull_requests_that_added_a_file": 125,
-    "absent": {
-        "resources/views/admin-views/theme/partials/_storefront-field.blade.php": "The storefront of a new theme is the one chosen at the top of the theme page (the selector of F-15, `resources/views/admin-views/theme/index.blade.php`): every new, imported or ready-made theme is made for that storefront by ThemeManagementController, so the second field that asked for it again is gone."
-    },
+    "absent": {},
     "files": {
         ".github/scripts/saudi-baseline-guard.sh": [
             104
@@ -2597,6 +2595,11 @@
         ],
         "resources/views/admin-views/storefronts/partials/_storefront-card.blade.php": [
             115
+        ],
+        "resources/views/admin-views/theme/partials/_storefront-field.blade.php": [
+            107,
+            148,
+            150
         ],
         "resources/views/admin-views/theme/partials/_storefronts-served.blade.php": [
             107,

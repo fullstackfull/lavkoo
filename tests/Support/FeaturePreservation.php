@@ -21,8 +21,8 @@ final class FeaturePreservation
 
     public const MATRIX = 'docs/theme-v2/FEATURE_PRESERVATION.md';
 
-    /** The commit both baselines were read at. */
-    public const READ_AT = 'bd2817f77';
+    /** The commit of `main` the baseline of the pages was read at. */
+    public const READ_AT = 'd35f843a0';
 
     /**
      * Where a function went, for the pages that were moved or rebuilt: the template, and what a person looking for it is told.
@@ -203,7 +203,7 @@ final class FeaturePreservation
         What every page of the panels and the shop could do before the redesign, where it is after it, and what proves it. Written by
         `php tests/Support/write-feature-preservation.php`; do not edit by hand.
 
-        **Baseline:** the templates and the routes at `$at`, before the first change of the redesign. **Guard:** `TheRedesignLosesNoFunctionTest` compares the tree
+        **Baseline:** the templates of `main` at `$at`, before the first change; the routes and their guards at `bd2817f77`, and every route of `main` by `SaudiRouteSurfaceTest`. **Guard:** `TheRedesignLosesNoFunctionTest` compares the tree
         with that baseline on every run and names each route link, form, field, file box, window, script hook, permission, setting or condition a page no longer holds,
         and each route that is gone or changed its guard. It is called "the guard" in the last column; a page has further tests of its own where one is named.
 
@@ -211,11 +211,9 @@ final class FeaturePreservation
         It reads the templates and not a running page: a control drawn by a script or from PHP is not seen, and neither is whether a button works.
         The full list of what each page holds is `tests/Fixtures/feature-preservation/pages.json`.
 
-        **Against `main` (`d35f843a0`).** The baseline already lacks, on purpose and by the owner's instruction that there is one theme: the forms of `admin/theme` that
-        activated another theme, created one and imported a ready-made one (`admin.theme.activate`, `admin.theme.import-preset`, their fields), and the choice between presets in
-        the studio's settings. Compared with this same tool, no other page of either panel had lost anything: the 24 lines it names are in
-        `admin-views/theme/{index,settings,builder}`, `admin-views/app-builder/templates` (replaced controls of the studio) and the newsletter section's class.
-
+        **What it found (2026-12-25).** The baseline was first read on the branch, after an earlier step had taken controls out of the screens of the themes. Read again
+        from `main`, it named them, and these are back: the shop and the description of a new theme, the search among the themes, the button in the studio that shows a
+        theme to customers, and the ready-made themes in the App Builder. What is still declared gone has its reason and its new place in the guard.
 
         TEXT;
     }

@@ -99,6 +99,7 @@ class StorefrontThemeSwitchTest extends TestCase
             $this->assertSame('Saudi', $resolver->activeTheme()?->name);
             $this->assertFalse($resolver->keepsThemesByStorefront());
             $this->assertSame([], $resolver->servedByStorefront());
+            $this->assertSame([], $resolver->newThemeRules());
             $this->assertSame([], $resolver->newThemeAttributes(requestedCountry: 'AE'));
             $this->assertSame(Theme::query()->count(), $resolver->themesSharingStorefrontWith(theme: $emirati)->count());
         });
@@ -123,6 +124,7 @@ class StorefrontThemeSwitchTest extends TestCase
         $this->assertFalse($resolver->keepsThemesByStorefront());
         $this->assertSame('First', $resolver->activeTheme()?->name);
         $this->assertSame($first->id, $resolver->publishedVersion()?->theme_id);
+        $this->assertSame([], $resolver->newThemeRules());
         $this->assertSame([], $resolver->servedByStorefront());
     }
 

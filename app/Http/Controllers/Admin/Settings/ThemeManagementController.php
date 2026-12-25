@@ -98,6 +98,8 @@ class ThemeManagementController extends BaseController
             }
         }
 
+        $search = trim((string) $request?->get('searchValue'));
+
         return view('admin-views.theme.index', [
             'themes'       => $themes,
             'compatibility' => $compatibility,
@@ -106,9 +108,12 @@ class ThemeManagementController extends BaseController
             // while the scheduler is down would promise a merchant a midnight launch that never
             // happens — the same heartbeat the dashboard's health panel reads.
             'schedulerOk'  => $this->readiness->schedulerIsRunning(),
-            'otherThemes'  => $this->storefrontThemes->otherThemesIn(storefront: $selected)->load('versions'),
+            'search'       => $search,
+            'otherThemes'  => $this->storefrontThemes->otherThemesIn(storefront: $selected)
+                ->filter(static fn (Theme $theme): bool => Str::contains($theme->name . ' ' . $theme->slug, $search, ignoreCase: true) || $search === '')
+                ->load('versions'),
             'starters'     => $this->starters->all(),
-            'installedStarters' => $this->installedStarters(storefront: $selected),
+            'installedStarters' => $this->starters->installedOnes(storefront: $selected),
             'assetsReady'  => Schema::hasTable('theme_assets'),
             'maxAssetSize' => ThemeAssetService::maxBytes(),
             // The selector, and what it is set to. Empty while there is no choice to make, which is what the view renders nothing for.
@@ -126,17 +131,26 @@ class ThemeManagementController extends BaseController
         if ($this->blockedOnDemo()) {
             return $this->backToIndex();
         }
+        $validated = $request->validate([
+            'name' => ['nullable', 'string', 'max:191'], 'description' => ['nullable', 'string', 'max:500'],
+            'starter' => ['nullable', 'string', Rule::in(array_keys($this->starters->all()))],
+            ...$this->storefrontThemes->newThemeRules(),
+        ]);
+
+        $storefront = $validated[StorefrontThemeResolver::COLUMN] ?? $this->selection->current(request: $request);
+        if (!$this->selection->mayReach($storefront)) {
+            ToastMagic::error(translate('this_theme_belongs_to_another_market') . '!');
+            return $this->backToIndex();
+        }
+        // The right to edit is the one of the storefront the theme is made for, which the form may name apart from the one on the screen.
+        $request->merge([ThemeStorefrontSelection::REQUEST_KEY => $storefront]);
         if (!$this->permissions->canEdit()) {
             ToastMagic::error(translate('you_do_not_have_permission_to_edit_a_theme') . '!');
             return $this->backToIndex();
         }
-
-        $request->validate(['name' => ['nullable', 'string', 'max:191'], 'starter' => ['nullable', 'string', Rule::in(array_keys($this->starters->all()))]]);
-
-        $storefront = $this->selection->current(request: $request);
         $name = trim((string) $request->input('name'));
         if ($name !== '') {
-            return $this->startNamed(name: $name, starter: $request->input('starter'), storefront: $storefront);
+            return $this->startNamed(name: $name, description: $validated['description'] ?? null, starter: $validated['starter'] ?? null, storefront: $storefront);
         }
         if ($this->storefrontThemes->themeOf(storefront: $storefront) !== null) {
             ToastMagic::error(translate('this_storefront_already_has_its_design') . '!');
@@ -149,7 +163,7 @@ class ThemeManagementController extends BaseController
         return redirect()->route('admin.theme.builder.index');
     }
 
-    private function startNamed(string $name, ?string $starter, string $storefront): RedirectResponse
+    private function startNamed(string $name, ?string $description, ?string $starter, string $storefront): RedirectResponse
     {
         if ($this->themeRepo->slugExists(Str::slug($name) ?: 'theme')) {
             ToastMagic::error(translate('a_theme_with_this_name_already_exists') . '!');
@@ -163,6 +177,9 @@ class ThemeManagementController extends BaseController
                 ...$this->storefrontThemes->newThemeAttributes(requestedCountry: $storefront),
             ])
             : $this->portability->import(payload: $this->starters->payload($starter), nameOverride: $name, adminId: auth('admin')->id(), storefront: $storefront)['theme'];
+        if ($description !== null) {
+            $theme->update(['description' => $description]);
+        }
         ToastMagic::success(translate('the_design_is_ready_to_edit_and_nothing_is_live_until_you_publish_it'));
 
         return $this->openInTheStudio($theme);
@@ -252,13 +269,10 @@ class ThemeManagementController extends BaseController
     {
         $draft = $theme->versions()->draft()->latest('id')->first() ?? $this->themeManager->createDraftFrom($theme->versions()->latest('id')->firstOrFail());
 
-        return redirect()->route('admin.theme.builder.index', ['version' => $draft->id]);
-    }
-
-    /** @return array<string, int> the ready-made themes this storefront has already, by the id of the theme */
-    private function installedStarters(string $storefront): array
-    {
-        return array_filter(array_map(fn (string $starter): ?int => $this->starters->installedIn($starter, $storefront)?->id, array_combine(array_keys($this->starters->all()), array_keys($this->starters->all()))));
+        return redirect()->route('admin.theme.builder.index', [
+            'version' => $draft->id,
+            ...($this->selection->isOffered() ? [ThemeStorefrontSelection::REQUEST_KEY => $this->storefrontThemes->storefrontOf(theme: $theme)] : []),
+        ]);
     }
 
     /** Delete a theme with its versions and stored asset files. The one a storefront is worked on in is protected. */

@@ -99,6 +99,7 @@
                                     <tr>
                                         <td>
                                             <div class="fw-bold" dir="auto">{{ $theme->name }}</div>
+                                            @if($theme->description)<div class="small text-muted" dir="auto">{{ $theme->description }}</div>@endif
                                             @if($storefrontThemes->keepsThemesByStorefront())
                                                 <span class="badge badge-soft-primary" dir="ltr" data-theme-storefront="{{ $storefrontThemes->storefrontOf(theme: $theme) }}">{{ ProductCountry::label(country: $storefrontThemes->storefrontOf(theme: $theme)) }}</span>
                                             @endif

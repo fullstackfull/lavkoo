@@ -403,6 +403,20 @@ class AdminThemeStorefrontSelectorTest extends TestCase
         self::assertSame(ThemeVersion::STATUS_PUBLISHED, $saudiDraft->fresh()->status, 'the same call, by an employee of that market');
     }
 
+    public function test_an_employee_scoped_to_one_market_cannot_make_a_theme_for_another_one(): void
+    {
+        $this->signInAsRestrictedEmployee(countries: ['AE']);
+        $before = Theme::query()->count();
+        $make = static fn (string $country): RedirectResponse => app(ThemeManagementController::class)
+            ->store(Request::create('/admin/theme/store', 'POST', ['name' => 'Look of ' . $country, 'storefront_country' => $country]));
+
+        $make('SA');
+        self::assertSame($before, Theme::query()->count(), 'the form of another market was posted and made nothing');
+
+        $make('AE');
+        self::assertSame('AE', Theme::query()->where('name', 'Look of AE')->value('storefront_country'));
+    }
+
     /**
      * The RE-SKIN of criterion 3, which the library's own refusal did not cover.
      *

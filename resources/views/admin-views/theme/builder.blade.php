@@ -238,6 +238,14 @@
                         <span>{{ translate('publish_this_version_to_show_its_sections_and_colours_to_customers') }}</span>
                     </div>
                     <div class="tb-golive__actions">
+                        @if (!$goLive['active'] && $goLive['published'])
+                            <form method="post" action="{{ route('admin.theme.activate') }}">
+                                @csrf
+                                <input type="hidden" name="id" value="{{ $theme->id }}">
+                                <input type="hidden" name="return_to_builder" value="{{ $page }}">
+                                <button type="submit" class="k-btn k-btn--secondary">{{ translate('show_it_to_customers') }}</button>
+                            </form>
+                        @endif
                         @if ($editable)
                             <form method="post" action="{{ route('admin.theme.version.publish') }}">
                                 @csrf

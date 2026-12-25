@@ -3,7 +3,7 @@
 What every page of the panels and the shop could do before the redesign, where it is after it, and what proves it. Written by
 `php tests/Support/write-feature-preservation.php`; do not edit by hand.
 
-**Baseline:** the templates and the routes at `bd2817f77`, before the first change of the redesign. **Guard:** `TheRedesignLosesNoFunctionTest` compares the tree
+**Baseline:** the templates of `main` at `d35f843a0`, before the first change; the routes and their guards at `bd2817f77`, and every route of `main` by `SaudiRouteSurfaceTest`. **Guard:** `TheRedesignLosesNoFunctionTest` compares the tree
 with that baseline on every run and names each route link, form, field, file box, window, script hook, permission, setting or condition a page no longer holds,
 and each route that is gone or changed its guard. It is called "the guard" in the last column; a page has further tests of its own where one is named.
 
@@ -11,18 +11,16 @@ and each route that is gone or changed its guard. It is called "the guard" in th
 It reads the templates and not a running page: a control drawn by a script or from PHP is not seen, and neither is whether a button works.
 The full list of what each page holds is `tests/Fixtures/feature-preservation/pages.json`.
 
-**Against `main` (`d35f843a0`).** The baseline already lacks, on purpose and by the owner's instruction that there is one theme: the forms of `admin/theme` that
-activated another theme, created one and imported a ready-made one (`admin.theme.activate`, `admin.theme.import-preset`, their fields), and the choice between presets in
-the studio's settings. Compared with this same tool, no other page of either panel had lost anything: the 24 lines it names are in
-`admin-views/theme/{index,settings,builder}`, `admin-views/app-builder/templates` (replaced controls of the studio) and the newsletter section's class.
-
+**What it found (2026-12-25).** The baseline was first read on the branch, after an earlier step had taken controls out of the screens of the themes. Read again
+from `main`, it named them, and these are back: the shop and the description of a new theme, the search among the themes, the button in the studio that shows a
+theme to customers, and the ready-made themes in the App Builder. What is still declared gone has its reason and its new place in the guard.
 | Part | Pages | Things held on to |
 |---|---:|---:|
-| Administration panel | 453 | 11335 |
+| Administration panel | 452 | 11345 |
 | Seller panel | 82 | 3168 |
-| Seller Center | 18 | 137 |
+| Seller Center | 18 | 138 |
 | Shells, menus and windows shared by the pages | 22 | 1127 |
-| Shop | 146 | 4603 |
+| Shop | 146 | 4502 |
 | Modules | 24 | 812 |
 | Components | 6 | 2 |
 | Shared parts | 1 | 9 |
@@ -66,8 +64,8 @@ the studio's settings. Compared with this same tool, no other page of either pan
 | App Builder Media | `admin-views/app-builder/media` | `admin/app-builder/media` | `module:themes_and_addons` | sends `admin.theme.asset.delete`, `admin.theme.asset.upload`; 4 fields; 10 links | same address, same page | the guard |
 | App Builder Pages | `admin-views/app-builder/pages` | `admin/app-builder/pages` | `module:themes_and_addons` | sends `admin.app-builder.pages.delete`, `admin.app-builder.pages.store`, `admin.app-builder.pages.update`; 5 fields; 12 links | same address, same page | the guard |
 | App Builder Sections | `admin-views/app-builder/sections` | `admin/app-builder/sections` | `module:themes_and_addons` | 8 links | same address, same page | the guard |
-| Design files | `admin-views/app-builder/templates` | `admin/app-builder/templates` | `module:themes_and_addons` | sends `admin.theme.import`; files `admin.theme.import`, `admin.theme.version.export`; 1 fields; 11 links | same address, same page | the guard |
-| App carousel: index | `admin-views/app-carousel/index` | `admin/app-carousel` | `module:marketing` | sends `admin.app-carousel.update`; 5 fields; 2 links | same address, same page | the guard |
+| Ready made themes | `admin-views/app-builder/templates` | `admin/app-builder/templates` | `module:themes_and_addons` | sends `admin.theme.import`, `admin.theme.import-preset`; files `admin.theme.import`, `admin.theme.import-preset`, `admin.theme.version.export`; 2 fields; 12 links | same address, same page | the guard |
+| App Carousel | `admin-views/app-carousel/index` | `admin/app-carousel` | `module:marketing` | sends `admin.app-carousel.update`; 5 fields; 2 links | same address, same page | the guard |
 | Attribute | `admin-views/attribute/edit` | `admin/attribute/update/{id}` | `module:catalog` | sends `admin.attribute.update`; 2 fields; 1 links; 1 windows | same address, same page | the guard |
 | Option values | `admin-views/attribute/option-values` | `admin/attribute/{attribute}/option-values` | `module:catalog` | sends `admin.attribute.option-values.delete`, `admin.attribute.option-values.status`, `admin.attribute.option-values.store`; 5 fields; 3 links | same address; what is made or asked for stands beside the list of what is there | the guard |
 | Attribute | `admin-views/attribute/view` | `admin/attribute/view` | `module:catalog` | sends `admin.attribute.store`; 5 fields; 4 links; 1 windows | same address; what is made or asked for stands beside the list of what is there | the guard |
@@ -195,10 +193,10 @@ the studio's settings. Compared with this same tool, no other page of either pan
 | Shop settings | `admin-views/inhouse-shop/index` | `admin/business-settings/inhouse-shop` | `module:business_settings` | sends `admin.business-settings.inhouse-shop-temporary-close`, `admin.business-settings.inhouse-shop-vacation-update`; 7 fields; 6 links; 6 windows | same address, same page | the guard |
 | Others | `admin-views/inhouse-shop/setup` | `admin/business-settings/inhouse-shop/setup` | `module:business_settings` | sends `admin.business-settings.inhouse-shop-setup`; 2 fields; 2 links; 2 windows | same address, same page | the guard |
 | Cart marketing | `admin-views/integrations/cart-marketing` | `admin/integrations/cart-marketing` | `module:3rd_party_setup` | sends `admin.integrations.cart-marketing.send`; 3 fields; 2 links | same address, same page | the guard |
-| Integrations: index | `admin-views/integrations/index` | part of another page | - | sends `admin.integrations.chatwoot.save`; 5 fields; 3 links | same address, same page | the guard |
-| Integrations: manual message | `admin-views/integrations/manual-message` | `admin/integrations/manual-message` | `module:3rd_party_setup` | sends `admin.integrations.manual-message.check`, `admin.integrations.manual-message.send`; 3 fields; 2 links | same address, same page | the guard |
-| Integrations: otpsettings | `admin-views/integrations/otpsettings` | `admin/otp/settings` | `module:3rd_party_setup` | sends `admin.zender.settings.update`; 14 fields; 3 links | same address, same page | the guard |
-| Integrations: templates | `admin-views/integrations/templates` | part of another page | - | sends `admin.integrations.templates.save`; 8 fields; 1 links | same address, same page | the guard |
+| Integrations | `admin-views/integrations/index` | part of another page | - | sends `admin.integrations.chatwoot.save`; 5 fields; 3 links | same address, same page | the guard |
+| Manual Message | `admin-views/integrations/manual-message` | `admin/integrations/manual-message` | `module:3rd_party_setup` | sends `admin.integrations.manual-message.check`, `admin.integrations.manual-message.send`; 3 fields; 2 links | same address, same page | the guard |
+| Zender Settings | `admin-views/integrations/otpsettings` | `admin/otp/settings` | `module:3rd_party_setup` | sends `admin.zender.settings.update`; 14 fields; 3 links | same address, same page | the guard |
+| WhatsApp Template Automations | `admin-views/integrations/templates` | part of another page | - | sends `admin.integrations.templates.save`; 8 fields; 1 links | same address, same page | the guard |
 | Design System | `admin-views/kohl/gallery` | part of another page | - | 2 fields | same address, same page | the guard |
 | Approvals | `admin-views/marketplace/approvals` | `admin/marketplace/approvals` | `module:marketplace,people,orders,3rd_party_setup,system_settings,business_settings,sales_channels,operational_costs,storefront_lifecycle,storefront_default` | sends `admin.marketplace.approvals.approve`, `admin.marketplace.approvals.reject`; 2 fields; 2 links | same address, same page | the guard, ACredentialChangeWaitsForASecondPersonTest, APageOfPoliciesWaitsForASecondPersonTest and 4 more |
 | Audit log | `admin-views/marketplace/audit-log` | `admin/marketplace/audit-log` | `module:system_settings` | 3 fields | same address, same page | the guard |
@@ -433,10 +431,9 @@ the studio's settings. Compared with this same tool, no other page of either pan
 | Monitoring | `admin-views/telemetry/monitoring` | part of another page | - | 1 links | same address, same page | the guard |
 | Edit most demanded | `admin-views/theme-features/most-demanded/edit` | part of another page | - | sends `admin.most-demanded.update`; 2 fields; 1 links | same address, same page | the guard |
 | Most demanded | `admin-views/theme-features/most-demanded/view` | part of another page | - | sends `admin.most-demanded.status-update`, `admin.most-demanded.store`; 5 fields; 5 links | same address; what is made or asked for stands beside the list of what is there | the guard |
-| Theme Builder | `admin-views/theme/builder` | part of another page | - | sends `admin.theme.version.duplicate`, `admin.theme.version.publish`, `admin.theme.version.schedule`; 6 fields; 33 links | same address, same page | the guard |
-| Theme Management | `admin-views/theme/index` | part of another page | - | sends `admin.theme.asset.delete`, `admin.theme.asset.upload`, `admin.theme.copy-to-market` and 7 more; files `admin.theme.import`, `admin.theme.version.export`; 12 fields; 15 links | same address, same page | the guard, AdminThemeStorefrontTest |
-| Partials: storefront field | `admin-views/theme/partials/_storefront-field` | part of another page | - | 1 fields | same address, same page | the guard |
-| Logo and icon of the store | `admin-views/theme/settings` | part of another page | - | sends `admin.theme.settings.update`; 2 fields; 3 links | same address, same page | the guard |
+| Theme Builder | `admin-views/theme/builder` | part of another page | - | sends `admin.theme.activate`, `admin.theme.version.publish`, `admin.theme.version.schedule`; 6 fields; 29 links | same address, same page | the guard |
+| Theme Management | `admin-views/theme/index` | part of another page | - | sends `admin.theme.activate`, `admin.theme.asset.delete`, `admin.theme.asset.upload` and 9 more; files `admin.theme.import`, `admin.theme.import-preset`, `admin.theme.version.export`; 17 fields; 17 links | same address, same page | the guard, AdminThemeStorefrontTest |
+| Logo and icon of the store | `admin-views/theme/settings` | part of another page | - | sends `admin.theme.settings.update`; 7 fields; 3 links | same address, same page | the guard |
 | Analytics Script | `admin-views/third-party/analytics/index` | `admin/third-party/analytics-index` | `module:3rd_party_setup` | sends `admin.third-party.analytics-update`; 4 fields; 3 links; 10 windows | same address; an index of the parts of the form beside it | the guard |
 | Delivery syria | `admin-views/third-party/delivery-syria-index` | `admin/third-party/delivery-syria` | `module:3rd_party_setup` | sends `admin.third-party.delivery-syria`, `admin.third-party.delivery-syria.verify-sync`; 14 fields; 8 links | same address; an index of the parts of the form beside it | the guard |
 | Firebase Authentication | `admin-views/third-party/firebase-configuration/authentication` | `admin/third-party/firebase-configuration/authentication` | `module:3rd_party_setup` | sends `admin.third-party.firebase-configuration.update`; 4 fields; 5 links; 2 windows | same address, same page | the guard |
@@ -733,7 +730,7 @@ the studio's settings. Compared with this same tool, no other page of either pan
 | My loyalty point | `web-views/users-profile/user-loyalty` | part of another page | - | sends `loyalty-exchange-currency`; 4 fields; 21 links; 1 windows | same address, same page | the guard, TheLoyaltyPageSaysWhyPointsAreBelowZeroTest |
 | My Wallet | `web-views/users-profile/user-wallet` | part of another page | - | sends `customer.add-fund-request`; 7 fields; 21 links; 1 windows | same address, same page | the guard |
 | Theme sections: footer | `theme-sections/footer` | part of another page | - | sends `subscription`; 1 fields; 1 links | same address, same page | the guard |
-| Theme sections: header | `theme-sections/header` | part of another page | - | shows only | same address, same page | the guard |
+| Theme sections: header | `theme-sections/header` | part of another page | - | shows only | same address, same page | the guard, AnAnnouncementIsHiddenOnTheScreenItWasHiddenOnTest |
 | Theme sections: home | `theme-sections/home` | part of another page | - | shows only | same address, same page | the guard, StorefrontCouponOnTheCustomersPagesTest, StorefrontThemeBannerCardsTest and 2 more |
 | Theme sections: page | `theme-sections/page` | `p/{slug}` | - | shows only | same address, same page | the guard |
 | Types: app download | `theme-sections/types/app_download` | part of another page | - | shows only | same address, same page | the guard |
@@ -755,7 +752,7 @@ the studio's settings. Compared with this same tool, no other page of either pan
 | Types: flash deal | `theme-sections/types/flash_deal` | part of another page | - | 2 fields; 1 links | same address, same page | the guard |
 | Types: hero banner | `theme-sections/types/hero_banner` | part of another page | - | shows only | same address, same page | the guard |
 | Types: interest tiles | `theme-sections/types/interest_tiles` | part of another page | - | shows only | same address, same page | the guard |
-| Types: newsletter | `theme-sections/types/newsletter` | part of another page | - | sends `subscription`; 1 fields; 1 links | same address, same page | the guard |
+| Types: newsletter | `theme-sections/types/newsletter` | part of another page | - | shows only | same address, same page | the guard |
 | Types: price tiles | `theme-sections/types/price_tiles` | part of another page | - | 1 links | same address, same page | the guard, PriceTilesPerMarketTest |
 | Types: product slider | `theme-sections/types/product_slider` | part of another page | - | 2 fields; 1 links | same address, same page | the guard |
 | Types: product tabs | `theme-sections/types/product_tabs` | part of another page | - | 2 fields; 1 links | same address, same page | the guard |

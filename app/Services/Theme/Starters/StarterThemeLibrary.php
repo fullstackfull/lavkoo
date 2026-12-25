@@ -133,6 +133,14 @@ final class StarterThemeLibrary
         return Theme::query()->where('slug', $this->slug($starter, $storefront))->first();
     }
 
+    /** @return array<string, int> the ready-made themes a storefront has already, by the id of the theme */
+    public function installedOnes(string $storefront): array
+    {
+        $starters = array_keys($this->all());
+
+        return array_filter(array_map(fn (string $starter): ?int => $this->installedIn($starter, $storefront)?->id, array_combine($starters, $starters)));
+    }
+
     /** @return array{theme: ?Theme, version: ?ThemeVersion, created: bool, left_out: array<int, string>} */
     public function install(string $starter, string $storefront, ?int $adminId = null): array
     {
