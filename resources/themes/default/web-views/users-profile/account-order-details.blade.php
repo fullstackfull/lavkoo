@@ -639,7 +639,7 @@
                                                     <td>
                                                         <div class="text-end">
                                                            <span class="fs-15">
-                                                               - {{ webCurrencyConverter(amount:  $orderTotalPriceSummary['extraDiscount']) }}
+                                                               <bdi dir="ltr">- {{ webCurrencyConverter(amount:  $orderTotalPriceSummary['extraDiscount']) }}</bdi>
                                                            </span>
                                                         </div>
                                                     </td>
@@ -675,7 +675,7 @@
                                                 <td>
                                                     <div class="text-end">
                                                        <span class="fs-15">
-                                                           - {{ webCurrencyConverter(amount:  $orderTotalPriceSummary['couponDiscount']) }}
+                                                           <bdi dir="ltr">- {{ webCurrencyConverter(amount:  $orderTotalPriceSummary['couponDiscount']) }}</bdi>
                                                        </span>
                                                     </div>
                                                 </td>
@@ -694,7 +694,7 @@
                                                     <td>
                                                         <div class="text-end">
                                                        <span class="fs-15">
-                                                           - {{ webCurrencyConverter(amount:  $orderTotalPriceSummary['referAndEarnDiscount']) }}
+                                                           <bdi dir="ltr">- {{ webCurrencyConverter(amount:  $orderTotalPriceSummary['referAndEarnDiscount']) }}</bdi>
                                                        </span>
                                                         </div>
                                                     </td>

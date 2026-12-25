@@ -19589,4 +19589,5 @@ return [
 	'orders_list_canceled' => 'الطلبات الملغاة',
 	'skip_to_the_page' => 'انتقل إلى محتوى الصفحة',
 	'for_cards_with_more_than_one_picture' => 'للبطاقات التي فيها أكثر من صورة',
+	'invalid_order' => 'رقم الطلب أو البريد غير صحيح',
 ];

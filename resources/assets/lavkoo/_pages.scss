@@ -111,6 +111,8 @@ body.lk .checkout-steps-custom {
   .step.current .step-circle { border-color: var(--lk-primary) !important; }
 }
 body.lk .bootstrap-select {
+  &.form-control { padding: 0 !important; }
+  .filter-option { border: 0 !important; background: none !important; }
   > .dropdown-toggle, > .dropdown-toggle:hover, > .dropdown-toggle:focus { height: 100%; border: 0 !important; border-radius: inherit; background-color: var(--lk-surface) !important; color: var(--lk-text) !important; font-weight: 400 !important; box-shadow: none !important; }
   .dropdown-menu { border: var(--lk-hairline); background-color: var(--lk-surface) !important; color: var(--lk-text); }
   .dropdown-menu .dropdown-item { background: none; color: var(--lk-text) !important; &:hover, &.active, &.selected { background-color: color-mix(in srgb, var(--lk-primary) 12%, transparent) !important; } }
@@ -256,3 +258,18 @@ body.lk h1.fs-24:has(+ .lh-1 .border-inline-end) { font-size: clamp(1.7rem, 1.1r
 body.lk .scrollspy-blog-details { font-size: 1.05rem !important; line-height: 2; > img { height: auto; border-radius: var(--lk-r-glass) !important; object-fit: cover; background: var(--lk-surface-alt); } :is(h1, h2, h3, h4, h5, h6, p, span, li) { --title-color: var(--lk-text); } h2 { font-size: 1.5rem !important; } h3 { font-size: 1.25rem !important; } }
 body.lk .blog-card_footer { position: static; width: auto; padding: 0; }
 body.lk .blog-root-container #search-form .form-control { border-radius: 999px !important; }
+
+/* What came of asking for money back, in its window. */
+body.lk #refund_details_field {
+  display: grid; gap: 14px;
+  > .border { overflow: hidden; border: 0 !important; border-radius: var(--lk-r-card) !important; background: var(--lk-surface-alt) !important; }
+  .fs-12 { font-size: .9375rem !important; }
+  .border-top { border-color: var(--lk-border) !important; }
+  p { margin: 0; }
+}
+body.lk .bg-aliceblue { background-color: var(--lk-surface-alt) !important; }
+
+/* Fetching a bought file with the number of its order. */
+body.lk form[action*="digital-product-download-pos"] { padding: 0 !important; border: 0 !important; }
+body.lk .__account-address .card { overflow: hidden; }
+body.lk .donate-now li :is(label, input) { border-radius: 12px !important; }
