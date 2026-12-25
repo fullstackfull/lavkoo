@@ -28,6 +28,8 @@
 
         </div>
 
+        <div class="k-editor">
+        <x-k.contents of="product_form" />
         <form class="product-form text-start form-advance-validation form-advance-file-validation" action="{{request('product-gallery')==1?route('vendor.products.add') : route('vendor.products.update',$product->id)}}" method="post"
               enctype="multipart/form-data" id="product_form">
             @csrf
@@ -78,6 +80,7 @@
             @endif
 
         </form>
+        </div>
     </div>
 
     {{-- Where the gallery's copy leaves its source's market, the variation requests carry the flag too: they re-render the price of every variant,

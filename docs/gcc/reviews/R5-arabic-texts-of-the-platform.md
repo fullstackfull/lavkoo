@@ -6,7 +6,7 @@ Written by `php docs/gcc/tools/build_arabic_reading_sheet.php`, never by hand; `
 how a shop would say it is a `no`. What stands between colons or braces (`:name`, `{code}`) is filled in by the platform and has to stay. Nothing here has been read by a native
 reader yet; whoever reads writes their name, the day and the commit at the foot, and the outcome is recorded in [REVIEW_GATES.md](../REVIEW_GATES.md) under R5.
 
-**What is here.** 1,861 different texts and 169 names of places, each once: everything in Arabic that the platform holds now and
+**What is here.** 1,862 different texts and 169 names of places, each once: everything in Arabic that the platform holds now and
 did not hold at `55e3dd0e`, the last commit before this programme. The keys say which files hold a text: `sa`, `ae` and `ks` are three countries of one language.
 
 **What is not here.** 7,934 places that took a text the platform already had in another Arabic file or under another key (`sa` 1,352, `ae` 6,364, `ks` 218): the words are the installation's, and
@@ -398,7 +398,7 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 378 | قبل العمولة | Before Commission | a name put together in code | `Before_Commission` (ae, ks) | | |
 | 379 | عمولة المزاد | Commission on Auction | a name put together in code | `Commission_on_Auction` (ae, ks) | | |
 
-## 2. Everything else (1482)
+## 2. Everything else (1483)
 
 | # | Arabic | English | Shown in | Key and files | Right? | Better words |
 |---:|---|---|---|---|---|---|
@@ -1882,182 +1882,183 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 1857 | يحتاج إلى متابعتك | Needs your attention | a shared part of the platform | `needs_your_attention` (sa, ae, ks) | | |
 | 1858 | لا شيء بانتظارك في هذه الفترة | Nothing is waiting for you in this period | a shared part of the platform | `nothing_is_waiting_for_you_in_this_period` (sa, ae, ks) | | |
 | 1859 | منتجات البائعين | Vendor products | a name put together in code | `vendor_products` (sa, ae, ks) | | |
-| 1860 | 'title' => 'جمال منتقى... عناية أرقى.', 'title_en' => 'Curated Beauty. Elevated Care.', |  | a shared part of the platform | `app/Services/Theme/ThemePortabilityService.php` | | |
-| 1861 | 'button_text' => 'تسوّق الآن', 'button_text_en' => 'Shop now', 'link' => '/products', 'align' => 'end', |  | a shared part of the platform | `app/Services/Theme/ThemePortabilityService.php` | | |
+| 1860 | في هذه الصفحة | On this page | a shared part of the platform | `on_this_page` (sa, ae, ks) | | |
+| 1861 | 'title' => 'جمال منتقى... عناية أرقى.', 'title_en' => 'Curated Beauty. Elevated Care.', |  | a shared part of the platform | `app/Services/Theme/ThemePortabilityService.php` | | |
+| 1862 | 'button_text' => 'تسوّق الآن', 'button_text_en' => 'Shop now', 'link' => '/products', 'align' => 'end', |  | a shared part of the platform | `app/Services/Theme/ThemePortabilityService.php` | | |
 
 ## 3. Names of regions and cities (169)
 
 | # | Arabic | English | Shown in | Key and files | Right? | Better words |
 |---:|---|---|---|---|---|---|
-| 1862 | أبوظبي | Abu Dhabi | an address | `ae-cities.json` | | |
-| 1863 | العين | Al Ain | an address | `ae-cities.json` | | |
-| 1864 | مدينة زايد | Madinat Zayed | an address | `ae-cities.json` | | |
-| 1865 | الرويس | Ruwais | an address | `ae-cities.json` | | |
-| 1866 | دبي | Dubai | an address | `ae-cities.json` | | |
-| 1867 | حتا | Hatta | an address | `ae-cities.json` | | |
-| 1868 | الشارقة | Sharjah | an address | `ae-cities.json` | | |
-| 1869 | خورفكان | Khor Fakkan | an address | `ae-cities.json` | | |
-| 1870 | كلباء | Kalba | an address | `ae-cities.json` | | |
-| 1871 | الذيد | Al Dhaid | an address | `ae-cities.json` | | |
-| 1872 | عجمان | Ajman | an address | `ae-cities.json` | | |
-| 1873 | مصفوت | Masfout | an address | `ae-cities.json` | | |
-| 1874 | المنامة | Manama | an address | `ae-cities.json` | | |
-| 1875 | أم القيوين | Umm Al Quwain | an address | `ae-cities.json` | | |
-| 1876 | فلج المعلا | Falaj Al Mualla | an address | `ae-cities.json` | | |
-| 1877 | رأس الخيمة | Ras Al Khaimah | an address | `ae-cities.json` | | |
-| 1878 | الرمس | Al Rams | an address | `ae-cities.json` | | |
-| 1879 | الجزيرة الحمراء | Al Jazirah Al Hamra | an address | `ae-cities.json` | | |
-| 1880 | الفجيرة | Fujairah | an address | `ae-cities.json` | | |
-| 1881 | دبا الفجيرة | Dibba Al Fujairah | an address | `ae-cities.json` | | |
-| 1882 | أبوظبي | Abu Dhabi | an address | `ae-regions.json` | | |
-| 1883 | دبي | Dubai | an address | `ae-regions.json` | | |
-| 1884 | الشارقة | Sharjah | an address | `ae-regions.json` | | |
-| 1885 | عجمان | Ajman | an address | `ae-regions.json` | | |
-| 1886 | أم القيوين | Umm Al Quwain | an address | `ae-regions.json` | | |
-| 1887 | رأس الخيمة | Ras Al Khaimah | an address | `ae-regions.json` | | |
-| 1888 | الفجيرة | Fujairah | an address | `ae-regions.json` | | |
-| 1889 | المنامة | Manama | an address | `bh-cities.json` | | |
-| 1890 | الجفير | Juffair | an address | `bh-cities.json` | | |
-| 1891 | السيف | Seef | an address | `bh-cities.json` | | |
-| 1892 | الحورة | Hoora | an address | `bh-cities.json` | | |
-| 1893 | المحرق | Muharraq | an address | `bh-cities.json` | | |
-| 1894 | عراد | Arad | an address | `bh-cities.json` | | |
-| 1895 | الحد | Hidd | an address | `bh-cities.json` | | |
-| 1896 | البسيتين | Busaiteen | an address | `bh-cities.json` | | |
-| 1897 | مدينة حمد | Hamad Town | an address | `bh-cities.json` | | |
-| 1898 | البديع | Budaiya | an address | `bh-cities.json` | | |
-| 1899 | جدحفص | Jidhafs | an address | `bh-cities.json` | | |
-| 1900 | سار | Saar | an address | `bh-cities.json` | | |
-| 1901 | الرفاع | Riffa | an address | `bh-cities.json` | | |
-| 1902 | مدينة عيسى | Isa Town | an address | `bh-cities.json` | | |
-| 1903 | عوالي | Awali | an address | `bh-cities.json` | | |
-| 1904 | الزلاق | Zallaq | an address | `bh-cities.json` | | |
-| 1905 | العاصمة | Capital | an address | `bh-regions.json` | | |
-| 1906 | المحرق | Muharraq | an address | `bh-regions.json` | | |
-| 1907 | الشمالية | Northern | an address | `bh-regions.json` | | |
-| 1908 | الجنوبية | Southern | an address | `bh-regions.json` | | |
-| 1909 | مدينة الكويت | Kuwait City | an address | `kw-cities.json` | | |
-| 1910 | الشامية | Shamiya | an address | `kw-cities.json` | | |
-| 1911 | الدسمة | Dasma | an address | `kw-cities.json` | | |
-| 1912 | كيفان | Kaifan | an address | `kw-cities.json` | | |
-| 1913 | حولي | Hawalli | an address | `kw-cities.json` | | |
-| 1914 | السالمية | Salmiya | an address | `kw-cities.json` | | |
-| 1915 | الجابرية | Jabriya | an address | `kw-cities.json` | | |
-| 1916 | سلوى | Salwa | an address | `kw-cities.json` | | |
-| 1917 | الفروانية | Farwaniya | an address | `kw-cities.json` | | |
-| 1918 | جليب الشيوخ | Jleeb Al-Shuyoukh | an address | `kw-cities.json` | | |
-| 1919 | العارضية | Ardiya | an address | `kw-cities.json` | | |
-| 1920 | خيطان | Khaitan | an address | `kw-cities.json` | | |
-| 1921 | الجهراء | Al Jahra | an address | `kw-cities.json` | | |
-| 1922 | الصليبية | Sulaibiya | an address | `kw-cities.json` | | |
-| 1923 | كبد | Kabd | an address | `kw-cities.json` | | |
-| 1924 | العبدلي | Abdali | an address | `kw-cities.json` | | |
-| 1925 | الأحمدي | Al Ahmadi | an address | `kw-cities.json` | | |
-| 1926 | الفحيحيل | Fahaheel | an address | `kw-cities.json` | | |
-| 1927 | المهبولة | Mahboula | an address | `kw-cities.json` | | |
-| 1928 | المنقف | Mangaf | an address | `kw-cities.json` | | |
-| 1929 | مبارك الكبير | Mubarak Al-Kabeer | an address | `kw-cities.json` | | |
-| 1930 | أبو فطيرة | Abu Fatira | an address | `kw-cities.json` | | |
-| 1931 | القرين | Qurain | an address | `kw-cities.json` | | |
-| 1932 | صباح السالم | Sabah Al Salem | an address | `kw-cities.json` | | |
-| 1933 | العاصمة | Al Asimah | an address | `kw-regions.json` | | |
-| 1934 | حولي | Hawalli | an address | `kw-regions.json` | | |
-| 1935 | الفروانية | Al Farwaniyah | an address | `kw-regions.json` | | |
-| 1936 | الجهراء | Al Jahra | an address | `kw-regions.json` | | |
-| 1937 | الأحمدي | Al Ahmadi | an address | `kw-regions.json` | | |
-| 1938 | مبارك الكبير | Mubarak Al-Kabeer | an address | `kw-regions.json` | | |
-| 1939 | مسقط | Muscat | an address | `om-cities.json` | | |
-| 1940 | مطرح | Mutrah | an address | `om-cities.json` | | |
-| 1941 | بوشر | Bawshar | an address | `om-cities.json` | | |
-| 1942 | السيب | As Seeb | an address | `om-cities.json` | | |
-| 1943 | العامرات | Al Amerat | an address | `om-cities.json` | | |
-| 1944 | قريات | Quriyat | an address | `om-cities.json` | | |
-| 1945 | صلالة | Salalah | an address | `om-cities.json` | | |
-| 1946 | طاقة | Taqah | an address | `om-cities.json` | | |
-| 1947 | مرباط | Mirbat | an address | `om-cities.json` | | |
-| 1948 | ثمريت | Thumrait | an address | `om-cities.json` | | |
-| 1949 | خصب | Khasab | an address | `om-cities.json` | | |
-| 1950 | بخا | Bukha | an address | `om-cities.json` | | |
-| 1951 | دبا | Daba | an address | `om-cities.json` | | |
-| 1952 | البريمي | Al Buraimi | an address | `om-cities.json` | | |
-| 1953 | محضة | Mahda | an address | `om-cities.json` | | |
-| 1954 | السنينة | As Sunaynah | an address | `om-cities.json` | | |
-| 1955 | نزوى | Nizwa | an address | `om-cities.json` | | |
-| 1956 | بهلا | Bahla | an address | `om-cities.json` | | |
-| 1957 | سمائل | Samail | an address | `om-cities.json` | | |
-| 1958 | إزكي | Izki | an address | `om-cities.json` | | |
-| 1959 | منح | Manah | an address | `om-cities.json` | | |
-| 1960 | أدم | Adam | an address | `om-cities.json` | | |
-| 1961 | صحار | Sohar | an address | `om-cities.json` | | |
-| 1962 | شناص | Shinas | an address | `om-cities.json` | | |
-| 1963 | لوى | Liwa | an address | `om-cities.json` | | |
-| 1964 | صحم | Saham | an address | `om-cities.json` | | |
-| 1965 | الخابورة | Al Khaburah | an address | `om-cities.json` | | |
-| 1966 | السويق | As Suwayq | an address | `om-cities.json` | | |
-| 1967 | الرستاق | Ar Rustaq | an address | `om-cities.json` | | |
-| 1968 | العوابي | Al Awabi | an address | `om-cities.json` | | |
-| 1969 | نخل | Nakhal | an address | `om-cities.json` | | |
-| 1970 | وادي المعاول | Wadi Al Maawil | an address | `om-cities.json` | | |
-| 1971 | بركاء | Barka | an address | `om-cities.json` | | |
-| 1972 | المصنعة | Al Musannah | an address | `om-cities.json` | | |
-| 1973 | إبراء | Ibra | an address | `om-cities.json` | | |
-| 1974 | المضيبي | Al Mudhaibi | an address | `om-cities.json` | | |
-| 1975 | بدية | Bidiyah | an address | `om-cities.json` | | |
-| 1976 | وادي بني خالد | Wadi Bani Khalid | an address | `om-cities.json` | | |
-| 1977 | القابل | Al Qabil | an address | `om-cities.json` | | |
-| 1978 | دماء والطائيين | Dima Wa Attaieen | an address | `om-cities.json` | | |
-| 1979 | صور | Sur | an address | `om-cities.json` | | |
-| 1980 | الكامل والوافي | Al Kamil Wal Wafi | an address | `om-cities.json` | | |
-| 1981 | جعلان بني بو حسن | Jaalan Bani Bu Hassan | an address | `om-cities.json` | | |
-| 1982 | جعلان بني بو علي | Jaalan Bani Bu Ali | an address | `om-cities.json` | | |
-| 1983 | مصيرة | Masirah | an address | `om-cities.json` | | |
-| 1984 | عبري | Ibri | an address | `om-cities.json` | | |
-| 1985 | ينقل | Yanqul | an address | `om-cities.json` | | |
-| 1986 | ضنك | Dhank | an address | `om-cities.json` | | |
-| 1987 | هيماء | Haima | an address | `om-cities.json` | | |
-| 1988 | محوت | Mahout | an address | `om-cities.json` | | |
-| 1989 | الدقم | Duqm | an address | `om-cities.json` | | |
-| 1990 | الجازر | Al Jazer | an address | `om-cities.json` | | |
-| 1991 | مسقط | Muscat | an address | `om-regions.json` | | |
-| 1992 | ظفار | Dhofar | an address | `om-regions.json` | | |
-| 1993 | مسندم | Musandam | an address | `om-regions.json` | | |
-| 1994 | البريمي | Al Buraimi | an address | `om-regions.json` | | |
-| 1995 | الداخلية | Ad Dakhiliyah | an address | `om-regions.json` | | |
-| 1996 | شمال الباطنة | Al Batinah North | an address | `om-regions.json` | | |
-| 1997 | جنوب الباطنة | Al Batinah South | an address | `om-regions.json` | | |
-| 1998 | شمال الشرقية | Ash Sharqiyah North | an address | `om-regions.json` | | |
-| 1999 | جنوب الشرقية | Ash Sharqiyah South | an address | `om-regions.json` | | |
-| 2000 | الظاهرة | Adh Dhahirah | an address | `om-regions.json` | | |
-| 2001 | الوسطى | Al Wusta | an address | `om-regions.json` | | |
-| 2002 | الدوحة | Doha | an address | `qa-cities.json` | | |
-| 2003 | الوعب | Al Waab | an address | `qa-cities.json` | | |
-| 2004 | بن محمود | Bin Mahmoud | an address | `qa-cities.json` | | |
-| 2005 | الريان | Al Rayyan | an address | `qa-cities.json` | | |
-| 2006 | معيذر | Muaither | an address | `qa-cities.json` | | |
-| 2007 | الشحانية القديمة | Old Al Rayyan | an address | `qa-cities.json` | | |
-| 2008 | الوكرة | Al Wakrah | an address | `qa-cities.json` | | |
-| 2009 | الوكير | Al Wukair | an address | `qa-cities.json` | | |
-| 2010 | مسيعيد | Mesaieed | an address | `qa-cities.json` | | |
-| 2011 | الخور | Al Khor | an address | `qa-cities.json` | | |
-| 2012 | الذخيرة | Al Dhakhira | an address | `qa-cities.json` | | |
-| 2013 | مدينة الشمال | Madinat Al Shamal | an address | `qa-cities.json` | | |
-| 2014 | أبو ظلوف | Abu Dhalouf | an address | `qa-cities.json` | | |
-| 2015 | الرويس | Al Ruwais | an address | `qa-cities.json` | | |
-| 2016 | الظعاين | Al Daayen | an address | `qa-cities.json` | | |
-| 2017 | لوسيل | Lusail | an address | `qa-cities.json` | | |
-| 2018 | سميسمة | Simaisma | an address | `qa-cities.json` | | |
-| 2019 | أم صلال محمد | Umm Salal Mohammed | an address | `qa-cities.json` | | |
-| 2020 | أم صلال علي | Umm Salal Ali | an address | `qa-cities.json` | | |
-| 2021 | الشحانية | Al Shahaniya | an address | `qa-cities.json` | | |
-| 2022 | دخان | Dukhan | an address | `qa-cities.json` | | |
-| 2023 | الدوحة | Doha | an address | `qa-regions.json` | | |
-| 2024 | الريان | Al Rayyan | an address | `qa-regions.json` | | |
-| 2025 | الوكرة | Al Wakrah | an address | `qa-regions.json` | | |
-| 2026 | الخور والذخيرة | Al Khor | an address | `qa-regions.json` | | |
-| 2027 | الشمال | Al Shamal | an address | `qa-regions.json` | | |
-| 2028 | الظعاين | Al Daayen | an address | `qa-regions.json` | | |
-| 2029 | أم صلال | Umm Salal | an address | `qa-regions.json` | | |
-| 2030 | الشحانية | Al Shahaniya | an address | `qa-regions.json` | | |
+| 1863 | أبوظبي | Abu Dhabi | an address | `ae-cities.json` | | |
+| 1864 | العين | Al Ain | an address | `ae-cities.json` | | |
+| 1865 | مدينة زايد | Madinat Zayed | an address | `ae-cities.json` | | |
+| 1866 | الرويس | Ruwais | an address | `ae-cities.json` | | |
+| 1867 | دبي | Dubai | an address | `ae-cities.json` | | |
+| 1868 | حتا | Hatta | an address | `ae-cities.json` | | |
+| 1869 | الشارقة | Sharjah | an address | `ae-cities.json` | | |
+| 1870 | خورفكان | Khor Fakkan | an address | `ae-cities.json` | | |
+| 1871 | كلباء | Kalba | an address | `ae-cities.json` | | |
+| 1872 | الذيد | Al Dhaid | an address | `ae-cities.json` | | |
+| 1873 | عجمان | Ajman | an address | `ae-cities.json` | | |
+| 1874 | مصفوت | Masfout | an address | `ae-cities.json` | | |
+| 1875 | المنامة | Manama | an address | `ae-cities.json` | | |
+| 1876 | أم القيوين | Umm Al Quwain | an address | `ae-cities.json` | | |
+| 1877 | فلج المعلا | Falaj Al Mualla | an address | `ae-cities.json` | | |
+| 1878 | رأس الخيمة | Ras Al Khaimah | an address | `ae-cities.json` | | |
+| 1879 | الرمس | Al Rams | an address | `ae-cities.json` | | |
+| 1880 | الجزيرة الحمراء | Al Jazirah Al Hamra | an address | `ae-cities.json` | | |
+| 1881 | الفجيرة | Fujairah | an address | `ae-cities.json` | | |
+| 1882 | دبا الفجيرة | Dibba Al Fujairah | an address | `ae-cities.json` | | |
+| 1883 | أبوظبي | Abu Dhabi | an address | `ae-regions.json` | | |
+| 1884 | دبي | Dubai | an address | `ae-regions.json` | | |
+| 1885 | الشارقة | Sharjah | an address | `ae-regions.json` | | |
+| 1886 | عجمان | Ajman | an address | `ae-regions.json` | | |
+| 1887 | أم القيوين | Umm Al Quwain | an address | `ae-regions.json` | | |
+| 1888 | رأس الخيمة | Ras Al Khaimah | an address | `ae-regions.json` | | |
+| 1889 | الفجيرة | Fujairah | an address | `ae-regions.json` | | |
+| 1890 | المنامة | Manama | an address | `bh-cities.json` | | |
+| 1891 | الجفير | Juffair | an address | `bh-cities.json` | | |
+| 1892 | السيف | Seef | an address | `bh-cities.json` | | |
+| 1893 | الحورة | Hoora | an address | `bh-cities.json` | | |
+| 1894 | المحرق | Muharraq | an address | `bh-cities.json` | | |
+| 1895 | عراد | Arad | an address | `bh-cities.json` | | |
+| 1896 | الحد | Hidd | an address | `bh-cities.json` | | |
+| 1897 | البسيتين | Busaiteen | an address | `bh-cities.json` | | |
+| 1898 | مدينة حمد | Hamad Town | an address | `bh-cities.json` | | |
+| 1899 | البديع | Budaiya | an address | `bh-cities.json` | | |
+| 1900 | جدحفص | Jidhafs | an address | `bh-cities.json` | | |
+| 1901 | سار | Saar | an address | `bh-cities.json` | | |
+| 1902 | الرفاع | Riffa | an address | `bh-cities.json` | | |
+| 1903 | مدينة عيسى | Isa Town | an address | `bh-cities.json` | | |
+| 1904 | عوالي | Awali | an address | `bh-cities.json` | | |
+| 1905 | الزلاق | Zallaq | an address | `bh-cities.json` | | |
+| 1906 | العاصمة | Capital | an address | `bh-regions.json` | | |
+| 1907 | المحرق | Muharraq | an address | `bh-regions.json` | | |
+| 1908 | الشمالية | Northern | an address | `bh-regions.json` | | |
+| 1909 | الجنوبية | Southern | an address | `bh-regions.json` | | |
+| 1910 | مدينة الكويت | Kuwait City | an address | `kw-cities.json` | | |
+| 1911 | الشامية | Shamiya | an address | `kw-cities.json` | | |
+| 1912 | الدسمة | Dasma | an address | `kw-cities.json` | | |
+| 1913 | كيفان | Kaifan | an address | `kw-cities.json` | | |
+| 1914 | حولي | Hawalli | an address | `kw-cities.json` | | |
+| 1915 | السالمية | Salmiya | an address | `kw-cities.json` | | |
+| 1916 | الجابرية | Jabriya | an address | `kw-cities.json` | | |
+| 1917 | سلوى | Salwa | an address | `kw-cities.json` | | |
+| 1918 | الفروانية | Farwaniya | an address | `kw-cities.json` | | |
+| 1919 | جليب الشيوخ | Jleeb Al-Shuyoukh | an address | `kw-cities.json` | | |
+| 1920 | العارضية | Ardiya | an address | `kw-cities.json` | | |
+| 1921 | خيطان | Khaitan | an address | `kw-cities.json` | | |
+| 1922 | الجهراء | Al Jahra | an address | `kw-cities.json` | | |
+| 1923 | الصليبية | Sulaibiya | an address | `kw-cities.json` | | |
+| 1924 | كبد | Kabd | an address | `kw-cities.json` | | |
+| 1925 | العبدلي | Abdali | an address | `kw-cities.json` | | |
+| 1926 | الأحمدي | Al Ahmadi | an address | `kw-cities.json` | | |
+| 1927 | الفحيحيل | Fahaheel | an address | `kw-cities.json` | | |
+| 1928 | المهبولة | Mahboula | an address | `kw-cities.json` | | |
+| 1929 | المنقف | Mangaf | an address | `kw-cities.json` | | |
+| 1930 | مبارك الكبير | Mubarak Al-Kabeer | an address | `kw-cities.json` | | |
+| 1931 | أبو فطيرة | Abu Fatira | an address | `kw-cities.json` | | |
+| 1932 | القرين | Qurain | an address | `kw-cities.json` | | |
+| 1933 | صباح السالم | Sabah Al Salem | an address | `kw-cities.json` | | |
+| 1934 | العاصمة | Al Asimah | an address | `kw-regions.json` | | |
+| 1935 | حولي | Hawalli | an address | `kw-regions.json` | | |
+| 1936 | الفروانية | Al Farwaniyah | an address | `kw-regions.json` | | |
+| 1937 | الجهراء | Al Jahra | an address | `kw-regions.json` | | |
+| 1938 | الأحمدي | Al Ahmadi | an address | `kw-regions.json` | | |
+| 1939 | مبارك الكبير | Mubarak Al-Kabeer | an address | `kw-regions.json` | | |
+| 1940 | مسقط | Muscat | an address | `om-cities.json` | | |
+| 1941 | مطرح | Mutrah | an address | `om-cities.json` | | |
+| 1942 | بوشر | Bawshar | an address | `om-cities.json` | | |
+| 1943 | السيب | As Seeb | an address | `om-cities.json` | | |
+| 1944 | العامرات | Al Amerat | an address | `om-cities.json` | | |
+| 1945 | قريات | Quriyat | an address | `om-cities.json` | | |
+| 1946 | صلالة | Salalah | an address | `om-cities.json` | | |
+| 1947 | طاقة | Taqah | an address | `om-cities.json` | | |
+| 1948 | مرباط | Mirbat | an address | `om-cities.json` | | |
+| 1949 | ثمريت | Thumrait | an address | `om-cities.json` | | |
+| 1950 | خصب | Khasab | an address | `om-cities.json` | | |
+| 1951 | بخا | Bukha | an address | `om-cities.json` | | |
+| 1952 | دبا | Daba | an address | `om-cities.json` | | |
+| 1953 | البريمي | Al Buraimi | an address | `om-cities.json` | | |
+| 1954 | محضة | Mahda | an address | `om-cities.json` | | |
+| 1955 | السنينة | As Sunaynah | an address | `om-cities.json` | | |
+| 1956 | نزوى | Nizwa | an address | `om-cities.json` | | |
+| 1957 | بهلا | Bahla | an address | `om-cities.json` | | |
+| 1958 | سمائل | Samail | an address | `om-cities.json` | | |
+| 1959 | إزكي | Izki | an address | `om-cities.json` | | |
+| 1960 | منح | Manah | an address | `om-cities.json` | | |
+| 1961 | أدم | Adam | an address | `om-cities.json` | | |
+| 1962 | صحار | Sohar | an address | `om-cities.json` | | |
+| 1963 | شناص | Shinas | an address | `om-cities.json` | | |
+| 1964 | لوى | Liwa | an address | `om-cities.json` | | |
+| 1965 | صحم | Saham | an address | `om-cities.json` | | |
+| 1966 | الخابورة | Al Khaburah | an address | `om-cities.json` | | |
+| 1967 | السويق | As Suwayq | an address | `om-cities.json` | | |
+| 1968 | الرستاق | Ar Rustaq | an address | `om-cities.json` | | |
+| 1969 | العوابي | Al Awabi | an address | `om-cities.json` | | |
+| 1970 | نخل | Nakhal | an address | `om-cities.json` | | |
+| 1971 | وادي المعاول | Wadi Al Maawil | an address | `om-cities.json` | | |
+| 1972 | بركاء | Barka | an address | `om-cities.json` | | |
+| 1973 | المصنعة | Al Musannah | an address | `om-cities.json` | | |
+| 1974 | إبراء | Ibra | an address | `om-cities.json` | | |
+| 1975 | المضيبي | Al Mudhaibi | an address | `om-cities.json` | | |
+| 1976 | بدية | Bidiyah | an address | `om-cities.json` | | |
+| 1977 | وادي بني خالد | Wadi Bani Khalid | an address | `om-cities.json` | | |
+| 1978 | القابل | Al Qabil | an address | `om-cities.json` | | |
+| 1979 | دماء والطائيين | Dima Wa Attaieen | an address | `om-cities.json` | | |
+| 1980 | صور | Sur | an address | `om-cities.json` | | |
+| 1981 | الكامل والوافي | Al Kamil Wal Wafi | an address | `om-cities.json` | | |
+| 1982 | جعلان بني بو حسن | Jaalan Bani Bu Hassan | an address | `om-cities.json` | | |
+| 1983 | جعلان بني بو علي | Jaalan Bani Bu Ali | an address | `om-cities.json` | | |
+| 1984 | مصيرة | Masirah | an address | `om-cities.json` | | |
+| 1985 | عبري | Ibri | an address | `om-cities.json` | | |
+| 1986 | ينقل | Yanqul | an address | `om-cities.json` | | |
+| 1987 | ضنك | Dhank | an address | `om-cities.json` | | |
+| 1988 | هيماء | Haima | an address | `om-cities.json` | | |
+| 1989 | محوت | Mahout | an address | `om-cities.json` | | |
+| 1990 | الدقم | Duqm | an address | `om-cities.json` | | |
+| 1991 | الجازر | Al Jazer | an address | `om-cities.json` | | |
+| 1992 | مسقط | Muscat | an address | `om-regions.json` | | |
+| 1993 | ظفار | Dhofar | an address | `om-regions.json` | | |
+| 1994 | مسندم | Musandam | an address | `om-regions.json` | | |
+| 1995 | البريمي | Al Buraimi | an address | `om-regions.json` | | |
+| 1996 | الداخلية | Ad Dakhiliyah | an address | `om-regions.json` | | |
+| 1997 | شمال الباطنة | Al Batinah North | an address | `om-regions.json` | | |
+| 1998 | جنوب الباطنة | Al Batinah South | an address | `om-regions.json` | | |
+| 1999 | شمال الشرقية | Ash Sharqiyah North | an address | `om-regions.json` | | |
+| 2000 | جنوب الشرقية | Ash Sharqiyah South | an address | `om-regions.json` | | |
+| 2001 | الظاهرة | Adh Dhahirah | an address | `om-regions.json` | | |
+| 2002 | الوسطى | Al Wusta | an address | `om-regions.json` | | |
+| 2003 | الدوحة | Doha | an address | `qa-cities.json` | | |
+| 2004 | الوعب | Al Waab | an address | `qa-cities.json` | | |
+| 2005 | بن محمود | Bin Mahmoud | an address | `qa-cities.json` | | |
+| 2006 | الريان | Al Rayyan | an address | `qa-cities.json` | | |
+| 2007 | معيذر | Muaither | an address | `qa-cities.json` | | |
+| 2008 | الشحانية القديمة | Old Al Rayyan | an address | `qa-cities.json` | | |
+| 2009 | الوكرة | Al Wakrah | an address | `qa-cities.json` | | |
+| 2010 | الوكير | Al Wukair | an address | `qa-cities.json` | | |
+| 2011 | مسيعيد | Mesaieed | an address | `qa-cities.json` | | |
+| 2012 | الخور | Al Khor | an address | `qa-cities.json` | | |
+| 2013 | الذخيرة | Al Dhakhira | an address | `qa-cities.json` | | |
+| 2014 | مدينة الشمال | Madinat Al Shamal | an address | `qa-cities.json` | | |
+| 2015 | أبو ظلوف | Abu Dhalouf | an address | `qa-cities.json` | | |
+| 2016 | الرويس | Al Ruwais | an address | `qa-cities.json` | | |
+| 2017 | الظعاين | Al Daayen | an address | `qa-cities.json` | | |
+| 2018 | لوسيل | Lusail | an address | `qa-cities.json` | | |
+| 2019 | سميسمة | Simaisma | an address | `qa-cities.json` | | |
+| 2020 | أم صلال محمد | Umm Salal Mohammed | an address | `qa-cities.json` | | |
+| 2021 | أم صلال علي | Umm Salal Ali | an address | `qa-cities.json` | | |
+| 2022 | الشحانية | Al Shahaniya | an address | `qa-cities.json` | | |
+| 2023 | دخان | Dukhan | an address | `qa-cities.json` | | |
+| 2024 | الدوحة | Doha | an address | `qa-regions.json` | | |
+| 2025 | الريان | Al Rayyan | an address | `qa-regions.json` | | |
+| 2026 | الوكرة | Al Wakrah | an address | `qa-regions.json` | | |
+| 2027 | الخور والذخيرة | Al Khor | an address | `qa-regions.json` | | |
+| 2028 | الشمال | Al Shamal | an address | `qa-regions.json` | | |
+| 2029 | الظعاين | Al Daayen | an address | `qa-regions.json` | | |
+| 2030 | أم صلال | Umm Salal | an address | `qa-regions.json` | | |
+| 2031 | الشحانية | Al Shahaniya | an address | `qa-regions.json` | | |
 
 ## Who read it
 

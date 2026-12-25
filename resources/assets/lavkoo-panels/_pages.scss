@@ -155,3 +155,94 @@
 .k-table__actions .k-btn { color: var(--p-muted); width: 36px; height: 36px; }
 .k-table__actions .k-btn:hover { background: var(--p-tint); color: var(--p-text); text-decoration: none; }
 @media (max-width: 767px) { .k-table__actions .k-btn { width: 44px; height: 44px; } .k-view__toolbar-grow { flex-basis: 100%; } }
+
+// ---- one order: how far it came, what is in it, who it is for
+.k-page-head__group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.k-page-head__group .btn-circle { width: 40px; height: 40px; padding: 0; display: inline-grid; place-items: center; border-radius: 50%; }
+.k-stages { @include sheet; list-style: none; margin: 0; padding: 12px 16px; display: flex; gap: 6px; }
+.k-stages__stage { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 4px 8px; border-radius: 999px; color: var(--p-muted); background: var(--p-surface-3); font-size: 13.5px; font-weight: 600; text-align: center; line-height: 1.3; }
+.k-stages__stage.is-done { background: var(--p-tint); color: var(--p-link); }
+.k-stages__stage.is-now { background: var(--p-primary); color: var(--p-on-primary); }
+.k-stages__stage.is-left { background: var(--p-bad-soft); color: var(--p-bad); }
+@media (max-width: 575px) { .k-stages { display: grid; grid-template-columns: 1fr 1fr; .k-stages__stage:last-child:nth-child(odd) { grid-column: 1 / -1; } } }
+.k-order__people { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; align-items: start; > .card { margin: 0; height: 100%; } > .card:empty { display: none; } }
+.k-order__people table :is(tr, td) { background: none; }
+.k-stages > li { margin: 0; }
+#printableArea > [class*="col-"].flex-column > .card { flex: 0 0 auto; }
+
+// ---- a long form: its parts at the side, or in one line above it where there is no side
+.v2-main > .content:has(> .k-editor), .v2-main:has(.k-editor) { container-type: inline-size; }
+.k-editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; > form { min-width: 0; } }
+.k-contents { position: sticky; top: 0; z-index: 5; padding: 8px; border: 1px solid var(--p-line); border-radius: 999px; background: var(--p-surface); overflow-x: auto; scrollbar-width: none; &[hidden] { display: none; } }
+.k-contents__title { display: none; }
+.k-contents ol.k-contents__list { margin: 0; }
+.k-contents__list { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; li { margin: 0; } a { display: flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; color: var(--p-text-2); font-size: 13.5px; font-weight: 500; white-space: nowrap; text-decoration: none; } a:hover { background: var(--p-surface-3); } a[aria-current] { background: var(--p-tint); color: var(--p-link); font-weight: 600; } }
+@media (max-width: 767px) { .k-contents__list a { min-height: 44px; } }
+@container (min-width: 980px) {
+  .k-editor:has(> .k-contents:not([hidden])) { grid-template-columns: minmax(0, 1fr) 210px; }
+  .k-editor > .k-contents { grid-column: 2; grid-row: 1; padding: 14px 10px; border-radius: var(--p-r); }
+  .k-contents__title { display: block; padding: 0 12px 8px; font-weight: 700; color: var(--p-text); }
+  .k-contents__list { flex-direction: column; a { white-space: normal; line-height: 1.35; padding: 6px 12px; } }
+}
+
+// ---- the till: the shelf and the bill, each as tall as the window
+.k-till { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.k-till__shelf > .card { padding: 14px; height: 100%; position: relative; }
+.k-till__find { display: flex; gap: 10px; margin: 12px 0 8px; > .flex-grow-1 { min-width: 0; } }
+.k-till #items { padding: 0 !important; flex: 1; min-height: 0; }
+.k-till .pos-item-wrap { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 12px; padding: 4px 4px 16px; max-block-size: none; max-height: none; grid-auto-rows: max-content; align-content: start; scrollbar-width: thin; scrollbar-color: var(--p-line-strong) transparent; }
+.k-till .pos-product-item { border-radius: 14px !important; border: 1px solid var(--p-line); background: var(--p-surface); overflow: hidden; }
+.k-till .pos-product-item:hover { border-color: var(--p-accent); }
+.k-till .pos-product-item_thumb { height: auto; aspect-ratio: 1.15; img { object-fit: cover; } }
+.k-till .pos-product-item_content { text-align: start; padding: 10px 12px 12px; justify-content: flex-start; gap: 2px; }
+.k-till .pos-product-item_title { color: var(--p-text); margin: 0; font-size: 13.5px; }
+.k-till .pos-product-item_price { color: var(--p-text); font-size: 15px; margin-top: auto; }
+// How many are left stands on the picture and does not wait for a mouse.
+.k-till .pos-product-item_hover-content { opacity: 1; visibility: visible; inset: auto; inset-block-end: 6px; inset-inline-start: 6px; inline-size: auto; block-size: auto; padding: 2px 9px; border-radius: 999px; background: rgb(5 53 34 / .82);
+  .text-center { display: flex; align-items: baseline; gap: 5px; } :is(h2, h4) { margin: 0 !important; font-size: 12px !important; font-weight: 600; line-height: 1.6; color: #f7f4ea !important; }
+}
+.k-till .bottom-absolute-buttons { position: static; box-shadow: none; border-top: 1px solid var(--p-line); padding: 10px 0 0; background: none; border-radius: 0; }
+.k-till__bill > .card { padding: 0; }
+.k-till__bill dl { margin: 0; }
+.k-till__bill .bottom-absolute-buttons { position: sticky; bottom: 0; z-index: 2; background: var(--p-surface); padding: 12px 0; }
+@media (min-width: 992px) {
+  .k-till { grid-template-columns: minmax(0, 1fr) minmax(350px, 400px); height: calc(100dvh - var(--p-under-bar) - 24px); min-height: 560px; }
+  .k-till > div, .k-till__bill > .card { min-height: 0; max-height: 100%; height: 100%; }
+  .k-till__shelf > .card { min-height: 0; }
+  .k-till #items { display: flex; .pos-item-wrap { flex: 1; } }
+}
+@media (min-width: 992px) { body.v2-active:has(.k-till) :is(.alert--container, .alert--message-2) { inset-inline-end: 440px !important; } [dir="rtl"] body.v2-active:has(.k-till) .alert--container { left: 440px; } }
+
+// ---- a report: what was asked, its figures in one row, how they moved and what they are made of, then the lines
+.k-report-filter { margin-bottom: 16px;
+  > .card-body { padding: 14px 16px; }
+  form > h3, form > h4, .card-body > h3, .card-body > h4 { font-size: 13px; font-weight: 600; color: var(--p-muted); margin-bottom: 10px !important; }
+  &.k-report-filter .bg-section.bg-section { background: none !important; padding: 0 !important; margin: 0 0 12px !important; }
+  label { font-size: 13px; }
+  .btn { width: auto; min-width: 110px; }
+}
+.k-report { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 16px; .card { margin: 0; box-shadow: none; } }
+.k-report__figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 16px;
+  > .card { padding: 16px 18px; justify-content: space-between; }
+  > .card img:not(.info-img):not([src*="info-circle"]) { display: none; }
+  .info, .d-flex > .info { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 4px; padding: 0; margin: 0; }
+  :is(.subtitle, .info > :is(h2, h3, h4):first-child) { font-size: 24px !important; font-weight: 700; line-height: 1.2; margin: 0; color: var(--p-text) !important; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .subtext { font-size: 13.5px !important; font-weight: 500; margin: 0; color: var(--p-muted) !important; }
+  .coupon__discount { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--p-line); justify-content: flex-start !important; gap: 8px 22px !important; text-align: start !important;
+    > div { text-align: start !important; font-size: 13px; color: var(--p-muted); }
+    strong { font-size: 15px; font-variant-numeric: tabular-nums; }
+  }
+}
+.k-report__chart, .k-report__shares { min-width: 0; }
+.k-report__chart > .card { border: 1px solid var(--p-line); }
+@media (min-width: 1200px) { .k-report { grid-template-columns: minmax(0, 1fr) 340px; &:not(:has(> .k-report__shares)) { grid-template-columns: minmax(0, 1fr); } } .k-report__figures { grid-column: 1 / -1; } }
+.v2-main .pie-chart { max-width: none; width: 100%; > .total--orders { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; transform: none; pointer-events: none; h3 { font-size: 18px; margin: 0 0 2px; color: var(--p-text) !important; } span { font-size: 12.5px; color: var(--p-muted); } } }
+.v2-main .apex-legends { display: grid; gap: 8px; padding: 14px 18px 4px; margin: 0; justify-content: stretch;
+  > div { display: flex; align-items: baseline; gap: 9px; margin: 0 !important; padding: 0; width: auto; font-size: 13px; color: var(--p-text-2); span { color: inherit !important; } }
+  > div[data-k-slice]::before { content: ""; flex: none; position: static; width: 9px; height: 9px; border-radius: 50%; transform: none; }
+  @for $n from 1 through 5 { > div[data-k-slice="#{$n}"]::before { background: var(--p-chart-#{$n}) !important; } }
+}
+.k-report__shares .earning-statistics-content img { width: 44px; }
+[data-k-theme="dark"] .v2-main img[src*="info-circle"] { filter: invert(1) opacity(.7); }
+// The old stylesheet of the vendor panel paints the first three parts itself.
+@for $n from 1 through 6 { .apexcharts-pie-area.apexcharts-donut-slice-#{$n - 1} { fill: var(--p-chart-#{$n}) !important; } }

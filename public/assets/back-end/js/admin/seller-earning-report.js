@@ -34,45 +34,17 @@ $("#date_type").change(function () {
 
 
 // Dognut Pie Chart
-var options = {
+var chart = lavkooPanels.donut(document.querySelector("#dognut-pie"), {
     series: [
         $('#withdrawable_balance').data('text'),
         $('#pending_withdraw').data('text'),
         $('#already_withdrawn').data('text')
     ],
-
-    chart: {
-        width: 320,
-        type: 'donut',
-    },
     labels: [
         $('#withdrawable_balance_text').data('text') + " " + $('#currency_symbol').data('text') + " " + $('#withdrawable_balance_format').data('text') + " ",
         $('#pending_withdraw_text').data('text') + " " + $('#currency_symbol').data('text') + " " + $('#pending_withdraw_format').data('text') + " ",
         $('#already_withdrawn_text').data('text') + " " + $('#currency_symbol').data('text') + " " + $('#already_withdrawn_format').data('text') + " ",
     ],
-    dataLabels: {
-        enabled: false,
-        style: {
-            colors: ['#004188', '#004188', '#004188']
-        }
-    },
-    responsive: [{
-        breakpoint: 1650,
-        options: {
-            chart: {
-                width: 260
-            },
-        }
-    }],
-    colors: ['#004188', '#0177CD', '#0177CD'],
-    fill: {
-        colors: ['#004188', '#A2CEEE', '#0177CD']
-    },
-    legend: {
-        show: false
-    },
-};
-
-var chart = new ApexCharts(document.querySelector("#dognut-pie"), options);
+});
 chart.render();
 

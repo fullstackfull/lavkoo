@@ -21,7 +21,20 @@
         legend: { position: 'top', horizontalAlign: document.documentElement.dir === 'rtl' ? 'right' : 'left', offsetX: -4, markers: { width: 10, height: 10, radius: 5 } },
     });
 
-    window.lavkooPanels = { token, chartColours, lineChart };
+    // Parts of a whole. The legend beside it is written by the page: its nth line wears the nth colour.
+    const donut = (element, { series, labels }) => new ApexCharts(element, {
+        series,
+        labels,
+        chart: { type: 'donut', height: 236, width: '100%' },
+        colors: chartColours(),
+        fill: { type: 'solid' },
+        stroke: { width: 2, colors: [token('--p-surface')] },
+        dataLabels: { enabled: false },
+        plotOptions: { pie: { donut: { size: '76%' } } },
+        legend: { show: false },
+    });
+
+    window.lavkooPanels = { token, chartColours, lineChart, donut };
     window.Apex = {
         colors: chartColours(),
         chart: {
@@ -110,6 +123,55 @@
         });
     };
 
+    // The parts of a long form, read from its own headings: a part that is hidden for this kind of product is not offered.
+    const HEADINGS = ':scope .card :is(h2, h3, h4)';
+    const listContents = () => {
+        document.querySelectorAll('[data-k-contents]').forEach((contents) => {
+            const form = document.getElementById(contents.dataset.kContents);
+            const list = contents.querySelector('.k-contents__list');
+            const parts = new Map();
+            form?.querySelectorAll(HEADINGS).forEach((heading) => {
+                const part = heading.closest('.card');
+                const outermost = part.parentElement.closest('.card') === null;
+                if (outermost && !parts.has(part) && part.offsetParent !== null && !heading.closest('.modal, .offcanvas')) parts.set(part, heading.textContent.trim());
+            });
+            const names = [...parts.values()].join('|');
+            if (list.dataset.names === names) return;
+            list.dataset.names = names;
+            list.replaceChildren(...[...parts].map(([part, name], index) => {
+                part.id ||= `k-part-${index + 1}`;
+                const link = document.createElement('a');
+                link.href = `#${part.id}`;
+                link.textContent = name;
+                link.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    part.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+                    part.querySelector('input:not([type=hidden]), select, textarea')?.focus({ preventScroll: true });
+                });
+                const item = document.createElement('li');
+                item.append(link);
+                return item;
+            }));
+            contents.hidden = parts.size < 3;
+            const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                list.querySelectorAll('a').forEach((link) => link.toggleAttribute('aria-current', link.hash === `#${entry.target.id}`));
+            }), { root: document.querySelector('.v2-main'), rootMargin: '-15% 0px -70% 0px' });
+            parts.forEach((name, part) => seen.observe(part));
+            if (!form.dataset.kWatched) {
+                form.dataset.kWatched = '1';
+                form.addEventListener('change', () => setTimeout(listContents, 450));
+            }
+        });
+    };
+
+    const pageIsReady = () => {
+        keepHeadsOfLongTables();
+        listContents();
+        // The scripts of the page hide what does not belong to this kind of product a moment later.
+        setTimeout(listContents, 700);
+    };
+
     // The switch of the vendor panel darkens the shell alone; the page is made to follow it.
     const followTheShell = (shell) => new MutationObserver(() => {
         const theme = shell.classList.contains('v2-theme-dark') ? 'dark' : 'light';
@@ -163,7 +225,8 @@
                 }
             }, true);
         }
-        keepHeadsOfLongTables();
+        pageIsReady();
+        document.addEventListener('v2:page-loaded', pageIsReady);
         window.addEventListener('resize', keepHeadsOfLongTables, { passive: true });
     };
 

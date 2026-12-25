@@ -5,10 +5,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2">
-                <img width="20" src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/brand.png') }}" alt="">
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2">
                 {{ translate('brand_Setup') }}
-            </h2>
+            </h1>
         </div>
 
         <div class="row mt-20">

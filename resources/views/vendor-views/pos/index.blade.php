@@ -7,10 +7,27 @@
 @endpush
 @section('content')
     <div class="content container-fluid">
-        <div class="row g-2">
-            <div class="col-lg-7 mb-4 mb-lg-0">
+        <div class="k-till">
+            <div class="k-till__shelf">
                 <div class="card card-body">
-                    <div class="d-flex flex-wrap justify-content-end gap-3 mb-4">
+                    <div class="position-relative nav--tab-wrapper">
+                        <ul class="nav nav-pills nav--tab lang_tab gap-3" id="pills-tab" role="tablist">
+                            <li class="nav-item p-0" role="presentation">
+                                <a class="nav-link {{ $productType != 'digital' ? 'active' : '' }}"
+                                   href="{{ url()->current() }}?product_type=physical">
+                                    {{ translate('Physical_Products') }}
+                                </a>
+                            </li>
+
+                            <li class="nav-item p-0" role="presentation">
+                                <a class="nav-link {{ $productType == 'digital' ? 'active' : '' }}"
+                                   href="{{ url()->current() }}?product_type=digital">
+                                    {{ translate('Digital_Products') }}
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="k-till__find">
                         <div class="flex-grow-1">
                             <form action="{{ route('vendor.pos.index') }}" method="get">
                                 @if(request()->query('product_type') && request()->query('product_type') == 'digital')
@@ -57,23 +74,6 @@
                         </div>
 
                     </div>
-                    <div class="position-relative nav--tab-wrapper mb-3">
-                        <ul class="nav nav-pills nav--tab lang_tab gap-3" id="pills-tab" role="tablist">
-                            <li class="nav-item p-0" role="presentation">
-                                <a class="nav-link {{ $productType != 'digital' ? 'active' : '' }}"
-                                   href="{{ url()->current() }}?product_type=physical">
-                                    {{ translate('Physical_Products') }}
-                                </a>
-                            </li>
-
-                            <li class="nav-item p-0" role="presentation">
-                                <a class="nav-link {{ $productType == 'digital' ? 'active' : '' }}"
-                                   href="{{ url()->current() }}?product_type=digital">
-                                    {{ translate('Digital_Products') }}
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
                     <div class="card-body pt-2 pb-80 px-2 overflow-hidden" id="items">
                         @if(count($products) > 0)
                             <div class="pos-item-wrap max-h-100vh-350px">
@@ -100,7 +100,7 @@
                 </div>
             </div>
 
-            <div class="col-lg-5">
+            <div class="k-till__bill">
                 <div class="card billing-section-wrap overflow-hidden">
                      <div class="card-header border-0 bg-section2 p-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
                         <h3 class="px-3 m-0">{{ translate('Billing_Section') }}</h3>

@@ -12543,4 +12543,5 @@ return [
 	'needs_your_attention' => 'Needs your attention',
 	'nothing_is_waiting_for_you_in_this_period' => 'Nothing is waiting for you in this period',
 	'vendor_products' => 'Vendor products',
+	'on_this_page' => 'On this page',
 ];

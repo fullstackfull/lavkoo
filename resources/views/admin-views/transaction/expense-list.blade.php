@@ -4,15 +4,14 @@
 @section('content')
     <div class="content container-fluid ">
         <div class="mb-4">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img width="20" src="{{dynamicAsset(path: 'public/assets/back-end/img/order_report.png') }}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('transaction_report') }}
-            </h2>
+            </h1>
         </div>
 
         @include('admin-views.report.transaction-report-inline-menu')
 
-        <div class="card mb-3">
+        <div class="card k-report-filter">
             <div class="card-body">
                 <form action="#" id="form-data" method="GET">
                     <h3 class="mb-3">{{ translate('filter_Data') }}</h3>
@@ -59,8 +58,8 @@
             </div>
         </div>
 
-        <div class="d-flex flex-wrap gap-3 mb-3">
-            <div class="d-flex flex-column gap-3 flex-grow-1 expense--content">
+        <div class="k-report">
+            <div class="k-report__figures">
                 <div class="card card-body">
                     <div class="d-flex align-items-center gap-3">
                         <img width="35" src="{{dynamicAsset(path: 'public/assets/back-end/img/expense.svg') }}" alt="">
@@ -129,7 +128,7 @@
                 @php($amountArray[] = usdToDefaultCurrency(amount: $amount))
             @endforeach
 
-            <div class="center-chart-area flex-grow-1">
+            <div class="k-report__chart">
                 @include('layouts.admin.partials._apexcharts',[
                     'title' => 'expense_Statistics',
                     'statisticsValue' => $amountArray,

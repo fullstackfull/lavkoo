@@ -31,6 +31,8 @@
             </a>
         </div>
 
+        <div class="k-editor">
+        <x-k.contents of="product_form" />
         <form class="product-form text-start form-advance-validation form-advance-file-validation" action="{{ route('vendor.products.add') }}"
               method="POST" enctype="multipart/form-data" id="product_form" novalidate="novalidate">
             @csrf
@@ -59,6 +61,7 @@
                 </div>
             </div>
         </form>
+        </div>
 
         @if(getActiveAIProviderConfigCache())
         <div class="floating-ai-button">

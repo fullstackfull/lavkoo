@@ -7,10 +7,9 @@
 @section('content')
     <div class="content container-fluid">
 
-        <h2 class="h1 text-capitalize d-flex align-items-center gap-2 mb-3">
-            <img width="20" src="{{dynamicAsset(path: 'public/assets/back-end/img/refund-request-list.png')}}" alt="">
+        <h1 class="h1 text-capitalize d-flex align-items-center gap-2 mb-3">
             {{translate('refund_request_list')}}
-        </h2>
+        </h1>
 
         @php($refundStatus = request('status'))
         <x-k.data-view :title="translate('refund_requests')" :count="$refundList->total()"

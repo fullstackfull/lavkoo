@@ -170,7 +170,7 @@ body.v2-active input[type="range"] { accent-color: var(--p-primary); }
 #{$page} :is(.nav-tabs, .nav--tabs) .nav-link:hover { color: var(--p-text); }
 #{$page} :is(.nav-tabs, .nav--tabs) .nav-link.active { color: var(--p-text); border-bottom-color: var(--p-accent); background: none; }
 #{$page} .nav-pills { gap: 6px; }
-#{$page} .nav-pills .nav-link { border-radius: 999px; color: var(--p-text-2); font-weight: 600; background: var(--p-surface-3); }
+#{$page} .nav-pills .nav-link { min-height: 36px; padding: 6px 16px; border-radius: 999px; color: var(--p-text-2); font-weight: 600; background: var(--p-surface-3); }
 #{$page} .nav-pills .nav-link.active { background: var(--p-primary); color: var(--p-on-primary); }
 body.v2-active .dropdown-menu:not(.v2-dropdown-menu) { background: var(--p-surface); border: 1px solid var(--p-line); border-radius: 14px; box-shadow: var(--p-float); padding: 6px; }
 body.v2-active .dropdown-menu .dropdown-item { border-radius: 9px; padding: 9px 12px; color: var(--p-text-2); font-size: 14px; }
@@ -193,7 +193,11 @@ body.v2-active .swal2-styled.swal2-confirm { background-color: var(--p-primary) 
 body.v2-active .swal2-styled.swal2-cancel { background-color: var(--p-surface-3) !important; color: var(--p-text) !important; border-radius: 999px; }
 body.v2-active .tooltip-inner { background: var(--p-forest); color: var(--p-forest-text); border-radius: 10px; font-size: 12.5px; }
 body.v2-active .toast { border-radius: 14px; }
-body.v2-active .action-btn-wrapper.fixed { background: var(--p-glass); -webkit-backdrop-filter: blur(var(--p-blur)); backdrop-filter: blur(var(--p-blur)); border-top: 1px solid var(--p-line); box-shadow: none; }
+body.v2-active .action-btn-wrapper { background: none !important; }
+body.v2-active .fixed-bottom:has(> .action-btn-wrapper), body.v2-active .action-btn-wrapper-container.fixed { left: auto; right: auto; inset-inline-end: 28px; bottom: 20px; width: max-content; }
+body.v2-active .action-btn-wrapper.fixed { padding: 8px; border-radius: 999px; border: 1px solid var(--p-glass-edge); background: var(--p-glass) !important; -webkit-backdrop-filter: blur(var(--p-blur)); backdrop-filter: blur(var(--p-blur)); box-shadow: var(--p-float); }
+body.v2-active:has(.action-btn-wrapper.fixed) :is(.alert--container, .alert--message-2) { bottom: 92px; }
+@media (max-width: 767px) { body.v2-active .fixed-bottom:has(> .action-btn-wrapper), body.v2-active .action-btn-wrapper-container.fixed { inset-inline: 12px; bottom: 12px; width: auto; } }
 
 // ---- charts
 .apexcharts-canvas { font-family: var(--p-font) !important; }
@@ -212,3 +216,16 @@ body.v2-active .action-btn-wrapper.fixed { background: var(--p-glass); -webkit-b
 }
 @media (prefers-reduced-motion: reduce) { body.v2-active, body.v2-active *, body.v2-active *::before, body.v2-active *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
 @media print { .app-v2 > :is(.v2-rail, .v2-ctxpanel, .v2-header) { display: none !important; } body.v2-active { background: #fff; } }
+
+// Small dark pictures before a title are drawn in the ink of the text when the page is dark.
+:root[data-k-theme="dark"] #{$page} :is(h1, h2, h3, h4, h5, h6) > img[src*=".png"]:not([class*="avatar"]) { filter: brightness(0) invert(.86); }
+#{$page} .bg-primary-light { background: var(--p-tint) !important; color: var(--p-link) !important; }
+
+// A choice whose circle is hidden is still reached by the keyboard.
+.option-buttons { li { position: relative; margin: 0; }
+  input[type="radio"][hidden] { display: block; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+  label.btn { border-radius: 999px !important; min-height: 38px; background: var(--p-surface) !important; color: var(--p-text-2) !important; border-color: var(--p-line-strong) !important; }
+  input[type="radio"]:checked + label.btn { background: var(--p-primary) !important; border-color: var(--p-primary) !important; color: var(--p-on-primary) !important; }
+  input[type="radio"]:focus-visible + label.btn { outline: 2px solid var(--p-accent); outline-offset: 2px; }
+}
+.outline-wrapper { background: none; padding: 0; &.outline-animating { padding: 2px; } }

@@ -3687,4 +3687,5 @@ return [
 	'needs_your_attention' => 'يحتاج إلى متابعتك',
 	'nothing_is_waiting_for_you_in_this_period' => 'لا شيء بانتظارك في هذه الفترة',
 	'vendor_products' => 'منتجات البائعين',
+	'on_this_page' => 'في هذه الصفحة',
 ];

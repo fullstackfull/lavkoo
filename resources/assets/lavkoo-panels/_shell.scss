@@ -216,7 +216,7 @@ body.v2-active {
 .app-v2 > .v2-header :is(.v2-crumbs) { font-size: 13px; }
 .app-v2 > .v2-header .v2-crumbs a { color: var(--p-muted); }
 .app-v2 > .v2-header .v2-crumbs a:hover { color: var(--p-text); text-decoration: underline; text-underline-offset: 3px; }
-.app-v2 > .v2-header .v2-search-btn { border-radius: 999px; background: var(--p-surface); border-color: var(--p-line); color: var(--p-muted); height: 40px; width: clamp(180px, 20vw, 320px); }
+.app-v2 > .v2-header .v2-search-btn { border-radius: 999px; background: var(--p-surface); border-color: var(--p-line); color: var(--p-muted); height: 40px; width: clamp(170px, 16vw, 300px); }
 .app-v2 > .v2-header .v2-icon-btn { width: 40px; height: 40px; border-radius: 12px; color: var(--p-text-2); }
 .app-v2 > .v2-header .v2-icon-btn:hover, .app-v2 > .v2-header .v2-sidebar-toggle:hover { background: var(--p-surface-3); color: var(--p-text); }
 .app-v2 > .v2-header .v2-badge-dot { background: var(--p-bad); color: var(--p-surface); box-shadow: 0 0 0 2px var(--p-glass-solid); }
@@ -299,6 +299,7 @@ body.v2-active :is(.alert--message-2, .alert--message-3) {
   a:not(.btn) { color: var(--p-link) !important; }
   .close, .btn { color: var(--p-muted) !important; opacity: 1; }
 }
+body.v2-active .alert--message-2:is(.product-limited-stock-alert, .product-restock-stock-alert):not(.active) { visibility: hidden; }
 [dir="rtl"] .alert--message-2:not(.active) { transform: translateX(calc(-100% - 40px)); }
 .alert--container { top: auto; bottom: 20px; right: auto; left: auto; inset-inline-end: 20px; }
 [dir="rtl"] .alert--container { left: 20px; right: auto; }

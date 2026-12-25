@@ -5,15 +5,14 @@
 @section('content')
     <div class="content container-fluid">
         <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
-            <h2 class="h1 mb-1 text-capitalize d-flex align-items-center gap-2 flex-wrap">
-                <img width="20" src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/banner.png') }}" alt="">
+            <h1 class="h1 mb-1 text-capitalize d-flex align-items-center gap-2 flex-wrap">
                 {{ translate('banner_Setup') }}
                 <small>
                     <strong class="text-primary text-capitalize">
                         ({{ str_replace("_", " ", theme_root_path()) }})
                     </strong>
                 </small>
-            </h2>
+            </h1>
         </div>
 
         <div class="row pb-4 d--none text-start" id="main-banner">

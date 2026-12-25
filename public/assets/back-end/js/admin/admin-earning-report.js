@@ -35,46 +35,18 @@ $("#date_type").change(function () {
 
 
 // Dognut Pie Chart
-var options = {
+var chart = lavkooPanels.donut(document.querySelector("#dognut-pie"), {
     series: [
         $('#cash_payment').data('text'),
         $('#digital_payment').data('text'),
         $('#wallet_payment').data('text'),
         $('#offline_payment').data('text')
         ],
-
-        chart: {
-            width: 320,
-                type: 'donut',
-        },
-        labels: [
+    labels: [
             $('#cash_payment_text').data('text') + " " + $('#currency_symbol').data('text') + " " + $('#cash_payment_format').data('text') + " ",
             $('#digital_payment_text').data('text') + " " + $('#currency_symbol').data('text') + " " + $('#digital_payment_format').data('text') + " ",
             $('#wallet_payment_text').data('text') + " " + $('#currency_symbol').data('text') + " " + $('#wallet_payment_format').data('text') + " ",
             $('#offline_payment_text').data('text') + " " + $('#currency_symbol').data('text') + " " + $('#offline_payment_format').data('text') + " ",
         ],
-            dataLabels: {
-            enabled: false,
-                style: {
-                colors: ['#004188', '#004188', '#004188', '#7b94a4']
-            }
-        },
-        responsive: [{
-            breakpoint: 1650,
-            options: {
-                chart: {
-                    width: 260
-                },
-            }
-        }],
-            colors: ['#004188', '#0177CD', '#0177CD', '#7b94a4'],
-            fill: {
-            colors: ['#004188', '#A2CEEE', '#0177CD', '#7b94a4']
-        },
-        legend: {
-            show: false
-        },
-};
-
-var chart = new ApexCharts(document.querySelector("#dognut-pie"), options);
+});
 chart.render();

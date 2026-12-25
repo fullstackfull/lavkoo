@@ -6,10 +6,9 @@
     <div class="content container-fluid ">
         <!-- Page Title -->
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-2">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img width="20" src="{{dynamicAsset(path: 'public/assets/back-end/img/order_report.png')}}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{translate('transaction_report')}}
-            </h2>
+            </h1>
 
             <div class="text-primary d-flex align-items-center gap-3 font-weight-bolder">
                 {{translate('how_it_works')}}

@@ -13,11 +13,9 @@
             <div class="row align-items-center">
                 <div class="col-sm mb-2 mb-sm-0">
                     <div class="mb-3">
-                        <h2 class="h1 mb-0 text-capitalize d-flex gap-2">
-                            <img width="20"
-                                 src="{{dynamicAsset(path: 'public/assets/back-end/img/add-new-seller.png') }}" alt="">
+                        <h1 class="h1 mb-0 text-capitalize d-flex gap-2">
                             {{ translate('customer_details') }}
-                        </h2>
+                        </h1>
                     </div>
                 </div>
             </div>
