@@ -973,7 +973,7 @@ class ProductController extends Controller
     #[ApiDoc(
         summary: 'A shelf of the theme, holding what the website shows on it and in the same order',
         description: 'The endpoint behind a theme section whose products are chosen by a rule. `source` is one of `featured`, `best_selling`, `new_arrival`, `top_rated`, '
-            . '`category` and `brand`; the last two take `source_id`. `limit` is bounded at 24. The whole shelf is one answer, so there is no second page.',
+            . '`category` and `brand`, the last two with a `source_id`, or a promotion: `flash_deal` with the id of the deal, `featured_deal` or `clearance_sale`. `limit` is bounded at 24. The whole shelf is one answer, so there is no second page.',
         audience: ApiDoc::CUSTOMER_APP,
         visibility: ApiDoc::PARTNER_VISIBLE,
         stability: ApiDoc::STABLE,
@@ -982,7 +982,10 @@ class ProductController extends Controller
     public function getThemeShelfProducts(Request $request, SectionDataResolver $resolver): JsonResponse
     {
         $user = Helpers::getCustomerInformation($request);
-        $products = $resolver->productsFrom(ContentSource::fromSettings($request->only(['source', 'source_id', 'limit'])));
+        $source = ContentSource::fromSettings($request->only(['source', 'source_id', 'limit']));
+        $products = in_array($request->input('source'), SectionDataResolver::PROMOTIONS, true)
+            ? $resolver->productsOfPromotion(promotion: $request->input('source'), dealId: (int) $source->id, limit: $source->limit)
+            : $resolver->productsFrom($source);
 
         if ($products->isNotEmpty()) {
             $products->load(['brand:id,name,slug', 'category:id,name', 'clearanceSale' => fn ($query) => $query->active()]);

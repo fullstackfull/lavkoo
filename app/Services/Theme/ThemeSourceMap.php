@@ -47,6 +47,8 @@ class ThemeSourceMap
             'category_showcase' => $this->shelf(ContentSource::scoped('category', $settings['category_id'] ?? null, $settings['limit'] ?? null)),
             'brand_showcase' => $this->shelf(ContentSource::scoped('brand', $settings['brand_id'] ?? null, $settings['limit'] ?? null)),
             'coupon_strip' => ['kind' => 'inline'],
+            'flash_deal' => $this->flashDealOfTheWebsite($settings),
+            'featured_deal', 'clearance_sale' => $this->promotion($type, $settings),
             default => $source,
         };
     }
@@ -57,6 +59,23 @@ class ThemeSourceMap
         return in_array($source->kind, ['manual', 'collection'], true)
             ? $this->endpointFor($source)
             : $this->api('/api/v1/products/theme-shelf', array_filter(['source' => $source->kind, 'source_id' => $source->id, 'limit' => $source->limit]));
+    }
+
+    private function promotion(string $promotion, array $settings, ?int $dealId = null): array
+    {
+        return $this->api('/api/v1/products/theme-shelf', array_filter([
+            'source' => $promotion, 'source_id' => $dealId, 'limit' => ContentSource::fromSettings($settings)->limit,
+        ]));
+    }
+
+    /** The deal the website counts down, to the end of its last day. */
+    private function flashDealOfTheWebsite(array $settings): array
+    {
+        $deal = app(SectionDataResolver::class)->flashDeal(dealId: ((int) ($settings['deal_id'] ?? 0)) ?: null);
+
+        return $deal === null
+            ? ['kind' => 'none', 'note' => 'No live flash deal. Hide this section.']
+            : [...$this->promotion('flash_deal', $settings, $deal['id']), 'deal_ends_at' => Carbon::createFromTimestamp($deal['end_timestamp'])->toIso8601String(), 'title' => $deal['title']];
     }
 
     /**

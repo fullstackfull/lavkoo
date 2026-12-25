@@ -18,6 +18,7 @@ use App\Services\Theme\ShopScreens;
 use App\Services\Theme\ThemeDelivery;
 use App\Services\Theme\ThemeSourceMap;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Route;
 use Mockery;
 use Modules\Blog\app\Models\Blog;
@@ -239,6 +240,39 @@ class TheAppIsSentWhatTheWebsiteReadsFromTheShopTest extends TestCase
         $this->assertSame(['/api/v1/products/by-ids', '3,1'], [$tabs[1]['endpoint'], $tabs[1]['params']['ids']]);
         $this->assertSame(['source' => 'brand', 'source_id' => 5, 'limit' => 6, 'guest_id' => 1], $asked('brand_showcase', ['brand_id' => 5, 'limit' => 6])['params']);
         $this->assertTrue(collect(Route::getRoutes()->get('GET'))->contains(static fn ($route): bool => $route->uri() === 'api/v1/products/theme-shelf'));
+    }
+
+    public function test_a_flash_deal_is_the_one_the_website_counts_down_to_the_end_of_its_last_day(): void
+    {
+        $ends = now()->addDays(3)->endOfDay();
+        $deal = ['id' => 3, 'title' => 'Three days of care', 'end_timestamp' => $ends->getTimestamp(), 'products_count' => 1, 'url' => null];
+
+        $sent = $this->delivered(type: 'flash_deal', settings: ['limit' => 6], shop: ['flashDeal' => $deal], alsoDraws: self::ITS_OWN_SCREENS)['source'];
+
+        $this->assertSame(['source' => 'flash_deal', 'source_id' => 3, 'limit' => 6, 'guest_id' => 1], $sent['params']);
+        $this->assertSame(['Three days of care', $ends->getTimestamp()], [$sent['title'], Carbon::parse($sent['deal_ends_at'])->getTimestamp()]);
+    }
+
+    public function test_a_flash_deal_that_does_not_run_is_said_to_be_none(): void
+    {
+        $resolver = Mockery::mock(SectionDataResolver::class)->makePartial();
+        $resolver->shouldReceive('flashDeal')->andReturn(null);
+        $this->app->instance(SectionDataResolver::class, $resolver);
+
+        $this->assertSame('none', app(ThemeSourceMap::class)->for('flash_deal', [], [], shelvesOfTheWebsite: true)['kind']);
+    }
+
+    public function test_a_promotion_is_answered_by_the_query_of_the_website(): void
+    {
+        $sources = app(ThemeSourceMap::class);
+        foreach (['featured_deal' => 'featuredDealProducts', 'clearance_sale' => 'clearanceProducts'] as $promotion => $query) {
+            $this->assertSame($promotion, $sources->for($promotion, ['limit' => 5], [], shelvesOfTheWebsite: true)['params']['source']);
+
+            $resolver = Mockery::mock(SectionDataResolver::class)->makePartial();
+            $resolver->shouldReceive($query)->once()->with(5)->andReturn(collect());
+            $this->app->instance(SectionDataResolver::class, $resolver);
+            $this->getJson("/api/v1/products/theme-shelf?source={$promotion}&limit=5&guest_id=1")->assertOk()->assertJsonPath('total_size', 0);
+        }
     }
 
     public function test_the_coupons_of_the_strip_travel_with_it_for_a_guest_as_well(): void

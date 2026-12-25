@@ -31,6 +31,9 @@ use Illuminate\Support\Collection;
  */
 class SectionDataResolver
 {
+    /** The sections whose products a promotion of the shop names. */
+    public const PROMOTIONS = ['flash_deal', 'featured_deal', 'clearance_sale'];
+
     /** How many products a bundle draws — shared with the app's hint so both show one set. */
     public const BUNDLE_LIMIT = 12;
 
@@ -211,6 +214,17 @@ class SectionDataResolver
 
             return $query->take($limit)->get();
         });
+    }
+
+    /** The products of a promotion of the shop: a flash deal by its id, the running featured deal, or what is on clearance. */
+    public function productsOfPromotion(string $promotion, int $dealId, int $limit): Collection
+    {
+        return match ($promotion) {
+            'flash_deal' => $this->flashDealProducts(dealId: $dealId, limit: $limit),
+            'featured_deal' => $this->featuredDealProducts(limit: $limit),
+            'clearance_sale' => $this->clearanceProducts(limit: $limit),
+            default => collect(),
+        };
     }
 
     /**
