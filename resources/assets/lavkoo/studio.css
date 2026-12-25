@@ -84,7 +84,6 @@ body:not(.ts-looking) .ts-look-only, body.ts-looking .ts-sections-only { display
   .tb-app .tb-bar__group.is-grow { flex: 0 1 auto; }
   .tb-app .tb-bar__group:last-child { flex: 1 0 100%; justify-content: flex-end; }
   .tb-app .tb-bar__group:last-child .tb-status { margin-inline-end: auto; }
-  .tb-app .tb-publish, .tb-app .tb-onphone { top: 6rem; }
 }
 
 .tb-focal { display: grid; gap: .4rem; justify-items: start; }

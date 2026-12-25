@@ -87,7 +87,7 @@
                   padding: .12rem .3rem; border-radius: .3rem; background: var(--s-on); color: var(--s-good); }
 .tb-item.is-off-channel { opacity: .42; }
 .tb-item.is-off-channel .tb-item__label { text-decoration: line-through; }
-.tb-publish { position: absolute; inset-inline-end: 1rem; top: 3.5rem; z-index: 40; width: 17rem;
+.tb-publish { position: absolute; inset-inline-end: 1rem; top: calc(var(--tb-bar-end, 3rem) + .5rem); z-index: 40; width: 17rem;
               display: flex; flex-direction: column; gap: .6rem; padding: 1rem;
               border-radius: .75rem; background: var(--s-raised); border: 1px solid var(--s-line);
               box-shadow: 0 12px 32px rgb(5 53 34 / .22); }
@@ -98,7 +98,7 @@
 .tb-publish__warn { margin: 0; font-size: .75rem; color: var(--s-warn); }
 .tb-link { display: flex; flex-direction: column; gap: .4rem; }
 .tb-link .tb-picker { gap: .35rem; }
-.tb-onphone { position: absolute; inset-inline-end: 1rem; top: 3.5rem; z-index: 40; width: 15rem;
+.tb-onphone { position: absolute; inset-inline-end: 1rem; top: calc(var(--tb-bar-end, 3rem) + .5rem); z-index: 40; width: 15rem;
               display: flex; flex-direction: column; align-items: center; gap: .5rem;
               padding: 1rem; border-radius: .75rem; background: var(--s-raised); border: 1px solid var(--s-line);
               box-shadow: 0 12px 32px rgb(5 53 34 / .22); }
@@ -107,7 +107,7 @@
 .tb-onphone__url { width: 100%; font-size: .7rem; background: var(--s-pane); color: var(--s-soft);
                    border: 1px solid var(--s-line); border-radius: .4rem; padding: .35rem .5rem; }
 .tb-onphone__note { font-size: .7rem; color: var(--s-faint); text-align: center; }
-.tb-onphone__close { position: absolute; inset-inline-start: .5rem; top: .25rem; background: none;
+.tb-onphone__close { position: absolute; inset-inline-start: .5rem; top: .25rem; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; background: none;
                      border: 0; color: var(--s-faint); font-size: 1.1rem; line-height: 1; cursor: pointer; }
 .tb-compat--stop { border-color: var(--s-bad-line); background: var(--s-bad-ground); }
 .tb-compat--stop i { color: var(--s-bad); }

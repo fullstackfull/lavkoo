@@ -37,7 +37,7 @@
                             </div>
                             <x-media-guide for="theme_file" />
                             <label class="d-flex align-items-center gap-2 mb-2">
-                                <input type="checkbox" name="as_new_theme" value="1"> {{ translate('import_it_as_a_new_theme') }}
+                                <input type="checkbox" class="form-check-input m-0 flex-shrink-0" style="width: 24px; height: 24px" name="as_new_theme" value="1"> {{ translate('import_it_as_a_new_theme') }}
                             </label>
                             <button type="submit" class="btn btn-sm btn-secondary">{{ translate('import') }}</button>
                             <a href="{{ route('admin.theme.example') }}" class="btn btn-sm btn-outline-secondary">

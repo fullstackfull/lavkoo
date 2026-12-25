@@ -1785,6 +1785,12 @@
     }
 
     // ---------- publish -----------------------------------------------------------
+    // The bar takes a second and a third row where many pages stand in it. What opens from it opens under it and never over its buttons.
+    var bar = root.querySelector('.tb-bar');
+    if (bar && window.ResizeObserver) {
+        new ResizeObserver(function () { root.style.setProperty('--tb-bar-end', (bar.offsetTop + bar.offsetHeight) + 'px'); }).observe(bar);
+    }
+
     (function () {
         var openBtn = document.getElementById('tb-publish');
         var panel = document.getElementById('tb-publish-panel');
