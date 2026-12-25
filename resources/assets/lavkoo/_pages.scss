@@ -10,6 +10,12 @@ body.lk {
   .view-all-btn-text, .view-all-text { min-height: 40px; padding-inline: 14px !important; border-radius: 999px; background: none !important; color: var(--lk-primary) !important; font-size: calc(14px * var(--lk-scale, 1)); .view-btn-text { color: inherit; } }
   .image-default-bg-color { background-color: var(--lk-surface-alt) !important; }
   .swiper-button-next, .swiper-button-prev, .owl-nav button { color: var(--lk-primary) !important; }
+  // An arrow with nowhere to go is not shown while the pictures it belongs to are still being set out.
+  .swiper-container:not(.swiper-initialized) > :is(.swiper-button-next, .swiper-button-prev) { visibility: hidden; }
+  .bg-faded-info { background-color: var(--lk-surface-alt) !important; }
+  .card-header { border-bottom-color: var(--lk-border); }
+  .bottom-sticky_ele, .bottom-sticky4 { border-color: var(--lk-border); box-shadow: var(--lk-shadow-2); }
+  .global-loader .loader { border-color: color-mix(in srgb, var(--lk-primary) 16%, transparent); border-top-color: var(--lk-primary); &::before { background: color-mix(in srgb, var(--lk-primary) 12%, transparent); } }
 }
 html[data-lk-mode="dark"] body.lk { .text-FF7D1E, .text-star { color: #E3BD8C !important; } }
 

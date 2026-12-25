@@ -13,6 +13,11 @@
     .navbar-toolbar { order: 5; position: relative; }
     .megamenu-wrap { inset: calc(100% + 10px) 0 auto; }
   }
+  // There is no second row to put away, so the bar keeps its links and its height while the page scrolls.
+  @at-root html.lk-gathered #{&} .navbar-sticky:not(:focus-within):not(.is-open) {
+    .navbar-stuck-menu.navbar { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
+    .lk-pane.lk-pane { bottom: 0; }
+  }
   .navbar-stuck-menu :is(.nav-link, .dropdown-toggle.btn) { padding: 11px 11px !important; white-space: nowrap; }
   .navbar-stuck-menu .nav-item > .nav-link:not(.dropdown-toggle)::after { inset-inline: 11px; }
   .category-menu-toggle-btn { gap: 8px; min-height: 44px; padding-inline: 14px !important; border-radius: 999px !important; background: var(--lk-on-tint) !important; .category-menu-toggle-btn-text { margin: 0 !important; } &::after { margin: 0 !important; } }

@@ -28,7 +28,7 @@
             @endphp
             <a class="ml-price-tile ml-reveal" data-delay="{{ $loop->index % 6 }}"
                href="{{ route('products', $query) }}"
-               @if (!empty($band['image'])) style="background-image:linear-gradient(140deg,var(--ml-veil-from,rgba(20,8,46,.62)),var(--ml-veil-to,rgba(20,8,46,.28))),url('{{ $band['image'] }}')" @endif>
+               @if (!empty($band['image'])) style="background-image:linear-gradient(140deg,var(--ml-veil-from,rgba(11,46,34,.62)),var(--ml-veil-to,rgba(11,46,34,.28))),url('{{ $band['image'] }}')" @endif>
                 <span class="ml-price-tile__label">{{ $label }}</span>
             </a>
         @endforeach
