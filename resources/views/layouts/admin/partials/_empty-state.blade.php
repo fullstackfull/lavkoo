@@ -1,5 +1,5 @@
 <div class="text-center p-4">
-    <img class="mb-3 w-{{ $width ?? 160 }}" alt="{{ translate('image_description') }}"
+    <img class="d-block mx-auto mb-3 w-{{ $width ?? 160 }}" alt=""
          src="{{dynamicAsset(path: 'public/assets/new/back-end/img/empty-state-icon/'.$image.'.png')}}">
     <p class="mb-0">{{ translate($text) }}</p>
     @if($button ?? false)
