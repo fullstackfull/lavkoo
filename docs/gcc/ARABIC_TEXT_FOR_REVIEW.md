@@ -1662,12 +1662,12 @@ merged, so its lines stand in the merged part above and on this list no longer.
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-759 lines in 2 pull requests.
+780 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 264 | 687 | feat(theme): the words of the studio, and the page that says where the work stands |
+| 264 | 708 | fix(theme): every control of the shop and the studio has a name, and a schedule outlives an unread theme |
 
 ## PR 220
 
@@ -1948,6 +1948,13 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `section_glass` | زجاج القسم |
 | `resources/lang/ae/new-messages.php` | `create_a_draft_to_edit` | إنشاء مسودة للتعديل |
 | `resources/lang/ae/new-messages.php` | `Arabic` | العربية |
+| `resources/lang/ae/new-messages.php` | `back_to_top` | العودة إلى الأعلى |
+| `resources/lang/ae/new-messages.php` | `close_the_menu` | إغلاق القائمة |
+| `resources/lang/ae/new-messages.php` | `the_theme_could_not_be_copied` | تعذّر نسخ الثيم |
+| `resources/lang/ae/new-messages.php` | `themes_do_not_belong_to_storefronts_yet` | الثيمات غير مخصصة للأسواق بعد |
+| `resources/lang/ae/new-messages.php` | `that_is_not_a_market_this_platform_serves` | هذه السوق ليست من أسواق المنصة |
+| `resources/lang/ae/new-messages.php` | `that_version_belongs_to_no_theme` | هذه النسخة لا تتبع أي ثيم |
+| `resources/lang/ae/new-messages.php` | `that_theme_already_belongs_to_that_market` | هذا الثيم يتبع تلك السوق بالفعل |
 | `resources/lang/ks/new-messages.php` | `reduce_motion` | تقليل الحركة |
 | `resources/lang/ks/new-messages.php` | `main_menu` | القائمة الرئيسية |
 | `resources/lang/ks/new-messages.php` | `look_and_motion` | المظهر والحركة |
@@ -2170,6 +2177,13 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `minimal_luxury_beauty` | جمال فاخر بسيط |
 | `resources/lang/ks/new-messages.php` | `english` | الإنجليزية |
 | `resources/lang/ks/new-messages.php` | `Arabic` | العربية |
+| `resources/lang/ks/new-messages.php` | `back_to_top` | العودة إلى الأعلى |
+| `resources/lang/ks/new-messages.php` | `close_the_menu` | إغلاق القائمة |
+| `resources/lang/ks/new-messages.php` | `the_theme_could_not_be_copied` | تعذّر نسخ الثيم |
+| `resources/lang/ks/new-messages.php` | `themes_do_not_belong_to_storefronts_yet` | الثيمات غير مخصصة للأسواق بعد |
+| `resources/lang/ks/new-messages.php` | `that_is_not_a_market_this_platform_serves` | هذه السوق ليست من أسواق المنصة |
+| `resources/lang/ks/new-messages.php` | `that_version_belongs_to_no_theme` | هذه النسخة لا تتبع أي ثيم |
+| `resources/lang/ks/new-messages.php` | `that_theme_already_belongs_to_that_market` | هذا الثيم يتبع تلك السوق بالفعل |
 | `resources/lang/sa/new-messages.php` | `reduce_motion` | تقليل الحركة |
 | `resources/lang/sa/new-messages.php` | `main_menu` | القائمة الرئيسية |
 | `resources/lang/sa/new-messages.php` | `look_and_motion` | المظهر والحركة |
@@ -2437,6 +2451,13 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `tickets` | تذاكر |
 | `resources/lang/sa/new-messages.php` | `inline` | في سطر واحد |
 | `resources/lang/sa/new-messages.php` | `Footer` | التذييل |
+| `resources/lang/sa/new-messages.php` | `back_to_top` | العودة إلى الأعلى |
+| `resources/lang/sa/new-messages.php` | `close_the_menu` | إغلاق القائمة |
+| `resources/lang/sa/new-messages.php` | `the_theme_could_not_be_copied` | تعذّر نسخ الثيم |
+| `resources/lang/sa/new-messages.php` | `themes_do_not_belong_to_storefronts_yet` | الثيمات غير مخصصة للأسواق بعد |
+| `resources/lang/sa/new-messages.php` | `that_is_not_a_market_this_platform_serves` | هذه السوق ليست من أسواق المنصة |
+| `resources/lang/sa/new-messages.php` | `that_version_belongs_to_no_theme` | هذه النسخة لا تتبع أي ثيم |
+| `resources/lang/sa/new-messages.php` | `that_theme_already_belongs_to_that_market` | هذا الثيم يتبع تلك السوق بالفعل |
 
 ## The Flutter apps
 
