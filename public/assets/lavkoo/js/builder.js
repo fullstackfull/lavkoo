@@ -168,7 +168,9 @@
     }
 
     /* Somebody else saved this draft since this window read it. Nothing was written: the person decides which one to go on from. */
+    var asking = false;
     function meetTheOther(now, url, payload) {
+        asking = true;
         return ask({
             title: words["this_draft_was_changed_elsewhere"],
             text: words["somebody_else_changed_this_draft_after_you_opened_it"],
@@ -182,6 +184,7 @@
                 location.reload();
                 return new Promise(function () {});
             }
+            asking = false;
             stamp = now;
             return deliver(url, payload);
         });
@@ -463,6 +466,7 @@
         input.addEventListener('change', onFieldChanged);
 
         function onFieldChanged() {
+            if (painting) return;
             delete input.dataset.unset;
             scheduleAutosave();
         }
@@ -741,7 +745,8 @@
                 chosen.appendChild(chip);
             }
 
-            preview.textContent = hidden.value || '';
+            var refused = state.kind === 'url' && state.reference && !hidden.value;
+            preview.textContent = refused ? words["this_is_no_address_a_link_can_lead_to"] : hidden.value || '';
         }
 
         /** Ask the server for the address this choice means, and store that. */
@@ -1337,8 +1342,12 @@
         (card.accessibility || []).forEach(hint);
     }
 
+    /* A field that is taken away says goodbye with a change nobody made. */
+    var painting = false;
     function renderInspector() {
+        painting = true;
         inspector.innerHTML = '';
+        painting = false;
         tellContext();
 
         if (state.blockId) {
@@ -1627,7 +1636,6 @@
         finder.value = '';
         document.querySelectorAll('.tb-item').forEach(function (other) { other.setAttribute('aria-current', 'false'); });
         item.setAttribute('aria-current', 'true');
-        state.blockId = null;
         state.sectionLabel = item.querySelector('.tb-item__label').textContent.trim();
         return saving.then(function () { return loadSection(item.dataset.id, item.dataset.type, scrollPreview !== false); }).then(function () {
             var card = findCard && state.accepts.length ? findCard(state.blocks) : null;
@@ -1635,9 +1643,15 @@
         });
     }
 
-    function loadSection(sectionId, sectionType, scrollPreview) {
+    function loadSection(sectionId, sectionType, scrollPreview, again) {
         return getJson(withQuery(root.dataset.urlSchema, {type: sectionType, section_id: sectionId})).then(function (data) {
             if (!data || data.status !== 'success') return;
+            // Something was typed while this was on its way: it is written first, and read back if it was to this section.
+            if (state.dirty && !again) {
+                flushAutosave();
+                return saving.then(function () { return loadSection(sectionId, sectionType, scrollPreview, true); });
+            }
+            state.blockId = null;
             state.component = data.component || null;
             state.sectionId = sectionId;
             state.sectionType = sectionType;
@@ -1967,7 +1981,7 @@
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushAutosave(); });
     /* Leaving: what the timer had not sent yet goes with a request that outlives the page. */
     window.addEventListener('pagehide', function () {
-        if (!editable || !state.dirty) return;
+        if (!editable || !state.dirty || asking) return;   // whose version stays has not been answered
         var last = lastWords();
         var said = headers();
         if (stamp && root.dataset.busy === '0') said[STAMP] = stamp;
@@ -2129,7 +2143,10 @@
     var firstSection = structure.querySelector('.tb-item');
     if (firstSection) selectSection(firstSection, false);
 
-    if (!editable) return;   // read-only: browsing and preview only
+    if (!editable) {   // read-only: browsing and preview only, and what takes a section elsewhere
+        actionsBar.querySelectorAll('#tb-save, #tb-duplicate, #tb-delete, #ts-copy, #ts-paste, #ts-keep, #ts-reset-section, [data-move]').forEach(function (button) { button.disabled = true; });
+        return;
+    }
 
     var picker = document.getElementById('tb-picker');
     openPicker = function (sectionId) {

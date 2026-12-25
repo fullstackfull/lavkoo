@@ -34,7 +34,7 @@ final class ThemeStudioWords
         'play_the_motion_of_this_section', 'reaches_apps_that_say_they_can_draw_it', 'reaches_the_website_and_every_app', 'reset_to_default', 'save_mine_on_top_of_it',
         'saved', 'saving', 'schedule', 'search_to_pick', 'settings', 'show_hide', 'shows_in_every_place_you_tick_nothing_ticked_means_everywhere',
         'somebody_else_changed_this_draft_after_you_opened_it', 'starts_at', 'tablet', 'this_draft_was_changed_elsewhere', 'this_link_works_for_the_next',
-        'this_section_does_not_move_by_itself', 'this_section_has_nothing_to_write', 'this_version_is_published_and_read_only_duplicate_it_to_a_draft_to_edit',
+        'this_section_does_not_move_by_itself', 'this_section_has_nothing_to_write', 'this_is_no_address_a_link_can_lead_to', 'this_version_is_published_and_read_only_duplicate_it_to_a_draft_to_edit',
         'unsaved_changes', 'upload', 'vendor_app', 'visible', 'web_storefront', 'website_and_app', 'website_and_newer_apps', 'website_only', 'what_it_shows',
         'what_to_search_for', 'where_it_appears', 'where_it_leads', 'which_app', 'who_sees_it',
     ];

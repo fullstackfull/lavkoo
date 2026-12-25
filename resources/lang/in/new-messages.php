@@ -1600,6 +1600,7 @@ return [
 	'this_draft_was_changed_elsewhere' => 'This draft was changed elsewhere',
 	'this_section_does_not_move_by_itself' => 'This section has no motion of its own',
 	'this_section_has_nothing_to_write' => 'This section has no content of its own to fill in',
+	'this_is_no_address_a_link_can_lead_to' => 'A link cannot lead to this address. Use a page of the shop, https, mailto or tel.',
 	'turn_this_page_off' => 'Turn this page off',
 	'turn_this_page_on' => 'Turn this page on',
 	'use_this_page_layout' => 'Use this page layout',

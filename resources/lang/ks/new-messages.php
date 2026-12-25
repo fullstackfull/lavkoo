@@ -3922,6 +3922,7 @@ return [
 	'this_draft_was_changed_elsewhere' => 'عُدّلت هذه المسودة من مكان آخر',
 	'this_section_does_not_move_by_itself' => 'ليس لهذا القسم حركة خاصة به',
 	'this_section_has_nothing_to_write' => 'لا يحتاج هذا القسم إلى محتوى تكتبه',
+	'this_is_no_address_a_link_can_lead_to' => 'لا يمكن أن يقود رابط إلى هذا العنوان. استخدم صفحة من المتجر أو https أو mailto أو tel.',
 	'turn_this_page_off' => 'إيقاف هذه الصفحة',
 	'turn_this_page_on' => 'تشغيل هذه الصفحة',
 	'use_this_page_layout' => 'استخدام تخطيط الصفحة هذا',
