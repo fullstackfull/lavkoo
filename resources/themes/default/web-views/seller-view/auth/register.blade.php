@@ -19,13 +19,11 @@
             <div class="first-el">
                 <section>
                     <div class="container">
-                        <div class="create-an-account p-3 p-sm-4">
-                            <img src="{{ theme_asset('assets/img/media/form-bg.png') }}" alt=""
-                                class="create-an-account-bg-img">
+                        <div class="lk-join">
                             <div class="row">
                                 @include('web-views.seller-view.auth.partial.header')
                                 <div class="col-lg-8">
-                                    <div class="bg-white p-3 p-sm-4 rounded">
+                                    <div class="lk-join__form">
                                         <h4 class="mb-4 text text-capitalize">{{ translate('create_an_account') }}</h4>
                                         <div class="row">
                                             <div class="col-sm-6">

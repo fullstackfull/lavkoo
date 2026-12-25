@@ -44,7 +44,7 @@
         corner.classList.add("lk-in-page");
     }
     /* On a phone the page fills the screen, so once it comes to rest the buttons show only where they lie on nothing that is read or pressed. */
-    const read = "a, button, input, select, textarea, label, p, li, td, h1, h2, h3, h4, h5, h6, [class*='price']";
+    const read = "dd, dt, a, button, input, select, textarea, label, p, li, td, h1, h2, h3, h4, h5, h6, [class*='price']";
     const covers = (one) => {
         const box = one.getBoundingClientRect();
         if (!box.width) return false;
