@@ -17,6 +17,7 @@ use Tests\Support\BuildsStorefrontCatalog;
 use Tests\Support\BuildsStorefrontLegalDocuments;
 use Tests\Support\BuildsThemeWorld;
 use Tests\Support\BuildsWhatAnAppReadsAsItStarts;
+use Tests\Support\DressesTheWorldOfTheCustomerApp;
 use Tests\Support\ServesTheWorldOfATest;
 
 /**
@@ -35,6 +36,7 @@ class TheCustomerAppsWorldIsServedTest extends ApiAddressTestCase
     use BuildsStorefrontLegalDocuments;
     use BuildsThemeWorld;
     use BuildsWhatAnAppReadsAsItStarts;
+    use DressesTheWorldOfTheCustomerApp;
     use ServesTheWorldOfATest;
 
     private const DUBAI_PRODUCT = 2;
@@ -96,7 +98,14 @@ class TheCustomerAppsWorldIsServedTest extends ApiAddressTestCase
 
     public function test_the_world_is_kept(): void
     {
+        $look = (string) getenv(self::LOOK);
+        if ($look !== '') {
+            $this->dressTheMarket(market: 'AE', preset: $look);
+        }
         $folder = $this->keepTheWorldOfTheApp();
+        if ($look !== '') {
+            $this->drawThePicturesIn($folder);
+        }
 
         $this->assertFileExists($folder . '/world.sqlite');
         $this->assertStringContainsString('GCC_STOREFRONT_THEMES=true', (string) file_get_contents($folder . '/server.env'));
@@ -112,6 +121,26 @@ class TheCustomerAppsWorldIsServedTest extends ApiAddressTestCase
             $this->assertSame(200, $page['status'], json_encode($page['body']));
             $this->assertSame([$revision, $height], [$page['body']['revision'], $page['body']['sections'][0]['settings']['height']], $market);
         }
+    }
+
+    /** The world a phone is looked at in: the Emirates wear a look over a whole page, and the Saudi theme beside it stays classic. */
+    public function test_one_market_of_the_world_can_wear_a_look(): void
+    {
+        $this->dressTheMarket(market: 'AE', preset: 'signature_glass');
+        $folder = $this->keepTheWorldOfTheApp();
+        $this->drawThePicturesIn($folder);
+        $address = $this->serveTheWorldIn($folder);
+
+        [$worn, $classic] = array_map(fn (string $market): array => $this->askTheServedWorld($address . '/api/v1/theme/home', [StorefrontResolver::HEADER => $market])['body'], ['AE', 'SA']);
+
+        $this->assertSame('signature_glass', $worn['tokens']['experience']['preset']);
+        $this->assertSame(['spacer', 'hero_banner', 'category_grid', 'product_slider', 'split_banner', 'product_slider'], array_column($worn['sections'], 'type'));
+        $this->assertArrayNotHasKey('experience', $classic['tokens']);
+        $this->assertSame(['spacer'], array_column($classic['sections'], 'type'));
+
+        $shelf = $this->askTheServedWorld($address . '/api/v1/products/featured?limit=8&offset=1', $this->signedInAt($address))['body']['products'];
+        $this->assertCount(8, $shelf);
+        $this->assertSame('PNG', substr($this->browse($shelf[0]['thumbnail_full_url']['path'])['body'], 1, 3));
     }
 
     /** The app asks for a way of delivery only where the settings say an order is charged for one: the Emirates own a method here, whatever binds the request. */
