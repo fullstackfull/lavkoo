@@ -762,11 +762,6 @@
                 "by": "theme_section_id -> theme_sections -> theme_versions -> themes.storefront_country",
                 "why": "A block inside a section of a theme. It follows the section, which follows the version, which follows the storefront's theme."
             },
-            "theme_saved_parts": {
-                "scope": "country",
-                "by": "storefront_country, the market the sections were taken from",
-                "why": "Sections of a page kept by name. An employee is shown the ones of the markets they reach (`ThemeParts::mayUse`), and a banner row of one market is let go when its sections are put in another."
-            },
             "theme_sections": {
                 "scope": "derived",
                 "by": "theme_version_id -> theme_versions -> themes.storefront_country",
@@ -1865,6 +1860,11 @@
             "scope": "country",
             "by": "country_code",
             "why": "A tax rate belongs to one market and says so in a column of its own. `country_code` is nullable, and a null row is the platform-wide default the single-market platform had -- which is why the column is the owner and not a foreign key to a countries table that does not exist (ARCHITECTURE_AS_BUILT names `countries` as NOT BUILT)."
+        },
+        "theme_saved_parts": {
+            "scope": "country",
+            "by": "storefront_country, the market the sections were taken from",
+            "why": "Sections of a page kept by name. An employee is shown the ones of the markets they reach (`ThemeParts::mayUse`), and a banner row of one market is let go when its sections are put in another."
         },
         "translations": {
             "scope": "derived",
