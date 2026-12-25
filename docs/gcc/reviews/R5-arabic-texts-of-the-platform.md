@@ -6,7 +6,7 @@ Written by `php docs/gcc/tools/build_arabic_reading_sheet.php`, never by hand; `
 how a shop would say it is a `no`. What stands between colons or braces (`:name`, `{code}`) is filled in by the platform and has to stay. Nothing here has been read by a native
 reader yet; whoever reads writes their name, the day and the commit at the foot, and the outcome is recorded in [REVIEW_GATES.md](../REVIEW_GATES.md) under R5.
 
-**What is here.** 4,751 different texts and 169 names of places, each once: everything in Arabic that the platform holds now and
+**What is here.** 4,753 different texts and 169 names of places, each once: everything in Arabic that the platform holds now and
 did not hold at `55e3dd0e`, the last commit before this programme. The keys say which files hold a text: `sa`, `ae` and `ks` are three countries of one language.
 
 **What is not here.** 8,259 places that took a text the platform already had in another Arabic file or under another key (`sa` 1,484, `ae` 6,536, `ks` 239): the words are the installation's, and
@@ -970,7 +970,7 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 950 | ['usp', ['icon' => 'secure', 'title' => ['ar' => 'دفع آمن', 'en' => 'Secure payment'], 'subtitle' => ['ar' => 'بالطرق المتاحة في سوقك', 'en' => 'With the methods of your market']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
 | 951 | ['usp', ['icon' => 'returns', 'title' => ['ar' => 'استرجاع واضح', 'en' => 'Clear returns'], 'subtitle' => ['ar' => 'الشروط مكتوبة في سياسة الاسترجاع', 'en' => 'The conditions are in the refund policy']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
 
-## 2. Everything else (3800)
+## 2. Everything else (3802)
 
 | # | Arabic | English | Shown in | Key and files | Right? | Better words |
 |---:|---|---|---|---|---|---|
@@ -996,7 +996,7 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 971 | هل أنت متأكد؟ | Are you sure / are you sure | the panel of the platform, the panel of a shop | `Are_you_sure` (sa, ae, ks)<br>`are_you_sure` (sa, ae, ks) | | |
 | 972 | هل تريد تفريغ السلة | Are you sure you want to clear your cart | the panel of the platform, the panel of a shop | `Are_you_sure_you_want_to_clear_your_cart` (sa) | | |
 | 973 | الفنان | Artist | the panel of the platform, the panel of a shop, the website | `Artist` (sa, ae, ks) | | |
-| 974 | بانرات | Banners | the panel of the platform, the website | `Banners` (sa)<br>`banners` (sa) | | |
+| 974 | بانرات | Banners | the panel of the platform, the website, the apps | `Banners` (sa)<br>`banners` (sa) | | |
 | 975 | الأكثر مبيعًا | Best Selling / Best selling / best selling product / best sellings / Best sellers | the panel of the platform, the website | `Best_Selling` (sa, ae, ks)<br>`best_selling` (sa, ae, ks)<br>`best_selling_product` (sa, ae, ks)<br>`best_sellings` (sa, ae, ks)<br>`look_option_best_selling` (sa, ae, ks) | | |
 | 976 | المدونة | Blog / blog | the panel of the platform, the website | `Blog` (sa, ae, ks)<br>`blog` (sa, ae, ks) | | |
 | 977 | المقالات | Blogs / blogs | the website | `Blogs` (sa, ae, ks)<br>`blogs` (sa, ae, ks) | | |
@@ -4664,290 +4664,292 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 4639 | يترك التطبيق الارتفاع المختار فقط | The app leaves only the height that was chosen | a shared part of the platform | `the_app_leaves_only_the_height_that_was_chosen` (sa, ae, ks) | | |
 | 4640 | يكتب التطبيق النص على لوح باللون الأوضح قراءةً عليه | The app writes on a pane, in the ink that reads best on it | a shared part of the platform | `the_app_writes_on_a_pane_in_the_ink_that_reads_best_on_it` (sa, ae, ks) | | |
 | 4641 | يكتب التطبيق النص تحت الصورة | The app writes the words under the picture | a shared part of the platform | `the_app_writes_the_words_under_the_picture` (sa, ae, ks) | | |
-| 4642 | المسؤول | admin | the panel of the platform, the panel of a shop, the website, the apps, a message or a paper | `admin` (ae) | | |
-| 4643 | لافتة | Banner | the panel of the platform, the panel of a shop, the website, the apps | `banner` (ae, ks)<br>`Banner` (ae, ks) | | |
-| 4644 | البدء من | Start from | the panel of the platform | `start_from` (ae) | | |
-| 4645 | بانر قسم الفئات | Category Section Banner | the panel of the platform, the website, the apps | `Category_Section_Banner` (ae) | | |
-| 4646 | الأعمدة على سطح المكتب | Products in a row on a desktop | a name put together in code | `look_columns_desktop` (ae, ks) | | |
-| 4647 | الأعمدة على الجهاز اللوحي | Products in a row on a tablet | a name put together in code | `look_columns_tablet` (ae, ks) | | |
-| 4648 | الأعمدة على الجوال | Products in a row on a phone | a name put together in code | `look_columns_mobile` (ae, ks) | | |
-| 4649 | لا يوجد مكوّن يطابق بحثك. جرّب كلمة أخرى أو اختر كل الفئات. | No component matches your search. Try another word or choose all categories. | the panel of the platform | `no_component_matches_your_search` (ae, ks) | | |
-| 4650 | يوجد ثيم بهذا الاسم | A theme with this name already exists | the panel of the platform | `a_theme_with_this_name_already_exists` (ks) | | |
-| 4651 | هذا الثيم الجاهز غير موجود | Unknown preset | the panel of the platform | `unknown_preset` (ks) | | |
-| 4652 | لم يُعثر على الثيم | Theme not found | the panel of the platform | `theme_not_found` (ks) | | |
-| 4653 | ToastMagic::info(translate('sections_were_left_out_because_the_shop_has_no_category_on_sale_for') . ': ' . implode('، ', array_intersect_key($names, array_flip($kinds)))); |  | the panel of the platform | `app/Http/Controllers/Admin/Settings/ThemeManagementController.php` | | |
-| 4654 | 'skin' => ['بشرة', 'skin'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
-| 4655 | 'hair' => ['شعر', 'hair'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
-| 4656 | 'makeup' => ['مكياج', 'ميكب', 'ميك اب', 'makeup', 'make-up', 'make up', 'cosmetic'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
-| 4657 | 'fragrance' => ['عطور', 'عطر', 'perfume', 'fragrance'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
-| 4658 | 'body' => ['العناية الشخصية', 'الجسم', 'استحمام', 'personal care', 'body', 'bath'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
-| 4659 | foreach (['home' => ['ar' => 'الصفحة الرئيسية', 'en' => 'Home page']] + $about['pages'] as $page => $title) { |  | a shared part of the platform | `app/Services/Theme/Starters/StarterThemeLibrary.php` | | |
-| 4660 | ['slide', ['image' => ['picture' => 'wide-sand'], 'eyebrow' => ['ar' => 'لأيامكم الجميلة', 'en' => 'For your beautiful days'], 'title' => ['ar' => 'فرحة تستحق أن تُهدى', 'en' => 'A joy worth giving'], 'button_text' => ['ar' => 'اختر هدية', 'en' => 'Choose a gift'], 'link' => ['to' => 'page', 'of' => 'gifts'], 'align' => 'center']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
-| 4661 | ['mosaic_tile', ['image' => ['picture' => 'tall-forest'], 'span' => 'large', 'title' => ['ar' => 'هدايا العطور', 'en' => 'Fragrance gifts'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
-| 4662 | ['mosaic_tile', ['image' => ['picture' => 'tall-rose'], 'span' => 'square', 'title' => ['ar' => 'إطلالة المناسبة', 'en' => 'The look of the day'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
-| 4663 | ['mosaic_tile', ['image' => ['picture' => 'tall-sage'], 'span' => 'square', 'title' => ['ar' => 'استعداد هادئ', 'en' => 'A calm beginning'], 'link' => ['to' => 'category', 'of' => 'skin']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
-| 4664 | ['mosaic_tile', ['image' => ['picture' => 'wide-ivory'], 'span' => 'wide', 'title' => ['ar' => 'كل الهدايا', 'en' => 'All gifts'], 'link' => ['to' => 'page', 'of' => 'gifts']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
-| 4665 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'grid', 'limit' => 10, 'columns' => 5]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
-| 4666 | ['clearance_sale', ['title' => ['ar' => 'التصفيات', 'en' => 'Clearance'], 'style' => 'rail']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
-| 4667 | 'header' => ['@announcement' => ['text' => ['ar' => 'اختر هديتك من صفحة الهدايا', 'en' => 'Find a present on the gifts page'], 'link' => ['to' => 'page', 'of' => 'gifts']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
-| 4668 | ['category_grid', ['title' => ['ar' => 'الأقسام', 'en' => 'Categories'], 'style' => 'circles', 'limit' => 8, 'columns' => 8]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
-| 4669 | ['product_slider', ['title' => ['ar' => 'منتجات مميزة', 'en' => 'Featured products'], 'source' => 'featured', 'style' => 'grid', 'limit' => 10, 'columns' => 5]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
-| 4670 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'rail', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
-| 4671 | ['product_slider', ['title' => ['ar' => 'وصل حديثًا', 'en' => 'New arrivals'], 'source' => 'new_arrival', 'style' => 'rail', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
-| 4672 | ['brand_slider', ['title' => ['ar' => 'العلامات التجارية', 'en' => 'Brands'], 'style' => 'grid', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
-| 4673 | ['product_slider', ['title' => ['ar' => 'الأعلى تقييمًا', 'en' => 'Top rated'], 'source' => 'top_rated', 'style' => 'list', 'limit' => 6]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
-| 4674 | ['slide', ['image' => ['picture' => 'wide-forest'], 'eyebrow' => ['ar' => 'لافكو فورست', 'en' => 'LAVKOO Forest'], 'title' => ['ar' => 'عمق الطبيعة في عنايتك', 'en' => 'The depth of nature in your care'], 'button_text' => ['ar' => 'ادخل عالمنا', 'en' => 'Step inside'], 'link' => ['to' => 'collection', 'of' => 'all'], 'align' => 'center', 'overlay' => 45]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
-| 4675 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'carousel', 'limit' => 10]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
-| 4676 | ['banner_strip', ['overlay' => 64, 'image' => ['picture' => 'wide-sand'], 'eyebrow' => ['ar' => 'العطور', 'en' => 'Fragrance'], 'title' => ['ar' => 'أثر يبقى بعدك', 'en' => 'A trace that stays'], 'link' => ['to' => 'category', 'of' => 'fragrance'], 'button_text' => ['ar' => 'اكتشف العطور', 'en' => 'Discover fragrance'], 'width' => 'full', 'height' => 460]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
-| 4677 | ['brand_slider', ['title' => ['ar' => 'علاماتنا', 'en' => 'Our brands'], 'style' => 'story', 'limit' => 10]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
-| 4678 | ['slide', ['image' => ['picture' => 'wide-ivory'], 'title' => ['ar' => 'القليل... المنتقى بعناية.', 'en' => 'Less, chosen with care.'], 'subtitle' => ['ar' => 'أساسيات العناية والجمال في مساحة هادئة.', 'en' => 'The essentials of care and beauty, in a quiet place.'], 'button_text' => ['ar' => 'ابدأ من هنا', 'en' => 'Start here'], 'link' => ['to' => 'collection', 'of' => 'featured'], 'text_color' => '#053522', 'overlay' => 0]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/pure_ivory.php` | | |
-| 4679 | ['section_heading', ['title' => ['ar' => 'مساحة لما هو أساسي', 'en' => 'Room for the essentials'], 'subtitle' => ['ar' => 'مجموعة صغيرة نبدأ بها، وكل ما تبقى على بعد خطوة.', 'en' => 'A small selection to begin with, and everything else one step away.'], 'size' => 'display', 'alignment' => 'center', 'padding_bottom' => 0]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/pure_ivory.php` | | |
-| 4680 | ['product_slider', ['title' => ['ar' => 'وصل حديثًا', 'en' => 'New arrivals'], 'source' => 'new_arrival', 'style' => 'spotlight', 'limit' => 5, 'heading_style' => 'editorial']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/pure_ivory.php` | | |
-| 4681 | ['category_grid', ['title' => ['ar' => 'تسوّق حسب القسم', 'en' => 'Shop by category'], 'style' => 'tiles', 'limit' => 8, 'columns' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/signature_glass.php` | | |
-| 4682 | ['product_slider', ['eyebrow' => ['ar' => 'يختارها زبائننا', 'en' => 'Chosen by our customers'], 'title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'rail', 'limit' => 10]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/signature_glass.php` | | |
-| 4683 | ['brand_slider', ['title' => ['ar' => 'علامات مختارة', 'en' => 'Featured brands'], 'style' => 'grid', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/signature_glass.php` | | |
-| 4684 | ['product_slider', ['title' => ['ar' => 'وصل حديثًا', 'en' => 'New arrivals'], 'source' => 'new_arrival', 'style' => 'grid', 'limit' => 8, 'columns' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/signature_glass.php` | | |
-| 4685 | ['slide', ['image' => ['picture' => 'wide-rose'], 'eyebrow' => ['ar' => 'لطيفة كل يوم', 'en' => 'Gentle every day'], 'title' => ['ar' => 'لحظة لك وحدك', 'en' => 'A moment of your own'], 'subtitle' => ['ar' => 'عناية ناعمة ومكياج بألوان هادئة.', 'en' => 'Soft care and make-up in quiet colours.'], 'button_text' => ['ar' => 'اكتشف المكياج', 'en' => 'Discover make-up'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
-| 4686 | ['slide', ['image' => ['picture' => 'wide-sage'], 'title' => ['ar' => 'بشرة مرتاحة', 'en' => 'Skin at ease'], 'button_text' => ['ar' => 'العناية بالبشرة', 'en' => 'Skin care'], 'link' => ['to' => 'category', 'of' => 'skin']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
-| 4687 | ['column', ['image' => ['picture' => 'square-makeup'], 'title' => ['ar' => 'مكياج على راحتك', 'en' => 'Make-up at your own pace'], 'body' => ['ar' => 'ابدأ بلون واحد تحبه، ثم أضف ما يكمله.', 'en' => 'Begin with one colour you love, then add what completes it.'], 'button_text' => ['ar' => 'تسوّق المكياج', 'en' => 'Shop make-up'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
-| 4688 | ['column', ['image' => ['picture' => 'square-hair'], 'title' => ['ar' => 'شعر تعتني به', 'en' => 'Hair you look after'], 'body' => ['ar' => 'غسول وبلسم وزيوت تناسب نوع شعرك.', 'en' => 'Shampoo, conditioner and oils for your hair type.'], 'button_text' => ['ar' => 'العناية بالشعر', 'en' => 'Hair care'], 'link' => ['to' => 'category', 'of' => 'hair']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
-| 4689 | ['testimonials', ['title' => ['ar' => 'من تقييمات المتسوقين', 'en' => 'From our customers’ reviews'], 'style' => 'cards']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
-| 4690 | 'title' => ['ar' => 'الهدايا', 'en' => 'Gifts'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
-| 4691 | ['split', ['image' => ['picture' => 'wide-rose'], 'eyebrow' => ['ar' => 'الهدايا', 'en' => 'Gifts'], 'title' => ['ar' => 'هدية تعبّر عن اهتمامك', 'en' => 'A gift that shows you care'], 'body' => ['ar' => 'عطور وعناية ومكياج، اختر ما يشبه من تحب.', 'en' => 'Fragrance, care and make-up: choose what is most like them.'], 'button_text' => ['ar' => 'تسوّق الأكثر مبيعًا', 'en' => 'Shop best sellers'], 'link' => ['to' => 'collection', 'of' => 'best_selling']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
-| 4692 | ['interest_tiles', ['title' => ['ar' => 'لمن الهدية؟', 'en' => 'What do they love?'], 'style' => 'tiles', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
-| 4693 | ['interest', ['image' => ['picture' => 'tall-sand'], 'title' => ['ar' => 'لمحبي العطور', 'en' => 'Fragrance lovers'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
-| 4694 | ['interest', ['image' => ['picture' => 'tall-rose'], 'title' => ['ar' => 'لعشاق المكياج', 'en' => 'Make-up fans'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
-| 4695 | ['interest', ['image' => ['picture' => 'tall-sage'], 'title' => ['ar' => 'للعناية والاسترخاء', 'en' => 'Care and calm'], 'link' => ['to' => 'category', 'of' => 'body']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
-| 4696 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'grid', 'limit' => 8, 'columns' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
-| 4697 | 'title' => ['ar' => 'المساعدة', 'en' => 'Help'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
-| 4698 | ['section_heading', ['title' => ['ar' => 'كيف يمكننا مساعدتك؟', 'en' => 'How can we help?'], 'subtitle' => ['ar' => 'إجابات عن أكثر ما يسأل عنه المتسوقون.', 'en' => 'Answers to what shoppers ask most.'], 'alignment' => 'center', 'padding_bottom' => 8]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
-| 4699 | ['qa', ['question' => ['ar' => 'كيف أتابع طلبي؟', 'en' => 'How do I follow my order?'], 'answer' => ['ar' => 'افتح «طلباتي» في حسابك لترى حالة كل طلب، أو استخدم صفحة تتبع الطلب برقم الطلب ورقم الجوال.', 'en' => 'Open “My orders” in your account to see where each order is, or use the order tracking page with your order number and phone number.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
-| 4700 | ['button', ['title' => ['ar' => 'تصفّح المنتجات', 'en' => 'Browse products'], 'link' => ['to' => 'collection', 'of' => 'all'], 'style' => 'primary']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
-| 4701 | ['button', ['title' => ['ar' => 'كل الأقسام', 'en' => 'All categories'], 'link' => ['to' => 'collection', 'of' => 'all_categories'], 'style' => 'outline']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
-| 4702 | 'title' => ['ar' => 'العروض', 'en' => 'Offers'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/offers.php` | | |
-| 4703 | ['clearance_sale', ['title' => ['ar' => 'التصفيات', 'en' => 'Clearance'], 'style' => 'grid']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/offers.php` | | |
-| 4704 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'rail']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/offers.php` | | |
-| 4705 | 'title' => ['ar' => 'قصتنا', 'en' => 'Our story'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
-| 4706 | ['split', ['image' => ['picture' => 'wide-ivory'], 'eyebrow' => ['ar' => 'قصتنا', 'en' => 'Our story'], 'title' => ['ar' => 'جمال منتقى... عناية أرقى.', 'en' => 'Curated Beauty. Elevated Care.'], 'body' => ['ar' => 'اكتب هنا كيف بدأ متجرك وما الذي تختاره لزبائنك ولماذا.', 'en' => 'Write here how your shop began, what you choose for your customers and why.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
-| 4707 | ['stats_bar', ['title' => ['ar' => 'المتجر اليوم', 'en' => 'The shop today'], 'columns' => 3, 'style' => 'boxed'], [ |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
-| 4708 | ['stat', ['source' => 'products', 'label' => ['ar' => 'منتج', 'en' => 'Products']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
-| 4709 | ['stat', ['source' => 'brands', 'label' => ['ar' => 'علامة تجارية', 'en' => 'Brands'], 'icon' => 'authentic']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
-| 4710 | ['stat', ['source' => 'categories', 'label' => ['ar' => 'قسم', 'en' => 'Categories'], 'icon' => 'gift']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
-| 4711 | ['brand_slider', ['title' => ['ar' => 'علامات نعمل معها', 'en' => 'Brands we carry'], 'style' => 'grid', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
-| 4712 | 'title' => ['ar' => 'دليل العناية بالبشرة', 'en' => 'Skin care guide'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 4713 | ['banner_strip', ['overlay' => 58, 'image' => ['picture' => 'wide-sage'], 'eyebrow' => ['ar' => 'دليل العناية', 'en' => 'Care guide'], 'title' => ['ar' => 'عناية بسيطة، خطوة بعد خطوة', 'en' => 'Simple care, one step at a time'], 'height' => 380, 'parallax' => false]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 4714 | ['routine', ['title' => ['ar' => 'روتين الصباح', 'en' => 'Morning routine'], 'style' => 'cards', 'columns' => 4], [ |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 4715 | ['step', ['title' => ['ar' => 'التنظيف', 'en' => 'Cleanse'], 'body' => ['ar' => 'ابدأ بغسول يناسب نوع بشرتك.', 'en' => 'Start with a cleanser that suits your skin type.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 4716 | ['step', ['title' => ['ar' => 'التونر', 'en' => 'Tone'], 'body' => ['ar' => 'مرّره بلطف على بشرة نظيفة.', 'en' => 'Pass it gently over clean skin.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 4717 | ['step', ['title' => ['ar' => 'الترطيب', 'en' => 'Moisturise'], 'body' => ['ar' => 'وزّع المرطب على الوجه والعنق.', 'en' => 'Spread your moisturiser over face and neck.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 4718 | ['step', ['title' => ['ar' => 'واقي الشمس', 'en' => 'Sunscreen'], 'body' => ['ar' => 'اجعله آخر خطوة قبل الخروج.', 'en' => 'Make it the last step before you go out.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 4719 | ['content_columns', ['title' => ['ar' => 'قبل أن تختار', 'en' => 'Before you choose'], 'style' => 'card', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 4720 | ['column', ['title' => ['ar' => 'اعرف نوع بشرتك', 'en' => 'Know your skin type'], 'body' => ['ar' => 'دهنية أو جافة أو مختلطة أو حساسة: نوع البشرة هو أول ما يحدد اختيارك.', 'en' => 'Oily, dry, combination or sensitive: your skin type is the first thing that guides a choice.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 4721 | ['column', ['title' => ['ar' => 'جرّب على مساحة صغيرة', 'en' => 'Try a small area first'], 'body' => ['ar' => 'اختبر المنتج الجديد على جزء صغير من البشرة قبل استخدامه على الوجه.', 'en' => 'Test a new product on a small patch before using it on your face.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 4722 | ['column', ['title' => ['ar' => 'اقرأ المكونات', 'en' => 'Read the ingredients'], 'body' => ['ar' => 'تجد مكونات كل منتج وطريقة استخدامه في صفحته متى وفرها البائع.', 'en' => 'Each product page lists its ingredients and directions where the seller provides them.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 4723 | ['recently_viewed', ['title' => ['ar' => 'شاهدتها مؤخرًا', 'en' => 'Recently viewed']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 4724 | 'title' => ['ar' => 'شريط إعلان', 'en' => 'Announcement'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4725 | 'section' => ['announcement_bar', ['text' => ['ar' => 'عناية وجمال من علامات تعرفها، في مكان واحد', 'en' => 'Beauty and care from brands you know, in one place'], 'link' => ['to' => 'collection', 'of' => 'all_brands']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4726 | 'title' => ['ar' => 'واجهة بشريحتين', 'en' => 'First screen with two slides'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4727 | ['slide', ['image' => ['picture' => 'wide-forest'], 'title' => ['ar' => 'جمال منتقى... عناية أرقى.', 'en' => 'Curated Beauty. Elevated Care.'], 'subtitle' => ['ar' => 'عناية ومكياج وعطور من علامات مختارة.', 'en' => 'Care, make-up and fragrance from selected brands.'], 'button_text' => ['ar' => 'تسوّق الآن', 'en' => 'Shop now'], 'link' => ['to' => 'collection', 'of' => 'all']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4728 | ['slide', ['image' => ['picture' => 'wide-sage'], 'eyebrow' => ['ar' => 'العناية بالبشرة', 'en' => 'Skin care'], 'title' => ['ar' => 'روتين هادئ يبدأ من هنا', 'en' => 'A calm routine starts here'], 'button_text' => ['ar' => 'اكتشف العناية بالبشرة', 'en' => 'Discover skin care'], 'link' => ['to' => 'category', 'of' => 'skin']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4729 | 'title' => ['ar' => 'مجموعات الجمال', 'en' => 'Beauty collections'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4730 | 'section' => ['interest_tiles', ['eyebrow' => ['ar' => 'مجموعات الجمال', 'en' => 'Beauty collections'], 'title' => ['ar' => 'اختر ما يهمك اليوم', 'en' => 'Choose what matters today'], 'style' => 'tiles', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4731 | ['interest', ['image' => ['picture' => 'tall-sage'], 'title' => ['ar' => 'عناية يومية', 'en' => 'Everyday care'], 'link' => ['to' => 'category', 'of' => 'skin']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4732 | ['interest', ['image' => ['picture' => 'tall-rose'], 'title' => ['ar' => 'إطلالة المساء', 'en' => 'An evening look'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4733 | ['interest', ['image' => ['picture' => 'tall-sand'], 'title' => ['ar' => 'عطور تبقى في الذاكرة', 'en' => 'Fragrance to remember'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4734 | 'title' => ['ar' => 'لافتة قصصية', 'en' => 'Editorial banner'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4735 | ['split', ['image' => ['picture' => 'wide-ivory'], 'eyebrow' => ['ar' => 'من لافكو', 'en' => 'From LAVKOO'], 'title' => ['ar' => 'خذ وقتك مع ما تحب', 'en' => 'Take your time with what you love'], 'body' => ['ar' => 'نجمع لك العناية والمكياج والعطور في مكان واحد، لتختار بهدوء ما يناسبك.', 'en' => 'Care, make-up and fragrance in one place, so you can choose what suits you calmly.'], 'button_text' => ['ar' => 'اقرأ قصتنا', 'en' => 'Read our story'], 'link' => ['to' => 'page', 'of' => 'our-story']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4736 | 'title' => ['ar' => 'خطوات العناية', 'en' => 'Steps of care'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4737 | 'section' => ['routine', ['eyebrow' => ['ar' => 'دليل العناية', 'en' => 'Care guide'], 'title' => ['ar' => 'ثلاث خطوات كل مساء', 'en' => 'Three steps every evening'], 'style' => 'cards', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4738 | ['step', ['title' => ['ar' => 'نظّف', 'en' => 'Cleanse'], 'body' => ['ar' => 'أزل المكياج وواقي الشمس بلطف.', 'en' => 'Take off make-up and sunscreen gently.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4739 | ['step', ['title' => ['ar' => 'اعتنِ', 'en' => 'Treat'], 'body' => ['ar' => 'اختر ما يناسب حاجة بشرتك.', 'en' => 'Choose what your skin needs.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4740 | ['step', ['title' => ['ar' => 'رطّب', 'en' => 'Moisturise'], 'body' => ['ar' => 'اختم بمرطب يناسب نوع بشرتك.', 'en' => 'Finish with a moisturiser that suits your skin type.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4741 | 'title' => ['ar' => 'تبويبات المنتجات', 'en' => 'Product tabs'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4742 | 'section' => ['product_tabs', ['title' => ['ar' => 'اختيارات المتجر', 'en' => 'Picked for you'], 'style' => 'rail'], [ |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4743 | ['tab', ['label' => ['ar' => 'وصل حديثًا', 'en' => 'New in'], 'source' => 'new_arrival']], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4744 | ['tab', ['label' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling']], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4745 | ['tab', ['label' => ['ar' => 'مختارات', 'en' => 'Featured'], 'source' => 'featured']], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4746 | 'title' => ['ar' => 'مزايا التسوق', 'en' => 'Shopping with us'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4747 | ['usp', ['icon' => 'support', 'title' => ['ar' => 'نحن هنا للمساعدة', 'en' => 'Here to help'], 'subtitle' => ['ar' => 'راسلنا متى احتجت إلينا', 'en' => 'Write to us whenever you need us']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4748 | 'title' => ['ar' => 'النشرة البريدية', 'en' => 'Newsletter'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4749 | 'section' => ['newsletter', ['title' => ['ar' => 'جديدنا في بريدك', 'en' => 'What is new, in your inbox'], 'subtitle' => ['ar' => 'اشترك ليصلك جديد المتجر وعروضه.', 'en' => 'Subscribe for new arrivals and offers.'], 'style' => 'panel']], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 4750 | 'title' => 'جمال منتقى... عناية أرقى.', 'title_en' => 'Curated Beauty. Elevated Care.', |  | a shared part of the platform | `app/Services/Theme/ThemePortabilityService.php` | | |
-| 4751 | 'button_text' => 'تسوّق الآن', 'button_text_en' => 'Shop now', 'link' => '/products', 'align' => 'end', |  | a shared part of the platform | `app/Services/Theme/ThemePortabilityService.php` | | |
+| 4642 | ألوان الوضع الفاتح | Light mode colours | a name put together in code | `look_group_light` (sa, ae, ks) | | |
+| 4643 | ألوان الوضع الداكن | Dark mode colours | a name put together in code | `look_group_dark` (sa, ae, ks) | | |
+| 4644 | المسؤول | admin | the panel of the platform, the panel of a shop, the website, the apps, a message or a paper | `admin` (ae) | | |
+| 4645 | لافتة | Banner | the panel of the platform, the panel of a shop, the website, the apps | `banner` (ae, ks)<br>`Banner` (ae, ks) | | |
+| 4646 | البدء من | Start from | the panel of the platform | `start_from` (ae) | | |
+| 4647 | بانر قسم الفئات | Category Section Banner | the panel of the platform, the website, the apps | `Category_Section_Banner` (ae) | | |
+| 4648 | الأعمدة على سطح المكتب | Products in a row on a desktop | a name put together in code | `look_columns_desktop` (ae, ks) | | |
+| 4649 | الأعمدة على الجهاز اللوحي | Products in a row on a tablet | a name put together in code | `look_columns_tablet` (ae, ks) | | |
+| 4650 | الأعمدة على الجوال | Products in a row on a phone | a name put together in code | `look_columns_mobile` (ae, ks) | | |
+| 4651 | لا يوجد مكوّن يطابق بحثك. جرّب كلمة أخرى أو اختر كل الفئات. | No component matches your search. Try another word or choose all categories. | the panel of the platform | `no_component_matches_your_search` (ae, ks) | | |
+| 4652 | يوجد ثيم بهذا الاسم | A theme with this name already exists | the panel of the platform | `a_theme_with_this_name_already_exists` (ks) | | |
+| 4653 | هذا الثيم الجاهز غير موجود | Unknown preset | the panel of the platform | `unknown_preset` (ks) | | |
+| 4654 | لم يُعثر على الثيم | Theme not found | the panel of the platform | `theme_not_found` (ks) | | |
+| 4655 | ToastMagic::info(translate('sections_were_left_out_because_the_shop_has_no_category_on_sale_for') . ': ' . implode('، ', array_intersect_key($names, array_flip($kinds)))); |  | the panel of the platform | `app/Http/Controllers/Admin/Settings/ThemeManagementController.php` | | |
+| 4656 | 'skin' => ['بشرة', 'skin'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
+| 4657 | 'hair' => ['شعر', 'hair'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
+| 4658 | 'makeup' => ['مكياج', 'ميكب', 'ميك اب', 'makeup', 'make-up', 'make up', 'cosmetic'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
+| 4659 | 'fragrance' => ['عطور', 'عطر', 'perfume', 'fragrance'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
+| 4660 | 'body' => ['العناية الشخصية', 'الجسم', 'استحمام', 'personal care', 'body', 'bath'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
+| 4661 | foreach (['home' => ['ar' => 'الصفحة الرئيسية', 'en' => 'Home page']] + $about['pages'] as $page => $title) { |  | a shared part of the platform | `app/Services/Theme/Starters/StarterThemeLibrary.php` | | |
+| 4662 | ['slide', ['image' => ['picture' => 'wide-sand'], 'eyebrow' => ['ar' => 'لأيامكم الجميلة', 'en' => 'For your beautiful days'], 'title' => ['ar' => 'فرحة تستحق أن تُهدى', 'en' => 'A joy worth giving'], 'button_text' => ['ar' => 'اختر هدية', 'en' => 'Choose a gift'], 'link' => ['to' => 'page', 'of' => 'gifts'], 'align' => 'center']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
+| 4663 | ['mosaic_tile', ['image' => ['picture' => 'tall-forest'], 'span' => 'large', 'title' => ['ar' => 'هدايا العطور', 'en' => 'Fragrance gifts'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
+| 4664 | ['mosaic_tile', ['image' => ['picture' => 'tall-rose'], 'span' => 'square', 'title' => ['ar' => 'إطلالة المناسبة', 'en' => 'The look of the day'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
+| 4665 | ['mosaic_tile', ['image' => ['picture' => 'tall-sage'], 'span' => 'square', 'title' => ['ar' => 'استعداد هادئ', 'en' => 'A calm beginning'], 'link' => ['to' => 'category', 'of' => 'skin']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
+| 4666 | ['mosaic_tile', ['image' => ['picture' => 'wide-ivory'], 'span' => 'wide', 'title' => ['ar' => 'كل الهدايا', 'en' => 'All gifts'], 'link' => ['to' => 'page', 'of' => 'gifts']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
+| 4667 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'grid', 'limit' => 10, 'columns' => 5]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
+| 4668 | ['clearance_sale', ['title' => ['ar' => 'التصفيات', 'en' => 'Clearance'], 'style' => 'rail']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
+| 4669 | 'header' => ['@announcement' => ['text' => ['ar' => 'اختر هديتك من صفحة الهدايا', 'en' => 'Find a present on the gifts page'], 'link' => ['to' => 'page', 'of' => 'gifts']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
+| 4670 | ['category_grid', ['title' => ['ar' => 'الأقسام', 'en' => 'Categories'], 'style' => 'circles', 'limit' => 8, 'columns' => 8]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
+| 4671 | ['product_slider', ['title' => ['ar' => 'منتجات مميزة', 'en' => 'Featured products'], 'source' => 'featured', 'style' => 'grid', 'limit' => 10, 'columns' => 5]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
+| 4672 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'rail', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
+| 4673 | ['product_slider', ['title' => ['ar' => 'وصل حديثًا', 'en' => 'New arrivals'], 'source' => 'new_arrival', 'style' => 'rail', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
+| 4674 | ['brand_slider', ['title' => ['ar' => 'العلامات التجارية', 'en' => 'Brands'], 'style' => 'grid', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
+| 4675 | ['product_slider', ['title' => ['ar' => 'الأعلى تقييمًا', 'en' => 'Top rated'], 'source' => 'top_rated', 'style' => 'list', 'limit' => 6]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
+| 4676 | ['slide', ['image' => ['picture' => 'wide-forest'], 'eyebrow' => ['ar' => 'لافكو فورست', 'en' => 'LAVKOO Forest'], 'title' => ['ar' => 'عمق الطبيعة في عنايتك', 'en' => 'The depth of nature in your care'], 'button_text' => ['ar' => 'ادخل عالمنا', 'en' => 'Step inside'], 'link' => ['to' => 'collection', 'of' => 'all'], 'align' => 'center', 'overlay' => 45]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
+| 4677 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'carousel', 'limit' => 10]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
+| 4678 | ['banner_strip', ['overlay' => 64, 'image' => ['picture' => 'wide-sand'], 'eyebrow' => ['ar' => 'العطور', 'en' => 'Fragrance'], 'title' => ['ar' => 'أثر يبقى بعدك', 'en' => 'A trace that stays'], 'link' => ['to' => 'category', 'of' => 'fragrance'], 'button_text' => ['ar' => 'اكتشف العطور', 'en' => 'Discover fragrance'], 'width' => 'full', 'height' => 460]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
+| 4679 | ['brand_slider', ['title' => ['ar' => 'علاماتنا', 'en' => 'Our brands'], 'style' => 'story', 'limit' => 10]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
+| 4680 | ['slide', ['image' => ['picture' => 'wide-ivory'], 'title' => ['ar' => 'القليل... المنتقى بعناية.', 'en' => 'Less, chosen with care.'], 'subtitle' => ['ar' => 'أساسيات العناية والجمال في مساحة هادئة.', 'en' => 'The essentials of care and beauty, in a quiet place.'], 'button_text' => ['ar' => 'ابدأ من هنا', 'en' => 'Start here'], 'link' => ['to' => 'collection', 'of' => 'featured'], 'text_color' => '#053522', 'overlay' => 0]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/pure_ivory.php` | | |
+| 4681 | ['section_heading', ['title' => ['ar' => 'مساحة لما هو أساسي', 'en' => 'Room for the essentials'], 'subtitle' => ['ar' => 'مجموعة صغيرة نبدأ بها، وكل ما تبقى على بعد خطوة.', 'en' => 'A small selection to begin with, and everything else one step away.'], 'size' => 'display', 'alignment' => 'center', 'padding_bottom' => 0]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/pure_ivory.php` | | |
+| 4682 | ['product_slider', ['title' => ['ar' => 'وصل حديثًا', 'en' => 'New arrivals'], 'source' => 'new_arrival', 'style' => 'spotlight', 'limit' => 5, 'heading_style' => 'editorial']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/pure_ivory.php` | | |
+| 4683 | ['category_grid', ['title' => ['ar' => 'تسوّق حسب القسم', 'en' => 'Shop by category'], 'style' => 'tiles', 'limit' => 8, 'columns' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/signature_glass.php` | | |
+| 4684 | ['product_slider', ['eyebrow' => ['ar' => 'يختارها زبائننا', 'en' => 'Chosen by our customers'], 'title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'rail', 'limit' => 10]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/signature_glass.php` | | |
+| 4685 | ['brand_slider', ['title' => ['ar' => 'علامات مختارة', 'en' => 'Featured brands'], 'style' => 'grid', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/signature_glass.php` | | |
+| 4686 | ['product_slider', ['title' => ['ar' => 'وصل حديثًا', 'en' => 'New arrivals'], 'source' => 'new_arrival', 'style' => 'grid', 'limit' => 8, 'columns' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/signature_glass.php` | | |
+| 4687 | ['slide', ['image' => ['picture' => 'wide-rose'], 'eyebrow' => ['ar' => 'لطيفة كل يوم', 'en' => 'Gentle every day'], 'title' => ['ar' => 'لحظة لك وحدك', 'en' => 'A moment of your own'], 'subtitle' => ['ar' => 'عناية ناعمة ومكياج بألوان هادئة.', 'en' => 'Soft care and make-up in quiet colours.'], 'button_text' => ['ar' => 'اكتشف المكياج', 'en' => 'Discover make-up'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
+| 4688 | ['slide', ['image' => ['picture' => 'wide-sage'], 'title' => ['ar' => 'بشرة مرتاحة', 'en' => 'Skin at ease'], 'button_text' => ['ar' => 'العناية بالبشرة', 'en' => 'Skin care'], 'link' => ['to' => 'category', 'of' => 'skin']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
+| 4689 | ['column', ['image' => ['picture' => 'square-makeup'], 'title' => ['ar' => 'مكياج على راحتك', 'en' => 'Make-up at your own pace'], 'body' => ['ar' => 'ابدأ بلون واحد تحبه، ثم أضف ما يكمله.', 'en' => 'Begin with one colour you love, then add what completes it.'], 'button_text' => ['ar' => 'تسوّق المكياج', 'en' => 'Shop make-up'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
+| 4690 | ['column', ['image' => ['picture' => 'square-hair'], 'title' => ['ar' => 'شعر تعتني به', 'en' => 'Hair you look after'], 'body' => ['ar' => 'غسول وبلسم وزيوت تناسب نوع شعرك.', 'en' => 'Shampoo, conditioner and oils for your hair type.'], 'button_text' => ['ar' => 'العناية بالشعر', 'en' => 'Hair care'], 'link' => ['to' => 'category', 'of' => 'hair']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
+| 4691 | ['testimonials', ['title' => ['ar' => 'من تقييمات المتسوقين', 'en' => 'From our customers’ reviews'], 'style' => 'cards']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
+| 4692 | 'title' => ['ar' => 'الهدايا', 'en' => 'Gifts'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
+| 4693 | ['split', ['image' => ['picture' => 'wide-rose'], 'eyebrow' => ['ar' => 'الهدايا', 'en' => 'Gifts'], 'title' => ['ar' => 'هدية تعبّر عن اهتمامك', 'en' => 'A gift that shows you care'], 'body' => ['ar' => 'عطور وعناية ومكياج، اختر ما يشبه من تحب.', 'en' => 'Fragrance, care and make-up: choose what is most like them.'], 'button_text' => ['ar' => 'تسوّق الأكثر مبيعًا', 'en' => 'Shop best sellers'], 'link' => ['to' => 'collection', 'of' => 'best_selling']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
+| 4694 | ['interest_tiles', ['title' => ['ar' => 'لمن الهدية؟', 'en' => 'What do they love?'], 'style' => 'tiles', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
+| 4695 | ['interest', ['image' => ['picture' => 'tall-sand'], 'title' => ['ar' => 'لمحبي العطور', 'en' => 'Fragrance lovers'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
+| 4696 | ['interest', ['image' => ['picture' => 'tall-rose'], 'title' => ['ar' => 'لعشاق المكياج', 'en' => 'Make-up fans'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
+| 4697 | ['interest', ['image' => ['picture' => 'tall-sage'], 'title' => ['ar' => 'للعناية والاسترخاء', 'en' => 'Care and calm'], 'link' => ['to' => 'category', 'of' => 'body']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
+| 4698 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'grid', 'limit' => 8, 'columns' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
+| 4699 | 'title' => ['ar' => 'المساعدة', 'en' => 'Help'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
+| 4700 | ['section_heading', ['title' => ['ar' => 'كيف يمكننا مساعدتك؟', 'en' => 'How can we help?'], 'subtitle' => ['ar' => 'إجابات عن أكثر ما يسأل عنه المتسوقون.', 'en' => 'Answers to what shoppers ask most.'], 'alignment' => 'center', 'padding_bottom' => 8]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
+| 4701 | ['qa', ['question' => ['ar' => 'كيف أتابع طلبي؟', 'en' => 'How do I follow my order?'], 'answer' => ['ar' => 'افتح «طلباتي» في حسابك لترى حالة كل طلب، أو استخدم صفحة تتبع الطلب برقم الطلب ورقم الجوال.', 'en' => 'Open “My orders” in your account to see where each order is, or use the order tracking page with your order number and phone number.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
+| 4702 | ['button', ['title' => ['ar' => 'تصفّح المنتجات', 'en' => 'Browse products'], 'link' => ['to' => 'collection', 'of' => 'all'], 'style' => 'primary']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
+| 4703 | ['button', ['title' => ['ar' => 'كل الأقسام', 'en' => 'All categories'], 'link' => ['to' => 'collection', 'of' => 'all_categories'], 'style' => 'outline']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
+| 4704 | 'title' => ['ar' => 'العروض', 'en' => 'Offers'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/offers.php` | | |
+| 4705 | ['clearance_sale', ['title' => ['ar' => 'التصفيات', 'en' => 'Clearance'], 'style' => 'grid']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/offers.php` | | |
+| 4706 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'rail']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/offers.php` | | |
+| 4707 | 'title' => ['ar' => 'قصتنا', 'en' => 'Our story'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
+| 4708 | ['split', ['image' => ['picture' => 'wide-ivory'], 'eyebrow' => ['ar' => 'قصتنا', 'en' => 'Our story'], 'title' => ['ar' => 'جمال منتقى... عناية أرقى.', 'en' => 'Curated Beauty. Elevated Care.'], 'body' => ['ar' => 'اكتب هنا كيف بدأ متجرك وما الذي تختاره لزبائنك ولماذا.', 'en' => 'Write here how your shop began, what you choose for your customers and why.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
+| 4709 | ['stats_bar', ['title' => ['ar' => 'المتجر اليوم', 'en' => 'The shop today'], 'columns' => 3, 'style' => 'boxed'], [ |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
+| 4710 | ['stat', ['source' => 'products', 'label' => ['ar' => 'منتج', 'en' => 'Products']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
+| 4711 | ['stat', ['source' => 'brands', 'label' => ['ar' => 'علامة تجارية', 'en' => 'Brands'], 'icon' => 'authentic']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
+| 4712 | ['stat', ['source' => 'categories', 'label' => ['ar' => 'قسم', 'en' => 'Categories'], 'icon' => 'gift']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
+| 4713 | ['brand_slider', ['title' => ['ar' => 'علامات نعمل معها', 'en' => 'Brands we carry'], 'style' => 'grid', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
+| 4714 | 'title' => ['ar' => 'دليل العناية بالبشرة', 'en' => 'Skin care guide'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 4715 | ['banner_strip', ['overlay' => 58, 'image' => ['picture' => 'wide-sage'], 'eyebrow' => ['ar' => 'دليل العناية', 'en' => 'Care guide'], 'title' => ['ar' => 'عناية بسيطة، خطوة بعد خطوة', 'en' => 'Simple care, one step at a time'], 'height' => 380, 'parallax' => false]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 4716 | ['routine', ['title' => ['ar' => 'روتين الصباح', 'en' => 'Morning routine'], 'style' => 'cards', 'columns' => 4], [ |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 4717 | ['step', ['title' => ['ar' => 'التنظيف', 'en' => 'Cleanse'], 'body' => ['ar' => 'ابدأ بغسول يناسب نوع بشرتك.', 'en' => 'Start with a cleanser that suits your skin type.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 4718 | ['step', ['title' => ['ar' => 'التونر', 'en' => 'Tone'], 'body' => ['ar' => 'مرّره بلطف على بشرة نظيفة.', 'en' => 'Pass it gently over clean skin.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 4719 | ['step', ['title' => ['ar' => 'الترطيب', 'en' => 'Moisturise'], 'body' => ['ar' => 'وزّع المرطب على الوجه والعنق.', 'en' => 'Spread your moisturiser over face and neck.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 4720 | ['step', ['title' => ['ar' => 'واقي الشمس', 'en' => 'Sunscreen'], 'body' => ['ar' => 'اجعله آخر خطوة قبل الخروج.', 'en' => 'Make it the last step before you go out.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 4721 | ['content_columns', ['title' => ['ar' => 'قبل أن تختار', 'en' => 'Before you choose'], 'style' => 'card', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 4722 | ['column', ['title' => ['ar' => 'اعرف نوع بشرتك', 'en' => 'Know your skin type'], 'body' => ['ar' => 'دهنية أو جافة أو مختلطة أو حساسة: نوع البشرة هو أول ما يحدد اختيارك.', 'en' => 'Oily, dry, combination or sensitive: your skin type is the first thing that guides a choice.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 4723 | ['column', ['title' => ['ar' => 'جرّب على مساحة صغيرة', 'en' => 'Try a small area first'], 'body' => ['ar' => 'اختبر المنتج الجديد على جزء صغير من البشرة قبل استخدامه على الوجه.', 'en' => 'Test a new product on a small patch before using it on your face.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 4724 | ['column', ['title' => ['ar' => 'اقرأ المكونات', 'en' => 'Read the ingredients'], 'body' => ['ar' => 'تجد مكونات كل منتج وطريقة استخدامه في صفحته متى وفرها البائع.', 'en' => 'Each product page lists its ingredients and directions where the seller provides them.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 4725 | ['recently_viewed', ['title' => ['ar' => 'شاهدتها مؤخرًا', 'en' => 'Recently viewed']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 4726 | 'title' => ['ar' => 'شريط إعلان', 'en' => 'Announcement'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4727 | 'section' => ['announcement_bar', ['text' => ['ar' => 'عناية وجمال من علامات تعرفها، في مكان واحد', 'en' => 'Beauty and care from brands you know, in one place'], 'link' => ['to' => 'collection', 'of' => 'all_brands']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4728 | 'title' => ['ar' => 'واجهة بشريحتين', 'en' => 'First screen with two slides'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4729 | ['slide', ['image' => ['picture' => 'wide-forest'], 'title' => ['ar' => 'جمال منتقى... عناية أرقى.', 'en' => 'Curated Beauty. Elevated Care.'], 'subtitle' => ['ar' => 'عناية ومكياج وعطور من علامات مختارة.', 'en' => 'Care, make-up and fragrance from selected brands.'], 'button_text' => ['ar' => 'تسوّق الآن', 'en' => 'Shop now'], 'link' => ['to' => 'collection', 'of' => 'all']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4730 | ['slide', ['image' => ['picture' => 'wide-sage'], 'eyebrow' => ['ar' => 'العناية بالبشرة', 'en' => 'Skin care'], 'title' => ['ar' => 'روتين هادئ يبدأ من هنا', 'en' => 'A calm routine starts here'], 'button_text' => ['ar' => 'اكتشف العناية بالبشرة', 'en' => 'Discover skin care'], 'link' => ['to' => 'category', 'of' => 'skin']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4731 | 'title' => ['ar' => 'مجموعات الجمال', 'en' => 'Beauty collections'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4732 | 'section' => ['interest_tiles', ['eyebrow' => ['ar' => 'مجموعات الجمال', 'en' => 'Beauty collections'], 'title' => ['ar' => 'اختر ما يهمك اليوم', 'en' => 'Choose what matters today'], 'style' => 'tiles', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4733 | ['interest', ['image' => ['picture' => 'tall-sage'], 'title' => ['ar' => 'عناية يومية', 'en' => 'Everyday care'], 'link' => ['to' => 'category', 'of' => 'skin']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4734 | ['interest', ['image' => ['picture' => 'tall-rose'], 'title' => ['ar' => 'إطلالة المساء', 'en' => 'An evening look'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4735 | ['interest', ['image' => ['picture' => 'tall-sand'], 'title' => ['ar' => 'عطور تبقى في الذاكرة', 'en' => 'Fragrance to remember'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4736 | 'title' => ['ar' => 'لافتة قصصية', 'en' => 'Editorial banner'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4737 | ['split', ['image' => ['picture' => 'wide-ivory'], 'eyebrow' => ['ar' => 'من لافكو', 'en' => 'From LAVKOO'], 'title' => ['ar' => 'خذ وقتك مع ما تحب', 'en' => 'Take your time with what you love'], 'body' => ['ar' => 'نجمع لك العناية والمكياج والعطور في مكان واحد، لتختار بهدوء ما يناسبك.', 'en' => 'Care, make-up and fragrance in one place, so you can choose what suits you calmly.'], 'button_text' => ['ar' => 'اقرأ قصتنا', 'en' => 'Read our story'], 'link' => ['to' => 'page', 'of' => 'our-story']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4738 | 'title' => ['ar' => 'خطوات العناية', 'en' => 'Steps of care'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4739 | 'section' => ['routine', ['eyebrow' => ['ar' => 'دليل العناية', 'en' => 'Care guide'], 'title' => ['ar' => 'ثلاث خطوات كل مساء', 'en' => 'Three steps every evening'], 'style' => 'cards', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4740 | ['step', ['title' => ['ar' => 'نظّف', 'en' => 'Cleanse'], 'body' => ['ar' => 'أزل المكياج وواقي الشمس بلطف.', 'en' => 'Take off make-up and sunscreen gently.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4741 | ['step', ['title' => ['ar' => 'اعتنِ', 'en' => 'Treat'], 'body' => ['ar' => 'اختر ما يناسب حاجة بشرتك.', 'en' => 'Choose what your skin needs.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4742 | ['step', ['title' => ['ar' => 'رطّب', 'en' => 'Moisturise'], 'body' => ['ar' => 'اختم بمرطب يناسب نوع بشرتك.', 'en' => 'Finish with a moisturiser that suits your skin type.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4743 | 'title' => ['ar' => 'تبويبات المنتجات', 'en' => 'Product tabs'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4744 | 'section' => ['product_tabs', ['title' => ['ar' => 'اختيارات المتجر', 'en' => 'Picked for you'], 'style' => 'rail'], [ |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4745 | ['tab', ['label' => ['ar' => 'وصل حديثًا', 'en' => 'New in'], 'source' => 'new_arrival']], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4746 | ['tab', ['label' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling']], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4747 | ['tab', ['label' => ['ar' => 'مختارات', 'en' => 'Featured'], 'source' => 'featured']], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4748 | 'title' => ['ar' => 'مزايا التسوق', 'en' => 'Shopping with us'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4749 | ['usp', ['icon' => 'support', 'title' => ['ar' => 'نحن هنا للمساعدة', 'en' => 'Here to help'], 'subtitle' => ['ar' => 'راسلنا متى احتجت إلينا', 'en' => 'Write to us whenever you need us']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4750 | 'title' => ['ar' => 'النشرة البريدية', 'en' => 'Newsletter'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4751 | 'section' => ['newsletter', ['title' => ['ar' => 'جديدنا في بريدك', 'en' => 'What is new, in your inbox'], 'subtitle' => ['ar' => 'اشترك ليصلك جديد المتجر وعروضه.', 'en' => 'Subscribe for new arrivals and offers.'], 'style' => 'panel']], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 4752 | 'title' => 'جمال منتقى... عناية أرقى.', 'title_en' => 'Curated Beauty. Elevated Care.', |  | a shared part of the platform | `app/Services/Theme/ThemePortabilityService.php` | | |
+| 4753 | 'button_text' => 'تسوّق الآن', 'button_text_en' => 'Shop now', 'link' => '/products', 'align' => 'end', |  | a shared part of the platform | `app/Services/Theme/ThemePortabilityService.php` | | |
 
 ## 3. Names of regions and cities (169)
 
 | # | Arabic | English | Shown in | Key and files | Right? | Better words |
 |---:|---|---|---|---|---|---|
-| 4752 | أبوظبي | Abu Dhabi | an address | `ae-cities.json` | | |
-| 4753 | العين | Al Ain | an address | `ae-cities.json` | | |
-| 4754 | مدينة زايد | Madinat Zayed | an address | `ae-cities.json` | | |
-| 4755 | الرويس | Ruwais | an address | `ae-cities.json` | | |
-| 4756 | دبي | Dubai | an address | `ae-cities.json` | | |
-| 4757 | حتا | Hatta | an address | `ae-cities.json` | | |
-| 4758 | الشارقة | Sharjah | an address | `ae-cities.json` | | |
-| 4759 | خورفكان | Khor Fakkan | an address | `ae-cities.json` | | |
-| 4760 | كلباء | Kalba | an address | `ae-cities.json` | | |
-| 4761 | الذيد | Al Dhaid | an address | `ae-cities.json` | | |
-| 4762 | عجمان | Ajman | an address | `ae-cities.json` | | |
-| 4763 | مصفوت | Masfout | an address | `ae-cities.json` | | |
-| 4764 | المنامة | Manama | an address | `ae-cities.json` | | |
-| 4765 | أم القيوين | Umm Al Quwain | an address | `ae-cities.json` | | |
-| 4766 | فلج المعلا | Falaj Al Mualla | an address | `ae-cities.json` | | |
-| 4767 | رأس الخيمة | Ras Al Khaimah | an address | `ae-cities.json` | | |
-| 4768 | الرمس | Al Rams | an address | `ae-cities.json` | | |
-| 4769 | الجزيرة الحمراء | Al Jazirah Al Hamra | an address | `ae-cities.json` | | |
-| 4770 | الفجيرة | Fujairah | an address | `ae-cities.json` | | |
-| 4771 | دبا الفجيرة | Dibba Al Fujairah | an address | `ae-cities.json` | | |
-| 4772 | أبوظبي | Abu Dhabi | an address | `ae-regions.json` | | |
-| 4773 | دبي | Dubai | an address | `ae-regions.json` | | |
-| 4774 | الشارقة | Sharjah | an address | `ae-regions.json` | | |
-| 4775 | عجمان | Ajman | an address | `ae-regions.json` | | |
-| 4776 | أم القيوين | Umm Al Quwain | an address | `ae-regions.json` | | |
-| 4777 | رأس الخيمة | Ras Al Khaimah | an address | `ae-regions.json` | | |
-| 4778 | الفجيرة | Fujairah | an address | `ae-regions.json` | | |
-| 4779 | المنامة | Manama | an address | `bh-cities.json` | | |
-| 4780 | الجفير | Juffair | an address | `bh-cities.json` | | |
-| 4781 | السيف | Seef | an address | `bh-cities.json` | | |
-| 4782 | الحورة | Hoora | an address | `bh-cities.json` | | |
-| 4783 | المحرق | Muharraq | an address | `bh-cities.json` | | |
-| 4784 | عراد | Arad | an address | `bh-cities.json` | | |
-| 4785 | الحد | Hidd | an address | `bh-cities.json` | | |
-| 4786 | البسيتين | Busaiteen | an address | `bh-cities.json` | | |
-| 4787 | مدينة حمد | Hamad Town | an address | `bh-cities.json` | | |
-| 4788 | البديع | Budaiya | an address | `bh-cities.json` | | |
-| 4789 | جدحفص | Jidhafs | an address | `bh-cities.json` | | |
-| 4790 | سار | Saar | an address | `bh-cities.json` | | |
-| 4791 | الرفاع | Riffa | an address | `bh-cities.json` | | |
-| 4792 | مدينة عيسى | Isa Town | an address | `bh-cities.json` | | |
-| 4793 | عوالي | Awali | an address | `bh-cities.json` | | |
-| 4794 | الزلاق | Zallaq | an address | `bh-cities.json` | | |
-| 4795 | العاصمة | Capital | an address | `bh-regions.json` | | |
-| 4796 | المحرق | Muharraq | an address | `bh-regions.json` | | |
-| 4797 | الشمالية | Northern | an address | `bh-regions.json` | | |
-| 4798 | الجنوبية | Southern | an address | `bh-regions.json` | | |
-| 4799 | مدينة الكويت | Kuwait City | an address | `kw-cities.json` | | |
-| 4800 | الشامية | Shamiya | an address | `kw-cities.json` | | |
-| 4801 | الدسمة | Dasma | an address | `kw-cities.json` | | |
-| 4802 | كيفان | Kaifan | an address | `kw-cities.json` | | |
-| 4803 | حولي | Hawalli | an address | `kw-cities.json` | | |
-| 4804 | السالمية | Salmiya | an address | `kw-cities.json` | | |
-| 4805 | الجابرية | Jabriya | an address | `kw-cities.json` | | |
-| 4806 | سلوى | Salwa | an address | `kw-cities.json` | | |
-| 4807 | الفروانية | Farwaniya | an address | `kw-cities.json` | | |
-| 4808 | جليب الشيوخ | Jleeb Al-Shuyoukh | an address | `kw-cities.json` | | |
-| 4809 | العارضية | Ardiya | an address | `kw-cities.json` | | |
-| 4810 | خيطان | Khaitan | an address | `kw-cities.json` | | |
-| 4811 | الجهراء | Al Jahra | an address | `kw-cities.json` | | |
-| 4812 | الصليبية | Sulaibiya | an address | `kw-cities.json` | | |
-| 4813 | كبد | Kabd | an address | `kw-cities.json` | | |
-| 4814 | العبدلي | Abdali | an address | `kw-cities.json` | | |
-| 4815 | الأحمدي | Al Ahmadi | an address | `kw-cities.json` | | |
-| 4816 | الفحيحيل | Fahaheel | an address | `kw-cities.json` | | |
-| 4817 | المهبولة | Mahboula | an address | `kw-cities.json` | | |
-| 4818 | المنقف | Mangaf | an address | `kw-cities.json` | | |
-| 4819 | مبارك الكبير | Mubarak Al-Kabeer | an address | `kw-cities.json` | | |
-| 4820 | أبو فطيرة | Abu Fatira | an address | `kw-cities.json` | | |
-| 4821 | القرين | Qurain | an address | `kw-cities.json` | | |
-| 4822 | صباح السالم | Sabah Al Salem | an address | `kw-cities.json` | | |
-| 4823 | العاصمة | Al Asimah | an address | `kw-regions.json` | | |
-| 4824 | حولي | Hawalli | an address | `kw-regions.json` | | |
-| 4825 | الفروانية | Al Farwaniyah | an address | `kw-regions.json` | | |
-| 4826 | الجهراء | Al Jahra | an address | `kw-regions.json` | | |
-| 4827 | الأحمدي | Al Ahmadi | an address | `kw-regions.json` | | |
-| 4828 | مبارك الكبير | Mubarak Al-Kabeer | an address | `kw-regions.json` | | |
-| 4829 | مسقط | Muscat | an address | `om-cities.json` | | |
-| 4830 | مطرح | Mutrah | an address | `om-cities.json` | | |
-| 4831 | بوشر | Bawshar | an address | `om-cities.json` | | |
-| 4832 | السيب | As Seeb | an address | `om-cities.json` | | |
-| 4833 | العامرات | Al Amerat | an address | `om-cities.json` | | |
-| 4834 | قريات | Quriyat | an address | `om-cities.json` | | |
-| 4835 | صلالة | Salalah | an address | `om-cities.json` | | |
-| 4836 | طاقة | Taqah | an address | `om-cities.json` | | |
-| 4837 | مرباط | Mirbat | an address | `om-cities.json` | | |
-| 4838 | ثمريت | Thumrait | an address | `om-cities.json` | | |
-| 4839 | خصب | Khasab | an address | `om-cities.json` | | |
-| 4840 | بخا | Bukha | an address | `om-cities.json` | | |
-| 4841 | دبا | Daba | an address | `om-cities.json` | | |
-| 4842 | البريمي | Al Buraimi | an address | `om-cities.json` | | |
-| 4843 | محضة | Mahda | an address | `om-cities.json` | | |
-| 4844 | السنينة | As Sunaynah | an address | `om-cities.json` | | |
-| 4845 | نزوى | Nizwa | an address | `om-cities.json` | | |
-| 4846 | بهلا | Bahla | an address | `om-cities.json` | | |
-| 4847 | سمائل | Samail | an address | `om-cities.json` | | |
-| 4848 | إزكي | Izki | an address | `om-cities.json` | | |
-| 4849 | منح | Manah | an address | `om-cities.json` | | |
-| 4850 | أدم | Adam | an address | `om-cities.json` | | |
-| 4851 | صحار | Sohar | an address | `om-cities.json` | | |
-| 4852 | شناص | Shinas | an address | `om-cities.json` | | |
-| 4853 | لوى | Liwa | an address | `om-cities.json` | | |
-| 4854 | صحم | Saham | an address | `om-cities.json` | | |
-| 4855 | الخابورة | Al Khaburah | an address | `om-cities.json` | | |
-| 4856 | السويق | As Suwayq | an address | `om-cities.json` | | |
-| 4857 | الرستاق | Ar Rustaq | an address | `om-cities.json` | | |
-| 4858 | العوابي | Al Awabi | an address | `om-cities.json` | | |
-| 4859 | نخل | Nakhal | an address | `om-cities.json` | | |
-| 4860 | وادي المعاول | Wadi Al Maawil | an address | `om-cities.json` | | |
-| 4861 | بركاء | Barka | an address | `om-cities.json` | | |
-| 4862 | المصنعة | Al Musannah | an address | `om-cities.json` | | |
-| 4863 | إبراء | Ibra | an address | `om-cities.json` | | |
-| 4864 | المضيبي | Al Mudhaibi | an address | `om-cities.json` | | |
-| 4865 | بدية | Bidiyah | an address | `om-cities.json` | | |
-| 4866 | وادي بني خالد | Wadi Bani Khalid | an address | `om-cities.json` | | |
-| 4867 | القابل | Al Qabil | an address | `om-cities.json` | | |
-| 4868 | دماء والطائيين | Dima Wa Attaieen | an address | `om-cities.json` | | |
-| 4869 | صور | Sur | an address | `om-cities.json` | | |
-| 4870 | الكامل والوافي | Al Kamil Wal Wafi | an address | `om-cities.json` | | |
-| 4871 | جعلان بني بو حسن | Jaalan Bani Bu Hassan | an address | `om-cities.json` | | |
-| 4872 | جعلان بني بو علي | Jaalan Bani Bu Ali | an address | `om-cities.json` | | |
-| 4873 | مصيرة | Masirah | an address | `om-cities.json` | | |
-| 4874 | عبري | Ibri | an address | `om-cities.json` | | |
-| 4875 | ينقل | Yanqul | an address | `om-cities.json` | | |
-| 4876 | ضنك | Dhank | an address | `om-cities.json` | | |
-| 4877 | هيماء | Haima | an address | `om-cities.json` | | |
-| 4878 | محوت | Mahout | an address | `om-cities.json` | | |
-| 4879 | الدقم | Duqm | an address | `om-cities.json` | | |
-| 4880 | الجازر | Al Jazer | an address | `om-cities.json` | | |
-| 4881 | مسقط | Muscat | an address | `om-regions.json` | | |
-| 4882 | ظفار | Dhofar | an address | `om-regions.json` | | |
-| 4883 | مسندم | Musandam | an address | `om-regions.json` | | |
-| 4884 | البريمي | Al Buraimi | an address | `om-regions.json` | | |
-| 4885 | الداخلية | Ad Dakhiliyah | an address | `om-regions.json` | | |
-| 4886 | شمال الباطنة | Al Batinah North | an address | `om-regions.json` | | |
-| 4887 | جنوب الباطنة | Al Batinah South | an address | `om-regions.json` | | |
-| 4888 | شمال الشرقية | Ash Sharqiyah North | an address | `om-regions.json` | | |
-| 4889 | جنوب الشرقية | Ash Sharqiyah South | an address | `om-regions.json` | | |
-| 4890 | الظاهرة | Adh Dhahirah | an address | `om-regions.json` | | |
-| 4891 | الوسطى | Al Wusta | an address | `om-regions.json` | | |
-| 4892 | الدوحة | Doha | an address | `qa-cities.json` | | |
-| 4893 | الوعب | Al Waab | an address | `qa-cities.json` | | |
-| 4894 | بن محمود | Bin Mahmoud | an address | `qa-cities.json` | | |
-| 4895 | الريان | Al Rayyan | an address | `qa-cities.json` | | |
-| 4896 | معيذر | Muaither | an address | `qa-cities.json` | | |
-| 4897 | الشحانية القديمة | Old Al Rayyan | an address | `qa-cities.json` | | |
-| 4898 | الوكرة | Al Wakrah | an address | `qa-cities.json` | | |
-| 4899 | الوكير | Al Wukair | an address | `qa-cities.json` | | |
-| 4900 | مسيعيد | Mesaieed | an address | `qa-cities.json` | | |
-| 4901 | الخور | Al Khor | an address | `qa-cities.json` | | |
-| 4902 | الذخيرة | Al Dhakhira | an address | `qa-cities.json` | | |
-| 4903 | مدينة الشمال | Madinat Al Shamal | an address | `qa-cities.json` | | |
-| 4904 | أبو ظلوف | Abu Dhalouf | an address | `qa-cities.json` | | |
-| 4905 | الرويس | Al Ruwais | an address | `qa-cities.json` | | |
-| 4906 | الظعاين | Al Daayen | an address | `qa-cities.json` | | |
-| 4907 | لوسيل | Lusail | an address | `qa-cities.json` | | |
-| 4908 | سميسمة | Simaisma | an address | `qa-cities.json` | | |
-| 4909 | أم صلال محمد | Umm Salal Mohammed | an address | `qa-cities.json` | | |
-| 4910 | أم صلال علي | Umm Salal Ali | an address | `qa-cities.json` | | |
-| 4911 | الشحانية | Al Shahaniya | an address | `qa-cities.json` | | |
-| 4912 | دخان | Dukhan | an address | `qa-cities.json` | | |
-| 4913 | الدوحة | Doha | an address | `qa-regions.json` | | |
-| 4914 | الريان | Al Rayyan | an address | `qa-regions.json` | | |
-| 4915 | الوكرة | Al Wakrah | an address | `qa-regions.json` | | |
-| 4916 | الخور والذخيرة | Al Khor | an address | `qa-regions.json` | | |
-| 4917 | الشمال | Al Shamal | an address | `qa-regions.json` | | |
-| 4918 | الظعاين | Al Daayen | an address | `qa-regions.json` | | |
-| 4919 | أم صلال | Umm Salal | an address | `qa-regions.json` | | |
-| 4920 | الشحانية | Al Shahaniya | an address | `qa-regions.json` | | |
+| 4754 | أبوظبي | Abu Dhabi | an address | `ae-cities.json` | | |
+| 4755 | العين | Al Ain | an address | `ae-cities.json` | | |
+| 4756 | مدينة زايد | Madinat Zayed | an address | `ae-cities.json` | | |
+| 4757 | الرويس | Ruwais | an address | `ae-cities.json` | | |
+| 4758 | دبي | Dubai | an address | `ae-cities.json` | | |
+| 4759 | حتا | Hatta | an address | `ae-cities.json` | | |
+| 4760 | الشارقة | Sharjah | an address | `ae-cities.json` | | |
+| 4761 | خورفكان | Khor Fakkan | an address | `ae-cities.json` | | |
+| 4762 | كلباء | Kalba | an address | `ae-cities.json` | | |
+| 4763 | الذيد | Al Dhaid | an address | `ae-cities.json` | | |
+| 4764 | عجمان | Ajman | an address | `ae-cities.json` | | |
+| 4765 | مصفوت | Masfout | an address | `ae-cities.json` | | |
+| 4766 | المنامة | Manama | an address | `ae-cities.json` | | |
+| 4767 | أم القيوين | Umm Al Quwain | an address | `ae-cities.json` | | |
+| 4768 | فلج المعلا | Falaj Al Mualla | an address | `ae-cities.json` | | |
+| 4769 | رأس الخيمة | Ras Al Khaimah | an address | `ae-cities.json` | | |
+| 4770 | الرمس | Al Rams | an address | `ae-cities.json` | | |
+| 4771 | الجزيرة الحمراء | Al Jazirah Al Hamra | an address | `ae-cities.json` | | |
+| 4772 | الفجيرة | Fujairah | an address | `ae-cities.json` | | |
+| 4773 | دبا الفجيرة | Dibba Al Fujairah | an address | `ae-cities.json` | | |
+| 4774 | أبوظبي | Abu Dhabi | an address | `ae-regions.json` | | |
+| 4775 | دبي | Dubai | an address | `ae-regions.json` | | |
+| 4776 | الشارقة | Sharjah | an address | `ae-regions.json` | | |
+| 4777 | عجمان | Ajman | an address | `ae-regions.json` | | |
+| 4778 | أم القيوين | Umm Al Quwain | an address | `ae-regions.json` | | |
+| 4779 | رأس الخيمة | Ras Al Khaimah | an address | `ae-regions.json` | | |
+| 4780 | الفجيرة | Fujairah | an address | `ae-regions.json` | | |
+| 4781 | المنامة | Manama | an address | `bh-cities.json` | | |
+| 4782 | الجفير | Juffair | an address | `bh-cities.json` | | |
+| 4783 | السيف | Seef | an address | `bh-cities.json` | | |
+| 4784 | الحورة | Hoora | an address | `bh-cities.json` | | |
+| 4785 | المحرق | Muharraq | an address | `bh-cities.json` | | |
+| 4786 | عراد | Arad | an address | `bh-cities.json` | | |
+| 4787 | الحد | Hidd | an address | `bh-cities.json` | | |
+| 4788 | البسيتين | Busaiteen | an address | `bh-cities.json` | | |
+| 4789 | مدينة حمد | Hamad Town | an address | `bh-cities.json` | | |
+| 4790 | البديع | Budaiya | an address | `bh-cities.json` | | |
+| 4791 | جدحفص | Jidhafs | an address | `bh-cities.json` | | |
+| 4792 | سار | Saar | an address | `bh-cities.json` | | |
+| 4793 | الرفاع | Riffa | an address | `bh-cities.json` | | |
+| 4794 | مدينة عيسى | Isa Town | an address | `bh-cities.json` | | |
+| 4795 | عوالي | Awali | an address | `bh-cities.json` | | |
+| 4796 | الزلاق | Zallaq | an address | `bh-cities.json` | | |
+| 4797 | العاصمة | Capital | an address | `bh-regions.json` | | |
+| 4798 | المحرق | Muharraq | an address | `bh-regions.json` | | |
+| 4799 | الشمالية | Northern | an address | `bh-regions.json` | | |
+| 4800 | الجنوبية | Southern | an address | `bh-regions.json` | | |
+| 4801 | مدينة الكويت | Kuwait City | an address | `kw-cities.json` | | |
+| 4802 | الشامية | Shamiya | an address | `kw-cities.json` | | |
+| 4803 | الدسمة | Dasma | an address | `kw-cities.json` | | |
+| 4804 | كيفان | Kaifan | an address | `kw-cities.json` | | |
+| 4805 | حولي | Hawalli | an address | `kw-cities.json` | | |
+| 4806 | السالمية | Salmiya | an address | `kw-cities.json` | | |
+| 4807 | الجابرية | Jabriya | an address | `kw-cities.json` | | |
+| 4808 | سلوى | Salwa | an address | `kw-cities.json` | | |
+| 4809 | الفروانية | Farwaniya | an address | `kw-cities.json` | | |
+| 4810 | جليب الشيوخ | Jleeb Al-Shuyoukh | an address | `kw-cities.json` | | |
+| 4811 | العارضية | Ardiya | an address | `kw-cities.json` | | |
+| 4812 | خيطان | Khaitan | an address | `kw-cities.json` | | |
+| 4813 | الجهراء | Al Jahra | an address | `kw-cities.json` | | |
+| 4814 | الصليبية | Sulaibiya | an address | `kw-cities.json` | | |
+| 4815 | كبد | Kabd | an address | `kw-cities.json` | | |
+| 4816 | العبدلي | Abdali | an address | `kw-cities.json` | | |
+| 4817 | الأحمدي | Al Ahmadi | an address | `kw-cities.json` | | |
+| 4818 | الفحيحيل | Fahaheel | an address | `kw-cities.json` | | |
+| 4819 | المهبولة | Mahboula | an address | `kw-cities.json` | | |
+| 4820 | المنقف | Mangaf | an address | `kw-cities.json` | | |
+| 4821 | مبارك الكبير | Mubarak Al-Kabeer | an address | `kw-cities.json` | | |
+| 4822 | أبو فطيرة | Abu Fatira | an address | `kw-cities.json` | | |
+| 4823 | القرين | Qurain | an address | `kw-cities.json` | | |
+| 4824 | صباح السالم | Sabah Al Salem | an address | `kw-cities.json` | | |
+| 4825 | العاصمة | Al Asimah | an address | `kw-regions.json` | | |
+| 4826 | حولي | Hawalli | an address | `kw-regions.json` | | |
+| 4827 | الفروانية | Al Farwaniyah | an address | `kw-regions.json` | | |
+| 4828 | الجهراء | Al Jahra | an address | `kw-regions.json` | | |
+| 4829 | الأحمدي | Al Ahmadi | an address | `kw-regions.json` | | |
+| 4830 | مبارك الكبير | Mubarak Al-Kabeer | an address | `kw-regions.json` | | |
+| 4831 | مسقط | Muscat | an address | `om-cities.json` | | |
+| 4832 | مطرح | Mutrah | an address | `om-cities.json` | | |
+| 4833 | بوشر | Bawshar | an address | `om-cities.json` | | |
+| 4834 | السيب | As Seeb | an address | `om-cities.json` | | |
+| 4835 | العامرات | Al Amerat | an address | `om-cities.json` | | |
+| 4836 | قريات | Quriyat | an address | `om-cities.json` | | |
+| 4837 | صلالة | Salalah | an address | `om-cities.json` | | |
+| 4838 | طاقة | Taqah | an address | `om-cities.json` | | |
+| 4839 | مرباط | Mirbat | an address | `om-cities.json` | | |
+| 4840 | ثمريت | Thumrait | an address | `om-cities.json` | | |
+| 4841 | خصب | Khasab | an address | `om-cities.json` | | |
+| 4842 | بخا | Bukha | an address | `om-cities.json` | | |
+| 4843 | دبا | Daba | an address | `om-cities.json` | | |
+| 4844 | البريمي | Al Buraimi | an address | `om-cities.json` | | |
+| 4845 | محضة | Mahda | an address | `om-cities.json` | | |
+| 4846 | السنينة | As Sunaynah | an address | `om-cities.json` | | |
+| 4847 | نزوى | Nizwa | an address | `om-cities.json` | | |
+| 4848 | بهلا | Bahla | an address | `om-cities.json` | | |
+| 4849 | سمائل | Samail | an address | `om-cities.json` | | |
+| 4850 | إزكي | Izki | an address | `om-cities.json` | | |
+| 4851 | منح | Manah | an address | `om-cities.json` | | |
+| 4852 | أدم | Adam | an address | `om-cities.json` | | |
+| 4853 | صحار | Sohar | an address | `om-cities.json` | | |
+| 4854 | شناص | Shinas | an address | `om-cities.json` | | |
+| 4855 | لوى | Liwa | an address | `om-cities.json` | | |
+| 4856 | صحم | Saham | an address | `om-cities.json` | | |
+| 4857 | الخابورة | Al Khaburah | an address | `om-cities.json` | | |
+| 4858 | السويق | As Suwayq | an address | `om-cities.json` | | |
+| 4859 | الرستاق | Ar Rustaq | an address | `om-cities.json` | | |
+| 4860 | العوابي | Al Awabi | an address | `om-cities.json` | | |
+| 4861 | نخل | Nakhal | an address | `om-cities.json` | | |
+| 4862 | وادي المعاول | Wadi Al Maawil | an address | `om-cities.json` | | |
+| 4863 | بركاء | Barka | an address | `om-cities.json` | | |
+| 4864 | المصنعة | Al Musannah | an address | `om-cities.json` | | |
+| 4865 | إبراء | Ibra | an address | `om-cities.json` | | |
+| 4866 | المضيبي | Al Mudhaibi | an address | `om-cities.json` | | |
+| 4867 | بدية | Bidiyah | an address | `om-cities.json` | | |
+| 4868 | وادي بني خالد | Wadi Bani Khalid | an address | `om-cities.json` | | |
+| 4869 | القابل | Al Qabil | an address | `om-cities.json` | | |
+| 4870 | دماء والطائيين | Dima Wa Attaieen | an address | `om-cities.json` | | |
+| 4871 | صور | Sur | an address | `om-cities.json` | | |
+| 4872 | الكامل والوافي | Al Kamil Wal Wafi | an address | `om-cities.json` | | |
+| 4873 | جعلان بني بو حسن | Jaalan Bani Bu Hassan | an address | `om-cities.json` | | |
+| 4874 | جعلان بني بو علي | Jaalan Bani Bu Ali | an address | `om-cities.json` | | |
+| 4875 | مصيرة | Masirah | an address | `om-cities.json` | | |
+| 4876 | عبري | Ibri | an address | `om-cities.json` | | |
+| 4877 | ينقل | Yanqul | an address | `om-cities.json` | | |
+| 4878 | ضنك | Dhank | an address | `om-cities.json` | | |
+| 4879 | هيماء | Haima | an address | `om-cities.json` | | |
+| 4880 | محوت | Mahout | an address | `om-cities.json` | | |
+| 4881 | الدقم | Duqm | an address | `om-cities.json` | | |
+| 4882 | الجازر | Al Jazer | an address | `om-cities.json` | | |
+| 4883 | مسقط | Muscat | an address | `om-regions.json` | | |
+| 4884 | ظفار | Dhofar | an address | `om-regions.json` | | |
+| 4885 | مسندم | Musandam | an address | `om-regions.json` | | |
+| 4886 | البريمي | Al Buraimi | an address | `om-regions.json` | | |
+| 4887 | الداخلية | Ad Dakhiliyah | an address | `om-regions.json` | | |
+| 4888 | شمال الباطنة | Al Batinah North | an address | `om-regions.json` | | |
+| 4889 | جنوب الباطنة | Al Batinah South | an address | `om-regions.json` | | |
+| 4890 | شمال الشرقية | Ash Sharqiyah North | an address | `om-regions.json` | | |
+| 4891 | جنوب الشرقية | Ash Sharqiyah South | an address | `om-regions.json` | | |
+| 4892 | الظاهرة | Adh Dhahirah | an address | `om-regions.json` | | |
+| 4893 | الوسطى | Al Wusta | an address | `om-regions.json` | | |
+| 4894 | الدوحة | Doha | an address | `qa-cities.json` | | |
+| 4895 | الوعب | Al Waab | an address | `qa-cities.json` | | |
+| 4896 | بن محمود | Bin Mahmoud | an address | `qa-cities.json` | | |
+| 4897 | الريان | Al Rayyan | an address | `qa-cities.json` | | |
+| 4898 | معيذر | Muaither | an address | `qa-cities.json` | | |
+| 4899 | الشحانية القديمة | Old Al Rayyan | an address | `qa-cities.json` | | |
+| 4900 | الوكرة | Al Wakrah | an address | `qa-cities.json` | | |
+| 4901 | الوكير | Al Wukair | an address | `qa-cities.json` | | |
+| 4902 | مسيعيد | Mesaieed | an address | `qa-cities.json` | | |
+| 4903 | الخور | Al Khor | an address | `qa-cities.json` | | |
+| 4904 | الذخيرة | Al Dhakhira | an address | `qa-cities.json` | | |
+| 4905 | مدينة الشمال | Madinat Al Shamal | an address | `qa-cities.json` | | |
+| 4906 | أبو ظلوف | Abu Dhalouf | an address | `qa-cities.json` | | |
+| 4907 | الرويس | Al Ruwais | an address | `qa-cities.json` | | |
+| 4908 | الظعاين | Al Daayen | an address | `qa-cities.json` | | |
+| 4909 | لوسيل | Lusail | an address | `qa-cities.json` | | |
+| 4910 | سميسمة | Simaisma | an address | `qa-cities.json` | | |
+| 4911 | أم صلال محمد | Umm Salal Mohammed | an address | `qa-cities.json` | | |
+| 4912 | أم صلال علي | Umm Salal Ali | an address | `qa-cities.json` | | |
+| 4913 | الشحانية | Al Shahaniya | an address | `qa-cities.json` | | |
+| 4914 | دخان | Dukhan | an address | `qa-cities.json` | | |
+| 4915 | الدوحة | Doha | an address | `qa-regions.json` | | |
+| 4916 | الريان | Al Rayyan | an address | `qa-regions.json` | | |
+| 4917 | الوكرة | Al Wakrah | an address | `qa-regions.json` | | |
+| 4918 | الخور والذخيرة | Al Khor | an address | `qa-regions.json` | | |
+| 4919 | الشمال | Al Shamal | an address | `qa-regions.json` | | |
+| 4920 | الظعاين | Al Daayen | an address | `qa-regions.json` | | |
+| 4921 | أم صلال | Umm Salal | an address | `qa-regions.json` | | |
+| 4922 | الشحانية | Al Shahaniya | an address | `qa-regions.json` | | |
 
 ## Who read it
 

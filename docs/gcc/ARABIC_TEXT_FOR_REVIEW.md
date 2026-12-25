@@ -1662,12 +1662,12 @@ merged, so its lines stand in the merged part above and on this list no longer.
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-7729 lines in 2 pull requests.
+7735 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 264 | 7657 | One word for a set of products in Arabic |
+| 264 | 7663 | F-036, F-037: the contract, the audit of the owner's list and the decision are written down |
 
 ## PR 220
 
@@ -3439,6 +3439,8 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `set_its_discount_to_zero_or_give_the_products_that_discount_themselves` | اجعل خصمها صفرًا، أو ضع الخصم نفسه على المنتجات |
 | `resources/lang/ae/new-messages.php` | `the_app_writes_on_a_pane_in_the_ink_that_reads_best_on_it` | يكتب التطبيق النص على لوح باللون الأوضح قراءةً عليه |
 | `resources/lang/ae/new-messages.php` | `the_app_writes_the_words_under_the_picture` | يكتب التطبيق النص تحت الصورة |
+| `resources/lang/ae/new-messages.php` | `look_group_light` | ألوان الوضع الفاتح |
+| `resources/lang/ae/new-messages.php` | `look_group_dark` | ألوان الوضع الداكن |
 | `resources/lang/ks/messages.php` | `About_Us` | من نحن |
 | `resources/lang/ks/messages.php` | `Action` | الإجراء |
 | `resources/lang/ks/messages.php` | `Add_Fund_To_Wallet` | إضافة رصيد إلى المحفظة |
@@ -4971,6 +4973,8 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `set_its_discount_to_zero_or_give_the_products_that_discount_themselves` | اجعل خصمها صفرًا، أو ضع الخصم نفسه على المنتجات |
 | `resources/lang/ks/new-messages.php` | `the_app_writes_on_a_pane_in_the_ink_that_reads_best_on_it` | يكتب التطبيق النص على لوح باللون الأوضح قراءةً عليه |
 | `resources/lang/ks/new-messages.php` | `the_app_writes_the_words_under_the_picture` | يكتب التطبيق النص تحت الصورة |
+| `resources/lang/ks/new-messages.php` | `look_group_light` | ألوان الوضع الفاتح |
+| `resources/lang/ks/new-messages.php` | `look_group_dark` | ألوان الوضع الداكن |
 | `resources/lang/sa/messages.php` | `3rd-party_storage` | التخزين الخارجي |
 | `resources/lang/sa/messages.php` | `3rd-party_storage_means_you_keep_your_product_pictures_on_a_different_online_storage_place_(like_google_cloud_or_amazon_s3)_instead_of_directly_on_servers.` | التخزين الخارجي يعني أنك تحتفظ بصور منتجك في مكان تخزين مختلف عبر الإنترنت (مثل google cloud أو amazon s3) بدلاً من وضعها مباشرة على الخوادم. |
 | `resources/lang/sa/messages.php` | `3rd_Party` | الخدمات الخارجية |
@@ -9407,6 +9411,8 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `set_its_discount_to_zero_or_give_the_products_that_discount_themselves` | اجعل خصمها صفرًا، أو ضع الخصم نفسه على المنتجات |
 | `resources/lang/sa/new-messages.php` | `the_app_writes_on_a_pane_in_the_ink_that_reads_best_on_it` | يكتب التطبيق النص على لوح باللون الأوضح قراءةً عليه |
 | `resources/lang/sa/new-messages.php` | `the_app_writes_the_words_under_the_picture` | يكتب التطبيق النص تحت الصورة |
+| `resources/lang/sa/new-messages.php` | `look_group_light` | ألوان الوضع الفاتح |
+| `resources/lang/sa/new-messages.php` | `look_group_dark` | ألوان الوضع الداكن |
 
 ### Outside the translation files (264)
 
