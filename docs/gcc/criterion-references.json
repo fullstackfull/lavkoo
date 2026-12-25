@@ -177,6 +177,8 @@
             "a:62": "An operator opens or closes one market without editing code ",
             "a:737": "Registration and the account page show and store the choices",
             "b:75": "The customer app shows the chosen storefront's currency with",
+            "d:122": "An order line freezes unit price, discount, tax and the prod",
+            "d:124": "The welcome discount a referred customer is QUOTED is the we",
             "d:145": "Invoice, e-mail, export and courier-cash figures use the ord",
             "d:238": "The refund flow uses it, so that a refund is not re-converte",
             "d:241": "A refund made through the flow after an exchange-rate or set",
