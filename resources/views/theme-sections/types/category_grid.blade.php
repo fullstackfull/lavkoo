@@ -13,7 +13,7 @@
         @if (!empty($s['title']))<h2>{{ $s['title'] }}</h2>@endif
         <div class="ml-rule"></div>
     </div>
-    <div class="{{ $catStyle === 'chips' ? 'ml-cat-chips' : 'ml-grid' }} ml-cats--{{ $catStyle }}">
+    <div class="{{ match ($catStyle) { 'chips' => 'ml-cat-chips', 'rail' => 'lk-cats-row', 'mosaic' => 'lk-cats-mosaic', default => 'ml-grid' } }} ml-cats--{{ $catStyle }}">
         @foreach ($cats as $cat)
             @php $catIcon = category_icon_url($cat); @endphp
             @if ($catStyle === 'chips')
@@ -21,7 +21,7 @@
                     @if ($catIcon)<img src="{{ $catIcon }}" alt="" loading="lazy">@endif
                     <span>{{ $cat->name }}</span>
                 </a>
-            @elseif ($catStyle === 'tiles')
+            @elseif (in_array($catStyle, ['tiles', 'rail', 'mosaic'], true))
                 <div class="ml-reveal" data-delay="{{ $loop->index % 6 }}">
                     <a href="{{ route('products', ['category_id' => $cat->id]) }}" class="ml-cat-tile">
                         <img src="{{ $catIcon ?: $__placeholder }}" alt="{{ $cat->name }}" loading="lazy">

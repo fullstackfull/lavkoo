@@ -36,7 +36,7 @@ class SectionDestination
     public function urlFor(string $type, array $settings): ?string
     {
         return match ($type) {
-            'product_slider' => $this->forSource(ContentSource::fromSettings($settings, defaultLimit: 8)),
+            'product_slider', 'editorial_collection' => $this->forSource(ContentSource::fromSettings($settings, defaultLimit: 8)),
 
             'category_showcase' => $this->forSource(
                 ContentSource::scoped('category', $settings['category_id'] ?? null),

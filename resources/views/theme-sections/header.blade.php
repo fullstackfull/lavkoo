@@ -29,6 +29,10 @@
                             style="inset-inline-end: 12px; top: 50%; transform: translateY(-50%); color: inherit; font-size: 18px; line-height: 1;">&times;</button>
                 @endif
             </div>
+        @elseif (($__section['type'] ?? null) === 'ticker')
+            @php $__ownWidths = theme_section_breakpoint_css(settings: $s, selector: '.lk-ticker-row[data-tb-section="' . (int) ($__section['id'] ?? 0) . '"]'); @endphp
+            @if ($__ownWidths)<style>{!! $__ownWidths !!}</style>@endif
+            <div class="lk-ticker-row" data-tb-section="{{ $__section['id'] ?? '' }}">@include('theme-sections.partials.ticker', ['messages' => $__section['blocks'] ?? []])</div>
         @endif
     @endforeach
 

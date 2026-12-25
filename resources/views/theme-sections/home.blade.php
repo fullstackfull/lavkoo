@@ -944,7 +944,7 @@
             $coupons = $type === 'coupon_strip' ? $__resolver->coupons((int) ($s['limit'] ?? 4)) : collect();
             // Resolved out here so the readiness gate can see it: a slider whose source yields
             // nothing must not open a titled empty band on the page.
-            $sliderProducts = $type === 'product_slider' ? $__resolver->products($s) : collect();
+            $sliderProducts = in_array($type, ['product_slider', 'editorial_collection'], true) ? $__resolver->products($s) : collect();
             $set = $type === 'bundle' ? $__resolver->bundle($s) : null;
             $posts = $type === 'blog_posts' ? $__resolver->blogPosts((int) ($s['limit'] ?? 3)) : collect();
             $secondsLeft = $type === 'shipping_cutoff' ? $__resolver->shippingCutoff((string) ($s['cutoff'] ?? '16:00')) : null;
@@ -970,6 +970,7 @@
                 'before_after' => $__resolver->blocksWithContent($__section['blocks'] ?? [], required: ['image', 'after']),
                 default => $__ready->cardsOf($type, $__section['blocks'] ?? []),
             };
+            $brandsByLetter = $type === 'brand_directory' ? $__resolver->brandsByLetter((int) $s['limit']) : collect();
             $picked = $__ready->pickedFor($type, $s, $rawBlocks);
             $accounts = $type === 'social_links' ? $__resolver->socialAccounts() : collect();
         @endphp
@@ -997,6 +998,7 @@
             'appStores' => $appStores,
             'sliderProducts' => $sliderProducts->all(),
             'picked' => $picked,
+            'brandsByLetter' => $brandsByLetter->all(),
             'accounts' => $accounts,
         ]))
 

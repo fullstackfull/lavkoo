@@ -54,7 +54,8 @@ class SectionReadiness
             'deal_of_the_day' => !empty($resolved['dealOfTheDay']),
             'featured_deal', 'clearance_sale' => !empty($resolved['offerProducts']),
             'coupon_strip' => !empty($resolved['coupons']),
-            'product_slider' => !empty($resolved['sliderProducts']),
+            'brand_directory' => !empty($resolved['brandsByLetter']),
+            'product_slider', 'editorial_collection' => !empty($resolved['sliderProducts']),
             'bundle' => !empty($resolved['bundle']),
             'blog_posts' => !empty($resolved['posts']),
             'shipping_cutoff' => !empty($resolved['secondsLeft']),
@@ -198,13 +199,13 @@ class SectionReadiness
                 ? $this->ready()
                 : $this->missing(self::NOT_NOW, 'todays_cut_off_time_has_passed_so_this_appears_again_tomorrow_morning'),
 
-            'product_slider' => $this->sourceVerdict(ContentSource::fromSettings($settings, defaultLimit: 8)),
+            'product_slider', 'editorial_collection' => $this->sourceVerdict(ContentSource::fromSettings($settings, defaultLimit: 8)),
 
             'category_grid' => $this->data->categories((int) ($settings['limit'] ?? 12), $settings['category_ids'] ?? null)->isNotEmpty()
                 ? $this->ready()
                 : $this->missing(self::NO_CONTENT, 'no_category_is_available_to_show'),
 
-            'brand_slider' => $this->data->brands((int) ($settings['limit'] ?? 12))->isNotEmpty()
+            'brand_slider', 'brand_directory' => $this->data->brands((int) ($settings['limit'] ?? 12))->isNotEmpty()
                 ? $this->ready()
                 : $this->missing(self::NO_CONTENT, 'no_brand_is_available_to_show'),
 

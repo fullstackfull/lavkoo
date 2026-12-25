@@ -315,6 +315,38 @@
     });
 
     /* ---- several texts in one place --------------------------------------------------------------------------------------------------------------------------------- */
+    /* ---- a short offer that floats: it comes once, and whoever closes it is left alone until its days are over. The editor always shows it. ---- */
+    document.querySelectorAll("[data-lk-floating]").forEach((strip) => {
+        const key = `lk-floating-${strip.dataset.lkFloating}`, edited = new URLSearchParams(location.search).has("preview_theme_version") || window.top !== window;
+        let closedUntil = 0;
+        try {
+            closedUntil = Number(localStorage.getItem(key)) || 0;
+        } catch (unavailable) { /* it is shown again on the next page */ }
+        if (!edited && closedUntil > Date.now()) return;
+        setTimeout(() => { strip.hidden = false; }, edited ? 0 : Number(strip.dataset.after) * 1000);
+        strip.querySelector(".lk-floating__close").addEventListener("click", () => {
+            strip.hidden = true;
+            remember(key, String(Date.now() + Number(strip.dataset.closedFor) * 864e5));
+        });
+    });
+
+    document.querySelectorAll("[data-lk-brands]").forEach((directory) => {
+        const field = directory.querySelector("input[type=search]");
+        if (!field) return;
+        field.addEventListener("input", () => {
+            const wanted = field.value.trim().toLowerCase();
+            let found = 0;
+            directory.querySelectorAll(".lk-brands__letter").forEach((letter) => {
+                const names = [...letter.querySelectorAll("li")];
+                names.forEach((name) => { name.hidden = !name.dataset.name.includes(wanted); });
+                const left = names.filter((name) => !name.hidden).length;
+                letter.hidden = left === 0;
+                found += left;
+            });
+            directory.querySelector(".lk-brands__none").hidden = found > 0;
+        });
+    });
+
     document.querySelectorAll("[data-lk-tabs]").forEach((group) => {
         const tabs = [...group.querySelectorAll('[role="tab"]')];
         const choose = (tab, focus) => {

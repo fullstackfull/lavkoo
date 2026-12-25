@@ -390,6 +390,26 @@ class SectionDataResolver
     }
 
     /**
+     * The brands of the shop under their first letter. The Arabic article and the forms of alef do not decide where a name stands, and a name that begins with a
+     * number or a sign stands under "#".
+     *
+     * @return Collection<string, Collection<int, Brand>>
+     */
+    public function brandsByLetter(int $limit): Collection
+    {
+        $written = static fn (string $name): string => mb_strtoupper(strtr(preg_replace('/^ال(?=\p{Arabic}{2})/u', '', trim($name)) ?? '', ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا']));
+
+        return $this->safely(fn () => Brand::where('status', 1)->orderBy('name')->take($this->bounded($limit, 400))->get(['id', 'name', 'slug', 'image']))
+            ->sortBy(fn (Brand $brand): string => $written($brand->name), SORT_STRING)
+            ->groupBy(static function (Brand $brand) use ($written): string {
+                $letter = mb_substr($written($brand->name), 0, 1);
+
+                return preg_match('/\p{L}/u', $letter) === 1 ? $letter : '#';
+            })
+            ->sortKeysUsing(static fn (int|string $one, int|string $other): int => [$one === '#', (string) $one] <=> [$other === '#', (string) $other]);
+    }
+
+    /**
      * Banners created in the dashboard (Promotion -> Banners), as render-ready cards.
      *
      * Matches the storefront's own filter — published, and belonging to the active folder theme —

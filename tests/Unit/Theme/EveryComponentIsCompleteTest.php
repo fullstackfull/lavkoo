@@ -15,7 +15,7 @@ use Tests\TestCase;
  */
 class EveryComponentIsCompleteTest extends TestCase
 {
-    private const ZONES = ['home', 'header', 'footer'];
+    private const ZONES = ['home', 'header', 'footer', 'screen'];
 
     private const HAS_DATA = [
         'number' => ['min', 'max'], 'select' => ['options'], 'source' => ['options'],
@@ -49,7 +49,7 @@ class EveryComponentIsCompleteTest extends TestCase
     {
         foreach (ComponentLibrary::sections()[$type]['pages'] as $zone) {
             $this->assertTrue(match ($zone) {
-                'home' => ComponentLibrary::draws(type: $type),
+                'home', 'screen' => ComponentLibrary::draws(type: $type),
                 default => str_contains((string) file_get_contents(resource_path("views/theme-sections/{$zone}.blade.php")), "'{$type}'"),
             }, "there is no view for it in the {$zone}");
         }
