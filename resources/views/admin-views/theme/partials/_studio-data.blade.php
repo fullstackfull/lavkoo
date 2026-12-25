@@ -1,9 +1,8 @@
-@use('App\Services\Theme\Studio\ThemeStudioWords')
 <script type="application/json" id="ts-data">{!! json_encode([
     'look' => $look,
     'schema' => $lookSchema,
     'history' => $history,
-    'words' => ThemeStudioWords::all(),
+    'words' => $words,
     'urls' => [
         'look' => route('admin.theme.studio.look'),
         'undo' => route('admin.theme.studio.undo'),

@@ -1,4 +1,6 @@
 @extends('layouts.admin.app')
+@use('App\Services\Theme\Studio\ThemeStudioWords')
+@php($studioWords = ThemeStudioWords::all())
 
 @section('title', translate('Theme_Builder'))
 
@@ -778,7 +780,7 @@
                                             <span class="tb-chip tb-chip--web">{{ translate('web_only') }}</span>
                                         @endif
                                         @foreach ($definition['variants'] ?? [] as $variant)
-                                            <span class="tb-chip tb-chip--variant">{{ \App\Services\Theme\Studio\ThemeStudioWords::options()[$variant] ?? translate($variant) }}</span>
+                                            <span class="tb-chip tb-chip--variant">{{ $studioWords['options'][$variant] ?? translate($variant) }}</span>
                                         @endforeach
                                         @foreach ($definition['blocks'] ?? [] as $blockType)
                                             <span class="tb-chip tb-chip--block">+ {{ translate($blockLabels[$blockType] ?? $blockType) }}</span>
@@ -806,7 +808,7 @@
                 </div>
             </div>
 
-            @include('admin-views.theme.partials._studio-data')
+            @include('admin-views.theme.partials._studio-data', ['words' => $studioWords])
 
             <input type="file" id="tb-file" accept="{{ $uploadAccept }}" hidden>
         </div>
@@ -894,7 +896,7 @@
             // key => name of every live customer segment; ticks join the audience token list.
             var SEGMENT_AUDIENCES = @json($segmentAudiences ?? []);
 
-            var OPTION_NAMES = @json(\App\Services\Theme\Studio\ThemeStudioWords::options());
+            var OPTION_NAMES = @json($studioWords['options']);
 
             var LOCALE_OVERRIDES = (function () {
                 try {

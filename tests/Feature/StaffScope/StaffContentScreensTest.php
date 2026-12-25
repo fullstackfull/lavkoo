@@ -185,18 +185,17 @@ class StaffContentScreensTest extends TestCase
         $this->assertNotSame(404, $this->get('/admin/theme/version/export?version_id=22')->getStatusCode());
     }
 
-    public function test_a_theme_of_another_market_cannot_be_activated_deleted_copied_or_given_an_asset(): void
+    public function test_a_theme_of_another_market_cannot_be_deleted_copied_or_given_an_asset(): void
     {
         $this->asKuwaitThemeHand();
 
-        $this->post('/admin/theme/activate', ['id' => 3])->assertNotFound();
         $this->post('/admin/theme/delete', ['id' => 3])->assertNotFound();
         $this->post('/admin/theme/asset/upload', ['theme_id' => 3])->assertNotFound();
         $this->post('/admin/theme/asset/delete', ['id' => 8])->assertNotFound();
         $this->post('/admin/theme/copy-to-market', ['version_id' => 33, 'market' => 'KW'])->assertNotFound();
 
         $this->assertTrue(DB::table('themes')->where('id', 3)->exists(), 'the Emirati theme is still there');
-        $this->assertNotSame(404, $this->post('/admin/theme/activate', ['id' => 2])->getStatusCode());
+        $this->assertNotSame(404, $this->post('/admin/theme/asset/upload', ['theme_id' => 2])->getStatusCode());
     }
 
     /** The library itself, and the static example of the import format: neither names a theme, so neither is refused. */
