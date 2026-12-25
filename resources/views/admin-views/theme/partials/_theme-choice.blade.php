@@ -1,5 +1,3 @@
-@use('App\Services\Theme\Experience\ExperienceContract')
-@use('App\Services\Theme\Experience\ExperiencePresets')
 @use('App\Services\Theme\Starters\StarterContent')
 @use('App\Services\Theme\Studio\ThemeStudioWords')
 @php
@@ -59,19 +57,9 @@
     <div class="card-body">
         <div class="row g-3">
             @foreach($starters as $starter => $about)
-                @php
-                    $look = array_replace_recursive(ExperienceContract::defaults(), ExperiencePresets::valuesOf($starter));
-                    $colors = $look[$look['appearance']['color_mode'] === 'dark' ? 'dark' : 'light'];
-                @endphp
                 <div class="col-sm-6 col-xl-4">
                     <div class="border rounded h-100 d-flex flex-column overflow-hidden" data-starter="{{ $starter }}">
-                        <div aria-hidden="true" style="height:104px;padding:14px;background:linear-gradient(140deg,{{ $colors['background'] }},{{ $colors['surface_alt'] }})">
-                            <div style="height:100%;border:1px solid {{ $colors['border'] }};background:{{ $colors['surface'] }};border-radius:{{ min(20, $look['shape']['radius_card']) }}px;display:flex;gap:8px;align-items:flex-end;padding:10px">
-                                @foreach(['primary', 'accent', 'highlight'] as $role)
-                                    <span style="width:30px;height:12px;border-radius:{{ min(8, $look['shape']['radius_button']) }}px;background:{{ $colors[$role] }}"></span>
-                                @endforeach
-                            </div>
-                        </div>
+                        <img src="{{ dynamicAsset(path: 'public/assets/lavkoo/starters/' . $starter . '.webp') }}" alt="" width="640" height="480" loading="lazy" decoding="async" style="width:100%;height:auto;border-block-end:1px solid rgb(5 53 34 / .12)">
                         <div class="p-3 d-flex flex-column gap-2 flex-grow-1">
                             <strong dir="ltr" class="text-start">{{ $about['name'] }}</strong>
                             <span class="text-muted small flex-grow-1">{{ $starterWords[$about['hint']] }}</span>

@@ -149,7 +149,7 @@ body.lk .k-foot {
   .k-foot__about, small, .k-foot__copy { color: var(--lk-foot-soft) !important; }
   h6 { margin-bottom: 16px; font-size: 16px; }
   .k-foot__col a:hover, .k-foot__mini a:hover { color: #C9A77E !important; }
-  .k-foot__logo img { height: 52px; width: auto; }
+  .k-foot__logo { .lk-logo { height: 52px; } .lk-logo__light { display: none !important; } .lk-logo__dark { display: block !important; } }
   .k-foot__social a { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgb(247 244 234 / .22); border-radius: 50%; background: none; }
   .k-foot__news { border: 1px solid rgb(247 244 234 / .28); border-radius: var(--lk-r-button); background: rgb(247 244 234 / .08); overflow: hidden; }
   .k-foot__news input { min-height: 46px; background: none; color: var(--lk-foot-text); &::placeholder { color: var(--lk-foot-soft); opacity: 1; } }
@@ -158,6 +158,7 @@ body.lk .k-foot {
   .k-foot__pay li { border: 1px solid rgb(247 244 234 / .2); background: rgb(247 244 234 / .06); }
 }
 body.lk[data-lk-footer="light"] .k-foot, body.lk[data-lk-footer="compact"] .k-foot { --lk-foot: var(--lk-surface-alt); --lk-foot-text: var(--lk-text); --lk-foot-soft: var(--lk-muted-text); &::before { display: none; } .k-foot__news { border-color: var(--lk-border); } .k-foot__news button { background: var(--lk-primary); color: var(--lk-on-primary); } .k-foot__social a, .k-foot__pay li { border-color: var(--lk-border); } .k-foot__col a:hover { color: var(--lk-primary) !important; } }
+html[data-lk-mode="light"] body.lk:is([data-lk-footer="light"], [data-lk-footer="compact"]) .k-foot__logo { .lk-logo__light { display: block !important; } .lk-logo__dark { display: none !important; } }
 body.lk[data-lk-footer="compact"] .k-foot { padding-top: 32px; .k-foot__about, .k-foot__legal { display: none; } }
 .lk-foot-motion { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 6px; border: 0; background: none; color: inherit; font-size: 13px; cursor: pointer; }
 .lk-foot-motion[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 4px; }
