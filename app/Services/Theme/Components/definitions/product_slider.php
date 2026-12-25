@@ -4,6 +4,7 @@ return [
     'order' => 40, 'category' => 'products', 'performance' => 'medium', 'accessibility' => ['needs_heading', 'moves_by_itself'],
     'app' => ['version' => 1, 'engine' => 1],
     'preview' => 'rail', 'label' => 'product_slider', 'pages' => ['home'], 'hint' => 'a_row_of_products_choose_the_source_new_best_selling_category',
+    'website_only' => ['arrows' => 'a_row_is_swiped_on_a_phone_so_it_has_no_arrows'],
     'schema' => [
         'eyebrow'     => ['type' => 'text',   'label' => 'eyebrow', 'default' => ''],
         'title'       => ['type' => 'text',   'label' => 'title', 'default' => ''],

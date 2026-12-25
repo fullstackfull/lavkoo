@@ -589,8 +589,10 @@ class ThemeBuilderController extends BaseController
     {
         foreach ($schema as $key => $field) {
             $schema[$key]['label'] = translate($field['label'] ?? $key);
-            if (!empty($field['hint'])) {
-                $schema[$key]['hint'] = translate($field['hint']);
+            foreach (['hint', 'website_only'] as $note) {
+                if (!empty($field[$note])) {
+                    $schema[$key][$note] = translate($field[$note]);
+                }
             }
         }
 

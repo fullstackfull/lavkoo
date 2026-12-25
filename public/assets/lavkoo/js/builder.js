@@ -1131,12 +1131,12 @@
                 wrapper.dataset.dependsOn = JSON.stringify(field.depends_on);
             }
 
-            if (field.hint) {
+            [field.hint, field.website_only && words["website_only"] + ': ' + field.website_only].filter(Boolean).forEach(function (note) {
                 var fieldHint = document.createElement('p');
                 fieldHint.className = 'tb-hint mb-0';
-                fieldHint.textContent = field.hint;
+                fieldHint.textContent = note;
                 wrapper.appendChild(fieldHint);
-            }
+            });
 
             if (field.type === 'banner' && field.manage_url) {
                 var manage = document.createElement('a');

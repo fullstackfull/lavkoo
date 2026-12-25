@@ -258,6 +258,17 @@ class ThemeStudioTest extends TestCase
         $this->assertTrue(app(PublishValidator::class)->passes($this->drafts['SA']->fresh()));
     }
 
+    public function test_a_set_written_cheaper_than_the_basket_charges_is_said_before_publishing_and_stops_nothing(): void
+    {
+        $draft = $this->drafts['SA'];
+        $set = ThemeSection::create(['theme_version_id' => $draft->id, 'type' => 'bundle', 'page' => 'home', 'sort_order' => 99, 'is_visible' => true, 'settings' => ['discount' => 15]]);
+        $warned = fn (): bool => in_array('the_price_of_this_set_is_lower_than_what_the_basket_charges', array_column(app(PublishValidator::class)->inspect($draft->fresh())['warnings'], 'reason_key'), true);
+
+        $this->assertTrue($warned());
+        $set->update(['settings' => ['discount' => 0]]);
+        $this->assertFalse($warned());
+    }
+
     /** What an installed app reads keeps its place and its types; the look is one more key. */
     public function test_an_app_from_before_the_look_finds_everything_where_it_was(): void
     {

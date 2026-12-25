@@ -400,6 +400,10 @@ class SectionRegistry
             $schema = [$key => $field + ['group' => in_array($key, $arrangement, true) ? CommonFields::DESIGN : 'content']] + $schema;
         }
 
+        foreach (array_intersect_key($this->types()[$type]['website_only'] ?? [], $schema) as $key => $reason) {
+            $schema[$key]['website_only'] = $reason;
+        }
+
         return $hasLook ? $schema : array_filter($schema, static fn (array $field): bool => empty($field['look']));
     }
 

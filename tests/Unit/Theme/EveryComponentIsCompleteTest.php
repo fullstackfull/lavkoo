@@ -129,13 +129,27 @@ class EveryComponentIsCompleteTest extends TestCase
 
         $registry = app(SectionRegistry::class);
         foreach (ComponentLibrary::sections() as $type => $definition) {
-            $words = [...$words, $definition['label'], $definition['hint'], ...(is_string($definition['app']) ? [$definition['app']] : []), ...self::wordsOf($registry->schemaFor($type))];
+            $words = [...$words, $definition['label'], $definition['hint'], ...(is_string($definition['app']) ? [$definition['app']] : []), ...array_values($definition['website_only'] ?? []), ...self::wordsOf($registry->schemaFor($type))];
         }
         foreach (ComponentLibrary::blocks() as $definition) {
             $words = [...$words, $definition['label'], ...self::wordsOf($definition['schema'])];
         }
 
         return array_values(array_unique($words));
+    }
+
+    public function test_a_setting_the_app_does_not_follow_says_so_where_it_is_set(): void
+    {
+        $registry = app(SectionRegistry::class);
+        $told = 0;
+        foreach (ComponentLibrary::sections() as $type => $definition) {
+            $reasons = $definition['website_only'] ?? [];
+            $this->assertSame([], array_diff_key($reasons, $registry->editableSchemaFor(type: $type)), "{$type} explains a setting nobody is offered");
+            $this->assertEquals($reasons, array_filter(array_map(static fn (array $field): ?string => $field['website_only'] ?? null, $registry->editableSchemaFor(type: $type))), $type);
+            $this->assertTrue($reasons === [] || is_array($definition['app']), "{$type} is not sent to the app at all");
+            $told += count($reasons);
+        }
+        $this->assertGreaterThan(15, $told);
     }
 
     public function test_a_component_of_a_single_part_offers_no_order_of_arrival_and_empty_space_no_movement(): void

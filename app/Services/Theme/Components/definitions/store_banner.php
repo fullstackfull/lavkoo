@@ -11,6 +11,7 @@ return [
     'app' => ['version' => 1, 'engine' => 1],
     'preview' => 'hero', 'label' => 'banners_from_dashboard', 'pages' => ['home'], 'hint' => 'shows_banners_you_created_in_promotion_banners',
     'without' => ['motion_stagger'],
+    'website_only' => ['width' => 'the_slideshow_reaches_both_edges_of_a_phone_whatever_is_chosen'],
     'schema' => [
         'banner_type' => ['type' => 'select', 'label' => 'banner_type', 'default' => 'Main Banner',
                           'options' => SectionRegistry::STORE_BANNER_TYPES],

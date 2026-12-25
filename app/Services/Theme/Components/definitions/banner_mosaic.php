@@ -6,6 +6,7 @@ return [
     'order' => 70, 'category' => 'hero', 'performance' => 'medium', 'accessibility' => ['describe_pictures', 'text_on_picture', 'moves_by_itself'],
     'app' => ['version' => 1, 'engine' => 1],
     'preview' => 'mosaic', 'label' => 'banner_mosaic', 'pages' => ['home'], 'blocks' => ['mosaic_tile'], 'hint' => 'asymmetric_grid_one_large_tile_beside_smaller_ones',
+    'website_only' => ['layout_lock' => 'the_app_arranges_the_tiles_for_a_phone_even_when_this_is_on'],
     'schema' => [
         'height' => ['type' => 'number', 'label' => 'row_height', 'default' => 240, 'min' => 100, 'max' => 600, 'step' => 10, 'responsive' => true],
         'gap'    => ['type' => 'number', 'label' => 'gap', 'default' => 16, 'min' => 0, 'max' => 64, 'step' => 2],

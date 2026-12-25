@@ -166,6 +166,12 @@ class PublishValidator
                 'it_will_show_on_the_website_and_not_in_the_mobile_app');
         }
 
+        if ($section->type === 'bundle' && (int) ($section->settings['discount'] ?? 0) > 0) {
+            $findings[] = $this->finding($section, self::WARNING,
+                'the_price_of_this_set_is_lower_than_what_the_basket_charges',
+                'set_its_discount_to_zero_or_give_the_products_that_discount_themselves');
+        }
+
         if ($section->ends_at !== null && Carbon::now()->greaterThan($section->ends_at)) {
             $findings[] = $this->finding($section, self::WARNING,
                 'this_sections_schedule_has_already_ended_so_it_will_not_appear',
