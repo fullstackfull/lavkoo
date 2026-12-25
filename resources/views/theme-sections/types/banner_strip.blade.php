@@ -1,8 +1,4 @@
 @include('theme-sections.partials.banner-strip', [
-    'card' => [
-        'image' => $s['image'] ?? null, 'eyebrow' => $s['eyebrow'] ?? null,
-        'title' => $s['title'] ?? null, 'subtitle' => $s['subtitle'] ?? null,
-        'link' => $s['link'] ?? null, 'button_text' => $s['button_text'] ?? null,
-    ],
+    'card' => array_intersect_key($s, array_flip(['image', 'image_mobile', 'image_dark', 'image_alt', 'eyebrow', 'title', 'subtitle', 'link', 'button_text'])),
     'settings' => $s, 'placeholder' => $__placeholder,
 ])

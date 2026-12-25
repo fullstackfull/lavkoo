@@ -58,7 +58,7 @@ class ThemeBuilderService
             'type'             => $type,
             'sort_order'       => $nextOrder + 1,
             'is_visible'       => true,
-            'settings'         => $this->registry->normalizeSettings($type, $settings),
+            'settings'         => $this->sectionSettings(type: $type, settings: $settings),
             // The page row beside the slug: the slug is what renders, the id is what lets the page
             // be renamed or disabled later without touching a section. Column-guarded like every
             // other newer field here — the builder runs against databases this migration has not
@@ -76,6 +76,16 @@ class ThemeBuilderService
         return $section;
     }
 
+    private function sectionSettings(string $type, array $settings, array $before = []): array
+    {
+        return $this->registry->withinBounds(schema: $this->registry->schemaFor($type), settings: $this->registry->normalizeSettings($type, $settings), before: $before);
+    }
+
+    private function blockSettings(string $type, array $settings, array $before = []): array
+    {
+        return $this->registry->withinBounds(schema: $this->registry->blockSchemaFor($type), settings: $this->registry->normalizeBlockSettings($type, $settings), before: $before);
+    }
+
     /** Update a section's settings (normalized against its schema — unknown keys are dropped). */
     public function updateSection(ThemeSection $section, array $settings): bool
     {
@@ -84,7 +94,7 @@ class ThemeBuilderService
         }
 
         $before = $section->settings;
-        $section->settings = $this->registry->normalizeSettings($section->type, $settings);
+        $section->settings = $this->sectionSettings(type: $section->type, settings: $settings, before: $before ?? []);
         $saved = $section->save();
 
         if ($saved) {
@@ -185,7 +195,7 @@ class ThemeBuilderService
      *
      * @return array<string, int|null>
      */
-    private function pageReference(ThemeVersion $version, string $page): array
+    public function pageReference(ThemeVersion $version, string $page): array
     {
         if (!\Illuminate\Support\Facades\Schema::hasColumn((new ThemeSection())->getTable(), 'experience_page_id')) {
             return [];
@@ -386,7 +396,7 @@ class ThemeBuilderService
             'type'             => $type,
             'sort_order'       => $nextOrder + 1,
             'is_visible'       => true,
-            'settings'         => $this->registry->normalizeBlockSettings($type, $settings),
+            'settings'         => $this->blockSettings(type: $type, settings: $settings),
         ]);
     }
 
@@ -400,7 +410,7 @@ class ThemeBuilderService
         // Banner Setup row, and only a diff against these can say WHICH fields this save changed.
         $previousSettings = $block->settings ?? [];
 
-        $block->settings = $this->registry->normalizeBlockSettings($block->type, $settings);
+        $block->settings = $this->blockSettings(type: $block->type, settings: $settings, before: $previousSettings);
         $saved = $block->save();
 
         // A banner image uploaded straight in the builder is registered in Promotion -> Banners

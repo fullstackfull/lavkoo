@@ -2,9 +2,11 @@
 
 namespace App\Services\Theme;
 
+use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\Storefront\StorefrontContext;
+use App\Services\Theme\Components\SettingVersions;
 use App\Services\Theme\Experience\ExperienceContract;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
@@ -54,7 +56,7 @@ class ThemeDelivery
      * Settings keys whose value is an image path a client with no origin must be able to fetch.
      * Mirrors ThemeSectionController's list, which this service now backs.
      */
-    private const IMAGE_KEYS = ['image', 'image_2', 'image_3', 'image_mobile', 'background_image', 'logo', 'icon_image', 'after'];
+    private const IMAGE_KEYS = ['image', 'image_2', 'image_3', 'image_mobile', 'background_image', 'logo', 'icon_image', 'after', 'poster', 'video'];
 
     /**
      * The cheap question: what is live, and is it what you already hold.
@@ -373,20 +375,14 @@ class ThemeDelivery
             ->patch($row->uuid, $this->registry->normalizeSettings($row->type, $row->settings ?? []), $assignments);
 
         $settings = LocalisedSettings::collapse($settings, $viewer->locale, $this->registry->localeOverrideKeys($row->type));
+        $settings = $this->versioned($settings, $this->registry->schemaFor($row->type), $viewer);
 
         $blocks = $row->blocks
             ->where('is_visible', true)
             ->map(fn ($block) => [
                 'id'       => $block->id,
                 'type'     => $block->type,
-                'settings' => $this->shape(
-                    LocalisedSettings::collapse(
-                        $this->registry->normalizeBlockSettings($block->type, $block->settings ?? []),
-                        $viewer->locale,
-                        $this->registry->blockLocaleOverrideKeys($block->type),
-                    ),
-                    $viewer,
-                ),
+                'settings' => $this->shape($this->blockAsRead($block, $viewer), $viewer),
             ])
             ->values()->all();
 $blocks = $row->blocks
@@ -478,11 +474,7 @@ $blocks = $row->blocks
                     fn (array $card) => $this->actions->annotate($this->absolutize($card)),
                     $this->resolver->blockCards($row->blocks->where('is_visible', true)->map(fn ($b) => [
                         'type' => $b->type,
-                        'settings' => LocalisedSettings::collapse(
-                            $this->registry->normalizeBlockSettings($b->type, $b->settings ?? []),
-                            $viewer->locale,
-                            $this->registry->blockLocaleOverrideKeys($b->type),
-                        ),
+                        'settings' => $this->blockAsRead($b, $viewer),
                     ])->values()->all()),
                 )
                 : null),
@@ -495,6 +487,30 @@ $blocks = $row->blocks
             // the phone, exactly as it does on the web. `none` when the section leads nowhere.
             'view_all' => $this->destinations->actionFor($row->type, $settings),
         ];
+    }
+
+    /** A card's settings in this client's language, for its market and, for an app, with the values kept for the app. */
+    private function blockAsRead(ThemeBlock $block, ViewerContext $viewer): array
+    {
+        return $this->versioned(
+            LocalisedSettings::collapse(
+                $this->registry->normalizeBlockSettings($block->type, $block->settings ?? []),
+                $viewer->locale,
+                $this->registry->blockLocaleOverrideKeys($block->type),
+            ),
+            $this->registry->blockSchemaFor($block->type),
+            $viewer,
+        );
+    }
+
+    private function versioned(array $settings, array $schema, ViewerContext $viewer): array
+    {
+        return SettingVersions::fold(
+            settings: $settings,
+            schema: $schema,
+            market: static fn (): ?string => StorefrontContext::current()->storefront,
+            app: $viewer->platform === ViewerContext::PLATFORM_APP,
+        );
     }
 
     /**
@@ -560,7 +576,7 @@ $blocks = $row->blocks
      */
     private function absolutize(array $values): array
     {
-        foreach (self::IMAGE_KEYS as $key) {
+        foreach (array_merge(self::IMAGE_KEYS, array_map(static fn (string $key): string => "{$key}_dark", self::IMAGE_KEYS)) as $key) {
             $value = $values[$key] ?? null;
 
             if (is_string($value) && str_starts_with($value, '/')) {

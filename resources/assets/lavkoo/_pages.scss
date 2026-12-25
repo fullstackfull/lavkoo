@@ -127,14 +127,6 @@ body.lk .iti__selected-flag, body.lk .iti__selected-country, body.lk .iti__flag-
 /* The title of a page of the shop stands over whatever picture was uploaded for it, so it brings its own ground. */
 body.lk .business-pages-banner-section { border-radius: var(--lk-r-card); overflow: hidden; h1 { width: fit-content; max-width: 100%; margin-inline: auto; padding: 14px 26px; border-radius: var(--lk-r-card); background: var(--lk-surface); color: var(--lk-text) !important; } }
 body.lk .__inline-60 .sidebar_heading h1 { color: var(--lk-text); }
-body.lk #accordion {
-  margin-bottom: 12px; padding: 6px 18px; border: var(--lk-hairline); border-radius: var(--lk-r-card); background: var(--lk-surface);
-  > .row { align-items: center; flex-wrap: nowrap; }
-  .col-1 { flex: 0 0 auto; width: auto; max-width: none; margin-top: 0 !important; }
-  .col-11 { flex: 1; min-width: 0; max-width: none; padding-inline-start: 0; }
-  .btnF { width: 100%; min-height: 48px; color: var(--lk-text); font-weight: 600; text-align: start; text-decoration: none; span { margin: 0 !important; padding: 0 !important; border: 0 !important; } }
-  .card-body { padding: 0 34px 14px; color: var(--lk-muted-text); }
-}
 body.lk .__inline-60 { ul { padding: 0; } .col-lg-2:empty { display: none; } .col-lg-10 { flex: 0 0 100%; max-width: 100%; margin-top: 0 !important; > .container { padding: 0 !important; > .row { padding-top: 12px !important; } } } }
 body.lk .contact-us-page { background: none !important; h1.headerTitle { color: var(--lk-text) !important; } }
 body.lk .opacity-50 { color: var(--lk-muted-text); opacity: 1 !important; }

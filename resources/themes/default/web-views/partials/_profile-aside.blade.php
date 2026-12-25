@@ -5,6 +5,16 @@
             <button class="profile-aside-close-btn btn" aria-label="{{ translate('close_the_menu') }}"><i class="tio-clear fs-5"></i></button>
         </div>
 
+        @if (auth('customer')->check())
+            <div class="lk-me">
+                <img alt="" src="{{ getStorageImages(path: auth('customer')->user()->image_full_url, type: 'avatar') }}">
+                <div>
+                    <b>{{ auth('customer')->user()->f_name . ' ' . auth('customer')->user()->l_name }}</b>
+                    <small>{{ auth('customer')->user()['email'] ?: auth('customer')->user()['phone'] }}</small>
+                </div>
+            </div>
+        @endif
+
         <div>
             <div>
                 <div class="widget-title">

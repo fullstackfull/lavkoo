@@ -111,7 +111,7 @@ class AdminThemeStorefrontSelectorTest extends TestCase
 
         self::assertSame([], $data['storefrontChoices'], 'no selector while there is nothing to select');
         self::assertSame([app(StorefrontThemeResolver::class)->activeTheme()?->name], $this->themeNames($data), 'the one theme the platform serves');
-        self::assertCount(0, $data['leftBehind'], 'the theme of another market is not an old one');
+        self::assertCount(0, $data['otherThemes'], 'the theme of another market is not an old one');
         self::assertTrue(app(ThemePermissionService::class)->mayWorkOn($this->emirati), 'and no market refusal');
         self::assertSame(
             ['Second Emirati lamp', 'Emirati lamp', 'Saudi lamp'],
@@ -185,14 +185,14 @@ class AdminThemeStorefrontSelectorTest extends TestCase
         self::assertSame([[ThemePortabilityService::THEME_NAME, false]], Theme::query()->where('storefront_country', 'KW')->get()->map(static fn (Theme $theme): array => [$theme->name, $theme->is_active])->all());
     }
 
-    public function test_an_old_theme_is_shown_apart_and_can_be_deleted_while_the_one_in_use_cannot(): void
+    public function test_another_theme_is_shown_apart_and_can_be_deleted_while_the_one_in_use_cannot(): void
     {
         $this->signInAsRestrictedEmployee(countries: ['AE']);
         $old = $this->giveTheme(name: 'Kept from before', country: 'AE');
         $data = $this->indexData(['storefront' => 'AE']);
 
         self::assertSame(['Emirati'], $this->themeNames($data));
-        self::assertSame([$old->id], $data['leftBehind']->pluck('id')->all());
+        self::assertSame([$old->id], $data['otherThemes']->pluck('id')->all());
 
         foreach ([$this->emirati, $old] as $theme) {
             app(ThemeManagementController::class)->delete(Request::create('/admin/theme/delete', 'POST', ['id' => $theme->id]));
@@ -200,6 +200,81 @@ class AdminThemeStorefrontSelectorTest extends TestCase
 
         self::assertNotNull($this->emirati->fresh());
         self::assertNull($old->fresh());
+    }
+
+    // ---- the ready-made themes and the choice between themes -------------------------------------------------------------------------------
+
+    public function test_a_ready_made_theme_is_a_new_draft_of_the_selected_market_and_asking_twice_makes_one(): void
+    {
+        $this->signInAsRestrictedEmployee(countries: ['AE']);
+        $this->indexData(['storefront' => 'AE']);
+        $before = $this->everythingAboutTheThemes();
+
+        foreach (['forest', 'forest', 'classic', 'nobody_knows_this_one'] as $preset) {
+            app(ThemeManagementController::class)->importPreset(Request::create('/admin/theme/import-preset', 'POST', ['preset' => $preset]));
+        }
+
+        $made = Theme::query()->where('slug', 'like', 'starter-%')->with('versions')->orderBy('id')->get();
+        self::assertSame(['starter-forest-ae', 'starter-classic-ae'], $made->pluck('slug')->all());
+        foreach ($made as $theme) {
+            self::assertSame(['AE', false, ['draft']], [$theme->storefront_country, $theme->is_active, $theme->versions->pluck('status')->all()]);
+        }
+        self::assertSame('forest', $made->first()->versions->first()->settings['experience']['preset']);
+        self::assertSame($before, array_intersect_key($this->everythingAboutTheThemes(), $before), 'no theme that was there is touched');
+    }
+
+    public function test_customers_see_another_theme_only_once_it_is_chosen_and_the_first_one_can_come_back(): void
+    {
+        $this->signInAsRestrictedEmployee(countries: ['AE']);
+        $this->indexData(['storefront' => 'AE']);
+        $served = fn (): ?int => app(StorefrontThemeResolver::class)->themeOf(storefront: 'AE')?->id;
+        $activate = fn (Theme $theme) => app(ThemeManagementController::class)->activate(Request::create('/admin/theme/activate', 'POST', ['id' => $theme->id]));
+
+        $other = $this->giveTheme(name: 'Another', country: 'AE');
+        $activate($other);
+        self::assertSame($this->emirati->id, $served(), 'nothing of it was published, so there is nothing to show');
+
+        $this->givePublishedVersion(theme: $other, revision: 1, spacerHeight: 30);
+        self::assertSame($this->emirati->id, $served(), 'publishing it is not choosing it');
+
+        $activate($other);
+        self::assertSame($other->id, $served());
+        self::assertTrue($this->saudi->fresh()->is_active, 'the theme of another market stays the one it shows');
+
+        $activate($this->emirati);
+        self::assertSame($this->emirati->id, $served());
+        self::assertSame(1, $other->fresh()->versions()->published()->count(), 'the theme set aside keeps its versions');
+    }
+
+    public function test_publishing_a_theme_shows_it_to_customers_only_where_that_was_asked_for(): void
+    {
+        $this->signInAsRestrictedEmployee(countries: ['AE']);
+        $other = $this->giveTheme(name: 'Another', country: 'AE');
+        $publish = fn (array $more) => app(ThemeManagementController::class)->publishVersion(Request::create('/admin/theme/version/publish', 'POST', ['version_id' => $this->draftOf($other)->id] + $more));
+        $this->givePublishedVersion(theme: $other, revision: 1, spacerHeight: 30);
+
+        $publish([]);
+        self::assertFalse($other->fresh()->is_active);
+
+        $publish(['activate' => 1]);
+        self::assertSame([true, false], [$other->fresh()->is_active, $this->emirati->fresh()->is_active]);
+    }
+
+    public function test_the_theme_of_another_market_cannot_be_chosen(): void
+    {
+        $this->signInAsRestrictedEmployee(countries: ['AE']);
+        $saudi = $this->giveTheme(name: 'Another Saudi one');
+        $this->givePublishedVersion(theme: $saudi, revision: 1, spacerHeight: 30);
+
+        app(ThemeManagementController::class)->activate(Request::create('/admin/theme/activate', 'POST', ['id' => $saudi->id]));
+
+        self::assertFalse($saudi->fresh()->is_active);
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function everythingAboutTheThemes(): array
+    {
+        return Theme::query()->with('versions')->get()->keyBy('id')->map(static fn (Theme $theme): array => [$theme->getRawOriginal(), $theme->versions->map->getRawOriginal()->all()])->all();
     }
 
     // ---- criterion 2: the pickers --------------------------------------------------------------------------------------------------

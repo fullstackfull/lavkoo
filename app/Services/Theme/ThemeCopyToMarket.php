@@ -11,6 +11,7 @@ use App\Models\ThemeVersion;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Storefront\StorefrontVisibility;
+use App\Services\Theme\Studio\PictureSizes;
 use App\Services\Theme\Studio\ThemeDraftHistory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -367,8 +368,14 @@ class ThemeCopyToMarket
                 return null;
             }
 
-            $extension = pathinfo((string) $asset->path, PATHINFO_EXTENSION) ?: 'img';
-            $path = 'theme-assets/' . $copy->id . '/theme-' . $copy->id . '-' . Str::random(24) . '.' . $extension;
+            $base = 'theme-assets/' . $copy->id . '/theme-' . $copy->id . '-' . Str::random(24);
+            $size = preg_match('~-\d{1,5}x\d{1,5}(?=\.)~', (string) $asset->path, $said) === 1 ? $said[0] : '';
+            $path = $base . $size . '.' . (pathinfo((string) $asset->path, PATHINFO_EXTENSION) ?: 'img');
+            foreach (array_combine(PictureSizes::copiesOf((string) $asset->path), PictureSizes::copiesOf($path)) as $from => $to) {
+                if ($disk->exists($from)) {
+                    $disk->copy($from, $to);
+                }
+            }
 
             return $disk->copy((string) $asset->path, $path) ? $path : null;
         } catch (\Throwable) {

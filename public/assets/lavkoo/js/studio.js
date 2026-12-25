@@ -233,10 +233,12 @@
     function travel(url) {
         saved().then(() => studio.post(url, { version_id: Number(app.dataset.version) })).then((result) => {
             if (!result.ok) { studio.notify(result); history(null); return; }
-            history(result.body.history);
-            if (result.body.sections_changed) { location.reload(); return; }
-            wear(result.body.look);
-            paint();
+            const { look: next, history: depth, sections_changed: moved } = result.body;
+            return (moved ? studio.redrawRows() : Promise.resolve()).then(() => {
+                history(depth);
+                wear(next);
+                if (document.body.classList.contains("ts-looking")) paint();
+            });
         });
     }
     find("ts-undo").addEventListener("click", () => travel(data.urls.undo));
@@ -254,7 +256,7 @@
     const panel = find("ts-inspector");
     const rail = find("ts-groups");
     const parts = {
-        colors: ["light", "dark"], typography: ["typography"], layout: ["layout"], shape: ["shape"], glass: ["glass"], motion: ["motion"], components: ["components"], appearance: ["appearance"],
+        preset: [], colors: ["light", "dark"], typography: ["typography"], layout: ["layout"], shape: ["shape"], glass: ["glass"], motion: ["motion"], components: ["components"], appearance: ["appearance"],
     };
 
     const drawnBy = () => (surface === "app" ? look.app : look.web);
@@ -307,6 +309,7 @@
         panel.replaceChildren();
         panel.append(make("h3", "ts-title", words.groups[group]));
         if (look.inherits) panel.append(make("p", "ts-note", words.inherited));
+        if (group === "preset") return paintPresets();
         panel.append(surfaceSwitch());
         if (group === "colors") paintColors();
         if (group === "glass") paintGlassNote();
@@ -321,8 +324,8 @@
             back.addEventListener("click", () => resetGroup(group));
             const all = make("button", "tb-icon-btn ts-wide", words.reset_all);
             all.type = "button";
-            all.disabled = !Object.keys(look.own).length;
-            all.addEventListener("click", () => { if (confirm(words.reset_all_ask)) send({}); });
+            all.disabled = !hasChoices();
+            all.addEventListener("click", () => { if (confirm(words.reset_all_ask)) send(presetAlone()); });
             panel.append(back, all);
         }
     }
@@ -346,6 +349,40 @@
         box.append(segmented([["web", words.web_and_app], ["app", words.app_only]], surface, (value) => { surface = value; paint(); }, words.surface));
         if (surface === "app") box.append(make("p", "tb-hint", words.app_only_hint));
         return box;
+    }
+
+    const presetAlone = () => (look.own.preset ? { preset: look.own.preset } : {});
+    const hasChoices = () => Object.keys(look.own).some((key) => key !== "preset");
+
+    function paintPresets() {
+        panel.append(make("p", "tb-hint", words.presets_hint));
+        const cards = make("div", "ts-presets");
+        Object.entries(data.schema.presets).forEach(([name, preset]) => {
+            const card = make("button", "ts-preset");
+            card.type = "button";
+            card.disabled = !editable;
+            card.dataset.preset = name;
+            card.setAttribute("aria-pressed", String(look.web.preset === name));
+            const { light, dark, appearance, shape, components, glass } = preset.look;
+            const colors = appearance.color_mode === "dark" ? dark : light;
+            const scene = make("span", `ts-preset__scene is-${components.hero} is-${components.header}`);
+            scene.style.cssText = `--ground:${colors.background};--alt:${colors.surface_alt};--pane:${colors.surface};--line:${colors.border};--main:${colors.primary};--accent:${colors.accent};`
+                + `--light:${colors.highlight};--round:${Math.min(12, shape.radius_card / 2)}px;--clear:${glass.enabled ? glass.opacity : 100}%`;
+            ["header", "hero", "card", "card", "card"].forEach((piece) => scene.append(make("i", `is-${piece}`)));
+            card.append(scene, make("strong", "", preset.label), make("small", "", preset.hint));
+            card.addEventListener("click", () => {
+                if (hasChoices() && !confirm(words.preset_replaces)) return;
+                send({ preset: name });
+            });
+            cards.append(card);
+        });
+        panel.append(cards);
+        if (editable && look.has_shared && look.own.preset) {
+            const inherit = make("button", "tb-icon-btn ts-wide", words.reset_to_inherited);
+            inherit.type = "button";
+            inherit.addEventListener("click", () => { if (!hasChoices() || confirm(words.preset_replaces)) send({}); });
+            panel.append(inherit);
+        }
     }
 
     function paintColors() {

@@ -49,7 +49,7 @@ class AConfirmedPaymentIsFinishedInItsOwnStorefrontTest extends OrderNotificatio
     /** `add_fund_to_wallet` as translate() answers it from resources/lang/en and from resources/lang/sa: the subject of the e-mail. */
     private const SUBJECT_IN_ENGLISH = 'Add fund to wallet';
 
-    private const SUBJECT_IN_ARABIC = 'إضافة أموال إلى المحفظة';
+    private const SUBJECT_IN_ARABIC = 'إضافة رصيد إلى المحفظة';
 
     /** Every success hook of the file, and what it does about the storefront its payment was started in. */
     private const SUCCESS_HOOKS = [

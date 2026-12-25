@@ -8,6 +8,7 @@ use App\Services\DeveloperPortal\ApiDoc;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Theme\StorefrontBrand;
 use App\Services\Theme\Channel;
+use App\Services\Theme\ComponentCapabilityRegistry;
 use App\Services\Theme\ExperiencePageService;
 use App\Services\Theme\SectionDataResolver;
 use App\Services\Theme\SectionRegistry;
@@ -59,6 +60,7 @@ class ThemeSectionController extends Controller
         private readonly ExperiencePageService $pages,
         private readonly VendorSummaryService $vendorSummary,
         private readonly StorefrontThemeResolver $themes,
+        private readonly ComponentCapabilityRegistry $capabilities,
     ) {
     }
 
@@ -149,7 +151,11 @@ class ThemeSectionController extends Controller
         $type = is_string($type) && $type !== '' ? $type : null;
 
         $previewing = $this->renderer->isPreviewing();
-        $sections = $this->renderer->sectionsFor($page, ThemeVersion::CHANNEL_APP) ?? [];
+        // Whoever still asks here says nothing about what it can draw, so it is served what this endpoint always served.
+        $sections = array_values(array_filter(
+            $this->renderer->sectionsFor($page, ThemeVersion::CHANNEL_APP) ?? [],
+            fn (array $section): bool => ($this->capabilities->requirementFor((string) $section['type'])['engine'] ?? 1) === 1,
+        ));
 
         if ($type !== null) {
             $sections = array_values(array_filter($sections, fn (array $section) => $section['type'] === $type));

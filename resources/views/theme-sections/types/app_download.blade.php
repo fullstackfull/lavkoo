@@ -26,7 +26,8 @@
         </div>
         @if ($qrSvg)
             <div class="ml-getapp__qr">{!! $qrSvg !!}</div>
-        @elseif (!empty($s['image']))
+        @endif
+        @if (!empty($s['image']))
             <div class="ml-getapp__art"><img src="{{ $s['image'] }}" alt="" loading="lazy"></div>
         @endif
     </div>

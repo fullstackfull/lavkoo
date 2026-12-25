@@ -638,10 +638,10 @@ employee owns -- generating it rewrites every market's file and downloading it h
 them. Generating one file per storefront, for the markets an employee holds, is the storefront lane's to build.
 
 A product out of the employee's countries is answered like a product that does not exist (a 404), for an id of the path, of the request and of a list, so that belonging to a
-country is not something an employee can find out by asking. The rules of the 131 routes (the figure was 87 and the table 102 rows:
+country is not something an employee can find out by asking. The rules of the 142 routes (the figure was 87 and the table 102 rows:
 G-10's fifteen theme-library actions were added to the registry and to the table and the sentence was not changed, F-15's two
 remaining screens add eleven more, and a:234 adds the five of the featured deals, the six of the shops' clearance sales, the two of their order and the
-three of the priority screens; the theme studio adds four, each judged by the version it names, and two went with the switching between themes: one put a theme in service, the other started one from a ready-made look):
+three of the priority screens; the theme studio adds four and its saved sections five, each judged by the version it names, its pictures three, judged by the picture, and the playground of its components one):
 
 <!-- slice-4-rules-start -->
 | Route | Action | Rule | Permission |
@@ -715,6 +715,7 @@ three of the priority screens; the theme studio adds four, each judged by the ve
 | `POST admin/commerce/collections/delete` | `CollectionController::delete` | `none` | module:themes_and_addons |
 | `GET admin/commerce/collections/preview` | `CollectionController::preview` | `list` | module:themes_and_addons |
 | `GET admin/theme/builder` | `ThemeBuilderController::index` | `theme_version.input:version?` | module:themes_and_addons |
+| `GET admin/theme/builder/components` | `ThemeBuilderController::components` | `theme_version.input:version` | module:themes_and_addons |
 | `GET admin/theme/builder/section-schema` | `ThemeBuilderController::sectionSchema` | `theme_section.input:section_id?` | module:themes_and_addons |
 | `GET admin/theme/builder/resources` | `ThemeBuilderController::resources` | `list` | module:themes_and_addons |
 | `GET admin/theme/builder/resource-labels` | `ThemeBuilderController::resourceLabels` | `list` | module:themes_and_addons |
@@ -743,9 +744,18 @@ three of the priority screens; the theme studio adds four, each judged by the ve
 | `POST admin/theme/studio/undo` | `ThemeStudioController::undo` | `theme_version.input:version_id` | module:themes_and_addons |
 | `POST admin/theme/studio/redo` | `ThemeStudioController::redo` | `theme_version.input:version_id` | module:themes_and_addons |
 | `POST admin/theme/studio/sections/copy` | `ThemeStudioController::copySections` | `theme_version.input:version_id` | module:themes_and_addons |
+| `GET admin/theme/studio/parts` | `ThemeStudioController::parts` | `theme_version.input:version_id` | module:themes_and_addons |
+| `GET admin/theme/studio/parts/take` | `ThemeStudioController::takeParts` | `theme_version.input:version_id` | module:themes_and_addons |
+| `POST admin/theme/studio/parts/keep` | `ThemeStudioController::keepPart` | `theme_version.input:version_id` | module:themes_and_addons |
+| `POST admin/theme/studio/parts/put` | `ThemeStudioController::putPart` | `theme_version.input:version_id` | module:themes_and_addons |
+| `POST admin/theme/studio/parts/forget` | `ThemeStudioController::forgetPart` | `theme_version.input:version_id` | module:themes_and_addons |
+| `POST admin/theme/studio/media/describe` | `ThemeStudioController::describeMedia` | `theme_asset.input:id` | module:themes_and_addons |
+| `POST admin/theme/studio/media/crop` | `ThemeStudioController::cropMedia` | `theme_asset.input:id` | module:themes_and_addons |
+| `POST admin/theme/studio/media/exchange` | `ThemeStudioController::exchangeMedia` | `theme_version.input:version_id` + `theme_asset.input:id` | module:themes_and_addons |
 | `GET admin/theme` | `ThemeManagementController::index` | `none` | module:themes_and_addons |
 | `POST admin/theme/store` | `ThemeManagementController::store` | `none` | module:themes_and_addons |
 | `POST admin/theme/delete` | `ThemeManagementController::delete` | `theme.input:id` | module:themes_and_addons |
+| `POST admin/theme/activate` | `ThemeManagementController::activate` | `theme.input:id` | module:themes_and_addons |
 | `POST admin/theme/version/publish` | `ThemeManagementController::publishVersion` | `theme_version.input:version_id` | module:themes_and_addons |
 | `POST admin/theme/version/schedule` | `ThemeManagementController::scheduleVersion` | `theme_version.input:version_id` | module:themes_and_addons |
 | `POST admin/theme/version/duplicate` | `ThemeManagementController::duplicateVersion` | `theme_version.input:version_id` | module:themes_and_addons |
@@ -754,6 +764,7 @@ three of the priority screens; the theme studio adds four, each judged by the ve
 | `GET admin/theme/example` | `ThemeManagementController::downloadExample` | `none` | module:themes_and_addons |
 | `POST admin/theme/import` | `ThemeManagementController::importTheme` | `none` | module:themes_and_addons |
 | `POST admin/theme/copy-to-market` | `ThemeManagementController::copyToMarket` | `theme_version.input:version_id` | module:themes_and_addons |
+| `POST admin/theme/import-preset` | `ThemeManagementController::importPreset` | `none` | module:themes_and_addons |
 | `POST admin/theme/asset/upload` | `ThemeManagementController::uploadAsset` | `theme.input:theme_id` | module:themes_and_addons |
 | `POST admin/theme/asset/delete` | `ThemeManagementController::deleteAsset` | `theme_asset.input:id` | module:themes_and_addons |
 | `GET admin/theme/settings` | `ThemeSettingsController::index` | `theme_version.input:version?` | module:themes_and_addons |
@@ -1052,7 +1063,7 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 | `Admin\Promotion\MostDemandedController` | 6 | 0 | scoped in slice 4 | The most-demanded screens were retired with the fashion theme and redirect to the dashboard; the writes still name a product, and in slice 4 they are judged by it at both ends, the row and the posted product. |
 | `Admin\Promotion\BannerController` | 8 | 2 | scoped in slice 4 | A banner can point at a product. Narrowed in slice 4: the product picker of the list and of the edit form holds the employee's countries' products, and a form that says `resource_type=product` is judged by the product id it posts. The BANNER itself is judged by its own markets, as a deal is (a:234): the list shows the ones that run in a market of theirs, and editing, publishing or deleting one needs every market it runs in. |
 | `Admin\Settings\InhouseShopController` | 6 | 1 | scoped in slice 4 | The in-house shop page counts the in-house products, the reviews of those products and the in-house ORDERS. Narrowed in slice 4: the product and review counts by the product scope, the order count by the order subject the rule names (`list:orders`). |
-| `Admin\Settings\ThemeBuilderController` | 25 | 2 | scoped in slice 4 | The pickers of the theme builder list and name products. Narrowed in slice 4 twice over: the pickers hold the employee's countries' products, and every version, section, block and asset the builder names is judged by the MARKET of the theme it belongs to -- a theme has one of its own (`themes.storefront_country`, F-01), so unlike a promotion it does not wait for GCC-17. |
+| `Admin\Settings\ThemeBuilderController` | 26 | 2 | scoped in slice 4 | The pickers of the theme builder list and name products. Narrowed in slice 4 twice over: the pickers hold the employee's countries' products, and every version, section, block and asset the builder names is judged by the MARKET of the theme it belongs to -- a theme has one of its own (`themes.storefront_country`, F-01), so unlike a promotion it does not wait for GCC-17. |
 | `Admin\Settings\SeoHealthController` | 1 | 1 | scoped in slice 4 | Audits the SEO of the products a storefront shows. Narrowed in slice 4: it reads them with the model, so the product scope holds the whole audit. |
 | `Admin\Settings\SiteMapController` | 6 | 0 | scoped in slice 4 | The site map lists the active products of every country, and generating it rewrites every market's file. Settled in slice 4 by a REFUSAL, not a narrowing: a site map is a platform-wide artefact with no part a restricted employee owns, so every action of the screen is `unavailable` to them. Generating one file per storefront for the markets an employee holds is the storefront lane's to build. |
 | `Admin\Order\OrderController` | 18 | 1 | scoped in slice 2 | Every order screen: the lists per status with their filters and counters, the exports, the details with the neighbours of an order, and every action on an order (status, payment, address, courier, invoice, bulk change). Every action has a rule in StaffOrderRoutes. |

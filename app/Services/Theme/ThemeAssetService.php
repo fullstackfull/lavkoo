@@ -4,6 +4,7 @@ namespace App\Services\Theme;
 
 use App\Models\Theme;
 use App\Models\ThemeAsset;
+use App\Services\Theme\Studio\PictureSizes;
 use App\Utils\InertSvg;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -31,6 +32,10 @@ class ThemeAssetService
     ];
 
     private const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+
+    public function __construct(private readonly PictureSizes $sizes = new PictureSizes())
+    {
+    }
 
     /** Single source of truth for the size cap, so the controller/view cannot drift from the service. */
     public static function maxBytes(): int
@@ -73,12 +78,34 @@ class ThemeAssetService
             return ['asset' => null, 'error' => 'this_svg_contains_scripting_and_was_rejected'];
         }
 
-        // Generated name + fixed directory: no part of the path comes from the request.
-        $filename = 'theme-' . $theme->id . '-' . Str::random(24) . '.' . $extension;
-        $directory = 'theme-assets/' . $theme->id;
+        return $this->keep(theme: $theme, bytes: (string) $file->getContent(), extension: $extension, mime: $mime, label: $label, adminId: $adminId);
+    }
 
+    /**
+     * One part of a picture of the library, as a new picture beside it. The one it was cut from stays, and so does every section that shows it.
+     *
+     * @param  array{left: int, top: int, width: int, height: int}  $part  thousandths of the picture
+     * @return array{asset:?ThemeAsset, error:?string}
+     */
+    public function crop(ThemeAsset $asset, array $part, ?int $adminId = null): array
+    {
+        $disk = Storage::disk($asset->disk);
+        $cut = $disk->exists($asset->path) ? $this->sizes->cut(...$part, bytes: (string) $disk->get($asset->path), extension: pathinfo($asset->path, PATHINFO_EXTENSION)) : null;
+
+        return $cut === null || $asset->theme === null
+            ? ['asset' => null, 'error' => 'this_picture_cannot_be_cropped_here']
+            : $this->keep(theme: $asset->theme, bytes: $cut['bytes'], extension: $cut['extension'], mime: 'image/webp', label: $asset->label, adminId: $adminId);
+    }
+
+    /**
+     * The name is generated and the directory is fixed: no part of the path comes from a request.
+     *
+     * @return array{asset:?ThemeAsset, error:?string}
+     */
+    private function keep(Theme $theme, string $bytes, string $extension, string $mime, ?string $label, ?int $adminId): array
+    {
         try {
-            $path = $file->storeAs($directory, $filename, ['disk' => 'public']);
+            $path = $this->sizes->store(disk: Storage::disk('public'), base: "theme-assets/{$theme->id}/theme-{$theme->id}-" . Str::random(24), extension: $extension, bytes: $bytes);
         } catch (\Throwable) {
             return ['asset' => null, 'error' => 'the_file_could_not_be_stored'];
         }
@@ -89,7 +116,7 @@ class ThemeAssetService
             'path'             => $path,
             'disk'             => 'public',
             'mime_type'        => $mime,
-            'size_bytes'       => (int) $file->getSize(),
+            'size_bytes'       => strlen($bytes),
             'uploaded_by_type' => 'admin',
             'uploaded_by_id'   => $adminId,
         ]);
@@ -121,7 +148,7 @@ class ThemeAssetService
     public function delete(ThemeAsset $asset): bool
     {
         try {
-            Storage::disk($asset->disk)->delete($asset->path);
+            Storage::disk($asset->disk)->delete([$asset->path, ...PictureSizes::copiesOf($asset->path)]);
         } catch (\Throwable) {
             // fall through — the row should still go
         }

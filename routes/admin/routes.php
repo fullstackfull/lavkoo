@@ -1790,6 +1790,7 @@ Route::post(
             Route::get('', 'index')->name('index');
             Route::post('store', 'store')->name('store');
             Route::post('delete', 'delete')->name('delete');
+            Route::post('activate', 'activate')->name('activate');
             Route::post('version/publish', 'publishVersion')->name('version.publish');
             Route::post('version/schedule', 'scheduleVersion')->name('version.schedule');
             Route::post('version/duplicate', 'duplicateVersion')->name('version.duplicate');
@@ -1800,6 +1801,7 @@ Route::post(
             // F-11: one market's theme becomes another market's DRAFT, with fresh section identities,
             // its own banner rows and its own asset files.
             Route::post('copy-to-market', 'copyToMarket')->name('copy-to-market');
+            Route::post('import-preset', 'importPreset')->name('import-preset');
             Route::post('asset/upload', 'uploadAsset')->name('asset.upload');
             // POST, not GET: deleting is state-changing, and a GET delete is reachable by any
             // <img src> on a page an admin happens to visit (no CSRF token involved).
@@ -1821,6 +1823,14 @@ Route::post(
                 Route::post('undo', 'undo')->name('undo');
                 Route::post('redo', 'redo')->name('redo');
                 Route::post('sections/copy', 'copySections')->name('sections.copy');
+                Route::get('parts', 'parts')->name('parts');
+                Route::get('parts/take', 'takeParts')->name('parts.take');
+                Route::post('parts/keep', 'keepPart')->name('parts.keep');
+                Route::post('parts/put', 'putPart')->name('parts.put');
+                Route::post('parts/forget', 'forgetPart')->name('parts.forget');
+                Route::post('media/describe', 'describeMedia')->name('media.describe');
+                Route::post('media/crop', 'cropMedia')->name('media.crop');
+                Route::post('media/exchange', 'exchangeMedia')->name('media.exchange');
             });
         });
 
@@ -1829,6 +1839,7 @@ Route::post(
             Route::controller(ThemeBuilderController::class)->group(function () {
                 Route::get('', 'index')->name('index');
                 Route::get('section-schema', 'sectionSchema')->name('section-schema');
+                Route::get('components', 'components')->name('components');
                 // Pickers: which category / brand / product / flash deal a section shows.
                 Route::get('resources', 'resources')->name('resources');
                 Route::get('resource-labels', 'resourceLabels')->name('resource-labels');

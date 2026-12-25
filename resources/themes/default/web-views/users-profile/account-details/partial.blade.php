@@ -68,7 +68,8 @@
         @if($isEligibleForRefundButtonShow > 0)
         <button class="btn rounded btn-outline-primary py-1 px-3" data-toggle="modal" data-target="#refund_request">{{translate('refund')}}</button>
         @endif
-        <button type="button" class="btn py-1 px-2 rounded btn--primary get-view-by-onclick"
+        <button type="button" class="btn py-1 px-2 rounded btn--primary get-view-by-onclick lk-order__invoice"
+                aria-label="{{ translate('download_invoice') }}"
                 data-link="{{route('generate-invoice',[$order->id])}}">
             <i class="fi fi-rr-file-download"></i>
         </button>

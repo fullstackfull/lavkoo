@@ -54,11 +54,24 @@ class EveryWordOfTheThemeStudioHasATextTest extends TestCase
         $this->assertGreaterThan(120, count($words));
     }
 
+    /** A script asks for a word by its key; one the page was not given would be shown as `undefined`. */
+    public function test_a_script_of_the_editor_asks_only_for_words_the_page_gives_it(): void
+    {
+        $studio = new ReflectionClass(ThemeStudioWords::class);
+
+        foreach (['builder.js' => 'BUILDER', 'media.js' => 'MEDIA', 'workshop.js' => 'WORKSHOP'] as $script => $list) {
+            preg_match_all('/(?<!\.)\bwords(?:\.|\[")([A-Za-z0-9_]+)/', (string) file_get_contents(resource_path("assets/lavkoo/{$script}")), $keys);
+
+            $this->assertNotSame([], $keys[1], "{$script} asks for no word at all, so this test reads it wrongly");
+            $this->assertSame([], array_values(array_diff(array_unique($keys[1]), $studio->getConstant($list))), $script);
+        }
+    }
+
     /** @return list<string> */
     private function everyWord(): array
     {
         $studio = new ReflectionClass(ThemeStudioWords::class);
-        $words = array_values($studio->getConstant('SENTENCES'));
+        $words = [...array_values($studio->getConstant('SENTENCES')), ...$studio->getConstant('BUILDER'), ...$studio->getConstant('MEDIA'), ...$studio->getConstant('WORKSHOP')];
         $words = [...$words, ...array_map(static fn (string $group): string => 'look_group_' . $group, $studio->getConstant('GROUPS'))];
         $words = [...$words, ...array_map(static fn (string $option): string => 'look_option_' . $option, ThemeStudioWords::choices())];
 

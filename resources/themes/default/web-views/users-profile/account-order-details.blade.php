@@ -28,8 +28,9 @@
                         @endif
                     @endif
                 @endforeach
-                <div class="bg-white cus-shadow rounded-10 mobile-full">
-                    <div class="p-xxl-4 p-lg-3 p-0">
+                @include('web-views.partials._order-progress', ['order' => $order])
+                <div class="mobile-full">
+                    <div class="lk-order">
                         @if(($order['payment_method'] == 'cash_on_delivery' || $order?->latestEditHistory?->order_due_payment_method == 'cash_on_delivery') && $order['bring_change_amount'] > 0)
                             <div class="__badge soft-primary py-2 px-xxl-4 px-3 fs-14 text-dark rounded mb-3">
                                 {{ translate('Please bring') }}
@@ -387,9 +388,9 @@
                             </div>
                         @endif
                         @include('web-views.partials._fulfillment-shipments', ['orderId' => $order['id']])
-                        <div class="border overflow-hidden rounded-10 mb-3">
+                        <div class="lk-order__items">
                             <div class="payment table-responsive d-nones d-lg-block">
-                                <table class="table table-border min-width-600px">
+                                <table class="table table-border">
                                     <thead class="thead-light text-capitalize">
                                     <tr class="fs-13 font-semi-bold">
                                         <th class="fw-semibold fs-14 text-nowrap ">{{translate('Sl')}}</th>
@@ -471,24 +472,24 @@
                                                         </div>
                                                     </div>
                                                 </td>
-                                                <td class="align-middle">
+                                                <td class="align-middle" data-lk-name="{{ translate('qty') }}">
                                                     <div class="pl-2">
                                                                <span class="word-nobreak">
                                                                    {{$detail->qty}}
                                                                </span>
                                                     </div>
                                                 </td>
-                                                <td class="text-right align-middle">
+                                                <td class="text-right align-middle" data-lk-name="{{ translate('price') }}">
                                                            <span class="fw-semibold amount text-nowrap">
                                                                {{webCurrencyConverter($detail->price * $detail->qty)}}
                                                            </span>
                                                 </td>
-                                                <td class="text-right align-middle">
+                                                <td class="text-right align-middle" data-lk-name="{{ translate('discount') }}">
                                                            <span class="fw-semibold amount text-nowrap">
                                                                {{webCurrencyConverter($detail->discount)}}
                                                            </span>
                                                 </td>
-                                                <td class="text-right align-middle">
+                                                <td class="text-right align-middle" data-lk-name="{{ translate('Total') }}">
                                                            <span class="fw-semibold amount text-nowrap">
                                                                {{webCurrencyConverter(($detail->qty*$detail->price)-$detail->discount)}}
                                                            </span>
@@ -563,8 +564,8 @@
 
 
                         @php($orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(order: $order))
-                        <div class="row d-flex justify-content-end mt-2">
-                            <div class="col-md-8 col-lg-5">
+                        <div class="lk-order__sum">
+                            <div>
                                 <div class="bg-white border rounded">
                                     <div class="card-body p-2">
                                         @if($order['edited_status'])

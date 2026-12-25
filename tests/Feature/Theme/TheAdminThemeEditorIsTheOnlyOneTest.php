@@ -39,10 +39,15 @@ class TheAdminThemeEditorIsTheOnlyOneTest extends TestCase
 
     private const EDITOR_VIEWS = [
         'builder.blade.php',
+        'components.blade.php',
         'index.blade.php',
         'partials/_publish-channel.blade.php',
+        'partials/_show-to-customers.blade.php',
         'partials/_storefronts-served.blade.php',
         'partials/_studio-data.blade.php',
+        'partials/_studio-media.blade.php',
+        'partials/_studio-pages.blade.php',
+        'partials/_theme-choice.blade.php',
         'settings.blade.php',
     ];
 
@@ -60,6 +65,7 @@ class TheAdminThemeEditorIsTheOnlyOneTest extends TestCase
      * @var array<string, string>
      */
     private const THEME_ROUTES = [
+        'admin.theme.activate' => 'ThemeManagementController',
         'admin.theme.asset.delete' => 'ThemeManagementController',
         'admin.theme.asset.upload' => 'ThemeManagementController',
         'admin.theme.builder.block-schema' => 'ThemeBuilderController',
@@ -69,6 +75,7 @@ class TheAdminThemeEditorIsTheOnlyOneTest extends TestCase
         'admin.theme.builder.block.reorder' => 'ThemeBuilderController',
         'admin.theme.builder.block.toggle' => 'ThemeBuilderController',
         'admin.theme.builder.block.update' => 'ThemeBuilderController',
+        'admin.theme.builder.components' => 'ThemeBuilderController',
         'admin.theme.builder.index' => 'ThemeBuilderController',
         'admin.theme.builder.link.compose' => 'ThemeBuilderController',
         'admin.theme.builder.media.delete' => 'ThemeBuilderController',
@@ -91,11 +98,20 @@ class TheAdminThemeEditorIsTheOnlyOneTest extends TestCase
         'admin.theme.delete' => 'ThemeManagementController',
         'admin.theme.example' => 'ThemeManagementController',
         'admin.theme.import' => 'ThemeManagementController',
+        'admin.theme.import-preset' => 'ThemeManagementController',
         'admin.theme.index' => 'ThemeManagementController',
         'admin.theme.settings.index' => 'ThemeSettingsController',
         'admin.theme.settings.update' => 'ThemeSettingsController',
         'admin.theme.store' => 'ThemeManagementController',
         'admin.theme.studio.look' => 'ThemeStudioController',
+        'admin.theme.studio.media.crop' => 'ThemeStudioController',
+        'admin.theme.studio.media.describe' => 'ThemeStudioController',
+        'admin.theme.studio.media.exchange' => 'ThemeStudioController',
+        'admin.theme.studio.parts' => 'ThemeStudioController',
+        'admin.theme.studio.parts.forget' => 'ThemeStudioController',
+        'admin.theme.studio.parts.keep' => 'ThemeStudioController',
+        'admin.theme.studio.parts.put' => 'ThemeStudioController',
+        'admin.theme.studio.parts.take' => 'ThemeStudioController',
         'admin.theme.studio.redo' => 'ThemeStudioController',
         'admin.theme.studio.sections.copy' => 'ThemeStudioController',
         'admin.theme.studio.undo' => 'ThemeStudioController',

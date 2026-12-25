@@ -16,11 +16,11 @@
     <div class="__inline-23">
         <div class="container my-4 rtl text-align-direction">
             <div class="row g-3 {{Session::get('direction') === "rtl" ? '__dir-rtl' : ''}}">
-                <div class="col-lg-9">
-                    <div class="h-100 d-flex flex-column gap-4 pb-2">
-                        <div class="card card-body flex-grow-0">
-                            <div class="row g-3">
-                                <div class="col-lg-5 col-md-4">
+                <div class="col-12 lk-item">
+                    <div class="d-flex flex-column gap-4 pb-2">
+                        <div class="lk-item__top flex-grow-0">
+                            <div class="row g-4">
+                                <div class="col-lg-7 col-md-6 lk-item__pictures">
                                     <div class="pd-img-wrap position-relative">
                                         <div class="swiper-container quickviewSlider2 border rounded aspect-1">
                                             <div class="swiper-wrapper">
@@ -135,7 +135,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-lg-7 col-md-8 mt-md-0 mt-sm-3 web-direction">
+                                <div class="col-lg-5 col-md-6 mt-md-0 mt-sm-3 web-direction lk-item__buy">
                                     <div class="details __h-100 product-cart-option-container p-0">
                                         {{-- Above the title: who makes it, whether it is in stock, and the
                                              two signals that decide a beauty purchase — authenticity and how
@@ -547,6 +547,101 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="lk-item__shop">
+                        @php($companyReliability = getWebConfig('company_reliability'))
+                        @if($companyReliability != null)
+                            <div class="product-details-shipping-details">
+                                @foreach ($companyReliability as $key=>$value)
+                                    @if ($value['status'] == 1 && !empty($value['title']))
+                                        <div class="shipping-details-bottom-border">
+                                            <div class="px-3 py-3">
+                                                <img
+                                                    class="{{Session::get('direction') === "rtl" ? 'float-right ml-2' : 'mr-2'}} __img-20"
+                                                    src="{{ getStorageImages(path: imagePathProcessing(imageData: $value['image'],path: 'company-reliability'), type: 'source', source: 'public/assets/front-end/img'.'/'.$value['item'].'.png') }}"
+                                                    alt="">
+                                                <span>{{ translate($value['title']) }}</span>
+                                            </div>
+                                        </div>
+                                    @endif
+                                @endforeach
+                            </div>
+                        @endif
+
+                        @if(getWebConfig(name: 'business_mode')=='multi')
+                            <div class="__inline-31">
+
+                                @if($product->added_by=='seller')
+                                    @if(isset($product->seller->shop))
+                                        <div class="row position-relative">
+                                            <div class="col-12 position-relative">
+                                                <a href="{{route('vendor-shop',['slug'=> $product?->seller?->shop->slug]) }}"
+                                                   class="d-block">
+                                                    <div class="d-flex __seller-author align-items-center">
+                                                        <div>
+                                                            <img class="__img-60 img-circle" alt=""
+                                                                 src="{{ getStorageImages(path: $product?->seller?->shop->image_full_url, type: 'shop') }}">
+                                                        </div>
+                                                        <div
+                                                            class="ms-2 w-0 flex-grow">
+                                                            <h2 class="fs-15 mb-2">
+                                                                {{ $product->seller->shop->name }}
+                                                            </h2>
+                                                            @if(checkVendorAbility(type: 'vendor', status: 'temporary_close', vendor: $product->seller->shop))
+                                                                <span class="badge-danger fs-12 px-3 rounded-full small">
+                                                                    <span>{{ translate('Temporary_OFF') }}</span>
+                                                                </span>
+                                                            @elseif(checkVendorAbility(type: 'vendor', status: 'vacation_status', vendor: $product->seller->shop))
+                                                                <span class="badge-danger fs-12 px-3 rounded-full small">
+                                                                    <span>{{ translate('closed_Now') }}</span>
+                                                                </span>
+                                                            @endif
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                            @include('web-views.products.partials._seller-stats-chat', [
+                                                'chatDisabled' => checkVendorAbility(type: 'vendor', status: 'temporary_close', vendor: $product->seller->shop),
+                                            ])
+                                        </div>
+                                    @endif
+                                @else
+                                    <div class="row position-relative d-flex justify-content-between">
+                                        <div class="col-9">
+                                            <a href="{{route('vendor-shop',['slug' => getInHouseShopConfig(key:'slug')]) }}" class="row d-flex align-items-center">
+                                                <div>
+                                                    <img class="__inline-32" alt=""
+                                                         src="{{ getStorageImages(path: getInHouseShopConfig(key:'image_full_url'), type: 'shop') }}">
+                                                </div>
+                                                <div>
+                                                    <div
+                                                        class="{{ session('direction') === "rtl" ? 'right' : 'ml-2' }} get-view-by-onclick"
+                                                        data-link="{{ route('vendor-shop',['slug' => getInHouseShopConfig(key:'slug')]) }}">
+                                                        <h2 class="font-bold __text-16px mb-1">
+                                                            {{ getInHouseShopConfig(key: 'name') }}
+                                                        </h2>
+                                                        @if(checkVendorAbility(type: 'inhouse', status: 'temporary_close'))
+                                                            <span class="badge-danger fs-12 px-3 rounded-full small">
+                                                                <span>{{ translate('Temporary_OFF') }}</span>
+                                                            </span>
+                                                        @elseif(checkVendorAbility(type: 'inhouse', status: 'vacation_status'))
+                                                            <span class="badge-danger fs-12 px-3 rounded-full small">
+                                                                <span>{{ translate('closed_Now') }}</span>
+                                                            </span>
+                                                        @endif
+                                                    </div>
+                                                    <div class="fs-12 {{ session('direction') === "rtl" ? 'right' : 'ml-2' }}">{{ translate('Seller_info') }}</div>
+                                                </div>
+                                            </a>
+                                        </div>
+
+                                        @include('web-views.products.partials._seller-stats-chat', [
+                                            'chatDisabled' => checkVendorAbility(type: 'inhouse', status: 'temporary_close'),
+                                        ])
+                                    </div>
+                                @endif
+                            </div>
+                        @endif
+                        </div>
                         <div class="rtl text-align-direction flex-grow-1">
                             <div class="__review-overview card card-body h-100">
                                <ul class="nav nav-tabs nav--tabs d-flex justify-content-center gap-2" role="tablist">
@@ -802,101 +897,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-3">
-                    @php($companyReliability = getWebConfig('company_reliability'))
-                    @if($companyReliability != null)
-                        <div class="product-details-shipping-details">
-                            @foreach ($companyReliability as $key=>$value)
-                                @if ($value['status'] == 1 && !empty($value['title']))
-                                    <div class="shipping-details-bottom-border">
-                                        <div class="px-3 py-3">
-                                            <img
-                                                class="{{Session::get('direction') === "rtl" ? 'float-right ml-2' : 'mr-2'}} __img-20"
-                                                src="{{ getStorageImages(path: imagePathProcessing(imageData: $value['image'],path: 'company-reliability'), type: 'source', source: 'public/assets/front-end/img'.'/'.$value['item'].'.png') }}"
-                                                alt="">
-                                            <span>{{ translate($value['title']) }}</span>
-                                        </div>
-                                    </div>
-                                @endif
-                            @endforeach
-                        </div>
-                    @endif
-
-                    @if(getWebConfig(name: 'business_mode')=='multi')
-                        <div class="__inline-31">
-
-                            @if($product->added_by=='seller')
-                                @if(isset($product->seller->shop))
-                                    <div class="row position-relative">
-                                        <div class="col-12 position-relative">
-                                            <a href="{{route('vendor-shop',['slug'=> $product?->seller?->shop->slug]) }}"
-                                               class="d-block">
-                                                <div class="d-flex __seller-author align-items-center">
-                                                    <div>
-                                                        <img class="__img-60 img-circle" alt=""
-                                                             src="{{ getStorageImages(path: $product?->seller?->shop->image_full_url, type: 'shop') }}">
-                                                    </div>
-                                                    <div
-                                                        class="ms-2 w-0 flex-grow">
-                                                        <h2 class="fs-15 mb-2">
-                                                            {{ $product->seller->shop->name }}
-                                                        </h2>
-                                                        @if(checkVendorAbility(type: 'vendor', status: 'temporary_close', vendor: $product->seller->shop))
-                                                            <span class="badge-danger fs-12 px-3 rounded-full small">
-                                                                <span>{{ translate('Temporary_OFF') }}</span>
-                                                            </span>
-                                                        @elseif(checkVendorAbility(type: 'vendor', status: 'vacation_status', vendor: $product->seller->shop))
-                                                            <span class="badge-danger fs-12 px-3 rounded-full small">
-                                                                <span>{{ translate('closed_Now') }}</span>
-                                                            </span>
-                                                        @endif
-                                                    </div>
-                                                </div>
-                                            </a>
-                                        </div>
-                                        @include('web-views.products.partials._seller-stats-chat', [
-                                            'chatDisabled' => checkVendorAbility(type: 'vendor', status: 'temporary_close', vendor: $product->seller->shop),
-                                        ])
-                                    </div>
-                                @endif
-                            @else
-                                <div class="row position-relative d-flex justify-content-between">
-                                    <div class="col-9">
-                                        <a href="{{route('vendor-shop',['slug' => getInHouseShopConfig(key:'slug')]) }}" class="row d-flex align-items-center">
-                                            <div>
-                                                <img class="__inline-32" alt=""
-                                                     src="{{ getStorageImages(path: getInHouseShopConfig(key:'image_full_url'), type: 'shop') }}">
-                                            </div>
-                                            <div>
-                                                <div
-                                                    class="{{ session('direction') === "rtl" ? 'right' : 'ml-2' }} get-view-by-onclick"
-                                                    data-link="{{ route('vendor-shop',['slug' => getInHouseShopConfig(key:'slug')]) }}">
-                                                    <h2 class="font-bold __text-16px mb-1">
-                                                        {{ getInHouseShopConfig(key: 'name') }}
-                                                    </h2>
-                                                    @if(checkVendorAbility(type: 'inhouse', status: 'temporary_close'))
-                                                        <span class="badge-danger fs-12 px-3 rounded-full small">
-                                                            <span>{{ translate('Temporary_OFF') }}</span>
-                                                        </span>
-                                                    @elseif(checkVendorAbility(type: 'inhouse', status: 'vacation_status'))
-                                                        <span class="badge-danger fs-12 px-3 rounded-full small">
-                                                            <span>{{ translate('closed_Now') }}</span>
-                                                        </span>
-                                                    @endif
-                                                </div>
-                                                <div class="fs-12 {{ session('direction') === "rtl" ? 'right' : 'ml-2' }}">{{ translate('Seller_info') }}</div>
-                                            </div>
-                                        </a>
-                                    </div>
-
-                                    @include('web-views.products.partials._seller-stats-chat', [
-                                        'chatDisabled' => checkVendorAbility(type: 'inhouse', status: 'temporary_close'),
-                                    ])
-                                </div>
-                            @endif
-                        </div>
-                    @endif
-
+                <div class="col-12 lk-item__more">
                     <div class="pt-4 pb-3 d-flex justify-content-between align-items-center">
                         <h2 class="__text-16px font-bold text-capitalize mb-0">
                             @if(getWebConfig(name: 'business_mode') == 'multi')
@@ -917,7 +918,7 @@
                             </a>
                         @endif
                     </div>
-                    <div>
+                    <div class="lk-item__more-list">
                         @foreach($moreProductFromSeller as $item)
                             @include('web-views.partials._seller-products-product-details',['product' => $item, 'decimal_point_settings' => $decimalPointSettings])
                         @endforeach

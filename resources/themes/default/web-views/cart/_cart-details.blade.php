@@ -1,4 +1,7 @@
-<h3 class="mt-4 mb-3 text-center text-lg-left mobile-fs-20 fs-18 font-bold">{{ translate('shopping_cart')}}</h3>
+<div class="lk-cart-head">
+    <h3 class="font-bold">{{ translate('shopping_cart')}}</h3>
+    @include('web-views.partials._checkout-steps', ['step' => 1])
+</div>
 
 @php($shippingMethod=getWebConfig(name: 'shipping_method'))
 @php($cart=\App\Utils\CartManager::getCartListGroupQuery())
@@ -14,27 +17,6 @@ $admin_shipping = \App\Models\ShippingType::where('seller_id', 0)->first();
         @endif
 
         <div class="table-responsive d-none d-lg-block">
-            <table
-                class="table table-borderless table-thead-bordered table-nowrap table-align-middle card-table __cart-table">
-                <thead class="thead-light">
-                <tr class="">
-                    <th class="font-weight-bold __w-45">
-                        <div class="pl-3">
-                            {{ translate('product')}}
-                        </div>
-                    </th>
-                    <th class="font-weight-bold pl-0 __w-15p text-capitalize">{{ translate('unit_price')}}</th>
-                    <th class="font-weight-bold __w-15p">
-                        <span class="pl-3">{{ translate('qty')}}</span>
-                    </th>
-                    <th class="font-weight-bold __w-15p text-end">
-                        <div class="pr-3">
-                            {{ translate('total')}}
-                        </div>
-                    </th>
-                </tr>
-                </thead>
-            </table>
             @foreach($cart as $group_key=>$group)
                 <div class="card __card cart_information __cart-table mb-3">
                         <?php
@@ -294,14 +276,14 @@ $admin_shipping = \App\Models\ShippingType::where('seller_id', 0)->first();
                                         </div>
                                     </div>
                                 </td>
-                                <td class="{{ $checkProductStatus == 0?'custom-cart-opacity-50':'' }} __w-15p">
+                                <td class="{{ $checkProductStatus == 0?'custom-cart-opacity-50':'' }} __w-15p" data-lk-name="{{ translate('unit_price') }}">
                                     <div class="text-center">
                                         <div class="fw-semibold">
                                             {{ webCurrencyConverter(amount: $cartItem['price']-$cartItem['discount']) }}
                                         </div>
                                     </div>
                                 </td>
-                                <td class="__w-15p text-center">
+                                <td class="__w-15p text-center" data-lk-name="{{ translate('qty') }}">
 
                                     @if ($cartItem?->product && $checkProductStatus == 1)
                                         <div class="qty d-flex justify-content-center align-items-center gap-3">
@@ -348,7 +330,7 @@ $admin_shipping = \App\Models\ShippingType::where('seller_id', 0)->first();
                                         </div>
                                     @endif
                                 </td>
-                                <td class="__w-15p text-end {{ $checkProductStatus == 0?'custom-cart-opacity-50':'' }}">
+                                <td class="__w-15p text-end {{ $checkProductStatus == 0?'custom-cart-opacity-50':'' }}" data-lk-name="{{ translate('total') }}">
                                     <div>
                                         {{ webCurrencyConverter(amount: ($cartItem['price']-$cartItem['discount'])*$cartItem['quantity']) }}
                                     </div>
