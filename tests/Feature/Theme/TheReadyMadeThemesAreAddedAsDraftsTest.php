@@ -176,6 +176,14 @@ class TheReadyMadeThemesAreAddedAsDraftsTest extends TestCase
         }
     }
 
+    public function test_the_register_of_the_demonstration_pictures_is_the_one_written_from_their_list(): void
+    {
+        exec(PHP_BINARY . ' ' . escapeshellarg(base_path('scripts/art/register.php')), $written, $code);
+
+        $this->assertSame(0, $code);
+        $this->assertSame(trim((string) file_get_contents(base_path('docs/theme-v2/READY_PICTURES.md'))), trim(implode("\n", $written)), 'php scripts/art/register.php > docs/theme-v2/READY_PICTURES.md');
+    }
+
     public function test_a_shelf_opens_the_category_the_shop_has_and_one_it_has_not_is_left_out_and_named(): void
     {
         $plan = app(StarterThemeLibrary::class)->plan(starter: 'signature_glass', storefront: 'KW');

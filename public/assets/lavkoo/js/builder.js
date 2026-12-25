@@ -641,6 +641,7 @@
                 options.forEach(function (option) {
                     var row = document.createElement('button');
                     row.type = 'button';
+                    row.dataset.value = option.value;
                     row.textContent = option.label;
                     row.addEventListener('click', function () { onPick(option); });
                     results.appendChild(row);

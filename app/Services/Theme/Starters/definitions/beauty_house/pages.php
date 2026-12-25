@@ -87,7 +87,7 @@ return [
                 ['message', ['text' => ['ar' => 'عطور المساء', 'en' => 'Evening scents']]], ['message', ['text' => ['ar' => 'إطلالات هادئة', 'en' => 'Quiet looks']]], ['message', ['text' => ['ar' => 'هدايا للأحبة', 'en' => 'Presents for loved ones']]],
             ]],
             ['editorial_collection', ['image' => ['photo' => 'fragrance'], 'mirror' => 'in_left_to_right', 'title' => ['ar' => 'عطور المساء', 'en' => 'Evening scents'], 'source' => 'category', 'source_id' => ['category' => 'fragrance'], 'layout' => 'over', 'limit' => 4]],
-            ['editorial_collection', ['image' => ['photo' => 'makeup', 'cut' => 'phone'], 'title' => ['ar' => 'إطلالة هادئة', 'en' => 'A quiet look'], 'source' => 'category', 'source_id' => ['category' => 'makeup'], 'layout' => 'side', 'limit' => 4, 'columns' => 2]],
+            ['editorial_collection', ['image' => ['photo' => 'makeup', 'cut' => 'phone'], 'title' => ['ar' => 'إطلالة هادئة', 'en' => 'A quiet look'], 'source' => 'category', 'source_id' => ['category' => 'makeup'], 'layout' => 'side', 'limit' => 4]],
             ['coupon_strip', ['style' => 'tickets']],
             ['featured_deal', ['style' => 'grid']],
         ],

@@ -11,11 +11,16 @@
  *   php tests/Browser/theme-builder/shop.php seen COOKIE      the visitor of that cookie has looked at some products
  *   php tests/Browser/theme-builder/shop.php product          a product that is sold and has a review, for looking at its page
  *   php tests/Browser/theme-builder/shop.php show THEME       that theme is the one the test shop shows
+ *   php tests/Browser/theme-builder/shop.php blank NAME PAGE  a ready-made theme as a draft whose one page is still empty, and what is to be composed on it
+ *   php tests/Browser/theme-builder/shop.php composed VERSION NAME PAGE [AFTER]   how the page somebody composed differs from the ready-made one
  */
 
 use App\Models\Theme;
+use App\Models\ThemeBlock;
+use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\Analytics\AnalyticsEvent;
+use App\Services\Theme\SectionRegistry;
 use App\Services\Theme\Starters\StarterThemeLibrary;
 use App\Services\Theme\ThemeManager;
 use App\Services\Theme\ThemePortabilityService;
@@ -32,7 +37,17 @@ if ($app->environment('production', 'live') || preg_match('/(test|studio|local|d
     exit('This is not a test database: ' . DB::getDatabaseName() . PHP_EOL);
 }
 
-$theme = isset($argv[2]) && $argv[1] !== 'seen' ? Theme::query()->findOrFail((int) $argv[2]) : null;
+$theme = isset($argv[2]) && !in_array($argv[1], ['seen', 'blank', 'composed'], true) ? Theme::query()->findOrFail((int) $argv[2]) : null;
+
+$pageOf = static fn (string $name, string $page): array => array_values(array_filter(app(StarterThemeLibrary::class)->payload($name)['sections'], static fn (array $section): bool => $section['page'] === $page));
+$plain = static function (array $sections): array {
+    $registry = app(SectionRegistry::class);
+
+    return array_map(static fn (array $section): array => [
+        'type' => $section['type'], 'settings' => $registry->normalizeSettings($section['type'], $section['settings']),
+        'cards' => array_map(static fn (array $card): array => [$card['type'], $registry->normalizeBlockSettings($card['type'], $card['settings'])], $section['blocks']),
+    ], $sections);
+};
 
 echo json_encode(match ($argv[1] ?? '') {
     'prepare' => (static function (): array {
@@ -83,5 +98,37 @@ echo json_encode(match ($argv[1] ?? '') {
     })(),
     'product' => ['slug' => DB::table('products')->where('status', 1)->where('request_status', 1)
         ->whereIn('id', DB::table('reviews')->where('status', 1)->select('product_id'))->orderBy('id')->value('slug')],
+    'blank' => (static function () use ($argv, $pageOf): array {
+        $payload = app(StarterThemeLibrary::class)->payload($argv[2]);
+        $payload['sections'] = array_values(array_filter($payload['sections'], static fn (array $section): bool => $section['page'] !== $argv[3]));
+        $payload['theme']['name'] = 'Composed by hand ' . now()->format('Y-m-d H:i');
+        $made = app(ThemePortabilityService::class)->import(payload: $payload, adminId: 1, storefront: 'SA');
+
+        return ['theme' => $made['theme']->id, 'version' => $made['version']->id, 'sections' => $pageOf($argv[2], $argv[3])];
+    })(),
+    'composed' => (static function () use ($argv, $pageOf, $plain): array {
+        $made = ThemeSection::query()->with('blocks')->where('theme_version_id', (int) $argv[2])->where('page', $argv[4])->orderBy('sort_order')->get()
+            ->map(static fn (ThemeSection $section): array => ['type' => $section->type, 'settings' => (array) $section->settings,
+                'blocks' => $section->blocks->map(static fn (ThemeBlock $card): array => ['type' => $card->type, 'settings' => (array) $card->settings])->all()])->all();
+        $wanted = array_slice($plain($pageOf($argv[3], $argv[4])), (int) ($argv[5] ?? 0));
+        $differs = [];
+        $same = static fn (mixed $one, mixed $two): int => $one == $two || (is_string($one) && is_string($two) && preg_replace('#^https?://[^/]+#', '', $one) === $two) ? 0 : 1;
+        foreach ($plain($made) as $place => $section) {
+            $other = $wanted[$place] ?? ['type' => 'nothing', 'settings' => [], 'cards' => []];
+            $cards = [];
+            foreach ($section['cards'] as $number => $card) {
+                $cards[$number] = array_udiff_assoc($card[1], $other['cards'][$number][1] ?? [], $same);
+            }
+            $apart = array_filter([
+                'type' => $section['type'] === $other['type'] ? null : $other['type'], 'settings' => array_udiff_assoc($section['settings'], $other['settings'], $same),
+                'cards' => array_filter($cards), 'count' => count($section['cards']) === count($other['cards']) ? null : [count($section['cards']), count($other['cards'])],
+            ]);
+            if ($apart !== []) {
+                $differs[] = ($place + 1) . " {$section['type']}: " . json_encode($apart, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            }
+        }
+
+        return ['sections' => count($made), 'wanted' => count($wanted), 'differs' => $differs];
+    })(),
     'show' => ['shown' => app(ThemeManager::class)->activate(theme: $theme)->id],
 }, JSON_THROW_ON_ERROR), PHP_EOL;

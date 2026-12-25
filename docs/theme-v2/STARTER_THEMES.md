@@ -1,9 +1,10 @@
-# The six ready-made themes
+# The seven ready-made themes
 
-One engine, six complete themes. Each is a set of real pages made of the components of the studio, bound to what the shop sells, with neutral pictures and general words that a merchant replaces.
+One engine, seven complete themes. Each is a set of real pages made of the components of the studio, bound to what the shop sells, with neutral pictures and general words that a merchant replaces.
 
 | Theme | What it is made of |
 | --- | --- |
+| LAVKOO Beauty House | A whole beauty shop: a home page of twenty sections, fifteen pages (six departments, brands, brand of the month, collections, a season, gifts, offers, care guide, our story, help) and an arrangement of the nineteen pages the shop already has, with its own demonstration pictures ([register](READY_PICTURES.md)) |
 | LAVKOO Signature Glass | Glass panes, category tiles, one shelf per beauty category, editorial banner. Pages: offers, care guide, gifts, help, our story |
 | LAVKOO Pure Ivory | Few, large things: split first screen, a statement, three products, chips |
 | LAVKOO Forest | Dark by default, full-width first screen, scent and care |
@@ -36,3 +37,29 @@ Open the draft in Theme Studio, replace the pictures and words, preview it in bo
 ## Where it lives
 
 `app/Services/Theme/Starters/definitions` holds one file per theme, `pages` the shared page templates, `parts.php` the ready-made sections offered in the studio's library, and `StarterThemeLibrary` the installer. `tests/Feature/Theme/TheReadyMadeThemesAreAddedAsDraftsTest.php` holds the promises above.
+
+## Made in the editor, and proved so
+
+LAVKOO Beauty House holds nothing the editor cannot make. `node tests/Browser/theme-builder/compose.js beauty_house home` starts from an empty page, adds every section, card, picture, link and word through the controls a merchant uses, and compares what was saved with the ready-made page.
+
+The parts of a shop page that take an order, a payment or a password (the basket, the checkout, the account, the wallet, the search results) are one locked row each: they can be moved among other sections and dressed, and cannot be hidden, copied or removed.
+
+## Where the parts of the home page are
+
+| Asked for | Component |
+| --- | --- |
+| Announcement bar, header, search, mega menu | `announcement_bar` and the header of the look (Theme Studio → Header) |
+| Main campaign | `hero_banner` |
+| Quick category navigation | `category_grid`, as a rail |
+| Featured brands | `brand_slider`, `split_banner` to the directory |
+| Promotional banners | `promotional_banner`, twice |
+| Best sellers, trending, new arrivals | `product_slider`, `product_tabs` |
+| Skin care, make-up, hair care, fragrances | `editorial_collection`, one each |
+| Premium beauty | `split_banner` |
+| Personal care, wellness | `promotional_banner` to the page of each |
+| Editorial beauty content | `content_columns`, `routine` |
+| Seasonal promotion | `campaign_takeover`, `flash_deal` when one runs |
+| Gift collections | `banner_mosaic` |
+| Reviews | `testimonials`, only of reviews the shop has |
+| Trust and service | `usp_strip` |
+| Newsletter, footer | `newsletter`, and the footer of the look |

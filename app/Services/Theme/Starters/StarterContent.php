@@ -115,6 +115,11 @@ final class StarterContent
     private function bound(array $settings, array $schema): array
     {
         $bound = [];
+        foreach ($settings as $key => $value) {
+            if (isset($value['photo'], $schema["{$key}_alt"])) {
+                $settings["{$key}_alt"] ??= ReadyPictures::scenes()[$value['photo']];
+            }
+        }
 
         foreach ($settings as $key => $value) {
             if (!is_array($value)) {
