@@ -72,7 +72,7 @@
                                 <p class="fs-12 mb-0">{{ translate('Upload_meta_image') }}</p>
                             </div>
                             <div class="upload-file">
-                                <input type="file" name="meta_image" class="upload-file__input single_file_input" accept="{{getFileUploadFormats(skip: '.svg')}}" value="" >
+                                <input type="file" data-picture="social_sharing" name="meta_image" class="upload-file__input single_file_input" accept="{{getFileUploadFormats(skip: '.svg')}}" value="" >
                                 <label class="upload-file__wrapper w-325">
                                     <div class="upload-file-textbox text-center" style="">
                                         <img width="34" height="34" class="svg" src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/image-upload.svg') }}" alt="{{ translate('image_upload') }}">
@@ -98,10 +98,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <p class="fs-10 mb-0 text-center">
-                                {{ getFileUploadFormats(skip: '.svg', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                <span class="fw-medium">(325 x 100 px)</span>
-                            </p>
+                            <x-media-guide for="social_sharing" />
                         </div>
                     </div>
                 </div>

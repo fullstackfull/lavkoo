@@ -10,18 +10,15 @@
                                 <span class="text-danger">*</span>
                             </label>
                             <div class="align-items-center d-flex flex-wrap gap-1">
-                                <span class="badge text-bg-info badge-info badge-lg text-wrap">
-                                    {{ THEME_RATIO[theme_root_path()]['Product Image'] }}
-                                </span>
                                 <span class="tooltip-icon cursor-pointer" data-bs-toggle="tooltip"
-                                    aria-label="{{ translate('add_your_products_thumbnail_in') }} JPG, PNG or JPEG {{ translate('format_within') }} 2MB"
-                                    data-bs-title="{{ translate('add_your_products_thumbnail_in') }} JPG, PNG or JPEG {{ translate('format_within') }} 2MB">
+                                    aria-label="{{ translate('product_in_lists_and_on_its_own_page') }}"
+                                    data-bs-title="{{ translate('product_in_lists_and_on_its_own_page') }}">
                                     <i class="fi fi-sr-info"></i>
                                 </span>
                             </div>
                         </div>
                         <div class="upload-file">
-                            <input type="file" name="image"
+                            <input type="file" data-picture="product" name="image"
                                 class="upload-file__input single_file_input action-upload-color-image"
                                 accept="{{ getFileUploadFormats(skip:'.svg,.gif') }}" value=""
                                    data-max-size="{{ getFileUploadMaxSize() }}"
@@ -53,6 +50,7 @@
                                 </div>
                             </div>
                         </div>
+                        <x-media-guide for="product" />
                     </div>
                 </div>
             </div>
@@ -68,9 +66,6 @@
                                     {{ translate('colour_wise_product_image') }}
                                     <span class="input-required-icon">*</span>
                                 </label>
-                                <span class="badge badge-info text-bg-info">
-                                    {{ THEME_RATIO[theme_root_path()]['Product Image'] }}
-                                </span>
                                 <span class="tooltip-icon cursor-pointer" data-bs-toggle="tooltip"
                                     aria-label="{{ translate('add_color-wise_product_images_here') }}."
                                     data-bs-title="{{ translate('add_color-wise_product_images_here') }}.">
@@ -84,6 +79,7 @@
                             {{ translate('Colour_is_shown_in_the_image_section_top_right') }}
                         </p>
 
+                        <x-media-guide for="product_color" />
                         <div id="color-wise-image-section" class="d-flex justify-content-start flex-wrap gap-3"></div>
                     </div>
                 </div>
@@ -100,9 +96,6 @@
                                 <label for="name" class="form-label fw-bold mb-0">
                                     {{ translate('upload_additional_image') }}
                                 </label>
-                                <span class="badge badge-info text-bg-info">
-                                    {{ THEME_RATIO[theme_root_path()]['Product Image'] }}
-                                </span>
                                 <span class="tooltip-icon cursor-pointer" data-bs-toggle="tooltip"
                                     aria-label="{{ translate('upload_any_additional_images_for_this_product_from_here') }}."
                                     data-bs-title="{{ translate('upload_any_additional_images_for_this_product_from_here') }}.">
@@ -113,8 +106,9 @@
                         </div>
                         <p class="text-muted">{{ translate('upload_additional_product_images') }}</p>
                         <div class="d-flex flex-column" id="additional_Image_Section">
+                            <x-media-guide for="product" />
                             <div class="position-relative">
-                                <div class="multi_image_picker d-flex gap-20 pt-20"
+                                <div data-picture="product" class="multi_image_picker d-flex gap-20 pt-20"
                                      data-ratio="1/1"
                                      data-field-name="images[]"
                                      data-max-filesize="{{ getFileUploadMaxSize() }}"
@@ -301,7 +295,7 @@
                             <p class="text-muted">{{ translate('Upload_a_short_preview') }}</p>
                         </div>
                         <div class="image-uploader">
-                            <input type="file" name="preview_file" class="image-uploader__zip" id="input-file" data-max-size="{{ getFileUploadMaxSize(type: 'file')  }}">
+                            <input type="file" data-picture="digital_preview" name="preview_file" class="image-uploader__zip" id="input-file" data-max-size="{{ getFileUploadMaxSize(type: 'file')  }}">
                             <div class="image-uploader__zip-preview">
                                 <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/product-upload-icon.svg') }}"
                                     class="mx-auto" width="50" alt="">
@@ -334,11 +328,7 @@
                                 </span>
                             @endif
                         </div>
-                        <p class="text-muted mt-2 fs-12">
-                            {{ translate('Format') }} : {{ ' pdf, mp4, mp3' }}
-                            <br>
-                            {{ translate('image_size') }} : {{ translate('max') }} {{ '10 MB' }}
-                        </p>
+                        <x-media-guide for="digital_preview" />
                     </div>
                 </div>
             </div>

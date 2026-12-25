@@ -29,9 +29,9 @@ class TheStatedLimitIsTheRuleOfItsDoorTest extends TestCase
     {
         $doors = [
             [AdminDoors\BannerAddRequest::class, 'image', ['main_banner', 'section_banner', 'footer_banner', 'popup_banner', 'page_top_banner', 'free_banner']],
-            [AdminDoors\BannerAddRequest::class, 'mobile_image', ['banner_phone']],
+            [AdminDoors\BannerAddRequest::class, 'mobile_image', ['main_banner_phone', 'banner_phone']],
             [AdminDoors\BannerUpdateRequest::class, 'image', ['main_banner', 'section_banner', 'footer_banner', 'popup_banner', 'page_top_banner', 'free_banner']],
-            [AdminDoors\BannerUpdateRequest::class, 'mobile_image', ['banner_phone']],
+            [AdminDoors\BannerUpdateRequest::class, 'mobile_image', ['main_banner_phone', 'banner_phone']],
             [AdminDoors\CategoryAddRequest::class, 'image', ['category']],
             [AdminDoors\CategoryAddRequest::class, 'mobile_image', ['category_phone']],
             [AdminDoors\CategoryAddRequest::class, 'page_banner', ['page_top_banner']],

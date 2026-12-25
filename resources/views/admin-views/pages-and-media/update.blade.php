@@ -86,7 +86,7 @@
                                     </label>
                                 </div>
                                 <div class="upload-file">
-                                    <input type="file" name="banner" class="upload-file__input single_file_input"
+                                    <input type="file" data-picture="page_banner" name="banner" class="upload-file__input single_file_input"
                                            data-max-size="{{getFileUploadMaxSize()}}"
                                         accept="{{ getFileUploadFormats(skip: '.svg,.gif') }}" value="">
                                     <div class="upload-file__wrapper ratio-7-1">
@@ -124,10 +124,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <p class="fs-10 mb-0 text-center">
-                                    {{ getFileUploadFormats(skip: '.svg,.gif', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                    <span class="fw-medium">{{ '(7:1)' }}</span>
-                                </p>
+                                <x-media-guide for="page_banner" />
                             </div>
                         </div>
 

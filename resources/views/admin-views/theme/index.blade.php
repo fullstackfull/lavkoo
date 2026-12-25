@@ -32,9 +32,10 @@
                             @csrf
                             <div class="form-group">
                                 <label class="form-label" for="theme-file">{{ translate('import_a_design_file') }}</label>
-                                <input type="file" id="theme-file" name="theme_file" class="form-control" accept="application/json,.json" required>
+                                <input type="file" data-picture="theme_file" id="theme-file" name="theme_file" class="form-control" accept="application/json,.json" required>
                                 <small class="text-muted">{{ translate('an_imported_file_becomes_a_new_draft_and_what_customers_see_stays_as_it_is_until_you_publish_it') }}</small>
                             </div>
+                            <x-media-guide for="theme_file" />
                             <label class="d-flex align-items-center gap-2 mb-2">
                                 <input type="checkbox" name="as_new_theme" value="1"> {{ translate('import_it_as_a_new_theme') }}
                             </label>
@@ -336,7 +337,7 @@
                                             <input type="hidden" name="theme_id" value="{{ $theme->id }}">
                                             <div class="col-md-5 mb-2">
                                                 <label class="form-label mb-1" for="asset-file-{{ $theme->id }}">{{ translate('image') }}</label>
-                                                <input type="file" id="asset-file-{{ $theme->id }}" name="asset" class="form-control" required
+                                                <input type="file" data-picture="theme_picture" id="asset-file-{{ $theme->id }}" name="asset" class="form-control" required
                                                        accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml,image/x-icon">
                                             </div>
                                             <div class="col-md-4 mb-2">
@@ -348,9 +349,8 @@
                                                 <button type="submit" class="btn btn-primary w-100">{{ translate('upload') }}</button>
                                             </div>
                                             <div class="col-12">
+                                                <x-media-guide for="theme_picture" />
                                                 <small class="text-muted">
-                                                    {{ translate('images_only_up_to') }}
-                                                    {{ round($maxAssetSize / 1024 / 1024) }}MB.
                                                     {{ translate('the_file_type_is_verified_from_the_file_contents_not_its_name') }}
                                                 </small>
                                             </div>

@@ -69,7 +69,7 @@
                                             </label>
                                         </div>
                                         <div class="upload-file">
-                                            <input type="file" name="meta_image" class="upload-file__input single_file_input"
+                                            <input type="file" data-picture="page_sharing" name="meta_image" class="upload-file__input single_file_input"
                                                    data-max-size="{{ getFileUploadMaxSize() }}"
                                                 accept="{{getFileUploadFormats(skip: '.svg,.gif')}}"  value="{{$pageData?->meta_image_full_url['path'] ?? ''}}">
                                             <label
@@ -95,10 +95,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <p class="fs-10 mb-0 text-center">
-                                            {{ getFileUploadFormats(skip: '.svg,.gif', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                            <span class="fw-medium">{{ "(2:1)" }}</span>
-                                        </p>
+                                        <x-media-guide for="page_sharing" />
                                     </div>
                                 </div>
                             </div>

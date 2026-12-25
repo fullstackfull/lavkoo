@@ -7,6 +7,7 @@
     below exists at all — an upload field can only replace, never take away.
 
     Parameters:
+      $picture       what it is a picture of: a purpose of config/media-specifications.php.
       $storedImage   the stored file name, or null. Decides whether the preview and the remove
                      checkbox are shown at all.
       $previewUrl    a resolved url for the preview, or null.
@@ -28,7 +29,7 @@
 </div>
 
 <div class="upload-file">
-    <input type="file" name="mobile_image" id="{{ $inputId }}"
+    <input type="file" data-picture="{{ $picture }}" name="mobile_image" id="{{ $inputId }}"
            class="upload-file__input single_file_input"
            data-max-size="{{ getFileUploadMaxSize() }}"
            accept="{{ getFileUploadFormats(skip: '.svg') }}">
@@ -61,6 +62,7 @@
         </div>
     </div>
 </div>
+<x-media-guide :for="$picture" />
 
 <p class="fs-12 text-center max-w-360 m-auto">{{ $hint ?? '' }}</p>
 

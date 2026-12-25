@@ -34,11 +34,10 @@
                                 <div class="d-flex flex-column gap-30 w-100">
                                     <div class="text-center">
                                         <label for="" class="form-label fw-semibold mb-0">
-                                            {{translate('image')}} <span class="text-info-dark">({{ translate('Ratio') . " " . '1:1' }})</span>
-                                        </label>
+                                            {{translate('image')}}                                        </label>
                                     </div>
                                     <div class="upload-file">
-                                        <input type="file" name="image" class="upload-file__input single_file_input"
+                                        <input type="file" data-picture="notification" name="image" class="upload-file__input single_file_input"
                                                data-max-size="{{ getFileUploadMaxSize() }}"
                                                accept="{{getFileUploadFormats(skip: '.svg,.gif')}}"   value="">
                                         <label
@@ -68,10 +67,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <p class="fs-12 mb-0 text-center max-w-360 m-auto">
-                                        {{ getFileUploadFormats(skip: '.svg, .gif', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                        <span class="fw-medium">(1:1)</span>
-                                    </p>
+                                    <x-media-guide for="notification" />
                                 </div>
                             </div>
                         </div>

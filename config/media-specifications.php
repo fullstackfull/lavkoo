@@ -42,15 +42,16 @@ return [
     'theme_picture' => ['for' => 'picture_for_the_sections_of_a_theme', 'size' => [1920, 1080], 'least' => [800, 450], 'largest' => 5120, 'aim' => 350, 'formats' => [...$photoOrFilm, 'svg'], 'transparent' => 'welcome'],
 
     // The banners of Banner Setup, one for every place a banner can take
-    'main_banner' => ['for' => 'slideshow_at_the_top_of_the_home_page', 'size' => [1920, 800], 'least' => [1200, 500], 'largest' => 'picture', 'aim' => 300, 'formats' => $photo, 'safe' => [70, 80], 'phone' => 'banner_phone'],
+    'main_banner' => ['for' => 'slideshow_at_the_top_of_the_home_page', 'size' => [1920, 800], 'least' => [1200, 500], 'largest' => 'picture', 'aim' => 300, 'formats' => $photo, 'safe' => [70, 80], 'phone' => 'main_banner_phone'],
     'section_banner' => ['for' => 'wide_strip_between_the_sections_of_a_page', 'size' => [1920, 480], 'least' => [1200, 300], 'largest' => 'picture', 'aim' => 250, 'formats' => $photo, 'safe' => [76, 80], 'phone' => 'banner_phone'],
     'footer_banner' => ['for' => 'banner_above_the_footer_of_the_home_page', 'size' => [1440, 720], 'least' => [800, 400], 'largest' => 'picture', 'aim' => 250, 'formats' => $photo, 'safe' => [84, 80], 'phone' => 'banner_phone'],
     'popup_banner' => ['for' => 'window_that_opens_over_the_home_page_on_the_first_visit', 'size' => [1200, 1200], 'least' => [800, 800], 'largest' => 'picture', 'aim' => 250, 'formats' => $photo, 'fit' => 'contain', 'phone' => 'banner_phone'],
     'page_top_banner' => ['for' => 'banner_at_the_top_of_a_category_or_brand_page', 'size' => [1800, 600], 'least' => [1200, 400], 'largest' => 'picture', 'aim' => 250, 'formats' => $photo, 'safe' => [76, 80], 'phone' => 'banner_phone'],
     'free_banner' => ['for' => 'banner_whose_shape_its_theme_section_decides', 'size' => [1920, 720], 'least' => [960, 360], 'largest' => 'picture', 'aim' => 300, 'formats' => $photo, 'safe' => [60, 80], 'phone' => 'banner_phone'],
-    'banner_phone' => ['for' => 'the_version_of_a_banner_shown_on_phones', 'size' => [1080, 1350], 'least' => [720, 900], 'largest' => 'picture', 'aim' => 200, 'formats' => $photo, 'safe' => [84, 76]],
-    'deal_banner' => ['for' => 'picture_of_a_deal_on_the_home_page_and_in_the_app', 'size' => [1440, 480], 'least' => [960, 320], 'largest' => 'picture', 'aim' => 250, 'formats' => $withoutWebp, 'safe' => [76, 80]],
-    'most_demanded' => ['for' => 'picture_beside_the_most_wanted_product', 'size' => [1440, 480], 'least' => [960, 320], 'largest' => 'picture', 'aim' => 250, 'formats' => $photoOrFilm, 'safe' => [76, 80]],
+    'main_banner_phone' => ['for' => 'the_version_of_a_banner_shown_on_phones', 'size' => [1080, 980], 'least' => [720, 653], 'largest' => 'picture', 'aim' => 200, 'formats' => $photo, 'safe' => [84, 80]],
+    'banner_phone' => ['for' => 'the_version_of_a_banner_shown_on_phones', 'size' => [1100, 500], 'least' => [720, 327], 'largest' => 'picture', 'aim' => 200, 'formats' => $photo, 'safe' => [84, 76]],
+    'deal_banner' => ['for' => 'picture_of_a_deal_on_the_home_page_and_in_the_app', 'size' => [1500, 300], 'least' => [1000, 200], 'largest' => 'picture', 'aim' => 250, 'formats' => $withoutWebp, 'safe' => [76, 80]],
+    'most_demanded' => ['for' => 'picture_beside_the_most_wanted_product', 'size' => [1600, 400], 'least' => [1000, 250], 'largest' => 'picture', 'aim' => 250, 'formats' => $photoOrFilm, 'safe' => [76, 80]],
     'app_carousel' => ['for' => 'slides_of_the_app_uploaded_together', 'size' => [1080, 720], 'least' => [720, 480], 'largest' => 5120, 'aim' => 200, 'formats' => $photo, 'safe' => [84, 76]],
 
     // The catalogue
@@ -87,8 +88,8 @@ return [
     'email_logo' => ['for' => 'logo_in_an_email', 'size' => [600, 200], 'least' => [240, 80], 'largest' => 1024, 'aim' => 60, 'formats' => ['png', 'jpg', 'jpeg'], 'fit' => 'contain', 'transparent' => 'welcome'],
     'email_banner' => ['for' => 'wide_picture_in_an_email', 'size' => [1200, 400], 'least' => [600, 200], 'largest' => 'picture', 'aim' => 150, 'formats' => ['jpg', 'jpeg', 'png']],
     'notification' => ['for' => 'picture_in_a_message_sent_to_phones', 'size' => [1024, 512], 'least' => [512, 256], 'largest' => 'picture', 'aim' => 120, 'formats' => $photo, 'safe' => [80, 80]],
-    'page_banner' => ['for' => 'banner_across_the_top_of_a_page_of_text', 'size' => [1800, 450], 'least' => [1200, 300], 'largest' => 'picture', 'aim' => 200, 'formats' => $photo, 'safe' => [70, 70]],
-    'new_page_banner' => ['for' => 'banner_across_the_top_of_a_page_of_text', 'size' => [1800, 450], 'least' => [1200, 300], 'largest' => 'picture', 'aim' => 200, 'formats' => ['jpg', 'jpeg', 'png'], 'safe' => [70, 70]],
+    'page_banner' => ['for' => 'banner_across_the_top_of_a_page_of_text', 'size' => [1680, 240], 'least' => [1190, 170], 'largest' => 'picture', 'aim' => 200, 'formats' => $photo, 'safe' => [70, 70]],
+    'new_page_banner' => ['for' => 'banner_across_the_top_of_a_page_of_text', 'size' => [1680, 240], 'least' => [1190, 170], 'largest' => 'picture', 'aim' => 200, 'formats' => ['jpg', 'jpeg', 'png'], 'safe' => [70, 70]],
     'promise_icon' => ['for' => 'small_icon_beside_a_promise_to_customers', 'size' => [200, 200], 'least' => [64, 64], 'largest' => 'picture', 'aim' => 30, 'formats' => ['png', 'webp', 'jpg', 'jpeg', 'gif'], 'fit' => 'contain', 'transparent' => 'welcome'],
     'join_picture' => ['for' => 'picture_on_the_page_that_invites_vendors', 'size' => [930, 720], 'least' => [465, 360], 'largest' => 'picture', 'aim' => 150, 'formats' => $photo, 'fit' => 'contain', 'transparent' => 'welcome'],
     'join_step' => ['for' => 'small_picture_beside_a_step_of_joining', 'size' => [400, 400], 'least' => [160, 160], 'largest' => 'picture', 'aim' => 60, 'formats' => $photo, 'fit' => 'contain', 'transparent' => 'welcome'],

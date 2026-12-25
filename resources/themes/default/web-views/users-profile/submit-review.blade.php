@@ -37,8 +37,8 @@
 
                             <div class="form-group">
                                 <label for="exampleInputEmail1">{{translate('attachment')}}</label>
-                                <div class="row coba"></div>
-                                <div class="mt-1 text-info">{{translate('file_type')}}: jpg, jpeg, png. {{ translate('maximum size')}}: 2MB</div>
+                                <div class="row coba" data-picture="review_photo"></div>
+                                <x-media-guide for="review_photo" />
                             </div>
 
                         </div>

@@ -229,14 +229,14 @@
                                         <div class="d-flex align-items-center m-0 position-absolute top-3 px-3 gap-2">
                                             <label class="py-0 cursor-pointer">
                                                 <img width="20" src="{{dynamicAsset('/public/assets/back-end/img/chatting-image-icon.svg')}}" alt="">
-                                                <input type="file" id="select-media"
+                                                <input type="file" id="select-media" data-picture="chat_media"
                                                        data-max-size="{{ getFileUploadMaxSize() }}"
                                                        class="h-100 position-absolute w-100 " hidden multiple
                                                        accept=".jpg, .jpeg, .jpe, .jif, .jfif, .jfi, .png, .gif, .webp, .tiff, .tif, .bmp, .svg, .mp4, .mkv, .avi, .mov, .wmv, .flv, .webm, .mpeg, .mpg, .m4v, .3gp, .ogv">
                                             </label>
                                             <label class="py-0 cursor-pointer">
                                                 <img width="20" src="{{dynamicAsset('/public/assets/back-end/img/chatting-file-icon.svg')}}" alt="">
-                                                <input type="file" id="select-file"
+                                                <input type="file" id="select-file" data-picture="chat_file"
                                                        data-max-size="{{ getFileUploadMaxSize(type: 'file') }}"
                                                        class="h-100 position-absolute w-100 select-file" hidden multiple
                                                        data-max-size="{{ getFileUploadMaxSize(type: 'file') }}"
@@ -284,6 +284,8 @@
                                         </div>
                                     </div>
                                 </form>
+                                <x-media-guide for="chat_media" />
+                                <x-media-guide for="chat_file" />
                             </div>
                         </div>
                     @else

@@ -37,13 +37,14 @@
                                   enctype="multipart/form-data" class="mb-2">
                                 @csrf
                                 <label class="form-label" for="ab-theme-file">{{ translate('import_a_design_file') }}</label>
-                                <input type="file" id="ab-theme-file" name="theme_file" class="form-control mb-2"
+                                <input type="file" data-picture="theme_file" id="ab-theme-file" name="theme_file" class="form-control mb-2"
                                        accept=".json,application/json" required>
                                 <button type="submit" class="btn btn-outline-secondary w-100">{{ translate('import') }}</button>
                                 <small class="text-muted d-block mt-1">
                                     {{ translate('an_imported_file_becomes_a_new_draft_and_what_customers_see_stays_as_it_is_until_you_publish_it') }}
                                 </small>
                             </form>
+                            <x-media-guide for="theme_file" />
                         @endif
 
                         <a href="{{ route('admin.theme.example') }}" class="btn btn-link w-100">

@@ -81,9 +81,10 @@
                                 <input type="date" class="form-control" id="doc-expiry" name="expires_at">
                             </div>
                             <div class="mb-3">
-                                <label class="form-label fs-12" for="doc-file">{{ translate('file') }} <span class="text-muted">(pdf, jpg, png — {{ translate('optional') }})</span></label>
-                                <input type="file" class="form-control" id="doc-file" name="document_file" accept=".pdf,.jpg,.jpeg,.png">
+                                <label class="form-label fs-12" for="doc-file">{{ translate('file') }} <span class="text-muted">({{ translate('optional') }})</span></label>
+                                <input type="file" data-picture="vendor_document" class="form-control" id="doc-file" name="document_file" accept=".pdf,.jpg,.jpeg,.png">
                             </div>
+                            <x-media-guide for="vendor_document" />
                             <button class="btn btn-primary w-100">{{ translate('submit_for_review') }}</button>
                         </form>
                         @endif

@@ -14,7 +14,6 @@ use App\Services\Theme\SectionRegistry;
 use App\Services\Theme\Starters\StarterThemeLibrary;
 use App\Services\Theme\StorefrontThemeResolver;
 use App\Services\Theme\ThemeStorefrontSelection;
-use App\Services\Theme\ThemeAssetService;
 use App\Services\Theme\ThemePermissionService;
 use App\Services\Theme\ThemePortabilityService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -115,7 +114,6 @@ class AppBuilderController extends BaseController
             // learns the table is missing, and it must not 500 while telling them.
             'theme'        => $assetsReady ? $theme?->load('assets') : $theme,
             'assetsReady'  => $assetsReady,
-            'maxAssetSize' => ThemeAssetService::maxBytes(),
             'editable'     => $this->permissions->canEdit(),
         ]);
     }

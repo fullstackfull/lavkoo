@@ -164,7 +164,7 @@ $existingImages = collect($product->images_full_url ?? [])->filter(fn($image) =>
                                             </div>
                                             <div class="d-flex justify-content-center">
                                                 <div class="upload-file">
-                                                    <input type="file" name="thumbnail" class="upload-file__input single_file_input action-upload-color-image"
+                                                    <input type="file" data-picture="product" name="thumbnail" class="upload-file__input single_file_input action-upload-color-image"
                                                         accept="{{ getFileUploadFormats(skip: '.svg') }}"
                                                         data-max-size="{{ getFileUploadMaxSize() }}"
                                                         value="" data-imgpreview="pre_img_viewer">
@@ -191,12 +191,7 @@ $existingImages = collect($product->images_full_url ?? [])->filter(fn($image) =>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <p class="fs-10 mb-0 title-semidark text-center mt-20">
-                                               {{ translate('JPG,_JPEG,_PNG_image_size_:_max_2_MB') }}
-                                                <span class="title-clr fw-medium">
-                                                    (1:1)
-                                                </span>
-                                            </p>
+                                            <x-media-guide for="product" />
                                         </div>
                                     </div>
                                 </div>
@@ -336,12 +331,13 @@ $existingImages = collect($product->images_full_url ?? [])->filter(fn($image) =>
                                     <div class="mb-20">
                                         <h3 class="mb-1 fs-18 fw-semibold">{{ translate('Product Images') }}</h3>
                                         <p class="fs-12 title-semidark mb-0">
-                                            {{ translate('Upload additional images for this product from here.') }} <span class="text-info">{{ translate('JPG, JPEG, PNG Image size : Max 2 MB (1:1)') }}</span>
+                                            {{ translate('Upload additional images for this product from here.') }}
                                         </p>
                                     </div>
                                     <div class="d-flex flex-column light-box rounded-3" id="additional_Image_Section">
+                                        <x-media-guide for="product" />
                                         <div class="position-relative">
-                                            <div class="multi_image_picker multi_image_picker-space-remove pt-2 d-flex gap-3 p-xxl-20px p-3"
+                                            <div data-picture="product" class="multi_image_picker multi_image_picker-space-remove pt-2 d-flex gap-3 p-xxl-20px p-3"
                                                 data-ratio="1/1"
                                                 data-max-filesize="{{getFileUploadMaxSize()}}"
                                                 data-field-name="images[]"
@@ -434,7 +430,7 @@ $existingImages = collect($product->images_full_url ?? [])->filter(fn($image) =>
                                     data-mp3-icon="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/product-upload-mp3.svg') }}"
                                     data-mp4-icon="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/product-upload-mp4.svg') }}"
                                     data-default-icon="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/product-upload-cloud.svg') }}">
-                                    <input type="file" name="custom_video_url" class="image-uploader__zip"
+                                    <input type="file" data-picture="auction_film" name="custom_video_url" class="image-uploader__zip"
                                         id="input-file" accept=".mp4,.webm" data-max-size="{{ getFileUploadMaxSize(type: 'file') }}">
                                     <div class="image-uploader__zip-preview gap-1 overflow-hidden">
                                         <img src="{{ $product?->custom_video_url_full_url['path'] ?? dynamicAsset(path: 'public/assets/back-end/img/icons/product-upload-cloud.svg') }}"
@@ -449,6 +445,7 @@ $existingImages = collect($product->images_full_url ?? [])->filter(fn($image) =>
                                         </div>
                                     </span>
                                 </div>
+                                <x-media-guide for="auction_film" />
                             </div>
                         </div>
 
@@ -716,7 +713,7 @@ $existingImages = collect($product->images_full_url ?? [])->filter(fn($image) =>
                                                         </div>
                                                         <div class="d-flex justify-content-center">
                                                             <div class="upload-file">
-                                                                <input type="file" name="meta_image" class="upload-file__input single_file_input action-upload-color-image"
+                                                                <input type="file" data-picture="social_sharing" name="meta_image" class="upload-file__input single_file_input action-upload-color-image"
                                                                     accept="{{ getFileUploadFormats(skip: '.svg') }}"
                                                                     data-max-size="{{ getFileUploadMaxSize() }}"
                                                                     value="" data-imgpreview="pre_img_viewer">
@@ -743,12 +740,7 @@ $existingImages = collect($product->images_full_url ?? [])->filter(fn($image) =>
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <p class="fs-10 mb-0 title-semidark text-center mt-20">
-                                                        {{ translate('JPG,_JPEG,_PNG_image_size_:_max_2_MB') }}
-                                                            <span class="title-clr fw-medium">
-                                                                (1:1)
-                                                            </span>
-                                                        </p>
+                                                        <x-media-guide for="social_sharing" />
                                                     </div>
                                                 </div>
                                             </div>

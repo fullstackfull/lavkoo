@@ -94,7 +94,7 @@
                                     </label>
                                 </div>
                                 <div class="upload-file">
-                                    <input type="file" name="image" class="upload-file__input single_file_input" accept=".webp, .jpg, .jpeg, .png, .gif" value="" required="">
+                                    <input type="file" data-picture="blog_cover_changed" name="image" class="upload-file__input single_file_input" accept=".webp, .jpg, .jpeg, .png, .gif" value="" required="">
                                     <label class="upload-file__wrapper w-325">
                                         <div class="upload-file-textbox text-center" style="">
                                             <img width="34" height="34" class="svg" src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/image-upload.svg') }}" alt="image upload">
@@ -120,7 +120,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <p class="fs-10 mb-0 text-center">{{getFileUploadFormats(skip: '.svg')}} {{ translate('Image_size_:_Max_'). getFileUploadMaxSize()."MB" }} <span class="fw-medium">(325 x 100 px)</span></p>
+                                <x-media-guide for="blog_cover_changed" />
                             </div>
                         </div>
                     </div>

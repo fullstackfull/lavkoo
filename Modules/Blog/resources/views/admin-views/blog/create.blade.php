@@ -95,7 +95,7 @@
                                    <p class="fs-12 mb-0">{{ translate('Upload_thumbnail_image') }}</p>
                                </div>
                                <div class="upload-file">
-                                   <input type="file" name="image" class="upload-file__input single_file_input action-upload-color-image" data-max-size="{{ getFileUploadMaxSize() }}"
+                                   <input type="file" data-picture="blog_cover" name="image" class="upload-file__input single_file_input action-upload-color-image" data-max-size="{{ getFileUploadMaxSize() }}"
                                           accept="{{getFileUploadFormats(skip: '.svg')}}" data-required-msg="{{ translate('Thumbnail_is_required') }}" data-imgpreview="pre_img_viewer">
                                    <button type="button" class="remove_btn btn btn-danger btn-circle w-20 h-20 fs-8" style="opacity: 0;">
                                        <i class="fi fi-sr-cross"></i>
@@ -122,10 +122,7 @@
                                        </div>
                                    </div>
                                </div>
-                               <p class="fs-10 mb-0 text-center">
-                                   {{ getFileUploadFormats(skip: '.svg', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                   <span class="fw-medium">(325 x 100 px)</span>
-                               </p>
+                               <x-media-guide for="blog_cover" />
                                <span class=" mb-0 text-center error-msg text-danger d-none">{{ translate('Invalid_file_type') }}!</span>
                            </div>
                        </div>

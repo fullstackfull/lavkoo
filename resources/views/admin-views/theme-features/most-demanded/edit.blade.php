@@ -43,13 +43,10 @@
                                         <div>
                                             <label for="banner-image" class="form-label fw-semibold mb-1 d-flex align-items-center justify-content-center gap-1">
                                                 {{ translate('banner') }}
-                                                <span class="text-info-dark">
-                                                    ( {{ translate('ratio') }} {{ translate('4') }}:{{ translate('1') }} )
-                                                </span>
                                             </label>
                                         </div>
                                         <div class="upload-file">
-                                            <input type="file" name="image" id="banner-image" class="upload-file__input single_file_input"
+                                            <input type="file" data-picture="most_demanded" name="image" id="banner-image" class="upload-file__input single_file_input"
                                                 accept=".jpg, .png, .jpeg, .gif">
                                             <label
                                                 class="upload-file__wrapper ratio-4-1">
@@ -76,6 +73,7 @@
                                                 </div>
                                             </div>
                                         </div>
+                                        <x-media-guide for="most_demanded" />
                                     </div>
                                 </div>
                             </div>

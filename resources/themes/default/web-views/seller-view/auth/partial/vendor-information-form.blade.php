@@ -25,7 +25,7 @@
                                 <div class="col-sm-6">
                                     <div class="d-flex flex-column gap-3 align-items-center">
                                         <div class="upload-file">
-                                            <input type="file" class="upload-file__input" name="image"
+                                            <input type="file" data-picture="person" class="upload-file__input" name="image"
                                                    data-max-size="{{ getFileUploadMaxSize() }}"
                                                 accept="{{ getFileUploadFormats(skip: '.svg') }}" >
                                             <div class="upload-file__img">
@@ -40,14 +40,13 @@
                                                     alt="" hidden>
                                             </div>
                                         </div>
+                                        <x-media-guide for="person" />
 
                                         <div class="d-flex flex-column gap-1 upload-img-content text-center">
                                             <h6 class="text-uppercase mb-1 fs-14">
                                                 {{ translate('vendor_image') }}
                                                 <span class="text-danger">*</span>
                                             </h6>
-                                            <div class="text-muted text-capitalize fs-12">
-                                                {{ translate('image_ratio') . ' ' . '1:1' }}</div>
                                         </div>
                                     </div>
                                 </div>
@@ -73,7 +72,7 @@
                             <div class="border p-3 p-xl-4 rounded mb-4">
                                 <div class="d-flex flex-column gap-3 align-items-center">
                                     <div class="upload-file">
-                                        <input type="file" class="upload-file__input" name="logo" data-max-size="{{ getFileUploadMaxSize() }}"  accept="{{getFileUploadFormats(skip: '.svg')}}"
+                                        <input type="file" data-picture="vendor_avatar" class="upload-file__input" name="logo" data-max-size="{{ getFileUploadMaxSize() }}"  accept="{{getFileUploadFormats(skip: '.svg')}}"
                                             >
                                         <div class="upload-file__img">
                                             <div class="temp-img-box">
@@ -87,16 +86,13 @@
                                                 alt="" hidden>
                                         </div>
                                     </div>
+                                    <x-media-guide for="vendor_avatar" />
 
                                     <div class="d-flex flex-column gap-1 upload-img-content text-center">
                                         <h6 class="text-uppercase mb-1 fs-14">
                                             {{ translate('upload_logo') }}
                                             <span class="text-danger">*</span>
                                         </h6>
-                                        <div class="text-muted text-capitalize fs-12">
-                                            {{ translate('image_ratio') . ' ' . '1:1' }}</div>
-                                        <div class="text-muted text-capitalize fs-12">
-                                            {{ translate('Image Size : Max 2 MB') }}</div>
                                     </div>
                                 </div>
                             </div>
@@ -104,7 +100,7 @@
                             <div class="border p-3 p-xl-4 rounded">
                                 <div class="d-flex flex-column gap-3 align-items-center">
                                     <div class="upload-file">
-                                        <input type="file" class="upload-file__input" name="banner" data-max-size="{{ getFileUploadMaxSize() }}"   accept="{{getFileUploadFormats(skip: '.svg')}}"
+                                        <input type="file" data-picture="vendor_cover" class="upload-file__input" name="banner" data-max-size="{{ getFileUploadMaxSize() }}"   accept="{{getFileUploadFormats(skip: '.svg')}}"
                                             required>
                                         <div class="upload-file__img style--two">
                                             <div class="temp-img-box">
@@ -119,16 +115,13 @@
                                                 alt="" hidden>
                                         </div>
                                     </div>
+                                    <x-media-guide for="vendor_cover" />
 
                                     <div class="d-flex flex-column gap-1 upload-img-content text-center">
                                         <h6 class="text-uppercase mb-1 fs-14">
                                             {{ translate('upload_banner') }}
                                             <span class="text-danger">*</span>
                                         </h6>
-                                        <div class="text-muted text-capitalize fs-12">
-                                            {{ translate('image_ratio') . ' ' . '2:1' }}</div>
-                                        <div class="text-muted text-capitalize fs-12">
-                                            {{ translate('Image Size : Max 2 MB') }}</div>
                                     </div>
                                 </div>
                             </div>
@@ -173,7 +166,7 @@
                                             </div>
 
                                             <div class="document-upload-wrapper doc-upload-wrapper">
-                                                <input type="file" name="tin_certificate"
+                                                <input type="file" data-picture="tax_certificate" name="tin_certificate"
                                                        data-max-size="{{ getFileUploadMaxSize(type: 'file') }}"
                                                        data-validation-error-msg="{{ translate('File_size_is_too_large_Maximum_').' '.getFileUploadMaxSize(type: 'file').' '.'MB' }}"
                                                        class="document_input" accept=".pdf,.doc,.jpg">
@@ -190,13 +183,11 @@
                                                 </div>
                                             </div>
                                         </div>
+                                        <x-media-guide for="tax_certificate" />
                                         <div class="d-flex flex-column gap-1 upload-img-content text-center mt-3">
                                             <h6 class="text-uppercase mb-1">
                                                 {{ translate('TIN_Certificate') }}
                                             </h6>
-                                            <div class="text-muted text-capitalize">
-                                                {{ translate('pdf,_doc,_jpg._file_size_:_max_5_MB') }}
-                                            </div>
                                         </div>
                                     </div>
                                 </div>

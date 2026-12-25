@@ -9,7 +9,7 @@
             <input type="search" class="tb-input" id="ts-media-search" placeholder="{{ translate('search_pictures_by_description') }}" aria-label="{{ translate('search_pictures_by_description') }}">
             @if($editable)
                 <button type="button" class="tb-icon-btn tb-icon-btn--primary" id="ts-media-add"><i class="fi fi-rr-upload"></i>{{ translate('upload') }}</button>
-                <input type="file" id="tb-file" accept="{{ $uploadAccept }}" multiple hidden>
+                <input type="file" data-picture="theme_picture" id="tb-file" accept="{{ $uploadAccept }}" multiple hidden>
             @endif
         </div>
         <div class="ts-media__body" id="ts-media-body">

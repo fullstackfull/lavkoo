@@ -13,7 +13,7 @@ class ThePanelsWearTheirOwnSourcesTest extends TestCase
 
     public function test_the_scripts_and_the_seller_centre_are_copies_of_their_sources(): void
     {
-        foreach (['lavkoo-panels/panels.js' => 'lavkoo-panels/js/panels.js', 'seller-center/css/sc.css' => 'seller-center/css/sc.css', 'seller-center/js/sc.js' => 'seller-center/js/sc.js'] as $source => $built) {
+        foreach (['lavkoo-panels/panels.js' => 'lavkoo-panels/js/panels.js', 'lavkoo-panels/media-guide.js' => 'lavkoo-panels/js/media-guide.js', 'lavkoo-panels/media-guide.css' => 'lavkoo-panels/css/media-guide.css', 'seller-center/css/sc.css' => 'seller-center/css/sc.css', 'seller-center/js/sc.js' => 'seller-center/js/sc.js'] as $source => $built) {
             $this->assertFileEquals(resource_path("assets/{$source}"), public_path("assets/{$built}"), self::HOW . " ({$built})");
         }
     }

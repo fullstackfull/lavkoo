@@ -77,8 +77,9 @@
                                             <img class="border rounded border-primary-light h-70px"
                                                  src="{{theme_asset(path: 'public/assets/front-end/img/image-place-holder.png')}}" alt="">
                                         </span>
-                                <input type="file" id="attachmentfiles" class="attachmentfiles h-100 position-absolute w-100 " data-max-size="{{ getFileUploadMaxSize() }}" hidden multiple accept="{{getFileUploadFormats(skip: '.svg,.gif,.webp')}}">
+                                <input type="file" data-picture="ticket_photo" id="attachmentfiles" class="attachmentfiles h-100 position-absolute w-100 " data-max-size="{{ getFileUploadMaxSize() }}" hidden multiple accept="{{getFileUploadFormats(skip: '.svg,.gif,.webp')}}">
                             </label>
+                            <x-media-guide for="ticket_photo" />
 
                         </div>
 

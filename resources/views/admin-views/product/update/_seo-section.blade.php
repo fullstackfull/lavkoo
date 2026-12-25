@@ -73,7 +73,7 @@
                                     <p class="fs-12 mb-0">{{ translate('Upload_image') }}</p>
                                 </div>
                                 <div class="upload-file my-0">
-                                    <input type="file" name="meta_image"
+                                    <input type="file" data-picture="social_sharing" name="meta_image"
                                            data-max-size="{{ getFileUploadMaxSize() }}"
                                            class="upload-file__input single_file_input"
                                            id="meta_image_input"
@@ -113,10 +113,7 @@
                                         <input hidden name="existing_meta_image" value="{{ $product?->seoInfo?->image_full_url['key'] ?? $product->meta_image_full_url['key'] }}">
                                     @endif
                                 </div>
-                                <p class="fs-10 mb-0 text-center">
-                                    {{ getFileUploadFormats(skip: '.svg, .gif', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                    <span class="text-dark fw-semibold">{{ THEME_RATIO[theme_root_path()]['Meta Thumbnail'] }}</span>
-                                </p>
+                                <x-media-guide for="social_sharing" />
                             </div>
                         </div>
                     </div>

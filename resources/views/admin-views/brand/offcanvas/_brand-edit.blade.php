@@ -109,7 +109,7 @@
                             <p class="fs-12 mb-0">{{ translate('Upload_your_Brand_Image') }}</p>
                         </div>
                         <div class="upload-file">
-                            <input type="file" name="image" id="brand-image" class="upload-file__input single_file_input"
+                            <input type="file" data-picture="brand_logo" name="image" id="brand-image" class="upload-file__input single_file_input"
                                 accept=".webp, .jpg, .jpeg, .png" value="" data-required-msg="{{ translate('brand_image_is_required') }}">
                             <label class="upload-file__wrapper">
                                 <div class="upload-file-textbox text-center">
@@ -140,12 +140,7 @@
                             </div>
                         </div>
 
-                        <p class="fs-10 mb-0 text-center">
-                            {{ getFileUploadFormats(skip: '.svg, .gif', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                            <span class="text-dark fw-medium">
-                                {{ THEME_RATIO[theme_root_path()]['Category Image'] }}
-                            </span>
-                        </p>
+                        <x-media-guide for="brand_logo" />
                     </div>
                 </div>
                 <div class="p-12 p-sm-20 bg-section rounded">
@@ -186,7 +181,7 @@
                             <p class="fs-12 mb-0">{{ translate('Upload_Meta_Image') }}</p>
                         </div>
                         <div class="upload-file">
-                            <input type="file" name="meta_image" class="upload-file__input single_file_input" accept="{{ getFileUploadFormats(skip:'.svg,.gif') }}" data-max-size="{{ getFileUploadMaxSize() }}">
+                            <input type="file" data-picture="social_sharing" name="meta_image" class="upload-file__input single_file_input" accept="{{ getFileUploadFormats(skip:'.svg,.gif') }}" data-max-size="{{ getFileUploadMaxSize() }}">
                             <label class="upload-file__wrapper ratio-2-1">
                                 <div class="upload-file-textbox text-center">
                                     <div class="d-flex gap-2 align-items-center justify-content-center flex-wrap">
@@ -213,7 +208,7 @@
                                 </div>
                             </div>
                         </div>
-                        <p class="fs-10 mb-0 text-center">{{ getFileUploadFormats(skip:'.svg,.gif') }} : {{ translate('Max_'.getFileUploadMaxSize().'_MB') }} <span class="fw-medium">(2:1)</span></p>
+                        <x-media-guide for="social_sharing" />
                     </div>
                 </div>
             </div>

@@ -135,7 +135,7 @@
                                             </label>
                                         </div>
                                         <div class="upload-file">
-                                            <input type="file" name="icon" class="upload-file__input single_file_input" accept="{{ getFileUploadFormats() }}" value="" {{$downloadAppIcon ? '' :  'required'}}
+                                            <input type="file" data-picture="blog_app_icon" name="icon" class="upload-file__input single_file_input" accept="{{ getFileUploadFormats() }}" value="" {{$downloadAppIcon ? '' :  'required'}}
                                             data-required-msg="{{ translate('Icon_field_is_required') }}" data-max-size="{{ getFileUploadMaxSize() }}"
                                             >
                                             <label class="upload-file__wrapper w-325">
@@ -160,7 +160,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <p class="fs-10 mb-0 text-center">{{ getFileUploadFormats() }} . {{ translate('_Image_size_Max_') }} :  {{ getFileUploadMaxSize().'MB' }} <span class="fw-medium">(325 x 100 px)</span></p>
+                                        <x-media-guide for="blog_app_icon" />
                                     </div>
                                     <div class="d-flex flex-column gap-20">
                                         <div>
@@ -170,7 +170,7 @@
                                             </label>
                                         </div>
                                         <div class="upload-file">
-                                            <input type="file"
+                                            <input type="file" data-picture="blog_app_background"
                                                    name="image"
                                                    class="upload-file__input single_file_input"
                                                    accept="{{ getFileUploadFormats() }}"
@@ -200,7 +200,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <p class="fs-10 mb-0 text-center">{{ getFileUploadFormats() }} . {{ translate('_Image_size_Max_') }} :  {{ getFileUploadMaxSize().'MB' }} <span class="fw-medium">(325 x 100 px)</span></p>
+                                        <x-media-guide for="blog_app_background" />
                                     </div>
                                 </div>
                                 <div class="d-flex flex-wrap gap-3 justify-content-end">

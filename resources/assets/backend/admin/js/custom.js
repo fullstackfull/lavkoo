@@ -397,19 +397,6 @@ $('.status-update-form').on('submit', function (e) {
 
 $(document).ready(function () {
 
-    // reset dropdown value
-    $('button[type="reset"]').on('click', function () {
-        const form = $(this).closest('form');
-        setTimeout(function () {
-            const themeRatio = form.find('#theme_ratio');
-            if (themeRatio.length) {
-                themeRatio.html('');
-            }
-        }, 10);
-    });
-
-
-
     $('.js-daterangepicker').each(function () {
         const $input = $(this);
         const isPreviousDateAllowed = $input.hasClass('previous-date-true');

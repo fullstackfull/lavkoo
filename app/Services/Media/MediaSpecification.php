@@ -67,11 +67,11 @@ final readonly class MediaSpecification
     }
 
     /** The same field where it is drawn at another size: a component whose height or columns were changed. */
-    public function drawnAt(int $width, int $height, int $leastWidth, int $leastHeight, ?string $fit = null, ?array $safe = null, bool $freeShape = false, ?string $for = null): self
+    public function drawnAt(int $width, int $height, int $leastWidth, int $leastHeight, ?string $fit = null, ?array $safe = null, bool $freeShape = false, ?string $for = null, ?int $aim = null): self
     {
         return new self(...array_merge(get_object_vars($this), [
             'width' => $width, 'height' => $height, 'leastWidth' => $leastWidth, 'leastHeight' => $leastHeight,
-            'fit' => $fit ?? $this->fit, 'safe' => $safe, 'freeShape' => $freeShape, 'for' => $for ?? $this->for,
+            'fit' => $fit ?? $this->fit, 'safe' => $safe, 'freeShape' => $freeShape, 'for' => $for ?? $this->for, 'aim' => $aim ?? $this->aim,
         ]));
     }
 

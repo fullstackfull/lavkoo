@@ -12,7 +12,7 @@
         </div>
 
         <div class="upload-file">
-            <input type="file" class="upload-file__input single_file_input"
+            <input type="file" data-picture="email_icon" class="upload-file__input single_file_input"
                 name="icon" id="mail-logo" data-image-id="view-mail-logo"  data-max-size="{{ getFileUploadMaxSize() }}"  data-required-msg="{{ translate('Icon_field_is_required') }}"
                 accept="{{getFileUploadFormats(skip: '.svg')}}"  value="{{isset($template->image_full_url['path']) ? $template->image_full_url['path'] : ''}}" {{ isset($template->image_full_url['path']) ? '' : 'required' }}>
             <label
@@ -40,9 +40,7 @@
                 </div>
             </div>
         </div>
-        <p class="fs-10 mb-0 text-center">
-            {{ getFileUploadFormats(skip: '.svg,', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-            <span class="fw-medium">{{ translate('(Ratio 3:1)') }}</span></p>
+        <x-media-guide for="email_icon" />
     </div>
     @endif
     <div class="table-responsive w-auto overflow-y-hidden">
@@ -131,7 +129,7 @@
         </div>
 
         <div class="upload-file">
-            <input type="file"
+            <input type="file" data-picture="email_logo"
                    name="logo"
                    id="banner"
                    class="upload-file__input single_file_input"
@@ -171,10 +169,7 @@
             </div>
         </div>
 
-        <p class="fs-10 mb-0 text-center">
-            {{ getFileUploadFormats(skip: '.svg', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-            <span class="fw-medium">(Ratio 3:1)</span>
-        </p>
+        <x-media-guide for="email_logo" />
     </div>
     @endif
     @if(!in_array('product_information',$template['hide_field']))
@@ -199,7 +194,7 @@
             <p class="fs-12 mb-0">{{ translate('upload_your_forgot_password_logo.') }}</p>
         </div>
         <div class="upload-file">
-            <input type="file"  class="upload-file__input single_file_input"
+            <input type="file" data-picture="email_banner"  class="upload-file__input single_file_input"
                 name="banner_image" id="inputGroupFile01"
                 accept=".webp, .jpg, .jpeg, .png"  value="" >
             <label
@@ -227,7 +222,7 @@
                 </div>
             </div>
         </div>
-        <p class="fs-10 mb-0 text-center">{{ 'JPG, JPEG, PNG Less Than 1MB' }} <span class="fw-medium">(Ratio 3:1)</span></p>
+        <x-media-guide for="email_banner" />
     </div>
     @endif
     @if(!in_array('button_content',$template['hide_field']))

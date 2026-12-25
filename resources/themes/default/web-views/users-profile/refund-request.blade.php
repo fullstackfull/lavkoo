@@ -61,7 +61,8 @@
                         </div>
                         <div class="form-group">
                             <label>{{ translate('attachment') }}</label>
-                            <div class="row coba"></div>
+                            <div class="row coba" data-picture="refund_photo"></div>
+                            <x-media-guide for="refund_photo" />
                         </div>
                         <button type="submit" class="btn btn--primary">{{ translate('submit') }}</button>
                     </form>

@@ -126,8 +126,9 @@
                     <div class="mt-3">
                         <h6 class="mb-4 text-capitalize">{{translate('upload_images')}}</h6>
                         <div class="mt-2">
+                            <x-media-guide for="review_photo" />
                             <div class="d-flex gap-2 flex-wrap">
-                                <div class="d-flex gap-4 flex-wrap coba_review">
+                                <div class="d-flex gap-4 flex-wrap coba_review" data-picture="review_photo">
                                     @if ($order_details?->reviewData && $order_details?->reviewData?->attachment_full_url && count($order_details->reviewData->attachment_full_url) > 0)
                                         @foreach ($order_details->reviewData->attachment_full_url as $key => $attachment)
                                             <div
@@ -161,11 +162,12 @@
                                                  src="{{theme_asset(path: 'public/assets/front-end/img/image-place-holder.png')}}"
                                                  alt="">
                                         </span>
-                                    <input type="file" class="reviewFilesValue h-100 position-absolute w-100 " hidden
+                                    <input type="file" data-picture="review_photo" class="reviewFilesValue h-100 position-absolute w-100 " hidden
                                            data-max-size="{{ getFileUploadMaxSize() }}"
                                            data-required-msg="{{ translate('image_is_required') }}"
                                            multiple accept="{{ getFileUploadFormats() }}">
                                 </label>
+                                <x-media-guide for="review_photo" />
 
                             </div>
 

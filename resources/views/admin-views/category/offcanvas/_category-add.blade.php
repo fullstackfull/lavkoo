@@ -236,7 +236,7 @@
                                 </p>
                             </div>
                             <div class="upload-file">
-                                <input type="file" name="image" id="category-image"
+                                <input type="file" data-picture="category" name="image" id="category-image"
                                     class="upload-file__input single_file_input"
                                     data-max-size="{{ getFileUploadMaxSize() }}"
                                     @if ($iconRequired) data-required-msg="{{ translate('category_Logo_is_required') }}" @endif
@@ -268,14 +268,10 @@
                                 </div>
                             </div>
 
-                            <p class="fs-10 mb-0 text-center">
-                                {{ translate(getFileUploadFormats(skip: '.svg,.gif', asMessage: 'true')) }} {{ translate(':_max_2_MB') }}
-                                <span class="text-dark fw-medium">
-                                    {{ THEME_RATIO[theme_root_path()]['Category Image'] }}
-                                </span>
-                            </p>
+                            <x-media-guide for="category" />
 
                             @include('admin-views.partials._mobile-image-field', [
+                                'picture' => 'category_phone',
                                 'storedImage' => null,
                                 'inputId' => 'category-add-mobile-image',
                                 'hint' => translate('shown_by_the_mobile_apps_wherever_this_category_appears'),
@@ -323,8 +319,8 @@
                             <label for="" class="form-label fw-semibold mb-1 d-flex align-items-center justify-content-center gap-1">
                                 {{ translate('meta_Image') }}
                                 <span class="tooltip-icon cursor-pointer" data-bs-toggle="tooltip"
-                                      aria-label="{{ translate('add_Meta_Image_in') }} JPG, PNG or JPEG {{ translate('format_within') }} 2MB, {{ translate('which_will_be_shown_in_search_engine_results') }}."
-                                      data-bs-title="{{ translate('add_Meta_Image_in') }} JPG, PNG or JPEG {{ translate('format_within') }} 2MB, {{ translate('which_will_be_shown_in_search_engine_results') }}."
+                                      aria-label="{{ translate('picture_shown_in_search_results_and_when_the_page_is_shared') }}"
+                                      data-bs-title="{{ translate('picture_shown_in_search_results_and_when_the_page_is_shared') }}"
                                 >
                                     <i class="fi fi-sr-info d-flex"></i>
                                 </span>
@@ -333,7 +329,7 @@
                         </div>
                         <div class="d-flex justify-content-center">
                             <div class="upload-file">
-                                <input type="file" name="meta_image"
+                                <input type="file" data-picture="social_sharing" name="meta_image"
                                        class="upload-file__input single_file_input"
                                        data-max-size="{{ getFileUploadMaxSize() }}"
                                        id="meta_image_input"
@@ -368,12 +364,7 @@
                                 </div>
                             </div>
                         </div>
-                        <p class="fs-10 mb-0 text-center">
-                            {{ translate(getFileUploadFormats(skip: '.svg,.gif', asMessage: 'true')) }} {{ translate(':_max_2_MB') }}
-                            <span class="text-dark fw-medium">
-                                {{ THEME_RATIO[theme_root_path()]['Meta Thumbnail'] }}
-                            </span>
-                        </p>
+                        <x-media-guide for="social_sharing" />
                     </div>
                 </div>
 

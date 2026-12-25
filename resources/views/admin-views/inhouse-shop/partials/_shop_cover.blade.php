@@ -10,7 +10,7 @@
     </div>
 
     <div class="upload-file">
-        <input type="file" name="shop_banner" class="upload-file__input single_file_input"
+        <input type="file" data-picture="vendor_cover" name="shop_banner" class="upload-file__input single_file_input"
                 data-required-msg="{{ translate('shop_cover_image_field_is_required')}}"
                accept="{{getFileUploadFormats(skip: '.svg,.gif')}}"
                data-max-size="{{ getFileUploadMaxSize() }}"
@@ -44,10 +44,5 @@
         </div>
     </div>
 
-    <p class="fs-10 mb-0 text-center">
-        {{ getFileUploadFormats(skip: '.svg,.gif', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-        <span class="fw-medium">
-            {{ THEME_RATIO[theme_root_path()]['Store cover Image'] }}
-        </span>
-    </p>
+    <x-media-guide for="vendor_cover" />
 </div>

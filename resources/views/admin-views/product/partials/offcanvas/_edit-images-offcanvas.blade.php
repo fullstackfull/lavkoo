@@ -26,14 +26,10 @@
 
                     <p class="mb-20">
                         {{ translate('Edit_product_thumbnail_images_for_this_product.') }}
-                        <span class="text-info d-block">
-                            {{ getFileUploadFormats(skip: '.svg, .gif', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                            {{ translate('Ratio'). ' (1:1)' }}
-                        </span>
                     </p>
 
                     <div class="upload-file">
-                        <input type="file"
+                        <input type="file" data-picture="product"
                                name="image"
                                class="upload-file__input single_file_input action-upload-color-image"
                                accept="{{ getFileUploadFormats(skip: '.svg') }}"
@@ -63,6 +59,7 @@
                         </div>
 
                     </div>
+                    <x-media-guide for="product" />
                 </div>
             </div>
             <div class="p-12 p-sm-20 bg-section rounded-10 mb-20">
@@ -74,15 +71,12 @@
 
                     <p class="mb-0">
                         {{ translate('Edit_additional_images_for_this_product_from_here.') }}
-                        <span class="text-info d-block">
-                            {{ getFileUploadFormats(skip: '.svg, .gif', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                            {{ translate('Ratio'). ' (1:1)' }}
-                        </span>
                     </p>
 
+                    <x-media-guide for="product" />
                     <div class="position-relative">
 
-                        <div class="multi_image_picker space-need d-flex gap-4 pt-4 flex-wrap design_two"
+                        <div data-picture="product" class="multi_image_picker space-need d-flex gap-4 pt-4 flex-wrap design_two"
                              data-ratio="1/1"
                              data-field-name="images[]"
                              data-max-count=""

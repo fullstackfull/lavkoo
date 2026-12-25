@@ -86,7 +86,7 @@
                                 <div class="bg-section rounded-8 p-12 p-sm-20">
                                     <div class="file-upload-parent {{ $conditionOne && $conditionTwo ? "" : 'disabled' }}">
                                         <div class="custom-file-upload mb-4">
-                                            <input type="file" accept=".zip" data-max-file-size="512MB" name="update_file" id="input-file" />
+                                            <input type="file" data-picture="software_archive" accept=".zip" data-max-file-size="512MB" name="update_file" id="input-file" />
                                             <div class="text-center">
                                                 <div class="mb-20">
                                                     <i class="fi fi-rr-cloud-upload-alt fs-1 text-black-50"></i>
@@ -119,6 +119,7 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <x-media-guide for="software_archive" />
                                 </div>
                             </div>
 

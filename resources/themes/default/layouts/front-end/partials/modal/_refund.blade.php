@@ -129,11 +129,12 @@
                                                              src="{{ getStorageImages(path: null, type: 'logo',source: 'public/assets/front-end/img/image-place-holder.png') }}"
                                                              alt="">
                                                     </span>
-                                                    <input type="file" class="msgfilesValue h-100 position-absolute w-100 " hidden
+                                                    <input type="file" data-picture="refund_photo" class="msgfilesValue h-100 position-absolute w-100 " hidden
                                                            data-max-size="{{ getFileUploadMaxSize() }}"
                                                            data-required-msg="{{ translate('only_image_file_is_allowed') }}"
                                                            multiple accept="{{ getFileUploadFormats(skip: '.svg') }}">
                                                 </label>
+                                                <x-media-guide for="refund_photo" />
 
                                             </div>
                                         </div>

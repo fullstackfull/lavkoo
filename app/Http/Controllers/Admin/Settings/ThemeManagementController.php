@@ -115,7 +115,6 @@ class ThemeManagementController extends BaseController
             'starters'     => $this->starters->all(),
             'installedStarters' => $this->starters->installedOnes(storefront: $selected),
             'assetsReady'  => Schema::hasTable('theme_assets'),
-            'maxAssetSize' => ThemeAssetService::maxBytes(),
             // The selector, and what it is set to. Empty while there is no choice to make, which is what the view renders nothing for.
             'storefrontChoices' => $this->selection->isOffered() ? $this->selection->options() : [],
             'selectedStorefront' => $selected,

@@ -101,7 +101,7 @@
                                         <p class="fs-12 mb-0">{{ translate('Upload_your_Brand_Image') }}</p>
                                     </div>
                                     <div class="upload-file">
-                                        <input type="file" name="image" id="brand-image" class="upload-file__input single_file_input"
+                                        <input type="file" data-picture="brand_logo" name="image" id="brand-image" class="upload-file__input single_file_input"
                                                data-max-size="{{ getFileUploadMaxSize() }}"
                                                data-required-msg="{{ translate('Brand_image_is_required') }}"
                                                accept="{{ getFileUploadFormats(skip:'.svg,.gif') }}"
@@ -134,11 +134,10 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <p class="fs-10 mb-0 text-center">
-                                        {{ getFileUploadFormats(skip:'.svg,.gif') }} : {{ translate('Max_'.getFileUploadMaxSize().'_MB') }}
-                                    </p>
+                                    <x-media-guide for="brand_logo" />
 
                                     @include('admin-views.partials._mobile-image-field', [
+                                        'picture' => 'brand_logo_phone',
                                         'storedImage' => $brand?->mobile_image,
                                         'previewUrl' => getStorageImages($brand?->mobile_image_full_url, 'backend-brand'),
                                         'inputId' => 'brand-mobile-image',
@@ -210,8 +209,8 @@
                                         <label for="" class="form-label fw-semibold mb-1 text-capitalize">
                                             {{ translate('Meta_Image') }}
                                             <span class="tooltip-icon cursor-pointer" data-bs-toggle="tooltip"
-                                                  aria-label="{{ translate('add_Meta_Image_in') }} {{ getFileUploadFormats(skip:'.svg,.gif') }} {{ translate('format_within') }} {{ getFileUploadMaxSize().'MB' }}, {{ translate('which_will_be_shown_in_search_engine_results') }}."
-                                                  data-bs-title="{{ translate('add_Meta_Image_in') }} {{ getFileUploadFormats(skip:'.svg,.gif') }} {{ translate('format_within') }} {{ getFileUploadMaxSize().'MB' }}, {{ translate('which_will_be_shown_in_search_engine_results') }}."
+                                                  aria-label="{{ translate('picture_shown_in_search_results_and_when_the_page_is_shared') }}"
+                                                  data-bs-title="{{ translate('picture_shown_in_search_results_and_when_the_page_is_shared') }}"
                                                     >
                                                 <i class="fi fi-sr-info"></i>
                                             </span>
@@ -219,7 +218,7 @@
                                         <p class="fs-12 mb-0">{{ translate('Upload_your_Meta_Image') }}</p>
                                     </div>
                                     <div class="upload-file">
-                                        <input type="file" name="meta_image" class="upload-file__input single_file_input"
+                                        <input type="file" data-picture="social_sharing" name="meta_image" class="upload-file__input single_file_input"
                                                data-max-size="{{ getFileUploadMaxSize() }}"
                                                data-required-msg="{{ translate('Meta_image_is_required') }}"
                                                accept="{{ getFileUploadFormats(skip:'.svg,.gif') }}">
@@ -251,9 +250,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <p class="fs-10 mb-0 text-center">
-                                        {{ getFileUploadFormats(skip:'.svg,.gif') }} : {{ translate('Max_'.getFileUploadMaxSize().'_MB') }}
-                                    </p>
+                                    <x-media-guide for="social_sharing" />
                                 </div>
                             </div>
                         </div>
