@@ -40,7 +40,8 @@ exports.facts = (id) => {
     if (!section) return null;
     const LOOK = ['color', 'backgroundColor', 'backgroundImage', 'borderRadius', 'borderTopWidth', 'borderTopColor', 'borderTopStyle', 'boxShadow', 'opacity', 'fontSize', 'fontWeight', 'textAlign',
         'objectFit', 'objectPosition', 'filter', 'backdropFilter', 'display', 'justifyContent', 'alignItems', 'columnGap', 'rowGap', 'aspectRatio', 'letterSpacing', 'animationName', 'animationDuration', 'visibility'];
-    const plain = (text) => text.replace(/-?\d{4,}|-\d+/g, '#');
+    // The numbers in names tell two copies apart; a number that stands alone is a setting.
+    const plain = (text) => (/^-?[\d.]+$/.test(text) ? text : text.replace(/\d{6,}|-\d+/g, '#'));
     const home = section.getBoundingClientRect();
     const facts = {};
     [section, ...section.querySelectorAll('*')].forEach((node, place) => {

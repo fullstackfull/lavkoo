@@ -42,14 +42,14 @@ function valuesOf(key, field) {
         case 'focal': return ['5,95'];
         case 'datetime': return [new Date(Date.now() + 12 * 864e5).toISOString().slice(0, 16)];
         case 'banner': return [String(plan.rows.banner[2])];
-        case 'resource': { const ids = other(plan.rows[field.resource || 'category'], []); return [String(field.multiple ? ids.slice(-2).reverse().join(',') : ids[ids.length - 1])]; }
+        case 'resource': { const ids = other(plan.rows[field.resource || 'category'], []); return field.multiple ? [ids.slice(-2).reverse().join(',')] : [...new Set([ids[0], ids[ids.length - 1]])].map(String); }
         case 'markets': return ['AE'];
         default: return [];
     }
 }
 
 /* What has to be chosen first for a setting to have anything to act on, beyond what its own `depends_on` says. */
-const FIRST = read('context.json', {});
+const FIRST = require('./context.json');
 
 const ARRANGEMENTS = ['style', 'layout', 'display', 'hero_style'];
 const isShownIn = (field, name, option) => !field.depends_on?.[name] || field.depends_on[name].includes(option);
@@ -66,8 +66,14 @@ function trialsOf(section) {
     const ask = (key, field, value, wrap, kind) => {
         const needed = {};
         Object.entries(field.depends_on || {}).forEach(([on, allowed]) => { needed[on] = allowed[0] === true ? '1' : allowed[0] === false ? '0' : allowed[0]; });
-        Object.assign(needed, FIRST[`${section.type}.${kind ? `${kind}.` : ''}${key}`] || {});
-        asked.push({ key: kind ? `${kind}.${key}` : key, value, base: place(wrap(needed)), tried: place(wrap({ ...needed, [key]: value })) });
+        const first = FIRST[`${section.type}.${kind ? `${kind}.` : ''}${key}`] || FIRST[section.type] || {};
+        const standing = (trial) => {
+            const settings = { ...first.settings, ...trial.settings };
+            const cards = { ...first.cards };
+            Object.entries(trial.cards || {}).forEach(([name, held]) => { cards[name] = { ...cards[name], ...held }; });
+            return { ...(Object.keys(settings).length ? { settings } : {}), ...(Object.keys(cards).length ? { cards } : {}) };
+        };
+        asked.push({ key: kind ? `${kind}.${key}` : key, value, base: place(standing(wrap(needed))), tried: place(standing(wrap({ ...needed, [key]: value }))) });
     };
     const through = (fields, wrap, kind) => Object.entries(fields).forEach(([key, field]) => suffixes.forEach((suffix) => {
         if (!suffix && (field.group === 'motion') !== Boolean(motion)) return;
@@ -136,6 +142,7 @@ const watchMotion = () => {
         const { trials, asked } = trialsOf(section);
         const found = [];
         const shop = await context.newPage();
+        if (section.type === 'recently_viewed') for (const product of plan.products) await shop.goto(`${BASE}/product/${product}`, { waitUntil: 'load', timeout: 60000 }).catch(() => {});
         if (motion) await shop.addInitScript(watchMotion);
         const broken = [];
         shop.on('pageerror', (error) => broken.push(error.message.slice(0, 120)));

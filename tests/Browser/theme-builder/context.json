@@ -1,0 +1,54 @@
+{
+  "video_banner": {
+    "settings": {
+      "video": "/public/assets/lavkoo/placeholders/film.mp4"
+    }
+  },
+  "product_slider.columns": {
+    "settings": {
+      "style": "grid"
+    }
+  },
+  "product_slider.interval": {
+    "settings": {
+      "autoplay": "1"
+    }
+  },
+  "promotional_banner.rotate_ms": {
+    "cards": {
+      "banner": {
+        "image_2": "/public/assets/lavkoo/placeholders/tall-forest.webp"
+      }
+    }
+  },
+  "banner_mosaic.rotate_ms": {
+    "cards": {
+      "mosaic_tile": {
+        "image_2": "/public/assets/lavkoo/placeholders/tall-forest.webp"
+      }
+    }
+  },
+  "usp_strip.usp.icon": {
+    "cards": {
+      "usp": {
+        "image": ""
+      }
+    }
+  },
+  "countdown.over_text": {
+    "settings": {
+      "when_over": "message",
+      "ends_on": "2026-01-01T10:00"
+    }
+  },
+  "countdown.when_over": {
+    "settings": {
+      "ends_on": "2026-01-01T10:00"
+    }
+  },
+  "shipping_cutoff": {
+    "settings": {
+      "cutoff": "23:59"
+    }
+  }
+}

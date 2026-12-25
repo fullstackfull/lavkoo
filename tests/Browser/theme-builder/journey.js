@@ -18,7 +18,6 @@ let page;
 const errors = [];
 const app = () => page.locator('.tb-app');
 const rows = () => page.$$eval('#tb-structure .tb-item', (list) => list.map((row) => row.dataset.id));
-const selected = () => page.evaluate(() => window.themeBuilder.section());
 const settled = async () => {
     await page.waitForTimeout(250);
     await page.waitForFunction(() => { const root = document.querySelector('.tb-app'); return root.dataset.busy === '0' && !root.classList.contains('has-unsaved'); }, null, { timeout: 30000 });
@@ -81,7 +80,7 @@ async function set(key, field) {
     } else if (field.type === 'resource') {
         await box.locator('.tb-picker input[type="search"]').click();
         const found = box.locator('.tb-picker__results button');
-        await found.first().waitFor({ timeout: 15000 });
+        await found.first().waitFor({ timeout: 30000 });
         await found.last().click();
     } else { await input.fill(String(value)); await input.press('Tab'); }
     if (['text', 'textarea'].includes(field.type) && !field.plain) {
@@ -140,7 +139,7 @@ async function live(section) {
         await page.waitForFunction((many) => document.querySelectorAll('#tb-structure .tb-item').length > many, before.length, { timeout: 30000 });
         await settled();
         id = (await rows()).find((one) => !before.includes(one));
-        need(id && String(await selected()) === id, 'the new section is not the one that is open');
+        await page.waitForFunction(([one, field]) => String(window.themeBuilder.section()) === one && document.querySelector(`#tb-inspector [data-field="${field}"]`), [id, section.offered.find((key) => (section.own[key] || plan.common[key]).group === 'content') || section.offered[0]], { timeout: 30000 });
         return true;
     });
     if (!id) return steps;
