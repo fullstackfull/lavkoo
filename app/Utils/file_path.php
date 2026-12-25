@@ -2,6 +2,8 @@
 
 use App\Enums\GlobalConstant;
 use App\Rules\DisallowedExtension;
+use App\Services\Media\MediaSpecification;
+use App\Services\Media\MediaSpecifications;
 use App\Utils\FileManagerLogic;
 use Illuminate\Support\Str;
 
@@ -459,4 +461,10 @@ if (!function_exists('getDisallowedExtensionsListArray')) {
     }
 }
 
-
+if (!function_exists('pictureGuide')) {
+    /** What fits the field of a purpose of config/media-specifications.php. */
+    function pictureGuide(string $purpose): MediaSpecification
+    {
+        return app(MediaSpecifications::class)->for(purpose: $purpose);
+    }
+}
