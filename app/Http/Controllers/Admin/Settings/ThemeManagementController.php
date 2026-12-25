@@ -803,9 +803,10 @@ class ThemeManagementController extends BaseController
         }
 
         if ($asset) {
-            $this->media->remove($asset)
+            $reason = $this->media->reasonToKeep($asset);
+            $reason === null && $this->media->remove($asset)
                 ? ToastMagic::success(translate('asset_deleted_successfully'))
-                : ToastMagic::error(translate('this_picture_is_still_shown_somewhere_so_it_was_kept'));
+                : ToastMagic::error(translate($reason ?? 'could_not_save_try_again'));
         }
 
         return $this->backToIndex();

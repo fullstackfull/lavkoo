@@ -7,6 +7,7 @@ return [
     'app' => ['version' => 1, 'engine' => 2],
     'preview' => 'steps', 'label' => 'routine', 'pages' => ['home'], 'blocks' => ['step'], 'hint' => 'a_beauty_routine_step_by_step_each_with_its_product',
     'needs' => ['blocks' => ['title'], 'looks_up' => 'product_id'],
+    'picture' => [['when' => ['style' => ['timeline']], 'as' => 'card'], 'tile'],
     'schema' => [
         ...SharedFields::HEADING,
         'style' => ['type' => 'select', 'label' => 'display_style', 'default' => 'cards', 'options' => ['cards', 'timeline']],

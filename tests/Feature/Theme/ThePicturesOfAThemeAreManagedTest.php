@@ -11,6 +11,7 @@ use App\Services\Theme\Studio\PictureSizes;
 use App\Services\Theme\Studio\ThemeMedia;
 use App\Services\Theme\ThemeAssetService;
 use App\Services\Theme\ThemeManager;
+use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Schema;
@@ -48,6 +49,7 @@ class ThePicturesOfAThemeAreManagedTest extends TestCase
             $table->unsignedBigInteger('uploaded_by_id')->nullable();
             $table->timestamps();
         });
+        $this->originals()->up();
         $this->theme = $this->giveTheme(name: 'Signature', country: null, active: true);
         $this->published = $this->givePublishedVersion(theme: $this->theme, revision: 1, spacerHeight: 40);
         $this->draft = app(ThemeManager::class)->createDraftFrom($this->published);
@@ -119,6 +121,37 @@ class ThePicturesOfAThemeAreManagedTest extends TestCase
         $this->assertSame('this_picture_cannot_be_cropped_here', $media->crop(asset: $asset, part: ['left' => 600, 'top' => 0, 'width' => 500, 'height' => 1000], adminId: 1)['error']);
     }
 
+    public function test_a_crop_knows_its_original_which_stays_while_the_crop_does(): void
+    {
+        $asset = $this->upload(width: 1000, height: 500);
+        $media = app(ThemeMedia::class);
+        $media->describe(asset: $asset, words: 'A bottle');
+        $cropped = $media->crop(asset: $asset, part: ['left' => 0, 'top' => 0, 'width' => 500, 'height' => 1000], adminId: 1)['asset'];
+
+        [$described, $original] = $media->library(theme: $this->theme)['items'];
+        $this->assertSame(['id' => $asset->id, 'url' => $asset->url, 'label' => 'A bottle'], $described['original']);
+        $this->assertArrayNotHasKey('original', $original);
+
+        $this->assertSame('the_original_of_a_cropped_picture_is_kept', $media->reasonToKeep($asset));
+        $this->assertFalse($media->remove($asset));
+        $this->assertTrue(Storage::disk('public')->exists($asset->path));
+
+        $this->assertTrue($media->remove($cropped));
+        $this->assertTrue($media->remove($asset));
+    }
+
+    public function test_without_the_column_pictures_are_cropped_and_removed_as_before(): void
+    {
+        $this->originals()->down();
+        app()->forgetInstance(ThemeAssetService::class);
+        $asset = $this->upload(width: 1000, height: 500);
+        $media = app(ThemeMedia::class);
+
+        $this->assertNotNull($media->crop(asset: $asset, part: ['left' => 0, 'top' => 0, 'width' => 500, 'height' => 1000], adminId: 1)['asset']);
+        $this->assertArrayNotHasKey('original', $media->library(theme: $this->theme)['items'][0]);
+        $this->assertTrue($media->remove($asset));
+    }
+
     public function test_an_exchange_changes_the_address_in_the_draft_and_nothing_beside_it(): void
     {
         [$old, $new] = [$this->upload(width: 100, height: 50), $this->upload(width: 90, height: 90)];
@@ -155,6 +188,11 @@ class ThePicturesOfAThemeAreManagedTest extends TestCase
         $this->assertSame([$asset->id], array_column($media->library(theme: $this->theme, search: 'bottle')['items'], 'id'));
         $this->assertCount(2, $media->library(theme: $this->theme)['items']);
         $this->assertSame([], $media->library(theme: $this->theme, search: '%')['items']);
+    }
+
+    private function originals(): Migration
+    {
+        return require database_path('migrations/2027_03_24_100000_remember_the_picture_another_one_was_cropped_from.php');
     }
 
     private function upload(int $width, int $height): ThemeAsset

@@ -98,9 +98,6 @@
                                                     </span>
                                                     {{ translate('here') }}
                                                 </p>
-                                                <div class="mb-0 fs-12">
-                                                    {{ translate('total_file_size_no_more_than_512mb') }}
-                                                </div>
                                                 <div class="btn btn-outline-primary mt-30 trigger_input_btn">
                                                     {{ translate('Select_File') }}
                                                 </div>

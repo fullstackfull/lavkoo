@@ -47,7 +47,7 @@
                                         </div>
                                         <div class="upload-file">
                                             <input type="file" data-picture="most_demanded" name="image" id="banner-image" class="upload-file__input single_file_input"
-                                                accept=".jpg, .png, .jpeg, .gif">
+                                                accept=".webp, .jpg, .png, .jpeg, .gif">
                                             <label
                                                 class="upload-file__wrapper ratio-4-1">
                                                 <div class="upload-file-textbox text-center">

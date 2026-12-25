@@ -1915,7 +1915,7 @@ return [
 	'weight_to_aim_for' => 'Weight to aim for',
 	'transparent_background' => 'Transparent background',
 	'transparency_no' => 'Not needed',
-	'transparency_welcome' => 'Welcome',
+	'transparency_welcome' => 'Works well here, not required',
 	'transparency_needed' => 'Needed, so that it stands on any colour',
 	'any_shape_fits' => 'Any shape',
 	'how_the_picture_is_placed' => 'How it is placed',

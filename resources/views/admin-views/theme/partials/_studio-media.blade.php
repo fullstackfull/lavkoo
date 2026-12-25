@@ -14,10 +14,13 @@
         </div>
         <div class="ts-media__body" id="ts-media-body">
             <div class="ts-media__shelf">
+                <div id="ts-media-fits"><x-media-guide for="theme_picture" /></div>
                 <p class="tb-hint" id="ts-media-said" role="status"></p>
                 <div class="tb-media-grid" id="tb-media-grid"></div>
                 <button type="button" class="tb-icon-btn" id="ts-media-more" hidden>{{ translate('show_more') }}</button>
-                <p class="tb-hint">{{ translate('drop_pictures_here_jpg_png_webp_gif_or_svg_up_to_5mb_each') }}</p>
+                @if($editable)
+                    <p class="tb-hint">{{ translate('drop_pictures_here_to_upload_them') }}</p>
+                @endif
             </div>
             <aside class="ts-media__one" id="ts-media-one" hidden>
                 <div class="ts-crop" id="ts-crop">
@@ -25,9 +28,11 @@
                     <div class="ts-crop__part" id="ts-crop-part" role="slider" tabindex="0" aria-label="{{ translate('part_of_the_picture') }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><i></i></div>
                 </div>
                 <p class="tb-hint" id="ts-media-facts"></p>
+                <p class="tb-hint ts-media__small" id="ts-crop-small" role="status" hidden></p>
                 <div id="ts-crop-tools" hidden>
                     <div class="tb-seg" role="group" aria-label="{{ translate('shape') }}">
-                        @foreach (['' => translate('free'), '1' => '1:1', '1.3333' => '4:3', '0.75' => '3:4', '1.7778' => '16:9', '2.3333' => '21:9'] as $shape => $name)
+                        <button type="button" data-shape="" id="ts-crop-fits" aria-pressed="false" hidden>{{ translate('recommended_shape') }} <bdi dir="ltr"></bdi></button>
+                        @foreach (['' => translate('free'), '1' => '1:1', '1.3333' => '4:3', '0.75' => '3:4', '0.8' => '4:5', '0.5625' => '9:16', '1.5' => '3:2', '1.7778' => '16:9', '2.3333' => '21:9', '3' => '3:1'] as $shape => $name)
                             <button type="button" data-shape="{{ $shape }}" aria-pressed="{{ $shape === '' ? 'true' : 'false' }}">{{ $name }}</button>
                         @endforeach
                     </div>
@@ -38,12 +43,15 @@
                     </div>
                 </div>
                 <div id="ts-media-work">
+                    <div id="ts-media-judged"></div>
                     <button type="button" class="tb-icon-btn tb-icon-btn--primary" id="ts-media-use">{{ translate('use_this_picture') }}</button>
                     @if($editable)
                         <label for="ts-media-words">{{ translate('what_the_picture_shows') }}</label>
                         <input type="text" class="tb-input" id="ts-media-words" maxlength="120">
                         <p class="tb-hint">{{ translate('read_aloud_to_people_who_cannot_see_it_and_written_beside_it_where_it_is_put') }}</p>
+                        <p class="tb-hint" id="ts-media-cropped" hidden>{{ translate('this_picture_was_cropped_from_another_one_that_is_still_kept') }}</p>
                         <div class="ts-media__actions">
+                            <button type="button" class="tb-icon-btn" id="ts-media-original" hidden><i class="fi fi-rr-undo"></i>{{ translate('go_back_to_the_original_picture') }}</button>
                             <button type="button" class="tb-icon-btn" id="ts-media-crop"><i class="fi fi-rr-crop-alt"></i>{{ translate('crop') }}</button>
                             <button type="button" class="tb-icon-btn" id="ts-media-exchange" hidden>{{ translate('replace_everywhere_in_this_draft') }}</button>
                             <button type="button" class="tb-icon-btn tb-icon-btn--danger" id="ts-media-remove"><i class="fi fi-rr-trash"></i>{{ translate('delete') }}</button>

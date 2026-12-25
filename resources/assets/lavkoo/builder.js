@@ -606,7 +606,7 @@
             var picture = buildImageField(Object.assign({}, field, {default: null}), key + '_' + name[0], settings[key + '_' + name[0]]);
             picture.querySelector('[data-key]').dataset.optional = '1';
             var line = document.createElement('div');
-            line.append(label, picture);
+            line.append(label, picture, guideFor(key + '_' + name[0], key));
             holder.append(line);
             nameTheField(label);
         });
@@ -925,6 +925,72 @@
         return wrapper;
     }
 
+    /* What fits each picture of the open form: worked out by the server from the component and the settings the form holds now, so it follows every change of them. */
+    var guides = {};
+    var guidesOf = null;
+    var guidesTimer = null;
+    var guidesAsked = 0;
+
+    /** The place of one guide; `base` is the picture whose guide it takes where the server has none of its own for it, as for the dark palette or one market. */
+    function guideFor(key, base) {
+        var place = document.createElement('div');
+        place.className = 'tb-guide';
+        place.dataset.guideOf = key;
+        place.dataset.guideBase = base;
+        return place;
+    }
+
+    function pictureOf(place) { return inspector.querySelector('[data-key="' + place.dataset.guideOf + '"]'); }
+
+    function guideBeside(target) {
+        var place = inspector.querySelector('[data-guide-of="' + target.dataset.key + '"]');
+        return place && place.firstElementChild;
+    }
+
+    function judgePicture(place) {
+        var guide = place.firstElementChild;
+        var picture = pictureOf(place);
+        if (guide && picture && window.mediaGuide) window.mediaGuide.address(guide, picture.value);
+    }
+
+    function writeGuides() {
+        inspector.querySelectorAll('.tb-guide').forEach(function (place) {
+            var html = guides[place.dataset.guideOf] || guides[place.dataset.guideBase] || '';
+            if (place.written === html) return;
+            var opened = place.querySelector('details');
+            place.written = html;
+            var wasOpen = opened && opened.open;
+            place.innerHTML = html;
+            if (wasOpen && place.querySelector('details')) place.querySelector('details').open = true;
+            judgePicture(place);
+        });
+    }
+
+    function askForGuides(wait) {
+        clearTimeout(guidesTimer);
+        if (!inspector.querySelector('.tb-guide')) return;
+        var form = [state.sectionId, state.blockId].join('/');
+        if (guidesOf !== form) { guides = {}; guidesOf = form; }
+        writeGuides();
+        guidesTimer = setTimeout(function () {
+            var mine = ++guidesAsked;
+            var held = Object.assign({}, state.blockId ? state.blockSettings : state.settings, collectSettings());
+            var asked = {version_id: root.dataset.version, type: state.sectionType, section: state.blockId ? state.settings : held};
+            if (state.blockId) Object.assign(asked, {block_type: state.blockType, block: held});
+            fetch(DATA.urls.pictures, {method: 'POST', headers: headers(), body: JSON.stringify(asked)}).then(function (answer) { return answer.ok ? answer.json() : null; }).then(function (answer) {
+                if (!answer || mine !== guidesAsked || guidesOf !== [state.sectionId, state.blockId].join('/')) return;
+                guides = answer.guides;
+                writeGuides();
+            }, function () {});   // the form works without them, and the next change asks again
+        }, wait === undefined ? 200 : wait);
+    }
+
+    /** The guide's preview is cut around the point that was chosen, as the screens cut it. */
+    function showFocusInGuides() {
+        var focus = inspector.querySelector('.tb-focal:not([data-on="section"]) [data-key]');
+        inspector.style.setProperty('--mg-focus', focus && focus.value ? focus.value.split(',').map(function (part) { return part + '%'; }).join(' ') : '50% 50%');
+    }
+
     /** Image field: preview + upload + library + clear, all writing to one hidden text input. */
     function buildImageField(field, key, value) {
         var wrapper = document.createElement('div');
@@ -986,6 +1052,7 @@
     function buildFocalField(field, key, value) {
         var wrapper = document.createElement('div');
         wrapper.className = 'tb-focal';
+        if (field.image_from) wrapper.dataset.on = field.image_from;
 
         var hidden = document.createElement('input');
         hidden.type = 'hidden';
@@ -1016,6 +1083,7 @@
             dot.style.left = at[0] + '%';
             dot.style.top = at[1] + '%';
             dot.setAttribute('aria-description', at.join(', '));
+            hidden.dispatchEvent(new CustomEvent('tb:focus', {bubbles: true}));
         }
 
         function move(x, y) {
@@ -1110,7 +1178,7 @@
             wrapper.appendChild(label);
 
             if (field.type === 'image') {
-                wrapper.appendChild(buildImageField(field, key, settings[key]));
+                wrapper.append(buildImageField(field, key, settings[key]), guideFor(key, key));
             } else if (field.type === 'focal') {
                 wrapper.appendChild(buildFocalField(field, key, settings[key]));
             } else if (field.type === 'resource') {
@@ -1208,8 +1276,18 @@
         if (!host.dataset.dependencyBound) {
             host.dataset.dependencyBound = '1';
             host.addEventListener('change', function () { applyDependencies(host); });
-            host.addEventListener('tb:picture', function () { showFocalPictures(host, host.focalSchema || {}); applyDependencies(host); });
+            host.addEventListener('tb:picture', function (event) {
+                showFocalPictures(host, host.focalSchema || {});
+                applyDependencies(host);
+                var place = host.querySelector('[data-guide-of="' + event.target.dataset.key + '"]');
+                if (place) judgePicture(place);
+                askForGuides();
+            });
+            ['input', 'change'].forEach(function (name) { host.addEventListener(name, function () { askForGuides(); }); });
+            host.addEventListener('tb:focus', showFocusInGuides);
         }
+        showFocusInGuides();
+        askForGuides(0);
     }
 
     /** What a setting holds now: in this form if it is drawn here, else as it was read. */
@@ -2073,7 +2151,7 @@
 
     function pickFile(target, paint) { window.studioMedia.upload(wearPicture.bind(null, target, paint)); }
 
-    function openLibrary(target, paint) { window.studioMedia.open(wearPicture.bind(null, target, paint), target.value); }
+    function openLibrary(target, paint) { window.studioMedia.open(wearPicture.bind(null, target, paint), target.value, guideBeside(target)); }
 
     // ---------- overlays --------------------------------------------------------------
     document.querySelectorAll('.tb-overlay').forEach(function (overlay) {
@@ -2124,7 +2202,7 @@
         post: post,
         notify: notify,
         setStatus: setStatus,
-        refreshPreview: refreshPreview,
+        refreshPreview: function () { askForGuides(); refreshPreview(); },   // the look may have changed the width of the page
         reopen: function () { var row = structure.querySelector('.tb-item[data-id="' + state.sectionId + '"]'); return row ? selectSection(row, false) : null; },
         selectSection: selectSection,
         section: function () { return state.sectionId; },

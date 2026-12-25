@@ -19621,7 +19621,7 @@ return [
 	'weight_to_aim_for' => 'الحجم المستهدف بعد الضغط',
 	'transparent_background' => 'الخلفية الشفافة',
 	'transparency_no' => 'غير مطلوبة',
-	'transparency_welcome' => 'مدعومة ومستحسنة',
+	'transparency_welcome' => 'مناسبة هنا وليست مطلوبة',
 	'transparency_needed' => 'مطلوبة، لتظهر على أي لون',
 	'any_shape_fits' => 'أي نسبة أبعاد',
 	'how_the_picture_is_placed' => 'طريقة العرض',

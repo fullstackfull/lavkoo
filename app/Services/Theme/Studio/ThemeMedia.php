@@ -31,7 +31,7 @@ final class ThemeMedia
     {
         $assets = ThemeAsset::query()->where('theme_id', $theme->id)
             ->when($search !== '', static fn (Builder $query) => $query->where('label', 'like', '%' . addcslashes($search, '%_\\') . '%'))
-            ->latest('id')->forPage(max(1, $page), self::PER_PAGE + 1)->get();
+            ->with($this->files->remembersOriginals() ? ['original'] : [])->latest('id')->forPage(max(1, $page), self::PER_PAGE + 1)->get();
 
         return [
             'items' => $assets->take(self::PER_PAGE)->map($this->described(...))->filter(static fn (array $item): bool => !empty($item['url']))->values()->all(),
@@ -39,7 +39,7 @@ final class ThemeMedia
         ];
     }
 
-    /** @return array{id: int, url: ?string, label: ?string, size: string, type: string, width: ?int, height: ?int, canCrop: bool} */
+    /** @return array{id: int, url: ?string, label: ?string, size: string, type: string, width: ?int, height: ?int, canCrop: bool, original?: array{id: int, url: ?string, label: ?string}} */
     public function described(ThemeAsset $asset): array
     {
         $size = PictureSizes::of('/' . $asset->path);
@@ -47,7 +47,7 @@ final class ThemeMedia
         return [
             'id' => $asset->id, 'url' => $asset->url, 'label' => $asset->label, 'size' => $asset->size_for_humans, 'type' => Str::upper(pathinfo($asset->path, PATHINFO_EXTENSION)),
             'width' => $size['width'] ?? null, 'height' => $size['height'] ?? null, 'canCrop' => $size !== null,
-        ];
+        ] + ($asset->original === null ? [] : ['original' => ['id' => $asset->original->id, 'url' => $asset->original->url, 'label' => $asset->original->label]]);
     }
 
     public function describe(ThemeAsset $asset, string $words): ThemeAsset
@@ -77,10 +77,20 @@ final class ThemeMedia
             + (Schema::hasTable('theme_saved_parts') ? ThemeSavedPart::query()->tap($holding('sections'))->count() : 0);
     }
 
-    /** Removes a picture nothing shows. @return bool false when something does, and then nothing is removed */
+    /** Why a picture may not be removed, as a key to say it with, and null when it may. */
+    public function reasonToKeep(ThemeAsset $asset): ?string
+    {
+        return match (true) {
+            $this->placesOf($asset) > 0 => 'this_picture_is_still_shown_somewhere_so_it_was_kept',
+            $this->files->remembersOriginals() && ThemeAsset::query()->where('cropped_from_id', $asset->id)->exists() => 'the_original_of_a_cropped_picture_is_kept',
+            default => null,
+        };
+    }
+
+    /** Removes a picture nothing shows and nothing was cut from. @return bool false when there is a reason to keep it, and then nothing is removed */
     public function remove(ThemeAsset $asset): bool
     {
-        return $this->placesOf($asset) === 0 && $this->files->delete($asset);
+        return $this->reasonToKeep($asset) === null && $this->files->delete($asset);
     }
 
     /**

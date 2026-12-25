@@ -3,6 +3,7 @@
 return [
     'order' => 180,
     'label' => 'app_links', 'title_key' => 'title', 'image_key' => 'image',
+    'picture' => ['size' => [660, 960], 'least' => [330, 480], 'fit' => 'contain'],
     'schema' => [
         'title'       => ['type' => 'text',  'label' => 'title', 'default' => ''],
         'image'       => ['type' => 'image', 'label' => 'image', 'default' => ''],

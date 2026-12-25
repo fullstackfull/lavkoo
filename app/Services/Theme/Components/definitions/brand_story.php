@@ -8,6 +8,7 @@ return [
     'preview' => 'split', 'label' => 'brand_story', 'pages' => ['home'], 'hint' => 'a_brand_in_its_own_words_and_the_way_to_its_products',
     'needs' => ['settings' => ['title', 'subtitle']],
     'without' => ['motion_stagger'],
+    'picture' => [['when' => ['style' => ['side']], 'as' => 'half'], 'band'],
     'schema' => [
         'brand_id' => ['type' => 'resource', 'label' => 'choose_brand', 'default' => null, 'resource' => 'brand'],
         'image' => SharedFields::PICTURE,

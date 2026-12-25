@@ -7,6 +7,7 @@ return [
     'app' => ['version' => 1, 'engine' => 2],
     'preview' => 'split', 'label' => 'shop_the_look', 'pages' => ['home'], 'blocks' => ['look_point'], 'hint' => 'one_picture_with_the_products_seen_in_it',
     'needs' => ['settings' => ['image'], 'blocks' => ['product_id'], 'picks' => 'product_id'],
+    'picture' => ['as' => 'half', 'ratio' => '4:5'],
     'schema' => [
         'image' => SharedFields::PICTURE,
         'image_alt' => SharedFields::DESCRIPTION,

@@ -42,8 +42,8 @@ final class ThemeStudioWords
     /** What workshop.js says. */
     private const MEDIA = [
         'Uploading', 'could_not_save_try_again', 'crop_this_picture', 'delete_this_image_from_the_library', 'no_images_uploaded_yet', 'no_picture_matches_your_search',
-        'part_of_the_picture', 'picture_cropped_the_first_one_is_still_here', 'saved', 'shown_in_its_place_in', 'show_this_picture_where_the_draft_shows_the_other',
-        'the_draft_does_not_show_that_picture', 'the_file_is_larger_than_5mb', 'uploaded',
+        'part_of_the_picture', 'picture_cropped_the_first_one_is_still_here', 'picture_is_small', 'saved', 'shown_in_its_place_in', 'show_this_picture_where_the_draft_shows_the_other',
+        'the_draft_does_not_show_that_picture', 'file_is_over_the_limit', 'uploaded',
     ];
 
     private const WORKSHOP = [

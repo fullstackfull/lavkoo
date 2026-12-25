@@ -7,6 +7,7 @@ return [
     'app' => ['version' => 1, 'engine' => 1],
     'preview' => 'hero', 'label' => 'hero_banner', 'pages' => ['home'], 'blocks' => ['slide'], 'hint' => 'full_width_slideshow_add_a_slide_per_campaign',
     'without' => ['motion_stagger'],
+    'picture' => [['when' => ['hero_style' => ['split']], 'as' => 'half'], 'band'],
     'schema' => [
         'hero_style' => ['type' => 'select', 'look' => true, 'label' => 'display_style', 'default' => 'theme', 'options' => ['theme', 'stage', 'editorial', 'immersive', 'split', 'centered']],
         'autoplay'  => ['type' => 'boolean', 'label' => 'autoplay', 'default' => true],

@@ -15,15 +15,37 @@
     const body = find("ts-media-body");
     const side = find("ts-media-one");
     const files = find("tb-file");
-    const LARGEST = 5 * 1024 * 1024;
+    const LARGEST = JSON.parse(find("ts-media-fits").querySelector(".media-guide").dataset.mediaSpec).largest_kb * 1024;
 
     let chosen = null;
     let handTo = null;
     let shownInDraft = "";
+    let fits = null;   // what the field that opened the manager asks for
     let page = 1;
     let known = new Map();
 
+    const inMegabytes = (bytes) => `\u2066${+(bytes / 1048576).toFixed(1)} MB\u2069`;
     const say = (text) => { find("ts-media-said").textContent = text || ""; };
+
+    /* ---- what fits the field ---- the guide written beside it, and here that of any picture of a theme where no field asked ----------------------- */
+    let shelfGuide = find("ts-media-fits").querySelector(".media-guide");
+    const judged = find("ts-media-judged");
+    const anyPicture = shelfGuide;
+
+    function fit(guide) {
+        const shown = (guide || anyPicture).cloneNode(true);
+        shown.querySelector(".media-guide__said").replaceChildren();
+        shelfGuide.replaceWith(shown);   // the words and the look of the guides stand beside it, for the whole page
+        shelfGuide = shown;
+        fits = guide ? JSON.parse(guide.dataset.mediaSpec) : null;
+        judged.replaceChildren(...(fits ? [shown.cloneNode(true)] : []));
+        const button = find("ts-crop-fits");
+        button.hidden = !fits || fits.free_shape;
+        if (!button.hidden) {
+            button.dataset.shape = String(fits.width / fits.height);
+            button.querySelector("bdi").textContent = fits.ratio;
+        }
+    }
 
     /* ---- the shelf ------------------------------------------------------------------------------------------------------------------------------- */
     function draw(items, isMore) {
@@ -72,6 +94,8 @@
         find("ts-media-use").hidden = !handTo;
         if (find("ts-media-words")) find("ts-media-words").value = item.label || "";
         if (find("ts-media-crop")) find("ts-media-crop").hidden = !item.canCrop;
+        ["ts-media-original", "ts-media-cropped"].forEach((id) => { if (find(id)) find(id).hidden = !item.original; });
+        if (fits) window.mediaGuide?.address(judged.firstElementChild, item.url);
         if (find("ts-media-exchange")) find("ts-media-exchange").hidden = !shownNow() || shownNow().id === item.id;
     }
 
@@ -95,7 +119,7 @@
 
     /* ---- uploading -------------------------------------------------------------------------------------------------------------------------------- */
     function send(file) {
-        if (file.size > LARGEST) return Promise.reject(new Error(words.the_file_is_larger_than_5mb));
+        if (file.size > LARGEST) return Promise.reject(new Error(words.file_is_over_the_limit.replace(":weight", inMegabytes(file.size)).replace(":largest", inMegabytes(LARGEST))));
         const form = new FormData();
         form.append("image", file);
         form.append("version_id", version);
@@ -165,6 +189,12 @@
                 studio.refreshPreview();
             });
         });
+        find("ts-media-original").addEventListener("click", () => {
+            const original = chosen.original;
+            if (!handTo) { choose(known.get(original.id) || null); return; }
+            handTo(original);
+            dialog.classList.remove("is-open");
+        });
         find("ts-media-crop").addEventListener("click", startCrop);
         find("ts-crop-cancel").addEventListener("click", endCrop);
         find("ts-crop-save").addEventListener("click", () => {
@@ -198,7 +228,11 @@
         Object.entries(frame).forEach(([name, value]) => { part.style[name] = `${value * 100}%`; });
         part.setAttribute("aria-valuenow", String(Math.round(frame.left * 100)));
         part.setAttribute("aria-valuetext", `${Math.round(width * chosen.width)} × ${Math.round(height * chosen.height)}`);
-        find("ts-media-facts").textContent = `${Math.round(width * chosen.width)} × ${Math.round(height * chosen.height)}`;
+        const [wide, high] = [Math.round(width * chosen.width), Math.round(height * chosen.height)];
+        find("ts-media-facts").textContent = `${wide} × ${high}`;
+        const small = find("ts-crop-small");
+        small.hidden = !fits || (wide >= fits.least_width && high >= fits.least_height);
+        if (!small.hidden) small.textContent = words.picture_is_small.replace(":size", `\u2066${wide} × ${high}\u2069`).replace(":least", `\u2066${fits.least_width} × ${fits.least_height}\u2069`);
     }
 
     function startCrop() {
@@ -206,6 +240,7 @@
         find("ts-crop-tools").hidden = false;
         find("ts-media-work").hidden = true;
         place({ left: .1, top: .1, width: .8, height: .8 });
+        wear(find("ts-crop-fits").hidden ? find("ts-crop-tools").querySelector("[data-shape='']:not([hidden])") : find("ts-crop-fits"));
         part.focus();
     }
 
@@ -213,17 +248,21 @@
         const wasOpen = !part.hidden;
         part.hidden = true;
         find("ts-crop-tools").hidden = true;
+        find("ts-crop-small").hidden = true;
         find("ts-media-work").hidden = false;
         if (wasOpen && chosen) choose(chosen);
     }
 
     find("ts-crop-tools").addEventListener("click", (event) => {
         const button = event.target.closest("[data-shape]");
-        if (!button) return;
+        if (button) wear(button);
+    });
+
+    function wear(button) {
         shape = Number(button.dataset.shape);
         button.parentElement.querySelectorAll("button").forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
         place(frame);
-    });
+    }
 
     part.addEventListener("pointerdown", (event) => {
         event.preventDefault();
@@ -250,8 +289,9 @@
     });
 
     window.studioMedia = {
-        open(whom, showing) {
+        open(whom, showing, guide) {
             handTo = whom;
+            fit(guide || null);
             shownInDraft = showing || "";
             find("ts-media-search").value = "";
             choose(null);

@@ -20,7 +20,7 @@ html[data-lk-mode="dark"] .media-guide, html[data-k-theme="dark"] .media-guide, 
 .media-guide__said { display: grid; gap: 12px; margin-top: 8px; }
 .media-guide__one { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-start; margin: 0; }
 .media-guide__one > div { flex: 1 1 12rem; min-width: 0; }
-.media-guide__name { margin: 0; font-weight: 600; }
+.media-guide__name { margin: 0; font-weight: 600; text-align: -webkit-match-parent; text-align: match-parent; }
 .media-guide__one ul { margin: 4px 0 0; padding: 0; list-style: none; }
 .media-guide__one li { position: relative; padding-inline-start: 18px; }
 .media-guide__one li::before { content: ""; position: absolute; inset-inline-start: 2px; top: .5em; width: 8px; height: 8px; border-radius: 50%; background: var(--mg-warn); }
@@ -30,7 +30,7 @@ html[data-lk-mode="dark"] .media-guide, html[data-k-theme="dark"] .media-guide, 
 .media-guide__one figure { flex: 0 1 200px; margin: 0; max-width: 100%; }
 .media-guide__one figcaption { margin-top: 4px; font-size: 12px; opacity: .82; }
 .media-guide__frame { position: relative; display: block; overflow: hidden; width: 100%; max-height: 220px; border-radius: 10px; background: color-mix(in srgb, currentColor 8%, transparent); }
-.media-guide__frame img, .media-guide__frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.media-guide__frame img, .media-guide__frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--mg-focus, 50% 50%); }
 .media-guide__frame.is-whole img, .media-guide__frame.is-whole video { object-fit: contain; }
 .media-guide__frame i { position: absolute; border: 1.5px dashed #fff; border-radius: 6px; box-shadow: 0 0 0 1px rgb(0 0 0 / .45), inset 0 0 0 1px rgb(0 0 0 / .45); }
 @media (max-width: 479.98px) { .media-guide__more dl > div { grid-template-columns: 1fr; } }

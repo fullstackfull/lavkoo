@@ -169,7 +169,7 @@
                                                 <input type="file" data-picture="tax_certificate" name="tin_certificate"
                                                        data-max-size="{{ getFileUploadMaxSize(type: 'file') }}"
                                                        data-validation-error-msg="{{ translate('File_size_is_too_large_Maximum_').' '.getFileUploadMaxSize(type: 'file').' '.'MB' }}"
-                                                       class="document_input" accept=".pdf,.doc,.jpg">
+                                                       class="document_input" accept=".pdf,.doc,.docx,.jpg">
                                                 <div class="textbox">
                                                     <img class="svg"
                                                         src="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/doc-upload-icon.svg') }}"

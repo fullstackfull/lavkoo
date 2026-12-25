@@ -155,6 +155,25 @@ class ThemeStudioTest extends TestCase
         $this->assertSame([], $this->lookOf($this->drafts['SA']), 'the look of the Emirates reached the draft of Saudi Arabia');
     }
 
+    public function test_what_fits_a_picture_follows_the_settings_the_form_holds_and_not_those_that_are_saved(): void
+    {
+        $asked = fn (array $more = [], string $market = 'SA') => $this->postJson('/admin/theme/studio/pictures', $more + ['version_id' => $this->drafts[$market]->id, 'type' => 'hero_banner', 'block_type' => 'slide', 'section' => [], 'block' => []]);
+
+        $guides = $asked()->assertOk()->json('guides');
+        $this->assertSame(['image', 'image_mobile', 'image_app', 'image_2', 'image_3'], array_keys($guides));
+        $this->assertStringContainsString('1920 × 630', $guides['image']);
+        $this->assertStringContainsString('1920 × 900', $asked(['section' => ['height' => 600]])->json('guides.image'));
+        $this->assertStringContainsString('1040 × 976', $asked(['section' => ['height' => 600, 'hero_style' => 'split']])->json('guides.image'));
+        $this->assertStringNotContainsString('<script', $guides['image']);
+
+        $this->saveLook('SA', ['layout' => ['container_width' => 1400]])->assertOk();
+        $this->assertStringContainsString('1920 × 576', $asked()->json('guides.image'));
+
+        $asked(['type' => 'no_such_part'])->assertUnprocessable();
+        $asked(['block_type' => 'question'])->assertUnprocessable();
+        $asked(market: 'KW')->assertNotFound();
+    }
+
     public function test_whoever_may_not_manage_the_styles_changes_none(): void
     {
         $this->partialMock(ThemePermissionService::class)->shouldReceive('canManageStyles')->andReturnFalse()->shouldReceive('mayWorkOnTheThemeOf')->andReturnTrue();

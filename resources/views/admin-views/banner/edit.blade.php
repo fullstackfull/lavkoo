@@ -151,7 +151,7 @@
                                                 </label>
                                             </div>
                                             <div class="upload-file">
-                                                <input type="file" data-picture="banner" name="image"
+                                                <input type="file" data-picture="main_banner" name="image"
                                                        id="banner"
                                                        class="upload-file__input single_file_input"
                                                        data-max-size="{{ getFileUploadMaxSize() }}"
@@ -205,7 +205,7 @@
                                                 </label>
                                             </div>
                                             <div class="upload-file">
-                                                <input type="file" data-picture="banner" name="mobile_image"
+                                                <input type="file" data-picture="main_banner_phone" name="mobile_image"
                                                        id="banner-mobile"
                                                        class="upload-file__input single_file_input"
                                                        data-max-size="{{ getFileUploadMaxSize() }}"

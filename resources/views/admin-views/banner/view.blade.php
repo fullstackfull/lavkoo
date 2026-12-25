@@ -137,7 +137,7 @@
                                                 </label>
                                             </div>
                                             <div class="upload-file">
-                                                <input type="file" data-picture="banner" name="image" class="upload-file__input single_file_input"
+                                                <input type="file" data-picture="main_banner" name="image" class="upload-file__input single_file_input"
                                                        id="banner" accept="{{ getFileUploadFormats(skip: '.svg') }}" required  data-max-size="{{ getFileUploadMaxSize() }}"
                                                        data-required-msg="{{ translate('banner_image_is_required') }}"
                                                        value="">
@@ -184,7 +184,7 @@
                                                 </label>
                                             </div>
                                             <div class="upload-file">
-                                                <input type="file" data-picture="banner" name="mobile_image" class="upload-file__input single_file_input"
+                                                <input type="file" data-picture="main_banner_phone" name="mobile_image" class="upload-file__input single_file_input"
                                                        id="banner-mobile" accept="{{ getFileUploadFormats(skip: '.svg') }}"
                                                        data-max-size="{{ getFileUploadMaxSize() }}" value="">
                                                 <div class="upload-file__wrapper ratio-2-1">
