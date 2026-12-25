@@ -285,6 +285,8 @@ Route::get('/cash', function () {
                 // A merchant-defined dynamic collection — the endpoint behind a theme section
                 // whose product source is "collection". Same response dialect as its siblings.
                 Route::get('theme-collection', 'getThemeCollectionProducts');
+                // Every other shelf of a theme, read by the website's own query so that both show the same products in the same order.
+                Route::get('theme-shelf', 'getThemeShelfProducts');
             });
         });
 

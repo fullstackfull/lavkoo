@@ -28,9 +28,43 @@ class ThemeSourceMap
     /**
      * @param  array<string, mixed>  $settings
      * @param  array<int, array<string, mixed>>  $blocks
+     * @param  bool  $shelvesOfTheWebsite  whether this app asks for a shelf where the website reads it, rather than at the older lists that answer in another order
      * @return array<string, mixed>
      */
-    public function for(string $type, array $settings, array $blocks): array
+    public function for(string $type, array $settings, array $blocks, bool $shelvesOfTheWebsite = false): array
+    {
+        $source = $this->sourceOf(type: $type, settings: $settings, blocks: $blocks);
+        if (!$shelvesOfTheWebsite) {
+            return $source;
+        }
+
+        return match ($type) {
+            'product_slider', 'editorial_collection' => $this->shelf(ContentSource::fromSettings($settings)),
+            'product_tabs' => [...$source, 'tabs' => array_map(
+                fn (array $block): array => $this->shelf(ContentSource::fromSettings(($block['settings'] ?? []) + ['limit' => $settings['limit'] ?? null])),
+                array_values(array_filter($blocks, static fn (array $block): bool => ($block['type'] ?? null) === 'tab')),
+            )],
+            'category_showcase' => $this->shelf(ContentSource::scoped('category', $settings['category_id'] ?? null, $settings['limit'] ?? null)),
+            'brand_showcase' => $this->shelf(ContentSource::scoped('brand', $settings['brand_id'] ?? null, $settings['limit'] ?? null)),
+            'coupon_strip' => ['kind' => 'inline'],
+            default => $source,
+        };
+    }
+
+    /** Products named one by one and collections already answer the same on both; every other shelf is read by the website's own query. */
+    private function shelf(ContentSource $source): array
+    {
+        return in_array($source->kind, ['manual', 'collection'], true)
+            ? $this->endpointFor($source)
+            : $this->api('/api/v1/products/theme-shelf', array_filter(['source' => $source->kind, 'source_id' => $source->id, 'limit' => $source->limit]));
+    }
+
+    /**
+     * @param  array<string, mixed>  $settings
+     * @param  array<int, array<string, mixed>>  $blocks
+     * @return array<string, mixed>
+     */
+    private function sourceOf(string $type, array $settings, array $blocks): array
     {
         return match ($type) {
             'product_slider', 'editorial_collection' => $this->products($settings),

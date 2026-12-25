@@ -3,6 +3,8 @@
 namespace App\Services\Theme;
 
 use App\Models\Category;
+use App\Models\Coupon;
+use App\Models\ExperiencePage;
 use App\Models\Review;
 use App\Models\SocialMedia;
 use App\Models\ThemeBlock;
@@ -365,6 +367,7 @@ class ThemeDelivery
         ];
 
         if ($this->capabilities->drawsAroundItsOwnScreens($viewer)) {
+            $payload['title'] = $this->titleOf(page: $page, version: $version);
             $payload['screens'] = $this->screensWithSections($version);
         }
 
@@ -498,7 +501,7 @@ class ThemeDelivery
                     ])->values()->all()),
                 )
                 : null),
-            'source'   => $this->sources->for($row->type, $settings, $blocks),
+            'source'   => $this->sources->for($row->type, $settings, $blocks, shelvesOfTheWebsite: $this->capabilities->drawsAroundItsOwnScreens($viewer)),
             // Which experiment variant this section is, when it is one. Optional and additive:
             // clients that ignore it render the variant they were given, which is the point.
             'experiment' => $experiment,
@@ -552,8 +555,21 @@ class ThemeDelivery
             'blog_posts' => ['posts' => $this->resolver->blogPosts(limit: (int) ($settings['limit'] ?? 3))->map($this->postAsRead(...))->values()->all()],
             'trending_searches' => ['terms' => $this->resolver->trendingSearches(days: (int) ($settings['days'] ?? 30), limit: (int) ($settings['limit'] ?? 10))
                 ->map(static fn (object $term): array => ['term' => $term->term, 'searches' => (int) $term->searches])->values()->all()],
+            'coupon_strip' => ['coupons' => $this->resolver->coupons(limit: (int) ($settings['limit'] ?? 4))
+                ->map(static fn (Coupon $coupon): array => $coupon->only(['id', 'title', 'code', 'coupon_type', 'discount_type', 'discount', 'min_purchase', 'max_discount'])
+                    + ['expire_date' => Carbon::parse($coupon->expire_date)->toDateString()])->values()->all()],
             default => [],
         };
+    }
+
+    /** The name of a page as the website writes it, or null for the home page, which has the logo there. */
+    private function titleOf(string $page, ThemeVersion $version): ?string
+    {
+        if (ShopScreens::has(slug: $page)) {
+            return translate(ShopScreens::titleOf(slug: $page));
+        }
+
+        return ExperiencePage::query()->where(['theme_id' => $version->theme_id, 'slug' => $page, 'kind' => ExperiencePage::KIND_CUSTOM])->first()?->displayTitle();
     }
 
     /** @return array{}|array{shop: array<string, mixed>} */

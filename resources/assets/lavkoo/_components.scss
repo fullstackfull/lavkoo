@@ -151,8 +151,8 @@ body.lk .lk-ticker {
 }
 @keyframes lk-runs { to { transform: translateX(-100%); } } @keyframes lk-runs-rtl { to { transform: translateX(100%); } }
 html[dir="rtl"] body.lk .lk-ticker ul { animation-name: lk-runs-rtl; }
-html[data-lk-motion="off"] body.lk .lk-ticker { ul { flex: 1; flex-wrap: wrap; justify-content: center; row-gap: 6px; animation: none; white-space: normal; } ul[aria-hidden] { display: none; } }
-@media (prefers-reduced-motion: reduce) { body.lk .lk-ticker { ul { flex: 1; flex-wrap: wrap; justify-content: center; row-gap: 6px; animation: none; white-space: normal; } ul[aria-hidden] { display: none; } } }
+html[data-lk-motion="off"] body.lk .lk-ticker { ul { flex: 1; flex-wrap: wrap; justify-content: center; row-gap: 6px; animation: none; white-space: normal; } ul[aria-hidden], li[aria-hidden] { display: none; } }
+@media (prefers-reduced-motion: reduce) { body.lk .lk-ticker { ul { flex: 1; flex-wrap: wrap; justify-content: center; row-gap: 6px; animation: none; white-space: normal; } ul[aria-hidden], li[aria-hidden] { display: none; } } }
 
 // ---- a story and its products ----
 body.lk .lk-edit {

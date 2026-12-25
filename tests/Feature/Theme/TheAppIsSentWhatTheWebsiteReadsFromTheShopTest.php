@@ -4,13 +4,17 @@ namespace Tests\Feature\Theme;
 
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\Coupon;
+use App\Models\ExperiencePage;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\Shop;
 use App\Models\SocialMedia;
 use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
+use App\Services\Theme\ExperiencePageService;
 use App\Services\Theme\SectionDataResolver;
+use App\Services\Theme\ShopScreens;
 use App\Services\Theme\ThemeDelivery;
 use App\Services\Theme\ThemeSourceMap;
 use Illuminate\Database\Eloquent\Model;
@@ -24,6 +28,8 @@ use Tests\TestCase;
 class TheAppIsSentWhatTheWebsiteReadsFromTheShopTest extends TestCase
 {
     use BuildsThemeWorld;
+
+    private const ITS_OWN_SCREENS = ',' . ShopScreens::THE_PAGE;
 
     protected function setUp(): void
     {
@@ -47,7 +53,7 @@ class TheAppIsSentWhatTheWebsiteReadsFromTheShopTest extends TestCase
      * @param array<string, mixed> $shop
      * @return array<string, mixed>
      */
-    private function delivered(string $type, array $settings = [], array $blocks = [], array $shop = []): array
+    private function delivered(string $type, array $settings = [], array $blocks = [], array $shop = [], string $alsoDraws = ''): array
     {
         if ($shop !== []) {
             $resolver = Mockery::mock(SectionDataResolver::class)->makePartial();
@@ -64,7 +70,7 @@ class TheAppIsSentWhatTheWebsiteReadsFromTheShopTest extends TestCase
             ThemeBlock::query()->create(['theme_section_id' => $section->id, 'sort_order' => $position, 'is_visible' => true, ...$block]);
         }
 
-        $sections = $this->getJson('/api/v1/theme/home', ['X-UI-Components' => $type, 'X-UI-Engine' => '3', 'X-Platform' => 'android'])->assertOk()->json('sections');
+        $sections = $this->getJson('/api/v1/theme/home', ['X-UI-Components' => $type . $alsoDraws, 'X-UI-Engine' => '3', 'X-Platform' => 'android'])->assertOk()->json('sections');
         $sent = array_values(array_filter($sections, static fn (array $sent): bool => $sent['type'] === $type));
         $this->assertCount(1, $sent, "{$type} was not sent");
 
@@ -208,5 +214,56 @@ class TheAppIsSentWhatTheWebsiteReadsFromTheShopTest extends TestCase
         $this->assertSame(['kind' => 'device', 'endpoint' => '/api/v1/products/by-ids', 'params' => ['guest_id' => 1]], $this->delivered(type: 'recently_viewed')['source']);
         $this->assertSame(['kind' => 'form', 'endpoint' => '/api/v1/newsletter', 'params' => []], app(ThemeSourceMap::class)->for('newsletter', [], []));
         $this->assertTrue(collect(Route::getRoutes()->get('POST'))->contains(static fn ($route): bool => $route->uri() === 'api/v1/newsletter'));
+    }
+
+    public function test_an_app_of_today_asks_for_a_shelf_where_the_website_reads_it_and_an_older_one_where_it_always_did(): void
+    {
+        $settings = ['source' => 'best_selling', 'limit' => 8];
+
+        $this->assertSame(['kind' => 'api', 'endpoint' => '/api/v1/products/theme-shelf', 'params' => ['source' => 'best_selling', 'limit' => 8, 'guest_id' => 1]],
+            $this->delivered(type: 'product_slider', settings: $settings, alsoDraws: self::ITS_OWN_SCREENS)['source']);
+
+        $this->dropThemeWorld();
+        $this->buildThemeWorld();
+        $this->forgetWhatTheThemeResolverLearnt();
+        $this->assertSame('/api/v1/products/best-sellings', $this->delivered(type: 'product_slider', settings: $settings)['source']['endpoint']);
+    }
+
+    public function test_every_shelf_is_asked_for_as_the_website_counts_it(): void
+    {
+        $sources = app(ThemeSourceMap::class);
+        $asked = static fn (string $type, array $settings, array $blocks = []): array => $sources->for($type, $settings, $blocks, shelvesOfTheWebsite: true);
+
+        $tabs = $asked('product_tabs', ['limit' => 4], [['type' => 'tab', 'settings' => ['source' => 'category', 'source_id' => 7]], ['type' => 'tab', 'settings' => ['source' => 'manual', 'product_ids' => '3,1']]])['tabs'];
+        $this->assertSame(['source' => 'category', 'source_id' => 7, 'limit' => 4, 'guest_id' => 1], $tabs[0]['params']);
+        $this->assertSame(['/api/v1/products/by-ids', '3,1'], [$tabs[1]['endpoint'], $tabs[1]['params']['ids']]);
+        $this->assertSame(['source' => 'brand', 'source_id' => 5, 'limit' => 6, 'guest_id' => 1], $asked('brand_showcase', ['brand_id' => 5, 'limit' => 6])['params']);
+        $this->assertTrue(collect(Route::getRoutes()->get('GET'))->contains(static fn ($route): bool => $route->uri() === 'api/v1/products/theme-shelf'));
+    }
+
+    public function test_the_coupons_of_the_strip_travel_with_it_for_a_guest_as_well(): void
+    {
+        $coupon = (new Coupon())->forceFill(['id' => 3, 'title' => 'Ten off', 'code' => 'TEN', 'coupon_type' => 'discount_on_purchase', 'discount_type' => 'percentage',
+            'discount' => 10, 'min_purchase' => 100, 'max_discount' => 50, 'expire_date' => '2027-01-14', 'customer_id' => 0, 'seller_id' => 8]);
+
+        $sent = $this->delivered(type: 'coupon_strip', shop: ['coupons' => collect([$coupon])], alsoDraws: self::ITS_OWN_SCREENS);
+
+        $this->assertSame(['kind' => 'inline'], $sent['source']);
+        $this->assertSame(['TEN', '2027-01-14'], [$sent['settings']['coupons'][0]['code'], $sent['settings']['coupons'][0]['expire_date']]);
+        $this->assertArrayNotHasKey('seller_id', $sent['settings']['coupons'][0]);
+    }
+
+    public function test_a_page_of_the_theme_arrives_with_its_name(): void
+    {
+        $theme = $this->giveTheme(name: 'Saudi', active: true);
+        $version = $this->givePublishedVersion(theme: $theme, revision: 4, spacerHeight: 41);
+        app(ExperiencePageService::class)->ensureSystemPages(theme: $theme);
+        ExperiencePage::query()->create(['theme_id' => $theme->id, 'channel' => ExperiencePage::CHANNEL_SHARED, 'slug' => 'skin-care', 'title' => 'العناية بالبشرة', 'kind' => ExperiencePage::KIND_CUSTOM, 'is_enabled' => true, 'sort_order' => 1]);
+        ThemeSection::query()->create(['theme_version_id' => $version->id, 'page' => 'skin-care', 'type' => 'spacer', 'sort_order' => 1, 'settings' => []]);
+        $headers = ['X-UI-Components' => 'spacer' . self::ITS_OWN_SCREENS, 'X-UI-Engine' => '3', 'X-Platform' => 'android'];
+
+        $this->assertSame('العناية بالبشرة', $this->getJson('/api/v1/theme/home?page=skin-care', $headers)->assertOk()->json('title'));
+        $this->assertNull($this->getJson('/api/v1/theme/home', $headers)->assertOk()->json('title'));
+        $this->assertSame(translate(ShopScreens::titleOf(slug: 'shop-products')), $this->getJson('/api/v1/theme/home?page=shop-products', $headers)->assertOk()->json('title'));
     }
 }

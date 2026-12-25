@@ -9,6 +9,8 @@ use App\Contracts\Repositories\RestockProductCustomerRepositoryInterface;
 use App\Contracts\Repositories\RestockProductRepositoryInterface;
 use App\Http\Controllers\Controller;
 use App\Services\DeveloperPortal\ApiDoc;
+use App\Services\Theme\ContentSource;
+use App\Services\Theme\SectionDataResolver;
 use App\Services\Theme\SectionRegistry;
 use App\Http\Requests\API\v1\DeliveryManReviewSubmitRequest;
 use App\Models\Author;
@@ -966,6 +968,31 @@ class ProductController extends Controller
             'total_size' => $products->count(),
             'products' => Helpers::product_data_formatting($products, true),
         ], 200);
+    }
+
+    #[ApiDoc(
+        summary: 'A shelf of the theme, holding what the website shows on it and in the same order',
+        description: 'The endpoint behind a theme section whose products are chosen by a rule. `source` is one of `featured`, `best_selling`, `new_arrival`, `top_rated`, '
+            . '`category` and `brand`; the last two take `source_id`. `limit` is bounded at 24. The whole shelf is one answer, so there is no second page.',
+        audience: ApiDoc::CUSTOMER_APP,
+        visibility: ApiDoc::PARTNER_VISIBLE,
+        stability: ApiDoc::STABLE,
+        since: 'v1',
+    )]
+    public function getThemeShelfProducts(Request $request, SectionDataResolver $resolver): JsonResponse
+    {
+        $user = Helpers::getCustomerInformation($request);
+        $products = $resolver->productsFrom(ContentSource::fromSettings($request->only(['source', 'source_id', 'limit'])));
+
+        if ($products->isNotEmpty()) {
+            $products->load(['brand:id,name,slug', 'category:id,name', 'clearanceSale' => fn ($query) => $query->active()]);
+            $products->loadCount(['reviews', 'wishList' => fn ($query) => $query->where('customer_id', $user != 'offline' ? $user->id : '0')]);
+        }
+
+        return response()->json([
+            'total_size' => $products->count(),
+            'products' => $products->isNotEmpty() ? Helpers::product_data_formatting($products, true) : [],
+        ]);
     }
 
     /**

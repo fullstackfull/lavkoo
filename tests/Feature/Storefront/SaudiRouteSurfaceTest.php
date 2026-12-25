@@ -195,6 +195,8 @@ class SaudiRouteSurfaceTest extends TestCase
         'POST admin/theme/studio/media/adopt | admin.theme.studio.media.adopt',
         // F-040, the newsletter's box as the app fills it in: one address, on the list of the market it is asked from, by the website's own rules.
         'POST api/v1/newsletter | api.v1.newsletter',
+        // F-040, a shelf of the theme as the website reads it, for the app. A public read of products already on the website.
+        'GET api/v1/products/theme-shelf | (none)',
     ];
 
     /**

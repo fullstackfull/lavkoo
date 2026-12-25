@@ -929,6 +929,8 @@ class SectionDataResolver
             ->whereDate('start_date', '<=', date('Y-m-d'))
             ->whereDate('expire_date', '>=', date('Y-m-d'))
             ->whereIn('coupon_type', ['discount_on_purchase', 'free_delivery'])
+            // A coupon written for one customer is that customer's, as in the app's own list of coupons.
+            ->where(static fn ($coupons) => $coupons->whereNull('customer_id')->orWhereIn('customer_id', [0, (int) auth('customer')->id()]))
             ->orderBy('expire_date')
             ->take($this->bounded($limit, 12))
             ->get());
