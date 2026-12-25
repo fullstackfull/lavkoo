@@ -4021,4 +4021,6 @@ return [
 	'set_its_discount_to_zero_or_give_the_products_that_discount_themselves' => 'اجعل خصمها صفرًا، أو ضع الخصم نفسه على المنتجات',
 	'the_app_writes_on_a_pane_in_the_ink_that_reads_best_on_it' => 'يكتب التطبيق النص على لوح باللون الأوضح قراءةً عليه',
 	'the_app_writes_the_words_under_the_picture' => 'يكتب التطبيق النص تحت الصورة',
+	'look_group_light' => 'ألوان الوضع الفاتح',
+	'look_group_dark' => 'ألوان الوضع الداكن',
 ];
