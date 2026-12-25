@@ -238,6 +238,14 @@
                         <span>{{ translate('publish_this_version_to_show_its_sections_and_colours_to_customers') }}</span>
                     </div>
                     <div class="tb-golive__actions">
+                        @if (!$goLive['active'] && $goLive['published'])
+                            <form method="post" action="{{ route('admin.theme.activate') }}">
+                                @csrf
+                                <input type="hidden" name="id" value="{{ $theme->id }}">
+                                <input type="hidden" name="return_to_builder" value="{{ $page }}">
+                                <button type="submit" class="k-btn k-btn--secondary">{{ translate('show_it_to_customers') }}</button>
+                            </form>
+                        @endif
                         @if ($editable)
                             <form method="post" action="{{ route('admin.theme.version.publish') }}">
                                 @csrf
@@ -511,7 +519,7 @@
                                             <span class="tb-chips">
                                                 <span class="tb-chip {{ $reachesTheApp ? 'tb-chip--app' : 'tb-chip--web' }}">{{ $reachesTheApp ? translate('website_and_app') : translate('web_only') }}</span>
                                                 @if (count($definition['variants'] ?? []) > 1)
-                                                    <span class="tb-chip tb-chip--variant" title="{{ implode('، ', array_map(fn ($variant) => $studioWords['options'][$variant] ?? $variant, $definition['variants'])) }}">{{ count($definition['variants']) }} {{ translate('styles') }}</span>
+                                                    <span class="tb-chip tb-chip--variant" title="{{ implode(' · ', array_map(fn ($variant) => $studioWords['options'][$variant] ?? $variant, $definition['variants'])) }}">{{ count($definition['variants']) }} {{ translate('styles') }}</span>
                                                 @endif
                                             </span>
                                         </button>

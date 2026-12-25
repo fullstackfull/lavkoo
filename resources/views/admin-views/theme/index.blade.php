@@ -72,7 +72,7 @@
                     </div>
                     <div class="card-body p-0">
                         <div class="k-table-wrap">
-                            <table class="k-table">
+                            <table class="k-table lk-designs">
                                 <thead>
                                     <tr>
                                         <th class="w-50">{{ translate('design') }}</th>
@@ -99,6 +99,7 @@
                                     <tr>
                                         <td>
                                             <div class="fw-bold" dir="auto">{{ $theme->name }}</div>
+                                            @if($theme->description)<div class="small text-muted" dir="auto">{{ $theme->description }}</div>@endif
                                             @if($storefrontThemes->keepsThemesByStorefront())
                                                 <span class="badge badge-soft-primary" dir="ltr" data-theme-storefront="{{ $storefrontThemes->storefrontOf(theme: $theme) }}">{{ ProductCountry::label(country: $storefrontThemes->storefrontOf(theme: $theme)) }}</span>
                                             @endif

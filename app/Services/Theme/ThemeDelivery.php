@@ -2,6 +2,9 @@
 
 namespace App\Services\Theme;
 
+use App\Models\Category;
+use App\Models\Review;
+use App\Models\SocialMedia;
 use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
@@ -10,6 +13,7 @@ use App\Services\Theme\Components\SettingVersions;
 use App\Services\Theme\Experience\ExperienceContract;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 /**
  * The published theme, assembled for one client.
@@ -385,23 +389,11 @@ class ThemeDelivery
                 'settings' => $this->shape($this->blockAsRead($block, $viewer), $viewer),
             ])
             ->values()->all();
-$blocks = $row->blocks
-            ->where('is_visible', true)
-            ->map(fn ($block) => [
-                'id'       => $block->id,
-                'type'     => $block->type,
-                'settings' => $this->shape(
-                    LocalisedSettings::collapse(
-                        $this->registry->normalizeBlockSettings($block->type, $block->settings ?? []),
-                        $viewer->locale,
-                        $this->registry->blockLocaleOverrideKeys($block->type),
-                    ),
-                    $viewer,
-                ),
-            ])
-            ->values()->all();
 
-        // أضف هذه القطعة فقط أسفل الكود السابق مباشرة:
+        // One section whose shop data cannot be read goes without it; it never takes the page with it.
+        $blocks = rescue(fn (): array => $this->blocksReadFromTheShop($row->type, $settings, $blocks), $blocks);
+        $fromTheShop = rescue(fn (): array => $this->readFromTheShop($row->type, $settings), []);
+
         if ($row->type === 'stats_bar') {
             $stats = $this->resolver->storeStats();
             foreach ($blocks as &$block) {
@@ -412,6 +404,7 @@ $blocks = $row->blocks
             }
             unset($block);
         }
+
         $bannerBacked = array_intersect(
             array_column($blocks, 'type'),
             SectionRegistry::BANNER_BACKED_BLOCK_TYPES,
@@ -449,6 +442,10 @@ $blocks = $row->blocks
                 // The merchant's strip text color travels with the card — the app reads a
                 // card's text_color, and without it every strip fell back to white.
                 'text_color'  => $settings['text_color'] ?? null,
+                'image_mobile' => $settings['image_mobile'] ?? null,
+                'image_dark'   => $settings['image_dark'] ?? null,
+                'image_fit'    => $settings['image_fit'] ?? null,
+                'focal_point'  => $settings['focal_point'] ?? null,
             ], static fn ($value) => $value !== null && $value !== '')))];
         }
 
@@ -467,7 +464,7 @@ $blocks = $row->blocks
             // lower version for this type never receives it — but one that simply ignores the key
             // behaves exactly as it does today, which is what every installed build does.
             'component_version' => $this->registry->types()[$row->type]['version'] ?? 1,
-            'settings' => $this->shape($settings, $viewer),
+            'settings' => [...$this->shape($settings, $viewer), ...$fromTheShop],
             'blocks'   => $blocks,
             'cards'    => $storeCards ?? $stripCards ?? ($bannerBacked
                 ? array_map(
@@ -487,6 +484,75 @@ $blocks = $row->blocks
             // the phone, exactly as it does on the web. `none` when the section leads nowhere.
             'view_all' => $this->destinations->actionFor($row->type, $settings),
         ];
+    }
+
+    /**
+     * The cards of a section whose content is written elsewhere: approved reviews as cards, and a question under the names every installed app reads.
+     *
+     * @param  array<string, mixed>  $settings
+     * @param  array<int, array{id: int, type: string, settings: array<string, mixed>}>  $blocks
+     * @return array<int, array{id: int, type: string, settings: array<string, mixed>}>
+     */
+    private function blocksReadFromTheShop(string $type, array $settings, array $blocks): array
+    {
+        return match ($type) {
+            'faq' => array_map(static fn (array $block): array => [...$block, 'settings' => [
+                ...$block['settings'],
+                'title' => $block['settings']['question'] ?? '',
+                'body'  => $block['settings']['answer'] ?? '',
+            ]], $blocks),
+            'testimonials' => $this->resolver->testimonials(limit: (int) ($settings['limit'] ?? 3), minRating: (int) ($settings['min_rating'] ?? 4))
+                ->map(static fn (Review $review): array => ['id' => $review->id, 'type' => 'review', 'settings' => [
+                    'title'    => trim("{$review->customer?->f_name} {$review->customer?->l_name}") ?: translate('a_customer'),
+                    'body'     => Str::limit($review->comment, 150),
+                    'subtitle' => $review->product?->name ?? translate('verified_customer'),
+                    'rating'   => max(1, min(5, (int) $review->rating)),
+                ]])->all(),
+            default => $blocks,
+        };
+    }
+
+    /**
+     * What the website's own drawing of a section reads from the shop and an app has no other way to ask for.
+     *
+     * @param  array<string, mixed>  $settings
+     * @return array<string, mixed>
+     */
+    private function readFromTheShop(string $type, array $settings): array
+    {
+        return match ($type) {
+            'social_links' => ['accounts' => $this->resolver->socialAccounts()
+                ->map(static fn (SocialMedia $account): array => ['name' => $account->name, 'link' => $account->link])->all()],
+            'brand_story', 'brand_showcase' => $this->brandOf((int) ($settings['brand_id'] ?? 0)),
+            'category_showcase' => $this->showcaseOf($settings),
+            default => [],
+        };
+    }
+
+    /** @return array{}|array{brand: array{id: int, name: string, slug: string, image: string}} */
+    private function brandOf(int $brandId): array
+    {
+        $brand = $this->resolver->brand($brandId);
+
+        return $brand === null ? [] : ['brand' => [
+            'id' => $brand->id, 'name' => $brand->name, 'slug' => $brand->slug,
+            'image' => getStorageImages(path: $brand->image_full_url, type: 'brand'),
+        ]];
+    }
+
+    /**
+     * @param  array<string, mixed>  $settings
+     * @return array{}|array{showcase: array{banner: array<string, mixed>|null, sub_categories: array<int, array{id: int, name: string, slug: string}>}}
+     */
+    private function showcaseOf(array $settings): array
+    {
+        $entrance = $this->resolver->categoryEntrance($settings);
+
+        return $entrance === null ? [] : ['showcase' => [
+            'banner' => $entrance['banner'],
+            'sub_categories' => $entrance['sub_categories']
+                ->map(static fn (Category $category): array => ['id' => $category->id, 'name' => $category->name, 'slug' => $category->slug])->values()->all(),
+        ]];
     }
 
     /** A card's settings in this client's language, for its market and, for an app, with the values kept for the app. */

@@ -1,13 +1,24 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('design_files'))
+@section('title', translate('ready_made_themes'))
 
 @section('content')
     <div class="content container-fluid">
         @include('admin-views.app-builder._nav', ['current' => 'templates'])
 
         <div class="row g-3">
-            <div class="col-lg-6">
+            <div class="col-lg-8">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h5 class="mb-0">{{ translate('ready_made_themes') }}</h5>
+                        <small class="text-muted">{{ translate('each_one_opens_as_a_new_draft_and_changes_nothing_customers_see') }}</small>
+                    </div>
+                    <div class="card-body">
+                        @include('admin-views.theme.partials._ready-made-themes')
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
                 <div class="card">
                     <div class="card-header"><h5 class="mb-0">{{ translate('design_files') }}</h5></div>
                     <div class="card-body">

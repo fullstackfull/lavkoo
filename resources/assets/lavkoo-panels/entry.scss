@@ -62,3 +62,18 @@ body.k-entry { margin: 0; min-height: 100vh; background: var(--p-canvas); color:
   .k-entry h1 { font-size: 26px; }
 }
 @media (prefers-reduced-motion: reduce) { .k-entry * { transition: none !important; } }
+
+// A page of a panel that says something went wrong wears one calm card. The pages are the shop's own, so their words and links stay.
+body:not(.k-entry) {
+  margin: 0; min-height: 100vh; padding: 24px; display: grid; place-items: center; background: var(--p-canvas); color: var(--p-text-2); font-family: var(--p-font);
+  .full-height { width: min(560px, 100%); padding: 48px 32px; border: 1px solid var(--p-line); border-radius: var(--p-r-lg); background: var(--p-surface); text-align: center; }
+  :is(.vh-100, .min-vh-100) { height: auto !important; min-height: 0 !important; }
+  .text-primary :is(svg, img), .btn > span { display: none; }
+  .full-height::before { content: ""; display: block; width: 104px; height: 64px; margin: 0 auto 8px; background: var(--p-text); mask: url("../../lavkoo/brand/lavkoo-monogram-green.svg") center / contain no-repeat; }
+  .full-height :is(h1, h2, h3, h4, p) { color: var(--p-text); font-family: inherit; }
+  .full-height h2 { font-size: 26px; font-weight: 700; }
+  .full-height p { font-size: 16px; line-height: 1.8; }
+  .full-height .text-muted { color: var(--p-muted) !important; }
+  .full-height a:not(.btn) { color: var(--p-link); font-weight: 600; }
+  .full-height .btn { min-height: 48px; padding: 12px 32px; border: 0; border-radius: 999px; background: var(--p-primary); color: var(--p-on-primary); }
+}

@@ -183,7 +183,8 @@ final class ExperienceStyles
             '--lk-glass' => 'rgba(' . self::channels($colors['glass_tint']) . ',' . self::share($glass['opacity']) . ')',
             '--lk-glass-share' => self::share($glass['opacity']),
             // The names the storefront already draws itself with, so a part this look says nothing about still belongs to it.
-            '--base' => $colors['primary'], '--bs-base-rgb' => $primary, '--web-primary' => $colors['primary'], '--web-primary-rgb' => $primary,
+            '--base' => $colors['primary'], '--bs-base-rgb' => $primary, '--web-primary' => $colors['primary'], '--web-primary-rgb' => $primary, '--primary-clr-rgb' => $primary,
+            '--bs-primary-rgb' => $primary,
             '--web-primary-10' => $colors['primary'] . '10', '--web-primary-20' => $colors['primary'] . '20', '--web-primary-40' => $colors['primary'] . '40',
             '--base-2' => $colors['accent'], '--web-secondary' => $colors['accent'],
         ];

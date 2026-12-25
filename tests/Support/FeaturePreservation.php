@@ -21,8 +21,8 @@ final class FeaturePreservation
 
     public const MATRIX = 'docs/theme-v2/FEATURE_PRESERVATION.md';
 
-    /** The commit both baselines were read at. */
-    public const READ_AT = 'bd2817f77';
+    /** The commit of `main` the baseline of the pages was read at. */
+    public const READ_AT = 'd35f843a0';
 
     /**
      * Where a function went, for the pages that were moved or rebuilt: the template, and what a person looking for it is told.
@@ -55,8 +55,8 @@ final class FeaturePreservation
         'resources/views/vendor-views/product/edit.blade.php' => 'same address; an index of the parts of the form beside it, save always in reach',
         'resources/views/admin-views/system/dashboard.blade.php' => 'same address; figures of the day and the list of what waits first, then money, charts and the leaders, each with its link',
         'resources/views/vendor-views/dashboard/index.blade.php' => 'same address; figures of the day and the list of what waits first, then the wallet, charts and the leaders',
-        'resources/views/admin-views/order/list.blade.php' => 'same address; the states stand as tabs over the list, the filters open beside it, export in the title',
-        'resources/views/vendor-views/order/list.blade.php' => 'same address; the states stand as tabs over the list, export in the title',
+        'resources/views/admin-views/order/list.blade.php' => 'same address; the stages stand as one road over the list, the filters open beside it, export in the title',
+        'resources/views/vendor-views/order/list.blade.php' => 'same address; the stages stand as one road over the list, export over the table',
         'resources/views/admin-views/order/order-details.blade.php' => 'same address; the stages of the order under the title, the goods and sums in the wide column, status, people and delivery in the narrow one',
         'resources/views/vendor-views/order/order-details.blade.php' => 'same address; the stages of the order under the title, the goods and sums in the wide column, status, people and delivery in the narrow one',
         'resources/views/admin-views/pos/index.blade.php' => 'same address; goods on one side, the bill always in sight on the other; the filters open from their button',
@@ -80,6 +80,63 @@ final class FeaturePreservation
         'resources/views/vendor-views/auth/forgot-password/index.blade.php' => 'same address; one page of entry shared by both panels',
         'resources/views/vendor-views/auth/forgot-password/verify-otp-view.blade.php' => 'same address; one page of entry shared by both panels',
         'resources/views/vendor-views/auth/forgot-password/reset-password-view.blade.php' => 'same address; one page of entry shared by both panels',
+        'resources/views/admin-views/attribute/option-values.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/attribute/view.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/business-settings/vendor-registration-setting/add-reason.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/chatting/index.blade.php' => 'same address; the people on one side, the conversation on the other, the field to write in at its foot',
+        'resources/views/admin-views/coupon/add-new.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/custom-role/create.blade.php' => 'same address; the rights in rows by what they belong to',
+        'resources/views/admin-views/custom-role/edit.blade.php' => 'same address; the rights in rows by what they belong to',
+        'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/deal/day-index.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/delivery-man/earning-statement/overview.blade.php' => 'same address; the balance leads, the other sums beside it',
+        'resources/views/admin-views/delivery-man/edit.blade.php' => 'same address; the person in the wide card, the account and the save button in a card beside it',
+        'resources/views/admin-views/delivery-man/emergency-contact.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/delivery-man/index.blade.php' => 'same address; the person in the wide card, the account and the save button in a card beside it',
+        'resources/views/admin-views/employee/add-new.blade.php' => 'same address; the person in the wide card, the account and the save button in a card beside it',
+        'resources/views/admin-views/employee/edit.blade.php' => 'same address; the person in the wide card, the account and the save button in a card beside it',
+        'resources/views/admin-views/marketplace/batches.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/marketplace/brand-registry.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/marketplace/commission-rules.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/marketplace/exchange-rates.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/marketplace/fulfillments.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/marketplace/inventory-adjustments.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/marketplace/payment-routing.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/marketplace/returns.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/marketplace/seller-verification.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/marketplace/shipping-zones.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/marketplace/sla.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/marketplace/suppliers.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/marketplace/warehouses.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/notification/index.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/pages-and-media/help-topics/list.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/pages-and-media/social-media/index.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/seo-settings/redirects.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/seo-settings/templates.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/shipping/cross-border-pairs.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/support-ticket/singleView.blade.php' => 'same address; the subject in the title, the conversation under it, the answer at its foot',
+        'resources/views/admin-views/support-ticket/view.blade.php' => 'same address; one line to a ticket: who, what about, its state and the way in',
+        'resources/views/admin-views/system-setup/apps-settings.blade.php' => 'same address; an index of the parts of the form beside it',
+        'resources/views/admin-views/system-setup/currency/view.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/system-setup/language/index.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/system-setup/login-settings/customer-login-setup.blade.php' => 'same address; an index of the parts of the form beside it',
+        'resources/views/admin-views/theme-features/most-demanded/view.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/admin-views/third-party/analytics/index.blade.php' => 'same address; an index of the parts of the form beside it',
+        'resources/views/admin-views/third-party/delivery-syria-index.blade.php' => 'same address; an index of the parts of the form beside it',
+        'resources/views/admin-views/vendor/add-new-vendor.blade.php' => 'same address; an index of the parts of the form beside it',
+        'resources/views/admin-views/vendor/view.blade.php' => 'same address; the balance leads, the other sums beside it',
+        'resources/views/vendor-views/chatting/index.blade.php' => 'same address; the people on one side, the conversation on the other, the field to write in at its foot',
+        'resources/views/vendor-views/coupon/index.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/vendor-views/delivery-man/emergency-contact/index.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/vendor-views/delivery-man/index.blade.php' => 'same address; the person in the wide card, the account and the save button in a card beside it',
+        'resources/views/vendor-views/delivery-man/update-view.blade.php' => 'same address; the person in the wide card, the account and the save button in a card beside it',
+        'resources/views/vendor-views/delivery-man/wallet/cash-collect.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/vendor-views/delivery-man/wallet/index.blade.php' => 'same address; the balance leads, the other sums beside it',
+        'resources/views/vendor-views/marketplace/seller-verification.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/vendor-views/marketplace/staff.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/vendor-views/shipping-method/index.blade.php' => 'same address; what is made or asked for stands beside the list of what is there',
+        'resources/views/vendor-views/withdraw/index.blade.php' => 'same address; the balance leads, the other sums beside it',
     ];
 
     /** @return array<string, array{in: list<string>, has: list<string>}> */
@@ -146,7 +203,7 @@ final class FeaturePreservation
         What every page of the panels and the shop could do before the redesign, where it is after it, and what proves it. Written by
         `php tests/Support/write-feature-preservation.php`; do not edit by hand.
 
-        **Baseline:** the templates and the routes at `$at`, before the first change of the redesign. **Guard:** `TheRedesignLosesNoFunctionTest` compares the tree
+        **Baseline:** the templates of `main` at `$at`, before the first change; the routes and their guards at `bd2817f77`, and every route of `main` by `SaudiRouteSurfaceTest`. **Guard:** `TheRedesignLosesNoFunctionTest` compares the tree
         with that baseline on every run and names each route link, form, field, file box, window, script hook, permission, setting or condition a page no longer holds,
         and each route that is gone or changed its guard. It is called "the guard" in the last column; a page has further tests of its own where one is named.
 
@@ -154,11 +211,9 @@ final class FeaturePreservation
         It reads the templates and not a running page: a control drawn by a script or from PHP is not seen, and neither is whether a button works.
         The full list of what each page holds is `tests/Fixtures/feature-preservation/pages.json`.
 
-        **Against `main` (`d35f843a0`).** The baseline already lacks, on purpose and by the owner's instruction that there is one theme: the forms of `admin/theme` that
-        activated another theme, created one and imported a ready-made one (`admin.theme.activate`, `admin.theme.import-preset`, their fields), and the choice between presets in
-        the studio's settings. Compared with this same tool, no other page of either panel had lost anything: the 24 lines it names are in
-        `admin-views/theme/{index,settings,builder}`, `admin-views/app-builder/templates` (replaced controls of the studio) and the newsletter section's class.
-
+        **What it found (2026-12-25).** The baseline was first read on the branch, after an earlier step had taken controls out of the screens of the themes. Read again
+        from `main`, it named them, and these are back: the shop and the description of a new theme, the search among the themes, the button in the studio that shows a
+        theme to customers, and the ready-made themes in the App Builder. What is still declared gone has its reason and its new place in the guard.
 
         TEXT;
     }

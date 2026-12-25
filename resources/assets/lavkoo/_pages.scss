@@ -10,6 +10,12 @@ body.lk {
   .view-all-btn-text, .view-all-text { min-height: 40px; padding-inline: 14px !important; border-radius: 999px; background: none !important; color: var(--lk-primary) !important; font-size: calc(14px * var(--lk-scale, 1)); .view-btn-text { color: inherit; } }
   .image-default-bg-color { background-color: var(--lk-surface-alt) !important; }
   .swiper-button-next, .swiper-button-prev, .owl-nav button { color: var(--lk-primary) !important; }
+  // An arrow with nowhere to go is not shown while the pictures it belongs to are still being set out.
+  .swiper-container:not(.swiper-initialized) > :is(.swiper-button-next, .swiper-button-prev) { visibility: hidden; }
+  .bg-faded-info { background-color: var(--lk-surface-alt) !important; }
+  .card-header { border-bottom-color: var(--lk-border); }
+  .bottom-sticky_ele, .bottom-sticky4 { border-color: var(--lk-border); box-shadow: var(--lk-shadow-2); }
+  .global-loader .loader { border-color: color-mix(in srgb, var(--lk-primary) 16%, transparent); border-top-color: var(--lk-primary); &::before { background: color-mix(in srgb, var(--lk-primary) 12%, transparent); } }
 }
 html[data-lk-mode="dark"] body.lk { .text-FF7D1E, .text-star { color: #E3BD8C !important; } }
 
@@ -277,3 +283,12 @@ body.lk .bg-aliceblue { background-color: var(--lk-surface-alt) !important; }
 body.lk form[action*="digital-product-download-pos"] { padding: 0 !important; border: 0 !important; }
 body.lk .__account-address .card { overflow: hidden; }
 body.lk .donate-now li :is(label, input) { border-radius: 12px !important; }
+body.lk .coupon-code-form .form-control { align-items: center; height: auto; min-height: 48px; .svg { margin: 0 !important; } }
+@media (min-width: 992px) { body.lk section:has(.checkout-steps-custom) ~ .order-summery-aside { padding-top: 30px !important; } }
+
+/* The state of an order is read before anything else on its row, so its words keep to the inks that pass on their own tint. */
+@each $kind, $ink in (primary: text, info: text, success: success, warning: warning, danger: error) {
+  body.lk .badge-soft-#{$kind} { background-color: color-mix(in srgb, var(--lk-#{if($ink == text, primary, $ink)}) 12%, var(--lk-surface)) !important; color: var(--lk-#{$ink}) !important; }
+}
+body.lk .font-nameA { color: var(--lk-text) !important; }
+body.lk .donate-now li input[type="radio"]:checked + label { background: var(--lk-primary) !important; color: var(--lk-on-primary) !important; }

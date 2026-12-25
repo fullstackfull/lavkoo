@@ -28,6 +28,7 @@ return [
     'app/Http/Controllers/Admin/SalesChannels/Support/AccountForm.php' => ['STOREFRONT' => ['-' => 6, 'rules' => 1, 'attributes' => 2]],
     'app/Http/Controllers/Admin/SalesChannels/Support/StockAttention.php' => ['STOREFRONT' => ['key' => 1]],
     'app/Http/Controllers/Admin/Settings/DeliveryRestrictionController.php' => ['STOREFRONT' => ['addZipCode' => 1]],
+    'app/Http/Controllers/Admin/Settings/ThemeManagementController.php' => ['STOREFRONT' => ['store' => 1]],
     'app/Http/Controllers/Admin/Settings/ThemeStudioController.php' => ['STOREFRONT' => ['putPart' => 1]],
     'app/Http/Controllers/Admin/Vendor/VendorController.php' => ['STOREFRONT' => ['getOrderDetailsView' => 2]],
     'app/Http/Controllers/RestAPI/v1/AttributeController.php' => ['STOREFRONT' => ['namedStorefront' => 1]],
@@ -336,6 +337,7 @@ return [
         'STOREFRONT' => [
             '-' => 1,
             'storefrontOf' => 1,
+            'newThemeRules' => 1,
             'newThemeAttributes' => 1,
             'themesOf' => 3,
             'otherThemesIn' => 2,
@@ -372,6 +374,7 @@ return [
     'resources/views/admin-views/product/partials/_storefront-country.blade.php' => ['STOREFRONT' => ['-' => 5]],
     'resources/views/admin-views/product/partials/offcanvas/_filter-offcanvas.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/sales-channels/partials/_account-fields.blade.php' => ['STOREFRONT' => ['-' => 4]],
+    'resources/views/admin-views/theme/partials/_storefront-field.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/file-exports/product-list.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/vendor-views/pos/partials/_cart.blade.php' => ['STOREFRONT' => ['-' => 1]],
 ];

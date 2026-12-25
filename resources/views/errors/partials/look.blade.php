@@ -25,4 +25,7 @@
         .full-height .btn { min-height: 48px; padding: 12px 32px; border: 0; border-radius: var(--lk-r-button); background: var(--lk-primary); color: var(--lk-on-primary); }
         .full-height .btn-outline-primary { border: 1.5px solid var(--lk-primary); background: none; color: var(--lk-text); }
     </style>
+@elseif (request()->is('admin', 'admin/*', 'vendor', 'vendor/*'))
+    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/css/entry.css') }}">
+    <script>(function(){try{var chosen=localStorage.getItem('{{ request()->is('admin', 'admin/*') ? 'k-theme' : '6v_vendor_v2_theme' }}')||'';document.documentElement.setAttribute('data-k-theme',chosen.indexOf('dark')===-1?'light':'dark');}catch(e){}})();</script>
 @endif

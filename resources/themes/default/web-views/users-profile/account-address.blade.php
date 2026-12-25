@@ -246,7 +246,7 @@
                                                         width="15" alt="">
                                                 </a>
 
-                                                <button class="no-gutter remove-address-by-modal p-0 text-danger lh-1"
+                                                <button class="no-gutter remove-address-by-modal p-0 text-danger lh-1" aria-label="{{ translate('delete') }}"
                                                         data-link="{{ route('address-delete',['id'=>$shippingAddress->id])}}">
                                                     <i class="fa fa-lg fa-trash"></i>
                                                 </button>

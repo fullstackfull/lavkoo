@@ -31,7 +31,7 @@ class ComponentCapabilityRegistry
     public const SCHEMA_VERSION = 1;
 
     /** The renderer generation shipped in the current app build. */
-    public const CURRENT_ENGINE_VERSION = 1;
+    public const CURRENT_ENGINE_VERSION = 2;
 
     /** Whether the app has any renderer for this type at all. */
     public function isAppSafe(string $type): bool

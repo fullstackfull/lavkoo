@@ -44,7 +44,7 @@ use Illuminate\Support\Facades\Session;
         </div>
 
         <div class="page-header mb-4">
-            <h2 class="page-header-title mb-3">{{ $seller?->shop->name ?? translate("Shop_Name").' : '. translate("Update_Please") }}</h2>
+            <h2 class="page-header-title mb-3">{{ $seller?->shop->name ?? translate("Shop_Name").' : '. translate("update_Please") }}</h2>
 
             <div class="position-relative nav--tab-wrapper">
                 <ul class="nav nav-pills nav--tab">

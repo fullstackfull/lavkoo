@@ -1,12 +1,10 @@
-
-<div class="text-center py-5 d-flex align-items-center justify-content-center">
-    <div>
-        <img src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/empty-state-icon/'.$image.'.png') }}" alt="" class="mb-3 w-{{ $width ?? '' }}">
-        <h5 class="text-9EADC1 m-0 fs-16 font-weight-normal">{{ translate($text) }}</h5>
-        @if($button ?? false)
-            <a href="{{ $route }}" class="btn btn-primary mt-3">
+@php($icons = ['default' => 'search', 'product' => 'catalog', 'product-empty' => 'catalog', 'store' => 'catalog', 'user' => 'customers', 'deliveryman' => 'customers', 'offline-payment' => 'settings', 'faqs' => 'info', 'reason' => 'info', 'social-media-links' => 'external', 'no-customer-found' => 'customers'])
+<x-k.empty :icon="$icons[$image ?? 'default'] ?? 'search'" :title="translate($text)">
+    @if($button ?? false)
+        <x-slot:action>
+            <a href="{{ $route }}" class="btn btn-primary">
                 <i class="fi fi-sr-add"></i> {{ translate($buttonText) }}
             </a>
-        @endif
-    </div>
-</div>
+        </x-slot:action>
+    @endif
+</x-k.empty>

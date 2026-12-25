@@ -14,7 +14,7 @@
             <div class="k-entry__label"><label for="signingAdminEmail">{{ translate('your_email') }}</label></div>
             <div class="k-entry__input">
                 <input type="email" class="form-control" name="email" id="signingAdminEmail" dir="ltr"
-                       placeholder="email@address.com" value="{{ old('email') }}" autocomplete="email" required>
+                       placeholder="name@example.com" value="{{ old('email') }}" autocomplete="email" required>
             </div>
         </div>
 

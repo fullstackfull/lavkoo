@@ -140,11 +140,11 @@
                                             >
                                             <label class="upload-file__wrapper w-325">
                                                 <div class="upload-file-textbox text-center">
-                                                    <img width="34" height="34" class="svg" src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/image-upload.svg') }}" alt="image upload">
+                                                    <img width="34" height="34" class="svg" src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/image-upload.svg') }}" alt="{{ translate('image_upload') }}">
                                                     <h6 class="mt-1 fw-medium lh-base text-center">
-                                                        <span class="text-info">Click to upload</span>
+                                                        <span class="text-info">{{ translate('Click_to_upload') }}</span>
                                                         <br>
-                                                        Or drag and drop
+                                                        {{ translate('Or_drag_and_drop') }}
                                                     </h6>
                                                 </div>
                                                 <img class="upload-file-img" loading="lazy" src="{{ $downloadAppIcon ? getStorageImages(path: $downloadAppIcon , type: 'backend-basic') : '' }}" data-default-src="" alt="" style="display: none;">
@@ -180,11 +180,11 @@
 
                                             <label class="upload-file__wrapper w-325">
                                                 <div class="upload-file-textbox text-center" style="">
-                                                    <img width="34" height="34" class="svg" src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/image-upload.svg') }}" alt="image upload">
+                                                    <img width="34" height="34" class="svg" src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/image-upload.svg') }}" alt="{{ translate('image_upload') }}">
                                                     <h6 class="mt-1 fw-medium lh-base text-center">
-                                                        <span class="text-info">Click to upload</span>
+                                                        <span class="text-info">{{ translate('Click_to_upload') }}</span>
                                                         <br>
-                                                        Or drag and drop
+                                                        {{ translate('Or_drag_and_drop') }}
                                                     </h6>
                                                 </div>
                                                 <img class="upload-file-img" loading="lazy" src="{{ $downloadAppBackground ? getStorageImages(path: $downloadAppBackground , type: 'backend-basic') : '' }}" data-default-src="" alt="" style="display: none;">

@@ -25,73 +25,37 @@
             </p>
         </div>
 
-        <div class="row gy-2 mb-3">
-            <div class="col-lg-6">
-                <div class="card card-body h-100 justify-content-center">
-                    <div class="d-flex gap-2 justify-content-between align-items-center">
-                        <div class="d-flex gap-3 align-items-center">
-                            <img width="40" src="{{ dynamicAsset(path: 'public/assets/back-end/img/cb.png') }}"
-                                alt="">
-                            <div class="d-flex flex-column align-items-start">
-                                <h3 class="mb-1 text-primary">
-                                    {{ $walletMoney->written(amount: $vendorWallet?->total_earning ?? 0) }}
-                                </h3>
-                                <div class="text-capitalize mb-0">{{ translate('Current_Balance') }}</div>
-                            </div>
-                        </div>
-                        @if (($vendorWallet?->total_earning ?? 0) <= 0)
-                            <div>
-                                <button type="button" class="btn btn--primary" data-toggle="tooltip"
-                                    title="{{ translate('due_to_no_balance_this_button_is_disable') }}" disabled>
-                                    {{ translate('Withdraw') }}
-                                </button>
-                            </div>
-                        @else
-                            <div class="d-flex gap-2">
-                                @if (Route::has('vendor.business-settings.withdraw.export-withdraw-list'))
-                                    <a href="{{ route('vendor.business-settings.withdraw.export-withdraw-list') }}" class="btn btn-outline--primary">
-                                        <i class="tio-download-to"></i> {{ translate('export') }}
-                                    </a>
-                                @endif
-                                <div data-toggle="offcanvas" data-target=".withdraw-request-offcanvas">
-                                    <button type="button" class="btn btn--primary">
-                                        {{ translate('Withdraw') }}
-                                    </button>
-                                </div>
-                            </div>
+        <x-k.ledger class="mb-3" :title="translate('vendor_Wallet')"
+                    :leadLabel="translate('Current_Balance')"
+                    :leadAmount="$walletMoney->written(amount: $vendorWallet?->total_earning ?? 0)"
+                    :rows="[
+                        ['label' => translate('Requested_Balance'), 'amount' => $walletMoney->written(amount: $vendorWallet?->pending_withdraw ?? 0)],
+                        ['label' => translate('Withdrawn_Balance'), 'amount' => $walletMoney->written(amount: $vendorWallet?->withdrawn ?? 0)],
+                    ]">
+            <x-slot:action>
+                @if (($vendorWallet?->total_earning ?? 0) <= 0)
+                    <div>
+                        <button type="button" class="btn btn--primary" data-toggle="tooltip"
+                            title="{{ translate('due_to_no_balance_this_button_is_disable') }}" disabled>
+                            {{ translate('Withdraw') }}
+                        </button>
+                    </div>
+                @else
+                    <div class="d-flex gap-2">
+                        @if (Route::has('vendor.business-settings.withdraw.export-withdraw-list'))
+                            <a href="{{ route('vendor.business-settings.withdraw.export-withdraw-list') }}" class="btn btn-outline--primary">
+                                <i class="tio-download-to"></i> {{ translate('export') }}
+                            </a>
                         @endif
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-3">
-                <div class="card card-body h-100 justify-content-center">
-                    <div class="d-flex gap-3 align-items-center">
-                        <img width="40" src="{{ dynamicAsset(path: 'public/assets/back-end/img/rb.png') }}"
-                            alt="">
-                        <div class="d-flex flex-column align-items-start">
-                            <h3 class="mb-1 text-warning">
-                                {{ $walletMoney->written(amount: $vendorWallet?->pending_withdraw ?? 0) }}
-                            </h3>
-                            <div class="text-capitalize mb-0">{{ translate('Requested_Balance') }}</div>
+                        <div data-toggle="offcanvas" data-target=".withdraw-request-offcanvas">
+                            <button type="button" class="btn btn--primary">
+                                {{ translate('Withdraw') }}
+                            </button>
                         </div>
                     </div>
-                </div>
-            </div>
-            <div class="col-lg-3">
-                <div class="card card-body h-100 justify-content-center">
-                    <div class="d-flex gap-3 align-items-center">
-                        <img width="40" src="{{ dynamicAsset(path: 'public/assets/back-end/img/wb.png') }}"
-                            alt="">
-                        <div class="d-flex flex-column align-items-start">
-                            <h3 class="mb-1 text-success">
-                                {{ $walletMoney->written(amount: $vendorWallet?->withdrawn ?? 0) }}
-                            </h3>
-                            <div class="text-capitalize mb-0">{{ translate('Withdrawn_Balance') }}</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+                @endif
+            </x-slot:action>
+        </x-k.ledger>
 
         <div class="card">
             <div class="card-body">

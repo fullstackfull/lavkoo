@@ -66,7 +66,7 @@ class AdminThemeStorefrontTest extends TestCase
         $themes = Theme::query()->with('versions')->orderByDesc('id')->get();
 
         return view('admin-views.theme.index', [
-            'themes' => $themes, 'otherThemes' => collect(), 'starters' => [], 'installedStarters' => [],
+            'themes' => $themes, 'otherThemes' => collect(), 'starters' => [], 'installedStarters' => [], 'search' => '', 'selectedStorefront' => 'SA',
             'compatibility' => [], 'readiness' => [], 'schedulerOk' => true, 'assetsReady' => false, 'maxAssetSize' => 1024,
         ])->render();
     }
@@ -172,7 +172,7 @@ class AdminThemeStorefrontTest extends TestCase
     public function test_nothing_of_it_appears_while_the_switch_is_off_or_before_the_migration(): void
     {
         $this->giveSaudiAndEmiratiThemes();
-        $markers = ['theme-storefronts', 'data-served-storefront', 'data-theme-storefront'];
+        $markers = ['theme-storefronts', 'data-served-storefront', 'data-theme-storefront', 'name="storefront_country"', 'theme-storefront"'];
 
         config(['gcc.storefronts.themes.enabled' => false]);
         $switchedOff = $this->themeList();
@@ -191,6 +191,26 @@ class AdminThemeStorefrontTest extends TestCase
 
     // ---- the storefront of a new theme ------------------------------------------------------------------------------------------------------
 
+    public function test_the_create_form_offers_every_configured_storefront_with_the_default_one_chosen(): void
+    {
+        $html = $this->themeList();
+
+        preg_match_all('/<option value="([A-Z]{2})"\s*(selected)?>\s*([^<]+?)\s*<\/option>/', $html, $options, PREG_SET_ORDER);
+
+        $this->assertSame(['SA', 'AE', 'KW', 'QA', 'BH', 'OM'], array_column($options, 1));
+        $this->assertSame(['SA · SAR', 'AE · AED', 'KW · KWD', 'QA · QAR', 'BH · BHD', 'OM · OMR'], array_column($options, 3));
+        $this->assertSame(['SA'], array_column(array_filter($options, static fn (array $option): bool => ($option[2] ?? '') === 'selected'), 1));
+        $this->assertSame(1, substr_count($html, 'name="storefront_country"'));
+    }
+
+    public function test_the_choice_made_before_a_failed_submit_is_kept(): void
+    {
+        session()->flashInput(['storefront_country' => 'KW']);
+        $this->app['request']->setLaravelSession(session()->driver());
+
+        $this->assertMatchesRegularExpression('/<option value="KW"\s*selected>/', $this->themeList());
+    }
+
     private function throughTheRoute(): void
     {
         $this->partialMock(ThemePermissionService::class)->shouldReceive('canEdit')->andReturnTrue();
@@ -198,6 +218,62 @@ class AdminThemeStorefrontTest extends TestCase
             AdminMiddleware::class, ActivationCheckMiddleware::class, ModulePermissionMiddleware::class, MaintenanceModeMiddleware::class, Localization::class,
             DetectMobile::class, ApplySeoRedirects::class, NoIndexThemePreview::class, RecordHttpTelemetry::class, MonitorRequest::class, RecordAnalytics::class,
         ]);
+    }
+
+    /** @return array<string, ?string> the storefront of every theme that exists, by name */
+    private function storefrontsOfThemes(): array
+    {
+        return Theme::query()->orderBy('id')->pluck('storefront_country', 'name')->all();
+    }
+
+    public function test_a_new_theme_belongs_to_the_storefront_the_admin_chose(): void
+    {
+        $this->throughTheRoute();
+
+        $this->post(route('admin.theme.store'), ['name' => 'Emirati look', 'storefront_country' => 'AE'])->assertRedirect();
+
+        $this->assertSame(['Emirati look' => 'AE'], $this->storefrontsOfThemes());
+        $this->assertFalse(Theme::query()->firstOrFail()->is_active, 'a theme is created inactive');
+    }
+
+    public function test_a_new_theme_of_the_default_storefront_names_no_country(): void
+    {
+        $this->throughTheRoute();
+
+        $this->post(route('admin.theme.store'), ['name' => 'Saudi look', 'storefront_country' => 'SA']);
+        $this->post(route('admin.theme.store'), ['name' => 'Unchosen look']);
+
+        $this->assertSame(['Saudi look' => null, 'Unchosen look' => null], $this->storefrontsOfThemes());
+    }
+
+    public function test_a_country_that_is_not_a_storefront_is_refused_and_no_theme_is_made(): void
+    {
+        $this->throughTheRoute();
+
+        $this->post(route('admin.theme.store'), ['name' => 'Moon look', 'storefront_country' => 'ZZ'])->assertSessionHasErrors('storefront_country');
+
+        $this->assertSame([], $this->storefrontsOfThemes());
+    }
+
+    public function test_switched_off_the_choice_is_ignored_and_the_theme_is_what_it_always_was(): void
+    {
+        config(['gcc.storefronts.themes.enabled' => false]);
+        $this->throughTheRoute();
+
+        $this->post(route('admin.theme.store'), ['name' => 'Emirati look', 'storefront_country' => 'AE'])->assertSessionHasNoErrors();
+        $this->post(route('admin.theme.store'), ['name' => 'Moon look', 'storefront_country' => 'ZZ'])->assertSessionHasNoErrors();
+
+        $this->assertSame(['Emirati look' => null, 'Moon look' => null], $this->storefrontsOfThemes());
+    }
+
+    public function test_before_the_migration_the_choice_is_ignored_and_a_theme_is_still_made(): void
+    {
+        $this->buildThemeWorld(withCountryColumn: false);
+        $this->throughTheRoute();
+
+        $this->post(route('admin.theme.store'), ['name' => 'Emirati look', 'storefront_country' => 'AE'])->assertSessionHasNoErrors();
+
+        $this->assertSame(['Emirati look'], Theme::query()->pluck('name')->all());
     }
 
     public function test_the_design_is_started_for_the_storefront_the_screens_are_set_to(): void

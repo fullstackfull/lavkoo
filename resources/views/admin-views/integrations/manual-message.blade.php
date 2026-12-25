@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', 'Manual Message')
+@section('title', translate('Manual_Message'))
 
 @section('content')
 
@@ -8,11 +8,11 @@
 
     <div class="mb-4">
         <h1 class="page-header-title">
-            Manual Message
+            {{ translate('Manual_Message') }}
         </h1>
 
         <p class="text-muted">
-            Check whether a customer can receive a normal WhatsApp message through Lynomia Chat.
+            {{ translate('Check_whether_a_customer_can_receive_a_normal_WhatsApp_message_through_Lynomia_Chat.') }}
         </p>
     </div>
 
@@ -45,7 +45,7 @@
 
         <div class="card-header">
             <h4 class="mb-0">
-                Check WhatsApp Number
+                {{ translate('Check_WhatsApp_Number') }}
             </h4>
         </div>
 
@@ -62,7 +62,7 @@
                     <div class="col-md-8">
 
                         <label class="form-label">
-                            Phone Number
+                            {{ translate('phone_Number') }}
                         </label>
 
                         <input
@@ -75,7 +75,7 @@
                         >
 
                         <small class="text-muted">
-                            Include the country code.
+                            {{ translate('Include_the_country_code.') }}
                         </small>
 
                     </div>
@@ -86,7 +86,7 @@
                             type="submit"
                             class="btn btn-primary w-100"
                         >
-                            Check Number
+                            {{ translate('Check_Number') }}
                         </button>
 
                     </div>
@@ -110,7 +110,7 @@
 
             <div class="card-header">
                 <h4 class="mb-0">
-                    Messaging Status
+                    {{ translate('Messaging_Status') }}
                 </h4>
             </div>
 
@@ -121,7 +121,7 @@
                     <div class="alert alert-success">
 
                         <strong>
-                            Messaging is available
+                            {{ translate('Messaging_is_available') }}
                         </strong>
 
                         <div class="mt-1">
@@ -133,25 +133,25 @@
                     <div class="mb-4">
 
                         <div>
-                            <strong>Phone:</strong>
+                            <strong>{{ translate('Phone') }}:</strong>
                             {{ $eligibility['phone'] }}
                         </div>
 
                         @if (!empty($eligibility['contact']['name']))
                             <div>
-                                <strong>Customer:</strong>
+                                <strong>{{ translate('Customer') }}:</strong>
                                 {{ $eligibility['contact']['name'] }}
                             </div>
                         @endif
 
                         <div>
-                            <strong>Conversation:</strong>
+                            <strong>{{ translate('Conversation:') }}</strong>
                             #{{ $eligibility['conversation_id'] }}
                         </div>
 
                         @if (!empty($eligibility['last_inbound_at']))
                             <div>
-                                <strong>Last inbound:</strong>
+                                <strong>{{ translate('Last_inbound:') }}</strong>
                                 {{ $eligibility['last_inbound_at'] }}
                             </div>
                         @endif
@@ -181,7 +181,7 @@
                         <div class="form-group mb-3">
 
                             <label class="form-label">
-                                Message
+                                {{ translate('Message') }}
                             </label>
 
                             <textarea
@@ -189,7 +189,7 @@
                                 class="form-control"
                                 rows="6"
                                 maxlength="4000"
-                                placeholder="Write your message..."
+                                placeholder="{{ translate('Write_your_message...') }}"
                                 required
                             ></textarea>
 
@@ -200,7 +200,7 @@
                             type="submit"
                             class="btn btn-primary"
                         >
-                            Send Message
+                            {{ translate('Send_Message') }}
                         </button>
 
                     </form>
@@ -210,7 +210,7 @@
                     <div class="alert alert-warning mb-0">
 
                         <strong>
-                            Normal messaging is not available
+                            {{ translate('Normal_messaging_is_not_available') }}
                         </strong>
 
                         <div class="mt-1">

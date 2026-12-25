@@ -1,14 +1,14 @@
 @extends('layouts.admin.app')
 
-@section('title', 'WhatsApp Template Automations')
+@section('title', translate('WhatsApp_Template_Automations'))
 
 @section('content')
 <div class="content container-fluid">
 
     <div class="mb-4">
-        <h1 class="page-header-title">WhatsApp Template Automations</h1>
+        <h1 class="page-header-title">{{ translate('WhatsApp_Template_Automations') }}</h1>
         <p class="text-muted">
-            Map approved WhatsApp templates to system events and data fields.
+            {{ translate('Map_approved_WhatsApp_templates_to_system_events_and_data_fields.') }}
         </p>
     </div>
 
@@ -38,10 +38,10 @@
     @if ($templates->isEmpty())
         <div class="card">
             <div class="card-body text-center py-5">
-                <h4>No WhatsApp templates found</h4>
+                <h4>{{ translate('No_WhatsApp_templates_found') }}</h4>
 
                 <p class="text-muted mb-0">
-                    Make sure the Chatwoot WhatsApp inbox is connected and contains approved templates.
+                    {{ translate('Make_sure_the_Chatwoot_WhatsApp_inbox_is_connected_and_contains_approved_templates.') }}
                 </p>
             </div>
         </div>
@@ -91,18 +91,18 @@
 
                             <div class="text-muted mt-2">
                                 {{ $template['variables_count'] }}
-                                variable{{ $template['variables_count'] == 1 ? '' : 's' }}
+                                {{ translate('variable') }}{{ $template['variables_count'] == 1 ? '' : 's' }}
                             </div>
                         </div>
 
                         <div>
                             @if ($template['enabled'])
                                 <span class="badge bg-success">
-                                    Enabled
+                                    {{ translate('enabled') }}
                                 </span>
                             @else
                                 <span class="badge bg-secondary">
-                                    Disabled
+                                    {{ translate('Disabled') }}
                                 </span>
                             @endif
                         </div>
@@ -118,7 +118,7 @@
                             <div class="col-lg-5">
 
                                 <h5 class="mb-3">
-                                    Template Preview
+                                    {{ translate('Template_Preview') }}
                                 </h5>
 
                                 <div class="border rounded p-3 bg-light">
@@ -140,7 +140,7 @@
                                 <div class="mt-3">
 
                                     <small class="text-muted d-block">
-                                        Parameter format
+                                        {{ translate('Parameter_format') }}
                                     </small>
 
                                     <strong>
@@ -200,7 +200,7 @@
                                                 class="form-check-label"
                                                 for="enabled-{{ $templateKey }}"
                                             >
-                                                Enable this automation
+                                                {{ translate('Enable_this_automation') }}
                                             </label>
 
                                         </div>
@@ -212,7 +212,7 @@
                                     <div class="form-group mb-4">
 
                                         <label class="form-label">
-                                            Use this template when
+                                            {{ translate('Use_this_template_when') }}
                                         </label>
 
                                      <select
@@ -221,7 +221,7 @@
     data-template="{{ $templateKey }}"
 >
     <option value="">
-        Select event
+        {{ translate('Select_event') }}
     </option>
 
     @foreach ($events as $eventKey => $eventLabel)
@@ -242,7 +242,7 @@
 >
 
     <label class="form-label">
-        When status becomes
+        {{ translate('When_status_becomes') }}
     </label>
 
     <select
@@ -250,7 +250,7 @@
         class="form-control"
     >
         <option value="">
-            Any Status
+            {{ translate('any_status') }}
         </option>
 
         @foreach ($orderStatuses as $statusKey => $statusLabel)
@@ -269,7 +269,7 @@
                                     <div class="form-group mb-4">
 
                                         <label class="form-label">
-                                            Send to
+                                            {{ translate('Send_to') }}
                                         </label>
 
                                         <select
@@ -278,7 +278,7 @@
                                         >
 
                                             <option value="">
-                                                Select recipient phone field
+                                                {{ translate('Select_recipient_phone_field') }}
                                             </option>
 
                                             @foreach ($recipientFields as $fieldKey => $fieldLabel)
@@ -303,7 +303,7 @@
                                         <div class="mb-4">
 
                                             <h5 class="mb-3">
-                                                Variable Mapping
+                                                {{ translate('Variable_Mapping') }}
                                             </h5>
 
                                             <div class="border rounded">
@@ -330,7 +330,7 @@
                                                                 >
 
                                                                     <option value="">
-                                                                        Select data field
+                                                                        {{ translate('Select_data_field') }}
                                                                     </option>
 
                                                                     @foreach ($availableFields as $fieldKey => $fieldLabel)
@@ -367,7 +367,7 @@
                                     @else
 
                                         <div class="alert alert-info">
-                                            This template has no BODY variables.
+                                            {{ translate('This_template_has_no_BODY_variables.') }}
                                         </div>
 
                                     @endif
@@ -377,7 +377,7 @@
                                         type="submit"
                                         class="btn btn-primary"
                                     >
-                                        Save Automation
+                                        {{ translate('Save_Automation') }}
                                     </button>
 
                                 </form>

@@ -55,8 +55,12 @@
             {{-- Who we are --}}
             <div class="k-foot__brand">
                 <a class="k-foot__logo" href="{{ route('home') }}">
+                    @isset($__experience)
+                        @include('partials.experience.logo')
+                    @else
                     <img src="{{ getStorageImages(path: $web_config['footer_logo'], type: 'logo') }}"
                          alt="{{ $web_config['company_name'] }}">
+                    @endisset
                 </a>
                 {{-- The shop's own words: the summary of the About us page the merchant wrote. --}}
                 @if (!empty($web_config['meta_description']))

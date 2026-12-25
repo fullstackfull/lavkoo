@@ -370,7 +370,7 @@
     @include("layouts.admin.partials.offcanvas._3rd-party-sms-setup")
 
     <span id="payment-gateway-published-status" data-status="{{ $paymentGatewayPublishedStatus == 1 }}"></span>
-    ></span>
+
 
 @endsection
 

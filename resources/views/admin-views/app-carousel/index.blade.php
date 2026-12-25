@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', 'App Carousel')
+@section('title', translate('App_Carousel'))
 
 @section('content')
 
@@ -8,11 +8,11 @@
 
     <div class="mb-4">
         <h1 class="page-header-title">
-            App Carousel
+            {{ translate('App_Carousel') }}
         </h1>
 
         <p class="text-muted">
-            Manage carousel images, promotional texts and visibility in the mobile application.
+            {{ translate('Manage_carousel_images,_promotional_texts_and_visibility_in_the_mobile_application.') }}
         </p>
     </div>
 
@@ -58,7 +58,7 @@
 
             <div class="card-header">
                 <h4 class="mb-0">
-                    Carousel Settings
+                    {{ translate('Carousel_Settings') }}
                 </h4>
             </div>
 
@@ -81,7 +81,7 @@
                         class="form-check-label"
                         for="show_carousel"
                     >
-                        Show carousel in app
+                        {{ translate('Show_carousel_in_app') }}
                     </label>
 
                 </div>
@@ -103,7 +103,7 @@
                         class="form-check-label"
                         for="show_text"
                     >
-                        Show promotional text
+                        {{ translate('Show_promotional_text') }}
                     </label>
 
                 </div>
@@ -120,11 +120,11 @@
 
                 <div>
                     <h4 class="mb-1">
-                        Carousel Images
+                        {{ translate('Carousel_Images') }}
                     </h4>
 
                     <small class="text-muted">
-                        Images currently displayed by the mobile application.
+                        {{ translate('Images_currently_displayed_by_the_mobile_application.') }}
                     </small>
                 </div>
 
@@ -153,7 +153,7 @@
 
                                         <img
                                             src="{{ $image }}"
-                                            alt="Carousel image"
+                                            alt="{{ translate('Carousel_image') }}"
                                             style="
                                                 width: 100%;
                                                 height: 100%;
@@ -178,7 +178,7 @@
                                         class="btn btn-outline-danger btn-sm w-100"
                                         onclick="return confirm('Delete this image?')"
                                     >
-                                        Delete Image
+                                        {{ translate('delete_image') }}
                                     </button>
 
                                 </div>
@@ -192,7 +192,7 @@
                 @else
 
                     <div class="text-muted">
-                        No carousel images configured.
+                        {{ translate('No_carousel_images_configured.') }}
                     </div>
 
                 @endif
@@ -208,7 +208,7 @@
             <div class="card-header">
 
                 <h4 class="mb-0">
-                    Add Images
+                    {{ translate('Add_Images') }}
                 </h4>
 
             </div>
@@ -219,7 +219,7 @@
                 <div class="form-group">
 
                     <label class="form-label">
-                        Upload Carousel Images
+                        {{ translate('Upload_Carousel_Images') }}
                     </label>
 
                     <input
@@ -231,7 +231,7 @@
                     >
 
                     <small class="text-muted">
-                        JPG, PNG or WebP. Maximum 5 MB per image.
+                        {{ translate('JPG,_PNG_or_WebP._Maximum_5_MB_per_image.') }}
                     </small>
 
                 </div>
@@ -248,11 +248,11 @@
 
                 <div>
                     <h4 class="mb-1">
-                        Carousel Texts
+                        {{ translate('Carousel_Texts') }}
                     </h4>
 
                     <small class="text-muted">
-                        Promotional texts returned to the mobile application.
+                        {{ translate('Promotional_texts_returned_to_the_mobile_application.') }}
                     </small>
                 </div>
 
@@ -279,7 +279,7 @@
                                 type="button"
                                 class="btn btn-outline-danger remove-carousel-text"
                             >
-                                Remove
+                                {{ translate('Remove') }}
                             </button>
 
                         </div>
@@ -292,7 +292,7 @@
                                 type="text"
                                 name="texts[]"
                                 class="form-control"
-                                placeholder="Enter promotional text"
+                                placeholder="{{ translate('Enter_promotional_text') }}"
                                 maxlength="500"
                             >
 
@@ -300,7 +300,7 @@
                                 type="button"
                                 class="btn btn-outline-danger remove-carousel-text"
                             >
-                                Remove
+                                {{ translate('Remove') }}
                             </button>
 
                         </div>
@@ -315,7 +315,7 @@
                     class="btn btn-outline-secondary"
                     id="add-carousel-text"
                 >
-                    + Add Text
+                    {{ translate('+_Add_Text') }}
                 </button>
 
             </div>
@@ -327,7 +327,7 @@
             type="submit"
             class="btn btn-primary"
         >
-            Save Carousel Settings
+            {{ translate('Save_Carousel_Settings') }}
         </button>
 
     </form>

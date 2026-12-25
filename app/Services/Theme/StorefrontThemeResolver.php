@@ -14,6 +14,7 @@ use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\Rule;
 
 /**
  * The one place that answers "which theme does this storefront serve" (GCC F-01). Every reader of the active theme asks here, and a scan test fails when a file reads
@@ -263,6 +264,16 @@ final class StorefrontThemeResolver
                 'inherited' => $own === null && $served !== null,
             ];
         }, StorefrontResolver::fromConfig()->activeStorefronts());
+    }
+
+    /**
+     * What the form of a new theme may say of its storefront: one of the configured ones, and nothing at all while themes are not kept by storefront.
+     *
+     * @return array<string, list<mixed>>
+     */
+    public function newThemeRules(): array
+    {
+        return $this->keepsThemesByStorefront() ? [self::COLUMN => ['nullable', Rule::in(ProductCountry::options())]] : [];
     }
 
     /**

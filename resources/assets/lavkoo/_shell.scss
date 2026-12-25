@@ -30,6 +30,8 @@ body.lk .search_button { position: absolute; inset-inline: auto 4px !important; 
 body.lk .search_button .input-group-text { justify-content: center; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: inherit; font-size: calc(17px * var(--lk-scale, 1)); }
 body.lk .search_button i, body.lk .search_button .input-group-text i.text-absolute-white { color: inherit !important; }
 body.lk .search_form { position: relative; }
+body.lk .search-bar-input::-webkit-search-cancel-button { filter: grayscale(1); }
+@media (max-width: 991.98px) { body.lk .search_form input.search-bar-input.form-control { padding-inline-end: 18px !important; } }
 body.lk .search-card { margin-top: 10px; border: var(--lk-hairline); border-radius: var(--lk-r-card) !important; box-shadow: var(--lk-shadow-2) !important; overflow: hidden; }
 
 body.lk .navbar-toolbar { gap: 4px; }
@@ -147,7 +149,7 @@ body.lk .k-foot {
   .k-foot__about, small, .k-foot__copy { color: var(--lk-foot-soft) !important; }
   h6 { margin-bottom: 16px; font-size: calc(16px * var(--lk-scale, 1)); }
   .k-foot__col a:hover, .k-foot__mini a:hover { color: #C9A77E !important; }
-  .k-foot__logo img { height: 52px; width: auto; }
+  .k-foot__logo { .lk-logo { height: 52px; } .lk-logo__light { display: none !important; } .lk-logo__dark { display: block !important; } }
   .k-foot__social a { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgb(247 244 234 / .22); border-radius: 50%; background: none; }
   .k-foot__news { border: 1px solid rgb(247 244 234 / .28); border-radius: var(--lk-r-button); background: rgb(247 244 234 / .08); overflow: hidden; }
   .k-foot__news input { min-height: 46px; background: none; color: var(--lk-foot-text); &::placeholder { color: var(--lk-foot-soft); opacity: 1; } }
@@ -156,6 +158,7 @@ body.lk .k-foot {
   .k-foot__pay li { border: 1px solid rgb(247 244 234 / .2); background: rgb(247 244 234 / .06); }
 }
 body.lk[data-lk-footer="light"] .k-foot, body.lk[data-lk-footer="compact"] .k-foot { --lk-foot: var(--lk-surface-alt); --lk-foot-text: var(--lk-text); --lk-foot-soft: var(--lk-muted-text); &::before { display: none; } .k-foot__news { border-color: var(--lk-border); } .k-foot__news button { background: var(--lk-primary); color: var(--lk-on-primary); } .k-foot__social a, .k-foot__pay li { border-color: var(--lk-border); } .k-foot__col a:hover { color: var(--lk-primary) !important; } }
+html[data-lk-mode="light"] body.lk:is([data-lk-footer="light"], [data-lk-footer="compact"]) .k-foot__logo { .lk-logo__light { display: block !important; } .lk-logo__dark { display: none !important; } }
 body.lk[data-lk-footer="compact"] .k-foot { padding-top: 32px; .k-foot__about, .k-foot__legal { display: none; } }
 // The footer a merchant composes wears what the built-in one wears.
 body.lk .tb-footer {

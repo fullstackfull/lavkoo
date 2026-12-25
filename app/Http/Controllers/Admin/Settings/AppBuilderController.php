@@ -11,7 +11,9 @@ use App\Services\Theme\BuilderReadiness;
 use App\Services\Theme\Channel;
 use App\Services\Theme\ExperiencePageService;
 use App\Services\Theme\SectionRegistry;
+use App\Services\Theme\Starters\StarterThemeLibrary;
 use App\Services\Theme\StorefrontThemeResolver;
+use App\Services\Theme\ThemeStorefrontSelection;
 use App\Services\Theme\ThemeAssetService;
 use App\Services\Theme\ThemePermissionService;
 use App\Services\Theme\ThemePortabilityService;
@@ -44,6 +46,8 @@ class AppBuilderController extends BaseController
         private readonly BuilderReadiness $readiness,
         private readonly ThemePortabilityService $portability,
         private readonly StorefrontThemeResolver $themes,
+        private readonly ThemeStorefrontSelection $selection,
+        private readonly StarterThemeLibrary $starters,
     ) {
         // Slice 4 of the staff country scopes (GCC-14c), as on the theme library and the builder: a restricted employee reaches only the
         // pages of the themes of their own markets. Inert while the switch is off, and it refuses an action this screen gains until
@@ -117,7 +121,7 @@ class AppBuilderController extends BaseController
     }
 
     /**
-     * The file form of a composed experience: import, export and the annotated example of Theme
+     * The ready-made themes, and the file form of a composed experience: import, export and the annotated example of Theme
      * Management, shown where a merchant working on the app will look for them.
      */
     public function templates(Request $request): View
@@ -137,6 +141,8 @@ class AppBuilderController extends BaseController
             'channel'    => $this->channel($request),
             'theme'      => $theme,
             'exportable' => $exportable,
+            'starters'   => $this->starters->all(),
+            'installedStarters' => $this->starters->installedOnes(storefront: $this->selection->current(request: $request)),
             'editable'   => $this->permissions->canEdit(),
         ]);
     }

@@ -6,10 +6,10 @@
                 <p>{{ $downloadVendorApp?->sub_title }}</p>
                 <div class="d-flex gap-3 flex-wrap">
                     @if(isset($downloadVendorApp->download_google_app) && $downloadVendorApp?->download_google_app_status ==1)
-                        <a href="{{$downloadVendorApp?->download_google_app}}"><img width="130" src="{{theme_asset('public/assets/front-end/img/media/google-btn.png')}}" alt=""></a>
+                        <a href="{{$downloadVendorApp?->download_google_app}}"><img width="130" src="{{theme_asset('public/assets/front-end/img/media/google-btn.png')}}" alt="{{ translate('Google_Play') }}"></a>
                     @endif
                     @if(isset($downloadVendorApp->download_apple_app) && $downloadVendorApp?->download_apple_app_status ==1)
-                        <a href="{{$downloadVendorApp?->download_apple_app}}"><img width="130" src="{{theme_asset('public/assets/front-end/img/media/app-btn.png')}}" alt=""></a>
+                        <a href="{{$downloadVendorApp?->download_apple_app}}"><img width="130" src="{{theme_asset('public/assets/front-end/img/media/app-btn.png')}}" alt="{{ translate('App_Store') }}"></a>
                     @endif
                 </div>
             </div>
