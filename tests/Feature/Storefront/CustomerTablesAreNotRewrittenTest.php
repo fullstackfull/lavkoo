@@ -390,6 +390,9 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
         // users.added_by_seller_id: the shop whose till opened the account. Nullable and empty for every account that exists, which is read as an account
         // no shop is recorded for.
         'database/migrations/2027_02_21_113800_add_the_adding_shop_to_users_table.php (users)',
+        // order_details.bundle_discount: the part of a line's `discount` that a set of products took off, kept so that an edit of the order does not
+        // take it away again. Nullable and empty for every line that exists, and inside `discount` already, so no amount of a sold line reads differently.
+        'database/migrations/2027_03_24_100000_let_an_order_line_say_what_its_set_took_off.php (order_details)',
     ];
 
     /**
