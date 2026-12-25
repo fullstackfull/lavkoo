@@ -62,6 +62,11 @@ const edges = read('edges.json', {});
 Object.entries(edges).forEach(([name, answer]) => say(`| ${name[0].toUpperCase()}${name.slice(1)} | ${String(answer).replace(/\|/g, '/')} |`));
 if (!Object.keys(edges).length) say('| not run | |');
 
+const attacks = read('attacks.json', {});
+const attacked = Object.entries(attacks);
+say('', '## Script, markup and style sent as a setting', '', attacked.length ? `Six attacks were put in every setting of ${attacked.length} components and of their cards (${attacked.reduce((sum, [, one]) => sum + one.settings, 0)} settings), and the document that was drawn was examined for what came to life of them. ${attacked.filter(([, one]) => !one.found.length).length} components were clean${attacked.some(([, one]) => one.found.length) ? ':' : '.'}` : 'Not run.');
+attacked.filter(([, one]) => one.found.length).forEach(([type, one]) => say(`- \`${type}\`: ${one.found.join(', ')}`));
+
 say('', '## What the server refuses by itself', '', 'Proven without a browser, by tests that run on every change:', '', '| Rule | Tests |', '| --- | --- |');
 const sources = ['tests/Feature', 'tests/Unit'].flatMap((folder) => git('ls-files', folder).split('\n')).filter((file) => file.endsWith('Test.php'));
 require('./proofs.json').forEach(([rule, tests]) => {

@@ -7,6 +7,7 @@
  *   php tests/Browser/theme-builder/seed.php
  */
 
+use App\Services\Theme\SectionRegistry;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -92,6 +93,11 @@ foreach ($products as $position => $product) {
 }
 $put('product_collections', ['slug' => 'second-test-collection'], ['name' => 'Second test collection', 'status' => 1, 'rules' => json_encode([['field' => 'category', 'operator' => 'in', 'value' => [(int) DB::table('products')->min('category_id')]]]), 'sort_by' => 'price_desc']);
 $category = (int) DB::table('categories')->where('position', 0)->orderBy('id')->value('id');
+foreach (SectionRegistry::STORE_BANNER_TYPES as $kind) {
+    if (!DB::table('banners')->where(['banner_type' => $kind, 'published' => 1])->exists()) {
+        $put('banners', ['banner_type' => $kind, 'title' => "Test {$kind}"], ['resource_type' => 'category', 'resource_id' => $category, 'published' => 1, 'theme' => 'default', 'photo' => DB::table('banners')->whereNotNull('photo')->value('photo'), 'url' => '/products']);
+    }
+}
 $put('banners', ['banner_type' => 'Category Banner', 'resource_id' => $category], ['resource_type' => 'category', 'published' => 1, 'theme' => 'default', 'photo' => DB::table('banners')->whereNotNull('photo')->value('photo'), 'title' => 'Test category', 'url' => '/products']);
 $seller = (array) DB::table('sellers')->orderBy('id')->first();
 $store = (array) DB::table('shops')->where('seller_id', $seller['id'])->first();
