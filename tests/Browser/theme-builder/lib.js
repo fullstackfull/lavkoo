@@ -2,9 +2,10 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 
 const BASE = process.env.STUDIO_URL || 'http://127.0.0.1:8330';
-const OUT = process.env.STUDIO_OUT || path.join(process.cwd(), 'storage', 'acceptance');
+const OUT = process.env.STUDIO_OUT || path.join(process.cwd(), 'storage', 'app', 'acceptance');
 if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(BASE)) throw new Error('The acceptance run works on a local test shop only.');
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -34,13 +35,20 @@ exports.signIn = async (options = {}) => {
 exports.write = (name, value) => fs.writeFileSync(path.join(OUT, name), JSON.stringify(value, null, 1));
 exports.read = (name, otherwise) => (fs.existsSync(path.join(OUT, name)) ? JSON.parse(fs.readFileSync(path.join(OUT, name), 'utf8')) : otherwise);
 
+/* The shop does not count what an admin looks at, so the test shop is told which products this visitor has seen. */
+exports.haveLookedAt = async (context) => {
+    const visitor = (await context.cookies()).find(({ name }) => name === 'k_vid');
+    execFileSync(process.env.STUDIO_PHP || 'php', ['tests/Browser/theme-builder/shop.php', 'seen', decodeURIComponent(visitor.value)]);
+};
+
 /* Runs inside the page: what a shopper sees of one section, as a list of named facts that can be compared with another's. */
 exports.facts = (id) => {
     const section = document.querySelector(`[data-tb-section="${id}"]`);
     if (!section) return null;
     const LOOK = ['color', 'backgroundColor', 'backgroundImage', 'borderRadius', 'borderTopWidth', 'borderTopColor', 'borderTopStyle', 'boxShadow', 'opacity', 'fontSize', 'fontWeight', 'textAlign',
         'objectFit', 'objectPosition', 'filter', 'backdropFilter', 'display', 'justifyContent', 'alignItems', 'columnGap', 'rowGap', 'aspectRatio', 'letterSpacing', 'animationName', 'animationDuration', 'visibility'];
-    const plain = (text) => text.replace(/-?\d{4,}|-\d+/g, '#');
+    // The numbers in names tell two copies apart; a number that stands alone is a setting.
+    const plain = (text) => (/^-?[\d.]+$/.test(text) ? text : text.replace(/\d{6,}|-\d+/g, '#'));
     const home = section.getBoundingClientRect();
     const facts = {};
     [section, ...section.querySelectorAll('*')].forEach((node, place) => {

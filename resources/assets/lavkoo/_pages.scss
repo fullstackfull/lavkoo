@@ -84,7 +84,6 @@ body.lk .slider-thumb { border: 3px solid var(--lk-surface); background: var(--l
 
 // Conversations, tracking and the shops list
 body.lk {
-  .chat--sidebar-card, .chat_ib, .msg_history, .chat-card, .card.Chat { border: var(--lk-hairline); border-radius: var(--lk-r-card); background: var(--lk-surface); color: var(--lk-text); }
   .bg-section2, .others-store-card .info-item, .info-item { background: var(--lk-surface-alt) !important; color: var(--lk-text); }
   .other-store-logo { background: var(--lk-surface); }
   .others-store-card :is(h5, h6, small), .info-item :is(h5, h6, small) { color: var(--lk-text) !important; }
@@ -106,13 +105,14 @@ body.lk {
 
 body.lk .profile-aside-btn { color: var(--lk-on-primary); :is(i, svg, path) { color: inherit; fill: currentColor; } img { filter: none; } }
 html[data-lk-mode="dark"] body.lk .profile-aside-btn img { filter: invert(1); }
-body.lk .chatting-search-border { flex-wrap: nowrap; border: var(--lk-hairline); border-radius: var(--lk-r-input); background: var(--lk-surface) !important; input { flex: 1; min-width: 0; border: 0; background: none; } }
 body.lk .checkout-steps-custom {
   .step .step-circle { border-color: var(--lk-border-strong, var(--lk-border)) !important; background-color: var(--lk-surface) !important; color: transparent !important; box-shadow: none !important; }
   .step.completed .step-circle { border-color: var(--lk-primary) !important; background-color: var(--lk-primary) !important; color: var(--lk-on-primary) !important; i { color: inherit !important; } }
   .step.current .step-circle { border-color: var(--lk-primary) !important; }
 }
 body.lk .bootstrap-select {
+  &.form-control { padding: 0 !important; }
+  .filter-option { border: 0 !important; background: none !important; }
   > .dropdown-toggle, > .dropdown-toggle:hover, > .dropdown-toggle:focus { height: 100%; border: 0 !important; border-radius: inherit; background-color: var(--lk-surface) !important; color: var(--lk-text) !important; font-weight: 400 !important; box-shadow: none !important; }
   .dropdown-menu { border: var(--lk-hairline); background-color: var(--lk-surface) !important; color: var(--lk-text); }
   .dropdown-menu .dropdown-item { background: none; color: var(--lk-text) !important; &:hover, &.active, &.selected { background-color: color-mix(in srgb, var(--lk-primary) 12%, transparent) !important; } }
@@ -125,7 +125,7 @@ body.lk .payment-card .bg-primary-light:not(:has(h5, label, input, img)), body.l
 body.lk .iti__selected-flag, body.lk .iti__selected-country, body.lk .iti__flag-container { border-start-start-radius: calc(var(--lk-r-input) - 1px); border-end-start-radius: calc(var(--lk-r-input) - 1px); }
 
 /* The title of a page of the shop stands over whatever picture was uploaded for it, so it brings its own ground. */
-body.lk .business-pages-banner-section { border-radius: var(--lk-r-card); overflow: hidden; h1 { width: fit-content; max-width: 100%; margin-inline: auto; padding: 14px 26px; border-radius: var(--lk-r-card); background: var(--lk-surface); color: var(--lk-text) !important; } }
+body.lk .business-pages-banner-section { border-radius: var(--lk-r-glass); overflow: hidden; background-color: #053522; &:not([data-bg-img]) { background: #053522 url("../scene/dark-wide.webp") center / cover; h1 { padding: 0; background: none; color: #F7F4EA !important; font-size: clamp(1.7rem, 1.2rem + 1.8vw, 2.6rem) !important; } } h1 { width: fit-content; max-width: 100%; margin-inline: auto; padding: 14px 26px; border-radius: var(--lk-r-card); background: var(--lk-surface); color: var(--lk-text) !important; } }
 body.lk .__inline-60 .sidebar_heading h1 { color: var(--lk-text); }
 body.lk .__inline-60 { ul { padding: 0; } .col-lg-2:empty { display: none; } .col-lg-10 { flex: 0 0 100%; max-width: 100%; margin-top: 0 !important; > .container { padding: 0 !important; > .row { padding-top: 12px !important; } } } }
 body.lk .contact-us-page { background: none !important; h1.headerTitle { color: var(--lk-text) !important; } }
@@ -141,3 +141,135 @@ body.lk [role="link"].get-view-by-onclick { min-height: 24px; }
   body.lk .product-details-sticky { padding-block: 12px !important; }
   body.lk .product-details-sticky-bottom { gap: 8px !important; .media { flex-direction: row !important; align-items: baseline; justify-content: space-between; gap: 12px; } .media-body { flex: 1 1 0; min-width: 0; h6, .pro { margin-bottom: 0 !important; } } .product-bottom-section-price { font-size: 15px; } }
 }
+
+// Messages: one sheet with the people on one side and the conversation on the other. A phone shows one of the two at a time.
+body.lk .lk-chat {
+  --lk-chat-height: clamp(460px, 100dvh - 230px, 720px);
+  height: var(--lk-chat-height); margin: 0; overflow: hidden; border: var(--lk-hairline); border-radius: var(--lk-r-card); background: var(--lk-surface); color: var(--lk-text); box-shadow: var(--lk-shadow);
+  > .chatSel, > section { height: 100%; padding: 0; }
+  > .chatSel { border-inline-end: var(--lk-hairline); }
+  :is(.chat--sidebar-card, .Chat, .messaging, .inbox_msg, .mesgs) { display: flex; flex-direction: column; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none !important; box-shadow: none; }
+  .chat--sidebar-top { padding: 18px 18px 12px; }
+  .nav--tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; .nav-link { width: 100%; text-align: center; } }
+  .chatting-search-border { flex-wrap: nowrap; margin-top: 14px !important; padding-inline: 16px 6px; border: var(--lk-hairline); border-radius: 999px !important; background: var(--lk-bg) !important;
+    input.form-control { flex: 1; min-width: 0; min-height: 44px; margin: 0 !important; padding: 0; border: 0 !important; border-radius: 0; background: none !important; box-shadow: none !important; outline: 0; }
+    &:focus-within { outline: 2px solid var(--lk-primary); outline-offset: 1px; } }
+  .inbox_chat { flex: 1; height: auto; min-height: 0; padding: 4px 10px 12px; overflow-y: auto; overscroll-behavior: contain; }
+  .chat_list { margin-block: 2px; padding: 12px; border: 0; border-radius: var(--lk-r-inner, 16px); background: none; cursor: pointer; transition: background-color .2s;
+    h5 { color: var(--lk-text) !important; font-size: .94rem; }
+    :is(.date, .last-msg) { color: var(--lk-muted-text) !important; font-size: .78rem; opacity: 1; }
+    &:hover { background: var(--lk-surface-alt); }
+    &.active { background: var(--lk-on-tint) !important; } }
+  .chat_people { align-items: center; .chat_img { width: 48px; } img { width: 48px; } }
+  .msg-user { flex: none; padding: 14px 18px; border-bottom: var(--lk-hairline); color: var(--lk-text); img { width: 42px; height: 42px; } h5 { font-size: 1rem; } }
+  .msg_history { flex: 1; height: auto; min-height: 0; padding: 18px !important; border: 0; background: var(--lk-bg); overflow-y: auto; overscroll-behavior: contain; }
+  :is(.incoming_msg, .outgoing_msg) { margin: 5px 0; }
+  .received_msg, .received_withdraw_msg { width: auto; max-width: min(78%, 460px); }
+  .received_msg > .received_withdraw_msg { max-width: 100%; }
+  .send_msg { width: auto; max-width: min(78%, 460px); }
+  :is(.received_withdraw_msg, .send_msg) p { width: auto; margin: 0; padding: 11px 16px; border-radius: 20px; font-size: .92rem; font-weight: 400; line-height: 1.7; }
+  .received_withdraw_msg p { border: var(--lk-hairline); border-end-start-radius: 6px; background: var(--lk-surface) !important; color: var(--lk-text); }
+  .send_msg p { border-end-end-radius: 6px; background: var(--lk-primary) !important; color: var(--lk-on-primary) !important; }
+  .type_msg { flex: none; padding: 12px 14px; border-top: var(--lk-hairline); }
+  .input_msg_write form { align-items: flex-end !important; }
+  .input_msg_write form > div:first-of-type { align-self: flex-end !important; gap: 2px !important; margin-inline-end: 8px !important; padding: 0 !important;
+    > label { display: grid !important; place-items: center; width: 40px; height: 44px; color: var(--lk-muted-text) !important; :is(path, rect) { fill: currentColor; } &:hover { color: var(--lk-primary) !important; } } }
+  .input_msg_write form > .position-relative { align-items: flex-end; }
+  textarea.form-control { height: 46px !important; min-height: 46px; max-height: 120px; padding: 10px 18px !important; border: var(--lk-hairline); border-radius: 23px; background: var(--lk-bg); font-size: .92rem; resize: none; &::placeholder { white-space: nowrap; } @supports (field-sizing: content) { height: auto !important; field-sizing: content; } }
+  .overflow-x-auto:has(.image-array:empty):has(.file-array:empty) { padding: 0 !important; }
+  .aSend { flex: none; width: 46px; height: 46px; margin-inline-start: 8px !important; padding: 0 !important; svg { width: 46px; height: 46px; } rect { rx: 15.5px; } path { fill: var(--lk-on-primary); } }
+  .temporarily-closed-sticky-alert { position: static; padding: 10px 14px; }
+}
+body.lk .lk-chat__back { display: none; }
+@media (max-width: 991.98px) {
+  body.lk .lk-chat { --lk-chat-height: clamp(420px, 100dvh - 260px, 720px); display: block;
+    > :is(.chatSel, section) { max-width: 100%; border: 0; }
+    &.has-people:not(.is-reading) > section, &.is-reading > .chatSel, &:not(.has-people) > section { display: none; }
+    &:not(.has-people) { height: auto; > section { display: block; height: auto; padding: 24px; } > .chatSel { height: auto; } .inbox_chat { display: none; } }
+    .msg-user { padding-inline-start: 58px; }
+  }
+  body.lk .lk-chat__back { display: grid; place-items: center; position: absolute; z-index: 2; inset-block-start: 13px; inset-inline-start: 10px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--lk-surface-alt); color: var(--lk-text); }
+}
+body.lk .wallet-card-bg { right: auto; inset-inline-end: 12px; width: 46%; object-position: right bottom; }
+[dir="rtl"] body.lk .wallet-card-bg, body.lk[dir="rtl"] .wallet-card-bg { object-position: left bottom; }
+body.lk .__customer-sidebar > .border-bottom:last-child, body.lk .__customer-sidebar .border-bottom:not(:has(~ *)) { display: none; }
+@media (max-width: 991.98px) { body.lk:has(.lk-chat.is-reading) .floating-btn-grp { position: absolute; inset: 100px auto auto 66px; }  }
+body.lk .iti input.iti__tel-input { padding-right: 16px !important; }
+
+// ---- a forgotten password: the same sheet as coming in ---------------------------------------------------------------------------------------------------
+body.lk .lk-recover { padding: 28px 22px; h2 { margin: 0 0 10px !important; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem); } > p { color: var(--lk-muted-text); } .btn--primary { width: 100%; } }
+body.lk .lk-recover__steps { display: grid; gap: 14px; margin: 8px 0 0; padding: 0; list-style: none; counter-reset: step;
+  li { display: flex; align-items: center; gap: 12px; counter-increment: step; &::before { content: counter(step); flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--lk-surface-alt); color: var(--lk-text); font-weight: 700; } } }
+
+// ---- a seller who joins ----------------------------------------------------------------------------------------------------------------------------------
+@mixin forest { background: #053522 url("../scene/dark-wide.webp") center / cover no-repeat; color: #F7F4EA; :is(h1, h2, h3, p, a) { color: #F7F4EA; } }
+body.lk .lk-join { overflow: hidden; border: var(--lk-hairline); border-radius: var(--lk-r-glass); background: var(--lk-surface); box-shadow: var(--lk-shadow-2); > .row { margin: 0; } }
+body.lk .lk-join__side { @include forest; display: flex; flex-direction: column; gap: 10px; min-height: 240px; padding: clamp(26px, 3.4vw, 48px);
+  h1 { margin: 0; font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.5rem); line-height: 1.4; } a { font-weight: 700; text-decoration: underline; text-underline-offset: 5px; }
+  &::after { content: ""; width: 104px; height: 48px; margin-top: auto; background: url("../brand/lavkoo-monogram-ivory.svg") 0 50% / contain no-repeat; } }
+[dir="rtl"] body.lk .lk-join__side::after { background-position: 100% 50%; }
+body.lk .lk-join__picture { width: 100%; max-height: 240px; margin-top: 14px; border-radius: var(--lk-r-card); object-fit: contain; }
+body.lk .lk-join__form { padding: clamp(24px, 3.4vw, 48px) clamp(10px, 2vw, 28px); .proceed-to-next-btn { min-width: 190px; } }
+body.lk .lk-reasons { display: grid; gap: 30px; margin-block: var(--lk-section); h2 { margin: 0 0 12px; font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.5rem); } .lk-reasons__words { p { color: var(--lk-muted-text); } img { width: 100%; max-height: 320px; border-radius: var(--lk-r-card); object-fit: contain; } } }
+body.lk .lk-reasons__list { margin: 0; padding: 0; border-top: 1px solid var(--lk-border); list-style: none; li { padding: 24px 0; border-bottom: 1px solid var(--lk-border); } h3 { margin: 0 0 6px; font-size: 1.25rem; } p { margin: 0; color: var(--lk-muted-text); } }
+@media (min-width: 992px) { body.lk .lk-reasons { grid-template-columns: 5fr 7fr; gap: clamp(40px, 7vw, 110px); .lk-reasons__words { position: sticky; top: 120px; align-self: start; } } }
+body.lk .lk-begin { @include forest; padding: clamp(28px, 5vw, 68px); border-radius: var(--lk-r-glass); h2 { margin: 0 0 8px; font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.5rem); } }
+body.lk .lk-begin__steps { display: grid; gap: 26px; margin: 34px 0 0; padding: 0; list-style: none; counter-reset: step;
+  li { counter-increment: step; padding-top: 20px; border-top: 1px solid rgb(247 244 234 / .28); &::before { content: counter(step); display: block; margin-bottom: 10px; color: #C9A77E; font-size: 2.4rem; font-weight: 700; line-height: 1; } }
+  img { width: 72px; height: 72px; margin-bottom: 14px; border-radius: 18px; object-fit: contain; } h3 { margin: 0 0 6px; font-size: 1.25rem; } p { margin: 0; }
+  @media (min-width: 768px) { grid-template-columns: repeat(3, 1fr); } }
+body.lk .lk-pocket { display: flex; align-items: center; justify-content: space-between; gap: 30px; overflow: hidden; margin-block: var(--lk-section); padding: clamp(28px, 5vw, 64px); padding-bottom: 0; border: var(--lk-hairline); border-radius: var(--lk-r-glass); background: var(--lk-surface-alt); h2 { margin: 0 0 8px; } p { margin-bottom: 18px; } .lk-pocket__words { padding-bottom: clamp(28px, 5vw, 64px); } }
+body.lk .lk-pocket__picture { width: min(300px, 40%); object-fit: contain; }
+body.lk .lk-pocket__phone { flex: none; align-self: flex-end; width: min(230px, 34%); height: 250px; border: 9px solid #0B2E22; border-bottom: 0; border-radius: 36px 36px 0 0; background: url("../brand/lavkoo-monogram-ivory.svg") center 44% / 92px auto no-repeat, #053522 url("../scene/dark-tall.webp") center / cover; box-shadow: var(--lk-shadow-2); }
+html[data-lk-mode="dark"] body.lk .lk-pocket__phone { border-color: #F7F4EA33; }
+body.lk .lk-asked { .lk-asked__words { h2 { margin: 0 0 8px; } p { max-width: 62ch; color: var(--lk-muted-text); } .lk-asked__first { margin-bottom: 4px; color: var(--lk-text); font-weight: 700; } } @media (min-width: 992px) { .container { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(40px, 7vw, 110px); } } }
+body.lk #seller-registration .second-el { .card { border-radius: var(--lk-r-glass) !important; box-shadow: var(--lk-shadow-2); } .card-body { padding: clamp(20px, 4vw, 48px); }
+  .border.p-3 { border: 0 !important; border-radius: 0 !important; padding: 26px 0 0 !important; border-top: 1px solid var(--lk-border) !important; .border.p-3 { padding: 22px !important; border: 1px dashed var(--lk-border) !important; border-radius: var(--lk-r-card) !important; } } }
+@media (max-width: 767.98px) { body.lk .lk-pocket { flex-direction: column; align-items: stretch; .lk-pocket__words { padding-bottom: 0; } .lk-pocket__phone, .lk-pocket__picture { align-self: center; width: 190px; height: 190px; } } }
+
+// ---- asking for money back ---------------------------------------------------------------------------------------------------------------------------------
+body.lk .lk-refund__title { margin: 8px 0 22px; font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem); }
+body.lk .lk-refund { display: grid; gap: 18px;
+  > * { margin: 0; padding: clamp(18px, 2.4vw, 28px); border: var(--lk-hairline); border-radius: var(--lk-r-card); background: var(--lk-surface); box-shadow: var(--lk-shadow-1); }
+  @media (min-width: 1200px) { grid-template-columns: minmax(0, 1fr) 330px; align-items: start; .lk-refund__sum { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 100px; } } }
+body.lk .lk-refund__what { display: flex; align-items: center; gap: 18px; img { flex: none; border-radius: 20px; background: var(--lk-surface-alt); object-fit: cover; } h2 { margin: 0 0 6px; font-size: 1.15rem; } p { margin: 0; color: var(--lk-muted-text); font-size: 14px; } }
+body.lk .lk-refund__sum { div { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; } dt { color: var(--lk-muted-text); font-weight: 500; } dd { margin: 0; font-weight: 600; } div:last-child { margin-top: 8px; padding-top: 18px; border-top: 1px solid var(--lk-border); dt { color: var(--lk-text); font-weight: 700; } dd { font-size: 1.3rem; font-weight: 700; white-space: nowrap; } } }
+body.lk .lk-refund__form { textarea { min-height: 130px; } .btn { min-width: 190px; } .coba img { border-radius: 14px; } @media (max-width: 767.98px) { .btn { width: 100%; } } }
+body.lk .customer-profile-orders .bg-white:not(.lk-order__sum .bg-white) { background: var(--lk-surface) !important; border-radius: var(--lk-r-card); }
+body.lk .business-pages-banner-section + .card .for-padding { max-width: 78ch; margin-inline: auto; padding-block: clamp(8px, 3vw, 32px); line-height: 2; }
+body.lk .user-profile-container .bg-white, body.lk .bg-sm-white { border-radius: var(--lk-r-card) !important; background: var(--lk-surface) !important; }
+body.lk .document-upload-wrapper { border-radius: var(--lk-r-card); background: var(--lk-surface-alt); color: var(--lk-text); .textbox { background: none; } }
+
+// ---- the journal: one story in front, the rest beside and below -------------------------------------------------------------------------------------------
+body.lk .blog-root-container {
+  .blog-banner-container { @include forest; overflow: hidden; border-radius: var(--lk-r-glass) !important; text-align: start !important; .blog-banner-svg { display: none; } > .py-5 { padding: clamp(30px, 5vw, 64px) !important; } h1 { font-size: clamp(1.9rem, 1.3rem + 2vw, 3rem); } p { opacity: .86; } }
+  .d-sm-none h2 { font-size: 1.7rem; text-align: start !important; }
+  .blog-top-nav { gap: 8px !important; li a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px !important; border: var(--lk-hairline) !important; border-radius: 999px !important; background: var(--lk-surface); color: var(--lk-text); span { color: inherit !important; opacity: 1; } } li.active a { background: var(--lk-primary) !important; color: var(--lk-on-primary); } }
+  #search-form { .input-group-overlay { position: relative; } .form-control { height: 46px; padding-inline: 18px 48px; border-radius: 999px; } .input-group-append-overlay { position: absolute; inset-block: 0; inset-inline: auto 4px; z-index: 3; width: 44px; height: 46px; } .input-group-text { justify-content: center; padding: 0 !important; border: 0; background: none; color: var(--lk-text); } }
+  .blog-card { overflow: hidden; border: var(--lk-hairline) !important; border-radius: var(--lk-r-card) !important; background: var(--lk-surface); box-shadow: none; transition: box-shadow var(--lk-swift) var(--lk-ease), transform var(--lk-swift) var(--lk-ease); .blog-card_image { overflow: hidden; background: var(--lk-surface-alt); img { width: 100%; max-height: none; aspect-ratio: 16 / 10; object-fit: cover; } } > .p-3 { flex: 1; padding: 20px !important; } .pb-3 { margin-top: auto; padding: 0 !important; } h3 a { line-height: 1.6; } a.border { border-color: var(--lk-border) !important; } }
+  @media (hover: hover) { .blog-card:hover { box-shadow: var(--lk-shadow-2); transform: translateY(-3px); } }
+  @media (min-width: 992px) { .col-lg-8 .col-lg-12 > .blog-card { flex-direction: row; .blog-card_image { flex: 0 0 56%; img { height: 100%; min-height: 320px; } } > .p-3 { justify-content: center; padding: clamp(24px, 3vw, 44px) !important; h3 a { font-size: clamp(1.4rem, 1rem + 1.2vw, 2rem) !important; } .pb-3 { margin-top: 12px; } } } }
+  .recent-post { padding: 12px 0; img { border-radius: 14px !important; background: var(--lk-surface-alt); } & + .recent-post { border-top: 1px solid var(--lk-border); } }
+  .card:has(> .card-body .recent-post) { border: var(--lk-hairline); border-radius: var(--lk-r-card); box-shadow: none; .card-body { padding: 22px !important; } }
+}
+body.lk .badge.badge-info.rounded { border-radius: 999px !important; background: var(--lk-surface-alt); color: var(--lk-text); }
+body.lk .article-nav-wrapper { border: var(--lk-hairline) !important; border-radius: var(--lk-r-card) !important; background: var(--lk-surface); }
+body.lk h1.fs-24:has(+ .lh-1 .border-inline-end) { font-size: clamp(1.7rem, 1.1rem + 2vw, 2.8rem) !important; line-height: 1.45; }
+body.lk .scrollspy-blog-details { font-size: 1.05rem !important; line-height: 2; > img { height: auto; border-radius: var(--lk-r-glass) !important; object-fit: cover; background: var(--lk-surface-alt); } :is(h1, h2, h3, h4, h5, h6, p, span, li) { --title-color: var(--lk-text); } h2 { font-size: 1.5rem !important; } h3 { font-size: 1.25rem !important; } }
+body.lk .blog-card_footer { position: static; width: auto; padding: 0; }
+body.lk .blog-root-container #search-form .form-control { border-radius: 999px !important; }
+
+/* What came of asking for money back, in its window. */
+body.lk #refund_details_field {
+  display: grid; gap: 14px;
+  > .border { overflow: hidden; border: 0 !important; border-radius: var(--lk-r-card) !important; background: var(--lk-surface-alt) !important; }
+  .fs-12 { font-size: .9375rem !important; }
+  .border-top { border-color: var(--lk-border) !important; }
+  p { margin: 0; }
+}
+body.lk .bg-aliceblue { background-color: var(--lk-surface-alt) !important; }
+
+/* Fetching a bought file with the number of its order. */
+body.lk form[action*="digital-product-download-pos"] { padding: 0 !important; border: 0 !important; }
+body.lk .__account-address .card { overflow: hidden; }
+body.lk .donate-now li :is(label, input) { border-radius: 12px !important; }

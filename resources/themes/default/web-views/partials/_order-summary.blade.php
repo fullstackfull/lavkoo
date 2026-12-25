@@ -83,7 +83,7 @@
             <div class="d-flex justify-content-between">
                 <span class="cart_title">{{ translate('discount_on_product') }}</span>
                 <span class="cart_value">
-                    - {{ webCurrencyConverter(amount: $totalDiscountOnProduct) }}
+                    <bdi dir="ltr">- {{ webCurrencyConverter(amount: $totalDiscountOnProduct) }}</bdi>
                 </span>
             </div>
             @if($systemTaxConfig['SystemTaxVat']['is_active'] && !$systemTaxConfig['is_included'])
@@ -113,7 +113,7 @@
                 <div class="d-flex justify-content-between">
                     <span class="cart_title">{{ translate('referral_discount') }}</span>
                     <span class="cart_value">
-                        - {{ webCurrencyConverter(amount: $referralAmount) }}
+                        <bdi dir="ltr">- {{ webCurrencyConverter(amount: $referralAmount) }}</bdi>
                     </span>
                 </div>
             @endif
@@ -126,7 +126,7 @@
                     <div class="d-flex justify-content-between">
                         <span class="cart_title">{{ translate('coupon_discount') }}</span>
                         <span class="cart_value">
-                            - {{ webCurrencyConverter(amount: $couponDiscount) }}
+                            <bdi dir="ltr">- {{ webCurrencyConverter(amount: $couponDiscount) }}</bdi>
                         </span>
                     </div>
 
@@ -140,7 +140,7 @@
                                 <div>
                                     {{ session('coupon_code') }}
                                     <span class="text-primary small">(
-                                        -{{ webCurrencyConverter(amount: $couponDiscount) }}
+                                        <bdi dir="ltr">-{{ webCurrencyConverter(amount: $couponDiscount) }}</bdi>
                                         )</span>
                                 </div>
                                 <div class="bg-transparent text-danger cursor-pointer px-2 get-view-by-onclick"

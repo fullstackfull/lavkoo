@@ -5,6 +5,7 @@ return [
     'app' => ['version' => 1, 'engine' => 2],
     'preview' => 'split', 'label' => 'featured_product', 'pages' => ['home'], 'hint' => 'one_product_with_room_to_be_looked_at',
     'needs' => ['products' => 'product_id'],
+    'without' => ['motion_stagger'],
     'schema' => [
         'product_id' => ['type' => 'resource', 'label' => 'choose_product', 'default' => null, 'resource' => 'product'],
         'eyebrow' => ['type' => 'text', 'label' => 'eyebrow', 'default' => ''],

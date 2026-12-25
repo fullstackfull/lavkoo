@@ -238,6 +238,13 @@
         });
     }
 
+    /** An address the page gave may carry a question of its own already, such as the market. */
+    function withQuery(address, asked) {
+        var url = new URL(address, location.href);
+        Object.keys(asked).forEach(function (name) { url.searchParams.set(name, asked[name]); });
+        return url.toString();
+    }
+
     function getJson(url) {
         return fetch(url, {headers: {'X-Requested-With': 'XMLHttpRequest'}}).then(function (r) { return r.json(); });
     }
@@ -619,11 +626,7 @@
     function searchResources(resource, term, results, onPick) {
         if (!resource) { results.hidden = true; return; }
 
-        fetch(root.dataset.urlResources
-                + '?resource=' + encodeURIComponent(resource)
-                + '&channel=' + encodeURIComponent(root.dataset.channel || '')
-                + '&q=' + encodeURIComponent(term || ''),
-              {headers: {'X-Requested-With': 'XMLHttpRequest'}})
+        fetch(withQuery(root.dataset.urlResources, {resource: resource, channel: root.dataset.channel || '', q: term || ''}), {headers: {'X-Requested-With': 'XMLHttpRequest'}})
             .then(function (response) { return response.json(); })
             .then(function (body) {
                 results.innerHTML = '';
@@ -839,6 +842,7 @@
         }
         function writeIds(list) {
             hidden.value = list.join(',');
+            hidden.dispatchEvent(new Event('change', {bubbles: true}));
             scheduleAutosave();
         }
 
@@ -872,10 +876,7 @@
         // Names for what is already saved, so the inspector never shows bare ids.
         function refreshChips() {
             if (!ids().length) return paintChips({});
-            var url = root.dataset.urlResourceLabels
-                + '?resource=' + encodeURIComponent(resourceName())
-                + '&ids=' + encodeURIComponent(ids().join(','));
-            fetch(url, {headers: {'X-Requested-With': 'XMLHttpRequest'}})
+            fetch(withQuery(root.dataset.urlResourceLabels, {resource: resourceName(), ids: ids().join(',')}), {headers: {'X-Requested-With': 'XMLHttpRequest'}})
                 .then(function (response) { return response.json(); })
                 .then(function (body) {
                     var labels = {};
@@ -1201,7 +1202,7 @@
         if (!host.dataset.dependencyBound) {
             host.dataset.dependencyBound = '1';
             host.addEventListener('change', function () { applyDependencies(host); });
-            host.addEventListener('tb:picture', function () { showFocalPictures(host, host.focalSchema || {}); });
+            host.addEventListener('tb:picture', function () { showFocalPictures(host, host.focalSchema || {}); applyDependencies(host); });
         }
     }
 
@@ -1209,7 +1210,8 @@
     function valueOf(host, key) {
         var element = host.querySelector('[data-key="' + key + '"]');
         if (element) return element.type === 'checkbox' ? element.checked : element.value;
-        return (state.blockId ? state.blockSettings : state.settings)[key];
+        var held = (state.blockId ? state.blockSettings : state.settings)[key];
+        return held === null || held === undefined ? '' : held;
     }
 
     /** Says that a setting is this section's own and not what the component starts with, and takes it back to that. */
@@ -1414,6 +1416,7 @@
             row.className = 'tb-block' + (block.is_visible ? '' : ' is-hidden');
             row.draggable = editable;
             row.dataset.id = block.id;
+            row.dataset.type = block.type;
             row.tabIndex = 0;
             row.setAttribute('role', 'button');
             row.setAttribute('aria-label', block.label);
@@ -1496,6 +1499,7 @@
             state.accepts.forEach(function (type) {
                 var button = document.createElement('button');
                 button.type = 'button';
+                button.dataset.adds = type;
                 button.textContent = '+ ' + (state.blockLabels[type] || type);
                 button.addEventListener('click', function () { addBlock(type); });
                 adders.appendChild(button);
@@ -1609,7 +1613,7 @@
 
     function openBlock(blockId) {
         flushAutosave();
-        saving.then(function () { return getJson(root.dataset.urlBlockSchema + '?block_id=' + encodeURIComponent(blockId)); }).then(function (data) {
+        saving.then(function () { return getJson(withQuery(root.dataset.urlBlockSchema, {block_id: blockId})); }).then(function (data) {
             if (!data || data.status !== 'success') return;
             state.blockId = blockId;
             state.blockType = data.type;
@@ -1635,11 +1639,7 @@
     }
 
     function loadSection(sectionId, sectionType, scrollPreview) {
-        var url = root.dataset.urlSchema
-            + '?type=' + encodeURIComponent(sectionType)
-            + '&section_id=' + encodeURIComponent(sectionId);
-
-        return getJson(url).then(function (data) {
+        return getJson(withQuery(root.dataset.urlSchema, {type: sectionType, section_id: sectionId})).then(function (data) {
             if (!data || data.status !== 'success') return;
             state.component = data.component || null;
             state.sectionId = sectionId;

@@ -1,0 +1,47 @@
+# The acceptance run of the theme builder
+
+Goes over every component and every setting of Theme Studio in a real browser, and writes [`docs/theme-v2/BUILDER_ACCEPTANCE.md`](../../../docs/theme-v2/BUILDER_ACCEPTANCE.md) from what it saw.
+A component or a setting that is added to `app/Services/Theme/Components/definitions` is covered by the next run without a change here.
+
+**Only for an isolated test shop.** The scripts refuse any address but this machine, `shop.php` and `seed.php` refuse a database whose name does not say that it is a test. They create themes, publish and restore.
+
+## What it needs
+
+- the application on `http://127.0.0.1:8330` (or `STUDIO_URL`), with a test database whose migrations have run;
+- the environment of that application in the shell, since `shop.php` and `seed.php` talk to the same database;
+- Node with Playwright and its Chromium, PHP with GD and WebP;
+- an admin who may work on the themes: `STUDIO_EMAIL`, `STUDIO_PASSWORD` (the defaults are the ones of the test seed);
+- `STUDIO_OUT` for the results (default `storage/app/acceptance`, which git ignores).
+
+## The run
+
+From the root of the repository:
+
+```bash
+php tests/Browser/theme-builder/seed.php
+php tests/Browser/theme-builder/schema.php VERSION > "$STUDIO_OUT/schema.json"      # any draft of the Saudi shop, for the look the samples wear
+
+for pass in desktop tablet mobile dark app motion arrangements; do node tests/Browser/theme-builder/effects.js $pass; done
+node tests/Browser/theme-builder/journey.js
+node tests/Browser/theme-builder/journey.js publish
+node tests/Browser/theme-builder/edges.js
+node tests/Browser/theme-builder/report.js
+```
+
+Each script goes on where it stopped. To look at a component again, delete its result or name it: `journey.js faq,usp_strip`, `effects.js motion faq`.
+On four cores the journey takes about a minute for each component and a pass between ten and thirty minutes.
+
+| File | What it does |
+| --- | --- |
+| `schema.php` | writes down every component, its settings and its cards as the application itself describes them |
+| `effects.js` | draws a component with and without each value of each setting, and compares what a shopper sees |
+| `context.json` | what must be chosen first for a setting to have something to act on, where its own `depends_on` does not say it |
+| `journey.js` | adds a component by hand of the mouse and keyboard, changes everything, saves, reopens, copies, moves, hides, deletes, undoes, looks at it in every size, language, palette and surface; then publishes and restores |
+| `edges.js` | values outside their bounds, bad addresses, a second window, no network, leaving in the middle, files that are no pictures and very large ones |
+| `report.js`, `proofs.json`, `not-looked-at.md` | the document, the PHPUnit tests it leans on (each name is checked to exist), and what nobody looked at |
+| `pictures.js`, `pictures.php` | the small pictures of the components in the library of the studio |
+
+## How "does something" is judged
+
+What is compared is the markup, the computed look, the sizes, the words, the pictures, the links and the behaviour written on the elements; for motion, the animations as the browser is told to play them.
+Every state something is compared with is drawn twice, and whatever differs between those two is noise. A setting works when at least one of its values changes something. Single values that change nothing are listed by name.

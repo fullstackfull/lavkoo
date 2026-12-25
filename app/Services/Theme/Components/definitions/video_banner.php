@@ -7,6 +7,7 @@ return [
     'app' => ['version' => 1, 'engine' => 2],
     'preview' => 'hero', 'label' => 'video_banner', 'pages' => ['home'], 'hint' => 'a_film_across_the_page_with_words_over_it',
     'needs' => ['settings' => ['video', 'image']],
+    'without' => ['motion_stagger'],
     'schema' => [
         'video' => ['type' => 'video', 'label' => 'video_file', 'default' => null, 'hint' => 'an_mp4_or_webm_file_without_sound_a_few_megabytes_at_most'],
         'image' => ['label' => 'still_picture', 'hint' => 'shown_while_the_film_loads_and_to_those_who_asked_for_less_movement'] + SharedFields::PICTURE,

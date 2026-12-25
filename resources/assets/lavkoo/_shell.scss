@@ -126,6 +126,10 @@ body.lk[data-lk-mobile-nav="docked"] .lk-dock { inset: auto 0 0; height: calc(60
   body.lk { padding-bottom: calc(var(--lk-bars, 74px) + 14px); &:has(.k-foot) { padding-bottom: 0; } }
   body.lk .k-foot { padding-bottom: calc(var(--lk-bars, 74px) + 14px) !important; }
   body.lk .floating-btn-grp { bottom: calc(var(--lk-bars, 74px) + 14px); gap: 12px; pointer-events: none; > * { pointer-events: auto; } }
+  // The one thing a page of the account asks for (update, convert, new ticket, order again) lies above the bar, not under it.
+  body.lk :is(.bottom-sticky_ele, .bottom-sticky4) { inset-inline: 12px; bottom: calc(var(--lk-bars, 74px) + 8px); width: auto; padding: 0 !important; border: 0; background: none !important; box-shadow: none !important; .btn { min-height: 52px; } }
+  body.lk .bottom-sticky4 { width: auto !important; margin-inline: 12px; }
+  body.lk:has(.bottom-sticky_ele:not(.stick), .bottom-sticky4:not(.stick)) .floating-btn-grp { bottom: calc(var(--lk-bars, 74px) + 74px); }
   body.lk .floating-btn-grp.lk-in-page { position: static; margin: 20px 0 -12px; .btn-scroll-top { display: none; } }
   body.lk .floating-btn-grp { transition: opacity .2s; &.lk-aside { opacity: 0; visibility: hidden; } }
   html:not(.lk-returning) body.lk .floating-btn-grp .btn-scroll-top { opacity: 0; visibility: hidden; }

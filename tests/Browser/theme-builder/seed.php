@@ -58,6 +58,12 @@ if (Schema::hasTable('analytics_daily')) {
     foreach (['serum' => 30, 'cream' => 20, 'perfume' => 12] as $term => $searches) {
         $put('analytics_daily', ['dimension' => 'search_term', 'dimension_key' => $term, 'date' => $now->toDateString()], ['events' => $searches, 'day' => $now->toDateString()]);
     }
+    foreach ([20, 40, 90, 200] as $daysAgo) {
+        $day = $now->copy()->subDays($daysAgo)->toDateString();
+        foreach (range(1, 4) as $number) {
+            $put('analytics_daily', ['dimension' => 'search_term', 'dimension_key' => "term {$daysAgo} {$number}", 'date' => $day], ['events' => 9 - $number, 'day' => $day]);
+        }
+    }
 }
 $put('product_collections', ['slug' => 'test-collection'], ['name' => 'Test collection', 'status' => 1, 'rules' => json_encode([]), 'sort_by' => 'newest']);
 
@@ -72,4 +78,29 @@ if ($ofTheVendor === 0) {
         DB::table('products')->insert(array_diff_key(['added_by' => 'seller', 'user_id' => $vendor, 'slug' => $row['slug'] . '-of-a-vendor', 'code' => $row['code'] . 'V'] + $row, ['id' => 0]));
     }
 }
+// More than one of each, so that choosing another and showing more or fewer can be seen.
+$deal = $put('flash_deals', ['title' => 'Second test flash deal'], ['status' => 1, 'featured' => 0, 'deal_type' => 'flash_deal', 'slug' => 'second-flash-deal', 'start_date' => $now->copy()->subDay(), 'end_date' => $now->copy()->addDays(5)]);
+$put('flash_deal_products', ['flash_deal_id' => $deal, 'product_id' => $products[4]], ['discount' => 5, 'discount_type' => 'percent']);
+foreach (range(2, 7) as $number) {
+    $coupon = (array) DB::table('coupons')->where('code', 'TESTONLY')->first();
+    $put('coupons', ['code' => "TESTONLY{$number}"], ['title' => "Test coupon {$number}", 'discount' => $number * 2] + array_diff_key($coupon, ['id' => 0, 'code' => 0]));
+}
+foreach ($products as $position => $product) {
+    foreach ($position < 3 ? [1, 3, 5] : [1, 3, 4] as $rating) {
+        $put('reviews', ['product_id' => $product, 'customer_id' => $customer, 'comment' => "A test review of {$rating}, written for a test shop, number {$position}"], ['status' => 1, 'rating' => $rating, 'added_by' => 'customer']);
+    }
+}
+$put('product_collections', ['slug' => 'second-test-collection'], ['name' => 'Second test collection', 'status' => 1, 'rules' => json_encode([['field' => 'category', 'operator' => 'in', 'value' => [(int) DB::table('products')->min('category_id')]]]), 'sort_by' => 'price_desc']);
+$category = (int) DB::table('categories')->where('position', 0)->orderBy('id')->value('id');
+$put('banners', ['banner_type' => 'Category Banner', 'resource_id' => $category], ['resource_type' => 'category', 'published' => 1, 'theme' => 'default', 'photo' => DB::table('banners')->whereNotNull('photo')->value('photo'), 'title' => 'Test category', 'url' => '/products']);
+$seller = (array) DB::table('sellers')->orderBy('id')->first();
+$store = (array) DB::table('shops')->where('seller_id', $seller['id'])->first();
+foreach (range(2, 9) as $number) {
+    $owner = $put('sellers', ['email' => "seller{$number}@example.test"], array_diff_key($seller, ['id' => 0, 'email' => 0]));
+    $put('shops', ['slug' => "test-vendor-{$number}"], ['seller_id' => $owner, 'name' => "Test Vendor {$number}"] + array_diff_key($store, ['id' => 0, 'slug' => 0]));
+    $row = (array) DB::table('products')->find($products[$number % count($products)]);
+    $put('products', ['code' => "V{$number}" . $row['code']], ['added_by' => 'seller', 'user_id' => $owner, 'slug' => "{$row['slug']}-of-vendor-{$number}"] + array_diff_key($row, ['id' => 0, 'code' => 0]));
+}
+// What is made here is sold in the market the test shop opens in, as every product a merchant adds is.
+DB::table('products')->whereNull('storefront_country')->update(['storefront_country' => 'SA']);
 echo 'ready: ' . DB::getDatabaseName() . PHP_EOL;

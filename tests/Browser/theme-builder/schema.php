@@ -31,6 +31,7 @@ echo json_encode([
         'cards' => $registry->blockTypesFor($key),
     ], $registry->types(), array_keys($registry->types())),
     'cards' => array_map(static fn (string $kind): array => $registry->blockSchemaFor($kind), array_combine(array_keys($registry->blockTypes()), array_keys($registry->blockTypes()))),
+    'products' => DB::table('products')->where('status', 1)->orderBy('id')->limit(8)->pluck('slug')->all(),
     'rows' => [
         'product' => $rows('products', ['status' => 1]), 'category' => $rows('categories', ['position' => 0]), 'brand' => $rows('brands', ['status' => 1]),
         'shop' => $rows('shops'), 'flash_deal' => $rows('flash_deals', ['deal_type' => 'flash_deal']), 'product_collection' => $rows('product_collections'),

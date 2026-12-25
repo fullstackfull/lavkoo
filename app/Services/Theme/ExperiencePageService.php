@@ -4,6 +4,7 @@ namespace App\Services\Theme;
 
 use App\Models\ExperiencePage;
 use App\Models\Theme;
+use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
 use App\Services\AuditLogger;
 use Illuminate\Support\Collection;
@@ -261,6 +262,7 @@ class ExperiencePageService
         $slug = $page->slug;
         $themeId = $page->theme_id;
 
+        ThemeBlock::whereIn('theme_section_id', ThemeSection::where('experience_page_id', $page->id)->select('id'))->delete();
         ThemeSection::where('experience_page_id', $page->id)->delete();
         $page->delete();
 

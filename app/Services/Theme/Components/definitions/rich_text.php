@@ -7,6 +7,7 @@ return [
     'app' => ['version' => 1, 'engine' => 2],
     'preview' => 'text', 'label' => 'rich_text', 'pages' => ['home'], 'hint' => 'headings_paragraphs_lists_and_links',
     'needs' => ['settings' => ['content']],
+    'without' => ['motion_stagger'],
     'schema' => [
         'content' => ['type' => 'richtext', 'label' => 'content', 'default' => ''],
         'text_columns' => ['type' => 'select', 'label' => 'text_columns', 'default' => 'one', 'options' => ['one', 'two']],

@@ -9,10 +9,12 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\Review;
 use App\Models\SocialMedia;
 use App\Services\Storefront\OrderStorefront;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontResolver;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
@@ -292,7 +294,7 @@ class SectionDataResolver
                 ->where(fn ($query) => $query
                     ->where('author_type', 'admin')
                     ->orWhereHas('seller', fn ($seller) => $seller->where('status', 'approved')))
-                ->when($ids !== [], fn ($query) => $query->whereIn('id', $ids))
+                ->when($ids !== [], fn ($query) => $query->whereIn('id', $ids), fn ($query) => $query->orderByDesc($this->averageRatingOfAShop()))
                 ->with(['seller' => fn ($query) => $query->withCount('orders')
                     ->with(['product.reviews' => fn ($reviews) => $reviews->active()])])
                 ->take($ids !== [] ? count($ids) : $this->bounded($limit, 24))
@@ -303,6 +305,14 @@ class SectionDataResolver
                 ? $shops->sortBy(fn ($shop) => array_search($shop->id, $ids, true))->values()
                 : $shops->sortByDesc('average_rating')->values();
         });
+    }
+
+    /** What the reviews of a shop's own products give it, for a query over shops: the best are found before the section's few places are given away. */
+    private function averageRatingOfAShop(): Builder
+    {
+        return Review::active()->selectRaw('avg(rating)')->whereHas('product', fn ($product) => $product->where(fn ($own) => $own
+            ->where(fn ($inHouse) => $inHouse->where('added_by', 'admin')->where('shops.author_type', 'admin'))
+            ->orWhere(fn ($sold) => $sold->where('added_by', 'seller')->where('shops.author_type', '!=', 'admin')->whereColumn('user_id', 'shops.seller_id'))));
     }
 
     /**
@@ -347,7 +357,7 @@ class SectionDataResolver
         $shop->products_count = $this->shopProducts($shop, 24)->count();
 
         if ($shop->author_type === 'admin' || !$shop->seller) {
-            $reviews = \App\Models\Review::active()
+            $reviews = Review::active()
                 ->whereIn('product_id', Product::active()->where('added_by', 'admin')->pluck('id'));
             $shop->average_rating = $reviews->avg('rating') ?? 0;
             $shop->review_count = $reviews->count();

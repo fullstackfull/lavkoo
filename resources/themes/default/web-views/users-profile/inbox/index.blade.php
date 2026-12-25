@@ -22,7 +22,7 @@
                             </svg>
                         </button>
                     </div>
-                    <div class="row no-gutters">
+                    <div class="row no-gutters lk-chat {{ isset($allChattingUsers) && count($allChattingUsers) > 0 ? 'has-people' : '' }}">
                         <div class="col-lg-4 chatSel">
                             <div class="chat--sidebar-card h-100">
                                 <div class="chat--sidebar-top">
@@ -117,6 +117,9 @@
                                     <div class="messaging ">
                                         <div class="inbox_msg position-relative">
                                             <div class="mesgs">
+                                                <button class="lk-chat__back" type="button" aria-label="{{ translate('back') }}">
+                                                    <i class="lk-i lk-i-left" aria-hidden="true"></i>
+                                                </button>
                                                 <a class="msg-user cursor-default" href="javascript:">
                                                     @if($userType == 'admin')
                                                         <img alt="" class="img profile-image"

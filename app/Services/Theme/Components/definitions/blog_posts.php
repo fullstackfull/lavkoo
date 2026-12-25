@@ -11,7 +11,7 @@ return [
         'style'    => ['type' => 'select', 'label' => 'display_style', 'default' => 'cards',
                        'options' => ['cards', 'list', 'featured']],
         'limit'    => ['type' => 'number', 'label' => 'max_items', 'default' => 3, 'min' => 1, 'max' => 12],
-        'columns'  => ['type' => 'number', 'label' => 'columns', 'default' => 3, 'min' => 1, 'max' => 8, 'responsive' => true],
+        'columns'  => ['type' => 'number', 'label' => 'columns', 'default' => 3, 'min' => 1, 'max' => 8, 'responsive' => true, 'depends_on' => ['style' => ['cards']]],
         'view_all' => ['type' => 'boolean','label' => 'view_all_button', 'default' => true],
     ],
 ];

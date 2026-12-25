@@ -2517,7 +2517,7 @@ return [
 	'grid' => 'Grid',
 	'in_builder' => 'In builder',
 	'back_to_theme_management' => 'رجوع إلى تصميم المتجر',
-	'Footer' => 'Footer',
+	'Footer' => 'التذييل',
 	'manage_pages' => 'Manage pages',
 	'website' => 'Website',
 	'refresh_preview' => 'Refresh preview',
@@ -4001,4 +4001,5 @@ return [
 	'orders_list_failed' => 'الطلبات التي تعذّر توصيلها',
 	'orders_list_canceled' => 'الطلبات الملغاة',
 	'skip_to_the_page' => 'انتقل إلى محتوى الصفحة',
+	'for_cards_with_more_than_one_picture' => 'للبطاقات التي فيها أكثر من صورة',
 ];

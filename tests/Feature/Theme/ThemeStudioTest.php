@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Theme;
 
+use App\Http\Controllers\Admin\Settings\ThemeBuilderController;
 use App\Http\Middleware\ActivationCheckMiddleware;
 use App\Http\Middleware\ApplySeoRedirects;
 use App\Http\Middleware\DetectMobile;
@@ -116,6 +117,15 @@ class ThemeStudioTest extends TestCase
 
         $this->assertLook(['glass' => ['blur' => 9]], $this->drafts['SA']);
         $this->assertSame($before, $this->published['SA']->fresh()->getRawOriginal());
+    }
+
+    public function test_the_first_opening_of_a_theme_shows_the_page_that_was_asked_for(): void
+    {
+        DB::table('experience_pages')->delete();
+        $request = Request::create(uri: '/admin/theme/builder', parameters: ['version' => $this->drafts['SA']->id, 'page' => 'header']);
+        $request->setLaravelSession($this->app['session.store']);
+
+        $this->assertSame('header', app(ThemeBuilderController::class)->index(request: $request)->getData()['page']);
     }
 
     public function test_a_value_the_contract_does_not_know_is_refused_by_name_and_nothing_is_saved(): void
@@ -345,6 +355,23 @@ class ThemeStudioTest extends TestCase
         $this->assertNull(ThemeSection::query()->find($copy->id));
     }
 
+    /** The table of cards holds no cascade in an installation older than the migrations, so a section takes its own cards with it and finds them again. */
+    public function test_a_deleted_section_takes_its_cards_with_it_and_comes_back_with_them(): void
+    {
+        $faq = ThemeSection::query()->create(['theme_version_id' => $this->drafts['SA']->id, 'page' => 'home', 'type' => 'faq', 'sort_order' => 2, 'settings' => []]);
+        $card = ThemeBlock::query()->create(['theme_section_id' => $faq->id, 'type' => 'qa', 'sort_order' => 1, 'settings' => ['question' => 'When?']]);
+
+        $this->postJson('/admin/theme/builder/section/delete', ['section_id' => $faq->id])->assertOk();
+        $this->assertNull(ThemeBlock::query()->find($card->id));
+
+        // What an older deletion left behind is no reason to refuse the undo.
+        ThemeBlock::query()->insert(['id' => $card->id, 'theme_section_id' => $faq->id, 'type' => 'qa', 'sort_order' => 9]);
+        $this->goBackOrForth('undo', 'SA')->assertOk()->assertJsonPath('sections_changed', true);
+
+        $this->assertNotNull(ThemeSection::query()->find($faq->id));
+        $this->assertSame([1, ['question' => 'When?']], [$card->fresh()->sort_order, $card->fresh()->settings]);
+    }
+
     /** There is one theme in a market, so a design brought to it from another market or from a file is a draft of that theme and never a second one. */
     public function test_a_design_brought_to_a_market_becomes_a_draft_of_the_theme_it_has(): void
     {
@@ -413,6 +440,35 @@ class ThemeStudioTest extends TestCase
 
         session()->forget(StorefrontThemeRenderer::PREVIEW_SESSION_KEY);
         $this->assertSame(['spacer'], $drawn([StorefrontThemeRenderer::PREVIEW_SURFACE_KEY => 'customer_app']));
+    }
+
+    public function test_two_windows_on_two_versions_each_show_their_own_and_a_version_never_opened_is_not_shown(): void
+    {
+        $other = app(ThemeManager::class)->createDraftFrom($this->published['SA']);
+        $unopened = app(ThemeManager::class)->createDraftFrom($this->published['SA']);
+        foreach ([[$other, 'newsletter'], [$unopened, 'faq']] as [$version, $type]) {
+            ThemeSection::query()->create(['theme_version_id' => $version->id, 'page' => 'home', 'type' => $type, 'sort_order' => 5, 'settings' => []]);
+        }
+        $open = function (ThemeVersion $version): string {
+            $request = Request::create(uri: '/admin/theme/builder', parameters: ['version' => $version->id]);
+            $request->setLaravelSession($this->app['session.store']);
+
+            return app(ThemeBuilderController::class)->index(request: $request)->getData()['previewUrl'];
+        };
+        $drawnAt = function (string $address): array {
+            $this->app->instance('request', Request::create($address));
+            Facade::clearResolvedInstance('request');
+
+            return collect(app(StorefrontThemeRenderer::class)->sectionsFor('home'))->pluck('type')->sort()->values()->all();
+        };
+        [$first, $second] = [$open($this->drafts['SA']), $open($other)];
+
+        $this->assertSame(['spacer'], $drawnAt($first));
+        $this->assertSame(['newsletter', 'spacer'], $drawnAt($second));
+        $this->assertSame(['newsletter', 'spacer'], $drawnAt('/?' . StorefrontThemeRenderer::PREVIEW_VERSION_KEY . '=' . $unopened->id));
+
+        app(ThemeBuilderController::class)->stopPreview();
+        $this->assertSame(['spacer'], $drawnAt($second));
     }
 
     private function saveLook(string $market, array $look, string $part = ''): TestResponse

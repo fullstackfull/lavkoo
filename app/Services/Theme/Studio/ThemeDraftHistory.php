@@ -192,7 +192,7 @@ final class ThemeDraftHistory
 
         foreach ($wanted as $row) {
             if (!isset($present[$row['id']])) {
-                DB::table($table)->insert($row);
+                DB::table($table)->updateOrInsert(['id' => $row['id']], $row);
             } elseif ($present[$row['id']] !== $row) {
                 DB::table($table)->where('id', $row['id'])->update($row);
             }

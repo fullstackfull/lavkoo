@@ -44,7 +44,7 @@
         corner.classList.add("lk-in-page");
     }
     /* On a phone the page fills the screen, so once it comes to rest the buttons show only where they lie on nothing that is read or pressed. */
-    const read = "a, button, input, select, textarea, label, p, li, td, h1, h2, h3, h4, h5, h6, [class*='price']";
+    const read = "dd, dt, a, button, input, select, textarea, label, p, li, td, h1, h2, h3, h4, h5, h6, [class*='price']";
     const covers = (one) => {
         const box = one.getBoundingClientRect();
         if (!box.width) return false;
@@ -75,6 +75,20 @@
     addEventListener("resize", clear, { passive: true });
     clear();
 
+    document.querySelectorAll(".order-details-nav .active").forEach((tab) => {
+        const row = tab.closest(".order-details-nav"), at = tab.getBoundingClientRect(), box = row.getBoundingClientRect();
+        row.scrollLeft += (at.left + at.right - box.left - box.right) / 2;
+    });
+    const chat = document.querySelector(".lk-chat");
+    if (chat) {
+        chat.addEventListener("click", (event) => {
+            if (event.target.closest(".get-ajax-message-view")) {
+                chat.classList.add("is-reading");
+            } else if (event.target.closest(".lk-chat__back")) {
+                chat.classList.remove("is-reading");
+            }
+        });
+    }
     const bar = document.querySelector(".navbar-sticky");
     if (bar && window.jQuery) {
         jQuery(bar).on("shown.bs.dropdown hidden.bs.dropdown", (event) => bar.classList.toggle("is-open", event.type === "shown"));
@@ -229,13 +243,15 @@
     }
 
     /* ---- a section with an entrance of its own ----------------------------------------------------------------------------------------------------------------- */
-    const PARTS = ".ml-sec-head, .ml-grid > *, .ml-rail > *, .ml-cats > *, .ml-mosaic > *, .ml-story > *, .ml-quotes > *, .lk-items > *";
+    const PARTS = ".ml-sec-head, .ml-grid > *, .ml-rail > *, .ml-cats > *, .ml-mosaic > *, .ml-story > *, .ml-quotes > *, .ml-brandgrid > *, .ml-stories > *, .ml-faq__list > *, .lk-items > *";
     const enter = (section) => {
         const own = innerWidth < 768 && section.dataset.lkEnterMobile || innerWidth < 992 && section.dataset.lkEnterTablet || section.dataset.lkEnter;
         const box = section.firstElementChild;
         if (own === "none" || !box || typeof box.animate !== "function") return;
         const parts = section.dataset.lkTogether ? [] : [...box.querySelectorAll(PARTS)].filter((part) => !part.parentElement.closest(".ml-grid > *, .ml-rail > *"));
-        const items = parts.length ? parts : [box];
+        // What holds no such part arrives as one, after the heading above it: nothing of a section is left standing while the rest moves.
+        const whole = section.dataset.lkTogether ? [] : [...box.children].filter((child) => child.getClientRects().length && !parts.some((part) => child.contains(part)));
+        const items = parts.length + whole.length ? [...parts, ...whole].sort((one, other) => (one.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)) : [box];
         const style = getComputedStyle(section);
         const read = (name, otherwise) => style.getPropertyValue(name).trim() || otherwise;
         const power = parseFloat(read("--lk-in-power", "1"));

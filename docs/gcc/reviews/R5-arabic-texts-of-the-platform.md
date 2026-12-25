@@ -6,10 +6,10 @@ Written by `php docs/gcc/tools/build_arabic_reading_sheet.php`, never by hand; `
 how a shop would say it is a `no`. What stands between colons or braces (`:name`, `{code}`) is filled in by the platform and has to stay. Nothing here has been read by a native
 reader yet; whoever reads writes their name, the day and the commit at the foot, and the outcome is recorded in [REVIEW_GATES.md](../REVIEW_GATES.md) under R5.
 
-**What is here.** 2,254 different texts and 169 names of places, each once: everything in Arabic that the platform holds now and
+**What is here.** 2,259 different texts and 169 names of places, each once: everything in Arabic that the platform holds now and
 did not hold at `55e3dd0e`, the last commit before this programme. The keys say which files hold a text: `sa`, `ae` and `ks` are three countries of one language.
 
-**What is not here.** 8,146 places that took a text the platform already had in another Arabic file or under another key (`sa` 1,372, `ae` 6,535, `ks` 239): the words are the installation's, and
+**What is not here.** 8,148 places that took a text the platform already had in another Arabic file or under another key (`sa` 1,373, `ae` 6,536, `ks` 239): the words are the installation's, and
 only their place is new. Three files hold Arabic that no page shows: `app/Services/Address/AddressCountry.php` (the ways a country's name is written in an old address); `app/Services/Fulfillment/Support/MarketPhone.php` (the Arabic digits of a telephone number); `app/Services/Storefront/AppLanguageCode.php` (what a shop may call its Arabic).
 
 ## 1. Money, tax, law, consent and deletion (395)
@@ -414,7 +414,7 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 394 | ['usp', ['icon' => 'secure', 'title' => ['ar' => 'دفع آمن', 'en' => 'Secure payment'], 'subtitle' => ['ar' => 'بالطرق المتاحة في سوقك', 'en' => 'With the methods of your market']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
 | 395 | ['usp', ['icon' => 'returns', 'title' => ['ar' => 'استرجاع واضح', 'en' => 'Clear returns'], 'subtitle' => ['ar' => 'الشروط مكتوبة في سياسة الاسترجاع', 'en' => 'The conditions are in the refund policy']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
 
-## 2. Everything else (1859)
+## 2. Everything else (1864)
 
 | # | Arabic | English | Shown in | Key and files | Right? | Better words |
 |---:|---|---|---|---|---|---|
@@ -1589,7 +1589,7 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 1564 | احتفال خفيف بعد الطلب | Quiet celebration after an order | a name put together in code | `look_celebration` (sa, ae, ks) | | |
 | 1565 | بطاقة المنتج | Product card | a name put together in code | `look_product_card` (sa, ae, ks) | | |
 | 1566 | البانرات | Banners | a name put together in code | `look_banner` (sa, ae, ks) | | |
-| 1567 | التذييل | Footer | a shared part of the platform | `look_footer` (sa, ae, ks)<br>`Footer` (sa) | | |
+| 1567 | التذييل | Footer | the panel of the platform, the panel of a shop, the website, the apps, a message or a paper | `look_footer` (sa, ae, ks)<br>`Footer` (sa, ae, ks)<br>`footer` (ae) | | |
 | 1568 | الأزرار | Buttons | a name put together in code | `look_button` (sa, ae, ks) | | |
 | 1569 | الشارات | Badges | a name put together in code | `look_badge` (sa, ae, ks) | | |
 | 1570 | أسلوب التحميل | Loading style | a name put together in code | `look_loading` (sa, ae, ks) | | |
@@ -1892,565 +1892,570 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 1867 | بانر قسم الفئات | Category Section Banner | the panel of the platform, the website, the apps | `Category_Section_Banner` (sa, ae) | | |
 | 1868 | بانر القسم | Category Banner | the panel of the platform, the apps | `Category_Banner` (sa, ae) | | |
 | 1869 | بانر التصميم | Theme Banner | a shared part of the platform | `Theme_Banner` (sa, ae) | | |
-| 1870 | لافكو سيغنتشر غلاس | LAVKOO Signature Glass | a shared part of the platform | `lavkoo_signature_glass` (sa, ae, ks) | | |
-| 1871 | لافكو العاجي | LAVKOO Pure Ivory | a shared part of the platform | `lavkoo_pure_ivory` (sa, ae, ks) | | |
-| 1872 | لافكو الغابة | LAVKOO Forest | a shared part of the platform | `lavkoo_forest` (sa, ae, ks) | | |
-| 1873 | لافكو النعومة | LAVKOO Soft Beauty | a shared part of the platform | `lavkoo_soft_beauty` (sa, ae, ks) | | |
-| 1874 | لافكو الاحتفال | LAVKOO Celebration | a shared part of the platform | `lavkoo_celebration` (sa, ae, ks) | | |
-| 1875 | لافكو الكلاسيكي | LAVKOO Classic | a shared part of the platform | `lavkoo_classic` (sa, ae, ks) | | |
-| 1876 | زجاج شفاف مضيء فوق عاجي دافئ وأخضر عميق | Clear, lit glass over warm ivory and deep green | a shared part of the platform | `clear_illuminated_glass_over_warm_ivory_and_deep_green` (sa, ae, ks) | | |
-| 1877 | أسطح عاجية هادئة ومساحات واسعة وزجاج شبه معدوم | Quiet ivory surfaces, wide margins and almost no glass | a shared part of the platform | `quiet_ivory_surfaces_wide_margins_and_almost_no_glass` (sa, ae, ks) | | |
-| 1878 | مشاهد خضراء عميقة بنصوص عاجية | Deep green scenes with ivory type | a shared part of the platform | `deep_green_scenes_with_ivory_type` (sa, ae, ks) | | |
-| 1879 | مريمية ووردي هادئ بأشكال أكثر استدارة | Sage and dusty rose with rounder shapes | a shared part of the platform | `sage_and_dusty_rose_with_rounder_shapes` (sa, ae, ks) | | |
-| 1880 | لمعة شمبانيا لرمضان والعيد والأيام الوطنية ومواسم التسوق | Champagne light for Ramadan, Eid, national days and shopping seasons | a shared part of the platform | `champagne_light_for_ramadan_eid_national_and_shopping_days` (sa, ae, ks) | | |
-| 1881 | المتجر بشكله السابق: صفحات بيضاء وزوايا أقل استدارة وبلا زجاج | The earlier storefront: white pages, squarer corners and no glass | a shared part of the platform | `the_earlier_flat_storefront_white_pages_square_corners_and_no_glass` (sa, ae, ks) | | |
-| 1882 | المظهر الجاهز | Ready-made look | a name put together in code | `look_group_preset` (sa, ae, ks) | | |
-| 1883 | الاختيار يغيّر هذه المسودة فقط | Choosing one changes this draft only | a shared part of the platform | `choosing_a_preset_changes_this_draft_only` (sa, ae, ks) | | |
-| 1884 | ستُستبدل تغييراتك على المظهر، ويمكنك التراجع. | The changes you made to the look will be replaced. You can undo this. | a shared part of the platform | `the_changes_you_made_to_the_look_will_be_replaced_you_can_undo_this` (sa, ae, ks) | | |
-| 1885 | العودة إلى المظهر الموروث | Go back to the inherited look | a shared part of the platform | `reset_to_inherited` (sa, ae, ks) | | |
-| 1886 | استيراده كثيم جديد | Import it as a new theme | the panel of the platform | `import_it_as_a_new_theme` (sa, ae, ks) | | |
-| 1887 | الثيمات الأخرى لهذا المتجر | Other themes of this storefront | the panel of the platform | `other_themes_of_this_storefront` (sa, ae, ks) | | |
-| 1888 | يرى العملاء ثيمًا واحدًا، وتبقى الثيمات الأخرى هنا مع نسخها. | Customers see one theme at a time. The others wait here with their versions. | the panel of the platform | `customers_see_one_theme_at_a_time_the_others_wait_here_with_their_versions` (sa, ae, ks) | | |
-| 1889 | جاهز للعرض | Ready for customers | the panel of the platform | `ready_for_customers` (sa, ae, ks) | | |
-| 1890 | مسودة فقط | Draft only | the panel of the platform | `draft_only` (sa, ae, ks) | | |
-| 1891 | فتح في الاستوديو | Open in the studio | the panel of the platform | `open_in_the_studio` (sa, ae, ks) | | |
-| 1892 | سيرى العملاء هذا الثيم بدل الثيم الحالي | Customers will see this theme instead of the one they see now | a name put together in code | `customers_will_see_this_theme_instead_of_the_one_they_see_now` (sa, ae, ks) | | |
-| 1893 | عرضه للعملاء | Show it to customers | the panel of the platform | `show_it_to_customers` (sa, ae, ks) | | |
-| 1894 | ثيمات جاهزة | Ready-made themes | the panel of the platform | `ready_made_themes` (sa, ae, ks) | | |
-| 1895 | يُفتح كل ثيم كمسودة جديدة ولا يغيّر ما يراه العملاء | Each one opens as a new draft and changes nothing customers see | the panel of the platform | `each_one_opens_as_a_new_draft_and_changes_nothing_customers_see` (sa, ae, ks) | | |
-| 1896 | فتح النسخة الموجودة | Open the one you have | the panel of the platform | `open_the_one_you_have` (sa, ae, ks) | | |
-| 1897 | البدء بهذا الثيم | Start from this theme | the panel of the platform | `start_from_this_theme` (sa, ae, ks) | | |
-| 1898 | اسم الثيم الجديد | Name of a new theme | the panel of the platform | `name_of_a_new_theme` (sa, ae, ks) | | |
-| 1899 | إنشاء ثيم | Create theme | the panel of the platform | `create_theme` (sa, ae, ks) | | |
-| 1900 | عرض هذا الثيم للعملاء بدل الثيم الحالي | Show this theme to customers instead of the one they see now | the panel of the platform | `show_this_theme_to_customers_instead_of_the_one_they_see_now` (sa, ae, ks) | | |
-| 1901 | هذا الثيم موجود في المتجر، وفُتح كما هو | This storefront already has this theme, so it was opened as it is | the panel of the platform | `this_storefront_already_has_this_ready_made_theme_and_it_was_opened_as_it_is` (sa, ae, ks) | | |
-| 1902 | انشر نسخة من هذا الثيم أولًا | Publish a version of this theme first | the panel of the platform | `publish_a_version_of_this_theme_first` (sa, ae, ks) | | |
-| 1903 | يرى العملاء هذا الثيم الآن | Customers now see this theme | the panel of the platform | `customers_now_see_this_theme` (sa, ae, ks) | | |
-| 1904 | صف كل صورة بكلمات لمن لا يستطيع رؤيتها | Describe each picture in words for those who cannot see it | a name put together in code | `component_describe_pictures` (sa, ae, ks) | | |
-| 1905 | احرص على أن يبقى النص فوق الصورة واضحًا | Keep the words over the picture readable | a name put together in code | `component_text_on_picture` (sa, ae, ks) | | |
-| 1906 | يتحرك تلقائيًا، فاجعله هادئًا ولا تكثر منه في الصفحة | It moves by itself, so keep it calm and few on a page | a name put together in code | `component_moves_by_itself` (sa, ae, ks) | | |
-| 1907 | أضف له عنوانًا ليسهل تتبّع الصفحة | Give it a title so that the page can be followed | a name put together in code | `component_needs_heading` (sa, ae, ks) | | |
-| 1908 | اجعل النص قصيرًا | Keep the words short | a name put together in code | `component_keep_it_short` (sa, ae, ks) | | |
-| 1909 | خفيف | Light | a name put together in code | `component_light` (sa, ae, ks) | | |
-| 1910 | ثقيل، استخدمه مرة واحدة في الصفحة | Heavy, use it once on a page | a name put together in code | `component_heavy` (sa, ae, ks) | | |
-| 1911 | ضيق | Narrow | a name put together in code | `look_option_narrow` (sa, ae, ks) | | |
-| 1912 | ألوان القسم | Colours of the section | a shared part of the platform | `section_scheme` (sa, ae, ks) | | |
-| 1913 | الإطار | Frame | a shared part of the platform | `section_frame` (sa, ae, ks) | | |
-| 1914 | يحمل الصندوق لون الخلفية ويبرز عن الصفحة | A box carries the background and stands apart from the page | a shared part of the platform | `a_box_carries_the_background_and_stands_apart_from_the_page` (sa, ae, ks) | | |
-| 1915 | صندوق | Box | a name put together in code | `look_option_box` (sa, ae, ks) | | |
-| 1916 | استدارة الزوايا | Corner radius | a shared part of the platform | `corner_radius` (sa, ae, ks) | | |
-| 1917 | خط | Line | a name put together in code | `look_option_line` (sa, ae, ks) | | |
-| 1918 | اللون المميز | Accent colour | a name put together in code | `look_option_accent` (sa, ae, ks) | | |
-| 1919 | الظل | Shadow | a shared part of the platform | `shadow` (sa, ae, ks) | | |
-| 1920 | عميق | Deep | a name put together in code | `look_option_deep` (sa, ae, ks) | | |
-| 1921 | أفقية | Landscape | a name put together in code | `look_option_landscape` (sa, ae, ks) | | |
-| 1922 | ظهور من الضبابية | Out of a blur | a name put together in code | `look_option_blur` (sa, ae, ks) | | |
-| 1923 | كشف تدريجي | Wipe | a name put together in code | `look_option_wipe` (sa, ae, ks) | | |
-| 1924 | اتجاه الحركة | Direction of movement | a shared part of the platform | `motion_direction` (sa, ae, ks) | | |
-| 1925 | إلى الأعلى | Upwards | a name put together in code | `look_option_up` (sa, ae, ks) | | |
-| 1926 | إلى الأسفل | Downwards | a name put together in code | `look_option_down` (sa, ae, ks) | | |
-| 1927 | مع اتجاه القراءة | With the reading direction | a name put together in code | `look_option_forward` (sa, ae, ks) | | |
-| 1928 | عكس اتجاه القراءة | Against the reading direction | a name put together in code | `look_option_backward` (sa, ae, ks) | | |
-| 1929 | قوة الحركة | Strength of movement | a shared part of the platform | `motion_intensity` (sa, ae, ks) | | |
-| 1930 | قوي | Strong | a name put together in code | `look_option_strong` (sa, ae, ks) | | |
-| 1931 | المدة بالملي ثانية | Duration in milliseconds | a shared part of the platform | `motion_duration_ms` (sa, ae, ks) | | |
-| 1932 | الانتظار قبل البدء بالملي ثانية | Wait before it starts, in milliseconds | a shared part of the platform | `motion_delay_ms` (sa, ae, ks) | | |
-| 1933 | إيقاع الحركة | Pace of the movement | a shared part of the platform | `motion_easing` (sa, ae, ks) | | |
-| 1934 | متى تبدأ الحركة | When it starts | a shared part of the platform | `motion_trigger` (sa, ae, ks) | | |
-| 1935 | عند ظهور القسم على الشاشة | When it comes into view | a name put together in code | `look_option_seen` (sa, ae, ks) | | |
-| 1936 | عند فتح الصفحة | When the page opens | a name put together in code | `look_option_page_opens` (sa, ae, ks) | | |
-| 1937 | التكرار | How often | a shared part of the platform | `motion_repeat` (sa, ae, ks) | | |
-| 1938 | مرة واحدة | Once | a name put together in code | `look_option_once` (sa, ae, ks) | | |
-| 1939 | في كل مرة يظهر فيها | Every time it comes into view | a name put together in code | `look_option_every_time` (sa, ae, ks) | | |
-| 1940 | عنصرًا بعد آخر | One item after another | a shared part of the platform | `motion_one_after_another` (sa, ae, ks) | | |
-| 1941 | يظهر في هذه الأسواق | Show in these markets | a shared part of the platform | `show_in_markets` (sa, ae, ks) | | |
-| 1942 | عدم اختيار أي سوق يعني جميع الأسواق التي يصلها هذا الثيم | Nothing ticked means every market this theme reaches | a shared part of the platform | `nothing_ticked_means_every_market_this_theme_reaches` (sa, ae, ks) | | |
-| 1943 | السعودية | Saudi Arabia | a name put together in code | `market_SA` (sa, ae, ks) | | |
-| 1944 | الإمارات | United Arab Emirates | a name put together in code | `market_AE` (sa, ae, ks) | | |
-| 1945 | بانر فيديو | Video banner | a shared part of the platform | `video_banner` (sa, ae, ks) | | |
-| 1946 | فيديو بعرض الصفحة وفوقه نص | A film across the page with words over it | a shared part of the platform | `a_film_across_the_page_with_words_over_it` (sa, ae, ks) | | |
-| 1947 | ملف MP4 أو WebM لا يتجاوز بضعة ميغابايت، ويُعرض بلا صوت | An MP4 or WebM file, a few megabytes at most. It plays without sound | a shared part of the platform | `an_mp4_or_webm_file_without_sound_a_few_megabytes_at_most` (sa, ae, ks) | | |
-| 1948 | الصورة الثابتة | Still picture | a shared part of the platform | `still_picture` (sa, ae, ks) | | |
-| 1949 | تظهر أثناء تحميل الفيديو ولمن طلب تقليل الحركة | Shown while the film loads and to those who asked for less movement | a shared part of the platform | `shown_while_the_film_loads_and_to_those_who_asked_for_less_movement` (sa, ae, ks) | | |
-| 1950 | ما الذي تعرضه الصورة، لمن لا يستطيع رؤيتها | What the picture shows, for those who cannot see it | a name put together in code | `what_the_picture_shows_for_those_who_cannot_see_it` (sa, ae, ks) | | |
-| 1951 | إعادة التشغيل عند الانتهاء | Start again when it ends | a shared part of the platform | `start_again_when_it_ends` (sa, ae, ks) | | |
-| 1952 | منتج مميز | Featured product | a shared part of the platform | `featured_product` (sa, ae, ks) | | |
-| 1953 | منتج واحد بمساحة كافية لعرضه | One product with room to be looked at | a shared part of the platform | `one_product_with_room_to_be_looked_at` (sa, ae, ks) | | |
-| 1954 | اختر منتجًا | Choose a product | a shared part of the platform | `choose_product` (sa, ae, ks) | | |
-| 1955 | إظهار العلامة التجارية | Show the brand | a shared part of the platform | `show_the_brand` (sa, ae, ks) | | |
-| 1956 | إظهار التقييم | Show the rating | a shared part of the platform | `show_the_rating` (sa, ae, ks) | | |
-| 1957 | زر الإضافة إلى السلة | Add to cart button | a shared part of the platform | `add_to_cart_button` (sa, ae, ks) | | |
-| 1958 | عد تنازلي | Countdown | a shared part of the platform | `countdown` (sa, ae, ks) | | |
-| 1959 | يعدّ تنازليًا حتى موعد تحدده | Counts down to a moment you choose | a shared part of the platform | `counts_down_to_a_moment_you_choose` (sa, ae, ks) | | |
-| 1960 | بتوقيت المتجر | In the time of the shop | a shared part of the platform | `in_the_time_of_the_shop` (sa, ae, ks) | | |
-| 1961 | إظهار الثواني | Show seconds | a shared part of the platform | `show_seconds` (sa, ae, ks) | | |
-| 1962 | عند انتهاء الوقت | When the time is over | a shared part of the platform | `when_the_time_is_over` (sa, ae, ks) | | |
-| 1963 | إظهار رسالة | Show a message | a name put together in code | `look_option_message` (sa, ae, ks) | | |
-| 1964 | الرسالة بعد الانتهاء | Message after the end | a shared part of the platform | `message_after_the_end` (sa, ae, ks) | | |
-| 1965 | تسوّق الإطلالة | Shop the look | a shared part of the platform | `shop_the_look` (sa, ae, ks) | | |
-| 1966 | صورة واحدة ومعها المنتجات الظاهرة فيها | One picture with the products seen in it | a shared part of the platform | `one_picture_with_the_products_seen_in_it` (sa, ae, ks) | | |
-| 1967 | روتين العناية | Beauty routine | a shared part of the platform | `routine` (sa, ae, ks) | | |
-| 1968 | روتين عناية خطوة بخطوة، ولكل خطوة منتجها | A beauty routine step by step, each with its product | a shared part of the platform | `a_beauty_routine_step_by_step_each_with_its_product` (sa, ae, ks) | | |
-| 1969 | خط زمني | Timeline | a name put together in code | `look_option_timeline` (sa, ae, ks) | | |
-| 1970 | ترقيم الخطوات | Number the steps | a shared part of the platform | `number_the_steps` (sa, ae, ks) | | |
-| 1971 | قصة العلامة التجارية | Brand story | a shared part of the platform | `brand_story` (sa, ae, ks) | | |
-| 1972 | علامة تجارية بكلماتها مع رابط إلى منتجاتها | A brand in its own words and the way to its products | a shared part of the platform | `a_brand_in_its_own_words_and_the_way_to_its_products` (sa, ae, ks) | | |
-| 1973 | جنبًا إلى جنب | Side by side | a name put together in code | `look_option_side` (sa, ae, ks) | | |
-| 1974 | فوق الصورة | Over the picture | a name put together in code | `look_option_over` (sa, ae, ks) | | |
-| 1975 | إظهار الشعار | Show the logo | a shared part of the platform | `show_the_logo` (sa, ae, ks) | | |
-| 1976 | معرض صور | Image gallery | a shared part of the platform | `image_gallery` (sa, ae, ks) | | |
-| 1977 | صورك في شبكة أو جدار أو صف | Your pictures in a grid, a wall or a row | a shared part of the platform | `your_pictures_in_a_grid_a_wall_or_a_row` (sa, ae, ks) | | |
-| 1978 | جدار صور | Wall | a name put together in code | `look_option_masonry` (sa, ae, ks) | | |
-| 1979 | أسفل الصورة | Below the picture | a name put together in code | `look_option_below` (sa, ae, ks) | | |
-| 1980 | نص منسّق | Rich text | a shared part of the platform | `rich_text` (sa, ae, ks) | | |
-| 1981 | عناوين وفقرات وقوائم وروابط | Headings, paragraphs, lists and links | a shared part of the platform | `headings_paragraphs_lists_and_links` (sa, ae, ks) | | |
-| 1982 | أعمدة النص | Columns of text | a shared part of the platform | `text_columns` (sa, ae, ks) | | |
-| 1983 | عمود واحد | One | a name put together in code | `look_option_one` (sa, ae, ks) | | |
-| 1984 | أعمدة محتوى | Columns | a shared part of the platform | `content_columns` (sa, ae, ks) | | |
-| 1985 | حتى أربعة أعمدة من النصوص والصور | Up to four columns of words and pictures | a shared part of the platform | `two_three_or_four_columns_of_words_and_pictures` (sa, ae, ks) | | |
-| 1986 | الموضع العمودي | Vertical position | a shared part of the platform | `vertical_position` (sa, ae, ks) | | |
-| 1987 | وسط | Middle | a name put together in code | `look_option_middle` (sa, ae, ks) | | |
-| 1988 | ارتفاع متساوٍ | Same height | a name put together in code | `look_option_stretch` (sa, ae, ks) | | |
-| 1989 | تبويبات | Tabs | a shared part of the platform | `content_tabs` (sa, ae, ks) | | |
-| 1990 | عدة نصوص في مساحة نص واحد | Several texts in the space of one | a shared part of the platform | `several_texts_in_the_space_of_one` (sa, ae, ks) | | |
-| 1991 | حسابات المتجر كما هي في الإعدادات | The accounts of the shop, from its settings | a shared part of the platform | `the_accounts_of_the_shop_from_its_settings` (sa, ae, ks) | | |
-| 1992 | أيقونات | Icons | a name put together in code | `look_option_icons` (sa, ae, ks) | | |
-| 1993 | أسماء | Names | a name put together in code | `look_option_names` (sa, ae, ks) | | |
-| 1994 | أيقونات وأسماء | Icons and names | a name put together in code | `look_option_both` (sa, ae, ks) | | |
-| 1995 | عنوان قسم | Section heading | a shared part of the platform | `section_heading` (sa, ae, ks) | | |
-| 1996 | عنوان مستقل فوق الأقسام التالية | A title of its own above the sections that follow | a shared part of the platform | `a_title_of_its_own_above_the_sections_that_follow` (sa, ae, ks) | | |
-| 1997 | كبير جدًا | Very large | a name put together in code | `look_option_display` (sa, ae, ks) | | |
-| 1998 | زخرفة | Ornament | a shared part of the platform | `ornament` (sa, ae, ks)<br>`look_option_ornament` (sa, ae, ks) | | |
-| 1999 | مجموعة أزرار | Group of buttons | a shared part of the platform | `button_group` (sa, ae, ks) | | |
-| 2000 | زر واحد أو عدة أزرار متجاورة | One button, or several beside each other | a shared part of the platform | `one_button_or_several_beside_each_other` (sa, ae, ks) | | |
-| 2001 | في صف | In a row | a name put together in code | `look_option_row` (sa, ae, ks) | | |
-| 2002 | واحد تحت الآخر | One below the other | a name put together in code | `look_option_stack` (sa, ae, ks) | | |
-| 2003 | فاصل | Divider | a shared part of the platform | `divider` (sa, ae, ks) | | |
-| 2004 | خط هادئ بين قسمين | A quiet line between two sections | a shared part of the platform | `a_quiet_line_between_two_sections` (sa, ae, ks) | | |
-| 2005 | خط متقطع | Dashed | a name put together in code | `look_option_dashed` (sa, ae, ks) | | |
-| 2006 | السماكة | Thickness | a shared part of the platform | `thickness` (sa, ae, ks) | | |
-| 2007 | الطول بالنسبة المئوية | Length in percent | a shared part of the platform | `length_percent` (sa, ae, ks) | | |
-| 2008 | لون الخطوط | Colour of the lines | a name put together in code | `look_option_border` (sa, ae, ks) | | |
-| 2009 | موضعها في الصورة | Where it is in the picture | a shared part of the platform | `where_it_is_in_the_picture` (sa, ae, ks) | | |
-| 2010 | الاسم في هذه القائمة | Name in this list | a shared part of the platform | `name_in_this_list` (sa, ae, ks) | | |
-| 2011 | لا يراه غيرك | Only you see it | a name put together in code | `only_you_see_it` (sa, ae, ks) | | |
-| 2012 | خطوة | Step | the panel of the platform, the website | `step` (sa, ae, ks) | | |
-| 2013 | عمود | Column | the panel of the platform, the panel of a shop | `column` (sa, ae, ks) | | |
-| 2014 | ممتلئ | Filled | a name put together in code | `look_option_primary` (sa, ae, ks) | | |
-| 2015 | هادئ | Quiet | a name put together in code | `look_option_quiet` (sa, ae, ks) | | |
-| 2016 | انتهى الوقت | The time is over | a shared part of the platform | `the_time_is_over` (sa, ae, ks) | | |
-| 2017 | تشغيل الفيديو | Play the video | a name put together in code | `play_the_film` (sa, ae, ks) | | |
-| 2018 | إيقاف الفيديو مؤقتًا | Pause the video | a name put together in code | `stop_the_film` (sa, ae, ks) | | |
-| 2019 | اكتشف العلامة التجارية | Discover the brand | a shared part of the platform | `discover_the_brand` (sa, ae, ks) | | |
-| 2020 | لا توجد حسابات للمتجر بعد، ويمكن إضافتها من الإعدادات | The shop has no accounts yet. They are added in its settings | a shared part of the platform | `the_shop_has_no_accounts_yet_they_are_added_in_its_settings` (sa, ae, ks) | | |
-| 2021 | انتهى الموعد المحدد للعد التنازلي، لذلك لا يظهر القسم | The moment it counts down to has passed, so it is not shown | a shared part of the platform | `the_moment_it_counts_down_to_has_passed` (sa, ae, ks) | | |
-| 2022 | أدخل ما ينبغي أن يعرضه هذا القسم | Fill in what this section should say or show | a shared part of the platform | `fill_in_what_this_section_should_say_or_show` (sa, ae, ks) | | |
-| 2023 | جديد هذا الموسم | New this season | a shared part of the platform | `sample_eyebrow` (sa, ae, ks) | | |
-| 2024 | عناية تشبهك | Care that feels like you | a shared part of the platform | `sample_title` (sa, ae, ks) | | |
-| 2025 | طقس يومي هادئ | A quiet daily ritual | a shared part of the platform | `sample_title_two` (sa, ae, ks) | | |
-| 2026 | كل ما يلزم لبشرة ناعمة | Everything for soft skin | a shared part of the platform | `sample_title_three` (sa, ae, ks) | | |
-| 2027 | اكتب هنا جملة أو جملتين. اذكر ما هو ولمن يناسب، بالكلمات التي تستخدمها داخل المتجر. | Write a sentence or two here. Say what it is and who it is for, in the words you would use in the shop. | a shared part of the platform | `sample_text` (sa, ae, ks) | | |
-| 2028 | عنوان أطول بكثير مما خُطِّط له، لمعرفة أين ينكسر السطر وما الذي يحدث بجانبه | A much longer title than anybody planned for, to see where it breaks and what happens beside it | a shared part of the platform | `sample_long_title` (sa, ae, ks) | | |
-| 2029 | عن هذا المكوّن | About this component | a shared part of the platform | `about_this_component` (sa, ae, ks) | | |
-| 2030 | أضفها أسفلها | Add below them | a shared part of the platform | `add_below_them` (sa, ae, ks) | | |
-| 2031 | أُضيف إلى الصفحة | Added to the page | the panel of the platform | `added_to_the_page` (sa, ae, ks) | | |
-| 2032 | العنوان بحروف لاتينية | Address, in Latin letters | the panel of the platform | `address_in_latin_letters` (sa, ae, ks) | | |
-| 2033 | القيم المسموحة بين | Allowed values are between | a shared part of the platform | `allowed_values_are_between` (sa, ae, ks) | | |
-| 2034 | إزالة التنسيق | Clear formatting | a shared part of the platform | `clear_formatting` (sa, ae, ks) | | |
-| 2035 | المكوّنات | Components | the panel of the platform | `components` (sa, ae, ks) | | |
-| 2036 | نسخ القسم إلى الحافظة | Copy section | a name put together in code | `copy_section` (sa, ae, ks) | | |
-| 2037 | مسودة لا يراها العملاء | Draft. Customers do not see it | the panel of the platform | `draft_customers_do_not_see_it` (sa, ae, ks) | | |
-| 2038 | ابحث عن إعداد | Find a setting | a name put together in code | `find_a_setting` (sa, ae, ks) | | |
-| 2039 | للجوال | For a phone | a shared part of the platform | `for_a_phone` (sa, ae, ks) | | |
-| 2040 | للوضع الداكن | For dark mode | a shared part of the platform | `for_dark_mode` (sa, ae, ks) | | |
-| 2041 | للتطبيق | For the app | a shared part of the platform | `for_the_app` (sa, ae, ks) | | |
-| 2042 | في التطبيق | In the app | a shared part of the platform | `in_the_app` (sa, ae, ks) | | |
-| 2043 | مائل | Italic | the panel of the platform | `italic` (sa, ae, ks) | | |
-| 2044 | حفظ تخطيط هذه الصفحة | Save this page layout | a shared part of the platform | `keep_this_page_layout` (sa, ae, ks) | | |
-| 2045 | حفظ هذا القسم | Save this section | a shared part of the platform | `keep_this_section` (sa, ae, ks) | | |
-| 2046 | حفظ هذا القسم لاستخدامه مرة أخرى | Save this section to use again | a name put together in code | `keep_this_section_to_use_again` (sa, ae, ks) | | |
-| 2047 | حُفظ في مكتبتك | Saved in your library | the panel of the platform | `kept_in_your_library` (sa, ae, ks) | | |
-| 2048 | يمكن إضافة ما تحفظه هنا إلى أي صفحة، وكل نسخة مستقلة عن الأخرى. | What you save here can be added to any page. The copies are independent of each other. | a shared part of the platform | `kept_things_can_be_added_to_any_page` (sa, ae, ks) | | |
-| 2049 | تحميل المسودة الأحدث | Load the newer draft | a shared part of the platform | `load_the_newer_draft` (sa, ae, ks) | | |
-| 2050 | المظهر موروث من العلامة العامة | Look inherited from the global brand | the panel of the platform | `look_inherited_from_the_global_brand` (sa, ae, ks) | | |
-| 2051 | صفحة جديدة | New page | the panel of the platform | `new_page` (sa, ae, ks) | | |
-| 2052 | لا يوجد مكوّن يطابق بحثك. جرّب كلمة أخرى أو اختر كل الفئات. | No component matches your search. Try another word or choose all categories. | the panel of the platform | `no_component_matches_your_search` (sa, ae, ks) | | |
-| 2053 | لا يوجد اتصال. تعديلاتك محفوظة هنا وتُرسل عند عودته | No connection. Your changes are kept here and sent when it is back | a shared part of the platform | `no_connection_your_changes_are_kept_here_and_sent_when_it_is_back` (sa, ae, ks) | | |
-| 2054 | لا يمكن استخدام أي من هذه الأقسام في هذه الصفحة | None of these sections can be used on this page | the panel of the platform | `none_of_these_sections_can_stand_on_this_page` (sa, ae, ks) | | |
-| 2055 | لا يوجد شيء محفوظ بعد. افتح قسمًا واستخدم زر الإشارة المرجعية لحفظه هنا. | Nothing is saved yet. Open a section and use the bookmark button to keep it here. | a shared part of the platform | `nothing_kept_yet` (sa, ae, ks) | | |
-| 2056 | في كل الصفحات | On every page | the panel of the platform | `on_every_page` (sa, ae, ks) | | |
-| 2057 | في الموقع والتطبيق | On the website and in the app | the panel of the platform | `on_the_website_and_in_the_app` (sa, ae, ks) | | |
-| 2058 | ما يعرضه التطبيق أيضًا فقط | Only what the app shows too | the panel of the platform | `only_what_the_app_shows_too` (sa, ae, ks) | | |
-| 2059 | نسخ أخرى من هذه الصورة | Other versions of this picture | a shared part of the platform | `other_versions_of_this_picture` (sa, ae, ks) | | |
-| 2060 | لصق القسم المنسوخ | Paste the copied section | a name put together in code | `paste_the_copied_section` (sa, ae, ks) | | |
-| 2061 | تشغيل حركة هذا القسم | Play this section’s motion | a shared part of the platform | `play_the_motion_of_this_section` (sa, ae, ks) | | |
-| 2062 | نسخة منشورة للقراءة فقط | Published version, read only | the panel of the platform | `published_version_read_only` (sa, ae, ks) | | |
-| 2063 | يظهر في الموقع وفي إصدارات التطبيق التي تدعمه، وتتجاوزه الإصدارات الأقدم. | Shown on the website, and in app versions that support it. Older apps skip it. | a shared part of the platform | `reaches_apps_that_say_they_can_draw_it` (sa, ae, ks) | | |
-| 2064 | يظهر في الموقع وفي كل إصدارات التطبيق. | Shown on the website and in every version of the app. | a shared part of the platform | `reaches_the_website_and_every_app` (sa, ae, ks) | | |
-| 2065 | تخطيطات جاهزة | Ready-made | the panel of the platform | `ready_made` (sa, ae, ks) | | |
-| 2066 | استبدال الأقسام الحالية | Replace the sections here | a shared part of the platform | `replace_the_sections_here` (sa, ae, ks) | | |
-| 2067 | أضفه أسفل أقسام هذه الصفحة أو استبدلها به. يمكنك التراجع في الحالتين. | Add it below the sections of this page, or replace them. You can undo either. | a shared part of the platform | `replacing_can_be_undone` (sa, ae, ks) | | |
-| 2068 | حفظ تعديلي فوقها | Save mine on top of it | a shared part of the platform | `save_mine_on_top_of_it` (sa, ae, ks) | | |
-| 2069 | محفوظات فريقك | Saved by your team | the panel of the platform | `saved_by_your_team` (sa, ae, ks) | | |
-| 2070 | تحتاج الأقسام المحفوظة إلى آخر تحديث لقاعدة البيانات. | Saved sections need the latest database update. | the panel of the platform | `saved_sections_need_the_latest_database_update` (sa, ae, ks) | | |
-| 2071 | ابحث في المكوّنات | Search components | a name put together in code | `search_components` (sa, ae, ks) | | |
-| 2072 | نُسخ القسم | Section copied | a shared part of the platform | `section_copied` (sa, ae, ks) | | |
-| 2073 | لا يمكن استخدام بعض الأقسام في هذه الصفحة فلم تُضف | Some sections cannot be used on this page and were left out | a shared part of the platform | `some_sections_cannot_stand_on_this_page_and_were_left_out` (sa, ae, ks) | | |
-| 2074 | عدّل شخص آخر أو نافذة أخرى لديك هذه المسودة بعد فتحك لها. لم يُحفظ تعديلك الأخير بعد. | Somebody else, or another window of yours, changed this draft after you opened it. Your last change is not saved yet. | a shared part of the platform | `somebody_else_changed_this_draft_after_you_opened_it` (sa, ae, ks) | | |
-| 2075 | أنماط | styles | the panel of the platform | `styles` (sa, ae, ks) | | |
-| 2076 | لم يُعثر على هذا القسم المحفوظ | That saved section was not found | the panel of the platform | `that_saved_section_was_not_found` (sa, ae, ks) | | |
-| 2077 | لا يوجد ما يُلصق | There is nothing to paste | the panel of the platform | `there_is_nothing_to_paste` (sa, ae, ks) | | |
-| 2078 | عُدّلت هذه المسودة من مكان آخر | This draft was changed elsewhere | a shared part of the platform | `this_draft_was_changed_elsewhere` (sa, ae, ks) | | |
-| 2079 | ليس لهذا القسم حركة خاصة به | This section has no motion of its own | a shared part of the platform | `this_section_does_not_move_by_itself` (sa, ae, ks) | | |
-| 2080 | لا يحتاج هذا القسم إلى محتوى تكتبه | This section has no content of its own to fill in | a shared part of the platform | `this_section_has_nothing_to_write` (sa, ae, ks) | | |
-| 2081 | إيقاف هذه الصفحة | Turn this page off | a name put together in code | `turn_this_page_off` (sa, ae, ks) | | |
-| 2082 | تشغيل هذه الصفحة | Turn this page on | a name put together in code | `turn_this_page_on` (sa, ae, ks) | | |
-| 2083 | استخدام تخطيط الصفحة هذا | Use this page layout | a shared part of the platform | `use_this_page_layout` (sa, ae, ks) | | |
-| 2084 | الموقع والإصدارات الأحدث من التطبيق | Website and newer apps | a shared part of the platform | `website_and_newer_apps` (sa, ae, ks) | | |
-| 2085 | ما تعدّله الآن | What you are editing | a name put together in code | `what_you_are_editing` (sa, ae, ks) | | |
-| 2086 | صفحة كاملة | Whole page | a shared part of the platform | `whole_page` (sa, ae, ks) | | |
-| 2087 | ليس لديك صلاحية إدارة المظهر العام | You do not have permission to manage global styles | the panel of the platform | `you_do_not_have_permission_to_manage_global_styles` (sa, ae, ks) | | |
-| 2088 | اختر قسمًا وأعطه اسمًا | Choose a section and give it a name | the panel of the platform | `choose_what_to_keep_and_give_it_a_name` (sa, ae, ks) | | |
-| 2089 | قص | Crop | the panel of the platform | `crop` (sa, ae, ks) | | |
-| 2090 | قص هذه الصورة | Crop this picture | a shared part of the platform | `crop_this_picture` (sa, ae, ks) | | |
-| 2091 | أفلت الصور هنا: JPG أو PNG أو WebP أو GIF أو SVG، بحد أقصى 5 ميغابايت للصورة. | Drop pictures here. JPG, PNG, WebP, GIF or SVG, up to 5 MB each. | the panel of the platform | `drop_pictures_here_jpg_png_webp_gif_or_svg_up_to_5mb_each` (sa, ae, ks) | | |
-| 2092 | لا توجد صورة تطابق بحثك | No picture matches your search | a shared part of the platform | `no_picture_matches_your_search` (sa, ae, ks) | | |
-| 2093 | الجزء الذي يبقى من الصورة | Part of the picture that is kept | a shared part of the platform | `part_of_the_picture` (sa, ae, ks) | | |
-| 2094 | حُفظت الصورة المقصوصة، والأصلية ما زالت هنا. | Cropped picture saved. The original is still here. | a shared part of the platform | `picture_cropped_the_first_one_is_still_here` (sa, ae, ks) | | |
-| 2095 | يُقرأ لمن لا يستطيع رؤية الصورة، ويُكتب تلقائيًا حيث تستخدمها. | Read aloud to people who cannot see the picture. It is filled in for you where you use the picture. | the panel of the platform | `read_aloud_to_people_who_cannot_see_it_and_written_beside_it_where_it_is_put` (sa, ae, ks) | | |
-| 2096 | استخدامها بدل الحالية في كل المسودة | Use instead of the current one everywhere in this draft | the panel of the platform | `replace_everywhere_in_this_draft` (sa, ae, ks) | | |
-| 2097 | حفظ كصورة جديدة | Save as a new picture | the panel of the platform | `save_as_a_new_picture` (sa, ae, ks) | | |
-| 2098 | ابحث في الصور بالوصف | Search pictures by description | a name put together in code | `search_pictures_by_description` (sa, ae, ks) | | |
-| 2099 | الشكل | Shape | the panel of the platform | `shape` (sa, ae, ks) | | |
-| 2100 | هل تريد استخدام هذه الصورة في كل موضع تظهر فيه الصورة الحالية في المسودة؟ يبقى كل شيء آخر كما هو. | Use this picture wherever the draft shows the current one? Everything else stays as it is. | a shared part of the platform | `show_this_picture_where_the_draft_shows_the_other` (sa, ae, ks) | | |
-| 2101 | عدد المواضع التي تغيّرت في المسودة: | Places changed in the draft: | a shared part of the platform | `shown_in_its_place_in` (sa, ae, ks) | | |
-| 2102 | لا تعرض المسودة تلك الصورة | The draft does not show that picture | a shared part of the platform | `the_draft_does_not_show_that_picture` (sa, ae, ks) | | |
-| 2103 | حجم الملف أكبر من 5 ميغابايت | The file is larger than 5 MB | a shared part of the platform | `the_file_is_larger_than_5mb` (sa, ae, ks) | | |
-| 2104 | لا يمكن قص هذه الصورة هنا | This picture cannot be cropped here | a shared part of the platform | `this_picture_cannot_be_cropped_here` (sa, ae, ks) | | |
-| 2105 | استخدام هذه الصورة | Use this picture | the panel of the platform | `use_this_picture` (sa, ae, ks) | | |
-| 2106 | ماذا تعرض الصورة | What the picture shows | the panel of the platform | `what_the_picture_shows` (sa, ae, ks) | | |
-| 2107 | يحتوي ملف SVG على نصوص برمجية فلم يُقبل | This SVG contains scripts and was not accepted | a shared part of the platform | `this_svg_contains_scripting_and_was_rejected` (sa, ae, ks) | | |
-| 2108 | تعذّر حفظ الملف | The file could not be stored | a shared part of the platform | `the_file_could_not_be_stored` (sa, ae, ks) | | |
-| 2109 | إضافتها كلها كمسودات | Add all of them as drafts | the panel of the platform | `add_all_of_them_as_drafts` (sa, ae, ks) | | |
-| 2110 | ثيمات جاهزة أضيفت كمسودات | Ready-made themes added as drafts | the panel of the platform | `ready_made_themes_added_as_drafts` (sa, ae, ks) | | |
-| 2111 | موجودة من قبل | Already there | the panel of the platform | `already_there` (sa, ae, ks) | | |
-| 2112 | لم تُضف بعض الأقسام لأن المتجر لا يبيع حاليًا في تصنيف | Some sections were left out because the shop has no category on sale for | the panel of the platform | `sections_were_left_out_because_the_shop_has_no_category_on_sale_for` (sa, ae, ks) | | |
-| 2113 | العناية بالشعر | Hair care | the panel of the platform | `hair_care` (sa, ae, ks) | | |
-| 2114 | المكياج | Make-up | the panel of the platform | `makeup` (sa, ae, ks) | | |
-| 2115 | العناية الشخصية | Personal care | the panel of the platform | `personal_care` (sa, ae, ks) | | |
-| 2116 | كلها معًا | All together | the panel of the platform | `all_side_by_side` (sa, ae, ks) | | |
-| 2117 | العودة إلى المحرر | Back to the editor | a name put together in code | `back_to_the_editor` (sa, ae, ks) | | |
-| 2118 | معرض المكونات | Component playground | the panel of the platform | `component_playground` (sa, ae, ks) | | |
-| 2119 | بمحتوى | Filled in | a name put together in code | `filled_in` (sa, ae, ks) | | |
-| 2120 | نص طويل | Long words | a name put together in code | `long_words` (sa, ae, ks) | | |
-| 2121 | عاين كل مكوّن وحده | Look at each component by itself | the panel of the platform | `look_at_each_component_alone` (sa, ae, ks) | | |
-| 2122 | بلا محتوى | Nothing chosen | a shared part of the platform | `nothing_chosen` (sa, ae, ks) | | |
-| 2123 | حجم الشاشة | Screen size | a name put together in code | `screen_size` (sa, ae, ks) | | |
-| 2124 | ما تجربه هنا لا يُحفظ ولا يغيّر أي صفحة. | What is tried here is not kept and changes no page. | the panel of the platform | `what_is_tried_here_is_not_kept_and_changes_no_page` (sa, ae, ks) | | |
-| 2125 | ابحث عن صفحة | Find a page | a name put together in code | `find_a_page` (sa, ae, ks) | | |
-| 2126 | لا توجد صفحة في القائمة بهذا الاسم | No page of the menu has that name | the panel of the platform, the panel of a shop | `no_page_of_the_menu_has_that_name` (sa, ae, ks) | | |
-| 2127 | أين وصلت الطلبات | Where the orders are | a name put together in code | `where_the_orders_are` (sa, ae, ks) | | |
-| 2128 | طلبات تعذّر توصيلها | Deliveries that failed | the panel of the platform, the panel of a shop | `deliveries_failed` (sa, ae, ks) | | |
-| 2129 | طلبات تنتظر التأكيد | Orders waiting to be confirmed | the panel of the platform, the panel of a shop | `orders_wait_to_be_confirmed` (sa, ae, ks) | | |
-| 2130 | طلبات مؤكدة لم تُجهَّز بعد | Confirmed orders not packed yet | the panel of the platform, the panel of a shop | `confirmed_orders_are_not_packed_yet` (sa, ae, ks) | | |
-| 2131 | يحتاج إلى متابعتك | Needs your attention | a shared part of the platform | `needs_your_attention` (sa, ae, ks) | | |
-| 2132 | لا شيء بانتظارك في هذه الفترة | Nothing is waiting for you in this period | a shared part of the platform | `nothing_is_waiting_for_you_in_this_period` (sa, ae, ks) | | |
-| 2133 | في هذه الصفحة | On this page | a shared part of the platform | `on_this_page` (sa, ae, ks) | | |
-| 2134 | كل المتاجر وكل الطلبات في مكان واحد | Every shop and every order in one place | a name put together in code | `every_shop_every_order_one_place` (sa, ae, ks) | | |
-| 2135 | سجّل الدخول لإدارة متجرك | Sign in to run your shop | a name put together in code | `sign_in_to_run_your_shop` (sa, ae, ks) | | |
-| 2136 | سجّل الدخول لإدارة المتاجر | Sign in to run the stores | a name put together in code | `sign_in_to_run_the_stores` (sa, ae, ks) | | |
-| 2137 | اختر كلمة مرور جديدة لحساب متجرك | Choose a new password for your shop account | a name put together in code | `choose_a_new_password_for_your_shop_account` (sa, ae, ks) | | |
-| 2138 | اكتب كلمة المرور الجديدة | Write the new password | the panel of a shop | `write_the_new_password` (sa, ae, ks) | | |
-| 2139 | تنسيق النص | Text format | a shared part of the platform | `text_format` (sa, ae, ks) | | |
-| 2140 | رسم بياني | Chart | the panel of the platform, the panel of a shop, the apps | `chart` (sa, ae, ks) | | |
-| 2141 | الطلبات قيد الانتظار | Pending Orders | a name put together in code | `orders_list_pending` (sa, ae, ks) | | |
-| 2142 | الطلبات قيد التغليف | Packaging Orders | a name put together in code | `orders_list_processing` (sa, ae, ks) | | |
-| 2143 | الطلبات الخارجة للتوصيل | Out for Delivery Orders | a name put together in code | `orders_list_out_for_delivery` (sa, ae, ks) | | |
-| 2144 | الطلبات التي تم توصيلها | Delivered Orders | a name put together in code | `orders_list_delivered` (sa, ae, ks) | | |
-| 2145 | الطلبات المرتجعة | Returned Orders | a name put together in code | `orders_list_returned` (sa, ae, ks) | | |
-| 2146 | الطلبات التي تعذّر توصيلها | Failed to Deliver Orders | a name put together in code | `orders_list_failed` (sa, ae, ks) | | |
-| 2147 | انتقل إلى محتوى الصفحة | Skip to the page | the panel of the platform, the panel of a shop | `skip_to_the_page` (sa, ae, ks) | | |
-| 2148 | البدء من | Start from | the panel of the platform | `start_from` (ae) | | |
-| 2149 | يوجد ثيم بهذا الاسم | A theme with this name already exists | the panel of the platform | `a_theme_with_this_name_already_exists` (ks) | | |
-| 2150 | هذا الثيم الجاهز غير موجود | Unknown preset | the panel of the platform | `unknown_preset` (ks) | | |
-| 2151 | لم يُعثر على الثيم | Theme not found | the panel of the platform | `theme_not_found` (ks) | | |
-| 2152 | ToastMagic::info(translate('sections_were_left_out_because_the_shop_has_no_category_on_sale_for') . ': ' . implode('، ', array_intersect_key($names, array_flip($kinds)))); |  | the panel of the platform | `app/Http/Controllers/Admin/Settings/ThemeManagementController.php` | | |
-| 2153 | 'skin' => ['بشرة', 'skin'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
-| 2154 | 'hair' => ['شعر', 'hair'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
-| 2155 | 'makeup' => ['مكياج', 'ميكب', 'ميك اب', 'makeup', 'make-up', 'make up', 'cosmetic'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
-| 2156 | 'fragrance' => ['عطور', 'عطر', 'perfume', 'fragrance'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
-| 2157 | 'body' => ['العناية الشخصية', 'الجسم', 'استحمام', 'personal care', 'body', 'bath'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
-| 2158 | foreach (['home' => ['ar' => 'الصفحة الرئيسية', 'en' => 'Home page']] + $about['pages'] as $page => $title) { |  | a shared part of the platform | `app/Services/Theme/Starters/StarterThemeLibrary.php` | | |
-| 2159 | ['slide', ['image' => ['picture' => 'wide-sand'], 'eyebrow' => ['ar' => 'لأيامكم الجميلة', 'en' => 'For your beautiful days'], 'title' => ['ar' => 'فرحة تستحق أن تُهدى', 'en' => 'A joy worth giving'], 'button_text' => ['ar' => 'اختر هدية', 'en' => 'Choose a gift'], 'link' => ['to' => 'page', 'of' => 'gifts'], 'align' => 'center']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
-| 2160 | ['mosaic_tile', ['image' => ['picture' => 'tall-forest'], 'span' => 'large', 'title' => ['ar' => 'هدايا العطور', 'en' => 'Fragrance gifts'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
-| 2161 | ['mosaic_tile', ['image' => ['picture' => 'tall-rose'], 'span' => 'square', 'title' => ['ar' => 'إطلالة المناسبة', 'en' => 'The look of the day'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
-| 2162 | ['mosaic_tile', ['image' => ['picture' => 'tall-sage'], 'span' => 'square', 'title' => ['ar' => 'استعداد هادئ', 'en' => 'A calm beginning'], 'link' => ['to' => 'category', 'of' => 'skin']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
-| 2163 | ['mosaic_tile', ['image' => ['picture' => 'wide-ivory'], 'span' => 'wide', 'title' => ['ar' => 'كل الهدايا', 'en' => 'All gifts'], 'link' => ['to' => 'page', 'of' => 'gifts']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
-| 2164 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'grid', 'limit' => 10, 'columns' => 5]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
-| 2165 | ['clearance_sale', ['title' => ['ar' => 'التصفيات', 'en' => 'Clearance'], 'style' => 'rail']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
-| 2166 | 'header' => ['@announcement' => ['text' => ['ar' => 'اختر هديتك من صفحة الهدايا', 'en' => 'Find a present on the gifts page'], 'link' => ['to' => 'page', 'of' => 'gifts']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
-| 2167 | ['category_grid', ['title' => ['ar' => 'الأقسام', 'en' => 'Categories'], 'style' => 'circles', 'limit' => 8, 'columns' => 8]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
-| 2168 | ['product_slider', ['title' => ['ar' => 'منتجات مميزة', 'en' => 'Featured products'], 'source' => 'featured', 'style' => 'grid', 'limit' => 10, 'columns' => 5]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
-| 2169 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'rail', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
-| 2170 | ['product_slider', ['title' => ['ar' => 'وصل حديثًا', 'en' => 'New arrivals'], 'source' => 'new_arrival', 'style' => 'rail', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
-| 2171 | ['brand_slider', ['title' => ['ar' => 'العلامات التجارية', 'en' => 'Brands'], 'style' => 'grid', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
-| 2172 | ['product_slider', ['title' => ['ar' => 'الأعلى تقييمًا', 'en' => 'Top rated'], 'source' => 'top_rated', 'style' => 'list', 'limit' => 6]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
-| 2173 | ['slide', ['image' => ['picture' => 'wide-forest'], 'eyebrow' => ['ar' => 'لافكو فورست', 'en' => 'LAVKOO Forest'], 'title' => ['ar' => 'عمق الطبيعة في عنايتك', 'en' => 'The depth of nature in your care'], 'button_text' => ['ar' => 'ادخل عالمنا', 'en' => 'Step inside'], 'link' => ['to' => 'collection', 'of' => 'all'], 'align' => 'center', 'overlay' => 45]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
-| 2174 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'carousel', 'limit' => 10]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
-| 2175 | ['banner_strip', ['overlay' => 64, 'image' => ['picture' => 'wide-sand'], 'eyebrow' => ['ar' => 'العطور', 'en' => 'Fragrance'], 'title' => ['ar' => 'أثر يبقى بعدك', 'en' => 'A trace that stays'], 'link' => ['to' => 'category', 'of' => 'fragrance'], 'button_text' => ['ar' => 'اكتشف العطور', 'en' => 'Discover fragrance'], 'width' => 'full', 'height' => 460]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
-| 2176 | ['brand_slider', ['title' => ['ar' => 'علاماتنا', 'en' => 'Our brands'], 'style' => 'story', 'limit' => 10]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
-| 2177 | ['slide', ['image' => ['picture' => 'wide-ivory'], 'title' => ['ar' => 'القليل... المنتقى بعناية.', 'en' => 'Less, chosen with care.'], 'subtitle' => ['ar' => 'أساسيات العناية والجمال في مساحة هادئة.', 'en' => 'The essentials of care and beauty, in a quiet place.'], 'button_text' => ['ar' => 'ابدأ من هنا', 'en' => 'Start here'], 'link' => ['to' => 'collection', 'of' => 'featured'], 'text_color' => '#053522', 'overlay' => 0]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/pure_ivory.php` | | |
-| 2178 | ['section_heading', ['title' => ['ar' => 'مساحة لما هو أساسي', 'en' => 'Room for the essentials'], 'subtitle' => ['ar' => 'مجموعة صغيرة نبدأ بها، وكل ما تبقى على بعد خطوة.', 'en' => 'A small selection to begin with, and everything else one step away.'], 'size' => 'display', 'alignment' => 'center', 'padding_bottom' => 0]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/pure_ivory.php` | | |
-| 2179 | ['product_slider', ['title' => ['ar' => 'وصل حديثًا', 'en' => 'New arrivals'], 'source' => 'new_arrival', 'style' => 'spotlight', 'limit' => 5, 'heading_style' => 'editorial']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/pure_ivory.php` | | |
-| 2180 | ['category_grid', ['title' => ['ar' => 'تسوّق حسب القسم', 'en' => 'Shop by category'], 'style' => 'tiles', 'limit' => 8, 'columns' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/signature_glass.php` | | |
-| 2181 | ['product_slider', ['eyebrow' => ['ar' => 'يختارها زبائننا', 'en' => 'Chosen by our customers'], 'title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'rail', 'limit' => 10]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/signature_glass.php` | | |
-| 2182 | ['brand_slider', ['title' => ['ar' => 'علامات مختارة', 'en' => 'Featured brands'], 'style' => 'grid', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/signature_glass.php` | | |
-| 2183 | ['product_slider', ['title' => ['ar' => 'وصل حديثًا', 'en' => 'New arrivals'], 'source' => 'new_arrival', 'style' => 'grid', 'limit' => 8, 'columns' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/signature_glass.php` | | |
-| 2184 | ['slide', ['image' => ['picture' => 'wide-rose'], 'eyebrow' => ['ar' => 'لطيفة كل يوم', 'en' => 'Gentle every day'], 'title' => ['ar' => 'لحظة لك وحدك', 'en' => 'A moment of your own'], 'subtitle' => ['ar' => 'عناية ناعمة ومكياج بألوان هادئة.', 'en' => 'Soft care and make-up in quiet colours.'], 'button_text' => ['ar' => 'اكتشف المكياج', 'en' => 'Discover make-up'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
-| 2185 | ['slide', ['image' => ['picture' => 'wide-sage'], 'title' => ['ar' => 'بشرة مرتاحة', 'en' => 'Skin at ease'], 'button_text' => ['ar' => 'العناية بالبشرة', 'en' => 'Skin care'], 'link' => ['to' => 'category', 'of' => 'skin']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
-| 2186 | ['column', ['image' => ['picture' => 'square-makeup'], 'title' => ['ar' => 'مكياج على راحتك', 'en' => 'Make-up at your own pace'], 'body' => ['ar' => 'ابدأ بلون واحد تحبه، ثم أضف ما يكمله.', 'en' => 'Begin with one colour you love, then add what completes it.'], 'button_text' => ['ar' => 'تسوّق المكياج', 'en' => 'Shop make-up'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
-| 2187 | ['column', ['image' => ['picture' => 'square-hair'], 'title' => ['ar' => 'شعر تعتني به', 'en' => 'Hair you look after'], 'body' => ['ar' => 'غسول وبلسم وزيوت تناسب نوع شعرك.', 'en' => 'Shampoo, conditioner and oils for your hair type.'], 'button_text' => ['ar' => 'العناية بالشعر', 'en' => 'Hair care'], 'link' => ['to' => 'category', 'of' => 'hair']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
-| 2188 | ['testimonials', ['title' => ['ar' => 'من تقييمات المتسوقين', 'en' => 'From our customers’ reviews'], 'style' => 'cards']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
-| 2189 | 'title' => ['ar' => 'الهدايا', 'en' => 'Gifts'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
-| 2190 | ['split', ['image' => ['picture' => 'wide-rose'], 'eyebrow' => ['ar' => 'الهدايا', 'en' => 'Gifts'], 'title' => ['ar' => 'هدية تعبّر عن اهتمامك', 'en' => 'A gift that shows you care'], 'body' => ['ar' => 'عطور وعناية ومكياج، اختر ما يشبه من تحب.', 'en' => 'Fragrance, care and make-up: choose what is most like them.'], 'button_text' => ['ar' => 'تسوّق الأكثر مبيعًا', 'en' => 'Shop best sellers'], 'link' => ['to' => 'collection', 'of' => 'best_selling']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
-| 2191 | ['interest_tiles', ['title' => ['ar' => 'لمن الهدية؟', 'en' => 'What do they love?'], 'style' => 'tiles', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
-| 2192 | ['interest', ['image' => ['picture' => 'tall-sand'], 'title' => ['ar' => 'لمحبي العطور', 'en' => 'Fragrance lovers'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
-| 2193 | ['interest', ['image' => ['picture' => 'tall-rose'], 'title' => ['ar' => 'لعشاق المكياج', 'en' => 'Make-up fans'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
-| 2194 | ['interest', ['image' => ['picture' => 'tall-sage'], 'title' => ['ar' => 'للعناية والاسترخاء', 'en' => 'Care and calm'], 'link' => ['to' => 'category', 'of' => 'body']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
-| 2195 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'grid', 'limit' => 8, 'columns' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
-| 2196 | 'title' => ['ar' => 'المساعدة', 'en' => 'Help'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
-| 2197 | ['section_heading', ['title' => ['ar' => 'كيف يمكننا مساعدتك؟', 'en' => 'How can we help?'], 'subtitle' => ['ar' => 'إجابات عن أكثر ما يسأل عنه المتسوقون.', 'en' => 'Answers to what shoppers ask most.'], 'alignment' => 'center', 'padding_bottom' => 8]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
-| 2198 | ['qa', ['question' => ['ar' => 'كيف أتابع طلبي؟', 'en' => 'How do I follow my order?'], 'answer' => ['ar' => 'افتح «طلباتي» في حسابك لترى حالة كل طلب، أو استخدم صفحة تتبع الطلب برقم الطلب ورقم الجوال.', 'en' => 'Open “My orders” in your account to see where each order is, or use the order tracking page with your order number and phone number.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
-| 2199 | ['button', ['title' => ['ar' => 'تصفّح المنتجات', 'en' => 'Browse products'], 'link' => ['to' => 'collection', 'of' => 'all'], 'style' => 'primary']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
-| 2200 | ['button', ['title' => ['ar' => 'كل الأقسام', 'en' => 'All categories'], 'link' => ['to' => 'collection', 'of' => 'all_categories'], 'style' => 'outline']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
-| 2201 | 'title' => ['ar' => 'العروض', 'en' => 'Offers'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/offers.php` | | |
-| 2202 | ['clearance_sale', ['title' => ['ar' => 'التصفيات', 'en' => 'Clearance'], 'style' => 'grid']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/offers.php` | | |
-| 2203 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'rail']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/offers.php` | | |
-| 2204 | 'title' => ['ar' => 'قصتنا', 'en' => 'Our story'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
-| 2205 | ['split', ['image' => ['picture' => 'wide-ivory'], 'eyebrow' => ['ar' => 'قصتنا', 'en' => 'Our story'], 'title' => ['ar' => 'جمال منتقى... عناية أرقى.', 'en' => 'Curated Beauty. Elevated Care.'], 'body' => ['ar' => 'اكتب هنا كيف بدأ متجرك وما الذي تختاره لزبائنك ولماذا.', 'en' => 'Write here how your shop began, what you choose for your customers and why.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
-| 2206 | ['stats_bar', ['title' => ['ar' => 'المتجر اليوم', 'en' => 'The shop today'], 'columns' => 3, 'style' => 'boxed'], [ |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
-| 2207 | ['stat', ['source' => 'products', 'label' => ['ar' => 'منتج', 'en' => 'Products']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
-| 2208 | ['stat', ['source' => 'brands', 'label' => ['ar' => 'علامة تجارية', 'en' => 'Brands'], 'icon' => 'authentic']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
-| 2209 | ['stat', ['source' => 'categories', 'label' => ['ar' => 'قسم', 'en' => 'Categories'], 'icon' => 'gift']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
-| 2210 | ['brand_slider', ['title' => ['ar' => 'علامات نعمل معها', 'en' => 'Brands we carry'], 'style' => 'grid', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
-| 2211 | 'title' => ['ar' => 'دليل العناية بالبشرة', 'en' => 'Skin care guide'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 2212 | ['banner_strip', ['overlay' => 58, 'image' => ['picture' => 'wide-sage'], 'eyebrow' => ['ar' => 'دليل العناية', 'en' => 'Care guide'], 'title' => ['ar' => 'عناية بسيطة، خطوة بعد خطوة', 'en' => 'Simple care, one step at a time'], 'height' => 380, 'parallax' => false]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 2213 | ['routine', ['title' => ['ar' => 'روتين الصباح', 'en' => 'Morning routine'], 'style' => 'cards', 'columns' => 4], [ |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 2214 | ['step', ['title' => ['ar' => 'التنظيف', 'en' => 'Cleanse'], 'body' => ['ar' => 'ابدأ بغسول يناسب نوع بشرتك.', 'en' => 'Start with a cleanser that suits your skin type.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 2215 | ['step', ['title' => ['ar' => 'التونر', 'en' => 'Tone'], 'body' => ['ar' => 'مرّره بلطف على بشرة نظيفة.', 'en' => 'Pass it gently over clean skin.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 2216 | ['step', ['title' => ['ar' => 'الترطيب', 'en' => 'Moisturise'], 'body' => ['ar' => 'وزّع المرطب على الوجه والعنق.', 'en' => 'Spread your moisturiser over face and neck.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 2217 | ['step', ['title' => ['ar' => 'واقي الشمس', 'en' => 'Sunscreen'], 'body' => ['ar' => 'اجعله آخر خطوة قبل الخروج.', 'en' => 'Make it the last step before you go out.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 2218 | ['content_columns', ['title' => ['ar' => 'قبل أن تختار', 'en' => 'Before you choose'], 'style' => 'card', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 2219 | ['column', ['title' => ['ar' => 'اعرف نوع بشرتك', 'en' => 'Know your skin type'], 'body' => ['ar' => 'دهنية أو جافة أو مختلطة أو حساسة: نوع البشرة هو أول ما يحدد اختيارك.', 'en' => 'Oily, dry, combination or sensitive: your skin type is the first thing that guides a choice.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 2220 | ['column', ['title' => ['ar' => 'جرّب على مساحة صغيرة', 'en' => 'Try a small area first'], 'body' => ['ar' => 'اختبر المنتج الجديد على جزء صغير من البشرة قبل استخدامه على الوجه.', 'en' => 'Test a new product on a small patch before using it on your face.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 2221 | ['column', ['title' => ['ar' => 'اقرأ المكونات', 'en' => 'Read the ingredients'], 'body' => ['ar' => 'تجد مكونات كل منتج وطريقة استخدامه في صفحته متى وفرها البائع.', 'en' => 'Each product page lists its ingredients and directions where the seller provides them.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 2222 | ['recently_viewed', ['title' => ['ar' => 'شاهدتها مؤخرًا', 'en' => 'Recently viewed']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 2223 | 'title' => ['ar' => 'شريط إعلان', 'en' => 'Announcement'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2224 | 'section' => ['announcement_bar', ['text' => ['ar' => 'عناية وجمال من علامات تعرفها، في مكان واحد', 'en' => 'Beauty and care from brands you know, in one place'], 'link' => ['to' => 'collection', 'of' => 'all_brands']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2225 | 'title' => ['ar' => 'واجهة بشريحتين', 'en' => 'First screen with two slides'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2226 | ['slide', ['image' => ['picture' => 'wide-forest'], 'title' => ['ar' => 'جمال منتقى... عناية أرقى.', 'en' => 'Curated Beauty. Elevated Care.'], 'subtitle' => ['ar' => 'عناية ومكياج وعطور من علامات مختارة.', 'en' => 'Care, make-up and fragrance from selected brands.'], 'button_text' => ['ar' => 'تسوّق الآن', 'en' => 'Shop now'], 'link' => ['to' => 'collection', 'of' => 'all']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2227 | ['slide', ['image' => ['picture' => 'wide-sage'], 'eyebrow' => ['ar' => 'العناية بالبشرة', 'en' => 'Skin care'], 'title' => ['ar' => 'روتين هادئ يبدأ من هنا', 'en' => 'A calm routine starts here'], 'button_text' => ['ar' => 'اكتشف العناية بالبشرة', 'en' => 'Discover skin care'], 'link' => ['to' => 'category', 'of' => 'skin']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2228 | 'title' => ['ar' => 'مجموعات الجمال', 'en' => 'Beauty collections'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2229 | 'section' => ['interest_tiles', ['eyebrow' => ['ar' => 'مجموعات الجمال', 'en' => 'Beauty collections'], 'title' => ['ar' => 'اختر ما يهمك اليوم', 'en' => 'Choose what matters today'], 'style' => 'tiles', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2230 | ['interest', ['image' => ['picture' => 'tall-sage'], 'title' => ['ar' => 'عناية يومية', 'en' => 'Everyday care'], 'link' => ['to' => 'category', 'of' => 'skin']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2231 | ['interest', ['image' => ['picture' => 'tall-rose'], 'title' => ['ar' => 'إطلالة المساء', 'en' => 'An evening look'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2232 | ['interest', ['image' => ['picture' => 'tall-sand'], 'title' => ['ar' => 'عطور تبقى في الذاكرة', 'en' => 'Fragrance to remember'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2233 | 'title' => ['ar' => 'لافتة قصصية', 'en' => 'Editorial banner'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2234 | ['split', ['image' => ['picture' => 'wide-ivory'], 'eyebrow' => ['ar' => 'من لافكو', 'en' => 'From LAVKOO'], 'title' => ['ar' => 'خذ وقتك مع ما تحب', 'en' => 'Take your time with what you love'], 'body' => ['ar' => 'نجمع لك العناية والمكياج والعطور في مكان واحد، لتختار بهدوء ما يناسبك.', 'en' => 'Care, make-up and fragrance in one place, so you can choose what suits you calmly.'], 'button_text' => ['ar' => 'اقرأ قصتنا', 'en' => 'Read our story'], 'link' => ['to' => 'page', 'of' => 'our-story']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2235 | 'title' => ['ar' => 'خطوات العناية', 'en' => 'Steps of care'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2236 | 'section' => ['routine', ['eyebrow' => ['ar' => 'دليل العناية', 'en' => 'Care guide'], 'title' => ['ar' => 'ثلاث خطوات كل مساء', 'en' => 'Three steps every evening'], 'style' => 'cards', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2237 | ['step', ['title' => ['ar' => 'نظّف', 'en' => 'Cleanse'], 'body' => ['ar' => 'أزل المكياج وواقي الشمس بلطف.', 'en' => 'Take off make-up and sunscreen gently.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2238 | ['step', ['title' => ['ar' => 'اعتنِ', 'en' => 'Treat'], 'body' => ['ar' => 'اختر ما يناسب حاجة بشرتك.', 'en' => 'Choose what your skin needs.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2239 | ['step', ['title' => ['ar' => 'رطّب', 'en' => 'Moisturise'], 'body' => ['ar' => 'اختم بمرطب يناسب نوع بشرتك.', 'en' => 'Finish with a moisturiser that suits your skin type.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2240 | 'title' => ['ar' => 'تبويبات المنتجات', 'en' => 'Product tabs'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2241 | 'section' => ['product_tabs', ['title' => ['ar' => 'اختيارات المتجر', 'en' => 'Picked for you'], 'style' => 'rail'], [ |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2242 | ['tab', ['label' => ['ar' => 'وصل حديثًا', 'en' => 'New in'], 'source' => 'new_arrival']], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2243 | ['tab', ['label' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling']], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2244 | ['tab', ['label' => ['ar' => 'مختارات', 'en' => 'Featured'], 'source' => 'featured']], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2245 | 'title' => ['ar' => 'مزايا التسوق', 'en' => 'Shopping with us'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2246 | ['usp', ['icon' => 'support', 'title' => ['ar' => 'نحن هنا للمساعدة', 'en' => 'Here to help'], 'subtitle' => ['ar' => 'راسلنا متى احتجت إلينا', 'en' => 'Write to us whenever you need us']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2247 | 'title' => ['ar' => 'النشرة البريدية', 'en' => 'Newsletter'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2248 | 'section' => ['newsletter', ['title' => ['ar' => 'جديدنا في بريدك', 'en' => 'What is new, in your inbox'], 'subtitle' => ['ar' => 'اشترك ليصلك جديد المتجر وعروضه.', 'en' => 'Subscribe for new arrivals and offers.'], 'style' => 'panel']], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 2249 | 'title' => 'جمال منتقى... عناية أرقى.', 'title_en' => 'Curated Beauty. Elevated Care.', |  | a shared part of the platform | `app/Services/Theme/ThemePortabilityService.php` | | |
-| 2250 | 'button_text' => 'تسوّق الآن', 'button_text_en' => 'Shop now', 'link' => '/products', 'align' => 'end', |  | a shared part of the platform | `app/Services/Theme/ThemePortabilityService.php` | | |
-| 2251 | find("ts-media-facts").textContent = [item.type, item.width ? `${item.width} × ${item.height}` : "", item.size].filter(Boolean).join(document.dir === "rtl" ? "، " : ", "); |  | a shared part of the platform | `resources/assets/lavkoo/media.js` | | |
-| 2252 | text.append(make("strong", "", part.name), make("span", "", part.types.map((type) => data.labels[type] \|\| type).join("، "))); |  | a shared part of the platform | `resources/assets/lavkoo/workshop.js` | | |
-| 2253 | <span class="tb-chip tb-chip--variant" title="{{ implode('، ', array_map(fn ($variant) => $studioWords['options'][$variant] ?? $variant, $definition['variants'])) }}">{{ count($definition['variants']) }} {{ translate('styles') }}</span> |  | the panel of the platform | `resources/views/admin-views/theme/builder.blade.php` | | |
-| 2254 | <span class="text-muted small">{{ translate('Home') }}@foreach($about['pages'] as $title)، {{ $title[$wordsOfStarters] }}@endforeach</span> |  | the panel of the platform | `resources/views/admin-views/theme/partials/_theme-choice.blade.php` | | |
+| 1870 | مشترك | Shared | the panel of the platform | `shared` (sa) | | |
+| 1871 | لن يعمل النشر المجدول ولا التجميع الليلي حتى تُركَّب مهمة cron على الخادم | Scheduled publishes and nightly rollups will not fire until the cron is installed | a shared part of the platform | `scheduled_publishes_and_nightly_rollups_will_not_fire_until_the_cron_is_installed` (sa) | | |
+| 1872 | لم يُسجَّل أي حدث بعد. زر المتجر مرة واحدة، وإن لم يظهر شيء فتحقّق من أن وسيط التحليلات مضاف إلى مجموعة web | no event has ever been recorded visit the storefront once and if nothing appears check that the analytics middleware is in the web group | a shared part of the platform | `no_event_has_ever_been_recorded_visit_the_storefront_once_and_if_nothing_appears_check_that_the_analytics_middleware_is_in_the_web_group` (sa) | | |
+| 1873 | لافكو سيغنتشر غلاس | LAVKOO Signature Glass | a shared part of the platform | `lavkoo_signature_glass` (sa, ae, ks) | | |
+| 1874 | لافكو العاجي | LAVKOO Pure Ivory | a shared part of the platform | `lavkoo_pure_ivory` (sa, ae, ks) | | |
+| 1875 | لافكو الغابة | LAVKOO Forest | a shared part of the platform | `lavkoo_forest` (sa, ae, ks) | | |
+| 1876 | لافكو النعومة | LAVKOO Soft Beauty | a shared part of the platform | `lavkoo_soft_beauty` (sa, ae, ks) | | |
+| 1877 | لافكو الاحتفال | LAVKOO Celebration | a shared part of the platform | `lavkoo_celebration` (sa, ae, ks) | | |
+| 1878 | لافكو الكلاسيكي | LAVKOO Classic | a shared part of the platform | `lavkoo_classic` (sa, ae, ks) | | |
+| 1879 | زجاج شفاف مضيء فوق عاجي دافئ وأخضر عميق | Clear, lit glass over warm ivory and deep green | a shared part of the platform | `clear_illuminated_glass_over_warm_ivory_and_deep_green` (sa, ae, ks) | | |
+| 1880 | أسطح عاجية هادئة ومساحات واسعة وزجاج شبه معدوم | Quiet ivory surfaces, wide margins and almost no glass | a shared part of the platform | `quiet_ivory_surfaces_wide_margins_and_almost_no_glass` (sa, ae, ks) | | |
+| 1881 | مشاهد خضراء عميقة بنصوص عاجية | Deep green scenes with ivory type | a shared part of the platform | `deep_green_scenes_with_ivory_type` (sa, ae, ks) | | |
+| 1882 | مريمية ووردي هادئ بأشكال أكثر استدارة | Sage and dusty rose with rounder shapes | a shared part of the platform | `sage_and_dusty_rose_with_rounder_shapes` (sa, ae, ks) | | |
+| 1883 | لمعة شمبانيا لرمضان والعيد والأيام الوطنية ومواسم التسوق | Champagne light for Ramadan, Eid, national days and shopping seasons | a shared part of the platform | `champagne_light_for_ramadan_eid_national_and_shopping_days` (sa, ae, ks) | | |
+| 1884 | المتجر بشكله السابق: صفحات بيضاء وزوايا أقل استدارة وبلا زجاج | The earlier storefront: white pages, squarer corners and no glass | a shared part of the platform | `the_earlier_flat_storefront_white_pages_square_corners_and_no_glass` (sa, ae, ks) | | |
+| 1885 | المظهر الجاهز | Ready-made look | a name put together in code | `look_group_preset` (sa, ae, ks) | | |
+| 1886 | الاختيار يغيّر هذه المسودة فقط | Choosing one changes this draft only | a shared part of the platform | `choosing_a_preset_changes_this_draft_only` (sa, ae, ks) | | |
+| 1887 | ستُستبدل تغييراتك على المظهر، ويمكنك التراجع. | The changes you made to the look will be replaced. You can undo this. | a shared part of the platform | `the_changes_you_made_to_the_look_will_be_replaced_you_can_undo_this` (sa, ae, ks) | | |
+| 1888 | العودة إلى المظهر الموروث | Go back to the inherited look | a shared part of the platform | `reset_to_inherited` (sa, ae, ks) | | |
+| 1889 | استيراده كثيم جديد | Import it as a new theme | the panel of the platform | `import_it_as_a_new_theme` (sa, ae, ks) | | |
+| 1890 | الثيمات الأخرى لهذا المتجر | Other themes of this storefront | the panel of the platform | `other_themes_of_this_storefront` (sa, ae, ks) | | |
+| 1891 | يرى العملاء ثيمًا واحدًا، وتبقى الثيمات الأخرى هنا مع نسخها. | Customers see one theme at a time. The others wait here with their versions. | the panel of the platform | `customers_see_one_theme_at_a_time_the_others_wait_here_with_their_versions` (sa, ae, ks) | | |
+| 1892 | جاهز للعرض | Ready for customers | the panel of the platform | `ready_for_customers` (sa, ae, ks) | | |
+| 1893 | مسودة فقط | Draft only | the panel of the platform | `draft_only` (sa, ae, ks) | | |
+| 1894 | فتح في الاستوديو | Open in the studio | the panel of the platform | `open_in_the_studio` (sa, ae, ks) | | |
+| 1895 | سيرى العملاء هذا الثيم بدل الثيم الحالي | Customers will see this theme instead of the one they see now | a name put together in code | `customers_will_see_this_theme_instead_of_the_one_they_see_now` (sa, ae, ks) | | |
+| 1896 | عرضه للعملاء | Show it to customers | the panel of the platform | `show_it_to_customers` (sa, ae, ks) | | |
+| 1897 | ثيمات جاهزة | Ready-made themes | the panel of the platform | `ready_made_themes` (sa, ae, ks) | | |
+| 1898 | يُفتح كل ثيم كمسودة جديدة ولا يغيّر ما يراه العملاء | Each one opens as a new draft and changes nothing customers see | the panel of the platform | `each_one_opens_as_a_new_draft_and_changes_nothing_customers_see` (sa, ae, ks) | | |
+| 1899 | فتح النسخة الموجودة | Open the one you have | the panel of the platform | `open_the_one_you_have` (sa, ae, ks) | | |
+| 1900 | البدء بهذا الثيم | Start from this theme | the panel of the platform | `start_from_this_theme` (sa, ae, ks) | | |
+| 1901 | اسم الثيم الجديد | Name of a new theme | the panel of the platform | `name_of_a_new_theme` (sa, ae, ks) | | |
+| 1902 | إنشاء ثيم | Create theme | the panel of the platform | `create_theme` (sa, ae, ks) | | |
+| 1903 | عرض هذا الثيم للعملاء بدل الثيم الحالي | Show this theme to customers instead of the one they see now | the panel of the platform | `show_this_theme_to_customers_instead_of_the_one_they_see_now` (sa, ae, ks) | | |
+| 1904 | هذا الثيم موجود في المتجر، وفُتح كما هو | This storefront already has this theme, so it was opened as it is | the panel of the platform | `this_storefront_already_has_this_ready_made_theme_and_it_was_opened_as_it_is` (sa, ae, ks) | | |
+| 1905 | انشر نسخة من هذا الثيم أولًا | Publish a version of this theme first | the panel of the platform | `publish_a_version_of_this_theme_first` (sa, ae, ks) | | |
+| 1906 | يرى العملاء هذا الثيم الآن | Customers now see this theme | the panel of the platform | `customers_now_see_this_theme` (sa, ae, ks) | | |
+| 1907 | صف كل صورة بكلمات لمن لا يستطيع رؤيتها | Describe each picture in words for those who cannot see it | a name put together in code | `component_describe_pictures` (sa, ae, ks) | | |
+| 1908 | احرص على أن يبقى النص فوق الصورة واضحًا | Keep the words over the picture readable | a name put together in code | `component_text_on_picture` (sa, ae, ks) | | |
+| 1909 | يتحرك تلقائيًا، فاجعله هادئًا ولا تكثر منه في الصفحة | It moves by itself, so keep it calm and few on a page | a name put together in code | `component_moves_by_itself` (sa, ae, ks) | | |
+| 1910 | أضف له عنوانًا ليسهل تتبّع الصفحة | Give it a title so that the page can be followed | a name put together in code | `component_needs_heading` (sa, ae, ks) | | |
+| 1911 | اجعل النص قصيرًا | Keep the words short | a name put together in code | `component_keep_it_short` (sa, ae, ks) | | |
+| 1912 | خفيف | Light | a name put together in code | `component_light` (sa, ae, ks) | | |
+| 1913 | ثقيل، استخدمه مرة واحدة في الصفحة | Heavy, use it once on a page | a name put together in code | `component_heavy` (sa, ae, ks) | | |
+| 1914 | ضيق | Narrow | a name put together in code | `look_option_narrow` (sa, ae, ks) | | |
+| 1915 | ألوان القسم | Colours of the section | a shared part of the platform | `section_scheme` (sa, ae, ks) | | |
+| 1916 | الإطار | Frame | a shared part of the platform | `section_frame` (sa, ae, ks) | | |
+| 1917 | يحمل الصندوق لون الخلفية ويبرز عن الصفحة | A box carries the background and stands apart from the page | a shared part of the platform | `a_box_carries_the_background_and_stands_apart_from_the_page` (sa, ae, ks) | | |
+| 1918 | صندوق | Box | a name put together in code | `look_option_box` (sa, ae, ks) | | |
+| 1919 | استدارة الزوايا | Corner radius | a shared part of the platform | `corner_radius` (sa, ae, ks) | | |
+| 1920 | خط | Line | a name put together in code | `look_option_line` (sa, ae, ks) | | |
+| 1921 | اللون المميز | Accent colour | a name put together in code | `look_option_accent` (sa, ae, ks) | | |
+| 1922 | الظل | Shadow | a shared part of the platform | `shadow` (sa, ae, ks) | | |
+| 1923 | عميق | Deep | a name put together in code | `look_option_deep` (sa, ae, ks) | | |
+| 1924 | أفقية | Landscape | a name put together in code | `look_option_landscape` (sa, ae, ks) | | |
+| 1925 | ظهور من الضبابية | Out of a blur | a name put together in code | `look_option_blur` (sa, ae, ks) | | |
+| 1926 | كشف تدريجي | Wipe | a name put together in code | `look_option_wipe` (sa, ae, ks) | | |
+| 1927 | اتجاه الحركة | Direction of movement | a shared part of the platform | `motion_direction` (sa, ae, ks) | | |
+| 1928 | إلى الأعلى | Upwards | a name put together in code | `look_option_up` (sa, ae, ks) | | |
+| 1929 | إلى الأسفل | Downwards | a name put together in code | `look_option_down` (sa, ae, ks) | | |
+| 1930 | مع اتجاه القراءة | With the reading direction | a name put together in code | `look_option_forward` (sa, ae, ks) | | |
+| 1931 | عكس اتجاه القراءة | Against the reading direction | a name put together in code | `look_option_backward` (sa, ae, ks) | | |
+| 1932 | قوة الحركة | Strength of movement | a shared part of the platform | `motion_intensity` (sa, ae, ks) | | |
+| 1933 | قوي | Strong | a name put together in code | `look_option_strong` (sa, ae, ks) | | |
+| 1934 | المدة بالملي ثانية | Duration in milliseconds | a shared part of the platform | `motion_duration_ms` (sa, ae, ks) | | |
+| 1935 | الانتظار قبل البدء بالملي ثانية | Wait before it starts, in milliseconds | a shared part of the platform | `motion_delay_ms` (sa, ae, ks) | | |
+| 1936 | إيقاع الحركة | Pace of the movement | a shared part of the platform | `motion_easing` (sa, ae, ks) | | |
+| 1937 | متى تبدأ الحركة | When it starts | a shared part of the platform | `motion_trigger` (sa, ae, ks) | | |
+| 1938 | عند ظهور القسم على الشاشة | When it comes into view | a name put together in code | `look_option_seen` (sa, ae, ks) | | |
+| 1939 | عند فتح الصفحة | When the page opens | a name put together in code | `look_option_page_opens` (sa, ae, ks) | | |
+| 1940 | التكرار | How often | a shared part of the platform | `motion_repeat` (sa, ae, ks) | | |
+| 1941 | مرة واحدة | Once | a name put together in code | `look_option_once` (sa, ae, ks) | | |
+| 1942 | في كل مرة يظهر فيها | Every time it comes into view | a name put together in code | `look_option_every_time` (sa, ae, ks) | | |
+| 1943 | عنصرًا بعد آخر | One item after another | a shared part of the platform | `motion_one_after_another` (sa, ae, ks) | | |
+| 1944 | يظهر في هذه الأسواق | Show in these markets | a shared part of the platform | `show_in_markets` (sa, ae, ks) | | |
+| 1945 | عدم اختيار أي سوق يعني جميع الأسواق التي يصلها هذا الثيم | Nothing ticked means every market this theme reaches | a shared part of the platform | `nothing_ticked_means_every_market_this_theme_reaches` (sa, ae, ks) | | |
+| 1946 | السعودية | Saudi Arabia | a name put together in code | `market_SA` (sa, ae, ks) | | |
+| 1947 | الإمارات | United Arab Emirates | a name put together in code | `market_AE` (sa, ae, ks) | | |
+| 1948 | بانر فيديو | Video banner | a shared part of the platform | `video_banner` (sa, ae, ks) | | |
+| 1949 | فيديو بعرض الصفحة وفوقه نص | A film across the page with words over it | a shared part of the platform | `a_film_across_the_page_with_words_over_it` (sa, ae, ks) | | |
+| 1950 | ملف MP4 أو WebM لا يتجاوز بضعة ميغابايت، ويُعرض بلا صوت | An MP4 or WebM file, a few megabytes at most. It plays without sound | a shared part of the platform | `an_mp4_or_webm_file_without_sound_a_few_megabytes_at_most` (sa, ae, ks) | | |
+| 1951 | الصورة الثابتة | Still picture | a shared part of the platform | `still_picture` (sa, ae, ks) | | |
+| 1952 | تظهر أثناء تحميل الفيديو ولمن طلب تقليل الحركة | Shown while the film loads and to those who asked for less movement | a shared part of the platform | `shown_while_the_film_loads_and_to_those_who_asked_for_less_movement` (sa, ae, ks) | | |
+| 1953 | ما الذي تعرضه الصورة، لمن لا يستطيع رؤيتها | What the picture shows, for those who cannot see it | a name put together in code | `what_the_picture_shows_for_those_who_cannot_see_it` (sa, ae, ks) | | |
+| 1954 | إعادة التشغيل عند الانتهاء | Start again when it ends | a shared part of the platform | `start_again_when_it_ends` (sa, ae, ks) | | |
+| 1955 | منتج مميز | Featured product | a shared part of the platform | `featured_product` (sa, ae, ks) | | |
+| 1956 | منتج واحد بمساحة كافية لعرضه | One product with room to be looked at | a shared part of the platform | `one_product_with_room_to_be_looked_at` (sa, ae, ks) | | |
+| 1957 | اختر منتجًا | Choose a product | a shared part of the platform | `choose_product` (sa, ae, ks) | | |
+| 1958 | إظهار العلامة التجارية | Show the brand | a shared part of the platform | `show_the_brand` (sa, ae, ks) | | |
+| 1959 | إظهار التقييم | Show the rating | a shared part of the platform | `show_the_rating` (sa, ae, ks) | | |
+| 1960 | زر الإضافة إلى السلة | Add to cart button | a shared part of the platform | `add_to_cart_button` (sa, ae, ks) | | |
+| 1961 | عد تنازلي | Countdown | a shared part of the platform | `countdown` (sa, ae, ks) | | |
+| 1962 | يعدّ تنازليًا حتى موعد تحدده | Counts down to a moment you choose | a shared part of the platform | `counts_down_to_a_moment_you_choose` (sa, ae, ks) | | |
+| 1963 | بتوقيت المتجر | In the time of the shop | a shared part of the platform | `in_the_time_of_the_shop` (sa, ae, ks) | | |
+| 1964 | إظهار الثواني | Show seconds | a shared part of the platform | `show_seconds` (sa, ae, ks) | | |
+| 1965 | عند انتهاء الوقت | When the time is over | a shared part of the platform | `when_the_time_is_over` (sa, ae, ks) | | |
+| 1966 | إظهار رسالة | Show a message | a name put together in code | `look_option_message` (sa, ae, ks) | | |
+| 1967 | الرسالة بعد الانتهاء | Message after the end | a shared part of the platform | `message_after_the_end` (sa, ae, ks) | | |
+| 1968 | تسوّق الإطلالة | Shop the look | a shared part of the platform | `shop_the_look` (sa, ae, ks) | | |
+| 1969 | صورة واحدة ومعها المنتجات الظاهرة فيها | One picture with the products seen in it | a shared part of the platform | `one_picture_with_the_products_seen_in_it` (sa, ae, ks) | | |
+| 1970 | روتين العناية | Beauty routine | a shared part of the platform | `routine` (sa, ae, ks) | | |
+| 1971 | روتين عناية خطوة بخطوة، ولكل خطوة منتجها | A beauty routine step by step, each with its product | a shared part of the platform | `a_beauty_routine_step_by_step_each_with_its_product` (sa, ae, ks) | | |
+| 1972 | خط زمني | Timeline | a name put together in code | `look_option_timeline` (sa, ae, ks) | | |
+| 1973 | ترقيم الخطوات | Number the steps | a shared part of the platform | `number_the_steps` (sa, ae, ks) | | |
+| 1974 | قصة العلامة التجارية | Brand story | a shared part of the platform | `brand_story` (sa, ae, ks) | | |
+| 1975 | علامة تجارية بكلماتها مع رابط إلى منتجاتها | A brand in its own words and the way to its products | a shared part of the platform | `a_brand_in_its_own_words_and_the_way_to_its_products` (sa, ae, ks) | | |
+| 1976 | جنبًا إلى جنب | Side by side | a name put together in code | `look_option_side` (sa, ae, ks) | | |
+| 1977 | فوق الصورة | Over the picture | a name put together in code | `look_option_over` (sa, ae, ks) | | |
+| 1978 | إظهار الشعار | Show the logo | a shared part of the platform | `show_the_logo` (sa, ae, ks) | | |
+| 1979 | معرض صور | Image gallery | a shared part of the platform | `image_gallery` (sa, ae, ks) | | |
+| 1980 | صورك في شبكة أو جدار أو صف | Your pictures in a grid, a wall or a row | a shared part of the platform | `your_pictures_in_a_grid_a_wall_or_a_row` (sa, ae, ks) | | |
+| 1981 | جدار صور | Wall | a name put together in code | `look_option_masonry` (sa, ae, ks) | | |
+| 1982 | أسفل الصورة | Below the picture | a name put together in code | `look_option_below` (sa, ae, ks) | | |
+| 1983 | نص منسّق | Rich text | a shared part of the platform | `rich_text` (sa, ae, ks) | | |
+| 1984 | عناوين وفقرات وقوائم وروابط | Headings, paragraphs, lists and links | a shared part of the platform | `headings_paragraphs_lists_and_links` (sa, ae, ks) | | |
+| 1985 | أعمدة النص | Columns of text | a shared part of the platform | `text_columns` (sa, ae, ks) | | |
+| 1986 | عمود واحد | One | a name put together in code | `look_option_one` (sa, ae, ks) | | |
+| 1987 | أعمدة محتوى | Columns | a shared part of the platform | `content_columns` (sa, ae, ks) | | |
+| 1988 | حتى أربعة أعمدة من النصوص والصور | Up to four columns of words and pictures | a shared part of the platform | `two_three_or_four_columns_of_words_and_pictures` (sa, ae, ks) | | |
+| 1989 | الموضع العمودي | Vertical position | a shared part of the platform | `vertical_position` (sa, ae, ks) | | |
+| 1990 | وسط | Middle | a name put together in code | `look_option_middle` (sa, ae, ks) | | |
+| 1991 | ارتفاع متساوٍ | Same height | a name put together in code | `look_option_stretch` (sa, ae, ks) | | |
+| 1992 | تبويبات | Tabs | a shared part of the platform | `content_tabs` (sa, ae, ks) | | |
+| 1993 | عدة نصوص في مساحة نص واحد | Several texts in the space of one | a shared part of the platform | `several_texts_in_the_space_of_one` (sa, ae, ks) | | |
+| 1994 | حسابات المتجر كما هي في الإعدادات | The accounts of the shop, from its settings | a shared part of the platform | `the_accounts_of_the_shop_from_its_settings` (sa, ae, ks) | | |
+| 1995 | أيقونات | Icons | a name put together in code | `look_option_icons` (sa, ae, ks) | | |
+| 1996 | أسماء | Names | a name put together in code | `look_option_names` (sa, ae, ks) | | |
+| 1997 | أيقونات وأسماء | Icons and names | a name put together in code | `look_option_both` (sa, ae, ks) | | |
+| 1998 | عنوان قسم | Section heading | a shared part of the platform | `section_heading` (sa, ae, ks) | | |
+| 1999 | عنوان مستقل فوق الأقسام التالية | A title of its own above the sections that follow | a shared part of the platform | `a_title_of_its_own_above_the_sections_that_follow` (sa, ae, ks) | | |
+| 2000 | كبير جدًا | Very large | a name put together in code | `look_option_display` (sa, ae, ks) | | |
+| 2001 | زخرفة | Ornament | a shared part of the platform | `ornament` (sa, ae, ks)<br>`look_option_ornament` (sa, ae, ks) | | |
+| 2002 | مجموعة أزرار | Group of buttons | a shared part of the platform | `button_group` (sa, ae, ks) | | |
+| 2003 | زر واحد أو عدة أزرار متجاورة | One button, or several beside each other | a shared part of the platform | `one_button_or_several_beside_each_other` (sa, ae, ks) | | |
+| 2004 | في صف | In a row | a name put together in code | `look_option_row` (sa, ae, ks) | | |
+| 2005 | واحد تحت الآخر | One below the other | a name put together in code | `look_option_stack` (sa, ae, ks) | | |
+| 2006 | فاصل | Divider | a shared part of the platform | `divider` (sa, ae, ks) | | |
+| 2007 | خط هادئ بين قسمين | A quiet line between two sections | a shared part of the platform | `a_quiet_line_between_two_sections` (sa, ae, ks) | | |
+| 2008 | خط متقطع | Dashed | a name put together in code | `look_option_dashed` (sa, ae, ks) | | |
+| 2009 | السماكة | Thickness | a shared part of the platform | `thickness` (sa, ae, ks) | | |
+| 2010 | الطول بالنسبة المئوية | Length in percent | a shared part of the platform | `length_percent` (sa, ae, ks) | | |
+| 2011 | لون الخطوط | Colour of the lines | a name put together in code | `look_option_border` (sa, ae, ks) | | |
+| 2012 | موضعها في الصورة | Where it is in the picture | a shared part of the platform | `where_it_is_in_the_picture` (sa, ae, ks) | | |
+| 2013 | الاسم في هذه القائمة | Name in this list | a shared part of the platform | `name_in_this_list` (sa, ae, ks) | | |
+| 2014 | لا يراه غيرك | Only you see it | a name put together in code | `only_you_see_it` (sa, ae, ks) | | |
+| 2015 | خطوة | Step | the panel of the platform, the website | `step` (sa, ae, ks) | | |
+| 2016 | عمود | Column | the panel of the platform, the panel of a shop | `column` (sa, ae, ks) | | |
+| 2017 | ممتلئ | Filled | a name put together in code | `look_option_primary` (sa, ae, ks) | | |
+| 2018 | هادئ | Quiet | a name put together in code | `look_option_quiet` (sa, ae, ks) | | |
+| 2019 | انتهى الوقت | The time is over | a shared part of the platform | `the_time_is_over` (sa, ae, ks) | | |
+| 2020 | تشغيل الفيديو | Play the video | a name put together in code | `play_the_film` (sa, ae, ks) | | |
+| 2021 | إيقاف الفيديو مؤقتًا | Pause the video | a name put together in code | `stop_the_film` (sa, ae, ks) | | |
+| 2022 | اكتشف العلامة التجارية | Discover the brand | a shared part of the platform | `discover_the_brand` (sa, ae, ks) | | |
+| 2023 | لا توجد حسابات للمتجر بعد، ويمكن إضافتها من الإعدادات | The shop has no accounts yet. They are added in its settings | a shared part of the platform | `the_shop_has_no_accounts_yet_they_are_added_in_its_settings` (sa, ae, ks) | | |
+| 2024 | انتهى الموعد المحدد للعد التنازلي، لذلك لا يظهر القسم | The moment it counts down to has passed, so it is not shown | a shared part of the platform | `the_moment_it_counts_down_to_has_passed` (sa, ae, ks) | | |
+| 2025 | أدخل ما ينبغي أن يعرضه هذا القسم | Fill in what this section should say or show | a shared part of the platform | `fill_in_what_this_section_should_say_or_show` (sa, ae, ks) | | |
+| 2026 | جديد هذا الموسم | New this season | a shared part of the platform | `sample_eyebrow` (sa, ae, ks) | | |
+| 2027 | عناية تشبهك | Care that feels like you | a shared part of the platform | `sample_title` (sa, ae, ks) | | |
+| 2028 | طقس يومي هادئ | A quiet daily ritual | a shared part of the platform | `sample_title_two` (sa, ae, ks) | | |
+| 2029 | كل ما يلزم لبشرة ناعمة | Everything for soft skin | a shared part of the platform | `sample_title_three` (sa, ae, ks) | | |
+| 2030 | اكتب هنا جملة أو جملتين. اذكر ما هو ولمن يناسب، بالكلمات التي تستخدمها داخل المتجر. | Write a sentence or two here. Say what it is and who it is for, in the words you would use in the shop. | a shared part of the platform | `sample_text` (sa, ae, ks) | | |
+| 2031 | عنوان أطول بكثير مما خُطِّط له، لمعرفة أين ينكسر السطر وما الذي يحدث بجانبه | A much longer title than anybody planned for, to see where it breaks and what happens beside it | a shared part of the platform | `sample_long_title` (sa, ae, ks) | | |
+| 2032 | عن هذا المكوّن | About this component | a shared part of the platform | `about_this_component` (sa, ae, ks) | | |
+| 2033 | أضفها أسفلها | Add below them | a shared part of the platform | `add_below_them` (sa, ae, ks) | | |
+| 2034 | أُضيف إلى الصفحة | Added to the page | the panel of the platform | `added_to_the_page` (sa, ae, ks) | | |
+| 2035 | العنوان بحروف لاتينية | Address, in Latin letters | the panel of the platform | `address_in_latin_letters` (sa, ae, ks) | | |
+| 2036 | القيم المسموحة بين | Allowed values are between | a shared part of the platform | `allowed_values_are_between` (sa, ae, ks) | | |
+| 2037 | إزالة التنسيق | Clear formatting | a shared part of the platform | `clear_formatting` (sa, ae, ks) | | |
+| 2038 | المكوّنات | Components | the panel of the platform | `components` (sa, ae, ks) | | |
+| 2039 | نسخ القسم إلى الحافظة | Copy section | a name put together in code | `copy_section` (sa, ae, ks) | | |
+| 2040 | مسودة لا يراها العملاء | Draft. Customers do not see it | the panel of the platform | `draft_customers_do_not_see_it` (sa, ae, ks) | | |
+| 2041 | ابحث عن إعداد | Find a setting | a name put together in code | `find_a_setting` (sa, ae, ks) | | |
+| 2042 | للجوال | For a phone | a shared part of the platform | `for_a_phone` (sa, ae, ks) | | |
+| 2043 | للوضع الداكن | For dark mode | a shared part of the platform | `for_dark_mode` (sa, ae, ks) | | |
+| 2044 | للتطبيق | For the app | a shared part of the platform | `for_the_app` (sa, ae, ks) | | |
+| 2045 | في التطبيق | In the app | a shared part of the platform | `in_the_app` (sa, ae, ks) | | |
+| 2046 | مائل | Italic | the panel of the platform | `italic` (sa, ae, ks) | | |
+| 2047 | حفظ تخطيط هذه الصفحة | Save this page layout | a shared part of the platform | `keep_this_page_layout` (sa, ae, ks) | | |
+| 2048 | حفظ هذا القسم | Save this section | a shared part of the platform | `keep_this_section` (sa, ae, ks) | | |
+| 2049 | حفظ هذا القسم لاستخدامه مرة أخرى | Save this section to use again | a name put together in code | `keep_this_section_to_use_again` (sa, ae, ks) | | |
+| 2050 | حُفظ في مكتبتك | Saved in your library | the panel of the platform | `kept_in_your_library` (sa, ae, ks) | | |
+| 2051 | يمكن إضافة ما تحفظه هنا إلى أي صفحة، وكل نسخة مستقلة عن الأخرى. | What you save here can be added to any page. The copies are independent of each other. | a shared part of the platform | `kept_things_can_be_added_to_any_page` (sa, ae, ks) | | |
+| 2052 | تحميل المسودة الأحدث | Load the newer draft | a shared part of the platform | `load_the_newer_draft` (sa, ae, ks) | | |
+| 2053 | المظهر موروث من العلامة العامة | Look inherited from the global brand | the panel of the platform | `look_inherited_from_the_global_brand` (sa, ae, ks) | | |
+| 2054 | صفحة جديدة | New page | the panel of the platform | `new_page` (sa, ae, ks) | | |
+| 2055 | لا يوجد مكوّن يطابق بحثك. جرّب كلمة أخرى أو اختر كل الفئات. | No component matches your search. Try another word or choose all categories. | the panel of the platform | `no_component_matches_your_search` (sa, ae, ks) | | |
+| 2056 | لا يوجد اتصال. تعديلاتك محفوظة هنا وتُرسل عند عودته | No connection. Your changes are kept here and sent when it is back | a shared part of the platform | `no_connection_your_changes_are_kept_here_and_sent_when_it_is_back` (sa, ae, ks) | | |
+| 2057 | لا يمكن استخدام أي من هذه الأقسام في هذه الصفحة | None of these sections can be used on this page | the panel of the platform | `none_of_these_sections_can_stand_on_this_page` (sa, ae, ks) | | |
+| 2058 | لا يوجد شيء محفوظ بعد. افتح قسمًا واستخدم زر الإشارة المرجعية لحفظه هنا. | Nothing is saved yet. Open a section and use the bookmark button to keep it here. | a shared part of the platform | `nothing_kept_yet` (sa, ae, ks) | | |
+| 2059 | في كل الصفحات | On every page | the panel of the platform | `on_every_page` (sa, ae, ks) | | |
+| 2060 | في الموقع والتطبيق | On the website and in the app | the panel of the platform | `on_the_website_and_in_the_app` (sa, ae, ks) | | |
+| 2061 | ما يعرضه التطبيق أيضًا فقط | Only what the app shows too | the panel of the platform | `only_what_the_app_shows_too` (sa, ae, ks) | | |
+| 2062 | نسخ أخرى من هذه الصورة | Other versions of this picture | a shared part of the platform | `other_versions_of_this_picture` (sa, ae, ks) | | |
+| 2063 | لصق القسم المنسوخ | Paste the copied section | a name put together in code | `paste_the_copied_section` (sa, ae, ks) | | |
+| 2064 | تشغيل حركة هذا القسم | Play this section’s motion | a shared part of the platform | `play_the_motion_of_this_section` (sa, ae, ks) | | |
+| 2065 | نسخة منشورة للقراءة فقط | Published version, read only | the panel of the platform | `published_version_read_only` (sa, ae, ks) | | |
+| 2066 | يظهر في الموقع وفي إصدارات التطبيق التي تدعمه، وتتجاوزه الإصدارات الأقدم. | Shown on the website, and in app versions that support it. Older apps skip it. | a shared part of the platform | `reaches_apps_that_say_they_can_draw_it` (sa, ae, ks) | | |
+| 2067 | يظهر في الموقع وفي كل إصدارات التطبيق. | Shown on the website and in every version of the app. | a shared part of the platform | `reaches_the_website_and_every_app` (sa, ae, ks) | | |
+| 2068 | تخطيطات جاهزة | Ready-made | the panel of the platform | `ready_made` (sa, ae, ks) | | |
+| 2069 | استبدال الأقسام الحالية | Replace the sections here | a shared part of the platform | `replace_the_sections_here` (sa, ae, ks) | | |
+| 2070 | أضفه أسفل أقسام هذه الصفحة أو استبدلها به. يمكنك التراجع في الحالتين. | Add it below the sections of this page, or replace them. You can undo either. | a shared part of the platform | `replacing_can_be_undone` (sa, ae, ks) | | |
+| 2071 | حفظ تعديلي فوقها | Save mine on top of it | a shared part of the platform | `save_mine_on_top_of_it` (sa, ae, ks) | | |
+| 2072 | محفوظات فريقك | Saved by your team | the panel of the platform | `saved_by_your_team` (sa, ae, ks) | | |
+| 2073 | تحتاج الأقسام المحفوظة إلى آخر تحديث لقاعدة البيانات. | Saved sections need the latest database update. | the panel of the platform | `saved_sections_need_the_latest_database_update` (sa, ae, ks) | | |
+| 2074 | ابحث في المكوّنات | Search components | a name put together in code | `search_components` (sa, ae, ks) | | |
+| 2075 | نُسخ القسم | Section copied | a shared part of the platform | `section_copied` (sa, ae, ks) | | |
+| 2076 | لا يمكن استخدام بعض الأقسام في هذه الصفحة فلم تُضف | Some sections cannot be used on this page and were left out | a shared part of the platform | `some_sections_cannot_stand_on_this_page_and_were_left_out` (sa, ae, ks) | | |
+| 2077 | عدّل شخص آخر أو نافذة أخرى لديك هذه المسودة بعد فتحك لها. لم يُحفظ تعديلك الأخير بعد. | Somebody else, or another window of yours, changed this draft after you opened it. Your last change is not saved yet. | a shared part of the platform | `somebody_else_changed_this_draft_after_you_opened_it` (sa, ae, ks) | | |
+| 2078 | أنماط | styles | the panel of the platform | `styles` (sa, ae, ks) | | |
+| 2079 | لم يُعثر على هذا القسم المحفوظ | That saved section was not found | the panel of the platform | `that_saved_section_was_not_found` (sa, ae, ks) | | |
+| 2080 | لا يوجد ما يُلصق | There is nothing to paste | the panel of the platform | `there_is_nothing_to_paste` (sa, ae, ks) | | |
+| 2081 | عُدّلت هذه المسودة من مكان آخر | This draft was changed elsewhere | a shared part of the platform | `this_draft_was_changed_elsewhere` (sa, ae, ks) | | |
+| 2082 | ليس لهذا القسم حركة خاصة به | This section has no motion of its own | a shared part of the platform | `this_section_does_not_move_by_itself` (sa, ae, ks) | | |
+| 2083 | لا يحتاج هذا القسم إلى محتوى تكتبه | This section has no content of its own to fill in | a shared part of the platform | `this_section_has_nothing_to_write` (sa, ae, ks) | | |
+| 2084 | إيقاف هذه الصفحة | Turn this page off | a name put together in code | `turn_this_page_off` (sa, ae, ks) | | |
+| 2085 | تشغيل هذه الصفحة | Turn this page on | a name put together in code | `turn_this_page_on` (sa, ae, ks) | | |
+| 2086 | استخدام تخطيط الصفحة هذا | Use this page layout | a shared part of the platform | `use_this_page_layout` (sa, ae, ks) | | |
+| 2087 | الموقع والإصدارات الأحدث من التطبيق | Website and newer apps | a shared part of the platform | `website_and_newer_apps` (sa, ae, ks) | | |
+| 2088 | ما تعدّله الآن | What you are editing | a name put together in code | `what_you_are_editing` (sa, ae, ks) | | |
+| 2089 | صفحة كاملة | Whole page | a shared part of the platform | `whole_page` (sa, ae, ks) | | |
+| 2090 | ليس لديك صلاحية إدارة المظهر العام | You do not have permission to manage global styles | the panel of the platform | `you_do_not_have_permission_to_manage_global_styles` (sa, ae, ks) | | |
+| 2091 | اختر قسمًا وأعطه اسمًا | Choose a section and give it a name | the panel of the platform | `choose_what_to_keep_and_give_it_a_name` (sa, ae, ks) | | |
+| 2092 | قص | Crop | the panel of the platform | `crop` (sa, ae, ks) | | |
+| 2093 | قص هذه الصورة | Crop this picture | a shared part of the platform | `crop_this_picture` (sa, ae, ks) | | |
+| 2094 | أفلت الصور هنا: JPG أو PNG أو WebP أو GIF أو SVG، بحد أقصى 5 ميغابايت للصورة. | Drop pictures here. JPG, PNG, WebP, GIF or SVG, up to 5 MB each. | the panel of the platform | `drop_pictures_here_jpg_png_webp_gif_or_svg_up_to_5mb_each` (sa, ae, ks) | | |
+| 2095 | لا توجد صورة تطابق بحثك | No picture matches your search | a shared part of the platform | `no_picture_matches_your_search` (sa, ae, ks) | | |
+| 2096 | الجزء الذي يبقى من الصورة | Part of the picture that is kept | a shared part of the platform | `part_of_the_picture` (sa, ae, ks) | | |
+| 2097 | حُفظت الصورة المقصوصة، والأصلية ما زالت هنا. | Cropped picture saved. The original is still here. | a shared part of the platform | `picture_cropped_the_first_one_is_still_here` (sa, ae, ks) | | |
+| 2098 | يُقرأ لمن لا يستطيع رؤية الصورة، ويُكتب تلقائيًا حيث تستخدمها. | Read aloud to people who cannot see the picture. It is filled in for you where you use the picture. | the panel of the platform | `read_aloud_to_people_who_cannot_see_it_and_written_beside_it_where_it_is_put` (sa, ae, ks) | | |
+| 2099 | استخدامها بدل الحالية في كل المسودة | Use instead of the current one everywhere in this draft | the panel of the platform | `replace_everywhere_in_this_draft` (sa, ae, ks) | | |
+| 2100 | حفظ كصورة جديدة | Save as a new picture | the panel of the platform | `save_as_a_new_picture` (sa, ae, ks) | | |
+| 2101 | ابحث في الصور بالوصف | Search pictures by description | a name put together in code | `search_pictures_by_description` (sa, ae, ks) | | |
+| 2102 | الشكل | Shape | the panel of the platform | `shape` (sa, ae, ks) | | |
+| 2103 | هل تريد استخدام هذه الصورة في كل موضع تظهر فيه الصورة الحالية في المسودة؟ يبقى كل شيء آخر كما هو. | Use this picture wherever the draft shows the current one? Everything else stays as it is. | a shared part of the platform | `show_this_picture_where_the_draft_shows_the_other` (sa, ae, ks) | | |
+| 2104 | عدد المواضع التي تغيّرت في المسودة: | Places changed in the draft: | a shared part of the platform | `shown_in_its_place_in` (sa, ae, ks) | | |
+| 2105 | لا تعرض المسودة تلك الصورة | The draft does not show that picture | a shared part of the platform | `the_draft_does_not_show_that_picture` (sa, ae, ks) | | |
+| 2106 | حجم الملف أكبر من 5 ميغابايت | The file is larger than 5 MB | a shared part of the platform | `the_file_is_larger_than_5mb` (sa, ae, ks) | | |
+| 2107 | لا يمكن قص هذه الصورة هنا | This picture cannot be cropped here | a shared part of the platform | `this_picture_cannot_be_cropped_here` (sa, ae, ks) | | |
+| 2108 | استخدام هذه الصورة | Use this picture | the panel of the platform | `use_this_picture` (sa, ae, ks) | | |
+| 2109 | ماذا تعرض الصورة | What the picture shows | the panel of the platform | `what_the_picture_shows` (sa, ae, ks) | | |
+| 2110 | يحتوي ملف SVG على نصوص برمجية فلم يُقبل | This SVG contains scripts and was not accepted | a shared part of the platform | `this_svg_contains_scripting_and_was_rejected` (sa, ae, ks) | | |
+| 2111 | تعذّر حفظ الملف | The file could not be stored | a shared part of the platform | `the_file_could_not_be_stored` (sa, ae, ks) | | |
+| 2112 | إضافتها كلها كمسودات | Add all of them as drafts | the panel of the platform | `add_all_of_them_as_drafts` (sa, ae, ks) | | |
+| 2113 | ثيمات جاهزة أضيفت كمسودات | Ready-made themes added as drafts | the panel of the platform | `ready_made_themes_added_as_drafts` (sa, ae, ks) | | |
+| 2114 | موجودة من قبل | Already there | the panel of the platform | `already_there` (sa, ae, ks) | | |
+| 2115 | لم تُضف بعض الأقسام لأن المتجر لا يبيع حاليًا في تصنيف | Some sections were left out because the shop has no category on sale for | the panel of the platform | `sections_were_left_out_because_the_shop_has_no_category_on_sale_for` (sa, ae, ks) | | |
+| 2116 | العناية بالشعر | Hair care | the panel of the platform | `hair_care` (sa, ae, ks) | | |
+| 2117 | المكياج | Make-up | the panel of the platform | `makeup` (sa, ae, ks) | | |
+| 2118 | العناية الشخصية | Personal care | the panel of the platform | `personal_care` (sa, ae, ks) | | |
+| 2119 | كلها معًا | All together | the panel of the platform | `all_side_by_side` (sa, ae, ks) | | |
+| 2120 | العودة إلى المحرر | Back to the editor | a name put together in code | `back_to_the_editor` (sa, ae, ks) | | |
+| 2121 | معرض المكونات | Component playground | the panel of the platform | `component_playground` (sa, ae, ks) | | |
+| 2122 | بمحتوى | Filled in | a name put together in code | `filled_in` (sa, ae, ks) | | |
+| 2123 | نص طويل | Long words | a name put together in code | `long_words` (sa, ae, ks) | | |
+| 2124 | عاين كل مكوّن وحده | Look at each component by itself | the panel of the platform | `look_at_each_component_alone` (sa, ae, ks) | | |
+| 2125 | بلا محتوى | Nothing chosen | a shared part of the platform | `nothing_chosen` (sa, ae, ks) | | |
+| 2126 | حجم الشاشة | Screen size | a name put together in code | `screen_size` (sa, ae, ks) | | |
+| 2127 | ما تجربه هنا لا يُحفظ ولا يغيّر أي صفحة. | What is tried here is not kept and changes no page. | the panel of the platform | `what_is_tried_here_is_not_kept_and_changes_no_page` (sa, ae, ks) | | |
+| 2128 | ابحث عن صفحة | Find a page | a name put together in code | `find_a_page` (sa, ae, ks) | | |
+| 2129 | لا توجد صفحة في القائمة بهذا الاسم | No page of the menu has that name | the panel of the platform, the panel of a shop | `no_page_of_the_menu_has_that_name` (sa, ae, ks) | | |
+| 2130 | أين وصلت الطلبات | Where the orders are | a name put together in code | `where_the_orders_are` (sa, ae, ks) | | |
+| 2131 | طلبات تعذّر توصيلها | Deliveries that failed | the panel of the platform, the panel of a shop | `deliveries_failed` (sa, ae, ks) | | |
+| 2132 | طلبات تنتظر التأكيد | Orders waiting to be confirmed | the panel of the platform, the panel of a shop | `orders_wait_to_be_confirmed` (sa, ae, ks) | | |
+| 2133 | طلبات مؤكدة لم تُجهَّز بعد | Confirmed orders not packed yet | the panel of the platform, the panel of a shop | `confirmed_orders_are_not_packed_yet` (sa, ae, ks) | | |
+| 2134 | يحتاج إلى متابعتك | Needs your attention | a shared part of the platform | `needs_your_attention` (sa, ae, ks) | | |
+| 2135 | لا شيء بانتظارك في هذه الفترة | Nothing is waiting for you in this period | a shared part of the platform | `nothing_is_waiting_for_you_in_this_period` (sa, ae, ks) | | |
+| 2136 | في هذه الصفحة | On this page | a shared part of the platform | `on_this_page` (sa, ae, ks) | | |
+| 2137 | كل المتاجر وكل الطلبات في مكان واحد | Every shop and every order in one place | a name put together in code | `every_shop_every_order_one_place` (sa, ae, ks) | | |
+| 2138 | سجّل الدخول لإدارة متجرك | Sign in to run your shop | a name put together in code | `sign_in_to_run_your_shop` (sa, ae, ks) | | |
+| 2139 | سجّل الدخول لإدارة المتاجر | Sign in to run the stores | a name put together in code | `sign_in_to_run_the_stores` (sa, ae, ks) | | |
+| 2140 | اختر كلمة مرور جديدة لحساب متجرك | Choose a new password for your shop account | a name put together in code | `choose_a_new_password_for_your_shop_account` (sa, ae, ks) | | |
+| 2141 | اكتب كلمة المرور الجديدة | Write the new password | the panel of a shop | `write_the_new_password` (sa, ae, ks) | | |
+| 2142 | تنسيق النص | Text format | a shared part of the platform | `text_format` (sa, ae, ks) | | |
+| 2143 | رسم بياني | Chart | the panel of the platform, the panel of a shop, the apps | `chart` (sa, ae, ks) | | |
+| 2144 | الطلبات قيد الانتظار | Pending Orders | a name put together in code | `orders_list_pending` (sa, ae, ks) | | |
+| 2145 | الطلبات قيد التغليف | Packaging Orders | a name put together in code | `orders_list_processing` (sa, ae, ks) | | |
+| 2146 | الطلبات الخارجة للتوصيل | Out for Delivery Orders | a name put together in code | `orders_list_out_for_delivery` (sa, ae, ks) | | |
+| 2147 | الطلبات التي تم توصيلها | Delivered Orders | a name put together in code | `orders_list_delivered` (sa, ae, ks) | | |
+| 2148 | الطلبات المرتجعة | Returned Orders | a name put together in code | `orders_list_returned` (sa, ae, ks) | | |
+| 2149 | الطلبات التي تعذّر توصيلها | Failed to Deliver Orders | a name put together in code | `orders_list_failed` (sa, ae, ks) | | |
+| 2150 | انتقل إلى محتوى الصفحة | Skip to the page | the panel of the platform, the panel of a shop | `skip_to_the_page` (sa, ae, ks) | | |
+| 2151 | للبطاقات التي فيها أكثر من صورة | For cards with more than one picture | a shared part of the platform | `for_cards_with_more_than_one_picture` (sa, ae, ks) | | |
+| 2152 | رقم الطلب أو البريد غير صحيح | Invalid order | the website, the apps | `invalid_order` (sa, ae) | | |
+| 2153 | البدء من | Start from | the panel of the platform | `start_from` (ae) | | |
+| 2154 | يوجد ثيم بهذا الاسم | A theme with this name already exists | the panel of the platform | `a_theme_with_this_name_already_exists` (ks) | | |
+| 2155 | هذا الثيم الجاهز غير موجود | Unknown preset | the panel of the platform | `unknown_preset` (ks) | | |
+| 2156 | لم يُعثر على الثيم | Theme not found | the panel of the platform | `theme_not_found` (ks) | | |
+| 2157 | ToastMagic::info(translate('sections_were_left_out_because_the_shop_has_no_category_on_sale_for') . ': ' . implode('، ', array_intersect_key($names, array_flip($kinds)))); |  | the panel of the platform | `app/Http/Controllers/Admin/Settings/ThemeManagementController.php` | | |
+| 2158 | 'skin' => ['بشرة', 'skin'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
+| 2159 | 'hair' => ['شعر', 'hair'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
+| 2160 | 'makeup' => ['مكياج', 'ميكب', 'ميك اب', 'makeup', 'make-up', 'make up', 'cosmetic'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
+| 2161 | 'fragrance' => ['عطور', 'عطر', 'perfume', 'fragrance'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
+| 2162 | 'body' => ['العناية الشخصية', 'الجسم', 'استحمام', 'personal care', 'body', 'bath'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
+| 2163 | foreach (['home' => ['ar' => 'الصفحة الرئيسية', 'en' => 'Home page']] + $about['pages'] as $page => $title) { |  | a shared part of the platform | `app/Services/Theme/Starters/StarterThemeLibrary.php` | | |
+| 2164 | ['slide', ['image' => ['picture' => 'wide-sand'], 'eyebrow' => ['ar' => 'لأيامكم الجميلة', 'en' => 'For your beautiful days'], 'title' => ['ar' => 'فرحة تستحق أن تُهدى', 'en' => 'A joy worth giving'], 'button_text' => ['ar' => 'اختر هدية', 'en' => 'Choose a gift'], 'link' => ['to' => 'page', 'of' => 'gifts'], 'align' => 'center']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
+| 2165 | ['mosaic_tile', ['image' => ['picture' => 'tall-forest'], 'span' => 'large', 'title' => ['ar' => 'هدايا العطور', 'en' => 'Fragrance gifts'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
+| 2166 | ['mosaic_tile', ['image' => ['picture' => 'tall-rose'], 'span' => 'square', 'title' => ['ar' => 'إطلالة المناسبة', 'en' => 'The look of the day'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
+| 2167 | ['mosaic_tile', ['image' => ['picture' => 'tall-sage'], 'span' => 'square', 'title' => ['ar' => 'استعداد هادئ', 'en' => 'A calm beginning'], 'link' => ['to' => 'category', 'of' => 'skin']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
+| 2168 | ['mosaic_tile', ['image' => ['picture' => 'wide-ivory'], 'span' => 'wide', 'title' => ['ar' => 'كل الهدايا', 'en' => 'All gifts'], 'link' => ['to' => 'page', 'of' => 'gifts']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
+| 2169 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'grid', 'limit' => 10, 'columns' => 5]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
+| 2170 | ['clearance_sale', ['title' => ['ar' => 'التصفيات', 'en' => 'Clearance'], 'style' => 'rail']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
+| 2171 | 'header' => ['@announcement' => ['text' => ['ar' => 'اختر هديتك من صفحة الهدايا', 'en' => 'Find a present on the gifts page'], 'link' => ['to' => 'page', 'of' => 'gifts']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
+| 2172 | ['category_grid', ['title' => ['ar' => 'الأقسام', 'en' => 'Categories'], 'style' => 'circles', 'limit' => 8, 'columns' => 8]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
+| 2173 | ['product_slider', ['title' => ['ar' => 'منتجات مميزة', 'en' => 'Featured products'], 'source' => 'featured', 'style' => 'grid', 'limit' => 10, 'columns' => 5]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
+| 2174 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'rail', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
+| 2175 | ['product_slider', ['title' => ['ar' => 'وصل حديثًا', 'en' => 'New arrivals'], 'source' => 'new_arrival', 'style' => 'rail', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
+| 2176 | ['brand_slider', ['title' => ['ar' => 'العلامات التجارية', 'en' => 'Brands'], 'style' => 'grid', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
+| 2177 | ['product_slider', ['title' => ['ar' => 'الأعلى تقييمًا', 'en' => 'Top rated'], 'source' => 'top_rated', 'style' => 'list', 'limit' => 6]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
+| 2178 | ['slide', ['image' => ['picture' => 'wide-forest'], 'eyebrow' => ['ar' => 'لافكو فورست', 'en' => 'LAVKOO Forest'], 'title' => ['ar' => 'عمق الطبيعة في عنايتك', 'en' => 'The depth of nature in your care'], 'button_text' => ['ar' => 'ادخل عالمنا', 'en' => 'Step inside'], 'link' => ['to' => 'collection', 'of' => 'all'], 'align' => 'center', 'overlay' => 45]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
+| 2179 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'carousel', 'limit' => 10]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
+| 2180 | ['banner_strip', ['overlay' => 64, 'image' => ['picture' => 'wide-sand'], 'eyebrow' => ['ar' => 'العطور', 'en' => 'Fragrance'], 'title' => ['ar' => 'أثر يبقى بعدك', 'en' => 'A trace that stays'], 'link' => ['to' => 'category', 'of' => 'fragrance'], 'button_text' => ['ar' => 'اكتشف العطور', 'en' => 'Discover fragrance'], 'width' => 'full', 'height' => 460]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
+| 2181 | ['brand_slider', ['title' => ['ar' => 'علاماتنا', 'en' => 'Our brands'], 'style' => 'story', 'limit' => 10]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
+| 2182 | ['slide', ['image' => ['picture' => 'wide-ivory'], 'title' => ['ar' => 'القليل... المنتقى بعناية.', 'en' => 'Less, chosen with care.'], 'subtitle' => ['ar' => 'أساسيات العناية والجمال في مساحة هادئة.', 'en' => 'The essentials of care and beauty, in a quiet place.'], 'button_text' => ['ar' => 'ابدأ من هنا', 'en' => 'Start here'], 'link' => ['to' => 'collection', 'of' => 'featured'], 'text_color' => '#053522', 'overlay' => 0]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/pure_ivory.php` | | |
+| 2183 | ['section_heading', ['title' => ['ar' => 'مساحة لما هو أساسي', 'en' => 'Room for the essentials'], 'subtitle' => ['ar' => 'مجموعة صغيرة نبدأ بها، وكل ما تبقى على بعد خطوة.', 'en' => 'A small selection to begin with, and everything else one step away.'], 'size' => 'display', 'alignment' => 'center', 'padding_bottom' => 0]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/pure_ivory.php` | | |
+| 2184 | ['product_slider', ['title' => ['ar' => 'وصل حديثًا', 'en' => 'New arrivals'], 'source' => 'new_arrival', 'style' => 'spotlight', 'limit' => 5, 'heading_style' => 'editorial']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/pure_ivory.php` | | |
+| 2185 | ['category_grid', ['title' => ['ar' => 'تسوّق حسب القسم', 'en' => 'Shop by category'], 'style' => 'tiles', 'limit' => 8, 'columns' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/signature_glass.php` | | |
+| 2186 | ['product_slider', ['eyebrow' => ['ar' => 'يختارها زبائننا', 'en' => 'Chosen by our customers'], 'title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'rail', 'limit' => 10]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/signature_glass.php` | | |
+| 2187 | ['brand_slider', ['title' => ['ar' => 'علامات مختارة', 'en' => 'Featured brands'], 'style' => 'grid', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/signature_glass.php` | | |
+| 2188 | ['product_slider', ['title' => ['ar' => 'وصل حديثًا', 'en' => 'New arrivals'], 'source' => 'new_arrival', 'style' => 'grid', 'limit' => 8, 'columns' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/signature_glass.php` | | |
+| 2189 | ['slide', ['image' => ['picture' => 'wide-rose'], 'eyebrow' => ['ar' => 'لطيفة كل يوم', 'en' => 'Gentle every day'], 'title' => ['ar' => 'لحظة لك وحدك', 'en' => 'A moment of your own'], 'subtitle' => ['ar' => 'عناية ناعمة ومكياج بألوان هادئة.', 'en' => 'Soft care and make-up in quiet colours.'], 'button_text' => ['ar' => 'اكتشف المكياج', 'en' => 'Discover make-up'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
+| 2190 | ['slide', ['image' => ['picture' => 'wide-sage'], 'title' => ['ar' => 'بشرة مرتاحة', 'en' => 'Skin at ease'], 'button_text' => ['ar' => 'العناية بالبشرة', 'en' => 'Skin care'], 'link' => ['to' => 'category', 'of' => 'skin']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
+| 2191 | ['column', ['image' => ['picture' => 'square-makeup'], 'title' => ['ar' => 'مكياج على راحتك', 'en' => 'Make-up at your own pace'], 'body' => ['ar' => 'ابدأ بلون واحد تحبه، ثم أضف ما يكمله.', 'en' => 'Begin with one colour you love, then add what completes it.'], 'button_text' => ['ar' => 'تسوّق المكياج', 'en' => 'Shop make-up'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
+| 2192 | ['column', ['image' => ['picture' => 'square-hair'], 'title' => ['ar' => 'شعر تعتني به', 'en' => 'Hair you look after'], 'body' => ['ar' => 'غسول وبلسم وزيوت تناسب نوع شعرك.', 'en' => 'Shampoo, conditioner and oils for your hair type.'], 'button_text' => ['ar' => 'العناية بالشعر', 'en' => 'Hair care'], 'link' => ['to' => 'category', 'of' => 'hair']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
+| 2193 | ['testimonials', ['title' => ['ar' => 'من تقييمات المتسوقين', 'en' => 'From our customers’ reviews'], 'style' => 'cards']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
+| 2194 | 'title' => ['ar' => 'الهدايا', 'en' => 'Gifts'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
+| 2195 | ['split', ['image' => ['picture' => 'wide-rose'], 'eyebrow' => ['ar' => 'الهدايا', 'en' => 'Gifts'], 'title' => ['ar' => 'هدية تعبّر عن اهتمامك', 'en' => 'A gift that shows you care'], 'body' => ['ar' => 'عطور وعناية ومكياج، اختر ما يشبه من تحب.', 'en' => 'Fragrance, care and make-up: choose what is most like them.'], 'button_text' => ['ar' => 'تسوّق الأكثر مبيعًا', 'en' => 'Shop best sellers'], 'link' => ['to' => 'collection', 'of' => 'best_selling']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
+| 2196 | ['interest_tiles', ['title' => ['ar' => 'لمن الهدية؟', 'en' => 'What do they love?'], 'style' => 'tiles', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
+| 2197 | ['interest', ['image' => ['picture' => 'tall-sand'], 'title' => ['ar' => 'لمحبي العطور', 'en' => 'Fragrance lovers'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
+| 2198 | ['interest', ['image' => ['picture' => 'tall-rose'], 'title' => ['ar' => 'لعشاق المكياج', 'en' => 'Make-up fans'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
+| 2199 | ['interest', ['image' => ['picture' => 'tall-sage'], 'title' => ['ar' => 'للعناية والاسترخاء', 'en' => 'Care and calm'], 'link' => ['to' => 'category', 'of' => 'body']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
+| 2200 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'grid', 'limit' => 8, 'columns' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
+| 2201 | 'title' => ['ar' => 'المساعدة', 'en' => 'Help'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
+| 2202 | ['section_heading', ['title' => ['ar' => 'كيف يمكننا مساعدتك؟', 'en' => 'How can we help?'], 'subtitle' => ['ar' => 'إجابات عن أكثر ما يسأل عنه المتسوقون.', 'en' => 'Answers to what shoppers ask most.'], 'alignment' => 'center', 'padding_bottom' => 8]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
+| 2203 | ['qa', ['question' => ['ar' => 'كيف أتابع طلبي؟', 'en' => 'How do I follow my order?'], 'answer' => ['ar' => 'افتح «طلباتي» في حسابك لترى حالة كل طلب، أو استخدم صفحة تتبع الطلب برقم الطلب ورقم الجوال.', 'en' => 'Open “My orders” in your account to see where each order is, or use the order tracking page with your order number and phone number.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
+| 2204 | ['button', ['title' => ['ar' => 'تصفّح المنتجات', 'en' => 'Browse products'], 'link' => ['to' => 'collection', 'of' => 'all'], 'style' => 'primary']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
+| 2205 | ['button', ['title' => ['ar' => 'كل الأقسام', 'en' => 'All categories'], 'link' => ['to' => 'collection', 'of' => 'all_categories'], 'style' => 'outline']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
+| 2206 | 'title' => ['ar' => 'العروض', 'en' => 'Offers'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/offers.php` | | |
+| 2207 | ['clearance_sale', ['title' => ['ar' => 'التصفيات', 'en' => 'Clearance'], 'style' => 'grid']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/offers.php` | | |
+| 2208 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'rail']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/offers.php` | | |
+| 2209 | 'title' => ['ar' => 'قصتنا', 'en' => 'Our story'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
+| 2210 | ['split', ['image' => ['picture' => 'wide-ivory'], 'eyebrow' => ['ar' => 'قصتنا', 'en' => 'Our story'], 'title' => ['ar' => 'جمال منتقى... عناية أرقى.', 'en' => 'Curated Beauty. Elevated Care.'], 'body' => ['ar' => 'اكتب هنا كيف بدأ متجرك وما الذي تختاره لزبائنك ولماذا.', 'en' => 'Write here how your shop began, what you choose for your customers and why.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
+| 2211 | ['stats_bar', ['title' => ['ar' => 'المتجر اليوم', 'en' => 'The shop today'], 'columns' => 3, 'style' => 'boxed'], [ |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
+| 2212 | ['stat', ['source' => 'products', 'label' => ['ar' => 'منتج', 'en' => 'Products']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
+| 2213 | ['stat', ['source' => 'brands', 'label' => ['ar' => 'علامة تجارية', 'en' => 'Brands'], 'icon' => 'authentic']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
+| 2214 | ['stat', ['source' => 'categories', 'label' => ['ar' => 'قسم', 'en' => 'Categories'], 'icon' => 'gift']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
+| 2215 | ['brand_slider', ['title' => ['ar' => 'علامات نعمل معها', 'en' => 'Brands we carry'], 'style' => 'grid', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
+| 2216 | 'title' => ['ar' => 'دليل العناية بالبشرة', 'en' => 'Skin care guide'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 2217 | ['banner_strip', ['overlay' => 58, 'image' => ['picture' => 'wide-sage'], 'eyebrow' => ['ar' => 'دليل العناية', 'en' => 'Care guide'], 'title' => ['ar' => 'عناية بسيطة، خطوة بعد خطوة', 'en' => 'Simple care, one step at a time'], 'height' => 380, 'parallax' => false]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 2218 | ['routine', ['title' => ['ar' => 'روتين الصباح', 'en' => 'Morning routine'], 'style' => 'cards', 'columns' => 4], [ |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 2219 | ['step', ['title' => ['ar' => 'التنظيف', 'en' => 'Cleanse'], 'body' => ['ar' => 'ابدأ بغسول يناسب نوع بشرتك.', 'en' => 'Start with a cleanser that suits your skin type.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 2220 | ['step', ['title' => ['ar' => 'التونر', 'en' => 'Tone'], 'body' => ['ar' => 'مرّره بلطف على بشرة نظيفة.', 'en' => 'Pass it gently over clean skin.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 2221 | ['step', ['title' => ['ar' => 'الترطيب', 'en' => 'Moisturise'], 'body' => ['ar' => 'وزّع المرطب على الوجه والعنق.', 'en' => 'Spread your moisturiser over face and neck.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 2222 | ['step', ['title' => ['ar' => 'واقي الشمس', 'en' => 'Sunscreen'], 'body' => ['ar' => 'اجعله آخر خطوة قبل الخروج.', 'en' => 'Make it the last step before you go out.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 2223 | ['content_columns', ['title' => ['ar' => 'قبل أن تختار', 'en' => 'Before you choose'], 'style' => 'card', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 2224 | ['column', ['title' => ['ar' => 'اعرف نوع بشرتك', 'en' => 'Know your skin type'], 'body' => ['ar' => 'دهنية أو جافة أو مختلطة أو حساسة: نوع البشرة هو أول ما يحدد اختيارك.', 'en' => 'Oily, dry, combination or sensitive: your skin type is the first thing that guides a choice.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 2225 | ['column', ['title' => ['ar' => 'جرّب على مساحة صغيرة', 'en' => 'Try a small area first'], 'body' => ['ar' => 'اختبر المنتج الجديد على جزء صغير من البشرة قبل استخدامه على الوجه.', 'en' => 'Test a new product on a small patch before using it on your face.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 2226 | ['column', ['title' => ['ar' => 'اقرأ المكونات', 'en' => 'Read the ingredients'], 'body' => ['ar' => 'تجد مكونات كل منتج وطريقة استخدامه في صفحته متى وفرها البائع.', 'en' => 'Each product page lists its ingredients and directions where the seller provides them.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 2227 | ['recently_viewed', ['title' => ['ar' => 'شاهدتها مؤخرًا', 'en' => 'Recently viewed']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 2228 | 'title' => ['ar' => 'شريط إعلان', 'en' => 'Announcement'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2229 | 'section' => ['announcement_bar', ['text' => ['ar' => 'عناية وجمال من علامات تعرفها، في مكان واحد', 'en' => 'Beauty and care from brands you know, in one place'], 'link' => ['to' => 'collection', 'of' => 'all_brands']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2230 | 'title' => ['ar' => 'واجهة بشريحتين', 'en' => 'First screen with two slides'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2231 | ['slide', ['image' => ['picture' => 'wide-forest'], 'title' => ['ar' => 'جمال منتقى... عناية أرقى.', 'en' => 'Curated Beauty. Elevated Care.'], 'subtitle' => ['ar' => 'عناية ومكياج وعطور من علامات مختارة.', 'en' => 'Care, make-up and fragrance from selected brands.'], 'button_text' => ['ar' => 'تسوّق الآن', 'en' => 'Shop now'], 'link' => ['to' => 'collection', 'of' => 'all']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2232 | ['slide', ['image' => ['picture' => 'wide-sage'], 'eyebrow' => ['ar' => 'العناية بالبشرة', 'en' => 'Skin care'], 'title' => ['ar' => 'روتين هادئ يبدأ من هنا', 'en' => 'A calm routine starts here'], 'button_text' => ['ar' => 'اكتشف العناية بالبشرة', 'en' => 'Discover skin care'], 'link' => ['to' => 'category', 'of' => 'skin']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2233 | 'title' => ['ar' => 'مجموعات الجمال', 'en' => 'Beauty collections'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2234 | 'section' => ['interest_tiles', ['eyebrow' => ['ar' => 'مجموعات الجمال', 'en' => 'Beauty collections'], 'title' => ['ar' => 'اختر ما يهمك اليوم', 'en' => 'Choose what matters today'], 'style' => 'tiles', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2235 | ['interest', ['image' => ['picture' => 'tall-sage'], 'title' => ['ar' => 'عناية يومية', 'en' => 'Everyday care'], 'link' => ['to' => 'category', 'of' => 'skin']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2236 | ['interest', ['image' => ['picture' => 'tall-rose'], 'title' => ['ar' => 'إطلالة المساء', 'en' => 'An evening look'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2237 | ['interest', ['image' => ['picture' => 'tall-sand'], 'title' => ['ar' => 'عطور تبقى في الذاكرة', 'en' => 'Fragrance to remember'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2238 | 'title' => ['ar' => 'لافتة قصصية', 'en' => 'Editorial banner'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2239 | ['split', ['image' => ['picture' => 'wide-ivory'], 'eyebrow' => ['ar' => 'من لافكو', 'en' => 'From LAVKOO'], 'title' => ['ar' => 'خذ وقتك مع ما تحب', 'en' => 'Take your time with what you love'], 'body' => ['ar' => 'نجمع لك العناية والمكياج والعطور في مكان واحد، لتختار بهدوء ما يناسبك.', 'en' => 'Care, make-up and fragrance in one place, so you can choose what suits you calmly.'], 'button_text' => ['ar' => 'اقرأ قصتنا', 'en' => 'Read our story'], 'link' => ['to' => 'page', 'of' => 'our-story']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2240 | 'title' => ['ar' => 'خطوات العناية', 'en' => 'Steps of care'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2241 | 'section' => ['routine', ['eyebrow' => ['ar' => 'دليل العناية', 'en' => 'Care guide'], 'title' => ['ar' => 'ثلاث خطوات كل مساء', 'en' => 'Three steps every evening'], 'style' => 'cards', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2242 | ['step', ['title' => ['ar' => 'نظّف', 'en' => 'Cleanse'], 'body' => ['ar' => 'أزل المكياج وواقي الشمس بلطف.', 'en' => 'Take off make-up and sunscreen gently.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2243 | ['step', ['title' => ['ar' => 'اعتنِ', 'en' => 'Treat'], 'body' => ['ar' => 'اختر ما يناسب حاجة بشرتك.', 'en' => 'Choose what your skin needs.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2244 | ['step', ['title' => ['ar' => 'رطّب', 'en' => 'Moisturise'], 'body' => ['ar' => 'اختم بمرطب يناسب نوع بشرتك.', 'en' => 'Finish with a moisturiser that suits your skin type.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2245 | 'title' => ['ar' => 'تبويبات المنتجات', 'en' => 'Product tabs'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2246 | 'section' => ['product_tabs', ['title' => ['ar' => 'اختيارات المتجر', 'en' => 'Picked for you'], 'style' => 'rail'], [ |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2247 | ['tab', ['label' => ['ar' => 'وصل حديثًا', 'en' => 'New in'], 'source' => 'new_arrival']], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2248 | ['tab', ['label' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling']], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2249 | ['tab', ['label' => ['ar' => 'مختارات', 'en' => 'Featured'], 'source' => 'featured']], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2250 | 'title' => ['ar' => 'مزايا التسوق', 'en' => 'Shopping with us'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2251 | ['usp', ['icon' => 'support', 'title' => ['ar' => 'نحن هنا للمساعدة', 'en' => 'Here to help'], 'subtitle' => ['ar' => 'راسلنا متى احتجت إلينا', 'en' => 'Write to us whenever you need us']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2252 | 'title' => ['ar' => 'النشرة البريدية', 'en' => 'Newsletter'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2253 | 'section' => ['newsletter', ['title' => ['ar' => 'جديدنا في بريدك', 'en' => 'What is new, in your inbox'], 'subtitle' => ['ar' => 'اشترك ليصلك جديد المتجر وعروضه.', 'en' => 'Subscribe for new arrivals and offers.'], 'style' => 'panel']], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 2254 | 'title' => 'جمال منتقى... عناية أرقى.', 'title_en' => 'Curated Beauty. Elevated Care.', |  | a shared part of the platform | `app/Services/Theme/ThemePortabilityService.php` | | |
+| 2255 | 'button_text' => 'تسوّق الآن', 'button_text_en' => 'Shop now', 'link' => '/products', 'align' => 'end', |  | a shared part of the platform | `app/Services/Theme/ThemePortabilityService.php` | | |
+| 2256 | find("ts-media-facts").textContent = [item.type, item.width ? `${item.width} × ${item.height}` : "", item.size].filter(Boolean).join(document.dir === "rtl" ? "، " : ", "); |  | a shared part of the platform | `resources/assets/lavkoo/media.js` | | |
+| 2257 | text.append(make("strong", "", part.name), make("span", "", part.types.map((type) => data.labels[type] \|\| type).join("، "))); |  | a shared part of the platform | `resources/assets/lavkoo/workshop.js` | | |
+| 2258 | <span class="tb-chip tb-chip--variant" title="{{ implode('، ', array_map(fn ($variant) => $studioWords['options'][$variant] ?? $variant, $definition['variants'])) }}">{{ count($definition['variants']) }} {{ translate('styles') }}</span> |  | the panel of the platform | `resources/views/admin-views/theme/builder.blade.php` | | |
+| 2259 | <span class="text-muted small">{{ translate('Home') }}@foreach($about['pages'] as $title)، {{ $title[$wordsOfStarters] }}@endforeach</span> |  | the panel of the platform | `resources/views/admin-views/theme/partials/_theme-choice.blade.php` | | |
 
 ## 3. Names of regions and cities (169)
 
 | # | Arabic | English | Shown in | Key and files | Right? | Better words |
 |---:|---|---|---|---|---|---|
-| 2255 | أبوظبي | Abu Dhabi | an address | `ae-cities.json` | | |
-| 2256 | العين | Al Ain | an address | `ae-cities.json` | | |
-| 2257 | مدينة زايد | Madinat Zayed | an address | `ae-cities.json` | | |
-| 2258 | الرويس | Ruwais | an address | `ae-cities.json` | | |
-| 2259 | دبي | Dubai | an address | `ae-cities.json` | | |
-| 2260 | حتا | Hatta | an address | `ae-cities.json` | | |
-| 2261 | الشارقة | Sharjah | an address | `ae-cities.json` | | |
-| 2262 | خورفكان | Khor Fakkan | an address | `ae-cities.json` | | |
-| 2263 | كلباء | Kalba | an address | `ae-cities.json` | | |
-| 2264 | الذيد | Al Dhaid | an address | `ae-cities.json` | | |
-| 2265 | عجمان | Ajman | an address | `ae-cities.json` | | |
-| 2266 | مصفوت | Masfout | an address | `ae-cities.json` | | |
-| 2267 | المنامة | Manama | an address | `ae-cities.json` | | |
-| 2268 | أم القيوين | Umm Al Quwain | an address | `ae-cities.json` | | |
-| 2269 | فلج المعلا | Falaj Al Mualla | an address | `ae-cities.json` | | |
-| 2270 | رأس الخيمة | Ras Al Khaimah | an address | `ae-cities.json` | | |
-| 2271 | الرمس | Al Rams | an address | `ae-cities.json` | | |
-| 2272 | الجزيرة الحمراء | Al Jazirah Al Hamra | an address | `ae-cities.json` | | |
-| 2273 | الفجيرة | Fujairah | an address | `ae-cities.json` | | |
-| 2274 | دبا الفجيرة | Dibba Al Fujairah | an address | `ae-cities.json` | | |
-| 2275 | أبوظبي | Abu Dhabi | an address | `ae-regions.json` | | |
-| 2276 | دبي | Dubai | an address | `ae-regions.json` | | |
-| 2277 | الشارقة | Sharjah | an address | `ae-regions.json` | | |
-| 2278 | عجمان | Ajman | an address | `ae-regions.json` | | |
-| 2279 | أم القيوين | Umm Al Quwain | an address | `ae-regions.json` | | |
-| 2280 | رأس الخيمة | Ras Al Khaimah | an address | `ae-regions.json` | | |
-| 2281 | الفجيرة | Fujairah | an address | `ae-regions.json` | | |
-| 2282 | المنامة | Manama | an address | `bh-cities.json` | | |
-| 2283 | الجفير | Juffair | an address | `bh-cities.json` | | |
-| 2284 | السيف | Seef | an address | `bh-cities.json` | | |
-| 2285 | الحورة | Hoora | an address | `bh-cities.json` | | |
-| 2286 | المحرق | Muharraq | an address | `bh-cities.json` | | |
-| 2287 | عراد | Arad | an address | `bh-cities.json` | | |
-| 2288 | الحد | Hidd | an address | `bh-cities.json` | | |
-| 2289 | البسيتين | Busaiteen | an address | `bh-cities.json` | | |
-| 2290 | مدينة حمد | Hamad Town | an address | `bh-cities.json` | | |
-| 2291 | البديع | Budaiya | an address | `bh-cities.json` | | |
-| 2292 | جدحفص | Jidhafs | an address | `bh-cities.json` | | |
-| 2293 | سار | Saar | an address | `bh-cities.json` | | |
-| 2294 | الرفاع | Riffa | an address | `bh-cities.json` | | |
-| 2295 | مدينة عيسى | Isa Town | an address | `bh-cities.json` | | |
-| 2296 | عوالي | Awali | an address | `bh-cities.json` | | |
-| 2297 | الزلاق | Zallaq | an address | `bh-cities.json` | | |
-| 2298 | العاصمة | Capital | an address | `bh-regions.json` | | |
-| 2299 | المحرق | Muharraq | an address | `bh-regions.json` | | |
-| 2300 | الشمالية | Northern | an address | `bh-regions.json` | | |
-| 2301 | الجنوبية | Southern | an address | `bh-regions.json` | | |
-| 2302 | مدينة الكويت | Kuwait City | an address | `kw-cities.json` | | |
-| 2303 | الشامية | Shamiya | an address | `kw-cities.json` | | |
-| 2304 | الدسمة | Dasma | an address | `kw-cities.json` | | |
-| 2305 | كيفان | Kaifan | an address | `kw-cities.json` | | |
-| 2306 | حولي | Hawalli | an address | `kw-cities.json` | | |
-| 2307 | السالمية | Salmiya | an address | `kw-cities.json` | | |
-| 2308 | الجابرية | Jabriya | an address | `kw-cities.json` | | |
-| 2309 | سلوى | Salwa | an address | `kw-cities.json` | | |
-| 2310 | الفروانية | Farwaniya | an address | `kw-cities.json` | | |
-| 2311 | جليب الشيوخ | Jleeb Al-Shuyoukh | an address | `kw-cities.json` | | |
-| 2312 | العارضية | Ardiya | an address | `kw-cities.json` | | |
-| 2313 | خيطان | Khaitan | an address | `kw-cities.json` | | |
-| 2314 | الجهراء | Al Jahra | an address | `kw-cities.json` | | |
-| 2315 | الصليبية | Sulaibiya | an address | `kw-cities.json` | | |
-| 2316 | كبد | Kabd | an address | `kw-cities.json` | | |
-| 2317 | العبدلي | Abdali | an address | `kw-cities.json` | | |
-| 2318 | الأحمدي | Al Ahmadi | an address | `kw-cities.json` | | |
-| 2319 | الفحيحيل | Fahaheel | an address | `kw-cities.json` | | |
-| 2320 | المهبولة | Mahboula | an address | `kw-cities.json` | | |
-| 2321 | المنقف | Mangaf | an address | `kw-cities.json` | | |
-| 2322 | مبارك الكبير | Mubarak Al-Kabeer | an address | `kw-cities.json` | | |
-| 2323 | أبو فطيرة | Abu Fatira | an address | `kw-cities.json` | | |
-| 2324 | القرين | Qurain | an address | `kw-cities.json` | | |
-| 2325 | صباح السالم | Sabah Al Salem | an address | `kw-cities.json` | | |
-| 2326 | العاصمة | Al Asimah | an address | `kw-regions.json` | | |
-| 2327 | حولي | Hawalli | an address | `kw-regions.json` | | |
-| 2328 | الفروانية | Al Farwaniyah | an address | `kw-regions.json` | | |
-| 2329 | الجهراء | Al Jahra | an address | `kw-regions.json` | | |
-| 2330 | الأحمدي | Al Ahmadi | an address | `kw-regions.json` | | |
-| 2331 | مبارك الكبير | Mubarak Al-Kabeer | an address | `kw-regions.json` | | |
-| 2332 | مسقط | Muscat | an address | `om-cities.json` | | |
-| 2333 | مطرح | Mutrah | an address | `om-cities.json` | | |
-| 2334 | بوشر | Bawshar | an address | `om-cities.json` | | |
-| 2335 | السيب | As Seeb | an address | `om-cities.json` | | |
-| 2336 | العامرات | Al Amerat | an address | `om-cities.json` | | |
-| 2337 | قريات | Quriyat | an address | `om-cities.json` | | |
-| 2338 | صلالة | Salalah | an address | `om-cities.json` | | |
-| 2339 | طاقة | Taqah | an address | `om-cities.json` | | |
-| 2340 | مرباط | Mirbat | an address | `om-cities.json` | | |
-| 2341 | ثمريت | Thumrait | an address | `om-cities.json` | | |
-| 2342 | خصب | Khasab | an address | `om-cities.json` | | |
-| 2343 | بخا | Bukha | an address | `om-cities.json` | | |
-| 2344 | دبا | Daba | an address | `om-cities.json` | | |
-| 2345 | البريمي | Al Buraimi | an address | `om-cities.json` | | |
-| 2346 | محضة | Mahda | an address | `om-cities.json` | | |
-| 2347 | السنينة | As Sunaynah | an address | `om-cities.json` | | |
-| 2348 | نزوى | Nizwa | an address | `om-cities.json` | | |
-| 2349 | بهلا | Bahla | an address | `om-cities.json` | | |
-| 2350 | سمائل | Samail | an address | `om-cities.json` | | |
-| 2351 | إزكي | Izki | an address | `om-cities.json` | | |
-| 2352 | منح | Manah | an address | `om-cities.json` | | |
-| 2353 | أدم | Adam | an address | `om-cities.json` | | |
-| 2354 | صحار | Sohar | an address | `om-cities.json` | | |
-| 2355 | شناص | Shinas | an address | `om-cities.json` | | |
-| 2356 | لوى | Liwa | an address | `om-cities.json` | | |
-| 2357 | صحم | Saham | an address | `om-cities.json` | | |
-| 2358 | الخابورة | Al Khaburah | an address | `om-cities.json` | | |
-| 2359 | السويق | As Suwayq | an address | `om-cities.json` | | |
-| 2360 | الرستاق | Ar Rustaq | an address | `om-cities.json` | | |
-| 2361 | العوابي | Al Awabi | an address | `om-cities.json` | | |
-| 2362 | نخل | Nakhal | an address | `om-cities.json` | | |
-| 2363 | وادي المعاول | Wadi Al Maawil | an address | `om-cities.json` | | |
-| 2364 | بركاء | Barka | an address | `om-cities.json` | | |
-| 2365 | المصنعة | Al Musannah | an address | `om-cities.json` | | |
-| 2366 | إبراء | Ibra | an address | `om-cities.json` | | |
-| 2367 | المضيبي | Al Mudhaibi | an address | `om-cities.json` | | |
-| 2368 | بدية | Bidiyah | an address | `om-cities.json` | | |
-| 2369 | وادي بني خالد | Wadi Bani Khalid | an address | `om-cities.json` | | |
-| 2370 | القابل | Al Qabil | an address | `om-cities.json` | | |
-| 2371 | دماء والطائيين | Dima Wa Attaieen | an address | `om-cities.json` | | |
-| 2372 | صور | Sur | an address | `om-cities.json` | | |
-| 2373 | الكامل والوافي | Al Kamil Wal Wafi | an address | `om-cities.json` | | |
-| 2374 | جعلان بني بو حسن | Jaalan Bani Bu Hassan | an address | `om-cities.json` | | |
-| 2375 | جعلان بني بو علي | Jaalan Bani Bu Ali | an address | `om-cities.json` | | |
-| 2376 | مصيرة | Masirah | an address | `om-cities.json` | | |
-| 2377 | عبري | Ibri | an address | `om-cities.json` | | |
-| 2378 | ينقل | Yanqul | an address | `om-cities.json` | | |
-| 2379 | ضنك | Dhank | an address | `om-cities.json` | | |
-| 2380 | هيماء | Haima | an address | `om-cities.json` | | |
-| 2381 | محوت | Mahout | an address | `om-cities.json` | | |
-| 2382 | الدقم | Duqm | an address | `om-cities.json` | | |
-| 2383 | الجازر | Al Jazer | an address | `om-cities.json` | | |
-| 2384 | مسقط | Muscat | an address | `om-regions.json` | | |
-| 2385 | ظفار | Dhofar | an address | `om-regions.json` | | |
-| 2386 | مسندم | Musandam | an address | `om-regions.json` | | |
-| 2387 | البريمي | Al Buraimi | an address | `om-regions.json` | | |
-| 2388 | الداخلية | Ad Dakhiliyah | an address | `om-regions.json` | | |
-| 2389 | شمال الباطنة | Al Batinah North | an address | `om-regions.json` | | |
-| 2390 | جنوب الباطنة | Al Batinah South | an address | `om-regions.json` | | |
-| 2391 | شمال الشرقية | Ash Sharqiyah North | an address | `om-regions.json` | | |
-| 2392 | جنوب الشرقية | Ash Sharqiyah South | an address | `om-regions.json` | | |
-| 2393 | الظاهرة | Adh Dhahirah | an address | `om-regions.json` | | |
-| 2394 | الوسطى | Al Wusta | an address | `om-regions.json` | | |
-| 2395 | الدوحة | Doha | an address | `qa-cities.json` | | |
-| 2396 | الوعب | Al Waab | an address | `qa-cities.json` | | |
-| 2397 | بن محمود | Bin Mahmoud | an address | `qa-cities.json` | | |
-| 2398 | الريان | Al Rayyan | an address | `qa-cities.json` | | |
-| 2399 | معيذر | Muaither | an address | `qa-cities.json` | | |
-| 2400 | الشحانية القديمة | Old Al Rayyan | an address | `qa-cities.json` | | |
-| 2401 | الوكرة | Al Wakrah | an address | `qa-cities.json` | | |
-| 2402 | الوكير | Al Wukair | an address | `qa-cities.json` | | |
-| 2403 | مسيعيد | Mesaieed | an address | `qa-cities.json` | | |
-| 2404 | الخور | Al Khor | an address | `qa-cities.json` | | |
-| 2405 | الذخيرة | Al Dhakhira | an address | `qa-cities.json` | | |
-| 2406 | مدينة الشمال | Madinat Al Shamal | an address | `qa-cities.json` | | |
-| 2407 | أبو ظلوف | Abu Dhalouf | an address | `qa-cities.json` | | |
-| 2408 | الرويس | Al Ruwais | an address | `qa-cities.json` | | |
-| 2409 | الظعاين | Al Daayen | an address | `qa-cities.json` | | |
-| 2410 | لوسيل | Lusail | an address | `qa-cities.json` | | |
-| 2411 | سميسمة | Simaisma | an address | `qa-cities.json` | | |
-| 2412 | أم صلال محمد | Umm Salal Mohammed | an address | `qa-cities.json` | | |
-| 2413 | أم صلال علي | Umm Salal Ali | an address | `qa-cities.json` | | |
-| 2414 | الشحانية | Al Shahaniya | an address | `qa-cities.json` | | |
-| 2415 | دخان | Dukhan | an address | `qa-cities.json` | | |
-| 2416 | الدوحة | Doha | an address | `qa-regions.json` | | |
-| 2417 | الريان | Al Rayyan | an address | `qa-regions.json` | | |
-| 2418 | الوكرة | Al Wakrah | an address | `qa-regions.json` | | |
-| 2419 | الخور والذخيرة | Al Khor | an address | `qa-regions.json` | | |
-| 2420 | الشمال | Al Shamal | an address | `qa-regions.json` | | |
-| 2421 | الظعاين | Al Daayen | an address | `qa-regions.json` | | |
-| 2422 | أم صلال | Umm Salal | an address | `qa-regions.json` | | |
-| 2423 | الشحانية | Al Shahaniya | an address | `qa-regions.json` | | |
+| 2260 | أبوظبي | Abu Dhabi | an address | `ae-cities.json` | | |
+| 2261 | العين | Al Ain | an address | `ae-cities.json` | | |
+| 2262 | مدينة زايد | Madinat Zayed | an address | `ae-cities.json` | | |
+| 2263 | الرويس | Ruwais | an address | `ae-cities.json` | | |
+| 2264 | دبي | Dubai | an address | `ae-cities.json` | | |
+| 2265 | حتا | Hatta | an address | `ae-cities.json` | | |
+| 2266 | الشارقة | Sharjah | an address | `ae-cities.json` | | |
+| 2267 | خورفكان | Khor Fakkan | an address | `ae-cities.json` | | |
+| 2268 | كلباء | Kalba | an address | `ae-cities.json` | | |
+| 2269 | الذيد | Al Dhaid | an address | `ae-cities.json` | | |
+| 2270 | عجمان | Ajman | an address | `ae-cities.json` | | |
+| 2271 | مصفوت | Masfout | an address | `ae-cities.json` | | |
+| 2272 | المنامة | Manama | an address | `ae-cities.json` | | |
+| 2273 | أم القيوين | Umm Al Quwain | an address | `ae-cities.json` | | |
+| 2274 | فلج المعلا | Falaj Al Mualla | an address | `ae-cities.json` | | |
+| 2275 | رأس الخيمة | Ras Al Khaimah | an address | `ae-cities.json` | | |
+| 2276 | الرمس | Al Rams | an address | `ae-cities.json` | | |
+| 2277 | الجزيرة الحمراء | Al Jazirah Al Hamra | an address | `ae-cities.json` | | |
+| 2278 | الفجيرة | Fujairah | an address | `ae-cities.json` | | |
+| 2279 | دبا الفجيرة | Dibba Al Fujairah | an address | `ae-cities.json` | | |
+| 2280 | أبوظبي | Abu Dhabi | an address | `ae-regions.json` | | |
+| 2281 | دبي | Dubai | an address | `ae-regions.json` | | |
+| 2282 | الشارقة | Sharjah | an address | `ae-regions.json` | | |
+| 2283 | عجمان | Ajman | an address | `ae-regions.json` | | |
+| 2284 | أم القيوين | Umm Al Quwain | an address | `ae-regions.json` | | |
+| 2285 | رأس الخيمة | Ras Al Khaimah | an address | `ae-regions.json` | | |
+| 2286 | الفجيرة | Fujairah | an address | `ae-regions.json` | | |
+| 2287 | المنامة | Manama | an address | `bh-cities.json` | | |
+| 2288 | الجفير | Juffair | an address | `bh-cities.json` | | |
+| 2289 | السيف | Seef | an address | `bh-cities.json` | | |
+| 2290 | الحورة | Hoora | an address | `bh-cities.json` | | |
+| 2291 | المحرق | Muharraq | an address | `bh-cities.json` | | |
+| 2292 | عراد | Arad | an address | `bh-cities.json` | | |
+| 2293 | الحد | Hidd | an address | `bh-cities.json` | | |
+| 2294 | البسيتين | Busaiteen | an address | `bh-cities.json` | | |
+| 2295 | مدينة حمد | Hamad Town | an address | `bh-cities.json` | | |
+| 2296 | البديع | Budaiya | an address | `bh-cities.json` | | |
+| 2297 | جدحفص | Jidhafs | an address | `bh-cities.json` | | |
+| 2298 | سار | Saar | an address | `bh-cities.json` | | |
+| 2299 | الرفاع | Riffa | an address | `bh-cities.json` | | |
+| 2300 | مدينة عيسى | Isa Town | an address | `bh-cities.json` | | |
+| 2301 | عوالي | Awali | an address | `bh-cities.json` | | |
+| 2302 | الزلاق | Zallaq | an address | `bh-cities.json` | | |
+| 2303 | العاصمة | Capital | an address | `bh-regions.json` | | |
+| 2304 | المحرق | Muharraq | an address | `bh-regions.json` | | |
+| 2305 | الشمالية | Northern | an address | `bh-regions.json` | | |
+| 2306 | الجنوبية | Southern | an address | `bh-regions.json` | | |
+| 2307 | مدينة الكويت | Kuwait City | an address | `kw-cities.json` | | |
+| 2308 | الشامية | Shamiya | an address | `kw-cities.json` | | |
+| 2309 | الدسمة | Dasma | an address | `kw-cities.json` | | |
+| 2310 | كيفان | Kaifan | an address | `kw-cities.json` | | |
+| 2311 | حولي | Hawalli | an address | `kw-cities.json` | | |
+| 2312 | السالمية | Salmiya | an address | `kw-cities.json` | | |
+| 2313 | الجابرية | Jabriya | an address | `kw-cities.json` | | |
+| 2314 | سلوى | Salwa | an address | `kw-cities.json` | | |
+| 2315 | الفروانية | Farwaniya | an address | `kw-cities.json` | | |
+| 2316 | جليب الشيوخ | Jleeb Al-Shuyoukh | an address | `kw-cities.json` | | |
+| 2317 | العارضية | Ardiya | an address | `kw-cities.json` | | |
+| 2318 | خيطان | Khaitan | an address | `kw-cities.json` | | |
+| 2319 | الجهراء | Al Jahra | an address | `kw-cities.json` | | |
+| 2320 | الصليبية | Sulaibiya | an address | `kw-cities.json` | | |
+| 2321 | كبد | Kabd | an address | `kw-cities.json` | | |
+| 2322 | العبدلي | Abdali | an address | `kw-cities.json` | | |
+| 2323 | الأحمدي | Al Ahmadi | an address | `kw-cities.json` | | |
+| 2324 | الفحيحيل | Fahaheel | an address | `kw-cities.json` | | |
+| 2325 | المهبولة | Mahboula | an address | `kw-cities.json` | | |
+| 2326 | المنقف | Mangaf | an address | `kw-cities.json` | | |
+| 2327 | مبارك الكبير | Mubarak Al-Kabeer | an address | `kw-cities.json` | | |
+| 2328 | أبو فطيرة | Abu Fatira | an address | `kw-cities.json` | | |
+| 2329 | القرين | Qurain | an address | `kw-cities.json` | | |
+| 2330 | صباح السالم | Sabah Al Salem | an address | `kw-cities.json` | | |
+| 2331 | العاصمة | Al Asimah | an address | `kw-regions.json` | | |
+| 2332 | حولي | Hawalli | an address | `kw-regions.json` | | |
+| 2333 | الفروانية | Al Farwaniyah | an address | `kw-regions.json` | | |
+| 2334 | الجهراء | Al Jahra | an address | `kw-regions.json` | | |
+| 2335 | الأحمدي | Al Ahmadi | an address | `kw-regions.json` | | |
+| 2336 | مبارك الكبير | Mubarak Al-Kabeer | an address | `kw-regions.json` | | |
+| 2337 | مسقط | Muscat | an address | `om-cities.json` | | |
+| 2338 | مطرح | Mutrah | an address | `om-cities.json` | | |
+| 2339 | بوشر | Bawshar | an address | `om-cities.json` | | |
+| 2340 | السيب | As Seeb | an address | `om-cities.json` | | |
+| 2341 | العامرات | Al Amerat | an address | `om-cities.json` | | |
+| 2342 | قريات | Quriyat | an address | `om-cities.json` | | |
+| 2343 | صلالة | Salalah | an address | `om-cities.json` | | |
+| 2344 | طاقة | Taqah | an address | `om-cities.json` | | |
+| 2345 | مرباط | Mirbat | an address | `om-cities.json` | | |
+| 2346 | ثمريت | Thumrait | an address | `om-cities.json` | | |
+| 2347 | خصب | Khasab | an address | `om-cities.json` | | |
+| 2348 | بخا | Bukha | an address | `om-cities.json` | | |
+| 2349 | دبا | Daba | an address | `om-cities.json` | | |
+| 2350 | البريمي | Al Buraimi | an address | `om-cities.json` | | |
+| 2351 | محضة | Mahda | an address | `om-cities.json` | | |
+| 2352 | السنينة | As Sunaynah | an address | `om-cities.json` | | |
+| 2353 | نزوى | Nizwa | an address | `om-cities.json` | | |
+| 2354 | بهلا | Bahla | an address | `om-cities.json` | | |
+| 2355 | سمائل | Samail | an address | `om-cities.json` | | |
+| 2356 | إزكي | Izki | an address | `om-cities.json` | | |
+| 2357 | منح | Manah | an address | `om-cities.json` | | |
+| 2358 | أدم | Adam | an address | `om-cities.json` | | |
+| 2359 | صحار | Sohar | an address | `om-cities.json` | | |
+| 2360 | شناص | Shinas | an address | `om-cities.json` | | |
+| 2361 | لوى | Liwa | an address | `om-cities.json` | | |
+| 2362 | صحم | Saham | an address | `om-cities.json` | | |
+| 2363 | الخابورة | Al Khaburah | an address | `om-cities.json` | | |
+| 2364 | السويق | As Suwayq | an address | `om-cities.json` | | |
+| 2365 | الرستاق | Ar Rustaq | an address | `om-cities.json` | | |
+| 2366 | العوابي | Al Awabi | an address | `om-cities.json` | | |
+| 2367 | نخل | Nakhal | an address | `om-cities.json` | | |
+| 2368 | وادي المعاول | Wadi Al Maawil | an address | `om-cities.json` | | |
+| 2369 | بركاء | Barka | an address | `om-cities.json` | | |
+| 2370 | المصنعة | Al Musannah | an address | `om-cities.json` | | |
+| 2371 | إبراء | Ibra | an address | `om-cities.json` | | |
+| 2372 | المضيبي | Al Mudhaibi | an address | `om-cities.json` | | |
+| 2373 | بدية | Bidiyah | an address | `om-cities.json` | | |
+| 2374 | وادي بني خالد | Wadi Bani Khalid | an address | `om-cities.json` | | |
+| 2375 | القابل | Al Qabil | an address | `om-cities.json` | | |
+| 2376 | دماء والطائيين | Dima Wa Attaieen | an address | `om-cities.json` | | |
+| 2377 | صور | Sur | an address | `om-cities.json` | | |
+| 2378 | الكامل والوافي | Al Kamil Wal Wafi | an address | `om-cities.json` | | |
+| 2379 | جعلان بني بو حسن | Jaalan Bani Bu Hassan | an address | `om-cities.json` | | |
+| 2380 | جعلان بني بو علي | Jaalan Bani Bu Ali | an address | `om-cities.json` | | |
+| 2381 | مصيرة | Masirah | an address | `om-cities.json` | | |
+| 2382 | عبري | Ibri | an address | `om-cities.json` | | |
+| 2383 | ينقل | Yanqul | an address | `om-cities.json` | | |
+| 2384 | ضنك | Dhank | an address | `om-cities.json` | | |
+| 2385 | هيماء | Haima | an address | `om-cities.json` | | |
+| 2386 | محوت | Mahout | an address | `om-cities.json` | | |
+| 2387 | الدقم | Duqm | an address | `om-cities.json` | | |
+| 2388 | الجازر | Al Jazer | an address | `om-cities.json` | | |
+| 2389 | مسقط | Muscat | an address | `om-regions.json` | | |
+| 2390 | ظفار | Dhofar | an address | `om-regions.json` | | |
+| 2391 | مسندم | Musandam | an address | `om-regions.json` | | |
+| 2392 | البريمي | Al Buraimi | an address | `om-regions.json` | | |
+| 2393 | الداخلية | Ad Dakhiliyah | an address | `om-regions.json` | | |
+| 2394 | شمال الباطنة | Al Batinah North | an address | `om-regions.json` | | |
+| 2395 | جنوب الباطنة | Al Batinah South | an address | `om-regions.json` | | |
+| 2396 | شمال الشرقية | Ash Sharqiyah North | an address | `om-regions.json` | | |
+| 2397 | جنوب الشرقية | Ash Sharqiyah South | an address | `om-regions.json` | | |
+| 2398 | الظاهرة | Adh Dhahirah | an address | `om-regions.json` | | |
+| 2399 | الوسطى | Al Wusta | an address | `om-regions.json` | | |
+| 2400 | الدوحة | Doha | an address | `qa-cities.json` | | |
+| 2401 | الوعب | Al Waab | an address | `qa-cities.json` | | |
+| 2402 | بن محمود | Bin Mahmoud | an address | `qa-cities.json` | | |
+| 2403 | الريان | Al Rayyan | an address | `qa-cities.json` | | |
+| 2404 | معيذر | Muaither | an address | `qa-cities.json` | | |
+| 2405 | الشحانية القديمة | Old Al Rayyan | an address | `qa-cities.json` | | |
+| 2406 | الوكرة | Al Wakrah | an address | `qa-cities.json` | | |
+| 2407 | الوكير | Al Wukair | an address | `qa-cities.json` | | |
+| 2408 | مسيعيد | Mesaieed | an address | `qa-cities.json` | | |
+| 2409 | الخور | Al Khor | an address | `qa-cities.json` | | |
+| 2410 | الذخيرة | Al Dhakhira | an address | `qa-cities.json` | | |
+| 2411 | مدينة الشمال | Madinat Al Shamal | an address | `qa-cities.json` | | |
+| 2412 | أبو ظلوف | Abu Dhalouf | an address | `qa-cities.json` | | |
+| 2413 | الرويس | Al Ruwais | an address | `qa-cities.json` | | |
+| 2414 | الظعاين | Al Daayen | an address | `qa-cities.json` | | |
+| 2415 | لوسيل | Lusail | an address | `qa-cities.json` | | |
+| 2416 | سميسمة | Simaisma | an address | `qa-cities.json` | | |
+| 2417 | أم صلال محمد | Umm Salal Mohammed | an address | `qa-cities.json` | | |
+| 2418 | أم صلال علي | Umm Salal Ali | an address | `qa-cities.json` | | |
+| 2419 | الشحانية | Al Shahaniya | an address | `qa-cities.json` | | |
+| 2420 | دخان | Dukhan | an address | `qa-cities.json` | | |
+| 2421 | الدوحة | Doha | an address | `qa-regions.json` | | |
+| 2422 | الريان | Al Rayyan | an address | `qa-regions.json` | | |
+| 2423 | الوكرة | Al Wakrah | an address | `qa-regions.json` | | |
+| 2424 | الخور والذخيرة | Al Khor | an address | `qa-regions.json` | | |
+| 2425 | الشمال | Al Shamal | an address | `qa-regions.json` | | |
+| 2426 | الظعاين | Al Daayen | an address | `qa-regions.json` | | |
+| 2427 | أم صلال | Umm Salal | an address | `qa-regions.json` | | |
+| 2428 | الشحانية | Al Shahaniya | an address | `qa-regions.json` | | |
 
 ## Who read it
 

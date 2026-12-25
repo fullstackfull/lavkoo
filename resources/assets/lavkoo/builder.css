@@ -235,7 +235,7 @@
     background: var(--s-pane); border: 1px solid var(--s-line); overflow: hidden; position: relative; }
 .tb-thumb::before, .tb-thumb::after { content: ""; position: absolute; }
 .tb-thumb[data-shape="hero"]::before { inset: 8px; border-radius: 4px;
-    background: linear-gradient(120deg,#5b46a8,#2f7fae); }
+    background: linear-gradient(120deg,#0f3d2e,#3f7a63); }
 .tb-thumb[data-shape="hero"]::after { left: 16px; bottom: 16px; width: 42%; height: 6px;
     border-radius: 3px; background: rgba(255,255,255,.75); }
 .tb-thumb[data-shape="rail"]::before { inset: 14px 8px 8px; border-radius: 3px;
@@ -248,7 +248,7 @@
                 repeating-linear-gradient(90deg,transparent 0 56%,var(--s-draw) 56% 76%,transparent 76% 80%,var(--s-draw) 80% 100%); }
 .tb-thumb[data-shape="split"]::before { inset: 8px; border-radius: 3px;
     background: linear-gradient(90deg,var(--s-draw) 0 48%,var(--s-hover) 48% 100%); }
-.tb-thumb[data-shape="strip"]::before { inset: 14px 0; background: linear-gradient(120deg,#5b46a8,#2f7fae); }
+.tb-thumb[data-shape="strip"]::before { inset: 14px 0; background: linear-gradient(120deg,#0f3d2e,#3f7a63); }
 .tb-thumb[data-shape="strip"]::after { left: 50%; top: 50%; transform: translate(-50%,-50%);
     width: 40%; height: 6px; border-radius: 3px; background: rgba(255,255,255,.8); }
 .tb-thumb[data-shape="circles"]::before { inset: 18px 8px;
@@ -259,7 +259,7 @@
 .tb-thumb[data-shape="marquee"]::before { inset: 24px 6px; border-radius: 3px;
     background: repeating-linear-gradient(90deg,var(--s-draw) 0 14%,transparent 14% 20%); }
 .tb-thumb[data-shape="flash"]::before { inset: 12px 8px; border-radius: 4px;
-    background: linear-gradient(120deg,#7b3fe4,#26abf2); }
+    background: linear-gradient(120deg,#0f3d2e,#c9a77e); }
 .tb-thumb[data-shape="flash"]::after { inset-inline-end: 14px; top: 50%; transform: translateY(-50%);
     width: 38%; height: 12px; border-radius: 2px;
     background: repeating-linear-gradient(90deg,#fff 0 20%,transparent 20% 26%); }
@@ -272,7 +272,7 @@
     background: repeating-linear-gradient(180deg,var(--s-draw) 0 5px,transparent 5px 12px); }
 .tb-thumb[data-shape="form"]::before { inset: 22px 14px; border-radius: 100px; background: var(--s-draw); }
 .tb-thumb[data-shape="bar"]::before { inset: 6px 8px auto; height: 10px; border-radius: 3px;
-    background: linear-gradient(120deg,#5b46a8,#2f7fae); }
+    background: linear-gradient(120deg,#0f3d2e,#3f7a63); }
 .tb-thumb[data-shape="spacer"]::before { inset: 18px 10px; border: 1px dashed var(--s-line-strong); border-radius: 3px; }
 .tb-thumb[data-shape="columns"]::before { inset: 10px 8px; border-radius: 3px;
     background: repeating-linear-gradient(90deg,var(--s-draw) 0 18%,transparent 18% 27%); }
@@ -282,7 +282,7 @@
     background-image: radial-gradient(circle,var(--s-draw) 42%,transparent 44%);
     background-size: 26% 100%; background-repeat: repeat-x; }
 .tb-thumb[data-shape="showcase"]::before { inset: 6px 8px auto; height: 20px; border-radius: 3px;
-    background: linear-gradient(120deg,#5b46a8,#2f7fae); }
+    background: linear-gradient(120deg,#0f3d2e,#3f7a63); }
 .tb-thumb[data-shape="showcase"]::after { inset: 32px 8px 8px; border-radius: 3px;
     background: repeating-linear-gradient(90deg,var(--s-draw) 0 22%,transparent 22% 26%); }
 .tb-thumb[data-shape="coupon"]::before { inset: 16px 8px; border-radius: 4px;
