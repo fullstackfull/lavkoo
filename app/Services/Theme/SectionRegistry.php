@@ -14,13 +14,25 @@ namespace App\Services\Theme;
 class SectionRegistry
 {
     /** Field types the builder UI knows how to render. */
-    public const FIELD_TYPES = ['text', 'textarea', 'number', 'boolean', 'select', 'color', 'image', 'link', 'source', 'banner', 'resource'];
+    public const FIELD_TYPES = ['text', 'textarea', 'number', 'boolean', 'select', 'color', 'image', 'link', 'source', 'banner', 'resource', 'focal'];
 
     /** How many records one hand-picked list may hold, so a section cannot be made to query the whole catalogue. */
     public const MAX_PICKED_RESOURCES = 24;
 
     /** Block types whose cards can be backed by a row in Promotion -> Banners (see ThemeBannerLink). */
     public const BANNER_BACKED_BLOCK_TYPES = ['slide', 'banner', 'mosaic_tile', 'split'];
+
+    /** How a section draws its pictures, for every one of them that does not choose for itself. */
+    private const PICTURES_OF_A_SECTION = [
+        'image_fit'   => ['type' => 'select', 'label' => 'image_fit', 'default' => 'cover', 'options' => ['cover', 'contain']],
+        'focal_point' => ['type' => 'focal', 'label' => 'focal_point', 'default' => null, 'hint' => 'the_part_of_the_picture_that_stays_in_view_on_every_screen'],
+    ];
+
+    /** The same two for one card. `section` is "as the section says". */
+    private const PICTURE_OF_A_CARD = [
+        'image_fit'   => ['type' => 'select', 'label' => 'image_fit', 'default' => 'section', 'options' => ['section', 'cover', 'contain']],
+        'focal_point' => ['type' => 'focal', 'label' => 'focal_point', 'default' => null, 'hint' => 'the_part_of_the_picture_that_stays_in_view_on_every_screen', 'image_key' => 'image'],
+    ];
 
     /** Hard cap on repeatable child blocks per section, so a runaway UI cannot bloat a page. */
     public const MAX_BLOCKS_PER_SECTION = 24;
@@ -282,6 +294,7 @@ class SectionRegistry
                     'interval'  => ['type' => 'number',  'label' => 'interval_ms', 'default' => 5000],
                     'height'    => ['type' => 'number',  'label' => 'height', 'default' => 420, 'responsive' => true],
                     'ken_burns' => ['type' => 'boolean', 'label' => 'slow_zoom_animation', 'default' => true],
+                    ...self::PICTURES_OF_A_SECTION,
                 ],
             ],
             'category_grid' => [
@@ -344,6 +357,7 @@ class SectionRegistry
                     'height'    => ['type' => 'number', 'label' => 'swipe_row_height', 'default' => 240,
                                     'depends_on' => ['style' => ['swipe']]],
                     'rotate_ms' => ['type' => 'number', 'label' => 'image_rotate_interval_ms', 'default' => 4000],
+                    ...self::PICTURES_OF_A_SECTION,
                 ],
             ],
             // --- banner presentations beyond the plain rectangle -------------------------------
@@ -352,6 +366,7 @@ class SectionRegistry
                 'schema' => [
                     'height' => ['type' => 'number',  'label' => 'media_height', 'default' => 460, 'responsive' => true],
                     'gap'    => ['type' => 'number',  'label' => 'gap', 'default' => 0],
+                    ...self::PICTURES_OF_A_SECTION,
                 ],
             ],
             'banner_mosaic' => [
@@ -370,6 +385,7 @@ class SectionRegistry
                                       'options' => ['grid', 'swipe']],
                     // How long each frame of a multi-image tile holds before crossfading.
                     'rotate_ms'   => ['type' => 'number', 'label' => 'image_rotate_interval_ms', 'default' => 4000],
+                    ...self::PICTURES_OF_A_SECTION,
                 ],
             ],
             'banner_strip' => [
@@ -385,6 +401,7 @@ class SectionRegistry
                     'overlay'     => ['type' => 'number',  'label' => 'overlay_opacity', 'default' => 45],
                     'text_color'  => ['type' => 'color',   'label' => 'text_color', 'default' => '#ffffff'],
                     'parallax'    => ['type' => 'boolean', 'label' => 'parallax', 'default' => true],
+                    ...self::PICTURES_OF_A_SECTION,
                 ],
             ],
             // The bridge to the dashboard's own Banners CRUD: whatever is published there for the
@@ -403,6 +420,7 @@ class SectionRegistry
                     'columns'     => ['type' => 'number', 'label' => 'columns', 'default' => 3, 'responsive' => true],
                     'height'      => ['type' => 'number', 'label' => 'height', 'default' => 420, 'responsive' => true],
                     'gap'         => ['type' => 'number', 'label' => 'gap', 'default' => 16],
+                    ...self::PICTURES_OF_A_SECTION,
                 ],
             ],
             'usp_strip' => [
@@ -826,6 +844,7 @@ class SectionRegistry
                                        'options' => ['start', 'center', 'end']],
                     'text_color'   => ['type' => 'color',  'label' => 'text_color', 'default' => '#ffffff'],
                     'overlay'      => ['type' => 'number', 'label' => 'overlay_opacity', 'default' => 35],
+                    ...self::PICTURE_OF_A_CARD,
                 ],
             ],
             'banner' => [
@@ -842,6 +861,7 @@ class SectionRegistry
                     'subtitle'    => ['type' => 'text',  'label' => 'subtitle', 'default' => ''],
                     'link'        => ['type' => 'link',  'label' => 'link', 'default' => ''],
                     'button_text' => ['type' => 'text',  'label' => 'button_text', 'default' => ''],
+                    ...self::PICTURE_OF_A_CARD,
                 ],
             ],
             'split' => [
@@ -857,6 +877,7 @@ class SectionRegistry
                     'link'        => ['type' => 'link',   'label' => 'link', 'default' => ''],
                     'button_text' => ['type' => 'text',   'label' => 'button_text', 'default' => ''],
                     'background'  => ['type' => 'color',  'label' => 'panel_background', 'default' => null],
+                    ...self::PICTURE_OF_A_CARD,
                 ],
             ],
             'mosaic_tile' => [
@@ -879,6 +900,7 @@ class SectionRegistry
                     'button_text' => ['type' => 'text',   'label' => 'button_text', 'default' => ''],
                     'text_color'  => ['type' => 'color',  'label' => 'text_color', 'default' => '#ffffff'],
                     'overlay'     => ['type' => 'number', 'label' => 'overlay_opacity', 'default' => 30],
+                    ...self::PICTURE_OF_A_CARD,
                 ],
             ],
             'usp' => [
@@ -1124,7 +1146,7 @@ class SectionRegistry
         'layout' => [
             'style', 'layout', 'display', 'columns', 'gap', 'ratio', 'height', 'arrows',
             'pagination', 'autoplay', 'interval', 'view_all', 'sub_categories', 'banner', 'logo',
-            'overlay', 'add_to_cart', 'rotate_ms', 'animate', 'ken_burns', 'parallax',
+            'overlay', 'image_fit', 'focal_point', 'add_to_cart', 'rotate_ms', 'animate', 'ken_burns', 'parallax',
             'layout_lock', 'text_color', 'cover', 'countdown', 'dismissible', 'qr',
         ],
         // Where it leads.
@@ -1285,6 +1307,7 @@ class SectionRegistry
             // scheme is not a web one — javascript:, data:, vbscript: — is the classic stored-XSS
             // shape, and nothing legitimate a merchant pastes ever carries one.
             'link', 'image' => $this->safeUrl($value),
+            'focal' => $this->coerceFocalPoint($value),
             // A color lands in inline CSS on the storefront; anything that is not a plausible
             // CSS color literal is dropped rather than echoed into a style attribute.
             'color' => is_scalar($value)
@@ -1321,6 +1344,13 @@ class SectionRegistry
         }
 
         return preg_match('#^(https?:|mailto:|tel:)#i', $url) ? $url : null;
+    }
+
+    /** Where a picture is looked at: "x,y", in whole percents from its left and its top. Null leaves the choice to the renderer. */
+    private function coerceFocalPoint(mixed $value): ?string
+    {
+        return is_string($value) && preg_match('/^(\d{1,3}),(\d{1,3})$/D', $value, $at) === 1 && $at[1] <= 100 && $at[2] <= 100
+            ? (int) $at[1] . ',' . (int) $at[2] : null;
     }
 
     /**

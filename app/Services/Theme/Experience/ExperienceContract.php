@@ -77,6 +77,7 @@ final class ExperienceContract
                 'container_width' => self::number(1280, 960, 1600, 'px'),
                 'section_spacing' => self::number(72, 16, 160, 'px'),
                 'section_spacing_mobile' => self::number(40, 8, 96, 'px'),
+                'hero_height_mobile' => self::number(52, 30, 80, '%'),
                 'grid_gap' => self::number(20, 4, 48, 'px'),
                 'columns_desktop' => self::number(4, 2, 6),
                 'columns_tablet' => self::number(3, 2, 4),

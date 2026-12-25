@@ -537,6 +537,8 @@ class SectionDataResolver
                 'text_color'   => $settings['text_color'] ?? null,
                 'background'   => $settings['background'] ?? null,
                 'overlay'      => $settings['overlay'] ?? null,
+                'image_fit'    => $settings['image_fit'] ?? null,
+                'focal_point'  => $settings['focal_point'] ?? null,
                 'icon'         => $settings['icon'] ?? null,
                 // Every frame of the tile, lead image first. One entry means a still tile; more
                 // mean it crossfades through them in place. The linked banner's image, when there

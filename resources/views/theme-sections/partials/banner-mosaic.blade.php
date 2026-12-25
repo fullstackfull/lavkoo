@@ -1,3 +1,4 @@
+@use('App\Services\Theme\Experience\ExperienceStyles')
 {{-- Asymmetric mosaic: each tile chooses its span (small / wide / tall / large), so one large
      campaign image can sit beside two smaller category tiles. --}}
 @php
@@ -37,7 +38,7 @@
                href="{{ ($card['link'] ?? null) ?: 'javascript:void(0)' }}"
                style="color:{{ ($card['text_color'] ?? null) ?: '#ffffff' }}">
                 @foreach ($frames === [] ? [$placeholder] : $frames as $frame)
-                    <img src="{{ $frame }}" alt="{{ $card['title'] ?? '' }}" loading="lazy"
+                    <img src="{{ $frame }}" alt="{{ $card['title'] ?? '' }}" loading="lazy" @if ($picture = ExperienceStyles::picture(card: $card, section: $settings)) style="{{ $picture }}" @endif
                          class="ml-tile__frame {{ $loop->first ? 'is-on' : '' }}">
                 @endforeach
                 <span class="ml-tile__scrim" style="background:linear-gradient(180deg,rgba(0,0,0,{{ $overlay / 3 }}),rgba(0,0,0,{{ $overlay }}))"></span>

@@ -153,6 +153,14 @@ if (!function_exists('isApiRequest')) {
     }
 }
 
+if (!function_exists('addressTypeName')) {
+    /** What an address calls itself. The word for somebody's home is not, in every language, the word for a store's first page. */
+    function addressTypeName(?string $type): string
+    {
+        return (string) translate(strtolower((string) $type) === 'home' ? 'address_type_home' : $type);
+    }
+}
+
 if (!function_exists('getDefaultLanguage')) {
     function getDefaultLanguage(): string
     {

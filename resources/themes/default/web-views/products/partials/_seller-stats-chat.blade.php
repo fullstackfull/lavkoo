@@ -23,7 +23,7 @@
                          class="mb-2" alt="">
                     <div class="__text-12px text-base">
                         <strong>{{ $productsForReview->total() }}</strong>
-                        {{ translate('products') }}
+                        {{ translate('products_counted') }}
                     </div>
                 </div>
             </div>

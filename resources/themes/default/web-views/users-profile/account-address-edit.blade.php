@@ -40,7 +40,7 @@
                                     <li class="address_type_li">
                                         <input type="radio" class="address_type" id="a50" name="address_type" value="home"
                                             {{ Str::lower($shippingAddress->address_type) == 'home' ? 'checked' : ''}} />
-                                        <label for="a50" class="component">{{translate('home')}}</label>
+                                        <label for="a50" class="component">{{addressTypeName(type: 'home')}}</label>
                                     </li>
                                     <li class="address_type_li">
                                         <input type="radio" class="address_type" id="a75" name="address_type" value="office"

@@ -52,7 +52,7 @@
                                                                         <i class="tio-briefcase"></i>
                                                                     </div>
                                                                     <div class="media-body">
-                                                                        <div class="mb-1 text-capitalize">{{$address->address_type}}</div>
+                                                                        <div class="mb-1 text-capitalize">{{ addressTypeName(type: $address->address_type) }}</div>
                                                                         <div class="text-muted fs-12 text-capitalize text-wrap">{{$address->address}}</div>
                                                                         @if(in_array($address->id, $incomplete_address_ids))
                                                                             <span class="badge badge-warning ua-badge">{{ translate('address_needs_completion') }}</span>
@@ -101,7 +101,7 @@
                                                                 <label for="address_type">{{ translate('address_type')}}</label>
                                                                 <select class="form-control" name="address_type" id="address_type">
                                                                     <option value="permanent">{{ translate('permanent')}}</option>
-                                                                    <option value="home">{{ translate('home')}}</option>
+                                                                    <option value="home">{{ addressTypeName(type: 'home')}}</option>
                                                                     <option value="office">{{ translate('office')}}</option>
                                                                 </select>
                                                             </div>
@@ -295,7 +295,7 @@
                                                                             <i class="tio-briefcase"></i>
                                                                         </div>
                                                                         <div class="media-body">
-                                                                            <div class="mb-1 text-capitalize">{{$address->address_type}}</div>
+                                                                            <div class="mb-1 text-capitalize">{{ addressTypeName(type: $address->address_type) }}</div>
                                                                             <div class="text-muted fs-12 text-capitalize text-wrap">{{$address->address}}</div>
                                                                             @if(in_array($address->id, $incomplete_address_ids))
                                                                                 <span class="badge badge-warning ua-badge">{{ translate('address_needs_completion') }}</span>
@@ -344,7 +344,7 @@
                                                                     <label for="billing_address_type">{{ translate('address_type')}}</label>
                                                                     <select class="form-control" name="billing_address_type" id="billing_address_type">
                                                                         <option value="permanent">{{ translate('permanent')}}</option>
-                                                                        <option value="home">{{ translate('home')}}</option>
+                                                                        <option value="home">{{ addressTypeName(type: 'home')}}</option>
                                                                         <option value="office">{{ translate('office')}}</option>
                                                                     </select>
                                                                 </div>

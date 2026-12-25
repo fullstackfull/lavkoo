@@ -14,6 +14,8 @@
     // same data resolution — one renderer, however many pages a merchant makes.
     $__pageSlug = $__pageSlug ?? 'home';
     $__sections = app(\App\Services\Theme\StorefrontThemeRenderer::class)->sectionsFor($__pageSlug);
+    $__look = app(\App\Services\Theme\StorefrontThemeRenderer::class)->publishedGlobalSettings(app(\App\Services\Theme\ThemeManager::class))['experience'] ?? null;
+    $__startingPadding = app(\App\Services\Theme\SectionRegistry::class)->commonSchema()['padding_top']['default'];
     $__resolver = app(\App\Services\Theme\SectionDataResolver::class);
     $__ready = app(\App\Services\Theme\SectionReadiness::class);
     $__where = app(\App\Services\Theme\SectionDestination::class);
@@ -31,7 +33,7 @@
 
 @if (!empty($__sections))
 <style>
-    @if (empty(app(\App\Services\Theme\StorefrontThemeRenderer::class)->publishedGlobalSettings(app(\App\Services\Theme\ThemeManager::class))['experience']))
+    @if ($__look === null)
     @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@700;800;900&display=swap');
     @endif
 
@@ -904,10 +906,18 @@
             // CSS selector from colliding with a stored section that happens to share the index.
             $sectionKey = 'tbs-' . ($__section['id'] ?? $__section['uuid'] ?? $loop->index);
             $height = isset($s['height']) && $s['height'] !== '' && $s['height'] !== null ? (int) $s['height'] : null;
-            $wrapStyle = "padding-top:{$pt}px;padding-bottom:{$pb}px;--tb-cols:{$cols};--tb-gap:{$gap}px;"
-                . ($height !== null ? "--tb-h:{$height}px;" : '')
-                . ($bg ? "background:{$bg};" : '');
+            // In a look, a section that kept the padding every section starts with stands as far from the next as the theme says.
+            $breathes = static fn (int $padding): string => $__look !== null && $padding === $__startingPadding ? 'calc(var(--lk-section) / 2)' : "{$padding}px";
+            $measures = "padding-top:{$breathes($pt)};padding-bottom:{$breathes($pb)};--tb-cols:{$cols};--tb-gap:{$gap}px;"
+                . ($height !== null ? "--tb-h:{$height}px;" : '');
+            $wrapStyle = $bg ? "background:{$bg};" : '';
             $breakpointCss = theme_section_breakpoint_css(settings: $s, selector: '#' . $sectionKey);
+            // Written on the element, these outrank what the section says for a tablet or a phone. A theme without a look keeps them there, as it was published.
+            if ($__look !== null) {
+                $breakpointCss = "#{$sectionKey}{{$measures}}{$breakpointCss}";
+            } else {
+                $wrapStyle = $measures . $wrapStyle;
+            }
             // Where this section's heading link leads, from the same object the app is told. A
             // rail scoped to one category leads to that category, not to the whole catalogue.
             $viewAllUrl = $__where->urlFor($type, $s);

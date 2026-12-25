@@ -25,6 +25,8 @@
             root.classList.toggle("lk-gathered", now > 96 && (down || (!up && root.classList.contains("lk-gathered"))));
         }
         root.classList.toggle("lk-away", can("mobile_nav") && now > 240 && (down || (!up && root.classList.contains("lk-away"))) && now + innerHeight < root.scrollHeight - 80);
+        if (down || up) root.classList.toggle("lk-returning", up && now > innerHeight / 2);
+        if (now + innerHeight > root.scrollHeight - 80) root.classList.remove("lk-returning");
         if (down || up) last = now;
     };
     addEventListener("scroll", () => {
@@ -33,6 +35,45 @@
             requestAnimationFrame(settle);
         }
     }, { passive: true });
+
+    /* The round buttons stand above the bar that lies along the bottom, and the page ends above it. Beside a total that is being paid they leave the
+       screen's edge and wait at the end of the page. */
+    const corner = document.querySelector(".floating-btn-grp"), foot = document.querySelector("footer");
+    if (corner && foot && document.querySelector(".__cart-total_sticky, .bottom-sticky3")) {
+        foot.before(corner);
+        corner.classList.add("lk-in-page");
+    }
+    /* On a phone the page fills the screen, so once it comes to rest the buttons show only where they lie on nothing that is read or pressed. */
+    const read = "a, button, input, select, textarea, label, p, li, td, h1, h2, h3, h4, h5, h6, [class*='price']";
+    const covers = (one) => {
+        const box = one.getBoundingClientRect();
+        if (!box.width) return false;
+        return [.1, .5, .9].some((x) => [.1, .5, .9].some((y) => {
+            const under = document.elementsFromPoint(box.left + box.width * x, box.top + box.height * y).find((each) => !corner.contains(each));
+            return under && under.closest(read);
+        }));
+    };
+    let rest = 0;
+    const stepAside = () => {
+        clearTimeout(rest);
+        if (!corner || corner.classList.contains("lk-in-page")) return;
+        if (innerWidth > 767) return corner.classList.remove("lk-aside");
+        corner.classList.add("lk-aside");
+        rest = setTimeout(() => corner.classList.toggle("lk-aside", [...corner.querySelectorAll("a")].some(covers)), 220);
+    };
+    addEventListener("scroll", stepAside, { passive: true });
+    addEventListener("resize", stepAside, { passive: true });
+    addEventListener("load", stepAside);
+    stepAside();
+
+    const fixed = [...document.querySelectorAll(".lk-dock, .product-details-sticky")];
+    const clear = () => root.style.setProperty("--lk-bars", Math.max(0, ...fixed.map((one) => one.offsetHeight ? innerHeight - one.offsetTop : 0)) + "px");
+    if (window.ResizeObserver) {
+        const watcher = new ResizeObserver(() => requestAnimationFrame(clear));
+        fixed.forEach((one) => watcher.observe(one));
+    }
+    addEventListener("resize", clear, { passive: true });
+    clear();
 
     const bar = document.querySelector(".navbar-sticky");
     if (bar && window.jQuery) {

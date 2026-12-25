@@ -32,6 +32,7 @@ final class ExperienceStyles
             '@media(max-width:767.98px){' . self::rule(':root', [
                 '--lk-columns' => $experience['layout']['columns_mobile'],
                 '--lk-section' => $experience['layout']['section_spacing_mobile'] . 'px',
+                '--lk-hero-most' => $experience['layout']['hero_height_mobile'] . 'svh',
             ]) . '}',
         ];
 
@@ -81,6 +82,27 @@ final class ExperienceStyles
         return array_filter(['data-lk-enter' => $chosen('section_motion'), 'data-lk-pane' => $chosen('section_glass'), 'data-lk-ratio' => $chosen('image_ratio')]);
     }
 
+    /**
+     * How one picture fills its frame: the card's own choice, then its section's. Empty where neither chose, so the style sheet decides as before.
+     *
+     * @param  array<string, mixed>  $card
+     * @param  array<string, mixed>  $section
+     */
+    public static function picture(array $card, array $section, string $drawnAs = 'object'): string
+    {
+        $fits = array_intersect([$card['image_fit'] ?? null, $section['image_fit'] ?? null], ['cover', 'contain']);
+        $fit = reset($fits) ?: 'cover';
+        $point = ($card['focal_point'] ?? null) ?: ($section['focal_point'] ?? null);
+        [$size, $position] = $drawnAs === 'background' ? ['background-size', 'background-position'] : ['object-fit', 'object-position'];
+        $style = $fit === 'contain' ? "{$size}:contain;" : '';
+
+        if (is_string($point) && preg_match('/^(\d{1,3}),(\d{1,3})$/D', $point, $at) === 1) {
+            return $style . "{$position}:{$at[1]}% {$at[2]}%;";
+        }
+
+        return $fit === 'contain' ? "{$style}{$position}:center;" : $style;
+    }
+
     /** @return array<int, string> */
     private static function panes(array $glass): array
     {
@@ -100,6 +122,7 @@ final class ExperienceStyles
 
         return $variables + [
             '--lk-glass' => 'rgba(' . self::channels($colors['glass_tint']) . ',' . self::share($glass['opacity']) . ')',
+            '--lk-glass-share' => self::share($glass['opacity']),
             // The names the storefront already draws itself with, so a part this look says nothing about still belongs to it.
             '--base' => $colors['primary'], '--bs-base-rgb' => $primary, '--web-primary' => $colors['primary'], '--web-primary-rgb' => $primary,
             '--web-primary-10' => $colors['primary'] . '10', '--web-primary-20' => $colors['primary'] . '20', '--web-primary-40' => $colors['primary'] . '40',

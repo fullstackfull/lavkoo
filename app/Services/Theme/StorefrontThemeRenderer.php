@@ -5,6 +5,7 @@ namespace App\Services\Theme;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\Storefront\StorefrontContext;
+use App\Services\Theme\Experience\ExperienceContract;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 
@@ -26,6 +27,7 @@ class StorefrontThemeRenderer
     private const APPS_KEY_PART = 'apps_';
     public const GLOBAL_SETTINGS_CACHE_KEY = 'storefront_theme_global_settings';
     private const CACHE_TTL = 600; // seconds
+    private const DRAWS_A_LOOK = 'theme.draws_a_look';
 
     public function __construct(
         private readonly SectionRegistry $registry,
@@ -359,10 +361,27 @@ class StorefrontThemeRenderer
                 return ['settings' => $version ? $manager->resolveSettings($version) : null];
             });
 
-            return $cached['settings'] ?? null;
+            $settings = $cached['settings'] ?? null;
+            // A copy kept by the release before this one knows nothing of a value that came with this one.
+            if (is_array($settings['experience'] ?? null)) {
+                $settings['experience'] = array_replace_recursive(ExperienceContract::defaults(), $settings['experience']);
+            }
+
+            return $settings;
         } catch (\Throwable) {
             return null;
         }
+    }
+
+    /** Whether the pages of this request are drawn by a look. A page asks once for every price on it, so the answer is kept with the request. */
+    public function drawsALook(): bool
+    {
+        $request = request();
+        if (!$request->attributes->has(self::DRAWS_A_LOOK)) {
+            $request->attributes->set(self::DRAWS_A_LOOK, ($this->publishedGlobalSettings(app(ThemeManager::class))['experience'] ?? null) !== null);
+        }
+
+        return $request->attributes->get(self::DRAWS_A_LOOK);
     }
 
     /**

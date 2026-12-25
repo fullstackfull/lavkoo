@@ -1,3 +1,4 @@
+@use('App\Services\Theme\Experience\ExperienceStyles')
 {{-- Hero / full-width carousel. Feeds on the normalized card shape, so it renders theme-builder
      slides and dashboard banners identically. --}}
 @php
@@ -27,6 +28,7 @@
                                 <source media="(max-width:767.98px)" srcset="{{ $slide['image_mobile'] }}">
                             @endif
                             <img src="{{ ($slide['image'] ?? null) ?: $placeholder }}" alt="{{ $slide['title'] ?? '' }}"
+                                 @if ($picture = ExperienceStyles::picture(card: $slide, section: $settings)) style="{{ $picture }}" @endif
                                  loading="{{ $loop->first ? 'eager' : 'lazy' }}">
                         </picture>
                     </div>

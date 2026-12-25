@@ -5,6 +5,7 @@
      footer can never drop the legal line. --}}
 @php
     $__footerSections = app(\App\Services\Theme\StorefrontThemeRenderer::class)->sectionsFor('footer');
+    $__look = app(\App\Services\Theme\StorefrontThemeRenderer::class)->publishedGlobalSettings(app(\App\Services\Theme\ThemeManager::class))['experience'] ?? null;
 
     // Only sections that actually SHOW something count. A footer_columns section without a single
     // visible block (a merchant added the section but no columns yet) must not replace the built-in
@@ -63,11 +64,17 @@
             $sectionKey = 'tbf-' . ($__section['id'] ?? $loop->index);
             $align = in_array($s['alignment'] ?? 'start', ['center', 'end'], true) ? $s['alignment'] : 'start';
             $cols = max(1, min(6, (int) ($s['columns'] ?? 4)));
-            $sectionStyle = '--tb-cols:' . $cols . ';'
+            $measures = '--tb-cols:' . $cols . ';'
                 . (isset($s['padding_top']) ? 'padding-top:' . max(0, (int) $s['padding_top']) . 'px;' : '')
-                . (isset($s['padding_bottom']) ? 'padding-bottom:' . max(0, (int) $s['padding_bottom']) . 'px;' : '')
-                . (!empty($s['background']) ? 'background:' . $s['background'] . ';' : '');
+                . (isset($s['padding_bottom']) ? 'padding-bottom:' . max(0, (int) $s['padding_bottom']) . 'px;' : '');
+            $sectionStyle = !empty($s['background']) ? 'background:' . $s['background'] . ';' : '';
             $breakpointCss = theme_section_breakpoint_css(settings: $s, selector: '#' . $sectionKey);
+            // As in the page's own sections: on the element they outrank the tablet's and the phone's values.
+            if ($__look !== null) {
+                $breakpointCss = "#{$sectionKey}{{$measures}}{$breakpointCss}";
+            } else {
+                $sectionStyle = $measures . $sectionStyle;
+            }
         @endphp
         @continue(($s['visible'] ?? true) === false)
 

@@ -683,7 +683,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                                 @if($billingAddress)
                                     <tr>
                                         <td class="px-2" colspan="3">
-                                            <h5>{{ translate('Billing_address') }} <span class="fw-normal">({{ translate($billingAddress['address_type'] ?? '') }})</span>
+                                            <h5>{{ translate('Billing_address') }} <span class="fw-normal">({{ addressTypeName(type: $billingAddress['address_type'] ?? '') }})</span>
                                             </h5>
                                         </td>
                                     </tr>
@@ -735,7 +735,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                                 @if($shipping)
                                     <tr>
                                         <td class="px-2" colspan="3">
-                                            <h5>{{ translate('shipping_Address') }} <span class="fw-normal">({{ translate($shipping['address_type'] ?? '') }})</span>
+                                            <h5>{{ translate('shipping_Address') }} <span class="fw-normal">({{ addressTypeName(type: $shipping['address_type'] ?? '') }})</span>
                                             </h5>
                                         </td>
                                     </tr>

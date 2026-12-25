@@ -1021,4 +1021,6 @@ return [
 	'that_version_belongs_to_no_theme' => 'That version belongs to no theme',
 	'that_theme_already_belongs_to_that_market' => 'That theme already belongs to that market',
 	'the_colours_sizes_and_widths_of_this_version_are_chosen_in_theme_studio' => 'The colours, sizes and widths of this version are chosen in Theme Studio',
+	'address_type_home' => 'घर',
+	'products_counted' => 'उत्पाद',
 ];

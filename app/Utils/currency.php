@@ -6,7 +6,9 @@ use App\Services\Storefront\CurrenciesReadForAMarket;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
+use App\Services\Theme\StorefrontThemeRenderer;
 use App\Services\Wallet\WalletRowMoney;
+use App\Utils\RequestArea;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -331,6 +333,22 @@ if (!function_exists('getCurrencySymbol')) {
     }
 }
 
+if (!function_exists('spaceBesideCurrencySymbol')) {
+    /**
+     * A currency written in letters stands apart from its amount, SAR 56.00 and not SAR56.00, on the pages a look draws. The space never breaks a line.
+     * Everything else, the panels, the apps' answers and a store without a look, reads the amount as it was written before.
+     */
+    function spaceBesideCurrencySymbol(string $symbol): string
+    {
+        $apart = preg_match('/\p{L}/u', $symbol) === 1
+            && !RequestArea::isPanel()
+            && !RequestArea::isApi()
+            && app(StorefrontThemeRenderer::class)->drawsALook();
+
+        return $apart ? "\u{00A0}" : '';
+    }
+}
+
 if (!function_exists('setCurrencySymbol')) {
     /**
      * @param string|int|float|null $amount
@@ -342,10 +360,12 @@ if (!function_exists('setCurrencySymbol')) {
     {
         $decimalPointSettings = getWebConfig('decimal_point_settings');
         $position = getWebConfig('currency_symbol_position');
+        $symbol = getCurrencySymbol(currencyCode: $currencyCode, type: $type);
+        $gap = spaceBesideCurrencySymbol(symbol: $symbol);
         if ($position === 'left') {
-            $string = getCurrencySymbol(currencyCode: $currencyCode, type: $type) . '' . number_format($amount, (!empty($decimalPointSettings) ? $decimalPointSettings : 0));
+            $string = $symbol . $gap . number_format($amount, (!empty($decimalPointSettings) ? $decimalPointSettings : 0));
         } else {
-            $string = number_format($amount, !empty($decimalPointSettings) ? $decimalPointSettings : 0) . getCurrencySymbol(currencyCode: $currencyCode, type: $type);
+            $string = number_format($amount, !empty($decimalPointSettings) ? $decimalPointSettings : 0) . $gap . $symbol;
         }
         return $string;
     }

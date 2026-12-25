@@ -38,7 +38,7 @@
                                         </li>
                                         <li>
                                             <input type="radio" id="a50" name="address_type" value="home"/>
-                                            <label for="a50" class="component">{{translate('home')}}</label>
+                                            <label for="a50" class="component">{{addressTypeName(type: 'home')}}</label>
                                         </li>
                                         <li>
                                             <input type="radio" id="a75" name="address_type" value="office"/>
@@ -230,7 +230,7 @@
                                             class="card-header d-flex justify-content-between d-flex align-items-center bg-aliceblue border-0">
                                             <div class="w-0 flex-grow-1">
                                                 <h6 class="mb-0 fw-semibold">
-                                                    {{translate($shippingAddress['address_type'])}}
+                                                    {{ addressTypeName(type: $shippingAddress['address_type']) }}
                                                     <span class="font-semibold fs-12">( {{$shippingAddress['is_billing']==1?translate('Billing_address'):translate('shipping_address')}} )</span>
                                                     @if(in_array($shippingAddress->id, $incomplete_address_ids))
                                                         <span class="badge badge-warning ua-badge">{{ translate('address_needs_completion') }}</span>

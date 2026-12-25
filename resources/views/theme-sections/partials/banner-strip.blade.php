@@ -1,3 +1,4 @@
+@use('App\Services\Theme\Experience\ExperienceStyles')
 {{-- Full-bleed campaign strip with an optional parallax background — the wide statement banner. --}}
 @php
     $card = $card ?? [];
@@ -11,7 +12,7 @@
 @if (!empty($image) || !empty($card['title']))
     <div class="ml-strip ml-reveal {{ $parallax ? 'is-parallax' : '' }}"
          style="min-height:var(--tb-h,{{ $height }}px);color:{{ $textColor }}">
-        <div class="ml-strip__bg" style="background-image:url('{{ $image ?: $placeholder }}')"></div>
+        <div class="ml-strip__bg" style="background-image:url('{{ $image ?: $placeholder }}');{{ ExperienceStyles::picture(card: $card, section: $settings, drawnAs: 'background') }}"></div>
         <div class="ml-strip__scrim" style="opacity:{{ $overlay }}"></div>
         <div class="ml-strip__body">
             @if (!empty($card['eyebrow']))<span class="ml-eyebrow" style="color:inherit;opacity:.85">{{ $card['eyebrow'] }}</span>@endif

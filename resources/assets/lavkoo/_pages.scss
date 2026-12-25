@@ -46,7 +46,7 @@ body.lk .btn.chat-with-seller, body.lk .__inline-31 .btn { display: inline-flex 
 
 body.lk .product-details-sticky { inset-inline: 12px !important; bottom: 12px !important; width: auto !important; max-width: calc(var(--lk-container) + 30px); margin-inline: auto; }
 .product-details-sticky.product-details-sticky-section { @include pane(buy_bar); }
-body.lk .product-details-sticky { --lk-glass: color-mix(in srgb, var(--lk-surface) 88%, transparent); background-color: var(--lk-glass) !important; }
+body.lk .product-details-sticky { --lk-glass: color-mix(in srgb, var(--lk-surface) calc(70% + 24% * var(--lk-glass-share)), transparent); background-color: var(--lk-glass) !important; }
 body.lk .product-details-sticky .quantity-box { flex: 0 0 auto; width: auto !important; border: var(--lk-hairline) !important; border-radius: 999px !important; background: var(--lk-surface); .btn-number { justify-content: center; width: 38px !important; } .input-number { flex: 0 0 34px; border: 0 !important; background: none !important; width: 34px !important; min-width: 34px; padding: 0 !important; color: var(--lk-text) !important; font-weight: 700; } }
 @media (max-width: 575.98px) { body.lk .product-details-sticky :is(.element-center, .btn:not(.btn-number)) { min-width: 0; padding-inline: 10px !important; font-size: 14px !important; white-space: nowrap; } body.lk .product-details-sticky .product-add-and-buy-section { flex: 1 1 0; min-width: 0; } body.lk .product-details-sticky .btn:not(.btn-number) { flex: 1 1 auto; } }
 @media (max-width: 374.98px) { body.lk .product-details-sticky .quantity-box { .btn-number { width: 28px !important; } .input-number { flex-basis: 26px; width: 26px !important; min-width: 26px; } } body.lk .product-details-sticky :is(.element-center, .btn:not(.btn-number)) { padding-inline: 6px !important; font-size: 13px !important; } }
@@ -138,3 +138,13 @@ body.lk .__inline-60 { ul { padding: 0; } .col-lg-2:empty { display: none; } .co
 body.lk .contact-us-page { background: none !important; h1.headerTitle { color: var(--lk-text) !important; } }
 body.lk .opacity-50 { color: var(--lk-muted-text); opacity: 1 !important; }
 body.lk [role="link"].get-view-by-onclick { min-height: 24px; }
+
+// Small screens: one margin along the page, and nothing lying over the name of a shop
+@media (max-width: 767.98px) {
+  body.lk #cart-summary { padding-inline: 15px !important; > .row { margin-inline: 0; > [class*="col-"] { padding-inline: 0; } } }
+  body.lk .chat_with_seller-buttons { position: static; .btn { width: 100%; min-width: 0; height: auto; display: flex !important; align-items: center; justify-content: center; gap: 8px; img { margin: 0 !important; } span { display: inline !important; } } }
+}
+@media (max-width: 575.98px) {
+  body.lk .product-details-sticky { padding-block: 12px !important; }
+  body.lk .product-details-sticky-bottom { gap: 8px !important; .media { flex-direction: row !important; align-items: baseline; justify-content: space-between; gap: 12px; } .media-body { flex: 1 1 0; min-width: 0; h6, .pro { margin-bottom: 0 !important; } } .product-bottom-section-price { font-size: 15px; } }
+}

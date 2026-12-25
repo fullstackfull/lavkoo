@@ -1,3 +1,4 @@
+@use('App\Services\Theme\Experience\ExperienceStyles')
 {{-- Equal tiles in a responsive grid — the classic promotional row, with an optional text overlay. --}}
 @php
     $cards = array_values(array_filter($cards ?? [], fn ($card) => !empty($card['image']) || !empty($card['title'])));
@@ -47,7 +48,7 @@
                href="{{ ($card['link'] ?? null) ?: 'javascript:void(0)' }}"
                style="{{ $aspect !== 'auto' && !$swipe ? 'aspect-ratio:' . $aspect . ';' : '' }}">
                 @foreach ($frames === [] ? [$placeholder] : $frames as $frame)
-                    <img src="{{ $frame }}" alt="{{ $card['title'] ?? '' }}" loading="lazy"
+                    <img src="{{ $frame }}" alt="{{ $card['title'] ?? '' }}" loading="lazy" @if ($picture = ExperienceStyles::picture(card: $card, section: $settings)) style="{{ $picture }}" @endif
                          class="{{ count($frames) > 1 ? 'ml-tile__frame ' . ($loop->first ? 'is-on' : '') : '' }}">
                 @endforeach
                 @if (!empty($card['badge']))<span class="ml-tile__badge">{{ $card['badge'] }}</span>@endif
