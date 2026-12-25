@@ -222,3 +222,19 @@ details.tb-compat > div { margin-top: .4rem; }
 .ts-crop__part i { position: absolute; right: -2px; bottom: -2px; width: 24px; height: 24px; background: linear-gradient(135deg, transparent 50%, #fff 50%); cursor: nwse-resize; }
 .ts-media .tb-seg { flex-wrap: wrap; }
 @media (max-width: 767.98px) { .ts-media__body.has-one { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } .ts-media__one { border-inline-start: 0; border-top: 1px solid var(--s-line); } }
+
+/* The way to publish is told in the colours of the studio, in one line. */
+.tb-golive { padding: .5rem 1rem; border: 0; border-bottom: 1px solid var(--ts-line, #d9ddd2); background: #f3efe2; color: #0b2e22; }
+.tb-golive__body { flex-direction: row; flex-wrap: wrap; gap: .2rem .6rem; align-items: baseline; }
+.tb-golive__actions form { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; }
+.tb-golive__actions .k-btn--primary { border-color: #053522; background: #053522; color: #fffdf7; }
+.tb-golive__actions .k-btn--primary:hover { background: #0f4a33; }
+
+/* A narrow screen gives the list, the preview and the settings a height of their own and scrolls through them. */
+@media (max-width: 991px) {
+  .tb-app { height: auto !important; min-height: 100vh; overflow: visible; }
+  .tb-app .tb-body { grid-template-rows: minmax(300px, 46vh) minmax(420px, 70vh) auto; overflow: visible; }
+  .tb-app .tb-pane--rail { max-height: none; }
+  .tb-app .tb-pane--inspector { max-height: none; }
+  .tb-app .tb-bar { position: static; }
+}

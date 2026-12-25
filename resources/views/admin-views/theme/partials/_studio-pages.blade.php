@@ -22,6 +22,7 @@
 @if ($editable)
     <form method="post" action="{{ route('admin.app-builder.pages.store') }}" class="ts-new-page">
         @csrf
+        <input type="hidden" name="version_id" value="{{ $version->id }}">
         <input type="hidden" name="channel" value="{{ $channel }}">
         <label for="ts-page-title">{{ translate('new_page') }}</label>
         <input type="text" id="ts-page-title" name="title" class="tb-input" maxlength="80" required placeholder="{{ translate('name_of_the_page') }}">

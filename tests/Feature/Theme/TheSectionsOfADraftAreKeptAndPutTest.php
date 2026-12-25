@@ -11,6 +11,7 @@ use App\Http\Middleware\MonitorRequest;
 use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
+use App\Models\ExperiencePage;
 use App\Models\ThemeBlock;
 use App\Models\ThemeSavedPart;
 use App\Models\ThemeSection;
@@ -103,6 +104,23 @@ class TheSectionsOfADraftAreKeptAndPutTest extends TestCase
         $this->restoreLanguageFiles();
 
         parent::tearDown();
+    }
+
+    public function test_a_page_added_inside_the_editor_belongs_to_the_theme_being_edited_and_to_no_other(): void
+    {
+        $this->from(route('admin.theme.index'))
+            ->post(route('admin.app-builder.pages.store'), ['title' => 'Weekend', 'slug' => 'weekend', 'shared' => 1, 'version_id' => $this->drafts['AE']->id])
+            ->assertRedirect(route('admin.theme.builder.index', ['page' => 'weekend', 'version' => $this->drafts['AE']->id, 'channel' => 'web']));
+
+        $this->assertSame([$this->drafts['AE']->theme_id], ExperiencePage::query()->where('slug', 'weekend')->pluck('theme_id')->all());
+    }
+
+    public function test_a_page_is_not_added_to_the_theme_of_a_market_out_of_reach(): void
+    {
+        $this->from(route('admin.theme.index'))
+            ->post(route('admin.app-builder.pages.store'), ['title' => 'Weekend', 'slug' => 'weekend', 'version_id' => $this->drafts['KW']->id]);
+
+        $this->assertSame(0, ExperiencePage::query()->where('slug', 'weekend')->count());
     }
 
     public function test_a_kept_section_is_put_on_another_page_and_market_as_a_copy_of_its_own(): void
