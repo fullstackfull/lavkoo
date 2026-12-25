@@ -340,3 +340,7 @@ body.v2-active #loading #loader { border-top-color: var(--p-primary); &::before 
 }
 @media (max-width: 767px) { .v2-main .lk-designs tbody tr { grid-template: "name" "versions" "state" "act" / minmax(0, 1fr); } }
 .v2-main div:has(> #preview-title) { background: #fff; border-radius: 12px; }
+.v2-main dl.row { margin-inline: 0; }
+.v2-main dl.row > :is(dt, dd) { padding-inline: 0 12px; }
+.v2-main dd { margin-inline-start: 0; }
+.v2-main .content.k { background: transparent; }

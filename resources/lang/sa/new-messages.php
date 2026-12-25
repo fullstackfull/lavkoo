@@ -861,7 +861,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'Mobile_Banking' => 'Mobile Banking',
 	'mobile_image' => 'صورة الجوال',
 	'model' => 'النموذج',
-	'monitoring' => 'قيد المراقبة',
+	'monitoring' => 'المراقبة',
 	'monitoring_change_settings' => 'المراقبة — تعديل الإعدادات',
 	'monitoring_continues' => 'المراقبة مستمرة.',
 	'monitoring_has_stopped_receiving_data' => 'توقّفت المراقبة عن استقبال البيانات',
