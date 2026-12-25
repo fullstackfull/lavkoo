@@ -9715,7 +9715,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 266 | 15 | The lists of Arabic texts and of migrations name what the set discount added |
+| 266 | 15 | The column a set's discount is kept in is written down among those added to a customer table |
 
 ## PR 220
 
