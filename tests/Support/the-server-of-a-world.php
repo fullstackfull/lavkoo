@@ -23,4 +23,16 @@ Connection::resolverFor('sqlite', static fn (PDO|Closure $pdo, string $database,
     $config,
 ));
 
+// The uploads of a world stand in its own folder, where a real installation has a link to them under `public`.
+$asked = urldecode((string) parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
+$uploads = realpath(getenv('LARAVEL_STORAGE_PATH') . '/app/public');
+$upload = preg_match('#^/storage/(?:app/public/)?(.+)$#', $asked, $named) === 1 && $uploads !== false ? realpath($uploads . '/' . $named[1]) : false;
+if ($upload !== false && is_file($upload) && str_starts_with($upload, $uploads . '/')) {
+    header('Content-Type: ' . mime_content_type($upload));
+    header('Cache-Control: public, max-age=3600');
+    readfile($upload);
+
+    return true;
+}
+
 return require __DIR__ . '/../../server.php';
