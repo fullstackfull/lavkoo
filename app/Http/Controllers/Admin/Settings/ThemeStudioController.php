@@ -8,6 +8,7 @@ use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Models\ThemeVersion;
 use App\Services\AuditLogger;
 use App\Services\Theme\Experience\ExperienceContract;
+use App\Services\Theme\Experience\ExperiencePresets;
 use App\Services\Theme\Studio\ThemeDraftHistory;
 use App\Services\Theme\Studio\ThemeLookEditor;
 use App\Services\Theme\StorefrontThemeRenderer;
@@ -127,7 +128,8 @@ class ThemeStudioController extends Controller
         }
 
         return [
-            ...ExperienceContract::refused(array_diff_key($look, ['app' => true])),
+            ...(($look['preset'] ?? null) === null || ExperiencePresets::exists($look['preset']) ? [] : ['preset']),
+            ...ExperienceContract::refused(array_diff_key($look, ['app' => true, 'preset' => true])),
             ...array_map(static fn (string $path): string => "app.{$path}", ExperienceContract::refused($look['app'] ?? null)),
         ];
     }

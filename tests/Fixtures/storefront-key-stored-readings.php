@@ -336,7 +336,7 @@ return [
             'storefrontOf' => 1,
             'newThemeAttributes' => 1,
             'themesOf' => 3,
-            'leftBehindIn' => 2,
+            'otherThemesIn' => 2,
             'columnReady' => 1,
         ],
     ],

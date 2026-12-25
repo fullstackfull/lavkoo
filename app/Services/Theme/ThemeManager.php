@@ -60,7 +60,7 @@ class ThemeManager
 
         return $looks->layOver(
             settings: $this->deepMerge($this->deepMerge($this->defaultSettings(), $shared), $own),
-            experience: $looks->resolve(own: ExperienceResolver::lookIn($own), shared: ExperienceResolver::lookIn($shared), channel: $channel),
+            experience: $looks->resolve(own: ExperienceResolver::lookIn($own), shared: ExperienceResolver::lookIn($shared), channel: $channel, olderColors: ExperienceResolver::olderColorsIn($own)),
         );
     }
 
@@ -238,7 +238,7 @@ class ThemeManager
             app(ThemeSyncBeacon::class)->announce(revision: (int) ($published->revision ?: 1), storefronts: $storefronts);
         }
 
-        // There is one theme in a storefront, so the first publish of it is also what makes it the theme customers are served.
+        // A storefront that serves no theme yet is served this one from its first publish on. Where another is served, choosing between them stays an act of its own.
         $theme ??= $published->theme;
         if ($theme !== null && !$themes->themesSharingStorefrontWith(theme: $theme)->where('is_active', true)->exists()) {
             $this->activate($theme);

@@ -119,11 +119,11 @@ class ThemeStudioTest extends TestCase
     public function test_a_value_the_contract_does_not_know_is_refused_by_name_and_nothing_is_saved(): void
     {
         $this->saveLook('SA', [
-            'engine' => 'classic', 'preset' => 'forest', 'custom_css' => 'body{}',
+            'engine' => 'classic', 'preset' => '../forest', 'custom_css' => 'body{}',
             'light' => ['primary' => '#000;}body{x:y'], 'glass' => ['blur' => 9000], 'app' => ['motion' => ['level' => '<script>']],
         ])
             ->assertUnprocessable()
-            ->assertJsonPath('refused', ['engine', 'preset', 'custom_css', 'light.primary', 'glass.blur', 'app.motion.level']);
+            ->assertJsonPath('refused', ['preset', 'engine', 'custom_css', 'light.primary', 'glass.blur', 'app.motion.level']);
 
         $this->assertSame([], $this->lookOf($this->drafts['SA']));
     }
@@ -269,7 +269,7 @@ class ThemeStudioTest extends TestCase
         $file = json_decode((string) json_encode($portability->export(version: $this->drafts['SA']->fresh())), true);
         $file['settings']['experience']['glass']['opacity'] = 'url(x)';
         $file['settings']['experience']['script'] = 'alert(1)';
-        $file['settings']['experience'] += ['engine' => 'classic', 'preset' => 'forest'];
+        $file['settings']['experience'] += ['engine' => 'invented', 'preset' => 'nobody_knows_this_one'];
         $portability->import(payload: $file, adminId: self::EMPLOYEE);
 
         $this->assertLook(['glass' => ['blur' => 9]], ThemeVersion::query()->latest('id')->firstOrFail());

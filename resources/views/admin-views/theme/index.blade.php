@@ -5,7 +5,6 @@
 @use('App\Services\Storefront\ProductCountry')
 @use('App\Services\Theme\StorefrontThemeResolver')
 @use('App\Services\Theme\ThemeCopyToMarket')
-@use('App\Services\Theme\ThemePortabilityService')
 
 @section('content')
     @php $storefrontThemes = app(StorefrontThemeResolver::class); @endphp
@@ -36,6 +35,9 @@
                                 <input type="file" id="theme-file" name="theme_file" class="form-control" accept="application/json,.json" required>
                                 <small class="text-muted">{{ translate('an_imported_file_becomes_a_new_draft_and_what_customers_see_stays_as_it_is_until_you_publish_it') }}</small>
                             </div>
+                            <label class="d-flex align-items-center gap-2 mb-2">
+                                <input type="checkbox" name="as_new_theme" value="1"> {{ translate('import_it_as_a_new_theme') }}
+                            </label>
                             <button type="submit" class="btn btn-sm btn-secondary">{{ translate('import') }}</button>
                             <a href="{{ route('admin.theme.example') }}" class="btn btn-sm btn-outline-secondary">
                                 <i class="fi fi-rr-download"></i> {{ translate('download_an_example_file') }}
@@ -47,33 +49,6 @@
                     </div>
                 </div>
 
-                @if($leftBehind->isNotEmpty())
-                    <details class="card mt-3" id="themes-left-behind">
-                        <summary class="card-header" style="cursor:pointer">
-                            {{ translate('old_themes_no_longer_used') }} <span class="badge badge-soft-secondary">{{ $leftBehind->count() }}</span>
-                        </summary>
-                        <div class="card-body">
-                            <p class="text-muted small">{{ translate('customers_see_none_of_these_you_can_save_one_to_a_file_or_delete_it') }}</p>
-                            @foreach($leftBehind as $old)
-                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border-top py-2" data-left-behind="{{ $old->id }}">
-                                    <span>{{ $old->name }}</span>
-                                    <span class="d-flex gap-1">
-                                        @if($oldVersion = $old->versions()->latest('id')->first())
-                                            <a href="{{ route('admin.theme.version.export', ['version_id' => $oldVersion->id]) }}" class="btn btn-sm btn-outline-secondary">{{ translate('export') }}</a>
-                                        @endif
-                                        @if(!$old->is_system)
-                                            <form action="{{ route('admin.theme.delete') }}" method="post" onsubmit="return confirm('{{ translate('delete_this_theme_and_all_its_versions') }}?')">
-                                                @csrf
-                                                <input type="hidden" name="id" value="{{ $old->id }}">
-                                                <button type="submit" class="btn btn-sm btn-outline-danger">{{ translate('delete') }}</button>
-                                            </form>
-                                        @endif
-                                    </span>
-                                </div>
-                            @endforeach
-                        </div>
-                    </details>
-                @endif
             </div>
 
             <div class="col-lg-8">
@@ -123,7 +98,7 @@
                                     @php $findings = $readiness[$theme->id] ?? ['blocking' => [], 'warnings' => []]; @endphp
                                     <tr>
                                         <td>
-                                            <div class="fw-bold" dir="ltr">{{ ThemePortabilityService::THEME_NAME }}</div>
+                                            <div class="fw-bold" dir="auto">{{ $theme->name }}</div>
                                             @if($storefrontThemes->keepsThemesByStorefront())
                                                 <span class="badge badge-soft-primary" dir="ltr" data-theme-storefront="{{ $storefrontThemes->storefrontOf(theme: $theme) }}">{{ ProductCountry::label(country: $storefrontThemes->storefrontOf(theme: $theme)) }}</span>
                                             @endif
@@ -224,6 +199,7 @@
                                                                  for. Offered only while `gcc.theme.publish_per_channel` is on; with it
                                                                  off this form is the one it always was and a publish is for both. --}}
                                                             @include('admin-views.theme.partials._publish-channel', ['fieldClass' => 'form-control form-control-sm'])
+                                                            @include('admin-views.theme.partials._show-to-customers')
                                                             <button type="submit" class="btn btn-sm btn-outline-success">{{ translate('publish_draft') }}</button>
                                                         </form>
 
@@ -320,6 +296,8 @@
                 </div>
             </div>
 
+            <div class="col-12">@include('admin-views.theme.partials._theme-choice')</div>
+
             {{-- Theme images.
                  Deliberately OUTSIDE the themes table: .table-responsive is a scroll container with a
                  constrained height, so an expanding panel inside a cell spilled past the card edge
@@ -341,7 +319,7 @@
                             @forelse($themes as $theme)
                                 <details class="v2-theme-assets mb-2 border rounded p-2" @if($loop->first) open @endif>
                                     <summary class="text-primary" style="cursor:pointer;">
-                                        {{ ThemePortabilityService::THEME_NAME }}
+                                        <bdi>{{ $theme->name }}</bdi>
                                         <span class="badge badge-soft-info">{{ $theme->assets->count() }}</span>
                                         @if($theme->is_active)
                                             <span class="badge badge-soft-success">{{ translate('active') }}</span>

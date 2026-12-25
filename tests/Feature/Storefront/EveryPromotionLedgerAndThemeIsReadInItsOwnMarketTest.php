@@ -325,7 +325,7 @@ class EveryPromotionLedgerAndThemeIsReadInItsOwnMarketTest extends TestCase
     {
         $this->openThePanelAsAnEmployeeOf(market: $market);
         $selection = app(ThemeStorefrontSelection::class);
-        $listed = app(StorefrontThemeResolver::class)->leftBehindIn(storefront: $selection->current(request: request()))->push($selection->theme(request: request()));
+        $listed = app(StorefrontThemeResolver::class)->otherThemesIn(storefront: $selection->current(request: request()))->push($selection->theme(request: request()));
 
         return $this->inTheOrderTheyWereWritten(ThemeVersion::query()->whereIn('theme_id', $listed->pluck('id'))->pluck('label')->all());
     }

@@ -326,7 +326,7 @@ final class StorefrontThemeResolver
         return $this->versionLiveFor(ThemeVersion::CHANNEL_APP, $this->activeTheme());
     }
 
-    /** The one theme of a storefront: the active one, or the newest while none has gone live yet. Any other row is what an earlier release left behind. */
+    /** The theme a storefront is worked on in: the active one, or the newest while none has gone live yet. */
     public function themeOf(string $storefront): ?Theme
     {
         $active = $this->themesIn(storefront: $storefront)->where('is_active', true)->orderBy('id')->first();
@@ -334,8 +334,8 @@ final class StorefrontThemeResolver
         return $active ?? $this->themesIn(storefront: $storefront)->orderByDesc('id')->first();
     }
 
-    /** @return Collection<int, Theme> the themes an earlier release left behind: no customer is served one, and none can go live again */
-    public function leftBehindIn(string $storefront): Collection
+    /** @return Collection<int, Theme> the other themes of a storefront: no customer is served one until it is chosen */
+    public function otherThemesIn(string $storefront): Collection
     {
         $kept = $this->themeOf(storefront: $storefront);
 

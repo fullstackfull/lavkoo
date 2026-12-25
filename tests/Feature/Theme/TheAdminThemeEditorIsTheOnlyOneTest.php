@@ -41,8 +41,10 @@ class TheAdminThemeEditorIsTheOnlyOneTest extends TestCase
         'builder.blade.php',
         'index.blade.php',
         'partials/_publish-channel.blade.php',
+        'partials/_show-to-customers.blade.php',
         'partials/_storefronts-served.blade.php',
         'partials/_studio-data.blade.php',
+        'partials/_theme-choice.blade.php',
         'settings.blade.php',
     ];
 
@@ -60,6 +62,7 @@ class TheAdminThemeEditorIsTheOnlyOneTest extends TestCase
      * @var array<string, string>
      */
     private const THEME_ROUTES = [
+        'admin.theme.activate' => 'ThemeManagementController',
         'admin.theme.asset.delete' => 'ThemeManagementController',
         'admin.theme.asset.upload' => 'ThemeManagementController',
         'admin.theme.builder.block-schema' => 'ThemeBuilderController',
@@ -91,6 +94,7 @@ class TheAdminThemeEditorIsTheOnlyOneTest extends TestCase
         'admin.theme.delete' => 'ThemeManagementController',
         'admin.theme.example' => 'ThemeManagementController',
         'admin.theme.import' => 'ThemeManagementController',
+        'admin.theme.import-preset' => 'ThemeManagementController',
         'admin.theme.index' => 'ThemeManagementController',
         'admin.theme.settings.index' => 'ThemeSettingsController',
         'admin.theme.settings.update' => 'ThemeSettingsController',

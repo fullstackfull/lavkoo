@@ -54,6 +54,22 @@ body:not(.ts-looking) .ts-look-only, body.ts-looking .ts-sections-only { display
 .tb-app .ts-wide { width: 100%; justify-content: center; margin: .8rem 0 .5rem; }
 
 
+.ts-presets { display: grid; gap: .6rem; margin-top: .75rem; }
+.tb-app .ts-preset { display: block; padding: .5rem .5rem .7rem; border: 1px solid #262c36; border-radius: .75rem; background: #171c24; color: #e8eaed; text-align: start; }
+.tb-app .ts-preset:hover:not(:disabled) { border-color: #3d8b7a; }
+.tb-app .ts-preset[aria-pressed="true"] { border-color: #c9a77e; box-shadow: 0 0 0 1px #c9a77e; }
+.ts-preset strong { display: block; margin: .55rem .3rem .1rem; font-size: .85rem; }
+.ts-preset small { display: block; margin: 0 .3rem; color: #9aa3af; font-size: .72rem; line-height: 1.5; }
+.ts-preset__scene { display: grid; grid-template: 12px 46px 26px / repeat(3, 1fr); gap: 6px; padding: 8px; border-radius: .5rem; background: linear-gradient(140deg, var(--ground), var(--alt)); overflow: hidden; }
+.ts-preset__scene i { border-radius: var(--round); }
+.ts-preset__scene .is-header { grid-column: 1 / -1; border: 1px solid var(--line); background: color-mix(in srgb, var(--pane) var(--clear), transparent); border-radius: 8px; }
+.ts-preset__scene.is-bar .is-header { margin: -8px -8px 0; border-radius: 0; }
+.ts-preset__scene.is-centered .is-header { width: 60%; justify-self: center; }
+.ts-preset__scene .is-hero { grid-column: 1 / -1; background: linear-gradient(90deg, var(--main) 0 55%, var(--accent) 55%); }
+.ts-preset__scene.is-immersive .is-hero { margin-inline: -8px; border-radius: 0; background: linear-gradient(120deg, var(--main), var(--accent)); }
+.ts-preset__scene.is-editorial .is-hero { background: linear-gradient(90deg, var(--pane) 0 45%, var(--light) 45%); border: 1px solid var(--line); }
+.ts-preset__scene .is-card { background: var(--pane); border: 1px solid var(--line); border-block-end: 4px solid var(--light); }
+
 .ts-glass { display: flex; align-items: center; justify-content: center; height: 120px; margin: 0 0 .8rem; border-radius: .7rem; background: radial-gradient(circle at 22% 30%, #d9a3ad 0 16%, transparent 17%), radial-gradient(circle at 74% 66%, #053522 0 20%, transparent 21%), linear-gradient(120deg, #f7f4ea, #c9a77e); }
 .ts-glass span { display: flex; align-items: center; justify-content: center; width: 74%; height: 62px; font-weight: 700; letter-spacing: .16em; }
 /* The panel's own notices wait until the editor is left: here they would lie over its buttons. */

@@ -193,8 +193,10 @@ final class StaffPromotionRoutes
             // Starting and importing work on the SELECTED storefront, which is already one of the employee's.
             'store' => ['none'],
             'importTheme' => ['none'],
+            'importPreset' => ['none'],
             // A static example file of the import format, which names no market and holds nobody's shop.
             'downloadExample' => ['none'],
+            'activate' => ['theme.input:id'],
             'delete' => ['theme.input:id'],
             'uploadAsset' => ['theme.input:theme_id'],
             'deleteAsset' => ['theme_asset.input:id'],

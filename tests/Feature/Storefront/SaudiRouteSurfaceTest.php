@@ -54,7 +54,7 @@ use Tests\TestCase;
  *
  * ## The declared departures
  *
- * Thirteen lines of main are not served here, and every one is deliberate; they are in DECLARED_DEPARTURES
+ * Eleven lines of main are not served here, and every one is deliberate; they are in DECLARED_DEPARTURES
  * with the reason. Nine of them could never be served at all -- a module scaffold's resource routes and
  * one blog POST, each naming a method or a view nobody wrote, so every request to one of them answered
  * 500 ({@see \Tests\Unit\Architecture\EveryRouteCanBeServedTest}). The tenth is still served at its
@@ -212,11 +212,6 @@ class SaudiRouteSurfaceTest extends TestCase
         // the panel, and it is sent by the form of its button: a write that answers a GET can be made by a link somebody else wrote.
         'GET admin/third-party/payment-method/mtn-cash/import-original-keys | admin.third-party.payment-method.mtn-cash.import-original-keys'
             => 'moved to POST, at the same address and under the same name',
-
-        // There is one theme (owner's decision, December 2026), so there is nothing to choose between and nothing to start another theme from.
-        // Publishing the theme of a storefront is what makes it live, and `admin.theme.store` starts it once.
-        'POST admin/theme/activate | admin.theme.activate' => 'removed: there is one theme, and publishing it is what makes it live',
-        'POST admin/theme/import-preset | admin.theme.import-preset' => 'removed: there is one theme, and no ready-made others to start from',
 
         // It put a question about an MTN Cash invoice to the shop's own terminal for whoever opened it, and gave them the answer. No screen and no
         // script of the shop names it: the server asks by itself, for the payment it settles.

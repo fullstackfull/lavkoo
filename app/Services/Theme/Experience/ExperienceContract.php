@@ -15,9 +15,10 @@ final class ExperienceContract
 {
     public const SCHEMA_VERSION = 2;
 
-    /** The one look there is. Both names are sent because an installed app asks for them before it draws. */
+    /** The one engine every look is drawn by. An installed app asks for it before it draws. */
     public const ENGINE = 'signature';
 
+    /** What is worn where nothing was chosen. The others are in {@see ExperiencePresets}. */
     public const PRESET = 'signature_glass';
 
     /** The values of a group that only one surface draws; everything else reaches both. */
@@ -155,6 +156,7 @@ final class ExperienceContract
             'schema_version' => self::SCHEMA_VERSION,
             'engine' => self::ENGINE,
             'preset' => self::PRESET,
+            'presets' => array_keys(ExperiencePresets::all()),
             'web_only' => self::WEB_ONLY,
             'easings' => self::EASINGS,
             'motion_levels' => ExperienceMotion::LEVELS,

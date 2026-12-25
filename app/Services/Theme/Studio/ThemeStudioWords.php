@@ -8,13 +8,14 @@ use App\Services\Theme\SectionRegistry;
 /** The words of the look panel, in the language of whoever is editing. */
 final class ThemeStudioWords
 {
-    private const GROUPS = ['colors', 'typography', 'layout', 'shape', 'glass', 'motion', 'components', 'appearance'];
+    private const GROUPS = ['preset', 'colors', 'typography', 'layout', 'shape', 'glass', 'motion', 'components', 'appearance'];
 
     private const SENTENCES = [
         'saving' => 'saving', 'saved' => 'saved', 'failed' => 'could_not_save_try_again', 'reset' => 'reset_to_default', 'reset_group' => 'reset_this_group',
         'reset_all' => 'reset_the_whole_look', 'reset_all_ask' => 'every_change_made_to_the_look_of_this_draft_will_go_you_can_undo_this', 'add_after' => 'add_a_section_after_this_one', 'empty_slot' => 'empty_slot_only_you_see_this',
         'web_and_app' => 'website_and_app', 'app_only' => 'app_only', 'app_only_hint' => 'values_changed_here_reach_the_customer_app_and_leave_the_website_as_it_is',
-        'surface' => 'where_the_change_applies', 'inherited' => 'this_market_inherits_its_look_from_the_global_brand',
+        'surface' => 'where_the_change_applies', 'presets_hint' => 'choosing_a_preset_changes_this_draft_only', 'reset_to_inherited' => 'reset_to_inherited',
+        'preset_replaces' => 'the_changes_you_made_to_the_look_will_be_replaced_you_can_undo_this', 'inherited' => 'this_market_inherits_its_look_from_the_global_brand',
         'palette' => 'palette', 'contrast_low' => 'some_text_is_hard_to_read_publishing_waits_for_this', 'contrast_good' => 'text_contrast_meets_wcag_aa',
         'needs' => 'needs_at_least', 'glass_clear' => 'text_over_photos_stays_readable_from_a_glass_opacity_of', 'play_motion' => 'play_the_motion',
         'motion_hint' => 'a_visitor_who_asks_their_device_for_less_motion_always_gets_less',

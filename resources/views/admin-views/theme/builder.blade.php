@@ -371,7 +371,7 @@
                         <i class="fi fi-rr-angle-left"></i>
                     </a>
                     <span class="tb-brand">
-                        <span class="tb-brand__name">{{ \App\Services\Theme\ThemePortabilityService::THEME_NAME }}</span>
+                        <span class="tb-brand__name" dir="auto">{{ $theme?->name }}</span>
                         <span class="tb-chip {{ $editable ? 'tb-chip--draft' : 'tb-chip--live' }}">
                             {{ $editable ? translate('draft') : translate('published') }} #{{ $version->id }}
                         </span>
@@ -500,6 +500,7 @@
                             <input type="hidden" name="return_to_builder" value="{{ $page }}">
                             <input type="text" name="change_note" maxlength="300" class="tb-input"
                                    placeholder="{{ translate('what_changed_optional') }}">
+                            @include('admin-views.theme.partials._show-to-customers')
                             @include('admin-views.theme.partials._publish-channel', ['fieldClass' => 'tb-input'])
                             <button type="submit" class="k-btn k-btn--primary">{{ translate('publish_now') }}</button>
                         </form>
@@ -542,6 +543,7 @@
                                 @csrf
                                 <input type="hidden" name="version_id" value="{{ $version->id }}">
                                 <input type="hidden" name="return_to_builder" value="{{ $page }}">
+                                @include('admin-views.theme.partials._show-to-customers')
                                 <button type="submit" class="k-btn k-btn--primary">{{ translate('publish_this_version') }}</button>
                             </form>
                         @endif
@@ -628,7 +630,7 @@
                     </div>
                     <div class="tb-pane__body ts-look-only">
                         <nav class="ts-groups" id="ts-groups" aria-label="{{ translate('look_and_motion') }}">
-                            @foreach (['colors' => 'palette', 'typography' => 'text', 'layout' => 'apps', 'shape' => 'square', 'glass' => 'layers', 'motion' => 'play', 'components' => 'settings-sliders', 'appearance' => 'moon'] as $lookGroup => $lookIcon)
+                            @foreach (['preset' => 'magic-wand', 'colors' => 'palette', 'typography' => 'text', 'layout' => 'apps', 'shape' => 'square', 'glass' => 'layers', 'motion' => 'play', 'components' => 'settings-sliders', 'appearance' => 'moon'] as $lookGroup => $lookIcon)
                                 <button type="button" data-group="{{ $lookGroup }}"><i class="fi fi-rr-{{ $lookIcon }}"></i> {{ translate('look_group_' . $lookGroup) }}</button>
                             @endforeach
                         </nav>
