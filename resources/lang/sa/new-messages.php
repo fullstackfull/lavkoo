@@ -743,7 +743,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'issue' => 'مشكلة',
 	'issues' => 'مشاكل',
 	'is_not_being_measured' => 'لا يجري قياسه',
-	'items' => 'عناصر',
+	'items' => 'المنتجات',
 	'items_subtotal' => 'مجموع العناصر',
 	'Item_Claimed' => 'Item Claimed',
 	'Item_Condition' => 'حالة السلعة',

@@ -344,3 +344,6 @@ body.v2-active #loading #loader { border-top-color: var(--p-primary); &::before 
 .v2-main dl.row > :is(dt, dd) { padding-inline: 0 12px; }
 .v2-main dd { margin-inline-start: 0; }
 .v2-main .content.k { background: transparent; }
+body.v2-active .v2-kbd.v2-kbd { background: var(--p-surface-3); border-color: var(--p-line-strong); color: var(--p-text-2); }
+.v2-main :is(.k-btn--secondary, .k-btn--ghost):not(.k-btn--icon) { border: 1px solid var(--p-line-strong); }
+.v2-main .bottom-absolute-buttons .btn { border-radius: 999px !important; }

@@ -1,5 +1,5 @@
 // The panels stand on two Bootstraps, the theme of the platform and the token layer of Kohl. Their variables are pointed at ours, so that a page nobody touched takes the look by itself.
-:root, :root[data-bs-theme="light"], :root[data-bs-theme="dark"], :root[data-k-theme="light"], :root[data-k-theme="dark"] {
+:root, :root[data-bs-theme="light"], :root[data-bs-theme="dark"], :root:root[data-k-theme="light"], :root:root[data-k-theme="dark"] {
   --bs-primary: var(--p-primary);
   --bs-primary-rgb: var(--p-primary-rgb);
   --bs-primary-text-emphasis: var(--p-primary);
