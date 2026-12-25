@@ -988,7 +988,8 @@ class ProductController extends Controller
             : $resolver->productsFrom($source);
 
         if ($products->isNotEmpty()) {
-            $products->load(['brand:id,name,slug', 'category:id,name', 'clearanceSale' => fn ($query) => $query->active()]);
+            $products->load(['brand:id,name,slug', 'category:id,name', 'rating', 'clearanceSale' => fn ($query) => $query->active()]);
+            $products->loadAvg('reviews', 'rating');
             $products->loadCount(['reviews', 'wishList' => fn ($query) => $query->where('customer_id', $user != 'offline' ? $user->id : '0')]);
         }
 
@@ -1017,6 +1018,8 @@ class ProductController extends Controller
         // The same rating surface every sibling list carries, loaded in one query — a collection
         // card must not render starless beside a best-sellers card that has its stars.
         if ($products->isNotEmpty()) {
+            $products->load('rating');
+            $products->loadAvg('reviews', 'rating');
             $products->loadCount('reviews');
         }
 
