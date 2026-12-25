@@ -2,9 +2,9 @@
 
 <!-- Written by tests/Browser/theme-builder/report.js from the results of the runs. Do not edit by hand. -->
 
-Written on 2026-12-25 at 9e8ce3060 from the last result of every run, on an isolated test shop with test products. How to repeat it: [tests/Browser/theme-builder/README.md](../../tests/Browser/theme-builder/README.md).
+Written on 2026-12-25 at b1b7b5ef0 from the last result of every run, on an isolated test shop with test products. How to repeat it: [tests/Browser/theme-builder/README.md](../../tests/Browser/theme-builder/README.md).
 
-53 components, 1553 settings offered over all of them, 24 kinds of cards with 142 settings. 53 components went through the editor by hand of a browser, 53 of them without a failed step.
+53 components, 1540 settings offered over all of them, 24 kinds of cards with 142 settings. 53 components went through the editor by hand of a browser, 53 of them without a failed step.
 
 ## The steps
 
@@ -26,7 +26,13 @@ Written on 2026-12-25 at 9e8ce3060 from the last result of every run, on an isol
 | Light and dark | 53 of 53 |  |
 | The website and the app | 53 of 53 |  |
 | No error of a script on the way | 53 of 53 |  |
-| Publish, compare, restore | not run | |
+| The draft is not what customers see (once, for the page that holds all components) | yes |  |
+| Published and shown to customers (once, for the page that holds all components) | yes |  |
+| Customers see what the preview showed (once, for the page that holds all components) | yes |  |
+| A published version cannot be edited (once, for the page that holds all components) | yes |  |
+| An earlier version is restored (once, for the page that holds all components) | yes |  |
+| The other themes are untouched (once, for the page that holds all components) | yes |  |
+| The earlier theme is shown again (once, for the page that holds all components) | yes |  |
 
 ## Does every setting do something?
 
@@ -39,19 +45,9 @@ Each value is drawn beside the same component without it, and what a shopper see
 | Own value for a phone | 53 | 260 | 454 | 0 | 0 |
 | Own value in the dark palette | 53 | 13 | 13 | 0 | 0 |
 | Own value for the app | 47 | 233 | 406 | 0 | 0 |
-| Motion | 53 | 446 | 1160 | 7 | 0 |
+| Motion | 53 | 433 | 1133 | 0 | 0 |
 | Again in each arrangement | 53 | 903 | 1146 | 0 | 0 |
 | Standing in the footer | 3 | 31 | 44 | 0 | 0 |
-
-Settings no value of which changed anything:
-
-- `interest_tiles.motion_stagger` = `0` (motion)
-- `social_links.motion_stagger` = `0` (motion)
-- `custom_html.motion_stagger` = `0` (motion)
-- `section_heading.motion_stagger` = `0` (motion)
-- `newsletter.motion_stagger` = `0` (motion)
-- `divider.motion_stagger` = `0` (motion)
-- `spacer.motion_stagger` = `0` (motion)
 
 `shop_the_look.look_point.title`: the name of a card in the list of the editor. No shopper is meant to see it, and it is not counted as without effect.
 
@@ -93,7 +89,6 @@ Settings that work, with single values that changed nothing on the test shop. Ea
 - `content_columns.columns_app` = `1` (own value for the app)
 - `button_group.section_motion` = `none` (motion)
 - `divider.section_motion` = `none` (motion)
-- `spacer.section_motion` = `none` (motion)
 - `hero_banner.slide.image_fit` = `cover` (again in each arrangement: theme, stage, editorial, immersive, split, centered)
 - `category_grid.limit` = `24` (again in each arrangement: circles, cards, tiles, chips)
 - `product_slider.source_id` = `1` (again in each arrangement: rail, grid, carousel, spotlight, list)
@@ -127,16 +122,12 @@ Every control of the panel "Look and motion" was changed in the browser, sent, a
 
 | Controls | Changed and kept | Not |
 | --- | --- | --- |
-| Ready-made looks, worn by the preview | 4 of 6 | `classic` no: classic, the preview wears immersive; `signature_glass` no: signature_glass, the preview wears immersive |
+| Ready-made looks, worn by the preview | 6 of 6 |  |
 | For the website and the app | 99 of 99 |  |
 | For the app alone | 93 of 93 |  |
-| Back to the ready-made look | 0 of 1 | `reset` no: 10 are still changed |
+| Back to the ready-made look | 1 of 1 |  |
 
-Each value was then laid beside the same pages without it (home, a list, a product, signing in; a desk, a tablet, a phone): 99 settings, 149 values, 3 settings without effect.
-
-- `light.warning`
-- `dark.warning`
-- `motion.gallery`
+Each value was then laid beside the same pages without it (home, a list, a product, signing in; a desk, a tablet, a phone): 99 settings, 149 values, 0 settings without effect.
 
 Settings that work, with single values that changed nothing on these pages:
 
@@ -145,18 +136,27 @@ Settings that work, with single values that changed nothing on these pages:
 - `glass.hero` = `inherit`
 - `glass.buy_bar` = `inherit`
 - `glass.max_live_layers` = `4`
-- `components.loading` = `pulse`
 
 ## What a day at work does to an editor
 
 | Case | Result |
 | --- | --- |
-| not run | |
+| A number above and below its bounds is brought inside | yes |
+| A change made while a request is under way is not lost | yes |
+| Without a network the change waits and is sent when it is back | yes, meanwhile: لا يوجد اتصال. تعديلاتك محفوظة هنا وتُرسل عند عودته |
+| A server that fails is said, and the change is kept | yes |
+| Leaving at once keeps the last change | yes |
+| Closing the tab at once keeps the last change | yes |
+| Two windows on one draft: the other window keeps its change | yes, asked with: حفظ تعديلي فوقها / تحميل المسودة الأحدث |
+| Two windows on one draft: mine is written once I say so | yes, asked with: حفظ تعديلي فوقها / تحميل المسودة الأحدث |
+| An address that is no link is refused | yes |
+| A file that is no picture is refused | yes, told: drawing.svg: يحتوي ملف SVG على نصوص برمجية فلم يُقبل |
+| A very large picture is taken in and the page stays as wide as it was | yes, in 4 sizes |
+| A picture that cannot be fetched leaves the page standing | yes |
 
 ## Script, markup and style sent as a setting
 
-Six attacks were put in every setting of 53 components and of their cards (1695 settings), and the document that was drawn was examined for what came to life of them. 52 components were clean:
-- `shipping_cutoff`: it was never drawn, so nothing was looked at
+Six attacks were put in every setting of 53 components and of their cards (1695 settings), and the document that was drawn was examined for what came to life of them. 53 components were clean.
 
 ## Read by axe, and walked without a mouse
 
@@ -220,7 +220,7 @@ Proven without a browser, by tests that run on every change:
 | `routine` | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | 28 of 32 | 37 of 37 |
 | `stats_bar` | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | 26 of 29 | 34 of 34 |
 | `bundle` | x | x | x |  | x | x | x | x | x | x | x | x | x | x | x | x | 26 of 29 | 29 of 29 |
-| `interest_tiles` | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | 24 of 30 | 37 of 38 |
+| `interest_tiles` | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | 24 of 30 | 38 of 38 |
 | `brand_story` | x | x | x |  | x | x | x | x | x | x | x | x | x | x | x | x | 33 of 36 | 36 of 36 |
 | `stories` | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | 24 of 27 | 33 of 33 |
 | `blog_posts` | x | x | x |  | x | x | x | x | x | x | x | x | x | x | x | x | 26 of 30 | 30 of 30 |
@@ -240,14 +240,14 @@ Proven without a browser, by tests that run on every change:
 | `content_tabs` | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | 23 of 26 | 28 of 28 |
 | `recently_viewed` | x | x | x |  | x | x | x | x | x | x | x | x | x | x | x | x | 27 of 30 | 30 of 30 |
 | `app_download` | x | x | x |  | x | x | x | x | x | x | x | x | x | x | x | x | 26 of 29 | 29 of 29 |
-| `social_links` | x | x | x |  | x | x | x | x | x | x | x | x | x | x | x | x | 24 of 27 | 26 of 27 |
+| `social_links` | x | x | x |  | x | x | x | x | x | x | x | x | x | x | x | x | 24 of 27 | 27 of 27 |
 | `price_tiles` | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | 24 of 27 | 31 of 31 |
-| `custom_html` | x | x | x |  | x | x | x | x | x | x | x | x | x | x | x | x | 22 of 25 | 24 of 25 |
-| `section_heading` | x | x | x |  | x | x | x | x | x | x | x | x | x | x | x | x | 28 of 31 | 30 of 31 |
+| `custom_html` | x | x | x |  | x | x | x | x | x | x | x | x | x | x | x | x | 21 of 24 | 24 of 24 |
+| `section_heading` | x | x | x |  | x | x | x | x | x | x | x | x | x | x | x | x | 27 of 30 | 30 of 30 |
 | `button_group` | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | 24 of 27 | 30 of 30 |
-| `newsletter` | x | x | x |  | x | x | x | x | x | x | x | x | x | x | x | x | 24 of 27 | 26 of 27 |
-| `divider` | x | x | x |  | x | x | x | x | x | x | x | x | x | x | x | x | 25 of 28 | 27 of 28 |
-| `spacer` | x | x | x |  | x | x | x | x | x | x | x | x | x | x | x | x | 22 of 25 | 24 of 25 |
+| `newsletter` | x | x | x |  | x | x | x | x | x | x | x | x | x | x | x | x | 23 of 26 | 26 of 26 |
+| `divider` | x | x | x |  | x | x | x | x | x | x | x | x | x | x | x | x | 24 of 27 | 27 of 27 |
+| `spacer` | x | x | x |  | x | x | x | x | x | x | x | x | x | x | x | x | 14 of 16 | 16 of 16 |
 | `footer_columns` | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | 6 of 8 | 26 of 26 |
 
 The numbers above are the steps of the first table in their order. "Settings changed" is what could be changed in one arrangement: a setting that belongs to another arrangement is hidden there, and the second table tries it where it belongs.
@@ -274,3 +274,5 @@ Nothing failed in the runs above.
 - Real photographs, films and prices. The test shop has test products and the placeholders that come with the themes.
 - Screen readers. Names, keyboard use and focus are checked, how it sounds is not.
 - The Arabic of the editor and of the ready-made themes, as a native reader reads it.
+- Every value again after the last changes from the other branch were merged. Each value of each component was drawn before that; afterwards seven components went through the whole journey again, and the edges, the keyboard and the PHP tests were run again.
+- What customers of a second country see after publishing for it alone. The run publishes for one shop; the film shows the editor changing from one country's theme to another's.

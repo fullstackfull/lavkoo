@@ -3,3 +3,5 @@
 - Real photographs, films and prices. The test shop has test products and the placeholders that come with the themes.
 - Screen readers. Names, keyboard use and focus are checked, how it sounds is not.
 - The Arabic of the editor and of the ready-made themes, as a native reader reads it.
+- Every value again after the last changes from the other branch were merged. Each value of each component was drawn before that; afterwards seven components went through the whole journey again, and the edges, the keyboard and the PHP tests were run again.
+- What customers of a second country see after publishing for it alone. The run publishes for one shop; the film shows the editor changing from one country's theme to another's.
