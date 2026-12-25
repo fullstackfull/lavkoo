@@ -322,7 +322,7 @@
         {{-- Language switcher --}}
         <div class="v2-dropdown">
             <button class="v2-lang-btn" type="button" data-v2-dropdown-toggle
-                    aria-label="{{ translate('Language') }}">
+                    aria-label="{{ strtoupper($v2LocalFlag ?: $v2Local) }} {{ translate('Language') }}">
                 <img class="v2-flag-img" width="18" height="18"
                      src="{{ dynamicAsset(path: 'public/assets/front-end/img/flags/' . $v2LocalFlag . '.png') }}"
                      alt="{{ $v2Local }}">
@@ -396,7 +396,7 @@
         {{-- Profile dropdown --}}
         <div class="v2-dropdown">
             <button class="v2-avatar-wrap" type="button" data-v2-dropdown-toggle
-                    data-v2-tooltip="{{ $v2Vendor->f_name ?? '' }}" aria-label="{{ $v2Vendor->f_name ?? '' }}">
+                    data-v2-tooltip="{{ $v2Vendor->f_name ?? '' }}" aria-label="{{ $v2Vendor->f_name ?? '' }} {{ $v2Vendor->email ?? '' }}">
                 <span class="v2-avatar">
                     <img src="{{ getStorageImages(path: $v2Vendor->image_full_url ?? '', type: 'backend-profile') }}"
                          alt="{{ translate('image_description') }}">

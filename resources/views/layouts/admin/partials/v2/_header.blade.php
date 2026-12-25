@@ -56,13 +56,13 @@
     <div class="v2-header-right">
         {{-- Search --}}
         <button class="v2-search-btn" id="v2-header-search" type="button"
-                data-v2-tooltip="{{ translate('Search') }} · ⌘K" aria-label="{{ translate('Search') }}">
+                data-v2-tooltip="{{ translate('Search') }} · ⌘K" aria-label="{{ translate('Search') }}…">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
             </svg>
             <span>{{ translate('Search') }}…</span>
-            <span class="v2-kbd-group"><span class="v2-kbd">⌘</span><span class="v2-kbd">K</span></span>
+            <span class="v2-kbd-group" aria-hidden="true"><span class="v2-kbd">⌘</span><span class="v2-kbd">K</span></span>
         </button>
 
         {{-- Website link --}}
@@ -199,7 +199,7 @@
         {{-- Language switcher --}}
         <div class="v2-dropdown">
             <button class="v2-lang-btn" type="button" data-v2-dropdown-toggle
-                    aria-label="{{ translate('Language') }}">
+                    aria-label="{{ strtoupper($v2LocalFlag ?: $v2Local) }} {{ translate('Language') }}">
                 <img class="v2-flag-img" width="18" height="18"
                      src="{{ dynamicAsset(path: 'public/assets/front-end/img/flags/' . $v2LocalFlag . '.png') }}"
                      alt="{{ $v2Local }}">
@@ -273,7 +273,7 @@
         {{-- Profile --}}
         <div class="v2-dropdown">
             <button class="v2-avatar-wrap" type="button" data-v2-dropdown-toggle
-                    data-v2-tooltip="{{ auth('admin')->user()->name }}" aria-label="{{ auth('admin')->user()->name }}">
+                    data-v2-tooltip="{{ auth('admin')->user()->name }}" aria-label="{{ auth('admin')->user()->name }} {{ ucwords(auth('admin')->user()?->role?->name ?? '') }}">
                 <span class="v2-avatar">
                     <img src="{{ getStorageImages(path: auth('admin')->user()->image_full_url, type: 'backend-profile') }}"
                          alt="{{ translate('image_description') }}">
