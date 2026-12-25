@@ -96,6 +96,7 @@ body.v2-active .v2-main :is(.badge, .badge-soft) { border-radius: 999px; font-we
 @include tone(".badge-info, .badge-soft-info, .text-bg-info, .badge.bg-info, .badge--info, .badge-soft--info, .bg-info.bg-opacity-10, .badge-primary, .badge-soft-primary, .text-bg-primary, .badge.bg-primary, .badge-soft--primary", var(--p-info), var(--p-info-soft));
 @include tone(".badge-secondary, .badge-soft-secondary, .badge-soft-dark, .text-bg-secondary, .badge-soft, .badge.bg-secondary, .badge.badge-light, .badge-soft-light", var(--p-text), var(--p-surface-3));
 body.v2-active .v2-main :is(.bg-primary, .bg--primary):not(.badge, .btn, .bg-opacity-10) { background-color: var(--p-primary) !important; color: var(--p-on-primary); }
+body.v2-active .v2-main :is(.bg-primary, .bg--primary, .bg-c1).text-white:not(.bg-opacity-10) { background-color: var(--p-primary) !important; color: var(--p-on-primary) !important; }
 body.v2-active .v2-main .bg-primary.bg-opacity-10 { background-color: var(--p-tint) !important; }
 body.v2-active :is(.alert-info, .alert-soft-info, .alert-primary) { background: var(--p-info-soft); border-color: transparent; color: var(--p-info); }
 body.v2-active :is(.alert-warning, .alert-soft-warning) { background: var(--p-warn-soft); border-color: transparent; color: var(--p-warn); }

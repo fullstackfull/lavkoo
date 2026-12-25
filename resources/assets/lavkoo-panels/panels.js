@@ -252,6 +252,52 @@
         }
     }).observe(shell, { attributes: true, attributeFilter: ['class'] });
 
+    // The menus of the top bar say whether they are open, and Esc closes them and gives the focus back.
+    const menusAnswerToTheKeyboard = () => {
+        const menus = [...document.querySelectorAll('.v2-dropdown')].map((menu) => ({ menu, button: menu.querySelector(':scope > [data-v2-dropdown-toggle]') })).filter(({ button }) => button);
+        const isOpen = (menu) => menu.classList.contains('v2-is-open');
+        menus.forEach(({ menu, button }) => {
+            const say = () => button.setAttribute('aria-expanded', String(isOpen(menu)));
+            say();
+            new MutationObserver(say).observe(menu, { attributes: true, attributeFilter: ['class'] });
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape') return;
+            menus.filter(({ menu }) => isOpen(menu)).forEach(({ menu, button }) => {
+                menu.classList.remove('v2-is-open');
+                button.focus();
+            });
+        });
+    };
+
+    // The seller panel's drawers answer to the keyboard: the focus goes in, stays in, Esc closes, and it returns to the button that opened them.
+    const drawersAnswerToTheKeyboard = () => {
+        let opener = null;
+        const openDrawer = () => document.querySelector('.offcanvas-sidebar.active');
+        const stopsOf = (drawer) => [...drawer.querySelectorAll('a[href], button, input, select, textarea, [tabindex="0"]')].filter((element) => !element.disabled && element.offsetParent !== null);
+        document.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-toggle="offcanvas"]');
+            if (!button) return;
+            opener = button;
+            setTimeout(() => openDrawer()?.querySelector('[data-dismiss="offcanvas"]:not(.offcanvas-overlay)')?.focus(), 350);
+        });
+        document.addEventListener('keydown', (event) => {
+            const drawer = openDrawer();
+            if (!drawer || document.querySelector('.modal.show')) return;
+            if (event.key === 'Escape') {
+                drawer.querySelector('[data-dismiss="offcanvas"]')?.click();
+                opener?.focus();
+            } else if (event.key === 'Tab') {
+                const stops = stopsOf(drawer);
+                const edge = event.shiftKey ? stops[0] : stops.at(-1);
+                if (!drawer.contains(document.activeElement) || document.activeElement === edge) {
+                    event.preventDefault();
+                    (event.shiftKey ? stops.at(-1) : stops[0])?.focus();
+                }
+            }
+        });
+    };
+
     // A notice stands at the foot of the page. The page keeps that much room under itself, and a bar with actions stays below the notice.
     const ACTION_BARS = '.action-btn-wrapper.fixed, .fixed-bottom, .bottom-sticky, .offcanvas-footer';
     const makeRoomForNotices = () => {
@@ -330,6 +376,8 @@
             page.addEventListener('scroll', makeRoomForNotices, { passive: true });
         }
         makeRoomForNotices();
+        drawersAnswerToTheKeyboard();
+        menusAnswerToTheKeyboard();
     };
 
     document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();

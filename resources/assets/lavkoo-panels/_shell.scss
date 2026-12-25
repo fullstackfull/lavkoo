@@ -308,3 +308,14 @@ body.v2-active .alert--container .alert:not(.active) { display: none; }
 body.v2-active .alert--container .alert { position: static !important; width: 100% !important; max-width: none; margin-block-end: 0; & + .alert.active { margin-block-start: 10px; } }
 @media (max-width: 767px) { body.v2-active .alert--container { width: auto !important; inset-inline: 12px !important; max-width: none; } }
 body.v2-active:has(.app-v2.v2-is-open-mobile) :is(.alert--container, .alert--message-2) { visibility: hidden; }
+
+.v2-skip { position: fixed; z-index: 1100; inset-block-start: 12px; inset-inline-start: 12px; padding: 12px 20px; border-radius: 999px; background: var(--p-primary); color: var(--p-on-primary) !important; font-weight: 600; transform: translateY(-80px); &:focus { transform: none; } }
+.v2-main:focus { outline: none; }
+.offcanvas-sidebar .offcanvas-content { transition-property: inset-inline-end, visibility; }
+.offcanvas-sidebar:not(.active) .offcanvas-content { visibility: hidden; }
+
+// What is closed is out of the way of the keyboard too.
+.app-v2 > .v2-header .v2-dropdown > .v2-dropdown-menu { visibility: hidden; transition: opacity 160ms ease, transform 160ms ease, visibility 160ms; }
+.app-v2 > .v2-header .v2-dropdown.v2-is-open > .v2-dropdown-menu { visibility: visible; }
+.v2-setup-popover:not(.v2-is-open), .v2-rail-flyout:not(.v2-is-open) { visibility: hidden; }
+@media (max-width: 991px) { .app-v2:not(.v2-is-open-mobile) > :is(.v2-rail, .v2-ctxpanel) { visibility: hidden; } }

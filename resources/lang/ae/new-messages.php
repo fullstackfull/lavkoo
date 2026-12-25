@@ -19587,4 +19587,5 @@ return [
 	'orders_list_returned' => 'الطلبات المرتجعة',
 	'orders_list_failed' => 'الطلبات التي تعذّر توصيلها',
 	'orders_list_canceled' => 'الطلبات الملغاة',
+	'skip_to_the_page' => 'انتقل إلى محتوى الصفحة',
 ];

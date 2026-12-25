@@ -1662,14 +1662,14 @@ merged, so its lines stand in the merged part above and on this list no longer.
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-3703 lines in 2 pull requests.
+3706 lines in 2 pull requests.
 
 Pull request 264's head was read from `HEAD` (c97e56b0b) in this run rather than from the remote ref, which is what a line adds to this list before it is pushed.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 264 | 3631 | LAVKOO Signature Glass and Theme Studio 2.0 |
+| 264 | 3634 | LAVKOO Signature Glass and Theme Studio 2.0 |
 
 ## PR 220
 
@@ -5381,6 +5381,9 @@ Pull request 264's head was read from `HEAD` (c97e56b0b) in this run rather than
 | `resources/lang/ks/new-messages.php` | `orders_list_returned` | الطلبات المرتجعة |
 | `resources/lang/ks/new-messages.php` | `orders_list_failed` | الطلبات التي تعذّر توصيلها |
 | `resources/lang/ks/new-messages.php` | `orders_list_canceled` | الطلبات الملغاة |
+| `resources/lang/sa/new-messages.php` | `skip_to_the_page` | انتقل إلى محتوى الصفحة |
+| `resources/lang/ae/new-messages.php` | `skip_to_the_page` | انتقل إلى محتوى الصفحة |
+| `resources/lang/ks/new-messages.php` | `skip_to_the_page` | انتقل إلى محتوى الصفحة |
 
 Two texts of this pull request stand in the code and not in `resources/lang`, where the tool does not look, so they are written here by hand: the first screen a design begins with.
 
