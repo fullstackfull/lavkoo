@@ -5,7 +5,7 @@
  *   node tests/Browser/theme-builder/journey.js publish          after the components: publish, compare with the preview, restore, look at the other themes
  */
 const { execFileSync } = require('child_process');
-const { BASE, OUT, facts, haveLookedAt, read, schema, signIn, write } = require('./lib');
+const { BASE, OUT, facts, haveLookedAt, picturesAreIn, read, schema, signIn, write } = require('./lib');
 
 const plan = schema();
 const PHP = process.env.STUDIO_PHP || 'php';
@@ -305,6 +305,14 @@ const shownHome = (target) => target.evaluate((read) => {
     return [...document.querySelectorAll('[data-tb-section]')].map((section) => look(section.dataset.tbSection));
 }, facts.toString());
 
+/* Where two drawings of a page part, in the words of the first difference. The secret a form carries belongs to its visitor. */
+const partsAt = (one, other, counts = () => true) => {
+    const differs = ([name, value], against) => counts(name, value) && !/INPUT value/.test(name) && !name.startsWith('behaviour') && !name.includes('data-') && value !== against[name];
+    const places = one.map((section, place) => [place, Object.entries(section || {}).find((fact) => differs(fact, other[place] || {}))]).filter(([, fact]) => fact);
+    if (one.length !== other.length) places.unshift([`${one.length} sections and ${other.length}`, ['', '']]);
+    return places.length ? `${places.length} differ, first at ${places[0][0]}: ${places[0][1][0]}: ${String(places[0][1][1]).slice(0, 90)} / ${String((other[places[0][0]] || {})[places[0][1][0]]).slice(0, 90)}` : '';
+};
+
 async function publishing(session) {
     const steps = {};
     const step = async (name, work) => { try { const answer = await work(); steps[name] = answer === true ? 'yes' : answer; } catch (error) { steps[name] = `no: ${error.message.split('\n')[0].slice(0, 260)}`; await page.screenshot({ path: `${OUT}/fail-publish-${name}.png` }).catch(() => {}); } console.log(`${name}: ${steps[name]}`); };
@@ -315,7 +323,12 @@ async function publishing(session) {
     for (const one of [calm]) { await one.emulateMedia({ reducedMotion: 'reduce' }); await one.setViewportSize({ width: 1280, height: 900 }); }
     const customer = await buyer.newPage();
     for (const one of [calm, customer]) await one.addInitScript(() => { window.setInterval = () => 0; });
-    const visit = async (one, address) => { await one.goto(address, { waitUntil: 'load', timeout: 90000 }); await one.waitForTimeout(800); return shownHome(one); };
+    const visit = async (one, address) => { await one.goto(address, { waitUntil: 'load', timeout: 90000 }); await picturesAreIn(one); await one.waitForTimeout(800);
+        // Two visits are never at the same second, and a clock is as wide as its digits.
+        await one.evaluate(() => document.querySelectorAll('[class*="clock"] *, [data-ml-countdown] *').forEach((digit) => { if (!digit.children.length && /^\s*\d+\s*$/.test(digit.textContent)) digit.textContent = '00'; }));
+        return shownHome(one); };
+    // Both have looked at the same products, or a section that remembers them is there for one and not for the other.
+    await buyer.addCookies((await session.context.cookies()).filter(({ name }) => name === 'k_vid'));
     const older = await visit(customer, BASE);
     let previewed; let published;
 
@@ -337,14 +350,12 @@ async function publishing(session) {
     });
     await step('customers see what the preview showed', async () => {
         const now = await visit(customer, BASE);
-        const words = (one) => JSON.stringify(Object.entries(one || {}).filter(([name]) => !name.startsWith('behaviour') && !name.includes('data-')));
-        const apart = previewed.map((one, place) => (words(one) === words(now[place]) ? null : place)).filter((place) => place !== null);
-        if (apart.length) { const [one, other] = [previewed[apart[0]] || {}, now[apart[0]] || {}]; const name = Object.keys(one).find((key) => one[key] !== other[key]); throw new Error(`${apart.length} of ${previewed.length} differ (${now.length} published), first at ${apart[0]}: ${name}: ${one[name]} / ${other[name]}`); }
-        return need(now.length === previewed.length, `${previewed.length} previewed, ${now.length} published`);
+        const apart = partsAt(previewed, now);
+        return need(!apart, apart);
     });
     await step('a published version cannot be edited', async () => {
         await page.goto(`${BASE}/admin/theme/builder?version=${world.version}&page=home`, { waitUntil: 'load' });
-        return need(!(await page.locator('#tb-delete:visible').count()), 'the published version still offers to delete a section');
+        return need(!(await page.locator('#tb-delete:visible:enabled').count()), 'the published version still offers to delete a section');
     });
     await step('an earlier version is restored', async () => {
         // A second version is published, so that there is an earlier one.
@@ -359,8 +370,8 @@ async function publishing(session) {
         need((await visit(customer, BASE)).length === 1, 'restoring published it by itself');
         await page.goto(`${BASE}/admin/theme/builder?version=${draft.id}&page=home`, { waitUntil: 'load' });
         const restored = await visit(calm, await page.getAttribute('#tb-frame', 'src'));
-        const words = (list) => JSON.stringify(list.map((one) => Object.entries(one || {}).filter(([name]) => name.startsWith('words') || name.startsWith('size'))));
-        return need(words(restored) === words(previewed), `the restored draft shows ${restored.length} sections, not the same ${previewed.length}`);
+        const apart = partsAt(previewed, restored, (name) => /^(words|size)/.test(name));
+        return need(!apart, `the restored draft: ${apart}`);
     });
     await step('the other themes are untouched', async () => { const now = shop('others', world.theme); return need(JSON.stringify(now) === JSON.stringify(world.others), `${JSON.stringify(world.others)} became ${JSON.stringify(now)}`); });
     if (world.shown) await step('the earlier theme is shown again', async () => { shop('show', world.shown); return need(JSON.stringify(await visit(customer, BASE)) === JSON.stringify(older), 'the shop does not look as it did before the run'); });

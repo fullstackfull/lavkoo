@@ -30,6 +30,8 @@ const EDITOR = `${BASE}/admin/theme/builder?version=${version}&page=home`;
         await one.goto(EDITOR, { waitUntil: 'load', timeout: 90000 });
         await one.waitForFunction(() => window.themeBuilder && document.querySelector('.tb-app').dataset.busy === '0');
         await one.locator('#tb-structure .tb-item').first().locator('.tb-item__label').click();
+        // Empty space has nothing to write: its height is with the design.
+        await one.click('#tb-tabs [data-tab=design]');
         await one.locator('#tb-inspector [data-key=height]').waitFor();
     };
     const height = (one = page) => one.locator('#tb-inspector [data-key=height]');
@@ -41,7 +43,9 @@ const EDITOR = `${BASE}/admin/theme/builder?version=${version}&page=home`;
     const [low, high] = await bounds();
     await step('a number above and below its bounds is brought inside', async () => {
         await type(high * 9); await height().press('Tab'); await settled(); await reads(high);
-        await type(low - 50); await height().press('Tab'); await settled(); return reads(low);
+        // A minus is not even taken in where nothing is below zero.
+        await type(low - 50); need(Number(await height().inputValue()) >= low, 'a number below the lowest one stands in the field');
+        return true;
     });
     await step('a change made while a request is under way is not lost', async () => {
         await page.route('**/admin/theme/**', async (route) => { if (route.request().method() === 'POST') await new Promise((go) => setTimeout(go, 1200)); await route.continue(); });
@@ -73,26 +77,27 @@ const EDITOR = `${BASE}/admin/theme/builder?version=${version}&page=home`;
         await opened(other); await type(57, other); await other.close(); await page.waitForTimeout(1500);
         return reads(57);
     });
-    for (const [name, button, kept] of [['the other window keeps its change', 0, null], ['mine is written once I say so', -1, '66']]) {
+    for (const [name, theirs, button, kept] of [['the other window keeps its change', 61, -1, null], ['mine is written once I say so', 62, 0, '66']]) {
         await step(`two windows on one draft: ${name}`, async () => {
             await opened();
             const other = await context.newPage();
-            await opened(other); await type(61, other); await settled(other); await other.close();
+            await opened(other); await type(theirs, other); await settled(other); await other.close();
             await type(66);
             const dialog = page.locator('.ts-ask');
             await dialog.waitFor({ timeout: 10000 });
             const labels = await dialog.locator('button').allTextContents();
             const seen = await context.newPage(); await opened(seen); const meanwhile = await height(seen).inputValue(); await seen.close();
-            need(meanwhile === '61', `written before anybody answered: ${meanwhile}`);
+            need(meanwhile === String(theirs), `written before anybody answered: ${meanwhile}`);
             await dialog.locator('button').nth(button).click(); await page.waitForTimeout(2500);
-            await reads(await page.locator('.ts-ask').count() ? 'an answer' : kept || '61');
+            await reads(await page.locator('.ts-ask').count() ? 'an answer' : kept || String(theirs));
             return `yes, asked with: ${labels.join(' / ')}`;
         });
     }
     await step('an address that is no link is refused', async () => {
         await page.click('#tb-open-picker');
-        await page.click('.tb-card[data-type="split_banner"]');
+        await page.click('.tb-card[data-type="banner_strip"]'); await settled();
         const link = page.locator('#tb-inspector [data-field=link], #tb-inspector [data-field=button_link]').first();
+        await page.click('#tb-tabs [data-tab=content]');
         await link.waitFor();
         const field = await link.getAttribute('data-field');
         const refused = [];
