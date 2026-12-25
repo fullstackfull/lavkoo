@@ -3,6 +3,7 @@
 namespace Tests\Unit\Theme;
 
 use App\Services\Theme\ComponentCapabilityRegistry;
+use App\Services\Theme\Components\CommonFields;
 use App\Services\Theme\Components\ComponentLibrary;
 use App\Services\Theme\SectionReadiness;
 use App\Services\Theme\SectionRegistry;
@@ -135,6 +136,15 @@ class EveryComponentIsCompleteTest extends TestCase
         }
 
         return array_values(array_unique($words));
+    }
+
+    public function test_a_component_of_a_single_part_offers_no_order_of_arrival_and_empty_space_no_movement(): void
+    {
+        $registry = app(SectionRegistry::class);
+        foreach (['custom_html', 'divider', 'newsletter', 'section_heading', 'spacer'] as $type) {
+            $this->assertArrayNotHasKey(key: 'motion_stagger', array: $registry->editableSchemaFor(type: $type), message: $type);
+        }
+        $this->assertSame([], array_filter($registry->editableSchemaFor(type: 'spacer'), static fn (array $field): bool => $field['group'] === CommonFields::MOTION));
     }
 
     public function test_a_number_somebody_sets_is_brought_inside_its_bounds_and_one_that_was_there_before_is_left(): void

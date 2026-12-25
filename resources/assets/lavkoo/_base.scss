@@ -119,6 +119,7 @@ body.lk {
   .text-danger { color: var(--lk-error) !important; }
   .text-success { color: var(--lk-success) !important; }
   .text-warning { color: var(--lk-warning) !important; }
+  .alert-warning, .badge-warning, .badge-soft-warning, .badge.bg-warning { border-color: color-mix(in srgb, var(--lk-warning) 34%, transparent) !important; background-color: color-mix(in srgb, var(--lk-warning) 12%, var(--lk-surface)) !important; color: var(--lk-warning) !important; }
   .border, .border-top, .border-bottom, .border-left, .border-right, .border-start, .border-end, hr, .dropdown-divider { border-color: var(--lk-border) !important; }
   a { color: var(--lk-primary); transition: color var(--lk-press) var(--lk-ease); }
   del { color: var(--lk-muted-text); }
