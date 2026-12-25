@@ -11,19 +11,17 @@ use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Services\Payments\PaymentGatewayCatalog;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Client\Request;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Razorpay\Api\Api;
 use Stripe\ApiRequestor;
 use Stripe\HttpClient\ClientInterface;
+use Tests\Support\BuildsATerminalOfMtn;
 use Tests\Support\BuildsWalletTopUpWorld;
 use Tests\Support\RazorPayOfTheTest;
 use Tests\TestCase;
@@ -37,14 +35,14 @@ use Tests\TestCase;
  *
  *   - a payment that names no currency asks nothing of any provider, at any address;
  *   - a payment in a currency the gateway's list does not have either asks nothing, or, at the gateways that leave that question to their provider, is
- *     asked for in exactly the currency it is stored with. Whether those gateways should refuse it as well is a setting of the shop's
- *     (`gateway_currency_refusal`), asked where a payment is made and not here.
+ *     asked for in exactly the currency it is stored with.
  *
- * What this does not say: which currency the checkout stores when a customer's own is not taken. That is chosen before there is a payment, by the
- * resolver in App\Traits\PaymentGatewayTrait, and the same setting decides about it.
+ * Which currency the checkout stores is decided before there is a payment, by App\Services\Payments\GatewayCurrencySupport: the customer's own or the
+ * market's, and no payment where the gateway takes neither ({@see GatewayRefusesACurrencyItCannotTakeTest}).
  */
 class AGatewayIsNeverToldACurrencyThePaymentDoesNotNameTest extends TestCase
 {
+    use BuildsATerminalOfMtn;
     use BuildsWalletTopUpWorld;
 
     /**
@@ -94,14 +92,14 @@ class AGatewayIsNeverToldACurrencyThePaymentDoesNotNameTest extends TestCase
         'payment/mercadopago/pay', 'payment/mtn-cash/pay',
     ];
 
-    /** Every other address under /payment: where a provider, its server or the customer comes back, and the shop's own reading of a terminal. */
+    /** Every other address under /payment: where a provider, its server or the customer comes back. */
     private const NOT_A_START = [
         'payment/bnpl/return', 'payment/sslcommerz/success', 'payment/sslcommerz/failed', 'payment/sslcommerz/canceled', 'payment/stripe/success',
         'payment/razor-pay/payment', 'payment/razor-pay/callback', 'payment/razor-pay/cancel', 'payment/razor-pay/verify-payment', 'payment/paypal/success',
         'payment/paypal/cancel', 'payment/senang-pay/callback', 'payment/paytm/response', 'payment/flutterwave-v3/callback', 'payment/paystack/callback',
         'payment/paystack/cancel', 'payment/bkash/callback', 'payment/liqpay/callback', 'payment/mercadopago/callback', 'payment/paymob/callback',
         'payment/paytabs/callback', 'payment/paytabs/response', 'payment/myfatoorah/callback', 'payment/myfatoorah/pending', 'payment/fatoorah/callback',
-        'payment/fatoorah/pending', 'payment/mtn-cash/check-invoice', 'payment/mtn-cash/confirm', 'payment/paymera/callback',
+        'payment/fatoorah/pending', 'payment/mtn-cash/confirm', 'payment/paymera/callback',
     ];
 
     /** Paying later asks its own eligibility about the stored currency before it names a provider, and is a 404 while it is off, as it ships. */
@@ -114,9 +112,6 @@ class AGatewayIsNeverToldACurrencyThePaymentDoesNotNameTest extends TestCase
     private array $told = [];
 
     private RazorPayOfTheTest $razorPay;
-
-    /** Made once: it is a key to sign with, and not one test here is about what it says. */
-    private static ?string $keyOfTheTerminal = null;
 
     protected function setUp(): void
     {
@@ -315,39 +310,6 @@ class AGatewayIsNeverToldACurrencyThePaymentDoesNotNameTest extends TestCase
             'id' => (string) Str::uuid(), 'key_name' => $gateway, 'settings_type' => 'payment_config', 'mode' => 'test', 'is_active' => 1,
             'live_values' => $settings, 'test_values' => $settings, 'created_at' => now(), 'updated_at' => now(),
         ]);
-    }
-
-    /** MTN Cash keeps its terminal and its invoices in two tables of its own, which came with the installation and not with a migration. */
-    private function buildATerminalOfMtn(): void
-    {
-        Schema::dropIfExists('mtn_cash_terminals');
-        Schema::create('mtn_cash_terminals', function (Blueprint $table): void {
-            $table->id();
-            $table->string('terminal_id');
-            $table->text('private_key')->nullable();
-            $table->text('public_key')->nullable();
-            $table->boolean('is_activated')->default(false);
-            $table->timestamp('activated_at')->nullable();
-            $table->text('terminal_settings')->nullable();
-            $table->timestamps();
-        });
-        Schema::dropIfExists('mtn_cash_transactions');
-        Schema::create('mtn_cash_transactions', function (Blueprint $table): void {
-            $table->id();
-            $table->string('payment_id', 36);
-            $table->unsignedBigInteger('invoice')->nullable();
-            $table->string('guid')->nullable();
-            $table->string('phone')->nullable();
-            $table->string('operation_number')->nullable();
-            $table->string('transaction_number')->nullable();
-            $table->string('status')->nullable();
-            $table->text('mtn_response')->nullable();
-            $table->timestamps();
-        });
-        if (self::$keyOfTheTerminal === null) {
-            openssl_pkey_export(openssl_pkey_new(['private_key_bits' => 2048]), self::$keyOfTheTerminal);
-        }
-        DB::table('mtn_cash_terminals')->insert(['terminal_id' => 'TERM-1', 'private_key' => Crypt::encryptString(self::$keyOfTheTerminal), 'is_activated' => 1]);
     }
 
     /** Stripe's own library does not ask through Laravel's client, so its calls end here. */

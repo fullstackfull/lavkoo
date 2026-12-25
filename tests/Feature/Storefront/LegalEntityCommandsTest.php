@@ -4,8 +4,11 @@ namespace Tests\Feature\Storefront;
 
 use App\Models\LegalEntity;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsLegalEntityWorld;
+use Tests\Support\NumbersInvoicesPerCompany;
 use Tests\TestCase;
 
 /**
@@ -15,6 +18,7 @@ use Tests\TestCase;
 class LegalEntityCommandsTest extends TestCase
 {
     use BuildsLegalEntityWorld;
+    use NumbersInvoicesPerCompany;
 
     protected function setUp(): void
     {
@@ -25,6 +29,7 @@ class LegalEntityCommandsTest extends TestCase
 
     protected function tearDown(): void
     {
+        Schema::dropIfExists('legal_entity_invoice_numbers');
         $this->tearDownLegalEntityWorld();
 
         parent::tearDown();
@@ -114,6 +119,111 @@ class LegalEntityCommandsTest extends TestCase
         }
 
         $this->assertSame(0, LegalEntity::count());
+    }
+
+    // ── the day a company's own invoice numbers begin ───────────────────────────────────
+
+    public function test_a_company_starts_its_own_invoice_numbers_on_a_day_and_stops_them_again(): void
+    {
+        $this->invoiceNumbersAreSwitchedOn();
+
+        [$exit, $output] = $this->execute('gcc:legal-entity:upsert', ['country' => 'KW', '--legal-name' => 'Example Kuwait', '--invoice-series' => 'KW01', '--invoices-from' => '2027-01-31']);
+
+        $this->assertSame(0, $exit);
+        $this->assertStringContainsString('Orders placed from 2027-01-31 take an invoice number of its own series, the first of which reads KW01-000001.', $output);
+        $this->assertStringContainsString('its own invoice numbers from 2027-01-31', $this->execute('gcc:legal-entity:list')[1]);
+        $this->assertSame('2027-01-31', $this->reportOf('KW')['invoices_numbered_from']);
+
+        $this->assertStringContainsString('reads KW/2027/0001.', $this->execute('gcc:legal-entity:upsert', ['country' => 'KW', '--invoice-format' => '{country}/{year}/{number:4}'])[1]);
+        $this->assertStringContainsString('reads KW01-000001.', $this->execute('gcc:legal-entity:upsert', ['country' => 'KW', '--invoice-format' => ''])[1], 'an empty shape is the platform\'s again');
+
+        [$exit, $output] = $this->execute('gcc:legal-entity:upsert', ['country' => 'KW', '--invoices-from' => '']);
+
+        $this->assertSame(0, $exit);
+        $this->assertStringNotContainsString('take an invoice number', $output);
+        $this->assertNull($this->reportOf('KW')['invoices_numbered_from']);
+    }
+
+    /** What was sold before the day keeps the invoice its customer holds, so the day is one that nothing was sold on or after. */
+    public function test_the_day_is_after_everything_the_company_sold(): void
+    {
+        $this->invoiceNumbersAreSwitchedOn();
+        $company = $this->registerEntity('KW', ['invoice_series_key' => 'KW01']);
+        $another = $this->registerEntity('QA', ['invoice_series_key' => 'QA01']);
+        $this->anOrderIsPlaced(company: $company, at: '2027-02-01 23:30:00');
+        $this->anOrderIsPlaced(company: $another, at: '2027-06-01 10:00:00');
+
+        [$exit, $output] = $this->execute('gcc:legal-entity:upsert', ['country' => 'KW', '--invoices-from' => '2027-02-01']);
+        $this->assertSame(1, $exit);
+        $this->assertStringContainsString('Orders of KW were placed since 2027-02-01, and their customers hold invoices without a number. Choose a later day.', $output);
+        $this->assertNull($company->fresh()->invoices_numbered_from);
+
+        $this->assertSame(0, $this->execute('gcc:legal-entity:upsert', ['country' => 'KW', '--invoices-from' => '2027-02-02'])[0], 'and what another company sold since is no matter');
+
+        $this->anOrderIsPlaced(company: $company, at: '2027-02-03 10:00:00');
+        $this->assertSame(0, $this->execute('gcc:legal-entity:upsert', ['country' => 'KW', '--address' => 'Block 4', '--invoices-from' => '2027-02-02'])[0], 'a company that sells is still described');
+    }
+
+    /** @return array<string, array{0: array<string, string>, 1: string}> what is asked of a company that has a series, and why it is refused */
+    public static function numbersThatCannotBegin(): array
+    {
+        return [
+            'on no day' => [['--invoices-from' => '2027-02-30'], '--invoices-from takes a day written as 2027-01-31.'],
+            'on a day in words' => [['--invoices-from' => 'tomorrow'], '--invoices-from takes a day written as 2027-01-31.'],
+            'with no series' => [['--invoices-from' => '2027-01-31', '--invoice-series' => ''], 'KW has no invoice series: give it one with --invoice-series.'],
+            'in a shape without the number' => [['--invoices-from' => '2027-01-31', '--invoice-format' => 'INV-{year}'], 'has to hold {number}'],
+            'in a shape no paper has room for' => [['--invoices-from' => '2027-01-31', '--invoice-format' => '{number:80}'], 'prints 64 characters at most'],
+        ];
+    }
+
+    #[DataProvider('numbersThatCannotBegin')]
+    public function test_numbers_that_cannot_begin_are_refused_and_nothing_is_written(array $asked, string $refusal): void
+    {
+        $this->invoiceNumbersAreSwitchedOn();
+        $company = $this->registerEntity('KW', ['invoice_series_key' => 'KW01'])->fresh();
+
+        [$exit, $output] = $this->execute('gcc:legal-entity:upsert', ['country' => 'KW', '--legal-name' => 'Another name'] + $asked);
+
+        $this->assertSame(1, $exit);
+        $this->assertStringContainsString($refusal, $output);
+        $this->assertSame($company->getAttributes(), $company->fresh()->getAttributes());
+    }
+
+    /** With the numbers off, what is sold from that day until they are on would be handed an invoice without one, and be numbered behind its customer's back. */
+    public function test_no_company_names_a_day_while_invoice_numbers_are_switched_off(): void
+    {
+        $this->invoiceNumbersAreSwitchedOn();
+        config(['gcc.invoice.series.enabled' => false]);
+        $company = $this->registerEntity('KW', ['invoice_series_key' => 'KW01']);
+
+        [$exit, $output] = $this->execute('gcc:legal-entity:upsert', ['country' => 'KW', '--invoices-from' => '2027-01-31']);
+
+        $this->assertSame(1, $exit);
+        $this->assertStringContainsString('Set GCC_INVOICE_SERIES_ENABLED first', $output);
+        $this->assertNull($company->fresh()->invoices_numbered_from);
+    }
+
+    private function invoiceNumbersAreSwitchedOn(): void
+    {
+        $this->runTheMigrationsOfInvoiceNumbers();
+        config(['gcc.invoice.series.enabled' => true]);
+    }
+
+    private function anOrderIsPlaced(LegalEntity $company, string $at): void
+    {
+        DB::table('orders')->insert([
+            'id' => (int) DB::table('orders')->max('id') + 1,
+            'legal_entity_id' => $company->id,
+            'storefront_country' => $company->country,
+            'created_at' => $at,
+            'updated_at' => $at,
+        ]);
+    }
+
+    /** @return array<string, mixed> the line of one country in the list, as the machines read it */
+    private function reportOf(string $country): array
+    {
+        return array_column(json_decode($this->execute('gcc:legal-entity:list', ['--json' => true])[1], true)['entities'], null, 'country')[$country];
     }
 
     public function test_the_command_says_to_run_the_migrations_when_the_table_is_missing(): void

@@ -607,6 +607,15 @@ reachable with `date_type=this_month`, `this_week` or `today` and were deliberat
 
 ## 9. Whether a payment the gateway cannot take in the cart's currency is refused or converted (D2-V1)
 
+### DECIDED 2026-12-24 by the owner — the customer's currency, else the market's, else refused, and IN FORCE
+
+The owner's fifth decision of that day: the market's currency and the currencies the gateway's account takes, with no automatic
+conversion to the dollar. So a payment is charged in the currency the customer shops in where the account takes it, in the market's
+own where it does not, and refused before anything is written where the account takes neither. It is neither 9A nor 9B: 9A refused
+the market's own currency too, and stays as the stricter choice behind the same switch, off as it ships; 9B is gone, and no setting
+brings it back. The record, with how to undo it, is in [`DECISIONS.md`](./DECISIONS.md), and what follows is kept as the costing the
+decision was taken from. What it calls "today" is how it was until that day.
+
 ### What the platform does today
 
 Three places start a gateway payment -- the app and web checkout, the wallet top-up, and an order edit's due payment -- and all three

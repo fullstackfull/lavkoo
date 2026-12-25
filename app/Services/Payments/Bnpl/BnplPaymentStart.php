@@ -190,6 +190,7 @@ final class BnplPaymentStart
             currency: (string) $attempt->requested_currency,
             returnUrl: $this->returnPageOf($attempt),
             purchase: $purchase,
+            isMadeInTheApp: $payment->payment_platform === 'app',
         );
 
         $outcome = BnplAnswer::to(

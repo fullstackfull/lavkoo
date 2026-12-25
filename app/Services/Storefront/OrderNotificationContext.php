@@ -68,7 +68,7 @@ final class OrderNotificationContext
         return $context === null || $context->storefront === '' ? [] : ['storefront' => $context->storefront];
     }
 
-    /** The storefront the order records, the default storefront when it records none, or null while storefronts are off. */
+    /** The storefront the order records, the market the platform started in when it records none, or null while storefronts are off. */
     private static function storefrontOf(object|array $order): ?StorefrontContext
     {
         if (!config('gcc.storefronts.enabled')) {
@@ -78,7 +78,7 @@ final class OrderNotificationContext
         $country = data_get($order, 'storefront_country');
         $resolver = StorefrontResolver::fromConfig();
 
-        return $resolver->contextOfRecordedCountry(countryCode: is_string($country) ? $country : null) ?? $resolver->context();
+        return $resolver->contextOfRecordedCountry(countryCode: is_string($country) ? $country : null) ?? $resolver->contextOfTheMarketItStartedIn();
     }
 
     /**

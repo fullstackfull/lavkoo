@@ -11,6 +11,7 @@ use App\Services\Fulfillment\OrderEligibility;
 use App\Services\OperationalCosts\Support\Money;
 use App\Services\Pos\HowATillCountsASale;
 use App\Services\Settlement\AWalletSaleAtAShopsTill;
+use App\Services\Settlement\MoneyHeldUntilDelivery;
 use App\Services\Staff\SensitiveAdminAction;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\OrderStorefrontSnapshot;
@@ -68,6 +69,7 @@ final class CancellationRefund
         private readonly AuditLogger $audit,
         private readonly AWalletSaleAtAShopsTill $walletSales,
         private readonly CreditNotes $creditNotes,
+        private readonly MoneyHeldUntilDelivery $moneyHeld,
     ) {
     }
 
@@ -165,7 +167,8 @@ final class CancellationRefund
     private function payBack(Order $canceled, string $statusBefore, string $channel, ?LedgerActor $by, ?int $courierId): CancellationRefundOutcome
     {
         $payout = $this->shareOfTheOriginalPayments($canceled);
-        $credit = $this->creditOwedOn(order: $canceled, payout: $payout);
+        $stored = $this->storedAmountOwedOn(order: $canceled, payout: $payout);
+        $credit = $this->creditOwedOn(order: $canceled, payout: $payout, stored: $stored);
 
         if ($credit === null) {
             return new CancellationRefundOutcome(claimed: true);
@@ -182,6 +185,8 @@ final class CancellationRefund
         }
 
         if ($paid) {
+            // It is the customer's again. What the rule leaves to a person stays held until that person gives it back.
+            $this->moneyHeld->take(order: $canceled, amount: $stored);
             $this->creditNotes->afterMoneyWasGivenBack($canceled['id']);
         }
 
@@ -240,10 +245,8 @@ final class CancellationRefund
      *
      * @param array{currency: ?string, amount: ?string, parts: list<array{payment: HeldPayment, stored: Money, amount: Money, throughTheGateway: bool}>}|null $payout
      */
-    private function creditOwedOn(Order $order, ?array $payout): ?WalletPosting
+    private function creditOwedOn(Order $order, ?array $payout, float $stored): ?WalletPosting
     {
-        $stored = $this->storedAmountOwedOn(order: $order, payout: $payout);
-
         return $stored <= 0.0 ? null : $this->wallet->posting(
             payout: $payout,
             order: $order,

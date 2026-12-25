@@ -343,12 +343,59 @@
                 "7df7b0f0": "the merge of pull request 219"
             },
             "note": "The branch was squashed, so on `main` the words arrive with the merge itself. They were first written on the branch."
+        },
+        {
+            "key": "the-fifteen",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-12-24 — Owner decision: the fifteen that close the development",
+            "date": "2026-12-24",
+            "quoted_in": "c92ec28f",
+            "quote": "The owner's decision of 2026-12-24: the six countries are equal",
+            "work": {
+                "c92ec28f": "the market served first moves, and no record with it",
+                "499407d0": "Tabby and Tamara, by each company's own account",
+                "b874bf32": "an order through both of them",
+                "65df1d24": "what each provider agreed to, on the company's account",
+                "80930911": "the currency of a payment",
+                "a4e170ac": "each company's own invoice numbers",
+                "ebcaee73": "how long each record is kept, and a trail nobody changes",
+                "bb1b7f9b": "a second factor for the panel's highest role",
+                "3518eaf6": "what MTN Cash and Paymera answer is checked",
+                "7adb0eb6": "no private key is served",
+                "b1cbef0d": "every call out checks who it speaks to"
+            },
+            "note": "The message came before all of it. Its words were first written in the message of the first commit; the record in `DECISIONS.md` was written the same evening, after the code."
+        },
+        {
+            "key": "the-panels-second-factor",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "The panel's highest role signs in with a second factor",
+            "date": "2026-12-24",
+            "approves_nothing": "Reports how a part of the owner's decisions of that day was carried out. It approves nothing of its own; the work is placed under them."
+        },
+        {
+            "key": "the-thirty-and-the-two",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "What was merged on 2026-12-24, on whose word",
+            "date": "2026-12-24",
+            "work": {
+                "244443a3": "the first of the thirty merges, pull request 233",
+                "13699359": "the last of them, pull request 262"
+            },
+            "note": "The owner's words came before the merges, in the conversation. Nothing written in the repository before the merges says so."
+        },
+        {
+            "key": "nothing-waits",
+            "in": "docs/gcc/OWNER_DECISION_REGISTER.md",
+            "heading": "0. Nothing here waits for an answer to build with",
+            "date": "2026-12-24",
+            "approves_nothing": "Says where each question of the register stands. The answers are in `DECISIONS.md` and are placed there."
         }
     ],
     "merges": {
         "lavkoo": {
             "from": "ebe35e87",
-            "to": "1684e835",
+            "to": "13699359",
             "before": "The earlier merges of this `main`, the last of them on 2026-11-11 (`f61939f8`), are older than the first approval in the repository (`c8b6ed3e`, 2026-11-12).",
             "groups": [
                 {
@@ -463,13 +510,21 @@
                     "to": "1684e835",
                     "rests_on": "counter-example",
                     "why": "Its message names no approval, and the description of pull request 232 still said that merging it needs the owner's separate word. The register dates the answer to the same day, and that was first written after the merge (section 0d)."
+                },
+                {
+                    "from": "244443a3",
+                    "to": "13699359",
+                    "rests_on": "counter-example",
+                    "why": "Their messages name no approval. The owner's words of 2026-12-24 («ادمج انت واعمل فحص واحد اخير», «الدمج بلمين ما بينشر بس ادمج انت مثل ما حكيتلك») came before the first of them, in the conversation, and were first written down after the last, in `DECISIONS.md`."
                 }
             ]
         },
         "lavkooapp": {
             "from": "9743e5ed",
-            "through": ["6fc98da3"],
-            "to": "e5134be2",
+            "through": [
+                "6fc98da3"
+            ],
+            "to": "886253ad",
             "before": "This `main` has no earlier merge.",
             "groups": [
                 {
@@ -516,12 +571,18 @@
                     "to": "e5134be2",
                     "rests_on": "counter-example",
                     "why": "Its message names no approval, it came by no pull request, and no record here speaks of an approval. It joined `main` to another line of work, which was then pushed to `main`."
+                },
+                {
+                    "from": "886253ad",
+                    "to": "886253ad",
+                    "rests_on": "counter-example",
+                    "why": "Its message names no approval. The owner's words of 2026-12-24 («ادمج التطبيقين») came before it, in the conversation, and were first written down after it, in `DECISIONS.md` of the server."
                 }
             ]
         },
         "lavkooappseller": {
             "from": "2fba4835",
-            "to": "60b3efb4",
+            "to": "3432d5d1",
             "before": "This `main` has no earlier merge.",
             "groups": [
                 {
@@ -562,6 +623,12 @@
                     "rests_on": "words",
                     "quoted_in": "itself",
                     "quote": "The owner approved this merge on 2026-12-18"
+                },
+                {
+                    "from": "3432d5d1",
+                    "to": "3432d5d1",
+                    "rests_on": "counter-example",
+                    "why": "Its message names no approval. The owner's words of 2026-12-24 («ادمج التطبيقين») came before it, in the conversation, and were first written down after it, in `DECISIONS.md` of the server."
                 }
             ]
         }

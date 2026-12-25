@@ -65,11 +65,13 @@ class EveryScheduledTaskDeclaresItsMarketTest extends TestCase
     private const A_RECORDED_GAP = 'a recorded gap';
 
     /**
-     * The five entries `ScheduleDefinition` registers only while a switch is on, every one of which ships OFF. The first three are the
-     * difference between the 42 entries a default install ran and the 45 the criterion counted; the fourth came with D2-09, and the fifth is the push
-     * of the platform owner's alerts.
+     * The six entries `ScheduleDefinition` registers only while a switch is on, every one of which ships OFF. The first three are the
+     * difference between the 42 entries a default install ran and the 45 the criterion counted; the fourth came with D2-09, the fifth numbers the
+     * invoices nobody opens, and the sixth is the push of the platform owner's alerts.
      */
-    private const CONDITIONAL_ENTRIES = ['costs:refresh --days=3', 'costs:accrue-storage', 'myfatoorah:reconcile', 'payments:reconcile-bnpl', 'gcc:platform-admin:alerts:push'];
+    private const CONDITIONAL_ENTRIES = [
+        'costs:refresh --days=3', 'costs:accrue-storage', 'myfatoorah:reconcile', 'payments:reconcile-bnpl', 'gcc:invoice-numbers:issue', 'gcc:platform-admin:alerts:push',
+    ];
 
     /** @var array<string, array{market: string, reason: string}> keyed by the task name the monitoring page shows */
     private const WHERE_ITS_MARKET_COMES_FROM = [
@@ -181,6 +183,10 @@ class EveryScheduledTaskDeclaresItsMarketTest extends TestCase
             'market' => self::THE_RECORDS_IT_SWEEPS,
             'reason' => 'Pulls provider products and stock for the connections whose own interval says they are due. A connection whose settings name a country the platform has no storefront for serves no catalogue of ours and is matched against nothing (ProviderStorefrontCountry::servesNoCatalogueOfOurs), which is the whole reason the connection and not the process is the source of the market.',
         ],
+        'gcc:invoice-numbers:issue' => [
+            'market' => self::THE_RECORDS_IT_SWEEPS,
+            'reason' => 'Numbers the invoices of what was sold and that nobody has opened. An order names the company that sold it, and takes the next number of that company\'s own series, from the day that company named and in its shape; so one run over every market leaves each company with a sequence that no other market\'s sale is in. Ships off: GCC_INVOICE_SERIES_ENABLED registers it.',
+        ],
         'gcc:platform-admin:alerts:push' => [
             'market' => self::EVERY_MARKET_AT_ONCE,
             'reason' => 'Tells the platform owner\'s operators of the alerts that stand in every market, each alert once. It asks PlatformAlertService::forMarkets for the whole list of markets, and an alert carries the one market it is about, to whose topic alone it is sent; which operators are on that topic is read from the grant of each phone\'s session before anything leaves. Narrowing the run to one market would leave the operators of the others untold.',
@@ -281,6 +287,7 @@ class EveryScheduledTaskDeclaresItsMarketTest extends TestCase
         'cart:remind-abandoned --stage=2' => [\App\Services\Retention\AbandonedCartService::class, 'withoutStoppedStorefronts'],
         'myfatoorah:reconcile' => ['app/Utils/module-helper.php', 'PaymentStorefront::ofThePayment('],
         'payments:reconcile-bnpl' => ['app/Utils/module-helper.php', 'PaymentStorefront::ofThePayment('],
+        'gcc:invoice-numbers:issue' => [\App\Services\Storefront\InvoiceNumberAllocator::class, "'legal_entities.id', '=', 'orders.legal_entity_id'"],
         'commerce:campaigns-tick' => [\App\Services\Commerce\CampaignResolver::class, 'cacheKeysForEveryStorefront'],
         'theme:publish-due' => [\App\Console\Commands\ThemePublishDue::class, 'keepsThemesByStorefront'],
         'search:reindex-products' => [\App\Services\Search\ProductSearchService::class, 'StorefrontCatalog::restrictProductIds'],
@@ -310,7 +317,7 @@ class EveryScheduledTaskDeclaresItsMarketTest extends TestCase
     }
 
     /**
-     * The whole set INCLUDING four entries that three switches keep out of a default install, and the set a default install registers. Both
+     * The whole set INCLUDING the entries that a switch keeps out of a default install, and the set a default install registers. Both
      * numbers are pinned, because reporting the schedule as its larger number describes a deployment nobody has.
      *
      * 42 and 45 when this was written; 45 and 48 since H2-04 added `odoo:enqueue`, `odoo:drain` and `odoo:reconcile`; 45 and 49 since D2-09
@@ -319,19 +326,21 @@ class EveryScheduledTaskDeclaresItsMarketTest extends TestCase
      *
      * 45 and 50 since L-16 gave the push of the platform owner's alerts a caller. It is registered only with its switch on, as the cost entries are,
      * because what an installation runs has to stay what it was until the owner says what is sent and through which project.
+     *
+     * 45 and 51 since D1-03 numbers the invoices nobody opens, behind the switch of the numbers themselves.
      */
-    public function test_the_schedule_is_45_entries_as_shipped_and_50_with_its_five_conditional_entries_on(): void
+    public function test_the_schedule_is_45_entries_as_shipped_and_51_with_its_six_conditional_entries_on(): void
     {
         $this->assertCount(45, $this->scheduledTaskNames(), 'the entries a default install registers');
 
         $this->switchOnTheConditionalEntries();
         $withSwitchesOn = $this->scheduledTaskNames();
 
-        $this->assertCount(50, $withSwitchesOn, 'the whole set');
+        $this->assertCount(51, $withSwitchesOn, 'the whole set');
         $this->assertSame(
             self::CONDITIONAL_ENTRIES,
             array_values(array_diff($withSwitchesOn, $this->scheduledTaskNamesWithTheSwitchesAsShipped())),
-            'exactly these five entries are registered only while a switch is on',
+            'exactly these six entries are registered only while a switch is on',
         );
     }
 
@@ -557,13 +566,20 @@ class EveryScheduledTaskDeclaresItsMarketTest extends TestCase
             'myfatoorah.enabled' => true,
             'myfatoorah.schedule_enabled' => true,
             'gcc.payments.bnpl.mode' => BnplMode::PREPARED,
+            'gcc.invoice.series.enabled' => true,
             'gcc.platform_admin.alerts.push.enabled' => true,
         ]);
     }
 
     private function scheduledTaskNamesWithTheSwitchesAsShipped(): array
     {
-        config(['operational_costs.enabled' => false, 'myfatoorah.enabled' => false, 'gcc.payments.bnpl.mode' => BnplMode::OFF, 'gcc.platform_admin.alerts.push.enabled' => false]);
+        config([
+            'operational_costs.enabled' => false,
+            'myfatoorah.enabled' => false,
+            'gcc.payments.bnpl.mode' => BnplMode::OFF,
+            'gcc.invoice.series.enabled' => false,
+            'gcc.platform_admin.alerts.push.enabled' => false,
+        ]);
 
         return $this->scheduledTaskNames();
     }

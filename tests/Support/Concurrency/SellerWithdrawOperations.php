@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * What a worker process does in the seller withdraw concurrency tests (tests/Feature/Concurrency/SellerWithdrawConcurrencyTest.php).
  *
- * Each worker sends one real v3 seller request through the HTTP kernel, so the bearer-token middleware and the controller run exactly
+ * Each worker sends one real seller request through the HTTP kernel, so the bearer-token middleware and the controller run exactly
  * as in production. After the controller's first read of the withdraw request, outside any transaction, the worker pauses: every worker
  * has then read the same wallet before any of them writes, which is the stale read the row lock inside the transaction has to survive.
  *
@@ -47,6 +47,19 @@ final class SellerWithdrawOperations
         return self::handle($args, Request::create('/api/v3/seller/balance-withdraw', 'POST', [
             'withdraw_method_id' => $args['method_id'], 'amount' => $args['amount'], 'account' => 'SA00',
         ]));
+    }
+
+    /**
+     * The create of the seller app of before, which names no method and is still served.
+     *
+     * @param array{token: string, amount: float, hold_microseconds?: int} $args
+     * @return array{status: int, body: mixed}
+     */
+    public static function createFromTheOlderApp(array $args): array
+    {
+        self::pauseAfterTheFirstReadOf('seller_wallets', (int) ($args['hold_microseconds'] ?? 0), outsideATransactionOnly: false);
+
+        return self::handle($args, Request::create('/api/v2/seller/balance-withdraw', 'POST', ['amount' => $args['amount']]));
     }
 
     /**

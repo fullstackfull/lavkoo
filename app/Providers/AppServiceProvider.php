@@ -42,6 +42,8 @@ use App\Services\SellerIntelligence\Producers\StaleInventoryProducer;
 use App\Services\SellerIntelligence\Producers\ListingQualityProducer;
 use App\Services\SellerIntelligence\Producers\OrderSlaProducer;
 use App\Services\Marketplace\PricingPolicyService;
+use App\Services\Payments\Bnpl\Providers\TabbyProvider;
+use App\Services\Payments\Bnpl\Providers\TamaraProvider;
 use App\Services\SellerAutomation\Actions\HideListingAction;
 use App\Services\SellerAutomation\Actions\PublishListingAction;
 use App\Services\SellerAutomation\Actions\SetDiscountAction;
@@ -161,6 +163,12 @@ class AppServiceProvider extends ServiceProvider
 
         // One measurement of each seller's size per sweep, shared by every detector.
         $this->app->singleton(SellerBaselineProvider::class);
+
+        // The two companies a customer may pay later through, each under the name of its gateway, which is how `BnplAdapters` finds it. Neither is
+        // offered to anybody by being here: that takes a company's own account with it, and what it agreed to for that account. One that is bound
+        // already keeps its place, because this method runs again wherever a provider is registered a second time.
+        $this->app->bindIf('bnpl.provider.' . TabbyProvider::GATEWAY, TabbyProvider::class);
+        $this->app->bindIf('bnpl.provider.' . TamaraProvider::GATEWAY, TamaraProvider::class);
 
         $loader = AliasLoader::getInstance();
         $loader->alias('Helper', \App\Utils\Helpers::class);

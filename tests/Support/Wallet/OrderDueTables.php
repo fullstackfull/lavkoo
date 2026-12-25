@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * The tables an edited order's due payment reads and writes, on top of the wallet tables: the order, its edit history, the admin
- * wallet, and the storages a customer's image is read from when the customer is serialised, with the columns the payment uses. WalletTables refuses to change a non-SQLite database that is not named as a test one, and
+ * wallet, the row that says the order's money is held until its delivery, and the storages a customer's image is read from when the customer is serialised, with the columns the payment uses. WalletTables refuses to change a non-SQLite database that is not named as a test one, and
  * these tables are only changed after it agreed.
  */
 final class OrderDueTables
@@ -46,6 +46,12 @@ final class OrderDueTables
             $table->decimal('pending_amount', 40, 20)->default(0);
             $table->timestamps();
         });
+        Schema::create('order_transactions', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('order_id');
+            $table->string('status')->nullable();
+            $table->timestamps();
+        });
         Schema::create('storages', function (Blueprint $table): void {
             $table->id();
             $table->string('data_type');
@@ -62,12 +68,13 @@ final class OrderDueTables
     {
         WalletTables::drop();
         Schema::dropIfExists('storages');
+        Schema::dropIfExists('order_transactions');
         Schema::dropIfExists('admin_wallets');
         Schema::dropIfExists('order_edit_histories');
         Schema::dropIfExists('orders');
     }
 
-    /** An order of the customer that was edited after it was paid and now has a due left to pay. */
+    /** An order of the customer that was paid in advance, is held until its delivery, and was edited since: a due is left to pay. */
     public static function seedEditedOrder(int $orderId, int $customerId, float $orderAmount, float $dueAmount): void
     {
         DB::table('orders')->insert([
@@ -78,6 +85,7 @@ final class OrderDueTables
             'order_id' => $orderId, 'order_amount' => $orderAmount + $dueAmount, 'order_due_amount' => $dueAmount,
             'order_due_payment_status' => 'unpaid', 'created_at' => now(), 'updated_at' => now(),
         ]);
+        DB::table('order_transactions')->insert(['order_id' => $orderId, 'status' => 'hold', 'created_at' => now(), 'updated_at' => now()]);
     }
 
     /** @return array{due: float, order_amount: float, payment_status: string, history_status: ?string, admin_pending: float, ledger_rows: int} */

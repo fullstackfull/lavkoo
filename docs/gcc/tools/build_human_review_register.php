@@ -176,6 +176,38 @@ const PROPOSALS = [
             state of the record, not a gate.
             TEXT,
     ],
+    'An outcome is recorded where merges are decided (every Reque' => [
+        'reviewer' => 'one person per review of `REVIEW_GATES.md`: finance, security, a native Arabic reader, and a lawyer with an accountant',
+        'packet' => 'R1 to R6, each with its own packet under `docs/gcc/reviews/`',
+        'proposal' => <<<'TEXT'
+            The place exists and is held: every step of `main`, and every pull request inside one, has a row in `docs/gcc/REVIEW_GATES.md`,
+            and a CI job names the reviews that a change touches. On 2026-12-24 the owner had the merges and his approvals recorded, and the
+            reviews carried out within the way the work is done now (decisions 9 and 10). That is done: what each merge rests on is in
+            `docs/gcc/WHAT-EACH-MERGE-RESTS-ON.md`.
+            An outcome is another thing: a named person writes that they read a packet, at which commit, and what they found. The code is
+            merged, so the packets are read against `main`. Finance first, because the wallets, the refunds and the settlements rest on it.
+            TEXT,
+        'disabled' => <<<'TEXT'
+            Nothing is held back by this in the code. It is a condition of the launch: no country other than Saudi Arabia is opened, and
+            nothing is said to have been reviewed, until a person's name and day stand in those cells.
+            TEXT,
+    ],
+    'Each P0 of the security triage is closed by a named pull req' => [
+        'reviewer' => 'the authors of the restricted annexes, or a security reviewer the owner gives them to privately',
+        'packet' => '`docs/gcc/reviews/restricted-annexes-reading-sheet.md`',
+        'proposal' => <<<'TEXT'
+            Of the 27 P0 ids, 11 are closed with a test and none is open. The other 16 cannot be recovered: no document of the three
+            repositories says what they are, so nobody here can close them, defer them on their merits or accept them (DR-8 of
+            `docs/gcc/DEFERRED_RISKS.md`).
+            Read with the row about the restricted annex, because one reading answers both: whoever holds the annexes writes beside each of
+            the 16 which change closed it, or that it is still open, or that the claim is withdrawn. What is still open is then code, and is
+            mended.
+            TEXT,
+        'disabled' => <<<'TEXT'
+            Nothing ships disabled. The sixteen stay an open risk that nobody has judged, and no document may say the system is secure while
+            they do.
+            TEXT,
+    ],
 ];
 
 /** The criteria the blocked list's own classifier puts in this class, asked of that tool rather than re-derived here. */

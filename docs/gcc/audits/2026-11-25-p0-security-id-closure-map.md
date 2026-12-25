@@ -79,7 +79,7 @@ States: **CLOSED-WITH-TEST** (subject recovered, fix on this branch, test pins i
 | SEC-E17-01 | E17:403 | subject not recoverable from the dossier — a bare pointer under the §6 findings table, with no fact attached. The dossier also cannot be cross-read by category: the triage files this id under "seller app" while dossier E17 is the **customer** app's server-driven dynamic theme (note F). | none | not determinable | NOT-RECOVERABLE |
 | SEC-E19-01 | E19:78 + :238 | **Direct anchor plus category.** An authorization defect in the public seller registration path. E19 line 78 restricts E19-01/02/03 to "these paths" (password recovery and registration); line 238 anchors E19-01 to the registration request itself; and of those three ids E19-01 is the only one the triage files under authorization, the other two being authentication. | `lavkooappseller:lib/features/auth/domain/repositories/auth_repository.dart:220-232` (and `:195-253`) | Code: the v3 seller `RegisterController` hard-codes `status = 'pending'` (lines 47, 85), so a status in the request cannot approve the registrant. Tests: `tests/Feature/Security/SellerSelfApprovalTest.php` (a visitor sending a status on any of the three public registrations does not self-approve, and may not take the master admin's e-mail) and `SellerRegistrationGatesTest.php` (7 methods; the switch and the e-mail comparison on all three doors, case-insensitively). | CLOSED-WITH-TEST |
 | SEC-E19-02 | E19:78 + :297 | **Anchor to a path group; attribution inferred.** An authentication defect in the seller password-recovery path. Line 78 restricts E19-01/02/03 to password recovery and registration, line 297 marks this one "highest priority"; registration is taken by E19-01, and of the two authentication ids left E19-02 is the P0 and E19-03 the P1 — so the severe reset defect is attributed here **by severity, not by a statement in the dossier**. | `app/Http/Controllers/RestAPI/v3/seller/auth/ForgotPasswordController.php` (path named at E19:78; line not given per id) | Code: the identity is matched exactly (`where('identity', $identity)`, `ForgotPasswordController.php:47`) instead of by substring, and the Firebase branch no longer accepts a self-stored token as proof. Test: `tests/Feature/Security/SellerPasswordResetTest.php`, 32 methods over v2 and v3, incl. a wildcard identity redeeming nothing, a fragment redeeming nothing, a reset changing only the seller the code was sent to, and a token anyone stored resetting nothing. | CLOSED-WITH-TEST |
-| SEC-E20-04 | E20:235 (also :83, :172) | **Direct anchor, two halves.** Line 235 attaches this id to the POS sale's money: the amount is computed in the app and sent in display currency, and a wallet sale is paid from the customer's platform-wide wallet rather than a store-scoped one; the fix it names is "store context for POS and store wallet". | `lavkooappseller:lib/features/pos/screens/pos_screen.dart:821-836`; `app/Http/Controllers/RestAPI/v3/seller/POSController.php:320-323` | **Partly closed; not closed.** Store context: closed — `tests/Feature/Storefront/PosSingleCompanyTest.php` makes all three tills name one country and one selling company before stock is taken. Client-computed amount: **closed 2026-12-21** (`15685b22`), by code and not by the test alone that this cell used to ask for. The rule: every line the v3 seller till sells is priced from the shelf (`app/Services/Pos/SellerApiCartPrice.php`), pinned by `tests/Feature/Pos/TheSellerApiTillChargesTheShelfsFigureTest.php`, 7 methods; `tests/Feature/Pos/PosTillServerTotalTest.php` holds the admin and vendor tills to the total the server works out. Store wallet: **not done, and it is what keeps this id open** — a wallet sale is judged against the one platform-wide balance and its debit names no market when it is written. The balance per country was decided by the owner on 2026-11-23; the code that is left is named in [`DEFERRED_RISKS.md`](../DEFERRED_RISKS.md), DR-7. | OPEN |
+| SEC-E20-04 | E20:235 (also :83, :172) | **Direct anchor, two halves.** Line 235 attaches this id to the POS sale's money: the amount is computed in the app and sent in display currency, and a wallet sale is paid from the customer's platform-wide wallet rather than a store-scoped one; the fix it names is "store context for POS and store wallet". | `lavkooappseller:lib/features/pos/screens/pos_screen.dart:821-836`; `app/Http/Controllers/RestAPI/v3/seller/POSController.php:320-323` | **CLOSED 2026-12-23**, in three parts. Store context: closed — `tests/Feature/Storefront/PosSingleCompanyTest.php` makes all three tills name one country and one selling company before stock is taken. Client-computed amount: **closed 2026-12-21** (`15685b22`), by code and not by the test alone that this cell used to ask for. The rule: every line the v3 seller till sells is priced from the shelf (`app/Services/Pos/SellerApiCartPrice.php`), pinned by `tests/Feature/Pos/TheSellerApiTillChargesTheShelfsFigureTest.php`, 7 methods; `tests/Feature/Pos/PosTillServerTotalTest.php` holds the admin and vendor tills to the total the server works out. Store wallet: **closed by PR 249** (`3e71cef4`) — each of the three tills judges and debits the wallet of the goods' own country, and `tests/Feature/Pos/ASaleOfThreeDecimalsAtTheTillTest::test_a_sale_of_dinars_is_paid_from_the_wallet_of_kuwait_and_no_other` sells at each of them and reads the wallets of the other countries unmoved. Green on `main` in run 51609508166: jobs 159518576950 (MySQL 8) and 159518577048 (MariaDB 11.4.2). | CLOSED-WITH-TEST |
 
 ## 3. The 4 conditional P0 ids
 
@@ -96,14 +96,14 @@ Of the 23 explicit P0 ids:
 
 | State | Count | Ids |
 |---|---|---|
-| CLOSED-WITH-TEST | **8** | SEC-E04-06, SEC-E05-02, SEC-E05-03, SEC-E10-01, SEC-E14-09, SEC-E16-01, SEC-E19-01, SEC-E19-02 |
+| CLOSED-WITH-TEST | **9** | SEC-E04-06, SEC-E05-02, SEC-E05-03, SEC-E10-01, SEC-E14-09, SEC-E16-01, SEC-E19-01, SEC-E19-02, SEC-E20-04 |
 | CODE-WITHOUT-TEST | **0** | — |
-| OPEN | **1** | SEC-E20-04 (SEC-E16-01 was OPEN when this map was written, was fixed the same day, and its guard ran green in CI on 2026-12-17; SEC-E14-09 was closed on 2026-12-14 and this map did not know until the 2026-12-21 re-audit. Both are counted above and the 23 add up) |
+| OPEN | **0** | — (three were OPEN when this map was written and are counted above: SEC-E16-01, fixed the same day, whose guard ran green in CI on 2026-12-17; SEC-E14-09, closed on 2026-12-14, which this map did not know until the 2026-12-21 re-audit; and SEC-E20-04, closed on 2026-12-23. The 23 add up) |
 | NOT-RECOVERABLE | **14** | SEC-E04-01, SEC-E04-02, SEC-E04-03, SEC-E04-04, SEC-E04-05, SEC-E05-01, SEC-E09-01, SEC-E10-02, SEC-E14-01, SEC-E14-02, SEC-E14-03, SEC-E14-04, SEC-E14-08, SEC-E17-01 |
 
 Of the 4 conditional P0 ids: CLOSED-WITH-TEST 2 (SEC-E15-01, closed 2026-12-09 and recorded here on 2026-12-21; SEC-E11-17, closed 2026-12-13 and recorded here on 2026-12-22), OPEN 0, NOT-RECOVERABLE 2 (SEC-E18-03, SEC-E22-05).
 
-**Over all 27 ids: CLOSED-WITH-TEST 10, CODE-WITHOUT-TEST 0, OPEN 1, NOT-RECOVERABLE 16.**
+**Over all 27 ids: CLOSED-WITH-TEST 11, CODE-WITHOUT-TEST 0, OPEN 0, NOT-RECOVERABLE 16.**
 
 ### Re-audited 2026-12-21, under the owner's delegation of 2026-12-20 (point 6)
 
@@ -116,7 +116,10 @@ Every row this map called OPEN was read against the tree again rather than trust
 > only (DR-7).** What the correction needed was more than the reading: the id names the shipments and the callback log, and no test sent a
 > restricted employee to the log, to an action of a shipment or to its label until the four cases of that day.
 
-The dominant fact is not the 8 closed but the **14 not recoverable**: for 14 of 23 explicit P0s the dossiers state no technical
+> **Corrected, 2026-12-24.** SEC-E20-04 is closed too: PR 249 had carried its wallet half since 2026-12-23 without naming the id. DR-7 has left
+> the register. No id is open; the 16 that cannot be recovered stay DR-8.
+
+The dominant fact is not the 9 closed but the **14 not recoverable**: for 14 of 23 explicit P0s the dossiers state no technical
 fact, so no amount of reading this repository can say what they are. Those 14 cannot be closed, deferred or accepted on the
 evidence that exists; they need the annex or a fresh assessment.
 
@@ -180,7 +183,7 @@ subject in the seller app will not find it.
    or the rating is high. Which?
 4. **SEC-E14-04 and SEC-E14-08 — do the retractions change the rating?** The dossier records that a claim under each was
    rejected on verification. If the rejected claim carried the P0, these should be re-rated rather than left as unclosable P0s.
-5. **SEC-E20-04 — it cannot close before GCC-15.** Half its recovered subject (a store-scoped wallet) is deliberately deferred
+5. *(Done: the account per country was built and PR 249 closed the id on 2026-12-23.)* **SEC-E20-04 — it cannot close before GCC-15.** Half its recovered subject (a store-scoped wallet) is deliberately deferred
    in the code to GCC-15. A P0 that cannot be closed before a later phase needs either an accepted deferral in
    `DEFERRED_RISKS.md` or a split into the part that is done and the part that waits.
 6. **SEC-E05-03 — the P0 reason is now gated.** It was raised to P0 specifically because the add-on package upload routes were

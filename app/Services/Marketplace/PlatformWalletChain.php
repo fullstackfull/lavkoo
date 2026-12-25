@@ -35,9 +35,8 @@ use Illuminate\Support\Facades\Schema;
  *
  * ## What this does NOT do
  *
- * It takes no lock. The platform's wallet has never been locked -- these writers read the row and save it, and two concurrent deliveries
- * can already lose one another's increment -- and narrowing which row they read changes nothing about that. Serialising the platform's own
- * totals is a separate change with its own evidence to gather, and pretending this one did it would be worse than saying so.
+ * It takes no lock and needs none: every writer adds to a column in the database, or takes from it, and none writes back a total it has read
+ * (`EveryWalletTotalWrittenInPhpIsListedTest`), so two that arrive together are both kept.
  *
  * It does not restate the figures already on the single row: those are Saudi money and stay where they are, which is what makes the base
  * chain the unlabelled one.

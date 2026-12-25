@@ -27,7 +27,7 @@ use Tests\TestCase;
  * Two halves, and the first is the one that matters on a shipped installation:
  *
  *  1. **closed**: with the switch off -- how it ships -- the address answers 404 and looks nothing up, and with the
- *     switch on but no adapter registered it answers 404 as well. No installation of this repository has an adapter;
+ *     switch on but no adapter registered it answers 404 as well;
  *  2. **believes nothing**: with the switch on and an adapter registered, the only thing taken from the body is which
  *     attempt it is about. A body claiming an authorisation the provider does not confirm releases nothing, and a body
  *     claiming a different amount than the provider reports releases nothing either -- the figures come from the
@@ -72,7 +72,7 @@ class TheNotificationAddressBelievesNothingItIsToldTest extends TestCase
         ]);
     }
 
-    /** Register an adapter, as a service provider would once the owner has answered Q-09. */
+    /** An adapter in the place the application binds one in. */
     private function anAdapterThatAnswers(BnplProviderOutcome $outcome): ABnplProviderDouble
     {
         $double = (new ABnplProviderDouble())->willAnswer($outcome);
@@ -105,6 +105,7 @@ class TheNotificationAddressBelievesNothingItIsToldTest extends TestCase
     public function test_with_the_switch_on_but_no_adapter_registered_it_still_refuses(): void
     {
         config(['gcc.payments.bnpl.mode' => BnplMode::PREPARED]);
+        app()->offsetUnset('bnpl.provider.tabby');
         $attempt = $this->anAttempt('ext-no-adapter');
 
         $this->postJson(self::ADDRESS, ['external_identifier' => 'ext-no-adapter', 'status' => 'authorised'])

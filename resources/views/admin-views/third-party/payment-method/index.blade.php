@@ -37,11 +37,9 @@
             </div>
         @endif
 
-        {{-- D2-V1: refuse a currency the chosen gateway cannot take, instead of charging the customer in one
-             somebody else picked. The rule was built and shipped off, and the only way to turn it on was a row
-             typed into `business_settings` by hand -- a decision about customers' money that no operator could
-             reach. Whether refusing is better than charging is a judgement about their own shop, so it stays a
-             switch, off until they make it. --}}
+        {{-- D2-V1: a payment whose gateway does not take the customer's currency is charged in the store's own where the
+             gateway takes that one, and refused where it does not. Whether even the store's own currency may stand in is a
+             judgement about their own shop, so it is a switch, off until an operator turns it on. --}}
         <div class="card mb-3">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-start gap-3 user-select-none">
@@ -51,6 +49,7 @@
                         </h2>
                         <p class="mb-0 fs-12">
                             {{ translate('with_this_on_a_payment_is_refused_instead_of_being_charged_in_a_currency_the_customer_did_not_choose') }}
+                            {{ translate('with_it_off_such_a_payment_is_charged_in_the_stores_own_currency_and_refused_where_the_gateway_does_not_take_that_one_either') }}
                         </p>
                     </div>
                     <form action="{{ route('admin.third-party.payment-method.currency-refusal') }}" method="post"
@@ -66,10 +65,10 @@
                                 data-modal-form="#gateway-currency-refusal-form"
                                 data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/currency-on.png') }}"
                                 data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/currency-off.png') }}"
-                                data-on-title="{{ translate('want_to_refuse_payments_in_a_currency_the_gateway_cannot_take') . '?' }}"
-                                data-off-title="{{ translate('want_to_allow_payments_to_be_charged_in_another_currency_again') . '?' }}"
+                                data-on-title="{{ translate('want_to_refuse_payments_in_a_currency_the_gateway_cannot_take') }}"
+                                data-off-title="{{ translate('want_to_let_such_payments_be_charged_in_the_stores_own_currency') }}"
                                 data-on-message="<p>{{ translate('a_payment_whose_gateway_cannot_take_the_carts_currency_will_be_refused_before_anything_is_charged') }}</p>"
-                                data-off-message="<p>{{ translate('such_a_payment_will_be_charged_in_a_currency_the_gateway_accepts_converted_at_the_stored_rate') }}</p>"
+                                data-off-message="<p>{{ translate('with_it_off_such_a_payment_is_charged_in_the_stores_own_currency_and_refused_where_the_gateway_does_not_take_that_one_either') }}</p>"
                                 data-on-button-text="{{ translate('turn_on') }}"
                                 data-off-button-text="{{ translate('turn_off') }}">
                             <span class="switcher_control"></span>

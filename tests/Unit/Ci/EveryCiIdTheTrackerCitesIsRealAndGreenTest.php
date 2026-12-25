@@ -127,7 +127,11 @@ class EveryCiIdTheTrackerCitesIsRealAndGreenTest extends TestCase
     // 2026-12-24: 502 -> 542. Sixty-one rows were raised to MET on run 51545597767, on run 51556422708 for the two walks on a phone and
     // on run 51506228194 for the hotfix tip: 37 jobs, each recorded `success`, and the three runs, cited as `failure`, `cancelled` and
     // `cancelled`. The one job of theirs that failed on a defect is named on each line and proves none.
-    private const IDS_COLLECTED = 542;
+    // 2026-12-24, evening: 542 -> 548. axis-a:466 was raised to MET on run 51609508166 of `main` itself, after every branch was merged: the
+    // run, recorded `success` as a whole, and the five of its jobs that read the tests of that row.
+    // 2026-12-24, night: 548 -> 561. Six rows were raised to MET on run 51656321208 of pull request 263: twelve of its jobs, each recorded
+    // `success`, and the run itself, cited as `failure` for the two jobs of it that speak of a deployment and test nothing.
+    private const IDS_COLLECTED = 561;
 
     private const REPOSITORIES = ['fullstackfull/lavkoo', 'fullstackfull/lavkooapp', 'fullstackfull/lavkooappseller'];
 

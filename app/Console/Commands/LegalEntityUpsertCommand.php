@@ -3,11 +3,14 @@
 namespace App\Console\Commands;
 
 use App\Models\LegalEntity;
+use App\Services\Storefront\InvoiceNumberAllocator;
 use App\Services\Storefront\LegalEntityRegistry;
 use App\Services\Storefront\OneInvoiceSeriesPerCompany;
 use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontResolver;
+use DateTimeImmutable;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Registers or changes the company that sells in one storefront country. It writes the registry only: an order that was already stamped keeps the frozen
@@ -23,6 +26,8 @@ class LegalEntityUpsertCommand extends Command
         {--tax-number= : the tax (VAT) registration number}
         {--registration-number= : the commercial registration number}
         {--invoice-series= : the key of its invoice series: up to 16 letters, digits or dashes, and not the series of another company}
+        {--invoices-from= : the first day, written as 2027-01-31, whose orders take a number of that series; an order placed before it keeps the invoice it has. Empty stops numbering}
+        {--invoice-format= : how those numbers read where its country asks for another shape than the platform\'s (GCC_INVOICE_SERIES_FORMAT)}
         {--address= : the registered address}
         {--activate : make the company active, so that new orders of the country are stamped with it}
         {--deactivate : make the company inactive: new orders of the country carry none, the orders already stamped keep theirs}';
@@ -35,10 +40,12 @@ class LegalEntityUpsertCommand extends Command
         'tax-number' => ['column' => 'tax_registration_number', 'limit' => 64],
         'registration-number' => ['column' => 'commercial_registration_number', 'limit' => 64],
         'invoice-series' => ['column' => 'invoice_series_key', 'limit' => 16],
+        'invoices-from' => ['column' => 'invoices_numbered_from', 'limit' => 10],
+        'invoice-format' => ['column' => 'invoice_number_format', 'limit' => 64],
         'address' => ['column' => 'address', 'limit' => 1000],
     ];
 
-    public function handle(LegalEntityRegistry $registry, OneInvoiceSeriesPerCompany $oneSeries): int
+    public function handle(LegalEntityRegistry $registry, OneInvoiceSeriesPerCompany $oneSeries, InvoiceNumberAllocator $invoices): int
     {
         $country = strtoupper(trim((string) $this->argument('country')));
 
@@ -60,6 +67,14 @@ class LegalEntityUpsertCommand extends Command
 
         $entity = $existing ?? new LegalEntity(['country' => $country, 'status' => true]);
         $entity->fill($values);
+
+        $error = $this->refusalToNumberItsInvoices(company: $entity, invoices: $invoices);
+        if ($error !== null) {
+            $this->error($error);
+
+            return self::FAILURE;
+        }
+
         if ($this->option('activate') || $this->option('deactivate')) {
             $entity->status = (bool) $this->option('activate');
         }
@@ -67,6 +82,13 @@ class LegalEntityUpsertCommand extends Command
         $registry->flush();
 
         $this->line(sprintf('%s %s: %s (%s).', $existing === null ? 'Registered' : 'Updated', $country, $entity->legal_name, $entity->status ? 'active' : 'inactive'));
+        if ($entity->invoices_numbered_from !== null) {
+            $this->line(sprintf(
+                'Orders placed from %s take an invoice number of its own series, the first of which reads %s.',
+                $entity->invoices_numbered_from->toDateString(),
+                $invoices->firstNumberOf($entity),
+            ));
+        }
 
         return self::SUCCESS;
     }
@@ -104,7 +126,42 @@ class LegalEntityUpsertCommand extends Command
             return '--invoice-series takes letters, digits and dashes only.';
         }
 
+        $day = (string) $this->option('invoices-from');
+        $dayRead = DateTimeImmutable::createFromFormat('!Y-m-d', $day);
+        if ($day !== '' && ($dayRead === false || $dayRead->format('Y-m-d') !== $day)) {
+            return '--invoices-from takes a day written as 2027-01-31.';
+        }
+
         return null;
+    }
+
+    /**
+     * Why this company cannot number its invoices the way it is about to be saved, or null.
+     *
+     * The day is where the invoices that customers already hold end: every order placed since then takes a number. So none may have been placed yet, and
+     * numbering is on by then, or what is sold until it is would be handed an invoice without one.
+     */
+    private function refusalToNumberItsInvoices(LegalEntity $company, InvoiceNumberAllocator $invoices): ?string
+    {
+        $day = $company->invoices_numbered_from?->toDateString();
+
+        if ($day === null) {
+            return null;
+        }
+
+        if ($invoices->firstNumberOf($company) === null) {
+            return trim((string) $company->invoice_series_key) === ''
+                ? "{$company->country} has no invoice series: give it one with --invoice-series."
+                : 'The format of the invoice numbers has to hold {number}, or {number:6} for six digits, may hold {series}, {year} and {country}, and prints 64 characters at most.';
+        }
+
+        return match (true) {
+            !$company->isDirty('invoices_numbered_from') => null,
+            !config('gcc.invoice.series.enabled') => 'Invoice numbers are switched off. Set GCC_INVOICE_SERIES_ENABLED first: what is sold before that would be handed an invoice without a number.',
+            $company->exists && DB::table('orders')->where('legal_entity_id', $company->id)->where('created_at', '>=', $day)->exists()
+                => "Orders of {$company->country} were placed since {$day}, and their customers hold invoices without a number. Choose a later day.",
+            default => null,
+        };
     }
 
     /** Why the invoice series that was given cannot be this company's, or null: a second company in one series would leave gaps in both. */

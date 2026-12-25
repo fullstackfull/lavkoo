@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Settings;
 
 use App\Http\Controllers\BaseController;
 use App\Services\AuditLogger;
+use App\Services\Retention\HistoricalRecords;
 use App\Services\Staff\SensitiveAdminAction;
 use App\Services\Staff\StaffCountryScope;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -30,6 +31,9 @@ class DatabaseSettingController extends BaseController
      *
      * So are the approvals and the countries of the employees. A payout that waits is held by its request, and an employee without a row of
      * countries is restricted to none, so an empty table there would do alone what two people have to agree to.
+     *
+     * And so are the proofs of what a customer agreed to. The rest of the historical records -- the audit trail first of all, which an administrator could
+     * have emptied after what it says of them -- are the tables of {@see HistoricalRecords}, and {@see emptiableTables()} leaves those out as well.
      */
     private const TABLES_NEVER_EMPTIED = [
         'addon_settings',
@@ -41,6 +45,7 @@ class DatabaseSettingController extends BaseController
         'business_settings',
         'colors',
         'currencies',
+        'customer_marketing_consents',
         'failed_jobs',
         'loyalty_point_transactions',
         'migrations',
@@ -54,6 +59,8 @@ class DatabaseSettingController extends BaseController
         'phone_or_email_verifications',
         'social_medias',
         'soft_credentials',
+        'storefront_legal_acceptances',
+        'storefront_legal_documents',
         'users',
         'wallet_transactions',
     ];
@@ -164,6 +171,6 @@ class DatabaseSettingController extends BaseController
     {
         $tables = Schema::getTableListing(schema: Schema::getCurrentSchemaName(), schemaQualified: false);
 
-        return array_values(array_diff($tables, self::TABLES_NEVER_EMPTIED));
+        return array_values(array_diff($tables, self::TABLES_NEVER_EMPTIED, HistoricalRecords::tables()));
     }
 }

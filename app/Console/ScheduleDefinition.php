@@ -237,6 +237,16 @@ class ScheduleDefinition
         }
 
         /*
+        | The invoices of what was sold and that nobody has opened, each numbered in the series of the company that sold it.
+        |
+        | Registered only while GCC_INVOICE_SERIES_ENABLED is on, and it ships off. Five minutes is how long a sale may wait for its
+        | number when neither the customer nor an operator opens its invoice.
+        */
+        if (config('gcc.invoice.series.enabled') === true) {
+            $schedule->command('gcc:invoice-numbers:issue')->everyFiveMinutes()->withoutOverlapping(30);
+        }
+
+        /*
         | The platform owner's alerts, told to the phones of the operators who may see their market.
         |
         | Registered only while GCC_PLATFORM_ADMIN_ALERT_PUSH is on, and it ships off: which severities are

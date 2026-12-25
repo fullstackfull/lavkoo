@@ -9,6 +9,7 @@ use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\Bnpl\BnplProviderOutcome;
 use App\Services\Payments\GatewayAccountRegistry;
 use App\Services\Payments\GatewayAccountSecrets;
+use App\Services\Payments\GatewayAccountWriter;
 use App\Services\Payments\ThreeDecimalGateways;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -42,6 +43,12 @@ trait DrivesABnplPayment
         return $provider;
     }
 
+    /** The installation of a day on which nothing speaks to this provider: neither the double nor the adapter the application binds. */
+    protected function nothingSpeaksToTheProvider(string $gateway = 'tabby'): void
+    {
+        app()->offsetUnset("bnpl.provider.{$gateway}");
+    }
+
     /** What a provider answers in writing about one market: the cell of the register, and the amounts it takes there. The figures are nobody's own. */
     protected function theProviderConfirmed(string $country, string $currency, string $minimum, string $maximum, string $gateway = 'tabby'): void
     {
@@ -57,6 +64,18 @@ trait DrivesABnplPayment
         ]);
     }
 
+    /** The same, kept with the company's own account the way the panel keeps it. */
+    protected function theProviderConfirmedFor(PaymentGatewayAccount $account, string $currency, string $minimum, string $maximum): void
+    {
+        app(GatewayAccountWriter::class)->recordAgreement(account: $account, currency: $currency, agreed: [
+            'minimum' => $minimum,
+            'maximum' => $maximum,
+            'confirmed_by' => 'a provider who confirmed in writing',
+            'confirmed_on' => '2026-11-01',
+            'reference' => null,
+        ]);
+    }
+
     /** One storefront's own merchant account with the provider, in the table the real migrations make and written by the writer production has. */
     protected function anAccountWithTheProvider(
         string $country,
@@ -65,7 +84,12 @@ trait DrivesABnplPayment
         string $environment = 'test',
     ): PaymentGatewayAccount {
         if (!Schema::hasTable('payment_gateway_accounts')) {
-            foreach (['2026_11_27_100000_create_legal_entities_table.php', '2026_11_28_100000_create_payment_gateway_accounts_table.php'] as $migration) {
+            foreach ([
+                '2026_11_27_100000_create_legal_entities_table.php',
+                '2026_11_28_100000_create_payment_gateway_accounts_table.php',
+                '2027_03_12_100000_keep_the_account_of_a_replaced_merchant.php',
+                '2027_03_21_100000_keep_what_a_provider_agreed_to_on_its_account.php',
+            ] as $migration) {
                 (require database_path('migrations/' . $migration))->up();
             }
         }

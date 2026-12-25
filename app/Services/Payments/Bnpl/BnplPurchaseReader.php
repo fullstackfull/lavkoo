@@ -8,6 +8,7 @@ use App\Models\ShippingAddress;
 use App\Models\User;
 use App\Services\Address\AddressCountry;
 use App\Services\Address\AddressSnapshot;
+use App\Services\Identity\CustomerPhone;
 use App\Services\Payments\PaymentSettlementScope;
 use App\Services\Storefront\PaymentStorefront;
 use App\Services\Storefront\StorefrontCurrency;
@@ -125,7 +126,13 @@ final class BnplPurchaseReader
         $phone = trim((string) ($payer ?? $address)?->phone);
         $email = trim((string) ($payer ?? $address)?->email);
 
-        return $name === '' || $phone === '' ? null : new BnplCustomer(name: $name, phone: $phone, email: $email === '' ? null : $email);
+        return $name === '' || $phone === '' ? null : new BnplCustomer(
+            name: $name,
+            // A provider writes to this number before it lends, and to nobody where it cannot tell the country of it.
+            phone: CustomerPhone::canonical($phone) ?? $phone,
+            email: $email === '' ? null : $email,
+            registeredSince: $payer?->created_at?->toDateTimeImmutable(),
+        );
     }
 
     private function deliveryTo(?ShippingAddress $address): ?BnplDeliveryAddress
@@ -180,6 +187,9 @@ final class BnplPurchaseReader
                     unitAmount: $this->inTheMoneyOf($currency, $line['discounted_price']),
                     taxAmount: $this->inTheMoneyOf($currency, $line['applied_tax_amount'] + $taxInside),
                     taxIsIncluded: $taxIsIncluded,
+                    reference: (string) ($item->product?->code ?: $item->product_id),
+                    category: $item->product?->category?->name,
+                    isDelivered: $item->product_type !== 'digital',
                 );
             }
         }

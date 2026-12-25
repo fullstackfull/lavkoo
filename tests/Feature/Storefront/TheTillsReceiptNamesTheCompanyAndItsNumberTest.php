@@ -87,6 +87,7 @@ final class TheTillsReceiptNamesTheCompanyAndItsNumberTest extends ApiAddressTes
             '2026_11_27_100000_create_legal_entities_table',
             '2026_11_27_100100_add_legal_entity_to_orders_table',
             '2027_02_02_100000_create_legal_entity_invoice_numbers_table',
+            '2027_03_22_100000_say_from_which_day_a_company_numbers_its_invoices',
         ] as $migration) {
             (require database_path("migrations/{$migration}.php"))->up();
         }
@@ -141,6 +142,7 @@ final class TheTillsReceiptNamesTheCompanyAndItsNumberTest extends ApiAddressTes
                 'tax_registration_number' => "TAX-{$country}",
                 'commercial_registration_number' => "CR-{$country}",
                 'invoice_series_key' => "INV-{$country}",
+                'invoices_numbered_from' => '2020-01-01',
                 'status' => true,
             ]);
         }

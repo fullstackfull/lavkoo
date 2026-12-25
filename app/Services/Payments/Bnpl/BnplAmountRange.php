@@ -2,6 +2,7 @@
 
 namespace App\Services\Payments\Bnpl;
 
+use App\Services\Payments\GatewayAgreements;
 use App\Services\Storefront\StorefrontCountry;
 use Brick\Math\BigDecimal;
 use Illuminate\Container\Attributes\Singleton;
@@ -11,14 +12,12 @@ use Illuminate\Container\Attributes\Singleton;
  *
  * The criterion is "a BNPL method is offered only where the storefront's account has it enabled for the order's
  * CURRENCY AND AMOUNT RANGE". The currency half is {@see \App\Services\Payments\GatewayCapabilityRegistry}, which has
- * listed Tabby and Tamara unconfirmed in all six markets since `BnplIsListedUnconfirmedTest`. **The amount-range half
- * had no mechanism at all**, and that is what this is.
+ * listed Tabby and Tamara unconfirmed in all six markets since `BnplIsListedUnconfirmedTest`. The amount range is this.
  *
  * Every instalment provider has a floor and a ceiling, they differ per market and per currency, and they are the
- * provider's own figures -- which is why the register's cells wait on the owner's Q-33. So this ships EMPTY, and an
- * empty range is **not eligible** rather than unbounded:
- *
- *   `config('gcc.payments.bnpl.amount_ranges')` => []
+ * provider's own figures, named in what each company signs with it. So they are kept with that company's account, beside
+ * the confirmation they arrive with ({@see GatewayAgreements}), and where nothing is on record there the setting
+ * `gcc.payments.bnpl.amount_ranges` answers, which ships EMPTY. No range is **not eligible** rather than unbounded.
  *
  * That direction is the whole point. An absent range read as "any amount" would mean the first operator to confirm a
  * provider's market in the register accidentally offered instalments on a 2-riyal order and on a 200,000-riyal one,
@@ -40,6 +39,10 @@ final class BnplAmountRange
     public const ABOVE_MAXIMUM = 'the_amount_is_above_the_recorded_maximum';
 
     public const UNREADABLE = 'the_recorded_range_cannot_be_read_as_two_amounts';
+
+    public function __construct(private readonly GatewayAgreements $agreements)
+    {
+    }
 
     /**
      * Does the recorded range cover this amount? Anything it does not positively cover is false.
@@ -73,6 +76,19 @@ final class BnplAmountRange
     }
 
     /**
+     * The smallest and the largest amount on record, for a list that is asked for before there is an order; null where {@see refusalFor()} says why
+     * there are none.
+     *
+     * @return array{minimum: string, maximum: string}|null
+     */
+    public function recorded(string $gateway, string $country, string $currency): ?array
+    {
+        $limits = $this->limitsFor($gateway, $country, $currency);
+
+        return is_string($limits) ? null : ['minimum' => (string) $limits[0], 'maximum' => (string) $limits[1]];
+    }
+
+    /**
      * The recorded minimum and maximum, or the refusal that stands in their place.
      *
      * @return array{0: BigDecimal, 1: BigDecimal}|string
@@ -80,7 +96,7 @@ final class BnplAmountRange
     private function limitsFor(string $gateway, string $country, string $currency): array|string
     {
         $ranges = (array) config('gcc.payments.bnpl.amount_ranges', []);
-        $market = $ranges[strtolower($gateway)][StorefrontCountry::of($country)] ?? null;
+        $market = $this->agreements->inForce(gateway: $gateway, country: $country) ?: ($ranges[strtolower($gateway)][StorefrontCountry::of($country)] ?? null);
         if (!is_array($market) || $market === []) {
             return self::NO_RANGE;
         }
@@ -102,27 +118,5 @@ final class BnplAmountRange
         $ceiling = BigDecimal::of((string) $maximum);
 
         return $floor->isGreaterThan($ceiling) ? self::UNREADABLE : [$floor, $ceiling];
-    }
-
-    /**
-     * Every market and currency this gateway has limits recorded for, for the readiness report that names what an
-     * operator still has to obtain.
-     *
-     * @return array<string, list<string>> market => the currencies its range names
-     */
-    public function recordedMarketsOf(string $gateway): array
-    {
-        $markets = (array) (config('gcc.payments.bnpl.amount_ranges', [])[strtolower($gateway)] ?? []);
-        $recorded = [];
-
-        foreach ($markets as $country => $currencies) {
-            if (is_array($currencies) && $currencies !== []) {
-                $recorded[strtoupper((string) $country)] = array_map('strval', array_keys($currencies));
-            }
-        }
-
-        ksort($recorded);
-
-        return $recorded;
     }
 }

@@ -16,6 +16,10 @@ use Throwable;
  * able to change it. So the choice is a recorded decision, like a storefront's lifecycle: written with who made it, when and why, in the same
  * transaction as its audit line ({@see StorefrontDecisionRecord}), and read back as the platform's default.
  *
+ * **It moves visitors and nothing they own.** What is recorded is the market served first ({@see StorefrontResolver::landingStorefront()}). The market the
+ * platform started in ({@see StorefrontResolver::defaultCountry()}), which every order, balance, invoice, customer, warehouse and setting that names no
+ * market belongs to, is not written here or anywhere: the six countries are equal, and making another one the first shop hands it nobody's history.
+ *
  * It is read ONCE, at boot, and applied to the configuration ({@see applyToConfig}), never inside {@see StorefrontResolver}. The resolver is a
  * value object that several callers build directly, with no container and no database, and `fromConfig()` runs many times in a request: a
  * record read there would cost a lookup per resolve. One read at boot also means the whole process agrees about which market it is serving --
@@ -29,7 +33,10 @@ use Throwable;
  *  - a **second shop in a country** is refused: the default storefront is a country's own shop, whose money, wallet and tax setup are the platform's.
  *  - a market that **may not sell** is refused -- its legal texts, their independent review, its currency, its selling company and its tax
  *    decision ({@see StorefrontPreflight}), and a person having made it active and not paused it ({@see StorefrontLifecycle}). A default
- *    that cannot take an order is a shop with the lights off.
+ *    that cannot take an order is a shop with the lights off. The way back is asked the same: the record is not withdrawn onto a market that may not sell.
+ *
+ * A market that was moved here and stops selling LATER stays the first shop, and says so to its visitors as the first market always has: a pause of one
+ * country does not send its visitors to another country's shop. One that is no longer served at all is ignored, so the site stays up.
  *
  * What it does NOT do is move a visitor who has already chosen a market: a choice outranks the default, and always did (A1-06).
  */
@@ -51,25 +58,20 @@ final class StorefrontDefault
     /**
      * Puts the recorded default in force for this process. Called once, from the application's boot.
      *
-     * Anything that stops the record being read or trusted leaves the configured default alone: storefronts off, no settings table, no
-     * record, a record naming a market that is no longer served or no longer able to sell, or a database that cannot answer. A default the
-     * resolver would refuse must never reach it -- the resolver throws on an unservable default, which would be the whole site.
+     * Anything that stops the record being read or trusted leaves the market the platform started in the first one: storefronts off, no
+     * settings table, no record, a record naming a market that is no longer served, or a database that cannot answer.
      */
     public function applyToConfig(): void
     {
-        $recorded = $this->recorded();
-
-        if ($recorded !== null) {
-            config(['gcc.storefronts.default_country' => $recorded]);
-        }
+        config(['gcc.storefronts.landing_country' => $this->recorded()]);
     }
 
     /**
      * The market a person recorded as the default, while it is still one the platform can serve, or null.
      *
-     * Everything is inside the one guard, deliberately: whatever stops the record being read or trusted leaves the configured default alone.
+     * Everything is inside the one guard, deliberately: whatever stops the record being read or trusted leaves the first market alone.
      * That includes a configuration whose own default has become unservable -- the resolver refuses to be built on one, and this reader must
-     * not pass that refusal on to the boot it is called from.
+     * not pass that refusal on to the boot it is called from. Whether it may SELL today is not asked here, only when it is chosen.
      */
     public function recorded(): ?string
     {
@@ -82,16 +84,16 @@ final class StorefrontDefault
             $country = is_array($record) ? ($record['country'] ?? null) : null;
             $code = is_string($country) ? strtoupper(trim($country)) : '';
 
-            return $code !== '' && $this->refusalOf($code) === null ? $code : null;
+            return $code !== '' && $this->refusalOfAMarketNobodyCanReach($code) === null ? $code : null;
         } catch (Throwable) {
             return null;
         }
     }
 
-    /** The market in force for this process: the recorded one once it is applied, and otherwise the configured one. */
+    /** The market served first in this process: the recorded one once it is applied, and otherwise the one the platform started in. */
     public function inForce(): string
     {
-        return StorefrontResolver::fromConfig()->defaultCountry();
+        return StorefrontResolver::fromConfig()->landingStorefront();
     }
 
     /**
@@ -134,9 +136,17 @@ final class StorefrontDefault
         return $record;
     }
 
-    /** Takes the recorded default away, so the configured one is the default again. False when there was none. */
+    /**
+     * Takes the recorded default away, so the market the platform started in is served first again. False when there was none.
+     *
+     * @throws InvalidArgumentException with the reason, when that market may not sell
+     */
     public function withdraw(string $by, string $reason): bool
     {
+        if ($this->recorded() !== null) {
+            $this->refuse($this->refusalOf(StorefrontResolver::fromConfig()->defaultCountry()));
+        }
+
         return $this->decisions->withdraw(
             setting: self::SETTING,
             action: 'storefront.default.withdrawn',
@@ -149,15 +159,13 @@ final class StorefrontDefault
     public function refusalOf(string $country): ?string
     {
         $code = strtoupper(trim($country));
+        $unreachable = $this->refusalOfAMarketNobodyCanReach($code);
+
+        if ($unreachable !== null) {
+            return $unreachable;
+        }
+
         $resolver = StorefrontResolver::fromConfig();
-
-        if (!$resolver->servesStorefront($code)) {
-            return "{$code} is not a storefront this platform serves: a visitor could not reach it, so it cannot be the one they are served.";
-        }
-
-        if (StorefrontCountry::isASecondShop($code)) {
-            return sprintf('%s is a second shop in %s, and the default storefront is always a country\'s own shop.', $code, StorefrontCountry::of($code));
-        }
 
         // Asking whether a market may sell reads its lifecycle and its prerequisites. A database that cannot answer is a refusal, not a
         // yes: a default nobody could check is one that might not be able to take an order.
@@ -175,6 +183,15 @@ final class StorefrontDefault
         }
 
         return null;
+    }
+
+    private function refusalOfAMarketNobodyCanReach(string $code): ?string
+    {
+        return match (true) {
+            !StorefrontResolver::fromConfig()->servesStorefront($code) => "{$code} is not a storefront this platform serves: a visitor could not reach it, so it cannot be the one they are served.",
+            StorefrontCountry::isASecondShop($code) => sprintf('%s is a second shop in %s, and the default storefront is always a country\'s own shop.', $code, StorefrontCountry::of($code)),
+            default => null,
+        };
     }
 
     private function refuse(?string $refusal): void

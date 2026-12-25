@@ -78,6 +78,8 @@ class EveryRefusalOneSideMakesAloneIsReadTest extends TestCase
             'The admin tree has two front doors and refuses crossing them: `Admin/Auth/LoginController::login` sends the account whose id is 1 to the admin page and everyone else to the employee page. The vendor panel has one door, so there is no crossing to refuse.',
         "Auth/LoginController.php::login\tleft only: Please_login_from_the_employee_login_page" =>
             'The other half of the same door: `Admin/Auth/LoginController::login` refuses an employee signing in at the admin page. A seller is never an employee of anything, so `Vendor/Auth/LoginController` has no second role to check.',
+        "Auth/LoginController.php::login\tleft only: the_e_mail_the_password_or_the_code_is_not_right_or_too_many_codes_were_tried_or_the_account_is_suspended" =>
+            'The second factor of the panel\'s highest role (`gcc.staff.second_factor`, off as it ships): `Admin/Auth/LoginController::login` asks that role for a code beside the password and answers one sentence for whichever of the two was wrong. No seller holds that role, so `Vendor/Auth/LoginController` has no code to ask for.',
         "Auth/LoginController.php::login\tright only: Not_approve_yet" =>
             'A seller account has an approval state an admin account has not: `Vendor/Auth/LoginController::login` refuses `$vendor[\'status\'] !== \'approved\'`, and only AFTER `Hash::check` has passed, so it is an account-state message and not a credential oracle. `Admin/Auth/LoginController` reads `$admin->status` as a boolean in its own guard.',
         "Shipping/ShippingMethodController.php::updateStatus\tright only: access_Denied" =>

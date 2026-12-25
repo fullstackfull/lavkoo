@@ -1411,6 +1411,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
                         Route::post('/', 'store')->name('store')->middleware(['admin_step_up', 'second_approver:credential_change']);
                         Route::put('{account}', 'update')->name('update')->whereNumber('account')->middleware(['admin_step_up', 'second_approver:credential_change']);
                         Route::put('{account}/status', 'updateStatus')->name('status')->whereNumber('account')->middleware(['admin_step_up', 'second_approver:credential_change']);
+                        Route::put('{account}/agreement', 'updateAgreement')->name('agreement')->whereNumber('account')->middleware(['admin_step_up', 'second_approver:credential_change']);
                     });
                 });
 

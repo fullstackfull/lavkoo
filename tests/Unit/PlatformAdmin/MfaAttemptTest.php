@@ -103,6 +103,34 @@ class MfaAttemptTest extends TestCase
         $this->assertSame(['10.1.2.3', 'Phone/1.0'], [$attempt->ip, $attempt->userAgent]);
     }
 
+    /** @return array<string, array{mixed, ?MfaMethod, string, string}> what was typed, then the method, the code and the recovery code it is an attempt for */
+    public static function whatIsTypedInTheOneFieldOfThePanel(): array
+    {
+        return [
+            'six digits' => [' 123 456 ', MfaMethod::Totp, '123456', ''],
+            'a recovery code' => [' ABCDE-23456 ', MfaMethod::RecoveryCode, self::PLACEHOLDER, 'abcde23456'],
+            'nothing' => [null, null, self::PLACEHOLDER, ''],
+            'an empty field' => ['', null, self::PLACEHOLDER, ''],
+            'five digits' => ['12345', null, self::PLACEHOLDER, ''],
+            'something else' => ['letmein', null, self::PLACEHOLDER, ''],
+            'a list' => [['123456'], null, self::PLACEHOLDER, ''],
+            'a number' => [123456, null, self::PLACEHOLDER, ''],
+        ];
+    }
+
+    #[DataProvider('whatIsTypedInTheOneFieldOfThePanel')]
+    public function test_one_field_takes_either_of_the_two_and_says_which_it_was(mixed $typed, ?MfaMethod $method, string $code, string $recoveryCode): void
+    {
+        $attempt = MfaAttempt::fromOneField(request: Request::create('/', 'POST', ['the_field' => $typed, 'code' => '999999']), field: 'the_field');
+
+        $this->assertSame([$method, $code, $recoveryCode, ''], [$attempt->method, $attempt->code, $attempt->recoveryCode, $attempt->challenge]);
+    }
+
+    public function test_the_one_field_is_read_from_the_body_and_never_from_the_query_string(): void
+    {
+        $this->assertNull(MfaAttempt::fromOneField(request: Request::create('/?the_field=123456', 'POST'), field: 'the_field')->method);
+    }
+
     /** @param array<string, mixed> $body */
     private function attemptOf(array $body): MfaAttempt
     {

@@ -44,6 +44,7 @@ class PaymentGatewayAccount extends Model
         'status' => 'boolean',
         'in_use' => 'boolean',
         'legal_entity_id' => 'integer',
+        'agreed_currencies' => 'array',
     ];
 
     public function legalEntity(): BelongsTo
@@ -58,6 +59,12 @@ class PaymentGatewayAccount extends Model
     public function isReplaced(): bool
     {
         return $this->canBeKeptBesideAnother() && $this->in_use === null;
+    }
+
+    /** Is there room to keep what its provider agreed to (App\Services\Payments\GatewayAgreements)? Not before the migration that adds the column has run. */
+    public function canHoldAnAgreement(): bool
+    {
+        return array_key_exists('agreed_currencies', $this->getAttributes());
     }
 
     /** Can a second account of its country, gateway and environment be stored beside this one? Not before the migration that adds the column has run. */

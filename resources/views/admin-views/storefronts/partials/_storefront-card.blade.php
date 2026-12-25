@@ -45,7 +45,11 @@
     @endif
 
     @if ($storefront['is_default'])
-        <p class="fs-12 text-muted">{{ translate('the_default_storefront_is_active_without_a_record_and_can_only_be_paused_browse_only') }}</p>
+        <p class="fs-12 text-muted" data-served-first>
+            {{ $storefront['is_where_the_platform_started']
+                ? translate('the_default_storefront_is_active_without_a_record_and_can_only_be_paused_browse_only')
+                : translate('a_visitor_who_has_not_chosen_a_country_is_served_this_storefront_first_and_it_can_only_be_paused_browse_only') }}
+        </p>
     @endif
 
     <ul class="list-unstyled fs-12 mb-3">
@@ -65,7 +69,7 @@
         @endforeach
     </ul>
 
-    @if (!$storefront['is_default'] && $canOpenTheLegalTexts)
+    @if (!$storefront['is_where_the_platform_started'] && $canOpenTheLegalTexts)
         <a class="btn btn-outline-secondary btn-sm mb-3" href="{{ route('admin.storefronts.legal-texts.index', $country) }}">{{ translate('legal_texts') }}</a>
     @endif
 
@@ -105,6 +109,7 @@
                     <input type="hidden" name="_step" value="default-{{ $country }}">
                     <label class="form-label fs-12" for="default-{{ $country }}-reason">{{ translate('why_it_becomes_the_default_storefront') }}</label>
                     <input class="form-control form-control-sm mb-2" id="default-{{ $country }}-reason" name="reason" required maxlength="191" value="{{ $typed('default', 'reason') }}">
+                    <p class="fs-12 text-muted mb-2">{{ translate('only_visitors_who_have_not_chosen_a_country_are_moved_and_every_order_balance_invoice_customer_and_stock_stays_with_its_own_country') }}</p>
                     <x-k.step-up :id="'default-' . $country" />
                     <button class="btn btn-outline-primary btn-sm" type="submit">{{ translate('make_this_the_default_storefront') }}</button>
                 </form>

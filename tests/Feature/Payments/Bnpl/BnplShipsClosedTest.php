@@ -6,6 +6,7 @@ use App\Enums\Bnpl\AttemptStatus;
 use App\Models\BnplPaymentAttempt;
 use App\Models\Order;
 use App\Models\RefundRequest;
+use App\Services\Payments\Bnpl\BnplAdapters;
 use App\Services\Payments\Bnpl\BnplAmountRange;
 use App\Services\Payments\Bnpl\BnplAuthorisation;
 use App\Services\Payments\Bnpl\BnplEligibility;
@@ -13,15 +14,17 @@ use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\Bnpl\BnplOffer;
 use App\Services\Payments\Bnpl\BnplOperationResult;
 use App\Services\Payments\Bnpl\BnplOrderDesk;
-use App\Services\Payments\Bnpl\BnplProvider;
 use App\Services\Payments\Bnpl\BnplReconciliation;
 use App\Services\Payments\Bnpl\BnplSettlement;
+use App\Services\Payments\Bnpl\Providers\TabbyProvider;
+use App\Services\Payments\Bnpl\Providers\TamaraProvider;
 use App\Services\Payments\GatewayCapabilityRegistry;
 use App\Services\Payments\PaymentGatewayCatalog;
 use App\Services\Payments\PaymentGatewayMode;
 use App\Services\Payments\ThreeDecimalGateways;
 use App\Traits\PaymentGatewayTrait;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 use Tests\Support\DrivesABnplPayment;
@@ -32,15 +35,16 @@ use Tests\TestCase;
  *
  * The platform half of D2-09 is built -- the state model, the attempt ledger, the per-operation idempotency, the
  * amount-range half of eligibility and the order release. None of it may offer, take or move anything as the
- * repository stands, and that claim needs a test rather than a paragraph, because it is the claim that makes building
- * the rest of it safe before the owner has answered Q-09 and Q-33.
+ * repository stands, and that claim needs a test rather than a paragraph, because it is the claim that makes it safe
+ * to build before any company has signed with a provider.
  *
  * Eight independent closures, each on its own:
  *
  *  1. the switch ships `off`;
  *  2. no gateway is offered, for any market, currency or amount, with the switch off;
- *  3. **and none is offered with the switch ON either**, because no capability cell is confirmed and no amount range
- *     is recorded. This is the one that matters: turning the switch on is not a way to start selling instalments;
+ *  3. **and none is offered with the switch ON either**, because no company has an account with a provider, no capability
+ *     cell is confirmed and no amount range is recorded. This is the one that matters: turning the switch on is not a way
+ *     to start selling instalments;
  *  4. no operation may be performed with the switch off -- capture, cancel and refund each refuse;
  *  5. no buy-now-pay-later gateway is in the payment catalogue, so no checkout, app or admin screen can offer one;
  *  6. **and none joins it with an adapter bound, an account active and a provider's terms recorded**, while the switch
@@ -58,9 +62,9 @@ use Tests\TestCase;
  * {@see AnOperatorMovesTheMoneyOfAnOrderPaidLaterTest::test_an_order_that_was_not_paid_later_has_none_of_these_addresses()}, and the
  * whole order page: {@see APayLaterOrderFromCheckoutToRefundTest::test_with_the_mode_off_the_page_of_such_an_order_is_the_page_of_any_other()}.
  *
- * **No adapter exists.** `BnplProvider` is implemented by nothing in `app/`, which the last case asserts by reading the
- * directory: an adapter is written against a provider's own documentation once the owner has answered which provider
- * it is, and until then an implementation appearing here would be a guessed contract taking real money.
+ * **Two adapters exist, and neither opens anything.** The last case reads the directory: the application speaks to Tabby
+ * and to Tamara and to nobody else, each under the name its gateway has in the register, and every closure above holds
+ * with both of them bound.
  */
 class BnplShipsClosedTest extends TestCase
 {
@@ -74,6 +78,13 @@ class BnplShipsClosedTest extends TestCase
         parent::setUp();
 
         $this->buildBnplSchema();
+    }
+
+    protected function tearDown(): void
+    {
+        $this->dropTheAccountsWithTheProvider();
+
+        parent::tearDown();
     }
 
     private function eligibility(): BnplEligibility
@@ -106,7 +117,7 @@ class BnplShipsClosedTest extends TestCase
         }
     }
 
-    public function test_nothing_is_offered_with_the_switch_on_either_because_nothing_is_confirmed_or_ranged(): void
+    public function test_nothing_is_offered_with_the_switch_on_either_because_no_company_has_an_account_and_nothing_is_confirmed(): void
     {
         config([
             'gcc.payments.bnpl.mode' => BnplMode::PREPARED,
@@ -125,9 +136,9 @@ class BnplShipsClosedTest extends TestCase
                             'turning the switch on must not start offering ' . $gateway . ' in ' . $market,
                         );
                         $this->assertSame(
-                            GatewayCapabilityRegistry::NOT_CONFIRMED,
+                            BnplEligibility::NO_ACCOUNT,
                             $this->eligibility()->refusalFor($gateway, $market, $currency, $amount),
-                            'and the reason named is the provider confirmation nobody has obtained',
+                            'and the reason named is the account no company has opened',
                         );
                     }
                 }
@@ -135,10 +146,19 @@ class BnplShipsClosedTest extends TestCase
         }
     }
 
+    public function test_an_account_that_is_on_is_not_offered_before_its_provider_has_confirmed_anything(): void
+    {
+        $this->buyNowPayLaterIsPrepared();
+        $this->anAccountWithTheProvider('SA');
+
+        $this->assertSame(GatewayCapabilityRegistry::NOT_CONFIRMED, $this->eligibility()->refusalFor('tabby', 'SA', 'SAR', '500.00'));
+    }
+
     public function test_a_confirmed_cell_with_no_recorded_range_is_still_not_offered(): void
     {
         // The state an operator reaches the day the provider's written confirmation arrives and its LIMITS have not
         // been written down yet. An absent range read as "any amount" would offer instalments on every order here.
+        $this->anAccountWithTheProvider('SA');
         config([
             'gcc.payments.bnpl.mode' => BnplMode::PREPARED,
             'gcc.payments.capabilities.mode' => GatewayCapabilityRegistry::ENFORCE,
@@ -233,7 +253,8 @@ class BnplShipsClosedTest extends TestCase
     private function everythingButTheSwitchIsInPlace(): void
     {
         $this->theProviderConfirmed(country: 'KW', currency: 'KWD', minimum: '0.001', maximum: '200000.000');
-        $this->anAccountWithTheProvider('KW', environment: 'live');
+        $account = $this->anAccountWithTheProvider('KW', environment: 'live');
+        $this->theProviderConfirmedFor($account, currency: 'KWD', minimum: '0.001', maximum: '200000.000');
         $this->aProvider();
         config([
             'gcc.payments.bnpl.environment' => 'live',
@@ -324,25 +345,20 @@ class BnplShipsClosedTest extends TestCase
         $this->assertSame([[], 'authorised', 0], [$provider->calls, $attempt->refresh()->status, $attempt->operations()->count()]);
     }
 
-    public function test_nothing_in_the_application_implements_the_provider_interface(): void
+    public function test_the_application_speaks_to_two_providers_each_under_the_name_of_its_gateway(): void
     {
-        $implementations = [];
+        $adapters = [];
 
-        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(base_path('app'))) as $file) {
-            if (!$file->isFile() || $file->getExtension() !== 'php') {
-                continue;
-            }
-            $source = (string) file_get_contents($file->getPathname());
-            if (preg_match('/\bimplements\b[^{]*\bBnplProvider\b/', $source) === 1) {
-                $implementations[] = $file->getPathname();
+        foreach (File::allFiles(app_path()) as $file) {
+            if (preg_match('/\bclass (\w+) implements\b[^{]*\bBnplProvider\b/', $file->getContents(), $declared) === 1) {
+                $adapters[] = $declared[1];
             }
         }
+        sort($adapters);
 
-        $this->assertSame(
-            [],
-            $implementations,
-            'an adapter is written against a provider\'s own documentation after the owner answers Q-09, not guessed before it: ' . implode(', ', $implementations),
-        );
-        $this->assertTrue(interface_exists(BnplProvider::class), 'the seam itself is there, which is what let the half above it be built');
+        $this->assertSame([class_basename(TabbyProvider::class), class_basename(TamaraProvider::class)], $adapters);
+        $this->assertSame([TabbyProvider::GATEWAY, TamaraProvider::GATEWAY], app(BnplAdapters::class)->registered());
+        $this->assertInstanceOf(TabbyProvider::class, app(BnplAdapters::class)->for(TabbyProvider::GATEWAY));
+        $this->assertInstanceOf(TamaraProvider::class, app(BnplAdapters::class)->for(TamaraProvider::GATEWAY));
     }
 }

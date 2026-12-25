@@ -148,9 +148,9 @@ final class EnvironmentAudit
 
     private function privateKeyFiles(): CompatibilityCheck
     {
-        $found = array_filter(glob(public_path('assets/back-end/*.p8')) ?: [], static fn (string $path): bool => str_contains((string) file_get_contents($path), 'PRIVATE KEY'));
+        $found = array_filter(glob(public_path('assets/back-end/*.{p8,txt}'), GLOB_BRACE) ?: [], static fn (string $path): bool => str_contains((string) file_get_contents($path), 'PRIVATE KEY'));
 
-        return $this->check('private key files under public/', $found === [], 'no private key file is served from public/assets/back-end', count($found) . ' private key file(s) (*.p8) sit under public/assets/back-end and are served to anyone: remove them from the staging host and have the owner rotate the key.', CompatibilityCheck::WARN);
+        return $this->check('private key files under public/', $found === [], 'no private key file is served from public/assets/back-end', count($found) . ' private key file(s) sit under public/assets/back-end and are served to anyone: remove them from this host (a release never deletes a file) and have the owner decide about the key.', CompatibilityCheck::WARN);
     }
 
     private function check(string $name, bool $ok, string $passed, string $failed, string $failStatus = CompatibilityCheck::FAIL): CompatibilityCheck

@@ -102,6 +102,12 @@ final class RefundFlows
         }
     }
 
+    /** The order was paid in advance: its checkout left the money pending with the platform, and this row says that it is still there. */
+    public static function holdItsMoney(): void
+    {
+        DB::table('order_transactions')->insert(['order_id' => self::ORDER_ID, 'status' => 'hold', 'created_at' => now(), 'updated_at' => now()]);
+    }
+
     public static function seedRefundRequest(): void
     {
         DB::table('refund_requests')->insert([

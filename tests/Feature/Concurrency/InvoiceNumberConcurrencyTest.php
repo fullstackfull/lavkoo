@@ -6,6 +6,7 @@ use App\Services\Refund\CreditNotes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\Concurrency\ConcurrentRunner;
+use Tests\Support\NumbersInvoicesPerCompany;
 use Tests\TestCase;
 
 /**
@@ -26,6 +27,8 @@ use Tests\TestCase;
  */
 class InvoiceNumberConcurrencyTest extends TestCase
 {
+    use NumbersInvoicesPerCompany;
+
     private const TABLE = 'legal_entity_invoice_numbers';
 
     private const FORMAT = '{series}-{year}-{number:4}';
@@ -35,6 +38,9 @@ class InvoiceNumberConcurrencyTest extends TestCase
 
     private const LINE_OF_A_RECEIPT = 'partials.invoice._receipt-series-number';
 
+    /** @var array<string, int> the company that numbers its invoices in each series */
+    private array $companyOf = [];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -43,16 +49,25 @@ class InvoiceNumberConcurrencyTest extends TestCase
             $this->markTestSkipped('Needs a real MySQL or MariaDB: SQLite in memory is private to one process and lockForUpdate is a no-op there.');
         }
 
-        Schema::dropIfExists(self::TABLE);
-        (require database_path('migrations/2027_02_02_100000_create_legal_entity_invoice_numbers_table.php'))->up();
+        $this->dropTheTablesOfInvoiceNumbers();
+        $this->runTheMigrationsOfInvoiceNumbers();
+        foreach (['SA', 'KW', 'AE', 'BH'] as $country) {
+            $this->companyOf["{$country}01"] = $this->aCompanyThatNumbersItsInvoices(country: $country, series: "{$country}01")->id;
+        }
         config(['gcc.invoice.series.enabled' => true, 'gcc.invoice.series.format' => self::FORMAT]);
     }
 
     protected function tearDown(): void
     {
-        Schema::dropIfExists(self::TABLE);
+        $this->dropTheTablesOfInvoiceNumbers();
 
         parent::tearDown();
+    }
+
+    /** @return array<string, mixed> what a worker is told of an order that one company sold */
+    private function anOrderOf(string $series, int $order, array $andAlso = []): array
+    {
+        return ['order' => $order, 'series' => $series, 'entity' => $this->companyOf[$series], 'format' => self::FORMAT] + $andAlso;
     }
 
     /** @param list<array<string, mixed>> $reports */
@@ -85,7 +100,7 @@ class InvoiceNumberConcurrencyTest extends TestCase
     public function test_four_invoices_of_one_company_numbered_at_once_take_four_numbers_in_sequence(): void
     {
         $reports = $this->allocateAtOnce(array_map(
-            static fn (int $order): array => ['order' => $order, 'series' => 'SA01', 'format' => self::FORMAT],
+            fn (int $order): array => $this->anOrderOf(series: 'SA01', order: $order),
             [101, 102, 103, 104],
         ));
 
@@ -100,7 +115,7 @@ class InvoiceNumberConcurrencyTest extends TestCase
 
     public function test_one_order_asked_for_by_four_processes_at_once_gets_one_number(): void
     {
-        $reports = $this->allocateAtOnce(array_fill(0, 4, ['order' => 201, 'series' => 'SA01', 'format' => self::FORMAT]));
+        $reports = $this->allocateAtOnce(array_fill(0, 4, $this->anOrderOf(series: 'SA01', order: 201)));
 
         $this->assertSame(['SA01-2026-0001'], array_values(array_unique($this->numbersPrinted($reports))), 'one order was given more than one invoice number');
         $this->assertSame(1, DB::table(self::TABLE)->count(), 'one order left more than one row in the series');
@@ -111,7 +126,7 @@ class InvoiceNumberConcurrencyTest extends TestCase
     {
         $reports = $this->allocateAtOnce(
             arguments: array_map(
-                static fn (string $paper): array => ['order' => 211, 'series' => 'SA01', 'format' => self::FORMAT, 'paper' => $paper],
+                fn (string $paper): array => $this->anOrderOf(series: 'SA01', order: 211, andAlso: ['paper' => $paper]),
                 [self::LINE_OF_AN_INVOICE, self::LINE_OF_A_RECEIPT, self::LINE_OF_AN_INVOICE, self::LINE_OF_A_RECEIPT],
             ),
             operation: 'invoice.print',
@@ -124,10 +139,10 @@ class InvoiceNumberConcurrencyTest extends TestCase
     public function test_two_companies_are_numbered_without_waiting_for_each_other_and_each_series_starts_at_one(): void
     {
         $reports = $this->allocateAtOnce([
-            ['order' => 301, 'series' => 'SA01', 'format' => self::FORMAT],
-            ['order' => 302, 'series' => 'KW01', 'format' => self::FORMAT],
-            ['order' => 303, 'series' => 'SA01', 'format' => self::FORMAT],
-            ['order' => 304, 'series' => 'KW01', 'format' => self::FORMAT],
+            $this->anOrderOf(series: 'SA01', order: 301),
+            $this->anOrderOf(series: 'KW01', order: 302),
+            $this->anOrderOf(series: 'SA01', order: 303),
+            $this->anOrderOf(series: 'KW01', order: 304),
         ]);
 
         $this->assertSame(
@@ -157,7 +172,7 @@ class InvoiceNumberConcurrencyTest extends TestCase
         $order = 400;
         foreach ($series as $key) {
             foreach ([1, 2] as $ignored) {
-                $arguments[] = ['order' => ++$order, 'series' => $key, 'format' => self::FORMAT];
+                $arguments[] = $this->anOrderOf(series: $key, order: ++$order);
             }
         }
 
@@ -188,7 +203,7 @@ class InvoiceNumberConcurrencyTest extends TestCase
         try {
             $reports = $this->allocateAtOnce(
                 arguments: array_map(
-                    static fn (int $refund): array => ['order' => 500 + $refund, 'refund' => $refund, 'series' => 'KW01', 'format' => self::FORMAT],
+                    fn (int $refund): array => $this->anOrderOf(series: 'KW01', order: 500 + $refund, andAlso: ['refund' => $refund]),
                     [1, 1, 2, 3],
                 ),
                 operation: 'invoice.credit_note',

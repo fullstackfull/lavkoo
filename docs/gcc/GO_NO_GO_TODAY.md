@@ -184,13 +184,12 @@ to; every card of this programme that would need it says so.
 ### C10 — the P0 security findings closed with the owner's signature
 
 **NOT MET.** The published triage carries 222 SEC rows and its own status column reads OPEN in every one, because closing a
-row there needs a signature nobody has given. *Re-read 2026-12-22:* what became of the P0 ids is no longer unknown. The
-closure map (`audits/2026-11-25-p0-security-id-closure-map.md`) covers 27 of them, 23 explicit and 4 conditional: 10 are
-CLOSED-WITH-TEST, 1 is OPEN for its wallet half only (SEC-E20-04), and 16 are NOT-RECOVERABLE, because nothing in the
-three repositories describes them. None is accepted: `DEFERRED_RISKS.md` holds the ones that are not closed (DR-7 and
-DR-8), says in one line who decided what, and records no P0 id as accepted by the owner or under his delegation. So this
-condition waits for his signature on the closed ones, for the annex or his own words on the unrecoverable ones, and for
-the one repair.
+row there needs a signature nobody has given. *Re-read 2026-12-24:* what became of the P0 ids is no longer unknown. The
+closure map (`audits/2026-11-25-p0-security-id-closure-map.md`) covers 27 of them, 23 explicit and 4 conditional: 11 are
+CLOSED-WITH-TEST, none is OPEN, and 16 are NOT-RECOVERABLE, because nothing in the three repositories describes them.
+None is accepted: `DEFERRED_RISKS.md` holds the ones that are not closed (DR-8), says in one line who decided what, and
+records no P0 id as accepted by the owner or under his delegation. So this condition waits for his signature on the
+closed ones and for the annex or his own words on the unrecoverable ones. No repair is left in it.
 
 One of the closed ones is a step of the rollout too. SEC-E11-17, the integration centre's country scope, becomes a P0 when
 a second country is activated before the scopes are applied, and the scopes ship off (`GCC_STAFF_COUNTRY_SCOPES`). Before a

@@ -56,10 +56,10 @@ class TheSecurityTriageCarriesTheClosureMapTest extends TestCase
     private const NOT_COVERED = '—';
 
     /**
-     * The tally over all 27 ids the map covers, counted from its own table and last moved on 2026-12-22.
+     * The tally over all 27 ids the map covers, counted from its own table and last moved on 2026-12-24.
      *
      * Its section 4 counts the 23 explicit ids only; the other 4 are the conditional P0s, which it counts in a sentence beneath the
-     * table. So the figures here are that table's plus two closed and two not recoverable: 8 + 2, 14 + 2, and the one OPEN id is explicit.
+     * table. So the figures here are that table's plus two closed and two not recoverable: 9 + 2 and 14 + 2. No id is OPEN.
      * ::test_the_maps_own_count_table_agrees_with_its_own_rows checks section 4 against the rows separately, on the CLOSED ids, which
      * is the state a reader is most likely to be told about and least likely to re-derive.
      *
@@ -69,8 +69,9 @@ class TheSecurityTriageCarriesTheClosureMapTest extends TestCase
      * file) by `61490dee` on 2026-12-09. That is the failure mode this guard cannot catch and a person has to: it compares two documents
      * with each other, not either of them with the tree. It happened a third time in the re-audit itself, and that one was found on
      * 2026-12-22: `SEC-E11-17` (the integration centre) was read against the audit log's rule set and called open, while PR 219 and PR 228
-     * had closed it on `main`. CLOSED went 9 to 10 and OPEN 2 to 1; the one still open is DR-7 of `DEFERRED_RISKS.md`, and
-     * {@see DeferredRiskRegisterIsReachableTest} is what holds that register to this map.
+     * had closed it on `main`. CLOSED went 9 to 10 and OPEN 2 to 1. On 2026-12-24 the last one followed, the same way again: PR 249 had
+     * closed the wallet half of `SEC-E20-04` a day earlier without naming the id, so CLOSED went 10 to 11 and nothing is OPEN.
+     * {@see DeferredRiskRegisterIsReachableTest} is what holds `DEFERRED_RISKS.md` to this map.
      *
      * LATER ON 2026-11-25: `SEC-E16-01` went FIXED-TEST-NOT-YET-RUN to CLOSED-WITH-TEST, so CLOSED went 6 to 7 and the fifth state is
      * gone from both documents. The customer app's CI executed its guard on run 50182388820, job 154758401387, four cases named -- the
@@ -78,9 +79,8 @@ class TheSecurityTriageCarriesTheClosureMapTest extends TestCase
      * case, so a criterion that needs its cases named needs a step of its own.
      */
     private const STATES_OVER_THE_TWENTY_SEVEN = [
-        'CLOSED-WITH-TEST' => 10,
+        'CLOSED-WITH-TEST' => 11,
         'NOT-RECOVERABLE' => 16,
-        'OPEN' => 1,
     ];
 
     /** The app repositories a row may name a test of. Their tests are not in this tree, so the row has to say whose test it is. */
@@ -263,7 +263,7 @@ class TheSecurityTriageCarriesTheClosureMapTest extends TestCase
 
     /**
      * The go/no-go answer said for weeks that nobody could tell which P0 ids were closed, while the map told it id by id. A document that
-     * quotes the tally says it in the map's own words, "10 are CLOSED-WITH-TEST", so that it can be held to the map's rows here.
+     * quotes the tally says it in the map's own words, "11 are CLOSED-WITH-TEST", so that it can be held to the map's rows here.
      */
     public function test_every_document_that_quotes_the_tally_quotes_the_maps_own(): void
     {

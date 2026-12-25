@@ -168,6 +168,45 @@ final class GatewayAccountWriter
     }
 
     /**
+     * Keeps what the provider confirmed in writing for this account in one currency, in place of what was kept for that currency before, or forgets it
+     * when nothing is given. What is on record for its other currencies stays.
+     *
+     * It is a promise about payments still to come. So an account whose merchant was replaced is given none, and neither is one that is filed under the
+     * company of another country, because its provider confirmed nothing for the company that would sell through it. Forgetting one only makes the
+     * account take less, so that is never refused.
+     *
+     * @param array{minimum: ?string, maximum: ?string, confirmed_by: string, confirmed_on: string, reference: ?string}|null $agreed
+     *
+     * @throws GatewayAccountRefusedException
+     */
+    public function recordAgreement(PaymentGatewayAccount $account, string $currency, ?array $agreed): PaymentGatewayAccount
+    {
+        $written = DB::transaction(function () use ($account, $currency, $agreed): PaymentGatewayAccount {
+            $stored = PaymentGatewayAccount::query()->lockForUpdate()->findOrFail($account->getKey());
+
+            if (!$stored->canHoldAnAgreement()) {
+                throw $this->notInstalledYet();
+            }
+
+            if ($agreed !== null) {
+                $this->refuseWhatTheReplacedDoesNotTake(account: $stored, merchant: null, givesCredentials: false, switchesOn: true);
+                $this->companyOf(account: $stored, named: null);
+            }
+
+            $byCurrency = array_filter([$currency => $agreed] + ($stored->agreed_currencies ?? []));
+            ksort($byCurrency);
+            $stored->agreed_currencies = $byCurrency ?: null;
+            $stored->save();
+
+            return $stored;
+        });
+
+        $this->registry->flush();
+
+        return $written;
+    }
+
+    /**
      * What can be refused of a change of credentials before anybody types one: nobody types a secret for an account that will not be written. The rest
      * is judged by {@see write()}, which sees what was typed.
      *
@@ -360,10 +399,7 @@ final class GatewayAccountWriter
     private function refuseWhatHasNoAccount(string $country, string $gateway, string $environment): void
     {
         if (!$this->registry->isMigrated()) {
-            throw new GatewayAccountRefusedException(
-                message: 'The payment_gateway_accounts table is not there yet. Run the migrations first.',
-                shown: translate('the_gateway_accounts_of_the_companies_are_not_installed_yet'),
-            );
+            throw $this->notInstalledYet();
         }
 
         if (!in_array($country, StorefrontResolver::fromConfig()->countriesServed(), true)) {
@@ -386,6 +422,14 @@ final class GatewayAccountWriter
                 shown: translate('this_country_gateway_or_mode_has_no_account_of_its_own'),
             );
         }
+    }
+
+    private function notInstalledYet(): GatewayAccountRefusedException
+    {
+        return new GatewayAccountRefusedException(
+            message: 'The payment_gateway_accounts table is not there yet, or not with every column. Run the migrations first.',
+            shown: translate('the_gateway_accounts_of_the_companies_are_not_installed_yet'),
+        );
     }
 
     private function alreadyThere(PaymentGatewayAccount $account): GatewayAccountRefusedException

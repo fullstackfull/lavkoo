@@ -2,6 +2,8 @@
 
 namespace App\Services\Payments\Bnpl;
 
+use DateTimeImmutable;
+
 /**
  * Who is asking to pay later (D2-09).
  *
@@ -11,11 +13,16 @@ namespace App\Services\Payments\Bnpl;
  */
 final readonly class BnplCustomer
 {
-    /** @param string|null $email null where the customer gave the shop none */
+    /**
+     * @param string $phone in its one international spelling where a market can read it, and as the customer typed it where none can
+     * @param string|null $email null where the customer gave the shop none
+     * @param DateTimeImmutable|null $registeredSince when the account was opened, null for a guest, who has none
+     */
     public function __construct(
         public string $name,
         public string $phone,
         public ?string $email,
+        public ?DateTimeImmutable $registeredSince = null,
     ) {
     }
 }

@@ -6,6 +6,7 @@ use App\Console\Commands\Concerns\ChecksPlatformAdminCommandInput;
 use App\Services\PlatformAdmin\PlatformAdminAuditPruner;
 use App\Services\PlatformAdmin\PlatformAdminAuditVerifier;
 use App\Services\PlatformAdmin\PlatformAdminSchema;
+use App\Services\Retention\HistoricalRecords;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 
@@ -17,9 +18,9 @@ class PlatformAdminAuditPruneCommand extends Command
         {--days= : How many days of the audit trail to keep: the lines older than that, from the start of the trail, are removed. A whole number of at least 1}
         {--confirm : Remove them. Without it nothing is removed and the command says what it would remove}';
 
-    protected $description = 'The only way a line leaves the audit trail of the platform admin API: removes the oldest lines after a verification that must pass, and keeps a checkpoint so that the chain still verifies. Never scheduled';
+    protected $description = 'The only way a line leaves the audit trail of the platform admin API: removes the oldest lines, once every country has recorded how long it keeps them and a verification has passed, and keeps a checkpoint so that the chain still verifies. Never scheduled';
 
-    public function handle(PlatformAdminAuditVerifier $verifier, PlatformAdminAuditPruner $pruner, PlatformAdminSchema $schema): int
+    public function handle(PlatformAdminAuditVerifier $verifier, PlatformAdminAuditPruner $pruner, PlatformAdminSchema $schema, HistoricalRecords $records): int
     {
         if ($this->migrationsMissing(schema: $schema)) {
             return self::FAILURE;
@@ -27,6 +28,15 @@ class PlatformAdminAuditPruneCommand extends Command
 
         $days = $this->daysOption();
         if ($days === null) {
+            return self::FAILURE;
+        }
+
+        $kept = $records->daysEveryCountryKeeps(HistoricalRecords::AUDIT_TRAIL);
+        if ($kept === null || $days < $kept) {
+            $this->error($kept === null
+                ? 'Nothing was removed: the audit trail is kept without end by ' . implode(', ', $records->countriesThatKeepWithoutEnd(HistoricalRecords::AUDIT_TRAIL)) . '. How long each country keeps it is recorded in the operating rules of the panel.'
+                : "Nothing was removed: a country keeps the audit trail for {$kept} days. Give --days={$kept} or more.");
+
             return self::FAILURE;
         }
 

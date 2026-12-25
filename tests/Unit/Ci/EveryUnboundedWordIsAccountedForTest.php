@@ -69,6 +69,14 @@ class EveryUnboundedWordIsAccountedForTest extends TestCase
         'app/Http/Controllers/Admin/Accounting/OdooMappingController.php' => [
             'sales_channel' => 'the channel a posting rule applies to, kept for the remote ledger. Its sibling in the same rule set, '
                 . 'fact_kind, IS bounded over two OdooAccountMapping constants, which is what a closed vocabulary looks like here',
+            'currency' => 'the currency the same rule is narrowed to. A rule narrowed to a code no fact carries matches none of them, so the '
+                . 'general rule answers or the fact is reported as odoo_account_not_mapped and nothing is posted. The bounded twin is the '
+                . 'currency of a pay-later provider\'s terms, which decides what a customer is offered',
+        ],
+        'app/Http/Controllers/Admin/Marketplace/PurchaseOrderController.php' => [
+            'currency' => 'the currency a SUPPLIER is paid in, which may be one no shop of ours sells in, so our list is not its vocabulary. '
+                . 'A code the platform has no rate for gives no converted cost: LastPurchaseOrderCost answers null. The bounded twin is '
+                . 'the currency of a pay-later provider\'s terms',
         ],
         'app/Http/Requests/API/v1/SupportTicketRequest.php' => [
             'type' => 'a ticket\'s own category word from the customer app, branched on nowhere; the admin view shows it as '

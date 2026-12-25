@@ -95,6 +95,8 @@ class EveryColumnAddedToOurOwnTablesRollsBackTest extends TestCase
         '2027_03_11_100000_keep_a_riders_money_in_each_currency.php',
         '2027_03_12_100000_keep_the_account_of_a_replaced_merchant.php',
         '2027_03_17_103000_let_a_legal_receipt_name_the_text_that_was_shown.php',
+        '2027_03_21_100000_keep_what_a_provider_agreed_to_on_its_account.php',
+        '2027_03_22_100000_say_from_which_day_a_company_numbers_its_invoices.php',
     ];
 
     /**

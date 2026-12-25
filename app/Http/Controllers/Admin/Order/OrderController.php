@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin\Order;
 
-use App\Contracts\Repositories\AdminWalletRepositoryInterface;
 use App\Contracts\Repositories\AuthorRepositoryInterface;
 use App\Contracts\Repositories\OrderEditHistoryRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
@@ -85,6 +84,7 @@ use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Refund\CancellationRefund;
 use App\Services\Refund\CancellationRefundOutcome;
 use App\Services\Refund\WhatAnEditGivesBack;
+use App\Services\Settlement\MoneyHeldUntilDelivery;
 use App\Services\Payments\DeliveryMoneyFacts;
 use App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst;
 
@@ -118,7 +118,6 @@ class OrderController extends BaseController
         private readonly PublishingHouseRepositoryInterface              $publishingHouseRepo,
         private readonly OrderStatusHistoryRepositoryInterface           $orderStatusHistoryRepo,
         private readonly OrderTransactionRepository                      $orderTransactionRepo,
-        private readonly AdminWalletRepositoryInterface                  $adminWalletRepo,
         private readonly VendorWalletRepositoryInterface                 $vendorWalletRepo,
         private readonly WalletTransactionRepositoryInterface            $walletTransactionRepo,
         private readonly OrderEditHistoryRepositoryInterface             $orderEditHistoryRepo,
@@ -126,6 +125,7 @@ class OrderController extends BaseController
         private readonly StaffCustomerPickers                            $customerPickers,
         private readonly CancellationRefund                              $cancellationRefund,
         private readonly WhatAnEditGivesBack                             $editReturn,
+        private readonly MoneyHeldUntilDelivery                          $moneyHeld,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -333,15 +333,8 @@ class OrderController extends BaseController
                 }
             }
 
-            // NOT routed through PlatformWalletChain, and the reason is a defect this change deliberately does not fix: the figure is READ from the
-            // platform's own row (`admin_id` 1) and WRITTEN to a row keyed by `$order['seller_id']`, so a seller's order reduces nothing at all while an
-            // inhouse order reduces the platform. Naming the chain here would reduce the platform's pending amount on a seller's order for the first
-            // time, which moves a Saudi figure. Recorded in E-17.3 and left for the owner.
-            $adminWallet = $this->adminWalletRepo->getFirstWhere(params: ['admin_id' => 1]);
-            $this->adminWalletRepo->updateWhere(
-                params: ['admin_id' => $order['seller_id']],
-                data: ['pending_amount' => $adminWallet['pending_amount'] - $returnAmount]
-            );
+            // For a shop's order as for the platform's own: the money of both is held in one place, and the delivery takes out only what is left of it.
+            $this->moneyHeld->take(order: $order, amount: $returnAmount);
 
             $data = $orderEditReturnAmountService->getReturnAmountData($validated, $returnAmount);
             $data += [

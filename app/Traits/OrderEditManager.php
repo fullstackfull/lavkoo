@@ -9,15 +9,12 @@ use App\Exceptions\WalletDebitRefusedException;
 use App\Library\Payer;
 use App\Library\Payment as PaymentInfo;
 use App\Library\Receiver;
-use App\Models\AdminWallet;
 use App\Services\Identity\GuestIdentifier;
 use App\Enums\Wallet\MarketBalanceKind;
 use App\Services\Wallet\MarketBalanceReader;
-use App\Services\Marketplace\PlatformWalletChain;
 use App\Models\Cart;
 use App\Models\CartShipping;
 use App\Models\Coupon;
-use App\Models\Currency;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\OrderDetailsRewards;
@@ -38,6 +35,7 @@ use App\Services\OrderEditService;
 use App\Services\Payments\GatewayCurrencySupport;
 use App\Services\Payments\PaymentMethodsOnTheRoute;
 use App\Services\Payments\WhatAPaymentCovered;
+use App\Services\Settlement\MoneyHeldUntilDelivery;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Storefront\StorefrontCurrency;
@@ -51,7 +49,7 @@ use Modules\TaxModule\app\Traits\VatTaxManagement;
 
 trait OrderEditManager
 {
-    use VatTaxManagement, Payment, PaymentGatewayTrait;
+    use VatTaxManagement, Payment;
 
     public static function calculateTotalCouponAmount(object|array $order = [], object|array $editedOrder = [], object|array|null $coupon = null): array
     {
@@ -959,7 +957,7 @@ trait OrderEditManager
                     throw new WalletDebitRefusedException(customerId: $customer['id']);
                 }
 
-                PlatformWalletChain::ofTheOrder(order: $lockedOrder)->narrow(AdminWallet::where(['admin_id' => 1]))->increment('pending_amount', $dueAmount);
+                app(MoneyHeldUntilDelivery::class)->add(order: $lockedOrder, amount: $dueAmount);
                 OrderEditHistory::where('id', $lockedOrder->latestEditHistory?->id)->update([
                     'order_due_payment_status' => 'paid',
                     'order_due_payment_method' => 'wallet',
@@ -991,8 +989,8 @@ trait OrderEditManager
         $payerId = $customerId;
 
         /*
-         * The same refusal as the payment start and the wallet top-up (D2-V1): the due amount must not be
-         * converted into a currency the customer never chose. Answered in this method's own shape -- a
+         * The same refusal as the payment start and the wallet top-up (D2-V1): the due amount goes out in the
+         * customer's currency or the market's own, or not at all. Answered in this method's own shape -- a
          * status, a message and no link -- which both the website controller and the app controller
          * already read. `redirect_link` is spelled out rather than left out because both of them go on to
          * read that key.
@@ -1115,22 +1113,11 @@ trait OrderEditManager
 
     private function resolvePaymentAmount($amount, $paymentMethod, $request): array
     {
-        if (getWebConfig('currency_model') === 'multi_currency') {
-            // The code the refusal in payEditOrderDueByDigitalPayment() judged, so the due amount goes out
-            // in the currency that was allowed. Switched off, the same value as the expression it replaces.
-            $currencySupport = app(GatewayCurrencySupport::class);
-            $currentCurrency = $currencySupport->chargedCurrencyCode($request);
-            $chargedGateway = $currencySupport->chargedGatewayKey($request);
-            $currency_code = $currencySupport->codeToCharge(
-                gateway: $chargedGateway,
-                currency: $currentCurrency,
-                resolved: $this->getPaymentGatewayCurrencyCode($chargedGateway, $currentCurrency),
-            );
-            $convertedAmount = usdToAnotherCurrencyConverter(currencyCode: $currency_code, amount: $amount);
-            return [$convertedAmount, $currency_code];
-        }
-        $defaultCurrency = (string) Currency::find(getWebConfig('system_default_currency'))?->code;
-        return [$amount, $defaultCurrency];
+        $currencyCode = app(GatewayCurrencySupport::class)->decideForRequest($request)->chargedIn();
+
+        return getWebConfig('currency_model') === 'multi_currency'
+            ? [usdToAnotherCurrencyConverter(currencyCode: $currencyCode, amount: $amount), $currencyCode]
+            : [$amount, $currencyCode];
     }
 
 }

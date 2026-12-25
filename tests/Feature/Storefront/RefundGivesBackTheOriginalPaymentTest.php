@@ -193,6 +193,10 @@ class RefundGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
      * `reward_type = ?` with the points where it said `reward_type != ?`, because what it is compared with is the customer's points and a reward
      * in money is not one of them. With that one sign put back the digests are af2926e0 on SQLite and db43a9cb on MariaDB again.
      *
+     * The payout route writes one statement in other words since 2026-12-24, on both engines: `pay` stays 31, and the platform's earning is
+     * lowered in the database, in the row that was read, where a total worked out from that read was written over whatever another session had
+     * added in between. With that one statement put back the digests are 49331e3c on SQLite and 4849db84 on MariaDB again.
+     *
      * @var array<string, array{ask: int, ask_digest: string, pay: int, pay_digest: string}>
      */
     private const BASE = [
@@ -200,13 +204,13 @@ class RefundGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
             'ask' => 21,
             'ask_digest' => 'b0ac873ef649af6190466c68054841d9424a1ea128ead4e611a3eddb8d1279eb',
             'pay' => 31,
-            'pay_digest' => '49331e3c094c2c25383411d9c3f15718922e60ea77fd09121900d7632f691393',
+            'pay_digest' => 'd6f04c100e8c7c4bde8018373fbda13368ee9958cf92f006284ef89854e77634',
         ],
         'mysql' => [
             'ask' => 21,
             'ask_digest' => 'd1b0c8e88a686b639a9aa26721d751a39d6ce81f64e60c23ed2d63ae25ee78d1',
             'pay' => 31,
-            'pay_digest' => '4849db84dceebe85e3277923bd57a023a36de69d0d776abb2110802020d26327',
+            'pay_digest' => '3768bb6daa42fbed99d8cf3edcfa7fa13fee869bbabab1dee662a5e4cf36e3a9',
         ],
     ];
 

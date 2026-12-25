@@ -2,19 +2,20 @@
 
 namespace App\Services\Payments;
 
+use LogicException;
+
 /**
- * The answer to "can this gateway take this currency": one object, read the same way by every caller.
+ * The answer to "what is this payment charged in": a currency, or a refusal and its reason.
  *
- * `refused()` is the only question a caller asks. A decision that was never really asked -- the feature
- * is switched off, or this installation prices in one currency and converts nothing -- answers false, so
- * no caller needs a condition of its own and the switch lives in one place.
+ * Every caller asks {@see refused()} where the payment starts and {@see chargedIn()} where the amount is made, of the same answer, so none of them
+ * needs a condition of its own.
  */
 final readonly class GatewayCurrencyDecision
 {
-    /** The gateway's declared currency list does not contain the one the customer is being charged in. */
+    /** The gateway does not take the currency the customer shops in. */
     public const NOT_DECLARED = 'not_declared';
 
-    /** The gateway declares the currency, but the store has switched that currency off, so nothing can be priced in it. */
+    /** The store has switched the currency off, so nothing can be priced in it. */
     public const CURRENCY_INACTIVE = 'currency_inactive';
 
     /**
@@ -23,6 +24,7 @@ final readonly class GatewayCurrencyDecision
      */
     public const NO_CURRENCY_TO_CHARGE_IN = 'no_currency_to_charge_in';
 
+    /** @param string|null $currencyCode what the payment is charged in, or, where it is refused, the customer's own currency, which the refusal names */
     private function __construct(
         private bool $isRefused,
         public string $gateway,
@@ -44,6 +46,14 @@ final readonly class GatewayCurrencyDecision
     public function refused(): bool
     {
         return $this->isRefused;
+    }
+
+    /** The code the payment is charged in. A refused payment has none, so a caller that did not ask {@see refused()} first charges nothing. */
+    public function chargedIn(): string
+    {
+        return $this->isRefused
+            ? throw new LogicException('A payment that is refused has no currency to be charged in.')
+            : (string) $this->currencyCode;
     }
 
     /**

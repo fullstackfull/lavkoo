@@ -16,6 +16,9 @@ final readonly class BnplPurchaseLine
      * @param string $unitAmount one unit after the product's own discount, as a decimal string at the currency's own decimals
      * @param string $taxAmount the tax of the whole line, on what is left of it after its share of the basket's discounts
      * @param bool $taxIsIncluded whether that tax is already inside the unit amount, or comes on top of it
+     * @param string $reference what the shop knows the product by: its code, or its number where it has none
+     * @param string|null $category the product's category, null where it is in none
+     * @param bool $isDelivered whether it is sent to an address, or handed over as a file or a code
      */
     public function __construct(
         public string $name,
@@ -23,6 +26,9 @@ final readonly class BnplPurchaseLine
         public string $unitAmount,
         public string $taxAmount,
         public bool $taxIsIncluded,
+        public string $reference = '',
+        public ?string $category = null,
+        public bool $isDelivered = true,
     ) {
     }
 }

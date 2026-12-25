@@ -17,10 +17,12 @@ use Tests\TestCase;
  * E-13: a return amount a vendor gives back reaches the customer's wallet, or it is not taken off the order at all.
  *
  * The screen read the signed-in CUSTOMER of the request to decide who to pay. A seller's request never has one, so it always answered
- * 'offline', the wallet branch never ran and the seller's earnings were never reduced — while the amount owed was cleared and the order
- * total lowered all the same. The customer's money was erased without being paid, every time a vendor returned an amount to a wallet.
+ * 'offline' and the wallet branch never ran — while the amount owed was cleared and the order total lowered all the same. The customer's
+ * money was erased without being paid, every time a vendor returned an amount to a wallet.
  *
- * The customer is the one the ORDER names, as the admin screen has always read it. What cannot be paid is not cleared.
+ * The customer is the one the ORDER names, as the admin screen has always read it. What cannot be paid is not cleared. What is paid comes
+ * out of the money the platform holds of the order and not out of the shop's earnings, which were never given it
+ * ({@see AnEditsReturnIsTakenFromTheMoneyHeldTest} follows one to its delivery).
  */
 class VendorReturnAmountToWalletTest extends TestCase
 {
@@ -66,13 +68,14 @@ class VendorReturnAmountToWalletTest extends TestCase
         );
     }
 
-    /** @return array<string, float|string> the money the order, the customer and the seller hold */
+    /** @return array<string, float|string> the money the order, the customer, the seller and the platform hold */
     private function money(): array
     {
         return [
             'wallet' => (float) DB::table('users')->where('id', RefundFlows::CUSTOMER_ID)->value('wallet_balance'),
             'owed' => (float) DB::table('orders')->where('id', RefundFlows::ORDER_ID)->value('edit_return_amount'),
             'earning' => (float) DB::table('seller_wallets')->where('seller_id', self::SELLER)->value('total_earning'),
+            'held' => (float) DB::table('admin_wallets')->value('pending_amount'),
             'credits' => (string) DB::table('wallet_transactions')->where('transaction_type', 'return_order_amount_by_admin')->count(),
         ];
     }
@@ -80,14 +83,21 @@ class VendorReturnAmountToWalletTest extends TestCase
     public function test_the_amount_reaches_the_customers_wallet_and_leaves_the_sellers_earnings(): void
     {
         RefundFlows::seedOrderLine(orderStatus: 'confirmed', sellerId: self::SELLER, editReturnAmount: RefundFlows::RETURN_AMOUNT, sellerIs: 'seller');
-        $opening = (float) DB::table('users')->where('id', RefundFlows::CUSTOMER_ID)->value('wallet_balance');
+        RefundFlows::holdItsMoney();
+        $opening = $this->money();
 
         $this->returnTheAmount(RefundFlows::storedReturnAmount());
 
         $this->assertSame(
-            ['wallet' => $opening + RefundFlows::RETURN_AMOUNT, 'owed' => 0.0, 'earning' => 500.0 - RefundFlows::RETURN_AMOUNT, 'credits' => '1'],
+            [
+                'wallet' => $opening['wallet'] + RefundFlows::RETURN_AMOUNT,
+                'owed' => 0.0,
+                'earning' => $opening['earning'],
+                'held' => $opening['held'] - RefundFlows::RETURN_AMOUNT,
+                'credits' => '1',
+            ],
             $this->money(),
-            'the customer was paid once, the order owes nothing and the seller carried it',
+            'the customer was paid once, the order owes nothing, and it came out of what the platform holds of the order',
         );
     }
 
@@ -120,14 +130,15 @@ class VendorReturnAmountToWalletTest extends TestCase
     public function test_a_manual_return_clears_the_amount_once_and_credits_no_wallet(): void
     {
         RefundFlows::seedOrderLine(orderStatus: 'confirmed', sellerId: self::SELLER, editReturnAmount: RefundFlows::RETURN_AMOUNT, sellerIs: 'seller');
-        $opening = (float) DB::table('users')->where('id', RefundFlows::CUSTOMER_ID)->value('wallet_balance');
+        RefundFlows::holdItsMoney();
+        $opening = $this->money();
 
         $posted = RefundFlows::storedReturnAmount();
         $this->returnTheAmount($posted, method: 'manually');
         $this->returnTheAmount($posted, method: 'manually');
 
         $this->assertSame(
-            ['wallet' => $opening, 'owed' => 0.0, 'earning' => 500.0, 'credits' => '0'],
+            array_replace($opening, ['owed' => 0.0]),
             $this->money(),
             'no wallet was touched, and the amount was cleared once',
         );

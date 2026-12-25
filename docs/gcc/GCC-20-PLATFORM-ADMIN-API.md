@@ -31,7 +31,7 @@ It is a **separate principal**. It is not a seller, a seller staff member, a sel
 |---|---|---|
 | Seller owner, seller staff, seller API key | No: their tokens are never looked at here | No: no route of the seller API, and nothing a seller sends, creates a grant or a platform token |
 | Customer (Passport token or session) | No | No |
-| Admin signed in to the web panel | No: the panel session is not a credential here | Only through the sign-in of this API, and only with a grant |
+| Admin signed in to the web panel | No: the panel session is not a credential here, not even one opened with the same second factor | Only through the sign-in of this API, and only with a grant |
 | Admin with a grant | Yes, with a token from `POST /auth/login` | Already is one |
 
 How it is kept apart: its own sign-in endpoint, its own token table (`platform_admin_tokens`), its own middleware, no seller middleware, no seller table, no `Auth` guard, no
@@ -44,6 +44,9 @@ some **capabilities** (parts of the API): a viewer who is to see only the alerts
 Level 1 only reads. The only things it writes are its own session rows (sign-in, sign-out, ending a session, the time a session was last used), its sign-in challenges, the
 counters of its limits and its own audit lines. **Level 2 adds six acts of daily operations** (section 5a), each behind a capability of its own, a grant of level 2 and a second
 factor proved minutes ago. **No HTTP route can enrol, reset or weaken a second factor**: that is done only by the console commands of section 3.
+
+**The web panel can ask its highest role for the same factor** (`GCC_ADMIN_SECOND_FACTOR`, off as it ships; the owner's decisions of 2026-12-24). It is one factor with two doors: a code
+spent at one is spent at the other, the lockout counts both, and resetting it on the server ends both. The two sessions stay apart: neither opens the other.
 
 ## 2. The flag and the three states
 
@@ -150,7 +153,7 @@ GCC_PLATFORM_ADMIN_ENABLED=true                              # then clear the co
 | Lost phone, lost codes | `gcc:platform-admin:mfa:reset {admin_id}` | Removes the factor (secret and recovery codes), ends every session and every challenge of the admin. They enrol again. |
 | Look | `gcc:platform-admin:mfa:status [{admin_id}]` | For every grant (or one admin): the state of the factor, when it was activated, how many recovery codes are left, whether its secret can still be read with the current key, and how many open sessions passed the second factor and how many did not. Never a secret. |
 | Check the trail | `gcc:platform-admin:audit:verify` | Walks the whole audit trail and its chain of hashes. Exit 0 prints how many lines it read and **the hash of the newest, which is worth writing down somewhere else**; exit 1 names the first line that is broken. Read only. |
-| Cut the trail | `gcc:platform-admin:audit:prune --days=N --confirm` | The **only** way a line leaves the trail, and never scheduled. `N` is a whole number of at least 1. Removes the run of lines from the start of the trail that were all written more than N days ago (a newer line ends the run, and **the newest line is never removed**), after a verification that must pass, and keeps a checkpoint that carries the hash of the last line removed so that `audit:verify` still passes. Without `--confirm` it only says what it would remove. |
+| Cut the trail | `gcc:platform-admin:audit:prune --days=N --confirm` | The **only** way a line leaves the trail, and never scheduled. `N` is a whole number of at least 1. Removes the run of lines from the start of the trail that were all written more than N days ago (a newer line ends the run, and **the newest line is never removed**), after a verification that must pass, and keeps a checkpoint that carries the hash of the last line removed so that `audit:verify` still passes. **Refused while a country keeps the trail without end, and with an `N` shorter than the longest period a country has recorded** (the operating rules of the panel, "How long records are kept"; as shipped every country keeps it without end, so nothing can be cut). Without `--confirm` it only says what it would remove. |
 
 Each of these writes one audit line (`grant.created`, `grant.updated`, `grant.reactivated`, `grant.revoked`, `tokens.revoked`, `mfa.enrolled`, `mfa.confirmed`, `mfa.confirm_failed`, `mfa.reset`, `mfa.status`, `audit.pruned`)
 with what the grant was before and after where there is one (the level, the markets, the capabilities and the end), and, for a grant above level 1, where the owner's approval is written (`owner_approval`). **The lines of every command that changes something carry the identity of the operator**: the operating system user and the host name of
@@ -190,9 +193,9 @@ leaves them fewer markets than the grant gives (section 12).
 * **`audit:verify`** reads every line in order, and the checkpoint if there is one, recomputes each hash and compares each `prev_hash`, then compares the end of the trail with the tail. It exits 0 and prints the number of lines and the hash of the newest, or exits 1 and names the id of
   the first line that is wrong and why. **A person with write access to the database can rewrite the whole chain from some point on and recompute the hashes**: the chain is evidence against changes nobody meant to hide, and against clumsy ones; it is not proof against the
   administrator of the database. Write down the id and the hash `audit:verify` prints (or send them to where the database's administrator cannot reach), at the interval the owner decides: a later `audit:verify` that still finds that line with that hash proves the trail up to it was not rewritten.
-* **`audit:prune`** is the only way lines leave, and it is never scheduled (a test says so). It refuses to run while the trail does not verify (the evidence of a break is not to be cut away), takes the lines that are older than `--days` from the start of the trail (a newer line ends the run, and the newest line is never taken), writes a
+* **`audit:prune`** is the only way lines leave, and it is never scheduled (a test says so). It refuses to run while a country keeps the trail without end, or for longer than `--days` (`App\Services\Retention\HistoricalRecords`), and while the trail does not verify (the evidence of a break is not to be cut away), takes the lines that are older than `--days` from the start of the trail (a newer line ends the run, and the newest line is never taken), writes a
   checkpoint (the id and the hash of the last line removed, how many, when, and who ran it), removes them in the same transaction, and then writes its own line, `audit.pruned`, into the chain. After it, `audit:verify` starts from the checkpoint: the first line that is left must follow the hash it holds.
-  Without `--confirm` it removes nothing and says what it would. **How long to keep the trail is the owner's decision** (section 10); until it is made, nothing is ever removed.
+  Without `--confirm` it removes nothing and says what it would. **How long to keep the trail is recorded for each country in the operating rules of the panel** (the owner's decision 7 of 2026-12-24); a country that has recorded nothing keeps it without end, so until all of them have, nothing is ever removed.
 * **A time zone assumption.** The time a line was written is part of what is hashed, as the database gives it back. It is the same string whatever the time zone of the PHP process is, but it changes if the session time zone of the database server changes between the writing
   and the checking (a MySQL `TIMESTAMP` column is read through that zone): `audit:verify` would then report the first line as broken. Keep the server's zone fixed.
 
@@ -1322,7 +1325,7 @@ one country, `products.storefront_country` (default `SA`), and never changes it.
    catalogue. `payments_stuck` counts every checkout a shopper walked away from at the gateway's page, so its pair is the first to want a real number.
 6. **An allow-list of addresses, or a separate host,** for the API (it is a bearer API reachable from the internet like every other).
 7. **A panel screen** for an admin to see and end the sessions of an API (today: the console and the API itself).
-8. **Retention** of `platform_admin_audit_logs`: how long to keep the trail. Built: nothing removes a line by itself; `audit:prune` exists, needs `--confirm`, refuses a trail that does not verify and is never scheduled. Open: the number of days, whether the lines
+8. **Retention** of `platform_admin_audit_logs`: how long to keep the trail. Built: nothing removes a line by itself; a period for each country in the operating rules of the panel, without end until one is written there; `audit:prune` exists, needs `--confirm`, refuses while a country keeps the trail without end or for longer, refuses a trail that does not verify and is never scheduled. Open: the number of days of each country, after somebody has read its law, whether the lines
    are exported before they go, and who writes down the head hash `audit:verify` prints, how often, and where.
 9. **The alert push** is built and ships off: topics of its own, separate from marketing and seller topics (GCC-20), and a task that tells each alert once. Open: which severities are
    told, and through which push project (section 2); a transport that sends is bound for that project then. To be decided with them: a phone hears alerts only while its session is

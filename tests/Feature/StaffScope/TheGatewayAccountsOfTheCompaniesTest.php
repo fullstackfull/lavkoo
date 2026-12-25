@@ -8,9 +8,11 @@ use App\Models\PaymentGatewayAccount;
 use App\Services\Approvals\GuardedAction;
 use App\Services\Approvals\PanelChange;
 use App\Services\AuditLogger;
+use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\GatewayAccountRegistry;
 use App\Services\Payments\GatewayAccountSecrets;
 use App\Services\Staff\AdminStepUp;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\DB;
@@ -60,6 +62,9 @@ class TheGatewayAccountsOfTheCompaniesTest extends TestCase
 
     private const NEW_SECRET = 'typed-on-the-page-canary';
 
+    /** What an employee types from a provider's letter. */
+    private const CONFIRMED = ['confirmed_by' => 'The account manager at Paymob', 'confirmed_on' => '2026-11-01', 'reference' => 'LETTER-118'];
+
     private int $kuwaitiCompany;
 
     private int $saudiCompany;
@@ -77,6 +82,7 @@ class TheGatewayAccountsOfTheCompaniesTest extends TestCase
         $this->buildStaffProductTables();
         $this->runStaffScopeMigration();
         $this->installTheCompanyAndAccountTables();
+        $this->installTheCurrencies();
         AuditLogger::forget();
 
         DB::table('admin_roles')->insert(['id' => 70, 'name' => 'Third-party setup', 'module_access' => json_encode(['3rd_party_setup']), 'status' => 1]);
@@ -103,6 +109,7 @@ class TheGatewayAccountsOfTheCompaniesTest extends TestCase
     protected function tearDown(): void
     {
         $this->dropTheCompanyAndAccountTables();
+        Schema::dropIfExists('currencies');
         $this->restoreLanguageFiles();
         AuditLogger::forget();
 
@@ -350,9 +357,198 @@ class TheGatewayAccountsOfTheCompaniesTest extends TestCase
         $this->assertStringNotContainsString('my-own-password', json_encode(session()->all()));
     }
 
+    /* ------------------------------------------------------------- what the provider confirmed */
+
+    /** Decision 2 of the owner: a provider is offered by what it agreed to with this country's company, and that is kept and changed on the page. */
+    public function test_what_the_provider_confirmed_is_recorded_replaced_and_taken_off_the_account_on_the_page(): void
+    {
+        $this->assertNull($this->kuwait->agreed_currencies, 'an account starts with nothing on record');
+
+        $this->agree($this->kuwait, self::KUWAITI_STAFF, currency: 'KWD')->assertRedirect()->assertSessionHasNoErrors();
+        $this->agree($this->kuwait, self::KUWAITI_STAFF, currency: 'USD', with: ['reference' => ''])->assertRedirect()->assertSessionHasNoErrors();
+
+        $dinars = ['minimum' => null, 'maximum' => null] + self::CONFIRMED;
+        $this->assertSame(['KWD' => $dinars, 'USD' => array_replace($dinars, ['reference' => null])], $this->agreedBy($this->kuwait));
+        $page = $this->openAs(self::KUWAITI_STAFF);
+        foreach (['KWD', 'USD', self::CONFIRMED['confirmed_by'], self::CONFIRMED['confirmed_on'], self::CONFIRMED['reference']] as $shown) {
+            $this->assertStringContainsString($shown, $this->agreementsOn($page, $this->kuwait));
+        }
+
+        $this->agree($this->kuwait, self::KUWAITI_STAFF, currency: 'KWD', with: ['reference' => 'LETTER-240'])->assertRedirect();
+        $this->assertSame('LETTER-240', $this->agreedBy($this->kuwait)['KWD']['reference'], 'the new letter takes the place of the old one');
+        $this->assertCount(2, $this->agreedBy($this->kuwait));
+
+        $this->takeOffRecord($this->kuwait, self::KUWAITI_STAFF, currency: 'KWD')->assertRedirect();
+        $this->assertSame(['USD'], array_keys($this->agreedBy($this->kuwait)));
+        $this->takeOffRecord($this->kuwait, self::KUWAITI_STAFF, currency: 'USD')->assertRedirect();
+        $this->assertNull($this->kuwait->refresh()->agreed_currencies, 'and the account is what it was before anything was recorded');
+        $this->assertNull($this->saudi->refresh()->agreed_currencies, 'the account of the other country was never touched');
+    }
+
+    /** The form offers the money of the account's own country first, and then what the platform prices in. A currency that is switched off is neither. */
+    public function test_the_form_offers_the_countrys_own_currency_first_and_none_the_platform_does_not_price_in(): void
+    {
+        preg_match('#<select[^>]*id="gateway-account-agreement-' . $this->kuwait->id . '-currency".*?</select>#s', $this->openAs(self::KUWAITI_STAFF), $select);
+        preg_match_all('#<option value="([A-Z]{3})"#', $select[0] ?? '', $offered);
+
+        $this->assertSame(['KWD', 'AED', 'SAR', 'USD'], $offered[1]);
+    }
+
+    public function test_an_agreement_that_does_not_say_who_confirmed_it_and_when_is_not_recorded(): void
+    {
+        $wrongs = [
+            ['currency' => 'EGP'], ['currency' => 'XXX'], ['currency' => ''], ['currency' => ['KWD']],
+            ['confirmed_by' => ''], ['confirmed_by' => str_repeat('x', 192)],
+            ['confirmed_on' => ''], ['confirmed_on' => '01/11/2026'], ['confirmed_on' => now()->addDays(2)->toDateString()],
+            ['reference' => str_repeat('x', 192)],
+            ['status' => ''],
+        ];
+
+        foreach ($wrongs as $wrong) {
+            $this->agree($this->kuwait, self::KUWAITI_STAFF, currency: 'KWD', with: $wrong)->assertRedirect()->assertSessionHasErrors(key($wrong));
+        }
+        $this->assertNull($this->kuwait->refresh()->agreed_currencies);
+    }
+
+    /** The checkout offers no method of an ordinary gateway by the amount of the order, so a limit typed for one would be a limit that nothing keeps. */
+    public function test_an_amount_is_asked_of_a_pay_later_provider_alone_and_in_the_places_of_its_currency(): void
+    {
+        $this->agree($this->kuwait, self::KUWAITI_STAFF, currency: 'KWD', with: ['minimum_amount' => '10', 'maximum_amount' => '100'])->assertRedirect();
+        $this->assertSame([null, null], [$this->agreedBy($this->kuwait)['KWD']['minimum'], $this->agreedBy($this->kuwait)['KWD']['maximum']]);
+
+        $payLater = $this->aPayLaterAccountOf(country: 'KW');
+        $wrongs = [
+            ['minimum_amount' => ''], ['minimum_amount' => '0'], ['minimum_amount' => '-1'], ['minimum_amount' => 'ten'], ['minimum_amount' => '1e2'],
+            ['minimum_amount' => '10.0001'], ['maximum_amount' => ''], ['maximum_amount' => '9.999'], ['maximum_amount' => '10000000'],
+        ];
+        foreach ($wrongs as $wrong) {
+            $this->agree($payLater, self::KUWAITI_STAFF, currency: 'KWD', with: $wrong + ['minimum_amount' => '10', 'maximum_amount' => '100'])->assertSessionHasErrors(key($wrong));
+        }
+        $this->agree($payLater, self::KUWAITI_STAFF, currency: 'SAR', with: ['minimum_amount' => '10.005', 'maximum_amount' => '100'])->assertSessionHasErrors('minimum_amount');
+        $this->assertNull($payLater->refresh()->agreed_currencies);
+
+        $this->agree($payLater, self::KUWAITI_STAFF, currency: 'KWD', with: ['minimum_amount' => '10.005', 'maximum_amount' => '100'])->assertSessionHasNoErrors();
+        $this->agree($payLater, self::KUWAITI_STAFF, currency: 'SAR', with: ['minimum_amount' => '100', 'maximum_amount' => '100'])->assertSessionHasNoErrors();
+        $this->assertSame(
+            ['KWD' => ['10.005', '100.000'], 'SAR' => ['100.00', '100.00']],
+            array_map(static fn (array $agreed): array => [$agreed['minimum'], $agreed['maximum']], $this->agreedBy($payLater)),
+        );
+        $this->assertStringContainsString('10.005 – 100.000', $this->agreementsOn($this->openAs(self::KUWAITI_STAFF), $payLater));
+    }
+
+    public function test_an_employee_records_what_was_confirmed_for_the_account_of_their_country_and_no_other(): void
+    {
+        $misfiled = $this->anAccountFor(country: 'KW', secrets: ['secret_key' => self::SAUDI_SECRET], environment: 'live', company: $this->saudiCompany);
+
+        $this->agree($this->saudi, self::KUWAITI_STAFF, currency: 'SAR')->assertNotFound();
+        $this->takeOffRecord($this->saudi, self::KUWAITI_STAFF, currency: 'SAR')->assertNotFound();
+        $this->agree($misfiled, self::KUWAITI_STAFF, currency: 'KWD')->assertNotFound();
+        $this->agree($this->kuwait, self::CATALOG_STAFF, currency: 'KWD')->assertRedirect(route('admin.dashboard.index'));
+        $this->actAs(self::UNRESTRICTED_STAFF)->put(self::PAGE . '/999999/agreement', ['status' => 0, 'currency' => 'KWD'])->assertNotFound();
+        $this->assertSame([null, null, null], PaymentGatewayAccount::query()->pluck('agreed_currencies')->all());
+
+        $this->agree($this->saudi, self::UNRESTRICTED_STAFF, currency: 'SAR')->assertRedirect();
+        $this->assertSame(['SAR'], array_keys($this->agreedBy($this->saudi)));
+
+        $this->agree($misfiled, self::UNRESTRICTED_STAFF, currency: 'KWD')->assertRedirect();
+        $this->assertToastSays(translate('this_gateway_account_is_filed_under_the_company_of_another_country'));
+        $this->assertNull($misfiled->refresh()->agreed_currencies, 'its provider confirmed nothing for the company that would sell through it');
+        $misfiled->forceFill(['agreed_currencies' => ['KWD' => self::CONFIRMED]])->save();
+        $this->takeOffRecord($misfiled, self::UNRESTRICTED_STAFF, currency: 'KWD')->assertRedirect();
+        $this->assertNull($misfiled->refresh()->agreed_currencies, 'and taking one off is never refused');
+    }
+
+    /** Nobody has confirmed anything for the merchant that took over, so its account starts with nothing and the old one's is not carried to it. */
+    public function test_the_account_of_another_merchant_starts_with_nothing_on_record(): void
+    {
+        $this->agree($this->kuwait, self::KUWAITI_STAFF, currency: 'KWD')->assertRedirect();
+        $typed = ['secret_key' => self::NEW_SECRET, 'public_key' => 'public', 'integration_id' => '2222', 'hmac' => 'signing'];
+        $this->change($this->kuwait, self::KUWAITI_STAFF, ['secrets' => $typed, 'merchant' => 'another'])->assertRedirect();
+
+        $new = PaymentGatewayAccount::query()->where('storefront_country', 'KW')->whereKeyNot($this->kuwait->id)->sole();
+        $this->assertNull($new->agreed_currencies);
+        $this->assertSame(['KWD'], array_keys($this->agreedBy($this->kuwait)), 'what the old one took its payments under stays with it');
+
+        $page = $this->openAs(self::KUWAITI_STAFF);
+        $this->assertStringNotContainsString(self::PAGE . '/' . $this->kuwait->id . '/agreement"', $page);
+        $this->assertStringContainsString(self::PAGE . '/' . $new->id . '/agreement"', $page);
+        $this->agree($this->kuwait, self::KUWAITI_STAFF, currency: 'USD')->assertRedirect();
+        $this->assertSame(['KWD'], array_keys($this->agreedBy($this->kuwait)));
+    }
+
+    public function test_the_person_who_agrees_to_it_reads_everything_that_would_be_recorded(): void
+    {
+        $facts = $this->factsOf(['status' => 1] + $this->whatWasConfirmed(currency: 'KWD', with: ['minimum_amount' => '10', 'maximum_amount' => '100']));
+
+        $this->assertEquals(self::CONFIRMED + [
+            'currency' => 'KWD', 'minimum_amount' => '10', 'maximum_amount' => '100', 'the_provider_takes_this_currency_through_this_account' => true,
+        ], $facts);
+        $this->assertFalse($this->factsOf(['status' => 0, 'currency' => 'KWD'])['the_provider_takes_this_currency_through_this_account']);
+    }
+
+    /** Every shop there is runs this code before the migration that adds the column has. */
+    public function test_before_its_column_is_there_the_page_is_what_it_was(): void
+    {
+        Schema::table('payment_gateway_accounts', static fn (Blueprint $table) => $table->dropColumn('agreed_currencies'));
+
+        $this->assertStringNotContainsString('/agreement"', $this->openAs(self::UNRESTRICTED_STAFF));
+        foreach (['agree', 'takeOffRecord'] as $act) {
+            $this->{$act}($this->kuwait, self::KUWAITI_STAFF, currency: 'KWD')->assertRedirect();
+            $this->assertToastSays(translate('the_gateway_accounts_of_the_companies_are_not_installed_yet'));
+        }
+        $this->change($this->kuwait, self::KUWAITI_STAFF, ['label' => 'Kuwait'])->assertRedirect();
+        $this->assertSame('Kuwait', $this->kuwait->refresh()->label);
+    }
+
+    /* --------------------------------------------------------------- the account that pays later */
+
+    /** The card says what the checkout would answer, one missing thing at a time and in the order they are asked. */
+    public function test_the_card_of_a_pay_later_account_says_whether_the_method_is_offered_and_if_not_why(): void
+    {
+        config(['gcc.payments.bnpl.mode' => 'off', 'gcc.payments.bnpl.environment' => 'live']);
+        $account = $this->aPayLaterAccountOf(country: 'SA');
+        $says = fn (): array => array_keys(array_filter([
+            'offered' => translate('yes_for_orders_within_the_recorded_amounts'),
+            'off on the server' => translate('no_because_paying_later_is_switched_off_on_the_server'),
+            'the other mode' => translate('no_because_the_server_takes_pay_later_payments_in_the_other_mode'),
+            'the account is off' => translate('no_because_this_account_is_switched_off'),
+            'not on record' => translate('no_because_what_the_provider_confirmed_in_the_currency_of_this_country_is_not_on_record'),
+        ], fn (string $sentence): bool => str_contains($this->openAs(self::SAUDI_STAFF), e($sentence))));
+
+        $this->assertSame(['off on the server'], $says());
+        config(['gcc.payments.bnpl.mode' => BnplMode::PREPARED]);
+        $this->assertSame(['the other mode'], $says());
+        config(['gcc.payments.bnpl.environment' => 'test']);
+        $this->assertSame(['the account is off'], $says());
+
+        $this->switchTo($account, self::SAUDI_STAFF, on: true)->assertRedirect();
+        $this->assertSame(['not on record'], $says());
+        $amounts = ['minimum_amount' => '100', 'maximum_amount' => '5000'];
+        $this->agree($account, self::SAUDI_STAFF, currency: 'AED', with: $amounts)->assertRedirect();
+        $this->assertSame(['not on record'], $says(), 'dirhams pay for nothing in Saudi Arabia');
+        $this->agree($account, self::SAUDI_STAFF, currency: 'SAR', with: $amounts)->assertRedirect();
+        $this->assertSame(['offered'], $says());
+    }
+
+    public function test_the_card_of_a_pay_later_account_asks_for_what_that_provider_gives_and_names_the_address_it_tells(): void
+    {
+        $account = $this->aPayLaterAccountOf(country: 'SA', switchedOn: false);
+        $card = $this->cardOf($this->openAs(self::SAUDI_STAFF), $account);
+
+        preg_match_all('/id="gateway-account-' . $account->id . '-[a-z_]+" name="secrets\[([a-z_]+)\]"/', $card, $fields);
+        $this->assertSame(['secret_key', 'merchant_id', GatewayAccountSecrets::WEBHOOK_SECRET], $fields[1]);
+        $this->assertStringContainsString(route('payments.bnpl.notification', ['provider' => 'tabby']), $card);
+        $this->assertStringContainsString('<code>X-Webhook-Secret</code>', $card);
+
+        $other = $this->cardOf($this->openAs(self::SAUDI_STAFF), $this->saudi);
+        $this->assertStringContainsString(e(translate('what_the_provider_confirmed_for_this_account')), $other);
+        $this->assertStringNotContainsString(e(translate('offered_at_the_checkout_of_this_country')), $other, 'an account of any other gateway is asked no such thing');
+        $this->assertStringNotContainsString('minimum_amount', $other);
+    }
+
     /* ----------------------------------------------------------------- step-up and the trail */
 
-    /** The three writes ask the employee to prove who they are again while that is switched on, as the platform's own gateway credentials do. */
+    /** The writes ask the employee to prove who they are again while that is switched on, as the platform's own gateway credentials do. */
     public function test_every_write_asks_for_the_employees_password_while_step_up_is_on(): void
     {
         config(['gcc.staff.step_up.enabled' => true]);
@@ -360,11 +556,12 @@ class TheGatewayAccountsOfTheCompaniesTest extends TestCase
         $before = $this->storedRow($this->kuwait);
 
         $page = $this->openAs(self::KUWAITI_STAFF);
-        $this->assertSame(3, substr_count($page, 'name="' . AdminStepUp::PASSWORD_FIELD . '"'), 'each of the three forms carries the field');
+        $this->assertSame(4, substr_count($page, 'name="' . AdminStepUp::PASSWORD_FIELD . '"'), 'each of the four forms carries the field');
 
         foreach ([[], [AdminStepUp::PASSWORD_FIELD => 'not-my-password']] as $proof) {
             $this->change($this->kuwait, self::KUWAITI_STAFF, ['label' => 'x'] + $proof)->assertRedirect();
             $this->switchTo($this->kuwait, self::KUWAITI_STAFF, on: false, with: $proof)->assertRedirect();
+            $this->agree($this->kuwait, self::KUWAITI_STAFF, currency: 'KWD', with: $proof)->assertRedirect();
             $this->actAs(self::KUWAITI_STAFF)->post(self::PAGE, $proof + $this->aNewAccount(country: 'KW', environment: 'live'))->assertRedirect();
         }
         $this->assertSame($before, $this->storedRow($this->kuwait), 'without the password nothing is written');
@@ -372,6 +569,9 @@ class TheGatewayAccountsOfTheCompaniesTest extends TestCase
 
         $this->change($this->kuwait, self::KUWAITI_STAFF, ['label' => 'Kuwait', AdminStepUp::PASSWORD_FIELD => 'my-own-password'])->assertRedirect();
         $this->assertSame('Kuwait', $this->kuwait->refresh()->label);
+
+        $this->agree($this->kuwait, self::KUWAITI_STAFF, currency: 'KWD', with: [AdminStepUp::PASSWORD_FIELD => 'my-own-password'])->assertRedirect();
+        $this->assertSame(5, substr_count($this->openAs(self::KUWAITI_STAFF), 'name="' . AdminStepUp::PASSWORD_FIELD . '"'), 'and so does the one that takes a currency off');
     }
 
     public function test_every_change_leaves_a_line_that_names_the_market_and_never_the_credential(): void
@@ -379,10 +579,11 @@ class TheGatewayAccountsOfTheCompaniesTest extends TestCase
         $this->actAs(self::KUWAITI_STAFF)->post(self::PAGE, $this->aNewAccount(country: 'KW', environment: 'live'));
         $this->change($this->kuwait, self::KUWAITI_STAFF, ['label' => 'Kuwait', 'secrets' => ['secret_key' => self::NEW_SECRET]]);
         $this->switchTo($this->kuwait, self::KUWAITI_STAFF, on: false);
+        $this->agree($this->kuwait, self::KUWAITI_STAFF, currency: 'KWD');
 
         $lines = DB::table('audit_logs')->orderBy('id')->get();
         $this->assertSame(
-            ['payment.gateway_account_created', 'payment.gateway_account_updated', 'payment.gateway_account_updated'],
+            ['payment.gateway_account_created', 'payment.gateway_account_updated', 'payment.gateway_account_updated', 'payment.gateway_account_updated'],
             $lines->pluck('action')->all(),
             'one line for each act, and not two',
         );
@@ -399,6 +600,7 @@ class TheGatewayAccountsOfTheCompaniesTest extends TestCase
             $this->assertStringNotContainsString($kept, $written);
         }
         $this->assertStringContainsString('Kuwait', (string) $lines[1]->after, 'and what did change is there to read');
+        $this->assertStringContainsString(self::CONFIRMED['reference'], (string) $lines[3]->after);
     }
 
     /**
@@ -573,6 +775,84 @@ class TheGatewayAccountsOfTheCompaniesTest extends TestCase
     private function switchTo(PaymentGatewayAccount $account, int $adminId, bool $on, array $with = []): TestResponse
     {
         return $this->actAs($adminId)->put(self::PAGE . '/' . $account->id . '/status', ['status' => $on ? 1 : 0] + $with);
+    }
+
+    /**
+     * @param array<string, mixed> $with
+     *
+     * @return array<string, mixed>
+     */
+    private function whatWasConfirmed(string $currency, array $with = []): array
+    {
+        return $with + ['status' => 1, 'currency' => $currency] + self::CONFIRMED;
+    }
+
+    /** @param array<string, mixed> $with */
+    private function agree(PaymentGatewayAccount $account, int $adminId, string $currency, array $with = []): TestResponse
+    {
+        return $this->actAs($adminId)->put(self::PAGE . '/' . $account->id . '/agreement', $this->whatWasConfirmed(currency: $currency, with: $with));
+    }
+
+    private function takeOffRecord(PaymentGatewayAccount $account, int $adminId, string $currency): TestResponse
+    {
+        return $this->actAs($adminId)->put(self::PAGE . '/' . $account->id . '/agreement', ['status' => 0, 'currency' => $currency]);
+    }
+
+    /** @return array<string, array<string, ?string>> */
+    private function agreedBy(PaymentGatewayAccount $account): array
+    {
+        return $account->refresh()->agreed_currencies;
+    }
+
+    private function aPayLaterAccountOf(string $country, bool $switchedOn = false): PaymentGatewayAccount
+    {
+        return $this->anAccountFor(
+            country: $country,
+            secrets: ['secret_key' => 'sk', 'merchant_id' => 'shop', 'webhook_secret' => 'tells-us'],
+            gateway: 'tabby',
+            active: $switchedOn,
+            company: $country === 'SA' ? $this->saudiCompany : $this->kuwaitiCompany,
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $typed
+     *
+     * @return array<string, mixed> what the person who decides reads of it
+     */
+    private function factsOf(array $typed): array
+    {
+        $request = Request::create(self::PAGE . "/{$this->kuwait->id}/agreement", 'PUT', $typed);
+        $request->setRouteResolver(static fn (): RoutingRoute => Route::getRoutes()->match($request));
+
+        return app(PanelChange::class)->of(request: $request, action: GuardedAction::CredentialChange)->facts['shown'];
+    }
+
+    /** Everything the page draws of one account, from its first form to the first of the next one. */
+    private function cardOf(string $page, PaymentGatewayAccount $account): string
+    {
+        preg_match('#' . preg_quote(self::PAGE, '#') . '/' . $account->id . '".*?(?=' . preg_quote(self::PAGE, '#') . '/\d+"|\z)#s', $page, $card);
+
+        return $card[0] ?? '';
+    }
+
+    private function agreementsOn(string $page, PaymentGatewayAccount $account): string
+    {
+        return (string) strstr($this->cardOf($page, $account), e(translate('what_the_provider_confirmed_for_this_account')));
+    }
+
+    private function installTheCurrencies(): void
+    {
+        Schema::dropIfExists('currencies');
+        Schema::create('currencies', static function (Blueprint $table): void {
+            $table->id();
+            $table->string('code', 8);
+            $table->boolean('status')->default(true);
+        });
+
+        foreach (['USD' => true, 'SAR' => true, 'EGP' => false, 'AED' => true] as $code => $isActive) {
+            DB::table('currencies')->insert(['code' => $code, 'status' => $isActive]);
+        }
     }
 
     /** @return list<int> the accounts the page has a form for, in the order it shows them */

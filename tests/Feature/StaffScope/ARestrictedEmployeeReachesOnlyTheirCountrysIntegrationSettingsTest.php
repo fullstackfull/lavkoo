@@ -393,6 +393,7 @@ class ARestrictedEmployeeReachesOnlyTheirCountrysIntegrationSettingsTest extends
             'GatewayAccountController@store' => ['POST', route('admin.third-party.payment-method.accounts.store'), ['country' => $owner, 'gateway' => self::PAYMOB, 'environment' => 'live']],
             'GatewayAccountController@update' => ['PUT', route('admin.third-party.payment-method.accounts.update', $rows['gateway']), ['label' => 'Renamed']],
             'GatewayAccountController@updateStatus' => ['PUT', route('admin.third-party.payment-method.accounts.status', $rows['gateway']), ['status' => 0]],
+            'GatewayAccountController@updateAgreement' => ['PUT', route('admin.third-party.payment-method.accounts.agreement', $rows['gateway']), ['status' => 0, 'currency' => 'USD']],
         ] : [];
 
         $actions = $gateway + [

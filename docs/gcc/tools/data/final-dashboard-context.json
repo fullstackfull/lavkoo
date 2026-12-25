@@ -1,48 +1,63 @@
 {
     "as_of": "2026-12-24",
-    "read_at": "2026-12-24T11:50Z",
+    "read_at": "2026-12-24T21:50Z",
     "repositories": [
         {
             "name": "fullstackfull/lavkoo",
             "role": "backend, admin, website, the planning documents",
-            "main": "1684e835",
-            "main_merged": "round 23, pull request 232, 2026-12-16T23:17:58Z",
-            "working_branch": "claude/r28-proved-by-ci-2",
-            "working_head": "the top of the stack",
-            "open_pull_requests": 30,
-            "ci": "Pull requests 233 to 262 stand one on the other, and each one's base is the one below it. 234 to 237 have finished: every test job is green but the MariaDB strict-mode job of 234, which failed once, and the deployment overlay is red on every pull request by design. The run of 261 at `c71e4d6d`, which holds every part below it, was read job by job; one job met a deadlock on MySQL 8, corrected since in part 251 and in every part above it. The runs of 239 to 260 were stopped to let 261 go first and are started again a few at a time. Which job proves which criterion is in the tracker, never here."
+            "main": "13699359",
+            "main_merged": "the thirty pull requests 233 to 262, merged on the owner's word of 2026-12-24",
+            "working_branch": "claude/r29-owner-closure",
+            "working_head": "the head of the closing pull request",
+            "open_pull_requests": "the closing one, and none once it is in `main`",
+            "ci": "The run of `main` at `13699359` is green: 70 jobs passed and 9 were skipped by their own condition (51609508166). The closing pull request, [263](https://github.com/fullstackfull/lavkoo/pull/263), carries what the owner decided on 2026-12-24; every test of its run is green on all three engines (51656321208, head `bd4e4ce4`), and the two jobs that are red there speak of a deployment and test nothing. What was corrected after that head, the books of an edited order first of all, is read by the run of its last head."
         },
         {
             "name": "fullstackfull/lavkooapp",
             "role": "customer Flutter app",
-            "main": "03a0a429",
-            "main_merged": "a direct push of 2026-12-23 by the account that keeps the app; it merges with the working branch without a conflict",
+            "main": "886253ad",
+            "main_merged": "pull request 36, merged on the owner's word of 2026-12-24",
             "working_branch": "claude/adoring-davinci-xtmecg",
-            "working_head": "d30337a1",
-            "open_pull_requests": 1,
-            "ci": "Pull request 36. Every job is green on this head. The app was also walked from its start to a paid order on an emulated Android phone, against a served world."
+            "working_head": "the head of the closing pull request",
+            "open_pull_requests": "the closing one, and none once it is in `main`",
+            "ci": "The run of `main` at `886253ad` is green (51609769133), and so is that of the closing pull request, [37](https://github.com/fullstackfull/lavkooapp/pull/37) (51656326528). The app was also walked from its start to a paid order on an emulated Android phone, against a served world."
         },
         {
             "name": "fullstackfull/lavkooappseller",
             "role": "seller Flutter app, and GCC-20 super admin",
-            "main": "60b3efb4",
-            "main_merged": "the app-version fix, merged on the owner's approval of 2026-12-18 as a true merge commit of f6c402b5 and fa520736; pubspec 2.0.1+4 -> 16.2.2+7",
+            "main": "3432d5d1",
+            "main_merged": "pull request 30, merged on the owner's word of 2026-12-24",
             "working_branch": "claude/adoring-davinci-xtmecg",
-            "working_head": "ab6e6e78",
-            "open_pull_requests": 1,
-            "ci": "Pull request 30. Every job is green on this head. The app was also walked from its login to a sale at the till on an emulated Android phone, against a served world."
+            "working_head": "the head of the closing pull request",
+            "open_pull_requests": "the closing one, and none once it is in `main`",
+            "ci": "The run of `main` at `3432d5d1` is green (51609802087), and so is that of the closing pull request, [31](https://github.com/fullstackfull/lavkooappseller/pull/31) (51656329379). The app was also walked from its login to a sale at the till on an emulated Android phone, against a served world."
         }
     ],
     "next_actions": [
-        "Read each finished CI run of the open pull requests job by job, and raise the criteria whose test passed on a named head. That is all that list B waits for.",
-        "Repair what a run finds, on the branch it finds it in.",
-        "The owner reviews and merges pull request 233 first, then the others in their order. Nothing here is merged, deployed or switched on without that."
+        "The three closing pull requests go into `main` as soon as their last run holds no failed test, on the owner's word of 2026-12-24 ([`DECISIONS.md`](DECISIONS.md)). Whoever reads this page on `main` finds them there: it reached `main` with them. A merge into `main` deploys nothing.",
+        "Then the launch, which is the owner's to begin: the acts of section 7, in the order of [`GO_NO_GO_TODAY.md`](GO_NO_GO_TODAY.md)."
+    ],
+    "owner_decisions_settled": [
+        "Each legal company numbers its own invoices, beside the number of the order; the invoices of the past are not renumbered (decision 1).",
+        "A customer may pay later through Tabby or Tamara, for each country and each company by itself; the amount, the currency and the confirmation are checked before the order, and nothing is captured, cancelled or refunded twice (decisions 2 to 4).",
+        "A payment is taken in the customer's currency or in the market's, never by a conversion to the dollar (decision 5).",
+        "The legal pages of today are version 1, each country has versions of its own, and no legal approval is claimed (decision 6).",
+        "Each country sets how long each kind of record is kept, and nothing is removed by itself for now (decision 7).",
+        "The platform administrator has levels 1 and 2, and level 3 stays shut (decision 8).",
+        "No branch protection and no change of the settings or the privacy of a repository for now (decision 11).",
+        "No key and no credential is changed for now, and the risks this leaves are written down as open (decisions 12 and 13).",
+        "The six countries are equal. Saudi Arabia is the first default market and not a compulsory main one: the panel moves it to any country that is ready to sell, and no record changes owner.",
+        "The merges, the approvals and the old audit branch are on record (decisions 9, 10, 14 and 15)."
+    ],
+    "acts_outside_the_code": [
+        "**Contracts and accounts:** each company's agreement with Tabby and Tamara and with the gateway of its country, the test accounts, and one real trial payment, capture and refund through each before a customer sees it.",
+        "**Reviews by people:** a lawyer of each country for the legal pages and the invoice, an accountant for the taxes and the settlements, a native reader of Arabic, and a security reviewer who is given the restricted annex.",
+        "**Servers:** a staging server; a copy of the live database's structure without its data; the read-only checks of `SERVER_PREFLIGHT.md`; the migrations; and the two key files to be removed by hand from a server that still has them.",
+        "**The live shop:** recording version 1 of the Saudi legal pages, giving each account its identity, naming each employee's countries, and switching on, one at a time, what ships off.",
+        "**The apps:** signed builds, the stores, the minimum version the seller app is asked for, and a walk on real phones.",
+        "**Opening a country**, which the owner does in the panel when that country is ready to sell."
     ],
     "owner_decisions_pending": [
-        "**The form of the invoice number and the moment it is given** (`d:77`): company, year and number, or one unbroken number; at payment, when the invoice is sent, or when it is first opened. Recommended: one unbroken number for each company, given at payment, once a tax adviser of each country agrees. Built and off.",
-        "**Pay later: which provider, in which countries, under which company** (`d:466`, `d:467`, `d:468`). Recommended: one provider in Saudi Arabia first. Everything that needs no provider is built and off.",
-        "**Whether the command that keeps the first version of the Saudi legal pages may run on the authorised copy** (`i:455`), with the language, the date, the author and the approver of each page.",
-        "**Whether the old audit branch is moved up to `main` once pull request 233 is merged** (`m:1389`), without a forced push.",
-        "Optional: a written confirmation of what the merges of 2026-11-23 and pull request 232 rested on (`m:1387`)."
+        "Whether the lines of the three `CLAUDE.md` files that still say \"discovery only\" are corrected (`m:1389`). A session does not change its own instructions; the change is ready."
     ]
 }

@@ -65,11 +65,11 @@ final class StorefrontSitemap
      */
     public function countries(): array
     {
-        $defaultCountry = StorefrontResolver::fromConfig()->defaultCountry();
+        $landingStorefront = StorefrontResolver::fromConfig()->landingStorefront();
 
         return array_values(array_filter(
             $this->seo->indexableCountries(),
-            static fn (string $country): bool => $country !== $defaultCountry,
+            static fn (string $country): bool => $country !== $landingStorefront,
         ));
     }
 
@@ -117,7 +117,7 @@ final class StorefrontSitemap
      */
     public function defaultStorefrontSlugs(): array
     {
-        return $this->productsOf(country: StorefrontResolver::fromConfig()->defaultCountry())
+        return $this->productsOf(country: StorefrontResolver::fromConfig()->landingStorefront())
             ->pluck('slug')
             ->filter()
             ->map(strval(...))

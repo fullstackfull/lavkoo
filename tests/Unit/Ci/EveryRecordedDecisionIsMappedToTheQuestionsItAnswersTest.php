@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Ci;
 
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /**
@@ -55,10 +56,11 @@ class EveryRecordedDecisionIsMappedToTheQuestionsItAnswersTest extends TestCase
         'Owner decisions, 2026-11-22' => '/^### /',
         '2026-12-19 — Owner decision: the five of the closure report' => '/^\| \*\*\d+\*\* \|/',
         '2026-12-20 — The owner DELEGATED list C' => '/^### /',
+        '2026-12-24 — Owner decision: the fifteen that close the development' => '/^(?:### |\| \d+ \| )/',
     ];
 
     /** How a decision says of itself that it changes nothing until somebody turns it on. */
-    private const SHIPS_SWITCHED_OFF = 'What changes in behaviour: nothing, as this ships.';
+    private const SHIPS_SWITCHED_OFF = ['What changes in behaviour: nothing, as this ships.', 'What changes. As it ships, nothing'];
 
     /** The line that authorises reading and documenting, of copies that exist already, and nothing else. */
     private const AUTHORISES_ONLY_READING = '**Authorized only:** `P0-A` + `P0-C` + `P0-E` **for read-only inspection and documentation using '
@@ -179,7 +181,7 @@ class EveryRecordedDecisionIsMappedToTheQuestionsItAnswersTest extends TestCase
 
     public function test_an_answer_whose_rule_ships_switched_off_says_so(): void
     {
-        $says = static fn (string $line): bool => str_starts_with($line, self::SHIPS_SWITCHED_OFF);
+        $says = static fn (string $line): bool => Str::startsWith($line, self::SHIPS_SWITCHED_OFF);
         $switchedOff = array_column(array_filter(
             $this->approvedDecisions(),
             static fn (array $decision): bool => array_filter($decision, $says) !== [],
@@ -190,9 +192,10 @@ class EveryRecordedDecisionIsMappedToTheQuestionsItAnswersTest extends TestCase
             foreach (array_filter($answer['records'], 'is_string') as $record) {
                 if (array_filter($switchedOff, fn (string $decision): bool => str_starts_with($decision, $this->asQuoted($record))) !== []) {
                     $asked[] = $id;
+                    // A question that is answered whole has nothing left to ask, so there the answer itself says it.
                     $this->assertStringContainsString(
                         'switched off',
-                        (string) ($answer['what_is_still_open'] ?? ''),
+                        (string) ($answer['what_is_still_open'] ?? $answer['what_is_answered']),
                         "\"{$id}\" is answered by \"{$record}\", which changes nothing as it ships, and the answer does not say that turning it on "
                         . 'is still open. The owner would read the rule as what the platform does today.',
                     );

@@ -33,27 +33,30 @@ class TheCheckoutChoosesTheCurrencyThePaymeraTerminalTakesTest extends PaymentCu
         Http::fake(['*/api/create-payment' => Http::response(['ErrorCode' => 0, 'Data' => ['url' => self::PAGE, 'paymentId' => 'PM-1']])]);
     }
 
-    /** @return array<string, array{?string, string, string}> what is recorded, what the shopper browses in, and the currency of the payment */
+    /** @return array<string, array{?string, string, string, string}> what is recorded, the shopper's currency, the store's own, and the payment's */
     public static function terminals(): array
     {
         return [
-            'a pound terminal, a riyal shopper' => ['SYP', 'SAR', 'SYP'],
-            'a pound terminal, a dollar shopper' => ['SYP', 'USD', 'SYP'],
-            'a pound terminal, a pound shopper' => ['SYP', 'SYP', 'SYP'],
-            'a dollar terminal, a riyal shopper' => ['USD', 'SAR', 'USD'],
-            'a dollar terminal, a pound shopper' => ['USD', 'SYP', 'USD'],
-            'a record written in small letters' => [' syp ', 'SAR', 'SYP'],
-            'nothing recorded, a pound shopper' => [null, 'SYP', 'SYP'],
-            'nothing recorded, a dollar shopper' => [null, 'USD', 'USD'],
-            'nothing recorded, a riyal shopper' => [null, 'SAR', 'USD'],
-            'an empty record, a riyal shopper' => ['', 'SAR', 'USD'],
+            'a pound terminal, a riyal shopper in a store of pounds' => ['SYP', 'SAR', 'SYP', 'SYP'],
+            'a pound terminal, a dollar shopper in a store of pounds' => ['SYP', 'USD', 'SYP', 'SYP'],
+            'a pound terminal, a pound shopper in a store of riyals' => ['SYP', 'SYP', 'SAR', 'SYP'],
+            'a dollar terminal, a riyal shopper in a store of dollars' => ['USD', 'SAR', 'USD', 'USD'],
+            'a dollar terminal, a dollar shopper in a store of riyals' => ['USD', 'USD', 'SAR', 'USD'],
+            'a record written in small letters' => [' syp ', 'SAR', 'SYP', 'SYP'],
+            'nothing recorded, a pound shopper' => [null, 'SYP', 'SAR', 'SYP'],
+            'nothing recorded, a dollar shopper' => [null, 'USD', 'SAR', 'USD'],
+            'an empty record, a riyal shopper in a store of dollars' => ['', 'SAR', 'USD', 'USD'],
         ];
     }
 
     #[DataProvider('terminals')]
-    public function test_a_checkout_is_stored_in_a_currency_the_terminal_takes_and_goes_on_to_paymera(?string $recorded, string $browsing, string $stored): void
-    {
-        $this->aStoreThatPricesInPoundsToo();
+    public function test_a_checkout_is_stored_in_a_currency_the_terminal_takes_and_goes_on_to_paymera(
+        ?string $recorded,
+        string $browsing,
+        string $ofTheStore,
+        string $stored,
+    ): void {
+        $this->aStoreThatPricesInPoundsToo(ofItsOwn: $ofTheStore);
         $this->theTerminalTakes($recorded);
 
         $this->startsAPayment('checkout', $browsing);
@@ -61,6 +64,20 @@ class TheCheckoutChoosesTheCurrencyThePaymeraTerminalTakesTest extends PaymentCu
         $this->assertSame(['currency' => $stored, 'amount' => ['USD' => 100.0, 'SYP' => 1300000.0][$stored]], $this->theCharge());
         $this->get('/payment/paymera/pay?payment_id=' . DB::table('payment_requests')->value('id'))->assertRedirect(self::PAGE);
         Http::assertSentCount(1);
+    }
+
+    /** A terminal that takes neither the shopper's currency nor the store's own takes no payment, and Paymera is not asked for one. */
+    public function test_a_terminal_that_takes_neither_currency_takes_no_payment(): void
+    {
+        $this->aStoreThatPricesInPoundsToo();
+
+        foreach (['SYP', 'USD', null] as $recorded) {
+            $this->theTerminalTakes($recorded);
+            $this->startsAPayment('checkout', 'SAR')->assertStatus(403);
+        }
+
+        $this->assertSame(0, $this->paymentRequests());
+        Http::assertNothingSent();
     }
 
     /** @return array<string, array{string}> */
@@ -72,7 +89,7 @@ class TheCheckoutChoosesTheCurrencyThePaymeraTerminalTakesTest extends PaymentCu
     #[DataProvider('theOtherStarts')]
     public function test_the_other_payments_are_stored_in_the_currency_of_the_terminal_too(string $start): void
     {
-        $this->aStoreThatPricesInPoundsToo();
+        $this->aStoreThatPricesInPoundsToo(ofItsOwn: 'SYP');
         $this->walletTopUpIsOpen();
         $this->theTerminalTakes('SYP');
 
@@ -123,12 +140,13 @@ class TheCheckoutChoosesTheCurrencyThePaymeraTerminalTakesTest extends PaymentCu
         $this->assertSame([$typed, $isOn], [json_decode($row->test_values, true)['terminal_currency'] ?? '', (int) $row->is_active]);
     }
 
-    private function aStoreThatPricesInPoundsToo(bool $isActive = true): void
+    private function aStoreThatPricesInPoundsToo(bool $isActive = true, string $ofItsOwn = 'SAR'): void
     {
         $this->aMultiCurrencyStore();
         DB::table('currencies')->insert([
             'id' => 5, 'name' => 'Syrian Pound', 'code' => 'SYP', 'symbol' => 'SYP', 'exchange_rate' => 13000, 'status' => $isActive ? 1 : 0,
         ]);
+        $this->setSetting('system_default_currency', DB::table('currencies')->where('code', $ofItsOwn)->value('id'));
     }
 
     private function theTerminalTakes(?string $currency): void

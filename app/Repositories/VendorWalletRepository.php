@@ -29,6 +29,11 @@ class VendorWalletRepository implements VendorWalletRepositoryInterface
         return $this->vendorWallet->where($params)->lockForUpdate()->first();
     }
 
+    public function takeFromTheEarningsOf(int|string $sellerId, string|float $amount): void
+    {
+        $this->vendorWallet->where('seller_id', $sellerId)->firstOrFail()->decrement('total_earning', $amount);
+    }
+
     public function getList(array $orderBy = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
     {
         $query = $this->vendorWallet->with($relations)

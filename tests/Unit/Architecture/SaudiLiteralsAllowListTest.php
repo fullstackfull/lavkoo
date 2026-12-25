@@ -188,6 +188,9 @@ class SaudiLiteralsAllowListTest extends TestCase
         'app/Services/Payments/GatewayCapabilityRegistry.php' => [
             'SA' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'E-07/E-08 (gateway capabilities per market)', 'why' => 'one row of MARKETS, beside AE, KW, QA, BH and OM: the six the registry answers a gateway question for'],
         ],
+        'app/Services/Payments/Bnpl/Providers/TabbyProvider.php' => [
+            'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'D2-09 (paying later)', 'why' => 'the provider answers at an address of its own for the merchants of the Kingdom, and at one other for the merchants of every other market'],
+        ],
         'app/Console/Commands/StorefrontSaudiLegalBaselineCommand.php' => [
             'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'M3-01 (the Saudi legal baseline)', 'why' => 'COUNTRY: the market this command exists for -- it writes the pages the Kingdom already requires as the baseline, and the other five markets each need their own documents before they open'],
         ],

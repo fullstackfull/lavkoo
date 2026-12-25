@@ -54,11 +54,12 @@ use Tests\TestCase;
  *
  * ## The declared departures
  *
- * Ten lines of main are not served here, and every one is deliberate; they are in DECLARED_DEPARTURES
+ * Eleven lines of main are not served here, and every one is deliberate; they are in DECLARED_DEPARTURES
  * with the reason. Nine of them could never be served at all -- a module scaffold's resource routes and
  * one blog POST, each naming a method or a view nobody wrote, so every request to one of them answered
  * 500 ({@see \Tests\Unit\Architecture\EveryRouteCanBeServedTest}). The tenth is still served at its
- * own address and under its own name, by POST: it writes a private key, and a write is not a link.
+ * own address and under its own name, by POST: it writes a private key, and a write is not a link. The
+ * eleventh read an invoice off the shop's own terminal for whoever asked, and no page of ours ever did.
  * The test still fails for any other one, which is the point: nothing may quietly stop being served.
  *
  * A route added or removed outside those lists fails this test, and the right answer is then to decide
@@ -163,6 +164,7 @@ class SaudiRouteSurfaceTest extends TestCase
         'POST admin/third-party/payment-method/accounts | admin.third-party.payment-method.accounts.store',
         'PUT admin/third-party/payment-method/accounts/{account} | admin.third-party.payment-method.accounts.update',
         'PUT admin/third-party/payment-method/accounts/{account}/status | admin.third-party.payment-method.accounts.status',
+        'PUT admin/third-party/payment-method/accounts/{account}/agreement | admin.third-party.payment-method.accounts.agreement',
         // i:357, the coupon a campaign names in each market. Both are a 404 while the setting is off, as it ships.
         'GET admin/commerce/campaigns/{id}/coupons | admin.commerce.campaigns.coupons.index',
         'POST admin/commerce/campaigns/{id}/coupons | admin.commerce.campaigns.coupons.update',
@@ -171,7 +173,7 @@ class SaudiRouteSurfaceTest extends TestCase
     ];
 
     /**
-     * The ten lines of main that this branch does not serve, and why each one is allowed to go. Everything else main serves is still
+     * The eleven lines of main that this branch does not serve, and why each one is allowed to go. Everything else main serves is still
      * served, which is what test_no_route_of_the_saudi_platform_has_disappeared asks.
      *
      * Not one of the first nine could ever be served: each names a controller method or a Blade view nobody wrote, so every request any of
@@ -205,6 +207,10 @@ class SaudiRouteSurfaceTest extends TestCase
         // the panel, and it is sent by the form of its button: a write that answers a GET can be made by a link somebody else wrote.
         'GET admin/third-party/payment-method/mtn-cash/import-original-keys | admin.third-party.payment-method.mtn-cash.import-original-keys'
             => 'moved to POST, at the same address and under the same name',
+
+        // It put a question about an MTN Cash invoice to the shop's own terminal for whoever opened it, and gave them the answer. No screen and no
+        // script of the shop names it: the server asks by itself, for the payment it settles.
+        'GET payment/mtn-cash/check-invoice | mtn-cash.check-invoice' => 'removed: a public reading of the shop\'s terminal, called by nothing',
     ];
 
     /** @return list<string> one line per route of this tree, as the fixture spells them */

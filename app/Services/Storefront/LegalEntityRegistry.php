@@ -179,7 +179,7 @@ final class LegalEntityRegistry
      * One row for each configured storefront, whatever the switch says: what the registry holds for the country it stands in. Read by the report command
      * before the switch is turned on.
      *
-     * @return list<array{country: string, storefront_active: bool, is_default: bool, status: string, legal_name: ?string, tax_registration_number: ?string}>
+     * @return list<array{country: string, storefront_active: bool, is_default: bool, status: string, legal_name: ?string, tax_registration_number: ?string, invoices_numbered_from: ?string}>
      */
     public function report(): array
     {
@@ -197,6 +197,7 @@ final class LegalEntityRegistry
                 'status' => $entity === null ? 'missing' : ($entity->status ? 'active' : 'inactive'),
                 'legal_name' => $entity?->legal_name,
                 'tax_registration_number' => $entity?->tax_registration_number,
+                'invoices_numbered_from' => $entity?->invoices_numbered_from?->toDateString(),
             ];
         }
 

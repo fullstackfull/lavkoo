@@ -37,7 +37,7 @@ final class StorefrontListing
     {
         return [
             'enabled' => $this->resolver->isEnabled(),
-            'default_country' => $this->resolver->defaultCountry(),
+            'default_country' => $this->resolver->landingStorefront(),
             'storefronts' => $this->resolver->isEnabled() ? $this->withSellability() : $this->resolver->activeStorefronts(),
         ];
     }
@@ -97,7 +97,7 @@ final class StorefrontListing
             'stop_mode' => $status['mode'],
             'stop_message' => $status['message'] ?? translate($status['mode'] === StorefrontLifecycle::MAINTENANCE ? 'storefront_is_in_maintenance' : 'storefront_not_open_for_checkout_yet'),
             'stop_until' => $status['until'],
-            'redirect_to' => $status['mode'] === StorefrontLifecycle::REDIRECT ? $this->resolver->defaultCountry() : null,
+            'redirect_to' => $status['mode'] === StorefrontLifecycle::REDIRECT ? $this->resolver->landingStorefront() : null,
         ];
     }
 }

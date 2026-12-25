@@ -3,9 +3,11 @@
 namespace Tests\Feature\Refund;
 
 use App\Services\RefundStatusService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use PDO;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Loyalty\LoyaltyTables;
 use Tests\Support\Refund\RefundFlows;
 use Tests\Support\RestoresLanguageFiles;
@@ -63,6 +65,29 @@ class RefundSequentialGuardCharacterizationTest extends TestCase
         $this->assertSame(1, DB::table('loyalty_point_transactions')->where('transaction_type', 'refund_order')->count());
         $this->assertSame(RefundFlows::OPENING_POINTS - RefundFlows::LINE_REWARD_POINTS, LoyaltyTables::loyaltyPointsOf(RefundFlows::CUSTOMER_ID));
         $this->assertSame(1, DB::table('refund_transactions')->count());
+    }
+
+    /** @return iterable<string, array{0: string, 1: string}> who sold the goods, and the wallets what is given back is taken from */
+    public static function whoeverPaysForARefund(): iterable
+    {
+        yield 'the platform' => ['admin', 'admin_wallets'];
+        yield 'a shop' => ['seller', 'seller_wallets'];
+    }
+
+    /** What the customer gets back leaves the earnings of whoever sold: while there is no wallet to take it from, nothing is given back. */
+    #[DataProvider('whoeverPaysForARefund')]
+    public function test_a_refund_that_can_be_taken_from_no_wallet_is_not_paid(string $soldBy, string $wallets): void
+    {
+        RefundFlows::seedOrderLine(orderStatus: 'delivered', sellerId: 1, sellerIs: $soldBy);
+        RefundFlows::seedRefundRequest();
+        DB::table($wallets)->delete();
+
+        $this->assertThrows(static fn () => RefundFlows::markRefunded(), ModelNotFoundException::class);
+
+        $this->assertSame('approved', DB::table('refund_requests')->value('status'));
+        $this->assertSame([0, 0], [DB::table('wallet_transactions')->count(), DB::table('refund_transactions')->count()]);
+        $this->assertSame(0.0, WalletTables::walletBalance(RefundFlows::CUSTOMER_ID));
+        $this->assertSame(RefundFlows::OPENING_POINTS, LoyaltyTables::loyaltyPointsOf(RefundFlows::CUSTOMER_ID));
     }
 
     /**

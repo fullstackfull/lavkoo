@@ -3,7 +3,6 @@
 namespace Tests\Feature\Payments;
 
 use App\Services\Payments\CheckoutCurrency;
-use App\Traits\PaymentGatewayTrait;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\BuildsFulfillmentSchema;
@@ -16,8 +15,8 @@ use Tests\TestCase;
  * `orders.bring_change_amount_currency` is printed beside the amount on the admin order screen, so it
  * is what an operator reads as the currency the courier collects. It had four writers from four
  * sources, and one of them asked a GATEWAY CAPABILITY MAP what currency a cash payment is in.
- * `cash_on_delivery` has no entry in that map, so the lookup matched nothing and fell through to the
- * map's last line, `return 'USD'`.
+ * `cash_on_delivery` has no entry in that map, so the lookup matched nothing and every such order was
+ * labelled in dollars, whatever the customer shopped in.
  */
 class TheOrderCurrencyIsNeverUsdByAccidentTest extends TestCase
 {
@@ -50,28 +49,6 @@ class TheOrderCurrencyIsNeverUsdByAccidentTest extends TestCase
     {
         DB::table('business_settings')->updateOrInsert(['type' => 'currency_model'], ['value' => $model, 'updated_at' => now()]);
         Cache::flush();
-    }
-
-    /** The gateway capability map, as the old writer consulted it. */
-    private function gatewayMapAnswerFor(string $method, ?string $shoppingIn): string
-    {
-        return (new class { use PaymentGatewayTrait; })->getPaymentGatewayCurrencyCode($method, $shoppingIn);
-    }
-
-    public function test_the_defect_it_replaces_measured_rather_than_described(): void
-    {
-        // Still true of the gateway map, which is the point: cash is not a gateway, so asking the map
-        // about it can only ever reach the map's last line. Every currency below is active.
-        foreach ([null, 'SAR', 'KWD', 'BHD'] as $shoppingIn) {
-            $this->assertSame(
-                'USD',
-                $this->gatewayMapAnswerFor('cash_on_delivery', $shoppingIn),
-                'the gateway capability map no longer answers USD for cash, so this characterisation wants rewriting'
-            );
-        }
-
-        // And USD is not even an active currency here, so the answer was not merely surprising.
-        $this->assertNull(DB::table('currencies')->where('code', 'USD')->value('id'));
     }
 
     public function test_a_cash_order_is_recorded_in_the_currency_the_customer_is_shopping_in(): void

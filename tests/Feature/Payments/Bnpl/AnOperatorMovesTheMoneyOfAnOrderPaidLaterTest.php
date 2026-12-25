@@ -271,7 +271,7 @@ class AnOperatorMovesTheMoneyOfAnOrderPaidLaterTest extends ApiAddressTestCase
     /** No adapter on the day: the operator is told that, and nothing is written that would hold the amount. */
     public function test_without_an_adapter_nothing_is_asked_and_nothing_is_held(): void
     {
-        app()->offsetUnset('bnpl.provider.tabby');
+        $this->nothingSpeaksToTheProvider();
 
         $this->ask('capture', ['amount' => '5.000']);
 

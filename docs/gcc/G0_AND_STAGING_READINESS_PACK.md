@@ -18,12 +18,12 @@ work) — so the two documents can be read against each other.
 | # | item | verdict | where it lives | what it waits for |
 |---|---|---|---|---|
 | 1 | CI for all three repositories | **PARTLY MET** | this repo: the full matrix, SQLite under PHP 8.2/8.3 and every group on MySQL 8 + MariaDB 11.4.2. Both Flutter repos carry `ci.yml` on `main`, and the leak guard in it | the scan reads what a change adds: the history of this repository has not been swept, and the histories of the two apps, scanned once on 2026-11-25, still hold nine findings; see C2 |
-| 2 | Security tests | **PARTLY MET** | `tests/Feature/Security/` — **157 files** | the 222-row SEC triage still reads OPEN end to end and no row maps to a stage (C10 / M1-V1) |
+| 2 | Security tests | **PARTLY MET** | `tests/Feature/Security/` — **229 files** | the triage of 222 findings: of its 27 P0 ids 11 are closed with a test and none is open, but 16 are described by nothing in the three repositories and wait for a reader of the restricted annex (DR-8), and the owner has signed none (C10 / M1-V1) |
 | 3 | Integration tests | **PARTLY MET** | the all-in-one integration audit, the six-country matrices, `StaffSixCountryReportMatrixTest` | each repository passing alone is not integration; the cross-repo run needs a host (item 6) |
-| 4 | Concurrency tests | **MET** | `tests/Feature/Concurrency/` — **35 files**, both engines | nothing |
+| 4 | Concurrency tests | **MET** | `tests/Feature/Concurrency/` — **54 files**, both engines | nothing |
 | 5 | Migration rollback | **MET** | `MigrationsRunTwiceTest` (idempotent `up`, `down` restores, whole batch re-runs) and `EveryNewTableAppliesAndRollsBackTest` (applies, rolls back, re-applies, and every table kept on purpose carries a reason) | nothing |
 | 6 | Backup and rollback procedures | **PARTLY MET** | `tests/Unit/Deploy/BackupScriptsTest` with a restore test; `OverlayDeploymentTest::test_a_rollback_puts_every_file_back_exactly_as_it_was` | **rehearsal.** The tooling is tested; it has never been run anywhere but a developer's throwaway database, because there is no staging host (C4) |
-| 7 | Deployment runbook | **MET for what it covers** | `RELEASE_PATH_BEYOND_THE_OVERLAY.md` — the ordered path for the 37 lines an overlay cannot carry, by category, with the rollback of each; `STOREFRONT_FLAG_RUNBOOK.md` for the switches | one choice in its section 5 is the owner's |
+| 7 | Deployment runbook | **MET for what it covers** | `RELEASE_PATH_BEYOND_THE_OVERLAY.md` — the ordered path for what an overlay cannot carry (37 lines when it was written, 161 on 2026-12-24), by category, with the rollback of each; `STOREFRONT_FLAG_RUNBOOK.md` for the switches | one choice in its section 5 is the owner's |
 | 8 | Safe staging settings | **MET** | `database/seeders/GccStagingSeeder.php` — six storefronts of invented data, refuses outside a disposable environment as its first act, reachable only by name, changes no setting and opens no market; `tests/Feature/Seeders/GccStagingSeederTest` | nothing, except somewhere to run it |
 | 9 | Health checks and error monitoring | **PARTLY MET** | health endpoints exist (`admin.health`, and the platform-admin `health.view` behind `platform_admin_can:health`); monitoring has `FailedJobsSinkTest`, `StockReconciliationTest`, `TheIntegrityPanelListsTheMoneyThatDoesNotReconcileTest` | there is **no external error-monitoring sink configured** and no alerting: the integrity panel and the failed-jobs sink are read by a person who opens them |
 | 10 | G0 checklists, Saudi compatibility, the device plan, provider verification | **PARTLY MET** | `GO_NO_GO_TODAY.md` C1–C10; the Saudi characterization golden-answer pack with a CI job that refuses a changed answer; `STAGING_PLAN.md` §5 (twelve customer-app checks, seven seller-app, the panels) and §6 (the log that makes a rehearsal count) | the owner has not accepted the characterization pack as the baseline in writing (C7); every device check needs a phone and a host |
@@ -87,11 +87,10 @@ most of those are code, and code is not a launch gate. It is this:
 | blocker | owner | what closes it |
 |---|---|---|
 | G0 itself (C9) | the owner | C2, C5, C7, C8 raised to MET and signed |
-| 23 P0 security rows of 222 (C10) | the owner, after the mapping | each SEC id mapped to the stage that closed it (M1-V1), then signed or deferred in `DEFERRED_RISKS.md` |
+| 16 of the 27 P0 ids of the security triage (C10) | a security reviewer, then the owner | what those sixteen say, from the restricted annex or its authors (DR-8); the other 11 are closed with a test and wait for his signature |
 | no staging host (C4) | the owner | a host, who may reach it, and that only invented data is used — `STAGING_PLAN.md` §8 |
 | production ancestry and measurements (C3, C6) | the owner | access, which the charter forbids until granted |
 | the characterization baseline (C7) | the owner | written acceptance of the golden-answer pack |
-| E-01, the approved balance source | the owner | one answer; it unblocks 6 MISSING and the 8 wallet currency cells |
 | what the histories held before the scans existed (C2) | the owner | rotation, which DR-1 defers; the scan itself is on `main` in all three repositories |
 | no external error sink (item 9) | the owner | a decision on which service, and its credential, which never enters the repository |
 | a market activation, a real payment, a real shipment | the owner | each is an act, not a decision — listed in `OWNER_DECISION_REGISTER.md` §4 |

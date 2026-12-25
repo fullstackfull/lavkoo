@@ -215,7 +215,7 @@ class StorefrontLifecycleTest extends TestCase
 
     public function test_the_default_storefront_has_nothing_to_prepare(): void
     {
-        $this->assertStringContainsString('default storefront', $this->refusalOf(fn () => $this->markReady('SA')));
+        $this->assertStringContainsString('SA is the storefront the platform started with: it is active already', $this->refusalOf(fn () => $this->markReady('SA')));
     }
 
     public function test_only_a_draft_can_be_marked_ready(): void

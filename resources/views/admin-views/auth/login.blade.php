@@ -761,6 +761,42 @@ display:none;
                     </div>
 
 
+                    @if ($asksForACode)
+                        <div class="sy-form-group">
+
+                            <label
+                                class="sy-form-label user-select-none"
+                                for="signingAdminCode">
+
+                                {{ translate('code_from_your_authenticator_app') }}
+
+                            </label>
+
+                            <div class="sy-input-wrapper">
+
+                                <i class="fi fi-rr-shield-check sy-input-icon"></i>
+
+                                <input
+                                    type="text"
+                                    class="form-control sy-form-control"
+                                    name="{{ \App\Services\Staff\AdminSecondFactor::CODE_FIELD }}"
+                                    id="signingAdminCode"
+                                    maxlength="32"
+                                    autocomplete="one-time-code"
+                                    autocapitalize="off"
+                                    spellcheck="false"
+                                    aria-describedby="signingAdminCodeHelp">
+
+                            </div>
+
+                            <small id="signingAdminCodeHelp" class="form-text">
+                                {{ translate('only_the_accounts_of_the_top_management_need_it_and_a_recovery_code_is_taken_in_its_place') }}
+                            </small>
+
+                        </div>
+                    @endif
+
+
                     {{-- Remember --}}
                     <div class="sy-remember user-select-none">
 

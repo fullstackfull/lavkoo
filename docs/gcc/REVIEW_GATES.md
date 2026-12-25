@@ -1,6 +1,6 @@
 # LAVKOO GCC: review gates
 
-As of 2026-12-22. The register of the reviews that a change needs before it merges or ships, who reads it, what they read first, and where the outcome is written. It answers master tracker requirement M1-13. **No review in this register has been requested or done.** The work of all six is on `main` all the same: it was merged with the gate open, and [the last section](#what-went-into-main-and-which-gate-was-open) names every step of `main`'s own line and every pull request that went in inside one. An empty "Outcome" is not a pass; a gate is open until a person has written an outcome here and in the pull request. Nothing in this document merges, approves or deploys anything.
+As of 2026-12-24. The register of the reviews that a change needs before it merges or ships, who reads it, what they read first, and where the outcome is written. It answers master tracker requirement M1-13. **No review in this register has been requested or done.** The work of all six is on `main` all the same: it was merged with the gate open, and [the last section](#what-went-into-main-and-which-gate-was-open) names every step of `main`'s own line and every pull request that went in inside one. An empty "Outcome" is not a pass; a gate is open until a person has written an outcome here and in the pull request. Nothing in this document merges, approves or deploys anything.
 
 ## The rule
 
@@ -8,7 +8,7 @@ A pull request that changes seller money access, privileged administrator authen
 
 What NAMES a gate is `scripts/ci/review-gates-touched.php`, which the CI job `The review gates this change touches are named` runs on every pull request. It reads the paths the change touches, names the reviews that have to read them, and looks in their packs for an outcome about exactly that head; the paths of each review are listed in the script, each with its reason, and `tests/Fixtures/files-of-the-review-packs.json` holds the code of the pull requests each pack is about against them. **It reports and refuses nothing while the "Named reviewer" column below says that nobody is named**, and says so in its output. From the day the owner names a person for a review, a pull request that touches it is red until that person has approved its head, without a change to the script.
 
-What stops a merge mechanically is not this document. It is the rule for `main` in `docs/gcc/BRANCH_PROTECTION.md` (one approving review, code owners, approval of the last push, no force push), which a person applies. Its `CODEOWNERS` landed with [PR 91](https://github.com/fullstackfull/lavkoo/pull/91) and is in the tree; the file does nothing until the rule is on. Until the rule is applied, `main` is unprotected and this register is the only record of what was read (deferred risk DR-4 in [DEFERRED_RISKS.md](DEFERRED_RISKS.md)).
+What stops a merge mechanically is not this document. It is the rule for `main` in `docs/gcc/BRANCH_PROTECTION.md` (one approving review, code owners, approval of the last push, no force push), which a person applies. **The owner decided on 2026-12-24 that it is not applied for now** (his decision 11, [DECISIONS.md](DECISIONS.md)), so nothing stops a merge mechanically: `main` is unprotected, this register is the only record of what was read, and the risk stays open (DR-4 in [DEFERRED_RISKS.md](DEFERRED_RISKS.md)). The `CODEOWNERS` of the rule landed with [PR 91](https://github.com/fullstackfull/lavkoo/pull/91) and is in the tree; the file does nothing until the rule is on.
 
 ## The register
 
@@ -60,7 +60,7 @@ What the check makes of a row: one that lacks the name, the day, the head or the
 
 ## What went into `main`, and which gate was open
 
-Every step of `main`'s own line since 2026-11-12, when the owner's charter was written into it (`c5c04b7b`); nothing went in between that day and 23 November. **No reviewer was named on any of these days and no outcome was written, so every step that touches a review went in with that gate open.** The owner approved the merges of pull requests 230, 231 and 232 by name ([OWNER_DECISION_REGISTER.md](OWNER_DECISION_REGISTER.md), 0a, 0c and 0d). An approval to merge puts the work on `main`; it is not the reading a review asks for, and no row here takes it for one.
+Every step of `main`'s own line since 2026-11-12, when the owner's charter was written into it (`c5c04b7b`); nothing went in between that day and 23 November. **No reviewer was named on any of these days and no outcome was written, so every step that touches a review went in with that gate open.** The owner approved the merges of pull requests 230, 231 and 232 by name ([OWNER_DECISION_REGISTER.md](OWNER_DECISION_REGISTER.md), 0a, 0c and 0d), and on 2026-12-24 the merge of all that were open: 233 to 262 here and the last one of each app ([DECISIONS.md](DECISIONS.md), the record of that day). An approval to merge puts the work on `main`; it is not the reading a review asks for, and no row here takes it for one.
 
 A step is a commit of `main`'s own line: the merge of a pull request or of a branch, a pull request squashed into one commit, or a commit pushed straight onto it. Somebody who merges `main` into a line of their own and pushes that has made one step, which brought that line in; the steps recorded before it stay, although git then counts them as the side that was merged. The reviews a step touches are those the check above names for the paths `main` changed in it and for those the head that went in had changed, and those whose pack names that head. What a head had changed is everything since it left `main`'s own line, whether `main` already held it by another way or not: a head merged behind the branch that carried its work is owed the same reading, and a head that was stacked on another pull request is counted with the work it stood on. "Merged with the gate open" is what was true on the day it went in; an outcome written afterwards is found in the pack and does not change the row.
 
@@ -69,7 +69,7 @@ The second table names the pull requests that have no step of their own, because
 `docs/gcc/tools/build_review_merge_table.php` writes both tables from the history and from GitHub's list of the pull requests (`docs/gcc/tools/tracker-generator/data/lavkoo-pulls.json`, refreshed with `fetch_lavkoo_pulls.py`), and the same CI job is red when a step of `main` that a branch's own history holds has no row here. A squash leaves no trace of the head that was read, so its row says "not known here" until that list records the pull request as merged. A merge cannot carry its own row: the next branch that is cut from `main`, or takes it in, writes it with that command. On `main` itself the job names the steps that still wait for their row and is not red for them.
 
 <!-- merge table: written by docs/gcc/tools/build_review_merge_table.php -->
-185 steps of `main`. 139 of them touch a review (R1 101, R2 52, R3 0, R4 23, R5 65, R6 122; one step can touch several), and 139 of those went in with a gate open.
+215 steps of `main`. 169 of them touch a review (R1 131, R2 82, R3 0, R4 53, R5 95, R6 152; one step can touch several), and 169 of those went in with a gate open.
 
 | Day (UTC) | On `main` | Head that went in | Came as | Reviews it touches | State |
 |---|---|---|---|---|---|
@@ -258,6 +258,36 @@ The second table names the pull requests that have no step of their own, because
 | 2026-12-15 | `d6ab662b` | `c101383f` | PR 230 | R1, R5, R6 | merged with the gate open |
 | 2026-12-16 | `07699b5a` | `1f05b277` | PR 231 | R1, R6 | merged with the gate open |
 | 2026-12-16 | `1684e835` | `cdb194dc` | PR 232 | R1, R4, R6 | merged with the gate open |
+| 2026-12-24 | `244443a3` | `e4549630` | PR 233 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `af93a325` | `5bebec1e` | PR 234 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `635347cd` | `e0434f50` | PR 235 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `1a15927f` | `a2258c97` | PR 236 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `242069f2` | `1814d6d5` | PR 237 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `78c91ea1` | `9d7aeb59` | PR 238 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `19dccc34` | `0c3b1578` | PR 239 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `cb680e10` | `147597ea` | PR 240 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `599d7c56` | `6bc29888` | PR 241 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `b8f64003` | `fd9c474d` | PR 242 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `f8a8f328` | `97a66238` | PR 243 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `64233ab1` | `bbf99304` | PR 244 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `848c5fdd` | `a3d6611f` | PR 245 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `df1499aa` | `636a2541` | PR 246 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `5fcee25d` | `9f6f18c4` | PR 247 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `b1b47059` | `5843b857` | PR 248 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `8c629067` | `719f9b2b` | PR 249 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `1f7829c1` | `14033feb` | PR 250 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `3bdb2f20` | `4c2af0a5` | PR 251 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `87ed3318` | `eb344d54` | PR 252 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `02f58d23` | `9690882c` | PR 253 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `187d637f` | `d0d68247` | PR 254 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `dab94496` | `2af7423e` | PR 255 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `e2c290df` | `81c1b6f2` | PR 256 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `16d716e9` | `07c7706c` | PR 257 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `f5b7cb6e` | `f24edec8` | PR 258 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `2a642245` | `9c53f177` | PR 259 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `f41204f7` | `f7e710eb` | PR 260 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `310bb472` | `9ad68979` | PR 261 | R1, R2, R4, R5, R6 | merged with the gate open |
+| 2026-12-24 | `13699359` | `93bcb175` | PR 262 | R1, R2, R4, R5, R6 | merged with the gate open |
 
 61 more pull requests went in inside one of these steps. 59 of them touch a review (R1 41, R2 38, R3 0, R4 1, R5 36, R6 58), and 59 of those went in with a gate open.
 
@@ -328,11 +358,11 @@ The second table names the pull requests that have no step of their own, because
 
 ### The two apps
 
-The two apps have a `main` of their own, and their reviews are R3 and R5. The rows were made on 2026-12-22 with the same tool, from a clone of each app and GitHub's list of its pull requests (`--print --history=<clone> --pulls=<list> --since=<commit>`); their history is not in this repository, so no check holds them. The last step of the customer app is a line that `main` had been merged into, pushed that same day. [lavkooappseller 4](https://github.com/fullstackfull/lavkooappseller/pull/4), the read-only Super Admin shell of R3, went in inside the integration branch of the seller app's first step, and GitHub records it as merged ten seconds after that branch, at 2026-11-23T04:48:04Z.
+The two apps have a `main` of their own, and their reviews are R3 and R5. The rows were made on 2026-12-24 with the same tool, from a clone of each app and GitHub's list of its pull requests (`--print --history=<clone> --pulls=<list> --since=<commit>`); their history is not in this repository, so no check holds them. The customer app's step of 2026-12-22 is a line that `main` had been merged into, pushed that same day. [lavkooappseller 4](https://github.com/fullstackfull/lavkooappseller/pull/4), the read-only Super Admin shell of R3, went in inside the integration branch of the seller app's first step, and GitHub records it as merged ten seconds after that branch, at 2026-11-23T04:48:04Z.
 
 **Customer app, `lavkooapp`, since `7bde7c19`**
 
-21 steps of `main`. 7 of them touch a review (R1 0, R2 0, R3 0, R4 0, R5 7, R6 0; one step can touch several), and 7 of those went in with a gate open.
+23 steps of `main`. 8 of them touch a review (R1 0, R2 0, R3 0, R4 0, R5 8, R6 0; one step can touch several), and 8 of those went in with a gate open.
 
 | Day (UTC) | On `main` | Head that went in | Came as | Reviews it touches | State |
 |---|---|---|---|---|---|
@@ -357,6 +387,8 @@ The two apps have a `main` of their own, and their reviews are R3 and R5. The ro
 | 2026-12-09 | `5389391d` | `8b2ade02` | PR 35 | none | no review reads it |
 | 2026-12-18 | `6fc98da3` | `cf6860fc` | a branch | none | no review reads it |
 | 2026-12-22 | `e5134be2` | `137bb976` | a branch | none | no review reads it |
+| 2026-12-23 | `03a0a429` | `03a0a429` | a push | none | no review reads it |
+| 2026-12-24 | `886253ad` | `d30337a1` | PR 36 | R5 | merged with the gate open |
 
 29 more pull requests went in inside one of these steps. 25 of them touch a review (R1 0, R2 0, R3 0, R4 0, R5 25, R6 0), and 25 of those went in with a gate open.
 
@@ -394,7 +426,7 @@ The two apps have a `main` of their own, and their reviews are R3 and R5. The ro
 
 **Seller app, `lavkooappseller`, since `d556fb4f`**
 
-14 steps of `main`. 9 of them touch a review (R1 0, R2 0, R3 8, R4 0, R5 7, R6 0; one step can touch several), and 9 of those went in with a gate open.
+15 steps of `main`. 10 of them touch a review (R1 0, R2 0, R3 9, R4 0, R5 8, R6 0; one step can touch several), and 10 of those went in with a gate open.
 
 | Day (UTC) | On `main` | Head that went in | Came as | Reviews it touches | State |
 |---|---|---|---|---|---|
@@ -412,6 +444,7 @@ The two apps have a `main` of their own, and their reviews are R3 and R5. The ro
 | 2026-12-07 | `142feb57` | `f53cf51e` | PR 28, squashed | none | no review reads it |
 | 2026-12-09 | `f6c402b5` | `e0eb9513` | PR 29 | none | no review reads it |
 | 2026-12-18 | `60b3efb4` | `fa520736` | a branch | none | no review reads it |
+| 2026-12-24 | `3432d5d1` | `ab6e6e78` | PR 30 | R3, R5 | merged with the gate open |
 
 23 more pull requests went in inside one of these steps. 13 of them touch a review (R1 0, R2 0, R3 5, R4 0, R5 13, R6 0), and 13 of those went in with a gate open.
 

@@ -262,6 +262,7 @@ class StorefrontCartEdgesTest extends ApiAddressTestCase
         $this->switchStorefrontsOn();
         $this->cartRow($customer->id, 1, 100, group: 'group-a');
         $this->cartRow($customer->id, self::MISSING_PRODUCT, 5, group: 'group-a');
+        DB::table('cart_shippings')->insert(['cart_group_id' => 'group-a', 'shipping_method_id' => 1, 'shipping_cost' => 25]);
 
         $this->asCustomer($customer)->withHeader('X-Storefront', 'SA')->getJson('/api/v1/customer/order/place')->assertOk();
 

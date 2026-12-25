@@ -15,9 +15,9 @@ use App\Models\Currency;
  *     shopping in, falling back to the platform's default. Correct, and the pattern followed here.
  *   - Web\WebController: `session('currency_code')` alone, which is null before a customer has picked
  *     one, so the column can be written empty.
- *   - Customer\PaymentController: `getPaymentGatewayCurrencyCode('cash_on_delivery', ...)`, which asks
- *     a GATEWAY CAPABILITY MAP what currency a cash payment is in. `cash_on_delivery` has no entry in
- *     that map, so the lookup matched nothing and fell through to the map's last line, `return 'USD'`.
+ *   - Customer\PaymentController: a resolver, since removed, which asked a GATEWAY CAPABILITY MAP what
+ *     currency a cash payment is in. `cash_on_delivery` has no entry in that map, so the lookup matched
+ *     nothing and fell through to the resolver's last line, `return 'USD'`.
  *     In multi-currency mode EVERY cash-on-delivery order was therefore labelled USD, whatever the
  *     customer was shopping in -- and that label is printed beside the amount on the admin order
  *     screen. In single-currency mode the same method took the other branch and was correct, which is

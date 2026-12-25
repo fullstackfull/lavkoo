@@ -663,18 +663,6 @@ if (!$isGatewayPublished) {
 
 // MTN CASH
 Route::group(['prefix' => 'mtn-cash', 'as' => 'mtn-cash.'], function () {
-
-
-
-
-
-Route::get('check-invoice', [
-    \App\Http\Controllers\Payment_Methods\MtnCashPaymentController::class,
-    'checkInvoice'
-])->name('check-invoice');
-
-
-
     Route::get('pay', [
         \App\Http\Controllers\Payment_Methods\MtnCashPaymentController::class,
         'payment'

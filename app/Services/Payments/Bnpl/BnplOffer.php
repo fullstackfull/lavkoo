@@ -6,10 +6,11 @@ use App\Models\Setting;
 use App\Services\Payments\CheckoutCurrency;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /**
  * Which pay-later methods one order is offered: on the page that lists the ways of paying, and again when the customer presses one (D2-09,
- * first criterion).
+ * first criterion). The customer app is told them before there is an order, each with the amounts it is for ({@see forTheApp()}).
  *
  * {@see BnplEligibility} answers for a market, a currency and an amount; this knows which market, currency and amount an order has. The
  * currency is the one the ORDER's own money is written in ({@see CheckoutCurrency}), so an order that would be charged in another one, because
@@ -19,8 +20,11 @@ use Illuminate\Support\Collection;
  */
 final class BnplOffer
 {
-    public function __construct(private readonly BnplMode $mode, private readonly BnplEligibility $eligibility)
-    {
+    public function __construct(
+        private readonly BnplMode $mode,
+        private readonly BnplEligibility $eligibility,
+        private readonly BnplAmountRange $range,
+    ) {
     }
 
     /**
@@ -45,6 +49,29 @@ final class BnplOffer
         return collect($this->mode->gateways())
             ->filter(fn (string $gateway): bool => $this->isOffered(gateway: $gateway, currency: $currency, amount: $charged))
             ->map(fn (string $gateway): Setting => new Setting(['key_name' => $gateway, 'mode' => $this->mode->environment(), 'is_active' => 1]))
+            ->values();
+    }
+
+    /**
+     * The methods this storefront's orders may be paid later with, in the shape of the platform's own list for the app and with the smallest and the
+     * largest order each provider takes here. The app asks before there is an order, so leaving a method off an order it is not for is done there;
+     * and whatever it starts is judged whole by {@see refusesToTake()}, as every start is.
+     *
+     * @return Collection<int, object> key_name, additional_datas, currency, minimum, maximum
+     */
+    public function forTheApp(): Collection
+    {
+        $country = (string) StorefrontCatalog::country();
+        $currency = CheckoutCurrency::forOrder(shoppingIn: session('currency_code'));
+
+        return collect($this->mode->isOn() ? $this->mode->gateways() : [])
+            ->filter(fn (string $gateway): bool => $this->eligibility->refusalFor($gateway, $country, $currency, amount: null) === null)
+            ->map(fn (string $gateway): object => (object) [
+                'key_name' => $gateway,
+                'additional_datas' => ['gateway_title' => Str::headline($gateway), 'gateway_image' => ''],
+                'currency' => $currency,
+                ...(array) $this->range->recorded($gateway, $country, $currency),
+            ])
             ->values();
     }
 

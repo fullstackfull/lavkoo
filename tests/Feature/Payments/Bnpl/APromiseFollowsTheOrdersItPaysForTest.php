@@ -269,7 +269,7 @@ class APromiseFollowsTheOrdersItPaysForTest extends ApiAddressTestCase
     {
         $promise = $this->aPromiseWithAPaidPayment();
         $this->anOrderPaidBy($promise, status: 'canceled');
-        app()->offsetUnset('bnpl.provider.tabby');
+        $this->nothingSpeaksToTheProvider();
 
         $this->assertSame(0, $this->givenUpByTheSweep());
         $this->assertSame(0, BnplAttemptOperation::query()->count());

@@ -10,6 +10,8 @@ use App\Services\Address\AddressSchema;
 use App\Services\Address\NationalAddress;
 use App\Services\DigitalFileAddressService;
 use App\Services\Loyalty\WhatAPointIsWorth;
+use App\Services\Payments\Bnpl\BnplMode;
+use App\Services\Payments\Bnpl\BnplOffer;
 use App\Services\Payments\GatewayCapabilityRegistry;
 use App\Services\Payments\MethodsThisMarketCanCollectWith;
 use App\Services\Storefront\StorefrontCatalog;
@@ -309,7 +311,18 @@ $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
             // And whether to ASK the customer for their marketing choice, which channels, and what to call the fields it posts
             // (A2-13). The field names are the server's own, so an app cannot drift from the endpoint that reads the answer.
             // Absent entirely while the forms switch or the consent gate is off, which is every installation today.
-            + app(MarketingConsentChoice::class)->apiAsk());
+            + app(MarketingConsentChoice::class)->apiAsk()
+            // And how an order of this storefront may be paid later (D2-09). A list of its own, because the two above are also what a wallet is
+            // topped up with, and nothing but an order is ever paid later. Absent while paying later is off, which is how it ships.
+            + $this->waysToPayLater());
+    }
+
+    /** @return array{storefront_pay_later_methods?: \Illuminate\Support\Collection} */
+    private function waysToPayLater(): array
+    {
+        return app(BnplMode::class)->isOn()
+            ? ['storefront_pay_later_methods' => $this->paymentMethodsOfTheStorefront(paymentMethods: app(BnplOffer::class)->forTheApp())]
+            : [];
     }
 
     /**

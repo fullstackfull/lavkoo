@@ -40,12 +40,13 @@ class LegalEntityListCommand extends Command
 
         foreach ($rows as $row) {
             $this->line(sprintf(
-                '  %-4s %-10s %-9s %s%s',
+                '  %-4s %-10s %-9s %s%s%s',
                 $row['country'],
                 $row['storefront_active'] ? 'storefront on' : 'storefront off',
                 $row['status'],
                 $row['legal_name'] ?? '-',
                 $row['tax_registration_number'] === null ? '' : ' (tax ' . $row['tax_registration_number'] . ')',
+                $row['invoices_numbered_from'] === null ? '' : ', its own invoice numbers from ' . $row['invoices_numbered_from'],
             ));
         }
 

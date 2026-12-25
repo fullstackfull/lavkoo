@@ -2,13 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Builders\AuditLogBuilder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
  * One recorded action, anywhere in the system (Phase 3 — spec item 84).
  *
- * Append-only: never edited, never deleted by application code.
+ * Append-only: never edited, never deleted by application code. The query this model builds refuses both ({@see AuditLogBuilder}), and the screen that
+ * empties tables does not offer this one.
  */
 class AuditLog extends Model
 {
@@ -28,6 +30,16 @@ class AuditLog extends Model
         'after' => 'array',
         'context' => 'array',
     ];
+
+    /**
+     * @param \Illuminate\Database\Query\Builder $query
+     *
+     * @return AuditLogBuilder<static>
+     */
+    public function newEloquentBuilder($query): AuditLogBuilder
+    {
+        return new AuditLogBuilder($query);
+    }
 
     /** Everything recorded against one record, newest first — the record's activity timeline. */
     public function scopeForSubject(Builder $query, string $type, int|string $id): Builder

@@ -81,19 +81,6 @@ class StorefrontMoneyAndSeoTest extends TestCase
         'app/Services/Payments/GatewayCurrencySupport.php' => 1,
     ];
 
-    /**
-     * Where the reads WENT. These two files held three reads of the pick and one; D2-V1 centralised them into
-     * GatewayCurrencySupport::chargedCurrencyCode(), so that the code a payment is judged under and the code it is charged in are one string
-     * and cannot drift apart. That one read is in a service, and a service has no currency-model `if` around it to be lexically inside, so
-     * the structure is asserted one hop further out instead: every call of it on a money path is itself inside the guard. Nothing is given
-     * up -- the number of guarded call sites is pinned exactly as the number of reads was, and the service is pinned at one read above, so
-     * neither a new read in the service nor an unguarded caller can arrive unnoticed.
-     */
-    private const GUARDED_CALLERS_OF_THE_CHARGED_CURRENCY = [
-        'app/Http/Controllers/Customer/PaymentController.php' => 2,
-        'app/Traits/OrderEditManager.php' => 1,
-    ];
-
     private const PICK_READ = "session('currency_code')";
 
     /**
@@ -111,9 +98,9 @@ class StorefrontMoneyAndSeoTest extends TestCase
             // BnplOffer::refusesToTake() reads this argument once, to hand it to CheckoutCurrency::forOrder(), and charges nothing by it: it compares.
             'shoppingIn: $request[' => 1,
         ],
+        // The one read the three payment starts share, so the code a payment is judged under and the code it is charged in are one string.
+        'app/Services/Payments/GatewayCurrencySupport.php' => ['CheckoutCurrency::forOrder(' => 1],
     ];
-
-    private const CHARGED_CURRENCY_CALL = '->chargedCurrencyCode(';
 
     protected function setUp(): void
     {
@@ -425,10 +412,6 @@ class StorefrontMoneyAndSeoTest extends TestCase
             $this->assertTrue($found['balanced'], $relativePath . ': the brace walk did not balance, so this scan cannot be trusted');
             $this->assertSame($expectedReads, $found['reads'], $relativePath . ': a read of the visitor\'s pick was added or removed here');
 
-            if ($relativePath === 'app/Services/Payments/GatewayCurrencySupport.php') {
-                continue;
-            }
-
             $source = explode("\n", (string) file_get_contents(base_path($relativePath)));
             $answeredByAFunction = [];
 
@@ -448,16 +431,6 @@ class StorefrontMoneyAndSeoTest extends TestCase
                 $relativePath . ': these lines read the visitor\'s pick outside the currency-model guard, and are not handed to a function that applies it',
             );
         }
-
-        // The service's own read answers for itself through answers(); what has to be structural is that nobody asks it off a money path
-        // without the guard. Same detector, same brace walk, one hop further out.
-        foreach (self::GUARDED_CALLERS_OF_THE_CHARGED_CURRENCY as $relativePath => $expectedCalls) {
-            $found = $this->pickReadsIn((string) file_get_contents(base_path($relativePath)), self::CHARGED_CURRENCY_CALL);
-
-            $this->assertTrue($found['balanced'], $relativePath . ': the brace walk did not balance, so this scan cannot be trusted');
-            $this->assertSame($expectedCalls, $found['reads'], $relativePath . ': a call that asks what currency is charged was added or removed here');
-            $this->assertSame([], $found['unguarded'], $relativePath . ': these lines ask what currency is charged outside the currency-model guard');
-        }
     }
 
     /**
@@ -466,7 +439,7 @@ class StorefrontMoneyAndSeoTest extends TestCase
      *
      * @return array{reads: int, unguarded: list<int>, balanced: bool} the line numbers of the unguarded reads
      */
-    private function pickReadsIn(string $source, string $needle = self::PICK_READ): array
+    private function pickReadsIn(string $source): array
     {
         $guardDepths = [];
         $depth = 0;
@@ -474,7 +447,7 @@ class StorefrontMoneyAndSeoTest extends TestCase
         $unguarded = [];
 
         foreach (explode("\n", $source) as $index => $line) {
-            if (str_contains($line, $needle)) {
+            if (str_contains($line, self::PICK_READ)) {
                 $reads++;
                 if ($guardDepths === []) {
                     $unguarded[] = $index + 1;
@@ -915,6 +888,21 @@ class StorefrontMoneyAndSeoTest extends TestCase
         // The Emirati market is live and has no products, so its file carries its landing page and nobody else's catalogue.
         $this->assertStringNotContainsString('kuwaiti-serum', $files['sitemap-now-ae.xml']);
         $this->assertStringNotContainsString('saudi-serum', $files['sitemap-now-ae.xml']);
+    }
+
+    /** The first market has the bare addresses and the platform file, whichever country an administrator made it; the one that had them gets its own. */
+    public function test_the_platform_file_and_the_bare_addresses_belong_to_the_market_served_first(): void
+    {
+        $this->openSixMarkets();
+        config(['gcc.storefronts.landing_country' => 'KW']);
+
+        $sitemap = app(StorefrontSitemap::class);
+        $files = $sitemap->files(at: CarbonImmutable::parse('2026-11-21T09:00:00+00:00'), stamp: 'now');
+
+        $this->assertSame(['kuwaiti-serum', 'kuwaiti-balm'], $sitemap->defaultStorefrontSlugs());
+        $this->assertSame(['sitemap-now-sa.xml', 'sitemap-now-ae.xml'], array_keys($files));
+        $this->assertStringContainsString('<loc>https://lavkoo.test/sa/product/saudi-serum</loc>', $files['sitemap-now-sa.xml']);
+        $this->assertStringNotContainsString('kuwaiti-serum', $files['sitemap-now-sa.xml']);
     }
 
     public function test_a_market_that_is_not_live_is_not_indexable_and_keeps_no_sitemap(): void

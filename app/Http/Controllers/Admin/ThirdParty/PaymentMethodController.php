@@ -257,11 +257,9 @@ class PaymentMethodController extends BaseController
     /**
      * Turns the gateway-currency refusal on or off (D2-V1).
      *
-     * The rule itself was built and switched off, and had no screen: the only way to turn it on was a row typed into
-     * `business_settings` by hand, which means the platform shipped a decision about customers' money that no operator
-     * could reach. A gateway that cannot take the currency a cart is priced in is charged in a currency somebody else
-     * chose -- the gateway's first active declared currency, or a hard-coded dollar -- and whether that is better than
-     * refusing the payment is an operator's call about their own shop, which is why it is a switch and not a release.
+     * A payment whose gateway does not take the currency the customer shops in is charged in the store's own currency where the
+     * gateway takes that one, and refused where it does not. Whether even the store's own currency may stand in for the customer's
+     * is an operator's call about their own shop, which is why this is a switch and not a release.
      *
      * Written as the literal `'1'` or `'0'`, which is what {@see GatewayCurrencySupport::enabled()} reads and what the
      * migration wrote: anything else there is off. It is one row for the whole installation, like every gateway's

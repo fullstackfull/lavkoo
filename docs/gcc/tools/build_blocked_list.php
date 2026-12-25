@@ -70,8 +70,15 @@ const LIST_PATH = REPOSITORY_ROOT . '/docs/gcc/WHAT-WAITS-ON-SOMEONE-ELSE.md';
  *
  * Two rows were corrected rather than classified, per the stale-text rule above: `m:712` said the seller job was red on the gate test,
  * which run 50167059414 on `fa520736` disproves, and `k:319` named a 2026-11-12 audit's UNKNOWN where the seeded row is now recorded.
+ *
+ * **2026-12-24, two classes that wait on nobody.** The owner closed the development with fifteen decisions. Four rows ask for what he has
+ * decided not to have now, and one asks about merges that have happened: filing them as his open questions would put a settled decision to
+ * him again, and filing them as remaining work would say that a session may do them. Both are tried first, because their rows name every
+ * other blocker too, from before the decision.
  */
 const CLASSES = [
+    'settled by the owner, and not to be done now' => '/SETTLED BY THE OWNER, NOT NOW/',
+    'the past, which no work changes' => '/this stays CODED for good/',
     'a CI run reading a test already written' => '/(?:mark|row|flip|criterion) (?:stays |is |remains )?[A-Z]*\\s*(?:only )?(?:until|waits on) a run|until a run reads this test|the mark waits on a run|a flip follows a run and not an argument/i',
     'the source of an add-on this repository does not hold' => '/NOT IN THIS REPOSITORY|is not in this repository|the auction module is not|add-on in a checkout|Modules\\\\Auction/i',
     'production data, or a schema only the deployed install has' => '/disposable copy|real database|production (database|data|schema)|backfill|the platform dump|needs the production schema|installation\/backup|reading of production|what production runs|typed at a shell on the server|isolated copy|restored copy|read the live server/i',
@@ -259,7 +266,6 @@ const UNCLASSIFIED = 'nothing of the kinds above';
  * entry has to go with it, and leaving a dead one in place is how a tool starts describing a world that is not there.
  */
 const READ_RATHER_THAN_MATCHED = [
-    'a:466' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:927' => [
         'production data, or a schema only the deployed install has',
         "the same over the server's real structure",
@@ -268,16 +274,9 @@ const READ_RATHER_THAN_MATCHED = [
         'production data, or a schema only the deployed install has',
         'That is a production read, which the charter reserves to the owner',
     ],
-    'm:376' => [
-        "a decision that is the owner's",
-        "Setting protection is a repository-admin action and the owner's",
-    ],
-    'i:861' => ["a decision that is the owner's", 'The periods are for the owner to give, after a legal reading per country, and none is recorded'],
-    'm:452' => ["a decision that is the owner's", 'His answer on DR-7 and on DR-8 would settle it'],
-    'm:1387' => [
-        "a decision that is the owner's",
-        'the charter and the D-01B authorization name no branch of their own',
-    ],
+    'i:455' => ['production data, or a schema only the deployed install has', 'the run on the live shop is a step of the launch'],
+    'm:310' => ['a human reviewer (legal, accounting, translation)', 'a finance reader, a security reviewer, a native reader and a lawyer are still to be named'],
+    'm:450' => ['a human reviewer (legal, accounting, translation)', 'they need the restricted annex or its authors'],
 ];
 
 /**

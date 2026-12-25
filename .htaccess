@@ -25,8 +25,8 @@
 #    Header set Access-Control-Allow-Origin "*"
 #</IfModule>
 
-# Hide the environment file and the files written beside it while they are replaced (.env.tmp, system-addons.php.tmp, info.php.tmp)
-<FilesMatch "^\.env|\.php\.tmp$">
+# Hide the environment file and the files written beside it while they are replaced (.env.tmp, system-addons.php.tmp, info.php.tmp), and any private key
+<FilesMatch "^\.env|\.php\.tmp$|\.(p8|p12|pem|pfx|key)$|^Apple-AuthKey">
     Order allow,deny
     Deny from all
 </FilesMatch>

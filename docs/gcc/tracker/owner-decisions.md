@@ -321,8 +321,8 @@ None of these blocks other work; each is isolated and the project continues arou
 - **M1-12:** Route A or B (decision 2); decisions 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 of plan section 6; when to deploy stage 1; who keeps the database dump and for how long.
 - **M1-13:** Who is the finance owner, the security reviewer and the Arabic reader; whether #52 waits for finance before stage 2 (decision 6); whether the Arabic text of the security PRs needs a reader.
 - **M1-14:** Whether to build a staging at all and where; confirm that only invented data is used; who may reach it.
-- **M1-15:** DR-3 (public repositories) is undecided; DR-4 (protect main) was approved on 2026-12-19 and waits for an administrator; DR-1 and DR-2 deferred on 2026-11-18; DR-5 is information for DR-3.
-- **M1-16:** DR-4 (protect main); DR-3 and DR-5 (a private repository costs CI minutes); raise the 110-minute ceiling or split the group (the owner's call, handoff).
+- **M1-15:** DR-1, DR-2, DR-3, DR-4 and DR-5 are deferred by the owner himself and stay open (2026-12-24, his decisions 11 to 13): no key is changed, no repository setting is changed, and none of them is accepted as safe.
+- **M1-16:** none. DR-3, DR-4 and DR-5 were answered on 2026-12-24 (decision 11): not now. The 110-minute group is split into smaller jobs.
 - **M1-17:** None of its own; the seller app's production minimum version needs the owner's check (guide section 7).
 - **M1-18:** Whether a switch may be turned off again once a second country has data or must be refused; deactivating the country is the kill switch (storefront runbook).
 - **M2-01:** Sign-off of the SAR wallet debit change (#36: a 10.01 USD order debits 10.01, not 10.010667). Pin the 0-decimal SAR display as a known defect or fix it. Which pinned defects to fix (#24 four, #6 add-fund bonus missing from the ledger balance).
@@ -339,7 +339,7 @@ None of these blocks other work; each is isolated and the project continues arou
 - **M2-12:** Amazon accounts of other marketplaces or of two marketplaces (#76); whether channel-order sales are storefront sales; channel accounts per legal entity.
 - **M2-13:** Required documents and locales per country (a qualified reviewer must confirm); which types need explicit acceptance; whether an acceptance stores identity; the Arabic strings of #38 and #42.
 - **M2-14:** The pause policy per mode and its customer text (native Arabic); whether POS keeps selling in a paused store; who may pause (staff scope, platform API level 2); how refund windows run after closure.
-- **M2-15:** Branch protection and the required checks (DR-4); whether the Catalog and Staff scope groups join the main workflow; closing #75, #78, #81, #83 once their results are read.
+- **M2-15:** none. Branch protection and the required checks (DR-4) were answered on 2026-12-24 (decision 11): not now. The two groups run in the main workflow and the four pull requests are closed.
 - **M2-16:** Deploy order and off-peak window for migrations that purge data; whether a structure-only copy of the real schema may be made (operator-run, separately authorised); an index on products.storefront_country only after reading plans on real data.
 - **M2-17:** Opening balance signed by the owner; storage unit of historical balances; tolerance zero; timing of the contract phase (two clean closes proposed); whether and by whom an isolated KSA-derived copy can be produced.
 - **M2-18:** Which market-specific pause the scheduler needs; monitoring retention; platform API levels beyond read-only (GCC-20); setting CACHE_DRIVER to a shared store before the flag is turned on (guide: never array).

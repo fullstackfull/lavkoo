@@ -37,7 +37,7 @@ class TheTwoLostVerifierPassesAreFinishedTest extends TestCase
     private const REGISTER = 'docs/gcc/OWNER_DECISION_REGISTER.md';
 
     /** The other documents that tell a reader what became of the two passes. */
-    private const SAY_WHAT_BECAME_OF_THEM = ['docs/gcc/CODE_COMPLETION_HANDOFF.md', 'docs/gcc/FINAL_COMPLETION_DASHBOARD.md'];
+    private const SAY_WHAT_BECAME_OF_THEM = ['docs/gcc/CODE_COMPLETION_HANDOFF.md', 'docs/gcc/audits/2026-12-18-every-open-row-read-in-its-own-words.md'];
 
     private const TRACKER = 'docs/gcc/tracker';
 

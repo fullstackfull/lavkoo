@@ -86,16 +86,23 @@ class OrderController extends Controller
      * is an old Saudi address that has to be completed first. The answer keeps the {message} shape these endpoints already use.
      */
     /**
-     * Why this basket may not be shipped to the address it names, as the one engine answers it (H1-06), or null when it may.
+     * Why this basket may not be shipped: no way of sending it was chosen, or the address it names is refused by the one engine that answers it (H1-06). Null when it may.
+     *
+     * Every door of the website asks the first question, and so does the gateways' door for the app. These three left it to the app's own cart, and ask it with them now.
      *
      * Asked BEFORE payment, beside the other pre-payment guards, because a cross-border refusal discovered after the money is taken is a
-     * refund and an apology. With the cross-border switch off the engine answers allowed for everything, so this returns null and the three
-     * checkout paths are exactly what they were.
+     * refund and an apology. With the cross-border switch off the engine answers allowed for everything, so only the first question is asked.
      *
      * @param list<int|string> $cartGroupIds
      */
     private function shippingRefusal(array $cartGroupIds, mixed $user, Request $request): ?JsonResponse
     {
+        // A shop that never said who ships has nothing to choose from: it charges what each product says ({@see CartManager::updateProductShippingCost()}).
+        $offersAChoice = $cartGroupIds !== [] && getWebConfig(name: 'shipping_method');
+        if ($offersAChoice && (OrderManager::checkValidationForCheckoutPages($request)['errorType'] ?? null) === 'empty-shipping') {
+            return response()->json(['message' => translate('select_shipping_method')], 403);
+        }
+
         if (!ShippingEligibility::isOn()) {
             return null;
         }

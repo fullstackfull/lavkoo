@@ -2038,5 +2038,28 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_03_21_100000_keep_what_a_provider_agreed_to_on_its_account": {
+        "creates": [],
+        "adds": [
+            "agreed_currencies"
+        ],
+        "relies_on": {
+            "payment_gateway_accounts": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_22_100000_say_from_which_day_a_company_numbers_its_invoices": {
+        "creates": [],
+        "adds": [
+            "invoices_numbered_from",
+            "invoice_number_format"
+        ],
+        "relies_on": {
+            "legal_entities": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

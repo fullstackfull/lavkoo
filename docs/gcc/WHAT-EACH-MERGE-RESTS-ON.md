@@ -21,10 +21,10 @@ All times are UTC. "First written" is the commit that first put the words down. 
 | | Written before | Words only, or in the same commit | COUNTER-EXAMPLE |
 |---|---|---|---|
 | Approval documents (4) | 4 | 0 | 0 |
-| Dated approvals inside other documents (17) | 10 | 6 | 1 |
-| Merges into `main` of `lavkoo` (146) | 5 | 129 | 12 |
-| Merges into `main` of `lavkooapp` (14) | 5 | 3 | 6 |
-| Merges into `main` of `lavkooappseller` (14) | 8 | 2 | 4 |
+| Dated approvals inside other documents (19) | 11 | 6 | 2 |
+| Merges into `main` of `lavkoo` (176) | 5 | 129 | 42 |
+| Merges into `main` of `lavkooapp` (15) | 5 | 3 | 7 |
+| Merges into `main` of `lavkooappseller` (15) | 8 | 2 | 5 |
 
 ## The approvals that are documents of their own
 
@@ -59,6 +59,8 @@ a day's work. A reader chose the commits each approval allowed. The order betwee
 | [`EXECUTION_STATE.md`](EXECUTION_STATE.md), "Owner decisions taken (do not re-ask)" | `29493cf2`, 2026-11-24 22:13 | Written 17 h 42 min before `ffa1efdc` (A1-17, a broadcast on its own market's topic), 17 h 58 min before `410f8c59` (F-13, a market's own name and logos), 22 h 16 min before `00d2ec58` (I2-09, the sale gate at the three tills). Read here for the six decisions first written on 2026-11-24. A1-02 is placed under its own heading in `DECISIONS.md`. A1-03 carries out GCC-19 of that file, and its work (`998257be`) was there before these words. E-02 has no work yet. |
 | [`EXECUTION_STATE.md`](EXECUTION_STATE.md), "Taken 2026-11-26, on the five-track round's findings" | `02bc3d14`, 2026-11-26 11:27 | Written 49 min before `203c1051` (a coupon's limits, inside the order's own transaction), 49 min before `75636aa5` (a percentage coupon, judged by its share of the total), 26 min before `5931ae7a` (the order-status push, after the order's own commit), 25 min before `5fe734b5` (a market's redirects for search engines), 38 min before `de925a1c` (the proofs of the stop that redirects). `STATUS.md` reports these five as implemented. The stop that redirects was already on the round's branch (`0a74c4e8`), and the decision accepted it on condition of the proofs. |
 | [`2026-12-06-ROUND-14-MERGE-HANDOFF.md`](handoffs/2026-12-06-ROUND-14-MERGE-HANDOFF.md), "Pre-approval to merge into main once the final gates pass." | `f7410ccd`, 2026-12-06 13:14 | Written 7 h 27 min before `7df7b0f0` (the merge of pull request 219). The branch was squashed, so on `main` the words arrive with the merge itself. They were first written on the branch. |
+| [`DECISIONS.md`](DECISIONS.md), "2026-12-24 — Owner decision: the fifteen that close the development" | `c92ec28f`, 2026-12-24 15:42, in its message. Here only by `eb2b07f1`, 2026-12-24 18:58 | Written 36 min before `499407d0` (Tabby and Tamara, by each company's own account), 43 min before `b874bf32` (an order through both of them), 1 h 7 min before `65df1d24` (what each provider agreed to, on the company's account), 1 h 29 min before `80930911` (the currency of a payment), 1 h 56 min before `a4e170ac` (each company's own invoice numbers), 2 h 38 min before `ebcaee73` (how long each record is kept, and a trail nobody changes), 2 h 38 min before `bb1b7f9b` (a second factor for the panel's highest role), 2 h 38 min before `3518eaf6` (what MTN Cash and Paymera answer is checked), 2 h 39 min before `7adb0eb6` (no private key is served), 2 h 51 min before `b1cbef0d` (every call out checks who it speaks to). No order to read in `c92ec28f` (the market served first moves, and no record with it), the commit that wrote it down. The message came before all of it. Its words were first written in the message of the first commit; the record in `DECISIONS.md` was written the same evening, after the code. |
+| [`DECISIONS.md`](DECISIONS.md), "What was merged on 2026-12-24, on whose word" | `eb2b07f1`, 2026-12-24 18:58 | **COUNTER-EXAMPLE.** Written down 4 h 4 min after `244443a3` (the first of the thirty merges, pull request 233), 4 h 1 min after `13699359` (the last of them, pull request 262). The owner's words came before the merges, in the conversation. Nothing written in the repository before the merges says so. |
 
 ### Listed, because the history cannot place them
 
@@ -86,6 +88,8 @@ a day's work. A reader chose the commits each approval allowed. The order betwee
 | [`STATUS.md`](STATUS.md), "2026-11-12 — GCC-20 new owner request" | `14796795`, 2026-11-11 23:49 | Says itself that no application code change is authorised, so it approves nothing. |
 | [`STATUS.md`](STATUS.md), "2026-11-12 — Owner approved standing autonomous branch development" | `c5c04b7b`, 2026-11-12 13:41 | Points to `AUTONOMOUS_DEVELOPMENT_CHARTER.md`, which is an approval document of its own and is placed among those. |
 | [`STATUS.md`](STATUS.md), "a pointer, by the owner's decision of 2026-11-19" | `31f8046e`, 2026-11-19 21:20 | Says that part of the work is tracked outside these repositories. What it allowed is not here to be read. |
+| [`DECISIONS.md`](DECISIONS.md), "The panel's highest role signs in with a second factor" | `eb2b07f1`, 2026-12-24 18:58 | Reports how a part of the owner's decisions of that day was carried out. It approves nothing of its own; the work is placed under them. |
+| [`OWNER_DECISION_REGISTER.md`](OWNER_DECISION_REGISTER.md), "0. Nothing here waits for an answer to build with" | `eb2b07f1`, 2026-12-24 18:58 | Says where each question of the register stands. The answers are in `DECISIONS.md` and are placed there. |
 
 ## Merges into `main` of `lavkoo`
 
@@ -110,6 +114,7 @@ The earlier merges of this `main`, the last of them on 2026-11-11 (`f61939f8`), 
 | `d6ab662b` | 2026-12-15 08:08 | **Words only.** Its own message: "Merged on the owner's authorization of 2026-12-15". |
 | `07699b5a` | 2026-12-16 05:59 | **Words only.** Its own message: "Merged on the owner's authorization of 2026-12-16". |
 | `1684e835` | 2026-12-16 23:17 | **COUNTER-EXAMPLE.** Its message names no approval, and the description of pull request 232 still said that merging it needs the owner's separate word. The register dates the answer to the same day, and that was first written after the merge (section 0d). |
+| `244443a3` to `13699359`, 30 of them | 2026-12-24 14:53 to 2026-12-24 14:56 | **COUNTER-EXAMPLE.** Their messages name no approval. The owner's words of 2026-12-24 («ادمج انت واعمل فحص واحد اخير», «الدمج بلمين ما بينشر بس ادمج انت مثل ما حكيتلك») came before the first of them, in the conversation, and were first written down after the last, in `DECISIONS.md`. |
 
 ### Each of them
 
@@ -261,10 +266,40 @@ The earlier merges of this `main`, the last of them on 2026-11-11 (`f61939f8`), 
 | `d6ab662b` | 2026-12-15 08:08 | Merge pull request #230 from fullstackfull/claude/r21-the-record-names-the-head-it-merged | words only |
 | `07699b5a` | 2026-12-16 05:59 | Merge pull request #231 from fullstackfull/claude/r22-seven-keys-the-widest-family-left | words only |
 | `1684e835` | 2026-12-16 23:17 | Merge pull request #232 from fullstackfull/claude/r23-close-the-code-that-is-left | **COUNTER-EXAMPLE** |
+| `244443a3` | 2026-12-24 14:53 | Merge pull request #233 from fullstackfull/claude/r23-citations-and-the-blocked-list-grouping | **COUNTER-EXAMPLE** |
+| `af93a325` | 2026-12-24 14:53 | Merge pull request #234 from fullstackfull/claude/r28-payments-and-records | **COUNTER-EXAMPLE** |
+| `635347cd` | 2026-12-24 14:54 | Merge pull request #235 from fullstackfull/claude/r28-panel-and-storefronts | **COUNTER-EXAMPLE** |
+| `1a15927f` | 2026-12-24 14:54 | Merge pull request #236 from fullstackfull/claude/r28-prices-and-orders | **COUNTER-EXAMPLE** |
+| `242069f2` | 2026-12-24 14:54 | Merge pull request #237 from fullstackfull/claude/r28-tills-and-refunds | **COUNTER-EXAMPLE** |
+| `78c91ea1` | 2026-12-24 14:54 | Merge pull request #238 from fullstackfull/claude/r28-couriers-and-refunds | **COUNTER-EXAMPLE** |
+| `19dccc34` | 2026-12-24 14:54 | Merge pull request #239 from fullstackfull/claude/r28-consent-and-payouts | **COUNTER-EXAMPLE** |
+| `cb680e10` | 2026-12-24 14:54 | Merge pull request #240 from fullstackfull/claude/r28-loyalty | **COUNTER-EXAMPLE** |
+| `599d7c56` | 2026-12-24 14:54 | Merge pull request #241 from fullstackfull/claude/r28-coupons | **COUNTER-EXAMPLE** |
+| `b8f64003` | 2026-12-24 14:54 | Merge pull request #242 from fullstackfull/claude/r28-seller-markets | **COUNTER-EXAMPLE** |
+| `f8a8f328` | 2026-12-24 14:55 | Merge pull request #243 from fullstackfull/claude/r28-legal-documents | **COUNTER-EXAMPLE** |
+| `64233ab1` | 2026-12-24 14:55 | Merge pull request #244 from fullstackfull/claude/r28-credit-notes | **COUNTER-EXAMPLE** |
+| `848c5fdd` | 2026-12-24 14:55 | Merge pull request #245 from fullstackfull/claude/r28-second-approver | **COUNTER-EXAMPLE** |
+| `df1499aa` | 2026-12-24 14:55 | Merge pull request #246 from fullstackfull/claude/r28-app-money-and-receipts | **COUNTER-EXAMPLE** |
+| `5fcee25d` | 2026-12-24 14:55 | Merge pull request #247 from fullstackfull/claude/r28-channel-lists | **COUNTER-EXAMPLE** |
+| `b1b47059` | 2026-12-24 14:55 | Merge pull request #248 from fullstackfull/claude/r28-channel-accounts | **COUNTER-EXAMPLE** |
+| `8c629067` | 2026-12-24 14:55 | Merge pull request #249 from fullstackfull/claude/r28-market-accounts | **COUNTER-EXAMPLE** |
+| `1f7829c1` | 2026-12-24 14:55 | Merge pull request #250 from fullstackfull/claude/r28-open-a-market | **COUNTER-EXAMPLE** |
+| `3bdb2f20` | 2026-12-24 14:55 | Merge pull request #251 from fullstackfull/claude/r28-one-identity | **COUNTER-EXAMPLE** |
+| `87ed3318` | 2026-12-24 14:55 | Merge pull request #252 from fullstackfull/claude/r28-staging-and-rehearsal | **COUNTER-EXAMPLE** |
+| `02f58d23` | 2026-12-24 14:55 | Merge pull request #253 from fullstackfull/claude/r28-own-warehouses | **COUNTER-EXAMPLE** |
+| `187d637f` | 2026-12-24 14:56 | Merge pull request #254 from fullstackfull/claude/r28-cross-border-tax | **COUNTER-EXAMPLE** |
+| `dab94496` | 2026-12-24 14:56 | Merge pull request #255 from fullstackfull/claude/r28-unsent-sales | **COUNTER-EXAMPLE** |
+| `e2c290df` | 2026-12-24 14:56 | Merge pull request #256 from fullstackfull/claude/r28-seventh-market | **COUNTER-EXAMPLE** |
+| `16d716e9` | 2026-12-24 14:56 | Merge pull request #257 from fullstackfull/claude/r28-table-owners | **COUNTER-EXAMPLE** |
+| `f5b7cb6e` | 2026-12-24 14:56 | Merge pull request #258 from fullstackfull/claude/r28-proved-by-ci | **COUNTER-EXAMPLE** |
+| `2a642245` | 2026-12-24 14:56 | Merge pull request #259 from fullstackfull/claude/r28-apps-against-the-server | **COUNTER-EXAMPLE** |
+| `f41204f7` | 2026-12-24 14:56 | Merge pull request #260 from fullstackfull/claude/r28-apps-walked-through | **COUNTER-EXAMPLE** |
+| `310bb472` | 2026-12-24 14:56 | Merge pull request #261 from fullstackfull/claude/r28-arabic-reading-sheets | **COUNTER-EXAMPLE** |
+| `13699359` | 2026-12-24 14:56 | Merge pull request #262 from fullstackfull/claude/r28-proved-by-ci-2 | **COUNTER-EXAMPLE** |
 
 ## Merges into `main` of `lavkooapp`
 
-This `main` has no earlier merge. On `main` itself, 6 commits were made between the first of these and the last. They are no merges and are not judged here.
+This `main` has no earlier merge. On `main` itself, 7 commits were made between the first of these and the last. They are no merges and are not judged here.
 
 | Merges | Landed | What they rest on |
 |---|---|---|
@@ -275,6 +310,7 @@ This `main` has no earlier merge. On `main` itself, 6 commits were made between 
 | `0ef7f9c8` to `5389391d`, 4 of them | 2026-12-06 20:42 to 2026-12-09 01:20 | **COUNTER-EXAMPLE.** They came from branches of their own, which the instruction of 2026-11-24 does not cover. Neither their messages nor the descriptions of pull requests 31, 32, 33 and 35 name an approval. |
 | `6fc98da3` | 2026-12-18 19:38 | **Words only.** Its own message: "The owner approved this merge on 2026-12-18". |
 | `e5134be2` | 2026-12-22 12:32 | **COUNTER-EXAMPLE.** Its message names no approval, it came by no pull request, and no record here speaks of an approval. It joined `main` to another line of work, which was then pushed to `main`. |
+| `886253ad` | 2026-12-24 14:58 | **COUNTER-EXAMPLE.** Its message names no approval. The owner's words of 2026-12-24 («ادمج التطبيقين») came before it, in the conversation, and were first written down after it, in `DECISIONS.md` of the server. |
 
 ### Each of them
 
@@ -294,6 +330,7 @@ This `main` has no earlier merge. On `main` itself, 6 commits were made between 
 | `5389391d` | 2026-12-09 01:20 | Merge pull request #35 from fullstackfull/gcc/r19-customer-scan-refuses | **COUNTER-EXAMPLE** |
 | `6fc98da3` | 2026-12-18 19:38 | Merge the app-version fix into main: the app reports the version it ships | words only |
 | `e5134be2` | 2026-12-22 12:32 | Merge remote-tracking branch 'origin/main' | **COUNTER-EXAMPLE** |
+| `886253ad` | 2026-12-24 14:58 | Merge pull request #36 from fullstackfull/claude/adoring-davinci-xtmecg | **COUNTER-EXAMPLE** |
 
 ## Merges into `main` of `lavkooappseller`
 
@@ -307,6 +344,7 @@ This `main` has no earlier merge. On `main` itself, 0 commits were made between 
 | `fdd557e7` | 2026-12-06 16:34 | **Words only.** [`2026-12-06-ROUND-14-MERGE-HANDOFF.md`](handoffs/2026-12-06-ROUND-14-MERGE-HANDOFF.md), "Pre-approval to merge into main once the final gates pass.", first written by `f7410ccd`, 3 h 19 min before it. The pre-approval was given for round 14, and this is that round's branch in this repository. It names the pull request of the server and not the apps. That the owner's order had named the apps too was first written two hours after this merge (`6c5bd487`). |
 | `6c976267` to `f6c402b5`, 3 of them | 2026-12-06 20:42 to 2026-12-09 01:20 | **COUNTER-EXAMPLE.** They came from branches of their own, which the instruction of 2026-11-24 does not cover. Neither their messages nor the descriptions of pull requests 27, 28 and 29 name an approval. |
 | `60b3efb4` | 2026-12-18 19:37 | **Words only.** Its own message: "The owner approved this merge on 2026-12-18". |
+| `3432d5d1` | 2026-12-24 14:58 | **COUNTER-EXAMPLE.** Its message names no approval. The owner's words of 2026-12-24 («ادمج التطبيقين») came before it, in the conversation, and were first written down after it, in `DECISIONS.md` of the server. |
 
 ### Each of them
 
@@ -326,3 +364,4 @@ This `main` has no earlier merge. On `main` itself, 0 commits were made between 
 | `142feb57` | 2026-12-07 04:30 | test(session): the token's way back to plaintext is closed by a scan, and the secure store gets a CI step o... | **COUNTER-EXAMPLE** |
 | `f6c402b5` | 2026-12-09 01:20 | Merge pull request #29 from fullstackfull/gcc/r19-seller-scan-refuses | **COUNTER-EXAMPLE** |
 | `60b3efb4` | 2026-12-18 19:37 | Merge the app-version fix into main: the shipped version clears the floor the backend seeds | words only |
+| `3432d5d1` | 2026-12-24 14:58 | Merge pull request #30 from fullstackfull/claude/adoring-davinci-xtmecg | **COUNTER-EXAMPLE** |

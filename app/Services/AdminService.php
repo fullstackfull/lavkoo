@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Contracts\AdminServiceInterface;
+use App\Models\Admin;
 use App\Traits\FileManagerTrait;
 
 class AdminService implements AdminServiceInterface
@@ -13,12 +14,10 @@ class AdminService implements AdminServiceInterface
 
     public const MASTER_ROLE_ID = 1;
 
-    public function isLoginSuccessful(string $email, string $password, string|null|bool $rememberToken): bool
+    /** @param null|callable(Admin): bool $alsoProven what else the account has to prove, asked only once the password was right and before anybody is signed in */
+    public function isLoginSuccessful(string $email, string $password, string|null|bool $rememberToken, ?callable $alsoProven = null): bool
     {
-        if (auth('admin')->attempt(['email' => $email, 'password' => $password], $rememberToken)) {
-            return true;
-        }
-        return false;
+        return auth('admin')->attemptWhen(credentials: ['email' => $email, 'password' => $password], callbacks: $alsoProven, remember: $rememberToken);
     }
 
     public function logout(): void
@@ -36,6 +35,12 @@ class AdminService implements AdminServiceInterface
     public function isFirstAdmin(?object $admin): bool
     {
         return $admin !== null && (int) $admin['id'] === self::MASTER_ADMIN_ID;
+    }
+
+    /** The address of the sign-in form this account uses: the first administrator has one of their own. */
+    public function signInAddressOf(object $admin): string
+    {
+        return 'login/' . getWebConfig(name: $this->isFirstAdmin(admin: $admin) ? 'admin_login_url' : 'employee_login_url');
     }
 
     /**

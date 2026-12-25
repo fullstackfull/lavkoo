@@ -130,6 +130,7 @@ class StaffGatewaySettingsTest extends TestCase
             'store' => StaffGatewayRoutes::POSTED_COUNTRY,
             'update' => StaffGatewayRoutes::NAMED_ACCOUNT,
             'updateStatus' => StaffGatewayRoutes::NAMED_ACCOUNT,
+            'updateAgreement' => StaffGatewayRoutes::NAMED_ACCOUNT,
         ],
         PaymentMethodController::class => ['UpdateCurrencyRefusal' => StaffGatewayRoutes::UNAVAILABLE],
     ];
@@ -274,7 +275,7 @@ class StaffGatewaySettingsTest extends TestCase
     {
         config([StaffGatewayRoutes::SWITCH => true]);
 
-        foreach (['payment', 'initiate', 'confirm', 'checkInvoice'] as $action) {
+        foreach (['payment', 'initiate', 'confirm'] as $action) {
             $this->assertNull(
                 StaffGatewayRoutes::ruleOf(controller: MtnCashPaymentController::class, method: $action),
                 $action . ' is a customer paying, not a settings screen',
@@ -320,7 +321,7 @@ class StaffGatewaySettingsTest extends TestCase
 
     public static function theCustomerFacingActionsOfTheMtnCashController(): array
     {
-        return [['payment'], ['initiate'], ['confirm'], ['checkInvoice']];
+        return [['payment'], ['initiate'], ['confirm']];
     }
 
     public static function theAdministrativeActionsOfTheMtnCashController(): array

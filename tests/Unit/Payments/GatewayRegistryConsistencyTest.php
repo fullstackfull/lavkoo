@@ -103,7 +103,7 @@ class GatewayRegistryConsistencyTest extends TestCase
         }
 
         $this->assertSame([], $absentFromTheDefaultLists, 'A gateway the application routes is missing from ' . PaymentGatewayRegistryReader::HELPERS_FILE . ' or ' . PaymentGatewayRegistryReader::GLOBAL_CONSTANT_FILE . ', so it can be paid for but never offered.');
-        $this->assertSame([], $absentFromTheCurrencyMap, 'A gateway the application routes has no entry in ' . PaymentGatewayRegistryReader::CURRENCY_MAP_FILE . ', so getPaymentGatewayCurrencyCode() falls back to USD for it.');
+        $this->assertSame([], $absentFromTheCurrencyMap, 'A gateway the application routes has no entry in ' . PaymentGatewayRegistryReader::CURRENCY_MAP_FILE . ', so nothing says which currencies it takes.');
     }
 
     /** The same requirement one step wider: a key added to the route map alone is caught before it is ever routed. */

@@ -2,8 +2,8 @@
 
 namespace App\Traits;
 
-use App\Models\Currency;
 use App\Services\Payments\Bnpl\BnplMode;
+use App\Services\Payments\GatewayAgreements;
 use App\Services\Payments\TerminalCurrency;
 
 trait PaymentGatewayTrait
@@ -471,38 +471,16 @@ trait PaymentGatewayTrait
         ];
 
         if ($key) {
-            // What a pay-later provider takes is what it confirmed for the market in writing, and not a list this platform keeps.
-            $currencies = $paymentGateway[$key] ?? app(BnplMode::class)->currenciesOf((string) $key);
+            // The company's own account takes what its provider confirmed for it. Where nothing of that is on record, a gateway of the list above takes
+            // what the list says, and a pay-later provider, which no list of this platform speaks for, takes what the register says.
+            $currencies = isset($paymentGateway[$key])
+                ? app(GatewayAgreements::class)->currenciesOfANewPayment(gateway: (string) $key) ?: $paymentGateway[$key]
+                : app(BnplMode::class)->currenciesOf((string) $key);
 
             return $key === TerminalCurrency::GATEWAY
                 ? TerminalCurrency::among(currencies: $currencies, recorded: app(TerminalCurrency::class)->recorded())
                 : $currencies;
         }
         return $paymentGateway;
-    }
-
-    public function getPaymentGatewayCurrencyCode($key = null, $currentCurrency = null): string
-    {
-        $getSupportedCurrencies = $this->getPaymentGatewaySupportedCurrencies(key: $key);
-        if ($currentCurrency && array_key_exists($currentCurrency, $getSupportedCurrencies) && Currency::where(['code' => $currentCurrency, 'status' => 1])->first()) {
-            return $currentCurrency;
-        } else if (count($getSupportedCurrencies) == 1) {
-            $currencyCode = array_key_first($getSupportedCurrencies);
-            if (Currency::where(['code' => $currencyCode, 'status' => 1])->first()) {
-                return $currencyCode;
-            }
-        } else if (count($getSupportedCurrencies) > 1 && $key == 'paystack') {
-            $currencyCode = Currency::whereIn('code', ['GHS', 'NGN'])->where(['status' => 1])->first();
-            if ($currencyCode) {
-                return $currencyCode?->code;
-            }
-        } else if (count($getSupportedCurrencies) > 1) {
-            $currencyCodes = array_keys($getSupportedCurrencies);
-            $currencyCode = Currency::whereIn('code', $currencyCodes)->where(['status' => 1])->first();
-            if ($currencyCode) {
-                return $currencyCode?->code;
-            }
-        }
-        return 'USD';
     }
 }

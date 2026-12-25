@@ -61,6 +61,12 @@ class ReturnCreditTest extends PanelAddressTestCase
             $table->decimal('pending_amount', 16, 2)->default(0);
             $table->timestamps();
         });
+        Schema::create('order_transactions', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('order_id');
+            $table->string('status')->nullable();
+            $table->timestamps();
+        });
         WalletTables::createLedger();
         WalletTables::setSetting('wallet_status', '1');
         Cache::flush();
@@ -79,6 +85,7 @@ class ReturnCreditTest extends PanelAddressTestCase
             'order_id' => self::ORDER_ID, 'order_return_amount' => self::RETURN_AMOUNT, 'order_return_payment_status' => 'pending',
             'created_at' => now(), 'updated_at' => now(),
         ]);
+        DB::table('order_transactions')->insert(['order_id' => self::ORDER_ID, 'status' => 'hold', 'created_at' => now(), 'updated_at' => now()]);
     }
 
     /** The amount as the stored value reads back, whatever the engine spells it as. */
@@ -121,6 +128,7 @@ class ReturnCreditTest extends PanelAddressTestCase
         $this->assertEquals([0, 300 - self::RETURN_AMOUNT], [$order->edit_return_amount, $order->order_amount]);
         $this->assertEquals(10 + self::RETURN_AMOUNT, DB::table('users')->where('id', $customerId)->value('wallet_balance'));
         $this->assertSame(1, DB::table('wallet_transactions')->where('transaction_type', 'return_order_amount_by_admin')->count());
+        $this->assertEquals(200 - self::RETURN_AMOUNT, DB::table('admin_wallets')->where('admin_id', 1)->value('pending_amount'), 'it leaves the money held for the order');
         $this->assertSame(['success'], $this->toastTypes());
     }
 

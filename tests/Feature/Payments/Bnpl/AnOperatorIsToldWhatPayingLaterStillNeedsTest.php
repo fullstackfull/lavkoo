@@ -67,6 +67,9 @@ class AnOperatorIsToldWhatPayingLaterStillNeedsTest extends TestCase
     public function test_each_market_is_told_the_first_thing_that_is_missing_in_the_money_it_trades_in(): void
     {
         $this->buyNowPayLaterIsPrepared();
+        $this->assertSame('KWD: not offered: this storefront has no active account of its own with this gateway', $this->whatItSaysOf('tabby', 'KW'));
+
+        $this->anAccountWithTheProvider('KW');
         $this->assertSame('KWD: not offered: the entry does not carry confirmed true', $this->whatItSaysOf('tabby', 'KW'));
 
         $this->theProviderConfirmed(country: 'KW', currency: 'KWD', minimum: '10.000', maximum: '500.000');
@@ -74,9 +77,7 @@ class AnOperatorIsToldWhatPayingLaterStillNeedsTest extends TestCase
         $this->assertSame('KWD: not offered: no amount range is recorded for this gateway in this market', $this->whatItSaysOf('tabby', 'KW'));
 
         $this->theProviderConfirmed(country: 'KW', currency: 'KWD', minimum: '10.000', maximum: '500.000');
-        $this->assertSame('KWD: not offered: this storefront has no active account of its own with this gateway', $this->whatItSaysOf('tabby', 'KW'));
-
-        $this->anAccountWithTheProvider('KW');
+        $this->nothingSpeaksToTheProvider();
         $this->assertSame('KWD: not offered: no adapter is registered for this gateway', $this->whatItSaysOf('tabby', 'KW'));
 
         $this->aProvider();
@@ -86,8 +87,8 @@ class AnOperatorIsToldWhatPayingLaterStillNeedsTest extends TestCase
         $this->aProvider();
         $this->assertSame('KWD: offered, within the recorded amounts', $this->whatItSaysOf('tabby', 'KW'));
         // What one market has says nothing about its neighbour, or about the other provider in the same one.
-        $this->assertSame('SAR: not offered: the entry does not carry confirmed true', $this->whatItSaysOf('tabby', 'SA'));
-        $this->assertSame('KWD: not offered: the entry does not carry confirmed true', $this->whatItSaysOf('tamara', 'KW'));
+        $this->assertSame('SAR: not offered: this storefront has no active account of its own with this gateway', $this->whatItSaysOf('tabby', 'SA'));
+        $this->assertSame('KWD: not offered: this storefront has no active account of its own with this gateway', $this->whatItSaysOf('tamara', 'KW'));
     }
 
     /** What is missing is offered to nobody, so it is work to do and not a checkout that refuses somebody. */

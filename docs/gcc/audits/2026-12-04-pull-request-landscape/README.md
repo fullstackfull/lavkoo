@@ -17,6 +17,9 @@ it has no sibling, so the conflicts, stacked bases and topological merge order t
 have no subject; what those rows now wait on is the owner's ruling, which
 [`OWNER_DECISION_REGISTER.md`](../../OWNER_DECISION_REGISTER.md) asks.
 
+**Re-measured 2026-12-24: NONE open** in the three repositories, 262 / 36 / 30 ever. The thirty of the server from 233 to 262, each based on
+the one before it, and the last of each app were merged that day on the owner's word, in the order of their numbers and without a conflict.
+
 **Why this was measured.** 41 of the 134 CODED acceptance criteria cite a pull request as the place their
 evidence lives -- "PR 164 (draft, base main, head 7509c94c)" and 54 others like it -- and a triage of those
 criteria has to know whether that evidence is reachable. It is not reachable the way the citations say, and

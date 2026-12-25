@@ -37,12 +37,11 @@ use Tests\TestCase;
  *    are off, so that a missing or mistyped storefront configuration cannot reach the caches of a platform that is not using storefronts.
  *    The copies written while the flag was on therefore outlive a flip, which is why step 6 of `docs/gcc/STOREFRONT_FLAG_RUNBOOK.md` says to
  *    run `cache:clear` on every flip in either direction. Pinned here so that the asymmetry reads as a decision.
- * 3. **Do the two helpers agree about which market owns the UNPREFIXED key?** Today, yes, and only because the default market is Saudi
- *    Arabia. `StorefrontContext::UNSCOPED_COUNTRY` is the literal `SA` -- the market whose entries this platform already had cached -- while
- *    `StorefrontCatalog` reads the configured default market. Owner decision A1-03 makes the default market a recorded, changeable decision,
- *    and the moment it is changed those are two different markets: the new default market would take a prefixed key while Saudi Arabia kept
- *    the bare one, and before the `storefront_country` column exists Saudi Arabia narrows to nothing while the bare key still holds a list
- *    built from the whole catalogue. The guard below fails on that configuration rather than letting it ship quietly.
+ * 3. **Do the two helpers agree about which market owns the UNPREFIXED key?** Yes. `StorefrontContext::UNSCOPED_COUNTRY` is the literal
+ *    `SA`, the market whose entries this platform already had cached, while `StorefrontCatalog` reads the configured default market, which is
+ *    the market the platform started in and owns its unmarked rows. What an administrator changes in the panel is the market served FIRST
+ *    (`StorefrontResolver::landingStorefront()`), and that one takes no key with it. Only a server configured with another
+ *    `GCC_DEFAULT_COUNTRY` would part the two, and the guard below fails on it rather than letting it ship quietly.
  */
 class StorefrontCacheKeyOwnershipTest extends TestCase
 {
@@ -134,10 +133,10 @@ class StorefrontCacheKeyOwnershipTest extends TestCase
     }
 
     /**
-     * The guard for the latent half of A1-03. The unprefixed key belongs to exactly one market, and it must be the market the platform
-     * serves by default: that market is the one whose catalogue rows are the unmarked ones before the `storefront_country` column exists, and
-     * the one whose entries this platform already had cached. Change `GCC_DEFAULT_COUNTRY` away from the market that owns the bare key and
-     * this fails, which is the intended answer -- the cache keys and the pre-migration catalogue narrowing have to be moved with it.
+     * The unprefixed key belongs to exactly one market, and it must be the configured default: that market is the one whose catalogue rows are
+     * the unmarked ones, and the one whose entries this platform already had cached. It is not the market served first, which the panel
+     * changes. Move `GCC_DEFAULT_COUNTRY` away from the market that owns the bare key and this fails, which is the intended answer -- the
+     * cache keys and the catalogue's unmarked rows would have to be moved with it.
      */
     public function test_the_unprefixed_key_belongs_to_the_market_the_platform_serves_by_default(): void
     {

@@ -77,6 +77,7 @@ class EveryCredentialWriteOfThePanelAsksAgainTest extends TestCase
         ],
         'PUT admin/third-party/payment-method/accounts/{account}' => ['/admin/third-party/payment-method/accounts/1', ['secrets' => ['secret_key' => 'placeholder']]],
         'PUT admin/third-party/payment-method/accounts/{account}/status' => ['/admin/third-party/payment-method/accounts/1/status', ['status' => 1]],
+        'PUT admin/third-party/payment-method/accounts/{account}/agreement' => ['/admin/third-party/payment-method/accounts/1/agreement', ['status' => 0, 'currency' => 'KWD']],
         'PUT admin/third-party/payment-method/addon-payment-set' => [
             '/admin/third-party/payment-method/addon-payment-set',
             ['gateway' => 'stripe', 'mode' => 'test', 'status' => 1, 'api_key' => 'placeholder', 'published_key' => 'placeholder', 'gateway_title' => 'Stripe'],
@@ -101,8 +102,13 @@ class EveryCredentialWriteOfThePanelAsksAgainTest extends TestCase
         'POST admin/vendors/add' => ['/admin/vendors/add', ['password' => 'placeholder']],
     ];
 
-    /** The two on the lists above that name no credential in their code: the address of the books, and the e-mail an administrator signs in with. */
-    private const WRITTEN_DOWN_BY_HAND = ['POST admin/accounting/odoo/settings', 'POST admin/profile/update/{id}'];
+    /**
+     * The three on the lists above that name no credential in their code: the address of the books, the e-mail an administrator signs in with, and what a
+     * payment provider confirmed for an account, which decides the money the account takes as its credentials do.
+     */
+    private const WRITTEN_DOWN_BY_HAND = [
+        'POST admin/accounting/odoo/settings', 'POST admin/profile/update/{id}', 'PUT admin/third-party/payment-method/accounts/{account}/agreement',
+    ];
 
     /**
      * The writes whose code names a credential and that store none, each read by a person. One that comes to store one leaves this list.

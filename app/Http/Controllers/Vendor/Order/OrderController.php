@@ -17,7 +17,6 @@ use App\Contracts\Repositories\OrderStatusHistoryRepositoryInterface;
 use App\Contracts\Repositories\OrderTransactionRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
-use App\Contracts\Repositories\VendorWalletRepositoryInterface;
 use App\Enums\GlobalConstant;
 use App\Events\OrderStatusEvent;
 use App\Exports\OrderExport;
@@ -69,6 +68,7 @@ use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Refund\CancellationRefund;
 use App\Services\Refund\WhatAnEditGivesBack;
+use App\Services\Settlement\MoneyHeldUntilDelivery;
 use App\Services\Loyalty\PointsOfADelivery;
 use App\Services\Loyalty\WhenADeliveryEarnsPoints;
 use App\Services\Money\DecimalAmount;
@@ -96,12 +96,12 @@ class OrderController extends BaseController
         private readonly BusinessSettingRepositoryInterface         $businessSettingRepo,
         private readonly OrderEditService                           $orderEditService,
         private readonly ProductRepositoryInterface                 $productRepo,
-        private readonly VendorWalletRepositoryInterface            $vendorWalletRepo,
         private readonly OrderEditHistoryRepositoryInterface        $orderEditHistoryRepo,
         private readonly DigitalProductFileService                  $digitalFiles,
         private readonly ReferralRewardService                      $referralRewards,
         private readonly CancellationRefund                         $cancellationRefund,
         private readonly WhatAnEditGivesBack                        $editReturn,
+        private readonly MoneyHeldUntilDelivery                     $moneyHeld,
     )
     {
     }
@@ -281,8 +281,9 @@ class OrderController extends BaseController
                     return redirect()->back();
                 }
 
-                $sellerWallet = $this->vendorWalletRepo->getFirstWhere(params: ['seller_id' => $order['seller_id']]);
-                $this->vendorWalletRepo->updateWhere(params: ['seller_id' => $order['seller_id']], data: ['total_earning' => $sellerWallet['total_earning'] - $returnAmount]);
+                // Out of what the platform holds of the order, and not out of the shop's earnings: the delivery pays the shop only for the goods that are left,
+                // so a shop charged for the return as well would pay it twice. What a shop says it handed over itself leaves the money where it is.
+                $this->moneyHeld->take(order: $order, amount: $returnAmount);
 
                 $posting = $this->editReturn->posting(payout: $payout, order: $order, stored: $returnAmount);
                 $walletCredit = $posting === null ? null : CustomerWalletWriter::write(

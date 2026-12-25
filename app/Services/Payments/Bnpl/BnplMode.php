@@ -17,11 +17,10 @@ use Illuminate\Container\Attributes\Singleton;
  *
  * `prepared` is the only other reading, and it is deliberately NOT called `on`. It makes the payment start, the state
  * machine, the attempt ledger, the notification path and the sweep LIVE -- which is what lets them be driven by an
- * integration test, an operator on a staging copy, and a provider's own sandbox once there is one -- while still granting
- * nothing by itself: {@see BnplEligibility} continues to require a bound adapter, a positively confirmed capability cell,
- * a recorded amount range and the storefront's own active account, and **shipped configuration has none of them**. So
- * turning this to `prepared` on a production server would change nothing that a customer sees, because there is nothing
- * for it to offer yet. The adapter is the owner's Q-09.
+ * integration test, an operator on a staging copy, and a provider's own sandbox -- while still granting nothing by
+ * itself: {@see BnplEligibility} continues to require what the provider confirmed for the market, the amounts it takes
+ * there and the storefront's own active account, and **an installation ships with none of them**. So turning this to
+ * `prepared` on a production server changes nothing that a customer sees until a company has signed with a provider.
  *
  * There is no `enforce`/`off` pair as the capability registry has, because there is nothing to enforce against: this
  * switch does not change a rule, it decides whether a path exists.

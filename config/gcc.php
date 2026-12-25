@@ -134,6 +134,20 @@ return [
         ],
 
         /*
+        | A second factor for whoever holds the panel's highest role: the first administrator, and any account with the master role.
+        |
+        | Off by default, and off is today's sign-in, a password alone. With it on such an account signs in with a code beside its password, "remember me"
+        | does nothing for it, and a session of it that was opened without a code is ended at its next request. Every other employee signs in as before.
+        |
+        | The factor is the one the platform app asks of the same person, and it is made on the server: `gcc:platform-admin:grant`, then
+        | `gcc:platform-admin:mfa:enroll` and `gcc:platform-admin:mfa:confirm`. ENROL FIRST. With this on, an account of that role without a confirmed factor
+        | cannot sign in, and the way back is on the server too: those commands, or this switch. `gcc:platform-admin:mfa:status` names whoever would be left out.
+        */
+        'second_factor' => [
+            'enabled' => filter_var(env('GCC_ADMIN_SECOND_FACTOR', false), FILTER_VALIDATE_BOOLEAN),
+        ],
+
+        /*
         | How long, in hours, a change that waits for a second person waits, and how long that person's answer counts once it is given (G-14).
         |
         | WHICH actions wait is not decided here: it is the shop's own policy, on the operating-rules page under `second_approver`, with a
@@ -495,7 +509,14 @@ return [
         // before the products migration has run, because there is then no column and so no second market's row to keep out.
         'off_is_one_market' => filter_var(env('GCC_STOREFRONTS_OFF_IS_ONE_MARKET', false), FILTER_VALIDATE_BOOLEAN),
 
+        // The market the platform STARTED in: every row that names no market is this one's. It is not the way to choose which market a visitor
+        // is served first. That is `landing_country` below, moved from the panel (Storefronts > make this the default) to any market that may
+        // sell, recorded and audited, with no deploy, and it moves no order, balance, invoice, customer, warehouse or setting with it.
         'default_country' => env('GCC_DEFAULT_COUNTRY', 'SA'),
+
+        // Filled when the application boots, from the decision recorded in the panel ({@see App\Services\Storefront\StorefrontDefault}). Null: nobody
+        // moved it, so the market above is served first. Not an environment value, so that a move always leaves its audit line.
+        'landing_country' => null,
 
         // `timezone` is the market's own clock, for the times an operator of that market TYPES (F-08). `config/app.php` sets one zone for
         // the whole platform (`Asia/Dhaka`, which is the upstream vendor's), so "publish at nine" entered on the Emirati screen meant nine
@@ -778,8 +799,8 @@ return [
         // cash-on-delivery only needs no gateway and is ready without one.
         //
         // OFF BY DEFAULT, and it has to be: what "ready to sell" includes beyond the legal texts is the owner's open decision on D1-16, and
-        // the provider confirmations the check reads are the owner's open Q-33. A market must not be refused for the absence of a record
-        // nobody has been asked for yet. With it off the gate answers exactly what it answers today, and the check costs one config read.
+        // the provider confirmations the check reads are obtained one account at a time. A market must not be refused for the absence of a
+        // record nobody has obtained yet. With it off the gate answers exactly what it answers today, and the check costs one config read.
         'sale_gate' => [
             'needs_a_payment_account' => filter_var(env('GCC_SALE_GATE_NEEDS_A_PAYMENT_ACCOUNT', false), FILTER_VALIDATE_BOOLEAN),
 
@@ -949,10 +970,13 @@ return [
             //   fatoorah       starts, verifies, looks up, reconciles and refunds a payment as the stamped account, on the host listed for that account's
             //                  country (config/myfatoorah.php, `account_hosts`) and in that market's currency, and takes a notification about it only
             //                  when it is signed with that account's own secret (App\Services\MyFatoorah\AccountThatTookThePayment, WebhookSigners).
+            //   tabby, tamara  have no platform row at all: every call about a payment is made through the account it is stamped with, or not made
+            //                  (App\Services\Payments\Bnpl\BnplAdapters). Both write to one address of the platform, which takes a delivery only when the
+            //                  payment it names is stamped with an account whose own secret vouches for it.
             //
             // Taking a gateway off this list sends the NEW payments of every market through its platform row again. A payment already stamped keeps being
             // verified and refunded through its own account; it is only the account's own notification address that stops answering.
-            'gateways' => ['paymob_accept', 'fatoorah'],
+            'gateways' => ['paymob_accept', 'fatoorah', 'tabby', 'tamara'],
             // A customer's return from a gateway proves nothing by itself. Off by default: the return is read exactly as it is today. When it is on, a
             // return settles only after the server has confirmed the payment with the gateway itself, and a return it cannot confirm settles nothing.
             'confirm_returns' => filter_var(env('GCC_PAYMENT_CONFIRM_RETURNS', false), FILTER_VALIDATE_BOOLEAN),
@@ -2068,8 +2092,10 @@ return [
         //
         // The foundation rule is that a country named in documentation counts for nothing. A gateway's own currency list says what the
         // GATEWAY can do in general; it says nothing about whether this merchant's account with that provider is live in Kuwait, in
-        // dinars, for cards. That is a fact somebody obtains from the provider and writes down with a date -- the owner's open Q-33, for
-        // every cell.
+        // dinars, for cards. That is a fact somebody obtains from the provider and writes down with a date.
+        //
+        // FOR A COMPANY'S OWN ACCOUNT IT IS WRITTEN DOWN IN THE PANEL, on the page of the companies' accounts, and what is on record there is
+        // the whole answer for that account (App\Services\Payments\GatewayAgreements). The cells below answer for every other market.
         //
         // An entry grants nothing unless it carries `confirmed` STRICTLY TRUE (not 1, not 'yes'), a `provider` naming who confirmed it, a
         // readable `confirmed_on` that is not in the future, and a non-empty `currencies` list. `methods` is optional and absent means
@@ -2089,17 +2115,15 @@ return [
             // The cells of the register: one per gateway per market, each saying whether the PROVIDER has confirmed that gateway for that
             // market, who confirmed it, when, and in which currencies and methods. A cell is confirmed deliberately or not at all.
             //
-            // **Tabby and Tamara are listed here UNCONFIRMED on purpose (D2-09).** Buy-now-pay-later is asked for in the six markets and
-            // the platform has no adapter for either provider -- the owner's Q-09 (which provider, in which markets, on whose merchant
-            // account) and Q-33 (the written provider confirmation per market) are open. Listing them unconfirmed is what makes the
-            // absence READABLE: a readiness report names the cells an operator still has to obtain, instead of the gateway being missing
-            // from the register entirely and the question going unasked. Nothing is granted by a listed cell: `confirmed` is false, no
-            // provider and no date are named, and no currency is confirmed, so under `enforce` every one of these refuses, and while the
-            // register is `off` it refuses nothing and grants nothing because it is not consulted at all. Buy-now-pay-later itself reads
-            // these cells whatever the register's mode (App\Services\Payments\Bnpl\BnplEligibility), so an unconfirmed cell keeps the method out
-            // of every checkout in either mode; and neither gateway has a payment address until an adapter is bound for it.
+            // **Tabby and Tamara are listed here UNCONFIRMED on purpose (D2-09).** The platform speaks to both, and no company has signed with
+            // either. Listing them unconfirmed is what makes the absence READABLE: a readiness report names the cells an operator still has to
+            // obtain, instead of the gateway being missing from the register entirely and the question going unasked. Nothing is granted by a
+            // listed cell: `confirmed` is false, no provider and no date are named, and no currency is confirmed, so under `enforce` every one
+            // of these refuses, and while the register is `off` it refuses nothing and grants nothing because it is not consulted at all.
+            // Buy-now-pay-later itself reads these cells whatever the register's mode (App\Services\Payments\Bnpl\BnplEligibility), so an
+            // unconfirmed cell keeps the method out of every checkout in either mode.
             //
-            // A cell is filled in only with the provider's written confirmation in hand, and an adapter is built only after Q-09.
+            // A cell is filled in only with the provider's written confirmation in hand.
             'gateways' => [
                 'tabby' => App\Services\Payments\GatewayCapabilityRegistry::unconfirmedInEveryMarket(method: 'bnpl'),
                 'tamara' => App\Services\Payments\GatewayCapabilityRegistry::unconfirmedInEveryMarket(method: 'bnpl'),
@@ -2117,20 +2141,18 @@ return [
         //   'prepared'  the payment start, the state machine, the attempt ledger, the notification path, the sweep and
         //               the operator's actions are LIVE, so an integration test, an operator on a staging copy or a
         //               provider's own sandbox can drive them -- and NOTHING IS GRANTED BY IT. A method is offered only
-        //               with an adapter bound, a positively confirmed capability cell above, a recorded amount range
-        //               below and the storefront's own active account of that gateway, and shipped configuration has
-        //               none of the four. So turning this to 'prepared' on a production server changes nothing a
-        //               customer sees, because there is nothing yet for it to offer.
+        //               with a positively confirmed capability cell above, a recorded amount range below and the
+        //               storefront's own active account of that gateway, and an installation ships with none of the
+        //               three. So turning this to 'prepared' on a production server changes nothing a customer sees
+        //               until a company has signed with a provider.
         //
         // Setting it back to 'off' closes every door at once, the notification address included: do it only when
         // `payments:reconcile-bnpl` reports nothing in flight, or a promise already made is left unanswered for as long
         // as it stays off. The rows are kept, and turning it on again picks them up.
         //
-        // Taking real money needs all five: this switch, a confirmed cell, a recorded range, an account, AND an adapter
-        // that implements App\Services\Payments\Bnpl\BnplProvider. **No adapter exists**, deliberately: which provider,
-        // in which markets, on whose merchant account is the owner's Q-09, and the written per-market confirmation
-        // is Q-33. An adapter guessed from a provider's marketing pages would be an endpoint taking real money
-        // against a contract nobody read, which is worse than no endpoint.
+        // The platform speaks to Tabby and to Tamara (App\Services\Payments\Bnpl\Providers), each written against that
+        // provider's own documentation and tried by nobody yet: a purchase, a capture, a cancel and a refund are to be seen
+        // in its sandbox, with the company's own test account, before a live account is switched on.
         'bnpl' => [
             'mode' => env('GCC_BNPL_MODE', App\Services\Payments\Bnpl\BnplMode::OFF),
 
@@ -2151,8 +2173,9 @@ return [
             // somebody has to obtain -- exactly as the confirmation is -- and the readiness report names which of
             // the two is missing.
             //
-            // The limits are the provider's own figures and arrive with the Q-33 confirmation. The shape, when they
-            // do, is one entry per currency under each market:
+            // The limits are the provider's own figures and arrive with its confirmation, so they are recorded beside it, with the
+            // company's account in the panel. This list answers for an account that has nothing on record there, one entry per
+            // currency under each market:
             //
             //   'tabby' => ['SA' => ['SAR' => ['minimum' => '100.00', 'maximum' => '5000.00']]],
             //
@@ -2627,20 +2650,30 @@ return [
     ],
 
     'invoice' => [
+        /*
+         * The invoice numbers of each company (GCC-13, D1-03): one sequence for each, beside the order's own number and never in its place. An order takes the
+         * next one when it is paid or delivered, whichever comes first. SHIPS OFF: every invoice carries the order's number alone, as it does today.
+         *
+         * On, it still numbers nothing until a company names the day its numbers begin (`gcc:legal-entity:upsert --invoices-from`), so switch it on first and
+         * name the days after: an order placed before its company's day keeps the invoice its customer holds.
+         *
+         * The format is what a company's numbers read unless it has one of its own (`--invoice-format`). Tokens: {series} the key of the company's series,
+         * {number} or {number:6} (with zeros up to six digits), {year} the year the order was placed in, {country} the country it was sold in. A number is
+         * printed as it was given: a format changed later changes none. See App\Services\Storefront\InvoiceNumberAllocator.
+         */
         'series' => [
             'enabled' => filter_var(env('GCC_INVOICE_SERIES_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
-            'format' => env('GCC_INVOICE_SERIES_FORMAT'),
+            'format' => env('GCC_INVOICE_SERIES_FORMAT', '{series}-{number:6}'),
         ],
 
         /*
          * The credit notes of an invoiced order (R-018): one for each refund, numbered in a sequence of their own under the same company's series key, and
-         * printed behind the invoice. Ships off and with no format, for the same reason the series above does, and takes the same tokens; {year} is the
-         * year the note is issued in. It asks nothing of an order whose invoice has no number, so it does nothing while the series is off.
-         * See App\Services\Refund\CreditNotes.
+         * printed behind the invoice. SHIPS OFF, and takes the tokens of the format above; {year} is the year the note is issued in. It asks nothing of an
+         * order whose invoice has no number, so it does nothing while the series is off. See App\Services\Refund\CreditNotes.
          */
         'credit_notes' => [
             'enabled' => filter_var(env('GCC_CREDIT_NOTES_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
-            'format' => env('GCC_CREDIT_NOTES_FORMAT'),
+            'format' => env('GCC_CREDIT_NOTES_FORMAT', '{series}-CN-{number:6}'),
         ],
     ],
 

@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Mockery;
+use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -80,6 +81,32 @@ class PaymeraCallbackTest extends TestCase
         $this->assertSame(1, self::$succeeded);
         $this->assertSame(1, (int) $this->stored($payment->id, 'is_paid'));
         $this->assertSame(self::RRN, $this->stored($payment->id, 'transaction_id'));
+    }
+
+    /** @return array<string, array{mixed, bool}> the figure Paymera states of a payment of 25, and whether it is the one it was asked for */
+    public static function figuresPaymeraMayState(): array
+    {
+        return ['the same' => [25, true], 'the same in words' => ['25.00', true], 'less' => [1, false], 'more' => [2500, false], 'no number' => ['all of it', false]];
+    }
+
+    /** Whether Paymera states the figure is not known here. Where it does, a payment is not settled at another. */
+    #[DataProvider('figuresPaymeraMayState')]
+    public function test_a_figure_paymera_states_has_to_be_the_one_it_was_asked_for(mixed $stated, bool $isTheFigure): void
+    {
+        $answer = $this->paymeraStatus('A');
+        $answer['Data']['amount'] = $stated;
+        Http::fake(['*/api/get-payment-status/*' => Http::response($answer)]);
+        Log::spy();
+        $payment = $this->payment();
+
+        $this->runCallback($payment->id);
+
+        $this->assertSame([$isTheFigure ? 1 : 0, $isTheFigure ? 1 : 0], [self::$succeeded, (int) $this->stored($payment->id, 'is_paid')]);
+        $isTheFigure
+            ? Log::shouldNotHaveReceived('critical')
+            : Log::shouldHaveReceived('critical')->once()->with('gateway.outcome_not_known', [
+                'gateway' => 'paymera', 'payment' => $payment->id, 'reference' => self::RRN, 'said' => 'accepted, at another figure', 'says_taken' => true,
+            ]);
     }
 
     public function test_a_failing_success_hook_is_logged_by_class_and_location_only(): void

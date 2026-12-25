@@ -35,9 +35,11 @@ cannot read for them, which is the class the list is really drawing, so the rows
 | [`i:590`](#i590) | Each non-default country has a recorded independent legal review | a lawyer or a firm OF THAT COUNTRY, one per non-default market | R6 opens with the audit of the legal pages and what was built since; the record of the reading is described in docs/gcc/I2-07-LEGAL-REVIEW.md | بانتظار مراجعة بشرية |
 | [`k:298`](#k298) | A native Arabic reader has approved the 11 scan strings, including المسح versus المسح الضوئي | a native Arabic reader | R5 (native Arabic reader) | بانتظار مراجعة بشرية |
 | [`k:299`](#k299) | A native Arabic reader has approved the two server messages the scan can show (sa and ae files) | a native Arabic reader | R5 (native Arabic reader) | بانتظار مراجعة بشرية |
+| [`m:310`](#m310) | An outcome is recorded where merges are decided | one person per review of `REVIEW_GATES.md`: finance, security, a native Arabic reader, and a lawyer with an accountant | R1 to R6, each with its own packet under `docs/gcc/reviews/` | بانتظار مراجعة بشرية |
+| [`m:450`](#m450) | Each P0 of the security triage is closed by a named pull request with a test, or accepted by the owner | the authors of the restricted annexes, or a security reviewer the owner gives them to privately | `docs/gcc/reviews/restricted-annexes-reading-sheet.md` | بانتظار مراجعة بشرية |
 | [`m:453`](#m453) | The restricted annex is read by someone | a security reviewer the owner names, and gives the annexes to privately | `docs/gcc/reviews/restricted-annexes-reading-sheet.md` | بانتظار مراجعة بشرية |
 
-**6 criteria. Every one is «بانتظار مراجعة بشرية»: not one has been read.**
+**8 criteria. Every one is «بانتظار مراجعة بشرية»: not one has been read.**
 
 <a id="h483"></a>
 ## `h:483` — The markets each channel serves are data verified against vendor documentation; QA, BH, OM accepted where the vendor serves them
@@ -118,6 +120,38 @@ The two sentences the scan can show that come from the SERVER, not the app: they
 ### What stays disabled until the review arrives
 
 Nothing: both sentences are live in sa and ae.
+
+<a id="m310"></a>
+## `m:310` — An outcome is recorded where merges are decided
+
+- **Criterion:** `docs/gcc/tracker/axis-m-security-tests-and-deployment.md:310`
+- **Who must read it:** one person per review of `REVIEW_GATES.md`: finance, security, a native Arabic reader, and a lawyer with an accountant
+- **Reviewer packet:** R1 to R6, each with its own packet under `docs/gcc/reviews/`
+- **State:** «بانتظار مراجعة بشرية»
+
+### The proposal
+
+The place exists and is held: every step of `main`, and every pull request inside one, has a row in `docs/gcc/REVIEW_GATES.md`, and a CI job names the reviews that a change touches. On 2026-12-24 the owner had the merges and his approvals recorded, and the reviews carried out within the way the work is done now (decisions 9 and 10). That is done: what each merge rests on is in `docs/gcc/WHAT-EACH-MERGE-RESTS-ON.md`. An outcome is another thing: a named person writes that they read a packet, at which commit, and what they found. The code is merged, so the packets are read against `main`. Finance first, because the wallets, the refunds and the settlements rest on it.
+
+### What stays disabled until the review arrives
+
+Nothing is held back by this in the code. It is a condition of the launch: no country other than Saudi Arabia is opened, and nothing is said to have been reviewed, until a person's name and day stand in those cells.
+
+<a id="m450"></a>
+## `m:450` — Each P0 of the security triage is closed by a named pull request with a test, or accepted by the owner
+
+- **Criterion:** `docs/gcc/tracker/axis-m-security-tests-and-deployment.md:450`
+- **Who must read it:** the authors of the restricted annexes, or a security reviewer the owner gives them to privately
+- **Reviewer packet:** `docs/gcc/reviews/restricted-annexes-reading-sheet.md`
+- **State:** «بانتظار مراجعة بشرية»
+
+### The proposal
+
+Of the 27 P0 ids, 11 are closed with a test and none is open. The other 16 cannot be recovered: no document of the three repositories says what they are, so nobody here can close them, defer them on their merits or accept them (DR-8 of `docs/gcc/DEFERRED_RISKS.md`). Read with the row about the restricted annex, because one reading answers both: whoever holds the annexes writes beside each of the 16 which change closed it, or that it is still open, or that the claim is withdrawn. What is still open is then code, and is mended.
+
+### What stays disabled until the review arrives
+
+Nothing ships disabled. The sixteen stay an open risk that nobody has judged, and no document may say the system is secure while they do.
 
 <a id="m453"></a>
 ## `m:453` — The restricted annex is read by someone

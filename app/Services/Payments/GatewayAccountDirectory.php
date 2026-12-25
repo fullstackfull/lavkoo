@@ -42,7 +42,9 @@ final class GatewayAccountDirectory
      *
      * `company_to_file_under` is the company registered for the account's market, and is given only where the account is filed under another one.
      *
-     * @return list<array{id: int, market: string, gateway: string, environment: string, company: ?string, company_id: ?int, company_to_file_under: ?int, label: ?string, active: bool, replaced: bool, webhook_url: ?string, secrets_held: list<string>, has_webhook_secret: bool}>
+     * `agreed` is what its provider confirmed for it, by currency, and `takes_agreements` whether anything may be recorded there ({@see GatewayAgreements}).
+     *
+     * @return list<array{id: int, market: string, gateway: string, environment: string, company: ?string, company_id: ?int, company_to_file_under: ?int, label: ?string, active: bool, replaced: bool, webhook_url: ?string, secrets_held: list<string>, has_webhook_secret: bool, takes_agreements: bool, agreed: array<string, array<string, ?string>>}>
      */
     public function rows(?string $gateway = null): array
     {
@@ -100,7 +102,7 @@ final class GatewayAccountDirectory
         return $token === '' ? null : route('payments.account.webhook', ['account' => $token]);
     }
 
-    /** @return array{id: int, market: string, gateway: string, environment: string, company: ?string, company_id: ?int, company_to_file_under: ?int, label: ?string, active: bool, replaced: bool, webhook_url: ?string, secrets_held: list<string>, has_webhook_secret: bool} */
+    /** @return array{id: int, market: string, gateway: string, environment: string, company: ?string, company_id: ?int, company_to_file_under: ?int, label: ?string, active: bool, replaced: bool, webhook_url: ?string, secrets_held: list<string>, has_webhook_secret: bool, takes_agreements: bool, agreed: array<string, array<string, ?string>>} */
     private function rowOf(PaymentGatewayAccount $account): array
     {
         $held = $this->secrets->namesHeld(account: $account);
@@ -119,6 +121,8 @@ final class GatewayAccountDirectory
             'webhook_url' => $this->webhookUrlOf(account: $account),
             'secrets_held' => array_values(array_diff($held, [GatewayAccountSecrets::WEBHOOK_SECRET])),
             'has_webhook_secret' => in_array(GatewayAccountSecrets::WEBHOOK_SECRET, $held, true),
+            'takes_agreements' => $account->canHoldAnAgreement() && !$account->isReplaced(),
+            'agreed' => $account->agreed_currencies ?? [],
         ];
     }
 

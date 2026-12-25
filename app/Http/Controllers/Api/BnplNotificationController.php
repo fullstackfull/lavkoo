@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\Log;
  * by the adapter and with the credentials of the account the payment was started against
  * ({@see BnplProvider::vouchesFor()}): a delivery that is not the provider's own is turned away before the provider is
  * asked anything. **It ships closed**: {@see BnplMode} is `off`, so every delivery is refused before anything is looked
- * up, and no adapter is registered, so a delivery naming a provider resolves nothing.
+ * up.
  *
  * It answers 200 for anything it has recorded or deliberately ignored, as the MyFatoorah address does and for the
  * same reason: a provider retries, and a 500 about something that will never be processable buys more copies of it. A
@@ -58,8 +58,7 @@ class BnplNotificationController extends Controller
         $reader = $this->adapters->for($provider);
 
         if ($reader === null) {
-            // No adapter is registered for any provider on a shipped installation, deliberately: see the class
-            // comment and the owner's Q-09.
+            // Nothing here speaks to a provider of this name.
             return response()->json(['received' => false], 404);
         }
 

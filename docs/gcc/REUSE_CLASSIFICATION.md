@@ -77,7 +77,7 @@ And the eight items report 04's own limits section (its line 453 onward) states 
 | Production setting values: `business_settings`, `addon_settings`, `currencies`, `provider_*` | **The owner**: one isolated read-only query |
 | Whether legacy-shape commission rows exist in `operational_cost_entries` (E21-F14) | **The owner**: the check command on an isolated copy |
 | The seller app's origin, its final identifiers and its store release state | **The owner**, by statement (E21 questions 7 and 8) |
-| Tabby and Tamara capability in the six countries — no code and no account | **The owner and the providers** (Q-33, Q-09) |
+| Tabby and Tamara capability in the six countries — no account; the code is there since 2026-12-24 and ships off (F-001) | **The providers** (Q-33); the owner answered Q-09 |
 | Paymob's operational behaviour — no tests | **The owner**: a merchant account on a test environment |
 
 **Nine of the nineteen are one decision.** Read access to `pharmacyksa98` (Q-30) settles the five `Dependent-On-PR` rows and the PR-state

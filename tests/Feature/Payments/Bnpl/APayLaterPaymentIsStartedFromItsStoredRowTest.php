@@ -138,7 +138,7 @@ class APayLaterPaymentIsStartedFromItsStoredRowTest extends ApiAddressTestCase
             'environment' => $this->theShopGoesLive(),
             'range' => config(['gcc.payments.bnpl.amount_ranges.tabby.KW.KWD.minimum' => '30.001']),
             'market' => config(['gcc.payments.capabilities.gateways.tabby.KW.confirmed' => false]),
-            'adapter' => app()->forgetInstance('bnpl.provider.tabby'),
+            'adapter' => $this->nothingSpeaksToTheProvider(),
         };
 
         $this->assertToldThatItDidNotGoThrough($this->openThePayPageOf($payment));

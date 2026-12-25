@@ -34,7 +34,6 @@ use App\Utils\Convert;
 use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use App\Traits\Payment;
-use App\Models\Currency;
 use App\Library\Receiver;
 use App\Utils\CartManager;
 use App\Utils\OrderManager;
@@ -45,7 +44,6 @@ use Illuminate\Http\Request;
 use App\Models\ShippingAddress;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Redirector;
-use App\Traits\PaymentGatewayTrait;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Web\UserProfileController;
 use Brian2694\Toastr\Facades\Toastr;
@@ -56,7 +54,7 @@ use Illuminate\Validation\ValidationException;
 
 class PaymentController extends Controller
 {
-    use Payment, PaymentGatewayTrait, OrderEditManager;
+    use Payment, OrderEditManager;
 
     public function __construct(
         private readonly OrderAddressService $orderAddresses,
@@ -178,11 +176,10 @@ class PaymentController extends Controller
         }
 
         /*
-         * A gateway that cannot take the currency the customer is being charged in must REFUSE, not be
-         * handed a converted amount in a currency nobody asked for (D2-V1). Asked here, at the entry
-         * point, rather than beside the conversion further down: nothing has been read or written yet,
-         * and the two answers this route already gives a refusal -- 403 with an `errors` list for the
-         * app, a message and the payment page for the website -- are the ones every refusal above uses.
+         * A payment the gateway can take in neither the customer's currency nor the market's own is refused, and never handed over in a
+         * third one nobody asked for (D2-V1). Asked here, at the entry point, rather than beside the conversion further down: nothing has
+         * been read or written yet, and the two answers this route already gives a refusal -- 403 with an `errors` list for the app, a
+         * message and the payment page for the website -- are the ones every refusal above uses.
          */
         if ($currencyMessage = $this->unusableCurrencyMessage(request: $request)) {
             if (in_array($request['payment_request_from'], ['app'])) {
@@ -326,10 +323,7 @@ class PaymentController extends Controller
     }
 
 
-    /**
-     * What the customer is told when the chosen gateway cannot take the currency they are being charged
-     * in, or null when it can -- the one question, asked of the one place that answers it.
-     */
+    /** What the customer is told when the chosen gateway takes neither their currency nor the market's own, or null when the payment can be charged. */
     private function unusableCurrencyMessage(Request $request): ?string
     {
         $decision = app(GatewayCurrencySupport::class)->decideForRequest($request);
@@ -552,22 +546,9 @@ class PaymentController extends Controller
             }
         }
 
-        $currency_model = getWebConfig(name: 'currency_model');
-        if ($currency_model == 'multi_currency') {
-            // The code the refusal at the entry point judged, so the currency charged is the one that was
-            // allowed. Switched off this is the expression that was here before, unchanged.
-            $currencySupport = app(GatewayCurrencySupport::class);
-            $currentCurrency = $currencySupport->chargedCurrencyCode($request);
-            $chargedGateway = $currencySupport->chargedGatewayKey($request);
-            $currency_code = $currencySupport->codeToCharge(
-                gateway: $chargedGateway,
-                currency: $currentCurrency,
-                resolved: $this->getPaymentGatewayCurrencyCode(key: $chargedGateway, currentCurrency: $currentCurrency),
-            );
+        $currency_code = app(GatewayCurrencySupport::class)->decideForRequest($request)->chargedIn();
+        if (getWebConfig(name: 'currency_model') == 'multi_currency') {
             $paymentAmount = usdToAnotherCurrencyConverter(currencyCode: $currency_code, amount: $paymentAmount);
-        } else {
-            $default = getWebConfig(name: 'system_default_currency');
-            $currency_code = (string) Currency::find($default)?->code;
         }
 
         /*
@@ -698,18 +679,11 @@ class PaymentController extends Controller
             return back();
         }
 
+        $currencySupport = app(GatewayCurrencySupport::class);
+        $currentCurrency = $currencySupport->customersCurrencyCode($request);
+        $currency_code = $currencySupport->decideForRequest($request)->chargedIn();
         $paymentAmount = $request['amount'];
-        $currency_model = getWebConfig(name: 'currency_model');
-        if ($currency_model == 'multi_currency') {
-            // Same one code and the same one gateway, judged above and charged here.
-            $currencySupport = app(GatewayCurrencySupport::class);
-            $currentCurrency = $currencySupport->chargedCurrencyCode($request);
-            $chargedGateway = $currencySupport->chargedGatewayKey($request);
-            $currency_code = $currencySupport->codeToCharge(
-                gateway: $chargedGateway,
-                currency: $currentCurrency,
-                resolved: $this->getPaymentGatewayCurrencyCode(key: $chargedGateway, currentCurrency: $currentCurrency),
-            );
+        if (getWebConfig(name: 'currency_model') == 'multi_currency') {
             // The figure comes through the guard: it is what the gateway will be asked for and what the credit will be written at, and
             // under `multi_currency` the two readings of a payment disagree by the rate of the default currency (E-V1). A top-up is
             // refused rather than started at a figure nobody has decided; where the readings agree the figure is today's, to the digit.
@@ -717,10 +691,6 @@ class PaymentController extends Controller
                 currencyCode: $currency_code,
                 amount: WhatAPaymentIsWorth::storedUnitsWhereMoneyMoves(amount: $request['amount'], currency: $currentCurrency, path: 'wallet_top_up_start'),
             );
-        } else {
-            $default = getWebConfig(name: 'system_default_currency');
-            $currency_code = (string) Currency::find($default)?->code;
-            $currentCurrency = $currency_code;
         }
 
         $minimumAddFundAmount = getWebConfig(name: 'minimum_add_fund_amount') ?? 0;
