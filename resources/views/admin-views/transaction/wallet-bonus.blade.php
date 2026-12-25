@@ -23,13 +23,13 @@
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-header border-0 pb-0 d-flex justify-content-end">
-                            <button type="button" class="btn-close border-0" data-bs-dismiss="modal" aria-label="Close"><i class="tio-clear"></i></button>
+                            <button type="button" class="btn-close border-0" data-bs-dismiss="modal" aria-label="{{ translate('Close') }}"><i class="tio-clear"></i></button>
                         </div>
                         <div class="modal-body px-4 px-sm-5 pt-0 text-center">
                             <div class="d-flex flex-column align-items-center gap-2">
                                 <img width="80" class="mb-3" src="{{dynamicAsset(path: 'public/assets/back-end/img/para.png')}}" loading="lazy" alt="">
-                                <h4 class="lh-md">Wallet bonus is only applicable when a customer add fund to wallet via outside payment gateway !</h4>
-                                <p>Customer will get extra amount to his / her wallet additionally with the amount he / she added from other payment gateways. The bonus amount will be deduct from admin wallet & will consider as admin expense</p>
+                                <h4 class="lh-md">{{ translate('Wallet_bonus_is_only_applicable_when_a_customer_add_fund_to_wallet_via_outside_payment_gateway_!') }}</h4>
+                                <p>{{ translate('Customer_will_get_extra_amount_to_his_/_her_wallet_additionally_with_the_amount_he_/_she_added_from_other_payment_gateways._The_bonus_amount_will_be_deduct_from_admin_wallet_&_will_consider_as_admin_expense') }}</p>
                             </div>
                         </div>
                     </div>
@@ -167,10 +167,10 @@
                             <td>15 May 2020 9:30 am</td>
                             <td>100234</td>
                             <td>$ 687.93</td>
-                            <td>Free Delivery</td>
+                            <td>{{ translate('Free_Delivery') }}</td>
                             <td>
                                 <div class="d-flex gap-10 justify-content-center">
-                                    <a class="btn btn-outline-success square-btn btn-sm" target="_blank" title="Transactions" href="#">
+                                    <a class="btn btn-outline-success square-btn btn-sm" target="_blank" title="{{ translate('Transactions') }}" href="#">
                                         <i class="tio-download-to"></i>
                                     </a>
                                 </div>
@@ -182,10 +182,10 @@
                             <td>15 May 2020 9:30 am</td>
                             <td>100234</td>
                             <td>$ 687.93</td>
-                            <td>Free Delivery</td>
+                            <td>{{ translate('Free_Delivery') }}</td>
                             <td>
                                 <div class="d-flex gap-10 justify-content-center">
-                                    <a class="btn btn-outline-success square-btn btn-sm" target="_blank" title="Transactions" href="#">
+                                    <a class="btn btn-outline-success square-btn btn-sm" target="_blank" title="{{ translate('Transactions') }}" href="#">
                                         <i class="tio-download-to"></i>
                                     </a>
                                 </div>
@@ -197,10 +197,10 @@
                             <td>15 May 2020 9:30 am</td>
                             <td>100234</td>
                             <td>$ 687.93</td>
-                            <td>Free Delivery</td>
+                            <td>{{ translate('Free_Delivery') }}</td>
                             <td>
                                 <div class="d-flex gap-10 justify-content-center">
-                                    <a class="btn btn-outline-success square-btn btn-sm" target="_blank" title="Transactions" href="#">
+                                    <a class="btn btn-outline-success square-btn btn-sm" target="_blank" title="{{ translate('Transactions') }}" href="#">
                                         <i class="tio-download-to"></i>
                                     </a>
                                 </div>
@@ -212,10 +212,10 @@
                             <td>15 May 2020 9:30 am</td>
                             <td>100234</td>
                             <td>$ 687.93</td>
-                            <td>Free Delivery</td>
+                            <td>{{ translate('Free_Delivery') }}</td>
                             <td>
                                 <div class="d-flex gap-10 justify-content-center">
-                                    <a class="btn btn-outline-success square-btn btn-sm" target="_blank" title="Transactions" href="#">
+                                    <a class="btn btn-outline-success square-btn btn-sm" target="_blank" title="{{ translate('Transactions') }}" href="#">
                                         <i class="tio-download-to"></i>
                                     </a>
                                 </div>
@@ -227,10 +227,10 @@
                             <td>15 May 2020 9:30 am</td>
                             <td>100234</td>
                             <td>$ 687.93</td>
-                            <td>Free Delivery</td>
+                            <td>{{ translate('Free_Delivery') }}</td>
                             <td>
                                 <div class="d-flex gap-10 justify-content-center">
-                                    <a class="btn btn-outline-success square-btn btn-sm" target="_blank" title="Transactions" href="#">
+                                    <a class="btn btn-outline-success square-btn btn-sm" target="_blank" title="{{ translate('Transactions') }}" href="#">
                                         <i class="tio-download-to"></i>
                                     </a>
                                 </div>

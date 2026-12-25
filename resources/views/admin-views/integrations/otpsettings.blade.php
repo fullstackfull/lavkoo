@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', 'Zender Settings')
+@section('title', translate('Zender_Settings'))
 
 @section('content')
 
@@ -13,11 +13,11 @@
     {{-- Page Header --}}
     <div class="mb-4">
         <h1 class="page-header-title">
-            Zender Settings
+            {{ translate('Zender_Settings') }}
         </h1>
 
         <p class="text-muted">
-            Configure Zender for OTP delivery via SMS or WhatsApp.
+            {{ translate('Configure_Zender_for_OTP_delivery_via_SMS_or_WhatsApp.') }}
         </p>
     </div>
 
@@ -56,11 +56,11 @@
         <div class="card-header">
             <div>
                 <h4 class="mb-1">
-                    Zender OTP Integration
+                    {{ translate('Zender_OTP_Integration') }}
                 </h4>
 
                 <span class="text-muted">
-                    Configure your Zender connection and OTP sending method.
+                    {{ translate('Configure_your_Zender_connection_and_OTP_sending_method.') }}
                 </span>
             </div>
         </div>
@@ -95,13 +95,13 @@
                             class="form-check-label"
                             for="zender_enabled"
                         >
-                            Enable Zender OTP
+                            {{ translate('Enable_Zender_OTP') }}
                         </label>
 
                     </div>
 
                     <small class="text-muted">
-                        Enable or disable OTP delivery through Zender.
+                        {{ translate('Enable_or_disable_OTP_delivery_through_Zender.') }}
                     </small>
 
                 </div>
@@ -114,7 +114,7 @@
                 <div class="form-group mb-4">
 
                     <label class="form-label">
-                        Base URL
+                        {{ translate('Base_URL') }}
                     </label>
 
                     <input
@@ -127,7 +127,7 @@
                     >
 
                     <small class="text-muted">
-                        Zender installation URL. OTP requests will be sent to
+                        {{ translate('Zender_installation_URL._OTP_requests_will_be_sent_to') }}
                         <strong>/api/send/otp</strong>.
                     </small>
 
@@ -138,7 +138,7 @@
                 <div class="form-group mb-4">
 
                     <label class="form-label">
-                        API Secret
+                        {{ translate('API_Secret') }}
                     </label>
 
                     <input
@@ -146,19 +146,19 @@
                         name="secret"
                         class="form-control"
                         autocomplete="new-password"
-                        placeholder="{{ !empty($settings->secret) ? 'Leave blank to keep current secret' : 'Enter Zender API secret' }}"
+                        placeholder="{{ !empty($settings->secret) ? translate('Leave_blank_to_keep_current_secret') : translate('Enter_Zender_API_secret') }}"
                     >
 
                     @if (!empty($settings->secret))
 
                         <small class="text-success">
-                            API Secret is configured. Leave this field blank to keep the current secret.
+                            {{ translate('API_Secret_is_configured._Leave_this_field_blank_to_keep_the_current_secret.') }}
                         </small>
 
                     @else
 
                         <small class="text-muted">
-                            Enter the API Secret generated from your Zender API Keys page.
+                            {{ translate('Enter_the_API_Secret_generated_from_your_Zender_API_Keys_page.') }}
                         </small>
 
                     @endif
@@ -173,7 +173,7 @@
                 <div class="form-group mb-4">
 
                     <label class="form-label">
-                        OTP Sending Method
+                        {{ translate('OTP_Sending_Method') }}
                     </label>
 
                     <select
@@ -200,7 +200,7 @@
                     </select>
 
                     <small class="text-muted">
-                        Choose how OTP messages should be delivered.
+                        {{ translate('Choose_how_OTP_messages_should_be_delivered.') }}
                     </small>
 
                 </div>
@@ -210,7 +210,7 @@
                 <div class="form-group mb-4">
 
                     <label class="form-label">
-                        OTP Message
+                        {{ translate('OTP_Message') }}
                     </label>
 
                     <textarea
@@ -221,7 +221,7 @@
                     >{{ old('message', $settings->message ?? $defaultOtpMessage) }}</textarea>
 
                     <small class="text-muted">
-                        Use <strong>@{{otp}}</strong> where you want the OTP code to appear.
+                        {{ translate('Use') }} <strong>@{{otp}}</strong> {{ translate('where_you_want_the_OTP_code_to_appear.') }}
                     </small>
 
                 </div>
@@ -231,7 +231,7 @@
                 <div class="form-group mb-4">
 
                     <label class="form-label">
-                        OTP Expiration
+                        {{ translate('OTP_Expiration') }}
                     </label>
 
                     <div class="input-group">
@@ -246,13 +246,13 @@
                         >
 
                         <span class="input-group-text">
-                            seconds
+                            {{ translate('seconds') }}
                         </span>
 
                     </div>
 
                     <small class="text-muted">
-                        Default is 300 seconds (5 minutes).
+                        {{ translate('Default_is_300_seconds_(5_minutes).') }}
                     </small>
 
                 </div>
@@ -269,7 +269,7 @@
                     <hr>
 
                     <h5 class="mb-3">
-                        SMS Settings
+                        {{ translate('SMS_Settings') }}
                     </h5>
 
 
@@ -277,7 +277,7 @@
                     <div class="form-group mb-4">
 
                         <label class="form-label">
-                            SMS Sending Mode
+                            {{ translate('SMS_Sending_Mode') }}
                         </label>
 
                         <select
@@ -287,7 +287,7 @@
                         >
 
                             <option value="">
-                                Select sending mode
+                                {{ translate('Select_sending_mode') }}
                             </option>
 
                             <option
@@ -307,7 +307,7 @@
                         </select>
 
                         <small class="text-muted">
-                            Choose whether SMS messages are sent through a linked device or Zender credits.
+                            {{ translate('Choose_whether_SMS_messages_are_sent_through_a_linked_device_or_Zender_credits.') }}
                         </small>
 
                     </div>
@@ -319,19 +319,19 @@
                         <div class="form-group mb-4">
 
                             <label class="form-label">
-                                Device ID
+                                {{ translate('Device_ID') }}
                             </label>
 
                             <input
                                 type="text"
                                 name="device"
                                 class="form-control"
-                                placeholder="Enter linked device ID"
+                                placeholder="{{ translate('Enter_linked_device_ID') }}"
                                 value="{{ old('device', $settings->device ?? '') }}"
                             >
 
                             <small class="text-muted">
-                                Unique ID of the linked Android device.
+                                {{ translate('Unique_ID_of_the_linked_Android_device.') }}
                             </small>
 
                         </div>
@@ -341,7 +341,7 @@
                         <div class="form-group mb-4">
 
                             <label class="form-label">
-                                SIM Slot
+                                {{ translate('SIM_Slot') }}
                             </label>
 
                             <select
@@ -350,7 +350,7 @@
                             >
 
                                 <option value="">
-                                    Select SIM
+                                    {{ translate('Select_SIM') }}
                                 </option>
 
                                 <option
@@ -380,19 +380,19 @@
                         <div class="form-group mb-4">
 
                             <label class="form-label">
-                                Gateway ID
+                                {{ translate('Gateway_ID') }}
                             </label>
 
                             <input
                                 type="text"
                                 name="gateway"
                                 class="form-control"
-                                placeholder="Enter Gateway ID"
+                                placeholder="{{ translate('Enter_Gateway_ID') }}"
                                 value="{{ old('gateway', $settings->gateway ?? '') }}"
                             >
 
                             <small class="text-muted">
-                                Partner device unique ID or gateway ID used for credits mode.
+                                {{ translate('Partner_device_unique_ID_or_gateway_ID_used_for_credits_mode.') }}
                             </small>
 
                         </div>
@@ -413,7 +413,7 @@
                     <hr>
 
                     <h5 class="mb-3">
-                        WhatsApp Settings
+                        {{ translate('WhatsApp_Settings') }}
                     </h5>
 
 
@@ -421,19 +421,19 @@
                     <div class="form-group mb-4">
 
                         <label class="form-label">
-                            WhatsApp Account ID
+                            {{ translate('WhatsApp_Account_ID') }}
                         </label>
 
                         <input
                             type="text"
                             name="account"
                             class="form-control"
-                            placeholder="Enter WhatsApp Account ID"
+                            placeholder="{{ translate('Enter_WhatsApp_Account_ID') }}"
                             value="{{ old('account', $settings->account ?? '') }}"
                         >
 
                         <small class="text-muted">
-                            Unique ID of the WhatsApp account configured in Zender.
+                            {{ translate('Unique_ID_of_the_WhatsApp_account_configured_in_Zender.') }}
                         </small>
 
                     </div>
@@ -443,7 +443,7 @@
                     <div class="form-group mb-4">
 
                         <label class="form-label">
-                            Priority
+                            {{ translate('Priority') }}
                         </label>
 
                         <select
@@ -468,7 +468,7 @@
                         </select>
 
                         <small class="text-muted">
-                            Priority mode sends the WhatsApp message immediately.
+                            {{ translate('Priority_mode_sends_the_WhatsApp_message_immediately.') }}
                         </small>
 
                     </div>
@@ -488,7 +488,7 @@
                         type="submit"
                         class="btn btn-primary"
                     >
-                        Save Zender Settings
+                        {{ translate('Save_Zender_Settings') }}
                     </button>
 
                 </div>
@@ -502,16 +502,16 @@
 </div>
 <hr class="my-4">
 
-<div class="row">
+<div class="row g-3">
 
     <div class="col-md-8">
 
         <h5 class="mb-2">
-            Test OTP Delivery
+            {{ translate('Test_OTP_Delivery') }}
         </h5>
 
         <p class="text-muted">
-            Enter a phone number in E.164 format and send a test OTP using the currently saved Zender settings.
+            {{ translate('Enter_a_phone_number_in_E.164_format_and_send_a_test_OTP_using_the_currently_saved_Zender_settings.') }}
         </p>
 
         <div id="zender-test-alert"></div>
@@ -523,7 +523,7 @@
             <div class="form-group mb-3">
 
                 <label class="form-label">
-                    Phone Number
+                    {{ translate('Phone_Number') }}
                 </label>
 
                 <input
@@ -535,7 +535,7 @@
                 >
 
                 <small class="text-muted">
-                    Use E.164 format, for example +963XXXXXXXXX.
+                    {{ translate('Use_E.164_format,_for_example_+963XXXXXXXXX.') }}
                 </small>
 
             </div>
@@ -545,7 +545,7 @@
                 class="btn btn-outline-primary"
                 id="zender_test_button"
             >
-                Send Test OTP
+                {{ translate('Send_Test_OTP') }}
             </button>
 
         </form>

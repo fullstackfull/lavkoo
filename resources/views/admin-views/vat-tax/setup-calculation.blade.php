@@ -111,13 +111,13 @@
                             <div class="order_wise_content mt-4">
                                 <label class="form-label" for="">{{ translate('Select_Vat_Rate') }}</label>
                                 <select class="custom-select multiple-select2" name="options[]" multiple="multiple" data-max-length="5" data-placeholder="{{ translate('type_&_select_vat_rate') }}">
-                                    <option value="1">Option 01</option>
-                                    <option value="2">Option 02</option>
-                                    <option value="3">Option 03</option>
-                                    <option value="4">Option 04</option>
-                                    <option value="5">Option 05</option>
-                                    <option value="6">Option 06</option>
-                                    <option value="7">Option 07</option>
+                                    <option value="1">{{ translate('Option') }} 01</option>
+                                    <option value="2">{{ translate('Option') }} 02</option>
+                                    <option value="3">{{ translate('Option') }} 03</option>
+                                    <option value="4">{{ translate('Option') }} 04</option>
+                                    <option value="5">{{ translate('Option') }} 05</option>
+                                    <option value="6">{{ translate('Option') }} 06</option>
+                                    <option value="7">{{ translate('Option') }} 07</option>
                                 </select>
                             </div>
                             <div class="category_wise_content mt-2">
@@ -161,8 +161,8 @@
                                     </label>
                                 </label>
                                 <select class="custom-select multiple-select2" name="options[]" multiple="multiple" data-max-length="5" data-placeholder="{{ translate('type_&_select_vat_rate') }}">
-                                    <option value="1">VAT (5%)</option>
-                                    <option value="2">GST (7%)</option>
+                                    <option value="1">{{ translate('VAT_(5%)') }}</option>
+                                    <option value="2">{{ translate('GST_(7%)') }}</option>
                                 </select>
                             </div>
                         </div>

@@ -347,3 +347,12 @@ body.v2-active #loading #loader { border-top-color: var(--p-primary); &::before 
 body.v2-active .v2-kbd.v2-kbd { background: var(--p-surface-3); border-color: var(--p-line-strong); color: var(--p-text-2); }
 .v2-main :is(.k-btn--secondary, .k-btn--ghost):not(.k-btn--icon) { border: 1px solid var(--p-line-strong); }
 .v2-main .bottom-absolute-buttons .btn { border-radius: 999px !important; }
+[dir="rtl"] .v2-main {
+  .form-check:has(> .form-check-input):not(.form-check-inline) { padding-left: 0; padding-right: 1.5em; }
+  .form-check > .form-check-input { float: right; margin-left: 0; margin-right: -1.5em; }
+  .form-check.form-switch:has(> .form-check-input):not(.form-check-inline) { padding-right: 2.5em; }
+  .form-check.form-switch > .form-check-input { margin-right: -2.5em; }
+  .input-group.input-group.input-group > :not(:first-child):not(.dropdown-menu) { border-radius: 0; margin-left: 0; margin-right: -1px; }
+  .input-group.input-group.input-group > :first-child:not(:last-child) { border-radius: 0 10px 10px 0; }
+  .input-group.input-group.input-group > :last-child:not(:first-child) { border-radius: 10px 0 0 10px; }
+}
