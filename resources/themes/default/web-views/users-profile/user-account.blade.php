@@ -11,6 +11,7 @@
         <div class="row">
             @include('web-views.partials._profile-aside')
             <section class="col-lg-9 __customer-profile px-0">
+                @include('web-views.partials._account-doors')
                 <div class="card">
                     <div class="card-body">
 

@@ -51,7 +51,7 @@
 
 <footer class="k-foot rtl" role="contentinfo">
     <div class="container">
-        <div class="k-foot__grid">
+        <div class="k-foot__lead">
             {{-- Who we are --}}
             <div class="k-foot__brand">
                 <a class="k-foot__logo" href="{{ route('home') }}">
@@ -78,6 +78,19 @@
                 @endif
             </div>
 
+            <div>
+                <h6>{{ translate('newsletter') }}</h6>
+                <form class="k-foot__news" action="{{ route('subscription') }}" method="post">
+                    @csrf
+                    <input type="email" name="subscription_email" required
+                           placeholder="{{ translate('your_Email_Address') }}"
+                           aria-label="{{ translate('newsletter') }}">
+                    <button type="submit">{{ translate('subscribe') }}</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="k-foot__grid">
             {{-- Important links: the merchant's own policy pages --}}
             <nav class="k-foot__col" aria-label="{{ translate('important_links') }}">
                 <h6>{{ translate('important_links') }}</h6>
@@ -152,14 +165,6 @@
                         @endforeach
                     </div>
                 @endif
-
-                <form class="k-foot__news" action="{{ route('subscription') }}" method="post">
-                    @csrf
-                    <input type="email" name="subscription_email" required
-                           placeholder="{{ translate('your_Email_Address') }}"
-                           aria-label="{{ translate('newsletter') }}">
-                    <button type="submit">{{ translate('subscribe') }}</button>
-                </form>
 
                 @if ((isset($web_config['ios']['status']) && $web_config['ios']['status']) || (isset($web_config['android']['status']) && $web_config['android']['status']))
                     <div class="k-foot__apps">
