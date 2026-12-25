@@ -170,6 +170,11 @@ class SaudiRouteSurfaceTest extends TestCase
         'POST admin/commerce/campaigns/{id}/coupons | admin.commerce.campaigns.coupons.update',
         // h:753, one account's list of its channel's own product types, read from the channel. A 404 while the taxonomy switch is off, as it ships.
         'POST admin/sales-channels/accounts/{account}/product-types | admin.sales-channels.accounts.product-types',
+        // F-033, the theme studio: the look of a draft, the steps back and forward, and a copy into another market's draft. None publishes.
+        'POST admin/theme/studio/look | admin.theme.studio.look',
+        'POST admin/theme/studio/redo | admin.theme.studio.redo',
+        'POST admin/theme/studio/sections/copy | admin.theme.studio.sections.copy',
+        'POST admin/theme/studio/undo | admin.theme.studio.undo',
     ];
 
     /**
