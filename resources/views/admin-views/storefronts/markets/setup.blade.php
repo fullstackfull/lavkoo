@@ -5,7 +5,7 @@
 
 @php
     $code = $setup['code'];
-    $title = ($setup['market']['name'] ?? $code) . ' · ' . $code;
+    $title = $setup['name'] . ' · ' . $code;
     $keys = array_column($setup['steps'], 'key');
     $position = array_search($step, $keys, true);
     $current = $setup['steps'][$position];
@@ -36,13 +36,13 @@
         <div class="row g-3">
             <div class="col-lg-4 col-xl-3">
                 <x-k.card :padded="false">
-                    <nav class="list-group list-group-flush" aria-label="{{ translate('steps') }}">
+                    <nav class="list-group list-group-flush" style="--bs-list-group-active-bg: var(--k-accent); --bs-list-group-active-border-color: var(--k-accent); --bs-list-group-active-color: var(--k-accent-contrast)" aria-label="{{ translate('steps') }}">
                         @foreach ($setup['steps'] as $index => $one)
                             <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-2 {{ $one['key'] === $step ? 'active' : '' }}"
                                @if ($one['key'] === $step) aria-current="step" @endif
                                data-step="{{ $one['key'] }}" data-missing="{{ count($one['unmet']) }}"
                                href="{{ route('admin.storefronts.markets.setup', [$code, $one['key']]) }}">
-                                <span><span class="k-num">{{ $index + 1 }}.</span> {{ translate('market_step_' . $one['key']) }}</span>
+                                <span><span class="k-num me-1">{{ $index + 1 }}</span> {{ $one['name'] }}</span>
                                 @if ($one['prerequisites'] !== [])
                                     <x-k.badge :tone="$one['unmet'] === [] ? 'success' : 'danger'" :dot="false">{{ $one['unmet'] === [] ? translate('is_complete') : translate('is_missing') . ' ' . count($one['unmet']) }}</x-k.badge>
                                 @endif
@@ -55,12 +55,12 @@
             <div class="col-lg-8 col-xl-9">
                 @if ($current['prerequisites'] !== [])
                     <x-k.card :title="translate('what_this_step_needs')" class="mb-3">
-                        <ul class="list-unstyled mb-0">
+                        <ul class="list-unstyled p-0 mb-0">
                             @foreach ($current['prerequisites'] as $prerequisite)
                                 @php $isUnmet = in_array($prerequisite, $current['unmet'], true); @endphp
                                 <li class="mb-2" data-prerequisite="{{ $prerequisite }}" data-met="{{ $isUnmet ? 'no' : 'yes' }}">
                                     <x-k.badge :tone="$isUnmet ? 'danger' : 'success'" :dot="false">{{ $isUnmet ? translate('is_missing') : translate('is_complete') }}</x-k.badge>
-                                    {{ translate(StorefrontPreflight::LABELS[$prerequisite] ?? $prerequisite) }}
+                                    {{ StorefrontPreflight::label($prerequisite) }}
                                     @if ($isUnmet && $step === MarketSetup::REVIEW)
                                         @foreach (MarketSetup::STEPS as $key => $meets)
                                             @if (in_array($prerequisite, $meets, true))
@@ -80,7 +80,7 @@
                     <x-k.card :title="translate('screens_where_the_rest_is_done')" class="mb-3">
                         <div class="d-flex flex-wrap gap-2">
                             @foreach ($screens as $screen)
-                                <a class="btn btn-outline-secondary btn-sm" href="{{ $screen['url'] }}">{{ translate($screen['label']) }}</a>
+                                <a class="btn btn-outline-secondary btn-sm" href="{{ $screen['url'] }}">{{ $screen['label'] }}</a>
                             @endforeach
                         </div>
                     </x-k.card>

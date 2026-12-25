@@ -4,19 +4,19 @@
     @if (!$mayPrepare || !$mayWriteTheLegalSide)
         <p class="mb-0" data-company="{{ $company ? 'yes' : 'no' }}">{{ $company?->legal_name ?? translate('no_company_is_registered_there') }}</p>
     @else
-        <p class="fs-12 text-muted">{{ translate('it_is_the_company_of_the_whole_country_and_its_numbers_are_the_ones_its_invoices_carry') }}</p>
+        <p class="fs-12 text-muted mb-3">{{ translate('it_is_the_company_of_the_whole_country_and_its_numbers_are_the_ones_its_invoices_carry') }}</p>
         <form method="POST" action="{{ route('admin.storefronts.markets.company', $code) }}">@csrf
             <div class="row g-3">
                 @foreach ([
-                    'legal_name' => ['legal_name_of_the_company', 191, true],
-                    'trade_name' => ['trade_name', 191, false],
-                    'tax_registration_number' => ['tax_registration_number', 64, false],
-                    'commercial_registration_number' => ['commercial_registration_number', 64, false],
-                    'invoice_series_key' => ['letters_its_invoice_numbers_begin_with', 16, false],
-                    'invoice_number_format' => ['form_of_its_invoice_numbers', 64, false],
+                    'legal_name' => [translate('legal_name_of_the_company'), 191, true],
+                    'trade_name' => [translate('trade_name'), 191, false],
+                    'tax_registration_number' => [translate('tax_registration_number'), 64, false],
+                    'commercial_registration_number' => [translate('commercial_registration_number'), 64, false],
+                    'invoice_series_key' => [translate('letters_its_invoice_numbers_begin_with'), 16, false],
+                    'invoice_number_format' => [translate('form_of_its_invoice_numbers'), 64, false],
                 ] as $field => [$label, $longest, $isRequired])
                     <div class="col-md-6">
-                        <x-k.field :label="translate($label)" :name="$field" :required="$isRequired">
+                        <x-k.field :label="$label" :name="$field" :required="$isRequired">
                             <input class="form-control" id="{{ $field }}" name="{{ $field }}" maxlength="{{ $longest }}" @required($isRequired) value="{{ old($field, $company?->{$field}) }}">
                         </x-k.field>
                     </div>
@@ -41,7 +41,7 @@
 </x-k.card>
 
 <x-k.card :title="translate('tax')" class="mb-3">
-    <p data-tax="{{ $tax['own'] ? 'own' : 'none' }}">
+    <p class="mb-3" data-tax="{{ $tax['own'] ? 'own' : 'none' }}">
         @if (!$tax['own'])
             {{ translate('no_tax_is_charged_there') }}
         @elseif ($tax['type'] === StorefrontTaxWriter::PRODUCT_WISE)
@@ -91,14 +91,15 @@
     @if ($mayPrepare && $mayApproveTheLegalSide)
         <form class="border-top pt-3 mt-3" method="POST" action="{{ route('admin.storefronts.markets.tax.approve', $code) }}">@csrf
             <input type="hidden" name="decision" value="{{ $tax['own'] ? StorefrontTaxApproval::DECISION_SETUP : StorefrontTaxApproval::DECISION_NO_TAX }}">
-            @include('admin-views.storefronts.markets.partials._confirmation-fields', ['prefix' => 'tax-approval', 'who' => 'who_approved_the_tax', 'withTheDay' => false])
+            @include('admin-views.storefronts.markets.partials._confirmation-fields', ['prefix' => 'tax-approval', 'who' => translate('who_approved_the_tax'), 'withTheDay' => false])
+            <x-k.step-up id="tax-approval" />
             <button class="btn btn-outline-primary btn-sm" type="submit">{{ $tax['own'] ? translate('approve_the_tax_as_it_is') : translate('approve_that_no_tax_is_charged') }}</button>
         </form>
     @endif
 </x-k.card>
 
 <x-k.card :title="translate('legal_texts')" class="mb-3">
-    <p class="fs-12 text-muted">{{ translate('the_texts_are_written_approved_and_published_on_their_own_page_and_a_lawyer_reviews_them_afterwards') }}</p>
+    <p class="fs-12 text-muted mb-3">{{ translate('the_texts_are_written_approved_and_published_on_their_own_page_and_a_lawyer_reviews_them_afterwards') }}</p>
     @if ($mayWriteTheLegalSide || $mayApproveTheLegalSide)
         <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.storefronts.legal-texts.index', $code) }}">{{ translate('legal_texts') }}</a>
     @endif
@@ -107,7 +108,8 @@
     @endif
     @if ($mayPrepare && $mayApproveTheLegalSide)
         <form class="border-top pt-3 mt-3" method="POST" action="{{ route('admin.storefronts.markets.legal-review', $code) }}">@csrf
-            @include('admin-views.storefronts.markets.partials._confirmation-fields', ['prefix' => 'legal-review', 'who' => 'the_lawyer_or_the_office_that_read_the_texts'])
+            @include('admin-views.storefronts.markets.partials._confirmation-fields', ['prefix' => 'legal-review', 'who' => translate('the_lawyer_or_the_office_that_read_the_texts')])
+            <x-k.step-up id="legal-review" />
             <x-k.field class="mb-2" :label="translate('marks_of_the_texts_that_were_read')" name="text_hashes" :hint="translate('asked_for_only_while_a_review_names_the_exact_texts')">
                 <input class="form-control form-control-sm" id="text_hashes" name="text_hashes" dir="ltr" maxlength="2000" value="{{ old('text_hashes') }}">
             </x-k.field>

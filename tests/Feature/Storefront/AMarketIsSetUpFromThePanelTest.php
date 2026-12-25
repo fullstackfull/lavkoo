@@ -15,6 +15,7 @@ use App\Services\Storefront\StorefrontResolver;
 use App\Services\Storefront\StorefrontTaxApproval;
 use App\Services\Storefront\StorefrontTaxWriter;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\BuildsWhatANewMarketNeeds;
@@ -260,12 +261,16 @@ class AMarketIsSetUpFromThePanelTest extends AdminStorefrontScreenTestCase
 
         foreach ($this->whatIsMissingIn('EG') as $prerequisite) {
             $page->assertSee('data-prerequisite="' . $prerequisite . '" data-met="no"', false);
-            $this->assertArrayHasKey($prerequisite, StorefrontPreflight::LABELS);
+            $this->assertNotSame($prerequisite, StorefrontPreflight::label(prerequisite: $prerequisite), 'the screens have no words for it');
         }
         $this->assertCount(10, $this->whatIsMissingIn('EG'));
         $mends = array_merge(...array_values(MarketSetup::STEPS));
         $this->assertSame([], array_diff($this->whatIsMissingIn('EG'), $mends), 'a prerequisite that belongs to no step');
-        $this->get(route('admin.storefronts.index'))->assertOk()->assertSee('id="storefront-EG"', false);
+
+        $cards = (string) $this->get(route('admin.storefronts.index'))->assertOk()->getContent();
+        $cardOfEgypt = Str::between($cards, 'id="storefront-EG"', '</ul>');
+        $this->assertSame(10, substr_count($cardOfEgypt, 'data-prerequisite='), 'the card lists each of the ten once');
+        $this->assertStringNotContainsString('<code>', $cardOfEgypt, 'and says each in words');
     }
 
     public function test_a_step_that_is_saved_changes_its_own_part_and_nothing_else(): void

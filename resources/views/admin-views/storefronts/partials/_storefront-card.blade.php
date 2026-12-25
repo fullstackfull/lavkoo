@@ -20,9 +20,9 @@
     };
     // A market that was added from the panel is asked for more than the four every storefront is, and each is listed whether it is met or not.
     $isAskedForMore = MarketRegister::added(StorefrontCountry::of($country));
-    $prerequisites = array_intersect_key(StorefrontPreflight::LABELS, array_flip($isAskedForMore
+    $prerequisites = $isAskedForMore
         ? app(StorefrontPreflight::class)->prerequisites(country: $country)
-        : [StorefrontPreflight::LEGAL_TEXTS, StorefrontPreflight::LEGAL_REVIEW, StorefrontPreflight::CURRENCY, StorefrontPreflight::TAX]));
+        : [StorefrontPreflight::LEGAL_TEXTS, StorefrontPreflight::LEGAL_REVIEW, StorefrontPreflight::CURRENCY, StorefrontPreflight::TAX];
     $modesOfThisStorefront = $storefront['is_default'] ? [StorefrontLifecycle::BROWSE_ONLY] : $modes;
     $typed = static fn (string $step, string $field): ?string => old('_step') === $step . '-' . $country ? old($field) : null;
     // Asked here rather than passed in, because this partial is rendered on its own as well as from the page, and a permission variable
@@ -54,15 +54,15 @@
     @endif
 
     <ul class="list-unstyled fs-12 mb-3">
-        @foreach ($prerequisites as $prerequisite => $label)
+        @foreach ($prerequisites as $prerequisite)
             @php $isUnmet = in_array($prerequisite, $unmet, true); @endphp
             <li class="mb-1" data-prerequisite="{{ $prerequisite }}" data-met="{{ $isUnmet ? 'no' : 'yes' }}">
                 <x-k.badge :tone="$isUnmet ? 'danger' : 'success'" :dot="false">{{ $isUnmet ? translate('unmet') : translate('met') }}</x-k.badge>
-                {{ translate($label) }}
+                {{ StorefrontPreflight::label($prerequisite) }}
             </li>
         @endforeach
         {{-- A prerequisite this list does not know (a later pull request adds one, the selling company) is shown by its own name, so a storefront is never blocked by something the page does not say. --}}
-        @foreach (array_diff($unmet, array_keys($prerequisites)) as $otherPrerequisite)
+        @foreach (array_diff($unmet, $prerequisites) as $otherPrerequisite)
             <li class="mb-1" data-prerequisite="{{ $otherPrerequisite }}" data-met="no">
                 <x-k.badge tone="danger" :dot="false">{{ translate('unmet') }}</x-k.badge>
                 <code>{{ $otherPrerequisite }}</code>

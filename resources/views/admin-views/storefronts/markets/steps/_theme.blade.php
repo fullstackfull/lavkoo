@@ -1,5 +1,5 @@
 <x-k.card :title="translate('market_step_theme')" class="mb-3">
-    <p data-theme="{{ $theme['own'] ? 'own' : ($theme['served'] ? 'shared' : 'none') }}">
+    <p class="mb-3" data-theme="{{ $theme['own'] ? 'own' : ($theme['served'] ? 'shared' : 'none') }}">
         @if ($theme['own'])
             {{ translate('it_has_a_theme_of_its_own') }}: <strong>{{ $theme['own'] }}</strong>
         @elseif ($theme['served'])

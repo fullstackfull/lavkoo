@@ -950,7 +950,6 @@ return [
 	'its_shoppers_are_shown_the_theme_of_the_platform' => 'এর ক্রেতারা প্ল্যাটফর্মের থিম দেখেন',
 	'its_shoppers_have_a_theme_on_every_surface' => 'ওয়েবসাইট ও অ্যাপ উভয়ের থিম প্রকাশিত',
 	'language_it_writes_in_first' => 'এর প্রধান ভাষা',
-	'languages' => 'ভাষাসমূহ',
 	'languages_it_presents' => 'এতে যেসব ভাষা দেখানো হয়',
 	'legal_name_of_the_company' => 'কোম্পানির আইনি নাম',
 	'letters_its_invoice_numbers_begin_with' => 'চালান নম্বর যে অক্ষরে শুরু হয়',
@@ -1002,7 +1001,6 @@ return [
 	'save_the_company' => 'কোম্পানি সংরক্ষণ করুন',
 	'save_the_tax' => 'কর সংরক্ষণ করুন',
 	'screens_where_the_rest_is_done' => 'যেসব পাতায় বাকি কাজ হয়',
-	'selling' => 'বিক্রি',
 	'served_first' => 'প্রথমে দেখানো হয়',
 	'setup_of_the_market' => 'বাজার প্রস্তুতকরণ',
 	'several_with_a_space_between_them_or_empty_to_take_any' => 'একাধিক হলে মাঝে ফাঁকা দিন, যেকোনোটি নিতে খালি রাখুন',
@@ -1057,4 +1055,7 @@ return [
 	'who_confirmed_that_it_works_in_this_country' => 'এ দেশে কাজ করে তা কে নিশ্চিত করেছেন',
 	'withdraw_the_confirmation' => 'নিশ্চিতকরণ প্রত্যাহার করুন',
 	'without_the_plus' => 'প্লাস চিহ্ন ছাড়া',
+	'shipping_method_id' => 'নিশ্চিত শিপিং পদ্ধতি',
+	'languages_of_the_platform' => 'প্ল্যাটফর্মের ভাষাসমূহ',
+	'selling_in_this_market' => 'এই বাজারে বিক্রি',
 ];

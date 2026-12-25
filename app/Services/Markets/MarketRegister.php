@@ -91,12 +91,16 @@ final class MarketRegister
         return $entries->get(1, collect())->pluck('currency')->diff($entries->get(0, collect())->pluck('currency'))->unique()->values()->all();
     }
 
-    /** What the register calls this storefront in a language, or null where it says nothing and the platform's own list of countries is asked. */
-    public static function nameIn(string $storefront, string $locale): ?string
+    /**
+     * What the register calls this storefront in the language the reader is served in, which is the one `translate()` answers in, or null where it says nothing
+     * and the platform's own list of countries is asked.
+     */
+    public static function nameOf(string $storefront): ?string
     {
         $entry = config(self::STOREFRONTS)[strtoupper(trim($storefront))] ?? [];
+        $names = $entry['names'] ?? [];
 
-        return $entry['names'][$locale] ?? (($entry[self::ADDED] ?? false) ? $entry['name'] : null);
+        return ($names === [] ? null : $names[getDefaultLanguage()] ?? null) ?? (($entry[self::ADDED] ?? false) ? $entry['name'] : null);
     }
 
     /** @return list<string> every name the register gives this storefront, in whichever language */

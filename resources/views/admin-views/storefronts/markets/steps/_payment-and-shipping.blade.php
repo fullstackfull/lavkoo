@@ -1,6 +1,6 @@
 @use('App\Services\Markets\MarketConfirmations')
 <x-k.card :title="translate('payment')" class="mb-3">
-    <p class="fs-12 text-muted">{{ translate('no_gateway_is_taken_to_work_in_a_country_until_its_provider_confirmed_it_for_that_country_and_currency') }}</p>
+    <p class="fs-12 text-muted mb-3">{{ translate('no_gateway_is_taken_to_work_in_a_country_until_its_provider_confirmed_it_for_that_country_and_currency') }}</p>
     @forelse ($gateways as $gateway)
         <div class="mb-2" data-gateway="{{ $gateway['name'] }}" data-offered="{{ $gateway['refusal'] === null ? 'yes' : 'no' }}">
             <x-k.badge :tone="$gateway['refusal'] === null ? 'success' : 'neutral'" :dot="false">{{ $gateway['refusal'] === null ? translate('confirmed') : translate('not_confirmed_so_it_is_not_offered') }}</x-k.badge>
@@ -17,7 +17,7 @@
 </x-k.card>
 
 <x-k.card :title="translate('shipping')" class="mb-3">
-    <p class="fs-12 text-muted">{{ translate('no_courier_is_taken_to_reach_a_country_until_it_confirmed_it') }}</p>
+    <p class="fs-12 text-muted mb-3">{{ translate('no_courier_is_taken_to_reach_a_country_until_it_confirmed_it') }}</p>
     @if ($setup['is_asked_for_everything'])
         @include('admin-views.storefronts.markets.partials._confirmation', ['kind' => MarketConfirmations::SHIPPING, 'confirmation' => $shipping])
     @else

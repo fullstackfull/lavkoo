@@ -1,11 +1,16 @@
 {{-- One thing that is confirmed for a market from outside: what is on record of it, the way to take it back, or the form that puts it on record. --}}
 @use('App\Services\Markets\MarketConfirmations')
+@use('App\Services\Storefront\StorefrontPaymentMethods')
 <div class="border-top pt-3 mt-3" data-confirmation="{{ $kind }}" data-stands="{{ $confirmation ? 'yes' : 'no' }}">
-    <h4 class="fs-14">{{ translate('confirmation_of_' . $kind) }}
+    <h4 class="fs-14 mb-3">{{ match ($kind) {
+        MarketConfirmations::SHIPPING => translate('confirmation_of_shipping'),
+        StorefrontPaymentMethods::CASH_ON_DELIVERY => translate('confirmation_of_cash_on_delivery'),
+        StorefrontPaymentMethods::OFFLINE_PAYMENT => translate('confirmation_of_offline_payment'),
+    } }}
         <x-k.badge :tone="$confirmation ? 'success' : 'neutral'" :dot="false">{{ $confirmation ? translate('confirmed') : translate('not_confirmed_so_it_is_not_offered') }}</x-k.badge>
     </h4>
     @if ($confirmation)
-        <p class="fs-12 text-muted">
+        <p class="fs-12 text-muted mb-3">
             {{ $confirmation['confirmed_by'] }}, {{ $confirmation['reference'] }}, <span dir="ltr">{{ $confirmation['confirmed_on'] }}</span>
             @if ($kind === MarketConfirmations::SHIPPING) · {{ $shipping_methods[$confirmation['shipping_method_id'] ?? 0] ?? '' }} @endif
         </p>
@@ -13,8 +18,7 @@
     @if ($mayPrepare && $mayDescribe)
         @if ($confirmation)
             <form method="POST" action="{{ route('admin.storefronts.markets.confirm.withdraw', [$code, $kind]) }}">@csrf
-                <x-k.step-up :id="'withdraw-' . $kind" />
-                <x-k.second-approver :id="'withdraw-' . $kind" action="store_switch" />
+                <x-k.step-up :id="'withdraw-' . $kind" action="store_switch" />
                 <button class="btn btn-outline-danger btn-sm" type="submit">{{ translate('withdraw_the_confirmation') }}</button>
             </form>
         @elseif ($kind === MarketConfirmations::SHIPPING && $shipping_methods->isEmpty())
@@ -29,8 +33,8 @@
                         @endforeach
                     </select>
                 @endif
-                @include('admin-views.storefronts.markets.partials._confirmation-fields', ['prefix' => 'confirm-' . $kind, 'who' => 'who_confirmed_that_it_works_in_this_country'])
-                <x-k.second-approver :id="'confirm-' . $kind" action="store_switch" />
+                @include('admin-views.storefronts.markets.partials._confirmation-fields', ['prefix' => 'confirm-' . $kind, 'who' => translate('who_confirmed_that_it_works_in_this_country')])
+                <x-k.step-up :id="'confirm-' . $kind" action="store_switch" />
                 <button class="btn btn-outline-primary btn-sm" type="submit">{{ translate('record_the_confirmation') }}</button>
             </form>
         @endif

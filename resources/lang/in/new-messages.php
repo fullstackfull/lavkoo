@@ -789,7 +789,6 @@ return [
 	'its_shoppers_are_shown_the_theme_of_the_platform' => 'इसके ख़रीदारों को प्लेटफ़ॉर्म की थीम दिखती है',
 	'its_shoppers_have_a_theme_on_every_surface' => 'वेबसाइट और ऐप दोनों पर थीम प्रकाशित है',
 	'language_it_writes_in_first' => 'इसकी मुख्य भाषा',
-	'languages' => 'भाषाएँ',
 	'languages_it_presents' => 'इसमें दिखने वाली भाषाएँ',
 	'legal_name_of_the_company' => 'कंपनी का कानूनी नाम',
 	'letters_its_invoice_numbers_begin_with' => 'जिन अक्षरों से चालान नंबर शुरू होते हैं',
@@ -841,7 +840,6 @@ return [
 	'save_the_company' => 'कंपनी सहेजें',
 	'save_the_tax' => 'कर सहेजें',
 	'screens_where_the_rest_is_done' => 'वे पेज जहाँ बाकी काम होता है',
-	'selling' => 'बिक्री',
 	'served_first' => 'पहले दिखता है',
 	'setup_of_the_market' => 'बाज़ार की स्थापना',
 	'several_with_a_space_between_them_or_empty_to_take_any' => 'कई हों तो बीच में खाली जगह, या किसी को भी स्वीकार करने के लिए खाली',
@@ -896,4 +894,7 @@ return [
 	'who_confirmed_that_it_works_in_this_country' => 'किसने पुष्टि की कि यह इस देश में काम करता है',
 	'withdraw_the_confirmation' => 'पुष्टि वापस लें',
 	'without_the_plus' => 'प्लस चिह्न के बिना',
+	'shipping_method_id' => 'पुष्ट शिपिंग विधि',
+	'languages_of_the_platform' => 'प्लेटफ़ॉर्म की भाषाएँ',
+	'selling_in_this_market' => 'इस बाज़ार में बिक्री',
 ];

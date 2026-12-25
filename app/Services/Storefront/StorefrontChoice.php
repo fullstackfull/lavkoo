@@ -91,7 +91,7 @@ final class StorefrontChoice
     {
         $code = strtoupper(trim($country));
         $standsIn = StorefrontCountry::of($code);
-        $named = MarketRegister::nameIn(storefront: $code, locale: app()->getLocale());
+        $named = MarketRegister::nameOf(storefront: $code);
 
         if ($named !== null) {
             return $named;

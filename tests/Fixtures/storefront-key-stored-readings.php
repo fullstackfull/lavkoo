@@ -148,6 +148,8 @@ return [
     'app/Services/Markets/MarketConfirmations.php' => ['STOREFRONT' => ['isOffered' => 1]],
     'app/Services/Markets/MarketRegister.php' => ['STOREFRONT' => ['-' => 1]],
     'app/Services/Markets/MarketRegisterWriter.php' => ['STOREFRONT' => ['refusalOf' => 1]],
+    'app/Services/Markets/MarketSetup.php' => ['STOREFRONT' => ['ownRowsOf' => 2, 'themeOf' => 1]],
+    'app/Services/Markets/NewMarketBalances.php' => ['COUNTRY' => ['ledgersNameTheirMarket' => 1, 'somethingMovedIn' => 1]],
     'app/Services/Markets/NewMarketReadiness.php' => ['STOREFRONT' => ['hasAShelf' => 2]],
     'app/Services/Markets/ShippedMarkets.php' => ['STOREFRONT' => ['rowOf' => 1]],
     'app/Services/MyFatoorah/CompanyConnection.php' => ['COUNTRY' => ['of' => 1]],

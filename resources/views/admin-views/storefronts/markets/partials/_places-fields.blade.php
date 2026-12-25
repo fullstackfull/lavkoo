@@ -91,8 +91,8 @@
             <x-k.field :label="translate('regions_and_cities_of_an_address')" name="address_places">
                 <select class="form-select" id="address_places" name="address_places">
                     <option value="">{{ $isShipped ? translate('as_the_configuration_says') : translate('as_the_platform_decides') }}</option>
-                    @foreach ([MarketRules::PLACES_AS_FREE_TEXT => 'the_customer_writes_them', MarketRules::PLACES_FROM_THE_LIST => 'the_customer_picks_them_from_the_list'] as $places => $label)
-                        <option value="{{ $places }}" @selected(old('address_places', $market['address_places'] ?? '') === $places)>{{ translate($label) }}</option>
+                    @foreach ([MarketRules::PLACES_AS_FREE_TEXT => translate('the_customer_writes_them'), MarketRules::PLACES_FROM_THE_LIST => translate('the_customer_picks_them_from_the_list')] as $places => $label)
+                        <option value="{{ $places }}" @selected(old('address_places', $market['address_places'] ?? '') === $places)>{{ $label }}</option>
                     @endforeach
                 </select>
             </x-k.field>

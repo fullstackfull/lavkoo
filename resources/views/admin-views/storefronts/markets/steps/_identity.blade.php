@@ -1,5 +1,5 @@
 <x-k.card :title="translate('market_step_identity')" class="mb-3">
-    <p class="fs-12 text-muted">{{ translate('country') }}: <span dir="ltr">{{ $setup['market']['country'] ?? $code }}</span> · {{ translate('code_of_the_market') }}: <span dir="ltr">{{ $code }}</span></p>
+    <p class="fs-12 text-muted mb-3">{{ translate('country') }}: <span dir="ltr">{{ $setup['market']['country'] ?? $code }}</span> · {{ translate('code_of_the_market') }}: <span dir="ltr">{{ $code }}</span></p>
     <form method="POST" action="{{ route('admin.storefronts.markets.update', $code) }}">@csrf
         <input type="hidden" name="parts[]" value="identity">
         <fieldset @disabled(!$mayDescribe)>

@@ -8215,7 +8215,6 @@ return [
 	'its_shoppers_are_shown_the_theme_of_the_platform' => 'Sus compradores ven el tema de la plataforma',
 	'its_shoppers_have_a_theme_on_every_surface' => 'Sus compradores tienen un tema en la web y en la aplicación',
 	'language_it_writes_in_first' => 'Idioma principal',
-	'languages' => 'Idiomas',
 	'languages_it_presents' => 'Idiomas que ofrece',
 	'legal_name_of_the_company' => 'Razón social',
 	'letters_its_invoice_numbers_begin_with' => 'Letras con que empiezan sus facturas',
@@ -8267,7 +8266,6 @@ return [
 	'save_the_company' => 'Guardar la empresa',
 	'save_the_tax' => 'Guardar el impuesto',
 	'screens_where_the_rest_is_done' => 'Pantallas donde se completa el resto',
-	'selling' => 'Venta',
 	'served_first' => 'Se muestra primero',
 	'setup_of_the_market' => 'Configuración del mercado',
 	'several_with_a_space_between_them_or_empty_to_take_any' => 'Varios separados por un espacio, o vacío para aceptar cualquiera',
@@ -8322,4 +8320,7 @@ return [
 	'who_confirmed_that_it_works_in_this_country' => 'Quién confirmó que funciona en este país',
 	'withdraw_the_confirmation' => 'Retirar la confirmación',
 	'without_the_plus' => 'Sin el signo más',
+	'shipping_method_id' => 'Método de envío confirmado',
+	'languages_of_the_platform' => 'Idiomas de la plataforma',
+	'selling_in_this_market' => 'Venta en este mercado',
 ];

@@ -23,7 +23,7 @@ class MarketTaxRequest extends FormRequest
             'is_included' => ['nullable', 'boolean'],
             'rates' => ['array', 'max:5'],
             'rates.*.name' => ['nullable', 'required_with:rates.*.rate', 'string', 'max:191'],
-            'rates.*.rate' => ['nullable', 'required_with:rates.*.name', 'regex:/^\d{1,3}(\.\d{1,3})?$/'],
+            'rates.*.rate' => ['nullable', 'required_with:rates.*.name', 'numeric', 'max:100', 'regex:/^\d{1,3}(\.\d{1,3})?$/'],
         ];
     }
 

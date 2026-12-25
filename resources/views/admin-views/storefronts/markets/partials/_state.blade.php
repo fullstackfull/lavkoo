@@ -7,5 +7,10 @@
         StorefrontLifecycle::PAUSED => 'warning',
         StorefrontLifecycle::READY => 'info',
         default => 'neutral',
-    }">{{ translate('storefront_state_' . $market['state']) }}</x-k.badge>
+    }">{{ match ($market['state']) {
+        StorefrontLifecycle::ACTIVE => translate('storefront_state_active'),
+        StorefrontLifecycle::PAUSED => translate('storefront_state_paused'),
+        StorefrontLifecycle::READY => translate('storefront_state_ready'),
+        default => translate('storefront_state_draft'),
+    } }}</x-k.badge>
 @endif

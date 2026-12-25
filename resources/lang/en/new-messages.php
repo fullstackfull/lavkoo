@@ -12326,7 +12326,6 @@ return [
 	'save_the_company' => 'Save the company',
 	'save_the_tax' => 'Save the tax',
 	'screens_where_the_rest_is_done' => 'Screens where the rest is done',
-	'selling' => 'Selling',
 	'served_first' => 'Served first',
 	'setup_of_the_market' => 'Setup of the market',
 	'several_with_a_space_between_them_or_empty_to_take_any' => 'Several with a space between them, or empty to take any',
@@ -12380,4 +12379,7 @@ return [
 	'who_confirmed_that_it_works_in_this_country' => 'Who confirmed that it works in this country',
 	'withdraw_the_confirmation' => 'Withdraw the confirmation',
 	'without_the_plus' => 'Without the plus',
+	'shipping_method_id' => 'Confirmed shipping method',
+	'languages_of_the_platform' => 'Languages of the platform',
+	'selling_in_this_market' => 'Selling in this market',
 ];

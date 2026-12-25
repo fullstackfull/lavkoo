@@ -35,7 +35,7 @@
                     @foreach ($markets as $market)
                         <tr data-market="{{ $market['code'] }}" data-state="{{ $market['is_retired'] ? 'retired' : $market['state'] }}">
                             <td>
-                                <strong>{{ $market['market']['name'] ?? $market['code'] }}</strong>
+                                <strong>{{ $market['name'] }}</strong>
                                 <span class="text-muted fs-12" dir="ltr">{{ $market['code'] }}</span>
                                 @if ($market['is_landing'])<x-k.badge tone="accent" :dot="false">{{ translate('served_first') }}</x-k.badge>@endif
                             </td>
@@ -51,7 +51,7 @@
                                 @endif
                             </td>
                             <td class="text-end">
-                                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.storefronts.markets.setup', $market['code']) }}">{{ translate('setup_of_the_market') }}</a>
+                                <a class="btn btn-outline-secondary btn-sm text-nowrap" href="{{ route('admin.storefronts.markets.setup', $market['code']) }}">{{ translate('setup_of_the_market') }}</a>
                             </td>
                         </tr>
                     @endforeach

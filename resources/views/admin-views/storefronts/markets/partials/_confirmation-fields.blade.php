@@ -1,8 +1,8 @@
-{{-- Who outside the platform confirmed something, where it is written and on which day. $prefix keeps two forms on one page apart, $who is the words of the first field. --}}
+{{-- Who outside the platform confirmed something, where it is written and on which day. $prefix keeps two forms on one page apart, $who is what the first field is called. --}}
 @php $withTheDay ??= true; @endphp
 <div class="row g-2 mb-2">
     <div class="col-md-5">
-        <label class="form-label fs-12" for="{{ $prefix }}-by">{{ translate($who) }}</label>
+        <label class="form-label fs-12" for="{{ $prefix }}-by">{{ $who }}</label>
         <input class="form-control form-control-sm" id="{{ $prefix }}-by" name="confirmed_by" required maxlength="191">
     </div>
     <div class="col-md-4">
@@ -16,4 +16,3 @@
         </div>
     @endif
 </div>
-<x-k.step-up :id="$prefix" />

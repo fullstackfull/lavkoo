@@ -10,6 +10,7 @@ use App\Services\Payments\GatewayCapabilityRegistry;
 use App\Services\Payments\GatewayReadiness;
 use App\Services\Storefront\LegalEntityRegistry;
 use App\Services\Storefront\StorefrontCatalogueReadiness;
+use App\Services\Storefront\StorefrontChoice;
 use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontLegalReview;
 use App\Services\Storefront\StorefrontLifecycle;
@@ -46,24 +47,6 @@ final class MarketSetup
         self::REVIEW => [],
     ];
 
-    /** @var array<string, list<array{route: string, label: string, module: string, parameters?: array<string, string>}>> the screens a step leaves its work to */
-    private const SCREENS = [
-        'money' => [['route' => 'admin.system-setup.currency.view', 'label' => 'currencies', 'module' => 'system_settings']],
-        'language_and_places' => [
-            ['route' => 'admin.system-setup.language.index', 'label' => 'languages', 'module' => 'system_settings'],
-            ['route' => 'admin.address-system.regions.index', 'label' => 'regions_and_cities', 'module' => 'business_settings'],
-        ],
-        'payment_and_shipping' => [
-            ['route' => 'admin.third-party.payment-method.accounts.index', 'label' => 'gateway_accounts_and_what_the_provider_confirmed', 'module' => '3rd_party_setup'],
-            ['route' => 'admin.business-settings.shipping-method.index', 'label' => 'shipping_methods', 'module' => 'business_settings'],
-        ],
-        'theme' => [['route' => 'admin.theme.index', 'label' => 'themes', 'module' => 'themes_and_addons']],
-        'stock_prices_and_products' => [
-            ['route' => 'admin.products.add', 'label' => 'add_a_product', 'module' => 'catalog'],
-            ['route' => 'admin.products.list', 'label' => 'products_and_their_copies_for_a_market', 'module' => 'catalog', 'parameters' => ['type' => 'in-house']],
-            ['route' => 'admin.sales-channels.inventory.index', 'label' => 'stock_and_warehouses', 'module' => 'sales_channels'],
-        ],
-    ];
 
     public function __construct(
         private readonly MarketRegister $register,
@@ -114,8 +97,9 @@ final class MarketSetup
 
         return [
             ...$market,
-            'steps' => array_map(static fn (string $step): array => [
+            'steps' => array_map(fn (string $step): array => [
                 'key' => $step,
+                'name' => $this->nameOf(step: $step),
                 'prerequisites' => $step === self::REVIEW ? $asked : array_values(array_intersect(self::STEPS[$step], $asked)),
                 'unmet' => $step === self::REVIEW ? $unmet : array_values(array_intersect(self::STEPS[$step], $unmet)),
             ], array_keys(self::STEPS)),
@@ -126,10 +110,47 @@ final class MarketSetup
     /** @return list<array{url: string, label: string}> the screens of this step the signed-in person may open */
     public function screensOf(string $step): array
     {
-        return collect(self::SCREENS[$step] ?? [])
+        return collect($this->screens(step: $step))
             ->filter(static fn (array $screen): bool => Helpers::module_permission_check(mod_name: $screen['module']))
             ->map(static fn (array $screen): array => ['url' => route($screen['route'], $screen['parameters'] ?? []), 'label' => $screen['label']])
             ->values()->all();
+    }
+
+    /** @return list<array{route: string, label: string, module: string, parameters?: array<string, string>}> the screens a step leaves its work to */
+    private function screens(string $step): array
+    {
+        return match ($step) {
+            'money' => [['route' => 'admin.system-setup.currency.view', 'label' => translate('currencies'), 'module' => 'system_settings']],
+            'language_and_places' => [
+                ['route' => 'admin.system-setup.language.index', 'label' => translate('languages_of_the_platform'), 'module' => 'system_settings'],
+                ['route' => 'admin.address-system.regions.index', 'label' => translate('regions_and_cities'), 'module' => 'business_settings'],
+            ],
+            'payment_and_shipping' => [
+                ['route' => 'admin.third-party.payment-method.accounts.index', 'label' => translate('gateway_accounts_and_what_the_provider_confirmed'), 'module' => '3rd_party_setup'],
+                ['route' => 'admin.business-settings.shipping-method.index', 'label' => translate('shipping_methods'), 'module' => 'business_settings'],
+            ],
+            'theme' => [['route' => 'admin.theme.index', 'label' => translate('themes'), 'module' => 'themes_and_addons']],
+            'stock_prices_and_products' => [
+                ['route' => 'admin.products.add', 'label' => translate('add_a_product'), 'module' => 'catalog'],
+                ['route' => 'admin.products.list', 'label' => translate('products_and_their_copies_for_a_market'), 'module' => 'catalog', 'parameters' => ['type' => 'in-house']],
+                ['route' => 'admin.sales-channels.inventory.index', 'label' => translate('stock_and_warehouses'), 'module' => 'sales_channels'],
+            ],
+            default => [],
+        };
+    }
+
+    private function nameOf(string $step): string
+    {
+        return match ($step) {
+            'identity' => translate('market_step_identity'),
+            'money' => translate('market_step_money'),
+            'language_and_places' => translate('market_step_language_and_places'),
+            'company_and_tax' => translate('market_step_company_and_tax'),
+            'payment_and_shipping' => translate('market_step_payment_and_shipping'),
+            'theme' => translate('market_step_theme'),
+            'stock_prices_and_products' => translate('market_step_stock_prices_and_products'),
+            self::REVIEW => translate('market_step_review'),
+        };
     }
 
     /** @return array<string, mixed> what is on record of the company, the tax and the review of the legal texts */
@@ -215,6 +236,7 @@ final class MarketSetup
 
         return [
             'code' => $code,
+            'name' => StorefrontChoice::nameOf(country: $code),
             'market' => $said,
             'is_shipped' => $isShipped,
             'is_retired' => MarketRegister::isRetired($code),

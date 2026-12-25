@@ -146,10 +146,10 @@ class NoListInTheCodeStandsInForAMarketThatWasAddedTest extends TestCase
     {
         $this->addMarket($this->egypt());
         $this->addMarket($this->wholesaleShopInEgypt());
-        app()->setLocale('sa');
+        session(['local' => 'sa']);
         $this->assertSame(['مصر', 'Egypt wholesale', 'Kuwait'], array_map(StorefrontChoice::nameOf(...), ['EG', 'XE', 'KW']));
 
-        app()->setLocale('en');
+        session(['local' => 'en']);
         $this->assertSame('Egypt', StorefrontChoice::nameOf('EG'));
     }
 
