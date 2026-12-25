@@ -316,7 +316,7 @@ jobs:
             # twelve tests. Measured green on MariaDB 10.11.14 with DB_STRICT_TESTS=1 before it was named here.
             # tests/Feature/Catalogue is the one-row price write: it belongs on a real engine for the same reason the rest of the
             # catalogue does, and it ran on SQLite alone until it was named here.
-            paths: tests/Feature/Catalog tests/Feature/Catalogue tests/Feature/Theme
+            paths: tests/Feature/Catalog tests/Feature/Catalogue tests/Feature/Theme tests/Unit/Theme
           - group: Staff scope tests
             paths: tests/Feature/StaffScope
           - group: Checkout, payment and permission tests
@@ -1393,7 +1393,7 @@ jobs:
               tests/Feature/SalesChannels tests/Unit/SalesChannels
           - group: money and catalogue
             paths: >-
-              tests/Feature/Money tests/Feature/Marketing tests/Feature/Auth tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Pos tests/Feature/Refund tests/Unit/Http tests/Unit/Loyalty tests/Unit/PlatformAdmin tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/CustomerApi
+              tests/Feature/Money tests/Feature/Marketing tests/Feature/Auth tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Pos tests/Feature/Refund tests/Unit/Http tests/Unit/Loyalty tests/Unit/PlatformAdmin tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Theme tests/Unit/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/CustomerApi
           - group: fulfillment, costs and the rest
             paths: >-
               tests/Feature/StrictModeTest.php tests/Feature/Fulfillment tests/Unit/Fulfillment tests/Feature/OperationalCosts tests/Unit/OperationalCosts tests/Feature/Payments tests/Unit/Payments tests/Feature/Accounting tests/Unit/Accounting tests/Feature/SellerV3 tests/Feature/Shipping tests/Feature/Customer tests/Unit/Customer tests/Feature/Loyalty tests/Feature/Api tests/Feature/Blog tests/Feature/Inventory tests/Feature/Permissions tests/Feature/Marketplace tests/Unit/Marketplace tests/Feature/Referral tests/Feature/Web tests/Unit/Architecture tests/Unit/Security tests/Feature/Catalogue tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Feature/Seeders tests/Feature/Currency tests/Unit/Localization
