@@ -1101,7 +1101,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Platform admin API (GCC-20: level 1 monitors, level 2 does the six acts of daily operations)
+    | Platform admin API (GCC-20: level 1 monitors, level 2 does the daily operations of sections 5a and 5b of its contract)
     |--------------------------------------------------------------------------
     |
     | Every market for the platform owner, signed in with the admin identity and a token of its own (docs/gcc/GCC-20-PLATFORM-ADMIN-API.md). A grant is of level 1, which
@@ -1162,6 +1162,10 @@ return [
         // an hour. Each has a ceiling the configuration cannot pass: 15 minutes and 20 exports.
         'step_up_minutes' => (int) env('GCC_PLATFORM_ADMIN_STEP_UP_MINUTES', 5),
         'exports_per_hour' => (int) env('GCC_PLATFORM_ADMIN_EXPORTS_PER_HOUR', 3),
+
+        // How many acts of daily management (products, order steps, banners, drafts, themes) one admin may make in an hour, at most 1000. The six acts of
+        // 2026-12-20 are not counted here.
+        'acts_per_hour' => (int) env('GCC_PLATFORM_ADMIN_ACTS_PER_HOUR', 240),
 
         'reports' => [
             // Turning six currencies into one figure. It ships EMPTY, so no combined figure is ever produced and every answer says why

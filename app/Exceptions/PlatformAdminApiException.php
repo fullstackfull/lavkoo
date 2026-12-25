@@ -339,6 +339,36 @@ class PlatformAdminApiException extends RuntimeException implements ShouldntRepo
         return new self(errorCode: 'invalid_window', message: $message, status: 422);
     }
 
+    /** What was named is not there: not at all, or not in this market. The two read the same, so that one market's ids are not told to the other. */
+    public static function notFound(string $what): self
+    {
+        return new self(errorCode: "{$what}_not_found", message: 'What this names is not there, or is not of this market.', status: 404);
+    }
+
+    /** The grant holds the capability and the employee's own role in the panel does not hold the module: the phone never does what the panel would refuse. */
+    public static function panelPermissionMissing(string $module): self
+    {
+        return new self(errorCode: 'panel_permission_missing', message: 'Your role in the admin panel does not hold this part of the panel in this market.', status: 403, extra: ['module' => $module]);
+    }
+
+    /** The panel's own rule refused it, or it is done on the web and not here. `reason` is a word of this API or the panel's own sentence, never a guess. */
+    public static function notPossible(string $reason, array $extra = []): self
+    {
+        return new self(errorCode: 'not_possible', message: 'This cannot be done now, or cannot be done from here.', status: 409, extra: ['reason' => $reason] + $extra);
+    }
+
+    /** Somebody else changed the draft after this phone read it. Nothing was written; `stamp` is the draft as it stands. */
+    public static function themeDraftChanged(string $stamp): self
+    {
+        return new self(errorCode: 'theme_draft_changed', message: 'Somebody else changed this draft after you opened it. Read it again.', status: 409, extra: ['stamp' => $stamp]);
+    }
+
+    /** @param array<string, list<string>> $errors what the panel's own validation says, by field */
+    public static function invalidBody(array $errors): self
+    {
+        return new self(errorCode: 'invalid_body', message: 'Some fields are missing or are not allowed.', status: 422, extra: ['fields' => $errors]);
+    }
+
     public function render(): JsonResponse
     {
         return PlatformAdminResponses::error(code: $this->errorCode, message: $this->getMessage(), status: $this->status, extra: $this->extra);
