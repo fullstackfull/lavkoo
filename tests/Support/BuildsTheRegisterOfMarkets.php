@@ -24,7 +24,9 @@ trait BuildsTheRegisterOfMarkets
         // Before the tables of a decision register theirs: what was registered first is undone first, and the settings have to be there still.
         $this->beforeApplicationDestroyed(static function (): void {
             Schema::dropIfExists('markets');
-            DB::table('business_settings')->where('type', 'language')->delete();
+            if (Schema::hasTable('business_settings')) {
+                DB::table('business_settings')->where('type', 'language')->delete();
+            }
         });
         $migration = require base_path('database/migrations/2027_03_23_100000_create_markets_table.php');
         Schema::dropIfExists('markets');

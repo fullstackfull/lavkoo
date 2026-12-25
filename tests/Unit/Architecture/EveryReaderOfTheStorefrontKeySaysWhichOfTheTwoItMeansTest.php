@@ -141,6 +141,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/Storefront/LegalEntityRegistry.php' => 'one company sells for every shop of a country',
         'app/Services/Storefront/MarketOfASettingsRow.php' => 'a withdrawal method and a top-up bonus are the company\'s, and a country has one',
         'app/Services/Storefront/SellingCompanyWriter.php' => 'a selling company is registered once for a country',
+        'app/Services/Storefront/StorefrontTaxWriter.php' => 'a tax setup is a country\'s',
         'app/Services/Storefront/StorefrontCatalog.php' => 'hands the country of the shop being served to the readers above',
         'app/Services/Storefront/StorefrontChoice.php' => 'a second shop is called by the name of its country and its own key',
         'app/Services/Storefront/StorefrontCountry.php' => 'where a shop\'s country is read out of its entry',

@@ -2,6 +2,8 @@
     One storefront: the state it is in, what it still needs before it can sell, who last changed it and why, and the step the state allows. The steps are shown to an admin who holds
     the lifecycle permission; the service refuses what may not be done, and the screen shows its words.
 --}}
+@use('App\Services\Markets\MarketRegister')
+@use('App\Services\Storefront\StorefrontCountry')
 @use('App\Services\Storefront\StorefrontLifecycle')
 @use('App\Services\Storefront\StorefrontPermissionService')
 @use('App\Services\Storefront\StorefrontPreflight')
@@ -16,19 +18,18 @@
         StorefrontLifecycle::READY => 'info',
         default => 'neutral',
     };
-    $prerequisites = [
-        StorefrontPreflight::LEGAL_TEXTS => 'its_legal_texts_are_published_and_approved',
-        StorefrontPreflight::LEGAL_REVIEW => 'the_independent_review_of_its_legal_texts_is_on_record',
-        StorefrontPreflight::CURRENCY => 'the_currency_it_trades_in_is_ready',
-        StorefrontPreflight::TAX => 'its_tax_is_approved_or_recorded_as_none',
-    ];
+    // A market that was added from the panel is asked for more than the four every storefront is, and each is listed whether it is met or not.
+    $isAskedForMore = MarketRegister::added(StorefrontCountry::of($country));
+    $prerequisites = array_intersect_key(StorefrontPreflight::LABELS, array_flip($isAskedForMore
+        ? app(StorefrontPreflight::class)->prerequisites(country: $country)
+        : [StorefrontPreflight::LEGAL_TEXTS, StorefrontPreflight::LEGAL_REVIEW, StorefrontPreflight::CURRENCY, StorefrontPreflight::TAX]));
     $modesOfThisStorefront = $storefront['is_default'] ? [StorefrontLifecycle::BROWSE_ONLY] : $modes;
     $typed = static fn (string $step, string $field): ?string => old('_step') === $step . '-' . $country ? old($field) : null;
     // Asked here rather than passed in, because this partial is rendered on its own as well as from the page, and a permission variable
     // that a caller forgot to pass is a step offered to somebody who may not take it.
     $canMoveTheDefault = StorefrontPermissionService::can(StorefrontPermissionService::DEFAULT_STOREFRONT);
 @endphp
-<x-k.card :title="$country . ' · ' . $storefront['currency']" data-storefront="{{ $country }}" data-state="{{ $state }}">
+<x-k.card :title="$country . ' · ' . $storefront['currency']" id="storefront-{{ $country }}" data-storefront="{{ $country }}" data-state="{{ $state }}">
     <x-slot:actions>
         <x-k.badge :tone="$tone">{{ translate('storefront_state_' . $state) }}@if ($status['mode']) · {{ translate('storefront_stop_mode_' . $status['mode']) }}@endif</x-k.badge>
     </x-slot:actions>
@@ -69,6 +70,9 @@
         @endforeach
     </ul>
 
+    @if (MarketRegister::isEnabled())
+        <a class="btn btn-outline-secondary btn-sm mb-3" href="{{ route('admin.storefronts.markets.setup', $country) }}">{{ translate('setup_of_the_market') }}</a>
+    @endif
     @if (!$storefront['is_where_the_platform_started'] && $canOpenTheLegalTexts)
         <a class="btn btn-outline-secondary btn-sm mb-3" href="{{ route('admin.storefronts.legal-texts.index', $country) }}">{{ translate('legal_texts') }}</a>
     @endif

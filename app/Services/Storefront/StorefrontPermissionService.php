@@ -2,6 +2,7 @@
 
 namespace App\Services\Storefront;
 
+use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffModuleAccess;
 use App\Utils\Helpers;
 
@@ -64,6 +65,12 @@ final class StorefrontPermissionService
             country: $country === null || $permission === self::DEFAULT_STOREFRONT ? null : strtoupper($country),
             permissions: [$permission],
         );
+    }
+
+    /** Whether the signed-in admin may add a market: it is a new one for the whole platform, so an employee who works with some countries only does not. */
+    public static function canAddAMarket(): bool
+    {
+        return self::can(permission: self::LIFECYCLE) && app(StaffCountryScope::class)->countriesHeldBy(admin: auth('admin')->user()) === null;
     }
 
     /** Whether the signed-in admin may open the storefront screens at all: any one of the permissions is enough to read them. */

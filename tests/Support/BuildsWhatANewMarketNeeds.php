@@ -195,7 +195,7 @@ trait BuildsWhatANewMarketNeeds
             $table->unsignedBigInteger('creator_id')->nullable();
             $table->string('creator_type', 24)->nullable();
             $table->string('title')->nullable();
-            $table->decimal('cost', 24, 2)->default(0);
+            $table->float('cost')->default(0);
             $table->string('duration')->nullable();
             $table->boolean('status')->default(true);
             $table->string('storefront_country', 2)->nullable();

@@ -6,7 +6,13 @@
 
 @section('content')
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('storefronts')" :subtitle="translate('a_storefront_is_a_draft_until_a_person_says_it_is_ready_and_sells_only_while_it_is_active')" />
+        <x-k.page-header :title="translate('storefronts')" :subtitle="translate('a_storefront_is_a_draft_until_a_person_says_it_is_ready_and_sells_only_while_it_is_active')">
+            @if ($registerIsOn)
+                <x-slot:actions>
+                    <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.storefronts.markets.index') }}">{{ translate('register_of_markets') }}</a>
+                </x-slot:actions>
+            @endif
+        </x-k.page-header>
 
         @unless ($storefrontsAreOn)
             <div class="alert alert-info fs-12" role="note">{{ translate('storefronts_are_switched_off_so_nothing_reads_these_decisions_yet') }}</div>

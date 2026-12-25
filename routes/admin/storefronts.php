@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\Storefront\MarketRegisterController;
+use App\Http\Controllers\Admin\Storefront\MarketSetupController;
 use App\Http\Controllers\Admin\Storefront\StorefrontDefaultController;
 use App\Http\Controllers\Admin\Storefront\StorefrontLegalTextController;
 use App\Http\Controllers\Admin\Storefront\StorefrontLifecycleController;
 use App\Http\Middleware\EnsureStorefrontPermission;
+use App\Services\Markets\MarketConfirmations;
 use App\Services\Storefront\StorefrontPermissionService;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +29,45 @@ Route::group([
         ->where('country', '[A-Za-z]{2}')
         ->middleware(EnsureStorefrontPermission::for(StorefrontPermissionService::LEGAL_WRITE, StorefrontPermissionService::LEGAL_APPROVE))
         ->name('legal-texts.index');
+
+    /*
+     * The register of markets and the setup of one (F-042, F-043): read by whoever reads the storefronts; described, retired and taken back by whoever holds the
+     * lifecycle, because a market that is not described cannot be opened; its company and its tax by whoever writes its legal side, and their approval by
+     * whoever approves it. What takes a market away, brings it back or opens a way to pay there asks for the password and for a second person where the shop's
+     * policy does, as opening the market itself does.
+     */
+    Route::prefix('{country}/market')->where(['country' => '[A-Za-z]{2}', 'kind' => implode('|', MarketConfirmations::KINDS)])->as('markets.')->group(function () {
+        Route::get('{step?}', [MarketRegisterController::class, 'show'])->where('step', '[a-z_]+')->middleware(EnsureStorefrontPermission::for(...array_keys(StorefrontPermissionService::all())))->name('setup');
+
+        Route::middleware([EnsureStorefrontPermission::for(StorefrontPermissionService::LIFECYCLE), 'throttle:30,1,storefront-market'])->group(function () {
+            Route::post('/', [MarketRegisterController::class, 'update'])->name('update');
+            Route::post('warehouse', [MarketSetupController::class, 'makeShelf'])->name('warehouse');
+            Route::post('balances', [MarketSetupController::class, 'openBalances'])->name('balances');
+
+            Route::middleware(['admin_step_up', 'second_approver:store_switch'])->group(function () {
+                Route::post('retire', [MarketRegisterController::class, 'retire'])->name('retire');
+                Route::post('restore', [MarketRegisterController::class, 'restore'])->name('restore');
+                Route::post('delete', [MarketRegisterController::class, 'delete'])->name('delete');
+                Route::post('confirmations/{kind}', [MarketSetupController::class, 'confirm'])->name('confirm');
+                Route::post('confirmations/{kind}/withdraw', [MarketSetupController::class, 'withdrawConfirmation'])->name('confirm.withdraw');
+            });
+        });
+
+        Route::middleware([EnsureStorefrontPermission::for(StorefrontPermissionService::LEGAL_WRITE), 'throttle:60,1,storefront-legal-write'])->group(function () {
+            Route::post('company', [MarketSetupController::class, 'writeCompany'])->name('company');
+            Route::post('tax', [MarketSetupController::class, 'writeTax'])->name('tax');
+        });
+
+        Route::middleware([EnsureStorefrontPermission::for(StorefrontPermissionService::LEGAL_APPROVE), 'throttle:30,1,storefront-legal-approve', 'admin_step_up'])->group(function () {
+            Route::post('tax/approve', [MarketSetupController::class, 'approveTax'])->name('tax.approve');
+            Route::post('legal-review', [MarketSetupController::class, 'recordLegalReview'])->name('legal-review');
+        });
+    });
+    Route::get('markets', [MarketRegisterController::class, 'index'])->middleware(EnsureStorefrontPermission::for(...array_keys(StorefrontPermissionService::all())))->name('markets.index');
+    Route::middleware(EnsureStorefrontPermission::for(StorefrontPermissionService::LIFECYCLE))->group(function () {
+        Route::get('markets/new', [MarketRegisterController::class, 'create'])->name('markets.create');
+        Route::post('markets', [MarketRegisterController::class, 'store'])->middleware('throttle:30,1,storefront-market')->name('markets.store');
+    });
 
     // Each step asks for its reason in words, and, where the shop's policy says so, waits for a second person who holds the lifecycle of that
     // country (G-14). `second_approver` reads one setting and lets the step through while that policy is off, which is how it ships.

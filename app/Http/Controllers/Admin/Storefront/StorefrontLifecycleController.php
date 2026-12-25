@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Storefront;
 
 use App\Http\Requests\Admin\Storefront\StorefrontLifecycleRequest;
+use App\Services\Markets\MarketRegister;
 use App\Services\Storefront\StorefrontAdminBoard;
 use App\Services\Storefront\StorefrontLifecycle;
 use App\Services\Storefront\StorefrontPermissionService;
@@ -30,6 +31,7 @@ class StorefrontLifecycleController extends StorefrontAdminController
             )),
             'storefrontsAreOn' => $this->board->storefrontsAreOn(),
             'modes' => StorefrontLifecycle::MODES,
+            'registerIsOn' => MarketRegister::isEnabled(),
         ]);
     }
 

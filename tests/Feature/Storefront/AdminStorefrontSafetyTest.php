@@ -2,16 +2,24 @@
 
 namespace Tests\Feature\Storefront;
 
+use App\Enums\Wallet\MarketBalanceKind;
 use App\Models\StorefrontLegalDocument;
+use App\Services\Markets\MarketRegisterWriter;
 use App\Services\Storefront\StorefrontLegalPublisher;
 use App\Services\Storefront\StorefrontDefault;
 use App\Services\Storefront\StorefrontLifecycle;
+use App\Services\Storefront\StorefrontPaymentMethods;
+use App\Services\Storefront\StorefrontTaxApproval;
+use App\Services\Storefront\StorefrontTaxWriter;
 use Illuminate\Database\QueryException;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Routing\Route as RegisteredRoute;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use PDOException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\BuildsWhatANewMarketNeeds;
 
 /**
  * What keeps the storefront screens safe when something goes wrong or someone does too much. A failure of the database is not a refusal of a service, and its message holds the statement
@@ -20,6 +28,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 class AdminStorefrontSafetyTest extends AdminStorefrontScreenTestCase
 {
+    use BuildsWhatANewMarketNeeds;
+
     private const REASON = 'Decision of the launch meeting';
 
     private const WORDS = '<p>The terms of Kuwait.</p>';
@@ -42,10 +52,26 @@ class AdminStorefrontSafetyTest extends AdminStorefrontScreenTestCase
         // are allowed a tenth of the lifecycle's attempts and carry admin_step_up besides.
         'admin.storefronts.default.change' => 'storefront-default',
         'admin.storefronts.default.withdraw' => 'storefront-default',
+        // The register of markets and the setup of one. The legal side of the setup shares the buckets the legal texts have.
+        'admin.storefronts.markets.store' => 'storefront-market',
+        'admin.storefronts.markets.update' => 'storefront-market',
+        'admin.storefronts.markets.warehouse' => 'storefront-market',
+        'admin.storefronts.markets.balances' => 'storefront-market',
+        'admin.storefronts.markets.retire' => 'storefront-market',
+        'admin.storefronts.markets.restore' => 'storefront-market',
+        'admin.storefronts.markets.delete' => 'storefront-market',
+        'admin.storefronts.markets.confirm' => 'storefront-market',
+        'admin.storefronts.markets.confirm.withdraw' => 'storefront-market',
+        'admin.storefronts.markets.company' => 'storefront-legal-write',
+        'admin.storefronts.markets.tax' => 'storefront-legal-write',
+        'admin.storefronts.markets.tax.approve' => 'storefront-legal-approve',
+        'admin.storefronts.markets.legal-review' => 'storefront-legal-approve',
     ];
 
     /** The attempts a minute each family allows: the number is part of what keeps a screen from being hammered, so a change of it is a change of this test. */
-    private const ATTEMPTS_A_MINUTE = ['storefront-lifecycle' => 30, 'storefront-legal-write' => 60, 'storefront-legal-approve' => 30, 'storefront-default' => 10];
+    private const ATTEMPTS_A_MINUTE = ['storefront-lifecycle' => 30, 'storefront-legal-write' => 60, 'storefront-legal-approve' => 30, 'storefront-default' => 10, 'storefront-market' => 30];
+
+    private const TABLES_THE_SCREENS_WRITE = ['storefront_legal_documents', 'business_settings', 'markets', 'legal_entities', 'system_tax_setups', 'taxes', 'inventory_locations'];
 
     // ---- a failure of the database is not a refusal ------------------------------------------------------------------------------------------
 
@@ -86,6 +112,10 @@ class AdminStorefrontSafetyTest extends AdminStorefrontScreenTestCase
             $rowsOf(DB::table('storefront_legal_documents')->orderBy('id')),
             $rowsOf(DB::table('business_settings')->where('type', 'like', 'storefront_%')->orderBy('type')),
             $rowsOf(DB::table('audit_logs')->orderBy('id')),
+            ...array_map(
+                static fn (string $table): array => Schema::hasTable($table) ? $rowsOf(DB::table($table)->orderBy('id')) : [],
+                array_values(array_diff(self::TABLES_THE_SCREENS_WRITE, ['storefront_legal_documents', 'business_settings'])),
+            ),
         ];
     }
 
@@ -103,7 +133,7 @@ class AdminStorefrontSafetyTest extends AdminStorefrontScreenTestCase
             // route, it answered 302 instead of 500, and the case proved nothing. A route that changes something by deleting is still a
             // route that changes something.
             $isAWrite = preg_match('/^\s*(insert|update|delete)\b/i', $statement) === 1;
-            $isOfTheStorefrontTables = str_contains($statement, 'storefront_legal_documents') || str_contains($statement, 'business_settings');
+            $isOfTheStorefrontTables = array_filter(self::TABLES_THE_SCREENS_WRITE, static fn (string $table): bool => str_contains($statement, $table)) !== [];
 
             if ($isAWrite && $isOfTheStorefrontTables && $failure->exception === null) {
                 $failure->exception = new QueryException(
@@ -149,7 +179,71 @@ class AdminStorefrontSafetyTest extends AdminStorefrontScreenTestCase
             // database at all -- which is the documented behaviour of that route and would make this case prove nothing. Recorded through
             // the service, which is how this method builds every other step's state.
             'admin.storefronts.default.withdraw' => [self::DEFAULT_MOVER, route($route), $this->withARecordedDefault(['reason' => self::REASON])],
+            default => $this->theRequestOfAStepOfTheRegister(route: $route),
         };
+    }
+
+    /**
+     * The steps of the register, on Egypt, which was added to it and has nothing yet.
+     *
+     * @return array{int, string, array<string, mixed>}
+     */
+    private function theRequestOfAStepOfTheRegister(string $route): array
+    {
+        $this->buildWhatANewMarketNeeds();
+        $this->withTheAccountsOfTheMarkets();
+        $this->addMarket($this->egypt());
+        $confirmation = ['confirmed_by' => 'The provider of the test world', 'reference' => 'Contract 7 of the provider', 'confirmed_on' => now()->subDay()->toDateString()];
+        [$lifecycle, $writer, $approver] = [self::LIFECYCLE_ADMIN, self::LEGAL_WRITER, self::LEGAL_APPROVER];
+
+        return match (substr($route, strlen('admin.storefronts.markets.'))) {
+            'store' => [$lifecycle, route($route), ['country' => 'JO', 'name' => 'Jordan', 'path' => 'jo', 'currency' => 'JOD', 'decimals' => '3', 'timezone' => 'Asia/Amman']],
+            'update' => [$lifecycle, route($route, 'EG'), ['parts' => ['identity'], 'name' => 'Arab Republic of Egypt', 'path' => 'eg']],
+            'warehouse', 'balances' => [$lifecycle, route($route, 'EG'), []],
+            'retire', 'delete' => [$lifecycle, route($route, 'EG'), ['reason' => self::REASON]],
+            'restore' => [$lifecycle, route($route, $this->aRetiredEgypt()), ['reason' => self::REASON]],
+            'confirm' => [$lifecycle, route($route, ['EG', StorefrontPaymentMethods::CASH_ON_DELIVERY]), $confirmation],
+            'confirm.withdraw' => [$lifecycle, route($route, [$this->anEgyptThatTakesCash(), StorefrontPaymentMethods::CASH_ON_DELIVERY]), []],
+            'company' => [$writer, route($route, 'EG'), ['legal_name' => 'Example Egypt Trading']],
+            'tax' => [$writer, route($route, 'EG'), ['type' => StorefrontTaxWriter::ORDER_WISE, 'rates' => [['name' => 'VAT of the test world', 'rate' => '14']]]],
+            'tax.approve' => [$approver, route($route, 'EG'), ['decision' => StorefrontTaxApproval::DECISION_NO_TAX, ...array_diff_key($confirmation, ['confirmed_on' => true])]],
+            'legal-review' => [$approver, route($route, $this->anEgyptWithItsTexts()), $confirmation],
+        };
+    }
+
+    private function withTheAccountsOfTheMarkets(): void
+    {
+        foreach (MarketBalanceKind::cases() as $kind) {
+            foreach ([$kind->accountsTable() => 'market', $kind->ledgerTable() => MarketBalanceKind::MARKET_COLUMN] as $table => $market) {
+                Schema::create($table, static function (Blueprint $columns) use ($market): void {
+                    $columns->id();
+                    $columns->string($market, 2)->nullable();
+                });
+                $this->beforeApplicationDestroyed(static fn () => Schema::dropIfExists($table));
+            }
+        }
+        config(['gcc.storefronts.market_accounts.enabled' => true]);
+    }
+
+    private function aRetiredEgypt(): string
+    {
+        app(MarketRegisterWriter::class)->retire(code: 'EG', by: 'the safety test', reason: self::REASON);
+
+        return 'EG';
+    }
+
+    private function anEgyptThatTakesCash(): string
+    {
+        $this->giveItsCashOnDelivery('EG');
+
+        return 'EG';
+    }
+
+    private function anEgyptWithItsTexts(): string
+    {
+        $this->giveItsLegalTexts('EG');
+
+        return 'EG';
     }
 
     /** Records a default so that withdrawing it has something to withdraw, and hands the form back so the caller reads as one expression. */

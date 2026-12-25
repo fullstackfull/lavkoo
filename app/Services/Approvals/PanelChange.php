@@ -42,7 +42,7 @@ final class PanelChange
         'store_switch' => [
             'maintenance_mode', 'all_system', 'user_app', 'user_website', 'vendor_app', 'deliveryman_app', 'vendor_panel', 'maintenance_duration',
             'start_date', 'end_date', 'maintenance_message', 'status', 'vacation_duration_type', 'vacation_start_date', 'vacation_end_date',
-            'vacation_note', 'mode', 'message', 'until', 'reference',
+            'vacation_note', 'mode', 'message', 'until', 'reference', 'confirmed_by', 'confirmed_on', 'shipping_method_id',
         ],
         'settlement_destination' => ['method_name', 'input_name', 'input_data', 'customer_input', 'customer_placeholder', 'status'],
         'stock_release' => ['mode'],
@@ -103,7 +103,10 @@ final class PanelChange
     ];
 
     /** The storefront steps whose market is the one in their address. Moving the default is not among them: it moves the whole platform's. */
-    private const STEPS_OF_ONE_MARKET = ['admin.storefronts.ready', 'admin.storefronts.activate', 'admin.storefronts.pause', 'admin.storefronts.resume'];
+    private const STEPS_OF_ONE_MARKET = [
+        'admin.storefronts.ready', 'admin.storefronts.activate', 'admin.storefronts.pause', 'admin.storefronts.resume',
+        'admin.storefronts.markets.*',
+    ];
 
     private const MAIL_ACCOUNT_OF_ONE_MARKET = 'admin.notification-accounts.mail.save';
 
