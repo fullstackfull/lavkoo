@@ -20,7 +20,7 @@ class PreviewThemeInLanguage
     public function handle(Request $request, Closure $next): Response
     {
         $asked = $request->isMethod('get') ? $request->query(self::QUERY_KEY) : null;
-        $language = is_string($asked) ? collect(webConfigList(name: 'language'))->firstWhere('code', $asked) : null;
+        $language = is_string($asked) ? collect(webConfigList(name: 'language'))->keyBy('code')->get($asked) : null;
 
         if ($language === null || !$this->storefront->isPreviewing()) {
             return $next($request);
