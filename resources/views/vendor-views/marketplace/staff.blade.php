@@ -26,8 +26,8 @@
             </div>
         </div>
 
-        <div class="row">
-            <div class="col-lg-6">
+        <div class="k-desk">
+            <div class="k-desk__make">
                 <div class="card mb-3">
                     <div class="card-header"><h5 class="mb-0">{{ translate('create_role') }}</h5></div>
                     <div class="card-body">
@@ -80,7 +80,7 @@
                 </div>
             </div>
 
-            <div class="col-lg-6">
+            <div class="k-desk__list">
                 <div class="card mb-3">
                     <div class="card-header"><h5 class="mb-0">{{ translate('add_staff_member') }}</h5></div>
                     <div class="card-body">

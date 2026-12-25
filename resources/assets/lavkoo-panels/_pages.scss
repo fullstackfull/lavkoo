@@ -259,3 +259,36 @@
   .view-img { position: static; display: block; margin: 0 auto 8px; }
   .form-control-file { min-block-size: 6.5rem; }
 }
+
+// ---- the desk: what is made stands beside what is already there
+.v2-main > .content:has(.k-desk) { container-type: inline-size; }
+.k-desk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; margin-block-end: 16px; }
+.k-desk__make, .k-desk__list { min-width: 0; display: grid; gap: 16px; > * { margin-block: 0 !important; min-width: 0; } }
+.k-desk > .modal { position: fixed; }
+.k-desk :is(.k-desk__make, .k-desk__list) > .row { --bs-gutter-x: 0; margin-inline: 0; > [class*="col-"] { padding-inline: 0; } }
+@container (min-width: 900px) {
+  .k-desk { grid-template-columns: 340px minmax(0, 1fr); }
+  .k-desk__make { position: sticky; inset-block-start: 0; max-height: calc(100dvh - 96px); overflow-y: auto; scrollbar-width: thin; border-radius: var(--p-r); }
+  .k-desk__make :is(.row) > [class*="col-"] { flex: 0 0 100%; max-width: 100%; width: 100%; }
+  .k-desk__make .row > :is(.col-6, [class*="col-"][class*="-6"]:has(> input[type="time"], > input[type="number"])) { flex-basis: 50%; max-width: 50%; width: 50%; }
+  .k-desk__make :is(.bg-section, .bg-light) { padding: 0; background: none; border: 0; }
+  .k-desk__make :is(.d-flex.justify-content-end) { > :is(button, .btn, .k-btn) { flex: 1; min-width: 0; padding-inline: 12px; } }
+}
+
+// ---- the head of a page: its name, and what can be done from there, on one line
+.v2-main > .content > div:has(> h1.h1:first-child) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-block: 0 18px !important; padding-block: 0 !important; > h1 { margin: 0; } > p { flex-basis: 100%; margin: 0; color: var(--p-text-2); } }
+.v2-main h1.h1 { > img[src*="/assets/"] { display: none; } }
+.v2-main h1.h1 > i[class*="fi-"] { display: none; }
+.k-desk__make { :is(h1, h2, h3, h4, h5) { font-size: 16px; line-height: 1.4; > i { display: none; } } .p-sm-20.bg-section { padding: 0 !important; } .form-label { margin-block-end: 6px; } .row { row-gap: 4px; } }
+
+// ---- who somebody is, and at its side the way they come in
+.v2-main > .content:has(.k-two-parts) { container-type: inline-size; }
+.k-two-parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; > * { margin-block: 0 !important; min-width: 0; } }
+.k-two-parts > .card > .card-body > div:first-child > :is(h2, h3, h4) > i { display: none; }
+@container (min-width: 900px) {
+  .k-two-parts { grid-template-columns: minmax(0, 1fr) 330px; }
+  .k-two-parts > :not(.card) { grid-column: 1 / -1; }
+  .k-two-parts > .card ~ .card { position: sticky; inset-block-start: 0; [class*="col-"] { flex: 0 0 100%; max-width: 100%; width: 100%; } .justify-content-end > :is(button, .btn) { flex: 1; min-width: 0; padding-inline: 12px; } }
+}
+.k-two-parts .card-body :is(h1, h2, h3, h4) { font-size: 16px; line-height: 1.4; > i { display: none; } }
+@media (max-width: 767px) { .v2-main > .content > .row { margin-inline: -12px; } }

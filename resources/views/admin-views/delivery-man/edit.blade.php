@@ -13,7 +13,7 @@
         <div class="row">
             <div class="col-12 mb-3">
                 <form action="{{ route('admin.delivery-man.update', [$deliveryMan['id']]) }}" method="post"
-                    id="update-delivery-man-form" enctype="multipart/form-data" class="form-advance-validation form-advance-file-validation" novalidate>
+                    id="update-delivery-man-form" enctype="multipart/form-data" class="k-two-parts form-advance-validation form-advance-file-validation" novalidate>
                     @csrf
                     <div class="card">
                         <div class="card-body">

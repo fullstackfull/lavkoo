@@ -10,7 +10,7 @@
             </h1>
         </div>
 
-        <form action="{{ route('vendor.delivery-man.update',[$deliveryMan['id']]) }}" method="post" id="update-delivery-man-form" enctype="multipart/form-data" class="form-advance-validation" novalidate="novalidate">
+        <form action="{{ route('vendor.delivery-man.update',[$deliveryMan['id']]) }}" method="post" id="update-delivery-man-form" enctype="multipart/form-data" class="k-two-parts form-advance-validation" novalidate="novalidate">
             @csrf
             <div class="card mb-3">
                 <div class="card-body">

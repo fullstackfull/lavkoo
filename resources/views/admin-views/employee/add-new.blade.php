@@ -10,7 +10,7 @@
             </h1>
         </div>
 
-        <form action="{{route('admin.employee.add-new-post') }}" method="post" enctype="multipart/form-data" class=" form-advance-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
+        <form action="{{route('admin.employee.add-new-post') }}" method="post" enctype="multipart/form-data" class="k-two-parts form-advance-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
             @csrf
             <div class="card text-start">
                 <div class="card-body">

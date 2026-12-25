@@ -10,8 +10,8 @@
             </h1>
         </div>
 
-        <div class="row product-attribute-management">
-            <div class="col-md-12 mb-3">
+        <div class="k-desk product-attribute-management">
+            <div class="k-desk__make">
                 <div class="card">
                     <div class="card-body">
                         <form id="attribute-form" action="{{ route('admin.attribute.store') }}" method="post" class="text-start form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
@@ -76,7 +76,7 @@
                 </div>
             </div>
 
-            <div class="col-md-12">
+            <div class="k-desk__list">
                 <x-k.data-view :title="translate('Attribute_List')" :count="$attributes->total()"
                                searchName="searchValue" :searchValue="requestString('searchValue')"
                                :searchPlaceholder="translate('search_by_Attribute_Name')">
