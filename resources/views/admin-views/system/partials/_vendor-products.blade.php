@@ -1,4 +1,4 @@
-<x-k.leaders :title="translate('Most_Rated_Products')" :note="translate('vendor_products')" :all="route('admin.products.list', ['type' => 'vendor', 'filter_sort_by' => 'most-favorite', 'request_status' => 1])"
+<x-k.leaders :title="translate('Most_Rated_Products')" :note="translate('Vendor_Products')" :all="route('admin.products.list', ['type' => 'vendor', 'filter_sort_by' => 'most-favorite', 'request_status' => 1])"
              :empty="$vendorMostRatedProducts && count($vendorMostRatedProducts) > 0 ? null : translate('No_Product_Available')">
     @foreach($vendorMostRatedProducts ?? [] as $product)
         @continue(!isset($product['id']))
@@ -9,7 +9,7 @@
         </x-k.leader>
     @endforeach
 </x-k.leaders>
-<x-k.leaders :title="translate('Top_Selling_Products')" :note="translate('vendor_products')" :all="route('admin.products.list', ['type' => 'vendor', 'filter_sort_by' => 'best-selling', 'request_status' => 1])"
+<x-k.leaders :title="translate('Top_Selling_Products')" :note="translate('Vendor_Products')" :all="route('admin.products.list', ['type' => 'vendor', 'filter_sort_by' => 'best-selling', 'request_status' => 1])"
              :empty="isset($vendorTopSellProduct) && count($vendorTopSellProduct) > 0 ? null : translate('No_Product_Available')">
     @foreach($vendorTopSellProduct ?? [] as $product)
         @continue(!isset($product['id']))

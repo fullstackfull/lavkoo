@@ -137,7 +137,7 @@
                     </a>
                     <div class="v2-nav-right">
                         <button class="v2-pin-btn" type="button" data-pin="category-setup" aria-label="Pin"></button>
-                        <span class="v2-nav-chev" aria-label="{{ translate('toggle') }}">
+                        <span class="v2-nav-chev" aria-hidden="true">
                             <svg width="10" height="10" viewBox="0 0 20 20" fill="none" stroke="currentColor"
                                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 5 5 5-5 5"/></svg>
                         </span>
@@ -194,7 +194,7 @@
                             <span data-v2-tag="primary">{{ $sidebarOrderCounts['pending'] }}</span>
                         @endif
                         <button class="v2-pin-btn" type="button" data-pin="orders-all" aria-label="Pin"></button>
-                        <span class="v2-nav-chev" aria-label="{{ translate('toggle') }}">
+                        <span class="v2-nav-chev" aria-hidden="true">
                             <svg width="10" height="10" viewBox="0 0 20 20" fill="none" stroke="currentColor"
                                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 5 5 5-5 5"/></svg>
                         </span>
@@ -346,7 +346,7 @@
                     </a>
                     <div class="v2-nav-right">
                         <button class="v2-pin-btn" type="button" data-pin="auction-entry-fee-payments" aria-label="Pin"></button>
-                        <span class="v2-nav-chev" aria-label="{{ translate('toggle') }}">
+                        <span class="v2-nav-chev" aria-hidden="true">
                             <svg width="10" height="10" viewBox="0 0 20 20" fill="none" stroke="currentColor"
                                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 5 5 5-5 5"/></svg>
                         </span>

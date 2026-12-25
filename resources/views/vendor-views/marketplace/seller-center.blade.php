@@ -15,7 +15,7 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0">{{ translate('seller_center') }}</h2>
+            <h1 class="h1 mb-0">{{ translate('seller_center') }}</h1>
             <p class="mb-0 fs-12">{{ translate('your_verification_performance_finances_and_service_standing_in_one_place') }}.</p>
         </div>
 

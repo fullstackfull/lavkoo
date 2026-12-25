@@ -60,7 +60,7 @@ body.v2-active :is(.btn-secondary, .btn-soft-secondary, .btn-light, .btn-white, 
 }
 body.v2-active :is(.btn-outline-primary, .btn-outline--primary, .btn-outline-info, .btn-outline-secondary, .btn-outline-dark) {
   --bs-btn-color: var(--p-text); --bs-btn-border-color: var(--p-line-strong);
-  background-color: transparent; border-color: var(--p-line-strong) !important; color: var(--p-text) !important;
+  background-color: transparent !important; border-color: var(--p-line-strong) !important; color: var(--p-text) !important;
   :is(i, svg) { color: inherit; }
   &:is(:hover, .active, :active), &.show { background-color: var(--p-primary) !important; border-color: var(--p-primary) !important; color: var(--p-on-primary) !important; }
 }
@@ -229,3 +229,28 @@ body.v2-active:has(.action-btn-wrapper.fixed) :is(.alert--container, .alert--mes
   input[type="radio"]:focus-visible + label.btn { outline: 2px solid var(--p-accent); outline-offset: 2px; }
 }
 .outline-wrapper { background: none; padding: 0; &.outline-animating { padding: 2px; } }
+
+// The way to the guide of a page stands at the end of its title and leaves with it; it used to hang on the edge over the fields.
+.app-v2 > .v2-main { position: relative; }
+.v2-main .view-guideline-btn { position: absolute; top: calc(var(--p-under-bar) + 4px); inset-inline-end: 20px; z-index: 6; display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 16px; border: 1px solid var(--p-line-strong); border-radius: 999px; background: var(--p-surface); color: var(--p-text); font: 600 14px var(--p-font); }
+.v2-main .view-guideline-btn:hover { background: var(--p-surface-2); }
+.v2-main .view-guideline-btn i { font-size: 16px; line-height: 1; color: var(--p-link); }
+.v2-main .view-guideline-btn-text { writing-mode: horizontal-tb; transform: none; white-space: nowrap; }
+@media (max-width: 767px) { .v2-main .view-guideline-btn { min-width: 44px; min-height: 44px; padding: 0; justify-content: center; } .v2-main .view-guideline-btn-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+.v2-main:has(.view-guideline-btn) > .content > :first-child { padding-inline-end: 190px; }
+@media (max-width: 767px) { .v2-main:has(.view-guideline-btn) > .content > :first-child { padding-inline-end: 52px; } }
+.v2-main:has(.view-guideline-btn) > .content > :first-child { min-height: 42px; }
+@media (max-width: 767px) { .v2-main .view-guideline-btn { top: calc(var(--p-under-bar) - 2px); inset-inline-end: 12px; } .v2-main:has(.view-guideline-btn) > .content > :first-child { min-height: 48px; } }
+
+.k-tab[aria-current="true"] { color: var(--k-accent); border-block-end-color: var(--k-accent); font-weight: var(--k-weight-medium); }
+body.v2-active .select2-container--default .select2-selection--single .select2-selection__placeholder { color: var(--p-muted); }
+body.v2-active .v2-main .btn.disabled, body.v2-active .v2-main .btn:disabled { opacity: 1 !important; background-image: none; }
+body.v2-active .v2-main :is(.btn-primary, .btn--primary):is(.disabled, :disabled) { background: var(--p-surface-2) !important; color: var(--p-muted) !important; border-color: var(--p-line-strong) !important; }
+.k-table :is(a.k-table__key, a.k-text-subtle, a.k-truncate) { display: inline-block; min-height: 24px; line-height: 24px; }
+body.v2-active .upload-file__wrapper { background-color: var(--p-surface-2); }
+body.v2-active .v2-main dt { color: inherit; }
+body :where(.app-v2 .v2-main) a { color: var(--p-link); }
+body.v2-active .inline-page-menu ul li.active a { color: var(--p-on-primary); }
+body.v2-active .v2-main .text-info-dark { color: var(--p-text) !important; }
+body.v2-active .v2-main .text-success-dark { color: var(--p-ok) !important; }
+body.v2-active .v2-main .badge-secondary { background-color: var(--p-surface-2); color: var(--p-text-2); }

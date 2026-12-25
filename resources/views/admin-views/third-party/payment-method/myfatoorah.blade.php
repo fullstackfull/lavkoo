@@ -9,9 +9,9 @@
             {{-- A brand name, so it is not run through translate(): there is nothing to translate, and
                  passing an Arabic string as a translation KEY would add that string to the language
                  files as a key of its own on first render. --}}
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2">
                 MyFatoorah — ماي فاتورة السعودية
-            </h2>
+            </h1>
             <a href="{{ route('admin.third-party.payment-method.index') }}" class="btn btn-outline-primary">
                 {{ translate('back_to_payment_gateways') }}
             </a>

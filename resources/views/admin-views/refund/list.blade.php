@@ -19,7 +19,7 @@
             <x-slot:tabs>
                 @foreach(['pending', 'approved', 'refunded', 'rejected'] as $statusTab)
                     <a class="k-tab" href="{{ route('admin.refund-section.refund.list', [$statusTab, 'searchValue' => request('searchValue')]) }}"
-                       aria-selected="{{ $refundStatus === $statusTab ? 'true' : 'false' }}">{{ translate($statusTab) }}</a>
+                       aria-current="{{ $refundStatus === $statusTab ? 'true' : 'false' }}">{{ translate($statusTab) }}</a>
                 @endforeach
             </x-slot:tabs>
 

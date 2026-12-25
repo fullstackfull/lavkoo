@@ -4,9 +4,9 @@
 
 @section('content')
     <div class="content container-fluid">
-        <h2 class="h1 mb-20 text-capitalize d-flex align-items-center gap-2">
+        <h1 class="h1 mb-20 text-capitalize d-flex align-items-center gap-2">
             {{ translate('Loyalty_Point_Report') }}
-        </h2>
+        </h1>
         <div class="card card-body mb-3">
             <form action="{{route('admin.customer.loyalty.report')}}" method="get" id="filter-form">
                 <div class="bg-section rounded-10 p-12 p-sm-20 mb-20">

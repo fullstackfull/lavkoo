@@ -19285,7 +19285,6 @@ return [
 	'confirmed_orders_are_not_packed_yet' => 'طلبات مؤكدة لم تُجهَّز بعد',
 	'needs_your_attention' => 'يحتاج إلى متابعتك',
 	'nothing_is_waiting_for_you_in_this_period' => 'لا شيء بانتظارك في هذه الفترة',
-	'vendor_products' => 'منتجات البائعين',
 	'on_this_page' => 'في هذه الصفحة',
 	'every_shop_every_order_one_place' => 'كل المتاجر وكل الطلبات في مكان واحد',
 	'your_orders_products_and_payouts_in_one_place' => 'طلباتك ومنتجاتك ومستحقاتك في مكان واحد',
@@ -19293,4 +19292,7 @@ return [
 	'sign_in_to_run_the_stores' => 'سجّل الدخول لإدارة المتاجر',
 	'choose_a_new_password_for_your_shop_account' => 'اختر كلمة مرور جديدة لحساب متجرك',
 	'write_the_new_password' => 'اكتب كلمة المرور الجديدة',
+	'text_format' => 'تنسيق النص',
+	'chart' => 'رسم بياني',
+	'highest' => 'الأعلى',
 ];

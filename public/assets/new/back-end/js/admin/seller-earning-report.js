@@ -34,17 +34,20 @@ $("#date_type").change(function () {
 
 
 // Dognut Pie Chart
-var chart = lavkooPanels.donut(document.querySelector("#dognut-pie"), {
-    series: [
-        $('#withdrawable_balance').data('text'),
-        $('#pending_withdraw').data('text'),
-        $('#already_withdrawn').data('text')
-    ],
-    labels: [
-        $('#withdrawable_balance_text').data('text') + " " + $('#currency_symbol').data('text') + " " + $('#withdrawable_balance_format').data('text') + " ",
-        $('#pending_withdraw_text').data('text') + " " + $('#currency_symbol').data('text') + " " + $('#pending_withdraw_format').data('text') + " ",
-        $('#already_withdrawn_text').data('text') + " " + $('#currency_symbol').data('text') + " " + $('#already_withdrawn_format').data('text') + " ",
-    ],
-});
-chart.render();
+var dognutPie = document.querySelector("#dognut-pie");
+if (dognutPie) {
+    var chart = lavkooPanels.donut(dognutPie, {
+        series: [
+            $('#withdrawable_balance').data('text'),
+            $('#pending_withdraw').data('text'),
+            $('#already_withdrawn').data('text')
+        ],
+        labels: [
+            $('#withdrawable_balance_text').data('text') + " " + $('#currency_symbol').data('text') + " " + $('#withdrawable_balance_format').data('text') + " ",
+            $('#pending_withdraw_text').data('text') + " " + $('#currency_symbol').data('text') + " " + $('#pending_withdraw_format').data('text') + " ",
+            $('#already_withdrawn_text').data('text') + " " + $('#currency_symbol').data('text') + " " + $('#already_withdrawn_format').data('text') + " ",
+        ],
+    });
+    chart.render();
+}
 

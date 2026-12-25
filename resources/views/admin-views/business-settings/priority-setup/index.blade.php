@@ -5,9 +5,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3 mb-sm-4">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('Priority_Setup') }}
-            </h2>
+            </h1>
         </div>
 
         <div class="bg-info bg-opacity-10 fs-12 px-12 py-10 text-dark rounded d-flex gap-2 align-items-center mb-20">
@@ -19,7 +19,9 @@
             </span>
         </div>
 
-        <form action="{{ route('admin.business-settings.priority-setup.index') }}" method="post">
+        <div class="k-editor">
+        <x-k.contents of="priority-setup-form" />
+        <form id="priority-setup-form" action="{{ route('admin.business-settings.priority-setup.index') }}" method="post">
         @csrf
 
             @include('admin-views.business-settings.priority-setup.partial.brand')
@@ -44,6 +46,7 @@
                 </div>
             </div>
         </form>
+        </div>
     </div>
 
     @include("layouts.admin.partials.offcanvas._priority-setup")

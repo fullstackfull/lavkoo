@@ -821,7 +821,7 @@
                         </h4>
                         <div class="media d-flex gap-3 align-items-center">
                             @if($order->seller_is == 'admin')
-                                <a class="d-block" target="_blank"
+                                <a class="d-block" target="_blank" aria-label="{{ translate('shop') }}"
                                    href="{{ route('admin.business-settings.inhouse-shop') }}">
                                     <img class="avatar rounded avatar-70 img-fit-contain "
                                          src="{{ getStorageImages(path: getInHouseShopConfig(key: 'image_full_url'), type: 'shop') }}"
@@ -835,7 +835,7 @@
                                 </div>
                             @else
                                 @if(!empty($order->seller->shop))
-                                    <a class="d-block" target="_blank"
+                                    <a class="d-block" target="_blank" aria-label="{{ translate('shop') }}"
                                        href="{{ route('admin.vendors.view', ['id' => $order->seller->id]) }}">
                                         <img class="avatar rounded avatar-70 img-fit"
                                              src="{{ getStorageImages(path:$order->seller->shop->image_full_url , type: 'backend-basic') }}"

@@ -10,7 +10,7 @@
     <div class="content container-fluid">
         <div class="mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
             <div>
-                <h2 class="h1 mb-0">{{ $order->reference }}</h2>
+                <h1 class="h1 mb-0">{{ $order->reference }}</h1>
                 <p class="mb-0 fs-12 text-muted">{{ $order->supplier->name ?? '—' }} · {{ translate('created') }} {{ $order->created_at?->toDateString() }}</p>
             </div>
             <span class="k-badge k-badge--{{ $statusMap[$order->status] ?? 'secondary' }} fs-14 px-3 py-2">{{ translate($order->status) }}</span>

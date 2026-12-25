@@ -5,9 +5,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3 mb-sm-4">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('business_Setup') }}
-            </h2>
+            </h1>
         </div>
         @include('admin-views.business-settings.business-setup-inline-menu')
 
@@ -112,7 +112,9 @@
             </div>
         </div>
 
-        <form action="{{ route('admin.business-settings.web-config.update') }}" method="POST" enctype="multipart/form-data" class="get-checked-required-field form-advance-inputs-validation form-advance-file-validation form-advance-validation non-ajax-form-validate" novalidate>
+        <div class="k-editor">
+        <x-k.contents of="web-config-form" />
+        <form id="web-config-form" action="{{ route('admin.business-settings.web-config.update') }}" method="POST" enctype="multipart/form-data" class="get-checked-required-field form-advance-inputs-validation form-advance-file-validation form-advance-validation non-ajax-form-validate" novalidate>
             @csrf
 
             <div class="card mb-3 mb-sm-4">
@@ -661,6 +663,7 @@
                 </div>
             </div>
         </form>
+        </div>
 
         @include("admin-views.business-settings.partials._maintenance-mode-modal")
 

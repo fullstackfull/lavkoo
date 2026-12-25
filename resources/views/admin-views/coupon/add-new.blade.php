@@ -178,11 +178,11 @@
 
                     <x-slot:tabs>
                         <a class="k-tab" href="{{ route('admin.coupon.add', ['searchValue' => request('searchValue')]) }}"
-                           aria-selected="{{ request()->filled('status') ? 'false' : 'true' }}">{{ translate('all') }}</a>
+                           aria-current="{{ request()->filled('status') ? 'false' : 'true' }}">{{ translate('all') }}</a>
                         <a class="k-tab" href="{{ route('admin.coupon.add', ['status' => 1, 'searchValue' => request('searchValue')]) }}"
-                           aria-selected="{{ request('status') === '1' ? 'true' : 'false' }}">{{ translate('active') }}</a>
+                           aria-current="{{ request('status') === '1' ? 'true' : 'false' }}">{{ translate('active') }}</a>
                         <a class="k-tab" href="{{ route('admin.coupon.add', ['status' => 0, 'searchValue' => request('searchValue')]) }}"
-                           aria-selected="{{ request('status') === '0' ? 'true' : 'false' }}">{{ translate('Disabled') }}</a>
+                           aria-current="{{ request('status') === '0' ? 'true' : 'false' }}">{{ translate('Disabled') }}</a>
                     </x-slot:tabs>
 
                     <x-slot:bulk>

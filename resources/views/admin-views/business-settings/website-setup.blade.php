@@ -5,12 +5,14 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3 mb-sm-4">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('business_Setup') }}
-            </h2>
+            </h1>
         </div>
         @include('admin-views.business-settings.business-setup-inline-menu')
 
+        <div class="k-editor">
+        <x-k.contents of="website-setup-form-element" />
         <form data-k-save-bar action="{{ route('admin.business-settings.website-setup') }}" method="POST" enctype="multipart/form-data" id="website-setup-form-element" class="form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
             @csrf
             <div class="d-flex flex-column gap-sm-20 gap-3 mb-3 sm-sm-4">
@@ -414,6 +416,7 @@
             </div>
             <x-k.save-bar />
         </form>
+        </div>
     </div>
     @include("layouts.admin.partials.offcanvas._website-setup")
 @endsection

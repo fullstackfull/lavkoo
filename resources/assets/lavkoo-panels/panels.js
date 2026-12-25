@@ -121,6 +121,11 @@
                 frame.tabIndex = 0;
             }
         });
+        document.querySelectorAll('.v2-main .k-table-wrap').forEach((frame) => {
+            const isWide = frame.scrollWidth > frame.clientWidth + 1;
+            frame.classList.toggle('is-wide', isWide);
+            if (isWide) frame.tabIndex = 0;
+        });
     };
 
     // The parts of a long form, read from its own headings: a part that is hidden for this kind of product is not offered.
@@ -129,12 +134,18 @@
         document.querySelectorAll('[data-k-contents]').forEach((contents) => {
             const form = document.getElementById(contents.dataset.kContents);
             const list = contents.querySelector('.k-contents__list');
-            const parts = new Map();
+            const titled = new Map();
             form?.querySelectorAll(HEADINGS).forEach((heading) => {
-                const part = heading.closest('.card');
-                const outermost = part.parentElement.closest('.card') === null;
-                if (outermost && !parts.has(part) && part.offsetParent !== null && !heading.closest('.modal, .offcanvas')) parts.set(part, heading.textContent.trim());
+                const card = heading.closest('.card');
+                if (!titled.has(card) && card.offsetParent !== null && !heading.closest('.modal, .offcanvas')) titled.set(card, heading.textContent.trim());
             });
+            // A card that only gathers others under a name gives its place in the index to them.
+            const partsWithin = (within) => {
+                const held = [...titled.keys()].filter((card) => card !== within && (within === null || within.contains(card)));
+                return held.filter((card) => !held.some((other) => other !== card && other.contains(card)))
+                    .flatMap((card) => { const inner = partsWithin(card); return inner.length > 1 ? inner : [card]; });
+            };
+            const parts = new Map(partsWithin(null).map((card) => [card, titled.get(card)]));
             const names = [...parts.values()].join('|');
             if (list.dataset.names === names) return;
             list.dataset.names = names;
@@ -165,7 +176,67 @@
         });
     };
 
+    // Many older pages have a button that is only an icon, or a field whose label stands beside it and is not tied to it.
+    // Whoever hears the page is told what is already on it: the label, the name of the column and of the line, or what the icon does.
+    const WORDS = JSON.parse(document.getElementById('k-panel-words')?.textContent || '{}');
+    const ICONS = [
+        ['search', /search/], ['close', /cross|close/], ['delete', /trash|delete|remove/], ['download', /download/], ['print', /print/], ['copy', /copy/],
+        ['edit', /camera|pencil|edit/], ['view', /eye|visible/], ['add', /plus|(^|-)add/], ['back', /(angle|arrow|chevron)[a-z-]*left/], ['forward', /(angle|arrow|chevron)[a-z-]*right/],
+    ];
+    const wordsOf = (element) => (element?.textContent || '').replace(/[*\s]+/g, ' ').replace(/[×✕]/g, '').trim();
+    const hasAName = (control) => control.hasAttribute('aria-label') || control.hasAttribute('aria-labelledby') || (control.title || '').trim() !== ''
+        || (control.matches('input, select, textarea')
+            ? [...(control.labels || [])].some((label) => wordsOf(label) !== '' && (label.htmlFor === control.id || label === control.closest('label'))) || (control.placeholder || '').trim() !== ''
+            : wordsOf(control) !== '' || [...control.querySelectorAll('img[alt], svg[aria-label], svg title')].some((picture) => (picture.alt ?? 'named') !== ''));
+    const nameOfTheField = (field) => {
+        const cell = field.closest('td');
+        if (cell) {
+            const column = wordsOf(cell.closest('table')?.tHead?.rows[0]?.cells[cell.cellIndex]);
+            const line = wordsOf([...cell.parentElement.cells].map((other) => other.querySelector('a, .title-color, .k-table__key')).find((name) => wordsOf(name) !== ''));
+            return [column || WORDS.choose, line].filter(Boolean).join(' – ');
+        }
+        for (let around = field.parentElement, steps = 0; around && steps < 6; around = around.parentElement, steps++) {
+            const label = [...around.querySelectorAll('label, .form-label, .title-color, h2, h3, h4, h5')].find((words) => wordsOf(words) !== '' && !words.closest('.modal') === !field.closest('.modal'));
+            if (label) return wordsOf(label).slice(0, 90);
+        }
+        return '';
+    };
+    const nameOfTheIcon = (control) => {
+        const looks = [control, ...control.querySelectorAll('i, svg, img, span')].map((part) => `${part.getAttribute('class') || ''} ${part.getAttribute('src')?.split('/').pop() || ''}`).join(' ');
+        const word = control.textContent.includes('×') ? 'close' : ICONS.find(([, looksLike]) => looksLike.test(looks))?.[0];
+        return control.dataset.bsTitle || control.dataset.title || control.dataset.originalTitle || WORDS[word] || '';
+    };
+    const nameTheControls = () => {
+        document.querySelectorAll('body.v2-active :is(select, textarea, input:not([type=hidden], [type=submit], [type=button]))').forEach((field) => {
+            const name = hasAName(field) ? '' : nameOfTheField(field);
+            if (name) field.setAttribute('aria-label', name);
+        });
+        document.querySelectorAll('body.v2-active :is(button, a[href], [role=button])').forEach((control) => {
+            const name = hasAName(control) ? '' : control.matches('.ql-picker-label') ? WORDS.format : nameOfTheIcon(control);
+            if (name) control.setAttribute('aria-label', name);
+        });
+        document.querySelectorAll('.v2-main .tooltip-icon').forEach((hint) => {
+            hint.setAttribute('role', 'img');
+            hint.tabIndex = 0;
+            const words = hint.dataset.bsTitle || hint.dataset.bsOriginalTitle || hint.dataset.originalTitle || hint.title;
+            if (words && !hasAName(hint)) hint.setAttribute('aria-label', words);
+        });
+        // These are links to other pages and not the tabs of one.
+        document.querySelectorAll('.v2-main [role=tablist]:not(:has([role=tab]))').forEach((links) => {
+            links.removeAttribute('role');
+            links.querySelectorAll('[role=presentation]').forEach((item) => item.removeAttribute('role'));
+        });
+        document.querySelectorAll('.v2-main img:not([alt])').forEach((picture) => { picture.alt = ''; });
+        document.querySelectorAll('.v2-main .pos-item-wrap').forEach((shelf) => { shelf.tabIndex = 0; });
+    };
+    let naming = 0;
+    const nameWhatArrives = () => {
+        clearTimeout(naming);
+        naming = setTimeout(nameTheControls, 300);
+    };
+
     const pageIsReady = () => {
+        nameTheControls();
         keepHeadsOfLongTables();
         listContents();
         // The scripts of the page hide what does not belong to this kind of product a moment later.
@@ -226,6 +297,8 @@
             }, true);
         }
         pageIsReady();
+        const page = document.querySelector('.v2-main');
+        if (page) new MutationObserver(nameWhatArrives).observe(page, { childList: true, subtree: true });
         document.addEventListener('v2:page-loaded', pageIsReady);
         window.addEventListener('resize', keepHeadsOfLongTables, { passive: true });
     };

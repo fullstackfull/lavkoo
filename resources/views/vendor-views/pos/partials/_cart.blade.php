@@ -216,7 +216,7 @@ $walletStatus = withinTheMarketOf(
                         @endif
                     </ul>
                 </div>
-                <div class="cash-change-amount cash-change-section">
+                <dl class="cash-change-amount cash-change-section mb-0">
                     <div class="d-flex gap-2 justify-content-between align-items-center pt-2">
                         <dt class="text-capitalize fw-normal">{{ translate('Paid_Amount') }} :</dt>
                         <dd>
@@ -235,8 +235,8 @@ $walletStatus = withinTheMarketOf(
                         <dt class="text-capitalize fw-normal">{{ translate('Change_Amount') }} :</dt>
                         <dd class="font-weight-bold title-color pos-change-amount-element">{{ cartMoney(cart: $cartItems, amount: 0) }}</dd>
                     </div>
-                </div>
-                <div class="cash-change-card cash-change-section d-none">
+                </dl>
+                <dl class="cash-change-card cash-change-section d-none mb-0">
                     <div class="d-flex gap-2 justify-content-between align-items-center pt-2">
                         <dt class="text-capitalize fw-normal">{{ translate('Paid_Amount') }} :</dt>
                         <dd>
@@ -250,8 +250,8 @@ $walletStatus = withinTheMarketOf(
                         <dt class="text-capitalize fw-normal">{{ translate('Change_Amount') }} :</dt>
                         <dd class="font-weight-bold title-color">{{ cartMoney(cart: $cartItems, amount: 0) }}</dd>
                     </div>
-                </div>
-                <div class="cash-change-wallet cash-change-section d-none">
+                </dl>
+                <dl class="cash-change-wallet cash-change-section d-none mb-0">
                     <div class="d-flex gap-2 justify-content-between align-items-center pt-2">
                         <dt class="text-capitalize fw-normal">{{ translate('Paid_Amount') }} : <span
                                 class="badge badge-soft-danger" id="message-insufficient-balance"
@@ -267,7 +267,7 @@ $walletStatus = withinTheMarketOf(
                         <dt class="text-capitalize fw-normal">{{ translate('Change_Amount') }} :</dt>
                         <dd class="font-weight-bold title-color">{{ cartMoney(cart: $cartItems, amount: 0) }}</dd>
                     </div>
-                </div>
+                </dl>
 
             </div>
 

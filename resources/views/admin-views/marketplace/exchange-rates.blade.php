@@ -5,7 +5,7 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-exchange"></i> {{ translate('exchange_rates') }}</h2>
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-exchange"></i> {{ translate('exchange_rates') }}</h1>
             <p class="mb-0 fs-12">{{ translate('update_rates_together_and_keep_an_audited_history_conversion_itself_is_unchanged') }}.</p>
         </div>
 

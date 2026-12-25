@@ -9,9 +9,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
-            <h2 class="h1 mb-0">
+            <h1 class="h1 mb-0">
                 {{ translate('Add_New_Product') }}
-            </h2>
+            </h1>
              <a class="btn btn-primary text-capitalize"
                 href="{{ route('admin.products.product-gallery') }}">
                 {{ translate('add_info_from_gallery') }}

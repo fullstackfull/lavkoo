@@ -1178,12 +1178,12 @@
                                 @endif
 
                                 @if($order?->shipping_responsibility == 'inhouse_shipping')
-                                <div class="d-flex gap-2 alert alert-soft-warning" role="alert">
+                                <li class="d-flex gap-2 alert alert-soft-warning">
                                     <i class="fi fi-sr-info"></i>
                                     <p class="fs-12 mb-0 text-dark">
                                         {{ translate('This_order_was_placed_with_the_inhouse_shipping_method_and_must_be_delivered_using_the_shipping_option_selected_by_the_customer_during_checkout.') }}
                                     </p>
-                                </div>
+                                </li>
                                 @endif
 
                                 @if ($order?->shipping_responsibility == 'sellerwise_shipping')

@@ -140,8 +140,11 @@
 .k-search .k-input, .k-input { border-radius: 999px; min-height: var(--p-touch); background: var(--p-surface); border-color: var(--p-line-strong); }
 .k-table-wrap { scrollbar-width: thin; scrollbar-color: var(--p-line-strong) transparent; }
 .k-table { font-size: 14px; }
-.k-table :is(th, td) { padding: 9px 16px; color: var(--p-text-2); }
+.k-table :is(th, td) { padding: 9px 12px; color: var(--p-text-2); }
 .k-table thead th { font-size: 13px; color: var(--p-muted); }
+.k-table-wrap.is-wide:has(.k-table__actions) .k-table :is(td:has(> .k-table__actions), thead th:last-child) { @media (min-width: 768px) { position: sticky; inset-inline-end: 0; background: var(--p-surface); box-shadow: calc(var(--p-toward, 1) * -10px) 0 12px -12px rgb(11 46 34 / .28); } }
+[dir="rtl"] .k-table { --p-toward: -1; }
+.k-table-wrap.is-wide .k-table thead th:last-child { background: var(--p-surface-2) !important; }
 .k-table tbody a { color: var(--p-text-2); }
 .k-table tbody a:hover { color: var(--p-link); text-decoration: underline; text-underline-offset: 3px; }
 .k-table__key { font-weight: 600; color: var(--p-text) !important; display: inline-block; max-inline-size: 220px; }
@@ -246,3 +249,13 @@
 [data-k-theme="dark"] .v2-main img[src*="info-circle"] { filter: invert(1) opacity(.7); }
 // The old stylesheet of the vendor panel paints the first three parts itself.
 @for $n from 1 through 6 { .apexcharts-pie-area.apexcharts-donut-slice-#{$n - 1} { fill: var(--p-chart-#{$n}) !important; } }
+
+// The questions put to a list stand in one line above it.
+.k-strip { margin-block-end: 16px; }
+.k-strip__fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 12px; align-items: end; }
+.k-strip__go { display: flex; gap: 8px; .k-btn { flex: 1; justify-content: center; } }
+
+.v2-main .uploadDnD { padding-top: 0 !important;
+  .view-img { position: static; display: block; margin: 0 auto 8px; }
+  .form-control-file { min-block-size: 6.5rem; }
+}

@@ -1201,7 +1201,6 @@ return [
 	'confirmed_orders_are_not_packed_yet' => 'Confirmed orders not packed yet',
 	'needs_your_attention' => 'Needs your attention',
 	'nothing_is_waiting_for_you_in_this_period' => 'Nothing is waiting for you in this period',
-	'vendor_products' => 'Vendor products',
 	'on_this_page' => 'On this page',
 	'every_shop_every_order_one_place' => 'Every shop and every order in one place',
 	'your_orders_products_and_payouts_in_one_place' => 'Your orders, products and payouts in one place',
@@ -1209,4 +1208,7 @@ return [
 	'sign_in_to_run_the_stores' => 'Sign in to run the stores',
 	'choose_a_new_password_for_your_shop_account' => 'Choose a new password for your shop account',
 	'write_the_new_password' => 'Write the new password',
+	'text_format' => 'Text format',
+	'chart' => 'Chart',
+	'highest' => 'Highest',
 ];

@@ -13,9 +13,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="d-flex flex-wrap gap-3 align-items-center mb-3 justify-content-between">
-            <h2 class="h1 mb-0 d-flex gap-2 flex-grow-1">
+            <h1 class="h1 mb-0 d-flex gap-2 flex-grow-1">
                 {{ translate('add_New_Product') }}
-            </h2>
+            </h1>
 
             @if(getActiveAIProviderConfigCache())
             <div class="form-control border-0 badge-pill bg-white d-flex justify-content-center align-items-center px-12 py-2 shadow-sm w-auto text-nowrap" id="ai-remaining-count">

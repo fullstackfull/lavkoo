@@ -5,7 +5,7 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-shipping-fast"></i> {{ translate('shipping_zones') }}</h2>
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-shipping-fast"></i> {{ translate('shipping_zones') }}</h1>
             <p class="mb-0 fs-12">{{ translate('price_shipping_by_destination_and_weight_where_no_zone_matches_the_existing_flat_shipping_applies') }}.</p>
         </div>
 
