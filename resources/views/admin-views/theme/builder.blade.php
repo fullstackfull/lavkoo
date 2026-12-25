@@ -46,9 +46,6 @@
              data-url-block-toggle="{{ route('admin.theme.builder.block.toggle') }}"
              data-url-block-duplicate="{{ route('admin.theme.builder.block.duplicate') }}"
              data-url-block-delete="{{ route('admin.theme.builder.block.delete') }}"
-             data-url-media-upload="{{ route('admin.theme.builder.media.upload') }}"
-             data-url-media-library="{{ route('admin.theme.builder.media.library') }}"
-             data-url-media-delete="{{ route('admin.theme.builder.media.delete') }}"
              data-url-delivery="{{ route('admin.theme.builder.section.delivery-rules') }}">
 
             <header class="tb-bar">

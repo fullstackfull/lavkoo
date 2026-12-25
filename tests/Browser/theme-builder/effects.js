@@ -1,7 +1,7 @@
 /*
  * Every setting of every component, one value at a time, laid beside the same component without it: does a shopper see a difference?
  *
- *   node tests/Browser/theme-builder/effects.js desktop|tablet|mobile|dark|app|motion [component,component]
+ *   node tests/Browser/theme-builder/effects.js desktop|tablet|mobile|dark|app|motion|arrangements [component,component]
  *
  * Two untouched copies stand on each page, and whatever differs between those two is noise, not an effect.
  */
@@ -16,8 +16,10 @@ const PASSES = {
     dark: { width: 1280, suffixes: ['_dark'], dark: true },
     app: { width: 390, suffixes: ['_app'], app: true },
     motion: { width: 1280, suffixes: [''], motion: true },
+    // Every own setting again in each arrangement the component offers: one that does nothing in an arrangement must not be shown in it.
+    arrangements: { width: 1280, suffixes: [''], arranged: true },
 };
-const { width, suffixes, dark, app, motion } = PASSES[pass];
+const { width, suffixes, dark, app, motion, arranged } = PASSES[pass];
 const plan = schema();
 const WORDS = 'Probe <i>words</i> 7';
 const PICTURE = '/public/assets/lavkoo/placeholders/tall-forest.webp';
@@ -40,14 +42,17 @@ function valuesOf(key, field) {
         case 'focal': return ['5,95'];
         case 'datetime': return [new Date(Date.now() + 12 * 864e5).toISOString().slice(0, 16)];
         case 'banner': return [String(plan.rows.banner[2])];
-        case 'resource': { const ids = other(plan.rows[field.resource || 'category'], []); return [String(field.multiple ? ids.slice(-2).reverse().join(',') : ids[ids.length - 1])]; }
+        case 'resource': { const ids = other(plan.rows[field.resource || 'category'], []); return field.multiple ? [ids.slice(-2).reverse().join(',')] : [...new Set([ids[0], ids[ids.length - 1]])].map(String); }
         case 'markets': return ['AE'];
         default: return [];
     }
 }
 
 /* What has to be chosen first for a setting to have anything to act on, beyond what its own `depends_on` says. */
-const FIRST = read('context.json', {});
+const FIRST = require('./context.json');
+
+const ARRANGEMENTS = ['style', 'layout', 'display', 'hero_style'];
+const isShownIn = (field, name, option) => !field.depends_on?.[name] || field.depends_on[name].includes(option);
 
 function trialsOf(section) {
     const trials = [{}, {}];
@@ -60,15 +65,35 @@ function trialsOf(section) {
     };
     const ask = (key, field, value, wrap, kind) => {
         const needed = {};
-        Object.entries(field.depends_on || {}).forEach(([on, allowed]) => { needed[on] = allowed[0]; });
-        Object.assign(needed, FIRST[`${section.type}.${kind ? `${kind}.` : ''}${key}`] || {});
-        asked.push({ key: kind ? `${kind}.${key}` : key, value, base: place(wrap(needed)), tried: place(wrap({ ...needed, [key]: value })) });
+        Object.entries(field.depends_on || {}).forEach(([on, allowed]) => { needed[on] = allowed[0] === true ? '1' : allowed[0] === false ? '0' : allowed[0]; });
+        const first = FIRST[`${section.type}.${kind ? `${kind}.` : ''}${key}`] || FIRST[section.type] || {};
+        const standing = (trial) => {
+            const settings = { ...first.settings, ...trial.settings };
+            const cards = { ...first.cards };
+            Object.entries(trial.cards || {}).forEach(([name, held]) => { cards[name] = { ...cards[name], ...held }; });
+            return { ...(Object.keys(settings).length ? { settings } : {}), ...(Object.keys(cards).length ? { cards } : {}) };
+        };
+        asked.push({ key: kind ? `${kind}.${key}` : key, value, base: place(standing(wrap(needed))), tried: place(standing(wrap({ ...needed, [key]: value }))) });
     };
     const through = (fields, wrap, kind) => Object.entries(fields).forEach(([key, field]) => suffixes.forEach((suffix) => {
         if (!suffix && (field.group === 'motion') !== Boolean(motion)) return;
         if (suffix && !((field.responsive && suffix !== '_dark') || field.versions)) return;
         valuesOf(key, field).slice(0, suffix ? 2 : 20).forEach((value) => ask(key + suffix, field, value, wrap, kind));
     }));
+    if (arranged) {
+        ARRANGEMENTS.filter((name) => section.own[name]).forEach((name) => section.own[name].options.forEach((option) => {
+            const ofSection = Object.fromEntries(Object.entries(section.own).filter(([key, field]) => key !== name && isShownIn(field, name, option)));
+            Object.entries(ofSection).forEach(([key, field]) => valuesOf(key, field).slice(0, 2).forEach((value) => {
+                ask(key, field, value, (settings) => ({ settings: { ...settings, [name]: option } }), null);
+                asked[asked.length - 1].key = `${key} @${name}=${option}`;
+            }));
+            section.cards.forEach((kind) => Object.entries(plan.cards[kind]).forEach(([key, field]) => valuesOf(key, field).slice(0, 2).forEach((value) => {
+                ask(key, field, value, (settings) => ({ settings: { [name]: option }, ...(Object.keys(settings).length ? { cards: { [kind]: settings } } : {}) }), kind);
+                asked[asked.length - 1].key = `${kind}.${key} @${name}=${option}`;
+            })));
+        }));
+        return { trials, asked };
+    }
     const offered = Object.fromEntries(section.offered.map((key) => [key, section.own[key] || plan.common[key]]));
     through(offered, (settings) => (Object.keys(settings).length ? { settings } : {}));
     section.cards.forEach((kind) => through(plan.cards[kind], (settings) => (Object.keys(settings).length ? { cards: { [kind]: settings } } : {}), kind));
@@ -95,7 +120,7 @@ const watchMotion = () => {
             'plays entrance': [...new Set(own.map((one) => one.frames + one.timing))].join(' '),
             'waits for': own.length ? (own[0].scrolled ? 'being seen' : 'the page') : 'nothing',
             'repeats': items && own.length > items ? 'every time' : 'once',
-            'hides before': section.dataset.before,
+            'arrives as the theme says': section.dataset.before,
         };
     };
 };
@@ -117,6 +142,7 @@ const watchMotion = () => {
         const { trials, asked } = trialsOf(section);
         const found = [];
         const shop = await context.newPage();
+        if (section.type === 'recently_viewed') for (const product of plan.products) await shop.goto(`${BASE}/product/${product}`, { waitUntil: 'load', timeout: 60000 }).catch(() => {});
         if (motion) await shop.addInitScript(watchMotion);
         const broken = [];
         shop.on('pageerror', (error) => broken.push(error.message.slice(0, 120)));
@@ -132,7 +158,7 @@ const watchMotion = () => {
             if (motion) {
                 await shop.evaluate(async () => {
                     const sections = [...document.querySelectorAll('[data-tb-section^="-"]')];
-                    sections.forEach((section) => { section.dataset.before = [...section.querySelectorAll('.ml-reveal')].some((item) => getComputedStyle(item).opacity === '0'); });
+                    sections.forEach((section) => { section.dataset.before = [...section.querySelectorAll('.ml-reveal')].some((item) => getComputedStyle(item).transitionDuration !== '0s'); });
                     const pause = (time) => new Promise((done) => setTimeout(done, time));
                     for (const list of [sections, [...sections].reverse(), sections]) for (const section of list) { section.scrollIntoView({ block: 'center', behavior: 'instant' }); await pause(45); }
                 });
