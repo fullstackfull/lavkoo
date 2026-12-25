@@ -1,31 +1,216 @@
-# LAVKOO Signature Glass & Theme Studio 2.0
+# LAVKOO: the whole transformation of the look, and Theme Studio Pro
 
 The one page that says what was built, where it lives, what was measured and what is still open.
-Branch `feature/lavkoo-theme-studio-v2` in `lavkoo` and `lavkooapp`, from `main`. Nothing here is merged, published or switched on.
+Branch `feature/lavkoo-theme-studio-v2` in `lavkoo` and `lavkooapp`, `feature/lavkoo-seller-signature-glass` in `lavkooappseller`. Nothing is merged, published, deployed or switched on.
 
 ## Where it stands
 
-| Phase | State |
+| Phase | State | Read more |
+|---|---|---|
+| 1 Feature preservation | done: a baseline of every page, control and route, and a test in each repository that names whatever is lost | [FEATURE_PRESERVATION.md](FEATURE_PRESERVATION.md) |
+| 2 Design system | done: one contract of tokens, three levels (customers, administration, daily selling) | "Three levels of one look" below |
+| 3 Website | done | "The website" below |
+| 4 Customer app | done, pull request 38 of `lavkooapp`, all its checks green, Android built and walked through on an emulator; a real phone is not | `docs/theme-v2/STATUS.md` of `lavkooapp` |
+| 5 Administration and seller panels | done | "The panels" below |
+| 6 Seller app and platform admin | done, pull request 33 of `lavkooappseller`, all its checks green | `docs/SIGNATURE_GLASS_STATUS.md` there |
+| 7 Theme Studio Pro and the components | done | [THEME_STUDIO_PRO.md](THEME_STUDIO_PRO.md) |
+| 8 Six ready-made themes | done | [STARTER_THEMES.md](STARTER_THEMES.md) |
+| 9 Pictures and motion | done | [THEME_STUDIO_PRO.md](THEME_STUDIO_PRO.md) |
+| 10 Acceptance of the builder | done in a browser: 53 of 53 components through every step; what was not looked at is listed there | [BUILDER_ACCEPTANCE.md](BUILDER_ACCEPTANCE.md) |
+| 11 Regression and devices | automatic part done; a real phone and an iOS build are not | "Tests", "What only an outside test can close" |
+| 12 Handover | this page | |
+
+**A release of this branch shows the new look at once**, on every market and in both panels, whether or not anybody opens the studio: a stored version without a look is drawn in Signature Glass.
+Nothing stored is rewritten or deleted. The way back is the previous release, or, for the shop, the starter theme Classic.
+
+**What did not change**: payment, orders, money, refunds, wallet, loyalty, stock, shipping, tax, signing in, permissions, the life of a market, integrations and the owning companies. No route was
+renamed or lost its guard, except the ones named in the preservation test with their reason.
+
+## Three levels of one look
+
+Forest `#053522`, ivory `#F7F4EA`, sand `#C9A77E`, sage `#C7D3C2`, rose `#D9A3AD`, Tajawal and Montserrat, the official logo and the double O.
+
+| Level | Where | How glass is used |
+|---|---|---|
+| Signature Glass | website, customer app | the bars, open menus and the caption of the first screen; cards are solid with a glass edge |
+| Professional | administration and seller panels, platform admin | the frame of the page only; tables, amounts and forms lie on solid ground |
+| Operational | point of sale, seller app | none under anything that is read or typed |
+
+## The website
+
+Every page has another layout, not only other colours. Before (`main`) on the left, after on the right.
+
+| Pages | What is different | Before and after |
+|---|---|---|
+| Home, header, footer | a floating bar that stays while the page scrolls, one first screen with its caption on glass, categories as pictures, shelves with a title that leads | [desk](screenshots/before-after-home-desktop.webp), [phone](screenshots/before-after-mobile.webp) |
+| List, search, categories, brands, shops, offers | filters in one column or a sheet, cards with one price line and one button, letters for brands | [list](screenshots/before-after-products-desktop.webp), [brands](screenshots/before-after-brands-desktop.webp), [shops](screenshots/before-after-sellers-desktop.webp) |
+| Product | the picture keeps its place, price and choice beside it, a bar for buying that stays | [product](screenshots/before-after-product-desktop.webp) |
+| Cart, address, payment, thanks | three steps, the sum beside them, payment as rows of one kind | [cart](screenshots/before-after-cart-desktop.webp), [paying](screenshots/before-after-payment.webp) |
+| Account, orders, order, wallet, points, addresses, wish list, coupons, tickets, messages, returns | one sidebar, how far an order has come, money in its own panel, messages as people and conversation | [account](screenshots/before-after-account-desktop.webp), [orders](screenshots/before-after-orders-desktop.webp), [order](screenshots/before-after-order-details-desktop.webp), [wallet](screenshots/before-after-wallet-desktop.webp), [addresses](screenshots/before-after-addresses-desktop.webp), [messages and returns](screenshots/before-after-messages-and-returns.webp) |
+| Sign in, new password, joining as a seller | numbered steps, one card, a scene of the brand | [joining and the journal](screenshots/before-after-joining-and-journal.webp) |
+| Contact, questions, pages of the business, journal | one reading column, questions that open | [contact](screenshots/before-after-contact-desktop.webp), [questions](screenshots/before-after-questions-desktop.webp) |
+| Not found, faults, maintenance | one calm card; no page says more than it should | [not found](screenshots/web-not-found.webp) |
+
+More of the phone: [joining, messages, returns](screenshots/before-after-more-pages-mobile.webp).
+
+Films, each of the real page: [the header while scrolling](recordings/header.mp4), [the bar at the foot of a phone](recordings/bottom-navigation.mp4), [a product's picture travels to its page](recordings/product-image.mp4),
+[putting something into the cart](recordings/add-to-cart.mp4), [light and dark](recordings/light-and-dark.mp4).
+
+## The panels
+
+Every page of the administration (253 addresses) and of the seller's panel (84), and the Seller Center, stands in the same frame: a forest rail of areas, a menu that is searched by name, a glass bar, and
+one page on solid ground. Names, addresses, fields and the rules behind them are the ones there were.
+
+| Pages | What is different |
 |---|---|
-| 1 Source assessment | done |
-| 2 Visual foundation | done |
-| 3 Motion and performance | done, measured in a lab only |
-| 4 Website | done for every page reached by the review below |
-| 5 Customer app | see `docs/theme-v2/STATUS.md` of `lavkooapp` |
-| 6 Theme Studio 2.0 | done |
-| 7 Six ready-made themes and market compatibility | done |
-| 8 Final visual QA | done for the website and the studio: [screenshots](screenshots), [recordings](recordings) |
-| 9 Closing round: polish, Arabic, acceptance, purchase end to end, six markets, speed | done; what needs a person or a real device is under "What only an outside test can close" |
+| Both dashboards | what has to be done next comes first (orders by stage, what needs attention, the wallet as a ledger); it was a wall of equal tiles |
+| Lists of orders, products, people, coupons, refunds, transactions | one bar with search, filters and export, stages as chips with their number, actions that stay in sight while the columns move under them, an empty state that says what to do |
+| Order details | the goods and the sum lead; payment, delivery and the customer stand beside them in the order of the work |
+| Product editor and long settings | an index "On this page" at the side and one bar for saving |
+| Thirty pages of a form over its list | the form stands beside the list |
+| Roles, settings, withdrawals | titles at the side of their fields, rights in rows by what they belong to |
+| Point of sale | large pictures and prices, the bill beside them in view, the same three buttons in the same place |
+| Inbox and support tickets | people beside the conversation; a ticket shows its subject, which the list did not |
+| Reports, analytics, monitoring, developer portal | figures in a strip, charts in the colours of the brand, dark included |
+| Signing in, staff, forgotten password | one page of entry; it was six pages with 900 lines of their own styles and fonts from outside |
 
-**Six ready-made themes, one engine** (the owner's later instruction, which replaces "one theme" of the same week): LAVKOO Signature Glass, Pure Ivory, Forest, Soft Beauty, Celebration
-and Classic. Each is a set of values of the same contract, so a surface receives the resolved values and an app build that knows no name of a look draws them all the same. A storefront keeps
-as many themes as it likes and shows its customers one: starting from a ready-made theme writes an inactive theme with one draft, publishing it publishes it, and showing it to customers is an
-act of its own (or a box to tick while publishing). The theme set aside keeps its versions and can be shown again. Classic is the earlier flat storefront: no glass, no motion, square corners,
-and the colours a version already had in the older settings.
+Pictures, before on the left: [administration](screenshots/panels/admin-dash.webp), [the same in the dark](screenshots/panels/admin-dash-dark.webp), [on a phone](screenshots/panels/admin-dash-phone.webp),
+[orders](screenshots/panels/admin-orders.webp), [an order](screenshots/panels/admin-order.webp), [products](screenshots/panels/admin-products.webp), [the product editor](screenshots/panels/admin-product-add.webp),
+[customers](screenshots/panels/admin-customers.webp), [settings](screenshots/panels/admin-settings.webp), [a report](screenshots/panels/admin-report.webp), [point of sale](screenshots/panels/admin-pos.webp),
+[the seller's dashboard](screenshots/panels/vendor-dash.webp), [in Arabic](screenshots/panels/vendor-dash-ar.webp), [their orders](screenshots/panels/vendor-orders.webp); the others lie in `screenshots/panels/`.
+Films: [the administration](recordings/panel-admin.mp4), [the seller's panel](recordings/panel-vendor.mp4).
 
-**A release of this branch shows the new look at once**, on every market, whether or not anybody opens the studio: a stored version without a look is drawn in Signature Glass.
-Nothing stored is rewritten or deleted, so the way back is to install the previous release, or to choose Classic. Every theme that is not the one customers see is listed apart, where it can be
-opened, shown, exported or deleted.
+Each of those addresses was opened by a browser in English and in Arabic, in light and in the dark, 1440 and 390 wide: what is written too pale, what runs over the edge, what fails in the script and what answers
+other than 200 was read by the machine and repaired. Pages of an add-on that is not in this repository (Auction) could not be opened.
+
+**Still in English in the Arabic panel**: the explanations of Monitoring and Telemetry (about 1,580 lines for whoever runs the server), and texts of the Auction add-on, which is not in this repository. They were in English before.
+Some 2,600 lines that were in English, or translated word for word ("the wise system" for "per order"), are Arabic by meaning now: the daily pages, analytics, integrations, and what the platform answers when something succeeds or fails. They wait for the native reader like the rest.
+
+## Theme Studio Pro
+
+53 components in one registry, a definition and a view for each: a new one appears in the library, the inspector, the checks before publishing and the playground by itself.
+
+| | Number |
+|---|---|
+| Components that went through the editor by hand of a browser, every step | 53 of 53 |
+| Settings offered over all of them; kinds of cards, and their settings | 1,540; 24, with 142 |
+| Settings without any effect: desk, tablet, phone, dark, app, motion, each arrangement, footer | 0 in all eight passes |
+| Settings withdrawn because they did nothing where they were offered | 13 |
+| Hostile values sent to every component (script, markup, style, addresses) | 53 of 53 drawn clean |
+| Screens of the studio read by axe-core in both languages; walks by keyboard alone | 22 without a finding; 6 |
+
+The result of each component is in [BUILDER_ACCEPTANCE.md](BUILDER_ACCEPTANCE.md). Film: [from a ready-made theme to publishing and back](recordings/studio-design-to-publish.mp4) (82 seconds: choose a theme, add a section, change
+pictures, colours and motion, reorder, copy, save, change the country, look at it as the app, publish on test data, restore). Pictures: [the editor](screenshots/studio-editor.webp), [the library of components](screenshots/studio-components.webp),
+[the pictures](screenshots/studio-media.webp), [the playground](screenshots/studio-playground.webp), [the six themes](screenshots/starter-themes.webp), [before and after](screenshots/before-after-theme-builder.webp).
+
+Where the customer app cannot follow a setting (a row on a phone has no arrows, for example), the editor says so beside it, with the reason.
+The switch of the country appears in the editor when `GCC_STOREFRONTS_ENABLED` is on and more than one country is open; a theme of its own for each country needs `GCC_STOREFRONT_THEMES`. Neither was switched on.
+
+## Performance
+
+Lab only: headless Chromium in one container, the same machine and the same sample data for both. "Phone" is 390 by 844 with the processor slowed four times and about 1.6 Mbps with
+150 ms. "Before" is `main`. "After" is this branch on 2026-12-25 with nothing else running, the median of seven loads. INP is the slowest answer to a few scripted taps, not a field value.
+
+| Page | LCP before | LCP after | CLS before | CLS after | INP before | INP after | Weight before | Weight after |
+|---|---|---|---|---|---|---|---|---|
+| Home, desktop | 1068 ms | 616 ms * | 0.037 | 0.000 | 24 ms | 72 ms | 2031 KB | 1343 KB |
+| Home, phone | 10716 ms | 2368 ms | 0.000 | 0.006 | 56 ms | 48 ms | 2145 KB | 1187 KB |
+| Products, desktop | 624 ms | 492 ms | 0.000 | 0.001 | 24 ms | 32 ms | 1994 KB | 1244 KB |
+| Products, phone | 3104 ms | 2408 ms | 0.000 | 0.000 | 24 ms | 32 ms | 2327 KB | 1161 KB |
+| Product, desktop | 652 ms | 532 ms | 0.000 | 0.001 | 16 ms | 48 ms | 1604 KB | 1103 KB |
+| Product, phone | 2816 ms | 2240 ms | 0.000 | 0.000 | 40 ms | 24 ms | 1930 KB | 976 KB |
+
+\* The browser names no largest paint on this page, so this is the moment the opening picture is painted, the median of three loads.
+
+Read with care:
+
+* The targets (LCP 2.5 s, CLS 0.1, INP 200 ms) are met on every line. The phone's list and home page are the closest to theirs: single loads of the home page read up to 2.63 s, and any load on the same machine moves them past 2.5 s.
+* The last measurement found a step back made by the redesign itself: the list had gone from 2.40 s to 3.05 s, because the second row of products became the largest thing on the screen and was asked for last.
+  The opening picture of the home page was also painted at 3.1 s while the browser reported the logo at 2.2 s. Both are now asked for with the style sheets.
+* The home pages do not show the same sections in both looks, so their difference is of two pages, not of one style. The list and the product are the fair comparison.
+* A tap is answered later than before on most desktop pages. That is the price of the glass, and it stays under the target.
+* No real phone and no field data were at hand. Safari and Firefox were not run.
+
+## Accessibility
+
+axe-core with the rules of WCAG 2.2 AA over 33 pages of the shop, light and dark, on a desk and on a phone (132 loads). It found nine kinds of faults on pages laid out last (states of an order too pale, buttons and
+fields without a name); all are repaired and those pages were read again without a finding. The pages of both panels were read the same way, also for buttons whose spoken name differs from what is written on them; those that did are repaired. A machine finds only part of what matters: nobody has yet used the shop with a screen reader.
+
+## Tests
+
+| What | Result |
+|---|---|
+| Nothing lost | `TheRedesignLosesNoFunctionTest`: every page of both panels and the shop against `main`; what was replaced on purpose is listed there with its reason |
+| Whole purchase, `main` and this branch side by side, each on its own test database | same cart, coupon, shipping and address: 134.00 less 11.70 less 12.23 plus 15.00 is 125.07 on both, and the same order at the end. Again on the size of a phone |
+| The studio, the look and the pages | `tests/Feature/Theme`, `tests/Feature/Web`, `tests/Unit/Theme`, `tests/Unit/Architecture`: 1,089 passed on the last code; 208 skipped, because they need a database server and run in CI |
+| Signing in, cart, checkout, coupons, loyalty, money, till, refunds, reports, shipping, wallet, stock, permissions, seller API | 7,917 passed, 68 skipped for the same reason |
+| Payments, accounting, marketplaces, sales channels, migrations, security and all unit tests | PENDING |
+| The rest of the PHP suite | run in groups on this branch; what failed was a test that named an old markup or an old line, and it was written anew without asking for less. The complete suite runs in CI for every push |
+
+## Faults of before, found on the way
+
+Not of the look, so none is hidden in this change.
+
+| Fault | State |
+|---|---|
+| The first conversation of a customer's messages stayed empty when a shop and its seller have different numbers | repaired with a test in pull request 265 |
+| A set of products (`bundle`) can be written with a discount on the page that the basket does not take off | the price is left as it is, because what a customer pays is not a matter of the look; the editor now says so beside the setting and warns before publishing. **Needs a decision**: charge the discount, or take the setting away |
+| `/product-compare/index` answers 500: the theme in service has no such page | open, needs a decision: build the page or close the address |
+| `/account-address-add` answers 500 for the same reason, also when an address of somebody else is opened for editing (nothing of it is shown) | open |
+| `/vendor/auth/registration/index` answers 500 on an installation without the five settings of that page | open |
+| The last step of an order answers 500 on an installation without a mail setting | open |
+| The page of reviews of an order declares one name twice in its script; harmless | open |
+| `/admin/pages-and-media/vendor-registration-settings/*` and `/admin/business-settings/inhouse-shop/setup` answer 500 on an installation without their settings rows, `/admin/report/vendor-tax-report` without a shop in the address, `/admin/third-party/sms-module` without the row of Firebase | open |
+| On devices with touch, `common-script.js` calls a tooltip of Bootstrap 4 that is not loaded; the error stops nothing that was seen | open |
+| The app never received the customers' reviews and the questions of a section, and a theme's own values for the app were written over by the shared ones | repaired here with a test (`TheAppIsSentWhatTheWebsiteReadsFromTheShopTest`) |
+| About 1,290 texts of the administration, and answers customers read, had no Arabic | written in this change, for a native reader to confirm |
+
+## Arabic
+
+[ARABIC_REVIEW.md](ARABIC_REVIEW.md): what was reworded, the words in use, and the choices left to the owner. **No native reader has read it yet**, and R5 stays open until one does. To be read first among
+the new ones: "الطلب في الطريق", "تجهيز الطلب للشحن", "معتمد", "التذييل", "البائعون", "رقم الطلب أو البريد غير صحيح".
+
+## Putting it on the server
+
+Nothing here deploys anything. When the owner decides to:
+
+1. **Read the check "What this change asks of a deployment"** of the pull request.
+2. **Build the package** with `scripts/deploy/build-overlay.php --base=<what the server runs> --head=<the release>` and `--outside=public` after reading what lies there (the pictures, styles and scripts of the look).
+   This branch deletes no file, so a package holds all of it.
+3. **Back up, install, run the one migration**, `2027_03_23_100000_create_theme_saved_parts_table`: it adds one table and touches nothing else. Until it has run, keeping a section for the team is not
+   offered and everything else works. Then `php artisan optimize:clear`, as `docs/gcc/RELEASE_PATH_BEYOND_THE_OVERLAY.md` describes.
+4. **Look at the shop and both panels**: home, list, product, cart, payment and an order, light and dark, on a phone and a desk; a day of work at the point of sale.
+5. **The ready-made themes** are added as drafts from the panel, or with `php artisan theme:starters KW` (writes nothing) and `--apply`.
+6. **Way back**: install the previous package and clear the caches. No data has to be restored; the table may stay.
+
+**Why "Deployment overlay" is red, here and on every pull request.** That check does not judge this change. It packs everything between the commit the pilot server runs (`698aa1e`, of 2026-11-06) and the pull
+request, and refuses because files deleted since then, `composer.json`, `composer.lock` and folders outside the application cannot be installed by copying. Its refusal is true and it stays as it is: neither the
+check nor its base was touched. It turns green when the server is brought up to date and `PILOT_BASELINE` is set to that commit, a production step for the owner. It is recorded in
+`docs/gcc/OWNER_DECISION_REGISTER.md`, section 0, row 12.
+
+## What only an outside test can close
+
+* A real phone, Android and iPhone: the smoothness of glass and motion, the camera of the barcode reader, a Bluetooth printer.
+* An iOS build, which needs macOS and the owner's signing.
+* Safari and Firefox.
+* A native Arabic reader (R5), and somebody who uses a screen reader.
+* Real photographs: the sample products are drawn pictures.
+
+## Known limitations
+
+* The text of a banner that is linked from Banner Setup has one language and wins over the text of the slide, as before.
+* A browser without `backdrop-filter` gets solid panes, and one without cross-document transitions simply changes pages.
+
+## Commits and checks
+
+| Where | Pull request | State on 2026-12-25 |
+|---|---|---|
+| The platform | https://github.com/fullstackfull/lavkoo/pull/264 | its checks list the result for each push; `Deployment overlay` stays red until the pilot server is updated, see "Putting it on the server" |
+| The customer app | https://github.com/fullstackfull/lavkooapp/pull/38 | its own `docs/theme-v2/STATUS.md` holds the numbers |
+| The seller app and the platform admin | https://github.com/fullstackfull/lavkooappseller/pull/33 | `1a8a4b418`, 5 of 5 green |
+| A fault of before: the first conversation | https://github.com/fullstackfull/lavkoo/pull/265 | apart from this change |
+
+Compared with `main` at `d35f843a0` (platform), `d55d8b9` (customer app) and `05c7655` (seller app).
 
 ## What was studied, and what was done with it
 
@@ -75,92 +260,3 @@ were read for what they change in the storefront only. No file, name, colour, ke
 
 
 The look is compiled by `scripts/build-look.sh` and its result is committed, so a release installs files and builds nothing.
-
-## Performance, before and after
-
-Lab only: headless Chromium in one container, the same machine and the same sample data for both. "Phone" is 390×844 with the processor slowed four times and about 1.6 Mbps with
-150 ms. "Before" is `main`. "After" is this branch on 2026-12-25, the median of three to seven loads. INP is the slowest answer to a few scripted taps, not a field value.
-
-| Page | LCP before | LCP after | CLS before | CLS after | INP before | INP after | Weight before | Weight after |
-|---|---|---|---|---|---|---|---|---|
-| Home, desktop | 1068 ms | 612 ms | 0.037 | 0.001 | 24 ms | 128 ms | 2031 KB | 1287 KB |
-| Home, phone | 10716 ms | 2348 ms | 0.000 | 0.005 | 56 ms | 64 ms | 2145 KB | 1170 KB |
-| Products, desktop | 624 ms | 828 ms | 0.000 | 0.014 | 24 ms | 88 ms | 1994 KB | 1226 KB |
-| Products, phone | 3104 ms | 2400 ms | 0.000 | 0.002 | 24 ms | 40 ms | 2327 KB | 1142 KB |
-| Product, desktop | 652 ms | 668 ms | 0.000 | 0.001 | 16 ms | 56 ms | 1604 KB | 1085 KB |
-| Product, phone | 2816 ms | 2136 ms | 0.000 | 0.000 | 40 ms | 32 ms | 1930 KB | 944 KB |
-
-Read with care:
-
-* The targets (LCP 2.5 s, CLS 0.1, INP 200 ms) are met on every line. The product list on a phone was 2.58 s: pictures of the closed filter no longer load first, seven style sheets that
-  paint nothing above the fold no longer hold the page, and a web font no page used is gone. No picture lost quality and no library was added.
-* That line is the closest to its target. While another job loaded the same machine it read 2.41, 2.46 and once 2.78 s; on the quiet machine, 2.40 s over seven loads.
-* The home pages do not show the same sections in both looks, so their difference is of two pages, not of one style. The list and the product are the fair comparison.
-* Two desktop pages paint later than before, and a tap is answered later on most pages. That is the price of the glass, and it stays under the target.
-* No real phone and no field data were at hand. Safari and Firefox were not run.
-
-## Accessibility
-
-axe-core with the rules of WCAG 2.2 AA, light and dark, on 21 pages (home, list, product, cart, checkout, payment, wallet, loyalty, orders, addresses, profile, wish list, tickets, referral,
-sign-in, contact, terms, help, brands, categories, sellers): no finding left. Buttons, fields and rows without a name were given one. The studio is clean too, except for one pale grey (`#8792a6`) of
-the admin panel's own shell, which every admin page shares and this work does not touch. A machine finds only part of what matters: nobody has yet read the shop with a
-screen reader.
-
-## Tests
-
-| What | Result |
-|---|---|
-| The theme's own tests (contract, the six looks, inheritance, bounds, contrast, preview, publish, rollback, copy between markets, undo, app payload, languages) | pass on SQLite, and on MariaDB 10.11 in strict mode |
-| Theme, StaffScope, Permissions, Storefront, Security, Localization, Ci, before the last fixes | what failed was registers that did not know the new routes, and one fault of mine: scheduling read a theme that could not be read. All fixed, and those tests pass |
-| Everything else (cart, coupons, checkout, orders, payment, wallet, loyalty, markets, seller API) | runs in the CI of pull request 264 |
-
-**A whole purchase, in this branch and in `main` side by side**, each on its own test database: sign in, search, cart, coupon, shipping, address, payment, the order and its page. Cash on
-delivery, and a card through a stand-in for the PayTabs server that ran on this machine. Both sides gave the same totals (65.40, coupon 5.60, shipping 15.00), the same states of order and
-payment, the same stock, and left the wallet untouched. The cash purchase was repeated at the size of a phone. No real provider was called.
-
-**Six markets**: `EachOfTheSixMarketsKeepsItsOwnLookTest` publishes six looks and reads each market's website and app back: no look, draft or setting of one appears in another, a change of
-the default market moves nothing, and an app that does not know the look still finds the fields it reads.
-
-**The studio in a browser**: colour, radius and blur changed on a draft, taken back and done again, seen at the width of a phone and of a desk, published, and read on the shop. The whole
-run is one film: [studio-design-to-publish.mp4](recordings/studio-design-to-publish.mp4).
-
-An independent reading of the whole change found no way in for a script and no way across markets, and ten faults in inheritance, undo, copying and export. All ten are repaired, each
-with a test, or with a run in the browser where the fault was in the studio's own script (undo and publish now wait for a change that is still being saved).
-
-## Arabic
-
-[ARABIC_REVIEW.md](ARABIC_REVIEW.md): what was reworded, the words in use, and nine choices for the owner. **No native reader has read it yet**, and R5 stays open until one does.
-
-## Pictures
-
-[screenshots](screenshots): taken from the running shop and studio, with sample products. `before-after-*` hold `main` on the left and this branch on the right.
-[recordings](recordings): the header that gathers, the travelling product photo, add to cart, light and dark, the bottom bar, and the studio from a change to the published shop.
-
-## Putting it on the server
-
-Nothing here deploys anything. When the owner decides to:
-
-1. **Read the check "What this change asks of a deployment"** of the pull request: it lists what this change alone needs. It has no migration, no new package, and deletes no file.
-2. **Build the package** with `scripts/deploy/build-overlay.php --base=<what the server runs> --head=<the release>`, and add `--outside=public` after
-   reading what lies there: the 21 files of `public/assets/lavkoo` and `public/assets/front-end/css/theme.css`. Tried from `main` to this branch: the package builds, nothing is refused.
-3. **Back up, install, then `php artisan optimize:clear`**, as `docs/gcc/RELEASE_PATH_BEYOND_THE_OVERLAY.md` describes.
-4. **Look at the shop**: home, list, product, cart, payment page and an order, in light and dark, on a phone and on a desk. The new look is live from this moment.
-5. **Way back**: install the previous package and clear the caches. No data has to be restored.
-
-**Why "Deployment overlay" is red, here and on every pull request.** That check does not judge this change. It packs everything between the commit the pilot server runs (`698aa1e`, of
-2026-11-06) and the pull request, and refuses because files deleted since then, `composer.json`, `composer.lock` and folders outside the application cannot be installed by copying. Its
-refusal is true and it stays as it is: neither the check nor its base was touched. It turns green when the server is brought up to date and `PILOT_BASELINE` is set to that commit, which is
-a production step for the owner. It is recorded in `docs/gcc/OWNER_DECISION_REGISTER.md`, section 0, row 12.
-
-## What only an outside test can close
-
-* A real phone, Android and iPhone, above all the smoothness of glass and motion. Lab figures are lab figures.
-* An iOS build, which needs macOS and the owner's signing.
-* Safari and Firefox.
-* A native Arabic reader (R5), and somebody who uses a screen reader.
-
-## Known limitations
-
-* The sample products are drawn pictures. With real photographs on a coloured ground, `product.image_background` may need another choice.
-* The text of a banner that is linked from Banner Setup has one language and wins over the text of the slide, as before.
-* A browser without `backdrop-filter` gets solid panes, and one without cross-document transitions simply changes pages.
