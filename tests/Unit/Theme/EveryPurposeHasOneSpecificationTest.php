@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Unit\Media;
+namespace Tests\Unit\Theme;
 
 use App\Services\Media\MediaSpecification;
 use App\Services\Media\MediaSpecifications;

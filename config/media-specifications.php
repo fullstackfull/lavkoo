@@ -21,7 +21,7 @@
 | safe        the middle part, in per cent of the width and the height, that stays in view on every screen
 | phone, app  the purpose of the version made for a phone and for the app, where the form has a field for one
 |
-| tests/Unit/Media holds every entry against the rule of its door.
+| tests/Unit/Theme/TheStatedLimitIsTheRuleOfItsDoorTest.php holds every entry against the rule of its door.
 |
 */
 

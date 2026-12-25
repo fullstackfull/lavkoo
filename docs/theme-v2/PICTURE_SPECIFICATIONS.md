@@ -6,7 +6,7 @@ Feature F-035. Every field that takes a picture, a film or a file says beside it
 
 `config/media-specifications.php` is the one place of the figures, one entry for each purpose. The head of the file says what each word means. An entry that cannot be true (a smallest size above the recommended one, no format) is refused by `App\Services\Media\MediaSpecification`.
 
-The limit shown is worked out, not copied: `'largest' => 'picture'` is the installation's own limit, a number is the rule of that door in kilobytes, and the limit of the server itself applies on top. `tests/Unit/Media` holds the entries against the real rules, so a rule that changes without its entry fails.
+The limit shown is worked out, not copied: `'largest' => 'picture'` is the installation's own limit, a number is the rule of that door in kilobytes, and the limit of the server itself applies on top. `tests/Unit/Theme/TheStatedLimitIsTheRuleOfItsDoorTest.php` holds the entries against the real rules, so a rule that changes without its entry fails.
 
 The figures are not editable in the panel, on purpose. They follow from where the design draws a picture and from the rules of the server; a figure typed by hand would be wrong as soon as either changed. The installation's own upload limits stay editable where they were.
 

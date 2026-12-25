@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Unit\Media;
+namespace Tests\Unit\Theme;
 
 use App\Http\Requests\Admin as AdminDoors;
 use App\Http\Requests\API;
