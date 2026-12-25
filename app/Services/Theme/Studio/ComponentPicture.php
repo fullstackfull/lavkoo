@@ -14,6 +14,8 @@ use App\Services\Theme\SectionRegistry;
  *     'picture' => 'half'                                                     one of LAYOUTS
  *     'picture' => ['as' => 'half', 'ratio' => '4:5']                         with a shape of its own
  *     'picture' => ['size' => [1080, 1920], 'least' => [540, 960]]            a size that no setting changes
+ *     'picture' => ['size' => [1920, 1080], 'phone' => [1080, 1920]]          and another one on a phone and in the app
+ *     'picture' => ['as' => 'band', 'height' => 520, 'phone_height' => 400]   a height that no setting changes
  *     'picture' => [['when' => ['style' => ['side']], 'as' => 'half'], 'band'] the first one whose settings are chosen
  *
  * One that says nothing is read from the settings it has: columns make tiles, a height alone makes a band. So a new component is guided without a word here.
@@ -90,7 +92,7 @@ final class ComponentPicture
             return $specification->drawnAt(width: $specification->width, height: $specification->height, leastWidth: $specification->leastWidth, leastHeight: $specification->leastHeight, fit: $isWhole ? 'contain' : 'cover', for: $words['for']);
         }
         if (isset($rule['size'])) {
-            [$width, $height] = $rule['size'];
+            [$width, $height] = $screen === self::DESKTOP ? $rule['size'] : ($rule['phone'] ?? $rule['size']);
             [$leastWidth, $leastHeight] = $rule['least'] ?? [intdiv($width, 2), intdiv($height, 2)];
 
             return $specification->drawnAt(width: $width, height: $height, leastWidth: $leastWidth, leastHeight: $leastHeight, fit: $isWhole ? 'contain' : 'cover', safe: $rule['safe'] ?? null, for: $words['for'], aim: $this->aimOf($width * $height));
@@ -158,7 +160,7 @@ final class ComponentPicture
             'card' => self::CARD_WIDTHS[$on],
             default => $page,
         };
-        $height = $rule['height'] ?? $chosen->number('height', $on === self::DESKTOP ? null : $on) ?? $chosen->number('height');
+        $height = ($on === self::DESKTOP ? null : $rule['phone_height'] ?? null) ?? $rule['height'] ?? $chosen->number('height', $on === self::DESKTOP ? null : $on) ?? $chosen->number('height');
         $ratio = $rule['ratio'] ?? $chosen->text('ratio');
         if ($ratio === null && $height === null) {
             $ratio = self::LOOK_RATIOS[$chosen->text('image_ratio') ?? ''] ?? self::LOOK_RATIOS[$look['image_ratio'] ?? 'square'] ?? 1.0;

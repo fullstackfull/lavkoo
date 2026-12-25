@@ -5,6 +5,11 @@ use App\Services\Theme\Components\SharedFields;
 return [
     'order' => 45, 'category' => 'products', 'performance' => 'medium', 'accessibility' => ['needs_heading', 'describe_pictures'],
     'app' => ['version' => 1, 'engine' => 3],
+    'picture' => [
+        ['when' => ['layout' => ['side']], 'as' => 'half', 'height' => 520, 'phone_height' => 400],
+        ['when' => ['layout' => ['over']], 'as' => 'band', 'height' => 560, 'phone_height' => 440],
+        ['as' => 'band', 'height' => 520, 'phone_height' => 400],
+    ],
     'preview' => 'split', 'label' => 'editorial_collection', 'pages' => ['home'], 'hint' => 'a_large_picture_with_its_story_and_the_products_that_belong_to_it',
     'schema' => [
         ...SharedFields::HEADING,

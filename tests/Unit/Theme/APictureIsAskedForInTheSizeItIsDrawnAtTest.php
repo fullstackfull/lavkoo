@@ -55,6 +55,22 @@ class APictureIsAskedForInTheSizeItIsDrawnAtTest extends TestCase
         $shape === null ? $this->assertNull($asked->ratio()) : $this->assertEqualsWithDelta($shape, $this->shape($asked), 0.02);
     }
 
+    public function test_a_campaign_a_story_and_a_column_are_asked_for_in_the_shape_each_screen_draws(): void
+    {
+        $shape = fn (string $type, array $settings, string $screen = ComponentPicture::DESKTOP, ?string $block = null): float
+            => $this->shape($this->pictures->of(type: $type, section: $settings, screen: $screen, blockType: $block, block: []));
+
+        $this->assertEqualsWithDelta(1920 / 1080, $shape('campaign_takeover', []), 0.02);
+        $this->assertEqualsWithDelta(1080 / 1920, $shape('campaign_takeover', [], ComponentPicture::PHONE), 0.02);
+        $this->assertEqualsWithDelta(1080 / 1920, $shape('campaign_takeover', [], ComponentPicture::APP), 0.02);
+        $this->assertEqualsWithDelta(600 / 520, $shape('editorial_collection', []), 0.02);
+        $this->assertEqualsWithDelta(1200 / 560, $shape('editorial_collection', ['layout' => 'over']), 0.02);
+        $this->assertEqualsWithDelta(390 / 440, $shape('editorial_collection', ['layout' => 'over'], ComponentPicture::PHONE), 0.02);
+        $this->assertEqualsWithDelta(390 / 400, $shape('editorial_collection', ['layout' => 'wide'], ComponentPicture::PHONE), 0.02);
+        $this->assertEqualsWithDelta(3 / 2, $shape('content_columns', ['style' => 'card'], block: 'column'), 0.02);
+        $this->assertEqualsWithDelta(1.0, $shape('content_columns', [], block: 'column'), 0.02);
+    }
+
     public function test_more_columns_ask_for_a_smaller_picture(): void
     {
         $width = fn (int $columns): int => $this->pictures->of(type: 'image_gallery', section: ['columns' => $columns], blockType: 'picture', block: [])->leastWidth;

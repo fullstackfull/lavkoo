@@ -62,7 +62,7 @@
                         </div>
                         <div class="ts-media__actions">
                             <button type="button" class="tb-icon-btn" id="ts-media-original" hidden><i class="fi fi-rr-undo"></i>{{ translate('go_back_to_the_original_picture') }}</button>
-                            <button type="button" class="tb-icon-btn" id="ts-media-crop"><i class="fi fi-rr-crop-alt"></i>{{ translate('crop') }}</button>
+                            <button type="button" class="tb-icon-btn" id="ts-media-crop"><i class="fi fi-rr-scissors"></i>{{ translate('crop') }}</button>
                             <button type="button" class="tb-icon-btn" id="ts-media-exchange" hidden>{{ translate('replace_everywhere_in_this_draft') }}</button>
                             <button type="button" class="tb-icon-btn tb-icon-btn--danger" id="ts-media-remove"><i class="fi fi-rr-trash"></i>{{ translate('delete') }}</button>
                         </div>

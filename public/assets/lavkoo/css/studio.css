@@ -214,6 +214,7 @@ details.tb-compat > div { margin-top: .4rem; }
 .tb-guide .media-guide, .ts-media .media-guide { margin: .5rem 0 0; font-size: .78rem; }
 #ts-media-fits .media-guide { margin: 0 0 .7rem; }
 #ts-media-judged .media-guide__line, #ts-media-judged .media-guide__more, #ts-media-judged .media-guide__name { display: none; }
+#ts-media-use, #ts-media-ready .tb-hint { margin-block: .8rem .4rem; }
 .ts-media__small { color: var(--s-strong); font-weight: 600; }
 .ts-media__one label { display: block; margin: 1rem 0 .3rem; font-size: .78rem; color: var(--s-soft); }
 .ts-media__actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; }
