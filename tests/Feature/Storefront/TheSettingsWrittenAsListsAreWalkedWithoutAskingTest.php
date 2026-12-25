@@ -713,13 +713,10 @@ final class TheSettingsWrittenAsListsAreWalkedWithoutAskingTest extends TestCase
     /** The admin form's own loop, with a marker in place of the body it would render. */
     private function reliabilityLoop(): string
     {
-        $loop = trim($this->linesOf(
-            'resources/views/admin-views/pages-and-media/company-reliability/index.blade.php',
-            48,
-            48,
-        ));
+        $view = (string) file_get_contents(self::root('resources/views/admin-views/pages-and-media/company-reliability/index.blade.php'));
+        $this->assertSame(1, preg_match('/@foreach \(.*\$companyReliabilityData.*\)$/m', $view, $loop), 'the form no longer walks its row in one loop');
 
-        return $loop . "\n[item]{{ \$value['item'] ?? (\$value->item ?? '') }}\n@endforeach";
+        return $loop[0] . "\n[item]{{ \$value['item'] ?? (\$value->item ?? '') }}\n@endforeach";
     }
 
     /** The second of the vendor header's two language blocks, the one that carries no guard at all. */
