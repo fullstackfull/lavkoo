@@ -1,2 +1,2 @@
 {{-- Shim: the filtered-listing presentation, now in <x-k.product-card>. --}}
-<x-k.product-card :product="$product" variant="filter" />
+<x-k.product-card :product="$product" variant="filter" :above-the-fold="$aboveTheFold ?? false" />

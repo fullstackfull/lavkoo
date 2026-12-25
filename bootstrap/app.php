@@ -86,6 +86,8 @@ return Application::configure(basePath: dirname(__DIR__))
             // keeps that page out of search results and shared caches for as long as the token
             // that summoned it is alive.
             \App\Http\Middleware\NoIndexThemePreview::class,
+            // Theme Studio shows a draft in the other language and direction without changing the language of the admin beside it.
+            \App\Http\Middleware\PreviewThemeInLanguage::class,
             // A storefront that is switched on but not yet allowed to sell is a market being prepared. It stays reachable to whoever
             // is preparing it and stays out of search results until it is live (B-17).
             \App\Http\Middleware\NoIndexUnlaunchedStorefront::class,

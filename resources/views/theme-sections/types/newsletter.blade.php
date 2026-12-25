@@ -5,8 +5,9 @@
 <div class="ml-news ml-news--{{ $newsStyle }} ml-reveal">
     @if (!empty($s['title']))<h3>{{ $s['title'] }}</h3>@endif
     @if (!empty($s['subtitle']))<p>{{ $s['subtitle'] }}</p>@endif
-    <form class="ml-news-form" onsubmit="return false;">
-        <input type="email" placeholder="{{ translate('your_email_address') }}" aria-label="{{ translate('email') }}">
+    <form class="ml-news-form" action="{{ route('subscription') }}" method="post">
+        @csrf
+        <input type="email" name="subscription_email" required placeholder="{{ translate('your_email_address') }}" aria-label="{{ translate('email') }}">
         <button type="submit" class="ml-btn ml-btn-gold">{{ translate('subscribe') }}</button>
     </form>
 </div>

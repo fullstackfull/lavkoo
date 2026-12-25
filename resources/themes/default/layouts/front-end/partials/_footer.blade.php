@@ -176,6 +176,11 @@
     <div class="k-foot__bar">
         <div class="container k-foot__bar-inner">
             <p class="k-foot__copy">{{ $web_config['copyright_text'] }}</p>
+            @if (($__experience['motion']['level'] ?? 'off') !== 'off')
+                <button type="button" class="lk-foot-motion" data-lk-toggle="motion" data-lk-level="{{ $__experience['motion']['level'] }}" aria-pressed="false">
+                    <i class="lk-i lk-i-motion" aria-hidden="true"></i>{{ translate('reduce_motion') }}
+                </button>
+            @endif
 
             @if ($__gateways->isNotEmpty() || (getWebConfig(name: 'cash_on_delivery') && !$__cashOnDeliveryIsSwitchedOff))
                 <ul class="k-foot__pay" aria-label="{{ translate('payment_methods') }}">

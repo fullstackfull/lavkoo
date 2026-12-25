@@ -98,6 +98,12 @@
          section. It styles nothing that does not opt in with a .k- class. --}}
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/kohl/css/store.css') }}">
 
+    {{-- A theme on the signature engine: its tokens, its style sheet and the visitor's own light or dark, over everything above. --}}
+    @php($__experience = $__themeSettings['experience'] ?? null)
+    @if($__experience)
+        @include('partials.experience.head', ['experience' => $__experience])
+    @endif
+
     {!! getSystemDynamicPartials(type: 'analytics_script') !!}
 
     @if(config('app.mode')=='demo')
@@ -111,7 +117,8 @@
     @endif
 </head>
 
-<body class="k k-store toolbar-enabled {{ config('app.mode')=='demo'?'demo':'' }}" id="demo">
+<body class="k k-store toolbar-enabled {{ config('app.mode')=='demo'?'demo':'' }}{{ $__experience ? ' lk' : '' }}" id="demo"
+    @if($__experience) @foreach(\App\Services\Theme\Experience\ExperienceStyles::attributes($__experience) as $__name => $__value) {{ $__name }}="{{ $__value }}" @endforeach @endif>
 
 @include('layouts.front-end.partials._modals')
 
@@ -149,7 +156,7 @@
         <div class="loading-parent-first-div">
            <div class="text-center">
             <img width="200" alt="{{ translate('Loader') }}"
-                 src="{{ getStorageImages(path: getWebConfig(name: 'loader_gif'), type: 'source', source: theme_asset(path: 'public/assets/front-end/img/loader.gif')) }}">
+                 src="{{ $__experience ? dynamicAsset(path: 'public/assets/lavkoo/brand/lavkoo-monogram-green.svg') : getStorageImages(path: getWebConfig(name: 'loader_gif'), type: 'source', source: theme_asset(path: 'public/assets/front-end/img/loader.gif')) }}">
             </div>
         </div>
     </div>
@@ -438,6 +445,11 @@
 @if (config('analytics.enabled', true) && config('analytics.beacon.enabled', true))
     <div id="analytics-beacon" data-endpoint="{{ route('analytics.collect') }}" hidden></div>
     <script src="{{ asset('assets/front-end/js/analytics-beacon.js') }}" defer></script>
+@endif
+
+@if($__experience)
+    @include('partials.experience.mobile-nav')
+    <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/signature.js') }}?v={{ @filemtime(public_path('assets/lavkoo/js/signature.js')) ?: 1 }}" defer></script>
 @endif
 
 @stack('script')

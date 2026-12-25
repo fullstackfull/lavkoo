@@ -1,0 +1,228 @@
+/**
+ * What a page on the signature engine does as it is used: the header gathers, the dock slides, a product's picture travels and a finished action is seen to
+ * have finished. Nothing here sends a request, delays one or decides anything about a cart, a price or an order: it listens for the answers the storefront's
+ * own scripts receive and shows them.
+ */
+(function (root, body) {
+    "use strict";
+
+    const moves = new Set((body.dataset.lkMoves || "").split(" "));
+    const time = () => parseFloat(getComputedStyle(root).getPropertyValue("--lk-time")) || 0;
+    const still = () => root.dataset.lkMotion === "off" || time() === 0;
+    const can = (move) => moves.has(move) && !still();
+    const remember = (key, value) => {
+        try {
+            value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value);
+        } catch (unavailable) { /* the choice lasts for this page */ }
+    };
+
+    /* ---- header and dock ------------------------------------------------------------------------------------------------------------------------------ */
+    let last = scrollY, waiting = false;
+    const settle = () => {
+        waiting = false;
+        const now = Math.max(0, scrollY), down = now > last + 6, up = now < last - 6;
+        if (moves.has("header")) {
+            root.classList.toggle("lk-gathered", now > 96 && (down || (!up && root.classList.contains("lk-gathered"))));
+        }
+        root.classList.toggle("lk-away", can("mobile_nav") && now > 240 && (down || (!up && root.classList.contains("lk-away"))) && now + innerHeight < root.scrollHeight - 80);
+        if (down || up) last = now;
+    };
+    addEventListener("scroll", () => {
+        if (!waiting) {
+            waiting = true;
+            requestAnimationFrame(settle);
+        }
+    }, { passive: true });
+
+    const bar = document.querySelector(".navbar-sticky");
+    if (bar && window.jQuery) {
+        jQuery(bar).on("shown.bs.dropdown hidden.bs.dropdown", (event) => bar.classList.toggle("is-open", event.type === "shown"));
+    }
+
+    const dock = document.querySelector(".lk-dock");
+    const count = dock && dock.querySelector("[data-lk-cart-count]");
+    const cartCount = () => {
+        const label = document.querySelector("#cart_items .navbar-tool-label");
+        const amount = label ? parseInt(label.textContent, 10) || 0 : 0;
+        if (count) count.textContent = amount ? String(amount) : "";
+    };
+    if (dock) {
+        const tabs = [...dock.querySelectorAll(".lk-dock__tab")], active = tabs.findIndex((tab) => tab.classList.contains("is-active"));
+        const point = (index) => dock.style.setProperty("--lk-tab", String(index));
+        if (active > -1) {
+            point(active);
+            dock.classList.add("has-active");
+        }
+        dock.addEventListener("pointerdown", (event) => {
+            const tab = event.target.closest(".lk-dock__tab");
+            if (tab && can("mobile_nav")) {
+                point(tabs.indexOf(tab));
+                dock.classList.add("has-active");
+            }
+        });
+        addEventListener("pageshow", () => active > -1 && point(active));
+    }
+    cartCount();
+
+    /* ---- the panes a page can afford ------------------------------------------------------------------------------------------------------------------- */
+    const allowed = parseInt(body.dataset.lkLivePanes, 10) || 3;
+    const budget = () => {
+        let live = 0;
+        document.querySelectorAll(".lk-pane, .lk-dock__pane, .product-details-sticky-section, .ml-hero__slide.is-active .ml-hero__cap").forEach((pane) => {
+            const box = pane.getBoundingClientRect(), seen = box.height > 0 && getComputedStyle(pane).display !== "none";
+            pane.classList.toggle("is-flat", seen && ++live > allowed);
+        });
+    };
+    budget();
+    addEventListener("resize", () => requestAnimationFrame(budget), { passive: true });
+
+    /* ---- light, dark and less movement ------------------------------------------------------------------------------------------------------------------ */
+    const speak = () => {
+        document.querySelectorAll('[data-lk-toggle="mode"]').forEach((button) => button.setAttribute("aria-pressed", String(root.dataset.lkMode === "dark")));
+        document.querySelectorAll('[data-lk-toggle="motion"]').forEach((button) => button.setAttribute("aria-pressed", String(root.dataset.lkMotion === "off")));
+        const colour = document.querySelector('meta[name="theme-color"]');
+        if (colour) colour.content = getComputedStyle(root).getPropertyValue("--lk-background").trim();
+    };
+    const turn = (mode) => {
+        root.dataset.lkMode = root.dataset.kTheme = mode;
+        remember("lk-mode", mode);
+        speak();
+    };
+    document.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-lk-toggle]");
+        if (!button) return;
+        if (button.dataset.lkToggle === "motion") {
+            const off = root.dataset.lkMotion !== "off";
+            remember("lk-motion", off ? "off" : null);
+            root.dataset.lkMotion = off ? "off" : button.dataset.lkLevel;
+            speak();
+            return;
+        }
+        const mode = root.dataset.lkMode === "dark" ? "light" : "dark";
+        if (!can("theme_reveal") || !document.startViewTransition) return turn(mode);
+        const box = button.getBoundingClientRect();
+        root.style.setProperty("--lk-x", box.left + box.width / 2 + "px");
+        root.style.setProperty("--lk-y", box.top + box.height / 2 + "px");
+        root.classList.add("lk-turning");
+        document.startViewTransition(() => turn(mode)).finished.finally(() => root.classList.remove("lk-turning"));
+    });
+    speak();
+
+    /* ---- a finished action is seen ------------------------------------------------------------------------------------------------------------------------ */
+    const replay = (element, name) => {
+        if (!element) return;
+        element.classList.remove(name);
+        void element.offsetWidth;
+        element.classList.add(name);
+        element.addEventListener("animationend", () => element.classList.remove(name), { once: true });
+    };
+    const cartIcon = () => [...document.querySelectorAll("#cart_items .navbar-tool-icon-box, .lk-dock [data-lk-cart-count]")].map((found) => found.closest(".lk-dock__icon") || found)
+        .find((found) => found.getBoundingClientRect().height > 0);
+    let pressed = null;
+    document.addEventListener("click", (event) => {
+        const button = event.target.closest(".product-add-to-cart-button");
+        if (button) pressed = button;
+    }, true);
+    const travel = () => {
+        const card = pressed && (pressed.closest(".ml-card, .product-single-hover, .product-cart-option-container, .modal-body") || document);
+        const picture = card && (card.querySelector(".quickviewSlider2 .swiper-slide-active img, .ml-card__thumb img, .inline_product img, img") || document.querySelector(".quickviewSlider2 .swiper-slide-active img"));
+        const goal = cartIcon();
+        if (!picture || !goal || !can("add_to_cart")) return;
+        const from = picture.getBoundingClientRect(), to = goal.getBoundingClientRect();
+        if (from.width < 24 || from.bottom < 0 || from.top > innerHeight) return;
+        const ghost = new Image();
+        ghost.src = picture.currentSrc || picture.src;
+        ghost.alt = "";
+        ghost.className = "is-flying";
+        const size = Math.min(from.width, 220);
+        Object.assign(ghost.style, { left: from.left + (from.width - size) / 2 + "px", top: from.top + (from.height - size) / 2 + "px", width: size + "px", height: size + "px" });
+        body.appendChild(ghost);
+        const x = to.left + to.width / 2 - (from.left + from.width / 2), y = to.top + to.height / 2 - (from.top + from.height / 2);
+        ghost.animate([
+            { transform: "none", opacity: 1 },
+            { transform: `translate3d(${x * .45}px, ${y * .62 - 40}px, 0) scale(.52)`, opacity: .95, offset: .55 },
+            { transform: `translate3d(${x}px, ${y}px, 0) scale(.08)`, opacity: .2 },
+        ], { duration: time() * 1.5, easing: "cubic-bezier(.32,.72,0,1)" }).finished.finally(() => {
+            ghost.remove();
+            replay(cartIcon(), "lk-pop");
+        });
+    };
+    if (window.jQuery) {
+        const address = (id) => (document.getElementById(id) || { dataset: {} }).dataset.url;
+        const same = (asked, known) => known && new URL(asked, location.href).pathname === new URL(known, location.href).pathname;
+        jQuery(document).ajaxSuccess((event, request, settings) => {
+            const answer = request.responseJSON || {};
+            if (same(settings.url, address("route-cart-add")) && Number(answer.status) === 1) {
+                travel();
+                if (pressed && can("add_to_cart")) {
+                    const button = pressed;
+                    button.classList.add("lk-done");
+                    setTimeout(() => button.classList.remove("lk-done"), 1600);
+                }
+            }
+            if (same(settings.url, address("route-cart-nav-cart"))) setTimeout(cartCount);
+            if (same(settings.url, address("route-store-wishlist")) && Number(answer.value) === 1 && can("wishlist")) {
+                const product = new URLSearchParams(typeof settings.data === "string" ? settings.data : "").get("product_id");
+                if (/^\d+$/.test(product || "")) document.querySelectorAll(".wishlist_icon_" + product).forEach((heart) => replay(heart, "lk-heart"));
+            }
+        });
+    }
+
+    /* ---- what comes into view ------------------------------------------------------------------------------------------------------------------------------ */
+    if (can("reveal") && "IntersectionObserver" in window) {
+        const seen = new IntersectionObserver((entries) => {
+            entries.filter((entry) => entry.isIntersecting).forEach((entry, order) => {
+                entry.target.style.setProperty("--lk-order", String(Math.min(order, 6)));
+                entry.target.classList.add("is-in");
+                seen.unobserve(entry.target);
+            });
+        }, { rootMargin: "0px 0px -6% 0px", threshold: .06 });
+        const cards = document.querySelectorAll(".product-single-hover, .brand_div, .others-store-card, [data-lk-enter] .ml-card, [data-lk-enter] .ml-cat-tile, [data-lk-enter] .ml-split");
+        cards.forEach((card) => {
+            if (card.closest('[data-lk-enter="none"]')) return;
+            if (card.getBoundingClientRect().top > innerHeight) {
+                card.classList.add("lk-rise");
+                seen.observe(card);
+            }
+        });
+    }
+    document.querySelectorAll(".ml-card__thumb img, .inline_product a img, .ml-cat-tile img").forEach((image) => {
+        if (image.complete) return;
+        const frame = image.closest("a, .ml-card__media");
+        if (!frame) return;
+        frame.classList.add("lk-waiting");
+        const arrived = () => frame.classList.remove("lk-waiting");
+        image.addEventListener("load", arrived, { once: true });
+        image.addEventListener("error", arrived, { once: true });
+    });
+
+    /* ---- from a card to its page ------------------------------------------------------------------------------------------------------------------------------ */
+    addEventListener("pageswap", (event) => {
+        if (!event.viewTransition || !event.activation || !event.activation.entry) return;
+        if (still() || !moves.has("page")) return event.viewTransition.skipTransition();
+        if (!moves.has("product_image") || root.dataset.lkMotion === "subtle" || document.querySelector(".quickviewSlider2")) return;
+        const picture = pressedCard && pressedCard.href === event.activation.entry.url ? pressedCard.querySelector("img") : null;
+        const image = picture || window.lkCard(event.activation.entry.url);
+        if (image) image.style.viewTransitionName = "lk-product";
+    });
+    let pressedCard = null;
+    document.addEventListener("click", (event) => { pressedCard = event.target.closest("a[href]"); }, true);
+    addEventListener("pageshow", (event) => {
+        if (event.persisted) {
+            document.querySelectorAll('[style*="view-transition-name"]').forEach((image) => { image.style.viewTransitionName = ""; });
+            cartCount();
+        }
+    });
+
+    /* ---- a page nobody is looking at does not move, and an order that was placed is marked once ------------------------------------------------------------------ */
+    document.addEventListener("visibilitychange", () => root.classList.toggle("lk-hidden", document.hidden));
+    if (can("celebration") && document.querySelector("[data-lk-celebrate]")) {
+        for (let drop = 0; drop < 26; drop++) {
+            const spark = document.createElement("span");
+            spark.className = "lk-spark";
+            spark.style.cssText = `left:${Math.random() * 100}vw;animation-delay:${Math.random() * .8}s;--lk-drift:${Math.random() * 120 - 60}px;background:${["#C9A77E", "#D9A3AD", "#C7D3C2"][drop % 3]}`;
+            spark.addEventListener("animationend", () => spark.remove());
+            body.appendChild(spark);
+        }
+    }
+})(document.documentElement, document.body);

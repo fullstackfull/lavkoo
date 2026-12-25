@@ -23,6 +23,8 @@
 @endphp
 
 @section('title', $web_config['meta_title'])
+{{-- Adjustments of the classic look. A theme on the signature engine draws these parts itself. --}}
+@if (empty(app(\App\Services\Theme\StorefrontThemeRenderer::class)->publishedGlobalSettings(app(\App\Services\Theme\ThemeManager::class))['experience']))
 <style>
 
 .navbar-tool-icon-box svg{
@@ -148,6 +150,7 @@ box-shadow: #f3bef8 0px 30px 60px -12px inset, #998f99 0px 18px 36px -18px inset
     transform: translateY(-3px);
 }
 </style>
+@endif
 
 
 

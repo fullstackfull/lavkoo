@@ -1,0 +1,50 @@
+// Every duration, distance and curve is the theme's; here is only what moves.
+body.lk .is-flying { position: fixed; z-index: 1100; margin: 0; border-radius: 24px; object-fit: cover; pointer-events: none; will-change: transform, opacity; }
+@keyframes lk-pop { 40% { transform: scale(1.32); } }
+@keyframes lk-heart { 30% { transform: scale(.78); } 62% { transform: scale(1.28); } }
+body.lk .lk-pop { animation: lk-pop var(--lk-time) var(--lk-ease); }
+body.lk .lk-heart { animation: lk-heart var(--lk-time) var(--lk-ease); }
+
+body.lk .btn.lk-done::after, body.lk .ml-cart-btn.lk-done::after { content: ""; display: inline-block; width: 1.15em; height: 1.15em; margin-inline-start: 8px; background: currentColor; -webkit-mask: var(--lk-i-check) center / contain no-repeat; mask: var(--lk-i-check) center / contain no-repeat; vertical-align: -.2em; animation: lk-draw var(--lk-swift) var(--lk-ease); }
+@keyframes lk-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+html.lk-js[data-lk-motion]:not([data-lk-motion="off"]) body.lk[data-lk-moves~="reveal"] .lk-rise { opacity: 0; transform: translateY(var(--lk-distance)); }
+html.lk-js body.lk .lk-rise.is-in { opacity: 1 !important; transform: none !important; transition: opacity var(--lk-time) var(--lk-ease) calc(var(--lk-order, 0) * var(--lk-stagger)), transform calc(var(--lk-time) * 1.2) var(--lk-ease) calc(var(--lk-order, 0) * var(--lk-stagger)); }
+html.lk-js[data-lk-motion]:not([data-lk-motion="off"]) body.lk[data-lk-moves~="reveal"] {
+  [data-lk-enter="fade"] .lk-rise:not(.is-in) { transform: none; }
+  [data-lk-enter="zoom"] .lk-rise:not(.is-in) { transform: scale(.94); }
+}
+
+// Images that have not arrived
+body.lk[data-lk-loading="shimmer"] .lk-waiting { background: linear-gradient(100deg, var(--lk-surface-alt) 32%, var(--lk-surface) 50%, var(--lk-surface-alt) 68%) 0 0 / 220% 100%; animation: lk-shimmer 1.5s linear infinite; }
+body.lk[data-lk-loading="pulse"] .lk-waiting { animation: lk-pulse 1.3s ease-in-out infinite alternate; }
+@keyframes lk-shimmer { from { background-position: 160% 0; } to { background-position: -60% 0; } }
+@keyframes lk-pulse { to { opacity: .55; } }
+html.lk-hidden body.lk *, html[data-lk-motion="off"] body.lk .lk-waiting { animation-play-state: paused !important; }
+
+// From one page to the next: what both pages share stays where it is and a product's picture travels
+::view-transition-group(*) { animation-duration: var(--lk-time); animation-timing-function: var(--lk-ease); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: calc(var(--lk-time) * .7); }
+::view-transition-image-pair(lk-product) { isolation: auto; }
+::view-transition-old(lk-product), ::view-transition-new(lk-product) { width: 100%; height: 100%; object-fit: cover; border-radius: var(--lk-r-card); mix-blend-mode: normal; }
+::view-transition-group(lk-product) { z-index: 5; }
+html:not([data-lk-from]) body.lk:not([data-lk-moves~="product_image"]) .quickviewSlider2 img { view-transition-name: none; }
+
+// Light and dark meet along a circle that opens from the button
+html.lk-turning::view-transition-old(root), html.lk-turning::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.lk-turning body.lk .quickviewSlider2 img { view-transition-name: none !important; }
+html.lk-turning::view-transition-new(root) { animation: lk-open calc(var(--lk-time) * 1.5) var(--lk-ease) both; }
+@keyframes lk-open { from { clip-path: circle(0 at var(--lk-x, 50%) var(--lk-y, 0)); } to { clip-path: circle(150vmax at var(--lk-x, 50%) var(--lk-y, 0)); } }
+
+// A quiet fall of champagne light, once, after an order was placed
+.lk-spark { position: fixed; z-index: 1200; top: -12px; width: 7px; height: 7px; border-radius: 50%; background: #C9A77E; pointer-events: none; animation: lk-fall 2.4s cubic-bezier(.3, .1, .5, 1) forwards; }
+@keyframes lk-fall { to { transform: translate3d(var(--lk-drift), 70vh, 0); opacity: 0; } }
+
+// The device's own request comes before the theme and before the visitor's choice here
+@media (prefers-reduced-motion: reduce) {
+  body.lk *, body.lk *::before, body.lk *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+  body.lk[data-lk-reduced="none"] *, body.lk[data-lk-reduced="none"] *::before { transition-duration: .01ms !important; }
+  body.lk[data-lk-reduced="fade"] * { transition-property: opacity, color, background-color, border-color !important; transition-duration: 120ms !important; transition-delay: 0s !important; }
+}
+@media (forced-colors: active) { body.lk .lk-pane, .lk-dock__pane { background: Canvas; } }
+@media print { .lk-dock, body.lk .navbar-sticky { display: none !important; } }

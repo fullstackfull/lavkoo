@@ -18,7 +18,7 @@
     <div class="d-flex">
         <div class="d-flex align-items-center justify-content-center p-2">
             <div class="image-default-bg-color">
-                <img class="__img-100" alt="" src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}">
+                <img loading="lazy" class="__img-100" alt="" src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}">
             </div>
         </div>
         <div class=" flash_deal_product_details pl-2 pr-3 pr-1 d-flex align-items-center">

@@ -7,7 +7,7 @@
 
         <div class="col-lg-3 col-md-3 col-sm-4 col-6 p-2 product-with-bg">
             @if(!empty($product))
-                @include('web-views.partials._filter-single-product',['product'=>$product, 'decimal_point_settings'=>$decimal_point_settings])
+                @include('web-views.partials._filter-single-product',['product'=>$product, 'decimal_point_settings'=>$decimal_point_settings, 'aboveTheFold' => $loop->index < 2])
             @endif
         </div>
     @endforeach

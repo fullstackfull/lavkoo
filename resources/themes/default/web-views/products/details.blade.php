@@ -41,7 +41,7 @@
                                                     <div class="swiper-slide position-relative" data-color="{{ $colorCode }}">
                                                         <div class="easyzoom easyzoom--overlay is-ready">
                                                             <a href="{{ $imagePath }}">
-                                                                <img class="rounded h-100 aspect-1" alt="" src="{{ $imagePath }}">
+                                                                <img class="rounded h-100 aspect-1" alt="{{ $product->name }}" src="{{ $imagePath }}" @if ($loop->first) fetchpriority="high" @else loading="lazy" @endif>
                                                             </a>
                                                         </div>
                                                     </div>

@@ -1,6 +1,7 @@
 @props([
     'product',
     'variant' => 'inline',
+    'aboveTheFold' => false,
 ])
 {{--
     The storefront's grid product card.
@@ -140,7 +141,7 @@
                         <img alt="{{ $preset['showAlt'] ? $product['name'] : '' }}"
                              @if ($preset['imageClass'] !== '') class="{{ $preset['imageClass'] }}" @endif
                              src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}"
-                             loading="lazy" width="300" height="300" decoding="async">
+                             @if ($aboveTheFold) fetchpriority="high" @else loading="lazy" @endif width="300" height="300" decoding="async">
                     </a>
                 </div>
 

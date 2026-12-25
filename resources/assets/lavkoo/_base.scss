@@ -1,0 +1,134 @@
+@each $weight in (400, 500, 700) {
+  @font-face { font-family: "Tajawal"; font-style: normal; font-weight: $weight; font-display: swap; src: url("../fonts/tajawal-arabic-#{$weight}-normal.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFC; }
+  @font-face { font-family: "Tajawal"; font-style: normal; font-weight: $weight; font-display: swap; src: url("../fonts/tajawal-latin-#{$weight}-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+}
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("../fonts/montserrat-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+// One lit edge, one body and one depth. The blur itself is asked for by `glass-live`, and only where the look and the device allow it.
+@mixin glass($radius: var(--lk-r-glass)) {
+  border: var(--lk-line-width) solid rgb(255 255 255 / calc(var(--lk-edge) * var(--lk-lit)));
+  border-radius: $radius;
+  background-color: var(--lk-glass);
+  background-image: linear-gradient(118deg, rgb(255 255 255 / calc(var(--lk-shine) * .8 * var(--lk-lit))) 0%, rgb(255 255 255 / 0) 34%, rgb(255 255 255 / 0) 64%, rgb(255 255 255 / calc(var(--lk-shine) * .42 * var(--lk-lit))) 100%);
+  box-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / calc(var(--lk-edge) * var(--lk-lit))),
+    inset 0 -1px 0 rgb(255 255 255 / calc(var(--lk-edge) * .7 * var(--lk-lit))),
+    inset 0 -14px 22px -18px rgb(201 167 126 / calc(var(--lk-edge) * .75)),
+    0 1px 2px rgb(5 53 34 / calc(var(--lk-glass-depth) * .16)),
+    0 22px 44px -22px rgb(5 53 34 / calc(var(--lk-glass-depth) * .8));
+}
+
+@mixin glass-live {
+  -webkit-backdrop-filter: blur(var(--lk-blur)) saturate(calc(1 + var(--lk-tint))) brightness(var(--lk-dim));
+  backdrop-filter: blur(var(--lk-blur)) saturate(calc(1 + var(--lk-tint))) brightness(var(--lk-dim));
+}
+
+@mixin solid($radius: var(--lk-r-glass)) {
+  border: var(--lk-line-width) solid var(--lk-border);
+  border-radius: $radius;
+  background: var(--lk-surface);
+  box-shadow: var(--lk-shadow-2);
+}
+
+// A pane the look may turn to glass: solid until it does, solid again on a device or a page that cannot afford it.
+@mixin pane($name, $radius: var(--lk-r-glass)) {
+  @include solid($radius);
+
+  body.lk[data-lk-glass~="#{$name}"] & {
+    @include glass($radius);
+    @include glass-live;
+  }
+
+  html.lk-lite body.lk &, body.lk &.is-flat { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--lk-surface); }
+  html.lk-lite body.lk[data-lk-glass-fallback="translucent"] & { background-color: color-mix(in srgb, var(--lk-surface) 93%, transparent); }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    body.lk & { background-color: var(--lk-surface); }
+  }
+}
+
+:root { --lk-lit: 1; --lk-dim: 1.04; }
+html[data-lk-mode="dark"] { --lk-lit: .26; --lk-dim: .62; }
+
+html:has(body.lk) { background: var(--lk-background); scroll-padding-top: 110px; }
+
+body.lk {
+  --lk-shadow-1: 0 1px 2px rgb(5 53 34 / calc(var(--lk-depth) * .12)), 0 6px 18px -10px rgb(5 53 34 / calc(var(--lk-depth) * .34));
+  --lk-shadow-2: 0 2px 6px rgb(5 53 34 / calc(var(--lk-depth) * .12)), 0 24px 48px -26px rgb(5 53 34 / calc(var(--lk-depth) * .8));
+  --lk-on-tint: color-mix(in srgb, var(--lk-primary) 9%, var(--lk-surface));
+  --lk-hairline: var(--lk-line-width) solid var(--lk-border);
+  --lk-sage: #C7D3C2;
+  --lk-press: calc(var(--lk-time) * .38);
+  --lk-swift: calc(var(--lk-time) * .55);
+
+  --k-canvas: var(--lk-background); --k-surface: var(--lk-surface); --k-surface-sunk: var(--lk-surface-alt); --k-surface-raised: var(--lk-surface);
+  --k-border: var(--lk-border); --k-border-strong: color-mix(in srgb, var(--lk-border) 70%, var(--lk-text));
+  --k-text: var(--lk-text); --k-text-muted: var(--lk-muted-text); --k-text-subtle: var(--lk-muted-text); --k-text-inverse: var(--lk-on-primary);
+  --k-accent: var(--lk-primary); --k-accent-hover: color-mix(in srgb, var(--lk-primary) 86%, var(--lk-accent)); --k-accent-soft: var(--lk-on-tint); --k-accent-contrast: var(--lk-on-primary);
+  --k-success: var(--lk-success); --k-success-text: var(--lk-success); --k-success-soft: color-mix(in srgb, var(--lk-success) 12%, var(--lk-surface));
+  --k-warning: var(--lk-warning); --k-warning-text: var(--lk-warning); --k-warning-soft: color-mix(in srgb, var(--lk-warning) 12%, var(--lk-surface));
+  --k-danger: var(--lk-error); --k-danger-text: var(--lk-error); --k-danger-soft: color-mix(in srgb, var(--lk-error) 10%, var(--lk-surface));
+  --k-radius-sm: 8px; --k-radius-md: var(--lk-r-input); --k-radius-lg: var(--lk-r-card);
+  --k-font-ui: var(--lk-font-en), var(--lk-font-ar), system-ui, sans-serif; --k-font-ar: var(--lk-font-ar), var(--lk-font-en), system-ui, sans-serif; --k-font-display: var(--k-font-ui);
+  --k-ease: var(--lk-ease); --k-duration-fast: var(--lk-press); --k-duration-base: var(--lk-swift); --k-duration-slow: var(--lk-time);
+  --rf-accent: var(--lk-primary); --rf-ink: var(--lk-text); --rf-muted: var(--lk-muted-text); --rf-line: var(--lk-border); --rf-line-strong: var(--k-border-strong); --rf-sunk: var(--lk-surface-alt);
+  --rf-radius: var(--lk-r-card); --rf-radius-sm: calc(var(--lk-r-card) * .7); --rf-lift: var(--lk-shadow-1); --rf-lift-lg: var(--lk-shadow-2); --rf-glow: var(--lk-shadow-1); --rf-spring: var(--lk-ease);
+  --k-focus-ring: 0 0 0 3px color-mix(in srgb, var(--lk-primary) 30%, transparent);
+  --lk-font: var(--lk-font-en), var(--lk-font-ar), system-ui, sans-serif;
+
+  padding-top: 0 !important;
+  background: var(--lk-background);
+  color: var(--lk-text);
+  font-family: var(--lk-font);
+  font-weight: var(--lk-body-weight);
+  line-height: var(--lk-line);
+}
+html[dir="rtl"] body.lk { --lk-font: var(--lk-font-ar), var(--lk-font-en), system-ui, sans-serif; }
+
+body.lk :is(h1, h2, h3, h4, h5, h6, p, a, span, small, strong, b, label, li, td, th, div, button, input, select, textarea):not([class*="czi-"], [class*="fa-"], [class*="fi-"], [class*="tio-"]) { font-family: var(--lk-font); letter-spacing: normal; }
+body.lk :is(h1, h2, h3, h4, h5, h6) { color: var(--lk-text); font-weight: var(--lk-heading-weight); line-height: 1.3; }
+// The greys older pages gave single elements give way to the colour of the part they stand in, which is what lets the same page be light or dark.
+body.lk :is(div, p, span, li, label, small, b, strong, th, td, dt, dd):where(:not(.badge, [class*="badge-"], [class*="k-foot"], [class*="ml-"], [class*="for-discount"])) { color: inherit; }
+body.lk .container { max-width: calc(var(--lk-container) + 30px); }
+body.lk ::selection { background: var(--lk-accent); color: var(--lk-on-accent); }
+body.lk :focus-visible { outline: 2.5px solid var(--lk-primary); outline-offset: 3px; border-radius: 8px; }
+
+// The utilities older pages colour themselves with.
+body.lk {
+  .bg-white, .bg-light, .bg-body, .__card, .card, .modal-content, .dropdown-menu, .bg--secondary, .list-group-item { background-color: var(--lk-surface) !important; color: var(--lk-text); }
+  .bg-secondary, .bg-section, .bg-F6F7F9, .bg-f8f8f8, .bg-chat { background-color: var(--lk-surface-alt) !important; }
+  .text-dark, .text-body, .title-color, .text-black, .text-title, .title-semidark, .__color-222324 { color: var(--lk-text) !important; }
+  .text-muted, .text-secondary, .text-secondary-50, .fs-12.text-muted, .opacity-50.text-dark { color: var(--lk-muted-text) !important; }
+  .text-primary, .web-text-primary, .text-accent, .text-base, .text-base-2 { color: var(--lk-primary) !important; }
+  :is(.btn--primary, .btn-primary, .bg-primary, .bg--primary, .web--bg-primary, .custom-file-label) :is(.text-white, span, i, h3, h4, p) { color: var(--lk-on-primary) !important; }
+  label, .table thead th { color: var(--lk-text) !important; }
+  .navbar-tool-text small, .form-text, .pd-brand small, .text-black-50 { color: var(--lk-muted-text) !important; }
+  .pd-stock { color: var(--lk-success) !important; }
+  .text-danger { color: var(--lk-error) !important; }
+  .text-success { color: var(--lk-success) !important; }
+  .text-warning { color: var(--lk-warning) !important; }
+  .border, .border-top, .border-bottom, .border-left, .border-right, .border-start, .border-end, hr, .dropdown-divider { border-color: var(--lk-border) !important; }
+  a { color: var(--lk-primary); transition: color var(--lk-press) var(--lk-ease); }
+  del { color: var(--lk-muted-text); }
+}
+
+@mixin icon($name) { content: ""; font-family: inherit !important; display: inline-block; width: 1em; height: 1em; background: currentColor; -webkit-mask: var(--lk-i-#{$name}) center / contain no-repeat; mask: var(--lk-i-#{$name}) center / contain no-repeat; vertical-align: -.125em; }
+
+.lk-i { display: inline-flex; font-size: var(--lk-icon); line-height: 1; font-style: normal; }
+@each $icon in (home, grid, heart, bag, user, moon, sun, motion, check) { .lk-i-#{$icon}::before { @include icon($icon); } }
+
+// The same drawings for the icons the storefront's shell already names, which also spares every page the icon fonts it would load for them.
+$shell: (
+  ".czi-search": search, ".tio-search": search, ".czi-menu": menu, ".czi-close": close, ".tio-clear": close, ".fa-close": close, ".czi-heart": heart, ".fa-heart-o": heart, ".czi-cart": bag, ".fi-rr-shopping-cart": bag,
+  ".fa-sign-in": login, ".fa-user-circle": user, ".fi-rr-phone-call": phone, ".fi-rr-envelope": mail, ".fi-rr-marker": pin, ".fi-rr-headset": help, ".czi-arrow-up": up,
+  ".czi-arrow-left": left, ".czi-arrow-right": right, ".tio-next-ui": right, ".tio-back-ui": left, ".tio-hidden": eye-off, ".tio-visible": eye, ".czi-eye": eye, ".fi-sr-bars-filter": filter, ".fa-share-alt": share,
+  ".czi-facebook": facebook, ".czi-twitter": x, ".czi-linkedin": linkedin, ".fa-whatsapp": whatsapp
+);
+@each $class, $icon in $shell { body.lk #{$class} { font-family: inherit !important; } body.lk #{$class}::before { @include icon($icon); } }
+body.lk .fa-heart { font-family: inherit !important; }
+body.lk .fa-heart::before { content: ""; font-family: inherit !important; display: inline-block; width: 1em; height: 1em; background: currentColor; clip-path: path("M8 14.6C3.2 11.1 1 8.7 1 5.7 1 3.5 2.7 2 4.7 2 6 2 7.3 2.7 8 3.9 8.700 2.7 10 2 11.300 2 13.300 2 15 3.500 15 5.700c0 3-2.200 5.400-7 8.900z"); }
+
+.lk-logo { display: inline-flex; line-height: 0; }
+.lk-logo img { width: auto; height: 100%; max-width: none; }
+.lk-logo__dark, html[data-lk-mode="dark"] .lk-logo__light { display: none !important; }
+html[data-lk-mode="dark"] .lk-logo__dark { display: block !important; }

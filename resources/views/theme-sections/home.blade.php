@@ -1,3 +1,4 @@
+@use('App\Services\Theme\Experience\ExperienceStyles')
 {{-- Storefront renderer for the visual Theme Builder's home sections (Phase 1 theme system).
      Renders the published version's sections when a merchant has composed any; when sectionsFor()
      returns null (no published theme, or no home sections) this outputs nothing and the theme's own
@@ -30,7 +31,9 @@
 
 @if (!empty($__sections))
 <style>
+    @if (empty(app(\App\Services\Theme\StorefrontThemeRenderer::class)->publishedGlobalSettings(app(\App\Services\Theme\ThemeManager::class))['experience']))
     @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@700;800;900&display=swap');
+    @endif
 
     /* ---- Glossy design language (violet -> blue gradient, tinted sections) -------------- */
     .ml-sections{
@@ -1000,6 +1003,7 @@
         @endphp
         <section id="{{ $sectionKey }}" class="tbs tbs-{{ $type }} tbs-align-{{ $align }} tbs-head-{{ $headStyle }}" style="{{ $wrapStyle }}"
                  data-tb-section="{{ $__section['id'] ?? '' }}"
+                 @foreach (ExperienceStyles::sectionAttributes(settings: $s) as $lookAttribute => $lookValue) {{ $lookAttribute }}="{{ $lookValue }}" @endforeach
                  @if (!empty($__analyticsId))
                      data-analytics-view="section_viewed"
                      data-analytics-type="theme_section"

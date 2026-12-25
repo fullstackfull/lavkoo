@@ -128,6 +128,9 @@
     </div>
 
     <div class="navbar-sticky bg-light mobile-head">
+        @isset($__experience)
+            <span class="lk-pane" aria-hidden="true"></span>
+        @endisset
         <div class="navbar navbar-expand-md navbar-light">
             <div class="container ">
                 <div>
@@ -136,14 +139,22 @@
                     </button>
                     <a class="navbar-brand d-sm-none system-logo-element"
                        href="{{route('home')}}">
+                        @isset($__experience)
+                            @include('partials.experience.logo')
+                        @else
                         <img src="{{ getStorageImages(path: $web_config['mob_logo'], type: 'logo') }}"
                              alt="{{$web_config['company_name']}}"/>
+                        @endisset
                     </a>
                 </div>
                 <a class="navbar-brand d-none d-sm-block me-3 flex-shrink-0 system-logo-element mb-2"
                    href="{{route('home')}}">
+                    @isset($__experience)
+                        @include('partials.experience.logo')
+                    @else
                     <img src="{{ getStorageImages(path: $web_config['web_logo'], type: 'logo') }}"
                          alt="{{ $web_config['company_name'] }}">
+                    @endisset
                 </a>
 
                 <div class="input-group-overlay mx-lg-4 search-form-mobile text-align-direction">
@@ -195,6 +206,11 @@
                             <i class="tio-search"></i>
                         </a>
                     </div>
+                    @if($__experience['appearance']['allow_toggle'] ?? false)
+                        <div class="navbar-tool">
+                            @include('partials.experience.mode-toggle')
+                        </div>
+                    @endif
                     <div class="navbar-tool dropdown d-none d-md-block {{Session::get('direction') === "rtl" ? 'mr-md-3' : 'ml-md-3'}}">
                         <a class="navbar-tool-icon-box bg-secondary" href="{{route('wishlists')}}"
                            aria-label="{{ translate('wishlist') }}">
@@ -320,7 +336,7 @@
                                         <li class="dropdown">
 
                                             <a href="{{ route('category-products', ['slug' => $category['slug']]) }}" class="d-flex gap-10px align-items-center">
-                                                <img class="aspect-1 rounded-circle" width="20" src="{{ getStorageImages(path: $category?->icon_full_url, type: 'category') }}" alt="{{ $category['name'] }}">
+                                                <img loading="lazy" class="aspect-1 rounded-circle" width="20" height="20" src="{{ getStorageImages(path: $category?->icon_full_url, type: 'category') }}" alt="{{ $category['name'] }}">
                                                 <span>{{$category['name']}}</span>
                                             </a>
                                             @if ($category->childes->count() > 0)
@@ -545,7 +561,7 @@
 
                         @php($businessMode = getWebConfig(name: 'business_mode'))
                         @if ($businessMode == 'multi')
-                            <li class="nav-item dropdown {{request()->is('/')?'active':''}}">
+                            <li class="nav-item dropdown {{request()->routeIs('vendors')?'active':''}}">
                                 <a class="nav-link fw-semibold text-capitalize"
                                    href="{{route('vendors')}}">{{ translate('all_vendors')}}</a>
                             </li>
@@ -645,7 +661,7 @@
                             <li>
                                 <a href="{{ route('category-products', ['slug' => $category['slug']]) }}">
                                     <span class="d-flex gap-10px justify-content-start align-items-center">
-                                        <img class="aspect-1 rounded-circle" width="20" src="{{ getStorageImages(path: $category?->icon_full_url, type: 'category') }}" alt="{{ $category['name'] }}">
+                                        <img loading="lazy" class="aspect-1 rounded-circle" width="20" height="20" src="{{ getStorageImages(path: $category?->icon_full_url, type: 'category') }}" alt="{{ $category['name'] }}">
                                         <span class="line--limit-2">{{ $category->name }}</span>
                                     </span>
                                 </a>
