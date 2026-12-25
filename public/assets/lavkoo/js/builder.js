@@ -873,7 +873,8 @@
             if (!ids().length) {
                 var empty = document.createElement('span');
                 empty.className = 'tb-hint';
-                empty.textContent = field.multiple ? T.nothingPickedAll : T.nothingPicked;
+                // Shops and categories left empty are all shown; products have to be picked.
+                empty.textContent = field.multiple && field.resource !== 'product' ? T.nothingPickedAll : T.nothingPicked;
                 chips.appendChild(empty);
             }
         }

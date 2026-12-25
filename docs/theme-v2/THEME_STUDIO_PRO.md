@@ -29,6 +29,7 @@ In a definition:
 
 - `depends_on` names the choice a setting belongs to, as `['style' => ['grid']]`. A setting without an effect in an arrangement must not be shown in it; `['']` stands for "nothing chosen".
 - `without` takes away shared settings that cannot do anything for this component.
+- `website_only` names the settings the app cannot follow, each with its reason: `['discount' => 'reason_key']`. The editor writes it below the setting. The same key is read in the file of a card.
 - `responsive` gives a number or a choice its own value for a tablet, a phone and the app; `versions` does so for the dark palette, the app and one market.
 - Settings are typed and bounded: there is no field for script, markup or style sheets. The one component that takes HTML keeps a short list of tags and drops everything else.
 
