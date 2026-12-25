@@ -12981,4 +12981,6 @@ return [
 	'this_changes_only_the_price_written_here_the_basket_charges_each_product_at_its_own_price' => 'This changes only the price written here. The basket charges each product at its own price.',
 	'the_price_of_this_set_is_lower_than_what_the_basket_charges' => 'The price written on this set is lower than what the basket charges',
 	'set_its_discount_to_zero_or_give_the_products_that_discount_themselves' => 'Set its discount to zero, or give the products that discount themselves',
+	'the_app_writes_on_a_pane_in_the_ink_that_reads_best_on_it' => 'The app writes on a pane, in the ink that reads best on it',
+	'the_app_writes_the_words_under_the_picture' => 'The app writes the words under the picture',
 ];

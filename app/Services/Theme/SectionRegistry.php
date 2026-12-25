@@ -264,7 +264,23 @@ class SectionRegistry
 
     public function blockSchemaFor(string $blockType): array
     {
-        return $this->blockTypes()[$blockType]['schema'] ?? [];
+        $definition = $this->blockTypes()[$blockType] ?? [];
+
+        return $this->sayingWhatTheAppLeaves($definition['schema'] ?? [], $definition);
+    }
+
+    /**
+     * @param  array<string, array<string, mixed>>  $schema
+     * @param  array<string, mixed>  $definition
+     * @return array<string, array<string, mixed>>
+     */
+    private function sayingWhatTheAppLeaves(array $schema, array $definition): array
+    {
+        foreach (array_intersect_key($definition['website_only'] ?? [], $schema) as $key => $reason) {
+            $schema[$key]['website_only'] = $reason;
+        }
+
+        return $schema;
     }
 
     /** Same contract as normalizeSettings(), for a block: unknown keys dropped, values coerced. */
@@ -400,9 +416,7 @@ class SectionRegistry
             $schema = [$key => $field + ['group' => in_array($key, $arrangement, true) ? CommonFields::DESIGN : 'content']] + $schema;
         }
 
-        foreach (array_intersect_key($this->types()[$type]['website_only'] ?? [], $schema) as $key => $reason) {
-            $schema[$key]['website_only'] = $reason;
-        }
+        $schema = $this->sayingWhatTheAppLeaves($schema, $this->types()[$type]);
 
         return $hasLook ? $schema : array_filter($schema, static fn (array $field): bool => empty($field['look']));
     }

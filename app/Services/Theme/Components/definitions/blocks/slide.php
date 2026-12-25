@@ -5,6 +5,7 @@ use App\Services\Theme\Components\SharedFields;
 return [
     'order' => 10,
     'label' => 'hero_slide', 'title_key' => 'title', 'image_key' => 'image',
+    'website_only' => ['text_color' => 'the_app_writes_on_a_pane_in_the_ink_that_reads_best_on_it'],
     'schema' => [
         'banner_id'    => ['type' => 'banner', 'label' => 'linked_dashboard_banner', 'default' => null],
         'image'        => ['type' => 'image',  'label' => 'image', 'default' => '', 'versions' => true],

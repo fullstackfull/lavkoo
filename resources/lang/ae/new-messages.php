@@ -19607,4 +19607,6 @@ return [
 	'this_changes_only_the_price_written_here_the_basket_charges_each_product_at_its_own_price' => 'يغيّر هذا السعر المكتوب هنا فقط، أما السلة فتحسب كل منتج بسعره.',
 	'the_price_of_this_set_is_lower_than_what_the_basket_charges' => 'السعر المكتوب على هذه المجموعة أقل مما تحسبه السلة',
 	'set_its_discount_to_zero_or_give_the_products_that_discount_themselves' => 'اجعل خصمها صفرًا، أو ضع الخصم نفسه على المنتجات',
+	'the_app_writes_on_a_pane_in_the_ink_that_reads_best_on_it' => 'يكتب التطبيق النص على لوح باللون الأوضح قراءةً عليه',
+	'the_app_writes_the_words_under_the_picture' => 'يكتب التطبيق النص تحت الصورة',
 ];

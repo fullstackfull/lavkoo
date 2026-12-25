@@ -21,7 +21,8 @@
             "footer"
         ],
         "glass": [
-            "chips"
+            "chips",
+            "drawer"
         ]
     },
     "easings": {
@@ -3962,7 +3963,6 @@
             "header": "glass",
             "mobile_nav": "glass",
             "hero": "glass",
-            "drawer": "solid",
             "buy_bar": "glass",
             "fallback": "solid",
             "max_live_layers": 3

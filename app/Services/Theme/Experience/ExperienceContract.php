@@ -27,7 +27,7 @@ final class ExperienceContract
     public const WEB_ONLY = [
         'layout' => ['container_width', 'columns_desktop', 'columns_tablet', 'section_spacing'],
         'components' => ['footer'],
-        'glass' => ['chips'],
+        'glass' => ['chips', 'drawer'],
     ];
 
     public const MOTION_LEVELS = ['off', 'subtle', 'elegant', 'enhanced'];

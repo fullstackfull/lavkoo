@@ -132,7 +132,7 @@ class EveryComponentIsCompleteTest extends TestCase
             $words = [...$words, $definition['label'], $definition['hint'], ...(is_string($definition['app']) ? [$definition['app']] : []), ...array_values($definition['website_only'] ?? []), ...self::wordsOf($registry->schemaFor($type))];
         }
         foreach (ComponentLibrary::blocks() as $definition) {
-            $words = [...$words, $definition['label'], ...self::wordsOf($definition['schema'])];
+            $words = [...$words, $definition['label'], ...array_values($definition['website_only'] ?? []), ...self::wordsOf($definition['schema'])];
         }
 
         return array_values(array_unique($words));
