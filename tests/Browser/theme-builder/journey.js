@@ -124,7 +124,8 @@ async function live(section) {
     const steps = {};
     const step = async (name, work) => {
         const began = Date.now();
-        try { const answer = await work(); steps[name] = answer === true ? 'yes' : answer; } catch (error) { steps[name] = `no: ${error.message.split('\n')[0].slice(0, 200)}`; await page.screenshot({ path: `${OUT}/fail-${section.type}-${name}.png` }).catch(() => {}); }
+        // The preview may be loading again just then, which is no answer about the component.
+        try { const answer = await work().catch((error) => { if (/context was destroyed|reading 'getBoundingClientRect'/.test(error.message)) return page.waitForTimeout(2500).then(work); throw error; }); steps[name] = answer === true ? 'yes' : answer; } catch (error) { steps[name] = `no: ${error.message.split('\n')[0].slice(0, 200)}`; await page.screenshot({ path: `${OUT}/fail-${section.type}-${name}.png` }).catch(() => {}); }
         if (process.env.STUDIO_TIMES) console.log(`  ${name}: ${Date.now() - began} ms`);
     };
     const need = (truth, words) => { if (!truth) throw new Error(words); return true; };

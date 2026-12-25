@@ -5,7 +5,7 @@
  *
  * Two untouched copies stand on each page, and whatever differs between those two is noise, not an effect.
  */
-const { BASE, facts, haveLookedAt, read, schema, signIn, write } = require('./lib');
+const { BASE, facts, haveLookedAt, picturesAreIn, read, schema, signIn, write } = require('./lib');
 
 const pass = process.argv[2] || 'desktop';
 const only = (process.argv[3] || '').split(',').filter(Boolean);
@@ -77,7 +77,7 @@ function trialsOf(section) {
     };
     const through = (fields, wrap, kind) => Object.entries(fields).forEach(([key, field]) => suffixes.forEach((suffix) => {
         if (!suffix && (field.group === 'motion') !== Boolean(motion)) return;
-        if (suffix && !((field.responsive && suffix !== '_dark') || field.versions)) return;
+        if (suffix && !(field.responsive ? suffix !== '_dark' : field.versions && suffix !== '_tablet')) return;
         valuesOf(key, field).slice(0, suffix ? 2 : 20).forEach((value) => ask(key + suffix, field, value, wrap, kind));
     }));
     if (arranged) {
@@ -171,7 +171,7 @@ const watchMotion = () => {
                         window.scrollTo({ top: 0, behavior: 'instant' }); await pause(60);
                     }
                 });
-            } else await shop.addStyleTag({ content: '*,*::before,*::after{transition:none!important}img{content-visibility:visible}' });
+            } else { await picturesAreIn(shop); await shop.addStyleTag({ content: '*,*::before,*::after{transition:none!important}img{content-visibility:visible}' }); }
             await shop.waitForTimeout(250);
             const seen = [];
             for (let place = 0; place < placed.length; place++) seen.push(await shop.evaluate(motion ? (id) => window.__entrances(id) : facts, -1 - place));

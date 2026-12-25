@@ -35,6 +35,15 @@ exports.signIn = async (options = {}) => {
 exports.write = (name, value) => fs.writeFileSync(path.join(OUT, name), JSON.stringify(value, null, 1));
 exports.read = (name, otherwise) => (fs.existsSync(path.join(OUT, name)) ? JSON.parse(fs.readFileSync(path.join(OUT, name), 'utf8')) : otherwise);
 
+/* A picture that is still on its way wears a shimmer, which is no answer about a setting. */
+exports.picturesAreIn = (page) => page.evaluate(async () => {
+    const pictures = [...document.images];
+    pictures.forEach((picture) => { picture.loading = 'eager'; });
+    const until = Date.now() + 9000;
+    while (Date.now() < until && pictures.some((picture) => !picture.complete)) await new Promise((done) => setTimeout(done, 60));
+    document.querySelectorAll('.lk-waiting').forEach((one) => one.classList.remove('lk-waiting'));
+});
+
 /* The shop does not count what an admin looks at, so the test shop is told which products this visitor has seen. */
 exports.haveLookedAt = async (context) => {
     const visitor = (await context.cookies()).find(({ name }) => name === 'k_vid');
@@ -55,9 +64,9 @@ exports.facts = (id) => {
         const name = `${place}:${node.tagName}`;
         const style = getComputedStyle(node);
         const box = node.getBoundingClientRect();
-        facts[`markup ${name}`] = `${node.className.baseVal ?? node.className}`.replace(/\b(is-in|lk-rise|is-active)\b/g, '').trim();
+        facts[`markup ${name}`] = `${node.className.baseVal ?? node.className}`.replace(/\b(is-in|lk-rise|is-active|lk-waiting)\b/g, '').trim();
         facts[`look ${name}`] = LOOK.map((key) => style[key]).join('|') + ['::before', '::after'].map((part) => { const own = getComputedStyle(node, part); return own.content === 'none' ? '' : own.content + own.backgroundColor + own.backgroundImage + own.opacity; }).join('|');
-        facts[`size ${name}`] = [box.width, box.height, box.left - home.left, box.top - home.top].map(Math.round).join(',');
+        facts[`size ${name}`] = box.width || box.height ? [box.width, box.height, box.left - home.left, box.top - home.top].map(Math.round).join(',') : 'none';
         const words = [...node.childNodes].filter((child) => child.nodeType === 3).map((child) => child.textContent.trim()).join(' ').trim();
         if (words && !node.closest('[data-unit]')) facts[`words ${name}`] = words;
         for (const { name: key, value } of node.attributes) {

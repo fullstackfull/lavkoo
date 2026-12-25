@@ -10,7 +10,7 @@ return [
         'eyebrow'     => ['type' => 'text',   'label' => 'eyebrow', 'default' => ''],
         'title'       => ['type' => 'text',   'label' => 'title', 'default' => ''],
         'limit'       => ['type' => 'number', 'label' => 'max_products', 'default' => 8, 'min' => 1, 'max' => 24],
-        'columns'     => ['type' => 'number', 'label' => 'columns', 'default' => 5, 'min' => 1, 'max' => 8, 'responsive' => true],
+        'columns'     => ['type' => 'number', 'label' => 'columns', 'default' => 5, 'min' => 1, 'max' => 8, 'responsive' => true, 'depends_on' => ['style' => ['grid']]],
         'style'       => ['type' => 'select', 'label' => 'display_style', 'default' => 'rail',
                           'options' => ['rail', 'grid']],
         'add_to_cart' => ['type' => 'boolean','label' => 'add_to_cart_button_on_each_card', 'default' => true],

@@ -3,6 +3,8 @@
 The one page that says what was built, where it lives, what was measured and what is still open.
 Branch `feature/lavkoo-theme-studio-v2` in `lavkoo` and `lavkooapp`, from `main`. Nothing here is merged, published or switched on.
 
+Theme Studio has pages of its own: [what it does and how to extend it](THEME_STUDIO_PRO.md), [the acceptance run of every component](BUILDER_ACCEPTANCE.md), [the six ready-made themes](STARTER_THEMES.md).
+
 ## Where it stands
 
 | Phase | State |
