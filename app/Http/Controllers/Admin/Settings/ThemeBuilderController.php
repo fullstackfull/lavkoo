@@ -122,7 +122,7 @@ class ThemeBuilderController extends BaseController
         // this exact draft (its sections + global settings). Session-scoped and admin-only, exactly like
         // the explicit Preview button — nothing leaks to customers.
         if ($version) {
-            session([StorefrontThemeRenderer::PREVIEW_SESSION_KEY => $version->id]);
+            app(StorefrontThemeRenderer::class)->startPreviewing(version: $version);
         }
 
         if ($version && $this->builder->isEditable($version)) {
@@ -191,11 +191,11 @@ class ThemeBuilderController extends BaseController
     /** The page being arranged, as the website draws it; composing for the app, with the sections and the values the app is sent. */
     private function previewAddress(ThemeVersion $version, string $page, string $channel): string
     {
-        $address = $this->themes->previewAddressOf(version: $version, page: $page);
+        $surface = $channel === Channel::CUSTOMER_APP ? [StorefrontThemeRenderer::PREVIEW_SURFACE_KEY => $channel] : [];
 
-        return $channel === Channel::CUSTOMER_APP
-            ? Uri::of($address)->withQuery([StorefrontThemeRenderer::PREVIEW_SURFACE_KEY => $channel])->value()
-            : $address;
+        return Uri::of($this->themes->previewAddressOf(version: $version, page: $page))
+            ->withQuery([StorefrontThemeRenderer::PREVIEW_VERSION_KEY => $version->id] + $surface)
+            ->value();
     }
 
     /** @return array<string, string> the markets a section of this version can be sent to, as this employee may name them */
@@ -210,7 +210,7 @@ class ThemeBuilderController extends BaseController
         $version = ThemeVersion::query()->with('theme')->findOrFail($request->integer('version'));
         $request->merge([ThemeStorefrontSelection::REQUEST_KEY => $this->themes->storefrontOf(theme: $version->theme)]);
         $this->selection->current(request: $request);
-        session([StorefrontThemeRenderer::PREVIEW_SESSION_KEY => $version->id]);
+        app(StorefrontThemeRenderer::class)->startPreviewing(version: $version);
         $hasLook = isset($this->themeManager->resolveSettings($version)['experience']);
         $types = $this->registry->types();
         $words = ThemeStudioWords::describing($types);
@@ -1037,7 +1037,7 @@ class ThemeBuilderController extends BaseController
             return back();
         }
 
-        session([StorefrontThemeRenderer::PREVIEW_SESSION_KEY => $version->id]);
+        app(StorefrontThemeRenderer::class)->startPreviewing(version: $version);
         ToastMagic::success(translate('previewing_draft_on_the_storefront') . ' #' . $version->id);
 
         return redirect(app(StorefrontThemeResolver::class)->previewAddressOf($version));
@@ -1084,7 +1084,7 @@ class ThemeBuilderController extends BaseController
 
     public function stopPreview(): RedirectResponse
     {
-        session()->forget(StorefrontThemeRenderer::PREVIEW_SESSION_KEY);
+        app(StorefrontThemeRenderer::class)->stopPreviewing();
         ToastMagic::success(translate('preview_ended'));
 
         return redirect()->route('admin.theme.builder.index');

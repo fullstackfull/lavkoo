@@ -55,6 +55,13 @@ class StorefrontThemeRenderer
      */
     public const PREVIEW_SESSION_KEY = 'theme_preview_version_id';
 
+    /** The versions this session opened, so that each window of the editor goes on showing its own: the address names one of them, and nothing else. */
+    private const PREVIEWS_OPENED_KEY = 'theme_preview_versions_opened';
+
+    public const PREVIEW_VERSION_KEY = 'studio_version';
+
+    private const PREVIEWS_KEPT = 12;
+
     /**
      * Query parameter carrying a SIGNED preview token.
      *
@@ -526,6 +533,27 @@ class StorefrontThemeRenderer
         return $this->activePreviewVersionId() !== null;
     }
 
+    public function startPreviewing(ThemeVersion $version): void
+    {
+        $opened = array_diff((array) session(self::PREVIEWS_OPENED_KEY, []), [$version->id]);
+        session([
+            self::PREVIEW_SESSION_KEY => $version->id,
+            self::PREVIEWS_OPENED_KEY => array_slice([...$opened, $version->id], -self::PREVIEWS_KEPT),
+        ]);
+    }
+
+    public function stopPreviewing(): void
+    {
+        session()->forget([self::PREVIEW_SESSION_KEY, self::PREVIEWS_OPENED_KEY]);
+    }
+
+    private function versionThisWindowShows(): int
+    {
+        $asked = (int) request()->query(self::PREVIEW_VERSION_KEY);
+
+        return in_array($asked, (array) session(self::PREVIEWS_OPENED_KEY, []), true) ? $asked : (int) session(self::PREVIEW_SESSION_KEY);
+    }
+
     private function activePreviewVersionId(): ?int
     {
         try {
@@ -534,7 +562,7 @@ class StorefrontThemeRenderer
             // each controller makes it the answer for every way the key can be set — the builder
             // opening, the explicit Preview button, and whatever sets it next.
             $sessionVersionId = app(ThemePermissionService::class)->canView()
-                ? (int) session(self::PREVIEW_SESSION_KEY)
+                ? $this->versionThisWindowShows()
                 : 0;
             if ($sessionVersionId > 0) {
                 // The id is taken on faith nowhere else: a merchant who discards the draft in
@@ -545,7 +573,9 @@ class StorefrontThemeRenderer
                 $sessionVersion = ThemeVersion::query()->find($sessionVersionId);
 
                 if ($sessionVersion === null) {
-                    session()->forget(self::PREVIEW_SESSION_KEY);
+                    if ($sessionVersionId === (int) session(self::PREVIEW_SESSION_KEY)) {
+                        session()->forget(self::PREVIEW_SESSION_KEY);
+                    }
                 } elseif (app(StorefrontThemeResolver::class)->mayPreview(version: $sessionVersion)) {
                     return $sessionVersionId;
                 }

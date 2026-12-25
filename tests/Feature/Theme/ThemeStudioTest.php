@@ -442,6 +442,35 @@ class ThemeStudioTest extends TestCase
         $this->assertSame(['spacer'], $drawn([StorefrontThemeRenderer::PREVIEW_SURFACE_KEY => 'customer_app']));
     }
 
+    public function test_two_windows_on_two_versions_each_show_their_own_and_a_version_never_opened_is_not_shown(): void
+    {
+        $other = app(ThemeManager::class)->createDraftFrom($this->published['SA']);
+        $unopened = app(ThemeManager::class)->createDraftFrom($this->published['SA']);
+        foreach ([[$other, 'newsletter'], [$unopened, 'faq']] as [$version, $type]) {
+            ThemeSection::query()->create(['theme_version_id' => $version->id, 'page' => 'home', 'type' => $type, 'sort_order' => 5, 'settings' => []]);
+        }
+        $open = function (ThemeVersion $version): string {
+            $request = Request::create(uri: '/admin/theme/builder', parameters: ['version' => $version->id]);
+            $request->setLaravelSession($this->app['session.store']);
+
+            return app(ThemeBuilderController::class)->index(request: $request)->getData()['previewUrl'];
+        };
+        $drawnAt = function (string $address): array {
+            $this->app->instance('request', Request::create($address));
+            Facade::clearResolvedInstance('request');
+
+            return collect(app(StorefrontThemeRenderer::class)->sectionsFor('home'))->pluck('type')->sort()->values()->all();
+        };
+        [$first, $second] = [$open($this->drafts['SA']), $open($other)];
+
+        $this->assertSame(['spacer'], $drawnAt($first));
+        $this->assertSame(['newsletter', 'spacer'], $drawnAt($second));
+        $this->assertSame(['newsletter', 'spacer'], $drawnAt('/?' . StorefrontThemeRenderer::PREVIEW_VERSION_KEY . '=' . $unopened->id));
+
+        app(ThemeBuilderController::class)->stopPreview();
+        $this->assertSame(['spacer'], $drawnAt($second));
+    }
+
     private function saveLook(string $market, array $look, string $part = ''): TestResponse
     {
         return $this->postJson('/admin/theme/studio/look', ['version_id' => $this->drafts[$market]->id, 'look' => $look, 'part' => $part]);

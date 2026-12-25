@@ -17,7 +17,7 @@ const { BASE, OUT, schema, signIn } = require('./lib');
         if (only.length && !only.includes(type)) continue;
         const shop = await context.newPage();
         const settings = { shipping_cutoff: { cutoff: '23:59' } }[type] || {};
-        await shop.goto(`${BASE}/?component=${type}&trials=${encodeURIComponent(JSON.stringify([{ settings }]))}`, { waitUntil: 'load', timeout: 90000 }).catch(() => {});
+        await shop.goto(`${BASE}/?studio_version=${plan.version}&component=${type}&trials=${encodeURIComponent(JSON.stringify([{ settings }]))}`, { waitUntil: 'load', timeout: 90000 }).catch(() => {});
         await shop.addStyleTag({ content: 'header,.navbar,.lk-header,[class*="float"],[class*="whats"],#scroll-top,.btn-scroll-top{visibility:hidden!important}*{transition:none!important}.ml-reveal{opacity:1!important;transform:none!important}' });
         const box = await shop.locator('[data-tb-section="-1"]').first().boundingBox().catch(() => null);
         if (box && box.height > 8) {

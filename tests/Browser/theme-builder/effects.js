@@ -131,6 +131,7 @@ const watchMotion = () => {
     const results = read(`effects-${pass}.json`, {});
     const address = (type, trials) => {
         const url = new URL(BASE);
+        url.searchParams.set('studio_version', plan.version);
         url.searchParams.set('component', type);
         url.searchParams.set('trials', JSON.stringify(trials));
         if (app) url.searchParams.set('studio_surface', 'customer_app');
