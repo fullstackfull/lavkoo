@@ -5,7 +5,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const BASE = process.env.STUDIO_URL || 'http://127.0.0.1:8330';
-const OUT = process.env.STUDIO_OUT || path.join(process.cwd(), 'storage', 'acceptance');
+const OUT = process.env.STUDIO_OUT || path.join(process.cwd(), 'storage', 'app', 'acceptance');
 if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(BASE)) throw new Error('The acceptance run works on a local test shop only.');
 fs.mkdirSync(OUT, { recursive: true });
 

@@ -1,7 +1,7 @@
 <?php
 
 /** Makes the pictures that pictures.js took small enough for the library: 480 by 270, WebP. */
-$from = (getenv('STUDIO_OUT') ?: getcwd() . '/storage/acceptance') . '/pictures';
+$from = (getenv('STUDIO_OUT') ?: getcwd() . '/storage/app/acceptance') . '/pictures';
 $to = getcwd() . '/public/assets/lavkoo/components';
 is_dir($to) || mkdir($to, 0775, true);
 
