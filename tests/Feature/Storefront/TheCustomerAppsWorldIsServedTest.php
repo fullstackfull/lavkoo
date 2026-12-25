@@ -71,7 +71,7 @@ class TheCustomerAppsWorldIsServedTest extends ApiAddressTestCase
         $this->giveStorefrontTheme(name: 'Saudi', country: 'SA', revision: 3, spacerHeight: 41, page: 'saudi-offers', active: true);
         $this->giveStorefrontTheme(name: 'Emirati', country: 'AE', revision: 7, spacerHeight: 42, page: 'emirati-offers', active: true);
         $this->openTheSignIn();
-        $this->declareWhatTheOrderListReads();
+        $this->declareWhatTheOrderPagesRead();
 
         $customer = $this->makeCustomer(['email' => self::EMAIL, 'password' => Hash::make(self::PASSWORD)]);
         $this->customer = $customer->id;
@@ -174,11 +174,34 @@ class TheCustomerAppsWorldIsServedTest extends ApiAddressTestCase
         $this->assertSame(200, $orders['status'], json_encode($orders['body']));
         $this->assertSame(['paytabs', 'cash_on_delivery'], array_column($orders['body']['orders'], 'payment_method'));
         $this->assertSame(['paid', 'unpaid'], array_column($orders['body']['orders'], 'payment_status'));
+
+        $order = $orders['body']['orders'][1]['id'];
+        $this->assertSame(200, $this->askTheServedWorld($address . '/api/v1/customer/order/details?order_id=' . $order, $customer)['status']);
+        $this->assertSame($order, $this->askTheServedWorld($address . '/api/v1/customer/order/get-order-by-id?order_id=' . $order, $customer)['body']['id']);
     }
 
-    /** Columns the installation has, and the shared cart world does not need: the list of a customer's orders reads them. */
-    private function declareWhatTheOrderListReads(): void
+    public function test_the_app_finds_a_product_by_the_word_that_is_typed(): void
     {
+        $address = $this->serveTheWorldIn($this->keepTheWorldOfTheApp());
+
+        $found = $this->askTheServedWorld($address . '/api/v1/products/suggestion-product?guest_id=1&name=Paracetamol&limit=10&offset=1', $this->signedInAt($address));
+
+        $this->assertSame(200, $found['status'], json_encode($found['body']));
+        $this->assertStringContainsString('Paracetamol AE', json_encode($found['body']));
+    }
+
+    /** What the installation has, and the shared cart world does not need: the list of a customer's orders and the page of one read it. */
+    private function declareWhatTheOrderPagesRead(): void
+    {
+        Schema::create('order_delivery_verifications', static function (Blueprint $table): void {
+            $table->id();
+            $table->foreignId('order_id');
+            $table->text('image');
+            $table->timestamps();
+        });
+        if (!Schema::hasTable('order_edit_histories')) {
+            (require base_path('database/migrations/2026_01_11_211839_create_order_edit_histories_table.php'))->up();
+        }
         Schema::table('reviews', static fn (Blueprint $table) => $table->unsignedBigInteger('order_id')->nullable());
         Schema::table('products', static function (Blueprint $table): void {
             $table->text('colors')->nullable();
