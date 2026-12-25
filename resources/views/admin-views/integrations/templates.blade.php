@@ -98,7 +98,7 @@
                         <div>
                             @if ($template['enabled'])
                                 <span class="badge bg-success">
-                                    {{ translate('Enabled') }}
+                                    {{ translate('enabled') }}
                                 </span>
                             @else
                                 <span class="badge bg-secondary">
@@ -250,7 +250,7 @@
         class="form-control"
     >
         <option value="">
-            {{ translate('Any_Status') }}
+            {{ translate('any_status') }}
         </option>
 
         @foreach ($orderStatuses as $statusKey => $statusLabel)

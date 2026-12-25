@@ -170,7 +170,7 @@
                             <td>{{ translate('Free_Delivery') }}</td>
                             <td>
                                 <div class="d-flex gap-10 justify-content-center">
-                                    <a class="btn btn-outline-success square-btn btn-sm" target="_blank" title="{{ translate('Transactions') }}" href="#">
+                                    <a class="btn btn-outline-success square-btn btn-sm" target="_blank" title="{{ translate('transactions') }}" href="#">
                                         <i class="tio-download-to"></i>
                                     </a>
                                 </div>
@@ -185,7 +185,7 @@
                             <td>{{ translate('Free_Delivery') }}</td>
                             <td>
                                 <div class="d-flex gap-10 justify-content-center">
-                                    <a class="btn btn-outline-success square-btn btn-sm" target="_blank" title="{{ translate('Transactions') }}" href="#">
+                                    <a class="btn btn-outline-success square-btn btn-sm" target="_blank" title="{{ translate('transactions') }}" href="#">
                                         <i class="tio-download-to"></i>
                                     </a>
                                 </div>
@@ -200,7 +200,7 @@
                             <td>{{ translate('Free_Delivery') }}</td>
                             <td>
                                 <div class="d-flex gap-10 justify-content-center">
-                                    <a class="btn btn-outline-success square-btn btn-sm" target="_blank" title="{{ translate('Transactions') }}" href="#">
+                                    <a class="btn btn-outline-success square-btn btn-sm" target="_blank" title="{{ translate('transactions') }}" href="#">
                                         <i class="tio-download-to"></i>
                                     </a>
                                 </div>
@@ -215,7 +215,7 @@
                             <td>{{ translate('Free_Delivery') }}</td>
                             <td>
                                 <div class="d-flex gap-10 justify-content-center">
-                                    <a class="btn btn-outline-success square-btn btn-sm" target="_blank" title="{{ translate('Transactions') }}" href="#">
+                                    <a class="btn btn-outline-success square-btn btn-sm" target="_blank" title="{{ translate('transactions') }}" href="#">
                                         <i class="tio-download-to"></i>
                                     </a>
                                 </div>
@@ -230,7 +230,7 @@
                             <td>{{ translate('Free_Delivery') }}</td>
                             <td>
                                 <div class="d-flex gap-10 justify-content-center">
-                                    <a class="btn btn-outline-success square-btn btn-sm" target="_blank" title="{{ translate('Transactions') }}" href="#">
+                                    <a class="btn btn-outline-success square-btn btn-sm" target="_blank" title="{{ translate('transactions') }}" href="#">
                                         <i class="tio-download-to"></i>
                                     </a>
                                 </div>

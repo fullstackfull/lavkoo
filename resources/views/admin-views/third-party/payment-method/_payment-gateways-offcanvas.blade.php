@@ -520,7 +520,7 @@
                                     )
 
                                         <span class="badge bg-success">
-                                            {{ translate('Generated') }}
+                                            {{ translate('generated') }}
                                         </span>
 
                                     @else

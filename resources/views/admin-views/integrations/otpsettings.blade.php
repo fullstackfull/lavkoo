@@ -114,7 +114,7 @@
                 <div class="form-group mb-4">
 
                     <label class="form-label">
-                        {{ translate('Base_URL') }}
+                        {{ translate('base_url') }}
                     </label>
 
                     <input
@@ -138,7 +138,7 @@
                 <div class="form-group mb-4">
 
                     <label class="form-label">
-                        {{ translate('API_Secret') }}
+                        {{ translate('api_secret') }}
                     </label>
 
                     <input
@@ -523,7 +523,7 @@
             <div class="form-group mb-3">
 
                 <label class="form-label">
-                    {{ translate('Phone_Number') }}
+                    {{ translate('phone_Number') }}
                 </label>
 
                 <input

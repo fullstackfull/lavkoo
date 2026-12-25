@@ -62,7 +62,7 @@
                     <div class="col-md-8">
 
                         <label class="form-label">
-                            {{ translate('Phone_Number') }}
+                            {{ translate('phone_Number') }}
                         </label>
 
                         <input
@@ -133,13 +133,13 @@
                     <div class="mb-4">
 
                         <div>
-                            <strong>{{ translate('Phone:') }}</strong>
+                            <strong>{{ translate('Phone') }}:</strong>
                             {{ $eligibility['phone'] }}
                         </div>
 
                         @if (!empty($eligibility['contact']['name']))
                             <div>
-                                <strong>{{ translate('Customer:') }}</strong>
+                                <strong>{{ translate('Customer') }}:</strong>
                                 {{ $eligibility['contact']['name'] }}
                             </div>
                         @endif

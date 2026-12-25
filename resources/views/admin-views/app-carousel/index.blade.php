@@ -178,7 +178,7 @@
                                         class="btn btn-outline-danger btn-sm w-100"
                                         onclick="return confirm('Delete this image?')"
                                     >
-                                        {{ translate('Delete_Image') }}
+                                        {{ translate('delete_image') }}
                                     </button>
 
                                 </div>

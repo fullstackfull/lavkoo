@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('Integrations'))
+@section('title', translate('integrations'))
 
 @section('content')
 
@@ -8,7 +8,7 @@
 
     <div class="mb-4">
         <h1 class="page-header-title">
-            {{ translate('Integrations') }}
+            {{ translate('integrations') }}
         </h1>
 
         <p class="text-muted">
@@ -73,7 +73,7 @@
                         href="{{ route('admin.integrations.cart-marketing.index') }}"
                         class="btn btn-outline-primary"
                     >
-                        {{ translate('Cart_Marketing') }}
+                        {{ translate('cart_marketing') }}
                     </a>
 
                 </div>
@@ -149,7 +149,7 @@
                 <div class="form-group mb-4">
 
                     <label class="form-label">
-                        {{ translate('Base_URL') }}
+                        {{ translate('base_url') }}
                     </label>
 
                     <input
