@@ -12838,4 +12838,5 @@ return [
 	'highest' => 'Highest',
 	'no_shipping_address_found' => 'No shipping address found',
 	'hours_left_to_process_this_order' => 'Hours left to process this order',
+	'for_cards_with_more_than_one_picture' => 'For cards with more than one picture',
 ];

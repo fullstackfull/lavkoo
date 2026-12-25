@@ -34,7 +34,7 @@ function valuesOf(key, field) {
         case 'boolean': return [field.default ? '0' : '1'];
         case 'number': return [...new Set([field.min, field.max, field.default === null ? Math.round((field.min + field.max) / 2) : null].filter((value) => value !== null && value !== undefined && value !== field.default))];
         case 'color': return ['#A32638'];
-        case 'text': case 'textarea': return [WORDS];
+        case 'text': case 'textarea': return [key === 'cutoff' ? '23:30' : WORDS];
         case 'richtext': return ['<h3>Probe words 7</h3><script>window.__probe=1</script><p onclick="window.__probe=1">Text</p>'];
         case 'image': return [PICTURE];
         case 'video': return ['/public/assets/lavkoo/placeholders/probe.mp4'];
@@ -174,7 +174,8 @@ const watchMotion = () => {
                     : [...new Set([...new Set([...Object.keys(before), ...Object.keys(after)])].filter((name) => before[name] !== after[name] && !noise.has(name)).map((name) => (motion ? name : name.split(' ')[0])))];
                 found.push({ key: one.key, value: one.value, changes: kinds.sort() });
             });
-            if (answer.status() !== 200 || !at(0)) broken.push(`status ${answer.status()}${at(0) ? '' : ', nothing drawn'}`);
+            const drawn = seen.some(Boolean);
+            if (answer.status() !== 200 || !drawn) broken.push(`status ${answer.status()}${drawn ? '' : ', nothing drawn'}`);
         }
         const probed = await shop.evaluate(() => window.__probe === 1).catch(() => false);
         await shop.close();

@@ -19,7 +19,7 @@ return [
                         // badge where the platform owns the store, its rating and
                         // range, and a way in. logos: a bare discovery strip.
                         'options' => ['cards', 'storefront', 'rail', 'compact', 'logos']],
-        'limit'     => ['type' => 'number', 'label' => 'max_items', 'default' => 8, 'min' => 1, 'max' => 24],
+        'limit'     => ['type' => 'number', 'label' => 'max_items', 'default' => 8, 'min' => 1, 'max' => 24, 'depends_on' => ['shop_ids' => ['']]],
         'columns'   => ['type' => 'number', 'label' => 'columns', 'default' => 4, 'min' => 1, 'max' => 8, 'responsive' => true],
         'stats'     => ['type' => 'boolean','label' => 'show_rating_and_product_count', 'default' => true],
         'view_all'  => ['type' => 'boolean','label' => 'view_all_button', 'default' => true],

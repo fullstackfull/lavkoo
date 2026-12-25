@@ -345,6 +345,23 @@ class ThemeStudioTest extends TestCase
         $this->assertNull(ThemeSection::query()->find($copy->id));
     }
 
+    /** The table of cards holds no cascade in an installation older than the migrations, so a section takes its own cards with it and finds them again. */
+    public function test_a_deleted_section_takes_its_cards_with_it_and_comes_back_with_them(): void
+    {
+        $faq = ThemeSection::query()->create(['theme_version_id' => $this->drafts['SA']->id, 'page' => 'home', 'type' => 'faq', 'sort_order' => 2, 'settings' => []]);
+        $card = ThemeBlock::query()->create(['theme_section_id' => $faq->id, 'type' => 'qa', 'sort_order' => 1, 'settings' => ['question' => 'When?']]);
+
+        $this->postJson('/admin/theme/builder/section/delete', ['section_id' => $faq->id])->assertOk();
+        $this->assertNull(ThemeBlock::query()->find($card->id));
+
+        // What an older deletion left behind is no reason to refuse the undo.
+        ThemeBlock::query()->insert(['id' => $card->id, 'theme_section_id' => $faq->id, 'type' => 'qa', 'sort_order' => 9]);
+        $this->goBackOrForth('undo', 'SA')->assertOk()->assertJsonPath('sections_changed', true);
+
+        $this->assertNotNull(ThemeSection::query()->find($faq->id));
+        $this->assertSame([1, ['question' => 'When?']], [$card->fresh()->sort_order, $card->fresh()->settings]);
+    }
+
     /** There is one theme in a market, so a design brought to it from another market or from a file is a draft of that theme and never a second one. */
     public function test_a_design_brought_to_a_market_becomes_a_draft_of_the_theme_it_has(): void
     {

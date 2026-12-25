@@ -27,7 +27,7 @@ return [
         'limit'       => ['type' => 'number', 'label' => 'max_products', 'default' => 10, 'min' => 1, 'max' => 24],
         'columns'     => ['type' => 'number', 'label' => 'columns', 'default' => 5, 'min' => 1, 'max' => 8, 'responsive' => true],
         'autoplay'    => ['type' => 'boolean','label' => 'autoplay', 'default' => false],
-        'interval'    => ['type' => 'number', 'label' => 'interval_ms', 'default' => 4000, 'min' => 2000, 'max' => 15000, 'step' => 500],
+        'interval'    => ['type' => 'number', 'label' => 'interval_ms', 'default' => 4000, 'min' => 2000, 'max' => 15000, 'step' => 500, 'depends_on' => ['autoplay' => [true]]],
         'arrows'      => ['type' => 'boolean','label' => 'navigation_arrows', 'default' => true],
         'pagination'  => ['type' => 'boolean','label' => 'pagination_dots', 'default' => false],
         'view_all'    => ['type' => 'boolean','label' => 'view_all_button', 'default' => true],

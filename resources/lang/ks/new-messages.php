@@ -3991,4 +3991,5 @@ return [
 	'text_format' => 'تنسيق النص',
 	'chart' => 'رسم بياني',
 	'highest' => 'الأعلى',
+	'for_cards_with_more_than_one_picture' => 'للبطاقات التي فيها أكثر من صورة',
 ];

@@ -7,6 +7,7 @@ return [
     'app' => ['version' => 1, 'engine' => 1],
     'preview' => 'split', 'label' => 'get_the_app', 'pages' => ['home', 'footer'],
     'hint' => 'app_store_buttons_and_a_qr_code_that_opens_the_app_or_the_store',
+    'without' => ['motion_stagger'],
     'schema' => [
         'eyebrow'   => ['type' => 'text',    'label' => 'eyebrow', 'default' => ''],
         'title'     => ['type' => 'text',    'label' => 'title', 'default' => ''],

@@ -13,7 +13,7 @@ return [
                            'resource' => 'category', 'multiple' => true],
         'style'   => ['type' => 'select', 'label' => 'display_style', 'default' => 'circles',
                       'options' => ['circles', 'cards', 'tiles', 'chips']],
-        'limit'   => ['type' => 'number', 'label' => 'max_items', 'default' => 12, 'min' => 1, 'max' => 24],
+        'limit'   => ['type' => 'number', 'label' => 'max_items', 'default' => 12, 'min' => 1, 'max' => 24, 'depends_on' => ['category_ids' => ['']]],
         'columns' => ['type' => 'number', 'label' => 'columns', 'default' => 6, 'min' => 1, 'max' => 8, 'responsive' => true],
     ],
 ];

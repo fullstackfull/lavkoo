@@ -1712,4 +1712,5 @@ return [
 	'text_format' => 'Text format',
 	'chart' => 'Chart',
 	'highest' => 'Highest',
+	'for_cards_with_more_than_one_picture' => 'For cards with more than one picture',
 ];

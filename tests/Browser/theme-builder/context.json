@@ -50,5 +50,17 @@
     "settings": {
       "cutoff": "23:59"
     }
+  },
+  "testimonials.min_rating": {
+    "settings": {
+      "limit": 12
+    }
+  },
+  "product_tabs.tab.collection_id": {
+    "cards": {
+      "tab": {
+        "source": "collection"
+      }
+    }
   }
 }

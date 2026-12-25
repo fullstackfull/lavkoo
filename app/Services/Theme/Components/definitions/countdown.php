@@ -7,6 +7,7 @@ return [
     'app' => ['version' => 1, 'engine' => 2],
     'preview' => 'countdown', 'label' => 'countdown', 'pages' => ['home'], 'hint' => 'counts_down_to_a_moment_you_choose',
     'needs' => ['settings' => ['ends_on'], 'until' => 'ends_on'],
+    'without' => ['motion_stagger'],
     'schema' => [
         ...SharedFields::HEADING,
         'ends_on' => ['type' => 'datetime', 'label' => 'ends_on', 'default' => null, 'hint' => 'in_the_time_of_the_shop'],

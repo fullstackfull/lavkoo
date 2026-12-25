@@ -86,7 +86,7 @@ foreach (range(2, 7) as $number) {
     $put('coupons', ['code' => "TESTONLY{$number}"], ['title' => "Test coupon {$number}", 'discount' => $number * 2] + array_diff_key($coupon, ['id' => 0, 'code' => 0]));
 }
 foreach ($products as $position => $product) {
-    foreach ([1, 3, 4, 5] as $rating) {
+    foreach ($position < 3 ? [1, 3, 5] : [1, 3, 4] as $rating) {
         $put('reviews', ['product_id' => $product, 'customer_id' => $customer, 'comment' => "A test review of {$rating}, written for a test shop, number {$position}"], ['status' => 1, 'rating' => $rating, 'added_by' => 'customer']);
     }
 }
@@ -101,4 +101,6 @@ foreach (range(2, 9) as $number) {
     $row = (array) DB::table('products')->find($products[$number % count($products)]);
     $put('products', ['code' => "V{$number}" . $row['code']], ['added_by' => 'seller', 'user_id' => $owner, 'slug' => "{$row['slug']}-of-vendor-{$number}"] + array_diff_key($row, ['id' => 0, 'code' => 0]));
 }
+// What is made here is sold in the market the test shop opens in, as every product a merchant adds is.
+DB::table('products')->whereNull('storefront_country')->update(['storefront_country' => 'SA']);
 echo 'ready: ' . DB::getDatabaseName() . PHP_EOL;

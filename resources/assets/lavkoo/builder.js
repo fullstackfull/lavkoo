@@ -839,6 +839,7 @@
         }
         function writeIds(list) {
             hidden.value = list.join(',');
+            hidden.dispatchEvent(new Event('change', {bubbles: true}));
             scheduleAutosave();
         }
 
@@ -1201,7 +1202,7 @@
         if (!host.dataset.dependencyBound) {
             host.dataset.dependencyBound = '1';
             host.addEventListener('change', function () { applyDependencies(host); });
-            host.addEventListener('tb:picture', function () { showFocalPictures(host, host.focalSchema || {}); });
+            host.addEventListener('tb:picture', function () { showFocalPictures(host, host.focalSchema || {}); applyDependencies(host); });
         }
     }
 
@@ -1209,7 +1210,8 @@
     function valueOf(host, key) {
         var element = host.querySelector('[data-key="' + key + '"]');
         if (element) return element.type === 'checkbox' ? element.checked : element.value;
-        return (state.blockId ? state.blockSettings : state.settings)[key];
+        var held = (state.blockId ? state.blockSettings : state.settings)[key];
+        return held === null || held === undefined ? '' : held;
     }
 
     /** Says that a setting is this section's own and not what the component starts with, and takes it back to that. */

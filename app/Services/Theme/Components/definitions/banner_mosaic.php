@@ -19,7 +19,7 @@ return [
         'display'     => ['type' => 'select', 'label' => 'display_mode', 'default' => 'grid',
                           'options' => ['grid', 'swipe']],
         // How long each frame of a multi-image tile holds before crossfading.
-        'rotate_ms'   => ['type' => 'number', 'label' => 'image_rotate_interval_ms', 'default' => 4000, 'min' => 1500, 'max' => 15000, 'step' => 500],
+        'rotate_ms'   => ['type' => 'number', 'label' => 'image_rotate_interval_ms', 'default' => 4000, 'min' => 1500, 'max' => 15000, 'step' => 500, 'hint' => 'for_cards_with_more_than_one_picture'],
         ...SharedFields::PICTURES_OF_A_SECTION,
     ],
 ];

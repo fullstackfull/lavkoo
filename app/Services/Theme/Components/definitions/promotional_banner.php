@@ -16,7 +16,7 @@ return [
         'overlay'  => ['type' => 'boolean', 'label' => 'show_text_overlay', 'default' => true],
         'height'    => ['type' => 'number', 'label' => 'swipe_row_height', 'default' => 240, 'min' => 120, 'max' => 900, 'step' => 10,
                         'depends_on' => ['style' => ['swipe']]],
-        'rotate_ms' => ['type' => 'number', 'label' => 'image_rotate_interval_ms', 'default' => 4000, 'min' => 1500, 'max' => 15000, 'step' => 500],
+        'rotate_ms' => ['type' => 'number', 'label' => 'image_rotate_interval_ms', 'default' => 4000, 'min' => 1500, 'max' => 15000, 'step' => 500, 'hint' => 'for_cards_with_more_than_one_picture'],
         ...SharedFields::PICTURES_OF_A_SECTION,
     ],
 ];

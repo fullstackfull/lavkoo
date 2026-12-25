@@ -10,6 +10,7 @@ return [
     'order' => 90, 'category' => 'hero', 'performance' => 'medium', 'accessibility' => ['text_on_picture', 'moves_by_itself'],
     'app' => ['version' => 1, 'engine' => 1],
     'preview' => 'hero', 'label' => 'banners_from_dashboard', 'pages' => ['home'], 'hint' => 'shows_banners_you_created_in_promotion_banners',
+    'without' => ['motion_stagger'],
     'schema' => [
         'banner_type' => ['type' => 'select', 'label' => 'banner_type', 'default' => 'Main Banner',
                           'options' => SectionRegistry::STORE_BANNER_TYPES],

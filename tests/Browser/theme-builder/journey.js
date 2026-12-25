@@ -74,8 +74,8 @@ async function set(key, field) {
     else if (field.type === 'focal') { await box.locator('.tb-focal__dot').focus(); for (let times = 0; times < 6; times++) await page.keyboard.press('ArrowDown'); }
     else if (field.type === 'banner') { const own = await input.locator('option').nth(1).getAttribute('value').catch(() => null); if (own === null) return undefined; await input.selectOption(own); }
     else if (field.type === 'link') {
-        await box.locator('.tb-link > select').selectOption('url');
-        await box.locator('.tb-link > input[type="text"]').fill('/brands');
+        await box.locator('.tb-link > select').first().selectOption('url');
+        await box.locator('.tb-link > input[type="text"]').first().fill('/brands');
         await page.waitForFunction((name) => document.querySelector(`#tb-inspector [data-key="${name}"]`).value !== '', key, { timeout: 15000 });
     } else if (field.type === 'resource') {
         await box.locator('.tb-picker input[type="search"]').click();
@@ -139,7 +139,8 @@ async function live(section) {
         await page.waitForFunction((many) => document.querySelectorAll('#tb-structure .tb-item').length > many, before.length, { timeout: 30000 });
         await settled();
         id = (await rows()).find((one) => !before.includes(one));
-        await page.waitForFunction(([one, field]) => String(window.themeBuilder.section()) === one && document.querySelector(`#tb-inspector [data-field="${field}"]`), [id, section.offered.find((key) => (section.own[key] || plan.common[key]).group === 'content') || section.offered[0]], { timeout: 30000 });
+        await page.waitForFunction((one) => String(window.themeBuilder.section()) === one && document.querySelector('#tb-inspector [data-key], #tb-inspector [data-adds], #tb-inspector .tb-hint'), id, { timeout: 30000 });
+        await settled();
         return true;
     });
     if (!id) return steps;

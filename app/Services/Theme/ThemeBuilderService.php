@@ -349,6 +349,7 @@ class ThemeBuilderService
             $page = $section->page;
             $order = $section->sort_order;
 
+            ThemeBlock::where('theme_section_id', $section->id)->delete();
             $section->delete();
 
             ThemeSection::where('theme_version_id', $versionId)
