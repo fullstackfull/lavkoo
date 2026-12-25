@@ -1662,12 +1662,12 @@ merged, so its lines stand in the merged part above and on this list no longer.
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-780 lines in 2 pull requests.
+783 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 264 | 708 | fix(theme): every control of the shop and the studio has a name, and a schedule outlives an unread theme |
+| 264 | 711 | fix(theme): a market keeps the colours it chose, and undo takes back what was done and no more |
 
 ## PR 220
 
@@ -1955,6 +1955,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `that_is_not_a_market_this_platform_serves` | هذه السوق ليست من أسواق المنصة |
 | `resources/lang/ae/new-messages.php` | `that_version_belongs_to_no_theme` | هذه النسخة لا تتبع أي ثيم |
 | `resources/lang/ae/new-messages.php` | `that_theme_already_belongs_to_that_market` | هذا الثيم يتبع تلك السوق بالفعل |
+| `resources/lang/ae/new-messages.php` | `the_colours_sizes_and_widths_of_this_version_are_chosen_in_theme_studio` | ألوان هذه النسخة وأحجامها وعروضها يحددها استوديو الثيم |
 | `resources/lang/ks/new-messages.php` | `reduce_motion` | تقليل الحركة |
 | `resources/lang/ks/new-messages.php` | `main_menu` | القائمة الرئيسية |
 | `resources/lang/ks/new-messages.php` | `look_and_motion` | المظهر والحركة |
@@ -2184,6 +2185,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `that_is_not_a_market_this_platform_serves` | هذه السوق ليست من أسواق المنصة |
 | `resources/lang/ks/new-messages.php` | `that_version_belongs_to_no_theme` | هذه النسخة لا تتبع أي ثيم |
 | `resources/lang/ks/new-messages.php` | `that_theme_already_belongs_to_that_market` | هذا الثيم يتبع تلك السوق بالفعل |
+| `resources/lang/ks/new-messages.php` | `the_colours_sizes_and_widths_of_this_version_are_chosen_in_theme_studio` | ألوان هذه النسخة وأحجامها وعروضها يحددها استوديو الثيم |
 | `resources/lang/sa/new-messages.php` | `reduce_motion` | تقليل الحركة |
 | `resources/lang/sa/new-messages.php` | `main_menu` | القائمة الرئيسية |
 | `resources/lang/sa/new-messages.php` | `look_and_motion` | المظهر والحركة |
@@ -2458,6 +2460,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `that_is_not_a_market_this_platform_serves` | هذه السوق ليست من أسواق المنصة |
 | `resources/lang/sa/new-messages.php` | `that_version_belongs_to_no_theme` | هذه النسخة لا تتبع أي ثيم |
 | `resources/lang/sa/new-messages.php` | `that_theme_already_belongs_to_that_market` | هذا الثيم يتبع تلك السوق بالفعل |
+| `resources/lang/sa/new-messages.php` | `the_colours_sizes_and_widths_of_this_version_are_chosen_in_theme_studio` | ألوان هذه النسخة وأحجامها وعروضها يحددها استوديو الثيم |
 
 ## The Flutter apps
 
