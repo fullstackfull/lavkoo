@@ -638,10 +638,10 @@ employee owns -- generating it rewrites every market's file and downloading it h
 them. Generating one file per storefront, for the markets an employee holds, is the storefront lane's to build.
 
 A product out of the employee's countries is answered like a product that does not exist (a 404), for an id of the path, of the request and of a list, so that belonging to a
-country is not something an employee can find out by asking. The rules of the 129 routes (the figure was 87 and the table 102 rows:
+country is not something an employee can find out by asking. The rules of the 133 routes (the figure was 87 and the table 102 rows:
 G-10's fifteen theme-library actions were added to the registry and to the table and the sentence was not changed, F-15's two
 remaining screens add eleven more, and a:234 adds the five of the featured deals, the six of the shops' clearance sales, the two of their order and the
-three of the priority screens):
+three of the priority screens; the theme studio adds four, each judged by the version it names):
 
 <!-- slice-4-rules-start -->
 | Route | Action | Rule | Permission |
@@ -739,6 +739,10 @@ three of the priority screens):
 | `POST admin/theme/builder/media/upload` | `ThemeBuilderController::uploadMedia` | `theme_version.input:version_id` | module:themes_and_addons |
 | `POST admin/theme/builder/media/delete` | `ThemeBuilderController::deleteMedia` | `theme_asset.input:id` | module:themes_and_addons |
 | `GET admin/theme/builder/media/library` | `ThemeBuilderController::mediaLibrary` | `theme_version.input:version_id` | module:themes_and_addons |
+| `POST admin/theme/studio/look` | `ThemeStudioController::saveLook` | `theme_version.input:version_id` | module:themes_and_addons |
+| `POST admin/theme/studio/undo` | `ThemeStudioController::undo` | `theme_version.input:version_id` | module:themes_and_addons |
+| `POST admin/theme/studio/redo` | `ThemeStudioController::redo` | `theme_version.input:version_id` | module:themes_and_addons |
+| `POST admin/theme/studio/sections/copy` | `ThemeStudioController::copySections` | `theme_version.input:version_id` | module:themes_and_addons |
 | `GET admin/theme` | `ThemeManagementController::index` | `none` | module:themes_and_addons |
 | `POST admin/theme/store` | `ThemeManagementController::store` | `none` | module:themes_and_addons |
 | `POST admin/theme/delete` | `ThemeManagementController::delete` | `theme.input:id` | module:themes_and_addons |

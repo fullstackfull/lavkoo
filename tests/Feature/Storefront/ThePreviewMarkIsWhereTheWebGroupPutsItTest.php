@@ -11,6 +11,7 @@ use App\Http\Middleware\MaintenanceModeMiddleware;
 use App\Http\Middleware\MonitorRequest;
 use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\NoIndexUnlaunchedStorefront;
+use App\Http\Middleware\PreviewThemeInLanguage;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Http\Middleware\RedirectStoppedStorefront;
@@ -164,6 +165,8 @@ class ThePreviewMarkIsWhereTheWebGroupPutsItTest extends TestCase
                 RedirectStoppedStorefront::class,
                 ApplySeoRedirects::class,
                 NoIndexThemePreview::class,
+                // It changes the language of a previewed draft and answers nothing itself, so what it passes on is still marked.
+                PreviewThemeInLanguage::class,
                 NoIndexUnlaunchedStorefront::class,
                 RecordHttpTelemetry::class,
                 MonitorRequest::class,

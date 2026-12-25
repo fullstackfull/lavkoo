@@ -145,7 +145,7 @@ class StaffScopeDocTest extends TestCase
         $this->assertStringContainsString('The rules of the 45 routes', $this->doc);
         // 52 since D2-09 put the three actions of an order paid later beside them.
         $this->assertStringContainsString('The rules of the 52 routes', $this->doc);
-        $this->assertStringContainsString('The rules of the 129 routes', $this->doc);
+        $this->assertStringContainsString('The rules of the 133 routes', $this->doc);
         // 64 since the gateway routing rules came inside the regime (D2-06): the four stock screens' 17 actions, plus the reviews, the
         // returns, the fulfilments, the commission rules, the scorecard, the settlements and the brand registry that it settles by a
         // refusal, the payouts screen's six, and the routing screen's four.
@@ -166,7 +166,8 @@ class StaffScopeDocTest extends TestCase
         // fifteen actions here before them -- the library, the versions, the assets and the version export, each judged by the market of
         // the theme it names rather than by the employee's list. 118 since a:234 put the featured deals' five actions beside the flash
         // deals', whose table they share, and 129 with the shops' clearance sales, their order and the box that orders the deals' products.
-        $this->assertSame(129, array_sum(array_map(static fn (string $controller): int => count(StaffPromotionRoutes::rulesOf($controller)), StaffPromotionRoutes::controllers())));
+        // 133 with the theme studio's four: the look of a version, the step back, the step forward and the copy to another market.
+        $this->assertSame(133, array_sum(array_map(static fn (string $controller): int => count(StaffPromotionRoutes::rulesOf($controller)), StaffPromotionRoutes::controllers())));
         $this->assertSame(52, array_sum(array_map(static fn (string $controller): int => count(StaffOrderRoutes::rulesOf($controller)), StaffOrderRoutes::orderScreenControllers())));
     }
 
