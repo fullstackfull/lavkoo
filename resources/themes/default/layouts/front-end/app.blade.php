@@ -13,6 +13,8 @@
     <meta name="yandex-verification" content="{{getWebConfig('yandex_webmaster_code')}}">
 
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    {{-- The pictures of the first screen are asked for with the style sheets, not after everything that stands before them in the page has been read. --}}
+    @stack('first_pictures')
     <link rel="apple-touch-icon" sizes="180x180" href="{{ $web_config['fav_icon']['path'] ?? '' }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ $web_config['fav_icon']['path'] ?? '' }}">
 

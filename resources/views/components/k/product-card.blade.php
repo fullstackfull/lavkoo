@@ -136,6 +136,11 @@
                     </div>
                 @endif
 
+                @if ($aboveTheFold)
+                    @push('first_pictures')
+                        <link rel="preload" as="image" fetchpriority="high" href="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}">
+                    @endpush
+                @endif
                 <div class="d-flex pb-0">
                     <a href="{{ route('product', $product->slug) }}" class="{{ $preset['imageLink'] }}"@if (!$preset['showAlt']) aria-label="{{ $product['name'] }}"@endif>
                         <img alt="{{ $preset['showAlt'] ? $product['name'] : '' }}"

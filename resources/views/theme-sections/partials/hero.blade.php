@@ -23,9 +23,9 @@
                 <div class="ml-hero__slide {{ $loop->first ? 'is-active' : '' }}" style="height:var(--tb-h,{{ $height }}px)">
                     <div class="ml-hero__media {{ $frames !== [] ? 'is-frames' : '' }}" @if ($frames !== []) data-rotate="{{ $frameTime }}" @endif>
                         @if ($frames === [])
-                            @include('theme-sections.partials.picture', ['card' => $slide, 'section' => $settings, 'loading' => $loop->first ? 'eager' : 'lazy'])
+                            @include('theme-sections.partials.picture', ['card' => $slide, 'section' => $settings, 'loading' => $loop->first ? 'eager' : 'lazy', 'opensThePage' => $loop->first && ($index ?? null) === 0])
                         @else
-                            <span class="ml-frame is-on">@include('theme-sections.partials.picture', ['card' => $slide, 'section' => $settings, 'loading' => $loop->first ? 'eager' : 'lazy'])</span>
+                            <span class="ml-frame is-on">@include('theme-sections.partials.picture', ['card' => $slide, 'section' => $settings, 'loading' => $loop->first ? 'eager' : 'lazy', 'opensThePage' => $loop->first && ($index ?? null) === 0])</span>
                             @foreach ($frames as $frame)
                                 <span class="ml-frame">@include('theme-sections.partials.picture', ['card' => ['image' => $frame, 'image_mobile' => null, 'image_dark' => null] + $slide, 'section' => $settings])</span>
                             @endforeach
