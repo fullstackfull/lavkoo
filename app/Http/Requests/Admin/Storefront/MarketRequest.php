@@ -34,7 +34,7 @@ class MarketRequest extends FormRequest
             'country' => strtoupper(trim((string) $this->input('country'))) ?: null,
             'path' => strtolower(trim((string) $this->input('path'))) ?: null,
             'currency' => strtoupper(trim((string) $this->input('currency'))) ?: null,
-            'mobile_beginnings' => preg_split('/[\s,،]+/u', (string) $this->input('mobile_beginnings'), flags: PREG_SPLIT_NO_EMPTY),
+            'mobile_beginnings' => preg_split('/[\s,\x{060C}]+/u', (string) $this->input('mobile_beginnings'), flags: PREG_SPLIT_NO_EMPTY),
         ]);
     }
 

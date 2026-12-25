@@ -1655,18 +1655,19 @@ The tool reads `resources/lang` and no other file. These texts stand in code, an
 
 ## Open pull requests
 
-Generated on 2026-12-25 by `docs/gcc/tools/list_arabic_strings.py <checkout of lavkoo> --no-fetch --head 264=<the head of this branch>` against `main` at `d35f843a`. Pull request 263
+Generated on 2026-12-25 by `docs/gcc/tools/list_arabic_strings.py <checkout of lavkoo> --no-fetch --head 265=<the head of claude/dynamic-markets>` against `main` at `d35f843a`. The number 265 stands for that branch until it has one of its own. Pull request 263
 merged, so its lines stand in the merged part above and on this list no longer.
 
 **This heading overstates one thing: pull request 220 is CLOSED, not merged** (`state=closed`, `merged=false`, head `gcc/r15-bnpl-platform-core`). The tool reads
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-72 lines in 1 pull request.
+537 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
+| 265 | 465 | Set a market up from the panel, step by step, before it sells |
 
 ## PR 220
 
@@ -1744,6 +1745,486 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `what_this_publish_is_for` | ما يشمله هذا النشر |
 | `resources/lang/sa/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
 | `resources/lang/sa/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
+
+## PR 265
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `a_country_that_has_a_shop_already_gets_a_second_one_with_the_currency_the_telephone_and_the_addresses_of_the_first` | الدولة التي لها متجر بالفعل يُنشأ لها متجر ثانٍ بعملة المتجر الأول وقاعدة هواتفه وعناوينه |
+| `resources/lang/ae/new-messages.php` | `a_market_is_added_here_as_a_draft_and_sells_only_when_everything_it_needs_is_on_record_and_a_person_activates_it` | يُضاف السوق هنا كمسودة، ولا يبيع إلا بعد تسجيل كل ما يحتاجه وتفعيله من شخص مخوّل |
+| `resources/lang/ae/new-messages.php` | `a_mobile_number_begins_with` | بدايات أرقام الجوال |
+| `resources/lang/ae/new-messages.php` | `a_product_belongs_to_one_market_and_is_sold_in_another_through_a_copy_with_a_price_in_its_currency_and_a_stock_of_its_own` | كل منتج يخص سوقًا واحدًا، ولبيعه في سوق آخر تُنشأ له نسخة بسعر بعملة ذلك السوق ومخزون مستقل |
+| `resources/lang/ae/new-messages.php` | `a_retired_market_cannot_be_reached_or_opened_and_its_orders_balances_and_invoices_stay_as_they_are` | السوق الموقوف نهائيًا لا يمكن الوصول إليه ولا فتحه، وتبقى طلباته وأرصدته وفواتيره كما هي |
+| `resources/lang/ae/new-messages.php` | `a_second_shop` | متجر ثانٍ |
+| `resources/lang/ae/new-messages.php` | `a_shipping_method_is_confirmed_for_it` | طريقة شحن مؤكدة لهذا السوق |
+| `resources/lang/ae/new-messages.php` | `a_way_to_pay_is_confirmed_for_its_country` | وسيلة دفع مؤكدة لهذه الدولة |
+| `resources/lang/ae/new-messages.php` | `add_a_market` | إضافة سوق |
+| `resources/lang/ae/new-messages.php` | `add_a_product` | إضافة منتج |
+| `resources/lang/ae/new-messages.php` | `add_the_market_as_a_draft` | إضافة السوق كمسودة |
+| `resources/lang/ae/new-messages.php` | `added_to_the_prices` | تُضاف إلى الأسعار |
+| `resources/lang/ae/new-messages.php` | `approve_that_no_tax_is_charged` | اعتماد عدم تحصيل ضريبة |
+| `resources/lang/ae/new-messages.php` | `approve_the_tax_as_it_is` | اعتماد الضريبة كما هي |
+| `resources/lang/ae/new-messages.php` | `as_the_configuration_says` | حسب إعدادات النظام |
+| `resources/lang/ae/new-messages.php` | `as_the_platform_decides` | حسب الإعداد العام للمنصة |
+| `resources/lang/ae/new-messages.php` | `asked_for_only_while_a_review_names_the_exact_texts` | مطلوبة فقط إذا كانت المراجعة تُسجَّل لنصوص محددة بعينها |
+| `resources/lang/ae/new-messages.php` | `code_of_the_market` | رمز السوق |
+| `resources/lang/ae/new-messages.php` | `is_complete` | مكتمل |
+| `resources/lang/ae/new-messages.php` | `confirmation_of_cash_on_delivery` | الدفع عند الاستلام |
+| `resources/lang/ae/new-messages.php` | `confirmation_of_offline_payment` | الدفع بتحويل خارج الموقع |
+| `resources/lang/ae/new-messages.php` | `confirmation_of_shipping` | شركة الشحن |
+| `resources/lang/ae/new-messages.php` | `counted_without_the_first_zero` | دون احتساب الصفر الأول |
+| `resources/lang/ae/new-messages.php` | `currencies` | العملات |
+| `resources/lang/ae/new-messages.php` | `customers_have_a_wallet_and_points_of_this_market_apart_from_every_other` | لكل عميل محفظة ونقاط في هذا السوق مستقلة عن بقية الأسواق |
+| `resources/lang/ae/new-messages.php` | `day_its_invoices_are_numbered_from` | تاريخ بدء ترقيم فواتيرها |
+| `resources/lang/ae/new-messages.php` | `delete_a_market_nothing_names` | حذف سوق لا يرتبط به أي سجل |
+| `resources/lang/ae/new-messages.php` | `dialling_code` | رمز الاتصال الدولي |
+| `resources/lang/ae/new-messages.php` | `digits_after_the_point` | عدد المنازل العشرية |
+| `resources/lang/ae/new-messages.php` | `digits_of_a_mobile_number` | عدد أرقام الجوال |
+| `resources/lang/ae/new-messages.php` | `digits_of_a_postal_code` | عدد أرقام الرمز البريدي |
+| `resources/lang/ae/new-messages.php` | `each_product_carries_its_own_rates` | لكل منتج نسبته الضريبية |
+| `resources/lang/ae/new-messages.php` | `empty_where_the_country_has_no_postal_code` | اتركه فارغًا إذا لم يكن للدولة رمز بريدي |
+| `resources/lang/ae/new-messages.php` | `everything_this_market_needs_is_on_record` | كل ما يحتاجه هذا السوق مسجَّل |
+| `resources/lang/ae/new-messages.php` | `form_of_its_invoice_numbers` | صيغة أرقام فواتيرها |
+| `resources/lang/ae/new-messages.php` | `gateway_accounts_and_what_the_provider_confirmed` | حسابات بوابات الدفع وما أكده مزودوها |
+| `resources/lang/ae/new-messages.php` | `go_to_the_step` | الانتقال إلى الخطوة |
+| `resources/lang/ae/new-messages.php` | `how_the_tax_is_charged` | طريقة احتساب الضريبة |
+| `resources/lang/ae/new-messages.php` | `included_in_the_prices` | مشمولة في الأسعار |
+| `resources/lang/ae/new-messages.php` | `it_begins_as_a_draft_nobody_can_reach_and_nothing_is_sold_there_until_it_is_activated` | يبدأ كمسودة لا يصل إليها أحد، ولا يُباع فيه شيء حتى يُفعَّل |
+| `resources/lang/ae/new-messages.php` | `it_comes_back_in_the_state_it_was_left_in_and_opens_nothing_by_itself` | يعود السوق إلى الحالة التي كان عليها، ولا يُفتح من تلقاء نفسه |
+| `resources/lang/ae/new-messages.php` | `it_has_a_product_that_can_be_sold` | منتج واحد على الأقل جاهز للبيع |
+| `resources/lang/ae/new-messages.php` | `it_has_a_theme_of_its_own` | له قالب خاص به |
+| `resources/lang/ae/new-messages.php` | `it_has_a_warehouse_to_ship_from` | مستودع يُشحن منه |
+| `resources/lang/ae/new-messages.php` | `it_is_refused_when_a_single_order_customer_product_balance_or_any_other_record_names_it` | يُرفض الحذف إذا ارتبط به أي سجل: طلب أو عميل أو منتج أو رصيد أو غير ذلك |
+| `resources/lang/ae/new-messages.php` | `it_is_the_company_of_the_whole_country_and_its_numbers_are_the_ones_its_invoices_carry` | هي شركة الدولة كلها، وأرقامها هي التي تظهر في الفواتير |
+| `resources/lang/ae/new-messages.php` | `its_shoppers_are_shown_the_theme_of_the_platform` | يرى زواره قالب المنصة العام |
+| `resources/lang/ae/new-messages.php` | `its_shoppers_have_a_theme_on_every_surface` | قالب منشور للموقع والتطبيق |
+| `resources/lang/ae/new-messages.php` | `language_it_writes_in_first` | لغته الأساسية |
+| `resources/lang/ae/new-messages.php` | `languages_it_presents` | اللغات المعروضة فيه |
+| `resources/lang/ae/new-messages.php` | `legal_name_of_the_company` | الاسم القانوني للشركة |
+| `resources/lang/ae/new-messages.php` | `letters_its_invoice_numbers_begin_with` | الحروف التي تبدأ بها أرقام فواتيرها |
+| `resources/lang/ae/new-messages.php` | `make_its_warehouse` | إنشاء مستودع السوق |
+| `resources/lang/ae/new-messages.php` | `market_step_company_and_tax` | الشركة والضريبة |
+| `resources/lang/ae/new-messages.php` | `market_step_identity` | هوية السوق |
+| `resources/lang/ae/new-messages.php` | `market_step_language_and_places` | اللغة والتوقيت والهاتف والعناوين |
+| `resources/lang/ae/new-messages.php` | `market_step_money` | العملة |
+| `resources/lang/ae/new-messages.php` | `market_step_payment_and_shipping` | الدفع والشحن |
+| `resources/lang/ae/new-messages.php` | `market_step_review` | المراجعة والجاهزية |
+| `resources/lang/ae/new-messages.php` | `market_step_stock_prices_and_products` | المخزون والأسعار والمنتجات |
+| `resources/lang/ae/new-messages.php` | `market_step_theme` | القالب |
+| `resources/lang/ae/new-messages.php` | `marking_it_ready_and_activating_it_are_done_on_the_page_of_the_storefronts_and_the_apps_follow_the_same_state` | يتم إعلان الجاهزية والتفعيل من صفحة المتاجر، والتطبيقات تتبع الحالة نفسها |
+| `resources/lang/ae/new-messages.php` | `marks_of_the_texts_that_were_read` | بصمات النصوص التي روجعت |
+| `resources/lang/ae/new-messages.php` | `is_missing` | ناقص |
+| `resources/lang/ae/new-messages.php` | `name_in_the_language` | الاسم باللغة |
+| `resources/lang/ae/new-messages.php` | `name_of_the_market` | اسم السوق |
+| `resources/lang/ae/new-messages.php` | `name_of_the_tax` | اسم الضريبة |
+| `resources/lang/ae/new-messages.php` | `next_step` | الخطوة التالية |
+| `resources/lang/ae/new-messages.php` | `no_company_is_registered_there` | لا توجد شركة مسجلة لهذه الدولة |
+| `resources/lang/ae/new-messages.php` | `no_courier_is_taken_to_reach_a_country_until_it_confirmed_it` | لا تُعد أي شركة شحن داعمة لدولة حتى تؤكد ذلك بنفسها |
+| `resources/lang/ae/new-messages.php` | `no_gateway_is_taken_to_work_in_a_country_until_its_provider_confirmed_it_for_that_country_and_currency` | لا تُعد أي بوابة دفع داعمة لدولة حتى يؤكد مزودها دعم تلك الدولة وعملتها |
+| `resources/lang/ae/new-messages.php` | `no_payment_gateway_is_switched_on_and_complete` | لا توجد بوابة دفع مفعّلة ومكتملة الإعداد |
+| `resources/lang/ae/new-messages.php` | `no_tax_is_charged_there` | لا تُحصَّل ضريبة في هذه الدولة |
+| `resources/lang/ae/new-messages.php` | `no_theme_is_published` | لا يوجد قالب منشور |
+| `resources/lang/ae/new-messages.php` | `none_chosen_means_every_language_of_the_platform` | إذا لم تختر شيئًا ظهرت كل لغات المنصة |
+| `resources/lang/ae/new-messages.php` | `not_confirmed_so_it_is_not_offered` | غير مؤكد، ولذلك لا يُعرض |
+| `resources/lang/ae/new-messages.php` | `nothing` | لا شيء |
+| `resources/lang/ae/new-messages.php` | `on_the_page_of_the_themes_a_theme_of_another_market_can_be_copied_for_this_one_and_then_published` | من صفحة القوالب يمكن نسخ قالب سوق آخر لهذا السوق ثم نشره |
+| `resources/lang/ae/new-messages.php` | `on_which_day` | تاريخ التأكيد |
+| `resources/lang/ae/new-messages.php` | `one_rate_on_the_whole_order` | نسبة واحدة على الطلب كله |
+| `resources/lang/ae/new-messages.php` | `open_the_wallets_and_the_points` | فتح المحافظ والنقاط |
+| `resources/lang/ae/new-messages.php` | `path_of_its_pages` | مسار صفحاته |
+| `resources/lang/ae/new-messages.php` | `people_write_a_zero_before_the_number_inside_the_country` | يُكتب صفر قبل الرقم داخل الدولة |
+| `resources/lang/ae/new-messages.php` | `previous_step` | الخطوة السابقة |
+| `resources/lang/ae/new-messages.php` | `prices_and_products` | الأسعار والمنتجات |
+| `resources/lang/ae/new-messages.php` | `products_and_their_copies_for_a_market` | المنتجات ونسخها للأسواق |
+| `resources/lang/ae/new-messages.php` | `products_that_can_be_sold_there` | المنتجات الجاهزة للبيع فيه |
+| `resources/lang/ae/new-messages.php` | `rate_in_percent` | النسبة المئوية |
+| `resources/lang/ae/new-messages.php` | `record_the_confirmation` | تسجيل التأكيد |
+| `resources/lang/ae/new-messages.php` | `record_the_review` | تسجيل المراجعة |
+| `resources/lang/ae/new-messages.php` | `regions_and_cities` | المناطق والمدن |
+| `resources/lang/ae/new-messages.php` | `regions_and_cities_of_an_address` | المنطقة والمدينة في العنوان |
+| `resources/lang/ae/new-messages.php` | `register_of_markets` | سجل الأسواق |
+| `resources/lang/ae/new-messages.php` | `retire_the_market` | إيقاف السوق نهائيًا |
+| `resources/lang/ae/new-messages.php` | `retired` | موقوف نهائيًا |
+| `resources/lang/ae/new-messages.php` | `reviewed_by` | راجعها |
+| `resources/lang/ae/new-messages.php` | `save_the_company` | حفظ بيانات الشركة |
+| `resources/lang/ae/new-messages.php` | `save_the_tax` | حفظ الضريبة |
+| `resources/lang/ae/new-messages.php` | `screens_where_the_rest_is_done` | صفحات تُستكمل منها بقية الخطوة |
+| `resources/lang/ae/new-messages.php` | `selling` | البيع |
+| `resources/lang/ae/new-messages.php` | `served_first` | يظهر أولًا للزائر |
+| `resources/lang/ae/new-messages.php` | `setup_of_the_market` | إعداد السوق |
+| `resources/lang/ae/new-messages.php` | `several_with_a_space_between_them_or_empty_to_take_any` | افصل بينها بمسافة، أو اتركه فارغًا لقبول أي بداية |
+| `resources/lang/ae/new-messages.php` | `steps` | الخطوات |
+| `resources/lang/ae/new-messages.php` | `still_missing` | ما ينقصه |
+| `resources/lang/ae/new-messages.php` | `stock_and_warehouses` | المخزون والمستودعات |
+| `resources/lang/ae/new-messages.php` | `summer_time_follows_the_zone_by_itself` | التوقيت الصيفي يُطبَّق تلقائيًا حسب المنطقة الزمنية |
+| `resources/lang/ae/new-messages.php` | `take_the_market_back` | إعادة السوق إلى الخدمة |
+| `resources/lang/ae/new-messages.php` | `the_approval_of_the_tax_is_on_record` | تم تسجيل اعتماد الضريبة |
+| `resources/lang/ae/new-messages.php` | `the_companies_of_the_countries_are_switched_off_so_nothing_reads_them_yet` | ميزة شركات الدول متوقفة، فلا تُستخدم هذه البيانات بعد |
+| `resources/lang/ae/new-messages.php` | `the_company_that_sells_there` | الشركة البائعة في هذه الدولة |
+| `resources/lang/ae/new-messages.php` | `the_company_that_sells_there_is_registered` | الشركة البائعة مسجلة |
+| `resources/lang/ae/new-messages.php` | `the_company_was_saved` | تم حفظ بيانات الشركة |
+| `resources/lang/ae/new-messages.php` | `the_configuration_describes_this_market_so_its_country_currency_and_companies_are_prepared_the_way_they_always_were` | هذا السوق معرَّف في إعدادات النظام، لذلك تُدار دولته وعملته وشركته بالطريقة المعتادة |
+| `resources/lang/ae/new-messages.php` | `the_confirmation_is_on_record` | تم تسجيل التأكيد |
+| `resources/lang/ae/new-messages.php` | `the_confirmation_was_withdrawn` | تم سحب التأكيد |
+| `resources/lang/ae/new-messages.php` | `the_currency_of_a_market_is_not_changed_once_anything_was_sold_or_kept_there` | لا يمكن تغيير عملة السوق بعد أن يُباع فيه أو يُحفظ فيه أي رصيد |
+| `resources/lang/ae/new-messages.php` | `the_customer_picks_them_from_the_list` | يختارهما العميل من القائمة |
+| `resources/lang/ae/new-messages.php` | `the_customer_writes_them` | يكتبهما العميل بنفسه |
+| `resources/lang/ae/new-messages.php` | `the_language_of_the_platform` | لغة المنصة الأساسية |
+| `resources/lang/ae/new-messages.php` | `the_lawyer_or_the_office_that_read_the_texts` | المحامي أو المكتب الذي راجع النصوص |
+| `resources/lang/ae/new-messages.php` | `the_market_has_a_warehouse_of_its_own` | أصبح للسوق مستودع خاص به |
+| `resources/lang/ae/new-messages.php` | `the_market_was_added_as_a_draft_and_sells_nothing` | تمت إضافة السوق كمسودة، ولا يبيع شيئًا بعد |
+| `resources/lang/ae/new-messages.php` | `the_market_was_changed` | تم تعديل السوق |
+| `resources/lang/ae/new-messages.php` | `the_market_was_deleted_because_nothing_named_it` | تم حذف السوق لأنه لا يرتبط به أي سجل |
+| `resources/lang/ae/new-messages.php` | `the_market_was_retired_and_everything_sold_there_can_still_be_read` | تم إيقاف السوق نهائيًا، ويبقى كل ما بيع فيه متاحًا للاطلاع |
+| `resources/lang/ae/new-messages.php` | `the_market_was_taken_back_and_is_in_the_state_it_was_left_in` | عاد السوق إلى الحالة التي كان عليها |
+| `resources/lang/ae/new-messages.php` | `the_prices_include_it` | الأسعار شاملة الضريبة |
+| `resources/lang/ae/new-messages.php` | `the_register_of_markets_is_switched_off_so_the_markets_are_the_ones_of_the_configuration` | سجل الأسواق متوقف، والأسواق المعروضة هي المعرَّفة في إعدادات النظام |
+| `resources/lang/ae/new-messages.php` | `the_review_of_the_legal_texts_is_on_record` | تم تسجيل مراجعة النصوص القانونية |
+| `resources/lang/ae/new-messages.php` | `the_tax_changed_after_it_was_approved` | تغيرت الضريبة بعد اعتمادها |
+| `resources/lang/ae/new-messages.php` | `the_tax_was_saved_and_waits_for_its_approval` | تم حفظ الضريبة، وهي بانتظار الاعتماد |
+| `resources/lang/ae/new-messages.php` | `the_texts_are_written_approved_and_published_on_their_own_page_and_a_lawyer_reviews_them_afterwards` | تُكتب النصوص وتُعتمد وتُنشر من صفحتها الخاصة، ثم يراجعها محامٍ |
+| `resources/lang/ae/new-messages.php` | `the_three_letters_of_the_currency_code` | رمز العملة من ثلاثة أحرف |
+| `resources/lang/ae/new-messages.php` | `the_wallets_and_the_points_of_the_market_are_open` | تم فتح محافظ السوق ونقاطه |
+| `resources/lang/ae/new-messages.php` | `the_wallets_and_the_points_of_this_market_are_closed_and_it_can_sell_without_them` | محافظ هذا السوق ونقاطه مغلقة، ويمكنه البيع من دونها |
+| `resources/lang/ae/new-messages.php` | `there_was_no_confirmation_so_nothing_changed` | لا يوجد تأكيد مسجل، فلم يتغير شيء |
+| `resources/lang/ae/new-messages.php` | `this_market_cannot_be_marked_ready_while_something_above_is_missing` | لا يمكن إعلان جاهزية هذا السوق ما دام شيء مما سبق ناقصًا |
+| `resources/lang/ae/new-messages.php` | `this_market_has_a_rule_written_by_hand_which_stays_while_this_is_empty` | لهذا السوق قاعدة خاصة مكتوبة يدويًا، وتبقى سارية ما دام هذا الحقل فارغًا |
+| `resources/lang/ae/new-messages.php` | `this_market_has_no_shipping_method_of_its_own_yet` | لا توجد طريقة شحن خاصة بهذا السوق بعد |
+| `resources/lang/ae/new-messages.php` | `this_market_has_no_warehouse_of_its_own` | لا يوجد مستودع خاص بهذا السوق |
+| `resources/lang/ae/new-messages.php` | `this_market_is_retired_nobody_can_reach_it_and_everything_that_happened_there_can_still_be_read` | هذا السوق موقوف نهائيًا، لا يصل إليه أحد، ويبقى كل ما جرى فيه متاحًا للاطلاع |
+| `resources/lang/ae/new-messages.php` | `three_for_a_currency_of_a_thousand_parts_such_as_the_dinar` | ثلاث للعملات المقسمة إلى ألف جزء مثل الدينار |
+| `resources/lang/ae/new-messages.php` | `time_zone` | المنطقة الزمنية |
+| `resources/lang/ae/new-messages.php` | `trade_name` | الاسم التجاري |
+| `resources/lang/ae/new-messages.php` | `two_small_letters_which_may_be_followed_by_a_dash_and_a_word` | حرفان إنجليزيان صغيران، ويمكن أن تتبعهما شرطة وكلمة |
+| `resources/lang/ae/new-messages.php` | `wallets_and_points` | المحافظ والنقاط |
+| `resources/lang/ae/new-messages.php` | `what_this_step_needs` | ما تحتاجه هذه الخطوة |
+| `resources/lang/ae/new-messages.php` | `where_it_is_written_down` | مرجع التوثيق |
+| `resources/lang/ae/new-messages.php` | `who_approved_the_tax` | من اعتمد الضريبة |
+| `resources/lang/ae/new-messages.php` | `who_confirmed_that_it_works_in_this_country` | الجهة التي أكدت عمله في هذه الدولة |
+| `resources/lang/ae/new-messages.php` | `withdraw_the_confirmation` | سحب التأكيد |
+| `resources/lang/ae/new-messages.php` | `without_the_plus` | بدون علامة الجمع |
+| `resources/lang/ks/new-messages.php` | `a_country_that_has_a_shop_already_gets_a_second_one_with_the_currency_the_telephone_and_the_addresses_of_the_first` | الدولة التي لها متجر بالفعل يُنشأ لها متجر ثانٍ بعملة المتجر الأول وقاعدة هواتفه وعناوينه |
+| `resources/lang/ks/new-messages.php` | `a_market_is_added_here_as_a_draft_and_sells_only_when_everything_it_needs_is_on_record_and_a_person_activates_it` | يُضاف السوق هنا كمسودة، ولا يبيع إلا بعد تسجيل كل ما يحتاجه وتفعيله من شخص مخوّل |
+| `resources/lang/ks/new-messages.php` | `a_mobile_number_begins_with` | بدايات أرقام الجوال |
+| `resources/lang/ks/new-messages.php` | `a_product_belongs_to_one_market_and_is_sold_in_another_through_a_copy_with_a_price_in_its_currency_and_a_stock_of_its_own` | كل منتج يخص سوقًا واحدًا، ولبيعه في سوق آخر تُنشأ له نسخة بسعر بعملة ذلك السوق ومخزون مستقل |
+| `resources/lang/ks/new-messages.php` | `a_retired_market_cannot_be_reached_or_opened_and_its_orders_balances_and_invoices_stay_as_they_are` | السوق الموقوف نهائيًا لا يمكن الوصول إليه ولا فتحه، وتبقى طلباته وأرصدته وفواتيره كما هي |
+| `resources/lang/ks/new-messages.php` | `a_second_shop` | متجر ثانٍ |
+| `resources/lang/ks/new-messages.php` | `a_shipping_method_is_confirmed_for_it` | طريقة شحن مؤكدة لهذا السوق |
+| `resources/lang/ks/new-messages.php` | `a_way_to_pay_is_confirmed_for_its_country` | وسيلة دفع مؤكدة لهذه الدولة |
+| `resources/lang/ks/new-messages.php` | `add_a_market` | إضافة سوق |
+| `resources/lang/ks/new-messages.php` | `add_a_product` | إضافة منتج |
+| `resources/lang/ks/new-messages.php` | `add_the_market_as_a_draft` | إضافة السوق كمسودة |
+| `resources/lang/ks/new-messages.php` | `added_to_the_prices` | تُضاف إلى الأسعار |
+| `resources/lang/ks/new-messages.php` | `approve_that_no_tax_is_charged` | اعتماد عدم تحصيل ضريبة |
+| `resources/lang/ks/new-messages.php` | `approve_the_tax_as_it_is` | اعتماد الضريبة كما هي |
+| `resources/lang/ks/new-messages.php` | `as_the_configuration_says` | حسب إعدادات النظام |
+| `resources/lang/ks/new-messages.php` | `as_the_platform_decides` | حسب الإعداد العام للمنصة |
+| `resources/lang/ks/new-messages.php` | `asked_for_only_while_a_review_names_the_exact_texts` | مطلوبة فقط إذا كانت المراجعة تُسجَّل لنصوص محددة بعينها |
+| `resources/lang/ks/new-messages.php` | `code_of_the_market` | رمز السوق |
+| `resources/lang/ks/new-messages.php` | `is_complete` | مكتمل |
+| `resources/lang/ks/new-messages.php` | `confirmation_of_cash_on_delivery` | الدفع عند الاستلام |
+| `resources/lang/ks/new-messages.php` | `confirmation_of_offline_payment` | الدفع بتحويل خارج الموقع |
+| `resources/lang/ks/new-messages.php` | `confirmation_of_shipping` | شركة الشحن |
+| `resources/lang/ks/new-messages.php` | `counted_without_the_first_zero` | دون احتساب الصفر الأول |
+| `resources/lang/ks/new-messages.php` | `currencies` | العملات |
+| `resources/lang/ks/new-messages.php` | `customers_have_a_wallet_and_points_of_this_market_apart_from_every_other` | لكل عميل محفظة ونقاط في هذا السوق مستقلة عن بقية الأسواق |
+| `resources/lang/ks/new-messages.php` | `day_its_invoices_are_numbered_from` | تاريخ بدء ترقيم فواتيرها |
+| `resources/lang/ks/new-messages.php` | `delete_a_market_nothing_names` | حذف سوق لا يرتبط به أي سجل |
+| `resources/lang/ks/new-messages.php` | `dialling_code` | رمز الاتصال الدولي |
+| `resources/lang/ks/new-messages.php` | `digits_after_the_point` | عدد المنازل العشرية |
+| `resources/lang/ks/new-messages.php` | `digits_of_a_mobile_number` | عدد أرقام الجوال |
+| `resources/lang/ks/new-messages.php` | `digits_of_a_postal_code` | عدد أرقام الرمز البريدي |
+| `resources/lang/ks/new-messages.php` | `each_product_carries_its_own_rates` | لكل منتج نسبته الضريبية |
+| `resources/lang/ks/new-messages.php` | `empty_where_the_country_has_no_postal_code` | اتركه فارغًا إذا لم يكن للدولة رمز بريدي |
+| `resources/lang/ks/new-messages.php` | `everything_this_market_needs_is_on_record` | كل ما يحتاجه هذا السوق مسجَّل |
+| `resources/lang/ks/new-messages.php` | `form_of_its_invoice_numbers` | صيغة أرقام فواتيرها |
+| `resources/lang/ks/new-messages.php` | `gateway_accounts_and_what_the_provider_confirmed` | حسابات بوابات الدفع وما أكده مزودوها |
+| `resources/lang/ks/new-messages.php` | `go_to_the_step` | الانتقال إلى الخطوة |
+| `resources/lang/ks/new-messages.php` | `how_the_tax_is_charged` | طريقة احتساب الضريبة |
+| `resources/lang/ks/new-messages.php` | `included_in_the_prices` | مشمولة في الأسعار |
+| `resources/lang/ks/new-messages.php` | `it_begins_as_a_draft_nobody_can_reach_and_nothing_is_sold_there_until_it_is_activated` | يبدأ كمسودة لا يصل إليها أحد، ولا يُباع فيه شيء حتى يُفعَّل |
+| `resources/lang/ks/new-messages.php` | `it_comes_back_in_the_state_it_was_left_in_and_opens_nothing_by_itself` | يعود السوق إلى الحالة التي كان عليها، ولا يُفتح من تلقاء نفسه |
+| `resources/lang/ks/new-messages.php` | `it_has_a_product_that_can_be_sold` | منتج واحد على الأقل جاهز للبيع |
+| `resources/lang/ks/new-messages.php` | `it_has_a_theme_of_its_own` | له قالب خاص به |
+| `resources/lang/ks/new-messages.php` | `it_has_a_warehouse_to_ship_from` | مستودع يُشحن منه |
+| `resources/lang/ks/new-messages.php` | `it_is_refused_when_a_single_order_customer_product_balance_or_any_other_record_names_it` | يُرفض الحذف إذا ارتبط به أي سجل: طلب أو عميل أو منتج أو رصيد أو غير ذلك |
+| `resources/lang/ks/new-messages.php` | `it_is_the_company_of_the_whole_country_and_its_numbers_are_the_ones_its_invoices_carry` | هي شركة الدولة كلها، وأرقامها هي التي تظهر في الفواتير |
+| `resources/lang/ks/new-messages.php` | `its_shoppers_are_shown_the_theme_of_the_platform` | يرى زواره قالب المنصة العام |
+| `resources/lang/ks/new-messages.php` | `its_shoppers_have_a_theme_on_every_surface` | قالب منشور للموقع والتطبيق |
+| `resources/lang/ks/new-messages.php` | `language_it_writes_in_first` | لغته الأساسية |
+| `resources/lang/ks/new-messages.php` | `languages` | اللغات |
+| `resources/lang/ks/new-messages.php` | `languages_it_presents` | اللغات المعروضة فيه |
+| `resources/lang/ks/new-messages.php` | `legal_name_of_the_company` | الاسم القانوني للشركة |
+| `resources/lang/ks/new-messages.php` | `letters_its_invoice_numbers_begin_with` | الحروف التي تبدأ بها أرقام فواتيرها |
+| `resources/lang/ks/new-messages.php` | `make_its_warehouse` | إنشاء مستودع السوق |
+| `resources/lang/ks/new-messages.php` | `market_step_company_and_tax` | الشركة والضريبة |
+| `resources/lang/ks/new-messages.php` | `market_step_identity` | هوية السوق |
+| `resources/lang/ks/new-messages.php` | `market_step_language_and_places` | اللغة والتوقيت والهاتف والعناوين |
+| `resources/lang/ks/new-messages.php` | `market_step_money` | العملة |
+| `resources/lang/ks/new-messages.php` | `market_step_payment_and_shipping` | الدفع والشحن |
+| `resources/lang/ks/new-messages.php` | `market_step_review` | المراجعة والجاهزية |
+| `resources/lang/ks/new-messages.php` | `market_step_stock_prices_and_products` | المخزون والأسعار والمنتجات |
+| `resources/lang/ks/new-messages.php` | `market_step_theme` | القالب |
+| `resources/lang/ks/new-messages.php` | `marking_it_ready_and_activating_it_are_done_on_the_page_of_the_storefronts_and_the_apps_follow_the_same_state` | يتم إعلان الجاهزية والتفعيل من صفحة المتاجر، والتطبيقات تتبع الحالة نفسها |
+| `resources/lang/ks/new-messages.php` | `marks_of_the_texts_that_were_read` | بصمات النصوص التي روجعت |
+| `resources/lang/ks/new-messages.php` | `is_missing` | ناقص |
+| `resources/lang/ks/new-messages.php` | `name_in_the_language` | الاسم باللغة |
+| `resources/lang/ks/new-messages.php` | `name_of_the_market` | اسم السوق |
+| `resources/lang/ks/new-messages.php` | `name_of_the_tax` | اسم الضريبة |
+| `resources/lang/ks/new-messages.php` | `next_step` | الخطوة التالية |
+| `resources/lang/ks/new-messages.php` | `no_company_is_registered_there` | لا توجد شركة مسجلة لهذه الدولة |
+| `resources/lang/ks/new-messages.php` | `no_courier_is_taken_to_reach_a_country_until_it_confirmed_it` | لا تُعد أي شركة شحن داعمة لدولة حتى تؤكد ذلك بنفسها |
+| `resources/lang/ks/new-messages.php` | `no_gateway_is_taken_to_work_in_a_country_until_its_provider_confirmed_it_for_that_country_and_currency` | لا تُعد أي بوابة دفع داعمة لدولة حتى يؤكد مزودها دعم تلك الدولة وعملتها |
+| `resources/lang/ks/new-messages.php` | `no_payment_gateway_is_switched_on_and_complete` | لا توجد بوابة دفع مفعّلة ومكتملة الإعداد |
+| `resources/lang/ks/new-messages.php` | `no_tax_is_charged_there` | لا تُحصَّل ضريبة في هذه الدولة |
+| `resources/lang/ks/new-messages.php` | `no_theme_is_published` | لا يوجد قالب منشور |
+| `resources/lang/ks/new-messages.php` | `none_chosen_means_every_language_of_the_platform` | إذا لم تختر شيئًا ظهرت كل لغات المنصة |
+| `resources/lang/ks/new-messages.php` | `not_confirmed_so_it_is_not_offered` | غير مؤكد، ولذلك لا يُعرض |
+| `resources/lang/ks/new-messages.php` | `not_counted` | غير محسوب |
+| `resources/lang/ks/new-messages.php` | `nothing` | لا شيء |
+| `resources/lang/ks/new-messages.php` | `on_the_page_of_the_themes_a_theme_of_another_market_can_be_copied_for_this_one_and_then_published` | من صفحة القوالب يمكن نسخ قالب سوق آخر لهذا السوق ثم نشره |
+| `resources/lang/ks/new-messages.php` | `on_which_day` | تاريخ التأكيد |
+| `resources/lang/ks/new-messages.php` | `one_rate_on_the_whole_order` | نسبة واحدة على الطلب كله |
+| `resources/lang/ks/new-messages.php` | `open_the_wallets_and_the_points` | فتح المحافظ والنقاط |
+| `resources/lang/ks/new-messages.php` | `path_of_its_pages` | مسار صفحاته |
+| `resources/lang/ks/new-messages.php` | `people_write_a_zero_before_the_number_inside_the_country` | يُكتب صفر قبل الرقم داخل الدولة |
+| `resources/lang/ks/new-messages.php` | `previous_step` | الخطوة السابقة |
+| `resources/lang/ks/new-messages.php` | `prices_and_products` | الأسعار والمنتجات |
+| `resources/lang/ks/new-messages.php` | `products_and_their_copies_for_a_market` | المنتجات ونسخها للأسواق |
+| `resources/lang/ks/new-messages.php` | `products_that_can_be_sold_there` | المنتجات الجاهزة للبيع فيه |
+| `resources/lang/ks/new-messages.php` | `rate_in_percent` | النسبة المئوية |
+| `resources/lang/ks/new-messages.php` | `record_the_confirmation` | تسجيل التأكيد |
+| `resources/lang/ks/new-messages.php` | `record_the_review` | تسجيل المراجعة |
+| `resources/lang/ks/new-messages.php` | `regions_and_cities` | المناطق والمدن |
+| `resources/lang/ks/new-messages.php` | `regions_and_cities_of_an_address` | المنطقة والمدينة في العنوان |
+| `resources/lang/ks/new-messages.php` | `register_of_markets` | سجل الأسواق |
+| `resources/lang/ks/new-messages.php` | `retire_the_market` | إيقاف السوق نهائيًا |
+| `resources/lang/ks/new-messages.php` | `retired` | موقوف نهائيًا |
+| `resources/lang/ks/new-messages.php` | `reviewed_by` | راجعها |
+| `resources/lang/ks/new-messages.php` | `save_the_company` | حفظ بيانات الشركة |
+| `resources/lang/ks/new-messages.php` | `save_the_tax` | حفظ الضريبة |
+| `resources/lang/ks/new-messages.php` | `screens_where_the_rest_is_done` | صفحات تُستكمل منها بقية الخطوة |
+| `resources/lang/ks/new-messages.php` | `selling` | البيع |
+| `resources/lang/ks/new-messages.php` | `served_first` | يظهر أولًا للزائر |
+| `resources/lang/ks/new-messages.php` | `setup_of_the_market` | إعداد السوق |
+| `resources/lang/ks/new-messages.php` | `several_with_a_space_between_them_or_empty_to_take_any` | افصل بينها بمسافة، أو اتركه فارغًا لقبول أي بداية |
+| `resources/lang/ks/new-messages.php` | `steps` | الخطوات |
+| `resources/lang/ks/new-messages.php` | `still_missing` | ما ينقصه |
+| `resources/lang/ks/new-messages.php` | `stock_and_warehouses` | المخزون والمستودعات |
+| `resources/lang/ks/new-messages.php` | `summer_time_follows_the_zone_by_itself` | التوقيت الصيفي يُطبَّق تلقائيًا حسب المنطقة الزمنية |
+| `resources/lang/ks/new-messages.php` | `take_the_market_back` | إعادة السوق إلى الخدمة |
+| `resources/lang/ks/new-messages.php` | `the_approval_of_the_tax_is_on_record` | تم تسجيل اعتماد الضريبة |
+| `resources/lang/ks/new-messages.php` | `the_companies_of_the_countries_are_switched_off_so_nothing_reads_them_yet` | ميزة شركات الدول متوقفة، فلا تُستخدم هذه البيانات بعد |
+| `resources/lang/ks/new-messages.php` | `the_company_that_sells_there` | الشركة البائعة في هذه الدولة |
+| `resources/lang/ks/new-messages.php` | `the_company_that_sells_there_is_registered` | الشركة البائعة مسجلة |
+| `resources/lang/ks/new-messages.php` | `the_company_was_saved` | تم حفظ بيانات الشركة |
+| `resources/lang/ks/new-messages.php` | `the_configuration_describes_this_market_so_its_country_currency_and_companies_are_prepared_the_way_they_always_were` | هذا السوق معرَّف في إعدادات النظام، لذلك تُدار دولته وعملته وشركته بالطريقة المعتادة |
+| `resources/lang/ks/new-messages.php` | `the_confirmation_is_on_record` | تم تسجيل التأكيد |
+| `resources/lang/ks/new-messages.php` | `the_confirmation_was_withdrawn` | تم سحب التأكيد |
+| `resources/lang/ks/new-messages.php` | `the_currency_of_a_market_is_not_changed_once_anything_was_sold_or_kept_there` | لا يمكن تغيير عملة السوق بعد أن يُباع فيه أو يُحفظ فيه أي رصيد |
+| `resources/lang/ks/new-messages.php` | `the_customer_picks_them_from_the_list` | يختارهما العميل من القائمة |
+| `resources/lang/ks/new-messages.php` | `the_customer_writes_them` | يكتبهما العميل بنفسه |
+| `resources/lang/ks/new-messages.php` | `the_language_of_the_platform` | لغة المنصة الأساسية |
+| `resources/lang/ks/new-messages.php` | `the_lawyer_or_the_office_that_read_the_texts` | المحامي أو المكتب الذي راجع النصوص |
+| `resources/lang/ks/new-messages.php` | `the_market_has_a_warehouse_of_its_own` | أصبح للسوق مستودع خاص به |
+| `resources/lang/ks/new-messages.php` | `the_market_was_added_as_a_draft_and_sells_nothing` | تمت إضافة السوق كمسودة، ولا يبيع شيئًا بعد |
+| `resources/lang/ks/new-messages.php` | `the_market_was_changed` | تم تعديل السوق |
+| `resources/lang/ks/new-messages.php` | `the_market_was_deleted_because_nothing_named_it` | تم حذف السوق لأنه لا يرتبط به أي سجل |
+| `resources/lang/ks/new-messages.php` | `the_market_was_retired_and_everything_sold_there_can_still_be_read` | تم إيقاف السوق نهائيًا، ويبقى كل ما بيع فيه متاحًا للاطلاع |
+| `resources/lang/ks/new-messages.php` | `the_market_was_taken_back_and_is_in_the_state_it_was_left_in` | عاد السوق إلى الحالة التي كان عليها |
+| `resources/lang/ks/new-messages.php` | `the_prices_include_it` | الأسعار شاملة الضريبة |
+| `resources/lang/ks/new-messages.php` | `the_register_of_markets_is_switched_off_so_the_markets_are_the_ones_of_the_configuration` | سجل الأسواق متوقف، والأسواق المعروضة هي المعرَّفة في إعدادات النظام |
+| `resources/lang/ks/new-messages.php` | `the_review_of_the_legal_texts_is_on_record` | تم تسجيل مراجعة النصوص القانونية |
+| `resources/lang/ks/new-messages.php` | `the_tax_changed_after_it_was_approved` | تغيرت الضريبة بعد اعتمادها |
+| `resources/lang/ks/new-messages.php` | `the_tax_was_saved_and_waits_for_its_approval` | تم حفظ الضريبة، وهي بانتظار الاعتماد |
+| `resources/lang/ks/new-messages.php` | `the_texts_are_written_approved_and_published_on_their_own_page_and_a_lawyer_reviews_them_afterwards` | تُكتب النصوص وتُعتمد وتُنشر من صفحتها الخاصة، ثم يراجعها محامٍ |
+| `resources/lang/ks/new-messages.php` | `the_three_letters_of_the_currency_code` | رمز العملة من ثلاثة أحرف |
+| `resources/lang/ks/new-messages.php` | `the_wallets_and_the_points_of_the_market_are_open` | تم فتح محافظ السوق ونقاطه |
+| `resources/lang/ks/new-messages.php` | `the_wallets_and_the_points_of_this_market_are_closed_and_it_can_sell_without_them` | محافظ هذا السوق ونقاطه مغلقة، ويمكنه البيع من دونها |
+| `resources/lang/ks/new-messages.php` | `themes` | القوالب |
+| `resources/lang/ks/new-messages.php` | `there_was_no_confirmation_so_nothing_changed` | لا يوجد تأكيد مسجل، فلم يتغير شيء |
+| `resources/lang/ks/new-messages.php` | `this_market_cannot_be_marked_ready_while_something_above_is_missing` | لا يمكن إعلان جاهزية هذا السوق ما دام شيء مما سبق ناقصًا |
+| `resources/lang/ks/new-messages.php` | `this_market_has_a_rule_written_by_hand_which_stays_while_this_is_empty` | لهذا السوق قاعدة خاصة مكتوبة يدويًا، وتبقى سارية ما دام هذا الحقل فارغًا |
+| `resources/lang/ks/new-messages.php` | `this_market_has_no_shipping_method_of_its_own_yet` | لا توجد طريقة شحن خاصة بهذا السوق بعد |
+| `resources/lang/ks/new-messages.php` | `this_market_has_no_warehouse_of_its_own` | لا يوجد مستودع خاص بهذا السوق |
+| `resources/lang/ks/new-messages.php` | `this_market_is_retired_nobody_can_reach_it_and_everything_that_happened_there_can_still_be_read` | هذا السوق موقوف نهائيًا، لا يصل إليه أحد، ويبقى كل ما جرى فيه متاحًا للاطلاع |
+| `resources/lang/ks/new-messages.php` | `three_for_a_currency_of_a_thousand_parts_such_as_the_dinar` | ثلاث للعملات المقسمة إلى ألف جزء مثل الدينار |
+| `resources/lang/ks/new-messages.php` | `time_zone` | المنطقة الزمنية |
+| `resources/lang/ks/new-messages.php` | `trade_name` | الاسم التجاري |
+| `resources/lang/ks/new-messages.php` | `two_small_letters_which_may_be_followed_by_a_dash_and_a_word` | حرفان إنجليزيان صغيران، ويمكن أن تتبعهما شرطة وكلمة |
+| `resources/lang/ks/new-messages.php` | `wallets_and_points` | المحافظ والنقاط |
+| `resources/lang/ks/new-messages.php` | `what_this_step_needs` | ما تحتاجه هذه الخطوة |
+| `resources/lang/ks/new-messages.php` | `where_it_is_written_down` | مرجع التوثيق |
+| `resources/lang/ks/new-messages.php` | `who_approved_the_tax` | من اعتمد الضريبة |
+| `resources/lang/ks/new-messages.php` | `who_confirmed_that_it_works_in_this_country` | الجهة التي أكدت عمله في هذه الدولة |
+| `resources/lang/ks/new-messages.php` | `withdraw_the_confirmation` | سحب التأكيد |
+| `resources/lang/ks/new-messages.php` | `without_the_plus` | بدون علامة الجمع |
+| `resources/lang/sa/new-messages.php` | `a_country_that_has_a_shop_already_gets_a_second_one_with_the_currency_the_telephone_and_the_addresses_of_the_first` | الدولة التي لها متجر بالفعل يُنشأ لها متجر ثانٍ بعملة المتجر الأول وقاعدة هواتفه وعناوينه |
+| `resources/lang/sa/new-messages.php` | `a_market_is_added_here_as_a_draft_and_sells_only_when_everything_it_needs_is_on_record_and_a_person_activates_it` | يُضاف السوق هنا كمسودة، ولا يبيع إلا بعد تسجيل كل ما يحتاجه وتفعيله من شخص مخوّل |
+| `resources/lang/sa/new-messages.php` | `a_mobile_number_begins_with` | بدايات أرقام الجوال |
+| `resources/lang/sa/new-messages.php` | `a_product_belongs_to_one_market_and_is_sold_in_another_through_a_copy_with_a_price_in_its_currency_and_a_stock_of_its_own` | كل منتج يخص سوقًا واحدًا، ولبيعه في سوق آخر تُنشأ له نسخة بسعر بعملة ذلك السوق ومخزون مستقل |
+| `resources/lang/sa/new-messages.php` | `a_retired_market_cannot_be_reached_or_opened_and_its_orders_balances_and_invoices_stay_as_they_are` | السوق الموقوف نهائيًا لا يمكن الوصول إليه ولا فتحه، وتبقى طلباته وأرصدته وفواتيره كما هي |
+| `resources/lang/sa/new-messages.php` | `a_second_shop` | متجر ثانٍ |
+| `resources/lang/sa/new-messages.php` | `a_shipping_method_is_confirmed_for_it` | طريقة شحن مؤكدة لهذا السوق |
+| `resources/lang/sa/new-messages.php` | `a_way_to_pay_is_confirmed_for_its_country` | وسيلة دفع مؤكدة لهذه الدولة |
+| `resources/lang/sa/new-messages.php` | `add_a_market` | إضافة سوق |
+| `resources/lang/sa/new-messages.php` | `add_a_product` | إضافة منتج |
+| `resources/lang/sa/new-messages.php` | `add_the_market_as_a_draft` | إضافة السوق كمسودة |
+| `resources/lang/sa/new-messages.php` | `added_to_the_prices` | تُضاف إلى الأسعار |
+| `resources/lang/sa/new-messages.php` | `approve_that_no_tax_is_charged` | اعتماد عدم تحصيل ضريبة |
+| `resources/lang/sa/new-messages.php` | `approve_the_tax_as_it_is` | اعتماد الضريبة كما هي |
+| `resources/lang/sa/new-messages.php` | `as_the_configuration_says` | حسب إعدادات النظام |
+| `resources/lang/sa/new-messages.php` | `as_the_platform_decides` | حسب الإعداد العام للمنصة |
+| `resources/lang/sa/new-messages.php` | `asked_for_only_while_a_review_names_the_exact_texts` | مطلوبة فقط إذا كانت المراجعة تُسجَّل لنصوص محددة بعينها |
+| `resources/lang/sa/new-messages.php` | `code_of_the_market` | رمز السوق |
+| `resources/lang/sa/new-messages.php` | `is_complete` | مكتمل |
+| `resources/lang/sa/new-messages.php` | `confirmation_of_cash_on_delivery` | الدفع عند الاستلام |
+| `resources/lang/sa/new-messages.php` | `confirmation_of_offline_payment` | الدفع بتحويل خارج الموقع |
+| `resources/lang/sa/new-messages.php` | `confirmation_of_shipping` | شركة الشحن |
+| `resources/lang/sa/new-messages.php` | `counted_without_the_first_zero` | دون احتساب الصفر الأول |
+| `resources/lang/sa/new-messages.php` | `currencies` | العملات |
+| `resources/lang/sa/new-messages.php` | `customers_have_a_wallet_and_points_of_this_market_apart_from_every_other` | لكل عميل محفظة ونقاط في هذا السوق مستقلة عن بقية الأسواق |
+| `resources/lang/sa/new-messages.php` | `day_its_invoices_are_numbered_from` | تاريخ بدء ترقيم فواتيرها |
+| `resources/lang/sa/new-messages.php` | `delete_a_market_nothing_names` | حذف سوق لا يرتبط به أي سجل |
+| `resources/lang/sa/new-messages.php` | `dialling_code` | رمز الاتصال الدولي |
+| `resources/lang/sa/new-messages.php` | `digits_after_the_point` | عدد المنازل العشرية |
+| `resources/lang/sa/new-messages.php` | `digits_of_a_mobile_number` | عدد أرقام الجوال |
+| `resources/lang/sa/new-messages.php` | `digits_of_a_postal_code` | عدد أرقام الرمز البريدي |
+| `resources/lang/sa/new-messages.php` | `each_product_carries_its_own_rates` | لكل منتج نسبته الضريبية |
+| `resources/lang/sa/new-messages.php` | `empty_where_the_country_has_no_postal_code` | اتركه فارغًا إذا لم يكن للدولة رمز بريدي |
+| `resources/lang/sa/new-messages.php` | `everything_this_market_needs_is_on_record` | كل ما يحتاجه هذا السوق مسجَّل |
+| `resources/lang/sa/new-messages.php` | `form_of_its_invoice_numbers` | صيغة أرقام فواتيرها |
+| `resources/lang/sa/new-messages.php` | `gateway_accounts_and_what_the_provider_confirmed` | حسابات بوابات الدفع وما أكده مزودوها |
+| `resources/lang/sa/new-messages.php` | `go_to_the_step` | الانتقال إلى الخطوة |
+| `resources/lang/sa/new-messages.php` | `how_the_tax_is_charged` | طريقة احتساب الضريبة |
+| `resources/lang/sa/new-messages.php` | `included_in_the_prices` | مشمولة في الأسعار |
+| `resources/lang/sa/new-messages.php` | `it_begins_as_a_draft_nobody_can_reach_and_nothing_is_sold_there_until_it_is_activated` | يبدأ كمسودة لا يصل إليها أحد، ولا يُباع فيه شيء حتى يُفعَّل |
+| `resources/lang/sa/new-messages.php` | `it_comes_back_in_the_state_it_was_left_in_and_opens_nothing_by_itself` | يعود السوق إلى الحالة التي كان عليها، ولا يُفتح من تلقاء نفسه |
+| `resources/lang/sa/new-messages.php` | `it_has_a_product_that_can_be_sold` | منتج واحد على الأقل جاهز للبيع |
+| `resources/lang/sa/new-messages.php` | `it_has_a_theme_of_its_own` | له قالب خاص به |
+| `resources/lang/sa/new-messages.php` | `it_has_a_warehouse_to_ship_from` | مستودع يُشحن منه |
+| `resources/lang/sa/new-messages.php` | `it_is_refused_when_a_single_order_customer_product_balance_or_any_other_record_names_it` | يُرفض الحذف إذا ارتبط به أي سجل: طلب أو عميل أو منتج أو رصيد أو غير ذلك |
+| `resources/lang/sa/new-messages.php` | `it_is_the_company_of_the_whole_country_and_its_numbers_are_the_ones_its_invoices_carry` | هي شركة الدولة كلها، وأرقامها هي التي تظهر في الفواتير |
+| `resources/lang/sa/new-messages.php` | `its_shoppers_are_shown_the_theme_of_the_platform` | يرى زواره قالب المنصة العام |
+| `resources/lang/sa/new-messages.php` | `its_shoppers_have_a_theme_on_every_surface` | قالب منشور للموقع والتطبيق |
+| `resources/lang/sa/new-messages.php` | `language_it_writes_in_first` | لغته الأساسية |
+| `resources/lang/sa/new-messages.php` | `languages` | اللغات |
+| `resources/lang/sa/new-messages.php` | `languages_it_presents` | اللغات المعروضة فيه |
+| `resources/lang/sa/new-messages.php` | `legal_name_of_the_company` | الاسم القانوني للشركة |
+| `resources/lang/sa/new-messages.php` | `letters_its_invoice_numbers_begin_with` | الحروف التي تبدأ بها أرقام فواتيرها |
+| `resources/lang/sa/new-messages.php` | `make_its_warehouse` | إنشاء مستودع السوق |
+| `resources/lang/sa/new-messages.php` | `market_step_company_and_tax` | الشركة والضريبة |
+| `resources/lang/sa/new-messages.php` | `market_step_identity` | هوية السوق |
+| `resources/lang/sa/new-messages.php` | `market_step_language_and_places` | اللغة والتوقيت والهاتف والعناوين |
+| `resources/lang/sa/new-messages.php` | `market_step_money` | العملة |
+| `resources/lang/sa/new-messages.php` | `market_step_payment_and_shipping` | الدفع والشحن |
+| `resources/lang/sa/new-messages.php` | `market_step_review` | المراجعة والجاهزية |
+| `resources/lang/sa/new-messages.php` | `market_step_stock_prices_and_products` | المخزون والأسعار والمنتجات |
+| `resources/lang/sa/new-messages.php` | `market_step_theme` | القالب |
+| `resources/lang/sa/new-messages.php` | `marking_it_ready_and_activating_it_are_done_on_the_page_of_the_storefronts_and_the_apps_follow_the_same_state` | يتم إعلان الجاهزية والتفعيل من صفحة المتاجر، والتطبيقات تتبع الحالة نفسها |
+| `resources/lang/sa/new-messages.php` | `marks_of_the_texts_that_were_read` | بصمات النصوص التي روجعت |
+| `resources/lang/sa/new-messages.php` | `is_missing` | ناقص |
+| `resources/lang/sa/new-messages.php` | `name_in_the_language` | الاسم باللغة |
+| `resources/lang/sa/new-messages.php` | `name_of_the_market` | اسم السوق |
+| `resources/lang/sa/new-messages.php` | `name_of_the_tax` | اسم الضريبة |
+| `resources/lang/sa/new-messages.php` | `next_step` | الخطوة التالية |
+| `resources/lang/sa/new-messages.php` | `no_company_is_registered_there` | لا توجد شركة مسجلة لهذه الدولة |
+| `resources/lang/sa/new-messages.php` | `no_courier_is_taken_to_reach_a_country_until_it_confirmed_it` | لا تُعد أي شركة شحن داعمة لدولة حتى تؤكد ذلك بنفسها |
+| `resources/lang/sa/new-messages.php` | `no_gateway_is_taken_to_work_in_a_country_until_its_provider_confirmed_it_for_that_country_and_currency` | لا تُعد أي بوابة دفع داعمة لدولة حتى يؤكد مزودها دعم تلك الدولة وعملتها |
+| `resources/lang/sa/new-messages.php` | `no_payment_gateway_is_switched_on_and_complete` | لا توجد بوابة دفع مفعّلة ومكتملة الإعداد |
+| `resources/lang/sa/new-messages.php` | `no_tax_is_charged_there` | لا تُحصَّل ضريبة في هذه الدولة |
+| `resources/lang/sa/new-messages.php` | `no_theme_is_published` | لا يوجد قالب منشور |
+| `resources/lang/sa/new-messages.php` | `none_chosen_means_every_language_of_the_platform` | إذا لم تختر شيئًا ظهرت كل لغات المنصة |
+| `resources/lang/sa/new-messages.php` | `not_confirmed_so_it_is_not_offered` | غير مؤكد، ولذلك لا يُعرض |
+| `resources/lang/sa/new-messages.php` | `not_counted` | غير محسوب |
+| `resources/lang/sa/new-messages.php` | `nothing` | لا شيء |
+| `resources/lang/sa/new-messages.php` | `on_the_page_of_the_themes_a_theme_of_another_market_can_be_copied_for_this_one_and_then_published` | من صفحة القوالب يمكن نسخ قالب سوق آخر لهذا السوق ثم نشره |
+| `resources/lang/sa/new-messages.php` | `on_which_day` | تاريخ التأكيد |
+| `resources/lang/sa/new-messages.php` | `one_rate_on_the_whole_order` | نسبة واحدة على الطلب كله |
+| `resources/lang/sa/new-messages.php` | `open_the_wallets_and_the_points` | فتح المحافظ والنقاط |
+| `resources/lang/sa/new-messages.php` | `path_of_its_pages` | مسار صفحاته |
+| `resources/lang/sa/new-messages.php` | `people_write_a_zero_before_the_number_inside_the_country` | يُكتب صفر قبل الرقم داخل الدولة |
+| `resources/lang/sa/new-messages.php` | `previous_step` | الخطوة السابقة |
+| `resources/lang/sa/new-messages.php` | `prices_and_products` | الأسعار والمنتجات |
+| `resources/lang/sa/new-messages.php` | `products_and_their_copies_for_a_market` | المنتجات ونسخها للأسواق |
+| `resources/lang/sa/new-messages.php` | `products_that_can_be_sold_there` | المنتجات الجاهزة للبيع فيه |
+| `resources/lang/sa/new-messages.php` | `rate_in_percent` | النسبة المئوية |
+| `resources/lang/sa/new-messages.php` | `record_the_confirmation` | تسجيل التأكيد |
+| `resources/lang/sa/new-messages.php` | `record_the_review` | تسجيل المراجعة |
+| `resources/lang/sa/new-messages.php` | `regions_and_cities` | المناطق والمدن |
+| `resources/lang/sa/new-messages.php` | `regions_and_cities_of_an_address` | المنطقة والمدينة في العنوان |
+| `resources/lang/sa/new-messages.php` | `register_of_markets` | سجل الأسواق |
+| `resources/lang/sa/new-messages.php` | `retire_the_market` | إيقاف السوق نهائيًا |
+| `resources/lang/sa/new-messages.php` | `retired` | موقوف نهائيًا |
+| `resources/lang/sa/new-messages.php` | `reviewed_by` | راجعها |
+| `resources/lang/sa/new-messages.php` | `save_the_company` | حفظ بيانات الشركة |
+| `resources/lang/sa/new-messages.php` | `save_the_tax` | حفظ الضريبة |
+| `resources/lang/sa/new-messages.php` | `screens_where_the_rest_is_done` | صفحات تُستكمل منها بقية الخطوة |
+| `resources/lang/sa/new-messages.php` | `selling` | البيع |
+| `resources/lang/sa/new-messages.php` | `served_first` | يظهر أولًا للزائر |
+| `resources/lang/sa/new-messages.php` | `setup_of_the_market` | إعداد السوق |
+| `resources/lang/sa/new-messages.php` | `several_with_a_space_between_them_or_empty_to_take_any` | افصل بينها بمسافة، أو اتركه فارغًا لقبول أي بداية |
+| `resources/lang/sa/new-messages.php` | `steps` | الخطوات |
+| `resources/lang/sa/new-messages.php` | `still_missing` | ما ينقصه |
+| `resources/lang/sa/new-messages.php` | `stock_and_warehouses` | المخزون والمستودعات |
+| `resources/lang/sa/new-messages.php` | `summer_time_follows_the_zone_by_itself` | التوقيت الصيفي يُطبَّق تلقائيًا حسب المنطقة الزمنية |
+| `resources/lang/sa/new-messages.php` | `take_the_market_back` | إعادة السوق إلى الخدمة |
+| `resources/lang/sa/new-messages.php` | `the_approval_of_the_tax_is_on_record` | تم تسجيل اعتماد الضريبة |
+| `resources/lang/sa/new-messages.php` | `the_companies_of_the_countries_are_switched_off_so_nothing_reads_them_yet` | ميزة شركات الدول متوقفة، فلا تُستخدم هذه البيانات بعد |
+| `resources/lang/sa/new-messages.php` | `the_company_that_sells_there` | الشركة البائعة في هذه الدولة |
+| `resources/lang/sa/new-messages.php` | `the_company_that_sells_there_is_registered` | الشركة البائعة مسجلة |
+| `resources/lang/sa/new-messages.php` | `the_company_was_saved` | تم حفظ بيانات الشركة |
+| `resources/lang/sa/new-messages.php` | `the_configuration_describes_this_market_so_its_country_currency_and_companies_are_prepared_the_way_they_always_were` | هذا السوق معرَّف في إعدادات النظام، لذلك تُدار دولته وعملته وشركته بالطريقة المعتادة |
+| `resources/lang/sa/new-messages.php` | `the_confirmation_is_on_record` | تم تسجيل التأكيد |
+| `resources/lang/sa/new-messages.php` | `the_confirmation_was_withdrawn` | تم سحب التأكيد |
+| `resources/lang/sa/new-messages.php` | `the_currency_of_a_market_is_not_changed_once_anything_was_sold_or_kept_there` | لا يمكن تغيير عملة السوق بعد أن يُباع فيه أو يُحفظ فيه أي رصيد |
+| `resources/lang/sa/new-messages.php` | `the_customer_picks_them_from_the_list` | يختارهما العميل من القائمة |
+| `resources/lang/sa/new-messages.php` | `the_customer_writes_them` | يكتبهما العميل بنفسه |
+| `resources/lang/sa/new-messages.php` | `the_language_of_the_platform` | لغة المنصة الأساسية |
+| `resources/lang/sa/new-messages.php` | `the_lawyer_or_the_office_that_read_the_texts` | المحامي أو المكتب الذي راجع النصوص |
+| `resources/lang/sa/new-messages.php` | `the_market_has_a_warehouse_of_its_own` | أصبح للسوق مستودع خاص به |
+| `resources/lang/sa/new-messages.php` | `the_market_was_added_as_a_draft_and_sells_nothing` | تمت إضافة السوق كمسودة، ولا يبيع شيئًا بعد |
+| `resources/lang/sa/new-messages.php` | `the_market_was_changed` | تم تعديل السوق |
+| `resources/lang/sa/new-messages.php` | `the_market_was_deleted_because_nothing_named_it` | تم حذف السوق لأنه لا يرتبط به أي سجل |
+| `resources/lang/sa/new-messages.php` | `the_market_was_retired_and_everything_sold_there_can_still_be_read` | تم إيقاف السوق نهائيًا، ويبقى كل ما بيع فيه متاحًا للاطلاع |
+| `resources/lang/sa/new-messages.php` | `the_market_was_taken_back_and_is_in_the_state_it_was_left_in` | عاد السوق إلى الحالة التي كان عليها |
+| `resources/lang/sa/new-messages.php` | `the_prices_include_it` | الأسعار شاملة الضريبة |
+| `resources/lang/sa/new-messages.php` | `the_register_of_markets_is_switched_off_so_the_markets_are_the_ones_of_the_configuration` | سجل الأسواق متوقف، والأسواق المعروضة هي المعرَّفة في إعدادات النظام |
+| `resources/lang/sa/new-messages.php` | `the_review_of_the_legal_texts_is_on_record` | تم تسجيل مراجعة النصوص القانونية |
+| `resources/lang/sa/new-messages.php` | `the_tax_changed_after_it_was_approved` | تغيرت الضريبة بعد اعتمادها |
+| `resources/lang/sa/new-messages.php` | `the_tax_was_saved_and_waits_for_its_approval` | تم حفظ الضريبة، وهي بانتظار الاعتماد |
+| `resources/lang/sa/new-messages.php` | `the_texts_are_written_approved_and_published_on_their_own_page_and_a_lawyer_reviews_them_afterwards` | تُكتب النصوص وتُعتمد وتُنشر من صفحتها الخاصة، ثم يراجعها محامٍ |
+| `resources/lang/sa/new-messages.php` | `the_three_letters_of_the_currency_code` | رمز العملة من ثلاثة أحرف |
+| `resources/lang/sa/new-messages.php` | `the_wallets_and_the_points_of_the_market_are_open` | تم فتح محافظ السوق ونقاطه |
+| `resources/lang/sa/new-messages.php` | `the_wallets_and_the_points_of_this_market_are_closed_and_it_can_sell_without_them` | محافظ هذا السوق ونقاطه مغلقة، ويمكنه البيع من دونها |
+| `resources/lang/sa/new-messages.php` | `themes` | القوالب |
+| `resources/lang/sa/new-messages.php` | `there_was_no_confirmation_so_nothing_changed` | لا يوجد تأكيد مسجل، فلم يتغير شيء |
+| `resources/lang/sa/new-messages.php` | `this_market_cannot_be_marked_ready_while_something_above_is_missing` | لا يمكن إعلان جاهزية هذا السوق ما دام شيء مما سبق ناقصًا |
+| `resources/lang/sa/new-messages.php` | `this_market_has_a_rule_written_by_hand_which_stays_while_this_is_empty` | لهذا السوق قاعدة خاصة مكتوبة يدويًا، وتبقى سارية ما دام هذا الحقل فارغًا |
+| `resources/lang/sa/new-messages.php` | `this_market_has_no_shipping_method_of_its_own_yet` | لا توجد طريقة شحن خاصة بهذا السوق بعد |
+| `resources/lang/sa/new-messages.php` | `this_market_has_no_warehouse_of_its_own` | لا يوجد مستودع خاص بهذا السوق |
+| `resources/lang/sa/new-messages.php` | `this_market_is_retired_nobody_can_reach_it_and_everything_that_happened_there_can_still_be_read` | هذا السوق موقوف نهائيًا، لا يصل إليه أحد، ويبقى كل ما جرى فيه متاحًا للاطلاع |
+| `resources/lang/sa/new-messages.php` | `three_for_a_currency_of_a_thousand_parts_such_as_the_dinar` | ثلاث للعملات المقسمة إلى ألف جزء مثل الدينار |
+| `resources/lang/sa/new-messages.php` | `time_zone` | المنطقة الزمنية |
+| `resources/lang/sa/new-messages.php` | `trade_name` | الاسم التجاري |
+| `resources/lang/sa/new-messages.php` | `two_small_letters_which_may_be_followed_by_a_dash_and_a_word` | حرفان إنجليزيان صغيران، ويمكن أن تتبعهما شرطة وكلمة |
+| `resources/lang/sa/new-messages.php` | `wallets_and_points` | المحافظ والنقاط |
+| `resources/lang/sa/new-messages.php` | `what_this_step_needs` | ما تحتاجه هذه الخطوة |
+| `resources/lang/sa/new-messages.php` | `where_it_is_written_down` | مرجع التوثيق |
+| `resources/lang/sa/new-messages.php` | `who_approved_the_tax` | من اعتمد الضريبة |
+| `resources/lang/sa/new-messages.php` | `who_confirmed_that_it_works_in_this_country` | الجهة التي أكدت عمله في هذه الدولة |
+| `resources/lang/sa/new-messages.php` | `withdraw_the_confirmation` | سحب التأكيد |
+| `resources/lang/sa/new-messages.php` | `without_the_plus` | بدون علامة الجمع |
+
+### Outside the translation files (265)
+
+The words of the six ready-made themes, their pages and sample sections, as they stand in the code. Each line holds the Arabic beside its English.
+
+`app/Http/Requests/Admin/Storefront/MarketRequest.php`
+
+```php
+'mobile_beginnings' => preg_split('/[\s,،]+/u', (string) $this->input('mobile_beginnings'), flags: PREG_SPLIT_NO_EMPTY),
+```
 
 ## The Flutter apps
 
