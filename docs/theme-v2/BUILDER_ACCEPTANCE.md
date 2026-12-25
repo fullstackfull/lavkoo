@@ -2,7 +2,7 @@
 
 <!-- Written by tests/Browser/theme-builder/report.js from the results of the runs. Do not edit by hand. -->
 
-Written on 2026-12-25 at 8aa504e3e from the last result of every run, on an isolated test shop with test products. How to repeat it: [tests/Browser/theme-builder/README.md](../../tests/Browser/theme-builder/README.md).
+Written on 2026-12-25 at 1bfbfabca from the last result of every run, on an isolated test shop with test products. How to repeat it: [tests/Browser/theme-builder/README.md](../../tests/Browser/theme-builder/README.md).
 
 60 components, 1743 settings offered over all of them, 25 kinds of cards with 144 settings. 60 components went through the editor by hand of a browser, 60 of them without a failed step.
 
@@ -40,7 +40,7 @@ Each value is drawn beside the same component without it, and what a shopper see
 
 | Pass | Components | Settings | Values | Settings without effect | Components with a script error |
 | --- | --- | --- | --- | --- | --- |
-| On a wide screen | 60 | 1457 | 2583 | 20 | 0 |
+| On a wide screen | 60 | 1457 | 2583 | 0 | 0 |
 | Own value for a tablet | 59 | 269 | 479 | 0 | 0 |
 | Own value for a phone | 59 | 285 | 495 | 0 | 0 |
 | Own value in the dark palette | 59 | 16 | 16 | 0 | 0 |
@@ -49,19 +49,13 @@ Each value is drawn beside the same component without it, and what a shopper see
 | Again in each arrangement | 59 | 1142 | 1485 | 0 | 0 |
 | Standing in the footer | 3 | 31 | 44 | 0 | 0 |
 
-Settings no value of which changed anything:
-
-- `page_core.page_heading` = `center`, `plain` (on a wide screen: shop-products, shop-category, shop-brand, shop-offers, shop-search, shop-content)
-- `page_core.side` = `start`, `end` (on a wide screen: shop-cart, shop-checkout, shop-account, shop-wishlist, shop-orders, shop-wallet, shop-loyalty)
-- `page_core.page_width` = `narrow`, `wide`, `full` (on a wide screen: shop-cart, shop-checkout, shop-account, shop-wishlist, shop-orders, shop-wallet, shop-loyalty)
-
 `shop_the_look.look_point.title`: the name of a card in the list of the editor. No shopper is meant to see it, and it is not counted as without effect.
 
 Settings that work, with single values that changed nothing on the test shop. Each is the value the component wears already there, or a bound its content does not reach:
 
-- `page_core.side` = `start` (on a wide screen: shop-products, shop-category, shop-brand, shop-offers, shop-search, shop-product, shop-vendors, shop-vendor, shop-contact)
-- `page_core.page_width` = `wide` (on a wide screen: shop-products, shop-category, shop-categories, shop-brands, shop-brand, shop-offers, shop-search, shop-product, shop-vendors, shop-vendor, shop-contact, shop-content)
+- `page_core.side` = `start` (on a wide screen: shop-products, shop-category, shop-brand, shop-offers, shop-search, shop-product, shop-vendors, shop-vendor, shop-contact, shop-account, shop-wishlist, shop-orders, shop-wallet, shop-loyalty)
 - `page_core.columns` = `4` (on a wide screen: shop-products, shop-category, shop-brand, shop-offers, shop-search, shop-vendor)
+- `page_core.side` = `end` (on a wide screen: shop-checkout)
 - `hero_banner.slide.image_fit` = `cover` (on a wide screen)
 - `floating_strip.ends_on` = `2027-01-06T22:48` (on a wide screen)
 - `category_grid.limit` = `24` (on a wide screen)
@@ -217,7 +211,7 @@ Proven without a browser, by tests that run on every change:
 
 | Component | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | Settings changed | Settings that change what is seen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `page_core` | x | x | x |  | x | x | x |  |  |  |  | x | x | x | x | x | 4 of 4 | 30 of 50 |
+| `page_core` | x | x | x |  | x | x | x |  |  |  |  | x | x | x | x | x | 4 of 4 | 50 of 50 |
 | `announcement_bar` | x | x | x |  | x | x | x | x | x | x | x | x | x | x | x | x | 4 of 6 | 6 of 6 |
 | `ticker` | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | 23 of 26 | 28 of 28 |
 | `hero_banner` | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | 27 of 31 | 46 of 46 |

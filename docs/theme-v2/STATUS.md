@@ -94,7 +94,7 @@ Some 2,600 lines that were in English, or translated word for word ("the wise sy
 | | Number |
 |---|---|
 | Components that went through the editor by hand of a browser, every step | 60 of 60 |
-| Settings offered over all of them; kinds of cards, and their settings | 1,540; 24, with 142 |
+| Settings offered over all of them; kinds of cards, and their settings | 1,743; 25, with 144 |
 | Settings without any effect: desk, tablet, phone, dark, app, motion, each arrangement, footer | 0 in all eight passes |
 | Settings withdrawn because they did nothing where they were offered | 13 |
 | Hostile values sent to every component (script, markup, style, addresses) | 59 of 59 drawn clean; the row that stands for the page itself takes no text |
