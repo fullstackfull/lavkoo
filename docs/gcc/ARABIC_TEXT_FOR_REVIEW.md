@@ -1662,12 +1662,12 @@ merged, so its lines stand in the merged part above and on this list no longer.
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-537 lines in 2 pull requests.
+541 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 265 | 465 | Set a market up from the panel, step by step, before it sells |
+| 265 | 469 | Say every word of the market setup in the language of the panel, and list its readers, forms and figures |
 
 ## PR 220
 
@@ -1754,7 +1754,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `a_market_is_added_here_as_a_draft_and_sells_only_when_everything_it_needs_is_on_record_and_a_person_activates_it` | يُضاف السوق هنا كمسودة، ولا يبيع إلا بعد تسجيل كل ما يحتاجه وتفعيله من شخص مخوّل |
 | `resources/lang/ae/new-messages.php` | `a_mobile_number_begins_with` | بدايات أرقام الجوال |
 | `resources/lang/ae/new-messages.php` | `a_product_belongs_to_one_market_and_is_sold_in_another_through_a_copy_with_a_price_in_its_currency_and_a_stock_of_its_own` | كل منتج يخص سوقًا واحدًا، ولبيعه في سوق آخر تُنشأ له نسخة بسعر بعملة ذلك السوق ومخزون مستقل |
-| `resources/lang/ae/new-messages.php` | `a_retired_market_cannot_be_reached_or_opened_and_its_orders_balances_and_invoices_stay_as_they_are` | السوق الموقوف نهائيًا لا يمكن الوصول إليه ولا فتحه، وتبقى طلباته وأرصدته وفواتيره كما هي |
+| `resources/lang/ae/new-messages.php` | `a_retired_market_cannot_be_reached_or_opened_and_its_orders_balances_and_invoices_stay_as_they_are` | السوق الخارج من الخدمة لا يمكن الوصول إليه ولا فتحه، وتبقى طلباته وأرصدته وفواتيره كما هي |
 | `resources/lang/ae/new-messages.php` | `a_second_shop` | متجر ثانٍ |
 | `resources/lang/ae/new-messages.php` | `a_shipping_method_is_confirmed_for_it` | طريقة شحن مؤكدة لهذا السوق |
 | `resources/lang/ae/new-messages.php` | `a_way_to_pay_is_confirmed_for_its_country` | وسيلة دفع مؤكدة لهذه الدولة |
@@ -1843,13 +1843,12 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `regions_and_cities` | المناطق والمدن |
 | `resources/lang/ae/new-messages.php` | `regions_and_cities_of_an_address` | المنطقة والمدينة في العنوان |
 | `resources/lang/ae/new-messages.php` | `register_of_markets` | سجل الأسواق |
-| `resources/lang/ae/new-messages.php` | `retire_the_market` | إيقاف السوق نهائيًا |
-| `resources/lang/ae/new-messages.php` | `retired` | موقوف نهائيًا |
+| `resources/lang/ae/new-messages.php` | `retire_the_market` | إخراج السوق من الخدمة |
+| `resources/lang/ae/new-messages.php` | `retired` | خارج الخدمة |
 | `resources/lang/ae/new-messages.php` | `reviewed_by` | راجعها |
 | `resources/lang/ae/new-messages.php` | `save_the_company` | حفظ بيانات الشركة |
 | `resources/lang/ae/new-messages.php` | `save_the_tax` | حفظ الضريبة |
 | `resources/lang/ae/new-messages.php` | `screens_where_the_rest_is_done` | صفحات تُستكمل منها بقية الخطوة |
-| `resources/lang/ae/new-messages.php` | `selling` | البيع |
 | `resources/lang/ae/new-messages.php` | `served_first` | يظهر أولًا للزائر |
 | `resources/lang/ae/new-messages.php` | `setup_of_the_market` | إعداد السوق |
 | `resources/lang/ae/new-messages.php` | `several_with_a_space_between_them_or_empty_to_take_any` | افصل بينها بمسافة، أو اتركه فارغًا لقبول أي بداية |
@@ -1875,7 +1874,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `the_market_was_added_as_a_draft_and_sells_nothing` | تمت إضافة السوق كمسودة، ولا يبيع شيئًا بعد |
 | `resources/lang/ae/new-messages.php` | `the_market_was_changed` | تم تعديل السوق |
 | `resources/lang/ae/new-messages.php` | `the_market_was_deleted_because_nothing_named_it` | تم حذف السوق لأنه لا يرتبط به أي سجل |
-| `resources/lang/ae/new-messages.php` | `the_market_was_retired_and_everything_sold_there_can_still_be_read` | تم إيقاف السوق نهائيًا، ويبقى كل ما بيع فيه متاحًا للاطلاع |
+| `resources/lang/ae/new-messages.php` | `the_market_was_retired_and_everything_sold_there_can_still_be_read` | أُخرج السوق من الخدمة، ويبقى كل ما بيع فيه متاحًا للاطلاع |
 | `resources/lang/ae/new-messages.php` | `the_market_was_taken_back_and_is_in_the_state_it_was_left_in` | عاد السوق إلى الحالة التي كان عليها |
 | `resources/lang/ae/new-messages.php` | `the_prices_include_it` | الأسعار شاملة الضريبة |
 | `resources/lang/ae/new-messages.php` | `the_register_of_markets_is_switched_off_so_the_markets_are_the_ones_of_the_configuration` | سجل الأسواق متوقف، والأسواق المعروضة هي المعرَّفة في إعدادات النظام |
@@ -1891,7 +1890,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `this_market_has_a_rule_written_by_hand_which_stays_while_this_is_empty` | لهذا السوق قاعدة خاصة مكتوبة يدويًا، وتبقى سارية ما دام هذا الحقل فارغًا |
 | `resources/lang/ae/new-messages.php` | `this_market_has_no_shipping_method_of_its_own_yet` | لا توجد طريقة شحن خاصة بهذا السوق بعد |
 | `resources/lang/ae/new-messages.php` | `this_market_has_no_warehouse_of_its_own` | لا يوجد مستودع خاص بهذا السوق |
-| `resources/lang/ae/new-messages.php` | `this_market_is_retired_nobody_can_reach_it_and_everything_that_happened_there_can_still_be_read` | هذا السوق موقوف نهائيًا، لا يصل إليه أحد، ويبقى كل ما جرى فيه متاحًا للاطلاع |
+| `resources/lang/ae/new-messages.php` | `this_market_is_retired_nobody_can_reach_it_and_everything_that_happened_there_can_still_be_read` | هذا السوق خارج الخدمة، لا يصل إليه أحد، ويبقى كل ما جرى فيه متاحًا للاطلاع |
 | `resources/lang/ae/new-messages.php` | `three_for_a_currency_of_a_thousand_parts_such_as_the_dinar` | ثلاث للعملات المقسمة إلى ألف جزء مثل الدينار |
 | `resources/lang/ae/new-messages.php` | `time_zone` | المنطقة الزمنية |
 | `resources/lang/ae/new-messages.php` | `trade_name` | الاسم التجاري |
@@ -1903,11 +1902,14 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `who_confirmed_that_it_works_in_this_country` | الجهة التي أكدت عمله في هذه الدولة |
 | `resources/lang/ae/new-messages.php` | `withdraw_the_confirmation` | سحب التأكيد |
 | `resources/lang/ae/new-messages.php` | `without_the_plus` | بدون علامة الجمع |
+| `resources/lang/ae/new-messages.php` | `shipping_method_id` | طريقة الشحن المؤكدة |
+| `resources/lang/ae/new-messages.php` | `languages_of_the_platform` | لغات المنصة |
+| `resources/lang/ae/new-messages.php` | `selling_in_this_market` | البيع في هذا السوق |
 | `resources/lang/ks/new-messages.php` | `a_country_that_has_a_shop_already_gets_a_second_one_with_the_currency_the_telephone_and_the_addresses_of_the_first` | الدولة التي لها متجر بالفعل يُنشأ لها متجر ثانٍ بعملة المتجر الأول وقاعدة هواتفه وعناوينه |
 | `resources/lang/ks/new-messages.php` | `a_market_is_added_here_as_a_draft_and_sells_only_when_everything_it_needs_is_on_record_and_a_person_activates_it` | يُضاف السوق هنا كمسودة، ولا يبيع إلا بعد تسجيل كل ما يحتاجه وتفعيله من شخص مخوّل |
 | `resources/lang/ks/new-messages.php` | `a_mobile_number_begins_with` | بدايات أرقام الجوال |
 | `resources/lang/ks/new-messages.php` | `a_product_belongs_to_one_market_and_is_sold_in_another_through_a_copy_with_a_price_in_its_currency_and_a_stock_of_its_own` | كل منتج يخص سوقًا واحدًا، ولبيعه في سوق آخر تُنشأ له نسخة بسعر بعملة ذلك السوق ومخزون مستقل |
-| `resources/lang/ks/new-messages.php` | `a_retired_market_cannot_be_reached_or_opened_and_its_orders_balances_and_invoices_stay_as_they_are` | السوق الموقوف نهائيًا لا يمكن الوصول إليه ولا فتحه، وتبقى طلباته وأرصدته وفواتيره كما هي |
+| `resources/lang/ks/new-messages.php` | `a_retired_market_cannot_be_reached_or_opened_and_its_orders_balances_and_invoices_stay_as_they_are` | السوق الخارج من الخدمة لا يمكن الوصول إليه ولا فتحه، وتبقى طلباته وأرصدته وفواتيره كما هي |
 | `resources/lang/ks/new-messages.php` | `a_second_shop` | متجر ثانٍ |
 | `resources/lang/ks/new-messages.php` | `a_shipping_method_is_confirmed_for_it` | طريقة شحن مؤكدة لهذا السوق |
 | `resources/lang/ks/new-messages.php` | `a_way_to_pay_is_confirmed_for_its_country` | وسيلة دفع مؤكدة لهذه الدولة |
@@ -1952,7 +1954,6 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `its_shoppers_are_shown_the_theme_of_the_platform` | يرى زواره قالب المنصة العام |
 | `resources/lang/ks/new-messages.php` | `its_shoppers_have_a_theme_on_every_surface` | قالب منشور للموقع والتطبيق |
 | `resources/lang/ks/new-messages.php` | `language_it_writes_in_first` | لغته الأساسية |
-| `resources/lang/ks/new-messages.php` | `languages` | اللغات |
 | `resources/lang/ks/new-messages.php` | `languages_it_presents` | اللغات المعروضة فيه |
 | `resources/lang/ks/new-messages.php` | `legal_name_of_the_company` | الاسم القانوني للشركة |
 | `resources/lang/ks/new-messages.php` | `letters_its_invoice_numbers_begin_with` | الحروف التي تبدأ بها أرقام فواتيرها |
@@ -1998,13 +1999,12 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `regions_and_cities` | المناطق والمدن |
 | `resources/lang/ks/new-messages.php` | `regions_and_cities_of_an_address` | المنطقة والمدينة في العنوان |
 | `resources/lang/ks/new-messages.php` | `register_of_markets` | سجل الأسواق |
-| `resources/lang/ks/new-messages.php` | `retire_the_market` | إيقاف السوق نهائيًا |
-| `resources/lang/ks/new-messages.php` | `retired` | موقوف نهائيًا |
+| `resources/lang/ks/new-messages.php` | `retire_the_market` | إخراج السوق من الخدمة |
+| `resources/lang/ks/new-messages.php` | `retired` | خارج الخدمة |
 | `resources/lang/ks/new-messages.php` | `reviewed_by` | راجعها |
 | `resources/lang/ks/new-messages.php` | `save_the_company` | حفظ بيانات الشركة |
 | `resources/lang/ks/new-messages.php` | `save_the_tax` | حفظ الضريبة |
 | `resources/lang/ks/new-messages.php` | `screens_where_the_rest_is_done` | صفحات تُستكمل منها بقية الخطوة |
-| `resources/lang/ks/new-messages.php` | `selling` | البيع |
 | `resources/lang/ks/new-messages.php` | `served_first` | يظهر أولًا للزائر |
 | `resources/lang/ks/new-messages.php` | `setup_of_the_market` | إعداد السوق |
 | `resources/lang/ks/new-messages.php` | `several_with_a_space_between_them_or_empty_to_take_any` | افصل بينها بمسافة، أو اتركه فارغًا لقبول أي بداية |
@@ -2030,7 +2030,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `the_market_was_added_as_a_draft_and_sells_nothing` | تمت إضافة السوق كمسودة، ولا يبيع شيئًا بعد |
 | `resources/lang/ks/new-messages.php` | `the_market_was_changed` | تم تعديل السوق |
 | `resources/lang/ks/new-messages.php` | `the_market_was_deleted_because_nothing_named_it` | تم حذف السوق لأنه لا يرتبط به أي سجل |
-| `resources/lang/ks/new-messages.php` | `the_market_was_retired_and_everything_sold_there_can_still_be_read` | تم إيقاف السوق نهائيًا، ويبقى كل ما بيع فيه متاحًا للاطلاع |
+| `resources/lang/ks/new-messages.php` | `the_market_was_retired_and_everything_sold_there_can_still_be_read` | أُخرج السوق من الخدمة، ويبقى كل ما بيع فيه متاحًا للاطلاع |
 | `resources/lang/ks/new-messages.php` | `the_market_was_taken_back_and_is_in_the_state_it_was_left_in` | عاد السوق إلى الحالة التي كان عليها |
 | `resources/lang/ks/new-messages.php` | `the_prices_include_it` | الأسعار شاملة الضريبة |
 | `resources/lang/ks/new-messages.php` | `the_register_of_markets_is_switched_off_so_the_markets_are_the_ones_of_the_configuration` | سجل الأسواق متوقف، والأسواق المعروضة هي المعرَّفة في إعدادات النظام |
@@ -2047,7 +2047,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `this_market_has_a_rule_written_by_hand_which_stays_while_this_is_empty` | لهذا السوق قاعدة خاصة مكتوبة يدويًا، وتبقى سارية ما دام هذا الحقل فارغًا |
 | `resources/lang/ks/new-messages.php` | `this_market_has_no_shipping_method_of_its_own_yet` | لا توجد طريقة شحن خاصة بهذا السوق بعد |
 | `resources/lang/ks/new-messages.php` | `this_market_has_no_warehouse_of_its_own` | لا يوجد مستودع خاص بهذا السوق |
-| `resources/lang/ks/new-messages.php` | `this_market_is_retired_nobody_can_reach_it_and_everything_that_happened_there_can_still_be_read` | هذا السوق موقوف نهائيًا، لا يصل إليه أحد، ويبقى كل ما جرى فيه متاحًا للاطلاع |
+| `resources/lang/ks/new-messages.php` | `this_market_is_retired_nobody_can_reach_it_and_everything_that_happened_there_can_still_be_read` | هذا السوق خارج الخدمة، لا يصل إليه أحد، ويبقى كل ما جرى فيه متاحًا للاطلاع |
 | `resources/lang/ks/new-messages.php` | `three_for_a_currency_of_a_thousand_parts_such_as_the_dinar` | ثلاث للعملات المقسمة إلى ألف جزء مثل الدينار |
 | `resources/lang/ks/new-messages.php` | `time_zone` | المنطقة الزمنية |
 | `resources/lang/ks/new-messages.php` | `trade_name` | الاسم التجاري |
@@ -2059,11 +2059,14 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `who_confirmed_that_it_works_in_this_country` | الجهة التي أكدت عمله في هذه الدولة |
 | `resources/lang/ks/new-messages.php` | `withdraw_the_confirmation` | سحب التأكيد |
 | `resources/lang/ks/new-messages.php` | `without_the_plus` | بدون علامة الجمع |
+| `resources/lang/ks/new-messages.php` | `shipping_method_id` | طريقة الشحن المؤكدة |
+| `resources/lang/ks/new-messages.php` | `languages_of_the_platform` | لغات المنصة |
+| `resources/lang/ks/new-messages.php` | `selling_in_this_market` | البيع في هذا السوق |
 | `resources/lang/sa/new-messages.php` | `a_country_that_has_a_shop_already_gets_a_second_one_with_the_currency_the_telephone_and_the_addresses_of_the_first` | الدولة التي لها متجر بالفعل يُنشأ لها متجر ثانٍ بعملة المتجر الأول وقاعدة هواتفه وعناوينه |
 | `resources/lang/sa/new-messages.php` | `a_market_is_added_here_as_a_draft_and_sells_only_when_everything_it_needs_is_on_record_and_a_person_activates_it` | يُضاف السوق هنا كمسودة، ولا يبيع إلا بعد تسجيل كل ما يحتاجه وتفعيله من شخص مخوّل |
 | `resources/lang/sa/new-messages.php` | `a_mobile_number_begins_with` | بدايات أرقام الجوال |
 | `resources/lang/sa/new-messages.php` | `a_product_belongs_to_one_market_and_is_sold_in_another_through_a_copy_with_a_price_in_its_currency_and_a_stock_of_its_own` | كل منتج يخص سوقًا واحدًا، ولبيعه في سوق آخر تُنشأ له نسخة بسعر بعملة ذلك السوق ومخزون مستقل |
-| `resources/lang/sa/new-messages.php` | `a_retired_market_cannot_be_reached_or_opened_and_its_orders_balances_and_invoices_stay_as_they_are` | السوق الموقوف نهائيًا لا يمكن الوصول إليه ولا فتحه، وتبقى طلباته وأرصدته وفواتيره كما هي |
+| `resources/lang/sa/new-messages.php` | `a_retired_market_cannot_be_reached_or_opened_and_its_orders_balances_and_invoices_stay_as_they_are` | السوق الخارج من الخدمة لا يمكن الوصول إليه ولا فتحه، وتبقى طلباته وأرصدته وفواتيره كما هي |
 | `resources/lang/sa/new-messages.php` | `a_second_shop` | متجر ثانٍ |
 | `resources/lang/sa/new-messages.php` | `a_shipping_method_is_confirmed_for_it` | طريقة شحن مؤكدة لهذا السوق |
 | `resources/lang/sa/new-messages.php` | `a_way_to_pay_is_confirmed_for_its_country` | وسيلة دفع مؤكدة لهذه الدولة |
@@ -2108,7 +2111,6 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `its_shoppers_are_shown_the_theme_of_the_platform` | يرى زواره قالب المنصة العام |
 | `resources/lang/sa/new-messages.php` | `its_shoppers_have_a_theme_on_every_surface` | قالب منشور للموقع والتطبيق |
 | `resources/lang/sa/new-messages.php` | `language_it_writes_in_first` | لغته الأساسية |
-| `resources/lang/sa/new-messages.php` | `languages` | اللغات |
 | `resources/lang/sa/new-messages.php` | `languages_it_presents` | اللغات المعروضة فيه |
 | `resources/lang/sa/new-messages.php` | `legal_name_of_the_company` | الاسم القانوني للشركة |
 | `resources/lang/sa/new-messages.php` | `letters_its_invoice_numbers_begin_with` | الحروف التي تبدأ بها أرقام فواتيرها |
@@ -2154,13 +2156,12 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `regions_and_cities` | المناطق والمدن |
 | `resources/lang/sa/new-messages.php` | `regions_and_cities_of_an_address` | المنطقة والمدينة في العنوان |
 | `resources/lang/sa/new-messages.php` | `register_of_markets` | سجل الأسواق |
-| `resources/lang/sa/new-messages.php` | `retire_the_market` | إيقاف السوق نهائيًا |
-| `resources/lang/sa/new-messages.php` | `retired` | موقوف نهائيًا |
+| `resources/lang/sa/new-messages.php` | `retire_the_market` | إخراج السوق من الخدمة |
+| `resources/lang/sa/new-messages.php` | `retired` | خارج الخدمة |
 | `resources/lang/sa/new-messages.php` | `reviewed_by` | راجعها |
 | `resources/lang/sa/new-messages.php` | `save_the_company` | حفظ بيانات الشركة |
 | `resources/lang/sa/new-messages.php` | `save_the_tax` | حفظ الضريبة |
 | `resources/lang/sa/new-messages.php` | `screens_where_the_rest_is_done` | صفحات تُستكمل منها بقية الخطوة |
-| `resources/lang/sa/new-messages.php` | `selling` | البيع |
 | `resources/lang/sa/new-messages.php` | `served_first` | يظهر أولًا للزائر |
 | `resources/lang/sa/new-messages.php` | `setup_of_the_market` | إعداد السوق |
 | `resources/lang/sa/new-messages.php` | `several_with_a_space_between_them_or_empty_to_take_any` | افصل بينها بمسافة، أو اتركه فارغًا لقبول أي بداية |
@@ -2186,7 +2187,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `the_market_was_added_as_a_draft_and_sells_nothing` | تمت إضافة السوق كمسودة، ولا يبيع شيئًا بعد |
 | `resources/lang/sa/new-messages.php` | `the_market_was_changed` | تم تعديل السوق |
 | `resources/lang/sa/new-messages.php` | `the_market_was_deleted_because_nothing_named_it` | تم حذف السوق لأنه لا يرتبط به أي سجل |
-| `resources/lang/sa/new-messages.php` | `the_market_was_retired_and_everything_sold_there_can_still_be_read` | تم إيقاف السوق نهائيًا، ويبقى كل ما بيع فيه متاحًا للاطلاع |
+| `resources/lang/sa/new-messages.php` | `the_market_was_retired_and_everything_sold_there_can_still_be_read` | أُخرج السوق من الخدمة، ويبقى كل ما بيع فيه متاحًا للاطلاع |
 | `resources/lang/sa/new-messages.php` | `the_market_was_taken_back_and_is_in_the_state_it_was_left_in` | عاد السوق إلى الحالة التي كان عليها |
 | `resources/lang/sa/new-messages.php` | `the_prices_include_it` | الأسعار شاملة الضريبة |
 | `resources/lang/sa/new-messages.php` | `the_register_of_markets_is_switched_off_so_the_markets_are_the_ones_of_the_configuration` | سجل الأسواق متوقف، والأسواق المعروضة هي المعرَّفة في إعدادات النظام |
@@ -2203,7 +2204,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `this_market_has_a_rule_written_by_hand_which_stays_while_this_is_empty` | لهذا السوق قاعدة خاصة مكتوبة يدويًا، وتبقى سارية ما دام هذا الحقل فارغًا |
 | `resources/lang/sa/new-messages.php` | `this_market_has_no_shipping_method_of_its_own_yet` | لا توجد طريقة شحن خاصة بهذا السوق بعد |
 | `resources/lang/sa/new-messages.php` | `this_market_has_no_warehouse_of_its_own` | لا يوجد مستودع خاص بهذا السوق |
-| `resources/lang/sa/new-messages.php` | `this_market_is_retired_nobody_can_reach_it_and_everything_that_happened_there_can_still_be_read` | هذا السوق موقوف نهائيًا، لا يصل إليه أحد، ويبقى كل ما جرى فيه متاحًا للاطلاع |
+| `resources/lang/sa/new-messages.php` | `this_market_is_retired_nobody_can_reach_it_and_everything_that_happened_there_can_still_be_read` | هذا السوق خارج الخدمة، لا يصل إليه أحد، ويبقى كل ما جرى فيه متاحًا للاطلاع |
 | `resources/lang/sa/new-messages.php` | `three_for_a_currency_of_a_thousand_parts_such_as_the_dinar` | ثلاث للعملات المقسمة إلى ألف جزء مثل الدينار |
 | `resources/lang/sa/new-messages.php` | `time_zone` | المنطقة الزمنية |
 | `resources/lang/sa/new-messages.php` | `trade_name` | الاسم التجاري |
@@ -2215,16 +2216,9 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `who_confirmed_that_it_works_in_this_country` | الجهة التي أكدت عمله في هذه الدولة |
 | `resources/lang/sa/new-messages.php` | `withdraw_the_confirmation` | سحب التأكيد |
 | `resources/lang/sa/new-messages.php` | `without_the_plus` | بدون علامة الجمع |
-
-### Outside the translation files (265)
-
-The words of the six ready-made themes, their pages and sample sections, as they stand in the code. Each line holds the Arabic beside its English.
-
-`app/Http/Requests/Admin/Storefront/MarketRequest.php`
-
-```php
-'mobile_beginnings' => preg_split('/[\s,،]+/u', (string) $this->input('mobile_beginnings'), flags: PREG_SPLIT_NO_EMPTY),
-```
+| `resources/lang/sa/new-messages.php` | `shipping_method_id` | طريقة الشحن المؤكدة |
+| `resources/lang/sa/new-messages.php` | `languages_of_the_platform` | لغات المنصة |
+| `resources/lang/sa/new-messages.php` | `selling_in_this_market` | البيع في هذا السوق |
 
 ## The Flutter apps
 

@@ -6,7 +6,7 @@ Written by `php docs/gcc/tools/build_arabic_reading_sheet.php`, never by hand; `
 how a shop would say it is a `no`. What stands between colons or braces (`:name`, `{code}`) is filled in by the platform and has to stay. Nothing here has been read by a native
 reader yet; whoever reads writes their name, the day and the commit at the foot, and the outcome is recorded in [REVIEW_GATES.md](../REVIEW_GATES.md) under R5.
 
-**What is here.** 1,254 different texts and 169 names of places, each once: everything in Arabic that the platform holds now and
+**What is here.** 1,255 different texts and 169 names of places, each once: everything in Arabic that the platform holds now and
 did not hold at `55e3dd0e`, the last commit before this programme. The keys say which files hold a text: `sa`, `ae` and `ks` are three countries of one language.
 
 **What is not here.** 7,913 places that took a text the platform already had in another Arabic file or under another key (`sa` 1,193, `ae` 6,684, `ks` 36): the words are the installation's, and
@@ -328,12 +328,12 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 308 | تحتاجه حسابات الإدارة العليا فقط، ويُقبل رمز استرداد بدلًا منه. | Only the accounts of the top management need it, and a recovery code is taken in its place. | the panel of the platform | `only_the_accounts_of_the_top_management_need_it_and_a_recovery_code_is_taken_in_its_place` (sa, ae, ks) | | |
 | 309 | الدولة التي لها متجر بالفعل يُنشأ لها متجر ثانٍ بعملة المتجر الأول وقاعدة هواتفه وعناوينه | A country that already has a shop gets a second one, with the currency, the telephone rule and the addresses of the first | a name put together in code | `a_country_that_has_a_shop_already_gets_a_second_one_with_the_currency_the_telephone_and_the_addresses_of_the_first` (sa, ae, ks) | | |
 | 310 | كل منتج يخص سوقًا واحدًا، ولبيعه في سوق آخر تُنشأ له نسخة بسعر بعملة ذلك السوق ومخزون مستقل | A product belongs to one market. It is sold in another through a copy, with a price in that currency and stock of its own | the panel of the platform | `a_product_belongs_to_one_market_and_is_sold_in_another_through_a_copy_with_a_price_in_its_currency_and_a_stock_of_its_own` (sa, ae, ks) | | |
-| 311 | السوق الموقوف نهائيًا لا يمكن الوصول إليه ولا فتحه، وتبقى طلباته وأرصدته وفواتيره كما هي | A retired market cannot be reached or opened. Its orders, balances and invoices stay as they are | the panel of the platform | `a_retired_market_cannot_be_reached_or_opened_and_its_orders_balances_and_invoices_stay_as_they_are` (sa, ae, ks) | | |
+| 311 | السوق الخارج من الخدمة لا يمكن الوصول إليه ولا فتحه، وتبقى طلباته وأرصدته وفواتيره كما هي | A retired market cannot be reached or opened. Its orders, balances and invoices stay as they are | the panel of the platform | `a_retired_market_cannot_be_reached_or_opened_and_its_orders_balances_and_invoices_stay_as_they_are` (sa, ae, ks) | | |
 | 312 | وسيلة دفع مؤكدة لهذه الدولة | A way to pay is confirmed for its country | a shared part of the platform | `a_way_to_pay_is_confirmed_for_its_country` (sa, ae, ks) | | |
 | 313 | تُضاف إلى الأسعار | Added to the prices | the panel of the platform | `added_to_the_prices` (sa, ae, ks) | | |
 | 314 | اعتماد عدم تحصيل ضريبة | Approve that no tax is charged | the panel of the platform | `approve_that_no_tax_is_charged` (sa, ae, ks) | | |
 | 315 | اعتماد الضريبة كما هي | Approve the tax as it is | the panel of the platform | `approve_the_tax_as_it_is` (sa, ae, ks) | | |
-| 316 | الدفع بتحويل خارج الموقع | Offline payment | a name put together in code | `confirmation_of_offline_payment` (sa, ae, ks) | | |
+| 316 | الدفع بتحويل خارج الموقع | Offline payment | the panel of the platform | `confirmation_of_offline_payment` (sa, ae, ks) | | |
 | 317 | لكل عميل محفظة ونقاط في هذا السوق مستقلة عن بقية الأسواق | Customers have a wallet and points of this market, apart from every other | the panel of the platform | `customers_have_a_wallet_and_points_of_this_market_apart_from_every_other` (sa, ae, ks) | | |
 | 318 | تاريخ بدء ترقيم فواتيرها | Day its invoices are numbered from | a name put together in code | `day_its_invoices_are_numbered_from` (sa, ae, ks) | | |
 | 319 | حذف سوق لا يرتبط به أي سجل | Delete a market that no record names | the panel of the platform | `delete_a_market_nothing_names` (sa, ae, ks) | | |
@@ -347,10 +347,10 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 327 | هي شركة الدولة كلها، وأرقامها هي التي تظهر في الفواتير | It is the company of the whole country, and its numbers are the ones its invoices carry | the panel of the platform | `it_is_the_company_of_the_whole_country_and_its_numbers_are_the_ones_its_invoices_carry` (sa, ae, ks) | | |
 | 328 | الاسم القانوني للشركة | Legal name of the company | the panel of the platform | `legal_name_of_the_company` (sa, ae, ks) | | |
 | 329 | الحروف التي تبدأ بها أرقام فواتيرها | Letters its invoice numbers begin with | the panel of the platform | `letters_its_invoice_numbers_begin_with` (sa, ae, ks) | | |
-| 330 | الشركة والضريبة | Company and tax | a name put together in code | `market_step_company_and_tax` (sa, ae, ks) | | |
-| 331 | هوية السوق | Identity | a name put together in code | `market_step_identity` (sa, ae, ks) | | |
-| 332 | الدفع والشحن | Payment and shipping | a name put together in code | `market_step_payment_and_shipping` (sa, ae, ks) | | |
-| 333 | المخزون والأسعار والمنتجات | Stock, prices and products | a name put together in code | `market_step_stock_prices_and_products` (sa, ae, ks) | | |
+| 330 | الشركة والضريبة | Company and tax | a shared part of the platform | `market_step_company_and_tax` (sa, ae, ks) | | |
+| 331 | هوية السوق | Identity | a shared part of the platform | `market_step_identity` (sa, ae, ks) | | |
+| 332 | الدفع والشحن | Payment and shipping | a shared part of the platform | `market_step_payment_and_shipping` (sa, ae, ks) | | |
+| 333 | المخزون والأسعار والمنتجات | Stock, prices and products | a shared part of the platform | `market_step_stock_prices_and_products` (sa, ae, ks) | | |
 | 334 | لا توجد شركة مسجلة لهذه الدولة | No company is registered there | the panel of the platform | `no_company_is_registered_there` (sa, ae, ks) | | |
 | 335 | لا تُعد أي بوابة دفع داعمة لدولة حتى يؤكد مزودها دعم تلك الدولة وعملتها | No gateway is taken to work in a country until its provider has confirmed it for that country and currency | the panel of the platform | `no_gateway_is_taken_to_work_in_a_country_until_its_provider_confirmed_it_for_that_country_and_currency` (sa, ae, ks) | | |
 | 336 | لا توجد بوابة دفع مفعّلة ومكتملة الإعداد | No payment gateway is switched on and complete | the panel of the platform | `no_payment_gateway_is_switched_on_and_complete` (sa, ae, ks) | | |
@@ -382,7 +382,7 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 362 | قبل العمولة | Before Commission | a name put together in code | `Before_Commission` (ae, ks) | | |
 | 363 | عمولة المزاد | Commission on Auction | a name put together in code | `Commission_on_Auction` (ae, ks) | | |
 
-## 2. Everything else (891)
+## 2. Everything else (892)
 
 | # | Arabic | English | Shown in | Key and files | Right? | Better words |
 |---:|---|---|---|---|---|---|
@@ -425,7 +425,7 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 400 | سبب جعله المتجر الافتراضي | Why it becomes the default storefront | the panel of the platform | `why_it_becomes_the_default_storefront` (sa, ae) | | |
 | 401 | تم نقل المتجر الافتراضي. | The default storefront was moved. | the panel of the platform | `the_default_storefront_was_moved` (sa, ae) | | |
 | 402 | لم يكن للمنصة متجر افتراضي مسجل، فلم يتغير شيء. | The platform had no recorded default storefront, so nothing changed. | the panel of the platform | `the_platform_had_no_recorded_default_storefront_so_nothing_changed` (sa, ae) | | |
-| 403 | متوقف مؤقتًا | Paused | a name put together in code | `storefront_state_paused` (sa, ae) | | |
+| 403 | متوقف مؤقتًا | Paused | the panel of the platform | `storefront_state_paused` (sa, ae) | | |
 | 404 | التصفح فقط | Browse only | a name put together in code | `storefront_stop_mode_browse_only` (sa, ae) | | |
 | 405 | إعادة توجيه | Redirect | a name put together in code | `storefront_stop_mode_redirect` (sa, ae) | | |
 | 406 | المتاجر | Storefronts | the panel of the platform | `storefronts` (sa, ae) | | |
@@ -1214,243 +1214,244 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 1189 | يرى زواره قالب المنصة العام | Its shoppers are shown the theme of the platform | the panel of the platform | `its_shoppers_are_shown_the_theme_of_the_platform` (sa, ae, ks) | | |
 | 1190 | قالب منشور للموقع والتطبيق | A theme is published for its website and its app | a shared part of the platform | `its_shoppers_have_a_theme_on_every_surface` (sa, ae, ks) | | |
 | 1191 | لغته الأساسية | Language it writes in first | a name put together in code | `language_it_writes_in_first` (sa, ae, ks) | | |
-| 1192 | اللغات | Languages | the panel of the platform, the panel of a shop | `languages` (sa, ks) | | |
-| 1193 | اللغات المعروضة فيه | Languages it presents | a name put together in code | `languages_it_presents` (sa, ae, ks) | | |
-| 1194 | إنشاء مستودع السوق | Make its warehouse | the panel of the platform | `make_its_warehouse` (sa, ae, ks) | | |
-| 1195 | اللغة والتوقيت والهاتف والعناوين | Language, time zone, phone and addresses | a name put together in code | `market_step_language_and_places` (sa, ae, ks) | | |
-| 1196 | المراجعة والجاهزية | Review and readiness | a name put together in code | `market_step_review` (sa, ae, ks) | | |
-| 1197 | يتم إعلان الجاهزية والتفعيل من صفحة المتاجر، والتطبيقات تتبع الحالة نفسها | Marking it ready and activating it are done on the page of the storefronts, and the apps follow the same state | the panel of the platform | `marking_it_ready_and_activating_it_are_done_on_the_page_of_the_storefronts_and_the_apps_follow_the_same_state` (sa, ae, ks) | | |
-| 1198 | بصمات النصوص التي روجعت | Marks of the texts that were read | a name put together in code | `marks_of_the_texts_that_were_read` (sa, ae, ks) | | |
-| 1199 | ناقص | Missing | the panel of the platform | `is_missing` (sa, ae, ks) | | |
-| 1200 | الاسم باللغة | Name in | a name put together in code | `name_in_the_language` (sa, ae, ks) | | |
-| 1201 | اسم السوق | Name of the market | a name put together in code | `name_of_the_market` (sa, ae, ks) | | |
-| 1202 | الخطوة التالية | Next step | the panel of the platform | `next_step` (sa, ae, ks) | | |
-| 1203 | لا تُعد أي شركة شحن داعمة لدولة حتى تؤكد ذلك بنفسها | No courier is taken to reach a country until it has confirmed it | the panel of the platform | `no_courier_is_taken_to_reach_a_country_until_it_confirmed_it` (sa, ae, ks) | | |
-| 1204 | لا يوجد قالب منشور | No theme is published | the panel of the platform | `no_theme_is_published` (sa, ae, ks) | | |
-| 1205 | إذا لم تختر شيئًا ظهرت كل لغات المنصة | None chosen means every language of the platform | a name put together in code | `none_chosen_means_every_language_of_the_platform` (sa, ae, ks) | | |
-| 1206 | غير مؤكد، ولذلك لا يُعرض | Not confirmed, so it is not offered | the panel of the platform | `not_confirmed_so_it_is_not_offered` (sa, ae, ks) | | |
-| 1207 | غير محسوب | Not counted | the panel of the platform | `not_counted` (sa, ks) | | |
-| 1208 | من صفحة القوالب يمكن نسخ قالب سوق آخر لهذا السوق ثم نشره | On the page of the themes, a theme of another market can be copied for this one and then published | the panel of the platform | `on_the_page_of_the_themes_a_theme_of_another_market_can_be_copied_for_this_one_and_then_published` (sa, ae, ks) | | |
-| 1209 | نسبة واحدة على الطلب كله | One rate on the whole order | the panel of the platform | `one_rate_on_the_whole_order` (sa, ae, ks) | | |
-| 1210 | مسار صفحاته | Path of its pages | a name put together in code | `path_of_its_pages` (sa, ae, ks) | | |
-| 1211 | يُكتب صفر قبل الرقم داخل الدولة | People write a zero before the number inside the country | the panel of the platform | `people_write_a_zero_before_the_number_inside_the_country` (sa, ae, ks) | | |
-| 1212 | الخطوة السابقة | Previous step | the panel of the platform | `previous_step` (sa, ae, ks) | | |
-| 1213 | المنتجات ونسخها للأسواق | Products and their copies for a market | a shared part of the platform | `products_and_their_copies_for_a_market` (sa, ae, ks) | | |
-| 1214 | المنتجات الجاهزة للبيع فيه | Products that can be sold there | the panel of the platform | `products_that_can_be_sold_there` (sa, ae, ks) | | |
-| 1215 | تسجيل المراجعة | Record the review | the panel of the platform | `record_the_review` (sa, ae, ks) | | |
-| 1216 | المناطق والمدن | Regions and cities | a shared part of the platform | `regions_and_cities` (sa, ae, ks) | | |
-| 1217 | المنطقة والمدينة في العنوان | Regions and cities of an address | a name put together in code | `regions_and_cities_of_an_address` (sa, ae, ks) | | |
-| 1218 | سجل الأسواق | Register of markets | the panel of the platform | `register_of_markets` (sa, ae, ks) | | |
-| 1219 | إيقاف السوق نهائيًا | Retire the market | the panel of the platform | `retire_the_market` (sa, ae, ks) | | |
-| 1220 | موقوف نهائيًا | Retired | the panel of the platform | `retired` (sa, ae, ks) | | |
-| 1221 | راجعها | Reviewed by | the panel of the platform | `reviewed_by` (sa, ae, ks) | | |
-| 1222 | صفحات تُستكمل منها بقية الخطوة | Screens where the rest is done | a name put together in code | `screens_where_the_rest_is_done` (sa, ae, ks) | | |
-| 1223 | البيع | Selling | a shared part of the platform | `selling` (sa, ae, ks) | | |
-| 1224 | يظهر أولًا للزائر | Served first | the panel of the platform | `served_first` (sa, ae, ks) | | |
-| 1225 | إعداد السوق | Setup of the market | the panel of the platform | `setup_of_the_market` (sa, ae, ks) | | |
-| 1226 | افصل بينها بمسافة، أو اتركه فارغًا لقبول أي بداية | Several with a space between them, or empty to take any | a name put together in code | `several_with_a_space_between_them_or_empty_to_take_any` (sa, ae, ks) | | |
-| 1227 | الخطوات | Steps | the panel of the platform, the panel of a shop | `steps` (sa, ae, ks) | | |
-| 1228 | ما ينقصه | Still missing | the panel of the platform | `still_missing` (sa, ae, ks) | | |
-| 1229 | المخزون والمستودعات | Stock and warehouses | a shared part of the platform | `stock_and_warehouses` (sa, ae, ks) | | |
-| 1230 | التوقيت الصيفي يُطبَّق تلقائيًا حسب المنطقة الزمنية | Summer time follows the zone by itself | a name put together in code | `summer_time_follows_the_zone_by_itself` (sa, ae, ks) | | |
-| 1231 | إعادة السوق إلى الخدمة | Take the market back | the panel of the platform | `take_the_market_back` (sa, ae, ks) | | |
-| 1232 | ميزة شركات الدول متوقفة، فلا تُستخدم هذه البيانات بعد | The companies of the countries are switched off, so nothing reads them yet | the panel of the platform | `the_companies_of_the_countries_are_switched_off_so_nothing_reads_them_yet` (sa, ae, ks) | | |
-| 1233 | تم تسجيل التأكيد | The confirmation is on record | the panel of the platform | `the_confirmation_is_on_record` (sa, ae, ks) | | |
-| 1234 | يختارهما العميل من القائمة | The customer picks them from the list | the panel of the platform | `the_customer_picks_them_from_the_list` (sa, ae, ks) | | |
-| 1235 | يكتبهما العميل بنفسه | The customer writes them | the panel of the platform | `the_customer_writes_them` (sa, ae, ks) | | |
-| 1236 | لغة المنصة الأساسية | The language of the platform | the panel of the platform | `the_language_of_the_platform` (sa, ae, ks) | | |
-| 1237 | أصبح للسوق مستودع خاص به | The market has a warehouse of its own | the panel of the platform | `the_market_has_a_warehouse_of_its_own` (sa, ae, ks) | | |
-| 1238 | تمت إضافة السوق كمسودة، ولا يبيع شيئًا بعد | The market was added as a draft and sells nothing | the panel of the platform | `the_market_was_added_as_a_draft_and_sells_nothing` (sa, ae, ks) | | |
-| 1239 | تم تعديل السوق | The market was changed | the panel of the platform | `the_market_was_changed` (sa, ae, ks) | | |
-| 1240 | تم إيقاف السوق نهائيًا، ويبقى كل ما بيع فيه متاحًا للاطلاع | The market was retired, and everything sold there can still be read | the panel of the platform | `the_market_was_retired_and_everything_sold_there_can_still_be_read` (sa, ae, ks) | | |
-| 1241 | عاد السوق إلى الحالة التي كان عليها | The market was taken back and is in the state it was left in | the panel of the platform | `the_market_was_taken_back_and_is_in_the_state_it_was_left_in` (sa, ae, ks) | | |
-| 1242 | سجل الأسواق متوقف، والأسواق المعروضة هي المعرَّفة في إعدادات النظام | The register of markets is switched off, so the markets are the ones of the configuration | the panel of the platform | `the_register_of_markets_is_switched_off_so_the_markets_are_the_ones_of_the_configuration` (sa, ae, ks) | | |
-| 1243 | لا يوجد تأكيد مسجل، فلم يتغير شيء | There was no confirmation, so nothing changed | the panel of the platform | `there_was_no_confirmation_so_nothing_changed` (sa, ae, ks) | | |
-| 1244 | لا يمكن إعلان جاهزية هذا السوق ما دام شيء مما سبق ناقصًا | This market cannot be marked ready while something above is missing | the panel of the platform | `this_market_cannot_be_marked_ready_while_something_above_is_missing` (sa, ae, ks) | | |
-| 1245 | لهذا السوق قاعدة خاصة مكتوبة يدويًا، وتبقى سارية ما دام هذا الحقل فارغًا | This market has a rule written by hand, which stays while this is empty | a name put together in code | `this_market_has_a_rule_written_by_hand_which_stays_while_this_is_empty` (sa, ae, ks) | | |
-| 1246 | لا توجد طريقة شحن خاصة بهذا السوق بعد | This market has no shipping method of its own yet | the panel of the platform | `this_market_has_no_shipping_method_of_its_own_yet` (sa, ae, ks) | | |
-| 1247 | لا يوجد مستودع خاص بهذا السوق | This market has no warehouse of its own | the panel of the platform | `this_market_has_no_warehouse_of_its_own` (sa, ae, ks) | | |
-| 1248 | هذا السوق موقوف نهائيًا، لا يصل إليه أحد، ويبقى كل ما جرى فيه متاحًا للاطلاع | This market is retired. Nobody can reach it, and everything that happened there can still be read | the panel of the platform | `this_market_is_retired_nobody_can_reach_it_and_everything_that_happened_there_can_still_be_read` (sa, ae, ks) | | |
-| 1249 | الاسم التجاري | Trade name | the panel of the platform | `trade_name` (sa, ae, ks) | | |
-| 1250 | حرفان إنجليزيان صغيران، ويمكن أن تتبعهما شرطة وكلمة | Two small letters, which may be followed by a dash and a word | a name put together in code | `two_small_letters_which_may_be_followed_by_a_dash_and_a_word` (sa, ae, ks) | | |
-| 1251 | ما تحتاجه هذه الخطوة | What this step needs | a name put together in code | `what_this_step_needs` (sa, ae, ks) | | |
-| 1252 | مرجع التوثيق | Where it is written down | the panel of the platform | `where_it_is_written_down` (sa, ae, ks) | | |
-| 1253 | الجهة التي أكدت عمله في هذه الدولة | Who confirmed that it works in this country | the panel of the platform | `who_confirmed_that_it_works_in_this_country` (sa, ae, ks) | | |
-| 1254 | بدون علامة الجمع | Without the plus | a name put together in code | `without_the_plus` (sa, ae, ks) | | |
+| 1192 | اللغات المعروضة فيه | Languages it presents | a name put together in code | `languages_it_presents` (sa, ae, ks) | | |
+| 1193 | إنشاء مستودع السوق | Make its warehouse | the panel of the platform | `make_its_warehouse` (sa, ae, ks) | | |
+| 1194 | اللغة والتوقيت والهاتف والعناوين | Language, time zone, phone and addresses | a shared part of the platform | `market_step_language_and_places` (sa, ae, ks) | | |
+| 1195 | المراجعة والجاهزية | Review and readiness | a shared part of the platform | `market_step_review` (sa, ae, ks) | | |
+| 1196 | يتم إعلان الجاهزية والتفعيل من صفحة المتاجر، والتطبيقات تتبع الحالة نفسها | Marking it ready and activating it are done on the page of the storefronts, and the apps follow the same state | the panel of the platform | `marking_it_ready_and_activating_it_are_done_on_the_page_of_the_storefronts_and_the_apps_follow_the_same_state` (sa, ae, ks) | | |
+| 1197 | بصمات النصوص التي روجعت | Marks of the texts that were read | a name put together in code | `marks_of_the_texts_that_were_read` (sa, ae, ks) | | |
+| 1198 | ناقص | Missing | the panel of the platform | `is_missing` (sa, ae, ks) | | |
+| 1199 | الاسم باللغة | Name in | a name put together in code | `name_in_the_language` (sa, ae, ks) | | |
+| 1200 | اسم السوق | Name of the market | a name put together in code | `name_of_the_market` (sa, ae, ks) | | |
+| 1201 | الخطوة التالية | Next step | the panel of the platform | `next_step` (sa, ae, ks) | | |
+| 1202 | لا تُعد أي شركة شحن داعمة لدولة حتى تؤكد ذلك بنفسها | No courier is taken to reach a country until it has confirmed it | the panel of the platform | `no_courier_is_taken_to_reach_a_country_until_it_confirmed_it` (sa, ae, ks) | | |
+| 1203 | لا يوجد قالب منشور | No theme is published | the panel of the platform | `no_theme_is_published` (sa, ae, ks) | | |
+| 1204 | إذا لم تختر شيئًا ظهرت كل لغات المنصة | None chosen means every language of the platform | a name put together in code | `none_chosen_means_every_language_of_the_platform` (sa, ae, ks) | | |
+| 1205 | غير مؤكد، ولذلك لا يُعرض | Not confirmed, so it is not offered | the panel of the platform | `not_confirmed_so_it_is_not_offered` (sa, ae, ks) | | |
+| 1206 | غير محسوب | Not counted | the panel of the platform | `not_counted` (sa, ks) | | |
+| 1207 | من صفحة القوالب يمكن نسخ قالب سوق آخر لهذا السوق ثم نشره | On the page of the themes, a theme of another market can be copied for this one and then published | the panel of the platform | `on_the_page_of_the_themes_a_theme_of_another_market_can_be_copied_for_this_one_and_then_published` (sa, ae, ks) | | |
+| 1208 | نسبة واحدة على الطلب كله | One rate on the whole order | the panel of the platform | `one_rate_on_the_whole_order` (sa, ae, ks) | | |
+| 1209 | مسار صفحاته | Path of its pages | a name put together in code | `path_of_its_pages` (sa, ae, ks) | | |
+| 1210 | يُكتب صفر قبل الرقم داخل الدولة | People write a zero before the number inside the country | the panel of the platform | `people_write_a_zero_before_the_number_inside_the_country` (sa, ae, ks) | | |
+| 1211 | الخطوة السابقة | Previous step | the panel of the platform | `previous_step` (sa, ae, ks) | | |
+| 1212 | المنتجات ونسخها للأسواق | Products and their copies for a market | a shared part of the platform | `products_and_their_copies_for_a_market` (sa, ae, ks) | | |
+| 1213 | المنتجات الجاهزة للبيع فيه | Products that can be sold there | the panel of the platform | `products_that_can_be_sold_there` (sa, ae, ks) | | |
+| 1214 | تسجيل المراجعة | Record the review | the panel of the platform | `record_the_review` (sa, ae, ks) | | |
+| 1215 | المناطق والمدن | Regions and cities | a shared part of the platform | `regions_and_cities` (sa, ae, ks) | | |
+| 1216 | المنطقة والمدينة في العنوان | Regions and cities of an address | a name put together in code | `regions_and_cities_of_an_address` (sa, ae, ks) | | |
+| 1217 | سجل الأسواق | Register of markets | the panel of the platform | `register_of_markets` (sa, ae, ks) | | |
+| 1218 | إخراج السوق من الخدمة | Retire the market | the panel of the platform | `retire_the_market` (sa, ae, ks) | | |
+| 1219 | خارج الخدمة | Retired | the panel of the platform | `retired` (sa, ae, ks) | | |
+| 1220 | راجعها | Reviewed by | the panel of the platform | `reviewed_by` (sa, ae, ks) | | |
+| 1221 | صفحات تُستكمل منها بقية الخطوة | Screens where the rest is done | a name put together in code | `screens_where_the_rest_is_done` (sa, ae, ks) | | |
+| 1222 | يظهر أولًا للزائر | Served first | the panel of the platform | `served_first` (sa, ae, ks) | | |
+| 1223 | إعداد السوق | Setup of the market | the panel of the platform | `setup_of_the_market` (sa, ae, ks) | | |
+| 1224 | افصل بينها بمسافة، أو اتركه فارغًا لقبول أي بداية | Several with a space between them, or empty to take any | a name put together in code | `several_with_a_space_between_them_or_empty_to_take_any` (sa, ae, ks) | | |
+| 1225 | الخطوات | Steps | the panel of the platform, the panel of a shop | `steps` (sa, ae, ks) | | |
+| 1226 | ما ينقصه | Still missing | the panel of the platform | `still_missing` (sa, ae, ks) | | |
+| 1227 | المخزون والمستودعات | Stock and warehouses | a shared part of the platform | `stock_and_warehouses` (sa, ae, ks) | | |
+| 1228 | التوقيت الصيفي يُطبَّق تلقائيًا حسب المنطقة الزمنية | Summer time follows the zone by itself | a name put together in code | `summer_time_follows_the_zone_by_itself` (sa, ae, ks) | | |
+| 1229 | إعادة السوق إلى الخدمة | Take the market back | the panel of the platform | `take_the_market_back` (sa, ae, ks) | | |
+| 1230 | ميزة شركات الدول متوقفة، فلا تُستخدم هذه البيانات بعد | The companies of the countries are switched off, so nothing reads them yet | the panel of the platform | `the_companies_of_the_countries_are_switched_off_so_nothing_reads_them_yet` (sa, ae, ks) | | |
+| 1231 | تم تسجيل التأكيد | The confirmation is on record | the panel of the platform | `the_confirmation_is_on_record` (sa, ae, ks) | | |
+| 1232 | يختارهما العميل من القائمة | The customer picks them from the list | the panel of the platform | `the_customer_picks_them_from_the_list` (sa, ae, ks) | | |
+| 1233 | يكتبهما العميل بنفسه | The customer writes them | the panel of the platform | `the_customer_writes_them` (sa, ae, ks) | | |
+| 1234 | لغة المنصة الأساسية | The language of the platform | the panel of the platform | `the_language_of_the_platform` (sa, ae, ks) | | |
+| 1235 | أصبح للسوق مستودع خاص به | The market has a warehouse of its own | the panel of the platform | `the_market_has_a_warehouse_of_its_own` (sa, ae, ks) | | |
+| 1236 | تمت إضافة السوق كمسودة، ولا يبيع شيئًا بعد | The market was added as a draft and sells nothing | the panel of the platform | `the_market_was_added_as_a_draft_and_sells_nothing` (sa, ae, ks) | | |
+| 1237 | تم تعديل السوق | The market was changed | the panel of the platform | `the_market_was_changed` (sa, ae, ks) | | |
+| 1238 | أُخرج السوق من الخدمة، ويبقى كل ما بيع فيه متاحًا للاطلاع | The market was retired, and everything sold there can still be read | the panel of the platform | `the_market_was_retired_and_everything_sold_there_can_still_be_read` (sa, ae, ks) | | |
+| 1239 | عاد السوق إلى الحالة التي كان عليها | The market was taken back and is in the state it was left in | the panel of the platform | `the_market_was_taken_back_and_is_in_the_state_it_was_left_in` (sa, ae, ks) | | |
+| 1240 | سجل الأسواق متوقف، والأسواق المعروضة هي المعرَّفة في إعدادات النظام | The register of markets is switched off, so the markets are the ones of the configuration | the panel of the platform | `the_register_of_markets_is_switched_off_so_the_markets_are_the_ones_of_the_configuration` (sa, ae, ks) | | |
+| 1241 | لا يوجد تأكيد مسجل، فلم يتغير شيء | There was no confirmation, so nothing changed | the panel of the platform | `there_was_no_confirmation_so_nothing_changed` (sa, ae, ks) | | |
+| 1242 | لا يمكن إعلان جاهزية هذا السوق ما دام شيء مما سبق ناقصًا | This market cannot be marked ready while something above is missing | the panel of the platform | `this_market_cannot_be_marked_ready_while_something_above_is_missing` (sa, ae, ks) | | |
+| 1243 | لهذا السوق قاعدة خاصة مكتوبة يدويًا، وتبقى سارية ما دام هذا الحقل فارغًا | This market has a rule written by hand, which stays while this is empty | a name put together in code | `this_market_has_a_rule_written_by_hand_which_stays_while_this_is_empty` (sa, ae, ks) | | |
+| 1244 | لا توجد طريقة شحن خاصة بهذا السوق بعد | This market has no shipping method of its own yet | the panel of the platform | `this_market_has_no_shipping_method_of_its_own_yet` (sa, ae, ks) | | |
+| 1245 | لا يوجد مستودع خاص بهذا السوق | This market has no warehouse of its own | the panel of the platform | `this_market_has_no_warehouse_of_its_own` (sa, ae, ks) | | |
+| 1246 | هذا السوق خارج الخدمة، لا يصل إليه أحد، ويبقى كل ما جرى فيه متاحًا للاطلاع | This market is retired. Nobody can reach it, and everything that happened there can still be read | the panel of the platform | `this_market_is_retired_nobody_can_reach_it_and_everything_that_happened_there_can_still_be_read` (sa, ae, ks) | | |
+| 1247 | الاسم التجاري | Trade name | the panel of the platform | `trade_name` (sa, ae, ks) | | |
+| 1248 | حرفان إنجليزيان صغيران، ويمكن أن تتبعهما شرطة وكلمة | Two small letters, which may be followed by a dash and a word | a name put together in code | `two_small_letters_which_may_be_followed_by_a_dash_and_a_word` (sa, ae, ks) | | |
+| 1249 | ما تحتاجه هذه الخطوة | What this step needs | a name put together in code | `what_this_step_needs` (sa, ae, ks) | | |
+| 1250 | مرجع التوثيق | Where it is written down | the panel of the platform | `where_it_is_written_down` (sa, ae, ks) | | |
+| 1251 | الجهة التي أكدت عمله في هذه الدولة | Who confirmed that it works in this country | the panel of the platform | `who_confirmed_that_it_works_in_this_country` (sa, ae, ks) | | |
+| 1252 | بدون علامة الجمع | Without the plus | a name put together in code | `without_the_plus` (sa, ae, ks) | | |
+| 1253 | طريقة الشحن المؤكدة | Confirmed shipping method | the panel of the platform, the panel of a shop, the website, the apps | `shipping_method_id` (sa, ae, ks) | | |
+| 1254 | لغات المنصة | Languages of the platform | a shared part of the platform | `languages_of_the_platform` (sa, ae, ks) | | |
+| 1255 | البيع في هذا السوق | Selling in this market | a name put together in code | `selling_in_this_market` (sa, ae, ks) | | |
 
 ## 3. Names of regions and cities (169)
 
 | # | Arabic | English | Shown in | Key and files | Right? | Better words |
 |---:|---|---|---|---|---|---|
-| 1255 | أبوظبي | Abu Dhabi | an address | `ae-cities.json` | | |
-| 1256 | العين | Al Ain | an address | `ae-cities.json` | | |
-| 1257 | مدينة زايد | Madinat Zayed | an address | `ae-cities.json` | | |
-| 1258 | الرويس | Ruwais | an address | `ae-cities.json` | | |
-| 1259 | دبي | Dubai | an address | `ae-cities.json` | | |
-| 1260 | حتا | Hatta | an address | `ae-cities.json` | | |
-| 1261 | الشارقة | Sharjah | an address | `ae-cities.json` | | |
-| 1262 | خورفكان | Khor Fakkan | an address | `ae-cities.json` | | |
-| 1263 | كلباء | Kalba | an address | `ae-cities.json` | | |
-| 1264 | الذيد | Al Dhaid | an address | `ae-cities.json` | | |
-| 1265 | عجمان | Ajman | an address | `ae-cities.json` | | |
-| 1266 | مصفوت | Masfout | an address | `ae-cities.json` | | |
-| 1267 | المنامة | Manama | an address | `ae-cities.json` | | |
-| 1268 | أم القيوين | Umm Al Quwain | an address | `ae-cities.json` | | |
-| 1269 | فلج المعلا | Falaj Al Mualla | an address | `ae-cities.json` | | |
-| 1270 | رأس الخيمة | Ras Al Khaimah | an address | `ae-cities.json` | | |
-| 1271 | الرمس | Al Rams | an address | `ae-cities.json` | | |
-| 1272 | الجزيرة الحمراء | Al Jazirah Al Hamra | an address | `ae-cities.json` | | |
-| 1273 | الفجيرة | Fujairah | an address | `ae-cities.json` | | |
-| 1274 | دبا الفجيرة | Dibba Al Fujairah | an address | `ae-cities.json` | | |
-| 1275 | أبوظبي | Abu Dhabi | an address | `ae-regions.json` | | |
-| 1276 | دبي | Dubai | an address | `ae-regions.json` | | |
-| 1277 | الشارقة | Sharjah | an address | `ae-regions.json` | | |
-| 1278 | عجمان | Ajman | an address | `ae-regions.json` | | |
-| 1279 | أم القيوين | Umm Al Quwain | an address | `ae-regions.json` | | |
-| 1280 | رأس الخيمة | Ras Al Khaimah | an address | `ae-regions.json` | | |
-| 1281 | الفجيرة | Fujairah | an address | `ae-regions.json` | | |
-| 1282 | المنامة | Manama | an address | `bh-cities.json` | | |
-| 1283 | الجفير | Juffair | an address | `bh-cities.json` | | |
-| 1284 | السيف | Seef | an address | `bh-cities.json` | | |
-| 1285 | الحورة | Hoora | an address | `bh-cities.json` | | |
-| 1286 | المحرق | Muharraq | an address | `bh-cities.json` | | |
-| 1287 | عراد | Arad | an address | `bh-cities.json` | | |
-| 1288 | الحد | Hidd | an address | `bh-cities.json` | | |
-| 1289 | البسيتين | Busaiteen | an address | `bh-cities.json` | | |
-| 1290 | مدينة حمد | Hamad Town | an address | `bh-cities.json` | | |
-| 1291 | البديع | Budaiya | an address | `bh-cities.json` | | |
-| 1292 | جدحفص | Jidhafs | an address | `bh-cities.json` | | |
-| 1293 | سار | Saar | an address | `bh-cities.json` | | |
-| 1294 | الرفاع | Riffa | an address | `bh-cities.json` | | |
-| 1295 | مدينة عيسى | Isa Town | an address | `bh-cities.json` | | |
-| 1296 | عوالي | Awali | an address | `bh-cities.json` | | |
-| 1297 | الزلاق | Zallaq | an address | `bh-cities.json` | | |
-| 1298 | العاصمة | Capital | an address | `bh-regions.json` | | |
-| 1299 | المحرق | Muharraq | an address | `bh-regions.json` | | |
-| 1300 | الشمالية | Northern | an address | `bh-regions.json` | | |
-| 1301 | الجنوبية | Southern | an address | `bh-regions.json` | | |
-| 1302 | مدينة الكويت | Kuwait City | an address | `kw-cities.json` | | |
-| 1303 | الشامية | Shamiya | an address | `kw-cities.json` | | |
-| 1304 | الدسمة | Dasma | an address | `kw-cities.json` | | |
-| 1305 | كيفان | Kaifan | an address | `kw-cities.json` | | |
-| 1306 | حولي | Hawalli | an address | `kw-cities.json` | | |
-| 1307 | السالمية | Salmiya | an address | `kw-cities.json` | | |
-| 1308 | الجابرية | Jabriya | an address | `kw-cities.json` | | |
-| 1309 | سلوى | Salwa | an address | `kw-cities.json` | | |
-| 1310 | الفروانية | Farwaniya | an address | `kw-cities.json` | | |
-| 1311 | جليب الشيوخ | Jleeb Al-Shuyoukh | an address | `kw-cities.json` | | |
-| 1312 | العارضية | Ardiya | an address | `kw-cities.json` | | |
-| 1313 | خيطان | Khaitan | an address | `kw-cities.json` | | |
-| 1314 | الجهراء | Al Jahra | an address | `kw-cities.json` | | |
-| 1315 | الصليبية | Sulaibiya | an address | `kw-cities.json` | | |
-| 1316 | كبد | Kabd | an address | `kw-cities.json` | | |
-| 1317 | العبدلي | Abdali | an address | `kw-cities.json` | | |
-| 1318 | الأحمدي | Al Ahmadi | an address | `kw-cities.json` | | |
-| 1319 | الفحيحيل | Fahaheel | an address | `kw-cities.json` | | |
-| 1320 | المهبولة | Mahboula | an address | `kw-cities.json` | | |
-| 1321 | المنقف | Mangaf | an address | `kw-cities.json` | | |
-| 1322 | مبارك الكبير | Mubarak Al-Kabeer | an address | `kw-cities.json` | | |
-| 1323 | أبو فطيرة | Abu Fatira | an address | `kw-cities.json` | | |
-| 1324 | القرين | Qurain | an address | `kw-cities.json` | | |
-| 1325 | صباح السالم | Sabah Al Salem | an address | `kw-cities.json` | | |
-| 1326 | العاصمة | Al Asimah | an address | `kw-regions.json` | | |
-| 1327 | حولي | Hawalli | an address | `kw-regions.json` | | |
-| 1328 | الفروانية | Al Farwaniyah | an address | `kw-regions.json` | | |
-| 1329 | الجهراء | Al Jahra | an address | `kw-regions.json` | | |
-| 1330 | الأحمدي | Al Ahmadi | an address | `kw-regions.json` | | |
-| 1331 | مبارك الكبير | Mubarak Al-Kabeer | an address | `kw-regions.json` | | |
-| 1332 | مسقط | Muscat | an address | `om-cities.json` | | |
-| 1333 | مطرح | Mutrah | an address | `om-cities.json` | | |
-| 1334 | بوشر | Bawshar | an address | `om-cities.json` | | |
-| 1335 | السيب | As Seeb | an address | `om-cities.json` | | |
-| 1336 | العامرات | Al Amerat | an address | `om-cities.json` | | |
-| 1337 | قريات | Quriyat | an address | `om-cities.json` | | |
-| 1338 | صلالة | Salalah | an address | `om-cities.json` | | |
-| 1339 | طاقة | Taqah | an address | `om-cities.json` | | |
-| 1340 | مرباط | Mirbat | an address | `om-cities.json` | | |
-| 1341 | ثمريت | Thumrait | an address | `om-cities.json` | | |
-| 1342 | خصب | Khasab | an address | `om-cities.json` | | |
-| 1343 | بخا | Bukha | an address | `om-cities.json` | | |
-| 1344 | دبا | Daba | an address | `om-cities.json` | | |
-| 1345 | البريمي | Al Buraimi | an address | `om-cities.json` | | |
-| 1346 | محضة | Mahda | an address | `om-cities.json` | | |
-| 1347 | السنينة | As Sunaynah | an address | `om-cities.json` | | |
-| 1348 | نزوى | Nizwa | an address | `om-cities.json` | | |
-| 1349 | بهلا | Bahla | an address | `om-cities.json` | | |
-| 1350 | سمائل | Samail | an address | `om-cities.json` | | |
-| 1351 | إزكي | Izki | an address | `om-cities.json` | | |
-| 1352 | منح | Manah | an address | `om-cities.json` | | |
-| 1353 | أدم | Adam | an address | `om-cities.json` | | |
-| 1354 | صحار | Sohar | an address | `om-cities.json` | | |
-| 1355 | شناص | Shinas | an address | `om-cities.json` | | |
-| 1356 | لوى | Liwa | an address | `om-cities.json` | | |
-| 1357 | صحم | Saham | an address | `om-cities.json` | | |
-| 1358 | الخابورة | Al Khaburah | an address | `om-cities.json` | | |
-| 1359 | السويق | As Suwayq | an address | `om-cities.json` | | |
-| 1360 | الرستاق | Ar Rustaq | an address | `om-cities.json` | | |
-| 1361 | العوابي | Al Awabi | an address | `om-cities.json` | | |
-| 1362 | نخل | Nakhal | an address | `om-cities.json` | | |
-| 1363 | وادي المعاول | Wadi Al Maawil | an address | `om-cities.json` | | |
-| 1364 | بركاء | Barka | an address | `om-cities.json` | | |
-| 1365 | المصنعة | Al Musannah | an address | `om-cities.json` | | |
-| 1366 | إبراء | Ibra | an address | `om-cities.json` | | |
-| 1367 | المضيبي | Al Mudhaibi | an address | `om-cities.json` | | |
-| 1368 | بدية | Bidiyah | an address | `om-cities.json` | | |
-| 1369 | وادي بني خالد | Wadi Bani Khalid | an address | `om-cities.json` | | |
-| 1370 | القابل | Al Qabil | an address | `om-cities.json` | | |
-| 1371 | دماء والطائيين | Dima Wa Attaieen | an address | `om-cities.json` | | |
-| 1372 | صور | Sur | an address | `om-cities.json` | | |
-| 1373 | الكامل والوافي | Al Kamil Wal Wafi | an address | `om-cities.json` | | |
-| 1374 | جعلان بني بو حسن | Jaalan Bani Bu Hassan | an address | `om-cities.json` | | |
-| 1375 | جعلان بني بو علي | Jaalan Bani Bu Ali | an address | `om-cities.json` | | |
-| 1376 | مصيرة | Masirah | an address | `om-cities.json` | | |
-| 1377 | عبري | Ibri | an address | `om-cities.json` | | |
-| 1378 | ينقل | Yanqul | an address | `om-cities.json` | | |
-| 1379 | ضنك | Dhank | an address | `om-cities.json` | | |
-| 1380 | هيماء | Haima | an address | `om-cities.json` | | |
-| 1381 | محوت | Mahout | an address | `om-cities.json` | | |
-| 1382 | الدقم | Duqm | an address | `om-cities.json` | | |
-| 1383 | الجازر | Al Jazer | an address | `om-cities.json` | | |
-| 1384 | مسقط | Muscat | an address | `om-regions.json` | | |
-| 1385 | ظفار | Dhofar | an address | `om-regions.json` | | |
-| 1386 | مسندم | Musandam | an address | `om-regions.json` | | |
-| 1387 | البريمي | Al Buraimi | an address | `om-regions.json` | | |
-| 1388 | الداخلية | Ad Dakhiliyah | an address | `om-regions.json` | | |
-| 1389 | شمال الباطنة | Al Batinah North | an address | `om-regions.json` | | |
-| 1390 | جنوب الباطنة | Al Batinah South | an address | `om-regions.json` | | |
-| 1391 | شمال الشرقية | Ash Sharqiyah North | an address | `om-regions.json` | | |
-| 1392 | جنوب الشرقية | Ash Sharqiyah South | an address | `om-regions.json` | | |
-| 1393 | الظاهرة | Adh Dhahirah | an address | `om-regions.json` | | |
-| 1394 | الوسطى | Al Wusta | an address | `om-regions.json` | | |
-| 1395 | الدوحة | Doha | an address | `qa-cities.json` | | |
-| 1396 | الوعب | Al Waab | an address | `qa-cities.json` | | |
-| 1397 | بن محمود | Bin Mahmoud | an address | `qa-cities.json` | | |
-| 1398 | الريان | Al Rayyan | an address | `qa-cities.json` | | |
-| 1399 | معيذر | Muaither | an address | `qa-cities.json` | | |
-| 1400 | الشحانية القديمة | Old Al Rayyan | an address | `qa-cities.json` | | |
-| 1401 | الوكرة | Al Wakrah | an address | `qa-cities.json` | | |
-| 1402 | الوكير | Al Wukair | an address | `qa-cities.json` | | |
-| 1403 | مسيعيد | Mesaieed | an address | `qa-cities.json` | | |
-| 1404 | الخور | Al Khor | an address | `qa-cities.json` | | |
-| 1405 | الذخيرة | Al Dhakhira | an address | `qa-cities.json` | | |
-| 1406 | مدينة الشمال | Madinat Al Shamal | an address | `qa-cities.json` | | |
-| 1407 | أبو ظلوف | Abu Dhalouf | an address | `qa-cities.json` | | |
-| 1408 | الرويس | Al Ruwais | an address | `qa-cities.json` | | |
-| 1409 | الظعاين | Al Daayen | an address | `qa-cities.json` | | |
-| 1410 | لوسيل | Lusail | an address | `qa-cities.json` | | |
-| 1411 | سميسمة | Simaisma | an address | `qa-cities.json` | | |
-| 1412 | أم صلال محمد | Umm Salal Mohammed | an address | `qa-cities.json` | | |
-| 1413 | أم صلال علي | Umm Salal Ali | an address | `qa-cities.json` | | |
-| 1414 | الشحانية | Al Shahaniya | an address | `qa-cities.json` | | |
-| 1415 | دخان | Dukhan | an address | `qa-cities.json` | | |
-| 1416 | الدوحة | Doha | an address | `qa-regions.json` | | |
-| 1417 | الريان | Al Rayyan | an address | `qa-regions.json` | | |
-| 1418 | الوكرة | Al Wakrah | an address | `qa-regions.json` | | |
-| 1419 | الخور والذخيرة | Al Khor | an address | `qa-regions.json` | | |
-| 1420 | الشمال | Al Shamal | an address | `qa-regions.json` | | |
-| 1421 | الظعاين | Al Daayen | an address | `qa-regions.json` | | |
-| 1422 | أم صلال | Umm Salal | an address | `qa-regions.json` | | |
-| 1423 | الشحانية | Al Shahaniya | an address | `qa-regions.json` | | |
+| 1256 | أبوظبي | Abu Dhabi | an address | `ae-cities.json` | | |
+| 1257 | العين | Al Ain | an address | `ae-cities.json` | | |
+| 1258 | مدينة زايد | Madinat Zayed | an address | `ae-cities.json` | | |
+| 1259 | الرويس | Ruwais | an address | `ae-cities.json` | | |
+| 1260 | دبي | Dubai | an address | `ae-cities.json` | | |
+| 1261 | حتا | Hatta | an address | `ae-cities.json` | | |
+| 1262 | الشارقة | Sharjah | an address | `ae-cities.json` | | |
+| 1263 | خورفكان | Khor Fakkan | an address | `ae-cities.json` | | |
+| 1264 | كلباء | Kalba | an address | `ae-cities.json` | | |
+| 1265 | الذيد | Al Dhaid | an address | `ae-cities.json` | | |
+| 1266 | عجمان | Ajman | an address | `ae-cities.json` | | |
+| 1267 | مصفوت | Masfout | an address | `ae-cities.json` | | |
+| 1268 | المنامة | Manama | an address | `ae-cities.json` | | |
+| 1269 | أم القيوين | Umm Al Quwain | an address | `ae-cities.json` | | |
+| 1270 | فلج المعلا | Falaj Al Mualla | an address | `ae-cities.json` | | |
+| 1271 | رأس الخيمة | Ras Al Khaimah | an address | `ae-cities.json` | | |
+| 1272 | الرمس | Al Rams | an address | `ae-cities.json` | | |
+| 1273 | الجزيرة الحمراء | Al Jazirah Al Hamra | an address | `ae-cities.json` | | |
+| 1274 | الفجيرة | Fujairah | an address | `ae-cities.json` | | |
+| 1275 | دبا الفجيرة | Dibba Al Fujairah | an address | `ae-cities.json` | | |
+| 1276 | أبوظبي | Abu Dhabi | an address | `ae-regions.json` | | |
+| 1277 | دبي | Dubai | an address | `ae-regions.json` | | |
+| 1278 | الشارقة | Sharjah | an address | `ae-regions.json` | | |
+| 1279 | عجمان | Ajman | an address | `ae-regions.json` | | |
+| 1280 | أم القيوين | Umm Al Quwain | an address | `ae-regions.json` | | |
+| 1281 | رأس الخيمة | Ras Al Khaimah | an address | `ae-regions.json` | | |
+| 1282 | الفجيرة | Fujairah | an address | `ae-regions.json` | | |
+| 1283 | المنامة | Manama | an address | `bh-cities.json` | | |
+| 1284 | الجفير | Juffair | an address | `bh-cities.json` | | |
+| 1285 | السيف | Seef | an address | `bh-cities.json` | | |
+| 1286 | الحورة | Hoora | an address | `bh-cities.json` | | |
+| 1287 | المحرق | Muharraq | an address | `bh-cities.json` | | |
+| 1288 | عراد | Arad | an address | `bh-cities.json` | | |
+| 1289 | الحد | Hidd | an address | `bh-cities.json` | | |
+| 1290 | البسيتين | Busaiteen | an address | `bh-cities.json` | | |
+| 1291 | مدينة حمد | Hamad Town | an address | `bh-cities.json` | | |
+| 1292 | البديع | Budaiya | an address | `bh-cities.json` | | |
+| 1293 | جدحفص | Jidhafs | an address | `bh-cities.json` | | |
+| 1294 | سار | Saar | an address | `bh-cities.json` | | |
+| 1295 | الرفاع | Riffa | an address | `bh-cities.json` | | |
+| 1296 | مدينة عيسى | Isa Town | an address | `bh-cities.json` | | |
+| 1297 | عوالي | Awali | an address | `bh-cities.json` | | |
+| 1298 | الزلاق | Zallaq | an address | `bh-cities.json` | | |
+| 1299 | العاصمة | Capital | an address | `bh-regions.json` | | |
+| 1300 | المحرق | Muharraq | an address | `bh-regions.json` | | |
+| 1301 | الشمالية | Northern | an address | `bh-regions.json` | | |
+| 1302 | الجنوبية | Southern | an address | `bh-regions.json` | | |
+| 1303 | مدينة الكويت | Kuwait City | an address | `kw-cities.json` | | |
+| 1304 | الشامية | Shamiya | an address | `kw-cities.json` | | |
+| 1305 | الدسمة | Dasma | an address | `kw-cities.json` | | |
+| 1306 | كيفان | Kaifan | an address | `kw-cities.json` | | |
+| 1307 | حولي | Hawalli | an address | `kw-cities.json` | | |
+| 1308 | السالمية | Salmiya | an address | `kw-cities.json` | | |
+| 1309 | الجابرية | Jabriya | an address | `kw-cities.json` | | |
+| 1310 | سلوى | Salwa | an address | `kw-cities.json` | | |
+| 1311 | الفروانية | Farwaniya | an address | `kw-cities.json` | | |
+| 1312 | جليب الشيوخ | Jleeb Al-Shuyoukh | an address | `kw-cities.json` | | |
+| 1313 | العارضية | Ardiya | an address | `kw-cities.json` | | |
+| 1314 | خيطان | Khaitan | an address | `kw-cities.json` | | |
+| 1315 | الجهراء | Al Jahra | an address | `kw-cities.json` | | |
+| 1316 | الصليبية | Sulaibiya | an address | `kw-cities.json` | | |
+| 1317 | كبد | Kabd | an address | `kw-cities.json` | | |
+| 1318 | العبدلي | Abdali | an address | `kw-cities.json` | | |
+| 1319 | الأحمدي | Al Ahmadi | an address | `kw-cities.json` | | |
+| 1320 | الفحيحيل | Fahaheel | an address | `kw-cities.json` | | |
+| 1321 | المهبولة | Mahboula | an address | `kw-cities.json` | | |
+| 1322 | المنقف | Mangaf | an address | `kw-cities.json` | | |
+| 1323 | مبارك الكبير | Mubarak Al-Kabeer | an address | `kw-cities.json` | | |
+| 1324 | أبو فطيرة | Abu Fatira | an address | `kw-cities.json` | | |
+| 1325 | القرين | Qurain | an address | `kw-cities.json` | | |
+| 1326 | صباح السالم | Sabah Al Salem | an address | `kw-cities.json` | | |
+| 1327 | العاصمة | Al Asimah | an address | `kw-regions.json` | | |
+| 1328 | حولي | Hawalli | an address | `kw-regions.json` | | |
+| 1329 | الفروانية | Al Farwaniyah | an address | `kw-regions.json` | | |
+| 1330 | الجهراء | Al Jahra | an address | `kw-regions.json` | | |
+| 1331 | الأحمدي | Al Ahmadi | an address | `kw-regions.json` | | |
+| 1332 | مبارك الكبير | Mubarak Al-Kabeer | an address | `kw-regions.json` | | |
+| 1333 | مسقط | Muscat | an address | `om-cities.json` | | |
+| 1334 | مطرح | Mutrah | an address | `om-cities.json` | | |
+| 1335 | بوشر | Bawshar | an address | `om-cities.json` | | |
+| 1336 | السيب | As Seeb | an address | `om-cities.json` | | |
+| 1337 | العامرات | Al Amerat | an address | `om-cities.json` | | |
+| 1338 | قريات | Quriyat | an address | `om-cities.json` | | |
+| 1339 | صلالة | Salalah | an address | `om-cities.json` | | |
+| 1340 | طاقة | Taqah | an address | `om-cities.json` | | |
+| 1341 | مرباط | Mirbat | an address | `om-cities.json` | | |
+| 1342 | ثمريت | Thumrait | an address | `om-cities.json` | | |
+| 1343 | خصب | Khasab | an address | `om-cities.json` | | |
+| 1344 | بخا | Bukha | an address | `om-cities.json` | | |
+| 1345 | دبا | Daba | an address | `om-cities.json` | | |
+| 1346 | البريمي | Al Buraimi | an address | `om-cities.json` | | |
+| 1347 | محضة | Mahda | an address | `om-cities.json` | | |
+| 1348 | السنينة | As Sunaynah | an address | `om-cities.json` | | |
+| 1349 | نزوى | Nizwa | an address | `om-cities.json` | | |
+| 1350 | بهلا | Bahla | an address | `om-cities.json` | | |
+| 1351 | سمائل | Samail | an address | `om-cities.json` | | |
+| 1352 | إزكي | Izki | an address | `om-cities.json` | | |
+| 1353 | منح | Manah | an address | `om-cities.json` | | |
+| 1354 | أدم | Adam | an address | `om-cities.json` | | |
+| 1355 | صحار | Sohar | an address | `om-cities.json` | | |
+| 1356 | شناص | Shinas | an address | `om-cities.json` | | |
+| 1357 | لوى | Liwa | an address | `om-cities.json` | | |
+| 1358 | صحم | Saham | an address | `om-cities.json` | | |
+| 1359 | الخابورة | Al Khaburah | an address | `om-cities.json` | | |
+| 1360 | السويق | As Suwayq | an address | `om-cities.json` | | |
+| 1361 | الرستاق | Ar Rustaq | an address | `om-cities.json` | | |
+| 1362 | العوابي | Al Awabi | an address | `om-cities.json` | | |
+| 1363 | نخل | Nakhal | an address | `om-cities.json` | | |
+| 1364 | وادي المعاول | Wadi Al Maawil | an address | `om-cities.json` | | |
+| 1365 | بركاء | Barka | an address | `om-cities.json` | | |
+| 1366 | المصنعة | Al Musannah | an address | `om-cities.json` | | |
+| 1367 | إبراء | Ibra | an address | `om-cities.json` | | |
+| 1368 | المضيبي | Al Mudhaibi | an address | `om-cities.json` | | |
+| 1369 | بدية | Bidiyah | an address | `om-cities.json` | | |
+| 1370 | وادي بني خالد | Wadi Bani Khalid | an address | `om-cities.json` | | |
+| 1371 | القابل | Al Qabil | an address | `om-cities.json` | | |
+| 1372 | دماء والطائيين | Dima Wa Attaieen | an address | `om-cities.json` | | |
+| 1373 | صور | Sur | an address | `om-cities.json` | | |
+| 1374 | الكامل والوافي | Al Kamil Wal Wafi | an address | `om-cities.json` | | |
+| 1375 | جعلان بني بو حسن | Jaalan Bani Bu Hassan | an address | `om-cities.json` | | |
+| 1376 | جعلان بني بو علي | Jaalan Bani Bu Ali | an address | `om-cities.json` | | |
+| 1377 | مصيرة | Masirah | an address | `om-cities.json` | | |
+| 1378 | عبري | Ibri | an address | `om-cities.json` | | |
+| 1379 | ينقل | Yanqul | an address | `om-cities.json` | | |
+| 1380 | ضنك | Dhank | an address | `om-cities.json` | | |
+| 1381 | هيماء | Haima | an address | `om-cities.json` | | |
+| 1382 | محوت | Mahout | an address | `om-cities.json` | | |
+| 1383 | الدقم | Duqm | an address | `om-cities.json` | | |
+| 1384 | الجازر | Al Jazer | an address | `om-cities.json` | | |
+| 1385 | مسقط | Muscat | an address | `om-regions.json` | | |
+| 1386 | ظفار | Dhofar | an address | `om-regions.json` | | |
+| 1387 | مسندم | Musandam | an address | `om-regions.json` | | |
+| 1388 | البريمي | Al Buraimi | an address | `om-regions.json` | | |
+| 1389 | الداخلية | Ad Dakhiliyah | an address | `om-regions.json` | | |
+| 1390 | شمال الباطنة | Al Batinah North | an address | `om-regions.json` | | |
+| 1391 | جنوب الباطنة | Al Batinah South | an address | `om-regions.json` | | |
+| 1392 | شمال الشرقية | Ash Sharqiyah North | an address | `om-regions.json` | | |
+| 1393 | جنوب الشرقية | Ash Sharqiyah South | an address | `om-regions.json` | | |
+| 1394 | الظاهرة | Adh Dhahirah | an address | `om-regions.json` | | |
+| 1395 | الوسطى | Al Wusta | an address | `om-regions.json` | | |
+| 1396 | الدوحة | Doha | an address | `qa-cities.json` | | |
+| 1397 | الوعب | Al Waab | an address | `qa-cities.json` | | |
+| 1398 | بن محمود | Bin Mahmoud | an address | `qa-cities.json` | | |
+| 1399 | الريان | Al Rayyan | an address | `qa-cities.json` | | |
+| 1400 | معيذر | Muaither | an address | `qa-cities.json` | | |
+| 1401 | الشحانية القديمة | Old Al Rayyan | an address | `qa-cities.json` | | |
+| 1402 | الوكرة | Al Wakrah | an address | `qa-cities.json` | | |
+| 1403 | الوكير | Al Wukair | an address | `qa-cities.json` | | |
+| 1404 | مسيعيد | Mesaieed | an address | `qa-cities.json` | | |
+| 1405 | الخور | Al Khor | an address | `qa-cities.json` | | |
+| 1406 | الذخيرة | Al Dhakhira | an address | `qa-cities.json` | | |
+| 1407 | مدينة الشمال | Madinat Al Shamal | an address | `qa-cities.json` | | |
+| 1408 | أبو ظلوف | Abu Dhalouf | an address | `qa-cities.json` | | |
+| 1409 | الرويس | Al Ruwais | an address | `qa-cities.json` | | |
+| 1410 | الظعاين | Al Daayen | an address | `qa-cities.json` | | |
+| 1411 | لوسيل | Lusail | an address | `qa-cities.json` | | |
+| 1412 | سميسمة | Simaisma | an address | `qa-cities.json` | | |
+| 1413 | أم صلال محمد | Umm Salal Mohammed | an address | `qa-cities.json` | | |
+| 1414 | أم صلال علي | Umm Salal Ali | an address | `qa-cities.json` | | |
+| 1415 | الشحانية | Al Shahaniya | an address | `qa-cities.json` | | |
+| 1416 | دخان | Dukhan | an address | `qa-cities.json` | | |
+| 1417 | الدوحة | Doha | an address | `qa-regions.json` | | |
+| 1418 | الريان | Al Rayyan | an address | `qa-regions.json` | | |
+| 1419 | الوكرة | Al Wakrah | an address | `qa-regions.json` | | |
+| 1420 | الخور والذخيرة | Al Khor | an address | `qa-regions.json` | | |
+| 1421 | الشمال | Al Shamal | an address | `qa-regions.json` | | |
+| 1422 | الظعاين | Al Daayen | an address | `qa-regions.json` | | |
+| 1423 | أم صلال | Umm Salal | an address | `qa-regions.json` | | |
+| 1424 | الشحانية | Al Shahaniya | an address | `qa-regions.json` | | |
 
 ## Who read it
 
