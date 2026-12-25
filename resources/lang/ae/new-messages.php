@@ -14670,7 +14670,7 @@ return [
 	'a_page_you_composed' => 'صفحة من تصميمك',
 	'search_results' => 'نتائج البحث',
 	'another_address' => 'رابط آخر',
-	'clearance' => 'Clearance',
+	'clearance' => 'تصفية',
 	'things_worth_knowing_before_you_publish' => 'أمور تستحق المعرفة قبل النشر',
 	'this_product_source_returns_nothing_at_the_moment' => 'مصدر المنتجات هذا لا يعيد شيئاً في الوقت الحالي',
 	'no_flash_deal_is_running_so_this_section_stays_hidden_until_one_is' => 'لا يوجد عرض سريع جارٍ، لذلك يبقى هذا القسم مخفياً حتى يوجد واحد',
