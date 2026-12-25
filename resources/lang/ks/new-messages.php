@@ -3676,4 +3676,6 @@ return [
 	'look_option_customers' => 'العملاء',
 	'look_option_orders' => 'الطلبات',
 	'look_option_custom' => 'مخصص',
+	'Your_Order_Has_been_placed_successfully,_and_your_account_has_been_created_using_your_information' => 'تم استلام طلبك بنجاح، وأُنشئ حسابك بالبيانات التي أدخلتها.',
+	'you_do_not_have_any' => 'لا توجد لديك أي',
 ];

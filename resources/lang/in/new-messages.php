@@ -1189,4 +1189,8 @@ return [
 	'Theme_Management' => 'Store design',
 	'Theme_Builder' => 'Theme Studio',
 	'Open_Theme_Builder' => 'Open Theme Studio',
+	'Customer_Info' => 'ग्राहक जानकारी',
+	'Item_Description' => 'आइटम विवरण',
+	'no_address_found' => 'कोई पता नहीं मिला',
+	'you_do_not_have_any' => 'आपके पास कोई नहीं है',
 ];

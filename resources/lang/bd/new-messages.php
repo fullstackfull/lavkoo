@@ -165,7 +165,7 @@ return [
 	"grab_while_it_lasts" => "Grab while it lasts",
 	"Auction_Products" => "Auction Products",
 	"top_sellers" => "Top sellers",
-	"Grab_This_Deal" => "Grab This Deal",
+	"Grab_This_Deal" => "এই চুক্তি দখল",
 	"search_for_items" => "Search for items",
 	"your_cart_is_empty,_and_it_looks_like_you_haven’t_added_anything_yet." => "Your cart is empty, and it looks like you haven’t added anything yet.",
 	"Publication_House" => "Publication House",
@@ -1350,4 +1350,8 @@ return [
 	'Theme_Management' => 'Store design',
 	'Theme_Builder' => 'Theme Studio',
 	'Open_Theme_Builder' => 'Open Theme Studio',
+	'Customer_Info' => 'গ্রাহকের তথ্য',
+	'Item_Description' => 'আইটেম বিবরণ',
+	'no_address_found' => 'কোনো ঠিকানা পাওয়া যায়নি',
+	'you_do_not_have_any' => 'আপনার কোনটাই নেই',
 ];

@@ -2078,7 +2078,7 @@ return [
 	"Validation_failed_please_check_the_form" => "فشل التحقق من الصحة يرجى التحقق من النموذج",
 	"Validity" => "الصلاحية",
 	"Variant" => 'النوع',
-	"Variant:" => "البديل:",
+	"Variant:" => "النوع:",
 	"Variation" => 'النوع',
 	"Variation_Name" => "اسم الاختلاف",
 	"Variation_Wise_Stock" => "تباين الأسهم الحكيمة",

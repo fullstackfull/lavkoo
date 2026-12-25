@@ -5835,7 +5835,7 @@ return [
 	'add_New_Ticket' => 'إضافة تذكرة جديدة',
 	'Support_Ticket' => 'Support Ticket',
 	'start_date_field_is_required' => 'حقل تاريخ البدء مطلوب',
-	'Variant:' => 'Variant:',
+	'Variant:' => 'النوع:',
 	'product_restock_removed_successfully' => 'تمت إزالة إعادة تخزين المنتج بنجاح',
 	'If_billing_address_is_off,_customer_is_unable_to_order_any_digital_product' => 'If billing address is off, customer is unable to order any digital product',
 	'If_disabled,refunds_will_not_be_processed_automatically_to_the_customer’s_wallet.' => 'If disabled,refunds will not be processed automatically to the customer’s wallet.',
@@ -19276,4 +19276,5 @@ return [
 	'look_option_customers' => 'العملاء',
 	'look_option_orders' => 'الطلبات',
 	'look_option_custom' => 'مخصص',
+	'Your_Order_Has_been_placed_successfully,_and_your_account_has_been_created_using_your_information' => 'تم استلام طلبك بنجاح، وأُنشئ حسابك بالبيانات التي أدخلتها.',
 ];

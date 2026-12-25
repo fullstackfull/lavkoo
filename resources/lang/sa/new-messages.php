@@ -7367,4 +7367,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'shared' => 'Shared',
 	'scheduled_publishes_and_nightly_rollups_will_not_fire_until_the_cron_is_installed' => 'Scheduled publishes and nightly rollups will not fire until the cron is installed',
 	'no_event_has_ever_been_recorded_visit_the_storefront_once_and_if_nothing_appears_check_that_the_analytics_middleware_is_in_the_web_group' => 'No event has ever been recorded visit the storefront once and if nothing appears check that the analytics middleware is in the web group',
+	'Your_Order_Has_been_placed_successfully,_and_your_account_has_been_created_using_your_information' => 'تم استلام طلبك بنجاح، وأُنشئ حسابك بالبيانات التي أدخلتها.',
 ];
