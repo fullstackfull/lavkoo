@@ -104,7 +104,7 @@ function earningStatisticsApexChart(){
     if (windowSize.width < 767){
         label =  getLabelData(label,countLabel,isMonthCheckedForEarningStatistic)
     }
-    var options = {
+    lavkooPanels.lineChart(document.getElementById("earning-apex-line-chart"), {
         series: [
             {
                 name: earnStatisticsData.data('vendor-text'),
@@ -115,79 +115,9 @@ function earningStatisticsApexChart(){
                 data: Object.values(commissionEarn)
             }
         ],
-        chart: {
-            height: 386,
-            type: 'line',
-            dropShadow: {
-                enabled: true,
-                color: '#000',
-                top: 18,
-                left: 7,
-                blur: 10,
-                opacity: 0.2
-            },
-            toolbar: {
-                show: false
-            }
-        },
-        yaxis: {
-            labels: {
-                offsetX: 0,
-                formatter: function(value) {
-                    return  currencySymbol+value
-                }
-            },
-        },
-        colors: ['#4FA7FF', '#82C662'],
-        dataLabels: {
-            enabled: false,
-        },
-        stroke: {
-            curve: 'smooth',
-        },
-        grid: {
-            xaxis: {
-                lines: {
-                    show: true
-                }
-            },
-            yaxis: {
-                lines: {
-                    show: true
-                }
-            },
-            borderColor: '#CAD2FF',
-            strokeDashArray: 5,
-        },
-        markers: {
-            size: 1
-        },
-        theme: {
-            mode: 'light',
-        },
-        xaxis: {
-            categories: Object.values(label)
-        },
-        legend: {
-            position: 'top',
-            horizontalAlign: 'center',
-            floating: false,
-            offsetY: -10,
-            offsetX: 0,
-            itemMargin: {
-                horizontal: 10,
-                vertical: 10
-            },
-        },
-        padding: {
-            top: 0,
-            right: 0,
-            bottom: 200,
-            left: 10
-        },
-    };
-    var chart = new ApexCharts(document.getElementById("earning-apex-line-chart"), options);
-    chart.render();
+        labels: Object.values(label),
+        written: (value) => currencySymbol + value,
+    }).render();
 }
 earningStatisticsApexChart();
 

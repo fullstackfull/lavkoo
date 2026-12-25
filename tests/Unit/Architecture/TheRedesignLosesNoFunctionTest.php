@@ -23,6 +23,14 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 {
     /** @var array<string, string> "page :: what is gone" => why, and what does its work now */
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/system/dashboard.blade.php :: .apex-legends' => 'the legend of the users chart is a list of names and numbers, coloured by the stylesheet',
+        'resources/views/admin-views/system/dashboard.blade.php :: .get-view-by-onclick' => 'the tile that sent the browser on by script is a real link to the same page, so it also opens in a new tab and answers the keyboard',
+        'resources/views/admin-views/system/dashboard.blade.php :: data-color' => 'the colours of the legend come from the stylesheet, so they follow light and dark',
+        'resources/views/admin-views/system/dashboard.blade.php :: data-link' => 'the tile that sent the browser on by script is a real link to the same page, so it also opens in a new tab and answers the keyboard',
+        'resources/views/vendor-views/dashboard/index.blade.php :: .get-view-by-onclick' => 'the tile that sent the browser on by script is a real link to the same page, so it also opens in a new tab and answers the keyboard',
+        'resources/views/vendor-views/dashboard/index.blade.php :: data-link' => 'the tile that sent the browser on by script is a real link to the same page, so it also opens in a new tab and answers the keyboard',
+        'resources/views/vendor-views/order/list.blade.php :: when $status ==\'failed\'' => 'the title of the page is written in one expression with the same words for the same status',
+        'resources/views/vendor-views/order/list.blade.php :: when $status ==\'processing\'' => 'the title of the page is written in one expression with the same words for the same status',
     ];
 
     /** @var array<string, string> a line of the route baseline => why it is gone or guarded differently */
