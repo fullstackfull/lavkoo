@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Theme;
 
+use App\Models\Admin;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\Theme\Components\ComponentLibrary;
@@ -129,9 +130,20 @@ class SectionsStandAroundThePagesTheShopHasTest extends TestCase
         $this->assertStringNotContainsString("tbs-{$below->id}", $frame['above']);
         $this->assertStringContainsString("tbs-{$below->id}", $frame['below']);
         $this->assertSame(['side' => 'end', 'columns' => 3, 'page_width' => 'theme', 'page_heading' => 'theme'], $frame['page']);
+        $this->assertNull($frame['row'], 'a customer is told which row of the editor the page is');
 
-        $this->assertSame(['above' => '', 'below' => '', 'page' => [], 'slug' => 'shop-brands'], $this->frameOf(route: 'brands'));
+        $this->assertSame(['above' => '', 'below' => '', 'page' => [], 'row' => null, 'slug' => 'shop-brands'], $this->frameOf(route: 'brands'));
         $this->assertNull($this->frameOf(route: 'home')['slug']);
+    }
+
+    public function test_the_page_in_the_preview_names_its_row_so_that_a_click_on_it_opens_its_settings(): void
+    {
+        $this->builder->addSection(version: $this->draft, page: 'shop-products', type: 'spacer');
+        $this->actingAs((new Admin)->forceFill(['id' => 1, 'admin_role_id' => 1]), 'admin');
+        session([StorefrontThemeRenderer::PREVIEW_SESSION_KEY => $this->draft->id]);
+        app(StorefrontThemeRenderer::class)->flush();
+
+        $this->assertSame($this->coreOf('shop-products')->id, $this->frameOf(route: 'products')['row']);
     }
 
     public function test_an_app_that_can_is_sent_the_same_sections_around_the_same_page_and_told_which_screens_have_any(): void

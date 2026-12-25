@@ -41,7 +41,7 @@ const openTab = async (tab) => { await page.click(`#tb-tabs [data-tab="${tab}"]`
 /* Another value than the one that is there, inside the field's rules. */
 function another(key, field, now) {
     switch (field.type) {
-        case 'select': case 'source': { if (key === 'section_motion') return now === 'rise' ? 'wipe' : 'rise'; const rest = field.options.filter((option) => option !== now && !(['section_motion', 'frame'].includes(key) && ['theme', 'none'].includes(option))); return key === 'when_over' ? 'message' : rest.includes('best_selling') ? 'best_selling' : rest[0]; }
+        case 'select': case 'source': { if (key === 'section_motion') return now === 'rise' ? 'wipe' : 'rise'; const rest = field.options.filter((option) => option !== now && !(['section_motion', 'frame'].includes(key) && ['theme', 'none'].includes(option))); return key === 'when_over' && rest.includes('message') ? 'message' : rest.includes('best_selling') ? 'best_selling' : rest[0]; }
         case 'number': {
             if (key === 'min') return 0;
             if (key === 'max') return 900;
@@ -133,7 +133,9 @@ async function live(section) {
         if (process.env.STUDIO_TIMES) console.log(`  ${name}: ${Date.now() - began} ms`);
     };
     const need = (truth, words) => { if (!truth) throw new Error(words); return true; };
-    const zone = section.pages[0];
+    // The page of the shop itself: it stands there with the first section put beside it, and nobody may take it away, hide it or copy it.
+    const isThePage = section.type === 'page_core';
+    const zone = isThePage ? 'shop-products' : section.pages[0];
     const fields = Object.fromEntries(section.offered.map((key) => [key, section.own[key] || plan.common[key]]));
     let id; let first; let kept = {}; const cards = {};
     errors.length = 0;
@@ -141,7 +143,17 @@ async function live(section) {
     if (section.type === 'recently_viewed') await haveLookedAt(page.context());
     const before = await rows();
 
-    await step('added', async () => {
+    if (isThePage) await step('added', async () => {
+        await page.click('#tb-open-picker');
+        need(await page.locator('#tb-picker .tb-card[data-type="page_core"]').count() === 0, 'the library offers it a second time');
+        await page.click('#tb-picker .tb-card[data-type="usp_strip"]');
+        await page.locator('#tb-structure .tb-item[data-type="page_core"]').waitFor(); await settled();
+        id = await page.locator('#tb-structure .tb-item[data-type="page_core"]').getAttribute('data-id');
+        await page.click(`#tb-structure .tb-item[data-id="${id}"] .tb-item__label`);
+        await page.locator('#tb-inspector [data-key]').first().waitFor({ state: 'attached' }); await settled();
+        return 'stands on its page with the first section put beside it, and the library does not offer it';
+    });
+    else await step('added', async () => {
         await page.click('#tb-open-picker');
         await page.click(`#tb-picker .tb-card[data-type="${section.type}"]`);
         await page.waitForFunction((many) => document.querySelectorAll('#tb-structure .tb-item').length > many, before.length, { timeout: 30000 });
@@ -212,7 +224,13 @@ async function live(section) {
         return true;
     });
     let copy;
-    await step('duplicated', async () => {
+    const stays = async (names) => { for (const name of names) await step(name, async () => {
+        const row = page.locator(`#tb-structure .tb-item[data-id="${id}"]`);
+        need(!(await row.locator('[data-action="toggle"], [data-action="remove"]').count()) && !(await page.locator('#tb-duplicate').isVisible()) && !(await page.locator('#tb-delete').isVisible()), 'the page itself can be taken away');
+        return 'not offered: what the page does is protected';
+    }); };
+    if (isThePage) await stays(['duplicated', 'moved with the keyboard', 'hidden and shown', 'deleted, undone, redone']);
+    if (!isThePage) await step('duplicated', async () => {
         const there = await rows();
         await page.click('#tb-duplicate');
         await page.waitForFunction((many) => document.querySelectorAll('#tb-structure .tb-item').length > many, there.length);
@@ -221,7 +239,7 @@ async function live(section) {
         await inPreview(copy);
         return true;
     });
-    await step('moved with the keyboard', async () => {
+    if (!isThePage) await step('moved with the keyboard', async () => {
         const order = await rows(); const at = order.indexOf(copy);
         await page.focus(`#tb-structure .tb-item[data-id="${copy}"] .tb-item__label`);
         await page.keyboard.press('Alt+ArrowUp');
@@ -229,13 +247,13 @@ async function live(section) {
         need((await rows()).indexOf(copy) === at - 1, 'it stands where it stood');
         return true;
     });
-    await step('hidden and shown', async () => {
+    if (!isThePage) await step('hidden and shown', async () => {
         const eye = page.locator(`#tb-structure .tb-item[data-id="${copy}"] [data-action="toggle"]`);
         await eye.click(); await settled(); await inPreview(copy, false);
         await eye.click(); await settled(); await inPreview(copy);
         return true;
     });
-    await step('deleted, undone, redone', async () => {
+    if (!isThePage) await step('deleted, undone, redone', async () => {
         await page.click(`#tb-structure .tb-item[data-id="${copy}"] .tb-item__label`); await settled();
         const many = (await rows()).length;
         const count = (wanted) => page.waitForFunction((number) => document.querySelectorAll('#tb-structure .tb-item').length === number, wanted, { timeout: 30000 });

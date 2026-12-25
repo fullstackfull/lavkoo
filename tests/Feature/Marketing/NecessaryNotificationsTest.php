@@ -119,7 +119,7 @@ class NecessaryNotificationsTest extends MarketingConsentTestCase
 
         $this->assertSame(
             [
-                // The two senders that ask it directly, on the screen and in the web action.
+                // A sender that asks it directly, on its screen.
                 'app/Http/Controllers/Admin/CartMarketingController.php',
                 // Not a sender: the screen where a WhatsApp template is given its fields refuses a marketing one with no place for the
                 // unsubscribe link, while consent is asked for.
@@ -128,7 +128,6 @@ class NecessaryNotificationsTest extends MarketingConsentTestCase
                 // migration has run nor stops working when an operator switches the feature off. Added in this round
                 // after a review measured a QueryException out of this route on both engines.
                 'app/Http/Controllers/Web/MarketingUnsubscribeController.php',
-                'app/Http/Controllers/Web/WebController.php',
                 // Not a sender either: the two FORMS' answer, which asks the gate whether the store asks for a
                 // decision at all and whether this customer already holds one. It sends nothing (A2-13).
                 'app/Services/Marketing/MarketingConsentChoice.php',
@@ -136,6 +135,8 @@ class NecessaryNotificationsTest extends MarketingConsentTestCase
                 'app/Services/Marketing/MarketingConsentGate.php',
                 // A sender: an issue of a shop's newsletter, sent by hand to the people on its list who agreed to it.
                 'app/Services/Marketing/Newsletter.php',
+                // Not a sender: the newsletter's form, which the website and the app share. It asks whether a decision has to be recorded, and records it.
+                'app/Services/Marketing/NewsletterSignup.php',
                 // Not a sender: it decides which marketing topic a BROWSER may hold, which is where a broadcast to a topic, having no
                 // recipient to look a decision up for, is made to ask (i:113).
                 'app/Services/Notification/BrowserPushTopics.php',

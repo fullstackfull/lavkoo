@@ -191,6 +191,10 @@ class SaudiRouteSurfaceTest extends TestCase
         'POST admin/theme/studio/pictures | admin.theme.studio.pictures',
         // F-035, what fits an upload, for the two apps. A public read of figures the forms already show, kept for an hour by any cache.
         'GET api/v1/media-specifications | api.v1.media-specifications',
+        // F-039, a ready-made demonstration picture copied among the shop's own, so that it can be cropped. It touches no draft.
+        'POST admin/theme/studio/media/adopt | admin.theme.studio.media.adopt',
+        // F-040, the newsletter's box as the app fills it in: one address, on the list of the market it is asked from, by the website's own rules.
+        'POST api/v1/newsletter | api.v1.newsletter',
     ];
 
     /**

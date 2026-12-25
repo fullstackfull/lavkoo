@@ -178,8 +178,8 @@
 </div>
 
 {!! $__screen['above'] !!}
-@if ($__screen['page'] !== [])
-    <div class="lk-screen"@foreach ($__screen['page'] as $arranged => $value) data-lk-{{ str_replace('page_', '', $arranged) }}="{{ $value }}"@endforeach>
+@if ($__screen['page'] !== [] || $__screen['row'] !== null)
+    <div class="lk-screen" @if ($__screen['row'] !== null) data-tb-section="{{ $__screen['row'] }}" @endif @foreach ($__screen['page'] as $arranged => $value) data-lk-{{ str_replace('page_', '', $arranged) }}="{{ $value }}"@endforeach>
         @yield('content')
     </div>
 @else

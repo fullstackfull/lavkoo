@@ -19,11 +19,11 @@ final class ShopScreenFrame
     ) {
     }
 
-    /** @return array{above: string, below: string, page: array<string, scalar|null>, slug: ?string} */
+    /** @return array{above: string, below: string, page: array<string, scalar|null>, row: ?int, slug: ?string} */
     public function of(Request $request): array
     {
         $slug = ShopScreens::ofRequest(request: $request);
-        $nothing = ['above' => '', 'below' => '', 'page' => [], 'slug' => $slug];
+        $nothing = ['above' => '', 'below' => '', 'page' => [], 'row' => null, 'slug' => $slug];
         $sections = $slug === null ? null : $this->renderer->sectionsFor($slug);
         if (!$sections) {
             return $nothing;
@@ -36,6 +36,8 @@ final class ShopScreenFrame
             'above' => $this->drawn(slug: $slug, sections: $fitting($place === null ? [] : array_slice($sections, 0, $place))),
             'below' => $this->drawn(slug: $slug, sections: $fitting($place === null ? $sections : array_slice($sections, $place + 1))),
             'page' => $place === null ? [] : array_intersect_key($sections[$place]['settings'], array_flip(ShopScreens::arrangedBy(slug: $slug))),
+            // The row of the editor's list that stands for it, so that a click on the page in the preview opens its settings.
+            'row' => $place !== null && $this->renderer->isPreviewing() ? ($sections[$place]['id'] ?? null) : null,
             'slug' => $slug,
         ];
     }
