@@ -2,6 +2,9 @@
 
 namespace App\Services\Theme;
 
+use App\Services\Theme\Experience\ExperienceContract;
+use App\Services\Theme\Experience\ExperiencePresets;
+use App\Services\Theme\Experience\ExperienceResolver;
 use App\Models\Theme;
 use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
@@ -32,6 +35,7 @@ class ThemePortabilityService
     public function __construct(
         private readonly SectionRegistry $registry,
         private readonly ThemeManager    $manager,
+        private readonly ExperienceResolver $looks,
     )
     {
     }
@@ -365,6 +369,36 @@ class ThemePortabilityService
                     'sections' => $this->minimalLuxurySections(),
                 ],
             ],
+        ] + array_map(fn (string $look): array => $this->storefrontWearing($look), array_combine(array_keys(ExperiencePresets::all()), array_keys(ExperiencePresets::all())));
+    }
+
+    /**
+     * A home page dressed in one of the looks of Theme Studio. Imported like any other preset: an inactive theme with one draft.
+     *
+     * @return array{label: string, payload: array<string, mixed>}
+     */
+    private function storefrontWearing(string $look): array
+    {
+        $label = ExperiencePresets::all()[$look]['label'];
+        $sections = [
+            ['hero_banner', ['height' => 560, 'height_mobile' => 480]],
+            ['category_grid', ['style' => 'tiles', 'limit' => 8, 'columns' => 4]],
+            ['product_slider', ['source' => 'featured', 'style' => 'rail', 'limit' => 10]],
+            ['product_slider', ['source' => 'new_arrival', 'style' => 'grid', 'limit' => 8, 'columns' => 4]],
+            ['brand_slider', ['style' => 'grid', 'limit' => 8]],
+            ['newsletter', ['style' => 'panel']],
+        ];
+
+        return [
+            'label' => $label,
+            'payload' => [
+                'format_version' => self::FORMAT_VERSION,
+                'theme' => ['name' => Str::headline($label)],
+                'settings' => ['experience' => ['engine' => ExperienceContract::ENGINE_SIGNATURE, 'preset' => $look]],
+                'sections' => array_map(static fn (array $section, int $position): array => [
+                    'page' => 'home', 'type' => $section[0], 'sort_order' => $position + 1, 'is_visible' => true, 'settings' => $section[1],
+                ], $sections, array_keys($sections)),
+            ],
         ];
     }
 
@@ -501,7 +535,9 @@ class ThemePortabilityService
             }
         }
 
-        return $clean;
+        $look = is_array($settings['experience'] ?? null) ? $this->looks->store(input: $settings['experience']) : [];
+
+        return $look === [] ? $clean : $clean + ['experience' => $look];
     }
 
     private function uniqueSlug(string $name): string

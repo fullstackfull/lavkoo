@@ -7,6 +7,7 @@ use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\AuditLogger;
+use App\Services\Theme\Experience\ExperienceResolver;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -57,7 +58,20 @@ class ThemeManager
         $overrides = $version?->settings ?? [];
         $shared = app(StorefrontThemeResolver::class)->sharedIdentityBeneath(version: $version, channel: $channel);
 
-        return $this->deepMerge($this->deepMerge($this->defaultSettings(), $shared), is_array($overrides) ? $overrides : []);
+        $overrides = is_array($overrides) ? $overrides : [];
+
+        $experience = app(ExperienceResolver::class);
+
+        return $experience->layOver(
+            settings: $this->deepMerge($this->deepMerge($this->defaultSettings(), $shared), $overrides),
+            experience: $experience->resolve(own: $this->experienceIn($overrides), shared: $this->experienceIn($shared), channel: $channel),
+        );
+    }
+
+    /** @return array<string, mixed> */
+    private function experienceIn(array $settings): array
+    {
+        return is_array($settings['experience'] ?? null) ? $settings['experience'] : [];
     }
 
     /** Create a theme together with an initial empty draft version. */

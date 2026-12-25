@@ -4,6 +4,7 @@ namespace App\Services\Theme;
 
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
+use App\Services\Theme\Experience\ExperienceContrast;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
@@ -42,6 +43,8 @@ class PublishValidator
         private readonly SectionReadiness $readiness,
         private readonly SectionRegistry $registry,
         private readonly ComponentCapabilityRegistry $capabilities,
+        private readonly ThemeManager $themes,
+        private readonly ExperienceContrast $contrast,
     ) {
     }
 
@@ -96,9 +99,7 @@ class PublishValidator
         // A hidden section is not a problem: hiding one IS the merchant's fix for a section they
         // are not ready to publish, and flagging it would make the fix look like a new fault.
 
-        foreach ($this->inspectPages($sections) as $finding) {
-            $findings[] = $finding;
-        }
+        $findings = [...$findings, ...$this->inspectPages($sections), ...$this->inspectLook($version)];
 
         return [
             'blocking' => array_values(array_filter($findings, static fn (array $f) => $f['severity'] === self::BLOCKING)),
@@ -206,6 +207,49 @@ class PublishValidator
         }
 
         return [];
+    }
+
+    /**
+     * Findings about the look of the version: words nobody could read stop it, and what only some customers will see is said.
+     *
+     * Asked of both surfaces, because a version may keep colours of its own for the app.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function inspectLook(ThemeVersion $version): array
+    {
+        $findings = [];
+
+        foreach (ThemeVersion::CHANNELS as $channel) {
+            $look = $this->themes->resolveSettings(version: $version, channel: $channel)['experience'] ?? null;
+            if ($look === null) {
+                continue;
+            }
+
+            if ($this->contrast->failures($look) !== []) {
+                $findings['contrast'] = $this->lookFinding(self::BLOCKING, 'some_text_colours_are_too_close_to_what_they_are_written_on',
+                    'open_the_look_panel_and_choose_colours_that_differ_more');
+            }
+            if ($this->contrast->glassIsTooClearIn($look) !== []) {
+                $findings['glass'] = $this->lookFinding(self::WARNING, 'the_glass_is_so_clear_that_text_may_be_lost_over_a_busy_photo',
+                    'raise_the_glass_opacity_in_the_look_panel');
+            }
+            if ($channel === ThemeVersion::CHANNEL_APP) {
+                $findings['app'] = $this->lookFinding(self::WARNING, 'installed_app_versions_from_before_this_look_show_its_colours_without_glass_or_motion',
+                    'customers_see_the_full_look_after_they_update_the_app');
+            }
+        }
+
+        return array_values($findings);
+    }
+
+    /** @return array<string, mixed> */
+    private function lookFinding(string $severity, string $reasonKey, string $fixKey): array
+    {
+        return [
+            'severity' => $severity, 'section_id' => null, 'uuid' => null, 'type' => null, 'label' => 'look_and_motion', 'page' => 'home',
+            'reason_key' => $reasonKey, 'fix_key' => $fixKey,
+        ];
     }
 
     /**

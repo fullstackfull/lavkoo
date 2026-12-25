@@ -95,10 +95,11 @@ class ThemeSettingsController extends BaseController
             return back();
         }
 
+        // The look Theme Studio keeps on this version is no field of this form, so the form does not take it away.
         $version->settings = $this->sanitize(
             (array) $request->get('settings', []),
             $this->themeManager->defaultSettings()
-        );
+        ) + array_intersect_key($version->settings ?? [], ['experience' => true]);
         $version->save();
 
         $this->storefront->flush();

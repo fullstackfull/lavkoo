@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Theme\PublishValidator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,6 +28,11 @@ class ThemeVersion extends Model
         'publish_at'   => 'datetime',
         'revision'     => 'integer',
     ];
+
+    protected static function booted(): void
+    {
+        static::saved(static fn (self $version) => PublishValidator::forget($version->id));
+    }
 
     public function theme(): BelongsTo
     {

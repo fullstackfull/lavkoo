@@ -5,6 +5,7 @@ namespace App\Services\Theme;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\Storefront\StorefrontContext;
+use App\Services\Theme\Experience\ExperienceContract;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 
@@ -598,7 +599,7 @@ $blocks = $row->blocks
                 fn ($value) => (is_string($value) && $value !== '') || is_int($value) || is_float($value) ? $value : null,
                 $settings['branding'] ?? [],
             )),
-        ];
+        ] + (isset($settings['experience']) ? ['experience' => ExperienceContract::forTheApp($settings['experience'])] : []);
     }
 
     /**

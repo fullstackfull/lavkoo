@@ -59,6 +59,10 @@ class SectionRegistry
                                  'options' => ['start', 'center', 'end']],
             'heading_style'  => ['type' => 'select',  'label' => 'heading_style',   'default' => 'standard',
                                  'options' => ['standard', 'editorial', 'compact']],
+            // What this one section does differently from the look of the theme. `theme` is "nothing", and a theme without a look ignores all three.
+            'section_motion' => ['type' => 'select', 'label' => 'section_motion', 'default' => 'theme', 'options' => ['theme', 'none', 'fade', 'rise', 'zoom']],
+            'section_glass'  => ['type' => 'select', 'label' => 'section_glass', 'default' => 'theme', 'options' => ['theme', 'glass', 'solid']],
+            'image_ratio'    => ['type' => 'select', 'label' => 'image_ratio', 'default' => 'theme', 'options' => ['theme', 'square', 'portrait', 'tall']],
             'visible'        => ['type' => 'boolean', 'label' => 'visible',         'default' => true, 'responsive' => true],
         ];
     }
