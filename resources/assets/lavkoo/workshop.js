@@ -83,7 +83,7 @@
         const card = make("div", "ts-part");
         card.dataset.part = part.id || part.ready;
         const text = make("div", "ts-part__text");
-        text.append(make("strong", "", part.name), make("span", "", part.types.map((type) => data.labels[type] || type).join("، ")));
+        text.append(make("strong", "", part.name), make("span", "", part.types.map((type) => data.labels[type] || type).join(" · ")));
         const chips = make("div", "tb-chips");
         chips.append(make("span", "tb-chip", part.kind === "page" ? words.whole_page : words.section));
         if (part.market) chips.append(make("span", "tb-chip", data.markets[part.market] || part.market));

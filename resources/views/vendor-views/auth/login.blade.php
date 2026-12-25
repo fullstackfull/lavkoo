@@ -9,7 +9,7 @@
         <div class="k-entry__field js-form-message">
             <div class="k-entry__label"><label for="signingVendorEmail">{{ translate('your_email') }}</label></div>
             <div class="k-entry__input">
-                <input type="email" class="form-control" name="email" id="signingVendorEmail" dir="ltr" placeholder="email@address.com"
+                <input type="email" class="form-control" name="email" id="signingVendorEmail" dir="ltr" placeholder="name@example.com"
                        value="{{ old('email') }}" autocomplete="email" required data-msg="{{ translate('please_enter_a_valid_email_address') }}">
             </div>
         </div>

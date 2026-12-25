@@ -511,7 +511,7 @@
                                             <span class="tb-chips">
                                                 <span class="tb-chip {{ $reachesTheApp ? 'tb-chip--app' : 'tb-chip--web' }}">{{ $reachesTheApp ? translate('website_and_app') : translate('web_only') }}</span>
                                                 @if (count($definition['variants'] ?? []) > 1)
-                                                    <span class="tb-chip tb-chip--variant" title="{{ implode('، ', array_map(fn ($variant) => $studioWords['options'][$variant] ?? $variant, $definition['variants'])) }}">{{ count($definition['variants']) }} {{ translate('styles') }}</span>
+                                                    <span class="tb-chip tb-chip--variant" title="{{ implode(' · ', array_map(fn ($variant) => $studioWords['options'][$variant] ?? $variant, $definition['variants'])) }}">{{ count($definition['variants']) }} {{ translate('styles') }}</span>
                                                 @endif
                                             </span>
                                         </button>

@@ -63,7 +63,7 @@
                         <div class="p-3 d-flex flex-column gap-2 flex-grow-1">
                             <strong dir="ltr" class="text-start">{{ $about['name'] }}</strong>
                             <span class="text-muted small flex-grow-1">{{ $starterWords[$about['hint']] }}</span>
-                            <span class="text-muted small">{{ translate('Home') }}@foreach($about['pages'] as $title)، {{ $title[$wordsOfStarters] }}@endforeach</span>
+                            <span class="text-muted small">{{ translate('Home') }}@foreach($about['pages'] as $title) · {{ $title[$wordsOfStarters] }}@endforeach</span>
                             <form action="{{ route('admin.theme.import-preset') }}" method="post">
                                 @csrf
                                 <input type="hidden" name="preset" value="{{ $starter }}">

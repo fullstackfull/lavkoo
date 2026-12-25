@@ -191,6 +191,18 @@
             "path": "graphify-out/.graphify_labels.json.sig",
             "line": 1,
             "reason": "graphify's label-signature cache, committed in 5b2b4cc1 and kept because it saves paying an LLM to name the 3,169 communities again: sixteen-character hexadecimal hashes of community contents, one per line of a single-line file. One of them opens with a zero, a five and eight more digits, which reads as a Saudi mobile number. It is a hash of this repository's own code structure and is nobody's telephone number; the digits are not repeated here, because quoting them trips this very rule. A rebuild rewrites the hashes, so the entry is for the file's one line rather than for a text."
+        },
+        {
+            "rule": "email-address",
+            "path": "resources/views/admin-views/order/order-details.blade.php",
+            "line": 794,
+            "reason": "The address of the platform's own placeholder account for a till customer who gave no name, which the page compares with so that it offers no message to nobody. The same comparison stands in this file on main and in app/Repositories/CustomerRepository.php; the redesign moved the line. It is no person's address."
+        },
+        {
+            "rule": "email-address",
+            "path": "resources/views/vendor-views/order/order-details.blade.php",
+            "line": 787,
+            "reason": "The address of the platform's own placeholder account for a till customer who gave no name, which the page compares with so that it offers no message to nobody. The same comparison stands in this file on main and in app/Repositories/CustomerRepository.php; the redesign moved the line. It is no person's address."
         }
     ]
 }
