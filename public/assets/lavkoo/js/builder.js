@@ -1414,6 +1414,7 @@
             row.className = 'tb-block' + (block.is_visible ? '' : ' is-hidden');
             row.draggable = editable;
             row.dataset.id = block.id;
+            row.dataset.type = block.type;
             row.tabIndex = 0;
             row.setAttribute('role', 'button');
             row.setAttribute('aria-label', block.label);
@@ -1496,6 +1497,7 @@
             state.accepts.forEach(function (type) {
                 var button = document.createElement('button');
                 button.type = 'button';
+                button.dataset.adds = type;
                 button.textContent = '+ ' + (state.blockLabels[type] || type);
                 button.addEventListener('click', function () { addBlock(type); });
                 adders.appendChild(button);
