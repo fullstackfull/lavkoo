@@ -142,6 +142,12 @@ const PROBES = {
         swiper.slideTo(1); const time = getComputedStyle(swiper.wrapperEl).transitionDuration; await pause(); swiper.slideTo(0); await pause();
         return [time, swiper.activeIndex === 0 ? 'and back' : 'and stays'].join();
     }),
+    // The notice of an address that is not complete and the state of a waiting ticket: both are behind a customer's sign-in, so their markup stands here.
+    warning: async (page) => page.evaluate(() => {
+        const notice = document.querySelector('.tb-section, main, body').appendChild(Object.assign(document.createElement('div'), { innerHTML: '<div class="alert alert-warning ua-notice">x</div><span class="py-2 badge badge-warning rounded">x</span>' }));
+        const worn = ['light', 'dark'].flatMap((mode) => { document.documentElement.dataset.lkMode = mode; return [...notice.children].map((one) => getComputedStyle(one).color); }).join();
+        notice.remove(); return worn;
+    }),
     // A picture that does not come: what stands in its place?
     loading: async (page) => {
         await page.route((url) => /\.(webp|png|jpe?g)($|\?)/.test(url.href), () => {});
@@ -152,7 +158,7 @@ const PROBES = {
 };
 
 /* A name of the list below that is a movement, or the one part of the pages that is only seen while something is on its way. */
-const isTried = (part, key) => PROBES[key] && (part === 'motion' || key === 'loading');
+const isTried = (part, key) => PROBES[key] && (part === 'motion' || ['loading', 'warning'].includes(key));
 
 async function effects({ browser, context, page }) {
     await open(page);

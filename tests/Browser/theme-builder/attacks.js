@@ -52,7 +52,7 @@ const alive = (id) => {
         const trials = [];
         Object.values(ATTACKS).forEach((attack) => {
             // Once where only free text is wrong, so that the component is drawn, and once with the attack in every setting there is.
-            trials.push({ settings: { ...FIRST[section.type]?.settings, ...filled(free(all), attack) }, cards: Object.fromEntries(section.cards.map((kind) => [kind, filled(free(plan.cards[kind]), attack)])) });
+            trials.push({ settings: { ...filled(free(all), attack), ...FIRST[section.type]?.settings }, cards: Object.fromEntries(section.cards.map((kind) => [kind, filled(free(plan.cards[kind]), attack)])) });
             trials.push({ settings: filled(Object.keys(all), attack), cards: Object.fromEntries(section.cards.map((kind) => [kind, filled(Object.keys(plan.cards[kind]), attack)])) });
         });
         const shop = await context.newPage();
