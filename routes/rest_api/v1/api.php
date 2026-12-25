@@ -27,6 +27,7 @@ use App\Http\Controllers\RestAPI\v1\DealOfTheDayController;
 use App\Http\Controllers\RestAPI\v1\FlashDealController;
 use App\Http\Controllers\RestAPI\v1\GeneralController;
 use App\Http\Controllers\RestAPI\v1\MapApiController;
+use App\Http\Controllers\RestAPI\v1\MediaSpecificationController;
 use App\Http\Controllers\RestAPI\v1\NotificationController;
 use App\Http\Controllers\RestAPI\v1\OrderController;
 use App\Http\Controllers\RestAPI\v1\OrderEditController;
@@ -69,6 +70,9 @@ Route::get('/cash', function () {
     });
 
     Route::get('storefronts', [StorefrontController::class, 'index'])->middleware('throttle:60,1')->name('api.v1.storefronts');
+
+    // The same for every visitor and every market, so a phone and a shared cache keep it for an hour.
+    Route::get('media-specifications', MediaSpecificationController::class)->middleware(['throttle:60,1', 'cache.headers:public;max_age=3600;etag'])->name('api.v1.media-specifications');
 
     Route::group(['prefix' => 'address', 'middleware' => ['throttle:120,1,address-catalog-api']], function () {
         Route::get('regions', [AddressCatalogController::class, 'regions']);

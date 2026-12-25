@@ -8,6 +8,7 @@ use App\Http\Requests\ProductEditImageRequest;
 use App\Http\Requests\SellWithUsUpdateSectionRequest;
 use App\Http\Requests\Vendor as VendorDoors;
 use App\Http\Requests\Web as WebDoors;
+use App\Models\User;
 use App\Services\Media\MediaSpecifications;
 use App\Services\Theme\ThemeAssetService;
 use Illuminate\Foundation\Http\FormRequest;
@@ -88,6 +89,16 @@ class TheStatedLimitIsTheRuleOfItsDoorTest extends TestCase
             [WebDoors\CustomerProfileUpdateRequest::class, 'image', ['person']],
             [ProductEditImageRequest::class, 'image', []],
             [API\v1\RefundStoreRequest::class, 'images.*', ['refund_photo']],
+            [API\v1\UpdateProfileApiRequest::class, 'image', ['person']],
+            [API\v1\CustomerSendMessageRequest::class, 'media.*', ['chat_media']],
+            [API\v1\CustomerSendMessageRequest::class, 'file.*', ['chat_file']],
+            [API\v3\SellerSendMessageRequest::class, 'media.*', ['chat_media']],
+            [API\v3\SellerSendMessageRequest::class, 'file.*', ['chat_file']],
+            [API\v3\SellerUpdateRequest::class, 'image', ['person']],
+            [API\v3\DeliveryManAddRequest::class, 'identity_image.*', ['identity_photo']],
+            [API\v3\SellerRegistrationRequest::class, 'image', ['person']],
+            [API\v3\SellerRegistrationRequest::class, 'banner', ['vendor_cover']],
+            [API\v3\ShopInfoUpdateRequest::class, 'logo', ['vendor_avatar']],
             [API\v3\ProductUploadImageRequest::class, 'image', ['product', 'product_color']],
             [API\v3\SellerRegistrationRequest::class, 'logo', ['vendor_avatar']],
             [API\v3\ShopInfoUpdateRequest::class, 'banner', ['vendor_cover']],
@@ -171,7 +182,8 @@ class TheStatedLimitIsTheRuleOfItsDoorTest extends TestCase
     /** @return array{0: list<string>, 1: ?int} the formats and the kilobytes of a rule */
     private function ruleOf(FormRequest $request, string $field): array
     {
-        $rules = $request->setContainer($this->app)->rules()[$field] ?? $this->fail("The request has no rule for {$field}.");
+        $request->setContainer($this->app)->setUserResolver(static fn (): User => (new User())->forceFill(['id' => 1]));
+        $rules = $request->rules()[$field] ?? $this->fail("The request has no rule for {$field}.");
         $formats = $largest = null;
         foreach (is_array($rules) ? $rules : explode('|', $rules) as $rule) {
             if (!is_string($rule)) {
