@@ -207,7 +207,7 @@ class ChattingController extends BaseController
         }
         $allChattingUsers?->map(function ($chatting, $index) use ($allChattingUsers, $customerId) {
             $filterColumn = !is_null($chatting?->admin_id) ? 'admin_id' : (!is_null($chatting?->seller_id) ? 'seller_id' : 'delivery_man_id');
-            $filterId = $chatting?->admin_id ?? ($chatting?->seller_id ? $chatting->shop->id : $chatting->deliveryMan->id);
+            $filterId = $chatting[$filterColumn];
             $filter = [
                 'user_id' => $customerId,
                 $filterColumn => $filterId,
@@ -224,6 +224,7 @@ class ChattingController extends BaseController
             }
         });
         $lastChatUser = null;
+        $lastChatId = null;
         foreach ($allChattingUsers as $key => $value) {
             $lastChatUser = (!is_null($value->admin_id) ? ['id' => 0] : (!is_null($value->seller_id) ? $value->shop : $value->deliveryMan));
             if (!is_null($value->admin_id)) {
@@ -231,11 +232,12 @@ class ChattingController extends BaseController
                 $type = 'admin';
                 $relation = ['admin'];
             }
+            $lastChatId = $value[$columnName];
             break;
         }
         if ($lastChatUser) {
-            $this->updateAllUnseenMessageStatus(requestColumn: $columnName, requestId: $lastChatUser['id']);
-            $chattingMessages = $this->getMessage(requestColumn: $columnName, requestId: $lastChatUser['id'], whereNotNull: ['user_id', $columnName], relation: $relation);
+            $this->updateAllUnseenMessageStatus(requestColumn: $columnName, requestId: $lastChatId);
+            $chattingMessages = $this->getMessage(requestColumn: $columnName, requestId: $lastChatId, whereNotNull: ['user_id', $columnName], relation: $relation);
         } else {
             $chattingMessages = [];
         }
