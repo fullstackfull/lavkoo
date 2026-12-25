@@ -9,6 +9,7 @@ return [
     'hint' => 'app_store_buttons_and_a_qr_code_that_opens_the_app_or_the_store',
     'without' => ['motion_stagger'],
     'website_only' => ['qr' => 'whoever_is_in_the_app_has_nothing_to_scan'],
+    'picture' => ['size' => [660, 960], 'least' => [330, 480], 'fit' => 'contain'],
     'schema' => [
         'eyebrow'   => ['type' => 'text',    'label' => 'eyebrow', 'default' => ''],
         'title'     => ['type' => 'text',    'label' => 'title', 'default' => ''],

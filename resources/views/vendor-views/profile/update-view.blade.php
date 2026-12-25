@@ -141,12 +141,13 @@
                                 </div>
 
                                 <div class="d-none" id="select-img">
-                                    <input type="file" name="image" id="custom-file-upload" class="custom-file-input image-input"
+                                    <input type="file" data-picture="person" name="image" id="custom-file-upload" class="custom-file-input image-input"
                                            data-image-id="viewer"
                                            data-max-size="{{ getFileUploadMaxSize() }}"
                                            data-required-msg="{{ translate('profile_image_is_required') }}"
                                            accept="{{ getFileUploadFormats(skip: '.svg') }}">
                                 </div>
+                                <x-media-guide for="person" />
                                 <div class="d-flex justify-content-end">
                                     <button type="button" data-form-id="update-profile-form" data-message="{{ translate('want_to_update_vendor_info').'?'}}" class="btn btn--primary {{config('app.mode')!='demo'?'form-submit':'call-demo-alert'}}">{{ translate('save_Changes') }}</button>
                                 </div>

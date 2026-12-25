@@ -145,7 +145,7 @@ class StaffScopeDocTest extends TestCase
         $this->assertStringContainsString('The rules of the 45 routes', $this->doc);
         // 52 since D2-09 put the three actions of an order paid later beside them.
         $this->assertStringContainsString('The rules of the 52 routes', $this->doc);
-        $this->assertStringContainsString('The rules of the 142 routes', $this->doc);
+        $this->assertStringContainsString('The rules of the 143 routes', $this->doc);
         // 64 since the gateway routing rules came inside the regime (D2-06): the four stock screens' 17 actions, plus the reviews, the
         // returns, the fulfilments, the commission rules, the scorecard, the settlements and the brand registry that it settles by a
         // refusal, the payouts screen's six, and the routing screen's four.
@@ -170,7 +170,8 @@ class StaffScopeDocTest extends TestCase
         // 138 with the five of the sections a team keeps by name: the list, what is taken, kept, put on a page and taken out of the list.
         // 141 with the three of the media manager: a picture described, cropped into a new one and exchanged for another in a draft.
         // 142 with the playground, which reads one version and writes nothing.
-        $this->assertSame(142, array_sum(array_map(static fn (string $controller): int => count(StaffPromotionRoutes::rulesOf($controller)), StaffPromotionRoutes::controllers())));
+        // 143 with what fits the pictures of a version, which writes nothing either.
+        $this->assertSame(143, array_sum(array_map(static fn (string $controller): int => count(StaffPromotionRoutes::rulesOf($controller)), StaffPromotionRoutes::controllers())));
         $this->assertSame(52, array_sum(array_map(static fn (string $controller): int => count(StaffOrderRoutes::rulesOf($controller)), StaffOrderRoutes::orderScreenControllers())));
     }
 

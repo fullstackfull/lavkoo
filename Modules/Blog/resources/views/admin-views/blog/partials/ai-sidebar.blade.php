@@ -93,8 +93,8 @@
                             </div>
                             <div class="text-center mb-4">
                                 <label class="upload-zone w-100 mx-auto" id="chooseImageBtnBlog">
-                                    <input type="file" id="aiImageUploadBlog" class="image-compressor"  hidden class="d-none" accept="image/*">
-                                    <input type="file" id="aiImageUploadOriginalBlog" class="d-none" accept="{{ getFileUploadFormats(skip: '.svg')  }}">
+                                    <input type="file" data-picture="blog_picture_to_describe" id="aiImageUploadBlog" class="image-compressor"  hidden class="d-none" accept="image/*">
+                                    <input type="file" data-picture="blog_picture_to_describe" id="aiImageUploadOriginalBlog" class="d-none" accept="{{ getFileUploadFormats(skip: '.svg')  }}">
                                     <input type="hidden"  id="fileUploadFormat" value="{{ getFileUploadFormats(skip: '.svg') }}">
                                     <div class="text-box mx-auto">
                                         <div class="w-100 d-flex flex-column gap-2 justify-content-center align-items-center py-4">
@@ -120,6 +120,7 @@
                                         </div>
                                     </div>
                                 </label>
+                                <x-media-guide for="blog_picture_to_describe" />
                                 <div class="text-start form-group mt-4">
                                     <label for="" class="form-label mb-2">{{ translate('Description') }}</label>
                                     <textarea name="description" id="blog_description" class="form-control" rows="4" placeholder="{{ translate('Describe_about_blog') }}"></textarea>

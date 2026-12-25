@@ -327,7 +327,7 @@
                                                                 </div>
                                                             </div>
                                                             <div class="document-upload-wrapper lg mw-100 doc-upload-wrapper">
-                                                                <input type="file" class="document_input z-index-1"
+                                                                <input type="file" data-picture="digital_product" class="document_input z-index-1"
                                                                     name="digital_file_after_sell"
                                                                     data-max-size="{{ getFileUploadMaxSize(type: 'file') }}"
                                                                     data-validation-error-msg="{{ translate('File_size_is_too_large_Maximum_').' '.getFileUploadMaxSize(type: 'file').' '.'MB' }}"
@@ -348,6 +348,7 @@
                                                                 </div>
                                                             </div>
                                                         </div>
+                                                        <x-media-guide for="digital_product" />
                                                         <input type="hidden" value="{{ $detail->id }}"
                                                                name="order_id">
                                                     </div>

@@ -4,12 +4,12 @@
             <h3 class="mb-1">{{ translate('Product_Additional_Images') }}</h3>
             <p class="fs-12 mb-0">
                 {{ translate('Upload_additional_images_for_this_product_from_here.') }}
-                <span class="text-info">{{ translate('JPG,_JPEG,_PNG_Image_size_:_Max_'). getFileUploadMaxSize(). " MB" }} ({{ THEME_RATIO[theme_root_path()]['Product Image'] }})</span>
             </p>
         </div>
         <div class="d-flex flex-column bg-section rounded-10" id="additional_Image_Section">
+            <x-media-guide for="product" />
             <div class="position-relative">
-                <div class="multi_image_picker d-flex gap-20 p-3"
+                <div data-picture="product" class="multi_image_picker d-flex gap-20 p-3"
                      data-ratio="1/1"
                      data-max-filesize="{{getFileUploadMaxSize()}}"
                      data-field-name="images[]"

@@ -89,52 +89,44 @@
                 [
                     'type' => 'Main Banner',
                     'where' => translate('home_page_top_slideshow'),
-                    'ratio' => '2400 x 996',
                     'wire' => 'main',
                 ],
                 [
                     'type' => 'Main Section Banner',
                     'where' => translate('a_wide_strip_between_the_home_page_sections'),
-                    'ratio' => '2000 x 500',
                     'wire' => 'strip',
                 ],
                 [
                     'type' => 'Footer Banner',
                     'where' => translate('above_the_footer_on_the_home_page'),
-                    'ratio' => '2000 x 1000',
                     'wire' => 'footer',
                 ],
                 [
                     'type' => 'Popup Banner',
                     'where' => translate('a_dialog_that_opens_over_the_home_page_on_the_first_visit'),
-                    'ratio' => '1200 x 1200',
                     'wire' => 'popup',
                 ],
                 [
                     'type' => 'Home Promo Banner',
                     'where' => translate('a_promo_grid_on_the_home_page_that_belongs_to_no_category'),
-                    'ratio' => '2000 x 500',
                     'wire' => 'promo',
                     'new' => true,
                 ],
                 [
                     'type' => 'Category Section Banner',
                     'where' => translate('directly_above_the_chosen_categorys_product_row_on_the_home_page'),
-                    'ratio' => '2000 x 500',
                     'wire' => 'section',
                     'new' => true,
                 ],
                 [
                     'type' => 'Category Banner',
                     'where' => translate('the_top_of_the_chosen_categorys_own_page_inherited_by_its_sub_categories'),
-                    'ratio' => '2000 x 500',
                     'wire' => 'category',
                     'new' => true,
                 ],
                 [
                     'type' => 'Brand Banner',
                     'where' => translate('the_top_of_the_chosen_brands_page_above_its_category_filters'),
-                    'ratio' => '2000 x 500',
                     'wire' => 'brand',
                     'new' => true,
                 ],
@@ -144,6 +136,7 @@
         {{-- Only what this theme actually offers: the type list differs per theme, and
              a card for a type the merchant cannot create is a promise the form breaks. --}}
         @php($placements = array_values(array_filter($placements, fn ($placement) => isset($bannerTypes[$placement['type']]))))
+        @inject('specifications', 'App\Services\Media\MediaSpecifications')
 
         <div class="row g-3">
             @foreach ($placements as $placement)
@@ -163,7 +156,8 @@
 
                             <p class="fs-12 text-muted mb-0">{{ $placement['where'] }}</p>
                             <div class="bp-meta">
-                                <x-k.badge tone="neutral">{{ translate('ratio') }} {{ $placement['ratio'] }}</x-k.badge>
+                                <x-k.badge tone="neutral"><bdi dir="ltr">{{ $specifications->forBannerType($placement['type'])->size() }}</bdi></x-k.badge>
+                                <x-k.badge tone="neutral">{{ translate('ratio') }} <bdi dir="ltr">{{ $specifications->forBannerType($placement['type'])->ratio() }}</bdi></x-k.badge>
                                 @if (in_array($placement['type'], \App\Services\BannerService::GRID_TYPES))
                                     <x-k.badge tone="info">{{ translate('supports_layouts') }}</x-k.badge>
                                 @endif

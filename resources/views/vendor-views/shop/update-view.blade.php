@@ -99,7 +99,7 @@
                                             </p>
                                         </div>
                                         <div class="upload-file">
-                                            <input type="file" name="image"
+                                            <input type="file" data-picture="vendor_avatar" name="image"
                                                 class="upload-file__input single_file_input"   data-max-size="{{ getFileUploadMaxSize() }}"
                                                 accept="{{ getFileUploadFormats(skip: '.svg') }}" {{ empty(getStorageImages(path: $shop->image_full_url, type: 'backend-basic')) ? 'required' : '' }}>
                                             <label class="upload-file__wrapper mb-0">
@@ -127,12 +127,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <p class="fs-10 mb-0 text-center">
-                                            {{ getFileUploadFormats(skip: '.svg'). translate('_image_size') }}: {{ translate('Max_').getFileUploadMaxSize().'MB' }}
-                                            <span class="fw-medium">
-                                                ({{ THEME_RATIO[theme_root_path()]['Store cover Image'] }})
-                                            </span>
-                                        </p>
+                                        <x-media-guide for="vendor_avatar" />
                                     </div>
                                 </div>
                             </div>
@@ -149,7 +144,7 @@
                                             <p class="fs-12 mb-0">{{ translate('Upload_your_Shop_cover_image') }}</p>
                                         </div>
                                         <div class="upload-file">
-                                            <input type="file" name="banner"  data-max-size="{{ getFileUploadMaxSize() }}"
+                                            <input type="file" data-picture="vendor_cover" name="banner"  data-max-size="{{ getFileUploadMaxSize() }}"
                                                 class="upload-file__input single_file_input"
                                                 accept="{{getFileUploadFormats(skip: '.svg')}}" {{ empty(getStorageImages(path: $shop->banner_full_url, type: 'backend-banner')) ? 'required' : '' }}>
                                             <label class="upload-file__wrapper w-325 mb-0">
@@ -176,12 +171,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <p class="fs-10 mb-0 text-center ">
-                                            {{ getFileUploadFormats(skip: '.svg'). translate('_image_size') }}: {{ translate('Max_').getFileUploadMaxSize().'MB' }}
-                                            <span class="fw-medium">
-                                                ({{ THEME_RATIO[theme_root_path()]['Store cover Image'] }})
-                                            </span>
-                                        </p>
+                                        <x-media-guide for="vendor_cover" />
                                     </div>
                                 </div>
                             </div>

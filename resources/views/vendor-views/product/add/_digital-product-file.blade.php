@@ -4,7 +4,6 @@
            <h3 class="mb-1">{{ translate('Product_Preview_File') }}</h3>
            <p class="fs-12 mb-0">
                {{ translate('Upload_a_short_preview') }}
-               <span class="text-info">{{ translate('Pdf,_Mp4,_Mp3,_size_:_Max_10_MB') }}</span>
            </p>
         </div>
         <div class="bg-section rounded-10 p-3 d-flex justify-content-center align-items-center">
@@ -16,7 +15,7 @@
                 data-default-icon="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/product-upload-cloud.svg') }}"
             >
 
-                <input type="file" name="preview_file" class="image-uploader__zip" id="input-file" accept=".pdf,.mp3,.mp4" data-max-size="{{ getFileUploadMaxSize(type: 'file')  }}">
+                <input type="file" data-picture="digital_preview" name="preview_file" class="image-uploader__zip" id="input-file" accept=".pdf,.mp3,.mp4" data-max-size="{{ getFileUploadMaxSize(type: 'file')  }}">
 
                 <div class="image-uploader__zip-preview gap-1 overflow-hidden">
                     <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/product-upload-cloud.svg') }}"
@@ -34,6 +33,7 @@
                 </span>
 
             </div>
+            <x-media-guide for="digital_preview" />
         </div>
 
     </div>

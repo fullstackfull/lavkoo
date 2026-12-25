@@ -12,6 +12,7 @@
         'undo' => route('admin.theme.studio.undo'),
         'redo' => route('admin.theme.studio.redo'),
         'copy' => route('admin.theme.studio.sections.copy'),
+        'pictures' => route('admin.theme.studio.pictures'),
         'library' => route('admin.theme.builder.media.library'),
         'upload' => route('admin.theme.builder.media.upload'),
         'remove' => route('admin.theme.builder.media.delete'),

@@ -6,6 +6,7 @@ return [
     'preview' => 'mosaic', 'label' => 'shop_by_interest', 'pages' => ['home'],
     'blocks' => ['interest'],
     'hint' => 'large_tiles_that_lead_to_a_ready_made_filtered_page_skin_type_concern_routine',
+    'picture' => [['when' => ['style' => ['circles']], 'size' => [400, 400], 'least' => [200, 200]], ['when' => ['style' => ['rail']], 'as' => 'card'], 'tile'],
     'schema' => [
         'eyebrow' => ['type' => 'text',   'label' => 'eyebrow', 'default' => ''],
         'title'   => ['type' => 'text',   'label' => 'title', 'default' => ''],

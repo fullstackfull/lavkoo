@@ -88,7 +88,7 @@
                                                         </p>
                                                     </div>
                                                     <div class="upload-file">
-                                                        <input type="file" name="image" class="upload-file__input single_file_input" value=""
+                                                        <input type="file" data-picture="person" name="image" class="upload-file__input single_file_input" value=""
                                                                 data-max-size="{{ getFileUploadMaxSize() }}"
                                                                 accept="{{ getFileUploadFormats(skip: '.svg,.gif') }}"
                                                                 data-required-msg="{{ translate('employee_image_field_is_required') }}">
@@ -116,12 +116,7 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <p class="fs-10 mb-0 text-center">
-                                                        {{ getFileUploadFormats(skip: '.svg,.gif', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                                        <span class="text-dark fw-medium">
-                                                            ({{ translate('Ratio') }} {{ "1:1" }})
-                                                        </span>
-                                                    </p>
+                                                    <x-media-guide for="person" />
                                                 </div>
                                             </div>
                                         </div>
@@ -140,8 +135,9 @@
                                                         </p>
                                                     </div>
                                                     <div class="d-flex flex-column">
+                                                        <x-media-guide for="identity_photo" />
                                                         <div class="position-relative">
-                                                            <div class="multi_image_picker d-flex gap-20 pt-20"
+                                                            <div data-picture="identity_photo" class="multi_image_picker d-flex gap-20 pt-20"
                                                                  data-ratio="1/1"
                                                                  data-field-name="identity_image[]"
                                                                  data-max-count="5"

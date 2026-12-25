@@ -313,9 +313,10 @@
                                                         <label class="form-label" for="customFileUpload">
                                                             {{ translate('choose_updated_file') }}
                                                         </label>
-                                                        <input type="file" class="form-control" name="service_file" accept=".p8"
+                                                        <input type="file" data-picture="apple_key" class="form-control" name="service_file" accept=".p8"
                                                                id="customFileUpload">
                                                     </div>
+                                                    <x-media-guide for="apple_key" />
                                                 </div>
                                                 <x-k.step-up :id="'social-login-' . $appleLoginService['login_medium']" action="credential_change" />
                                                 <div class="d-flex justify-content-end flex-wrap gap-3 mt-4">

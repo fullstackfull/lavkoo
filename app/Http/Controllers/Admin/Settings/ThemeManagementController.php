@@ -115,7 +115,6 @@ class ThemeManagementController extends BaseController
             'starters'     => $this->starters->all(),
             'installedStarters' => $this->starters->installedOnes(storefront: $selected),
             'assetsReady'  => Schema::hasTable('theme_assets'),
-            'maxAssetSize' => ThemeAssetService::maxBytes(),
             // The selector, and what it is set to. Empty while there is no choice to make, which is what the view renders nothing for.
             'storefrontChoices' => $this->selection->isOffered() ? $this->selection->options() : [],
             'selectedStorefront' => $selected,
@@ -804,9 +803,10 @@ class ThemeManagementController extends BaseController
         }
 
         if ($asset) {
-            $this->media->remove($asset)
+            $reason = $this->media->reasonToKeep($asset);
+            $reason === null && $this->media->remove($asset)
                 ? ToastMagic::success(translate('asset_deleted_successfully'))
-                : ToastMagic::error(translate('this_picture_is_still_shown_somewhere_so_it_was_kept'));
+                : ToastMagic::error(translate($reason ?? 'could_not_save_try_again'));
         }
 
         return $this->backToIndex();

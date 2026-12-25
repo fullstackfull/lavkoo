@@ -306,7 +306,7 @@
                                 <label
                                     class="d-flex align-items-center m-0 position-absolute top-3 px-3 gap-2">
                                     <img width="20" class="cursor-pointer" src="{{dynamicAsset('/public/assets/back-end/img/chatting-image-icon.svg')}}" alt="">
-                                    <input type="file" id="select-media" class="h-100 position-absolute w-100 "
+                                    <input type="file" id="select-media" data-picture="ticket_reply" class="h-100 position-absolute w-100 "
                                         hidden multiple accept="{{ getFileUploadFormats(skip: '.svg,.gif') }}">
                                 </label>
                                 <label class="w-0 flex-grow-1 uploaded-file-container">
@@ -340,6 +340,7 @@
                                 </div>
                             </div>
                         </form>
+                        <x-media-guide for="ticket_reply" />
                     @endforeach
                 </div>
             </div>

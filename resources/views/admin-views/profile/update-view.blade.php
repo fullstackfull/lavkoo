@@ -71,7 +71,7 @@
                             </div>
                             <div class="profile-cover-avatar d-flex justify-content-center">
                                 <div class="upload-file">
-                                    <input type="file" name="image" class="upload-file__input single_file_input"
+                                    <input type="file" data-picture="person" name="image" class="upload-file__input single_file_input"
                                            data-required-msg="{{ translate('image_is_required') }}"
                                            data-max-size="{{ getFileUploadMaxSize() }}"
                                            accept="{{ getFileUploadFormats() }}" value="" required="">
@@ -101,6 +101,7 @@
                                         </div>
                                     </div>
                                 </div>
+                                <x-media-guide for="person" />
                             </div>
 
                             <div class="card-header">

@@ -42,7 +42,7 @@
                             </div>
                             <div class="d-flex justify-content-center pt-4">
                                 <div class="upload-file">
-                                    <input type="file" name="meta_image"
+                                    <input type="file" data-picture="social_sharing" name="meta_image"
                                            class="upload-file__input single_file_input" data-max-size="{{ getFileUploadMaxSize() }}"
                                            accept="{{ getFileUploadFormats(skip: '.svg,.gif,.webp') }}">
                                     <label class="upload-file__wrapper mb-0">
@@ -70,6 +70,7 @@
                                         </div>
                                     </div>
                                 </div>
+                                <x-media-guide for="social_sharing" />
                             </div>
                         </div>
                     </div>

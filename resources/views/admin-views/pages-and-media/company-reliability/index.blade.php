@@ -67,7 +67,7 @@
                                             </label>
                                         </div>
                                         <div class="upload-file">
-                                            <input type="file" name="image_{{ $key + 1 }}"
+                                            <input type="file" data-picture="promise_icon" name="image_{{ $key + 1 }}"
                                                    class="upload-file__input single_file_input"
                                                    data-max-size="{{ getFileUploadMaxSize() }}"
                                                    data-required-msg="{{ translate($value['item'] . '_image_field_name_is_required') }}"
@@ -108,10 +108,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <p class="fs-10 mb-0 text-center">
-                                            {{ translate( getFileUploadFormats(skip: '.svg')).' Less Than '. getFileUploadMaxSize().'MB' }}
-                                            <span class="fw-medium">{{ '('.translate('ratio').' 1:1)' }}</span>
-                                        </p>
+                                        <x-media-guide for="promise_icon" />
                                     </div>
                                     <div class="form-group">
                                         <label class="form-label" for="">

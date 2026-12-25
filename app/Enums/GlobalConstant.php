@@ -469,27 +469,6 @@ enum GlobalConstant
         ["name" => 'Zimbabwe (+263)', "code" => '263'],
     ];
 
-    const THEME_RATIO = [
-        'default' => [
-            'Main Banner' => '(2400 x 996 px)',
-            'Footer Banner' => 'Ratio 2:1 (2000 x 1000 px)',
-            'Popup Banner' => 'Ratio 1:1 (1200 x 1200 px)',
-            'Main Section Banner' => 'Ratio 4:1 (2000 x 500 px)',
-            'Category Banner' => 'Ratio 4:1 (2000 x 500 px)',
-            'Category Section Banner' => 'Ratio 4:1 (2000 x 500 px)',
-            'Brand Banner' => 'Ratio 4:1 (2000 x 500 px)',
-            'Store cover Image' => 'Ratio 4:1 (2000 x 500 px)',
-            'Main website Logo' => '(1000 x 308 px)',
-            'Product Image' => 'Ratio 1:1 (500 x 500 px)',
-            'Category Image' => 'Ratio 1:1 (500 x 500 px)',
-            'Brand Image' => 'Ratio 1:1 (500 x 500 px)',
-            'Seller Image' => 'Ratio 1:1 (500 x 500 px)',
-            'Meta Thumbnail' => '(Ratio 2:1)',
-            'Theme Banner' => '(free ratio — sized by its theme section)'
-        ],
-
-    ];
-
     //payment methods
     const GATEWAYS_PAYMENT_METHODS = [
         ['key' => 'ssl_commerz', 'value' => 'SSLCOMMERZ'],

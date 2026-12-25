@@ -7,6 +7,7 @@ return [
     'app' => ['version' => 1, 'engine' => 2],
     'preview' => 'mosaic', 'label' => 'image_gallery', 'pages' => ['home'], 'blocks' => ['picture'], 'hint' => 'your_pictures_in_a_grid_a_wall_or_a_row',
     'needs' => ['blocks' => ['image']],
+    'picture' => [['when' => ['style' => ['masonry']], 'as' => 'tile', 'ratio' => 'free'], 'tile'],
     'schema' => [
         'eyebrow' => ['type' => 'text', 'label' => 'eyebrow', 'default' => ''],
         'title' => ['type' => 'text', 'label' => 'title', 'default' => ''],

@@ -146,7 +146,7 @@
                 <div class="upload-file">
 
                     <input
-                        type="file"
+                        type="file" data-picture="payment_logo"
                         name="gateway_image"
                         class="upload-file__input single_file_input"
                         data-required-msg="{{ translate('logo_is_required') }}"
@@ -207,22 +207,7 @@
                     </div>
                 </div>
 
-                <p class="fs-10 mt-3 text-center">
-                    {{
-                        getFileUploadFormats(skip: '.svg,', asBladeMessage: true)
-                        .' '.
-                        translate('Image_size')
-                        .' : '.
-                        translate('Max')
-                        .' '.
-                        getFileUploadMaxSize()
-                        .'MB'
-                    }}
-
-                    <span class="fw-medium">
-                        ({{ translate('Ratio') }} {{ '3 : 1' }})
-                    </span>
-                </p>
+                <x-media-guide for="payment_logo" />
             </div>
 
             <div class="mb-3 mb-sm-20">

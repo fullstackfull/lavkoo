@@ -92,7 +92,7 @@
                         </div>
 
                         <div class="upload-file">
-                            <input type="file" name="image" id="brand-image" class="upload-file__input single_file_input action-preview-for-uploaded-image"
+                            <input type="file" data-picture="brand_logo" name="image" id="brand-image" class="upload-file__input single_file_input action-preview-for-uploaded-image"
                                    accept="{{ getFileUploadFormats(skip:'.svg,.gif') }}"
                                    data-max-size="{{ getFileUploadMaxSize() }}"
                                    data-required-msg="{{ translate('Brand_image_is_required') }}" required
@@ -121,12 +121,7 @@
                             </div>
 
                         </div>
-                        <p class="fs-10 mb-0 text-center">
-                            {{ getFileUploadFormats(skip: '.svg, .gif', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                            <span class="text-dark fw-medium">
-                                {{ THEME_RATIO[theme_root_path()]['Brand Image'] }}
-                            </span>
-                        </p>
+                        <x-media-guide for="brand_logo" />
                     </div>
                 </div>
 
@@ -163,7 +158,7 @@
                             <p class="fs-12 mb-0">{{ translate('Upload_Meta_Image') }}</p>
                         </div>
                         <div class="upload-file">
-                            <input type="file" name="meta_image" class="upload-file__input single_file_input" accept="{{ getFileUploadFormats(skip:'.svg,.gif') }}" data-max-size="{{ getFileUploadMaxSize() }}">
+                            <input type="file" data-picture="social_sharing" name="meta_image" class="upload-file__input single_file_input" accept="{{ getFileUploadFormats(skip:'.svg,.gif') }}" data-max-size="{{ getFileUploadMaxSize() }}">
                             <label class="upload-file__wrapper ratio-2-1">
                                 <div class="upload-file-textbox text-center">
                                     <div class="d-flex gap-2 align-items-center justify-content-center flex-wrap">
@@ -189,16 +184,16 @@
                                 </div>
                             </div>
                         </div>
-                        <p class="fs-10 mb-0 text-center">{{ getFileUploadFormats(skip:'.svg,.gif') }} : {{ translate('Max_'.getFileUploadMaxSize().'_MB') }} <span class="fw-medium">(2:1)</span></p>
+                        <x-media-guide for="social_sharing" />
                     </div>
                 </div>
 
             </div>
+            @include('admin-views.partials._page-banner-field', ['currentBanner' => null])
         </div>
 
         <!-- Footer -->
         <div class="offcanvas-footer shadow-popup">
-    @include('admin-views.partials._page-banner-field', ['currentBanner' => null])
             <div class="d-flex justify-content-center flex-wrap gap-3 bg-white px-3 py-2">
                 <button type="reset" class="btn btn-secondary flex-grow-1">{{ translate('reset') }}</button>
                 <button type="submit" class="btn btn-primary flex-grow-1">{{ translate('save') }}</button>

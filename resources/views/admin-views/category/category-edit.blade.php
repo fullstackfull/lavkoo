@@ -159,7 +159,7 @@
                                             <div class="upload-file">
                                                 {{-- Editing: an image already exists, so native `required` must not block the
                                                      submit (it silently ate every save on this page). --}}
-                                                <input type="file" name="image" id="category-image"
+                                                <input type="file" data-picture="category" name="image" id="category-image"
                                                     class="upload-file__input single_file_input" data-existing-file="true"
                                                     accept=".webp, .jpg, .png, .jpeg, .gif">
 
@@ -196,12 +196,10 @@
                                                 </div>
                                             </div>
 
-                                            <p class="fs-10 mb-0 text-center">
-                                                {{ translate('JPG,_JPEG,_PNG_image_size_:_max_2_MB') }} <span
-                                                    class="text-dark fw-medium">{{ THEME_RATIO[theme_root_path()]['Category Image'] }}</span>
-                                            </p>
+                                            <x-media-guide for="category" />
 
                                             @include('admin-views.partials._mobile-image-field', [
+                                                'picture' => 'category_phone',
                                                 'storedImage' => $category->mobile_icon,
                                                 'previewUrl' => getStorageImages(path: $category->mobile_icon_full_url, type: 'backend-basic'),
                                                 'inputId' => 'category-mobile-image',

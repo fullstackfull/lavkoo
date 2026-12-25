@@ -223,16 +223,14 @@
                     </label>
 
                     <input
-                        type="file"
+                        type="file" data-picture="app_carousel"
                         name="images[]"
                         class="form-control"
                         accept=".jpg,.jpeg,.png,.webp"
                         multiple
                     >
 
-                    <small class="text-muted">
-                        {{ translate('JPG,_PNG_or_WebP._Maximum_5_MB_per_image.') }}
-                    </small>
+                    <x-media-guide for="app_carousel" />
 
                 </div>
 

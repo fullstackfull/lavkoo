@@ -210,7 +210,7 @@
                                             $imagePath = storageLink('company', $imageArray['image_name'], $imageArray['storage']);
                                             ?>
                                             <div class="upload-file">
-                                                <input type="file" name="image"
+                                                <input type="file" data-picture="invoice_logo" name="image"
                                                        class="upload-file__input single_file_input"
                                                        accept="{{ getFileUploadFormats(skip: '.svg,.gif,.webp') }}" data-max-size="{{ getFileUploadMaxSize() }}"
                                                        value="{{ getStorageImages(path:$imagePath,type: 'backend-placeholder') ?? '' }}">
@@ -241,16 +241,13 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <p class="fs-10 mb-0 text-center">
-                                                {{ getFileUploadFormats(skip: '.svg,.gif,.webp', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                                <span class="fw-medium">(325 x 100 px)</span>
-                                            </p>
+                                            <x-media-guide for="invoice_logo" />
 
                                         </div>
 
                                         <div class="d-flex flex-column gap-20 p-12 p-sm-20 bg-section rounded {{ isset($invoiceLogoStatus['invoice_logo_type']) && $invoiceLogoStatus['invoice_logo_type'] == "default" ? '' : 'd-none' }}" id="invoice-logo-type-default">
                                             <div class="upload-file">
-                                                <input type="file"
+                                                <input type="file" data-picture="invoice_logo"
                                                        class="upload-file__input single_file_input"
                                                        accept=".webp, .jpg, .jpeg, .png, .gif">
                                                 <label
@@ -285,9 +282,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <p class="fs-10 mb-0 text-center">{{ translate('jpg,_jpeg,_png,_gif_image_size') }}
-                                                : {{ translate('Max_1_MB') }} <span
-                                                    class="fw-medium">{{ "(325 x 100 px)" }}</span></p>
+                                            <x-media-guide for="invoice_logo" />
                                         </div>
                                     </div>
                                 </div>

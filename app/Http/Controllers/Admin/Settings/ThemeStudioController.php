@@ -11,10 +11,12 @@ use App\Models\ThemeAsset;
 use App\Models\ThemeSavedPart;
 use App\Models\ThemeVersion;
 use App\Services\AuditLogger;
+use App\Services\Media\MediaSpecification;
 use App\Services\Theme\Experience\ExperienceContract;
 use App\Services\Theme\Experience\ExperiencePresets;
 use App\Services\Theme\Starters\StarterContent;
 use App\Services\Theme\Starters\StarterThemeLibrary;
+use App\Services\Theme\Studio\ComponentPicture;
 use App\Services\Theme\Studio\ReadyPictures;
 use App\Services\Theme\Studio\ThemeDraftHistory;
 use App\Services\Theme\Studio\ThemeLookEditor;
@@ -24,9 +26,11 @@ use App\Services\Theme\StorefrontThemeRenderer;
 use App\Services\Theme\ThemeBuilderService;
 use App\Services\Theme\ThemeCopyToMarket;
 use App\Services\Theme\ThemePermissionService;
+use App\Services\Theme\SectionRegistry;
 use App\Services\Theme\ThemeStorefrontSelection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\ComponentAttributeBag;
 
 /**
  * The look of a draft, and going back and forth through what was done to it.
@@ -47,6 +51,8 @@ class ThemeStudioController extends Controller
         private readonly ThemeBuilderService $builder,
         private readonly ThemeMedia $media,
         private readonly StarterThemeLibrary $starters,
+        private readonly ComponentPicture $pictures,
+        private readonly SectionRegistry $registry,
     ) {
         $this->middleware(ScopePromotionsToStaffCountries::class);
         $this->middleware([MeetOtherEditorsOfAThemeDraft::class, RememberThemeDraft::class])->only(['saveLook', 'putPart', 'exchangeMedia']);
@@ -208,6 +214,35 @@ class ThemeStudioController extends Controller
         $this->parts->forget($part);
 
         return response()->json(['status' => 'success', 'parts' => $this->parts->kept()]);
+    }
+
+    /** What fits every picture field of the form that is open, with the settings it holds now, saved or not. */
+    public function guidePictures(Request $request): JsonResponse
+    {
+        $version = ThemeVersion::query()->with('theme')->find($request->integer('version_id'));
+        $refusal = $this->refusalOf($version, writes: false);
+        if ($refusal !== null) {
+            return $refusal;
+        }
+
+        $type = (string) $request->string('type');
+        $blockType = $request->filled('block_type') ? (string) $request->string('block_type') : null;
+        if (!$this->registry->has($type) || ($blockType !== null && !$this->registry->hasBlockType($type, $blockType))) {
+            return $this->fail(translate('unknown_section_type'));
+        }
+
+        $asked = $this->pictures->ofForm(
+            type: $type,
+            section: $this->registry->normalizeSettings($type, (array) $request->input('section', [])),
+            blockType: $blockType,
+            block: $blockType === null ? null : $this->registry->normalizeBlockSettings($blockType, (array) $request->input('block', [])),
+            look: $this->look->read($version)['web']['layout'] ?? [],
+        );
+
+        return response()->json(['status' => 'success', 'guides' => array_map(
+            static fn (MediaSpecification $guide): string => view('components.media-guide-words', ['guide' => $guide, 'attributes' => new ComponentAttributeBag()])->render(),
+            $asked,
+        )]);
     }
 
     /** What a picture shows, in words: kept with it, and written beside it where it is put. */

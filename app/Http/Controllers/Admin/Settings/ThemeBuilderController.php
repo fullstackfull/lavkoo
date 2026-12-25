@@ -820,7 +820,9 @@ class ThemeBuilderController extends BaseController
             return $this->fail(translate('the_image_was_not_found'));
         }
 
-        return $this->media->remove($asset) ? $this->ok() : $this->fail(translate('this_picture_is_still_shown_somewhere_so_it_was_kept'));
+        $reason = $this->media->reasonToKeep($asset);
+
+        return $reason === null && $this->media->remove($asset) ? $this->ok() : $this->fail(translate($reason ?? 'could_not_save_try_again'));
     }
 
     /**

@@ -30,7 +30,7 @@
                 <div class="bg-section rounded-8 p-12 p-sm-20">
                     <div class="file-upload-parent">
                         <div class="custom-file-upload mb-4">
-                            <input type="file" accept=".zip" name="file" id="input-file" required
+                            <input type="file" data-picture="archive" accept=".zip" name="file" id="input-file" required
                                    data-required-msg="{{ translate('file_field_is_required') }}"
                                    data-max-file-size="{{ ini_get('upload_max_filesize').'B' }}" />
 
@@ -66,6 +66,7 @@
                             </div>
                         </div>
                     </div>
+                    <x-media-guide for="archive" />
                 </div>
             </div>
         </div>
@@ -98,12 +99,6 @@
 
                 <ul class="d-flex flex-column gap-2 ps-4">
                     <li>
-                        {{ translate('upload_file_must_be_'). str_replace('.','',strtoupper(getFileUploadFormats())). translate('_file_format_in_and_click_save_information') }}
-                    </li>
-                    <li>
-                        {{ translate('uploaded_file_total_size_maximum_'.getFileUploadMaxSize().'MB') }}
-                    </li>
-                    <li>
                         {{ translate('without_click_upload_the_items_are_not_uploaded_to_your_server_and_can_not_see_the_items_in_your_gallery.') }}
                     </li>
                 </ul>
@@ -120,7 +115,7 @@
                             <span class="text-danger">*</span>
                         </label>
                         <div class="custom-file-upload border-0 p-0 bg-transparent">
-                            <input type="file" name="images[]" id="images-input-file" required    data-required-msg="{{ translate('image_field_is_required') }}"
+                            <input type="file" data-picture="any_picture" name="images[]" id="images-input-file" required    data-required-msg="{{ translate('image_field_is_required') }}"
                                    data-max-size="{{ getFileUploadMaxSize() }}"
                                    accept="{{ getFileUploadFormats() }}" multiple />
                                 <div class="d-flex justify-content-center align-items-center">
@@ -135,6 +130,7 @@
                                     </label>
                                 </div>
                         </div>
+                        <x-media-guide for="any_picture" />
                     </div>
                     <div class="file-preview-list file-preview-list_two d-flex flex-column gap-4"></div>
                     <div id="file-upload-config" data-icon-src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/icons/file.svg') }}"></div>

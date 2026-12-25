@@ -195,13 +195,13 @@
         {
             "rule": "email-address",
             "path": "resources/views/admin-views/order/order-details.blade.php",
-            "line": 794,
+            "line": 795,
             "reason": "The address of the platform's own placeholder account for a till customer who gave no name, which the page compares with so that it offers no message to nobody. The same comparison stands in this file on main and in app/Repositories/CustomerRepository.php; the redesign moved the line. It is no person's address."
         },
         {
             "rule": "email-address",
             "path": "resources/views/vendor-views/order/order-details.blade.php",
-            "line": 787,
+            "line": 788,
             "reason": "The address of the platform's own placeholder account for a till customer who gave no name, which the page compares with so that it offers no message to nobody. The same comparison stands in this file on main and in app/Repositories/CustomerRepository.php; the redesign moved the line. It is no person's address."
         },
         {

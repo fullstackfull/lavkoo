@@ -115,6 +115,7 @@ class TheAdminThemeEditorIsTheOnlyOneTest extends TestCase
         'admin.theme.studio.parts.keep' => 'ThemeStudioController',
         'admin.theme.studio.parts.put' => 'ThemeStudioController',
         'admin.theme.studio.parts.take' => 'ThemeStudioController',
+        'admin.theme.studio.pictures' => 'ThemeStudioController',
         'admin.theme.studio.redo' => 'ThemeStudioController',
         'admin.theme.studio.sections.copy' => 'ThemeStudioController',
         'admin.theme.studio.undo' => 'ThemeStudioController',

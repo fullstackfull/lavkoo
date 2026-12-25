@@ -7,6 +7,7 @@ use App\Models\ThemeAsset;
 use App\Services\Theme\Studio\PictureSizes;
 use App\Utils\InertSvg;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -32,6 +33,8 @@ class ThemeAssetService
     ];
 
     private const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+
+    private ?bool $remembersOriginals = null;
 
     public function __construct(private readonly PictureSizes $sizes = new PictureSizes())
     {
@@ -94,7 +97,7 @@ class ThemeAssetService
 
         return $cut === null || $asset->theme === null
             ? ['asset' => null, 'error' => 'this_picture_cannot_be_cropped_here']
-            : $this->keep(theme: $asset->theme, bytes: $cut['bytes'], extension: $cut['extension'], mime: 'image/webp', label: $asset->label, adminId: $adminId);
+            : $this->keep(theme: $asset->theme, bytes: $cut['bytes'], extension: $cut['extension'], mime: 'image/webp', label: $asset->label, adminId: $adminId, croppedFrom: $asset);
     }
 
     /** Keeps a copy of a picture that came with the theme among the pictures of one theme, where it can be cropped, described and deleted like any other. */
@@ -108,7 +111,7 @@ class ThemeAssetService
      *
      * @return array{asset:?ThemeAsset, error:?string}
      */
-    private function keep(Theme $theme, string $bytes, string $extension, string $mime, ?string $label, ?int $adminId): array
+    private function keep(Theme $theme, string $bytes, string $extension, string $mime, ?string $label, ?int $adminId, ?ThemeAsset $croppedFrom = null): array
     {
         try {
             $path = $this->sizes->store(disk: Storage::disk('public'), base: "theme-assets/{$theme->id}/theme-{$theme->id}-" . Str::random(24), extension: $extension, bytes: $bytes);
@@ -125,9 +128,15 @@ class ThemeAssetService
             'size_bytes'       => strlen($bytes),
             'uploaded_by_type' => 'admin',
             'uploaded_by_id'   => $adminId,
-        ]);
+        ] + ($croppedFrom !== null && $this->remembersOriginals() ? ['cropped_from_id' => $croppedFrom->id] : []));
 
         return ['asset' => $asset, 'error' => null];
+    }
+
+    /** Whether the database has the column a crop names its original in. */
+    public function remembersOriginals(): bool
+    {
+        return $this->remembersOriginals ??= Schema::hasColumn('theme_assets', 'cropped_from_id');
     }
 
     /**

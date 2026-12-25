@@ -262,6 +262,7 @@ final class StaffPromotionRoutes
             'keepPart' => ['theme_version.input:version_id'],
             'putPart' => ['theme_version.input:version_id'],
             'forgetPart' => ['theme_version.input:version_id'],
+            'guidePictures' => ['theme_version.input:version_id'],
             'describeMedia' => ['theme_asset.input:id'],
             'cropMedia' => ['theme_asset.input:id'],
             'exchangeMedia' => ['theme_version.input:version_id', 'theme_asset.input:id'],

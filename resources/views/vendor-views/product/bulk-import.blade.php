@@ -140,13 +140,14 @@
                                     </label>
                                     <div class="form-group m-0 inputDnD input_image input_image_edit"
                                          data-title="{{translate('drag_&_drop_file_or_browse_file')}}">
-                                        <input type="file" name="products_file" accept=".xlsx, .xls"
+                                        <input type="file" data-picture="products_sheet" name="products_file" accept=".xlsx, .xls"
                                                class="form-control-file font-weight-bold action-upload-section-dot-area"
                                                data-max-size="{{ getFileUploadMaxSize(type: 'file') }}" id="inputFile"
                                                data-required-msg="{{ translate('Products_file_is_required') }}"
                                                required>
                                     </div>
                                 </div>
+                                <x-media-guide for="products_sheet" />
                             </div>
                         </div>
                     </div>

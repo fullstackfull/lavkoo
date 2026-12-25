@@ -8,6 +8,7 @@ command -v sass >/dev/null && compiler=(sass)
 "${compiler[@]}" --quiet --style=compressed --no-source-map resources/assets/lavkoo-panels/panels.scss public/assets/lavkoo-panels/css/panels.css
 "${compiler[@]}" --quiet --style=compressed --no-source-map resources/assets/lavkoo-panels/seller-center.scss public/assets/lavkoo-panels/css/seller-center.css
 "${compiler[@]}" --quiet --style=compressed --no-source-map resources/assets/lavkoo-panels/entry.scss public/assets/lavkoo-panels/css/entry.css
-cp resources/assets/lavkoo-panels/panels.js public/assets/lavkoo-panels/js/
+cp resources/assets/lavkoo-panels/{panels,media-guide}.js public/assets/lavkoo-panels/js/
+cp resources/assets/lavkoo-panels/media-guide.css public/assets/lavkoo-panels/css/
 cp resources/assets/seller-center/css/*.css public/assets/seller-center/css/
 cp resources/assets/seller-center/js/sc.js public/assets/seller-center/js/

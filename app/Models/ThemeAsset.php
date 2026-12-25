@@ -15,7 +15,7 @@ class ThemeAsset extends Model
 {
     protected $fillable = [
         'theme_id', 'label', 'path', 'disk', 'mime_type', 'size_bytes',
-        'uploaded_by_type', 'uploaded_by_id',
+        'uploaded_by_type', 'uploaded_by_id', 'cropped_from_id',
     ];
 
     protected $casts = ['size_bytes' => 'integer'];
@@ -23,6 +23,12 @@ class ThemeAsset extends Model
     public function theme(): BelongsTo
     {
         return $this->belongsTo(Theme::class);
+    }
+
+    /** The picture this one was cut from, where it is known. */
+    public function original(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'cropped_from_id');
     }
 
     /** Public URL, or null if the file has gone missing (never throws in a view). */

@@ -96,7 +96,7 @@
                                         </div>
                                         <div class="upload-file">
                                             @php($imagePath = imagePathProcessing(imageData:$downloadVendorApp?->image, path: 'vendor-registration-setting'))
-                                            <input type="file" name="image" class="upload-file__input single_file_input"
+                                            <input type="file" data-picture="join_picture" name="image" class="upload-file__input single_file_input"
                                                    accept="{{getFileUploadFormats(skip: '.svg,.gif')}}"
                                                    data-max-size="{{ getFileUploadMaxSize() }}"
                                                    data-required-msg="{{ translate('image_field_is_required') }}"
@@ -130,9 +130,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <p class="fs-10 mb-0 text-center">
-                                            {{ getFileUploadFormats(skip: '.svg,', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                            <span class="fw-medium text-dark">{{ "(1:1)" }}</span>
+                                        <x-media-guide for="join_picture" />
                                     </div>
                                 </div>
                             </div>
