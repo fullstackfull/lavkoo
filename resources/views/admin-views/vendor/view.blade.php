@@ -62,7 +62,7 @@
                     <div class="media flex-column flex-sm-row gap-3">
                         <div class="position-relative">
                             <div class="overflow-hidden rounded">
-                                <img class="rounded aspect-1" width="170" alt="{{ translate('store') }}"
+                                <img class="rounded aspect-1" width="120" alt="{{ translate('store') }}"
                                      src="{{ getStorageImages(path: $seller?->shop?->image_full_url, type: 'shop') }}">
                             </div>
                             @if(checkVendorAbility(type: 'vendor', status: 'temporary_close', vendor: $seller?->shop))
@@ -169,7 +169,7 @@
                                         $seller['status'] != 'rejected' &&
                                         $seller?->shop)
                                     <a href="{{ route('vendor-shop', ['slug' => $seller?->shop['slug']]) }}"
-                                        class="btn btn-outline-primary mt-5" target="_blank">
+                                        class="btn btn-outline-primary mt-3" target="_blank">
                                         <i class="fi fi-rr-globe"></i>
                                         {{ translate('view_live') }}
                                     </a>
@@ -214,17 +214,10 @@
                                 </form>
                             </div>
                         @endif
-                        <div class="border rounded bg-white p-3 w-170">
-                                <div class="d-flex flex-column mb-1">
-                                    <h5 class="fw-normal">{{translate('total_products')}} :</h5>
-                                    <h3 class="text-primary fs-18">{{$seller->product_count}}</h3>
-                                </div>
-
-                                <div class="d-flex flex-column">
-                                    <h5 class="fw-normal">{{translate('total_orders')}} :</h5>
-                                    <h3 class="text-primary fs-18">{{$seller->orders_count}}</h3>
-                                </div>
-                        </div>
+                        <x-k.figures class="is-narrow" :rows="[
+                            ['label' => translate('total_products'), 'value' => $seller->product_count],
+                            ['label' => translate('total_orders'), 'value' => $seller->orders_count],
+                        ]" />
                     </div>
                 </div>
             </div>
@@ -392,150 +385,16 @@
         </div>
 
         @if ($seller['status'] != 'pending' && !app(\App\Services\Staff\StaffCountryScope::class)->restricts())
-            <div class="card mt-3">
-                <div class="card-body">
-                    <div class="row justify-content-between align-items-center g-2 mb-3">
-                        <div class="col-sm-6">
-                            <h3 class="d-flex align-items-center text-capitalize gap-10 mb-0">
-                                <img width="20" class="mb-1"
-                                    src="{{ dynamicAsset(path: 'public/assets/back-end/img/admin-wallet.png') }}"
-                                    alt="">
-                                {{ translate('vendor_Wallet') }}
-                            </h3>
-                        </div>
-                    </div>
-
-                    <div class="row g-2" id="order_stats">
-                        <div class="col-lg-4">
-                            <div class="border rounded h-100 d-flex justify-content-center align-items-center">
-                                <div class="card-body d-flex flex-column gap-10 align-items-center justify-content-center">
-                                    <img width="48" class="mb-2"
-                                        src="{{ dynamicAsset(path: 'public/assets/back-end/img/withdraw.png') }}"
-                                        alt="">
-                                    <h3 class="for-card-count mb-0 fz-24">
-                                        {{ $seller->wallet ? $walletMoney->written(amount: $seller->wallet->total_earning) : 0 }}
-                                    </h3>
-                                    <div class="font-weight-bold text-capitalize mb-30">
-                                        {{ translate('withdrawable_balance') }}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-8">
-                            <div class="row g-2">
-                                <div class="col-md-6">
-                                    <div class="border rounded card-body h-100 justify-content-center">
-                                        <div class="d-flex gap-2 justify-content-between align-items-center">
-                                            <div class="d-flex flex-column align-items-start">
-                                                <h3 class="mb-1 fz-24">
-                                                    {{ $seller->wallet ? $walletMoney->written(amount: $seller->wallet->pending_withdraw) : 0 }}
-                                                </h3>
-                                                <div class="text-capitalize mb-0">{{ translate('pending_Withdraw') }}
-                                                </div>
-                                            </div>
-                                            <div>
-                                                <img width="40" class="mb-2"
-                                                    src="{{ dynamicAsset(path: 'public/assets/back-end/img/pw.png') }}"
-                                                    alt="">
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="border rounded card-body h-100 justify-content-center">
-                                        <div class="d-flex gap-2 justify-content-between align-items-center">
-                                            <div class="d-flex flex-column align-items-start">
-                                                <h3 class="mb-1 fz-24">
-                                                    {{ $seller->wallet ? $walletMoney->written(amount: $seller->wallet->commission_given) : 0 }}
-                                                </h3>
-                                                <div class="text-capitalize mb-0">
-                                                    {{ translate('total_Commission_given') }}</div>
-                                            </div>
-                                            <div>
-                                                <img width="40"
-                                                    src="{{ dynamicAsset(path: 'public/assets/back-end/img/tcg.png') }}"
-                                                    alt="">
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="border rounded card-body h-100 justify-content-center">
-                                        <div class="d-flex gap-2 justify-content-between align-items-center">
-                                            <div class="d-flex flex-column align-items-start">
-                                                <h3 class="mb-1 fz-24">
-                                                    {{ $seller->wallet ? $walletMoney->written(amount: $seller->wallet->withdrawn) : 0 }}
-                                                </h3>
-                                                <div class="text-capitalize mb-0">
-                                                    {{ translate('already_Withdrawn') }}
-                                                </div>
-                                            </div>
-                                            <div>
-                                                <img width="40"
-                                                    src="{{ dynamicAsset(path: 'public/assets/back-end/img/aw.png') }}"
-                                                    alt="">
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="border rounded card-body h-100 justify-content-center">
-                                        <div class="d-flex gap-2 justify-content-between align-items-center">
-                                            <div class="d-flex flex-column align-items-start">
-                                                <h3 class="mb-1 fz-24">
-                                                    {{ $seller->wallet ? $walletMoney->written(amount: $seller->wallet->delivery_charge_earned) : 0 }}
-                                                </h3>
-                                                <div class="text-capitalize mb-0">
-                                                    {{ translate('total_delivery_charge_earned') }}</div>
-                                            </div>
-                                            <div>
-                                                <img width="40"
-                                                    src="{{ dynamicAsset(path: 'public/assets/back-end/img/tdce.png') }}"
-                                                    alt="">
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="border rounded card-body h-100 justify-content-center">
-                                        <div class="d-flex gap-2 justify-content-between align-items-center">
-                                            <div class="d-flex flex-column align-items-start">
-                                                <h3 class="mb-1 fz-24">
-                                                    {{ $seller->wallet ? $walletMoney->written(amount: $seller->wallet->total_tax_collected) : 0 }}
-                                                </h3>
-                                                <div class="text-capitalize mb-0">{{ translate('total_tax_given') }}
-                                                </div>
-                                            </div>
-                                            <div>
-                                                <img width="40"
-                                                    src="{{ dynamicAsset(path: 'public/assets/back-end/img/ttg.png') }}"
-                                                    alt="">
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="border rounded card-body h-100 justify-content-center">
-                                        <div class="d-flex gap-2 justify-content-between align-items-center">
-                                            <div class="d-flex flex-column align-items-start">
-                                                <h3 class="mb-1 fz-24">
-                                                    {{ $seller->wallet ? $walletMoney->written(amount: $seller->wallet->collected_cash) : 0 }}
-                                                </h3>
-                                                <div class="text-capitalize mb-0">{{ translate('collected_cash') }}</div>
-                                            </div>
-                                            <div>
-                                                <img width="40"
-                                                    src="{{ dynamicAsset(path: 'public/assets/back-end/img/cc.png') }}"
-                                                    alt="">
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <x-k.ledger class="mb-3" id="order_stats" :title="translate('vendor_Wallet')" :leadLabel="translate('withdrawable_balance')"
+                        :leadAmount="$seller->wallet ? $walletMoney->written(amount: $seller->wallet->total_earning) : 0"
+                        :rows="[
+                            ['label' => translate('pending_Withdraw'), 'amount' => $seller->wallet ? $walletMoney->written(amount: $seller->wallet->pending_withdraw) : 0],
+                            ['label' => translate('total_Commission_given'), 'amount' => $seller->wallet ? $walletMoney->written(amount: $seller->wallet->commission_given) : 0],
+                            ['label' => translate('already_Withdrawn'), 'amount' => $seller->wallet ? $walletMoney->written(amount: $seller->wallet->withdrawn) : 0],
+                            ['label' => translate('total_delivery_charge_earned'), 'amount' => $seller->wallet ? $walletMoney->written(amount: $seller->wallet->delivery_charge_earned) : 0],
+                            ['label' => translate('total_tax_given'), 'amount' => $seller->wallet ? $walletMoney->written(amount: $seller->wallet->total_tax_collected) : 0],
+                            ['label' => translate('collected_cash'), 'amount' => $seller->wallet ? $walletMoney->written(amount: $seller->wallet->collected_cash) : 0],
+                        ]" />
         @endif
     </div>
 

@@ -254,3 +254,30 @@ body.v2-active .inline-page-menu ul li.active a { color: var(--p-on-primary); }
 body.v2-active .v2-main .text-info-dark { color: var(--p-text) !important; }
 body.v2-active .v2-main .text-success-dark { color: var(--p-ok) !important; }
 body.v2-active .v2-main .badge-secondary { background-color: var(--p-surface-2); color: var(--p-text-2); }
+
+// Counts that belong together, in one line that wraps.
+.k-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1px; margin: 0; border: 1px solid var(--p-line); border-radius: var(--p-r); overflow: hidden; background: var(--p-line);
+  > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; padding: 12px 16px; background: var(--p-surface); }
+  dt { font-size: 13px; font-weight: 500; color: var(--p-muted) !important; }
+  dt::first-letter { text-transform: uppercase; }
+  dd { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.25; color: var(--p-text); }
+  &.is-narrow { grid-template-columns: repeat(2, minmax(110px, 1fr)); }
+}
+.k-ledger__action .btn:is(.btn-primary, .btn--primary) { background: #fffdf7 !important; border-color: #fffdf7 !important; color: #053522 !important; }
+.k-ledger__action .btn:is(.btn-primary, .btn--primary):hover { background: var(--p-accent, #c9a77e) !important; }
+body.v2-active .v2-main :is(.bg-FFF9F0, .bg-F0FFF3) { background-color: var(--p-surface-2) !important; }
+body.v2-active .v2-main :is(.bg-FFF9F0, .bg-F0FFF3) h2 { color: var(--p-text) !important; }
+
+@media (max-width: 1599px) {
+  .app-v2 > .v2-header .v2-crumbs > :first-child:has(~ .v2-crumb-sep ~ .v2-crumb-sep), .app-v2 > .v2-header .v2-crumbs > :first-child:has(~ .v2-crumb-sep ~ .v2-crumb-sep) + .v2-crumb-sep { display: none; }
+}
+
+.k-aside-title { margin: 0 0 8px; font-size: 14px !important; font-weight: 600; }
+.k-sums { margin: 0;
+  > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; }
+  > div + div { border-top: 1px solid var(--p-line); }
+  dt { font-weight: 500; color: var(--p-muted) !important; }
+  dd { margin: 0; font-weight: 600; }
+}
+body.v2-active .v2-main code:not([class*="hl"]) { color: var(--p-accent-ink, var(--p-text)); }
+body .mon-status__score { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 4px; small { grid-column: 1 / -1; } }

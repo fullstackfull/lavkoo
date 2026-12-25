@@ -40,76 +40,30 @@
             </form>
         </div>
 
-        <div class="card card-body mb-20">
-            <div class="row g-2">
-                <div class="col-lg-6 col-xl-3">
-                    <div class="d-flex align-items-center h-100">
-                        <div class="w-100 h-100 bg-warning-dark bg-opacity-10 p-3 rounded-10">
-                            <div>
-                                <img width="30" class="aspect-1 mb-20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/total-order.png') }}" alt="">
-                                <h2 class="overflow-wrap-anywhere text-warning-dark fz-22 mb-1">
-                                    {{ $totalOrders }}
-                                </h2>
-                                <p class="text-body line-1 mb-0" title="{{ translate('Total_Orders') }}">{{ translate('Total_Orders') }}</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-6 col-xl-3">
-                    <div class="d-flex align-items-center h-100">
-                        <div class="w-100 h-100 bg-info-dark bg-opacity-10 p-3 rounded-10">
-                            <div>
-                                <img width="30" class="aspect-1 mb-20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/total-order-amount.png') }}" alt="">
-                                <h2 class="overflow-wrap-anywhere text-info-dark fz-22 mb-1">
-                                    {{ $reportMoney->printed(figures: $totalOrderAmount) }}
-                                </h2>
-                                <p class="text-body line-1 mb-0" title="{{ translate('Total_Order_Amount') }}">
-                                    {{ translate('Total_Order_Amount') }}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-xl-6">
-                    <div class="d-flex align-items-center h-100">
-                        <div class="w-100 h-100 bg-success-dark bg-opacity-10 p-3 rounded-10">
-                            <div class="row g-2 align-items-center h-100">
-                                <div class="col-lg-6">
+        <x-k.figures class="mb-20" :rows="[
+            ['label' => translate('Total_Orders'), 'value' => $totalOrders],
+            ['label' => translate('Total_Order_Amount'), 'value' => $reportMoney->printed(figures: $totalOrderAmount)],
+            ['label' => translate('Total_VAT_Amount'), 'value' => $reportMoney->printed(figures: $totalTax)],
+        ]" />
+        @if (count($typeWiseTaxesList) > 0)
+            <div class="row g-3 mb-20">
+                @foreach ($typeWiseTaxesList as $typeWiseTaxKey => $typeWiseTaxes)
+                    <div class="col-md-6 col-xl-4">
+                        <div class="card card-body h-100">
+                            <h2 class="k-aside-title">{{ $typeWiseTaxKey }}</h2>
+                            <dl class="k-sums">
+                                @foreach ($typeWiseTaxes as $typeWiseTax)
                                     <div>
-                                        <img width="30" class="aspect-1 mb-20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/total-vat-amount.png') }}" alt="">
-                                        <h2 class="overflow-wrap-anywhere text-success-dark fz-22 mb-1">
-                                            {{ $reportMoney->printed(figures: $totalTax) }}
-                                        </h2>
-                                        <p class="text-body line-1 mb-0" title="{{ translate('Total_VAT_Amount') }}">
-                                            {{ translate('Total_VAT_Amount') }}
-                                        </p>
+                                        <dt>{{ ucwords($typeWiseTax['name']) }} ({{ $typeWiseTax['tax_rate'] }}%)</dt>
+                                        <dd class="k-num">{{ $reportMoney->printed(figures: $typeWiseTax['total_amount']) }}</dd>
                                     </div>
-                                </div>
-                                <div class="col-lg-6">
-                                    <div class="overflow-y-auto max-h-100px scrollbar-width-none">
-                                        <div class="d-flex flex-column gap-7px">
-                                            @foreach($typeWiseTaxesList as $typeWiseTaxKey => $typeWiseTaxes)
-                                                <span class="fs-12 fw-semibold mt-1">{{ $typeWiseTaxKey }}</span>
-                                                @foreach($typeWiseTaxes as $typeWiseTax)
-                                                    <div class="d-flex gap-2 justify-content-between align-items-center bg-white rounded px-2 py-1 fs-12 text-dark">
-                                                        <span class="fw-medium text-body flex-grow-1">
-                                                            {{ ucwords($typeWiseTax['name']) }} ({{ $typeWiseTax['tax_rate'] }}%)
-                                                        </span>
-                                                        <span class="fw-semibold overflow-wrap-anywhere">
-                                                            {{ $reportMoney->printed(figures: $typeWiseTax['total_amount']) }}
-                                                        </span>
-                                                    </div>
-                                                @endforeach
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                                @endforeach
+                            </dl>
                         </div>
                     </div>
-                </div>
+                @endforeach
             </div>
-        </div>
+        @endif
         <div class="card">
             <div class="card-body d-flex flex-column gap-20">
                 <div class="d-flex justify-content-between justify-content-sm-end align-items-center gap-3 flex-wrap">

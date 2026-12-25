@@ -38,7 +38,7 @@
 
 .sc a { color: var(--color-accent); text-decoration: none; }
 .sc a:hover { color: var(--color-accent-300); }
-.sc button { font: inherit; color: inherit; }
+:where(.sc) button { font: inherit; color: inherit; }
 .sc [hidden] { display: none !important; }
 
 .sc ::-webkit-scrollbar { width: 10px; height: 10px; }
@@ -374,8 +374,8 @@
 .sc-btn--lg { min-height: 44px; font-size: 15px; }
 .sc-btn--block { width: 100%; }
 
-.sc-btn--primary, a.sc-btn--primary { color: var(--p-on-primary); background: var(--p-primary); }
-.sc-btn--primary:hover, a.sc-btn--primary:hover { color: var(--p-on-primary); background: var(--p-primary-hover); }
+.sc .sc-btn--primary, .sc-btn--primary { color: var(--p-on-primary); background: var(--p-primary); }
+.sc .sc-btn--primary:hover, .sc-btn--primary:hover { color: var(--p-on-primary); background: var(--p-primary-hover); }
 
 .sc-btn--secondary { border-color: var(--p-line-strong); background: var(--color-surface); }
 .sc-btn--secondary:hover { background: var(--sc-hover); }
