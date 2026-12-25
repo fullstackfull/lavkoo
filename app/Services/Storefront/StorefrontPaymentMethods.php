@@ -3,6 +3,8 @@
 namespace App\Services\Storefront;
 
 use App\Exceptions\StorefrontPaymentMethodNotOfferedException;
+use App\Services\Markets\MarketConfirmations;
+use App\Services\Markets\MarketRegister;
 use Illuminate\Container\Attributes\Singleton;
 use InvalidArgumentException;
 
@@ -38,6 +40,10 @@ final class StorefrontPaymentMethods
 
     private bool $readsThePlatform = false;
 
+    public function __construct(private readonly MarketConfirmations $confirmations)
+    {
+    }
+
     /**
      * What a reader of the method's setting is told: the platform's own setting, with its status off when the storefront of the request has switched the method off.
      * A platform that holds no setting for the method has nothing to switch off, so a storefront never turns a missing setting into one.
@@ -71,13 +77,36 @@ final class StorefrontPaymentMethods
             throw new InvalidArgumentException("[{$method}] is not a way to pay that a storefront can switch off.");
         }
 
-        if ($this->readsThePlatform || !(bool) config('gcc.storefronts.payment_methods.enabled')) {
+        if ($this->readsThePlatform || !((bool) config('gcc.storefronts.payment_methods.enabled') || MarketRegister::isEnabled())) {
             return false;
         }
 
         $storefront = StorefrontCatalog::storefront();
 
-        return $storefront !== null && in_array($method, $this->switchedOffIn(storefront: $storefront), true);
+        return $storefront !== null && $this->isSwitchedOffIn(storefront: $storefront, method: $method);
+    }
+
+    /** Whether a customer of this storefront would be offered the method, asked of a storefront nobody is being served from. */
+    public function isOfferedIn(string $storefront, string $method): bool
+    {
+        $platformSetting = $this->platformSetting(method: $method);
+
+        return (int) (is_array($platformSetting) ? $platformSetting['status'] ?? 0 : $platformSetting) === 1
+            && !$this->isSwitchedOffIn(storefront: $storefront, method: $method);
+    }
+
+    private function isSwitchedOffIn(string $storefront, string $method): bool
+    {
+        return ((bool) config('gcc.storefronts.payment_methods.enabled') && in_array($method, $this->switchedOffIn(storefront: $storefront), true))
+            || $this->awaitsItsConfirmation(storefront: $storefront, method: $method);
+    }
+
+    /** In a country that was added from the panel, cash and transfers are taken only once somebody confirmed that they are collected there. */
+    private function awaitsItsConfirmation(string $storefront, string $method): bool
+    {
+        return in_array($method, MarketConfirmations::WAYS_TO_PAY, true)
+            && MarketRegister::added(StorefrontCountry::of($storefront))
+            && !$this->confirmations->stands(kind: $method, storefront: $storefront);
     }
 
     /** Refuses a method the storefront of the request has switched off. An order and a payment ask before anything is written. */

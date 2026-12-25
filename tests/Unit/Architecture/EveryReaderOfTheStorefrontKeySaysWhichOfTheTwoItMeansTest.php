@@ -44,7 +44,6 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
 
     /** @var array<string, string> the readers that mean the COUNTRY the shop stands in, and why */
     private const COUNTRY = [
-        'app/Console/Commands/LegalEntityUpsertCommand.php' => 'a selling company is registered once for a country',
         'app/Console/Commands/MyFatoorahTestAccountCommand.php' => 'a merchant account is tried by the country it is filed under',
         'app/Console/Commands/PaymentGatewayAccountUpsertCommand.php' => 'a merchant account is opened by the company of a country and filed under it',
         'app/Console/Commands/StorefrontCurrencyReadinessCommand.php' => 'says of a second shop where the platform\'s own money stands because of its country',
@@ -96,8 +95,10 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/Marketplace/PayoutService.php' => 'the country whose company owes a seller a balance; a shop key a grant names is turned into its country first',
         'app/Services/Marketplace/SellerMarketConfig.php' => 'the seller app writes addresses and numbers with the country code; the shop is `market`',
         'app/Services/Marketplace/VendorWithdrawalMethod.php' => 'a withdrawal is sent by the company of the country that owes it',
+        'app/Services/Markets/MarketConfirmations.php' => 'cash and transfers are collected in a country, for every shop of it',
         'app/Services/Markets/MarketRegisterWriter.php' => 'a country whose own shop is retired has no second shop left standing in it',
         'app/Services/Markets/MarketRules.php' => 'a row of the register names the country its shop stands in',
+        'app/Services/Markets/NewMarketReadiness.php' => 'a company is registered and a gateway confirmed for a country',
         'app/Services/Markets/ShippedMarkets.php' => 'the dialling code and the postal rule of a shop are those of its country',
         'app/Services/MyFatoorah/CompanyConnection.php' => 'a merchant account belongs to the company of a country',
         'app/Services/Payments/Bnpl/BnplAmountRange.php' => 'the amounts a provider lends are its rule for a country',
@@ -139,6 +140,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/Storefront/InvoiceNumberAllocator.php' => 'hands the order to the series, whose numbers read the same whichever shop of the country sold',
         'app/Services/Storefront/LegalEntityRegistry.php' => 'one company sells for every shop of a country',
         'app/Services/Storefront/MarketOfASettingsRow.php' => 'a withdrawal method and a top-up bonus are the company\'s, and a country has one',
+        'app/Services/Storefront/SellingCompanyWriter.php' => 'a selling company is registered once for a country',
         'app/Services/Storefront/StorefrontCatalog.php' => 'hands the country of the shop being served to the readers above',
         'app/Services/Storefront/StorefrontChoice.php' => 'a second shop is called by the name of its country and its own key',
         'app/Services/Storefront/StorefrontCountry.php' => 'where a shop\'s country is read out of its entry',
@@ -276,8 +278,10 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/Marketplace/SellerMarketTotals.php' => 'a seller\'s orders are counted by shop',
         'app/Services/Marketplace/SellerStorefront.php' => 'the shop the seller app has open',
         'app/Services/Marketplace/WarehouseMarkets.php' => 'a warehouse serves the shops whose products it holds',
+        'app/Services/Markets/MarketConfirmations.php' => 'a shipping method belongs to one shop',
         'app/Services/Markets/MarketRegister.php' => 'a row of the register is one shop, laid as an entry of the configured shops',
         'app/Services/Markets/MarketRegisterWriter.php' => 'a shop is added, retired and deleted under its own key',
+        'app/Services/Markets/NewMarketReadiness.php' => 'a shop has shelves and products of its own',
         'app/Services/Markets/ShippedMarkets.php' => 'a row is compared with the entry of the shop it names',
         'app/Services/MyFatoorah/CompanyConnection.php' => 'reads the money a country\'s own shop trades in',
         'app/Services/MyFatoorah/GatewayAvailability.php' => 'asks whether a shop is served at all',

@@ -25,6 +25,7 @@ class StorefrontLifecycleCommand extends Command
         StorefrontPreflight::CATALOGUE => 'give the storefront at least one product a customer of it could buy: php artisan gcc:catalog:copy-to-country',
         StorefrontPreflight::THEME => 'publish a theme for the storefront, or for the default storefront it falls back to, in the theme builder',
         StorefrontPreflight::SHIPPING => 'give the storefront a shipping method of its own, in its own money, in the shipping settings: it reads no other market\'s',
+        StorefrontPreflight::WAREHOUSE => 'give the market a shelf of its own: php artisan channels:inventory:ensure-market-locations --market=<code> --apply',
     ];
 
     protected $signature = 'gcc:storefront:state
@@ -141,7 +142,7 @@ class StorefrontLifecycleCommand extends Command
         // Over the PREFLIGHT's own list, never over the list above: this loop read `HOW_TO_MEET` and that list named five of the six
         // prerequisites, so a market blocked on its payment account was reported as blocked with every line it printed reading "ok".
         // A prerequisite with no words here is still printed, named, rather than being left out of the report.
-        foreach ($preflight->prerequisites() as $prerequisite) {
+        foreach ($preflight->prerequisites(country: $code) as $prerequisite) {
             $this->line(in_array($prerequisite, $unmet, true)
                 ? sprintf('  %-13s UNMET  %s', $prerequisite, self::HOW_TO_MEET[$prerequisite] ?? 'no instruction is recorded for this prerequisite')
                 : sprintf('  %-13s ok', $prerequisite));

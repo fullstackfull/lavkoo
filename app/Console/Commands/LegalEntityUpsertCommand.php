@@ -4,13 +4,10 @@ namespace App\Console\Commands;
 
 use App\Models\LegalEntity;
 use App\Services\Storefront\InvoiceNumberAllocator;
-use App\Services\Storefront\LegalEntityRegistry;
-use App\Services\Storefront\OneInvoiceSeriesPerCompany;
-use App\Services\Storefront\StorefrontCountry;
-use App\Services\Storefront\StorefrontResolver;
+use App\Services\Storefront\SellingCompanyWriter;
 use DateTimeImmutable;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 
 /**
  * Registers or changes the company that sells in one storefront country. It writes the registry only: an order that was already stamped keeps the frozen
@@ -45,11 +42,11 @@ class LegalEntityUpsertCommand extends Command
         'address' => ['column' => 'address', 'limit' => 1000],
     ];
 
-    public function handle(LegalEntityRegistry $registry, OneInvoiceSeriesPerCompany $oneSeries, InvoiceNumberAllocator $invoices): int
+    public function handle(SellingCompanyWriter $companies, InvoiceNumberAllocator $invoices): int
     {
         $country = strtoupper(trim((string) $this->argument('country')));
+        $error = $this->refusal(companies: $companies, country: $country);
 
-        $error = $this->refusal(registry: $registry, oneSeries: $oneSeries, country: $country);
         if ($error !== null) {
             $this->error($error);
 
@@ -57,31 +54,27 @@ class LegalEntityUpsertCommand extends Command
         }
 
         $values = $this->givenValues();
-        $existing = LegalEntity::query()->where('country', $country)->first();
+        $isRegistered = LegalEntity::query()->where('country', $country)->exists();
 
-        if ($existing === null && !isset($values['legal_name'])) {
+        if (!$isRegistered && !isset($values['legal_name'])) {
             $this->error("{$country} has no company yet: --legal-name is required.");
 
             return self::FAILURE;
         }
 
-        $entity = $existing ?? new LegalEntity(['country' => $country, 'status' => true]);
-        $entity->fill($values);
-
-        $error = $this->refusalToNumberItsInvoices(company: $entity, invoices: $invoices);
-        if ($error !== null) {
-            $this->error($error);
+        try {
+            $entity = $companies->write(
+                country: $country,
+                values: $values,
+                isActive: $this->option('activate') || $this->option('deactivate') ? (bool) $this->option('activate') : null,
+            );
+        } catch (InvalidArgumentException $refusal) {
+            $this->error($refusal->getMessage());
 
             return self::FAILURE;
         }
 
-        if ($this->option('activate') || $this->option('deactivate')) {
-            $entity->status = (bool) $this->option('activate');
-        }
-        $entity->save();
-        $registry->flush();
-
-        $this->line(sprintf('%s %s: %s (%s).', $existing === null ? 'Registered' : 'Updated', $country, $entity->legal_name, $entity->status ? 'active' : 'inactive'));
+        $this->line(sprintf('%s %s: %s (%s).', $isRegistered ? 'Updated' : 'Registered', $country, $entity->legal_name, $entity->status ? 'active' : 'inactive'));
         if ($entity->invoices_numbered_from !== null) {
             $this->line(sprintf(
                 'Orders placed from %s take an invoice number of its own series, the first of which reads %s.',
@@ -93,15 +86,12 @@ class LegalEntityUpsertCommand extends Command
         return self::SUCCESS;
     }
 
-    private function refusal(LegalEntityRegistry $registry, OneInvoiceSeriesPerCompany $oneSeries, string $country): ?string
+    private function refusal(SellingCompanyWriter $companies, string $country): ?string
     {
-        return match (true) {
-            StorefrontCountry::isASecondShop($country) => StorefrontCountry::refusalToFileUnder($country),
-            !in_array($country, StorefrontResolver::fromConfig()->countriesServed(), true) => "{$country} is not one of the configured storefront countries (" . implode(', ', StorefrontResolver::fromConfig()->countriesServed()) . ').',
-            !$registry->isMigrated() => 'The legal_entities table does not exist yet: run the migrations first.',
-            (bool) $this->option('activate') && (bool) $this->option('deactivate') => '--activate and --deactivate cannot be given together.',
-            default => $this->invalidOption() ?? $this->seriesOfAnotherCompany(oneSeries: $oneSeries, country: $country),
-        };
+        return $companies->refusalToRegisterIn(country: $country)
+            ?? ((bool) $this->option('activate') && (bool) $this->option('deactivate') ? '--activate and --deactivate cannot be given together.' : null)
+            ?? $this->invalidOption()
+            ?? $companies->seriesOfAnotherCompany(country: $country, series: trim((string) $this->option('invoice-series')));
     }
 
     /** The first option that is empty or longer than its column, or null. */
@@ -133,47 +123,6 @@ class LegalEntityUpsertCommand extends Command
         }
 
         return null;
-    }
-
-    /**
-     * Why this company cannot number its invoices the way it is about to be saved, or null.
-     *
-     * The day is where the invoices that customers already hold end: every order placed since then takes a number. So none may have been placed yet, and
-     * numbering is on by then, or what is sold until it is would be handed an invoice without one.
-     */
-    private function refusalToNumberItsInvoices(LegalEntity $company, InvoiceNumberAllocator $invoices): ?string
-    {
-        $day = $company->invoices_numbered_from?->toDateString();
-
-        if ($day === null) {
-            return null;
-        }
-
-        if ($invoices->firstNumberOf($company) === null) {
-            return trim((string) $company->invoice_series_key) === ''
-                ? "{$company->country} has no invoice series: give it one with --invoice-series."
-                : 'The format of the invoice numbers has to hold {number}, or {number:6} for six digits, may hold {series}, {year} and {country}, and prints 64 characters at most.';
-        }
-
-        return match (true) {
-            !$company->isDirty('invoices_numbered_from') => null,
-            !config('gcc.invoice.series.enabled') => 'Invoice numbers are switched off. Set GCC_INVOICE_SERIES_ENABLED first: what is sold before that would be handed an invoice without a number.',
-            $company->exists && DB::table('orders')->where('legal_entity_id', $company->id)->where('created_at', '>=', $day)->exists()
-                => "Orders of {$company->country} were placed since {$day}, and their customers hold invoices without a number. Choose a later day.",
-            default => null,
-        };
-    }
-
-    /** Why the invoice series that was given cannot be this company's, or null: a second company in one series would leave gaps in both. */
-    private function seriesOfAnotherCompany(OneInvoiceSeriesPerCompany $oneSeries, string $country): ?string
-    {
-        $series = trim((string) $this->option('invoice-series'));
-        $holder = $series === '' ? null : $oneSeries->otherHolderOf(series: $series, country: $country);
-
-        return $holder === null
-            ? null
-            : "The invoice series {$series} belongs to the company of {$holder}, which has it or has sold under it."
-                . ' Two companies cannot share one: their invoices would be numbered in one sequence.';
     }
 
     /** @return array<string, string|null> the columns the operator gave, an empty value clearing an optional one */

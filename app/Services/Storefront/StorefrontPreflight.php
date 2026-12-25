@@ -2,6 +2,8 @@
 
 namespace App\Services\Storefront;
 
+use App\Services\Markets\MarketRegister;
+use App\Services\Markets\NewMarketReadiness;
 use App\Services\Payments\StorefrontPaymentReadiness;
 use App\Services\Theme\StorefrontThemeReadiness;
 use Closure;
@@ -24,6 +26,8 @@ use Closure;
  *  - {@see SHIPPING} -- a customer of it can be quoted a delivery charge ({@see StorefrontShippingReadiness}), under
  *    `gcc.storefronts.sale_gate.needs_shipping`. A market reads no other market's shipping methods, so one with none of its own offers
  *    a full basket nothing to deliver it with.
+ *
+ * A market that was added from the panel is asked all of them whatever the switches say, and for a shelf of its own besides ({@see NewMarketReadiness}).
  */
 final class StorefrontPreflight
 {
@@ -44,6 +48,9 @@ final class StorefrontPreflight
 
     public const SHIPPING = 'shipping';
 
+    /** Asked of a market that was added from the panel only. */
+    public const WAREHOUSE = 'warehouse';
+
     public function __construct(
         private readonly StorefrontLegalReadiness $legalReadiness,
         private readonly StorefrontLegalReview $legalReview,
@@ -54,6 +61,7 @@ final class StorefrontPreflight
         private readonly StorefrontCatalogueReadiness $catalogueReadiness,
         private readonly StorefrontThemeReadiness $themeReadiness,
         private readonly StorefrontShippingReadiness $shippingReadiness,
+        private readonly NewMarketReadiness $newMarket,
     ) {
     }
 
@@ -65,11 +73,13 @@ final class StorefrontPreflight
      * of the six prerequisites, so a market blocked on its payment account was reported as blocked with every line it printed reading
      * "ok". A reader that iterates this cannot do that again.
      *
+     * A storefront may be named, because one that was added from the panel is asked more than the others.
+     *
      * @return list<string>
      */
-    public function prerequisites(): array
+    public function prerequisites(string $country = ''): array
     {
-        return array_keys($this->checks(country: '', currencyCode: ''));
+        return array_keys($this->checks(country: $country, currencyCode: ''));
     }
 
     /** Whether every prerequisite is met. It stops at the first one that is not, because the gate asks it on every sale. */
@@ -100,7 +110,7 @@ final class StorefrontPreflight
      */
     private function checks(string $country, string $currencyCode): array
     {
-        return [
+        $checks = [
             self::LEGAL_TEXTS => fn (): bool => $this->legalReadiness->isReady($country),
             self::LEGAL_REVIEW => fn (): bool => $this->legalReview->isRecorded($country),
             self::CURRENCY => fn (): bool => $this->currency->isReady(country: $country, currencyCode: $currencyCode),
@@ -113,5 +123,7 @@ final class StorefrontPreflight
             self::THEME => fn (): bool => $this->themeReadiness->isReady(country: $country),
             self::SHIPPING => fn (): bool => $this->shippingReadiness->isReady(country: $country),
         ];
+
+        return MarketRegister::added($country) ? [...$checks, ...$this->newMarket->checks(storefront: strtoupper($country), currencyCode: $currencyCode)] : $checks;
     }
 }
