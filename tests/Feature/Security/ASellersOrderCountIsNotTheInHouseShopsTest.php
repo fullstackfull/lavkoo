@@ -132,4 +132,17 @@ class ASellersOrderCountIsNotTheInHouseShopsTest extends VendorPanelTestCase
             'seller 0 is the platform\'s own shop, and the three in-house orders are its own',
         );
     }
+
+    /** A platform that has uploaded no favicon still has its shops: the in-house one is listed with no picture, as a seller without one is. */
+    public function test_the_apps_shop_list_is_answered_where_the_platform_has_no_favicon(): void
+    {
+        DB::table('business_settings')->where('type', 'company_fav_icon')->delete();
+        Cache::flush();
+
+        foreach (['all', 'top'] as $list) {
+            $sellers = $this->getJson("/api/v1/seller/list/{$list}")->assertOk()->json('sellers');
+
+            $this->assertSame(['key' => null, 'path' => null, 'status' => 404], collect($sellers)->firstWhere('id', 0)['image_full_url'], $list);
+        }
+    }
 }

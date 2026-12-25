@@ -149,7 +149,7 @@ class Seller extends Authenticatable
     public function getImageFullUrlAttribute(): array
     {
         if ($this->id == 0) {
-            return getWebConfig(name: 'company_fav_icon');
+            return getWebConfig(name: 'company_fav_icon') ?? $this->storageLink('company', null, 'public');
         }
         $value = $this->image;
         if (count($this->storage) > 0) {
