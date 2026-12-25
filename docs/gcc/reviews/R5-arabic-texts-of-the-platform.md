@@ -2166,12 +2166,12 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 2141 | اكتب كلمة المرور الجديدة | Write the new password | the panel of a shop | `write_the_new_password` (sa, ae, ks) | | |
 | 2142 | تنسيق النص | Text format | a shared part of the platform | `text_format` (sa, ae, ks) | | |
 | 2143 | رسم بياني | Chart | the panel of the platform, the panel of a shop, the apps | `chart` (sa, ae, ks) | | |
-| 2144 | الطلبات قيد الانتظار | Pending Orders | a name put together in code | `orders_list_pending` (sa, ae, ks) | | |
-| 2145 | الطلبات قيد التغليف | Packaging Orders | a name put together in code | `orders_list_processing` (sa, ae, ks) | | |
-| 2146 | الطلبات الخارجة للتوصيل | Out for Delivery Orders | a name put together in code | `orders_list_out_for_delivery` (sa, ae, ks) | | |
-| 2147 | الطلبات التي تم توصيلها | Delivered Orders | a name put together in code | `orders_list_delivered` (sa, ae, ks) | | |
-| 2148 | الطلبات المرتجعة | Returned Orders | a name put together in code | `orders_list_returned` (sa, ae, ks) | | |
-| 2149 | الطلبات التي تعذّر توصيلها | Failed to Deliver Orders | a name put together in code | `orders_list_failed` (sa, ae, ks) | | |
+| 2144 | الطلبات قيد الانتظار | Pending Orders | the panel of the platform, the panel of a shop | `orders_list_pending` (sa, ae, ks) | | |
+| 2145 | الطلبات قيد التغليف | Packaging Orders | the panel of the platform, the panel of a shop | `orders_list_processing` (sa, ae, ks) | | |
+| 2146 | الطلبات الخارجة للتوصيل | Out for Delivery Orders | the panel of the platform, the panel of a shop | `orders_list_out_for_delivery` (sa, ae, ks) | | |
+| 2147 | الطلبات التي تم توصيلها | Delivered Orders | the panel of the platform, the panel of a shop | `orders_list_delivered` (sa, ae, ks) | | |
+| 2148 | الطلبات المرتجعة | Returned Orders | the panel of the platform, the panel of a shop | `orders_list_returned` (sa, ae, ks) | | |
+| 2149 | الطلبات التي تعذّر توصيلها | Failed to Deliver Orders | the panel of the platform, the panel of a shop | `orders_list_failed` (sa, ae, ks) | | |
 | 2150 | انتقل إلى محتوى الصفحة | Skip to the page | the panel of the platform, the panel of a shop | `skip_to_the_page` (sa, ae, ks) | | |
 | 2151 | للبطاقات التي فيها أكثر من صورة | For cards with more than one picture | a shared part of the platform | `for_cards_with_more_than_one_picture` (sa, ae, ks) | | |
 | 2152 | رقم الطلب أو البريد غير صحيح | Invalid order | the website, the apps | `invalid_order` (sa, ae) | | |

@@ -11,7 +11,7 @@
             <div class="lk-faq" id="accordion">
                 @foreach($helpTopics as $key => $topic)
                     <div class="lk-faq__one">
-                        <button type="button" class="lk-faq__ask collapsed" data-toggle="collapse" data-target="#collapse-{{ $key }}" aria-expanded="false" aria-controls="collapse-{{ $key }}">
+                        <button type="button" class="lk-faq__ask collapsed" data-toggle="collapse" data-target="#collapse-{{$key}}" aria-expanded="false" aria-controls="collapse-{{ $key }}">
                             <span>{{ $topic->question }}</span><span class="lk-faq__sign" aria-hidden="true"></span>
                         </button>
                         <div id="collapse-{{ $key }}" class="collapse" data-parent="#accordion">
