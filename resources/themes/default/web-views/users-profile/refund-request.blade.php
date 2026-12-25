@@ -34,16 +34,16 @@
 
                     <dl class="lk-refund__sum">
                         @foreach ([
-                            'price' => $order_details->price,
-                            'discount' => $order_details->discount,
-                            'tax' => $order_details->tax,
-                            'subtotal' => $refundDetailsSummery['sub_total'],
-                            'Coupon_Discount' => $refundDetailsSummery['coupon_discount'],
-                            'Referral_Discount' => $refundDetailsSummery['referral_discount'],
-                            'Total_Refundable_Amount' => $refundDetailsSummery['total_refundable_amount'],
-                        ] as $label => $amount)
+                            [translate('price'), $order_details->price],
+                            [translate('discount'), $order_details->discount],
+                            [translate('tax'), $order_details->tax],
+                            [translate('subtotal'), $refundDetailsSummery['sub_total']],
+                            [translate('Coupon_Discount'), $refundDetailsSummery['coupon_discount']],
+                            [translate('Referral_Discount'), $refundDetailsSummery['referral_discount']],
+                            [translate('Total_Refundable_Amount'), $refundDetailsSummery['total_refundable_amount']],
+                        ] as [$label, $amount])
                             <div>
-                                <dt>{{ translate($label) }}</dt>
+                                <dt>{{ $label }}</dt>
                                 <dd>{{ webCurrencyConverter(amount: $amount) }}</dd>
                             </div>
                         @endforeach
