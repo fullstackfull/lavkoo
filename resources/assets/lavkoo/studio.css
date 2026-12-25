@@ -69,3 +69,12 @@ body:not(.ts-looking) .ts-look-only, body.ts-looking .ts-sections-only { display
 /* The panel's own notices wait until the editor is left: here they would lie over its buttons. */
 .alert--container { display: none !important; }
 .tb-app .tb-seg a { white-space: nowrap; }
+/* The bar holds the markets, the pages and every preview control: below the width that fits them on one line it takes a second one, so Publish is never cut off. */
+@media (max-width: 1560px) {
+  .tb-app .tb-bar { height: auto; min-height: 54px; flex-wrap: wrap; justify-content: space-between; row-gap: 6px; padding-block: 8px; }
+  .tb-app .tb-bar__group { flex-wrap: wrap; min-width: 0; }
+  .tb-app .tb-bar__group.is-grow { flex: 0 1 auto; }
+  .tb-app .tb-bar__group:last-child { flex: 1 0 100%; justify-content: flex-end; }
+  .tb-app .tb-bar__group:last-child .tb-status { margin-inline-end: auto; }
+  .tb-app .tb-publish, .tb-app .tb-onphone { top: 6rem; }
+}

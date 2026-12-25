@@ -14,12 +14,16 @@ use App\Models\Theme;
 use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
+use App\Services\Theme\LocalisedSettings;
 use App\Services\Theme\PublishValidator;
+use App\Services\Theme\StorefrontThemeRenderer;
 use App\Services\Theme\ThemeDelivery;
 use App\Services\Theme\ThemeManager;
 use App\Services\Theme\ThemePermissionService;
 use App\Services\Theme\ThemePortabilityService;
 use App\Services\Theme\ViewerContext;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\View;
 use Illuminate\Testing\TestResponse;
@@ -271,6 +275,30 @@ class ThemeStudioTest extends TestCase
         $portability->import(payload: $file, adminId: self::EMPLOYEE);
 
         $this->assertSame(['engine' => 'signature', 'preset' => 'forest', 'glass' => ['blur' => 9]], $this->lookOf(ThemeVersion::query()->latest('id')->firstOrFail()));
+    }
+
+    /** The website keeps the visitor's language under the shop's own code, which Laravel's locale is not: `sa` is read there as `ar`. */
+    public function test_a_text_written_per_language_reaches_the_visitor_who_reads_that_language(): void
+    {
+        DB::table('business_settings')->updateOrInsert(['type' => 'language'], ['value' => json_encode([
+            ['id' => 1, 'name' => 'english', 'code' => 'en', 'direction' => 'ltr', 'status' => 1, 'default' => false],
+            ['id' => 2, 'name' => 'arabic', 'code' => 'sa', 'direction' => 'rtl', 'status' => 1, 'default' => true],
+        ])]);
+        Cache::flush();
+        LocalisedSettings::forget();
+        ThemeSection::query()->create([
+            'theme_version_id' => $this->published['SA']->id, 'page' => 'home', 'type' => 'category_grid', 'sort_order' => 9,
+            'settings' => ['title' => 'Base', 'title_en' => 'For English', 'title_sa' => 'For Arabic'],
+        ]);
+
+        foreach (['sa' => 'For Arabic', 'en' => 'For English'] as $language => $expected) {
+            session(['local' => $language]);
+            app()->setLocale('ar');
+            $drawn = collect(app(StorefrontThemeRenderer::class)->sectionsFor('home'))->firstWhere('type', 'category_grid');
+
+            $this->assertSame($expected, $drawn['settings']['title']);
+            $this->assertArrayNotHasKey('title_en', $drawn['settings']);
+        }
     }
 
     public function test_the_older_settings_form_does_not_take_the_look_away(): void

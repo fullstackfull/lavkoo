@@ -129,7 +129,7 @@ class StorefrontThemeRenderer
             // session guard is resolvable. A viewer we cannot identify is a guest, which is the
             // narrower audience and therefore the safe assumption.
             authenticated: $this->customerIsSignedIn(),
-            locale: app()->getLocale(),
+            locale: $this->visitorLanguage(),
             segments: $this->viewerSegments(),
         );
 
@@ -218,6 +218,20 @@ class StorefrontThemeRenderer
         // An empty result means the same thing as no theme: keep the storefront's own templates,
         // rather than publishing a page whose every section happens to be out of schedule.
         return $runnable === [] ? null : $runnable;
+    }
+
+    /**
+     * The shop's own code for the visitor's language, which is what the overrides are written under. Laravel's locale is not it on the
+     * website: it stays the installation's until the first translate(), and then reads `ar` for `sa`. Where the list of languages cannot be
+     * read the page is still drawn, in its base texts.
+     */
+    private function visitorLanguage(): string
+    {
+        try {
+            return getDefaultLanguage();
+        } catch (\Throwable) {
+            return app()->getLocale();
+        }
     }
 
     private function customerIsSignedIn(): bool

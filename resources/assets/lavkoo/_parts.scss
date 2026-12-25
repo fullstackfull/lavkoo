@@ -105,9 +105,10 @@ html:not(.lk-js) body.lk .ml-reveal, html[data-lk-motion="off"] body.lk .ml-reve
 body.lk .ml-hero {
   border-radius: calc(var(--lk-r-glass) * 1.15); background: url("../scene/light-wide.webp") center / cover; box-shadow: var(--lk-shadow-1);
   .ml-hero__slide { transition: opacity var(--lk-time) var(--lk-ease), visibility 0s; }
-  .ml-hero__cap { position: absolute; inset-block: auto 40px; inset-inline: 40px auto; width: min(480px, calc(100% - 80px)); height: auto; max-width: none; padding: 34px 36px 32px; justify-content: flex-start; gap: 10px; color: var(--lk-text) !important; text-shadow: none; }
-  .ml-hero__cap.is-end { inset-inline: auto 40px; align-items: flex-start; text-align: start; }
-  .ml-hero__cap.is-center { inset-inline: 0; margin-inline: auto; align-items: center; text-align: center; }
+  /* The picture is not mirrored with the language, so its caption keeps the side the picture leaves free: start is the right-hand side in both. */
+  .ml-hero__cap { position: absolute; inset: auto 40px 40px auto; width: min(480px, calc(100% - 80px)); height: auto; max-width: none; padding: 34px 36px 32px; justify-content: flex-start; gap: 10px; color: var(--lk-text) !important; text-shadow: none; }
+  .ml-hero__cap.is-end { right: auto; left: 40px; align-items: flex-start; text-align: start; }
+  .ml-hero__cap.is-center { right: 0; left: 0; margin-inline: auto; align-items: center; text-align: center; }
   .ml-hero__cap h3 { margin: 0; color: var(--lk-text); font-size: clamp(1.75rem, 1.1rem + 2.3vw, 2.9rem); font-weight: var(--lk-heading-weight); line-height: 1.25; letter-spacing: 0; text-shadow: none; }
   .ml-hero__cap p { margin: 0; max-width: 36ch; color: var(--lk-text); font-size: 17px; line-height: 1.7; opacity: 1; text-shadow: none; }
   .ml-hero__cap .ml-eyebrow { opacity: 1 !important; color: var(--lk-muted-text) !important; }
@@ -121,17 +122,18 @@ body.lk .ml-hero {
 body.lk .ml-hero__slide:not(.is-active) .ml-hero__cap { -webkit-backdrop-filter: none; backdrop-filter: none; }
 html[data-lk-mode="dark"] body.lk .ml-hero__media img { filter: brightness(.78) saturate(.92); }
 body.lk[data-lk-hero="stage"] .ml-hero__scrim { display: none; }
-body.lk[data-lk-hero="editorial"] .ml-hero { border-radius: var(--lk-r-card); .ml-hero__cap { inset-block: 0; inset-inline: 0 auto; width: 42%; height: 100%; padding: 48px; justify-content: center; border-width: 0; border-radius: 0; background: var(--lk-surface); box-shadow: none; } .ml-hero__cap.is-end { inset-inline: auto 0; } .ml-hero__scrim { display: none; } }
+body.lk[data-lk-hero="editorial"] .ml-hero { border-radius: var(--lk-r-card); .ml-hero__cap { inset: 0 0 0 auto; width: 42%; height: 100%; padding: 48px; justify-content: center; border-width: 0; border-radius: 0; background: var(--lk-surface); box-shadow: none; } .ml-hero__cap.is-end { inset: 0 auto 0 0; } .ml-hero__scrim { display: none; } }
 body.lk[data-lk-hero="immersive"] .ml-hero { width: 100vw; margin-inline: calc(50% - 50vw); border-radius: 0; }
 
-body.lk .ml-cat-tile { border-radius: var(--lk-r-card); background: var(--lk-surface-alt); box-shadow: none; aspect-ratio: 1; }
-body.lk .ml-cat-tile__veil { background: linear-gradient(180deg, transparent 52%, rgb(4 35 26 / .74)); }
-body.lk .ml-cat-tile__name { color: #F7F4EA; font-size: 17px; font-weight: 700; }
+/* The name sits under the picture, never on it: a merchant's picture may be as light as the text. */
+body.lk .ml-cat-tile { display: flex; flex-direction: column; height: 100%; border: var(--lk-hairline); border-radius: var(--lk-r-card); background: var(--lk-surface); box-shadow: none; aspect-ratio: auto; img { height: auto; aspect-ratio: 1; } }
+body.lk .ml-cat-tile__veil { display: none; }
+body.lk .ml-cat-tile__name { position: static; display: grid; flex: 1; place-items: center; min-height: 58px; padding: 10px 12px; color: var(--lk-text); font-size: 16px; font-weight: 700; line-height: 1.4; text-align: center; }
 body.lk .ml-cat-ring { border: 1px solid color-mix(in srgb, var(--lk-accent) 60%, transparent); background: var(--lk-surface-alt); box-shadow: none; &::after { display: none; } }
 body.lk .ml-cat-card { border: var(--lk-hairline); border-radius: var(--lk-r-card); background: var(--lk-surface); }
 body.lk .ml-chip { min-height: 46px; border: var(--lk-hairline); border-radius: 999px; background: var(--lk-surface); color: var(--lk-text); }
-body.lk[data-lk-category="circles"] .ml-cat-tile { border-radius: 50%; .ml-cat-tile__name { inset: auto 12% 16%; text-align: center; } }
-body.lk[data-lk-category="pills"] .ml-cat-tile { aspect-ratio: 2.4; border-radius: 999px; }
+body.lk[data-lk-category="circles"] .ml-cat-tile { border: 0; background: transparent; img { border-radius: 50%; } }
+body.lk[data-lk-category="pills"] .ml-cat-tile { flex-direction: row; align-items: center; border-radius: 999px; img { width: 64px; height: 64px; border-radius: 50%; } .ml-cat-tile__name { place-items: center start; padding-block: 6px; text-align: start; } }
 
 body.lk .ml-split { border: 0; border-radius: calc(var(--lk-r-glass) * 1.15); background: var(--lk-surface-alt); box-shadow: none; }
 body.lk .ml-split__body { padding: clamp(28px, 5vw, 72px); background: none; color: var(--lk-text); :is(h2, h3) { color: var(--lk-text); font-size: clamp(1.5rem, 1rem + 2vw, 2.4rem); font-weight: var(--lk-heading-weight); } p { color: var(--lk-muted-text); font-size: 16px; line-height: 1.8; } }
@@ -149,6 +151,8 @@ body.lk .ml-news-form { gap: 8px; input { min-height: 50px; border: var(--lk-hai
 @media (max-width: 767.98px) {
   body.lk .ml-sections .ml-rail .ml-card { width: 214px; min-width: 214px; }
   body.lk .ml-sections .ml-sec-head { margin-bottom: 18px; }
+  body.lk .ml-cat-tile__name { padding: 8px 5px; font-size: 14.5px; overflow-wrap: normal; }
+  body.lk[data-lk-category="pills"] .ml-cats--tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-items: stretch; gap: 12px; .ml-cat-tile img { width: 48px; height: 48px; margin-inline-start: 6px; } .ml-cat-tile__name { padding-inline: 10px; } }
   body.lk .ml-hero { background-image: url("../scene/light-tall.webp"); .ml-hero__cap, .ml-hero__cap.is-end { inset: auto 12px 44px; width: auto; padding: 22px 22px 20px; } .ml-hero__cap p { font-size: 15.5px; } .ml-hero__media img { object-position: 78% 0; height: 74%; } .ml-hero__nav { display: none; } }
   body.lk[data-lk-hero="editorial"] .ml-hero .ml-hero__cap { width: 100%; height: auto; padding: 24px; inset: auto 0 0; }
   body.lk .ml-card .ml-card__body, body.lk .product-single-hover .single-product-details { padding-inline: 12px; }
