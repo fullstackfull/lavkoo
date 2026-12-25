@@ -1,5 +1,7 @@
+@use('Illuminate\Database\Eloquent\Collection', 'EloquentCollection')
 @if(count($products) > 0)
     @php($decimal_point_settings = getWebConfig(name: 'decimal_point_settings'))
+    @php($products->getCollection() instanceof EloquentCollection ? $products->getCollection()->loadMissing('brand') : null)
     @foreach($products as $product)
         @if(!empty($product['product_id']))
             @php($product=$product->product)

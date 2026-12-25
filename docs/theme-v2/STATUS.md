@@ -19,6 +19,7 @@ Branch `feature/lavkoo-theme-studio-v2` in `lavkoo` and `lavkooapp`, `feature/la
 | 10 Acceptance of the builder | done in a browser: 53 of 53 components through every step; what was not looked at is listed there | [BUILDER_ACCEPTANCE.md](BUILDER_ACCEPTANCE.md) |
 | 11 Regression and devices | automatic part done; a real phone and an iOS build are not | "Tests", "What only an outside test can close" |
 | 12 Handover | this page | |
+| 13 Beauty platform | built on top of this branch: a ready beauty shop, sections around the shop's own pages, picture guidance, one look in the website and the app | [BEAUTY_PLATFORM.md](BEAUTY_PLATFORM.md) |
 
 **A release of this branch shows the new look at once**, on every market and in both panels, whether or not anybody opens the studio: a stored version without a look is drawn in Signature Glass.
 Nothing stored is rewritten or deleted. The way back is the previous release, or, for the shop, the starter theme Classic.

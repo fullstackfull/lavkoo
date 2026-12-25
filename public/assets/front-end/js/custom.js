@@ -1230,6 +1230,23 @@ function addToCart(
     }
 }
 
+// Bound once for the whole page: a list that is filtered brings new cards, and a quick view must not bind the cards behind it again.
+$(document).on("click", ".product-add-to-cart-button", function () {
+    let parentElement = $(this).closest(".product-cart-option-container");
+    let productCartForm = parentElement.find(".addToCartDynamicForm");
+    if (!productCartForm.length && $(this).data("product-id")) {
+        productCartForm = $("<form>")
+            .append($("<input>", { type: "hidden", name: "id", value: $(this).data("product-id") }))
+            .append($("<input>", { type: "hidden", name: "quantity", value: $(this).data("quantity") || 1 }));
+    }
+    addToCart(productCartForm);
+});
+
+$(document).on("click", ".product-action-add-wishlist", function () {
+    let id = $(this).data("product-id");
+    addWishlist(id);
+});
+
 function commonFunctionalityForProductView() {
     $(".product-buy-now-button").on("click", function () {
         let parentForm = $(this).data("form");
@@ -1245,17 +1262,6 @@ function commonFunctionalityForProductView() {
                 location.href = url;
             }, 100);
         }
-    });
-
-    $(".product-add-to-cart-button").on("click", function () {
-        let parentElement = $(this).closest(".product-cart-option-container");
-        let productCartForm = parentElement.find(".addToCartDynamicForm");
-        addToCart(productCartForm ?? $(".add-to-cart-details-form"));
-    });
-
-    $(".product-action-add-wishlist").on("click", function () {
-        let id = $(this).data("product-id");
-        addWishlist(id);
     });
 
     $(".product-restock-request-button").on("click", function () {

@@ -122,7 +122,7 @@ class ProductDetailsController extends Controller
                 scope: 'active',
                 filters: ['category_id' => $product['category_id']],
                 whereNotIn: ['id' => [$product['id']]],
-                relations: ['reviews' => 'reviews'],
+                relations: ['reviews' => 'reviews', 'brand' => 'brand'],
                 dataLimit: 12,
                 offset: 1
             );

@@ -61,7 +61,7 @@ body.lk .ml-card {
   .ml-card__thumb img { transition: transform calc(var(--lk-time) * 1.6) var(--lk-ease); }
   @media (hover: hover) { &:hover .ml-card__thumb img { transform: scale(1.045); } }
   .ml-card__body { gap: 4px; padding: 6px 16px 16px; }
-  .ml-brandline { color: var(--lk-muted-text); font-size: calc(12.5px * var(--lk-scale, 1)); font-weight: 500; }
+  .ml-brandline { color: var(--lk-muted-text); font-size: calc(12.5px * var(--lk-scale, 1)); font-weight: 500; letter-spacing: 0; text-transform: none; }
   .ml-name { min-height: 2.9em; color: var(--lk-text); font-size: calc(15px * var(--lk-scale, 1)); font-weight: 500; line-height: 1.45; }
   .ml-price { margin-top: 4px; padding-top: 0; border: 0; }
   .ml-price b { color: var(--lk-primary); font-size: calc(17px * var(--lk-scale, 1)); font-weight: 700; }
@@ -70,6 +70,21 @@ body.lk .ml-card {
   .ml-fav.is-on { color: #A8283A; }
   .ml-off { top: 10px !important; inset-inline: 10px auto !important; }
   .ml-cart-btn { min-height: 44px; margin-top: 8px; border: 1.5px solid color-mix(in srgb, var(--lk-primary) 34%, transparent); border-radius: var(--lk-r-button); background: transparent; color: var(--lk-primary); font-size: calc(14px * var(--lk-scale, 1)); font-weight: 700; &:hover:not(:disabled) { border-color: var(--lk-primary); background: var(--lk-primary); color: var(--lk-on-primary); box-shadow: none; } }
+}
+// The same three things on a card of a plain list, which has no style sheet of the sections beside it
+body.lk .product-single-hover {
+  > div { display: flex; flex-direction: column; height: 100%; }
+  .inline_product { flex: none; height: auto !important; }
+  .single-product-details { display: flex; flex: 1 0 auto; flex-direction: column; }
+  .ml-brandline { margin-bottom: 4px; color: var(--lk-muted-text); font-size: calc(12.5px * var(--lk-scale, 1)); font-weight: 500; letter-spacing: 0; line-height: 1.4; text-transform: none; }
+  .ml-fav { position: absolute; z-index: 3; top: 6px; inset-inline-end: 6px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--lk-surface) 90%, transparent); color: var(--lk-primary); font-size: calc(17px * var(--lk-scale, 1)); &:is(.is-on, :has(.fa-heart)) { color: #A8283A; } &:active { transform: scale(.92); } }
+  .ml-cart-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; margin-top: auto; padding: 8px 12px; border: 1.5px solid color-mix(in srgb, var(--lk-primary) 34%, transparent); border-radius: var(--lk-r-button); background: transparent; color: var(--lk-primary);
+    font-size: calc(14px * var(--lk-scale, 1)); font-weight: 700; cursor: pointer; transition: background-color var(--lk-swift), color var(--lk-swift);
+    &:hover:not(:disabled) { border-color: var(--lk-primary); background: var(--lk-primary); color: var(--lk-on-primary); } &:disabled { opacity: .55; cursor: not-allowed; }
+    @media (max-width: 767.98px) { gap: 6px; padding-inline: 6px; font-size: calc(13px * var(--lk-scale, 1)); white-space: nowrap; }
+  }
+  .product-price { margin-bottom: 12px !important; } .rating-show { margin-bottom: 10px; }
 }
 body.lk .ml-stars i, body.lk .rating-show i, body.lk .star-rating i, body.lk .tio-star { color: #A9804E !important; }
 html[data-lk-mode="dark"] body.lk :is(.ml-stars i, .rating-show i, .star-rating i, .tio-star) { color: #C9A77E !important; }

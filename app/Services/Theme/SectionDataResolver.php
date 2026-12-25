@@ -243,6 +243,17 @@ class SectionDataResolver
             ->all();
     }
 
+    /** The same ids for the cards of a plain list, asked for once in a visit to a page. */
+    public static function wishlistOfThisVisit(): array
+    {
+        $visit = request()->attributes;
+        if (!$visit->has('wishlisted_product_ids')) {
+            $visit->set('wishlisted_product_ids', app(self::class)->wishlistedProductIds());
+        }
+
+        return $visit->get('wishlisted_product_ids');
+    }
+
     /** Exactly these products, in the order the merchant picked them. */
     public function pickedProducts(string|array|null $picked, int $limit): Collection
     {

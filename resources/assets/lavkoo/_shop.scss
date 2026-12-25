@@ -9,7 +9,7 @@
     .navbar-brand { order: 1; position: relative; flex: none; margin-inline-end: 14px !important; }
     .navbar-nav { order: 2; position: relative; flex-flow: row nowrap; flex: none; align-items: center; margin: 0 !important; padding: 0 !important; }
     .navbar-stuck-menu .d-md-block:has(> .badge) { order: 3; flex: none; position: relative; }
-    .search-form-mobile { order: 4; position: relative; flex: 1 1 180px; min-width: 150px; max-width: 340px; margin-inline: auto 6px !important; }
+    .search-form-mobile { order: 4; position: relative; flex: 1 1 180px; min-width: 150px; max-width: 340px; margin-inline: auto var(--lk-search-gap, 6px) !important; }
     .navbar-toolbar { order: 5; position: relative; }
     .megamenu-wrap { inset: calc(100% + 10px) 0 auto; }
   }
@@ -81,6 +81,7 @@ body.lk[data-lk-search="own_line"] {
 }
 @media (min-width: 992px) {
   body.lk[data-lk-search="round"] {
+    --lk-search-gap: 0px;
     .open-search-form-mobile { display: block !important; }
     .close-search-form-mobile { display: block !important; min-width: 64px; min-height: 44px; }
     .search_button { inset-inline: auto 76px !important; }
@@ -390,3 +391,6 @@ body.lk .customer-profile-wishlist .card-body { min-height: 340px; } body.lk #se
 body.lk .card-body > .media.border.rounded { padding: 0 !important; border: 0 !important; .other-store-logo { border: 0 !important; border-radius: 18px; } }
 // A picture before the word of a button stands beside it
 body.lk .btn > span:has(> svg:first-child) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; svg { flex: none; } }
+
+// How many products a brand has, in the filters of a list: the colours of the theme, not a fixed white
+body.lk .__brands-cate-badge { background: color-mix(in srgb, var(--lk-primary) 8%, var(--lk-surface)); color: var(--lk-text); }

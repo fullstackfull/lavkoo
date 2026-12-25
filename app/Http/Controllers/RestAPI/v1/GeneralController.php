@@ -15,7 +15,7 @@ class GeneralController extends Controller
 {
     public function faq(): JsonResponse
     {
-        return response()->json(HelpTopic::orderBy('ranking')->get(), 200);
+        return response()->json(HelpTopic::where(['type' => 'default', 'status' => 1])->orderBy('ranking')->orderBy('id')->get(), 200);
     }
 
     /**

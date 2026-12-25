@@ -1,4 +1,5 @@
-{{-- Adds one product through the storefront's own cart flow; a product that needs a choice opens the quick view instead. --}}
+{{-- Adds one product through the storefront's own cart flow; a product that needs a choice opens the quick view instead.
+     The button carries what is asked for itself: a list stands inside the form of its filters, and a form inside a form is dropped by the browser. --}}
 @php
     $soldOut = $product->product_type === 'physical' && $product->current_stock <= 0;
     $needsChoice = count(json_decode($product->colors ?? '[]') ?: []) > 0 || count(json_decode($product->choice_options ?? '[]') ?: []) > 0;
@@ -10,12 +11,8 @@
         {{ translate('choose_options') }}
     </button>
 @else
-    <form class="addToCartDynamicForm d-none">
-        @csrf
-        <input type="hidden" name="id" value="{{ $product->id }}">
-        <input type="hidden" name="quantity" value="{{ max(1, (int) $product->minimum_order_qty) }}">
-    </form>
-    <button type="button" class="ml-cart-btn product-add-to-cart-button">
+    <button type="button" class="ml-cart-btn product-add-to-cart-button"
+            data-product-id="{{ $product->id }}" data-quantity="{{ max(1, (int) $product->minimum_order_qty) }}">
         <i class="fi fi-rr-shopping-cart"></i>
         {{ translate('add_to_cart') }}
     </button>
