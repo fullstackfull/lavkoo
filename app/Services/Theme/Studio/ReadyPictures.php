@@ -10,7 +10,8 @@ namespace App\Services\Theme\Studio;
  */
 final class ReadyPictures
 {
-    public const FOLDER = '/public/assets/lavkoo/beauty/';
+    /** Below `public/`: the end of the address on every host, whichever folder its domain points at. */
+    public const FOLDER = '/assets/lavkoo/beauty/';
 
     private const PREFIX = 'ready:';
 
@@ -51,7 +52,7 @@ final class ReadyPictures
 
     public static function address(string $scene, string $cut = 'desktop'): string
     {
-        return self::FOLDER . "{$scene}-{$cut}-" . implode('x', self::CUTS[$cut]['size']) . '.webp';
+        return ShippedPictures::address(path: self::path(scene: $scene, cut: $cut));
     }
 
     /**
@@ -88,19 +89,25 @@ final class ReadyPictures
         return $shelf;
     }
 
-    /** @return array{address: string, label: string}|null the picture behind an id of the shelf */
+    /** @return array{address: string, path: string, label: string}|null the picture behind an id of the shelf */
     public static function find(mixed $id, bool $inArabic): ?array
     {
         if (!is_string($id) || preg_match('/^' . self::PREFIX . '([a-z_]+)-([a-z]+)$/D', $id, $said) !== 1 || !in_array($said[2], self::scenes()[$said[1]]['cuts'] ?? [], true)) {
             return null;
         }
 
-        return ['address' => self::address(scene: $said[1], cut: $said[2]), 'label' => self::SCENES[$said[1]][$inArabic ? 'ar' : 'en']];
+        return ['address' => self::address(scene: $said[1], cut: $said[2]), 'path' => self::path(scene: $said[1], cut: $said[2]), 'label' => self::SCENES[$said[1]][$inArabic ? 'ar' : 'en']];
+    }
+
+    /** The part of the address that is the same on every host. */
+    public static function path(string $scene, string $cut): string
+    {
+        return self::FOLDER . "{$scene}-{$cut}-" . implode('x', self::CUTS[$cut]['size']) . '.webp';
     }
 
     public static function file(string $address): string
     {
-        return base_path(ltrim($address, '/'));
+        return public_path(self::FOLDER . basename($address));
     }
 
     /** @return array<string, mixed> */

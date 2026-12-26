@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HoldsShippedPictures;
 use Illuminate\Database\Eloquent\Model;
 
 /** Sections kept in Theme Studio to be used again. See the migration that creates the table. */
 class ThemeSavedPart extends Model
 {
+    use HoldsShippedPictures;
+
     public const SECTION = 'section';
 
     public const PAGE = 'page';

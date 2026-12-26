@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HoldsShippedPictures;
 use App\Services\Theme\PublishValidator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -14,6 +15,8 @@ use Illuminate\Support\Str;
  */
 class ThemeSection extends Model
 {
+    use HoldsShippedPictures;
+
     protected $fillable = [
         'theme_version_id', 'experience_page_id', 'uuid', 'page', 'type', 'sort_order',
         'is_visible', 'settings', 'starts_at', 'ends_at', 'platforms', 'audience', 'channels',
