@@ -28,6 +28,8 @@ final class WhatABalanceIsCountedIn
     /** What a sale records of its money, on a row of `order_transactions`. */
     private const WHAT_A_SALE_IS_IN = ['currency_code', 'currency_rate'];
 
+    private const FIGURES_OF_THE_PLATFORM = ['inhouse_earning', 'commission_earned', 'delivery_charge_earned', 'total_tax_collected', 'pending_amount'];
+
     public function __construct(private readonly StorefrontCurrency $storefrontCurrency)
     {
     }
@@ -76,6 +78,30 @@ final class WhatABalanceIsCountedIn
     }
 
     /**
+     * The platform's own wallet as its dashboard shows it: one for each currency it is kept in, the store's own first, and the rows of several companies in
+     * one currency added together. While it is not kept apart by currency that is the one row it has always been.
+     *
+     * @return non-empty-list<array{money: MoneyOfABalance, figures: array<string, float>}>
+     */
+    public function theWalletsOfThePlatform(): array
+    {
+        $rows = AdminWallet::query()->where('admin_id', PlatformWalletChain::PLATFORM_ADMIN_ID);
+        if (!PlatformWalletChain::areKeptApart() || !PlatformWalletChain::columnsAreRecorded()) {
+            return [$this->walletOf(rows: $rows->limit(1)->get(), money: $this->theWalletOfThePlatform())];
+        }
+        $kept = $rows->get()->groupBy(function (AdminWallet $row): string {
+            $code = strtoupper(trim((string) $row->{PlatformWalletChain::CURRENCY_COLUMN}));
+
+            return $code === $this->ownCurrency() ? '' : $code;
+        })->sortKeys();
+
+        return [
+            $this->walletOf(rows: $kept->pull('') ?? collect(), money: $this->theWalletOfThePlatform()),
+            ...$kept->map(fn (Collection $rows, string $code): array => $this->walletOf(rows: $rows, money: new MoneyOfABalance([$code])))->values(),
+        ];
+    }
+
+    /**
      * What each of these withdrawal requests of a shop is in, by the id of the request: what it recorded when it was filed, and for one that recorded nothing
      * what its shop had sold in by the day it was asked for, so that a first sale in a second country says nothing about the requests made before it. The
      * day is `created_at`: `updated_at` moves when the platform approves or refuses the request, and a decision does not change what an amount is in.
@@ -97,6 +123,12 @@ final class WhatABalanceIsCountedIn
                 ),
             )]))
             ->all();
+    }
+
+    /** @return array{money: MoneyOfABalance, figures: array<string, float>} */
+    private function walletOf(Collection $rows, MoneyOfABalance $money): array
+    {
+        return ['money' => $money, 'figures' => collect(self::FIGURES_OF_THE_PLATFORM)->mapWithKeys(static fn (string $figure): array => [$figure => (float) $rows->sum($figure)])->all()];
     }
 
     /** @param iterable<int|string> $sellerIds */

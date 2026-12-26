@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Contracts\Repositories\AdminWalletRepositoryInterface;
 use App\Contracts\Repositories\BrandRepositoryInterface;
 use App\Contracts\Repositories\ChattingRepositoryInterface;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
@@ -15,7 +14,6 @@ use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Contracts\Repositories\VendorWalletRepositoryInterface;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
-use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Money\WhatABalanceIsCountedIn;
 use App\Services\DashboardService;
 use App\Utils\Helpers;
@@ -37,7 +35,6 @@ use Modules\Auction\app\Models\AuctionProduct;
 class DashboardController extends BaseController
 {
     public function __construct(
-        private readonly AdminWalletRepositoryInterface      $adminWalletRepo,
         private readonly CustomerRepositoryInterface         $customerRepo,
         private readonly OrderTransactionRepositoryInterface $orderTransactionRepo,
         private readonly ProductRepositoryInterface          $productRepo,
@@ -91,7 +88,6 @@ class DashboardController extends BaseController
         }
 
         $data = self::getOrderStatusData();
-        $admin_wallet = $walletFiguresHidden ? null : $this->adminWalletRepo->getTheWalletOfTheChain(chain: PlatformWalletChain::theBaseChain(), params: ['admin_id' => 1]);
 
         $from = now()->startOfYear()->format('Y-m-d');
         $to = now()->endOfYear()->format('Y-m-d');
@@ -116,16 +112,11 @@ class DashboardController extends BaseController
             'top_customer' => $topCustomer,
             'topVendorListByWishlist' => $topVendorListByWishlist,
             'topRatedDeliveryMan' => $topRatedDeliveryMan,
-            'inhouse_earning' => $admin_wallet['inhouse_earning'] ?? 0,
-            'commission_earned' => $admin_wallet['commission_earned'] ?? 0,
-            'delivery_charge_earned' => $admin_wallet['delivery_charge_earned'] ?? 0,
-            'pending_amount' => $admin_wallet['pending_amount'] ?? 0,
-            'total_tax_collected' => $admin_wallet['total_tax_collected'] ?? 0,
             'getTotalCustomerCount' => $getTotalCustomerCount,
             'getTotalVendorCount' => $this->vendorRepo->getListWhere(dataLimit: 'all')->count(),
             'getTotalDeliveryManCount' => $this->deliveryManRepo->getListWhere(filters: ['seller_id' => 0], dataLimit: 'all')->count(),
             'wallet_figures_hidden' => $walletFiguresHidden,
-            'walletMoney' => $walletFiguresHidden ? null : $this->countedIn->theWalletOfThePlatform(),
+            'platformWallets' => $walletFiguresHidden ? [] : $this->countedIn->theWalletsOfThePlatform(),
         ];
 
         $data = array_merge($data, $walletFiguresHidden ? ['auction_wallet_visible' => false] : $this->getAdminAuctionWalletStats());
