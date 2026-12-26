@@ -26,7 +26,7 @@ class FirebaseServiceProvider extends ServiceProvider
         });
 
         $this->app->singleton(Messaging::class, function ($app) {
-            return $app->make(Factory::class)->createMessaging();
+            return empty(getWebConfig('push_notification_key')) ? null : $app->make(Factory::class)->createMessaging();
         });
 
         // Optionally, you can bind it to a simpler alias
