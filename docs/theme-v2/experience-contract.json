@@ -4401,7 +4401,7 @@
                     "default": ""
                 },
                 "video": {
-                    "type": "link",
+                    "type": "video",
                     "default": ""
                 },
                 "image_alt": {

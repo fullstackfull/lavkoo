@@ -753,7 +753,7 @@ class ThemeBuilderController extends BaseController
     }
 
     /**
-     * Upload an image straight from the builder's image field.
+     * Upload a picture or a film straight from the builder's own field.
      *
      * Reuses ThemeAssetService, which sniffs the real MIME with finfo, generates the filename and
      * fixes the directory — the builder adds no new upload surface of its own.
@@ -772,12 +772,15 @@ class ThemeBuilderController extends BaseController
             return $this->fail(translate('theme_not_found'));
         }
 
-        $file = $request->file('image');
+        $film = $request->file('film');
+        $file = $film ?? $request->file('image');
         if (!$file) {
             return $this->fail(translate('no_file_was_uploaded'));
         }
 
-        $result = $this->assets->upload($theme, $file, $request->get('label'), auth('admin')->id());
+        $result = $film === null
+            ? $this->assets->upload($theme, $file, $request->get('label'), auth('admin')->id())
+            : $this->assets->uploadFilm(theme: $theme, file: $film, label: $request->get('label'), adminId: auth('admin')->id());
 
         return $result['asset']
             ? $this->ok($this->media->described($result['asset']))
@@ -796,7 +799,12 @@ class ThemeBuilderController extends BaseController
             return $this->ok(['items' => ReadyPictures::shelf(words: $words, inArabic: StarterContent::isArabic(getDefaultLanguage())), 'more' => false]);
         }
 
-        return $this->ok($this->media->library(theme: $theme, search: $words, page: $request->integer('page', 1)));
+        return $this->ok($this->media->library(
+            theme: $theme,
+            search: $words,
+            page: $request->integer('page', 1),
+            kind: $request->input('shelf') === 'films' ? ThemeAssetService::FILM : ThemeAssetService::PICTURE,
+        ));
     }
 
     /**

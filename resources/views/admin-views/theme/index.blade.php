@@ -360,8 +360,13 @@
                                             @forelse($theme->assets->sortByDesc('id') as $asset)
                                                 <div class="col-xl-6 mb-2">
                                                     <div class="d-flex align-items-center gap-2 border rounded p-2 h-100">
+                                                        @if ($asset->isFilm())
+                                                            <video src="{{ $asset->url }}" muted playsinline preload="metadata" tabindex="-1" aria-hidden="true"
+                                                                   style="width:48px;height:48px;object-fit:contain;flex:0 0 auto;"></video>
+                                                        @else
                                                         <img src="{{ $asset->url }}" alt="{{ $asset->label ?? translate('theme_image') }}"
                                                              style="width:48px;height:48px;object-fit:contain;flex:0 0 auto;">
+                                                        @endif
                                                         <div class="flex-grow-1 min-w-0">
                                                             <div class="fw-bold text-truncate">{{ $asset->label ?? translate('untitled') }}</div>
                                                             <input type="text" dir="ltr" readonly class="form-control form-control-sm"

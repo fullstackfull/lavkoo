@@ -38,7 +38,7 @@
     async function measure(kind, address) {
         if (kind === 'film') {
             const film = await loaded(Object.assign(document.createElement('video'), { muted: true, preload: 'metadata', playsInline: true }), 'loadedmetadata', address);
-            return { element: film, width: film.videoWidth, height: film.videoHeight };
+            return { element: film, width: film.videoWidth, height: film.videoHeight, seconds: film.duration };
         }
         const picture = await loaded(new Image(), 'load', address);
         picture.alt = '';
@@ -46,24 +46,26 @@
         return { element: picture, width: picture.naturalWidth, height: picture.naturalHeight };
     }
 
-    function remarks(spec, file, drawn) {
+    function remarks(spec, file, drawn, kind) {
         const said = [];
+        const of = (key) => (kind === 'film' ? key.replace('picture_', 'film_') : key);
         const { bytes, extension } = file;
         if (extension && !spec.formats.includes(extension)) said.push(['refused', say('format_is_not_taken', { formats: spec.formats.filter((one) => one !== 'jpeg' || !spec.formats.includes('jpg')).join(', ').toUpperCase() })]);
         if (bytes && bytes > spec.largest_kb * 1024) said.push(['refused', say('file_is_over_the_limit', { weight: weigh(bytes), largest: weigh(spec.largest_kb * 1024) })]);
         if (drawn?.width && spec.width) {
             const [here, there] = [drawn.width / drawn.height, spec.width / spec.height];
-            if (drawn.width < spec.least_width || drawn.height < spec.least_height) said.push(['warn', say('picture_is_small', { size: size(drawn.width, drawn.height), least: size(spec.least_width, spec.least_height) })]);
-            if (!spec.free_shape && Math.abs(here / there - 1) > 0.04) said.push(['warn', say(spec.fit === 'contain' ? 'picture_shape_leaves_room' : 'picture_shape_is_cut', { ratio: shape(drawn.width, drawn.height), wanted: spec.ratio })]);
+            if (drawn.width < spec.least_width || drawn.height < spec.least_height) said.push(['warn', say(of('picture_is_small'), { size: size(drawn.width, drawn.height), least: size(spec.least_width, spec.least_height) })]);
+            if (!spec.free_shape && Math.abs(here / there - 1) > 0.04) said.push(['warn', say(of(spec.fit === 'contain' ? 'picture_shape_leaves_room' : 'picture_shape_is_cut'), { ratio: shape(drawn.width, drawn.height), wanted: spec.ratio })]);
             if (bytes && ['jpg', 'jpeg', 'webp'].includes(extension) && drawn.width * drawn.height > 90000 && bytes / (drawn.width * drawn.height) < (extension === 'webp' ? 0.012 : 0.03)) said.push(['warn', say('picture_was_squeezed')]);
         }
-        if (bytes && spec.aim_kb && bytes > spec.aim_kb * 1024 * 2 && bytes <= spec.largest_kb * 1024) said.push(['warn', say('picture_is_heavy', { weight: weigh(bytes), aim: weigh(spec.aim_kb * 1024) })]);
+        if (bytes && spec.aim_kb && bytes > spec.aim_kb * 1024 * 2 && bytes <= spec.largest_kb * 1024) said.push(['warn', say(of('picture_is_heavy'), { weight: weigh(bytes), aim: weigh(spec.aim_kb * 1024) })]);
+        if (spec.seconds && Number.isFinite(drawn?.seconds) && drawn.seconds > spec.seconds * 1.25) said.push(['warn', say('film_is_long', { seconds: Math.round(drawn.seconds), wanted: spec.seconds })]);
         if (spec.transparent === 'needed' && ['jpg', 'jpeg'].includes(extension)) said.push(['warn', say('picture_has_no_transparency')]);
 
-        return said.length ? said : [['good', say(drawn ? 'picture_judged_good' : 'file_judged_good')]];
+        return said.length ? said : [['good', say(drawn ? of('picture_judged_good') : 'file_judged_good')]];
     }
 
-    function frame(spec, drawn) {
+    function frame(spec, drawn, kind) {
         const whole = spec.fit === 'contain' || spec.free_shape;
         const box = make('span', `media-guide__frame${whole ? ' is-whole' : ''}`);
         box.style.aspectRatio = spec.free_shape || !spec.width ? `${drawn.width} / ${drawn.height}` : `${spec.width} / ${spec.height}`;
@@ -75,7 +77,7 @@
             box.append(line);
         }
         const figure = make('figure');
-        figure.append(box, make('figcaption', '', say(spec.safe && !whole ? 'preview_of_the_cut' : 'preview_of_the_picture')));
+        figure.append(box, make('figcaption', '', say(spec.safe && !whole ? (kind === 'film' ? 'film_seen_after_the_cut' : 'preview_of_the_cut') : (kind === 'film' ? 'film_as_it_is_seen' : 'preview_of_the_picture'))));
 
         return figure;
     }
@@ -89,12 +91,12 @@
         const kind = /^(mp4|webm|mov|mkv|avi|wmv|flv|mpeg|mpg|m4v|3gp|ogv)$/.test(file.extension) ? 'film' : spec.kind;
         if (kind !== 'file' && (!file.extension || spec.formats.includes(file.extension) || kind === 'picture')) {
             drawn = await measure(kind, address).catch(() => null);
-            unread = !drawn && kind === 'picture';
+            unread = !drawn && (kind === 'picture' || !!spec.seconds);
         }
-        const facts = [drawn && size(drawn.width, drawn.height), file.bytes && weigh(file.bytes)].filter(Boolean).join(' · ');
+        const facts = [drawn && size(drawn.width, drawn.height), Number.isFinite(drawn?.seconds) && `${Math.floor(drawn.seconds / 60)}:${String(Math.round(drawn.seconds % 60)).padStart(2, '0')}`, file.bytes && weigh(file.bytes)].filter(Boolean).join(' · ');
         words.append(Object.assign(make('p', 'media-guide__name', [file.name, facts].filter(Boolean).join(' · ')), { dir: 'auto' }), list);
-        (unread ? [['warn', say('file_is_not_a_picture_we_can_read')]] : remarks(spec, file, drawn)).forEach(([weight, text]) => list.append(make('li', `is-${weight}`, text)));
-        if (drawn) one.append(frame(spec, drawn));
+        (unread ? [['warn', say(kind === 'film' ? 'film_cannot_be_played_here' : 'file_is_not_a_picture_we_can_read')]] : remarks(spec, file, drawn, kind)).forEach(([weight, text]) => list.append(make('li', `is-${weight}`, text)));
+        if (drawn) one.append(frame(spec, drawn, kind));
         one.append(words);
 
         return one;

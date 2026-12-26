@@ -35,11 +35,13 @@ final readonly class MediaSpecification
         public ?array $safe = null,
         public ?string $phone = null,
         public ?string $app = null,
+        public ?int $seconds = null,
     ) {
         $this->mustBe($for !== '' && $largest > 0 && $formats !== [] && array_is_list($formats), 'a purpose, a limit and at least one format');
         $this->mustBe(in_array($kind, self::KINDS, true) && in_array($fit, self::FITS, true) && in_array($transparent, self::TRANSPARENCY, true), 'a known kind, fit and transparency');
         $this->mustBe($kind === 'file' || ($width > 0 && $height > 0 && $leastWidth > 0 && $leastHeight > 0), 'a size and a smallest size for what is drawn');
         $this->mustBe($leastWidth <= $width && $leastHeight <= $height, 'a smallest size that is not above the recommended one');
+        $this->mustBe($seconds === null || ($kind === 'film' && $seconds > 0), 'a length only for a film');
         $this->mustBe($safe === null || (count($safe) === 2 && min($safe) > 0 && max($safe) <= 100), 'a safe part between nothing and the whole picture');
     }
 
@@ -63,6 +65,7 @@ final readonly class MediaSpecification
             safe: $entry['safe'] ?? null,
             phone: $entry['phone'] ?? null,
             app: $entry['app'] ?? null,
+            seconds: $entry['seconds'] ?? null,
         );
     }
 
@@ -152,7 +155,7 @@ final readonly class MediaSpecification
             'safe' => $this->safe,
             'phone' => $this->phone,
             'app' => $this->app,
-        ];
+        ] + ($this->seconds === null ? [] : ['seconds' => $this->seconds]);
     }
 
     private function weight(int $kilobytes): string

@@ -193,7 +193,7 @@
 .tb-image { display: flex; gap: .5rem; align-items: center; }
 .tb-image__preview { flex: 0 0 auto; width: 54px; height: 54px; border-radius: .35rem; overflow: hidden;
     border: 1px dashed var(--s-line-strong); background: var(--s-raised); display: flex; align-items: center; justify-content: center; color: var(--s-faint); }
-.tb-image__preview img { width: 100%; height: 100%; object-fit: cover; }
+.tb-image__preview :is(img, video) { width: 100%; height: 100%; object-fit: cover; }
 .tb-image__side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .3rem; }
 .tb-image__actions { display: flex; gap: .3rem; }
 .tb-image__actions button { flex: 1; height: 26px; font-size: .72rem; border-radius: .3rem; border: 1px solid var(--s-line);
@@ -309,7 +309,7 @@
     background: var(--s-raised); aspect-ratio: 1/1; }
 .tb-media-item:hover { border-color: var(--s-accent); }
 .tb-media-pick { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
-.tb-media-item img { width: 100%; height: 100%; object-fit: cover; }
+.tb-media-item :is(img, video) { width: 100%; height: 100%; object-fit: cover; }
 .tb-media-trash { position: absolute; top: 4px; inset-inline-end: 4px; z-index: 2; width: 26px; height: 26px;
     display: grid; place-items: center; border: 0; border-radius: 6px; cursor: pointer;
     background: rgba(14,17,22,.72); color: var(--s-bad); opacity: 0; transition: opacity .15s; }

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * An image uploaded for a theme (logo, favicon, section background).
+ * A picture or a film uploaded for a theme (logo, favicon, section background, the film of a banner).
  *
  * Belongs to the THEME, not a version, so assets survive publishing and revision restores.
  */
@@ -29,6 +29,11 @@ class ThemeAsset extends Model
     public function original(): BelongsTo
     {
         return $this->belongsTo(self::class, 'cropped_from_id');
+    }
+
+    public function isFilm(): bool
+    {
+        return str_starts_with((string) $this->mime_type, 'video/');
     }
 
     /** Public URL, or null if the file has gone missing (never throws in a view). */

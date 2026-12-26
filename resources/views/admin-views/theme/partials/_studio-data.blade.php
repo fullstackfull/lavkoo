@@ -7,6 +7,7 @@
     'storefront' => $selectedStorefront ?? null,
     'markets' => (object) $marketNames,
     'labels' => array_map(fn (array $definition): string => $componentWords[$definition['label']], $sectionTypes),
+    'filmServerKb' => \App\Services\Media\MediaSpecifications::serverTakes(),
     'urls' => [
         'look' => route('admin.theme.studio.look'),
         'undo' => route('admin.theme.studio.undo'),

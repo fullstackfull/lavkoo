@@ -19,6 +19,7 @@
 | fit         cover: the place crops what does not fit its shape. contain: the whole picture is shown
 | transparent needed, welcome or no
 | safe        the middle part, in per cent of the width and the height, that stays in view on every screen
+| seconds     for a film, the longest that still opens quickly and is watched to its end
 | phone, app  the purpose of the version made for a phone and for the app, where the form has a field for one
 |
 | tests/Unit/Theme/TheStatedLimitIsTheRuleOfItsDoorTest.php holds every entry against the rule of its door.
@@ -40,6 +41,9 @@ return [
     'square_banner' => ['for' => 'square_banner_in_a_row_or_a_grid', 'size' => [1080, 1080], 'least' => [600, 600], 'largest' => 5120, 'aim' => 200, 'formats' => $photoOrFilm, 'safe' => [84, 84]],
     'portrait_banner' => ['for' => 'tall_banner_in_a_row_or_a_story', 'size' => [1080, 1350], 'least' => [600, 750], 'largest' => 5120, 'aim' => 250, 'formats' => $photoOrFilm, 'safe' => [84, 76]],
     'theme_picture' => ['for' => 'picture_for_the_sections_of_a_theme', 'size' => [1920, 1080], 'least' => [800, 450], 'largest' => 5120, 'aim' => 350, 'formats' => [...$photoOrFilm, 'svg'], 'transparent' => 'welcome'],
+
+    'theme_film' => ['kind' => 'film', 'for' => 'film_that_plays_across_a_page_without_sound', 'size' => [1920, 1080], 'least' => [1280, 720], 'largest' => 25600, 'aim' => 6144, 'formats' => ['mp4', 'webm'], 'safe' => [50, 76], 'seconds' => 20],
+    'story_film' => ['kind' => 'film', 'for' => 'film_of_a_story_that_opens_over_the_page', 'size' => [1080, 1920], 'least' => [720, 1280], 'largest' => 25600, 'aim' => 5120, 'formats' => ['mp4', 'webm'], 'safe' => [84, 76], 'seconds' => 15],
 
     // The banners of Banner Setup, one for every place a banner can take
     'main_banner' => ['for' => 'slideshow_at_the_top_of_the_home_page', 'size' => [1920, 800], 'least' => [1200, 500], 'largest' => 'picture', 'aim' => 300, 'formats' => $photo, 'safe' => [70, 80], 'phone' => 'main_banner_phone'],

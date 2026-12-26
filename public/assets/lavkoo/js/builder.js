@@ -449,7 +449,6 @@
             input = document.createElement('input');
             input.type = {number: 'number', color: 'color', datetime: 'datetime-local'}[field.type] || 'text';
             if (field.type === 'number') ['min', 'max', 'step'].forEach(function (bound) { if (field[bound] !== undefined) input[bound] = field[bound]; });
-            if (field.type === 'video') { input.dir = 'ltr'; input.placeholder = 'https://….mp4'; }
             if (optional && field.type === 'number') input.placeholder = T.inherit;
             if (resolved !== null && resolved !== undefined) input.value = resolved;
             // A colour input reports #000000 when empty, so an untouched empty colour would
@@ -1049,6 +1048,62 @@
         return wrapper;
     }
 
+    /** Film field: the film itself, small, with upload, library and clear beside the address it is stored as. */
+    function buildFilmField(field, key, value) {
+        var wrapper = document.createElement('div');
+        wrapper.className = 'tb-image tb-film';
+        var preview = document.createElement('div');
+        preview.className = 'tb-image__preview';
+
+        var address = document.createElement('input');
+        address.type = 'text';
+        address.className = 'tb-input';
+        address.dir = 'ltr';
+        address.dataset.key = key;
+        address.placeholder = 'https://….mp4';
+        address.value = value || field.default || '';
+        address.disabled = !editable;
+        address.addEventListener('input', function () { paint(); scheduleAutosave(); });
+
+        function paint() {
+            preview.replaceChildren();
+            if (address.value) {
+                var film = document.createElement('video');
+                film.muted = true;
+                film.preload = 'metadata';
+                film.tabIndex = -1;
+                film.setAttribute('aria-hidden', 'true');
+                film.src = address.value;
+                preview.append(film);
+            } else {
+                preview.innerHTML = '<i class="fi fi-rr-play-alt"></i>';
+            }
+            address.dispatchEvent(new CustomEvent('tb:picture', {bubbles: true}));
+        }
+
+        var actions = document.createElement('div');
+        actions.className = 'tb-image__actions';
+        [[T.upload, function () { window.studioMedia.upload(wearPicture.bind(null, address, paint), 'film'); }],
+         [T.library, function () { window.studioMedia.open(wearPicture.bind(null, address, paint), address.value, guideBeside(address), 'film'); }],
+         [T.clear, function () { address.value = ''; paint(); scheduleAutosave(); }]
+        ].forEach(function (definition) {
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = definition[0];
+            button.disabled = !editable;
+            button.addEventListener('click', definition[1]);
+            actions.append(button);
+        });
+
+        var side = document.createElement('div');
+        side.className = 'tb-image__side';
+        side.append(address, actions);
+        wrapper.append(preview, side);
+        paint();
+
+        return wrapper;
+    }
+
     /** The part of a picture that stays in view when a screen crops it: a dot over the picture itself, dragged or moved with the arrow keys, kept as "x,y" in hundredths. */
     function buildFocalField(field, key, value) {
         var wrapper = document.createElement('div');
@@ -1180,6 +1235,8 @@
 
             if (field.type === 'image') {
                 wrapper.append(buildImageField(field, key, settings[key]), guideFor(key, key));
+            } else if (field.type === 'video') {
+                wrapper.append(buildFilmField(field, key, settings[key]), guideFor(key, key));
             } else if (field.type === 'focal') {
                 wrapper.appendChild(buildFocalField(field, key, settings[key]));
             } else if (field.type === 'resource') {

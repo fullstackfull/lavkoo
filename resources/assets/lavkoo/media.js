@@ -1,4 +1,4 @@
-/* Theme Studio: the pictures of the theme. Choosing one hands its address to whoever asked; the words, the crop, the focal point and the place stay theirs. */
+/* Theme Studio: the pictures and the films of the theme. Choosing one hands its address to whoever asked; the words, the crop, the focal point and the place stay theirs. */
 (function () {
     "use strict";
     const app = document.querySelector(".tb-app");
@@ -15,8 +15,12 @@
     const body = find("ts-media-body");
     const side = find("ts-media-one");
     const files = find("tb-file");
-    const LARGEST = JSON.parse(find("ts-media-fits").querySelector(".media-guide").dataset.mediaSpec).largest_kb * 1024;
+    const films = find("ts-film-file");
+    const filmGuide = find("ts-films-fit").querySelector(".media-guide");
+    const weightOf = (guide) => JSON.parse(guide.dataset.mediaSpec).largest_kb * 1024;
+    const LARGEST = { picture: weightOf(find("ts-media-fits").querySelector(".media-guide")), film: Math.min(weightOf(filmGuide), data.filmServerKb * 1024) };
 
+    let kind = "picture";   // what the field that opened the manager takes: a picture or a film
     let chosen = null;
     let handTo = null;
     let shownInDraft = "";
@@ -34,7 +38,28 @@
     const judged = find("ts-media-judged");
     const anyPicture = shelfGuide;
 
+    /* The manager for films is the same one: another shelf, another guide and the words of a film. */
+    function become(other) {
+        kind = other;
+        const isFilm = kind === "film";
+        dialog.querySelectorAll("[data-film]").forEach((named) => { named.textContent = isFilm ? named.dataset.film : named.dataset.pictureTitle; });
+        const search = find("ts-media-search");
+        search.placeholder = search.ariaLabel = isFilm ? search.dataset.forFilms : search.dataset.forPictures;
+        find("ts-media-fits").hidden = shelves.hidden = isFilm;
+        find("ts-films-fit").hidden = !isFilm;
+        if (find("ts-media-read")) find("ts-media-read").hidden = isFilm;
+    }
+
     function fit(guide) {
+        if (kind === "film") {
+            const shown = (guide || filmGuide).cloneNode(true);
+            shown.querySelector(".media-guide__said").replaceChildren();
+            find("ts-films-fit").querySelector(".media-guide").replaceWith(shown);
+            fits = null;
+            judged.replaceChildren(...(guide ? [guide.cloneNode(true)] : []));
+            find("ts-crop-fits").hidden = true;
+            return;
+        }
         const shown = (guide || anyPicture).cloneNode(true);
         shown.querySelector(".media-guide__said").replaceChildren();
         shelfGuide.replaceWith(shown);   // the words and the look of the guides stand beside it, for the whole page
@@ -59,10 +84,13 @@
             cell.className = "tb-media-item";
             cell.dataset.id = item.id;
             cell.setAttribute("aria-pressed", "false");
-            const picture = document.createElement("img");
+            const picture = document.createElement(item.isFilm ? "video" : "img");
+            const named = item.label || `${item.type} ${item.size}`;
+            if (item.isFilm) {
+                Object.assign(picture, { muted: true, preload: "metadata", tabIndex: -1 });
+                cell.setAttribute("aria-label", named);
+            } else Object.assign(picture, { alt: named, loading: "lazy" });
             picture.src = item.url;
-            picture.alt = item.label || `${item.type} ${item.size}`;
-            picture.loading = "lazy";
             cell.append(picture);
             grid.append(cell);
         });
@@ -73,14 +101,14 @@
         page = isMore ? page + 1 : 1;
         const mine = ++asked;
         const sought = find("ts-media-search").value.trim();
-        return fetch(data.urls.library + "?" + new URLSearchParams({ version_id: version, search: sought, page, shelf }), { headers: { "X-Requested-With": "XMLHttpRequest" } })
+        return fetch(data.urls.library + "?" + new URLSearchParams({ version_id: version, search: sought, page, shelf: kind === "film" ? "films" : shelf }), { headers: { "X-Requested-With": "XMLHttpRequest" } })
             .then((answer) => answer.json())
             .then((answer) => {
                 if (mine !== asked) return;
                 draw(answer.items || [], isMore);
                 lookFor();
                 find("ts-media-more").hidden = !answer.more;
-                say(known.size ? "" : (sought ? words.no_picture_matches_your_search : words.no_images_uploaded_yet));
+                say(known.size ? "" : words[kind === "film" ? (sought ? "no_film_matches_your_search" : "no_films_uploaded_yet") : (sought ? "no_picture_matches_your_search" : "no_images_uploaded_yet")]);
             }, () => say(words.could_not_save_try_again));
     }
 
@@ -90,8 +118,16 @@
         side.hidden = !item;
         body.classList.toggle("has-one", !!item);
         grid.querySelectorAll(".tb-media-item").forEach((cell) => cell.setAttribute("aria-pressed", String(!!item && cell.dataset.id === String(item.id))));
-        if (!item) return;
-        find("ts-media-picture").src = item.url;
+        const film = find("ts-media-film");
+        film.pause();
+        if (!item) { film.removeAttribute("src"); return; }
+        find("ts-media-picture").hidden = !!item.isFilm;
+        film.hidden = !item.isFilm;
+        if (item.isFilm) film.src = item.url;
+        else {
+            film.removeAttribute("src");
+            find("ts-media-picture").src = item.url;
+        }
         find("ts-media-picture").alt = item.label || "";
         find("ts-media-facts").textContent = [item.type, item.width ? `${item.width} × ${item.height}` : "", item.size].filter(Boolean).join(" · ");
         find("ts-media-use").hidden = !handTo;
@@ -102,7 +138,7 @@
             find("ts-media-own").hidden = find("ts-media-remove").hidden = !!item.isReady;
         }
         ["ts-media-original", "ts-media-cropped"].forEach((id) => { if (find(id)) find(id).hidden = !item.original; });
-        if (fits) window.mediaGuide?.address(judged.firstElementChild, item.url);
+        if (fits || (kind === "film" && judged.firstElementChild)) window.mediaGuide?.address(judged.firstElementChild, item.url);
         if (find("ts-media-exchange")) find("ts-media-exchange").hidden = !shownNow() || shownNow().id === item.id;
     }
 
@@ -138,12 +174,13 @@
 
     /* ---- uploading -------------------------------------------------------------------------------------------------------------------------------- */
     function send(file) {
-        if (file.size > LARGEST) return Promise.reject(new Error(words.file_is_over_the_limit.replace(":weight", inMegabytes(file.size)).replace(":largest", inMegabytes(LARGEST))));
+        const largest = LARGEST[kind];
+        if (file.size > largest) return Promise.reject(new Error(words.file_is_over_the_limit.replace(":weight", inMegabytes(file.size)).replace(":largest", inMegabytes(largest))));
         const form = new FormData();
-        form.append("image", file);
+        form.append(kind === "film" ? "film" : "image", file);
         form.append("version_id", version);
         return fetch(data.urls.upload, { method: "POST", headers: { "X-Requested-With": "XMLHttpRequest", "X-CSRF-TOKEN": document.querySelector('meta[name="_token"], meta[name="csrf-token"]')?.content || "" }, body: form })
-            .then((answer) => answer.json().catch(() => ({})), () => ({}))
+            .then((answer) => answer.json().catch(() => ({ message: answer.status === 413 ? words.the_server_takes_smaller_files_than_this_film : "" })), () => ({}))
             .then((answer) => {
                 if (answer.status !== "success" || !answer.url) throw new Error(answer.message || words.could_not_save_try_again);
                 return answer;
@@ -171,8 +208,14 @@
 
     let whenUploaded = null;
     if (files) {
-        files.addEventListener("change", () => { const list = [...files.files]; const whom = whenUploaded; whenUploaded = null; if (list.length) sendAll(list, whom); });
-        find("ts-media-add").addEventListener("click", () => { whenUploaded = null; files.value = ""; files.multiple = true; files.click(); });
+        [files, films].forEach((input) => input.addEventListener("change", () => { const list = [...input.files]; const whom = whenUploaded; whenUploaded = null; if (list.length) sendAll(list, whom); }));
+        find("ts-media-add").addEventListener("click", () => {
+            whenUploaded = null;
+            const input = kind === "film" ? films : files;
+            input.value = "";
+            files.multiple = true;
+            input.click();
+        });
         ["dragover", "dragleave", "drop"].forEach((name) => body.addEventListener(name, (event) => {
             event.preventDefault();
             body.classList.toggle("is-over", name === "dragover");
@@ -191,13 +234,13 @@
         });
         find("ts-media-remove").addEventListener("click", () => {
             const item = chosen;
-            if (!confirm(words.delete_this_image_from_the_library)) return;
+            if (!confirm(words[kind === "film" ? "delete_this_film_from_the_library" : "delete_this_image_from_the_library"])) return;
             ask(data.urls.remove, { id: item.id }).then((result) => { if (result.ok) { choose(null); load(false); } });
         });
         find("ts-media-exchange").addEventListener("click", () => {
             const old = shownNow();
             const item = chosen;
-            if (!confirm(words.show_this_picture_where_the_draft_shows_the_other)) return;
+            if (!confirm(words[kind === "film" ? "show_this_film_where_the_draft_shows_the_other" : "show_this_picture_where_the_draft_shows_the_other"])) return;
             ask(data.urls.exchange, { version_id: version, id: old.id, with: item.id }).then((result) => {
                 if (!result.ok) return;
                 say(result.body.changed ? `${words.shown_in_its_place_in} ${result.body.changed}` : words.the_draft_does_not_show_that_picture);
@@ -314,8 +357,9 @@
     });
 
     window.studioMedia = {
-        open(whom, showing, guide) {
+        open(whom, showing, guide, asked) {
             handTo = whom;
+            become(asked || "picture");
             fit(guide || null);
             shownInDraft = showing || "";
             find("ts-media-search").value = "";
@@ -324,11 +368,13 @@
             shown = null;
             turnTo(shownInDraft.includes("/lavkoo/beauty/") ? "ready" : "").then(() => { if (shown) choose(shown); });
         },
-        upload(whom) {
+        upload(whom, asked) {
             whenUploaded = whom;
-            files.value = "";
-            files.multiple = false;
-            files.click();
+            become(asked || "picture");
+            const input = kind === "film" ? films : files;
+            input.value = "";
+            input.multiple = false;
+            input.click();
         },
     };
 })();

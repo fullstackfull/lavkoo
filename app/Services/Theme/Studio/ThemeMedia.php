@@ -27,9 +27,10 @@ final class ThemeMedia
     }
 
     /** @return array{items: array<int, array<string, mixed>>, more: bool} */
-    public function library(Theme $theme, string $search = '', int $page = 1): array
+    public function library(Theme $theme, string $search = '', int $page = 1, string $kind = ThemeAssetService::PICTURE): array
     {
         $assets = ThemeAsset::query()->where('theme_id', $theme->id)
+            ->when($kind === ThemeAssetService::FILM, static fn (Builder $query) => $query->where('mime_type', 'like', 'video/%'), static fn (Builder $query) => $query->where(static fn (Builder $picture) => $picture->whereNull('mime_type')->orWhere('mime_type', 'not like', 'video/%')))
             ->when($search !== '', static fn (Builder $query) => $query->where('label', 'like', '%' . addcslashes($search, '%_\\') . '%'))
             ->with($this->files->remembersOriginals() ? ['original'] : [])->latest('id')->forPage(max(1, $page), self::PER_PAGE + 1)->get();
 
@@ -39,14 +40,14 @@ final class ThemeMedia
         ];
     }
 
-    /** @return array{id: int, url: ?string, label: ?string, size: string, type: string, width: ?int, height: ?int, canCrop: bool, original?: array{id: int, url: ?string, label: ?string}} */
+    /** @return array{id: int, url: ?string, label: ?string, size: string, type: string, width: ?int, height: ?int, canCrop: bool, isFilm: bool, original?: array{id: int, url: ?string, label: ?string}} */
     public function described(ThemeAsset $asset): array
     {
         $size = PictureSizes::of('/' . $asset->path);
 
         return [
             'id' => $asset->id, 'url' => $asset->url, 'label' => $asset->label, 'size' => $asset->size_for_humans, 'type' => Str::upper(pathinfo($asset->path, PATHINFO_EXTENSION)),
-            'width' => $size['width'] ?? null, 'height' => $size['height'] ?? null, 'canCrop' => $size !== null,
+            'width' => $size['width'] ?? null, 'height' => $size['height'] ?? null, 'canCrop' => $size !== null, 'isFilm' => $asset->isFilm(),
         ] + ($asset->original === null ? [] : ['original' => ['id' => $asset->original->id, 'url' => $asset->original->url, 'label' => $asset->original->label]]);
     }
 
@@ -91,7 +92,7 @@ final class ThemeMedia
     public function reasonToKeep(ThemeAsset $asset): ?string
     {
         return match (true) {
-            $this->placesOf($asset) > 0 => 'this_picture_is_still_shown_somewhere_so_it_was_kept',
+            $this->placesOf($asset) > 0 => $asset->isFilm() ? 'this_film_is_still_shown_somewhere_so_it_was_kept' : 'this_picture_is_still_shown_somewhere_so_it_was_kept',
             $this->files->remembersOriginals() && ThemeAsset::query()->where('cropped_from_id', $asset->id)->exists() => 'the_original_of_a_cropped_picture_is_kept',
             default => null,
         };

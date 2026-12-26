@@ -43,6 +43,7 @@ final class ThemeStudioWords
     private const MEDIA = [
         'Uploading', 'could_not_save_try_again', 'crop_this_picture', 'delete_this_image_from_the_library', 'no_images_uploaded_yet', 'no_picture_matches_your_search',
         'part_of_the_picture', 'picture_cropped_the_first_one_is_still_here', 'picture_is_small', 'saved', 'shown_in_its_place_in', 'show_this_picture_where_the_draft_shows_the_other',
+        'delete_this_film_from_the_library', 'no_film_matches_your_search', 'no_films_uploaded_yet', 'show_this_film_where_the_draft_shows_the_other', 'the_server_takes_smaller_files_than_this_film',
         'the_draft_does_not_show_that_picture', 'file_is_over_the_limit', 'uploaded',
     ];
 

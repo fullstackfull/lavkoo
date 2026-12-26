@@ -37,6 +37,12 @@ Editing never changes the file that was uploaded. A crop is saved as a new pictu
 
 Remembering the original needs the column `cropped_from_id` of migration `2027_03_24_100000`. Until it has run, cropping works as before and the button to go back is not offered.
 
+## Films
+
+A film field (the film banner, a story) uploads, picks from the library and takes a typed address, like a picture. `theme_film` and `story_film` state its size, weight, formats and the length in `seconds`. `ThemeAssetService::uploadFilm()` reads the bytes: only MP4 and WebM pass, whatever the file is called, and the name and the extension are ours. Films stand on a shelf of their own, and one that a draft, a published or a kept version shows is not deleted.
+
+The limit written beside the field is the lower of the specification and of PHP's own `upload_max_filesize`. Where PHP allows less than the specification, the manager says so with both figures, so the owner knows what to ask the hosting company for. A film heavier than `post_max_size` is refused before it is sent.
+
 ## The apps
 
 `GET api/v1/media-specifications` answers the purposes the two apps upload, without signing in, kept for an hour by any cache. It holds only purposes whose API door has the rule that is stated. Support tickets and the tax certificate are left out: the website and the API have different limits for them.
