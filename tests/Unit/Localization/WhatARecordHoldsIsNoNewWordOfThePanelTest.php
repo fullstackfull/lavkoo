@@ -41,9 +41,9 @@ class WhatARecordHoldsIsNoNewWordOfThePanelTest extends TestCase
 
     public function test_the_screens_that_show_what_a_record_holds_do_not_ask_for_a_word(): void
     {
-        foreach (['admin-views/customer/wallet/report', 'file-exports/customer-transactions', 'layouts/vendor/partials/v2/_header'] as $view) {
+        foreach (['admin-views/customer/wallet/report', 'file-exports/customer-transactions', 'layouts/vendor/partials/v2/_header', 'admin-views/theme/index', 'admin-views/theme/builder'] as $view) {
             $this->assertDoesNotMatchRegularExpression(
-                "/\btranslate\((str_replace\('_',\s*' ',\s*)?\\$\w+(\['reference'\]|->reference|->title)/",
+                "/\btranslate\((str_replace\('_',\s*' ',\s*)?\\$\w+(\['(?:reference|page)'\]|->reference|->title)/",
                 (string) file_get_contents(resource_path("views/$view.blade.php")),
                 $view,
             );

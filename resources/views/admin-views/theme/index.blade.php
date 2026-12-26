@@ -115,7 +115,7 @@
                                                         @foreach($findings['blocking'] as $finding)
                                                             <li>
                                                                 <strong>{{ translate($finding['label']) }}</strong>
-                                                                @if($finding['page'] !== 'home')<span class="text-muted">({{ translate($finding['page']) }})</span>@endif
+                                                                @if($finding['page'] !== 'home')<span class="text-muted">({{ translateIfKnown($finding['page']) }})</span>@endif
                                                                 — {{ translate($finding['reason_key']) }}. {{ translate($finding['fix_key']) }}.
                                                             </li>
                                                         @endforeach
