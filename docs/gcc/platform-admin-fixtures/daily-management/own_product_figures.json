@@ -1,0 +1,34 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "id": 700,
+            "name": "Rose serum",
+            "market": "KW",
+            "state": "hidden",
+            "currency": "KWD",
+            "decimals": 3,
+            "price": "5.000",
+            "discount": "0.000",
+            "discount_type": "flat",
+            "stock": 20,
+            "held": 4,
+            "variants": [],
+            "price_is_not_set_here": null,
+            "stock_is_not_set_here": null,
+            "reasons": [
+                "count_correction",
+                "damage",
+                "loss",
+                "theft",
+                "found",
+                "expiry",
+                "other"
+            ]
+        },
+        "meta": {
+            "market": "KW",
+            "generated_at": "2026-11-17T06:00:00Z"
+        }
+    }
+}

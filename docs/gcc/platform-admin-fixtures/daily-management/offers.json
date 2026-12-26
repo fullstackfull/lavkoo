@@ -1,0 +1,65 @@
+{
+    "status": 200,
+    "body": {
+        "data": [
+            {
+                "id": 90,
+                "title": "Offer 90",
+                "kind": "flash_deal",
+                "state": "draft",
+                "words": {
+                    "en": "Offer 90"
+                },
+                "start_date": "2026-11-17",
+                "end_date": "2026-11-24",
+                "picture": null,
+                "products_count": 1,
+                "may_change": true,
+                "stamp": "the-stamp-it-has-now"
+            }
+        ],
+        "meta": {
+            "market": "KW",
+            "generated_at": "2026-11-17T06:00:00Z",
+            "page": 1,
+            "per_page": 25,
+            "total": 1,
+            "has_more": false,
+            "kinds": [
+                "flash_deal",
+                "feature_deal"
+            ],
+            "locales": [
+                "en"
+            ],
+            "guide": {
+                "key": "deal_banner",
+                "for": "picture_of_a_deal_on_the_home_page_and_in_the_app",
+                "kind": "picture",
+                "width": 1500,
+                "height": 300,
+                "ratio": "5:1",
+                "least_width": 1000,
+                "least_height": 200,
+                "largest_kb": 2048,
+                "aim_kb": 250,
+                "formats": [
+                    "jpg",
+                    "jpeg",
+                    "png",
+                    "gif"
+                ],
+                "preferred": "jpg",
+                "fit": "cover",
+                "transparent": "no",
+                "free_shape": false,
+                "safe": [
+                    76,
+                    80
+                ],
+                "phone": null,
+                "app": null
+            }
+        }
+    }
+}

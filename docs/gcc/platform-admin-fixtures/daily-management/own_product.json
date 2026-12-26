@@ -49,7 +49,22 @@
                 "phone": null,
                 "app": null
             },
-            "has_price": true
+            "has_price": true,
+            "details": {
+                "code": "ROSE700",
+                "category_id": 5,
+                "unit": "pc",
+                "minimum_order_qty": 1
+            },
+            "units": [
+                "kg",
+                "pc",
+                "gms",
+                "ltrs",
+                "pair",
+                "oz",
+                "lb"
+            ]
         },
         "meta": {
             "market": "KW",
