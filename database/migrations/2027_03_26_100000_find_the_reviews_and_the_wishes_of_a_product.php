@@ -9,26 +9,28 @@ use Illuminate\Support\Facades\Schema;
  * and four thousand reviews read all of them for each card. An installation whose table has such an index already, under any name, is left as it is.
  */
 return new class extends Migration {
-    private const INDEXES = [
-        'reviews' => ['reviews_of_a_product_index', ['product_id', 'status']],
-        'wishlists' => ['wishlists_of_a_product_index', ['product_id']],
-    ];
+    private const OF_REVIEWS = 'reviews_of_a_product_index';
+    private const OF_WISHES = 'wishlists_of_a_product_index';
 
     public function up(): void
     {
-        foreach (self::INDEXES as $name => [$index, $columns]) {
-            if (Schema::hasColumns($name, $columns) && !$this->isFoundByItsProduct($name)) {
-                Schema::table($name, fn (Blueprint $table) => $table->index($columns, $index));
-            }
+        if (Schema::hasColumns('reviews', ['product_id', 'status']) && !$this->isFoundByItsProduct('reviews')) {
+            Schema::table('reviews', fn (Blueprint $table) => $table->index(['product_id', 'status'], self::OF_REVIEWS));
+        }
+
+        if (Schema::hasColumn('wishlists', 'product_id') && !$this->isFoundByItsProduct('wishlists')) {
+            Schema::table('wishlists', fn (Blueprint $table) => $table->index(['product_id'], self::OF_WISHES));
         }
     }
 
     public function down(): void
     {
-        foreach (self::INDEXES as $name => [$index]) {
-            if (Schema::hasIndex($name, $index)) {
-                Schema::table($name, fn (Blueprint $table) => $table->dropIndex($index));
-            }
+        if (Schema::hasIndex('reviews', self::OF_REVIEWS)) {
+            Schema::table('reviews', fn (Blueprint $table) => $table->dropIndex(self::OF_REVIEWS));
+        }
+
+        if (Schema::hasIndex('wishlists', self::OF_WISHES)) {
+            Schema::table('wishlists', fn (Blueprint $table) => $table->dropIndex(self::OF_WISHES));
         }
     }
 

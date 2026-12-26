@@ -44,6 +44,18 @@ class TheProductsOfAMarketAreFoundByItTest extends TestCase
         $this->assertFalse(Schema::hasIndex('products', 'products_of_a_market_index'));
     }
 
+    public function test_the_index_that_keeps_a_code_unique_does_not_stand_in_for_it(): void
+    {
+        Schema::table('products', static function (Blueprint $table): void {
+            $table->string('code', 50)->nullable();
+            $table->unique(['storefront_country', 'code'], 'one_code_in_a_market');
+        });
+
+        $this->migration()->up();
+
+        $this->assertTrue(Schema::hasIndex('products', 'products_of_a_market_index'));
+    }
+
     public function test_an_installation_whose_products_name_no_market_is_passed_over(): void
     {
         Schema::table('products', static fn (Blueprint $table) => $table->dropColumn('storefront_country'));

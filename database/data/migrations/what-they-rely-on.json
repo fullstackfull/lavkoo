@@ -2140,10 +2140,13 @@
         "creates": [],
         "adds": [],
         "relies_on": {
-            "product_id": [],
-            "reviews_of_a_product_index": [],
-            "status": [],
-            "wishlists_of_a_product_index": []
+            "reviews": [
+                "product_id",
+                "status"
+            ],
+            "wishlists": [
+                "product_id"
+            ]
         },
         "changes_structure": true,
         "may_add_nothing": null
@@ -2182,9 +2185,15 @@
         "creates": [],
         "adds": [],
         "relies_on": {
-            "deliveryman_wallets": [],
-            "order_transactions": [],
-            "seller_wallets": []
+            "deliveryman_wallets": [
+                "delivery_man_id"
+            ],
+            "order_transactions": [
+                "order_id"
+            ],
+            "seller_wallets": [
+                "seller_id"
+            ]
         },
         "changes_structure": true,
         "may_add_nothing": null

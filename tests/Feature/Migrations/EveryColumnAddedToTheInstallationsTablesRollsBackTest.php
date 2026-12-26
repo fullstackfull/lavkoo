@@ -90,7 +90,7 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
         '2027_02_21_113800_add_the_adding_shop_to_users_table'
             => 'Feature/Migrations/TheTwoCustomerColumnsAreAddedOnceAndKeptWhileTheyHoldSomethingTest.php',
         '2027_03_01_100000_add_invoice_series_unique_key_to_legal_entities_table' => 'Feature/Storefront/OneInvoiceSeriesPerCompanyTest.php',
-        '2027_03_25_100000_say_who_pays_for_a_discount' => 'Feature/DiscountShares/WhoPaysForACouponTest.php',
+        '2027_03_28_100000_find_the_products_of_a_market' => 'Feature/Performance/TheProductsOfAMarketAreFoundByItTest.php',
     ];
 
     /** @var array<string, string> migration => why its down() gives nothing back */
