@@ -29,6 +29,9 @@ final class AStockTypedByHandIsWrittenDownTest extends PosTillTestCase
 
         $this->buildInventoryTables();
         DB::table('inventory_locations')->updateOrInsert(['id' => 1], ['code' => 'OWN', 'name' => 'Shelf', 'type' => InventoryLocation::TYPE_OWN, 'source_of_truth' => InventoryLocation::TRUTH_PLATFORM, 'is_active' => 1]);
+        if (!Schema::hasColumn('sellers', 'free_delivery_over_amount')) {
+            Schema::table('sellers', static fn (Blueprint $table) => $table->double('free_delivery_over_amount')->default(0));
+        }
         (require database_path('migrations/2025_06_26_233404_add_stock_limit_to_sellers_table.php'))->up();
         (require database_path('migrations/2024_10_01_131352_create_restock_products_table.php'))->up();
     }

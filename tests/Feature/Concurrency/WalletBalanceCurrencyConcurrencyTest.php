@@ -103,7 +103,7 @@ class WalletBalanceCurrencyConcurrencyTest extends TestCase
         $this->assertTrue(
             $refusal[0] === 500 || in_array($refusal, [
                 [403, 'inefficient balance in your wallet to pay for this order'],
-                [403, 'The following items in your cart are currently out of stock'],
+                [403, 'These items in your cart are out of stock'],
                 [403, 'Cart is empty'],
                 [403, 'Your cart has changed. Please check it and try again.'],
             ], true),

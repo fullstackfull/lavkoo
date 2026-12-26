@@ -161,16 +161,29 @@ class OneAccountSignsInOnBothSurfacesTest extends CustomerAuthTestCase
      *
      * `loginSubmit()` read that row with `?? []` and handed the array to `json_decode()`, which on PHP 8 is an uncaught TypeError -- so an
      * installation where the admin has never saved the login settings refused nobody and signed nobody in, it broke. The else branch below
-     * it already says what should happen when neither login option is on: redirect, sign nobody in. That is now what happens.
+     * it already says what should happen when neither login option is on: redirect, sign nobody in. Until somebody chooses, a shop is entered with
+     * a password (`LoginSetup::WAYS_UNTIL_SOMEBODY_CHOOSES`), so the right one signs in and a wrong one still signs nobody in.
      */
     public function test_a_sign_in_attempt_with_no_login_options_saved_answers_rather_than_breaking(): void
     {
         DB::table('login_setups')->delete();
         cache()->flush();
 
+        $this->signInOnTheWebsite(self::EMAIL, password: 'not-the-password');
+        $this->assertFalse(auth('customer')->check(), 'a shop that never chose its login options let a wrong password through');
+
+        $this->signInOnTheWebsite(self::EMAIL)->assertRedirect();
+        $this->assertSame($this->customer->id, auth('customer')->id());
+    }
+
+    public function test_a_shop_that_turned_every_login_option_off_signs_nobody_in(): void
+    {
+        DB::table('login_setups')->where('key', 'login_options')->update(['value' => json_encode(['manual_login' => 0, 'otp_login' => 0, 'social_login' => 0])]);
+        cache()->flush();
+
         $this->signInOnTheWebsite(self::EMAIL)->assertRedirect();
 
-        $this->assertFalse(auth('customer')->check(), 'with no login option configured, neither branch may sign anyone in');
+        $this->assertFalse(auth('customer')->check(), 'with every login option off, neither branch may sign anyone in');
     }
 
     // ---- the structural half: why they can agree ---------------------------------------------------------------------

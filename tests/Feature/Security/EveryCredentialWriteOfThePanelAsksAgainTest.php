@@ -133,6 +133,7 @@ class EveryCredentialWriteOfThePanelAsksAgainTest extends TestCase
         'POST admin/sales-channels/orders/{mapping}/dispatch' => 'uses the stored key to send a parcel',
         'POST admin/system-setup/login-settings/customer-config-validation' => 'answers whether a key is stored, and stores nothing',
         'POST admin/third-party/delivery-syria/verify-sync' => 'uses the stored key to read the rates',
+        'POST admin/third-party/mail/send' => 'uses the stored account to send one message',
         'POST admin/third-party/send-test-sms' => 'uses the stored key to send one message',
         'POST admin/third-party/storage-connection-settings/update-storage-type' => 'chooses which storage is used, after trying the key that is stored',
         'POST admin/vendors/withdraw-status/{id}' => 'reads the token of a device to send it a message',
