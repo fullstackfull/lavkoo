@@ -355,7 +355,7 @@ class AppServiceProvider extends ServiceProvider
                             'header_banner' => $this->cacheBannerTable(bannerType: 'Header Banner'),
                             'payments_list' => $paymentsGatewaysList, // Fashion_theme
                             'ref_earning_status' => getWebConfig('ref_earning_status'),
-                            'customer_login_options' => json_decode($customerLoginOptions, true),
+                            'customer_login_options' => json_decode($customerLoginOptions, true) ?? LoginSetup::WAYS_UNTIL_SOMEBODY_CHOOSES,
                             'customer_social_login_options' => $customerSocialLoginOptions,
                             'customer_phone_verification' => getLoginConfig(key: 'phone_verification'),
                             'customer_email_verification' => getLoginConfig(key: 'email_verification'),

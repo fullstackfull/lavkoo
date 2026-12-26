@@ -251,7 +251,8 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
         $this->soldLine(3, variant: 'Red', variations: [['type' => 'Red', 'price' => 10, 'sku' => 'R', 'qty' => 20]]);
 
         $this->changeStatusThroughThePanel('canceled');
-        $this->assertSame(['current_stock' => 53, 'variant_qty' => 23, 'movements' => []], $this->reading('Red'));
+        $cancelled = [StockMovement::TYPE_RETURN, 3, 53, 'canceled'];
+        $this->assertSame(['current_stock' => 53, 'variant_qty' => 23, 'movements' => [$cancelled]], $this->reading('Red'));
 
         // Out of band, in the product form, the shelf is emptied while the order sits cancelled.
         DB::table('products')->where('id', self::PRODUCT)->update([
@@ -261,10 +262,52 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
         $this->changeStatusThroughThePanel('processing');
 
         $this->assertSame(
-            ['current_stock' => 0, 'variant_qty' => 0, 'movements' => []],
+            ['current_stock' => 0, 'variant_qty' => 0, 'movements' => [$cancelled, [StockMovement::TYPE_RETURN, -1, 0, 'processing (3 asked for)']]],
             $this->reading('Red'),
             'one unit on the shelf cannot pay for three: both figures stop at zero, neither goes negative',
         );
+    }
+
+    /** @return array<string, array{string}> the two writers of a status: the panels' and the one the apps reach */
+    public static function writersOfAStatus(): array
+    {
+        return ['the panel' => ['changeStatusThroughThePanel'], 'the apps' => ['changeStatusThroughAnApp']];
+    }
+
+    /** The history of a product adds up over a cancellation: what each row leaves is what the row before it left plus its own change. */
+    #[DataProvider('writersOfAStatus')]
+    public function test_a_cancelled_order_writes_what_it_put_back_and_whose_order_it_was(string $change): void
+    {
+        $this->soldLine(3);
+        DB::table('products')->where('id', self::PRODUCT)->update(['added_by' => 'seller', 'user_id' => 7]);
+
+        foreach (['canceled', 'canceled', 'processing'] as $status) {
+            $this->{$change}($status);
+        }
+
+        $this->assertSame(
+            [[StockMovement::TYPE_RETURN, 3, 53, 'canceled'], [StockMovement::TYPE_RETURN, -3, 50, 'processing']],
+            $this->reading()['movements'],
+            'a status set twice moves nothing the second time and writes nothing',
+        );
+        $this->assertSame([['order', self::ORDER, 7]], StockMovement::all()
+            ->map(static fn (StockMovement $movement): array => [$movement->reference_type, $movement->reference_id, $movement->seller_id])->unique()->values()->all());
+    }
+
+    #[DataProvider('writersOfAStatus')]
+    public function test_a_file_that_was_sold_writes_no_movement_when_its_order_is_cancelled(string $change): void
+    {
+        $this->soldLine(1);
+        DB::table('products')->where('id', self::PRODUCT)->update(['product_type' => 'digital']);
+
+        $this->{$change}('canceled');
+
+        $this->assertSame([], $this->reading()['movements'], 'its sale wrote none');
+    }
+
+    private function changeStatusThroughAnApp(string $status): void
+    {
+        OrderManager::getStockUpdateOnOrderStatusChange(Order::findOrFail(self::ORDER), $status);
     }
 
     // ---- (b) a partial return, then the order marked returned ------------------------------------------------------------
@@ -286,7 +329,7 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
         $this->assertSame([
             'current_stock' => 53,
             'variant_qty' => null,
-            'movements' => [[StockMovement::TYPE_RETURN, 1, 51, null]],
+            'movements' => [[StockMovement::TYPE_RETURN, 1, 51, null], [StockMovement::TYPE_RETURN, 2, 53, 'returned']],
         ], $this->reading(), 'three units left the shelf and three came back: 1 by the receipt and the remaining 2 by the status writer');
         $this->assertSame(0, (int) DB::table('order_details')->where('id', $lineId)->value('is_stock_decreased'));
     }
@@ -300,7 +343,7 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
         $this->receiveThroughThePanel($rma = $this->authorizedReturn(1, $lineId));
 
         $this->assertSame(53, $this->reading()['current_stock'], 'the status writer put the whole line back: a part of it cannot come back again');
-        $this->assertSame([], $this->reading()['movements']);
+        $this->assertSame([[StockMovement::TYPE_RETURN, 3, 53, 'returned']], $this->reading()['movements'], 'the receipt that put nothing back writes nothing');
         $this->assertSame(ReturnShipment::STATUS_RECEIVED, $rma->fresh()->status);
     }
 
@@ -373,8 +416,8 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
         // where it is, so the shelf stops at 50 and the re-open that follows finds the claim already taken and
         // moves nothing.
         //
-        // Fixing the limitation itself needs the current cycle recorded, which is the movement log the status
-        // writer does not yet write (see the PR body).
+        // Fixing the limitation itself needs the budget to read the current cycle, which the movement log records
+        // since the status writer writes to it.
         $lineId = $this->soldLine(3);
         $this->receiveThroughThePanel($this->authorizedReturn(3, $lineId));
         $this->assertSame(53, $this->reading()['current_stock']);
@@ -429,10 +472,12 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
 
         $this->assertSame([50, 1], $this->shelfAndClaim($lineId), 'nothing goes back, and the claim stays with the line');
         $this->assertSame(ReturnShipment::STATUS_RECEIVED, $second->fresh()->status, 'a receipt that restocked nothing is received, not restocked');
-        $this->assertSame([[StockMovement::TYPE_RETURN, 3, 53, null]], $this->reading()['movements'], 'and writes no movement row for a non-event');
+        $moved = [[StockMovement::TYPE_RETURN, 3, 53, null], [StockMovement::TYPE_RETURN, -3, 50, 'processing']];
+        $this->assertSame($moved, $this->reading()['movements'], 'and writes no movement row for a non-event');
 
         $this->changeStatusThroughThePanel('returned');
         $this->assertSame([50, 1], $this->shelfAndClaim($lineId));
+        $this->assertSame($moved, $this->reading()['movements'], 'nor does the status that puts nothing back');
     }
 
     public function test_a_receipt_against_a_line_of_no_units_takes_neither_stock_nor_the_claim(): void
@@ -463,7 +508,7 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
 
         $this->assertSame([50, 1], $this->shelfAndClaim($lineId));
         $this->assertSame(ReturnShipment::STATUS_RECEIVED, $third->fresh()->status);
-        $this->assertCount(2, $this->reading()['movements'], 'the two receipts that put units back, and no third row');
+        $this->assertSame([1, 2, -3], array_column($this->reading()['movements'], 1), 'the two receipts that put units back and the order opened again, and no row for the third receipt');
     }
 
     // ---- the route a person creates a return on --------------------------------------------------------------------------
@@ -514,7 +559,7 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
         $this->changeStatusThroughThePanel('returned');
 
         $this->assertSame([53, 0], $this->shelfAndClaim($lineId), 'three units left the shelf: one back by the receipt, two by the status writer');
-        $this->assertSame([[StockMovement::TYPE_RETURN, 1, 51, null]], $this->reading()['movements']);
+        $this->assertSame([[StockMovement::TYPE_RETURN, 1, 51, null], [StockMovement::TYPE_RETURN, 2, 53, 'returned']], $this->reading()['movements']);
     }
 
     public function test_a_return_above_the_lines_quantity_is_a_shape_the_panel_can_create_and_it_is_clamped(): void
@@ -1130,7 +1175,7 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
         $writer->addAndUpdateProductsInOrderDetails(Order::with('details')->findOrFail(self::ORDER), $this->editedLine(1, null, 71), ['applied_tax_cart_list' => []]);
 
         $this->assertSame(
-            ['current_stock' => 53, 'variant_qty' => 23, 'movements' => []],
+            ['current_stock' => 53, 'variant_qty' => 23, 'movements' => [[StockMovement::TYPE_RETURN, 3, 53, 'returned']]],
             $this->reading('Red'),
             'the three units are on the shelf already: dropping the line must not put them there twice',
         );

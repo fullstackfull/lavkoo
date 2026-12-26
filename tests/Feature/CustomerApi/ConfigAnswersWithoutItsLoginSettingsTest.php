@@ -92,4 +92,16 @@ class ConfigAnswersWithoutItsLoginSettingsTest extends ApiAddressTestCase
             ->getJson('/api/v1/config')
             ->assertOk();
     }
+
+    /** A shop whose owner never opened the screen of the sign-in choices is entered with a password, as one the installer set up is. */
+    public function test_a_customer_signs_in_with_a_password_until_somebody_chooses_otherwise(): void
+    {
+        DB::table('login_setups')->where('key', 'login_options')->delete();
+        Cache::flush();
+
+        $this->withHeader('X-Storefront', CustomerV1Shapes::MARKET)
+            ->getJson('/api/v1/config')
+            ->assertOk()
+            ->assertJsonPath('customer_login.login_option', ['manual_login' => 1, 'otp_login' => 0, 'social_login' => 0]);
+    }
 }

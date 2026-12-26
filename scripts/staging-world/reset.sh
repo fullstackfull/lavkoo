@@ -3,6 +3,7 @@
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 kept="$SNAPSHOT/${1:-clean}.world"; began=$SECONDS
 [ -s "$kept/database.sql.zst" ] || stop "there is no snapshot '${1:-clean}'."
+mkdir -p "$HOME_OF_WORLD"/{run,outside,storage/app}
 "$HERE/down.sh" workers
 halt fpm
 mariadb -e "DROP DATABASE IF EXISTS \`$DATABASE\`; CREATE DATABASE \`$DATABASE\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"

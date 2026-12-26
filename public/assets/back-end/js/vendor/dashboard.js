@@ -1,7 +1,6 @@
 "use strict";
 let isMonthCheckedForEarningStatistic = false;
 let countLabel = 0;
-let currencySymbol = $('#get-currency-symbol').data('currency-symbol')
 
 $(document).ready(function () {
     let method_id = $('#withdraw_method').val();
@@ -97,27 +96,21 @@ setMonthResponsiveDataForEarningStatistic();
 let windowSize = getWindowSize();
 
 function earningStatisticsApexChart(){
-    let earnStatisticsData = $('#earn-statistics-data');
-    const vendorEarn = earnStatisticsData.data('vendor-earn');
-    const commissionEarn = earnStatisticsData.data('commission-earn');
-    let label = earnStatisticsData.data('label');
-    if (windowSize.width < 767){
-        label =  getLabelData(label,countLabel,isMonthCheckedForEarningStatistic)
-    }
-    lavkooPanels.lineChart(document.getElementById("earning-apex-line-chart"), {
-        series: [
-            {
-                name: earnStatisticsData.data('vendor-text'),
-                data: Object.values(vendorEarn)
-            },
-            {
-                name: earnStatisticsData.data('commission-text'),
-                data: Object.values(commissionEarn)
-            }
-        ],
-        labels: Object.values(label),
-        written: (value) => currencySymbol + lavkooPanels.amount(value),
-    }).render();
+    document.querySelectorAll('.earn-statistics-data').forEach((figures) => {
+        const { vendorText, commissionText, vendorEarn, commissionEarn, sign, decimals } = figures.dataset;
+        let label = JSON.parse(figures.dataset.label);
+        if (windowSize.width < 767){
+            label =  getLabelData(label,countLabel,isMonthCheckedForEarningStatistic)
+        }
+        lavkooPanels.lineChart(figures.previousElementSibling, {
+            series: [
+                { name: vendorText, data: JSON.parse(vendorEarn) },
+                { name: commissionText, data: JSON.parse(commissionEarn) },
+            ],
+            labels: Object.values(label),
+            written: (value) => sign + lavkooPanels.amount(value, Number(decimals)),
+        }).render();
+    });
 }
 earningStatisticsApexChart();
 

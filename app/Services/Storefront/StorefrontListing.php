@@ -76,7 +76,7 @@ final class StorefrontListing
     {
         $languages = MarketLanguage::listOf($country);
         $languages = $languages === [] ? LocalisedSettings::activeLocales() : $languages;
-        $default = MarketLanguage::of($country) ?? ($languages[0] ?? null);
+        $default = MarketLanguage::of($country) ?? ($languages === [] ? null : LocalisedSettings::defaultLocale());
 
         return [
             'languages' => AppLanguageCode::ofEach($languages),

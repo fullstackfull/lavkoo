@@ -84,6 +84,17 @@ class StorefrontListApiTest extends TestCase
         $this->assertSame(['en', 'ar'], $listed['SA']['languages']);
     }
 
+    /** The website opens in the language the shop marks as its own, so an app is not told the one that happens to stand first in the shop's list. */
+    public function test_a_market_without_a_list_is_told_to_open_in_the_language_the_shop_opens_in(): void
+    {
+        config(['gcc.storefronts.enabled' => true]);
+        $this->theShopFilesItsArabicAs('sa', opensInArabic: true);
+
+        $listed = collect($this->getJson('/api/v1/storefronts')->assertOk()->json('storefronts'))->keyBy('country');
+
+        $this->assertSame([['en', 'ar'], 'ar', 'rtl'], [$listed['SA']['languages'], $listed['SA']['default_language'], $listed['SA']['direction']]);
+    }
+
     public function test_flag_on_lists_active_countries(): void
     {
         config([
@@ -279,7 +290,7 @@ class StorefrontListApiTest extends TestCase
         return $route;
     }
 
-    private function theShopFilesItsArabicAs(string $code): void
+    private function theShopFilesItsArabicAs(string $code, bool $opensInArabic = false): void
     {
         // This class deliberately builds no `business_settings`, so the shop's language list has to be built here for the tests that read it.
         Schema::dropIfExists('business_settings');
@@ -290,8 +301,8 @@ class StorefrontListApiTest extends TestCase
             $table->timestamps();
         });
         DB::table('business_settings')->insert(['type' => 'language', 'value' => json_encode([
-            ['id' => 1, 'name' => 'English', 'direction' => 'ltr', 'code' => 'en', 'status' => 1, 'default' => true],
-            ['id' => 2, 'name' => 'Arabic', 'direction' => 'rtl', 'code' => $code, 'status' => 1, 'default' => false],
+            ['id' => 1, 'name' => 'English', 'direction' => 'ltr', 'code' => 'en', 'status' => 1, 'default' => !$opensInArabic],
+            ['id' => 2, 'name' => 'Arabic', 'direction' => 'rtl', 'code' => $code, 'status' => 1, 'default' => $opensInArabic],
         ])]);
         Cache::flush();
         LocalisedSettings::forget();

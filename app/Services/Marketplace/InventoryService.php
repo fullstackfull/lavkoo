@@ -222,6 +222,33 @@ class InventoryService
     }
 
     /**
+     * What a change of an order's status did to the shelf: units put back by a cancellation, a failed delivery or a return, or the same units taken off again when the order is opened once
+     * more. The second is the first undone and not another sale, which the order would then have twice.
+     *
+     * The shelf stops at nothing, so what is written is what it lost and not what the line asked for.
+     */
+    public function recordWhatAStatusMoved(Product $before, int|string $orderId, int $units, string $status): void
+    {
+        if (($before->product_type ?? 'physical') !== 'physical') {
+            return;    // its sale wrote no movement either: a file has no shelf
+        }
+
+        $balance = (int) Product::where('id', $before->id)->value('current_stock');
+        $moved = $balance - (int) $before->current_stock;
+
+        $this->record(
+            productId: $before->id,
+            type: StockMovement::TYPE_RETURN,
+            qtyChange: $moved,
+            balanceAfter: $balance,
+            referenceType: 'order',
+            referenceId: $orderId,
+            note: $status . (abs($moved) === $units ? '' : " ({$units} asked for)"),
+            sellerId: $this->sellerOfSale($before),
+        );
+    }
+
+    /**
      * Whose stock history a sale belongs in.
      *
      * The same expression `OrderManager::generateOrder` writes on its own sale movements, so one product's history does not

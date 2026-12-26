@@ -168,6 +168,10 @@ class GccMigrationsContractTest extends TestCase
             . 'demanded one would have to be given a document the customer never saw. Letting a column be empty is lossless -- every receipt '
             . 'keeps what it holds -- and code from before the deploy fills all three on every receipt it writes. The migration re-runs, and '
             . 'its down() is refused while a receipt names what was shown',
+        '2027_03_25_100000_let_four_amounts_reach_a_million.php'
+            => 'widens four amounts that held at most 999,999.99 to the twenty digits every other amount of an order has, so nothing that is stored is '
+            . 'cut and code running before the deploy writes and reads them as it did. Measured on MariaDB on 2026-12-26: 24,000 orders, 51,983 lines, '
+            . '400 coupons and 2,239 uses hold the same values after it as before, in 4 seconds. change() to the size a column already has is the same statement again, so it re-runs',
     ];
 
     /**
