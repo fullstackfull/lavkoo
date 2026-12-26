@@ -1,0 +1,44 @@
+<?php
+
+namespace Tests\Unit\Architecture;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\Finder\Finder;
+use Tests\TestCase;
+
+/** Two faults the crawl of both panels found: a library of the platform that a page read from another host, and a button that cleared no filter. */
+class AScreenAsksNoStrangerForWhatItHasItselfTest extends TestCase
+{
+    /** The hosts that own the script they serve: maps, analytics, the payment forms and the share buttons. */
+    private const OWNERS = ['maps.googleapis.com', 'www.googletagmanager.com', 'sdk.mercadopago.com', 'checkout.razorpay.com', 'js.stripe.com', 'platform-api.sharethis.com'];
+
+    /**
+     * A seller could not choose the dates of his papers on the registration page wherever cdn.jsdelivr.net did not answer: the calendar stood on a
+     * copy of moment.js read from there, while the platform serves its own.
+     */
+    public function test_a_page_reads_no_library_from_another_host(): void
+    {
+        $asked = [];
+        foreach (Finder::create()->files()->name('*.blade.php')->in([resource_path('views'), resource_path('themes'), base_path('Modules')]) as $view) {
+            preg_match_all('#<script[^>]*src="https?://([^/"]+)#', $view->getContents(), $hosts);
+            array_push($asked, ...array_diff($hosts[1], self::OWNERS));
+        }
+
+        $this->assertSame([], $asked);
+        $this->assertFileExists(public_path('assets/front-end/js/moment.min.js'));
+    }
+
+    #[DataProvider('panels')]
+    public function test_the_restock_requests_are_shown_without_a_filter_again(string $panel): void
+    {
+        $filter = (string) file_get_contents(resource_path("views/$panel/product/partials/offcanvas/_restock-list-filter-offcanvas.blade.php"));
+
+        $this->assertMatchesRegularExpression('/<a class="btn btn-secondary w-100"\s+href="\{\{ url\(\)->current\(\) \}\}">\s*\{\{ translate\(\'Clear_Filter\'\) \}\}/', $filter);
+    }
+
+    /** @return array<string, array{0: string}> */
+    public static function panels(): array
+    {
+        return ['admin' => ['admin-views'], 'vendor' => ['vendor-views']];
+    }
+}
