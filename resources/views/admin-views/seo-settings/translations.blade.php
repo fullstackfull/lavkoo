@@ -159,7 +159,7 @@
                                     <td><span class="badge badge-soft-info">{{ $row->language_code }}</span></td>
                                     <td><small>{{ \Illuminate\Support\Str::limit($row->title, 30) }}</small></td>
                                     <td class="text-center">
-                                        <a href="{{ route('admin.seo-settings.translations.delete', ['id' => $row->id]) }}"
+                                        <a data-by-post href="{{ route('admin.seo-settings.translations.delete', ['id' => $row->id]) }}"
                                            class="btn btn-sm btn-outline-danger square-btn"
                                            aria-label="{{ translate('delete') }}"
                                            onclick="return confirm('{{ translate('are_you_sure') }}?')">

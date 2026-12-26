@@ -202,8 +202,9 @@ $("#choose_delivery_type").on('change', function () {
 $("#addDeliveryMan").on('change', function () {
     let id = $(this).val();
     $.ajax({
-        type: "GET",
+        type: "POST",
         url: $("#add-delivery-man-url").data('url') + id,
+        headers: {"X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr("content")},
         data: {
             'order_id': $(this).data('order-id'),
             'delivery_man_id': id

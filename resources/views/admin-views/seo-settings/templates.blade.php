@@ -116,7 +116,7 @@
                                             </span>
                                         </td>
                                         <td class="text-center">
-                                            <a href="{{ route('admin.seo-settings.templates.delete', ['id' => $tpl->id]) }}"
+                                            <a data-by-post href="{{ route('admin.seo-settings.templates.delete', ['id' => $tpl->id]) }}"
                                                class="btn btn-sm btn-outline-danger square-btn"
                                                onclick="return confirm('{{ translate('are_you_sure') }}?')">
                                                 <i class="fi fi-rr-trash"></i>

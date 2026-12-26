@@ -263,8 +263,9 @@
                                         <td>
                                             <form
                                                 action="{{route('admin.coupon.status',[$coupon['id'],$coupon['status']?0:1])}}"
-                                                method="GET" id="coupon_status{{$coupon['id'] }}-form"
+                                                method="post" id="coupon_status{{$coupon['id'] }}-form"
                                                 class="coupon_status_form">
+                                                @csrf
                                                 <label class="switcher mx-auto" for="coupon_status{{$coupon['id'] }}">
                                                     <input
                                                         class="switcher_input custom-modal-plugin"

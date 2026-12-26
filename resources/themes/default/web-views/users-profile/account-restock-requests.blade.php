@@ -127,7 +127,7 @@
                                                 </span>
                                                 </div>
                                             </div>
-                                            <a href="{{ route('user-restock-request-delete', ['id' => $restockProduct['id']]) }}" class="close-stock-req cursor-pointer" data-id="product-{{ $restockProduct['id']}}">
+                                            <a data-by-post href="{{ route('user-restock-request-delete', ['id' => $restockProduct['id']]) }}" class="close-stock-req cursor-pointer" data-id="product-{{ $restockProduct['id']}}">
                                                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                     <path d="M15.8346 5.34163L14.6596 4.16663L10.0013 8.82496L5.34297 4.16663L4.16797 5.34163L8.8263 9.99996L4.16797 14.6583L5.34297 15.8333L10.0013 11.175L14.6596 15.8333L15.8346 14.6583L11.1763 9.99996L15.8346 5.34163Z" fill="#061C3D" fill-opacity="0.5"/>
                                                 </svg>

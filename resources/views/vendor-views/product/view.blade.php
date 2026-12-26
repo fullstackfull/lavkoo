@@ -791,7 +791,8 @@
                                         <td>
                                             <form
                                                 action="{{ route('vendor.reviews.update-status', [$review['id'], $review->status ? 0 : 1]) }}"
-                                                method="get" id="reviews-status{{ $review['id']}}-form">
+                                                method="post" id="reviews-status{{ $review['id']}}-form">
+                                                @csrf
                                                 <label class="switcher mx-auto">
                                                     <input type="checkbox" class="switcher_input toggle-switch-message"
                                                            name="status"

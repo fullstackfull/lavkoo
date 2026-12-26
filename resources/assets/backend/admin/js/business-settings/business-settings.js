@@ -13,7 +13,7 @@ $("#generateAndDownloadSitemap").on("click", function () {
         },
     });
     $.ajax({
-        type: "get",
+        type: "post",
         url: getRoute,
         beforeSend: function () {
             $("#generateAndDownloadSitemapSpinner").show();

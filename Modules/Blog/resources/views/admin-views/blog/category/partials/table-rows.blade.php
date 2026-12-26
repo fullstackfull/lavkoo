@@ -19,7 +19,7 @@
                     <td>
                         <div class="d-flex justify-content-center">
                             <form action="{{ route('admin.blog.category.status-update') }}" class="blog-category-status-form"
-                                  method="get" id="blog-list-status-{{ $category->id }}-form">
+                                  method="post" id="blog-list-status-{{ $category->id }}-form">
                                 @csrf
                                 <input type="hidden" name="category_id" value="{{ $category->id }}">
 

@@ -252,10 +252,41 @@ class SaudiRouteSurfaceTest extends TestCase
         'POST admin/storefronts/{country}/market/tax | admin.storefronts.markets.tax',
         'POST admin/storefronts/{country}/market/tax/approve | admin.storefronts.markets.tax.approve',
         'POST admin/storefronts/{country}/market/warehouse | admin.storefronts.markets.warehouse',
+
+        // What changes data and was a link: the same address and name, asked by POST (see EveryAddressThatWritesOnAGetIsNamedTest).
+        'POST account-address-delete | address-delete',
+        'POST account-delete/{id} | account-delete',
+        'POST admin/blog/category/status | admin.blog.category.status-update',
+        'POST admin/coupon/status/{id}/{status} | admin.coupon.status',
+        'POST admin/orders/add-delivery-man/{order_id}/{d_man_id} | admin.orders.add-delivery-man',
+        'POST admin/products/delete-image | admin.products.delete-image',
+        'POST admin/seo-settings/redirects/delete | admin.seo-settings.redirects.delete',
+        'POST admin/seo-settings/redirects/status | admin.seo-settings.redirects.status',
+        'POST admin/seo-settings/robots-meta-content/delete-page | admin.seo-settings.robots-meta-content.delete-page',
+        'POST admin/seo-settings/sitemap-delete | admin.seo-settings.sitemap-delete',
+        'POST admin/seo-settings/sitemap-generate-download | admin.seo-settings.sitemap-generate-download',
+        'POST admin/seo-settings/sitemap-generate-upload | admin.seo-settings.sitemap-generate-upload',
+        'POST admin/seo-settings/templates/delete | admin.seo-settings.templates.delete',
+        'POST admin/seo-settings/translations/delete | admin.seo-settings.translations.delete',
+        'POST admin/system-setup/language/delete/{lang} | admin.system-setup.language.delete',
+        'POST cart/remove-all | cart.remove-all',
+        'POST customer/reward-points/convert | customer.reward-points.convert',
+        'POST delete-wishlist-all | delete-wishlist-all',
+        'POST order-cancel/{id} | order-cancel',
+        'POST product-compare/delete | product-compare.delete',
+        'POST product-compare/delete-all | product-compare.delete-all',
+        'POST support-ticket/close/{id} | support-ticket.close',
+        'POST support-ticket/delete/{id} | support-ticket.delete',
+        'POST user-restock-request-delete | user-restock-request-delete',
+        'POST vendor/coupon/update-status/{id}/{status} | vendor.coupon.update-status',
+        'POST vendor/orders/add-delivery-man/{order_id}/{d_man_id} | vendor.orders.add-delivery-man',
+        'POST vendor/products/delete-image | vendor.products.delete-image',
+        'POST vendor/reviews/update-status/{id}/{status} | vendor.reviews.update-status',
+        'POST vendor/shop/payment-information/delete/{id?} | vendor.shop.payment-information.delete',
     ];
 
     /**
-     * The eleven lines of main that this branch does not serve, and why each one is allowed to go. Everything else main serves is still
+     * The lines of main that this branch does not serve, and why each one is allowed to go. Everything else main serves is still
      * served, which is what test_no_route_of_the_saudi_platform_has_disappeared asks.
      *
      * Not one of the first nine could ever be served: each names a controller method or a Blade view nobody wrote, so every request any of
@@ -293,6 +324,53 @@ class SaudiRouteSurfaceTest extends TestCase
         // It put a question about an MTN Cash invoice to the shop's own terminal for whoever opened it, and gave them the answer. No screen and no
         // script of the shop names it: the server asks by itself, for the payment it settles.
         'GET payment/mtn-cash/check-invoice | mtn-cash.check-invoice' => 'removed: a public reading of the shop\'s terminal, called by nothing',
+
+        // Each changed data for whoever opened the link, with the session they carried. The address and the name stay, asked by POST with the
+        // token of the page; the three that answered every method keep that one. Our own pages were their only callers: neither app names one.
+        'DELETE admin/system-setup/language/auto-translate-all/{lang} | admin.system-setup.language.auto-translate-all' => 'moved to POST, at the same address and under the same name',
+        'DELETE admin/system-setup/language/auto-translate/{lang} | admin.system-setup.language.auto-translate' => 'moved to POST, at the same address and under the same name',
+        'DELETE admin/vat-tax/update-vat-tax-data | admin.vat-tax.update' => 'moved to POST, at the same address and under the same name',
+        'GET account-address-delete | address-delete' => 'moved to POST, at the same address and under the same name',
+        'GET account-delete/{id} | account-delete' => 'moved to POST, at the same address and under the same name',
+        'GET admin/blog/category/status | admin.blog.category.status-update' => 'moved to POST, at the same address and under the same name',
+        'GET admin/coupon/status/{id}/{status} | admin.coupon.status' => 'moved to POST, at the same address and under the same name',
+        'GET admin/orders/add-delivery-man/{order_id}/{d_man_id} | admin.orders.add-delivery-man' => 'moved to POST, at the same address and under the same name',
+        'GET admin/products/delete-image | admin.products.delete-image' => 'moved to POST, at the same address and under the same name',
+        'GET admin/seo-settings/redirects/delete | admin.seo-settings.redirects.delete' => 'moved to POST, at the same address and under the same name',
+        'GET admin/seo-settings/redirects/status | admin.seo-settings.redirects.status' => 'moved to POST, at the same address and under the same name',
+        'GET admin/seo-settings/robots-meta-content/delete-page | admin.seo-settings.robots-meta-content.delete-page' => 'moved to POST, at the same address and under the same name',
+        'GET admin/seo-settings/sitemap-delete | admin.seo-settings.sitemap-delete' => 'moved to POST, at the same address and under the same name',
+        'GET admin/seo-settings/sitemap-generate-download | admin.seo-settings.sitemap-generate-download' => 'moved to POST, at the same address and under the same name',
+        'GET admin/seo-settings/sitemap-generate-upload | admin.seo-settings.sitemap-generate-upload' => 'moved to POST, at the same address and under the same name',
+        'GET admin/seo-settings/templates/delete | admin.seo-settings.templates.delete' => 'moved to POST, at the same address and under the same name',
+        'GET admin/seo-settings/translations/delete | admin.seo-settings.translations.delete' => 'moved to POST, at the same address and under the same name',
+        'GET admin/system-setup/language/auto-translate-all/{lang} | admin.system-setup.language.auto-translate-all' => 'moved to POST, at the same address and under the same name',
+        'GET admin/system-setup/language/auto-translate/{lang} | admin.system-setup.language.auto-translate' => 'moved to POST, at the same address and under the same name',
+        'GET admin/system-setup/language/delete/{lang} | admin.system-setup.language.delete' => 'moved to POST, at the same address and under the same name',
+        'GET admin/vat-tax/update-vat-tax-data | admin.vat-tax.update' => 'moved to POST, at the same address and under the same name',
+        'GET cart/remove-all | cart.remove-all' => 'moved to POST, at the same address and under the same name',
+        'GET customer/reward-points/convert | customer.reward-points.convert' => 'moved to POST, at the same address and under the same name',
+        'GET delete-wishlist-all | delete-wishlist-all' => 'moved to POST, at the same address and under the same name',
+        'GET order-cancel/{id} | order-cancel' => 'moved to POST, at the same address and under the same name',
+        'GET product-compare/delete | product-compare.delete' => 'moved to POST, at the same address and under the same name',
+        'GET product-compare/delete-all | product-compare.delete-all' => 'moved to POST, at the same address and under the same name',
+        'GET support-ticket/close/{id} | support-ticket.close' => 'moved to POST, at the same address and under the same name',
+        'GET support-ticket/delete/{id} | support-ticket.delete' => 'moved to POST, at the same address and under the same name',
+        'GET user-restock-request-delete | user-restock-request-delete' => 'moved to POST, at the same address and under the same name',
+        'GET vendor/coupon/update-status/{id}/{status} | vendor.coupon.update-status' => 'moved to POST, at the same address and under the same name',
+        'GET vendor/orders/add-delivery-man/{order_id}/{d_man_id} | vendor.orders.add-delivery-man' => 'moved to POST, at the same address and under the same name',
+        'GET vendor/products/delete-image | vendor.products.delete-image' => 'moved to POST, at the same address and under the same name',
+        'GET vendor/reviews/update-status/{id}/{status} | vendor.reviews.update-status' => 'moved to POST, at the same address and under the same name',
+        'GET vendor/shop/payment-information/delete/{id?} | vendor.shop.payment-information.delete' => 'moved to POST, at the same address and under the same name',
+        'OPTIONS admin/system-setup/language/auto-translate-all/{lang} | admin.system-setup.language.auto-translate-all' => 'moved to POST, at the same address and under the same name',
+        'OPTIONS admin/system-setup/language/auto-translate/{lang} | admin.system-setup.language.auto-translate' => 'moved to POST, at the same address and under the same name',
+        'OPTIONS admin/vat-tax/update-vat-tax-data | admin.vat-tax.update' => 'moved to POST, at the same address and under the same name',
+        'PATCH admin/system-setup/language/auto-translate-all/{lang} | admin.system-setup.language.auto-translate-all' => 'moved to POST, at the same address and under the same name',
+        'PATCH admin/system-setup/language/auto-translate/{lang} | admin.system-setup.language.auto-translate' => 'moved to POST, at the same address and under the same name',
+        'PATCH admin/vat-tax/update-vat-tax-data | admin.vat-tax.update' => 'moved to POST, at the same address and under the same name',
+        'PUT admin/system-setup/language/auto-translate-all/{lang} | admin.system-setup.language.auto-translate-all' => 'moved to POST, at the same address and under the same name',
+        'PUT admin/system-setup/language/auto-translate/{lang} | admin.system-setup.language.auto-translate' => 'moved to POST, at the same address and under the same name',
+        'PUT admin/vat-tax/update-vat-tax-data | admin.vat-tax.update' => 'moved to POST, at the same address and under the same name',
     ];
 
     /** @return list<string> one line per route of this tree, as the fixture spells them */

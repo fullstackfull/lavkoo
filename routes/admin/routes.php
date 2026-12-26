@@ -467,7 +467,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::get('update/{id}', 'getUpdateView')->name('update');
             Route::post('update/{id}', 'update');
             Route::post('update-product-images/{id}', 'updateProductImages')->name('update-product-images');
-            Route::get('delete-image', 'deleteImage')->name('delete-image');
+            Route::post('delete-image', 'deleteImage')->name('delete-image');
             Route::get('get-variations', 'getVariations')->name('get-variations');
             Route::post('update-quantity', 'updateQuantity')->name('update-quantity');
             Route::get('bulk-import', 'getBulkImportView')->name('bulk-import');
@@ -529,7 +529,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::get('details/{id}', 'getView')->name('details');
             Route::post('address-update', 'updateAddress')->name('address-update'); // update address from order details
             Route::post('update-deliver-info', 'updateDeliverInfo')->name('update-deliver-info');
-            Route::get('add-delivery-man/{order_id}/{d_man_id}', 'addDeliveryMan')->name('add-delivery-man');
+            Route::post('add-delivery-man/{order_id}/{d_man_id}', 'addDeliveryMan')->name('add-delivery-man');
             Route::post('amount-date-update', 'updateAmountDate')->name('amount-date-update');
             Route::get('customers', 'getCustomers')->name('customers');
             Route::post('payment-status', 'updatePaymentStatus')->name('payment-status');
@@ -1084,7 +1084,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::get('quick-view-details', 'quickView')->name('quick-view-details');
             Route::get('update/{id}', 'getUpdateView')->name('update');
             Route::post('update/{id}', 'update');
-            Route::get('status/{id}/{status}', 'updateStatus')->where('status', '0|1')->name('status');
+            Route::post('status/{id}/{status}', 'updateStatus')->where('status', '0|1')->name('status');
             Route::post('bulk-status', 'bulkStatus')->name('bulk-status');
             Route::post('ajax-get-vendor', 'getVendorList')->name('ajax-get-vendor');
             Route::delete('delete/{id}', 'delete')->name('delete');
@@ -1325,13 +1325,13 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
                     Route::post('update-status', 'updateStatus')->name('update-status');
                     Route::post('update-default-status', 'updateDefaultStatus')->name('update-default-status');
                     Route::post('update', 'update')->name('update');
-                    Route::get('delete/{lang}', 'delete')->name('delete');
+                    Route::post('delete/{lang}', 'delete')->name('delete');
                     Route::get('translate/{lang}', 'getTranslateView')->name('translate');
                     Route::get('translate-list/{lang}', 'getTranslateList')->name('translate.list');
                     Route::post('translate-submit/{lang}', 'updateTranslate')->name('translate-submit');
                     Route::post('remove-key/{lang}', 'deleteTranslateKey')->name('remove-key');
-                    Route::any('auto-translate/{lang}', 'getAutoTranslate')->name('auto-translate');
-                    Route::any('auto-translate-all/{lang}', 'getAutoTranslateAllMessages')->name('auto-translate-all');
+                    Route::post('auto-translate/{lang}', 'getAutoTranslate')->name('auto-translate');
+                    Route::post('auto-translate-all/{lang}', 'getAutoTranslateAllMessages')->name('auto-translate-all');
                 });
             });
 
@@ -1890,7 +1890,7 @@ Route::post(
                 Route::controller(RobotsMetaContentController::class)->group(function () {
                     Route::get('', 'index')->name('index');
                     Route::post('add-page', 'addPage')->name('add-page');
-                    Route::get('delete-page', 'getPageDelete')->name('delete-page');
+                    Route::post('delete-page', 'getPageDelete')->name('delete-page');
                     Route::get('page-content-view', 'getPageAddContentView')->name('page-content-view');
                     Route::post('page-content-update', 'getPageContentUpdate')->name('page-content-update');
                 });
@@ -1900,7 +1900,7 @@ Route::post(
                 Route::controller(SeoTranslationController::class)->group(function () {
                     Route::get('', 'index')->name('index');
                     Route::post('save', 'save')->name('save');
-                    Route::get('delete', 'delete')->name('delete');
+                    Route::post('delete', 'delete')->name('delete');
                 });
             });
 
@@ -1908,7 +1908,7 @@ Route::post(
                 Route::controller(SeoTemplateController::class)->group(function () {
                     Route::get('', 'index')->name('index');
                     Route::post('save', 'save')->name('save');
-                    Route::get('delete', 'delete')->name('delete');
+                    Route::post('delete', 'delete')->name('delete');
                     Route::get('preview', 'preview')->name('preview');
                 });
             });
@@ -1918,8 +1918,8 @@ Route::post(
                     Route::get('', 'index')->name('index');
                     Route::post('store', 'store')->name('store');
                     Route::post('update/{id}', 'update')->name('update');
-                    Route::get('status', 'updateStatus')->name('status');
-                    Route::get('delete', 'delete')->name('delete');
+                    Route::post('status', 'updateStatus')->name('status');
+                    Route::post('delete', 'delete')->name('delete');
                 });
             });
 
@@ -1928,11 +1928,11 @@ Route::post(
 
             Route::controller(SiteMapController::class)->group(function () {
                 Route::get('sitemap', 'index')->name('sitemap');
-                Route::get('sitemap-generate-download', 'getGenerateAndDownload')->name('sitemap-generate-download');
-                Route::get('sitemap-generate-upload', 'getGenerateAndUpload')->name('sitemap-generate-upload');
+                Route::post('sitemap-generate-download', 'getGenerateAndDownload')->name('sitemap-generate-download');
+                Route::post('sitemap-generate-upload', 'getGenerateAndUpload')->name('sitemap-generate-upload');
                 Route::post('sitemap-manual-upload', 'getUpload')->name('sitemap-manual-upload');
                 Route::get('sitemap-download', 'getDownload')->name('sitemap-download');
-                Route::get('sitemap-delete', 'getDelete')->name('sitemap-delete');
+                Route::post('sitemap-delete', 'getDelete')->name('sitemap-delete');
             });
 
             Route::group(['prefix' => 'error-logs', 'as' => 'error-logs.'], function () {

@@ -163,8 +163,8 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         Route::controller(ProductCompareController::class)->group(function () {
             Route::get(ProductCompare::INDEX[URI], 'index')->name('index')->middleware('customer');
             Route::post(ProductCompare::INDEX[URI], 'add');
-            Route::get(ProductCompare::DELETE[URI], 'delete')->name('delete');
-            Route::get(ProductCompare::DELETE_ALL[URI], 'deleteAllCompareProduct')->name('delete-all');
+            Route::post(ProductCompare::DELETE[URI], 'delete')->name('delete');
+            Route::post(ProductCompare::DELETE_ALL[URI], 'deleteAllCompareProduct')->name('delete-all');
         });
     });
     Route::post(ShopFollower::SHOP_FOLLOW[URI], [ShopFollowerController::class, 'followOrUnfollowShop'])->name('shop-follow');
@@ -270,7 +270,7 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         Route::get('wishlists', 'viewWishlist')->name('wishlists')->middleware('customer');
         Route::post('store-wishlist', 'storeWishlist')->name('store-wishlist');
         Route::post('delete-wishlist', 'deleteWishlist')->name('delete-wishlist');
-        Route::get('delete-wishlist-all', 'deleteAllWishListItems')->name('delete-wishlist-all')->middleware('customer');
+        Route::post('delete-wishlist-all', 'deleteAllWishListItems')->name('delete-wishlist-all')->middleware('customer');
         Route::get('searched-products-for-compare', 'getSearchedProductsForCompareList')->name('searched-products-compare')->middleware('storefront.available'); // theme fashion compare list
     });
 
@@ -288,8 +288,8 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         Route::group(['prefix' => 'support-ticket', 'as' => 'support-ticket.', 'middleware' => 'customer'], function () {
             Route::get('{id}', 'single_ticket')->name('index');
             Route::post('{id}', 'comment_submit')->name('comment');
-            Route::get('delete/{id}', 'support_ticket_delete')->name('delete');
-            Route::get('close/{id}', 'support_ticket_close')->name('close');
+            Route::post('delete/{id}', 'support_ticket_delete')->name('delete');
+            Route::post('close/{id}', 'support_ticket_close')->name('close');
         });
     });
 
@@ -310,7 +310,7 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         Route::get('account-address-add', 'account_address_add')->name('account-address-add');
         Route::get('account-address', 'account_address')->name('account-address');
         Route::post('account-address-store', 'address_store')->name('address-store');
-        Route::get('account-address-delete', 'address_delete')->name('address-delete');
+        Route::post('account-address-delete', 'address_delete')->name('address-delete');
         ROute::get('account-address-edit/{id}', 'address_edit')->name('address-edit');
         Route::post('account-address-update', 'address_update')->name('address-update');
         Route::get('account-payment', 'account_payment')->name('account-payment');
@@ -328,13 +328,13 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         Route::get('refund-details/{id}', 'refund_details')->name('refund-details')->middleware('customer');
         Route::post('refund-store', 'store_refund')->name('refund-store')->middleware('customer');
         Route::get('account-tickets', 'account_tickets')->name('account-tickets');
-        Route::get('order-cancel/{id}', 'order_cancel')->name('order-cancel')->middleware('customer');
+        Route::post('order-cancel/{id}', 'order_cancel')->name('order-cancel')->middleware('customer');
         Route::post('ticket-submit', 'submitSupportTicket')->name('ticket-submit');
-        Route::get('account-delete/{id}', 'account_delete')->name('account-delete')->middleware('customer');
+        Route::post('account-delete/{id}', 'account_delete')->name('account-delete')->middleware('customer');
         Route::get('refer-earn', 'refer_earn')->name('refer-earn')->middleware('customer');
         Route::get('user-coupons', 'user_coupons')->name('user-coupons')->middleware('customer');
         Route::get('user-restock-requests', 'restockRequestsView')->name('user-restock-requests')->middleware('customer');
-        Route::get('user-restock-request-delete', 'deleteRestockRequest')->name('user-restock-request-delete')->middleware('customer');
+        Route::post('user-restock-request-delete', 'deleteRestockRequest')->name('user-restock-request-delete')->middleware('customer');
     });
 
     Route::controller(ChattingController::class)->group(function () {
@@ -383,7 +383,7 @@ Route::group(['prefix' => 'cart', 'as' => 'cart.', 'namespace' => 'Web'], functi
         Route::post('add-all-to-cart', 'addAllToCartFromWishtList')->name('add-all-to-cart');
         Route::post('update-variation', 'update_variation')->name('update-variation'); //theme fashion
         Route::post('remove', 'removeFromCart')->name('remove');
-        Route::get('remove-all', 'remove_all_cart')->name('remove-all'); //theme fashion
+        Route::post('remove-all', 'remove_all_cart')->name('remove-all'); //theme fashion
         Route::post('nav-cart-items', 'updateNavCart')->name('nav-cart');
         Route::post('floating-nav-cart-items', 'update_floating_nav')->name('floating-nav-cart-items'); // theme fashion floating nav
         Route::post('updateQuantity', 'updateQuantity')->name('updateQuantity');
@@ -478,7 +478,7 @@ Route::group(['namespace' => 'Customer', 'prefix' => 'customer', 'as' => 'custom
     });
 
     Route::group(['prefix' => 'reward-points', 'as' => 'reward-points.', 'middleware' => ['auth:customer']], function () {
-        Route::get('convert', [RewardPointController::class, 'convert'])->name('convert');
+        Route::post('convert', [RewardPointController::class, 'convert'])->name('convert');
     });
 });
 

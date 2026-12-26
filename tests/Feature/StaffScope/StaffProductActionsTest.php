@@ -99,7 +99,7 @@ class StaffProductActionsTest extends TestCase
     public function test_a_product_of_another_country_is_not_deleted_and_its_images_are_not_touched(): void
     {
         $this->delete('/admin/products/delete/20')->assertNotFound();
-        $this->get('/admin/products/delete-image?id=20&image=a.png&name=a.png')->assertNotFound();
+        $this->post('/admin/products/delete-image?id=20&image=a.png&name=a.png')->assertNotFound();
 
         $this->assertNotNull($this->column(20, 'id'));
     }

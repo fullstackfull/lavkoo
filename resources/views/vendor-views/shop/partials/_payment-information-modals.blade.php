@@ -41,7 +41,7 @@
     </form>
 
     <form action="{{ route('vendor.shop.payment-information.delete', [$method['id']]) }}"
-          method="get">
+          method="post">
         @csrf
         <div class="modal fade" id="methodDeleteModal{{ $method['id'] }}" tabindex="-1"
              aria-labelledby="methodDeleteModal{{ $method['id'] }}" aria-hidden="true">

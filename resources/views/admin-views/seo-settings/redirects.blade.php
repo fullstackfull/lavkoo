@@ -97,7 +97,7 @@
                                             <td class="text-center">{{ $redirect->hits }}</td>
                                             <td class="text-center">
                                                 <label class="switcher">
-                                                    <a href="{{ route('admin.seo-settings.redirects.status', ['id' => $redirect->id, 'status' => $redirect->is_active ? 0 : 1]) }}"
+                                                    <a data-by-post href="{{ route('admin.seo-settings.redirects.status', ['id' => $redirect->id, 'status' => $redirect->is_active ? 0 : 1]) }}"
                                                        class="badge {{ $redirect->is_active ? 'badge-soft-success' : 'badge-soft-danger' }}">
                                                         {{ $redirect->is_active ? translate('on') : translate('off') }}
                                                     </a>
@@ -115,7 +115,7 @@
                                                         data-action="{{ route('admin.seo-settings.redirects.update', ['id' => $redirect->id]) }}">
                                                     <i class="fi fi-rr-edit"></i>
                                                 </button>
-                                                <a href="{{ route('admin.seo-settings.redirects.delete', ['id' => $redirect->id]) }}"
+                                                <a data-by-post href="{{ route('admin.seo-settings.redirects.delete', ['id' => $redirect->id]) }}"
                                                    class="btn btn-sm btn-outline-danger square-btn"
                                                    onclick="return confirm('{{ translate('are_you_sure') }}?')">
                                                     <i class="fi fi-rr-trash"></i>

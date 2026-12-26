@@ -213,7 +213,7 @@
                     </button>
                 </div>
 
-                <form id="add-payment-info-form" class="d-flex flex-column flex-grow-1"
+                <form id="add-payment-info-form" class="d-flex flex-column flex-grow-1" method="post"
                     action="{{ route('vendor.shop.payment-information.add') }}">
                     @csrf
                     <div class="offcanvas-body p-3 overflow-auto flex-grow-1">
