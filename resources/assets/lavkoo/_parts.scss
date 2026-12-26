@@ -61,7 +61,46 @@ body.lk .lk-shades {
 }
 body.lk .lk-shades__dots { display: none; align-items: center; height: 18px; i { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--lk-surface), 0 0 0 2.5px var(--lk-border); &:not(:first-child) { margin-inline-start: 4px; } } b { margin-inline-start: 8px; font-weight: 700; } }
 body.lk[data-lk-shades="dots"] { .lk-shades__count { display: none; } .lk-shades__dots { display: inline-flex; } }
-body.lk[data-lk-shades="none"] .lk-shades { display: none; }
+body.lk:is([data-lk-shades="none"], [data-lk-shades="pick"]) .lk-shades { display: none; }
+
+// The pictures of a product side by side in the frame of the first. The line stands on a photo, so it is told by light and dark and by no colour of the look. A shelf that is swiped itself keeps the finger, and a pointer still sees the second one there
+body.lk[data-lk-card-pictures="swipe"] :is(.ml-card, .product-single-hover) .lk-pictures {
+  display: flex !important; overflow: auto hidden !important; scroll-snap-type: x mandatory; scrollbar-width: none; &::-webkit-scrollbar { display: none; }
+  img { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; transform: none !important; } img[data-lk-src] { visibility: hidden; }
+}
+body.lk[data-lk-card-pictures="swipe"] :is(.ml-rail, .owl-carousel, .swiper-container) .lk-pictures { overflow: hidden !important; }
+body.lk .product-single-hover .inline_product > .d-flex.pb-0:has(.lk-pictures) { position: relative; }
+body.lk .lk-pictures__line {
+  position: absolute; z-index: 2; bottom: 6px; inset-inline: 50% auto; width: 56px; height: 3px; margin-inline-start: -28px; border-radius: 3px; background: rgb(255 255 255 / .85); box-shadow: 0 0 0 1px rgb(0 0 0 / .08); overflow: hidden; pointer-events: none;
+  &::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: calc(var(--lk-at, 0) * 100% / var(--lk-of)); width: calc(100% / var(--lk-of)); border-radius: 3px; background: rgb(0 0 0 / .72); }
+}
+body.lk :is(.inline_product:has(.out_fo_stock), .ml-card__media:has(.ml-soldout)) .lk-pictures__line { bottom: 40px; }
+@media (hover: none) { body.lk :is(.ml-rail, .owl-carousel, .swiper-container) .lk-pictures__line { display: none; } }
+
+// What the shop itself says of a product: small words on the photo, under the saving, in one button that opens what they mean
+body.lk .lk-sign { display: inline-block; max-width: 100%; padding: 3px 10px; border-radius: 13px; background: var(--lk-primary); color: var(--lk-on-primary); font-size: calc(12px * var(--lk-scale, 1)); font-weight: 700; line-height: 1.6; text-align: start; overflow-wrap: anywhere;
+  &.is-accent { background: var(--lk-accent); color: var(--lk-on-accent); } &.is-highlight { background: var(--lk-highlight); color: #0B2E22; } &.is-light { background: #FFFDF7; color: #0B2E22; box-shadow: inset 0 0 0 1px rgb(11 46 34 / .16); } }
+body.lk .lk-signs { position: absolute; z-index: 3; top: 6px; inset-inline-start: 6px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 4px; min-width: 44px; max-width: calc(100% - 60px); min-height: 44px; padding: 4px; border: 0; background: none; cursor: pointer; }
+body.lk :is(.ml-card__media:has(> .ml-off), .product-single-hover:has(.for-discount-value)) .lk-signs { top: 38px; max-width: calc(100% - 12px); }
+body.lk .lk-signs-sheet {
+  width: min(480px, 100% - 32px); max-height: min(86vh, 720px); margin: auto; padding: 20px 24px 28px; border: 0; border-radius: var(--lk-r-glass); background: var(--lk-surface); color: var(--lk-text); box-shadow: var(--lk-shadow-2); overflow: auto; overscroll-behavior: contain;
+  &::backdrop { background: rgb(4 35 26 / .5); }
+  form { display: flex; justify-content: flex-end; margin: 0; } h2 { margin: 0; font-size: inherit; } p { margin: 12px 0 0; line-height: 1.9; } article + article:not([hidden]) { margin-top: 24px; }
+  .lk-sign { padding: 5px 14px; border-radius: 18px; font-size: calc(15px * var(--lk-scale, 1)); }
+  .ml-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 18px; padding: 10px 26px; border-radius: var(--lk-r-button); background: var(--lk-primary); color: var(--lk-on-primary); font-weight: 700; }
+}
+body.lk .lk-signs-sheet__close { width: 44px; height: 44px; margin-inline-end: -12px; border: 0; background: none; color: inherit; font-size: 26px; line-height: 1; cursor: pointer; }
+body.lk .lk-signs-sheet__picture img { display: block; width: 100%; height: auto; max-height: 260px; margin-bottom: 16px; border-radius: var(--lk-r-card); object-fit: cover; }
+@media (max-width: 575.98px) { body.lk .lk-signs-sheet { width: 100%; max-width: 100%; margin-block-end: 0; border-end-start-radius: 0; border-end-end-radius: 0; } }
+
+// A card that can be asked about again keeps its button in full strength: what is gone is said by the sign on the photo
+body.lk[data-lk-sold-out="tell_me"] .ml-cart-btn.lk-tell-me { border-style: dashed; }
+
+// A few of them to pick from, above the button they go along with. The ring is small and what a finger meets is not
+body.lk .lk-pick { display: flex; align-items: center; margin-top: auto; margin-inline-start: -10px; + .ml-cart-btn { margin-top: 2px !important; } }
+body.lk .lk-pick button { flex: 0 1 44px; display: grid; place-items: center; min-width: 32px; height: 44px; padding: 0; border: 0; background: none; color: var(--lk-text); font-size: calc(13px * var(--lk-scale, 1)); font-weight: 700; cursor: pointer; }
+body.lk .lk-pick__shade i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; box-shadow: 0 0 0 1px var(--lk-border); transition: box-shadow var(--lk-press) var(--lk-ease); }
+body.lk .lk-pick__shade[aria-pressed="true"] i { box-shadow: 0 0 0 2.5px var(--lk-surface), 0 0 0 4.5px var(--lk-primary); &::after { content: ""; width: 9px; height: 5px; border: solid #fff; border-width: 0 0 2px 2px; filter: drop-shadow(0 0 1px rgb(0 0 0 / .9)); transform: translateY(-1px) rotate(-45deg); } }
 
 body.lk .ml-card {
   @include card-surface; @include card-hover;

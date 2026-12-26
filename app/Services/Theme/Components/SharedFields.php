@@ -3,6 +3,7 @@
 namespace App\Services\Theme\Components;
 
 use App\Services\Theme\PageSubject;
+use Illuminate\Support\Carbon;
 
 /** Fields that mean the same thing in every component which has them. */
 final class SharedFields
@@ -42,6 +43,12 @@ final class SharedFields
         'button_text' => ['type' => 'text', 'label' => 'button_text', 'default' => ''],
     ];
 
+    /** When a thing is shown: from the first of them until the second, and always where neither is written. */
+    public const SEASON = [
+        'starts_on' => ['type' => 'datetime', 'label' => 'starts_on', 'default' => null, 'hint' => 'in_the_time_of_the_shop'],
+        'ends_on' => ['type' => 'datetime', 'label' => 'ends_on', 'default' => null, 'hint' => 'in_the_time_of_the_shop'],
+    ];
+
     public const GAP = ['type' => 'number', 'label' => 'gap', 'default' => 20, 'min' => 0, 'max' => 64, 'step' => 2, 'responsive' => true];
 
     /** Where the products of a section come from. The picker follows the source, and "manual" means exactly these products in this order. */
@@ -52,4 +59,11 @@ final class SharedFields
         'product_ids'   => ['type' => 'resource', 'label' => 'choose_products', 'default' => null, 'resource' => 'product', 'multiple' => true, 'depends_on' => ['source' => ['manual']]],
         'collection_id' => ['type' => 'resource', 'label' => 'choose_a_collection', 'default' => null, 'resource' => 'product_collection', 'depends_on' => ['source' => ['collection']]],
     ];
+
+    /** Whether what carries a SEASON is in it. */
+    public static function isInSeason(array $settings): bool
+    {
+        return (empty($settings['starts_on']) || Carbon::parse($settings['starts_on'])->isPast())
+            && (empty($settings['ends_on']) || Carbon::parse($settings['ends_on'])->isFuture());
+    }
 }

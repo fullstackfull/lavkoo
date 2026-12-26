@@ -29,11 +29,12 @@ class StorefrontThemeAppContractTest extends TestCase
     /** The section types no app build draws, and why, as the app is told. */
     private const NEVER_SENT_TO_THE_APP = [
         'footer_columns' => 'the_app_draws_its_own_navigation_chrome',
+        'main_menu' => 'the_app_draws_its_own_navigation_chrome',
     ];
 
     /** The section types that came with the third engine. `page_core` is the place of a screen the app draws itself. */
     private const OF_THE_THIRD_ENGINE = [
-        'ticker', 'campaign_takeover', 'floating_strip', 'editorial_collection', 'brand_directory', 'compare_products',
+        'ticker', 'product_signs', 'campaign_takeover', 'floating_strip', 'editorial_collection', 'brand_directory', 'compare_products',
         'page_core', 'recently_viewed', 'newsletter', 'blog_posts', 'trending_searches', 'vendor_showcase',
     ];
 

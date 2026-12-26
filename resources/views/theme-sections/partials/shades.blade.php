@@ -1,6 +1,7 @@
-{{-- How many colours a product comes in. The look of the shop says whether they are counted, shown as dots or left out. One colour is no choice, and what is sold out offers none. --}}
+{{-- How many colours a product comes in. The look of the shop says whether they are counted, shown as dots, picked further down the card or left out. One colour is no choice, and what is sold out offers none. --}}
+@inject('__card', 'App\Services\Theme\ProductCard')
 @php
-    $shades = $product->product_type === 'physical' && $product->current_stock <= 0 ? [] : (json_decode($product->colors ?? '[]') ?: []);
+    $shades = $__card::isSoldOut(product: $product) || $__card->choice(component: 'shades') === 'pick' ? [] : (json_decode($product->colors ?? '[]') ?: []);
     $shadesDrawn = array_slice(array: preg_grep(pattern: '/^#[0-9a-f]{3,8}$/i', array: $shades), offset: 0, length: 4);
 @endphp
 @if (count($shades) > 1)

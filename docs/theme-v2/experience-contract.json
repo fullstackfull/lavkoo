@@ -672,12 +672,29 @@
                     "framed"
                 ]
             },
+            "card_pictures": {
+                "type": "select",
+                "default": "single",
+                "options": [
+                    "single",
+                    "swipe"
+                ]
+            },
+            "sold_out": {
+                "type": "select",
+                "default": "sign",
+                "options": [
+                    "sign",
+                    "tell_me"
+                ]
+            },
             "shades": {
                 "type": "select",
                 "default": "count",
                 "options": [
                     "count",
                     "dots",
+                    "pick",
                     "none"
                 ]
             },
@@ -1174,6 +1191,17 @@
                         "default": false
                     }
                 }
+            },
+            "product_signs": {
+                "version": 1,
+                "engine": 3,
+                "pages": [
+                    "header"
+                ],
+                "blocks": [
+                    "product_sign"
+                ],
+                "settings": []
             },
             "hero_banner": {
                 "version": 1,
@@ -4838,6 +4866,68 @@
                     "default": ""
                 }
             },
+            "product_sign": {
+                "text": {
+                    "type": "text",
+                    "default": ""
+                },
+                "tone": {
+                    "type": "select",
+                    "default": "brand_colour",
+                    "options": [
+                        "brand_colour",
+                        "accent",
+                        "highlight",
+                        "light"
+                    ]
+                },
+                "product_ids": {
+                    "type": "resource",
+                    "default": null,
+                    "resource": "product",
+                    "multiple": true
+                },
+                "brand_ids": {
+                    "type": "resource",
+                    "default": null,
+                    "resource": "brand",
+                    "multiple": true
+                },
+                "category_ids": {
+                    "type": "resource",
+                    "default": null,
+                    "resource": "category",
+                    "multiple": true
+                },
+                "image": {
+                    "type": "image",
+                    "default": ""
+                },
+                "image_alt": {
+                    "type": "text",
+                    "default": ""
+                },
+                "body": {
+                    "type": "textarea",
+                    "default": ""
+                },
+                "link": {
+                    "type": "link",
+                    "default": ""
+                },
+                "button_text": {
+                    "type": "text",
+                    "default": ""
+                },
+                "starts_on": {
+                    "type": "datetime",
+                    "default": null
+                },
+                "ends_on": {
+                    "type": "datetime",
+                    "default": null
+                }
+            },
             "step": {
                 "image": {
                     "type": "image",
@@ -4859,6 +4949,42 @@
                     "type": "resource",
                     "default": null,
                     "resource": "product"
+                }
+            },
+            "menu_link": {
+                "text": {
+                    "type": "text",
+                    "default": ""
+                },
+                "link": {
+                    "type": "link",
+                    "default": ""
+                },
+                "place": {
+                    "type": "select",
+                    "default": "in_the_bar",
+                    "options": [
+                        "in_the_bar",
+                        "over_the_departments"
+                    ]
+                },
+                "tone": {
+                    "type": "select",
+                    "default": "like_the_others",
+                    "options": [
+                        "like_the_others",
+                        "brand_colour",
+                        "accent",
+                        "highlight"
+                    ]
+                },
+                "starts_on": {
+                    "type": "datetime",
+                    "default": null
+                },
+                "ends_on": {
+                    "type": "datetime",
+                    "default": null
                 }
             },
             "picture": {
@@ -4933,6 +5059,29 @@
                 "focal_point": {
                     "type": "focal",
                     "default": null
+                }
+            },
+            "menu_tile": {
+                "category_id": {
+                    "type": "resource",
+                    "default": null,
+                    "resource": "category"
+                },
+                "image": {
+                    "type": "image",
+                    "default": ""
+                },
+                "image_alt": {
+                    "type": "text",
+                    "default": ""
+                },
+                "title": {
+                    "type": "text",
+                    "default": ""
+                },
+                "link": {
+                    "type": "link",
+                    "default": ""
                 }
             },
             "panel": {
@@ -5110,6 +5259,8 @@
             "header": "capsule",
             "hero": "stage",
             "product_card": "signature",
+            "card_pictures": "single",
+            "sold_out": "sign",
             "shades": "count",
             "category": "tiles",
             "banner": "soft",

@@ -880,7 +880,7 @@
                 var empty = document.createElement('span');
                 empty.className = 'tb-hint';
                 // Shops and categories left empty are all shown; products have to be picked.
-                empty.textContent = field.multiple && field.resource !== 'product' ? T.nothingPickedAll : T.nothingPicked;
+                empty.textContent = field.multiple && field.resource !== 'product' && !field.only_picked ? T.nothingPickedAll : T.nothingPicked;
                 chips.appendChild(empty);
             }
         }

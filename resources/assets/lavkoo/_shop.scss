@@ -54,9 +54,10 @@
 @media (min-width: 992px) {
   body.lk[data-lk-departments="pictures"] .category-menu-wrap .category-menu {
     display: flex; flex-flow: row wrap; justify-content: center; gap: 14px;
-    > li:not(:last-child) { flex: 1 1 145px; max-width: 230px; padding: 0 0 12px !important; overflow: hidden; border: var(--lk-hairline); text-align: center; }
-    > li:not(:last-child) > a { display: block; padding: 0; > span { flex-direction: column; gap: 10px !important; } img { width: 100%; height: auto; padding: 0; border-radius: 0 !important; object-fit: cover; } }
+    > li:not(:last-child, .lk-menu-links) { flex: 1 1 145px; max-width: 230px; padding: 0 0 12px !important; overflow: hidden; border: var(--lk-hairline); text-align: center; }
+    > li:not(:last-child, .lk-menu-links) > a { display: block; padding: 0; > span { flex-direction: column; gap: 10px !important; } img { width: 100%; height: auto; padding: 0; border-radius: 0 !important; object-fit: cover; } }
     > li:last-child { flex: 1 0 100%; }
+    > li:has(> .lk-menu-pictures) { flex-basis: 300px !important; max-width: 340px !important; > a img { aspect-ratio: 2 / 1; } } .lk-menu-pictures { padding-inline: 10px; }
     .mega_menu { justify-content: center; margin: 4px 10px 0; }
   }
   body.lk[data-lk-departments="columns"] .category-menu-wrap .category-menu {
@@ -67,6 +68,42 @@
     .mega_menu { flex-direction: column; margin: 8px 0 0; }
   }
 }
+
+// Links and pictures of the merchant's own in the menu. A link in a colour of its own carries it as its ground, so that its letters stay legible
+body.lk .lk-menu-link:not(.is-like_the_others) {
+  color: var(--lk-on-primary) !important; span { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--lk-primary); color: var(--lk-on-primary); }
+  &.is-accent span { background: var(--lk-accent); color: var(--lk-on-accent); } &.is-highlight span { background: var(--lk-highlight); color: #0B2E22; }
+}
+.lk-menu-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; } }
+.lk-phone-departments > .lk-menu-links { grid-column: 1 / -1; padding-block: 8px; }
+.lk-menu-pictures { display: none; }
+@media (min-width: 992px) {
+  body.lk .category-menu-wrap .category-menu > li.lk-menu-links { display: flex !important; grid-column: 1 / -1; flex: 1 0 100%; max-width: none; column-span: all; padding: 0 12px 10px !important; border: 0; border-bottom: 1px solid var(--lk-border) !important; border-radius: 0; background: none; text-align: start; overflow: visible;
+    > a { display: inline-flex; min-height: 44px; padding: 0; border: 0; font-size: calc(15px * var(--lk-scale, 1)); &:hover { background: none; text-decoration: underline; text-underline-offset: 4px; } } }
+  body.lk .category-menu-wrap .category-menu > li:has(> .lk-menu-pictures) { grid-column: span 2; }
+  body.lk .lk-menu-pictures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px;
+    a { display: block; color: var(--lk-text); font-size: calc(13px * var(--lk-scale, 1)); font-weight: 600; line-height: 1.5; text-align: center; &:hover { color: var(--lk-primary); text-decoration: underline; text-underline-offset: 4px; } }
+    picture { display: grid !important; } span { display: block; }
+    img { display: block; width: 100%; height: auto; aspect-ratio: 1; margin: 0 0 6px; border-radius: calc(var(--lk-r-card) * .8); object-fit: cover; } }
+}
+
+// The menu of a phone with the departments down its side and what the chosen one holds in pictures beside them
+.lk-phone-departments { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 0; margin: 4px 0 14px; border-block: 1px solid var(--lk-border);
+  &__campaign { grid-column: 1 / -1; display: block; margin: 14px 0; border-radius: var(--lk-r-card); overflow: hidden; img { display: block; width: 100%; height: auto; max-height: 180px; object-fit: cover; } }
+  &__side { display: flex; flex-direction: column; background: var(--lk-surface-alt);
+    button { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 76px; padding: 10px 6px; border: 0; border-inline-start: 3px solid transparent; background: none; color: var(--lk-text); font-size: calc(12px * var(--lk-scale, 1)); line-height: 1.45; text-align: center; overflow-wrap: anywhere;
+      img { width: 40px; height: 40px; border-radius: 12px; object-fit: cover; }
+      &[aria-selected="true"] { border-color: var(--lk-primary); background: var(--lk-surface); font-weight: 700; } &:focus-visible { outline: 2px solid var(--lk-primary); outline-offset: -3px; } } }
+  &__held { min-width: 0; padding: 12px; padding-inline-end: 0; }
+  &__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 14px 10px; margin-top: 10px;
+    a { display: block; min-height: 44px; font-size: calc(12.5px * var(--lk-scale, 1)); line-height: 1.5; text-align: center; overflow-wrap: anywhere; }
+    img { display: block; width: 100%; aspect-ratio: 1; margin-bottom: 6px; border-radius: var(--lk-r-card); background: var(--lk-surface-alt); object-fit: cover; } }
+  &__all, &__more { display: flex; align-items: center; min-height: 44px; color: var(--lk-primary); font-weight: 700; }
+  &__all { justify-content: space-between; gap: 8px; span + span { flex: none; font-weight: 500; font-size: calc(12px * var(--lk-scale, 1)); text-decoration: underline; text-underline-offset: 4px; } }
+  &__more { grid-column: 1 / -1; justify-content: center; border-top: 1px solid var(--lk-border); }
+  a { color: var(--lk-text); } }
+@media (min-width: 768px) { .lk-phone-departments { display: none; } }
+@media (max-width: 767.98px) { body.lk #navbarCollapse:has(.lk-phone-departments) { width: calc(100% - 24px); max-width: 420px; background: var(--lk-surface) !important; color: var(--lk-text); .nav-item a, .navbar-toggler, .btn { color: var(--lk-text) !important; } } }
 
 // Where a customer looks for something: in the bar, on a line of its own, or behind a round button. These outweigh the places the bars above give the field.
 @mixin search-field { .navbar-sticky .search-form-mobile { grid-column: 1 / -1 !important; max-width: none !important; @content; } .navbar-sticky .navbar-toolbar { margin-inline-start: auto !important; } }

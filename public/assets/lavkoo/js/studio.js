@@ -44,7 +44,7 @@
     }
 
     /* What the page is written with, and not only dressed in. */
-    const WRITTEN = ["page_shades", "option_prices"];
+    const WRITTEN = ["card_pictures", "shades", "sold_out", "page_shades", "option_prices"];
 
     const redraws = (before, after) => before.web.appearance.allow_toggle !== after.web.appearance.allow_toggle
         || WRITTEN.some((part) => before.web.components[part] !== after.web.components[part])
@@ -499,6 +499,7 @@
             head.append(back);
             line.append(head, select);
         }
+        if (words.hints[key]) line.append(make("p", "tb-hint", words.hints[key]));
         return line;
     }
 

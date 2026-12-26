@@ -998,7 +998,7 @@ function removeWishlist(productId, modalId) {
 function renderQuickViewFunction() {
     $(".action-product-quick-view").on("click", function () {
         let productId = $(this).data("product-id");
-        productQuickView(productId);
+        productQuickView(productId, this.dataset.shade);
     });
 }
 
@@ -1006,12 +1006,13 @@ $(window).on("load", function () {
     renderQuickViewFunction();
 });
 
-function productQuickView(product_id) {
+function productQuickView(product_id, color) {
     $.get({
         url: $("#route-quick-view").data("url"),
         dataType: "json",
         data: {
             product_id: product_id,
+            color: color,
         },
         beforeSend: function () {
             $("#loading").show();
@@ -1276,45 +1277,53 @@ function commonFunctionalityForProductView() {
             if (productCartForm?.length <= 0 && getFrom && getFrom !== "") {
                 productCartForm = $(getFrom);
             }
-            getRequestForProductRestock(productCartForm);
+            requestProductRestock(productCartForm.serializeArray(), $(".product-restock-request-button"));
         } else {
             $("#login-alert-modal").modal("show");
         }
     });
-
-    function getRequestForProductRestock(formElement) {
-        let button = $(".product-restock-request-button");
-        $.ajaxSetup({
-            headers: {
-                "X-CSRF-TOKEN": $('meta[name="_token"]').attr("content"),
-            },
-        });
-        $.ajax({
-            url: $("#route-product-restock-request").data("url"),
-            type: "POST",
-            data: formElement.serializeArray(),
-            beforeSend: function () {
-                $("#loading").show();
-            },
-            success: function (response) {
-                responseManager(response);
-                button.attr("disabled", true);
-                button.text(button.data("requested"));
-
-                try {
-                    subscribeToNotificationTopics([response?.fcm_topic]);
-                } catch (e) {
-                    console.log(e);
-                }
-            },
-            complete: function () {
-                $("#loading").hide();
-            },
-        });
-    }
 }
 
 commonFunctionalityForProductView();
+
+function requestProductRestock(fields, button) {
+    $.ajaxSetup({
+        headers: {
+            "X-CSRF-TOKEN": $('meta[name="_token"]').attr("content"),
+        },
+    });
+    $.ajax({
+        url: $("#route-product-restock-request").data("url"),
+        type: "POST",
+        data: fields,
+        beforeSend: function () {
+            $("#loading").show();
+        },
+        success: function (response) {
+            responseManager(response);
+            button.attr("disabled", true);
+            button.text(button.data("requested"));
+
+            try {
+                subscribeToNotificationTopics([response?.fcm_topic]);
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        complete: function () {
+            $("#loading").hide();
+        },
+    });
+}
+
+$(document).on("click", "[data-restock-of]", function () {
+    if (this.dataset.auth !== "1") {
+        $("#login-alert-modal").modal("show");
+        return;
+    }
+    let productId = this.dataset.restockOf;
+    requestProductRestock({ id: productId, product_variation_code: "" }, $(`[data-restock-of="${productId}"]`));
+});
 
 function checkoutFromCartList() {
     let orderNote = $("#order_note").val();
