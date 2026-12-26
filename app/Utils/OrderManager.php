@@ -2356,13 +2356,6 @@ app(FulfillmentHooks::class)->ordersPlaced(orderIds: $orderPlacedIds);
 */
 
 foreach ($orderPlacedIds as $deliverySyriaOrderId) {
-
-
-    Log::warning('Delivery Syria DEBUG: hook reached', [
-        'order_id' => $deliverySyriaOrderId,
-    ]);
-
-
     try {
         $order = Order::find($deliverySyriaOrderId);
 
@@ -2381,17 +2374,6 @@ foreach ($orderPlacedIds as $deliverySyriaOrderId) {
         $shippingMethod = ShippingMethod::where('id', $order->shipping_method_id)
             ->where('status', 1)
             ->first();
-
-
-
-            Log::warning('Delivery Syria DEBUG: shipping method found', [
-    'order_id' => $order->id,
-    'shipping_method_id' => $order->shipping_method_id,
-    'shipping_method_name' => $shippingMethod?->name,
-    'shipping_method_status' => $shippingMethod?->status,
-]);
-
-
 
         if (!$shippingMethod) {
             continue;
