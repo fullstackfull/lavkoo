@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\KeepsFieldsForItsOwner;
+use App\Services\Catalog\ProductAsOthersReadIt;
 use App\Services\DigitalFileAddressService;
+use App\Services\Privacy\ReaderOfTheAnswer;
 use App\Traits\StorageTrait;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -24,7 +27,9 @@ use Illuminate\Support\Facades\DB;
  */
 class DigitalProductVariation extends Model
 {
-    use HasFactory, StorageTrait;
+    use HasFactory, StorageTrait, KeepsFieldsForItsOwner;
+
+    private const FOR_ITS_OWNER = ProductAsOthersReadIt::VARIATION_FILE;
 
     protected $fillable = [
         'product_id',
@@ -45,6 +50,11 @@ class DigitalProductVariation extends Model
         'created_at' => 'datetime',
         'updated-at' => 'datetime',
     ];
+
+    protected function isReadByItsOwner(ReaderOfTheAnswer $reader): bool
+    {
+        return $reader->isTheShopOfTheProduct(productId: $this->attributes['product_id'] ?? null);
+    }
 
     public function getFileFullUrlAttribute(): array
     {
