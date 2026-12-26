@@ -2685,4 +2685,10 @@ return [
 	'each_search_engine_gives_you_this_code_when_you_add_your_site_to_its_webmaster_tools' => 'সার্চ ইঞ্জিনের ওয়েবমাস্টার টুলে সাইট যোগ করলে সেটি আপনাকে এই কোড দেয়।',
 	'choose_what_search_engines_may_show_of_this_page_and_the_title_text_and_picture_it_is_shared_with' => 'সার্চ ইঞ্জিন এই পাতার কী দেখাতে পারবে এবং শেয়ার করলে কোন শিরোনাম, লেখা ও ছবি দেখাবে তা বেছে নিন।',
 	'the_address_search_engines_list_this_page_under_leave_it_empty_to_use_the_pages_own' => 'সার্চ ইঞ্জিন এই পাতাকে যে ঠিকানায় তালিকাভুক্ত করে। পাতার নিজের ঠিকানা রাখতে খালি রাখুন।',
+	'sub_category_List' => 'উপবিভাগের তালিকা',
+	'sub_category_Analytics' => 'উপবিভাগ বিশ্লেষণ',
+	'total_sub_category' => 'মোট উপবিভাগ',
+	'sub_sub_category_List' => 'তৃতীয় স্তরের বিভাগের তালিকা',
+	'sub_sub_category_Analytics' => 'তৃতীয় স্তরের বিভাগ বিশ্লেষণ',
+	'total_sub_sub_category' => 'তৃতীয় স্তরের মোট বিভাগ',
 ];

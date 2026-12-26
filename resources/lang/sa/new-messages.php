@@ -10702,4 +10702,10 @@ ____________________________________________________on_search_engines_and_see_th
 	'each_search_engine_gives_you_this_code_when_you_add_your_site_to_its_webmaster_tools' => 'يعطيك كل محرك بحث هذا الرمز عند إضافة موقعك إلى أدوات مشرفي المواقع لديه.',
 	'choose_what_search_engines_may_show_of_this_page_and_the_title_text_and_picture_it_is_shared_with' => 'حدّد ما يجوز لمحركات البحث عرضه من هذه الصفحة، والعنوان والنص والصورة التي تظهر عند مشاركتها.',
 	'the_address_search_engines_list_this_page_under_leave_it_empty_to_use_the_pages_own' => 'العنوان الذي تعتمده محركات البحث لهذه الصفحة. اتركه فارغًا لاعتماد عنوان الصفحة نفسها.',
+	'sub_category_List' => 'قائمة الأقسام الفرعية',
+	'sub_category_Analytics' => 'تحليلات الأقسام الفرعية',
+	'total_sub_category' => 'إجمالي الأقسام الفرعية',
+	'sub_sub_category_List' => 'قائمة الأقسام من المستوى الثالث',
+	'sub_sub_category_Analytics' => 'تحليلات أقسام المستوى الثالث',
+	'total_sub_sub_category' => 'إجمالي أقسام المستوى الثالث',
 ];

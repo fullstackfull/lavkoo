@@ -12,9 +12,9 @@
                 {{ translate('total' . '_' . $data['title']) . ' ' . '-' . ' ' . count($data['categories']) }}
                 @if ($data['title'] == 'category')
                     <br>
-                    {{ translate('inactive' . '_' . $data['title']) . ' ' . '-' . ' ' . $data['active'] }}
+                    {{ translate('inactive' . '_' . $data['title']) . ' ' . '-' . ' ' . $data['inactive'] }}
                     <br>
-                    {{ translate('active' . '_' . $data['title']) . ' ' . '-' . ' ' . $data['inactive'] }}
+                    {{ translate('active' . '_' . $data['title']) . ' ' . '-' . ' ' . $data['active'] }}
                 @endif
             </th>
         </tr>

@@ -13663,4 +13663,10 @@ return [
 	'each_search_engine_gives_you_this_code_when_you_add_your_site_to_its_webmaster_tools' => 'Each search engine gives you this code when you add your site to its webmaster tools.',
 	'choose_what_search_engines_may_show_of_this_page_and_the_title_text_and_picture_it_is_shared_with' => 'Choose what search engines may show of this page, and the title, text and picture it is shared with.',
 	'the_address_search_engines_list_this_page_under_leave_it_empty_to_use_the_pages_own' => 'The address search engines list this page under. Leave it empty to use the page\'s own.',
+	'sub_category_List' => 'Sub-categories',
+	'sub_category_Analytics' => 'Sub-category analytics',
+	'total_sub_category' => 'Total sub-categories',
+	'sub_sub_category_List' => 'Third-level categories',
+	'sub_sub_category_Analytics' => 'Third-level category analytics',
+	'total_sub_sub_category' => 'Total third-level categories',
 ];

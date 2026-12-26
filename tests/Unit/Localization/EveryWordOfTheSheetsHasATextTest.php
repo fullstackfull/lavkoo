@@ -27,6 +27,27 @@ final class EveryWordOfTheSheetsHasATextTest extends TestCase
         $this->assertSame([], array_values($unsaid));
     }
 
+    #[DataProvider('languages')]
+    public function test_the_words_a_sheet_of_categories_puts_together_are_said_in_arabic(string $language): void
+    {
+        $texts = include(base_path("resources/lang/$language/messages.php"));
+        $texts += include(base_path("resources/lang/$language/new-messages.php"));
+
+        foreach (['category', 'sub_category', 'sub_sub_category'] as $level) {
+            foreach (["{$level}_List", "{$level}_Analytics", "total_$level"] as $word) {
+                $this->assertMatchesRegularExpression('/\\p{Arabic}/u', $texts[$word] ?? '', $word);
+            }
+        }
+    }
+
+    public function test_a_sheet_of_categories_counts_the_shown_ones_as_active(): void
+    {
+        $sheet = file_get_contents(resource_path('views/file-exports/category-list.blade.php'));
+
+        $this->assertMatchesRegularExpression("/translate\\('active' [^\n]*\\\$data\\['active'\\]/", $sheet);
+        $this->assertMatchesRegularExpression("/translate\\('inactive' [^\n]*\\\$data\\['inactive'\\]/", $sheet);
+    }
+
     /** @return list<string> only the words written out in the page; a word put together while it is shown is not found here */
     private function words(): array
     {
