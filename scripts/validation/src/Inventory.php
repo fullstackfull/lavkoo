@@ -25,10 +25,11 @@ class Inventory
     {
         $tree = new Tree($this->root);
 
+        $routes = (new Readers\Routes())->features();
+
         return $this->ordered(array_merge(
-            (new Readers\Routes())->features(),
-            (new Readers\Menus($tree))->features(),
-            (new Readers\Pages($tree))->features(),
+            $routes,
+            $this->inTheMarketsOfTheirRoutes(array_merge((new Readers\Menus($tree))->features(), (new Readers\Pages($tree))->features()), $routes),
             (new Readers\Settings($tree))->features(),
             (new Readers\ThemeStudio())->features(),
             (new Readers\Background($tree))->features(),
@@ -116,6 +117,26 @@ class Inventory
         ksort($files);
 
         return $files;
+    }
+
+    /**
+     * A page, what stands on it and the entry that opens it belong to the markets of the address that serves them.
+     *
+     * @param list<array<string, mixed>> $pages
+     * @param list<array<string, mixed>> $routes
+     * @return list<array<string, mixed>>
+     */
+    private function inTheMarketsOfTheirRoutes(array $pages, array $routes): array
+    {
+        $ofRoute = array_column($routes, 'market', 'name') + array_column(array_map(static fn (array $route): array => ['uri' => explode(' ', $route['key'], 2)[1], 'market' => $route['market']], $routes), 'market', 'uri');
+        $ofFile = [];
+        foreach ($pages as $page) {
+            foreach ($page['addresses'] ?? [] as $address) {
+                $ofFile[$page['source']] = $ofFile[$page['source']] ?? $ofRoute[$address] ?? null;
+            }
+        }
+
+        return array_map(static fn (array $page): array => array_replace($page, ['market' => $ofRoute[$page['opens'] ?? ''] ?? $ofFile[$page['source']] ?? $page['market']]), $pages);
     }
 
     /** @param list<array<string, mixed>> $features */

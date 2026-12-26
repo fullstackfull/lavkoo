@@ -26,6 +26,6 @@ git -C lavkooapp       worktree add ../lavkooapp-baseline       02e28416fe12e791
 git -C lavkooappseller worktree add ../lavkooappseller-baseline 3d2bc48839e55b267bb8e1300fac5f10427f8b5a
 ```
 
-ثم `composer install` في الأول، و`flutter pub get --enforce-lockfile` في التطبيقين. قاعدة بيانات الاختبار تُبنى من `installation/backup/database.sql` ثم `php artisan migrate` في قاعدة اختبار فارغة، ولا تُستعمل قاعدة الإنتاج أبدًا.
+ثم `composer install` في الأول، و`flutter pub get --enforce-lockfile` في التطبيقين. لا تُستعمل قاعدة الإنتاج أبدًا. لا يمكن بناء قاعدة الاختبار من المستودع وحده بأمر `php artisan migrate`: الملف `installation/backup/database.sql` الذي تذكره `CLAUDE.md` غير موجود فيه، وجداول كثيرة بلا migration، ولذلك تُبنى من بيئة الاختبار المعزولة (`scripts/staging-world` في فرع عالم الاختبار).
 
 للرجوع عن تغيير نُشر على الفرع: `git revert`، ولا يُستعمل force push.
