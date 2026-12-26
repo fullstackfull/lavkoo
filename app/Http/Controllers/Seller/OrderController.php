@@ -2,13 +2,21 @@
 
 namespace App\Http\Controllers\Seller;
 
+use App\Exports\SellerCenterSheet;
 use App\Models\Order;
 use App\Services\Marketplace\SellerOrderBreakdownService;
 use App\Services\Marketplace\SellerOrderTimelineService;
 use App\Services\SellerCenter\Lists\OrderList;
+use App\Services\SellerCenter\ShippingLabels;
 use App\Services\SellerCenter\TableFilters;
+use Generator;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Collection;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * The order queue and one order's detail.
@@ -43,6 +51,27 @@ class OrderController extends SellerCenterController
         ]);
     }
 
+    public function export(Request $request): BinaryFileResponse
+    {
+        $orders = $this->orders->all($this->sellerId($request), $request);
+
+        return Excel::download(new SellerCenterSheet(headings: $this->headingsOfTheSheet(), rows: $this->rowsOfTheSheet($orders)), 'orders.xlsx');
+    }
+
+    public function labels(Request $request, ShippingLabels $labels): Response|RedirectResponse
+    {
+        $orders = $this->orders->waitingForACarrier($this->sellerId($request), $request);
+        if ($orders->isEmpty()) {
+            return redirect()->route('seller.orders.index', $request->query())
+                ->with('warning', translate('no_order_on_this_page_is_waiting_to_be_shipped'));
+        }
+
+        return response($labels->pdf($orders), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="shipping-labels.pdf"',
+        ]);
+    }
+
     public function show(Request $request, int $orderId): View
     {
         $principal = $this->principal($request);
@@ -66,5 +95,39 @@ class OrderController extends SellerCenterController
             'canSeeEarnings' => $principal->can('finance.view'),
             'sla' => $this->orders->slaFor($order),
         ]);
+    }
+
+    /** @return list<string> */
+    private function headingsOfTheSheet(): array
+    {
+        return array_map(static fn (string $key): string => translate($key), [
+            'order', 'placed', 'Customer_Name', 'city', 'items', 'currency', 'total', 'payment', 'payment_status', 'shipping', 'delivery_man', 'ship_by', 'status',
+        ]);
+    }
+
+    /**
+     * @param Collection<int, Order> $orders
+     * @return Generator<int, list<string|int|float|null>>
+     */
+    private function rowsOfTheSheet(Collection $orders): Generator
+    {
+        foreach ($orders as $order) {
+            $customer = $order->is_guest ? null : $order->customer;
+            yield [
+                $order->id,
+                $order->created_at?->format('Y-m-d H:i'),
+                $customer ? trim($customer->f_name . ' ' . $customer->l_name) : translate('walk_in_customer'),
+                $order->deliveryCity(),
+                $order->orderDetails->count(),
+                orderCurrencyCode(order: $order),
+                orderAmount(order: $order, amount: $order->order_amount),
+                translate($order->payment_method === 'cash_on_delivery' ? 'cod' : 'card'),
+                translate((string) $order->payment_status),
+                $order->shipping_type ? translate($order->shipping_type) : null,
+                $order->deliveryMan ? trim($order->deliveryMan->f_name . ' ' . $order->deliveryMan->l_name) : null,
+                $this->orders->slaFor($order)['deadline']?->format('Y-m-d H:i'),
+                translate($order->order_status === 'canceled' ? 'cancelled' : (string) $order->order_status),
+            ];
+        }
     }
 }

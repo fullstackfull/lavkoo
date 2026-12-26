@@ -349,6 +349,9 @@ class OrderRepository implements OrderRepositoryInterface
             )->when(isset($filters['whereIn_payment_status']) && $filters['whereIn_payment_status'] !== 'all', function ($query) use ($filters) {
                     $query->whereIn('payment_status', $filters['whereIn_payment_status']);
                 }
+            )->when(isset($filters['other_than_payment_method']), function ($query) use ($filters) {
+                    $query->where('payment_method', '!=', $filters['other_than_payment_method']);
+                }
             )->when(isset($filters['storefront_grant']), function ($query) use ($filters) {
                     // The bound first, so a market the list asks for can only narrow inside the grant, never beside it (K-09).
                     app(OrderStorefront::class)->narrowToGrant(orders: $query, grant: $filters['storefront_grant']);

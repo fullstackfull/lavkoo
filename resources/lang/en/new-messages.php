@@ -13539,4 +13539,5 @@ return [
 	'a_shipping_method_belongs_to_one_market_and_its_cost_is_typed_in_the_currency_of_that_market' => 'A shipping method belongs to one market, and its cost is typed in the currency of that market',
 	'switch_on_the_currency_of_this_market_before_giving_it_a_shipping_cost' => 'Switch on the currency of this market first, then give it a shipping cost',
 	'the_currency_itself_says_how_many_and_they_are_filled_in_when_it_is_saved' => 'The currency itself says how many, and they are filled in when it is saved',
+	'no_order_on_this_page_is_waiting_to_be_shipped' => 'No order on this page is waiting to be shipped',
 ];

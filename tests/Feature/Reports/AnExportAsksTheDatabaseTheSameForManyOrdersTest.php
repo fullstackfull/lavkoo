@@ -60,9 +60,9 @@ final class AnExportAsksTheDatabaseTheSameForManyOrdersTest extends TestCase
         Schema::dropIfExists('coupons');
         Schema::create('coupons', static function (Blueprint $table): void {
             $table->id();
-            $table->string('code');
+            $table->string('code')->nullable();
             $table->string('coupon_type')->nullable();
-            $table->string('coupon_bearer')->nullable();
+            $table->string('coupon_bearer')->default('inhouse');
         });
         DB::table('coupons')->insert([
             ['code' => 'EID10', 'coupon_type' => 'discount_on_purchase', 'coupon_bearer' => 'inhouse'],

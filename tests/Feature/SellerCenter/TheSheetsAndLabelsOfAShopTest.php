@@ -1,0 +1,213 @@
+<?php
+
+namespace Tests\Feature\SellerCenter;
+
+use App\Models\Seller;
+use App\Services\SellerCenter\Lists\OrderList;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Testing\TestResponse;
+use PhpOffice\PhpSpreadsheet\Cell\Cell;
+use PhpOffice\PhpSpreadsheet\Cell\DefaultValueBinder;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\BuildsSellerMarketWorld;
+use Tests\TestCase;
+
+/**
+ * The buttons Export and Print labels of the orders, and Export of the stock movements, give what their screen shows and only of the own shop.
+ */
+final class TheSheetsAndLabelsOfAShopTest extends TestCase
+{
+    use BuildsSellerMarketWorld;
+
+    private const OTHER_SHOPS_ORDER = 201;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->buildSellerMarketWorld();
+        $this->giveOrdersTheColumnsItsWritersWrite();
+        $this->giveOrdersTheColumnsTheAnswerCarries();
+        Schema::table('products', static function (Blueprint $table): void {
+            $table->string('added_by')->nullable();
+            $table->unsignedBigInteger('user_id')->nullable();
+            $table->boolean('request_status')->default(false);
+            $table->boolean('status')->default(true);
+        });
+        Schema::dropIfExists('stock_movements');
+        Schema::create('stock_movements', static function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('product_id')->nullable();
+            $table->unsignedBigInteger('seller_id')->nullable();
+            foreach (['type', 'reason', 'reference_type', 'created_by_type', 'note'] as $column) {
+                $table->string($column)->nullable();
+            }
+            $table->integer('qty_change')->default(0);
+            $table->integer('balance_after')->nullable();
+            $table->unsignedBigInteger('reference_id')->nullable();
+            $table->timestamps();
+        });
+        DB::table('orders')->where('id', 101)->update(['order_status' => 'processing', 'shipping_address_data' => $this->anAddress(name: 'Layan Omar')]);
+        DB::table('orders')->where('id', 102)->update(['order_status' => 'confirmed', 'payment_method' => 'paytabs', 'payment_status' => 'paid', 'shipping_address_data' => $this->anAddress(name: 'Sami Said')]);
+        DB::table('orders')->where('id', 103)->update(['order_status' => 'delivered', 'shipping_address_data' => $this->anAddress(name: 'Long Gone'), 'created_at' => '2026-10-01 10:00:00']);
+        $this->actingAs(Seller::query()->findOrFail(self::SELLER), 'seller');
+    }
+
+    protected function tearDown(): void
+    {
+        Schema::dropIfExists('stock_movements');
+        $this->tearDownSellerMarketWorld();
+
+        parent::tearDown();
+    }
+
+    public function test_the_buttons_lead_to_the_sheet_and_the_labels_of_what_the_screen_shows(): void
+    {
+        $orders = html_entity_decode((string) $this->get('/vendor/orders?view=ready_to_ship&page=1&size=50')->assertOk()->getContent());
+        $movements = html_entity_decode((string) $this->get('/vendor/inventory/movements?type=sale')->assertOk()->getContent());
+
+        $this->assertStringContainsString('/vendor/orders/export?view=ready_to_ship&size=50"', $orders);
+        $this->assertStringContainsString('/vendor/orders/labels?view=ready_to_ship&page=1&size=50"', $orders);
+        $this->assertStringContainsString('/vendor/inventory/movements/export?type=sale"', $movements);
+    }
+
+    /** @return array<string, array{string, list<int>}> */
+    public static function whatTheScreenShows(): array
+    {
+        return [
+            'everything' => ['', [105, 104, 103, 102, 101]],
+            'a tab' => ['?view=ready_to_ship', [101]],
+            'a status' => ['?status=delivered', [103]],
+            'the first of all, one to a page' => ['?sort=order&size=25&page=2', [101, 102, 103, 104, 105]],
+            'cash at the door' => ['?payment=cash_on_delivery', [105, 104, 103, 101]],
+            'the tab of cash at the door' => ['?view=cod', [105, 104, 103, 101]],
+            'by card' => ['?payment=digital_payment', [102]],
+            'since a day' => ['?date_from=2026-10-15', [105, 104, 102, 101]],
+            'until a day' => ['?date_to=2026-10-15', [103]],
+            'a word that is looked for' => ['?q=ref-104', [104]],
+        ];
+    }
+
+    /** @param list<int> $expected */
+    #[DataProvider('whatTheScreenShows')]
+    public function test_the_sheet_holds_the_orders_of_the_screen_on_all_of_its_pages(string $query, array $expected): void
+    {
+        $rows = $this->rowsOf($this->get('/vendor/orders/export' . $query));
+
+        $this->assertSame($expected, array_column(array_slice($rows, 1), 0));
+        $this->assertCount(13, $rows[0]);
+    }
+
+    #[DataProvider('whatTheScreenShows')]
+    public function test_the_screen_shows_the_same_orders(string $query, array $expected): void
+    {
+        $page = (string) $this->get('/vendor/orders' . str_replace('&page=2', '', $query))->assertOk()->getContent();
+
+        foreach ([101, 102, 103, 104, 105] as $order) {
+            $this->assertSame(in_array($order, $expected, true), str_contains($page, '#' . $order . '</span>'), "order {$order}");
+        }
+    }
+
+    public function test_a_row_says_what_was_sold_to_whom_and_what_somebody_wrote_is_never_a_formula(): void
+    {
+        DB::table('users')->where('id', 1)->update(['f_name' => '=1+1', 'l_name' => 'One']);
+
+        $row = $this->rowsOf($this->get('/vendor/orders/export?status=confirmed'))[1];
+
+        $this->assertSame('=1+1 One', $row[2]);
+        $this->assertSame(['Riyadh', 1], [$row[3], $row[4]]);
+        $this->assertEquals(202, $row[6]);
+        $this->assertSame([translate('card'), translate('paid')], [$row[7], $row[8]]);
+    }
+
+    public function test_there_is_a_label_for_each_order_of_the_page_that_waits_to_be_carried(): void
+    {
+        $labels = $this->get('/vendor/orders/labels')->assertOk()->assertHeader('Content-Type', 'application/pdf');
+
+        $this->assertStringStartsWith('%PDF', (string) $labels->getContent());
+        $this->assertSame(2, preg_match_all('~/Type /Page\b(?!s)~', (string) $labels->getContent()));
+    }
+
+    public function test_a_label_names_the_sender_the_receiver_and_what_is_collected_at_the_door(): void
+    {
+        $orders = app(OrderList::class)->waitingForACarrier(self::SELLER, request());
+        $paper = view('seller-views.orders.labels', ['orders' => $orders])->render();
+
+        $this->assertSame([102, 101], $orders->pluck('id')->all());
+        foreach (['Layan Omar', 'Sami Said', '+966500000001', 'King Fahd Road 1', 'Riyadh', 'code="101"', 'code="102"', translate('cash_on_delivery'), translate('paid')] as $printed) {
+            $this->assertStringContainsString($printed, $paper);
+        }
+        $this->assertSame(1, substr_count($paper, translate('cash_on_delivery')));
+        $this->assertSame(1, substr_count($paper, '<pagebreak'), 'each label is a paper of its own');
+        $this->assertStringNotContainsString('Long Gone', $paper);
+    }
+
+    public function test_a_page_without_an_order_to_send_says_so(): void
+    {
+        $this->get('/vendor/orders/labels?view=delivered')
+            ->assertRedirect(route('seller.orders.index', ['view' => 'delivered']))
+            ->assertSessionHas('warning', translate('no_order_on_this_page_is_waiting_to_be_shipped'));
+    }
+
+    public function test_the_sheet_of_the_movements_holds_the_type_of_the_screen_and_only_the_own_shops(): void
+    {
+        DB::table('products')->insert([
+            ['id' => 71, 'name' => 'Own', 'added_by' => 'seller', 'user_id' => self::SELLER],
+            ['id' => 72, 'name' => 'Another', 'added_by' => 'seller', 'user_id' => self::OTHER_SELLER],
+        ]);
+        foreach ([[71, self::SELLER, 'sale', -2, 8], [71, self::SELLER, 'adjustment', 5, 13], [72, self::OTHER_SELLER, 'sale', -1, 3]] as [$product, $seller, $type, $change, $balance]) {
+            DB::table('stock_movements')->insert([
+                'product_id' => $product, 'seller_id' => $seller, 'type' => $type, 'qty_change' => $change, 'balance_after' => $balance,
+                'created_at' => '2026-11-01 10:00:00', 'updated_at' => '2026-11-01 10:00:00',
+            ]);
+        }
+
+        $all = array_slice($this->rowsOf($this->get('/vendor/inventory/movements/export')), 1);
+        $sales = array_slice($this->rowsOf($this->get('/vendor/inventory/movements/export?type=sale')), 1);
+
+        $this->assertSame([['Own', 5, 8, 13], ['Own', -2, 10, 8]], array_map(static fn (array $row): array => [$row[2], $row[4], $row[5], $row[6]], $all));
+        $this->assertSame([-2], array_column($sales, 4));
+    }
+
+    public function test_a_member_of_the_staff_needs_the_permission_of_the_page(): void
+    {
+        foreach (['/vendor/orders/export', '/vendor/orders/labels'] as $address) {
+            $this->withoutTheRight(address: $address, granted: ['products.view']);
+        }
+        $this->withoutTheRight(address: '/vendor/inventory/movements/export', granted: ['orders.view']);
+    }
+
+    /** @param list<string> $granted */
+    private function withoutTheRight(string $address, array $granted): void
+    {
+        $staff = $this->insertStaff(
+            sellerId: self::SELLER,
+            roleId: $this->insertRole(sellerId: self::SELLER, name: 'Other work', permissions: $granted),
+            token: 'staff-token-that-is-longer-than-thirty-characters' . $address,
+        );
+
+        $this->withSession(['seller_staff_id' => $staff])->get($address)->assertForbidden();
+    }
+
+    /** @return list<list<mixed>> */
+    private function rowsOf(TestResponse $answer): array
+    {
+        $answer->assertOk();
+
+        Cell::setValueBinder(new DefaultValueBinder());
+        $rows = [];
+        foreach (IOFactory::load($answer->baseResponse->getFile()->getPathname())->getActiveSheet()->getRowIterator() as $row) {
+            $rows[] = array_map(static fn (Cell $cell): mixed => $cell->getValue(), iterator_to_array($row->getCellIterator(), preserve_keys: false));
+        }
+
+        return $rows;
+    }
+
+    private function anAddress(string $name): string
+    {
+        return (string) json_encode(['contact_person_name' => $name, 'phone' => '+966500000001', 'address' => 'King Fahd Road 1', 'city' => 'Riyadh', 'zip' => '12211', 'country' => 'Saudi Arabia']);
+    }
+}

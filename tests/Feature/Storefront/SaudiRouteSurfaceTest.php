@@ -287,6 +287,11 @@ class SaudiRouteSurfaceTest extends TestCase
         // The sheet and the paper of the report of wallet bonuses, whose buttons led nowhere.
         'GET admin/transaction/wallet-bonus-export-excel | admin.transaction.wallet-bonus-export-excel',
         'GET admin/transaction/wallet-bonus-pdf | admin.transaction.wallet-bonus-pdf',
+
+        // Export and Print labels of the Seller Center, whose buttons led nowhere.
+        'GET vendor/inventory/movements/export | seller.inventory.movements.export',
+        'GET vendor/orders/export | seller.orders.export',
+        'GET vendor/orders/labels | seller.orders.labels',
     ];
 
     /**

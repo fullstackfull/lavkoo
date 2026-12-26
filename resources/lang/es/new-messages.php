@@ -9573,4 +9573,5 @@ return [
 	'a_shipping_method_belongs_to_one_market_and_its_cost_is_typed_in_the_currency_of_that_market' => 'Un método de envío pertenece a un solo mercado, y su coste se escribe en la moneda de ese mercado',
 	'switch_on_the_currency_of_this_market_before_giving_it_a_shipping_cost' => 'Active primero la moneda de este mercado y después indique su coste de envío',
 	'the_currency_itself_says_how_many_and_they_are_filled_in_when_it_is_saved' => 'Los determina la propia moneda y se rellenan al guardar',
+	'no_order_on_this_page_is_waiting_to_be_shipped' => 'Ningún pedido de esta página está pendiente de envío',
 ];

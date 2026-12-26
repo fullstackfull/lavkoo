@@ -229,6 +229,7 @@ return [
     'app/Services/ProductService.php' => ['STOREFRONT' => ['getAddProductData' => 2, 'getImportBulkProductData' => 3]],
     'app/Services/Refund/CancellationRefund.php' => ['STOREFRONT' => ['record' => 1]],
     'app/Services/Refund/HowAReturnReachesTheWallet.php' => ['STOREFRONT' => ['posting' => 1]],
+    'app/Services/Reports/WalletBonusReport.php' => ['STOREFRONT' => ['totalsPerCurrency' => 2]],
     'app/Services/Returns/CrossBorderReturn.php' => ['COUNTRY' => ['marketOfOrder' => 1, 'marketOfProduct' => 1]],
     'app/Services/SalesChannels/ChannelAccountService.php' => [
         'STOREFRONT' => [
@@ -389,5 +390,6 @@ return [
     'resources/views/admin-views/shipping-method/update-view.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/theme/partials/_storefront-field.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/file-exports/product-list.blade.php' => ['STOREFRONT' => ['-' => 1]],
+    'resources/views/file-exports/wallet-bonus-report.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/vendor-views/pos/partials/_cart.blade.php' => ['STOREFRONT' => ['-' => 1]],
 ];

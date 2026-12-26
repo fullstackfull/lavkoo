@@ -3,10 +3,12 @@
 namespace App\Services\SellerCenter\Lists;
 
 use App\Contracts\Repositories\OrderRepositoryInterface;
+use App\Models\Order;
 use App\Services\Marketplace\SlaService;
 use App\Services\SellerCenter\Status;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 /**
  * The order queue behind `/seller/orders`.
@@ -22,6 +24,10 @@ use Illuminate\Pagination\LengthAwarePaginator;
  */
 class OrderList
 {
+    private const CASH_ON_DELIVERY = 'cash_on_delivery';
+
+    private const BEFORE_THE_FIRST_ORDER = '2000-01-01';
+
     /** Marketplace-provided views. Read-only: a seller may duplicate one, never delete it. */
     public const VIEWS = [
         'ship_today' => ['label' => 'ship_today', 'tone' => 'high', 'statuses' => ['confirmed', 'processing']],
@@ -44,32 +50,62 @@ class OrderList
 
     public function paginate(int $sellerId, Request $request): LengthAwarePaginator
     {
-        $view = (string) $request->query('view', 'all');
-        $statuses = $this->statusesFor($view, $request);
+        $result = $this->ordersOf(sellerId: $sellerId, request: $request, dataLimit: $this->pageSize($request));
 
-        $result = $this->orders->getListWhereIn(
+        return $result instanceof LengthAwarePaginator
+            ? $result->withQueryString()
+            : new LengthAwarePaginator($result, $result->count(), $this->pageSize($request));
+    }
+
+    /**
+     * Every order of the tab and the filters the screen shows, on all of its pages.
+     *
+     * @return Collection<int, Order>
+     */
+    public function all(int $sellerId, Request $request): Collection
+    {
+        return $this->ordersOf(sellerId: $sellerId, request: $request, dataLimit: 'all');
+    }
+
+    /**
+     * The orders of the page on the screen that wait to be packed and carried to somebody.
+     *
+     * @return Collection<int, Order>
+     */
+    public function waitingForACarrier(int $sellerId, Request $request): Collection
+    {
+        return collect($this->paginate($sellerId, $request)->items())
+            ->filter(static fn (Order $order): bool => in_array($order->order_status, self::VIEWS['ship_today']['statuses'], true)
+                && $order->order_type !== 'POS'
+                && ($order->shippingAddressSnapshot() !== null || $order->shippingAddress !== null))
+            ->values();
+    }
+
+    /** @return Collection<int, Order>|LengthAwarePaginator<int, Order> */
+    private function ordersOf(int $sellerId, Request $request, int|string $dataLimit): Collection|LengthAwarePaginator
+    {
+        $view = (string) $request->query('view', 'all');
+        $payment = $view === 'cod' ? self::CASH_ON_DELIVERY : $request->query('payment');
+        $isBetweenDays = $request->query('date_from') || $request->query('date_to');
+
+        return $this->orders->getListWhereIn(
             orderBy: $this->orderBy($request),
             searchValue: trim((string) $request->query('q', '')) ?: null,
             filters: array_filter([
                 'filter' => 'all',
                 'seller_id' => $sellerId,
                 'seller_is' => 'seller',
-                'whereIn_order_status' => $statuses ?: null,
-                'from' => $request->query('date_from'),
-                'to' => $request->query('date_to'),
-                'date_type' => $request->query('date_from') || $request->query('date_to') ? 'custom_date' : null,
+                'whereIn_order_status' => $this->statusesFor($view, $request) ?: null,
+                'from' => $isBetweenDays ? $request->query('date_from') ?: self::BEFORE_THE_FIRST_ORDER : null,
+                'to' => $isBetweenDays ? $request->query('date_to') ?: now()->toDateString() : null,
+                'date_type' => $isBetweenDays ? 'custom_date' : null,
+                'other_than_payment_method' => $payment === 'digital_payment' ? self::CASH_ON_DELIVERY : null,
             ], static fn ($value) => $value !== null),
-            whereIn: array_filter([
-                'payment_method' => $view === 'cod' ? ['cash_on_delivery'] : null,
-            ], static fn ($value) => $value !== null),
-            relations: ['customer', 'shipping', 'deliveryMan', 'orderDetails'],
-            dataLimit: $this->pageSize($request),
+            whereIn: $payment === self::CASH_ON_DELIVERY ? ['payment_method' => [self::CASH_ON_DELIVERY]] : [],
+            relations: ['customer', 'shipping', 'deliveryMan', 'orderDetails', 'shippingAddress', 'seller.shop'],
+            dataLimit: $dataLimit,
             servedBySeller: $sellerId,
         );
-
-        return $result instanceof LengthAwarePaginator
-            ? $result->withQueryString()
-            : new LengthAwarePaginator($result, $result->count(), $this->pageSize($request));
     }
 
     /**
@@ -163,6 +199,7 @@ class OrderList
                 'seller_is' => 'seller',
                 'whereIn_order_status' => $statuses,
             ], static fn ($value) => $value !== null),
+            whereIn: $view === 'cod' ? ['payment_method' => [self::CASH_ON_DELIVERY]] : [],
             dataLimit: 1,
         );
 

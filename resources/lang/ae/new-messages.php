@@ -20165,4 +20165,5 @@ return [
 	'a_shipping_method_belongs_to_one_market_and_its_cost_is_typed_in_the_currency_of_that_market' => 'طريقة الشحن تخص سوقًا واحدًا، وتُكتب تكلفتها بعملة ذلك السوق',
 	'switch_on_the_currency_of_this_market_before_giving_it_a_shipping_cost' => 'فعّل عملة هذا السوق أولًا، ثم أضف تكلفة الشحن فيه',
 	'the_currency_itself_says_how_many_and_they_are_filled_in_when_it_is_saved' => 'يحددها النظام حسب العملة عند الحفظ',
+	'no_order_on_this_page_is_waiting_to_be_shipped' => 'لا يوجد في هذه الصفحة طلب بانتظار الشحن',
 ];

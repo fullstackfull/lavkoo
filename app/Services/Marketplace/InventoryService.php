@@ -11,6 +11,7 @@ use App\Models\StockMovement;
 use App\Services\AuditLogger;
 use App\Services\Fulfillment\ProviderStockOwnership;
 use Closure;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -346,6 +347,12 @@ class InventoryService
 
     public function recent(?int $productId = null, ?string $type = null, int $perPage = 25, int|string|null $sellerId = null, ?Closure $only = null)
     {
+        return $this->recentMovements(productId: $productId, type: $type, sellerId: $sellerId, only: $only)->paginate($perPage)->withQueryString();
+    }
+
+    /** @return Builder<StockMovement> newest first, narrowed as {@see recent()} narrows them */
+    public function recentMovements(?int $productId = null, ?string $type = null, int|string|null $sellerId = null, ?Closure $only = null): Builder
+    {
         $query = StockMovement::query()->orderByDesc('id');
         if ($productId) {
             $query->where('product_id', $productId);
@@ -360,6 +367,6 @@ class InventoryService
             $only($query);
         }
 
-        return $query->paginate($perPage)->withQueryString();
+        return $query;
     }
 }
