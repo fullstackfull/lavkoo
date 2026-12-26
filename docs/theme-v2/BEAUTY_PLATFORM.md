@@ -46,7 +46,7 @@ The same theme, the same data, the website at the width of a phone beside the ap
 What stays different, and why:
 
 * **The header, the menu of departments and the columns of the footer** belong to the website. The app has its own bar and navigation, and the shapes of search and departments do not act on it.
-* **Halalas.** The website writes `94.35`, the app `94`. The app obeys `GCC_STOREFRONT_APP_WRITES_DECIMALS`, which ships switched off. What is charged is the same. Switching it on is a decision of the owner.
+* **Halalas.** The website and the app both write `94.35`: the owner decided it on 2026-12-26 (F-045), and `GCC_STOREFRONT_APP_WRITES_DECIMALS` ships switched on. What is charged is the same.
 * **Small ones**: a row that is swiped has no arrows in the app, the departments carry "view all" there, goods that are already in the basket show their quantity on the card, and a department page of the ready shop uses
   the picture chosen for the app, which is cropped for a phone. All of it is meant.
 * **An installed app of today** draws what it knows. The new kinds of section show from the build that draws them; until then such an app is sent the page without them, as before.

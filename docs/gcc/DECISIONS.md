@@ -1479,6 +1479,8 @@ red; answering the column with 0 for every type → 2 red.
 
 ### Owner-register decision §3.18 — a coupon typed with three decimals loses the third, wherever the platform shows two
 
+> Superseded on 2026-12-26 by the owner's decision 1 (F-045), written at the end of this file: every surface writes a currency by its definition.
+
 **The option taken: (ب), REFUSE THE CONFLICT — a market whose currency uses more decimals than the platform SHOWS is not ready to sell**,
 and the readiness report names the number to raise. That is the register's own recommendation (`OWNER_DECISIONS_AR.md` §3 item 18,
 column توصيتي) and its own reason: **«بوابة إعداد أوضح من حساب»** — a settings gate is clearer than arithmetic.
@@ -3185,6 +3187,8 @@ needed somebody who did not write it. The links to analytics and to social chat 
 
 ### The app writes the riyal with two decimals, while a switch of the server is on (`b:75`, `j:109`)
 
+> The switch ships ON since 2026-12-26, by the owner's decision 1 (F-045), written at the end of this file.
+
 Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
 
 **What is decided.** The customer app writes a price with the decimals of the currency it prints. Five markets already name theirs. The default storefront shows the
@@ -4073,3 +4077,25 @@ functions named, so they stay on the web. Taking a share of a discount from a sh
 **What stays open.** The legal and accounting approval of each country by a person of the trade, before that country sells.
 
 **Proof.** The rows F-045 to F-049 name the tests as their code lands, and `docs/final-validation/` holds what was run.
+
+### Decision 1 as it was carried out: one rule for how an amount is written (F-045)
+
+**The rule.** An amount is written with the decimals of ITS currency, asked of `StorefrontCurrency::decimalsWrittenIn()`: the configuration and the register of markets first, ISO 4217 for every other
+currency, and the number typed under "digit after decimal point" for a currency none of them names. Every writer reads it: `setCurrencySymbol()`, `webCurrencyConverter()`, `orderMoney()` and the rest of
+`app/Utils/currency.php`, with `amountWithoutCode()` and `amountForAFile()` for a table, a file and a log.
+
+**Reversed.** The refusal of option (أ) in §3.18: the number of the operator is no longer the master of how a dinar is written. The gate of §3.18 stays, off as it was, and can only refuse a currency nothing
+defines. The wait of `b:75` and `j:109`: `GCC_STOREFRONT_APP_WRITES_DECIMALS` ships on, and the default market tells the app the decimals of each currency.
+
+**What does not change.** What is stored, what is computed and the smallest coin an amount is counted in (`decimalsOf()`, `CurrencyMinorUnit`). No column was touched: after the migrations of 2026-12 every column of
+money holds three decimals or more. The answer of the settings to an older app keeps every field it had.
+
+**What a reader will see change.** A store whose operator had typed 0, 1 or 3 shows riyals with two decimals. The home and the orders of the seller center wrote whole riyals and write halalas. The box of an amount takes
+the smallest coin of the money it is typed in, and where a page has not yet been told its market, the smallest coin of any money the platform sells in.
+
+**How to reverse it.** The app: the switch. The rest: revert the commits of F-045; nothing stored depends on them.
+
+**Proof.** `EveryAmountIsWrittenWithTheDecimalsOfItsCurrencyTest` and, against a new place that writes an amount itself, `EveryAmountIsWrittenByTheSharedMoneyWriterTest`, whose list names what was read and why it is
+not money; in the apps `every_amount_is_written_by_the_price_converter_test.dart`. Three cases that pinned the old rule now hold the new one under a new name:
+`test_a_three_decimal_coupon_keeps_its_third_decimal_whatever_the_operator_typed`, `test_a_single_currency_shop_prints_its_own_order_with_the_decimals_of_its_currency` and
+`test_an_order_in_a_currency_the_configuration_does_not_list_is_printed_with_the_decimals_of_that_currency`.
